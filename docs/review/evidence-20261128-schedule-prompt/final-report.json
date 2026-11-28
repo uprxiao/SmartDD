@@ -1,0 +1,628 @@
+{
+  "root": "/private/tmp/willyou-schedule-prompt-actual-rhFGNc",
+  "executable": "/Users/liubu/hx/4.uprxiao/SmartDD-bugfix/release/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+  "asarSha256": "efa559c8ba4e0e7a5ebb6959b6efd409bb354569c4ddb9c3186e1ee8310cf4df",
+  "checks": [
+    {
+      "name": "new grace defaults to one hour",
+      "actual": "60",
+      "expected": "60",
+      "passed": true
+    },
+    {
+      "name": "all confirmed options",
+      "actual": [
+        [
+          "0",
+          "不补跑"
+        ],
+        [
+          "10",
+          "10 分钟"
+        ],
+        [
+          "60",
+          "1 小时"
+        ],
+        [
+          "180",
+          "3 小时"
+        ],
+        [
+          "300",
+          "5 小时"
+        ],
+        [
+          "480",
+          "8 小时"
+        ],
+        [
+          "720",
+          "12 小时"
+        ]
+      ],
+      "expected": [
+        [
+          "0",
+          "不补跑"
+        ],
+        [
+          "10",
+          "10 分钟"
+        ],
+        [
+          "60",
+          "1 小时"
+        ],
+        [
+          "180",
+          "3 小时"
+        ],
+        [
+          "300",
+          "5 小时"
+        ],
+        [
+          "480",
+          "8 小时"
+        ],
+        [
+          "720",
+          "12 小时"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "user input exact",
+      "actual": "1. parent",
+      "expected": "1. parent",
+      "passed": true
+    },
+    {
+      "name": "numbered continuation",
+      "actual": "1. parent\n2. ",
+      "expected": "1. parent\n2. ",
+      "passed": true
+    },
+    {
+      "name": "typed child",
+      "actual": "1. parent\n2. child",
+      "expected": "1. parent\n2. child",
+      "passed": true
+    },
+    {
+      "name": "Tab nested list",
+      "actual": "1. parent\n   2. child",
+      "expected": "1. parent\n   2. child",
+      "passed": true
+    },
+    {
+      "name": "Tab kept focus",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "Shift+Tab returns list level",
+      "actual": "1. parent\n2. child",
+      "expected": "1. parent\n2. child",
+      "passed": true
+    },
+    {
+      "name": "Cmd+] list indentation",
+      "actual": "1. parent\n   2. child",
+      "expected": "1. parent\n   2. child",
+      "passed": true
+    },
+    {
+      "name": "Cmd+[ list dedent",
+      "actual": "1. parent\n2. child",
+      "expected": "1. parent\n2. child",
+      "passed": true
+    },
+    {
+      "name": "next ordered item",
+      "actual": "1. parent\n2. child\n3. ",
+      "expected": "1. parent\n2. child\n3. ",
+      "passed": true
+    },
+    {
+      "name": "empty item exits list",
+      "actual": "1. parent\n2. child\n",
+      "expected": "1. parent\n2. child\n",
+      "passed": true
+    },
+    {
+      "name": "user input exact",
+      "actual": "alpha\nbeta",
+      "expected": "alpha\nbeta",
+      "passed": true
+    },
+    {
+      "name": "selected multi-line indentation",
+      "actual": "  alpha\n  beta",
+      "expected": "  alpha\n  beta",
+      "passed": true
+    },
+    {
+      "name": "selected multi-line dedent",
+      "actual": "alpha\nbeta",
+      "expected": "alpha\nbeta",
+      "passed": true
+    },
+    {
+      "name": "indent before mode change",
+      "actual": "  alpha\n  beta",
+      "expected": "  alpha\n  beta",
+      "passed": true
+    },
+    {
+      "name": "mode switching preserved source",
+      "actual": "  alpha\n  beta",
+      "expected": "  alpha\n  beta",
+      "passed": true
+    },
+    {
+      "name": "Cmd+Z undo after preview",
+      "actual": "alpha\nbeta",
+      "expected": "alpha\nbeta",
+      "passed": true
+    },
+    {
+      "name": "Cmd+Shift+Z redo",
+      "actual": "  alpha\n  beta",
+      "expected": "  alpha\n  beta",
+      "passed": true
+    },
+    {
+      "name": "user input exact",
+      "actual": "# 每日检查\n\n检查 **本地夹具**，保留 `@relative.md` 与 `$Skill`。  \n\n1. 第一项\n   - 子项\n2. 第二项\n\n- [x] 完成\n- [ ] 待处理\n\n```text\n1. literal\n```\n\n[链接](https://example.com) ![图片](https://example.com/test.png)\n",
+      "expected": "# 每日检查\n\n检查 **本地夹具**，保留 `@relative.md` 与 `$Skill`。  \n\n1. 第一项\n   - 子项\n2. 第二项\n\n- [x] 完成\n- [ ] 待处理\n\n```text\n1. literal\n```\n\n[链接](https://example.com) ![图片](https://example.com/test.png)\n",
+      "passed": true
+    },
+    {
+      "name": "source has syntax tokens",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "source typography",
+      "actual": "14px",
+      "expected": "14px",
+      "passed": true
+    },
+    {
+      "name": "wide editor within window",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "heading",
+      "actual": "每日检查",
+      "expected": "每日检查",
+      "passed": true
+    },
+    {
+      "name": "bold",
+      "actual": "本地夹具",
+      "expected": "本地夹具",
+      "passed": true
+    },
+    {
+      "name": "nested lists/checklists/code",
+      "actual": {
+        "nested": true,
+        "tasks": 2,
+        "code": "1. literal\n"
+      },
+      "expected": {
+        "nested": true,
+        "tasks": 2,
+        "code": "1. literal\n"
+      },
+      "passed": true
+    },
+    {
+      "name": "preview inert links and images",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "exact source after preview",
+      "actual": "# 每日检查\n\n检查 **本地夹具**，保留 `@relative.md` 与 `$Skill`。  \n\n1. 第一项\n   - 子项\n2. 第二项\n\n- [x] 完成\n- [ ] 待处理\n\n```text\n1. literal\n```\n\n[链接](https://example.com) ![图片](https://example.com/test.png)\n",
+      "expected": "# 每日检查\n\n检查 **本地夹具**，保留 `@relative.md` 与 `$Skill`。  \n\n1. 第一项\n   - 子项\n2. 第二项\n\n- [x] 完成\n- [ ] 待处理\n\n```text\n1. literal\n```\n\n[链接](https://example.com) ![图片](https://example.com/test.png)\n",
+      "passed": true
+    },
+    {
+      "name": "Esc then Tab leaves editor",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "Esc does not dismiss form",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "grace selected 180",
+      "actual": "180",
+      "expected": "180",
+      "passed": true
+    },
+    {
+      "name": "picker viewport",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "light AM fixed order",
+      "actual": [
+        "AM",
+        "PM"
+      ],
+      "expected": [
+        "AM",
+        "PM"
+      ],
+      "passed": true
+    },
+    {
+      "name": "light AM AM above PM",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "light AM selected",
+      "actual": [
+        "true",
+        "false"
+      ],
+      "expected": [
+        "true",
+        "false"
+      ],
+      "passed": true
+    },
+    {
+      "name": "light AM dark selected",
+      "actual": "rgb(36, 36, 36)",
+      "expected": "rgb(36, 36, 36)",
+      "passed": true
+    },
+    {
+      "name": "light PM fixed order",
+      "actual": [
+        "AM",
+        "PM"
+      ],
+      "expected": [
+        "AM",
+        "PM"
+      ],
+      "passed": true
+    },
+    {
+      "name": "light PM AM above PM",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "light PM selected",
+      "actual": [
+        "false",
+        "true"
+      ],
+      "expected": [
+        "false",
+        "true"
+      ],
+      "passed": true
+    },
+    {
+      "name": "light PM dark selected",
+      "actual": "rgb(36, 36, 36)",
+      "expected": "rgb(36, 36, 36)",
+      "passed": true
+    },
+    {
+      "name": "PM preserves order and converts",
+      "actual": "21:00",
+      "expected": "21:00",
+      "passed": true
+    },
+    {
+      "name": "12 PM noon",
+      "actual": "12:00",
+      "expected": "12:00",
+      "passed": true
+    },
+    {
+      "name": "12 AM midnight",
+      "actual": "00:00",
+      "expected": "00:00",
+      "passed": true
+    },
+    {
+      "name": "persisted three-hour grace",
+      "actual": 180,
+      "expected": 180,
+      "passed": true
+    },
+    {
+      "name": "persisted exact Markdown",
+      "actual": "# 每日检查\n\n检查 **本地夹具**，保留 `@relative.md` 与 `$Skill`。  \n\n1. 第一项\n   - 子项\n2. 第二项\n\n- [x] 完成\n- [ ] 待处理\n\n```text\n1. literal\n```\n\n[链接](https://example.com) ![图片](https://example.com/test.png)\n",
+      "expected": "# 每日检查\n\n检查 **本地夹具**，保留 `@relative.md` 与 `$Skill`。  \n\n1. 第一项\n   - 子项\n2. 第二项\n\n- [x] 完成\n- [ ] 待处理\n\n```text\n1. literal\n```\n\n[链接](https://example.com) ![图片](https://example.com/test.png)\n",
+      "passed": true
+    },
+    {
+      "name": "persisted 24h time",
+      "actual": "12:35",
+      "expected": "12:35",
+      "passed": true
+    },
+    {
+      "name": "isolated plan disabled",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "edit restored exact prompt",
+      "actual": "# 每日检查\n\n检查 **本地夹具**，保留 `@relative.md` 与 `$Skill`。  \n\n1. 第一项\n   - 子项\n2. 第二项\n\n- [x] 完成\n- [ ] 待处理\n\n```text\n1. literal\n```\n\n[链接](https://example.com) ![图片](https://example.com/test.png)\n",
+      "expected": "# 每日检查\n\n检查 **本地夹具**，保留 `@relative.md` 与 `$Skill`。  \n\n1. 第一项\n   - 子项\n2. 第二项\n\n- [x] 完成\n- [ ] 待处理\n\n```text\n1. literal\n```\n\n[链接](https://example.com) ![图片](https://example.com/test.png)\n",
+      "passed": true
+    },
+    {
+      "name": "edit restored grace",
+      "actual": "180",
+      "expected": "180",
+      "passed": true
+    },
+    {
+      "name": "dark form within window",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "dark source has syntax coloring",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "grace selected 300",
+      "actual": "300",
+      "expected": "300",
+      "passed": true
+    },
+    {
+      "name": "picker viewport",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "dark PM fixed order",
+      "actual": [
+        "AM",
+        "PM"
+      ],
+      "expected": [
+        "AM",
+        "PM"
+      ],
+      "passed": true
+    },
+    {
+      "name": "dark PM AM above PM",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "dark PM selected",
+      "actual": [
+        "false",
+        "true"
+      ],
+      "expected": [
+        "false",
+        "true"
+      ],
+      "passed": true
+    },
+    {
+      "name": "dark selected high contrast",
+      "actual": "rgb(233, 233, 233)",
+      "expected": "rgb(233, 233, 233)",
+      "passed": true
+    },
+    {
+      "name": "dark AM fixed order",
+      "actual": [
+        "AM",
+        "PM"
+      ],
+      "expected": [
+        "AM",
+        "PM"
+      ],
+      "passed": true
+    },
+    {
+      "name": "dark AM AM above PM",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "dark AM selected",
+      "actual": [
+        "true",
+        "false"
+      ],
+      "expected": [
+        "true",
+        "false"
+      ],
+      "passed": true
+    },
+    {
+      "name": "persisted five-hour grace",
+      "actual": 300,
+      "expected": 300,
+      "passed": true
+    },
+    {
+      "name": "saved prompt still exact",
+      "actual": "# 每日检查\n\n检查 **本地夹具**，保留 `@relative.md` 与 `$Skill`。  \n\n1. 第一项\n   - 子项\n2. 第二项\n\n- [x] 完成\n- [ ] 待处理\n\n```text\n1. literal\n```\n\n[链接](https://example.com) ![图片](https://example.com/test.png)\n",
+      "expected": "# 每日检查\n\n检查 **本地夹具**，保留 `@relative.md` 与 `$Skill`。  \n\n1. 第一项\n   - 子项\n2. 第二项\n\n- [x] 完成\n- [ ] 待处理\n\n```text\n1. literal\n```\n\n[链接](https://example.com) ![图片](https://example.com/test.png)\n",
+      "passed": true
+    },
+    {
+      "name": "reopened five-hour grace",
+      "actual": "300",
+      "expected": "300",
+      "passed": true
+    },
+    {
+      "name": "grace selected 480",
+      "actual": "480",
+      "expected": "480",
+      "passed": true
+    },
+    {
+      "name": "persisted eight-hour grace",
+      "actual": 480,
+      "expected": 480,
+      "passed": true
+    },
+    {
+      "name": "persisted prompt after two edits",
+      "actual": "# 每日检查\n\n检查 **本地夹具**，保留 `@relative.md` 与 `$Skill`。  \n\n1. 第一项\n   - 子项\n2. 第二项\n\n- [x] 完成\n- [ ] 待处理\n\n```text\n1. literal\n```\n\n[链接](https://example.com) ![图片](https://example.com/test.png)\n",
+      "expected": "# 每日检查\n\n检查 **本地夹具**，保留 `@relative.md` 与 `$Skill`。  \n\n1. 第一项\n   - 子项\n2. 第二项\n\n- [x] 完成\n- [ ] 待处理\n\n```text\n1. literal\n```\n\n[链接](https://example.com) ![图片](https://example.com/test.png)\n",
+      "passed": true
+    },
+    {
+      "name": "persisted AM time",
+      "actual": "00:35",
+      "expected": "00:35",
+      "passed": true
+    },
+    {
+      "name": "renderer JS errors before restart",
+      "actual": [],
+      "expected": [],
+      "passed": true
+    },
+    {
+      "name": "restart restored eight-hour grace",
+      "actual": "480",
+      "expected": "480",
+      "passed": true
+    },
+    {
+      "name": "restart retained source",
+      "actual": "# 每日检查\n\n检查 **本地夹具**，保留 `@relative.md` 与 `$Skill`。  \n\n1. 第一项\n   - 子项\n2. 第二项\n\n- [x] 完成\n- [ ] 待处理\n\n```text\n1. literal\n```\n\n[链接](https://example.com) ![图片](https://example.com/test.png)\n",
+      "expected": "# 每日检查\n\n检查 **本地夹具**，保留 `@relative.md` 与 `$Skill`。  \n\n1. 第一项\n   - 子项\n2. 第二项\n\n- [x] 完成\n- [ ] 待处理\n\n```text\n1. literal\n```\n\n[链接](https://example.com) ![图片](https://example.com/test.png)\n",
+      "passed": true
+    },
+    {
+      "name": "compact surface minimum height",
+      "actual": "160px",
+      "expected": "160px",
+      "passed": true
+    },
+    {
+      "name": "compact form within window",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "renderer JS errors after restart",
+      "actual": [],
+      "expected": [],
+      "passed": true
+    }
+  ],
+  "screenshots": [
+    "/private/tmp/willyou-schedule-prompt-actual-rhFGNc/light-source.png",
+    "/private/tmp/willyou-schedule-prompt-actual-rhFGNc/light-preview.png",
+    "/private/tmp/willyou-schedule-prompt-actual-rhFGNc/light-pm.png",
+    "/private/tmp/willyou-schedule-prompt-actual-rhFGNc/dark-source.png",
+    "/private/tmp/willyou-schedule-prompt-actual-rhFGNc/dark-preview.png",
+    "/private/tmp/willyou-schedule-prompt-actual-rhFGNc/dark-compact-restart.png"
+  ],
+  "isolation": {
+    "home": "/private/tmp/willyou-schedule-prompt-actual-rhFGNc/home",
+    "data": "/private/tmp/willyou-schedule-prompt-actual-rhFGNc/data"
+  },
+  "started": "2026-11-28T04:54:08.805Z",
+  "identity": {
+    "pid": 98367,
+    "exe": "/Users/liubu/hx/4.uprxiao/SmartDD-bugfix/release/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+    "home": "/private/tmp/willyou-schedule-prompt-actual-rhFGNc/home",
+    "data": "/private/tmp/willyou-schedule-prompt-actual-rhFGNc/data"
+  },
+  "window": {
+    "bounds": {
+      "x": 2072,
+      "y": 230,
+      "width": 800,
+      "height": 650
+    },
+    "displays": [
+      {
+        "id": 1,
+        "workArea": {
+          "x": 0,
+          "y": 33,
+          "width": 1512,
+          "height": 949
+        }
+      },
+      {
+        "id": 2,
+        "workArea": {
+          "x": 1512,
+          "y": 30,
+          "width": 1920,
+          "height": 1050
+        }
+      },
+      {
+        "id": 5,
+        "workArea": {
+          "x": -1920,
+          "y": -68,
+          "width": 1920,
+          "height": 1050
+        }
+      }
+    ],
+    "displayId": 2
+  },
+  "firstExit": {
+    "pid": 98226,
+    "code": 0,
+    "signal": null
+  },
+  "status": "passed",
+  "exit": {
+    "pid": 98367,
+    "code": 0,
+    "signal": null
+  },
+  "finished": "2026-11-28T04:54:19.184Z"
+}

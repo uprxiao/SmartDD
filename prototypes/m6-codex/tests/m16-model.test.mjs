@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { defaultDraft, makeRun, nextOccurrence, seedPlans, validateDraft, saveDraft, schedulePreview, permissionsFor, planDate, planStatus, taskConfig, launchDemo, settleDemo, recheckDemo, workspacePath } from '../src/m16-model.mjs';
+import { GRACE_OPTIONS, defaultDraft, makeRun, nextOccurrence, seedPlans, validateDraft, saveDraft, schedulePreview, permissionsFor, planDate, planStatus, taskConfig, launchDemo, settleDemo, recheckDemo, workspacePath } from '../src/m16-model.mjs';
 import { confirmedTurn, defaultRunTab, orderedPlanRuns, runRecord, runResultSummary } from '../src/m16-run-view.mjs';
 const projects=[
   {id:'smartdd',dirs:[{id:'git',path:'/workspace/SmartDD',isDefault:true,available:true,vcs:'Git'}]},
@@ -234,4 +234,10 @@ test('P1.1 unknown has no confirmed turn/output and reconciliation does not crea
 test('P1.1 latest-first navigation is plan-specific and does not reorder by scheduled time',()=>{
   const runs=[{id:'new',planId:'a',scheduledFor:5},{id:'other',planId:'b',scheduledFor:10},{id:'older',planId:'a',scheduledFor:20}];
   assert.deepEqual(orderedPlanRuns(runs,'a').map(x=>x.id),['new','older']);
+});
+
+test('confirmed grace choices remain compatible with prior plans and validate the added periods',()=>{
+  assert.deepEqual(GRACE_OPTIONS.map(([minutes])=>minutes),[0,10,60,180,300,480,720]);
+  assert.equal(defaultDraft(projects,now).grace,60);
+  for(const [grace] of GRACE_OPTIONS){const draft={...base,grace};assert.equal(validateDraft(draft,projects,tasks,now),'');assert.equal(saveDraft(draft,'new',null,now).grace,grace);}
 });

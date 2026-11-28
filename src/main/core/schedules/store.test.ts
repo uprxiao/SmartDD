@@ -135,11 +135,11 @@ describe('M16 production ledger',()=>{
   it('keeps original occurrence snapshot and stops an edited plan before acceptance',()=>{const s=fixture(),p=s.save(input(),now),claimed=s.claim(p.id,{now:p.nextDue!,expected:p.revision});if(!('run'in claimed))throw Error();const r=s.begin(claimed.run.id,now+600000);s.save(input({id:p.id,revision:p.revision,config:{...config,prompt:'修改后的提示词'}}),now+600001);expect(s.beforeAccept(r.id,now+600002)).toBeUndefined();expect(s.run(r.id)).toMatchObject({status:'skipped',snapshot:{config:{prompt:'生成摘要'}}});});
   it('A28 host ledger classifies grace boundary and +1ms for all supported grace values and merges only latest occurrence',()=>{
     const s=fixture(),start=Date.parse('2026-11-25T00:00:00Z'),schedule={type:'once' as const,zone:'UTC',date:'2026-11-26',time:'00:00'},due=Date.parse('2026-11-26T00:00:00Z');
-    for(const grace of [0,10,60,720] as const){
+    for(const grace of [0,10,60,180,300,480,720] as const){
       for(const extra of [0,1]){
         const p=s.save(input({schedule,grace}),start),now=due+grace*60000+extra;
         const c=s.claim(p.id,{now,expected:p.revision,reason:'resume'});expect(c.kind).toBe(extra?'skipped':'claimed');
-        if(!('run'in c))throw Error();expect(c.run.due).toBe(due);
+        if(!('run'in c))throw Error();expect(c.run.due).toBe(due);expect(c.run.snapshot.grace).toBe(grace);expect(s.plan(p.id)?.grace).toBe(grace);
         if(extra){expect(c.run.reason).toBe('missed_grace');expect(c.run.taskId).toBeNull();expect(s.plan(p.id)?.ended).toBe(true);}
         expect(s.history(p.id)).toHaveLength(1);expect(s.claim(p.id,{now:now+1,expected:p.revision,reason:'resume'}).kind).toBe('not_due');
       }

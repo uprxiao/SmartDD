@@ -1,6 +1,7 @@
 // F16-P1.0 审阅原型，全部为合成数据，绝不实际派发任务、访问文件或联网。
 // 日历算法与隔离 E01 实验同源；业务状态只用于原型演示。
 import { AGENTS, PERMISSIONS } from './m14-model.mjs';
+import { scheduleGraceOptions,defaultScheduleGrace } from '../../../src/shared/schedule-grace.mjs';
 import { nextOccurrence as calendarNext, lastOccurrence, previewOccurrences, resolveOnce, validateSchedule } from './m16-schedule.mjs';
 import { initialPreviewRecord, transitionPreviewRecord } from './m16-run-view.mjs';
 
@@ -9,7 +10,7 @@ export const SCHEDULE_TYPES = [
   ['interval','固定间隔'],['daily','每天'],['workdays','工作日'],['weekly','每周指定日期'],
   ['monthly','每月'],['once','仅一次'],['cron','自定义 Cron'],
 ];
-export const GRACE_OPTIONS = [[0,'不补跑'],[10,'10 分钟'],[60,'1 小时'],[720,'12 小时']];
+export const GRACE_OPTIONS = scheduleGraceOptions;
 export const DESTINATIONS = [['new','每次新建任务'],['reuse','持续复用同一任务'],['existing','继续指定任务']];
 export const WORKSPACES = [['existing','使用现有目录'],['dedicated','计划专属 Worktree'],['per_run','每次新建 Worktree']];
 export const RUN_STATUS = {claimed:'待派发',running:'工作中',waiting:'等待处理',completed:'已完成',failed:'失败',skipped:'已跳过',stopped:'已停止',unknown:'结果待核对'};
@@ -62,7 +63,7 @@ export function defaultDraft(projects, now=Date.now()){
     workspace:'existing',branch:'main',destination:'new',taskId:'',boundTask:null,
     agent:'cx-sub',model:'gpt-6.2-sol',effort:'中等',permission:'ask',delegation:false,successNotify:false,
     schedule:{type:'workdays',time:'09:00',days:[1],minutes:60,date:day,zone:'',monthDay:'last',cron:'0 9 * * 1-5'},
-    grace:60,enabled:true,ended:false,needsRepair:null};
+    grace:defaultScheduleGrace,enabled:true,ended:false,needsRepair:null};
 }
 export function taskConfig(task, projects){
   const invalid=error=>({available:false,error,agent:'',model:'',effort:'',permission:'ask',cwd:task?.cwd??'',dirId:task?.dirId??''});

@@ -42,5 +42,5 @@ describe('M16 shared production calendar',()=>{
     expect(nextOccurrence({type:'daily',zone:'Australia/Lord_Howe',time:'02:15'},ts('2027-10-02T16:00:00Z'))).toBe(ts('2027-10-03T15:15:00Z'));
     const due=ts('2027-11-07T05:30:00Z');expect(occurrenceIdentity(fold,due)).toBe(occurrenceIdentity(fold,due+3600000));
   });
-  it('A28 distinguishes live jitter and restart grace at exact and +1ms boundary',()=>{const due=ts('2026-11-25T10:00:00Z');expect(assessDeadline(due,due+5000,0,'tick')).toBe('on_time');expect(assessDeadline(due,due+1,0,'resume')).toBe('missed');for(const grace of [10,60,720]){expect(assessDeadline(due,due+grace*60000,grace,'resume')).toBe('catch_up');expect(assessDeadline(due,due+grace*60000+1,grace,'resume')).toBe('missed');}});
+  it('A28 distinguishes live jitter and restart grace at exact and +1ms boundary',()=>{const due=ts('2026-11-25T10:00:00Z');expect(assessDeadline(due,due+5000,0,'tick')).toBe('on_time');expect(assessDeadline(due,due+1,0,'resume')).toBe('missed');for(const grace of [10,60,180,300,480,720]){expect(assessDeadline(due,due+grace*60000,grace,'resume')).toBe('catch_up');expect(assessDeadline(due,due+grace*60000+1,grace,'resume')).toBe('missed');}});
 });

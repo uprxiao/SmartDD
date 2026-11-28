@@ -4,6 +4,8 @@ import { AgentIcon } from './m13-icons.jsx';
 import { M14RecordedOutput, M14RecordedTimeline } from './M14TaskArea.jsx';
 import { ACTIVE_RUNS, DESTINATIONS, GRACE_OPTIONS, RUN_STATUS, SCHEDULE_TYPES, WEEKDAYS, WORKSPACES, usableAgents, agentById, permissionsFor, permissionLabel, defaultDraft, defaultDir, formatRunTime, formatDuration, nextOccurrence, schedulePreview, scheduleLabel, seedPlans, validateDraft, taskConfig, workspacePath, saveDraft, planDate, planEnded, planStatus, busyReason, launchDemo, settleDemo, recheckDemo, projectKey } from './m16-model.mjs';
 import { REVIEW_RUNS, confirmedTurn, defaultRunTab, initialPreviewRecord, orderedPlanRuns, runRecord, runResultSummary } from './m16-run-view.mjs';
+import { SchedulePromptEditor } from '../../../src/renderer/features/schedules/prompt-editor';
+import { ScheduleTimePicker } from '../../../src/renderer/features/schedules/time-picker';
 import './m16.css';
 
 const provider = agent => agent.providerBadge ?? (agent.provider ? { catalog: 'deepseek', name: 'DeepSeek' } : null);
@@ -100,7 +102,7 @@ function ScheduleFields({draft,setSchedule}){
       {s.type==='once'&&<Field label="日期"><input type="date" value={s.date} onChange={e=>setSchedule({date:e.target.value})}/></Field>}
       {s.type==='weekly'&&<div className="m16-field"><span>星期</span><div className="m16-days">{[1,2,3,4,5,6,0].map(n=><button type="button" key={n} aria-pressed={s.days.includes(n)} onClick={()=>setSchedule({days:s.days.includes(n)?s.days.filter(d=>d!==n):[...s.days,n]})}>{WEEKDAYS[n]}</button>)}</div></div>}
       {s.type==='monthly'&&<Field label="每月日期" note="选择 29–31 日时，没有该日的月份自动跳过。"><select value={s.monthDay} onChange={e=>setSchedule({monthDay:e.target.value})}><option value="last">每月最后一天</option>{Array.from({length:31},(_,i)=><option key={i+1} value={i+1}>{i+1} 日</option>)}</select></Field>}
-      <Field label="时间"><input type="time" value={s.time} onChange={e=>setSchedule({time:e.target.value})}/></Field>
+      <div className="m16-field"><span>时间</span><ScheduleTimePicker value={s.time} onChange={time=>setSchedule({time})} popupLayer={1510}/></div>
     </>}
     <Field label="时区" note={s.type==='once'?'保存后固定为具体时刻。':s.type==='interval'?'仅影响时间展示，间隔按实际经过时间计算。':'夏令时不存在的时刻跳过；重复时刻只运行第一次。'}><select value={custom?'custom':s.zone} onChange={e=>{const z=e.target.value;setSchedule(z==='custom'?{customZone:true,zone:s.zone||'UTC'}:{zone:z,customZone:false})}}>{zones.map(([id,name])=><option key={id} value={id}>{name}</option>)}<option value="custom">其他 IANA 时区</option></select></Field>
     {custom&&<Field label="IANA 时区"><input value={s.zone} onChange={e=>setSchedule({zone:e.target.value,customZone:true})} placeholder="Europe/London"/></Field>}
@@ -131,14 +133,14 @@ function Editor({state}){
   }
   function changeAgent(id){const a=agentById(id);if(!a)return;const m=a.models[0];set({agent:id,model:m.id,effort:m.defaultEffort??a.defaultEffort??'',permission:permissionsFor(id).some(p=>p.id===draft.permission)?draft.permission:'ask'})}
   function changeModel(id){const m=selectedAgent.models.find(m=>m.id===id);set({model:id,effort:m?.defaultEffort??selectedAgent.defaultEffort??''})}
-  useEffect(()=>{const handle=e=>{if(e.key==='Escape')close()};addEventListener('keydown',handle);return()=>removeEventListener('keydown',handle)},[]);
+  useEffect(()=>{const handle=e=>{if(e.key==='Escape'&&!e.defaultPrevented&&!e.isComposing)close()};addEventListener('keydown',handle);return()=>removeEventListener('keydown',handle)},[]);
   return <div className="m16-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)close()}}>
     <form className="m16-dialog" role="dialog" aria-modal="true" aria-label={state.editor.id?'编辑计划':'新建计划'} onSubmit={e=>{e.preventDefault();setSubmitted(true);if(!error){if((state.editor.id&&draft.permission!==priorTier)||(!state.editor.id&&draft.permission==='full'))setConfirmTier(true);else state.save(draft)}}}>
       <header className="m16-dialog-head"><div><h2>{state.editor.id?'编辑计划':'新建计划'}</h2><p>WillYou 运行期间，将按计划启动任务。此界面仅为合成演示。</p></div><button type="button" className="m16-icon-button" aria-label="关闭" onClick={close}><X size={20}/></button></header>
       <div className="m16-dialog-grid">
         <div className="m16-form-main">
           <Field label="计划名称"><input autoFocus value={draft.name} onChange={e=>set({name:e.target.value})} placeholder="例如：每日研发摘要" maxLength={100}/></Field>
-          <Field label="任务提示词" note="使用普通任务支持的 Skill、文件引用和工具，不另建任务执行体系。"><textarea value={draft.prompt} onChange={e=>set({prompt:e.target.value})} rows={6} placeholder="每次运行时，希望智能体做什么？"/></Field>
+          <div className="m16-field"><SchedulePromptEditor label="任务提示词" placeholder="每次运行时，希望智能体做什么？" value={draft.prompt} onChange={prompt=>set({prompt})}/><small>使用普通任务支持的 Skill、文件引用和工具，不另建任务执行体系。</small></div>
           <ScheduleFields draft={draft} setSchedule={setSchedule}/>
           <div className="m16-policy-inline"><Field label="错过执行后的宽限期" note="唤醒、重开时仅补最近一次；超过宽限则跳过。"><select value={draft.grace} onChange={e=>set({grace:Number(e.target.value)})}>{GRACE_OPTIONS.map(([n,label])=><option key={n} value={n}>{label}</option>)}</select></Field><div className="m16-detail-rule"><Clock3 size={14}/>前次或绑定任务尚未完成时跳过，不积压执行。</div></div>
         </div>

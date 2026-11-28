@@ -1,4 +1,7 @@
 import {z} from 'zod';
+import {scheduleGraceValues,type ScheduleGrace} from './schedule-grace.mjs';
+export {scheduleGraceOptions,defaultScheduleGrace,type ScheduleGrace} from './schedule-grace.mjs';
+export const scheduleGraceSchema=z.literal(scheduleGraceValues);
 const hhmm=z.string().regex(/^\d{2}:\d{2}$/);
 const calendar={zone:z.string().max(128).default(''),time:hhmm};
 export const scheduleSchema=z.discriminatedUnion('type',[
@@ -26,11 +29,11 @@ export const scheduleConfigSchema=z.strictObject({
   if(v.destination==='existing'&&!v.boundTask)ctx.addIssue({code:'custom',message:'请选择指定任务',path:['boundTask']});
 });
 export type ScheduleConfig=z.output<typeof scheduleConfigSchema>;
-export const scheduleSaveSchema=z.strictObject({id:z.string().optional(),revision:z.number().int().positive().optional(),schedule:scheduleSchema,config:scheduleConfigSchema,grace:z.union([z.literal(0),z.literal(10),z.literal(60),z.literal(720)]),enabled:z.boolean()});
+export const scheduleSaveSchema=z.strictObject({id:z.string().optional(),revision:z.number().int().positive().optional(),schedule:scheduleSchema,config:scheduleConfigSchema,grace:scheduleGraceSchema,enabled:z.boolean()});
 export type ScheduleSave=z.input<typeof scheduleSaveSchema>;
-export type SchedulePlan={id:string;revision:number;schedule:Schedule;config:ScheduleConfig;grace:number;enabled:boolean;archived:boolean;ended:boolean;nextDue:number|null;zone:string;boundTask:string|null;repair:string|null;createdAt:number;updatedAt:number};
+export type SchedulePlan={id:string;revision:number;schedule:Schedule;config:ScheduleConfig;grace:ScheduleGrace;enabled:boolean;archived:boolean;ended:boolean;nextDue:number|null;zone:string;boundTask:string|null;repair:string|null;createdAt:number;updatedAt:number};
 export type ScheduleRunState='claimed'|'preparing'|'dispatching'|'running'|'waiting'|'unknown'|'completed'|'failed'|'skipped'|'stopped';
-export type ScheduleRun={id:string;planId:string;revision:number;occurrenceKey:string;trigger:'manual'|'scheduled';due:number;claimedAt:number;missedFrom:number|null;status:ScheduleRunState;attempts:number;taskId:string|null;inputId:string;snapshot:{schedule:Schedule;config:ScheduleConfig;grace:number};turnId:string|null;reason:string|null;startedAt:number|null;finishedAt:number|null;workspaceId:string|null;actualConfig:ScheduleActualConfig|null};
+export type ScheduleRun={id:string;planId:string;revision:number;occurrenceKey:string;trigger:'manual'|'scheduled';due:number;claimedAt:number;missedFrom:number|null;status:ScheduleRunState;attempts:number;taskId:string|null;inputId:string;snapshot:{schedule:Schedule;config:ScheduleConfig;grace:ScheduleGrace};turnId:string|null;reason:string|null;startedAt:number|null;finishedAt:number|null;workspaceId:string|null;actualConfig:ScheduleActualConfig|null};
 export type ScheduleClaim={kind:'claimed'|'skipped'|'duplicate';run:ScheduleRun}|{kind:'busy'|'unavailable'|'stale'|'not_due'|'repair';reason?:string};
 
 export type ScheduleActualConfig={cwd:string;projectId:string|null;dirId:string|null;profileId:string;driverId:string;profileName?:string;providerName?:string;providerId?:string;model?:string;effort?:string;tier:string;delegation:boolean};
@@ -38,4 +41,3 @@ export type ScheduleActualConfig={cwd:string;projectId:string|null;dirId:string|
 /** New-plan defaults are shared with host validation and persisted unchanged. */
 export const newScheduleConfig=():ScheduleConfig=>({title:'',prompt:'',projectId:null,dirId:null,cwd:null,workspace:'directory',baseRef:null,destination:'new',boundTask:null,profileId:'',tier:'ask',delegation:false,notifyCompleted:false});
 export const newSchedule=():Schedule=>({type:'workdays',zone:'',time:'09:00'});
-export const defaultScheduleGrace=60 as const;

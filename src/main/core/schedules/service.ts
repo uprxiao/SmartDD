@@ -140,7 +140,7 @@ export class ScheduleService{
   reconfirm(id:string,revision:number,token:string){
     const {after,token:latest}=this.bindingPreview(id,revision);if(latest!==token)throw new Error('绑定配置已变化，请重新核对');
     const p=this.store.plan(id)!;if(!p.repair)throw new Error('计划没有需要确认的变化');
-    const result=this.store.save({id,revision,config:after,schedule:p.schedule,grace:p.grace as 0|10|60|720,enabled:p.enabled});
+    const result=this.store.save({id,revision,config:after,schedule:p.schedule,grace:p.grace,enabled:p.enabled});
     this.changed();this.tick();return result;
   }
   private assertBinding(config:ScheduleConfig,taskId:string){
