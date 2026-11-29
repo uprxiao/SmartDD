@@ -39,8 +39,9 @@ class AgentTasksStore {
     try { const list = await rpc.agentTasks.list(); runInAction(() => { this.tasks = list; }); }
     catch { /* 主进程未就绪时保留旧列表 */ }
   }
+  get ordinary(){return this.tasks.filter(task=>!task.scheduleOwned);}
   of(projectId: string|null) {
-    const rows = this.tasks.filter(t => t.projectId === projectId).sort((a, b) => (b.pinnedAt ?? '').localeCompare(a.pinnedAt ?? ''));
+    const rows = this.ordinary.filter(t => t.projectId === projectId).sort((a, b) => (b.pinnedAt ?? '').localeCompare(a.pinnedAt ?? ''));
     const ids = new Set(rows.map(t => t.taskId));
     return rows.filter(t => !t.parentTaskId || !ids.has(t.parentTaskId)).flatMap(t => [t, ...rows.filter(c => c.parentTaskId === t.taskId)]);
   }

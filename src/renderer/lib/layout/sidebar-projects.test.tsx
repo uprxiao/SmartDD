@@ -23,7 +23,7 @@ vi.mock('@renderer/lib/hooks/useProjects', () => ({
   useRefreshProjects: () => m.refresh,
 }));
 vi.mock('@renderer/lib/ipc', () => ({ rpc: { projects: { setArchived: m.setArchived, delete: m.remove, deletePreview:m.preview } }, events: { on: () => () => undefined } }));
-vi.mock('@renderer/core/agent-tasks-store', () => ({ agentTasksStore: { tasks: [], of: m.tasksFor, refresh: m.refresh } }));
+vi.mock('@renderer/core/agent-tasks-store', () => ({ agentTasksStore: { tasks: [], ordinary: [], of: m.tasksFor, refresh: m.refresh } }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 beforeEach(() => {

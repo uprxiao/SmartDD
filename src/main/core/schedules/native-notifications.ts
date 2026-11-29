@@ -3,7 +3,7 @@ import type {ScheduleNotice} from './service';
 
 export type ScheduleNotificationTarget={planId:string;runId?:string;taskId?:string;turnId?:string;requestId?:string};
 type Entry={key:string;native:Notification;shownAt?:number;clicking:boolean;detach:()=>void};
-const bodyFor=(status:string)=>status==='completed'?'定时任务已完成':status==='waiting'?'定时任务等待处理':status==='unknown'?'定时任务结果待核对':status==='repair'?'定时任务配置需修正':'定时任务执行失败';
+const bodyFor=(status:string)=>status==='completed'?'定时任务已完成':status==='partial'?'定时任务部分工具成功，仍有失败':status==='waiting'?'定时任务等待处理':status==='unknown'?'定时任务结果待核对':status==='repair'?'定时任务配置需修正':'定时任务执行失败';
 
 /** Own the native objects, not just the durable notice rows. Electron removes
  * newly constructed macOS notifications (and their native delegate) on GC.

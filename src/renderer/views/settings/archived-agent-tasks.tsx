@@ -25,10 +25,11 @@ export function ArchivedAgentTasks() {
   };
   if (list.isPending) return <p role="status">正在读取已归档任务</p>;
   if (list.isError) return <p role="alert">{rpcErrorMessage(list.error)} <Button variant="outline" size="sm" onClick={()=>void list.refetch()}>重试</Button></p>;
-  if (!list.data.length) return <div className="agent-archive-empty"><Archive size={24}/><p>还没有已归档任务</p></div>;
+  const ordinary=list.data.filter(task=>!task.scheduleOwned);
+  if (!ordinary.length) return <div className="agent-archive-empty"><Archive size={24}/><p>还没有已归档任务</p></div>;
 
   const grouped = new Map<string|null,ArchivedTask[]>();
-  for (const task of list.data) {
+  for (const task of ordinary) {
     const group = grouped.get(task.projectId) ?? [];
     group.push(task);
     grouped.set(task.projectId,group);

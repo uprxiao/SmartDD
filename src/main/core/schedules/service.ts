@@ -9,11 +9,16 @@ import {effectiveZone,assessDeadline} from '@shared/schedule-engine.mjs';
 import {realpathSync,statSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {occurrenceStopReason} from './stop-reason';
+import {buildScheduleToolReport,unresolvedTool} from './run-evidence';
+import {readNativeCommandReceipts} from '../agent/drivers/antigravity-receipts';
+import {join} from 'node:path';
+import {setTimeout as delay} from 'node:timers/promises';
+import {retryScheduledGitPull,SCHEDULE_GIT_RETRY_LIMIT,SCHEDULE_GIT_RETRY_DELAY_MS,type GitRecoveryExecutor} from './git-recovery';
 export type ScheduleNotice={key:string;planId:string;runId:string|null;taskId:string|null;turnId:string|null;requestId:string|null;status:string;title:string;createdAt:number;deliveredAt:number|null};
 export class ScheduleService{
   readonly store:ScheduleStore;readonly workspaces:ScheduleWorkspaces;
-  private active=false;private frozen=false;private timer?:ReturnType<typeof setTimeout>;private zone='';private pending=new Map<string,Promise<void>>();private unobserve?:()=>void;private reconcileQueued=false;private readonly cleaningPlans=new Set<string>();
-  constructor(private readonly options:{agent:AgentWorkspace;home:string;userData:string;profile:(id:string)=>{available:boolean;compatibility:string;kind?:string;providerBacked?:boolean;models?:string[];modelOptions?:AgentModelOption[]};changed:()=>void;notify?:(notice:ScheduleNotice,shown:()=>void)=>void}){
+  private active=false;private frozen=false;private timer?:ReturnType<typeof setTimeout>;private zone='';private pending=new Map<string,Promise<void>>();private unobserve?:()=>void;private reconcileQueued=false;private readonly cleaningPlans=new Set<string>();private readonly recovering=new Map<string,{controller:AbortController;work:Promise<void>}>();private readonly recoverySuppressed=new Set<string>();
+  constructor(private readonly options:{agent:AgentWorkspace;home:string;userData:string;profile:(id:string)=>{available:boolean;compatibility:string;kind?:string;providerBacked?:boolean;models?:string[];modelOptions?:AgentModelOption[]};changed:()=>void;retryGit?:GitRecoveryExecutor;retryDelayMs?:number;notify?:(notice:ScheduleNotice,shown:()=>void)=>void}){
     this.store=new ScheduleStore(options.agent.store.sqlite);this.workspaces=new ScheduleWorkspaces(this.store.db,options.home,options.userData);
   }
   private get agent(){return this.options.agent;}
@@ -100,7 +105,7 @@ export class ScheduleService{
   }this.reconcile();this.auditConfigurations();this.tick('resume');}
   pauseClaims(){this.frozen=true;clearTimeout(this.timer);this.timer=undefined;}
   resumeClaims(){if(!this.active)return;this.frozen=false;for(const run of this.store.active())if(run.status==='claimed')this.dispatch(run);this.tick('resume');}
-  async stop(){this.active=false;this.pauseClaims();this.unobserve?.();await Promise.allSettled(this.pending.values());}
+  async stop(){this.active=false;this.pauseClaims();this.unobserve?.();for(const recovery of this.recovering.values())recovery.controller.abort();await Promise.allSettled([...this.pending.values(),...[...this.recovering.values()].map(r=>r.work)]);}
   tick(reason='tick'){
     clearTimeout(this.timer);this.timer=undefined;if(!this.active||this.frozen)return;
     try{const now=Date.now(),zone=effectiveZone();if(zone!==this.zone){this.store.reconcileZones(now);this.zone=zone;}
@@ -133,7 +138,7 @@ export class ScheduleService{
     const {task,selection,profile,delegation}=this.binding(plan.boundTask);
     if(task.project_id!==plan.config.projectId||!['ask','auto','full'].includes(selection.tier))throw new Error('绑定项目或权限失效，请重新选择任务');
     const before=plan.config;
-    const after:ScheduleConfig={...before,dirId:task.dir_id,cwd:task.cwd,profileId:selection.profileId,model:selection.model,effort:selection.effort,tier:selection.tier as ScheduleConfig['tier'],compatibility:profile.compatibility,delegation};
+    const after:ScheduleConfig={...before,dirId:task.dir_id,cwd:task.cwd,profileId:selection.profileId,model:selection.model,effort:selection.effort,tier:selection.tier as ScheduleConfig['tier'],retrySafeGit:selection.tier==='full'&&before.retrySafeGit===true,compatibility:profile.compatibility,delegation};
     const token=createHash('sha256').update(JSON.stringify([plan.id,plan.revision,plan.boundTask,task.selection_revision,after])).digest('hex');
     return {before,after,token};
   }
@@ -174,7 +179,7 @@ export class ScheduleService{
     if(c.projectId&&!this.store.db.prepare('SELECT 1 FROM projects WHERE id=? AND archived_at IS NULL').get(c.projectId)){
       this.repair(p.id,'原项目已失效或归档');this.notify(this.store.finish(run.id,'failed',Date.now(),'project_unavailable'));return;
     }
-    if(!prior){this.agent.tasks.create({clientTaskId:run.taskId,projectId:c.projectId,dirId:c.dirId,cwd,title:c.title,profileId:c.profileId,tier:c.tier,model:c.model,effort:c.effort});this.agent.delegations.setMode(run.taskId,c.delegation);}
+    if(!prior){this.agent.tasks.create({clientTaskId:run.taskId,projectId:c.projectId,dirId:c.dirId,cwd,title:c.title,profileId:c.profileId,tier:c.tier,model:c.model,effort:c.effort},{planId:run.planId,occurrenceId:run.id});this.agent.delegations.setMode(run.taskId,c.delegation);}
     const t=this.agent.store.task(run.taskId)!;
     if((JSON.parse(t.selection_json) as AgentSelection).tier!==c.tier){this.repair(p.id,'当前执行器不支持已选择的权限档位');this.notify(this.store.finish(run.id,'failed',Date.now(),'tier_changed'));return;}
     let confirmed:ReturnType<ScheduleService['options']['profile']>;try{confirmed=this.options.profile(c.profileId);}catch{this.repair(p.id,'智能体或供应商已不可用');this.notify(this.store.finish(run.id,'failed',Date.now(),'profile_unavailable'));return;}if(!confirmed.available||confirmed.compatibility!==c.compatibility){this.repair(p.id,'智能体配置变化，需要重新确认');this.notify(this.store.finish(run.id,'failed',Date.now(),'profile_changed'));return;}
@@ -182,14 +187,33 @@ export class ScheduleService{
   }
   private queueReconcile(){if(!this.active||this.reconcileQueued)return;this.reconcileQueued=true;queueMicrotask(()=>{this.reconcileQueued=false;if(this.active)this.reconcile();});}
   private ownedTurns(runId:string){return this.store.db.prepare(`SELECT t.turn_id,t.task_id,t.status,t.run_id,t.accepted_at FROM scheduled_turn_origins o JOIN agent_turns t ON t.turn_id=o.turn_id WHERE o.occurrence_id=? ORDER BY t.accepted_at,t.rowid`).all(runId) as {turn_id:string;task_id:string;status:string;run_id:string|null;accepted_at:string}[];}
+  private toolReport(run:ScheduleRun,readHistoricalReceipts=false){
+    const {items,hasMore}=this.agent.store.scheduledToolItems(run.id);
+    if(readHistoricalReceipts){
+      for(const item of items){if(!unresolvedTool(item)||!item.runId||!item.turnId)continue;
+        const id=item.nativeKey.split(':tool:').at(-1);if(!id||!/^call_[a-zA-Z0-9_-]+$/.test(id))continue;
+        const retained=this.store.db.prepare('SELECT binding_id FROM agent_retained_run_identity WHERE run_id=?').get(item.runId) as {binding_id:string}|undefined;
+        const bindingId=this.agent.store.run(item.runId)?.binding_id??retained?.binding_id,binding=bindingId&&this.agent.store.binding(bindingId);
+        if(!binding||binding.driver_id!=='antigravity-acp'||binding.task_id!==item.taskId||!binding.native_id)continue;
+        const result=readNativeCommandReceipts(join(binding.state_root,'.gemini'),binding.native_id,-1,new Set([id]))[0];
+        if(result&&result.completedAt+999>=(run.startedAt??run.claimedAt)){item.terminal=result.exitCode===0?'completed':'failed';item.payload={...item.payload,status:item.terminal,output:{exit_code:result.exitCode,output:result.output,source:'native_receipt'}};}
+      }
+    }
+    return{report:buildScheduleToolReport(items,hasMore),unresolved:hasMore||items.some(unresolvedTool),items};
+  }
+  private legacyUnverified(runId:string){return !!this.store.db.prepare(`SELECT 1 FROM agent_items i JOIN scheduled_turn_origins o ON o.turn_id=i.turn_id AND o.task_id=i.task_id
+    WHERE o.occurrence_id=? AND i.type IN ('tool_call','command_execution','dynamic_tool') AND (i.terminal_state IS NULL OR i.terminal_state='unconfirmed')
+    AND json_extract(i.payload_ref,'$.input.IsDaemon') IS NOT 1 AND json_extract(i.payload_ref,'$.daemon') IS NOT 1 LIMIT 1`).get(runId);}
+  private effectiveStatus(id:string,status:string){return status==='completed'&&this.legacyUnverified(id)?'unknown':status;}
   /** A history/list summary must be taken from the same final parent turn as
    * the result screen. Never use the latest message from a reused task. Keep
    * the query projection small; list refreshes do not load full timelines. */
   private summary(runId:string,status:string,reason:string|null){
+    if(status==='unknown'&&this.legacyUnverified(runId))return reason??'历史运行存在未核对的工具回执';
     if(status!=='completed')return reason;
     const row=this.store.db.prepare(`SELECT substr(json_extract(i.payload_ref,'$.text'),1,240) AS text
       FROM schedule_occurrences r JOIN agent_items i ON i.task_id=r.task_id
-      WHERE r.id=? AND i.type='assistant_message' AND i.terminal_state='completed' AND i.turn_id=(
+      WHERE r.id=? AND i.type='assistant_message' AND i.terminal_state='completed' AND json_extract(i.payload_ref,'$.phase') IS NOT 'commentary' AND i.turn_id=(
         SELECT t.turn_id FROM scheduled_turn_origins o JOIN agent_turns t ON t.turn_id=o.turn_id
         WHERE o.occurrence_id=r.id AND t.task_id=r.task_id ORDER BY t.accepted_at DESC,t.rowid DESC LIMIT 1)
       ORDER BY i.ordinal DESC LIMIT 1`).get(runId) as {text:string|null}|undefined;
@@ -199,11 +223,45 @@ export class ScheduleService{
     const latest=this.store.db.prepare(`SELECT p.id AS planId,r.id,r.status,r.reason,r.claimed_at AS claimedAt
       FROM schedule_plans p JOIN schedule_occurrences r ON r.id=(SELECT id FROM schedule_occurrences WHERE plan_id=p.id ORDER BY claimed_at DESC,rowid DESC LIMIT 1)
       ${includeArchived?'':'WHERE p.archived=0'}`).all() as {planId:string;id:string;status:string;reason:string|null;claimedAt:number}[];
-    const byPlan=new Map(latest.map(r=>[r.planId,{id:r.id,status:r.status,claimedAt:r.claimedAt,summary:this.summary(r.id,r.status,r.reason)}]));
+    const byPlan=new Map(latest.map(r=>{const status=this.effectiveStatus(r.id,r.status);return [r.planId,{id:r.id,status,claimedAt:r.claimedAt,summary:this.summary(r.id,status,r.reason)}] as const;}));
     return this.store.list(includeArchived).map(p=>({...p,recent:byPlan.get(p.id)??null}));
   }
-  history(planId:string){return this.store.history(planId).map(run=>({...run,summary:this.summary(run.id,run.status,run.reason)}));}
+  history(planId:string){return this.store.history(planId).map(run=>{const status=this.effectiveStatus(run.id,run.status) as ScheduleRun['status'];return {...run,status,summary:this.summary(run.id,status,run.reason)};});}
+  private startGitRecovery(run:ScheduleRun,evidence:ReturnType<ScheduleService['toolReport']>){
+    if(!this.active||this.frozen||this.recoverySuppressed.has(run.id)||!run.snapshot.config.retrySafeGit||run.snapshot.config.tier!=='full'||run.actualConfig?.tier!=='full'||!run.actualConfig?.cwd||!run.turnId||!run.taskId)return false;
+    const plan=this.store.plan(run.planId);if(!plan||plan.archived||plan.revision!==run.revision||run.trigger==='scheduled'&&!plan.enabled)return false;
+    // Retry only commands from the root task with a known transient non-zero result.
+    const safeDirectory=(cwd:string|null)=>{try{return !cwd||realpathSync(cwd)===realpathSync(run.actualConfig!.cwd);}catch{return false;}};
+    const eligible=evidence.report.entries.filter(row=>row.taskId===run.taskId&&row.recoveryEligible&&safeDirectory(row.workingDirectory)&&evidence.items.filter(item=>item.taskId===row.taskId&&item.payload?.hostRecovery===true&&item.payload?.recoveryOf===row.itemId).length<SCHEDULE_GIT_RETRY_LIMIT);
+    if(!eligible.length)return false;
+    try{this.assertBinding(run.snapshot.config,run.taskId);}catch{return false;}
+    const release=this.agent.tasks.holdScheduledRecovery(run.taskId);if(!release)return false;
+    const controller=new AbortController(),signal=controller.signal;
+    const work=Promise.resolve().then(async()=>{
+      for(const row of eligible){
+        let retryCount=evidence.items.filter(item=>item.taskId===row.taskId&&item.payload?.hostRecovery===true&&item.payload?.recoveryOf===row.itemId).length;
+        while(retryCount<SCHEDULE_GIT_RETRY_LIMIT&&!signal.aborted){
+          try{await delay(this.options.retryDelayMs??SCHEDULE_GIT_RETRY_DELAY_MS,undefined,{signal});}catch{break;}
+          const current=this.store.run(run.id),currentPlan=this.store.plan(run.planId);
+          if(!current||current.reason==='user_stop_requested'||!currentPlan||currentPlan.archived||currentPlan.revision!==run.revision||run.trigger==='scheduled'&&!currentPlan.enabled)break;
+          // Recheck configuration and task ownership immediately before writing.
+          try{this.assertBinding(run.snapshot.config,run.taskId!);}catch{break;}
+          retryCount++;
+          const nativeKey=`schedule-recovery:${run.id}:${row.itemId}:${retryCount}`,payload={name:row.label,input:{CommandLine:row.label},hostRecovery:true,recoveryOf:row.itemId,attempt:retryCount,status:'in_progress'};
+          const item={taskId:run.taskId!,turnId:run.turnId!,runId:null,nativeKey,type:'tool_call'};
+          this.agent.store.upsertItem({...item,payload,terminalState:null});
+          let result:Awaited<ReturnType<GitRecoveryExecutor>>;
+          try{result=await (this.options.retryGit??retryScheduledGitPull)(run.actualConfig!.cwd,row.label,signal);}catch{result={exitCode:null,output:'重试回执未知',uncertain:true};}
+          const terminal=result.uncertain?'unconfirmed':result.exitCode===0?'completed':'failed';
+          this.agent.store.upsertItem({...item,payload:{...payload,status:terminal,output:{output:result.output,exit_code:result.exitCode}},terminalState:terminal});
+          if(terminal==='completed'||terminal==='unconfirmed'||result.skipped||!(/\b(?:curl (?:18|28|56)|early EOF|connection reset by peer|connection timed out|HTTP (?:502|503|504))\b/i.test(result.output)))break;
+        }
+      }
+    }).catch(()=>{this.recoverySuppressed.add(run.id);}).finally(()=>{this.recoverySuppressed.add(run.id);this.recovering.delete(run.id);this.queueReconcile();release();});
+    this.recovering.set(run.id,{controller,work});return true;
+  }
   reconcile(){for(const run of this.store.active()){
+    if(this.recovering.has(run.id))continue;
     if(!run.turnId||!run.taskId)continue;const root=this.agent.store.turn(run.turnId);
     if(!root||root.task_id!==run.taskId||root.client_input_id!==run.inputId){if(run.status!=='unknown'){this.store.setRunningState(run.id,'unknown','原任务回合无法核对');this.notify(this.store.run(run.id)!);}continue;}
     const owned=this.ownedTurns(run.id),turnIds=new Set(owned.map(t=>t.turn_id));
@@ -222,15 +280,27 @@ export class ScheduleService{
       JOIN agent_requests r ON r.task_id=o.task_id AND json_extract(r.origin_json,'$.turnId')=o.turn_id
       JOIN agent_events e ON e.task_id=r.task_id AND e.event_type='request.retired' AND json_extract(e.payload,'$.requestId')=r.request_id
       WHERE o.occurrence_id=? AND r.status='retired' AND json_extract(e.payload,'$.reason')=? LIMIT 1`).get(run.id,occurrenceStopReason(run.id));
-    const stopped=run.reason==='user_stop_requested'&&(retiredOwnedRequest||owned.some(t=>t.status==='interrupted'||t.status==='canceled'));
-    const state=stopped?'stopped':finalParent.status==='completed'?'completed':finalParent.status==='canceled'||finalParent.status==='interrupted'?'stopped':'failed';this.store.finish(run.id,state,Date.now(),state==='failed'?'原回合失败':state==='stopped'?'本次运行已停止':null);this.notify(this.store.run(run.id)!);
+    const stopped=run.reason==='user_stop_requested'&&(retiredOwnedRequest||owned.some(t=>t.status==='interrupted'||t.status==='canceled')||!owned.some(t=>['accepted','dispatching','started'].includes(t.status)));
+    const evidence=this.toolReport(run);
+    if(!stopped&&evidence.unresolved){if(run.status!=='unknown'){this.store.setRunningState(run.id,'unknown','所属工具未取得完整回执');this.notify(this.store.run(run.id)!);}continue;}
+    if(!stopped&&this.startGitRecovery(run,evidence))continue;
+    const reply=this.agent.store.scheduledFinalReply(finalParent.task_id,finalParent.turn_id);
+    // Do not turn an earlier failed/recovered operation into a verdict on the whole goal.
+    // A final parent reply is necessary to call a tool-using run completed.
+    const missingReport=evidence.report.total>0&&!reply;
+    const mixed=evidence.report.succeeded>0&&evidence.report.failed>0;
+    const state=stopped||finalParent.status==='canceled'||finalParent.status==='interrupted'?'stopped':mixed?'partial':finalParent.status==='completed'&&!missingReport&&!evidence.report.failed?'completed':'failed';
+    const receiptReason=evidence.report.failed?`工具回执：${evidence.report.succeeded} 成功，${evidence.report.failed} 失败${missingReport?'；未收到最终汇报':''}`:null;
+    const reason=state==='partial'?receiptReason:state==='failed'?(this.agent.store.turn(finalParent.turn_id) as {error_code?:string}|undefined)?.error_code??receiptReason??(missingReport?'工具已返回，但没有最终汇报':'原回合失败'):state==='stopped'?'本次运行已停止':null;
+    this.store.finish(run.id,state,Date.now(),reason);this.recoverySuppressed.delete(run.id);this.notify(this.store.run(run.id)!);
   }this.changed();}
   private notify(run:ScheduleRun){
-    if(run.status==='completed'&&!run.snapshot.config.notifyCompleted||!['completed','failed','unknown'].includes(run.status))return;
+    if(run.status==='completed'&&!run.snapshot.config.notifyCompleted||!['completed','partial','failed','unknown'].includes(run.status))return;
     this.notice({key:run.id+':'+run.status,planId:run.planId,runId:run.id,taskId:run.taskId,turnId:run.turnId,requestId:null,status:run.status});
   }
   async stopRun(id:string){
     const r=this.store.run(id);if(!r||!r.taskId||!r.turnId||!['running','waiting'].includes(r.status))throw new Error('运行已结束或未受理');
+    const recovery=this.recovering.get(id);if(recovery){if(!this.store.requestStop(id))throw new Error('运行已结束或未受理');recovery.controller.abort();await recovery.work;this.reconcile();return;}
     const owned=this.ownedTurns(id),turnIds=new Set(owned.map(t=>t.turn_id));
     const active=owned.filter(t=>['accepted','dispatching','started'].includes(t.status));
     const unexecuted=[...new Set(owned.map(t=>t.task_id))].flatMap(taskId=>this.agent.store.pendingRequests(taskId))
@@ -246,11 +316,31 @@ export class ScheduleService{
     }
     this.reconcile();
   }
+  reconcileRun(id:string){
+    const run=this.store.run(id);if(run?.status==='unknown'&&run.turnId&&run.taskId&&!this.recovering.has(id)){
+      const owned=this.ownedTurns(id);
+      if(!owned.some(t=>['accepted','dispatching','started'].includes(t.status))&&!this.agent.tasks.taskBlockers(run.taskId).length){
+        const evidence=this.toolReport(run,true);
+        if(!evidence.unresolved&&evidence.report.total>0){
+          const recovered=evidence.items.filter(i=>i.payload?.output?.source==='native_receipt');
+          if(recovered.length){
+            for(const i of recovered)this.agent.store.upsertItem({taskId:i.taskId,turnId:i.turnId,runId:i.runId,nativeKey:i.nativeKey,type:i.type,payload:i.payload,terminalState:i.terminal});
+            this.store.finish(run.id,evidence.report.succeeded&&evidence.report.failed?'partial':'failed',Date.now(),'已核对原工具回执，原运行没有确认的最终汇报');this.notify(this.store.run(run.id)!);
+          }
+        }
+      }
+    }
+    this.reconcile();return this.detail(id);
+  }
   detail(id:string){
-    const run=this.store.run(id);if(!run)throw new Error('运行不存在');
+    const stored=this.store.run(id);if(!stored)throw new Error('运行不存在');
+    const historicalUnverified=stored.status==='completed'&&this.legacyUnverified(id);
+    const run:ScheduleRun=historicalUnverified?{...stored,status:'unknown',reason:'历史运行过早结束，最终汇报未经确认'}:stored;
     const turns=this.ownedTurns(id),{items,hasMore}=this.agent.store.scheduledItems(id);
+    const evidence=this.toolReport(run,historicalUnverified);
+    if(historicalUnverified){for(const item of items){const matched=evidence.items.find(x=>x.itemId===item.itemId);if(matched){item.terminal=matched.terminal;item.payload=matched.payload;}}}
     const finalParent=turns.filter(t=>t.task_id===run.taskId).at(-1);
-    const result=run.status==='completed'&&finalParent?this.agent.store.scheduledFinalReply(finalParent.task_id,finalParent.turn_id):null;
+    const result=(run.status==='completed'||run.status==='partial'||run.status==='failed'&&finalParent?.status==='completed')&&finalParent?this.agent.store.scheduledFinalReply(finalParent.task_id,finalParent.turn_id):null;
     const task=run.taskId?this.agent.store.task(run.taskId):undefined;
     const target=task&&run.turnId&&this.agent.store.turn(run.turnId)?{taskId:task.id,turnId:run.turnId,archived:!!task.archived_at}:null;
     const requests=turns.flatMap(t=>this.agent.store.pendingRequests(t.task_id).filter(r=>['pending','approved_pending_bind'].includes(r.status)&&r.origin?.turnId===t.turn_id).map(r=>({taskId:t.task_id,turnId:t.turn_id,requestId:r.requestId,kind:r.kind})));
@@ -260,6 +350,6 @@ export class ScheduleService{
       WHERE o.occurrence_id=? ORDER BY c.rowid`).all(id) as {taskId:string;turnId:string;status:string;reason:string|null;files:string;archived:string|null}[]).map(row=>{
       const files=JSON.parse(row.files) as {path:string}[];return {taskId:row.taskId,turnId:row.turnId,status:row.status,reason:row.reason,archived:!!row.archived,total:files.length,files:files.slice(0,8).map(f=>f.path)};
     });
-    return{run,items,hasMore,result,requests,target,workspace,changes,missingTarget:!!run.turnId&&!target};
+    return{run,items,hasMore,result,report:evidence.report,historicalUnverified,requests,target,workspace,changes,missingTarget:!!run.turnId&&!target};
   }
 }

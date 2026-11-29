@@ -159,8 +159,9 @@ function Editor({state}){
             <div className="m16-form-pair"><Field label="模型"><select value={draft.model} disabled={bound} onChange={e=>changeModel(e.target.value)}>{selectedAgent.models.map(m=><option value={m.id} key={m.id}>{m.name}</option>)}</select></Field><Field label="推理强度"><select value={draft.effort} disabled={bound||!efforts.length} onChange={e=>set({effort:e.target.value})}>{(!efforts.includes(draft.effort)||!efforts.length)&&<option value={draft.effort}>由执行器／供应商决定</option>}{efforts.map(e=><option key={e}>{e}</option>)}</select></Field></div>
           </section>
           <section className="m16-form-section m16-policy"><h3><ShieldCheck size={17}/>执行与通知</h3>
-            <Field label="权限" note="沿用普通任务及插件最高允许档位；邮件发送始终需本人批准。"><select disabled={bound} value={draft.permission} onChange={e=>set({permission:e.target.value})}>{permissionsFor(draft.agent).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>
+            <Field label="权限" note="沿用普通任务及插件最高允许档位；邮件发送始终需本人批准。"><select disabled={bound} value={draft.permission} onChange={e=>set({permission:e.target.value,...(e.target.value!=='full'?{retrySafeGit:false}:{})})}>{permissionsFor(draft.agent).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>
             <label className="m16-checkbox"><input disabled={bound} type="checkbox" checked={draft.delegation} onChange={e=>set({delegation:e.target.checked})}/>启用多 Agent 委派</label>
+            <label className="m16-checkbox"><input type="checkbox" disabled={draft.permission!=='full'} checked={!!draft.retrySafeGit} onChange={e=>set({retrySafeGit:e.target.checked})}/>Git 网络失败自动重试（完全访问，最多 2 次）</label>
             <label className="m16-checkbox"><input type="checkbox" checked={draft.successNotify} onChange={e=>set({successNotify:e.target.checked})}/>完成时也通知我</label>
             <small className="m16-form-note">失败、待处理和配置异常默认通知；开始、正常跳过不通知。</small>
             <label className="m16-checkbox"><input type="checkbox" checked={draft.enabled} onChange={e=>set({enabled:e.target.checked})}/>保存后启用</label>
@@ -211,6 +212,7 @@ function RunOutput({run}){
     claimed:['等待派发','任务尚未开始，暂时没有执行结果。'],
     running:['任务正在执行','完成后可在这里查看最终结果。'],
     waiting:['等待你处理','完成本人操作后，智能体将继续本次任务。'],
+    partial:['部分工具操作成功',run.reason||'部分工具已失败，不能认定整个目标完成。'],
     failed:['本次运行失败',run.reason||'执行失败，暂无最终结果。'],
     skipped:['本次未执行',run.reason||'本次计划未派发任务。'],
     stopped:['本次运行已停止',run.reason||'不会继续执行本次任务。'],
@@ -220,6 +222,7 @@ function RunOutput({run}){
   return <section className="m16-run-output" aria-label="本次运行结果">
     {!final&&<div className={'m16-output-state '+status}><div className="m16-output-state-icon">{status==='failed'?<AlertCircle size={21}/>:<Hourglass size={21}/>}</div><div><b>{(messages[status]??[])[0]}</b><p>{(messages[status]??[])[1]}</p></div></div>}
     {result?.markdown?.length>0&&<><div className="m16-output-title"><h2>{final?'最终回复':'执行期间输出'}</h2><span>{final?'本次回合 · 最终结果':'部分内容 · 非最终结论'}</span></div><div className="m16-output-message"><M14RecordedOutput lines={result.markdown}/></div></>}
+    {run.status==='partial'&&<div className="m16-output-state"><div><b>执行回执汇总</b><p>{run.reason??'部分成功、部分失败；请核对实际回执。'}</p></div></div>}
     {result?.artifacts?.length>0&&<div className="m16-run-artifacts"><h3>生成的文件 <span>{result.artifacts.length}</span></h3>{result.artifacts.map(artifact=><RecordedArtifact artifact={artifact} key={artifact.path}/>)}</div>}
   </section>;
 }

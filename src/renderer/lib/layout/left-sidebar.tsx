@@ -7,7 +7,7 @@ import { SidebarProjects } from '@renderer/lib/layout/sidebar-projects';
 
 export const LeftSidebar = observer(function LeftSidebar() {
   const { t } = useTranslation();
-  const running = agentTasksStore.tasks.filter(task=>task.status==='working').length;
+  const running = agentTasksStore.ordinary.filter(task=>task.status==='working').length;
   return <aside className="sidebar reference-sidebar">
     <div className="reference-sidebar-head">
       <button className="workspace-picker" onClick={() => navigation.openSettings('about')}>WillYou <ChevronDown size={14} /></button>

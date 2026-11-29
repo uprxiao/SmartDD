@@ -13,7 +13,7 @@ export const SCHEDULE_TYPES = [
 export const GRACE_OPTIONS = scheduleGraceOptions;
 export const DESTINATIONS = [['new','每次新建任务'],['reuse','持续复用同一任务'],['existing','继续指定任务']];
 export const WORKSPACES = [['existing','使用现有目录'],['dedicated','计划专属 Worktree'],['per_run','每次新建 Worktree']];
-export const RUN_STATUS = {claimed:'待派发',running:'工作中',waiting:'等待处理',completed:'已完成',failed:'失败',skipped:'已跳过',stopped:'已停止',unknown:'结果待核对'};
+export const RUN_STATUS = {claimed:'待派发',running:'工作中',waiting:'等待处理',completed:'已完成',partial:'部分成功',failed:'失败',skipped:'已跳过',stopped:'已停止',unknown:'结果待核对'};
 export const ACTIVE_RUNS = new Set(['claimed','running','waiting','unknown']);
 export const usableAgents = AGENTS.filter(a=>a.tool&&!a.placeholder&&a.status?.kind!=='unavailable');
 export const agentById = id => usableAgents.find(a=>a.id===id);
@@ -61,7 +61,7 @@ export function defaultDraft(projects, now=Date.now()){
   const day=`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
   return {name:'',prompt:'',projectId:p?.id??'',dirId:d?.id??'',standaloneMode:'managed',localPath:'',
     workspace:'existing',branch:'main',destination:'new',taskId:'',boundTask:null,
-    agent:'cx-sub',model:'gpt-6.2-sol',effort:'中等',permission:'ask',delegation:false,successNotify:false,
+    agent:'cx-sub',model:'gpt-6.2-sol',effort:'中等',permission:'ask',delegation:false,successNotify:false,retrySafeGit:false,
     schedule:{type:'workdays',time:'09:00',days:[1],minutes:60,date:day,zone:'',monthDay:'last',cron:'0 9 * * 1-5'},
     grace:defaultScheduleGrace,enabled:true,ended:false,needsRepair:null};
 }
@@ -118,6 +118,7 @@ export function validateDraft(d,projects,tasks,now=Date.now()){
   const agent=agentById(d.agent), model=agent?.models?.find(m=>m.id===d.model);
   if(!agent||!model)return '智能体或模型不可用，请修正';
   if(!permissionsFor(d.agent).some(p=>p.id===d.permission))return '请选择该执行器支持的权限';
+  if(d.retrySafeGit&&d.permission!=='full')return 'Git 自动重试需要明确选择完全访问';
   const efforts=model.efforts??agent.efforts??[];
   if(efforts.length&&!efforts.includes(d.effort))return '请选择模型支持的推理强度';
   if(!GRACE_OPTIONS.some(([x])=>x===d.grace))return '请选择有效宽限期';

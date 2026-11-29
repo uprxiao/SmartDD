@@ -3,7 +3,7 @@ import {randomUUID} from 'node:crypto';
 import {scheduleConfigSchema,scheduleSchema,scheduleSaveSchema,type Schedule,type SchedulePlan,type ScheduleRun,type ScheduleClaim,type ScheduleSave,type ScheduleRunState,type ScheduleActualConfig} from '@shared/schedule';
 import {effectiveZone,nextOccurrence,lastOccurrence,occurrenceIdentity,resolveOnce,assessDeadline,validateSchedule} from '@shared/schedule-engine.mjs';
 const ACTIVE="'claimed','preparing','dispatching','running','waiting','unknown'";
-const terminal=new Set<ScheduleRunState>(['completed','failed','skipped','stopped']);
+const terminal=new Set<ScheduleRunState>(['completed','partial','failed','skipped','stopped']);
 const planColumns='id,revision,schedule,config,grace,enabled,archived,ended,next_due AS nextDue,zone,bound_task AS boundTask,repair,created_at AS createdAt,updated_at AS updatedAt';
 const runColumns='id,plan_id AS planId,revision,occurrence_key AS occurrenceKey,trigger,due,claimed_at AS claimedAt,missed_from AS missedFrom,status,attempts,task_id AS taskId,input_id AS inputId,snapshot,turn_id AS turnId,reason,started_at AS startedAt,finished_at AS finishedAt,workspace_id AS workspaceId,actual_config AS actualConfig';
 type PlanRow=Omit<SchedulePlan,'schedule'|'config'|'enabled'|'archived'|'ended'>&{schedule:string;config:string;enabled:number;archived:number;ended:number};
@@ -101,6 +101,6 @@ export class ScheduleStore{
   requestStop(id:string):boolean{return !!this.db.prepare("UPDATE schedule_occurrences SET reason='user_stop_requested' WHERE id=? AND status IN ('running','waiting')").run(id).changes;}
   setRunningState(id:string,status:'running'|'waiting'|'unknown',reason:string|null=null):void{this.db.prepare(`UPDATE schedule_occurrences SET status=?,reason=CASE WHEN reason='user_stop_requested' THEN reason ELSE ? END WHERE id=? AND status IN (${ACTIVE})`).run(status,reason,id);}
   retryUnaccepted(id:string):boolean{return !!this.db.prepare("UPDATE schedule_occurrences SET status='claimed',reason='retry_before_submit' WHERE id=? AND turn_id IS NULL AND status='dispatching' AND attempts=1").run(id).changes;}
-  finish(id:string,status:'completed'|'failed'|'skipped'|'stopped',now:number,reason:string|null=null):ScheduleRun{return this.tx(()=>{const r=this.run(id);if(!r)throw new Error('运行不存在');if(terminal.has(r.status))return r;this.db.prepare('UPDATE schedule_occurrences SET status=?,finished_at=?,reason=? WHERE id=?').run(status,now,reason,id);const result=this.run(id)!;this.finishOnce(result);return result;});}
+  finish(id:string,status:'completed'|'partial'|'failed'|'skipped'|'stopped',now:number,reason:string|null=null):ScheduleRun{return this.tx(()=>{const r=this.run(id);if(!r)throw new Error('运行不存在');if(terminal.has(r.status))return r;this.db.prepare('UPDATE schedule_occurrences SET status=?,finished_at=?,reason=? WHERE id=?').run(status,now,reason,id);const result=this.run(id)!;this.finishOnce(result);return result;});}
   private finishOnce(run:ScheduleRun){const p=this.plan(run.planId);if(p&&run.trigger==='scheduled'&&p.schedule.type==='once'&&resolveOnce(p.schedule)===run.due&&terminal.has(run.status))this.db.prepare('UPDATE schedule_plans SET ended=1,enabled=0,next_due=NULL WHERE id=?').run(p.id);}
 }

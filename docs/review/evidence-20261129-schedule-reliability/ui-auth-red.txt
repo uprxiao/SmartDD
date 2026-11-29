@@ -1,0 +1,385 @@
+
+> smartdd@0.1.7 test /Users/liubu/hx/4.uprxiao/SmartDD-bugfix
+> node scripts/run-tests.mjs --config /private/tmp/willyou-schedule-reliability-tests/ui-auth/vitest.config.ts --reporter=dot
+
+[1129/101102.027963:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /private/tmp/willyou-schedule-reliability-tests/ui-auth
+
+[1129/101102.159829:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+xx[1129/101102.528401:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+x[1129/101102.645667:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+xx[1129/101104.391098:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+x[1129/101104.660542:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+x
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  private-agent-task-service.test.ts > dedicated schedule provenance > marks plan-owned new/reused and descendant tasks without hiding ordinary tasks merely bound to a plan
+AssertionError: expected { …(13) } to match object { scheduleOwned: true }
+(18 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "scheduleOwned": true,
++   "createdAt": "2026-11-29T02:11:02.465Z",
++   "cwd": "/private/var/folders/xy/r637tyl545g2yc51_mf33l3h0000gn/T/m16-scheduler-i-Ui7RG2/schedule-workspaces/88679886-868c-4841-8077-275be5ed904f",
++   "dirId": null,
++   "goalRunning": false,
++   "parentTaskId": null,
++   "pinnedAt": null,
++   "projectId": null,
++   "selection": {
++     "carryExtensions": true,
++     "driverId": "codex-app-server",
++     "extensionPreferences": {
++       "cd": true,
++     },
++     "profileId": "cd",
++     "tier": "ask",
++   },
++   "status": "working",
++   "stopping": false,
++   "taskId": "a7a23624-df91-47fd-a17a-803475844739",
++   "title": "new plan",
++   "updatedAt": "2026-11-29T02:11:02.465Z",
+  }
+
+ ❯ private-agent-task-service.test.ts:83:92
+     81|       const ordinaryChild=f.store.createTask({parentTaskId:ordinary,pr…
+     82|       const all=()=>new Map(f.svc.list().map(t=>[t.taskId,t]));
+     83|       for(const taskId of [ownedNew,ownedReuse,child,grandchild])expec…
+       |                                                                                            ^
+     84|       for(const taskId of [ordinary,ordinaryChild])expect(all().get(ta…
+     85|       // The RPC keeps all task identities available to schedule detai…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  private-agent-task-service.test.ts > dedicated schedule provenance > recognizes historical scheduler-created tasks from immutable run provenance rather than current plan binding or title
+AssertionError: expected { …(13) } to match object { scheduleOwned: true }
+(18 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "scheduleOwned": true,
++   "createdAt": "2026-11-29T02:11:02.495Z",
++   "cwd": "/var/folders/xy/r637tyl545g2yc51_mf33l3h0000gn/T/m16-scheduler-i-bhK01M",
++   "dirId": null,
++   "goalRunning": false,
++   "parentTaskId": null,
++   "pinnedAt": null,
++   "projectId": null,
++   "selection": {
++     "carryExtensions": true,
++     "driverId": "codex-app-server",
++     "extensionPreferences": {
++       "cd": true,
++     },
++     "profileId": "cd",
++     "tier": "ask",
++   },
++   "status": "completed",
++   "stopping": false,
++   "taskId": "f098e19e-d620-43f9-abd0-26f264f5a2e5",
++   "title": "renamed historical scheduled",
++   "updatedAt": "2026-11-29T02:11:02.495Z",
+  }
+
+ ❯ private-agent-task-service.test.ts:118:61
+    116|         const later=f.store.acceptTurn({taskId:row.taskId!,clientInput…
+    117|         f.store.endTurn(later.turn_id,'completed');
+    118|         expect(f.svc.list().find(t=>t.taskId===row.taskId)).toMatchObj…
+       |                                                             ^
+    119|         const ordinary=f.svc.create({projectId:null,dirId:null,cwd:f.r…
+    120|         expect(f.svc.list().find(t=>t.taskId===ordinary)).toMatchObjec…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  private-agent-tasks-store.test.ts > keeps dedicated scheduled sessions out of ordinary project and standalone lists but retains raw task identity for direct navigation
+AssertionError: expected [ 'schedule-only', …(4) ] to deeply equal [ 'ordinary', 'ordinary-child', …(1) ]
+
+- Expected
++ Received
+
+  [
++   "schedule-only",
++   "schedule-child",
+    "ordinary",
+    "ordinary-child",
+    "bound-existing",
+  ]
+
+ ❯ private-agent-tasks-store.test.ts:26:54
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  private-antigravity-acp.test.ts > resumed conversation reports request-scoped upstream auth rejection without claiming configured key expired, and same credentials still work
+Error: listen EPERM: operation not permitted 127.0.0.1
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  private-archived-agent-tasks.test.tsx > keeps historical dedicated schedule sessions out of ordinary archive settings
+AssertionError: expected <button type="button" …(1)>…(2)</button> to be null
+
+- Expected:
+null
+
++ Received:
+<button
+  class="agent-archive-open"
+  type="button"
+>
+  <b>
+    Dedicated scheduled archive
+  </b>
+  <small>
+    Codex
+     ·
+    Nov 18, 8:00 PM
+  </small>
+</button>
+
+ ❯ private-archived-agent-tasks.test.tsx:22:77
+     20|   render(<QueryClientProvider client={new QueryClient()}><ArchivedAgen…
+     21|   expect(await screen.findByRole('button',{name:/Ordinary archived/}))…
+     22|   expect(screen.queryByRole('button',{name:/Dedicated scheduled archiv…
+       |                                                                             ^
+     23| });
+     24| it('shows the ordinary archive empty state if only scheduled archives …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  private-archived-agent-tasks.test.tsx > shows the ordinary archive empty state if only scheduled archives are retained
+TestingLibraryElementError: Unable to find an element with the text: 还没有已归档任务. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"agent-archive-groups"[39m
+      [33mdata-testid[39m=[32m"archived-agent-tasks"[39m
+    [36m>[39m
+      [36m<section[39m
+        [33mclass[39m=[32m"agent-archive-group"[39m
+      [36m>[39m
+        [36m<h2>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-folder"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"16"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"16"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [0m未关联项目[0m
+        [36m</h2>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"agent-archive-row"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"agent-archive-open"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<b>[39m
+              [0mDedicated only[0m
+            [36m</b>[39m
+            [36m<small>[39m
+              [0mCodex[0m
+              [0m · [0m
+              [0mNov 18, 8:00 PM[0m
+            [36m</small>[39m
+          [36m</button>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"group/button inline-flex shrink-0 items-center justify-center border bg-clip-padding text-sm font-normal whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border-border bg-background hover:bg-background-1 hover:text-foreground aria-expanded:bg-background-1 aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-7 gap-1 rounded-[min(var(--radius-md),10px)] px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5"[39m
+            [33mdata-slot[39m=[32m"button"[39m
+            [33mtabindex[39m=[32m"0"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-archive-restore"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"14"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"14"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"5"[39m
+                [33mrx[39m=[32m"1"[39m
+                [33mwidth[39m=[32m"20"[39m
+                [33mx[39m=[32m"2"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M4 8v11a2 2 0 0 0 2 2h2"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M20 8v11a2 2 0 0 1-2 2h-2"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m9 15 3-3 3 3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M12 12v9"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m恢复[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</section>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"agent-archive-groups"[39m
+      [33mdata-testid[39m=[32m"archived-agent-tasks"[39m
+    [36m>[39m
+      [36m<section[39m
+        [33mclass[39m=[32m"agent-archive-group"[39m
+      [36m>[39m
+        [36m<h2>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-folder"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"16"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"16"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [0m未关联项目[0m
+        [36m</h2>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"agent-archive-row"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"agent-archive-open"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<b>[39m
+              [0mDedicated only[0m
+            [36m</b>[39m
+            [36m<small>[39m
+              [0mCodex[0m
+              [0m · [0m
+              [0mNov 18, 8:00 PM[0m
+            [36m</small>[39m
+          [36m</button>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"group/button inline-flex shrink-0 items-center justify-center border bg-clip-padding text-sm font-normal whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border-border bg-background hover:bg-background-1 hover:text-foreground aria-expanded:bg-background-1 aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-7 gap-1 rounded-[min(var(--radius-md),10px)] px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5"[39m
+            [33mdata-slot[39m=[32m"button"[39m
+            [33mtabindex[39m=[32m"0"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-archive-restore"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"14"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"14"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"5"[39m
+                [33mrx[39m=[32m"1"[39m
+                [33mwidth[39m=[32m"20"[39m
+                [33mx[39m=[32m"2"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M4 8v11a2 2 0 0 0 2 2h2"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M20 8v11a2 2 0 0 1-2 2h-2"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m9 15 3-3 3 3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M12 12v9"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m恢复[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</section>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper ../../../../Users/liubu/hx/4.uprxiao/SmartDD-bugfix/node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../../../../Users/liubu/hx/4.uprxiao/SmartDD-bugfix/node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ private-archived-agent-tasks.test.tsx:27:23
+     25|   fixture.list.mockResolvedValue([{taskId:'scheduled-archived',project…
+     26|   render(<QueryClientProvider client={new QueryClient()}><ArchivedAgen…
+     27|   expect(await screen.findByText('还没有已归档任务')).toBeTruthy();
+       |                       ^
+     28|   expect(screen.queryByRole('button',{name:/Dedicated only/})).toBeNul…
+     29| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  task-search.test.tsx > ordinary task search does not expose specific schedule-owned sessions or descendants
+AssertionError: expected [ 'ordinary visible', …(3) ] to deeply equal [ 'ordinary visible', …(1) ]
+
+- Expected
++ Received
+
+  [
+    "ordinary visible",
+    "existing ordinary bound",
++   "schedule secret",
++   "schedule child",
+  ]
+
+ ❯ task-search.test.tsx:16:94
+     14|   agentTasksStore.tasks=[task('ordinary visible',false),task('existing…
+     15|   navigation.setSearchOpen(true);render(<TaskSearchDialog/>);
+     16|   expect(screen.getAllByTestId('task-search-result').map(x=>x.getAttri…
+       |                                                                                              ^
+     17|   fireEvent.change(screen.getByTestId('task-search-input'),{target:{va…
+     18|   expect(screen.queryAllByTestId('task-search-result')).toHaveLength(0…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  5 failed (5)
+      Tests  7 failed (7)
+   Start at  10:11:02
+   Duration  3.00s (transform 252ms, setup 0ms, import 663ms, tests 1.24s, environment 724ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

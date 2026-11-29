@@ -315,3 +315,44 @@ test.skipIf(!executable)('real agy runs the exact goal and settles only after it
     await rm(home, { recursive: true, force: true });
   }
 }, 30_000);
+
+// Append to src/main/core/agent/drivers/antigravity-acp.test.ts. Run with SMARTDD_F35_AGY_BIN=<existing agy executable>; all requests use a local synthetic provider.
+test.skipIf(!executable)('resumed conversation reports request-scoped upstream auth rejection without claiming configured key expired, and same credentials still work',async()=>{
+  const home=await mkdtemp(join(tmpdir(),'willyou-auth-diagnostic-test-'));
+  const fixtureKey='WY-LOCAL-NEVER-A-REAL-KEY';
+  const fixtureRequestId='20261129011258192861471Ur3uJZ8n';
+  const calls:{marker:string;credentialMatches:boolean;model:string}[]=[];
+  const server=createServer(async(req,res)=>{
+    let raw='';for await(const bytes of req)raw+=bytes;
+    const model=/^\/v1beta\/models\/([^:]+):streamGenerateContent$/.exec(new URL(req.url!,'http://localhost').pathname)?.[1]??'';
+    const latest=JSON.stringify(JSON.parse(raw).contents?.findLast((row:{role?:string})=>row.role==='user'&&/AUTH-(?:SEED|FAIL|FRESH|RECOVERED|QUOTE)/.test(JSON.stringify(row)))??{});
+    const marker=latest.match(/AUTH-(?:SEED|FAIL|FRESH|RECOVERED|QUOTE)/)?.[0]??'other';
+    calls.push({marker,credentialMatches:req.headers['x-goog-api-key']===fixtureKey,model});
+    if(marker==='AUTH-FAIL'){
+      res.writeHead(400,{'content-type':'application/json','x-request-id':fixtureRequestId});
+      res.end(JSON.stringify({error:{code:400,status:'INVALID_ARGUMENT',message:`API key expired. Please renew the API key. (request id: ${fixtureRequestId})`}}));return;
+    }
+    const answer=marker==='AUTH-QUOTE'?'API key expired is an ordinary quoted documentation phrase.':'fixture success';
+    res.writeHead(200,{'content-type':'text/event-stream'}).end(`data: ${JSON.stringify({candidates:[{index:0,content:{role:'model',parts:[{text:answer}]},finishReason:'STOP'}],modelVersion:model})}\n\n`);
+  });
+  let driver:DriverInstance|undefined;
+  try{
+    server.listen(0,'127.0.0.1');await once(server,'listening');const address=server.address();
+    if(!address||typeof address==='string')throw new Error('local fixture address unavailable');
+    const options:DriverOpenOptions={executable:{path:executable!,version:'1.5.14'},cwd:home,model:carbon,tier:'ask',extraArgs:antigravityArgs(join(home,'.gemini')),env:{HOME:home,TMPDIR:home,PATH:'/usr/bin:/bin',HTTP_PROXY:'http://127.0.0.1:1',HTTPS_PROXY:'http://127.0.0.1:1',NO_PROXY:'127.0.0.1',GEMINI_API_KEY:fixtureKey,GOOGLE_GEMINI_BASE_URL:`http://127.0.0.1:${address.port}`}};
+    const send=async(text:string)=>{const end=finished(driver!);await driver!.startTurn({clientInputId:text,text,model:carbon,tier:'ask'});return end;};
+    const open=async(resumeNativeId?:string)=>{await driver?.close();driver=antigravityAcpDriver.create();return driver.open({...options,...(resumeNativeId?{resumeNativeId}:{})});};
+    const original=await open();expect(await send('AUTH-SEED')).toMatchObject({status:'completed',answer:'fixture success'});
+    expect((await open(original.nativeId)).nativeId).toBe(original.nativeId);
+    const failure=await send('AUTH-FAIL');
+    expect(calls.at(-1)).toMatchObject({marker:'AUTH-FAIL',credentialMatches:true,model:carbon});
+    expect(failure.status).toBe('failed');expect(failure.error).toContain('Gemini 上游鉴权拒绝');expect(failure.error).toContain('HTTP 400');expect(failure.error).toContain('本地凭据与转发一致');expect(failure.error).toContain(fixtureRequestId);expect(failure.error).not.toContain(fixtureKey);
+    // Same configured identity against a fresh session succeeds, but the original session remains intact.
+    const fresh=await open();expect(fresh.nativeId).not.toBe(original.nativeId);expect(await send('AUTH-FRESH')).toMatchObject({status:'completed'});
+    expect((await open(original.nativeId)).nativeId).toBe(original.nativeId);expect(await send('AUTH-RECOVERED')).toMatchObject({status:'completed'});
+    expect(await send('AUTH-QUOTE')).toMatchObject({status:'completed',error:undefined,answer:expect.stringContaining('API key expired')});
+    // Native may issue a separate title-generation model request; all requests must still carry the same synthetic key.
+    expect(calls.every(c=>c.credentialMatches)).toBe(true);
+    for(const marker of ['AUTH-SEED','AUTH-FAIL','AUTH-FRESH','AUTH-RECOVERED','AUTH-QUOTE'])expect(calls.some(c=>c.marker===marker&&c.model===carbon)).toBe(true);
+  }finally{await driver?.close();if(server.listening)await new Promise<void>(r=>{server.close(()=>r());server.closeAllConnections()});await rm(home,{recursive:true,force:true});}
+},45_000);

@@ -30,7 +30,7 @@ export const TaskSearchDialog = observer(function TaskSearchDialog() {
 
   const term = query.trim().toLowerCase();
   const inProject = (id: string | null) => projectFilter==='all'||(projectFilter==='standalone'?id===null:id===projectFilter);
-  const all = agentTasksStore.tasks
+  const all = agentTasksStore.ordinary
     .filter(task=>inProject(task.projectId)&&task.title.toLowerCase().includes(term))
     .map(task=>({id:task.taskId,title:task.title,projectName:projects.find(p=>p.id===task.projectId)?.name,archivedAt:null,aiProfileColor:null}));
   const results = all.slice(0, LIMIT);
@@ -79,7 +79,7 @@ export const TaskSearchDialog = observer(function TaskSearchDialog() {
         <div ref={listRef} className="max-h-96 overflow-y-auto p-1.5">
           {results.length === 0 && (
             <div className="px-3 py-6 text-center text-sm text-foreground-passive">
-              {agentTasksStore.tasks.length === 0 ? t('search.noTasks') : t('search.noMatch')}
+              {agentTasksStore.ordinary.length === 0 ? t('search.noTasks') : t('search.noMatch')}
             </div>
           )}
           {results.map((task, i) => (

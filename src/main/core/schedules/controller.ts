@@ -21,6 +21,6 @@ export function createScheduleController(service:ScheduleService|undefined,trust
     reconfirm:(e,planId:string,revision:number,token:string)=>host(e).reconfirm(id.parse(planId),rev.parse(revision),z.string().regex(/^[a-f0-9]{64}$/).parse(token)),
     run:(e,runId:string)=>host(e).detail(id.parse(runId)),
     stop:(e,runId:string)=>host(e).stopRun(id.parse(runId)),
-    reconcile:(e,runId:string)=>{const s=host(e);s.reconcile();return s.detail(id.parse(runId));},
+    reconcile:(e,runId:string)=>{return host(e).reconcileRun(id.parse(runId));},
   });
 }

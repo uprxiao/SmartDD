@@ -220,3 +220,24 @@ it.each(['ylight','ydark'] as const)('binding repair and workspace cleanup reuse
   fireEvent.click(workspace.querySelector('footer button')!);
   expect(h.api.reconfirm).not.toHaveBeenCalled();expect(h.api.cleanupWorkspace).not.toHaveBeenCalled();
 }));
+
+// Append to src/renderer/features/schedules/workspace.test.tsx; uses existing mocks.
+import {agentTasksStore} from '@renderer/core/agent-tasks-store';
+it('chooses only ordinary tasks as a new explicit target and retains an already bound historical dedicated target',()=>{
+  const old=agentTasksStore.tasks;
+  const row=(taskId:string,scheduleOwned:boolean,parentTaskId:string|null=null)=>({taskId,scheduleOwned,parentTaskId,projectId:null,dirId:null,title:taskId,cwd:'/fixture',selection:{profileId:'p',tier:'ask'},status:'completed'}) as typeof agentTasksStore.tasks[number];
+  agentTasksStore.tasks=[row('ordinary-target',false),row('dedicated-target',true),row('ordinary-child',false,'ordinary-target'),row('dedicated-child',true,'dedicated-target')];
+  try {
+    const view=render(<ScheduleWorkspace/>);
+    fireEvent.click(screen.getByRole('button',{name:'新建计划'}));
+    fireEvent.change(screen.getByLabelText('任务去向'),{target:{value:'existing'}});
+    const target=screen.getByLabelText('指定任务') as HTMLSelectElement;
+    expect([...target.options].map(o=>o.value)).toEqual(['','ordinary-target']);
+    view.unmount();
+    act(()=>scheduleView.edit({...plan,zone:'UTC',createdAt:0,updatedAt:0,boundTask:'dedicated-target',config:{...config,destination:'existing',boundTask:'dedicated-target',cwd:'/fixture'}} as Parameters<typeof scheduleView.edit>[0]));
+    render(<ScheduleWorkspace/>);
+    const legacy=screen.getByLabelText('指定任务') as HTMLSelectElement;
+    expect(legacy.value).toBe('dedicated-target');
+    expect([...legacy.options].map(o=>o.value)).toContain('dedicated-target');
+  }finally{agentTasksStore.tasks=old;}
+});

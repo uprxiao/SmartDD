@@ -34,3 +34,17 @@ it('M16 A50 keeps the original ordinary background notification and suppresses i
   expect(fixture.notification).toHaveBeenCalledTimes(1);
   await vi.advanceTimersByTimeAsync(150);
 });
+
+// Append to src/renderer/core/agent-tasks-store.test.ts (existing mocks and store).
+it('keeps dedicated scheduled sessions out of ordinary project and standalone lists but retains raw task identity for direct navigation',()=>{
+  const previous=agentTasksStore.tasks;
+  const row=(taskId:string,projectId:string|null,scheduleOwned:boolean,parentTaskId:string|null=null,pinnedAt:string|null=null)=>({
+    taskId,projectId,scheduleOwned,parentTaskId,pinnedAt,title:taskId, status:'completed',
+  }) as typeof agentTasksStore.tasks[number];
+  try {
+    agentTasksStore.tasks=[row('ordinary','p',false),row('ordinary-child','p',false,'ordinary'),row('bound-existing','p',false),row('schedule-only','p',true,null,'2026-11-29'),row('schedule-child','p',true,'schedule-only'),row('standalone-ordinary',null,false),row('standalone-scheduled',null,true)];
+    expect(agentTasksStore.of('p').map(t=>t.taskId)).toEqual(['ordinary','ordinary-child','bound-existing']);
+    expect(agentTasksStore.of(null).map(t=>t.taskId)).toEqual(['standalone-ordinary']);
+    expect(agentTasksStore.tasks.find(t=>t.taskId==='schedule-only')).toMatchObject({scheduleOwned:true});
+  } finally { agentTasksStore.tasks=previous }
+});

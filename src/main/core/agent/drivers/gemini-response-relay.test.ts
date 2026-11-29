@@ -94,3 +94,35 @@ test('uses the configured HTTP proxy, adapts compressed SSE, and preserves an up
     proxy.close();
   }
 });
+
+
+// Append to src/main/core/agent/drivers/gemini-response-relay.test.ts.
+test('checks native Gemini request identity locally and records only per-generation credential match and status', async () => {
+  const expected='WY-SYNTHETIC-RELAY-KEY', wrong='OTHER-SYNTHETIC-KEY';
+  let requests=0;let seenCredential:string|string[]|undefined;
+  const upstream=await listen((req,res)=>{
+    requests++;seenCredential=req.headers['x-goog-api-key'];
+    res.writeHead(400,{'content-type':'application/json'}).end(JSON.stringify({error:{code:400,status:'INVALID_ARGUMENT',message:'fixture upstream auth refusal'}}));
+  });
+  const relay=await startGeminiResponseRelay(upstream.url,{GEMINI_API_KEY:expected});
+  const url=relay.endpoint+'v1beta/models/custom-model:streamGenerateContent?alt=sse';
+  const request=(headers:Record<string,string>,query='')=>fetch(url+query,{method:'POST',body:'{}',headers,signal:AbortSignal.timeout(2000)});
+  try {
+    expect(relay.diagnostics()).toEqual({count:0,credentialMatched:null,httpStatus:null});
+    const refused=await request({'x-goog-api-key':expected});
+    expect(refused.status).toBe(400);expect(await refused.text()).toContain('fixture upstream auth refusal');
+    expect(requests).toBe(1);expect(seenCredential).toBe(expected);
+    expect(relay.diagnostics()).toEqual({count:1,credentialMatched:true,httpStatus:400});
+    const mismatched=await request({'x-goog-api-key':wrong});
+    expect(mismatched.status).toBe(401);expect(await mismatched.text()).toContain('did not match');expect(requests).toBe(1);
+    expect(relay.diagnostics()).toEqual({count:2,credentialMatched:false,httpStatus:401});
+    const conflict=await request({'x-goog-api-key':expected},'&key='+wrong);
+    expect(conflict.status).toBe(401);const rejection=await conflict.text();expect(requests).toBe(1);
+    expect(relay.diagnostics()).toEqual({count:3,credentialMatched:false,httpStatus:401});
+    const missing=await request({});expect(missing.status).toBe(401);await missing.text();expect(requests).toBe(1);
+    expect(relay.diagnostics()).toEqual({count:4,credentialMatched:false,httpStatus:401});
+    const queryOnly=await request({},'&key='+expected);expect(queryOnly.status).toBe(400);await queryOnly.text();expect(requests).toBe(2);
+    expect(relay.diagnostics()).toEqual({count:5,credentialMatched:true,httpStatus:400});
+    for(const key of [expected,wrong]){expect(JSON.stringify(relay.diagnostics())).not.toContain(key);expect(rejection).not.toContain(key);}
+  }finally{relay.close();upstream.close();}
+});

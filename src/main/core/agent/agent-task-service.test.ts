@@ -1880,6 +1880,66 @@ describe('M16 real AgentStore scheduled acceptance boundary',()=>{
 describe('M16 scheduler lifecycle with actual AgentTaskService and fixture driver',()=>{
   const baseConfig={title:'定时摘要',prompt:'固定原始提示词',projectId:null,dirId:null,cwd:null,workspace:'directory' as const,baseRef:null,destination:'new' as const,boundTask:null,profileId:'cd',tier:'ask' as const,delegation:false,notifyCompleted:false};
   async function host(options:Parameters<typeof setup>[0]={}){const f=setup({distinctNativeIds:true,...options}),root=mkdtempSync(join(tmpdir(),'m16-scheduler-i-'));const {ScheduleService}=await import('../schedules/service');let compatibility='fixture-profile';const delivered:unknown[]=[];const agent={store:f.store,tasks:f.svc,runs:f.runs,delegations:{setMode:()=>{}}} as unknown as import('./wiring').AgentWorkspace;const schedule=new ScheduleService({agent,home:root,userData:root,profile:()=>({available:true,compatibility}),changed:()=>{},notify:n=>delivered.push(n)});return{...f,root,schedule,agent,delivered,setCompatibility:(value:string)=>{compatibility=value;},async close(){await schedule.stop();await f.runs.closeAll();rmSync(root,{recursive:true,force:true});}};}
+// Merge INSIDE describe('M16 scheduler lifecycle with actual AgentTaskService and fixture driver', ...), uses existing `host` and `baseConfig`.
+  it('marks plan-owned new/reused and descendant tasks without hiding ordinary tasks merely bound to a plan',async()=>{
+    const f=await host();try {
+      const ordinary=f.svc.create({projectId:null,dirId:null,cwd:f.root,title:'existing ordinary',profileId:'cd',tier:'ask'}).taskId;
+      const make=(config:typeof baseConfig|{[key:string]:any})=>f.schedule.save({schedule:{type:'interval',minutes:60,zone:'UTC'},config:config as any,grace:60,enabled:false});
+      const existing=await make({...baseConfig,cwd:f.root,destination:'existing',boundTask:ordinary});
+      const newPlan=await make({...baseConfig,title:'new plan',destination:'new'});
+      const reusePlan=await make({...baseConfig,title:'reuse plan',destination:'reuse'});
+      f.schedule.start();
+      const dispatches=[existing,newPlan,reusePlan].map((p,i)=>f.schedule.runNow(p.id,p.revision,'owned-'+i));
+      if(!dispatches.every(x=>'run'in x))throw new Error('fixture failed to claim');
+      const runs=dispatches.map(x=>{if(!('run'in x))throw new Error('fixture missing run');return x.run});
+      await until(()=>runs.every(x=>!!f.schedule.store.run(x.id)?.turnId));
+      const ownedNew=runs[1].taskId!,ownedReuse=runs[2].taskId!;
+      const child=f.store.createTask({parentTaskId:ownedReuse,projectId:null,dirId:null,cwd:f.root,title:'owned child',selection:JSON.parse(f.store.task(ownedReuse)!.selection_json)});
+      const grandchild=f.store.createTask({parentTaskId:child,projectId:null,dirId:null,cwd:f.root,title:'owned grandchild',selection:JSON.parse(f.store.task(child)!.selection_json)});
+      const ordinaryChild=f.store.createTask({parentTaskId:ordinary,projectId:null,dirId:null,cwd:f.root,title:'ordinary child',selection:JSON.parse(f.store.task(ordinary)!.selection_json)});
+      const all=()=>new Map(f.svc.list().map(t=>[t.taskId,t]));
+      for(const taskId of [ownedNew,ownedReuse,child,grandchild])expect(all().get(taskId)).toMatchObject({scheduleOwned:true});
+      for(const taskId of [ordinary,ordinaryChild])expect(all().get(taskId)).toMatchObject({scheduleOwned:false});
+      // The RPC keeps all task identities available to schedule detail/navigation; only ordinary UI filters them.
+      expect(all().get(ownedNew)?.title).toBe('new plan');
+      expect(f.schedule.detail(runs[1].id).target?.taskId).toBe(ownedNew);
+      await until(()=>f.insts.length===3&&f.insts.every(i=>i.turns.length===1));
+      for(const inst of f.insts)inst.finish();
+      await until(()=>runs.every(x=>f.schedule.store.run(x.id)?.status==='completed'));
+      f.schedule.archive(newPlan.id,f.schedule.store.plan(newPlan.id)!.revision);
+      expect(all().get(ownedNew)).toMatchObject({scheduleOwned:true});
+      f.store.setTasksArchived([ownedNew,ordinary],true);
+      const archived=new Map(f.svc.listArchived().map(t=>[t.taskId,t]));
+      expect(archived.get(ownedNew)).toMatchObject({scheduleOwned:true});
+      expect(archived.get(ordinary)).toMatchObject({scheduleOwned:false});
+    } finally {await f.close()}
+  });
+
+  it('recognizes historical scheduler-created tasks from immutable run provenance rather than current plan binding or title',async()=>{
+    const f=await host();try {
+      const plan=await f.schedule.save({schedule:{type:'interval',minutes:60,zone:'UTC'},config:{...baseConfig,title:'legacy snapshot',destination:'reuse'},grace:60,enabled:false});
+      const claim=f.schedule.store.claim(plan.id,{now:Date.now(),trigger:'manual',expected:plan.revision,requestId:'legacy-occurrence'});
+      if(!('run'in claim))throw new Error('fixture missing run');
+      const row=f.schedule.store.begin(claim.run.id,Date.now());
+      // Deliberately create using the old pre-fix API, i.e. without a provenance flag. A real ledger receipt then identifies this as a scheduler-created task.
+      f.svc.create({clientTaskId:row.taskId!,projectId:null,dirId:null,cwd:f.root,title:'renamed historical scheduled',profileId:'cd',tier:'ask'});
+      const kick=vi.spyOn(f.svc,'kick').mockImplementation(()=>{});
+      try {
+        const accepted=f.svc.acceptScheduledOccurrence(f.schedule.store,row.id,f.store.task(row.taskId!)!.selection_revision);
+        expect(accepted).toBeTruthy();
+        f.store.endTurn(accepted!.turnId,'completed');
+        f.schedule.store.finish(row.id,'completed',Date.now());
+        // Keep the identity historical even after plan archive / task rename and after later user turns.
+        f.schedule.store.archive(plan.id,f.schedule.store.plan(plan.id)!.revision);
+        const later=f.store.acceptTurn({taskId:row.taskId!,clientInputId:'later-ordinary-lookalike',text:'a later manual message',sourceKind:'user'}).turn;
+        f.store.endTurn(later.turn_id,'completed');
+        expect(f.svc.list().find(t=>t.taskId===row.taskId)).toMatchObject({scheduleOwned:true});
+        const ordinary=f.svc.create({projectId:null,dirId:null,cwd:f.root,title:'定时摘要',profileId:'cd',tier:'ask'}).taskId;
+        expect(f.svc.list().find(t=>t.taskId===ordinary)).toMatchObject({scheduleOwned:false});
+      } finally { kick.mockRestore() }
+    } finally {await f.close()}
+  });
+
   it('A27 simulated suspension and resume use the current clock and preserve the consumed occurrence after rollback',async()=>{
     const f=await host();const start=Date.parse('2026-11-25T10:00:00Z'),due=start+60000;let clock=start;
     const now=vi.spyOn(Date,'now').mockImplementation(()=>clock);

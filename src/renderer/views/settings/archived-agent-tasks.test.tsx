@@ -23,3 +23,20 @@ it('G5 includes archived projects, opens read-only and restores without exposing
   expect(await screen.findByText('还没有已归档任务')).toBeTruthy();
   await waitFor(()=>expect(fixture.refresh).toHaveBeenCalledTimes(1));
 });
+
+// Append to src/renderer/views/settings/archived-agent-tasks.test.tsx.
+it('keeps historical dedicated schedule sessions out of ordinary archive settings',async()=>{
+  fixture.list.mockResolvedValue([
+    {taskId:'manual-archived',projectId:'p',projectName:'Project',projectArchived:false,title:'Ordinary archived',driverId:'codex-app-server',archivedAt:'2026-11-18T12:00:00Z',scheduleOwned:false},
+    {taskId:'scheduled-archived',projectId:'p',projectName:'Project',projectArchived:false,title:'Dedicated scheduled archive',driverId:'codex-app-server',archivedAt:'2026-11-18T12:00:00Z',scheduleOwned:true},
+  ]);
+  render(<QueryClientProvider client={new QueryClient()}><ArchivedAgentTasks/></QueryClientProvider>);
+  expect(await screen.findByRole('button',{name:/Ordinary archived/})).toBeTruthy();
+  expect(screen.queryByRole('button',{name:/Dedicated scheduled archive/})).toBeNull();
+});
+it('shows the ordinary archive empty state if only scheduled archives are retained',async()=>{
+  fixture.list.mockResolvedValue([{taskId:'scheduled-archived',projectId:null,title:'Dedicated only',driverId:'codex-app-server',archivedAt:'2026-11-18T12:00:00Z',scheduleOwned:true}]);
+  render(<QueryClientProvider client={new QueryClient()}><ArchivedAgentTasks/></QueryClientProvider>);
+  expect(await screen.findByText('还没有已归档任务')).toBeTruthy();
+  expect(screen.queryByRole('button',{name:/Dedicated only/})).toBeNull();
+});

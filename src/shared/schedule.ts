@@ -19,9 +19,10 @@ export const scheduleConfigSchema=z.strictObject({
   workspace:z.enum(['directory','plan-worktree','run-worktree']),baseRef:z.string().max(256).nullable(),
   destination:z.enum(['new','reuse','existing']),boundTask:z.string().min(1).nullable(),
   profileId:z.string().min(1),model:z.string().max(256).optional(),effort:z.string().max(24).optional(),
-  tier:z.enum(['ask','auto','full']),delegation:z.boolean(),notifyCompleted:z.boolean(),
+  tier:z.enum(['ask','auto','full']),delegation:z.boolean(),notifyCompleted:z.boolean(),retrySafeGit:z.boolean().optional(),
   compatibility:z.string().max(512).optional()
 }).superRefine((v,ctx)=>{
+  if(v.retrySafeGit&&v.tier!=='full')ctx.addIssue({code:'custom',message:'Git 自动重试需要明确选择完全访问',path:['retrySafeGit']});
   if(v.projectId&&!v.dirId&&v.destination!=='existing'||!v.projectId&&v.dirId)ctx.addIssue({code:'custom',message:'项目与目录不匹配',path:['dirId']});
   if(v.workspace!=='directory'&&(!v.projectId||!v.baseRef))ctx.addIssue({code:'custom',message:'工作树需要 Git 项目及基准引用',path:['workspace']});
   if(v.destination==='existing'&&v.workspace!=='directory')ctx.addIssue({code:'custom',message:'指定任务须沿用原工作目录',path:['workspace']});
@@ -32,7 +33,7 @@ export type ScheduleConfig=z.output<typeof scheduleConfigSchema>;
 export const scheduleSaveSchema=z.strictObject({id:z.string().optional(),revision:z.number().int().positive().optional(),schedule:scheduleSchema,config:scheduleConfigSchema,grace:scheduleGraceSchema,enabled:z.boolean()});
 export type ScheduleSave=z.input<typeof scheduleSaveSchema>;
 export type SchedulePlan={id:string;revision:number;schedule:Schedule;config:ScheduleConfig;grace:ScheduleGrace;enabled:boolean;archived:boolean;ended:boolean;nextDue:number|null;zone:string;boundTask:string|null;repair:string|null;createdAt:number;updatedAt:number};
-export type ScheduleRunState='claimed'|'preparing'|'dispatching'|'running'|'waiting'|'unknown'|'completed'|'failed'|'skipped'|'stopped';
+export type ScheduleRunState='claimed'|'preparing'|'dispatching'|'running'|'waiting'|'unknown'|'completed'|'partial'|'failed'|'skipped'|'stopped';
 export type ScheduleRun={id:string;planId:string;revision:number;occurrenceKey:string;trigger:'manual'|'scheduled';due:number;claimedAt:number;missedFrom:number|null;status:ScheduleRunState;attempts:number;taskId:string|null;inputId:string;snapshot:{schedule:Schedule;config:ScheduleConfig;grace:ScheduleGrace};turnId:string|null;reason:string|null;startedAt:number|null;finishedAt:number|null;workspaceId:string|null;actualConfig:ScheduleActualConfig|null};
 export type ScheduleClaim={kind:'claimed'|'skipped'|'duplicate';run:ScheduleRun}|{kind:'busy'|'unavailable'|'stale'|'not_due'|'repair';reason?:string};
 

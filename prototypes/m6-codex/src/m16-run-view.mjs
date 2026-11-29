@@ -66,7 +66,7 @@ export const confirmedTurn = run => Boolean(run.taskId&&run.turnId);
 export function runResultSummary(run){
   if(run.status==='completed')return runRecord(run).result?.summary??'已完成，暂无可显示的结果';
   if(run.status==='running')return '正在执行本次任务';
-  return run.reason||({waiting:'等待用户处理',claimed:'等待派发',unknown:'等待核对原回执',skipped:'未执行',stopped:'已停止',failed:'执行失败'}[run.status]??'');
+  return run.reason||({waiting:'等待用户处理',claimed:'等待派发',unknown:'等待核对原回执',skipped:'未执行',stopped:'已停止',failed:'执行失败',partial:'部分工具操作成功'}[run.status]??'');
 }
 // Keep the ledger's newest-created-first order, even when a late scheduled
 // occurrence has a due time different from the latest manual trigger.

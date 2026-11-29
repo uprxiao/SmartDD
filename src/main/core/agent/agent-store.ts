@@ -73,7 +73,7 @@ export function itemJson(value: unknown): string {
 }
 
 export interface AgentSelection { driverId: DriverId; profileId: string; model?: string; effort?: string; modelEfforts?: Record<string, string>; initialCodexDefault?: boolean; tier: string; carryExtensions?: boolean; extensionPreferences?: Record<string, boolean>; profileChoices?: Record<string, AgentModelChoice>; pendingSwitch?: AgentModelChoice & { profileId: string } }
-export interface CreateTaskInput { taskId?: string; projectId: string | null; dirId: string | null; cwd: string; title: string; selection: AgentSelection; parentTaskId?: string }
+export interface CreateTaskInput { taskId?: string; projectId: string | null; dirId: string | null; cwd: string; title: string; selection: AgentSelection; parentTaskId?: string; scheduleOrigin?:{planId:string;occurrenceId:string} }
 export interface BindingRow { binding_id: string; task_id: string; driver_id: string; profile_id: string; continuation_hash: string; state_root: string; cwd_identity: string; native_id: string | null; native_confirmed_at: string | null }
 export interface TurnRow { turn_id: string; task_id: string; run_id: string | null; client_input_id: string; status: string; native_turn_id: string | null; source_kind: 'user' | 'delegation' | 'notification' | 'system' }
 export interface RequestRow { request_id: string; task_id: string; class: 'native' | 'host_business'; origin_json: string; revision: number; kind: string; payload_ref: string; status: string }
@@ -209,7 +209,7 @@ export class AgentStore {
         .run(taskId, input.projectId, input.dirId, input.cwd, input.selection.driverId === 'antigravity-acp' ? 'antigravity' : input.selection.driverId === 'codex-app-server' ? 'codex' : 'claude', input.title, ms, ms);
       this.sqlite.prepare('INSERT INTO agent_tasks(task_id,parent_task_id,selection_json,created_at,updated_at) VALUES(?,?,?,?,?)')
         .run(taskId, input.parentTaskId ?? null, JSON.stringify(input.selection), at, at);
-      emit(taskId, 'task.created', { selection: input.selection });
+      emit(taskId, 'task.created', { selection: input.selection, ...(input.scheduleOrigin?{scheduleOrigin:input.scheduleOrigin}:{}) });
     });
     return taskId;
   }
@@ -687,8 +687,20 @@ export class AgentStore {
   }
 
   listTasks(includeArchived = false) {
-    return this.sqlite.prepare(`SELECT t.id,t.project_id,t.dir_id,t.cwd,t.title,a.selection_json,a.archived_at,a.created_at,a.updated_at,a.parent_task_id,a.pinned_at FROM tasks t JOIN agent_tasks a ON a.task_id=t.id ${includeArchived ? '' : 'WHERE a.archived_at IS NULL'} ORDER BY a.created_at DESC, a.rowid DESC`).all() as
-      { id: string; project_id: string | null; dir_id: string | null; cwd: string; title: string; selection_json: string; archived_at: string | null; created_at: string; updated_at: string; parent_task_id: string | null; pinned_at: string | null }[];
+    // Ownership is a creation fact, not whether any scheduled turn later used a
+    // task. Old records can prove creation by their reserved task + first input.
+    return this.sqlite.prepare(`WITH RECURSIVE roots(id) AS (
+      SELECT a.task_id FROM agent_tasks a JOIN agent_events e ON e.task_id=a.task_id AND e.seq=1 AND e.event_type='task.created'
+        WHERE json_type(e.payload,'$.scheduleOrigin.planId')='text'
+      UNION SELECT o.task_id FROM schedule_occurrences o JOIN tasks t ON t.id=o.task_id
+        JOIN agent_turns tr ON tr.turn_id=o.turn_id AND tr.task_id=o.task_id AND tr.client_input_id=o.input_id
+        WHERE json_extract(o.snapshot,'$.config.destination') IN ('new','reuse') AND tr.source_kind='system'
+          AND t.created_at>=o.claimed_at AND NOT EXISTS(SELECT 1 FROM agent_turns earlier WHERE earlier.task_id=tr.task_id AND earlier.rowid<tr.rowid)
+    ), owned(id) AS (SELECT id FROM roots UNION SELECT a.task_id FROM agent_tasks a JOIN owned p ON p.id=a.parent_task_id)
+      SELECT t.id,t.project_id,t.dir_id,t.cwd,t.title,a.selection_json,a.archived_at,a.created_at,a.updated_at,a.parent_task_id,a.pinned_at,
+        EXISTS(SELECT 1 FROM owned WHERE id=t.id) AS schedule_owned
+      FROM tasks t JOIN agent_tasks a ON a.task_id=t.id ${includeArchived ? '' : 'WHERE a.archived_at IS NULL'} ORDER BY a.created_at DESC, a.rowid DESC`).all() as
+      { id: string; project_id: string | null; dir_id: string | null; cwd: string; title: string; selection_json: string; archived_at: string | null; created_at: string; updated_at: string; parent_task_id: string | null; pinned_at: string | null; schedule_owned:0|1 }[];
   }
   /** 排队中的输入：已接受、尚未派发，按接受顺序。 */
   queuedTurns(taskId: string) {
@@ -780,8 +792,13 @@ export class AgentStore {
       WHERE o.occurrence_id=? AND i.type NOT IN ('subagent_message','subagent_status') ORDER BY i.created_at,i.ordinal LIMIT 2001`).all(occurrenceId) as (TimelineRow&{task_id:string})[];
     return{items:rows.slice(0,2000).map(row=>({...timelineItem(row),taskId:row.task_id})),hasMore:rows.length>2000};
   }
+  scheduledToolItems(occurrenceId:string){
+    const rows=this.sqlite.prepare(`SELECT i.* FROM agent_items i JOIN scheduled_turn_origins o ON o.turn_id=i.turn_id AND o.task_id=i.task_id
+      WHERE o.occurrence_id=? AND i.type IN ('tool_call','command_execution','dynamic_tool') ORDER BY i.created_at,i.ordinal LIMIT 10001`).all(occurrenceId) as (TimelineRow&{task_id:string;native_key:string})[];
+    return {items:rows.slice(0,10000).map(row=>({...timelineItem(row),taskId:row.task_id,nativeKey:row.native_key,runId:row.run_id})),hasMore:rows.length>10000};
+  }
   scheduledFinalReply(taskId:string,turnId:string){
-    const row=this.sqlite.prepare("SELECT * FROM agent_items WHERE task_id=? AND turn_id=? AND type='assistant_message' AND terminal_state='completed' ORDER BY ordinal DESC LIMIT 1").get(taskId,turnId) as TimelineRow|undefined;
+    const row=this.sqlite.prepare("SELECT * FROM agent_items WHERE task_id=? AND turn_id=? AND type='assistant_message' AND terminal_state='completed' AND json_extract(payload_ref,'$.phase') IS NOT 'commentary' ORDER BY ordinal DESC LIMIT 1").get(taskId,turnId) as TimelineRow|undefined;
     return row?{...timelineItem(row),taskId}:null;
   }
 

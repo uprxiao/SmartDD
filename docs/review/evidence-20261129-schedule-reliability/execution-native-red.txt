@@ -1,0 +1,32 @@
+
+> smartdd@0.1.7 test /Users/liubu/hx/4.uprxiao/SmartDD-bugfix
+> node scripts/run-tests.mjs --config /private/tmp/willyou-schedule-reliability-tests/execution/vitest.config.mjs schedule-acp-regression.test.ts -t 'uses only exact native SQLite'
+
+[1129/101113.216338:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /private/tmp/willyou-schedule-reliability-tests/execution
+
+[1129/101113.334972:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ ❯ schedule-acp-regression.test.ts (4 tests | 1 failed | 3 skipped) 124ms
+     × uses only exact native SQLite receipts when ACP omits every late tool update 123ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  schedule-acp-regression.test.ts > BUG-20261129 scheduled ACP completion and late receipts > uses only exact native SQLite receipts when ACP omits every late tool update
+AssertionError: expected 'completed' to be 'running' // Object.is equality
+
+Expected: "running"
+Received: "completed"
+
+ ❯ schedule-acp-regression.test.ts:101:48
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  10:11:13
+   Duration  436ms (transform 188ms, setup 0ms, import 245ms, tests 124ms, environment 0ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

@@ -5,11 +5,11 @@ import { lstatSync, realpathSync } from 'node:fs';
 import { mkdir, readFile, symlink } from 'node:fs/promises';
 import { dirname, join, sep } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
-import Database from 'better-sqlite3';
 import { z } from 'zod';
 import { DriverError, Emitter, type AgentDriver, type DriverInstance, type DriverModel, type DriverOpenOptions, type TurnInput } from '../driver';
 import { JsonlRpcPeer, type RpcHandlers } from '../jsonl-rpc';
 import { startGeminiResponseRelay } from './gemini-response-relay';
+import {readAntigravityJournal,readNativeCommandReceipts} from './antigravity-receipts';
 
 const protocolVersion = 1;
 const appDataDirectory = 'antigravity-acp';
@@ -39,7 +39,11 @@ const permissionSchema = z.object({
 });
 type ConfigOption = z.infer<typeof optionSchema>;
 type Permission = z.infer<typeof permissionSchema>;
-type ActiveTurn = { id: string; text: string; thoughts: string; model?: string; cancelling: boolean; nativeLogOffset: number; goal?: GoalInput; goalStarted?: boolean };
+type ActiveTurn = { id: string; messageId:string; text: string; thoughts: string; model?: string; cancelling: boolean; nativeLogOffset: number; goal?: GoalInput; goalStarted?: boolean; relayOffset:number; tools:Map<string,Record<string,unknown>>; ended?:boolean; deadline?:number; poll?:ReturnType<typeof setTimeout>; settle?:ReturnType<typeof setTimeout>; progress?:number };
+const BACKGROUND_DEADLINE_MS=60*60_000;
+const object=(v:unknown)=>v&&typeof v==='object'&&!Array.isArray(v)?v as Record<string,unknown>:undefined;
+const pendingTools=(turn:ActiveTurn)=>[...turn.tools].filter(([,tool])=>!['completed','failed','cancelled'].includes(String(tool.status))&&object(tool.rawInput)?.IsDaemon!==true);
+function normalizedTool(tool:Record<string,unknown>){const code=object(tool.rawOutput)?.exit_code;return tool.status==='completed'&&typeof code==='number'&&code!==0?{...tool,status:'failed'}:tool;}
 
 export function antigravityArgs(configDir: string) {
   return ['acp', '--gemini-dir', configDir, '--app-data-dir', appDataDirectory,
@@ -123,6 +127,7 @@ class AntigravityInstance implements DriverInstance {
   private history?: string;
   private geminiDirectory?: string;
   private tier: TurnInput['tier'] = 'ask';
+  private relayDiagnostics?:Awaited<ReturnType<typeof startGeminiResponseRelay>>['diagnostics'];
   private readonly requests = new Map<string, { id: string | number; options: Permission['options'] }>();
 
   on(listener: Parameters<DriverInstance['on']>[0]) { return this.events.on(listener); }
@@ -156,6 +161,7 @@ class AntigravityInstance implements DriverInstance {
       }
       if (options.env.GOOGLE_GEMINI_BASE_URL && options.env.GEMINI_API_KEY) {
         relay = await startGeminiResponseRelay(options.env.GOOGLE_GEMINI_BASE_URL, options.env);
+        this.relayDiagnostics=relay.diagnostics;
       }
       opening.signal.throwIfAborted();
       options.assertStarting?.();
@@ -165,6 +171,7 @@ class AntigravityInstance implements DriverInstance {
         notification: (method, params) => this.notification(method, params),
       }, (code, signal) => {
         relay?.close();
+        if(this.turn?.ended)this.finish(this.turn,undefined,new DriverError('EXITED','后台工具结果未确认，Antigravity 进程已退出'));
         this.events.emit({ type: 'exit', code, signal });
       });
       this.events.emit({ type: 'process', pid: await process.started });
@@ -252,7 +259,8 @@ class AntigravityInstance implements DriverInstance {
     }
     this.history = undefined;
     this.tier = input.tier;
-    const turn = this.turn = { id: randomUUID(), model: this.option('model')?.currentValue ?? input.model, text: '', thoughts: '', cancelling: false,
+    const turnId=randomUUID();
+    const turn = this.turn = { id:turnId,messageId:turnId,tools:new Map(),relayOffset:this.relayDiagnostics?.().count??0, model: this.option('model')?.currentValue ?? input.model, text: '', thoughts: '', cancelling: false,
       nativeLogOffset: this.latestNativeStep()?.idx ?? -1, goal };
     this.events.emit({ type: 'turn.started', nativeTurnId: turn.id, clientInputId: input.clientInputId });
     if (effortUnavailable) {
@@ -264,7 +272,7 @@ class AntigravityInstance implements DriverInstance {
     }
     const timeout = goal?.kind === 'set' || (this.activeGoal && !goal) ? null : 15 * 60_000;
     void this.process.peer.call<{ stopReason?: string }>('session/prompt', { sessionId: this.session, prompt }, timeout)
-      .then(reply => this.finish(turn, reply.stopReason), error => this.finish(turn, undefined, error));
+      .then(reply => this.promptEnded(turn, reply.stopReason), error => this.finish(turn, undefined, error));
     return { nativeTurnId: turn.id };
   }
 
@@ -274,9 +282,40 @@ class AntigravityInstance implements DriverInstance {
     return true;
   }
 
+  private publishProgress(turn:ActiveTurn){
+    if(!turn.text)return;
+    this.events.emit({type:'item.completed',nativeItemId:turn.messageId,itemType:'agentMessage',payload:{text:turn.text,model:turn.model,phase:'commentary'}});
+    turn.text='';turn.messageId=`${turn.id}:after-tools:${turn.progress=(turn.progress??0)+1}`;
+  }
+  private promptEnded(turn:ActiveTurn,reason?:string){
+    if(this.turn!==turn)return;
+    if(reason!=='end_turn'||turn.cancelling||!pendingTools(turn).length){this.finish(turn,reason);return;}
+    turn.ended=true;turn.deadline=Date.now()+BACKGROUND_DEADLINE_MS;this.publishProgress(turn);this.observeBackground(turn);
+  }
+  private emitTool(turn:ActiveTurn,id:string,update:Record<string,unknown>){
+    const tool=normalizedTool({...turn.tools.get(id),...update});turn.tools.set(id,tool);
+    this.events.emit({type:'item.completed',nativeItemId:`${turn.id}:tool:${id}`,itemType:'acpToolCall',payload:tool});
+  }
+  private observeBackground(turn:ActiveTurn){
+    if(this.turn!==turn||!turn.ended)return;clearTimeout(turn.poll);clearTimeout(turn.settle);
+    const ids=new Set(pendingTools(turn).map(([id])=>id));
+    for(const receipt of readNativeCommandReceipts(this.geminiDirectory,this.session,turn.nativeLogOffset,ids)){
+      this.emitTool(turn,receipt.toolCallId,{status:receipt.exitCode===0?'completed':'failed',rawOutput:{output:receipt.output,exit_code:receipt.exitCode,source:'native_receipt'}});
+    }
+    if(!pendingTools(turn).length){
+      // Let an already-arriving late final message finish streaming. No further
+      // model request is submitted: without a final reply the host reports facts.
+      turn.settle=setTimeout(()=>{if(this.turn!==turn)return;this.finish(turn,turn.cancelling?'cancelled':turn.text.trim()?'end_turn':'background_no_final');},500);return;
+    }
+    if(Date.now()>=(turn.deadline??0)){this.finish(turn,undefined,new DriverError('TIMEOUT','后台工具未取得完整回执，结果待核对'));return;}
+    turn.poll=setTimeout(()=>this.observeBackground(turn),1000);
+  }
+
   private finish(turn: ActiveTurn, reason?: string, error?: Error) {
     if (this.turn !== turn) return;
-    if (turn.text) this.events.emit({ type: 'item.completed', nativeItemId: turn.id, itemType: 'agentMessage', payload: { text: turn.text, model: turn.model } });
+    clearTimeout(turn.poll);clearTimeout(turn.settle);
+    if(turn.ended&&pendingTools(turn).length)this.publishProgress(turn);
+    if (turn.text) this.events.emit({ type: 'item.completed', nativeItemId: turn.messageId, itemType: 'agentMessage', payload: { text: turn.text, model: turn.model } });
     if (turn.thoughts) this.events.emit({ type: 'item.completed', nativeItemId: `${turn.id}:thoughts`, itemType: 'reasoning', payload: { text: turn.thoughts } });
     for (const key of this.requests.keys()) this.events.emit({ type: 'request.resolved', requestKey: key });
     this.requests.clear();
@@ -286,12 +325,16 @@ class AntigravityInstance implements DriverInstance {
     const httpStatus = nativeFailure ? step.httpStatus : undefined;
     const limited = reason === 'max_tokens' || (nativeFailure && step.outputRetriesExhausted) ? 'output' :
       httpStatus === 429 ? 'rate' : undefined;
+    const relay=this.relayDiagnostics?.();
+    const checked=relay&&relay.count>turn.relayOffset&&relay.httpStatus===httpStatus?relay.credentialMatched:null;
+    const authMessage=checked===false?'Gemini 本地转发凭据不匹配，已拒绝请求':nativeFailure&&step.authenticationRejected?
+      `Gemini 上游鉴权拒绝（HTTP ${httpStatus??'未知'}；${checked===true?'本地凭据与转发一致':'请求凭据未能核验'}${step.requestId?'；request id: '+step.requestId:''}）`:undefined;
     const failureMessage = limited === 'output' ? '已达到模型输出上限，可继续发送' :
       limited === 'rate' ? 'Gemini 请求受限（HTTP 429）' :
-      nativeFailure ? `Gemini 上游请求失败${httpStatus ? `（HTTP ${httpStatus}）` : ''}` :
-      error?.message ?? `Antigravity：${reason ?? '未确认回合结束'}`;
+      nativeFailure ? authMessage??`Gemini 上游请求失败${httpStatus ? `（HTTP ${httpStatus}）` : ''}` :
+      reason==='background_no_final'?'后台操作已回执，但未收到最终汇报': error?.message ?? `Antigravity：${reason ?? '未确认回合结束'}`;
     const unknown = error instanceof DriverError && ['TIMEOUT', 'EXITED'].includes(error.code);
-    const status = reason === 'cancelled' ? 'interrupted' : reason === 'end_turn' && !nativeFailure ? 'completed' : unknown ? 'unknown' : 'failed';
+    const status = reason === 'cancelled' ? 'interrupted' : reason === 'end_turn' && !nativeFailure && !pendingTools(turn).length ? 'completed' : unknown||pendingTools(turn).length ? 'unknown' : 'failed';
     if (limited && status === 'failed') this.events.emit({ type: 'item.completed', nativeItemId: `${turn.id}:limit`, itemType: 'acpError',
       payload: { code: limited === 'output' ? 'max_output_tokens' : 'rate_limit_rejected', message: failureMessage, limited: { kind: limited } } });
     if (status === 'completed' && (this.activeGoal || turn.goal?.kind === 'clear')) {
@@ -307,25 +350,16 @@ class AntigravityInstance implements DriverInstance {
     if (error instanceof DriverError && error.code === 'TIMEOUT') this.events.emit({ type: 'unusable', reason: 'Antigravity 回合未返回终态' });
   }
 
-  private latestNativeStep(): { idx: number; type: number; httpStatus?: number; outputRetriesExhausted: boolean } | undefined {
-    if (!this.geminiDirectory || !this.session) return;
-    const file = join(this.geminiDirectory, appDataDirectory, 'conversations', `${this.session}.db`);
-    try {
-      const path = realpathSync(file);
-      if (!path.startsWith(realpathSync(this.geminiDirectory) + sep) || !lstatSync(file).isFile()) return;
-      const database = new Database(path, { readonly: true, fileMustExist: true, timeout: 50 });
-      try {
-        const step = database.prepare('SELECT idx, step_type AS type, CASE WHEN step_type=17 THEN substr(step_payload,1,16384) END AS failure FROM steps ORDER BY idx DESC LIMIT 1')
-          .get() as { idx: number; type: number; failure: Buffer | null } | undefined;
-        if (!step) return;
-        const failure = step.failure?.toString('utf8') ?? '';
-        const http = /\b(?:Error|HTTP) ([45][0-9]{2})\b/.exec(failure);
-        // agy can finish an exhausted output retry with ACP end_turn and a terminal native error.
-        const outputRetriesExhausted = failure.includes('exceeded the output token limit') &&
-          /\bOutput retries exhausted after \d+ attempts\b/.test(failure);
-        return { idx: step.idx, type: step.type, outputRetriesExhausted, ...(http ? { httpStatus: Number(http[1]) } : {}) };
-      } finally { database.close(); }
-    } catch { /* Some ACP implementations do not use Antigravity's optional local evidence format. */ }
+  private latestNativeStep(): { idx: number; type: number; httpStatus?: number; outputRetriesExhausted: boolean; authenticationRejected:boolean; requestId?:string } | undefined {
+    return readAntigravityJournal(this.geminiDirectory,this.session,database=>{
+      const step=database.prepare('SELECT idx, step_type AS type, CASE WHEN step_type=17 THEN substr(step_payload,1,16384) END AS failure FROM steps ORDER BY idx DESC LIMIT 1').get() as {idx:number;type:number;failure:Buffer|null}|undefined;
+      if(!step)return;
+      const failure=step.failure?.toString('utf8')??'',http=/\b(?:Error|HTTP) ([45][0-9]{2})\b/.exec(failure);
+      const outputRetriesExhausted=failure.includes('exceeded the output token limit')&&/\bOutput retries exhausted after \d+ attempts\b/.test(failure);
+      const authenticationRejected=!!http&&(Number(http[1])===401||Number(http[1])===403||/API key expired|API key not valid|UNAUTHENTICATED|configured Gemini credential did not match/i.test(failure));
+      const requestId=/request id:\s*([A-Za-z0-9_-]{1,100})/i.exec(failure)?.[1];
+      return {idx:step.idx,type:step.type,outputRetriesExhausted,authenticationRejected,...(requestId?{requestId}:{}),...(http?{httpStatus:Number(http[1])}:{})};
+    });
   }
 
   private updateConfig(options: unknown[] | undefined) {
@@ -378,13 +412,17 @@ class AntigravityInstance implements DriverInstance {
     if (update.sessionUpdate === 'agent_message_chunk' && content?.type === 'text' && typeof content.text === 'string') {
       if (content.text) this.confirmGoalActivity(turn);
       turn.text += content.text;
-      this.events.emit({ type: 'message.delta', nativeItemId: turn.id, text: content.text });
+      this.events.emit({ type: 'message.delta', nativeItemId: turn.messageId, text: content.text });
+      if(turn.ended&&!pendingTools(turn).length)this.observeBackground(turn);
     } else if (update.sessionUpdate === 'agent_thought_chunk' && typeof content?.text === 'string') {
       if (content.text) this.confirmGoalActivity(turn);
       turn.thoughts += content.text;
     } else if ((update.sessionUpdate === 'tool_call' || update.sessionUpdate === 'tool_call_update') && typeof update.toolCallId === 'string') {
       this.confirmGoalActivity(turn);
-      this.events.emit({ type: 'item.completed', nativeItemId: `${turn.id}:tool:${update.toolCallId}`, itemType: 'acpToolCall', payload: update });
+      if(update.sessionUpdate==='tool_call_update'&&!turn.tools.has(update.toolCallId))return;
+      if(turn.text&&(update.sessionUpdate==='tool_call'||pendingTools(turn).length))this.publishProgress(turn);
+      this.emitTool(turn,update.toolCallId,update);
+      if(turn.ended)this.observeBackground(turn);
     }
   }
   private request(id: string | number, method: string, params: unknown) {
@@ -425,6 +463,7 @@ class AntigravityInstance implements DriverInstance {
   async interrupt() {
     if (!this.turn || this.turn.cancelling) return;
     this.turn.cancelling = true;
+    if(this.turn.ended){const turn=this.turn;this.finish(turn,'cancelled');}
     this.process!.peer.notify('session/cancel', { sessionId: this.session });
     for (const [key, request] of this.requests) {
       this.process!.peer.reply(request.id, { outcome: { outcome: 'cancelled' } });

@@ -92,6 +92,9 @@ export async function startGeminiResponseRelay(endpoint: string, env: NodeJS.Pro
   };
   const agentOptions = { keepAlive: true, proxyEnv };
   const agent = new transport.Agent(agentOptions);
+  // Per-instance receipt contains no raw headers, URLs, keys or bodies.
+  let last={count:0,credentialMatched:null as boolean|null,httpStatus:null as number|null};
+  const expected=env.GEMINI_API_KEY;
   const server = http.createServer((req, res) => {
     if (!req.url?.startsWith(route)) {
       res.writeHead(404).end();
@@ -106,15 +109,25 @@ export async function startGeminiResponseRelay(endpoint: string, env: NodeJS.Pro
     target.pathname = prefix + incoming.pathname.slice(route.length - 1);
     for (const name of incoming.searchParams.keys()) target.searchParams.delete(name);
     for (const [name, value] of incoming.searchParams) target.searchParams.append(name, value);
+    const generation=/:\s*(?:streamGenerateContent|generateContent)$/.test(incoming.pathname);
+    const count=generation?last.count+1:0;
+    if(generation){
+      const provided=[req.headers['x-goog-api-key'],...incoming.searchParams.getAll('key')].filter(v=>v!==undefined);
+      const matched=expected?provided.length>0&&provided.every(v=>typeof v==='string'&&v===expected):null;
+      last={count,credentialMatched:matched,httpStatus:null};
+      if(matched===false){last.httpStatus=401;res.writeHead(401,{'content-type':'application/json'}).end(JSON.stringify({error:{code:401,status:'UNAUTHENTICATED',message:'WillYou: configured Gemini credential did not match the native request'}}));return;}
+    }
     const headers = forwardedHeaders(req.headers);
     delete headers.host;
     const request = transport.request(target, { method: req.method, headers, agent }, upstream => {
+      if(generation&&last.count===count)last.httpStatus=upstream.statusCode??502;
       void forwardResponse(upstream, res, target, prefix, route).catch(() => {
         upstream.destroy();
         res.destroy();
       });
     });
     request.once('error', () => {
+      if(generation&&last.count===count)last.httpStatus=502;
       if (!res.headersSent) res.writeHead(502).end('Gemini service connection failed');
       else res.destroy();
     });
@@ -132,7 +145,7 @@ export async function startGeminiResponseRelay(endpoint: string, env: NodeJS.Pro
     await once(server, 'listening');
     server.unref();
     const { port } = server.address() as AddressInfo;
-    return { endpoint: `http://${host}:${port}${route}`, close };
+    return { endpoint: `http://${host}:${port}${route}`, close, diagnostics:()=>({...last}) };
   } catch (error) {
     close();
     throw error;

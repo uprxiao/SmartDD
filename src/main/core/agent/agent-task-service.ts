@@ -253,6 +253,7 @@ export class AgentTaskService {
   private readonly paused = new Set<string>();
   private readonly stoppedByUser = new Set<string>();
   private readonly dispatching = new Set<string>();
+  private readonly scheduleRecoveryHolds=new Set<string>();
   private readonly preparingTurns = new Map<string, string>();
   private readonly openingRuns = new Map<string, ReturnType<AgentTaskService['openOrReuseRun']>>();
   private readonly prewarmingRuns = new Map<string, PrewarmingRun>();
@@ -317,7 +318,7 @@ export class AgentTaskService {
     });
   }
 
-  create(input: { clientTaskId?: string; projectId: string | null; dirId: string | null; cwd: string; title: string; profileId: string; tier: Tier; model?: string; effort?: string; initialCodexDefault?: boolean; carryExtensions?: boolean; extensionPreferences?: Record<string, boolean> }) {
+  create(input: { clientTaskId?: string; projectId: string | null; dirId: string | null; cwd: string; title: string; profileId: string; tier: Tier; model?: string; effort?: string; initialCodexDefault?: boolean; carryExtensions?: boolean; extensionPreferences?: Record<string, boolean> }, scheduleOrigin?:{planId:string;occurrenceId:string}) {
     const taskId = input.clientTaskId;
     if (taskId !== undefined) {
       if (typeof taskId !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(taskId)) {
@@ -343,7 +344,7 @@ export class AgentTaskService {
       ...(driverId === 'codex-app-server' && input.initialCodexDefault === true && input.model === CODEX_LOGIN_MODEL &&
         input.effort === CODEX_LOGIN_EFFORT ? { initialCodexDefault: true } : {}) };
     const title = input.title.trim().slice(0, 120) || '新任务';
-    return { taskId: this.d.store.createTask({ taskId, projectId: input.projectId, dirId: input.dirId, cwd: input.cwd, title, selection }), selection, ...(tier.downgraded ? { tierNotice: tier.reason } : {}) };
+    return { taskId: this.d.store.createTask({ taskId, projectId: input.projectId, dirId: input.dirId, cwd: input.cwd, title, selection, scheduleOrigin }), selection, ...(tier.downgraded ? { tierNotice: tier.reason } : {}) };
   }
 
   setReplyLiked(taskId: string, itemId: string, liked: boolean) {
@@ -881,6 +882,7 @@ export class AgentTaskService {
 
   /** 按接受顺序派发下一条排队输入；必要时先打开或恢复运行。 */
   private async pump(taskId: string) {
+    if(this.scheduleRecoveryHolds.has(taskId))return;
     const browserContinuation=this.hasBrowserContinuation(taskId);
     if (this.paused.has(taskId)&&!browserContinuation || this.finishingTurns.has(taskId) || this.dispatching.has(taskId) || this.switching.has(taskId)) return;
     const queued=this.d.store.queuedTurns(taskId);
@@ -1114,7 +1116,7 @@ export class AgentTaskService {
     if (selection.pendingSwitch || revision !== expectedRevision || sha256(row.input_ref) !== version) {
       throw new DriverError('STATE', '输入、模型或档位已变化，请重新核对');
     }
-    if (this.dispatching.has(taskId) || this.finishingTurns.has(taskId) || this.d.runs.stopProgress(taskId)
+    if (this.scheduleRecoveryHolds.has(taskId)||this.dispatching.has(taskId) || this.finishingTurns.has(taskId) || this.d.runs.stopProgress(taskId)
         || this.d.runs.closingForTask(taskId) || this.d.store.pendingRequests(taskId).length) {
       throw new DriverError('STATE', '任务正在收口或等待处理；输入仍在队列中');
     }
@@ -1211,8 +1213,14 @@ export class AgentTaskService {
     finally { queueMicrotask(() => void this.advance(taskId)); }
   }
 
+  // A typed host recovery owns the task until its exact receipt is persisted.
+  holdScheduledRecovery(taskId:string):(()=>void)|undefined{
+    if(this.taskBlockers(taskId).length||this.d.store.turns(taskId).some(t=>['accepted','dispatching','started'].includes(t.status)))return;
+    this.scheduleRecoveryHolds.add(taskId);return ()=>{if(this.scheduleRecoveryHolds.delete(taskId))this.kick(taskId);};
+  }
   taskBlockers(taskId: string, deleting = false, ownsRemoval = false) {
     const reasons: string[] = [];
+    if(this.scheduleRecoveryHolds.has(taskId))reasons.push('定时任务正在恢复失败操作');
     if (this.archiving.has(taskId) && deleting && !ownsRemoval) reasons.push('归档尚未结束');
     if (this.business?.busy(taskId)) reasons.push('业务请求尚未收口');
     if (this.d.store.pendingRequests(taskId).length) reasons.push('有待处理请求');
@@ -1306,11 +1314,12 @@ export class AgentTaskService {
     const archived = new Set(rows.filter(row => row.archived_at).map(row => row.id));
     return rows.filter(row => row.archived_at && (!row.parent_task_id || !archived.has(row.parent_task_id))).map(row => {
       const project = row.project_id ? this.d.store.sqlite.prepare('SELECT name,archived_at FROM projects WHERE id=?').get(row.project_id) as {name:string;archived_at:number|null}|undefined : undefined;
-      return { taskId: row.id, parentTaskId: row.parent_task_id, projectId: row.project_id, projectName: project?.name ?? null, projectArchived: project?.archived_at != null, title: row.title, driverId: (JSON.parse(row.selection_json) as AgentSelection).driverId, archivedAt: row.archived_at };
+      return { taskId: row.id, parentTaskId: row.parent_task_id, projectId: row.project_id, projectName: project?.name ?? null, projectArchived: project?.archived_at != null, title: row.title, scheduleOwned:!!row.schedule_owned, driverId: (JSON.parse(row.selection_json) as AgentSelection).driverId, archivedAt: row.archived_at };
     });
   }
 
   status(taskId: string): TaskStatus {
+    if(this.scheduleRecoveryHolds.has(taskId))return 'working';
     const pending = this.d.store.pendingRequests(taskId).some(r => r.status === 'pending');
     if (pending) return 'waiting';
     const native = this.d.runs.runForTask(taskId); if (native && this.d.runs.nativeBusy(native.runId)) return 'working';
@@ -1329,7 +1338,7 @@ export class AgentTaskService {
       const status = this.status(t.id);
       return { taskId: t.id, parentTaskId: t.parent_task_id, projectId: t.project_id, dirId: t.dir_id, cwd: t.cwd, title: t.title,
         selection: JSON.parse(t.selection_json) as AgentSelection, createdAt: t.created_at, updatedAt: t.updated_at,
-        pinnedAt: t.pinned_at, status, goalRunning: status === 'working' && this.d.store.goal(t.id)?.status === 'active',
+        pinnedAt: t.pinned_at, scheduleOwned:!!t.schedule_owned, status, goalRunning: status === 'working' && this.d.store.goal(t.id)?.status === 'active',
         stopping: !!this.d.runs.stopProgress(t.id) };
     });
   }
