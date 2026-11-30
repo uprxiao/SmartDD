@@ -1,0 +1,412 @@
+import {spawn} from 'node:child_process';
+import {createServer} from 'node:http';
+import {mkdir,readFile,writeFile,stat,realpath,access} from 'node:fs/promises';
+import {resolve,extname,sep} from 'node:path';
+import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
+
+const root='/private/tmp/willyou-schedule-history-prototype-tests.SAnLJ4';
+const dist=await realpath(process.argv[2]??'/private/tmp/willyou-schedule-history.xChTu4/prototype-dist');
+const attempt=process.argv[3]??'attempt-001';
+const wanted=process.argv[4]?new Set(process.argv[4].split(',')):null;
+const evidence=resolve(root,attempt),profile=resolve(evidence,'chrome-user-data');
+await mkdir(evidence,{recursive:true});await mkdir(profile,{recursive:true});
+const contentTypes={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.mjs':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.woff':'font/woff','.woff2':'font/woff2','.json':'application/json; charset=utf-8','.wasm':'application/wasm'};
+let server=createServer(async(req,res)=>{
+  try{
+    if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405).end();return;}
+    const u=new URL(req.url,'http://127.0.0.1');
+    const file=resolve(dist,'.'+decodeURIComponent(u.pathname==='/'?'/index.html':u.pathname));
+    if(!file.startsWith(dist+sep))throw Error('outside static root');
+    const bytes=await readFile(file);
+    res.writeHead(200,{'Content-Type':contentTypes[extname(file)]??'application/octet-stream','Content-Length':bytes.length,'Cache-Control':'no-store'});
+    res.end(req.method==='HEAD'?undefined:bytes);
+  }catch(error){res.writeHead(404,{'Content-Type':'text/plain'}).end('Not found')}
+});
+await new Promise((ok,fail)=>{server.once('error',fail);server.listen({host:'127.0.0.1',port:0},ok)});
+const port=server.address().port,origin='http://127.0.0.1:'+port;
+const steps=[],errors=[],screens=[],scenarioFixtureSelections=[],observations=[],failedCases=[];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let child,spawnExit,ws,id=0;
+const pending=new Map();
+const req=(method,params={})=>new Promise((resolve,reject)=>{
+  const seq=++id,timer=setTimeout(()=>{pending.delete(seq);reject(Error('CDP timeout '+method+' '+(params.type??'')))},15000);
+  pending.set(seq,{resolve,reject,timer});ws.send(JSON.stringify({id:seq,method,params}));
+});
+const js=async expression=>{
+  // Expressions are developer-authored and checked before each invocation; business input goes through CDP Input.
+  new Function('return ('+expression+');');
+  const out=await req('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
+  if(out.exceptionDetails)throw Error(out.exceptionDetails.text+': '+out.exceptionDetails.exception?.description);
+  return out.result.value;
+};
+const q=s=>JSON.stringify(s),css=s=>'document.querySelector('+q(s)+')';
+async function until(label,fn,timeout=10000){const end=Date.now()+timeout;let last;while(Date.now()<end){try{const v=await fn();if(v)return v;last=v}catch(e){last=e.message;}await sleep(50);}throw Error('Timeout '+label+'('+last+')');}
+const contains=s=>js('document.body.innerText.includes('+q(s)+')');
+const waitText=s=>until('visible '+s,()=>contains(s));
+const read=s=>js(css(s)+'?.innerText??""');
+const exists=s=>js('!!'+css(s));
+const count=s=>js('document.querySelectorAll('+q(s)+').length');
+const textExpr=(label,scope='body',tag='button',partial=false)=>'(()=>{const list=[...document.querySelectorAll('+q(scope+' '+tag)+')];return list.find(el=>{const text=el.textContent.trim().replace(/\\s+/g," ");return el.getClientRects().length&&'+(partial?'text.includes('+q(label)+')':'text==='+q(label))+'})??null})()';
+const rowButton=(trigger,plan)=>'(()=>{const rows=[...document.querySelectorAll(".m16-history-table tbody tr")];return rows.find(r=>(!'+q(trigger)+'||r.children[2].innerText.includes('+q(trigger)+'))&&(!'+q(plan)+'||r.children[1].innerText.includes('+q(plan)+')))?.querySelector("button")??null})()';
+const cardAction=(heading,label)=>'(()=>{const h=[...document.querySelectorAll(".m16-wb-history-card h2")].find(el=>el.textContent.includes('+q(heading)+'));return [...(h?.parentElement?.querySelectorAll("button")??[])].find(el=>el.textContent.includes('+q(label)+'))??null})()';
+async function position(expression,{scroll=true}={}){
+  return await until('interactive '+expression,async()=>js('(()=>{const el='+expression+';if(!el||!el.getClientRects().length)return null;'+(scroll?'el.scrollIntoView({block:"center",inline:"nearest"});':'')+'const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,hit=document.elementFromPoint(x,y);return {x,y,visible:!!hit&&(el.contains(hit)||hit===el),disabled:!!el.disabled,hit:hit?.outerHTML?.slice(0,120)}})()'));
+}
+async function clickExpr(expr,{scroll=true,delay=55}={}){
+  let pos=await position(expr,{scroll});if(!pos.visible){await sleep(80);pos=await position(expr,{scroll})}
+  assert.ok(pos.visible,'obstructed click: '+JSON.stringify(pos));assert.ok(!pos.disabled,'disabled click: '+expr);
+  await req('Input.dispatchMouseEvent',{type:'mouseMoved',x:pos.x,y:pos.y});
+  await req('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',x:pos.x,y:pos.y,clickCount:1});
+  await req('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',x:pos.x,y:pos.y,clickCount:1});
+  await sleep(delay);
+}
+const click=(label,scope='body',tag='button',partial=false)=>clickExpr(textExpr(label,scope,tag,partial));
+const field=s=>clickExpr(css(s));
+async function press(key,mods=0){
+  const codes={Enter:13,ArrowDown:40,ArrowUp:38,ArrowLeft:37,ArrowRight:39,End:35,Home:36,Backspace:8,Delete:46,a:65,Escape:27,Tab:9,Space:32};
+  const code=codes[key]??(/^\d$/.test(key)?48+Number(key):0),native={Enter:36,ArrowDown:125,ArrowUp:126,ArrowLeft:123,ArrowRight:124,End:119,Home:115,Backspace:51,Delete:117,a:0,Escape:53,Tab:48,Space:49};const nativeDigit=[29,18,19,20,21,23,22,26,28,25],nativeCode=native[key]??(/^\d$/.test(key)?nativeDigit[Number(key)]:code),physical=key.length===1?(/^\d$/.test(key)?'Digit'+key:'Key'+key.toUpperCase()):key;
+  await req('Input.dispatchKeyEvent',{type:'rawKeyDown',key,code:physical,windowsVirtualKeyCode:code,nativeVirtualKeyCode:nativeCode,modifiers:mods});
+  if(/^\d$/.test(key))await req('Input.dispatchKeyEvent',{type:'char',key,code:physical,text:key,unmodifiedText:key,windowsVirtualKeyCode:code,nativeVirtualKeyCode:nativeCode});
+  await req('Input.dispatchKeyEvent',{type:'keyUp',key,code:physical,windowsVirtualKeyCode:code,nativeVirtualKeyCode:nativeCode,modifiers:mods});
+}
+async function input(selector,value,{replace=false,editor=false}={}){
+  await field(selector);
+  const model=()=>js('(()=>{const e='+css(selector)+',state=e?.cmTile?.root?.view?.state;if(!state)return null;const r=state.selection.main;return {doc:state.doc.toString(),length:state.doc.length,from:r.from,to:r.to};})()');
+  if(replace){
+    if(editor){
+      const before=await model();assert.ok(before,'CodeMirror view state via its own attached tile is required');
+      await press('a',2);let selected=await model();
+      if(selected.from!==0||selected.to!==before.length){await press('a',8);selected=await model();}
+      if(selected.from!==0||selected.to!==before.length){await press('Home',2);await press('End',2|1);selected=await model();}
+      if(selected.from!==0||selected.to!==before.length){await press('Home');await press('End',1);selected=await model();}
+      if((selected.from!==0||selected.to!==before.length)&&!before.doc.includes('\n')){
+        // Geometry-only observation of actual text; send a real mouse drag for this short one-line fixture.
+        const pos=await js('(()=>{const line='+css(selector)+'?.querySelector(".cm-line");if(!line)return null;const walker=document.createTreeWalker(line,NodeFilter.SHOW_TEXT),nodes=[];while(walker.nextNode())if(walker.currentNode.length)nodes.push(walker.currentNode);if(!nodes.length)return null;const first=document.createRange(),last=document.createRange();first.setStart(nodes[0],0);first.setEnd(nodes[0],1);const n=nodes.at(-1);last.setStart(n,n.length-1);last.setEnd(n,n.length);const a=first.getBoundingClientRect(),b=last.getBoundingClientRect();return {x1:a.left-.5,y1:a.top+a.height/2,x2:b.right+.5,y2:b.top+b.height/2};})()');
+        if(pos){await req('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',buttons:1,x:pos.x1,y:pos.y1,clickCount:1});await req('Input.dispatchMouseEvent',{type:'mouseMoved',button:'left',buttons:1,x:pos.x2,y:pos.y2});await req('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',buttons:0,x:pos.x2,y:pos.y2,clickCount:1});selected=await model();}
+      }
+      assert.equal(selected.from,0,'real editor model selection starts at 0');assert.equal(selected.to,before.length,'real editor model covers full prompt');
+      observations.push({kind:'CodeMirror selection verified',length:before.length,from:selected.from,to:selected.to});
+    }else{
+      await press('a',2);let ok=await js('(()=>{const e='+css(selector)+';return e.selectionStart===0&&e.selectionEnd===e.value.length})()');
+      if(!ok){await press('a',8);ok=await js('(()=>{const e='+css(selector)+';return e.selectionStart===0&&e.selectionEnd===e.value.length})()');}
+      assert.equal(ok,true);
+    }
+  }
+  await req('Input.insertText',{text:value});await sleep(60);
+  if(replace&&editor){const actual=await model();assert.equal(actual.doc,value,'real CodeMirror document equals newly typed Markdown');observations.push({kind:'CodeMirror real document verified',length:actual.length});}
+}
+async function selectKeyboard(selector,value,{scenario=false}={}){
+  const expr=css(selector),info=await js('(()=>{const e='+expr+';return {index:e.selectedIndex,vals:[...e.options].map(o=>o.value)}})()');
+  const dest=info.vals.indexOf(value);assert.ok(dest>=0,'missing option '+value);if(dest===info.index)return true;
+  if(scenario){
+    // Only the artificial preview outcome is a fixture. Avoid Escape/Enter, which are genuine
+    // modal actions and would close the trial setup while testing an artificial choice.
+    const authorized=['[aria-label="模拟调度场景"]','[aria-label="原型演示结果"]'];assert.ok(authorized.includes(selector));
+    await js('(()=>{const e='+expr+';Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(e,'+q(value)+');e.dispatchEvent(new Event("change",{bubbles:true}));return e.value})()');
+    await until('synthetic scenario '+value,()=>js(expr+'.value==='+q(value)));
+    scenarioFixtureSelections.push({selector,value,method:'synthetic outcome fixture only; previous native-select keyboard hit modal Escape semantics'});
+    return true;
+  }
+  // Focus a closed native select by actual Tab navigation instead of opening a platform popup with the mouse.
+  await field('[aria-label="搜索运行记录"]');
+  for(let i=0;i<10;i++){
+    if(await js('document.activeElement==='+expr))break;
+    await press('Tab');await sleep(25);
+  }
+  if(await js('document.activeElement==='+expr)){
+    const pos=await js(expr+'.selectedIndex');
+    for(let i=0;i<Math.abs(dest-pos);i++){await press(dest>pos?'ArrowDown':'ArrowUp');await sleep(25);}
+    if(await js(expr+'.value==='+q(value)))return true;
+    // Open with keyboard only if the closed select did not change; then confirm.
+    await press('Space');await press('Home');for(let i=0;i<dest;i++)await press('ArrowDown');await press('Enter');await sleep(100);
+    if(await js(expr+'.value==='+q(value)))return true;
+  }
+  observations.push({kind:'native-filter-input',selector,value,selected:await js(expr+'.value'),note:'real keyboard input failed; no DOM setter used'});
+  return false;
+}
+async function snapshot(name){
+  await sleep(100);const shot=await req('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+  await writeFile(resolve(evidence,name+'.png'),Buffer.from(shot.data,'base64'));screens.push(name+'.png');
+}
+const queried=(mode,theme='light')=>'preview=m16&f35=1&m16='+mode+'&theme='+theme;
+async function navigate(mode='',theme='light',width=1440,height=900){
+  await req('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+  const query=queried(mode,theme);await req('Page.navigate',{url:origin+'/?'+query});
+  await until('page '+mode,()=>js('location.search===' +q('?'+query)+'&&document.readyState==="complete"&&!!document.querySelector(".m16-workspace")'));
+  await sleep(90);
+}
+const rows=()=>js('[...document.querySelectorAll(".m16-history-table tbody tr")].map(r=>[...r.children].map(c=>c.innerText))');
+const tabs=()=>js('[...document.querySelectorAll(".m16-plan-tabs button")].map(b=>[b.innerText,b.getAttribute("aria-selected")])');
+const draftCount=()=>js('Number([...document.querySelectorAll(".m16-sidebar .m16-side-link")].find(b=>b.textContent.includes("草稿与优化")).querySelector("span").textContent)');
+const planCount=()=>js('Number([...document.querySelectorAll(".m16-sidebar .m16-side-link")].find(b=>b.textContent.includes("全部计划")).querySelector("span").textContent)');
+const scope='.m16-content',sidebar='.m16-sidebar',dialog='.m16-dialog',history='.m16-unified-history';
+const clickSide=name=>click(name,sidebar,'button',true);
+const clickTab=name=>click(name,'.m16-plan-tabs');
+async function currentPage(name){await until(name,()=>js('document.querySelector(".m16-plan-tabs [aria-selected=true]")?.innerText==='+q(name)))}
+async function openRow(trigger,plan){await clickExpr(rowButton(trigger??'',plan??''));}
+async function trialStart(result='completed'){
+  await click('试运行',scope);
+  await waitText('本次试运行工作区');
+  const scenario='[aria-label="原型演示结果"]';
+  if(result!=='completed')await selectKeyboard(scenario,result,{scenario:true});
+  await click('开始试运行',dialog);
+  await until('trial detail',()=>exists('.m16-trial-page'));
+}
+async function caseRun(id,title,fn){
+  if(wanted&&!wanted.has(id))return;
+  try{const detail=await fn();const status=detail?.nativeSelectFilters?.some(f=>!f.verified)?'partial':'pass';steps.push({id,title,status,detail:detail??''});if(status==='partial')failedCases.push(id);console.log(status.toUpperCase(),id,title);}
+  catch(e){const failure=e.stack??String(e);failedCases.push(id);steps.push({id,title,status:'fail',failure});console.error('FAIL',id,title,failure);
+    try{await snapshot('failure-'+id.replace(/[^a-z0-9_-]/gi,'-'));observations.push({kind:'failure DOM',id,text:(await js('document.body.innerText')).slice(0,4400)});}catch{}
+  }
+}
+async function wheel(delta){
+  const p=await js('(()=>{const e=document.querySelector(".m16-content"),r=e.getBoundingClientRect();return {x:r.x+r.width*.56,y:r.y+r.height*.55}})()');
+  await req('Input.dispatchMouseEvent',{type:'mouseWheel',...p,deltaX:0,deltaY:delta});await sleep(100);
+}
+let baselineHash,setupFailure='';
+try {
+  const index=await readFile(resolve(dist,'index.html'));const script=(index.toString().match(/src="([^"]+\.js)"/)?.[1]??'').replace(/^\//,'');
+  assert.ok(script,'freeze main script');baselineHash={index:createHash('sha256').update(index).digest('hex'),entry:script,entrySha256:createHash('sha256').update(await readFile(resolve(dist,script))).digest('hex')};
+  child=spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new','--remote-debugging-port=0','--user-data-dir='+profile,'--no-first-run','--no-default-browser-check','--disable-gpu','--disable-background-networking','--disable-component-update','--disable-sync','--disable-extensions','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1','--window-size=1440,900','about:blank'],{stdio:['ignore','ignore','ignore']});
+  spawnExit=new Promise(ok=>{child.once('exit',(code,signal)=>ok({code,signal}));child.once('error',error=>ok({error:String(error)}))});
+  const active=await until('Chrome private debugging port',async()=>{try{return (await readFile(resolve(profile,'DevToolsActivePort'),'utf8')).split('\n')[0]}catch{return null}},15000);
+  const targets=await (await fetch('http://127.0.0.1:'+active+'/json/list')).json();const target=targets.find(t=>t.type==='page');assert.ok(target);
+  ws=new WebSocket(target.webSocketDebuggerUrl);
+  ws.addEventListener('message',ev=>{const msg=JSON.parse(ev.data);if(msg.id){const p=pending.get(msg.id);if(p){clearTimeout(p.timer);pending.delete(msg.id);msg.error?p.reject(Error(JSON.stringify(msg.error))):p.resolve(msg.result);}}else if(msg.method==='Runtime.exceptionThrown')errors.push(msg.params.exceptionDetails.exception?.description??msg.params.exceptionDetails.text);});
+  await new Promise((ok,fail)=>{ws.addEventListener('open',ok,{once:true});ws.addEventListener('error',fail,{once:true})});await req('Page.enable');await req('Runtime.enable');await req('Emulation.setFocusEmulationEnabled',{enabled:true});
+
+  await caseRun('T01','计划点击默认概览、近期记录和下次执行',async()=>{
+    await navigate();
+    await until('plan list',()=>exists('.m16-plan-list'));
+    await click('每日研发摘要','.m16-plan-list','button',true);
+    await currentPage('概览');
+    assert.deepEqual((await tabs()).map(t=>t[0]),['概览','运行记录','计划配置','草稿与优化']);
+    assert.ok(await contains('下次执行：'));assert.ok(await contains('最近正式执行'));assert.ok(await contains('最近运行记录'));
+    assert.ok(await contains('未验证无人值守'));assert.ok((await rows()).length>=2);
+    assert.ok(!(await contains('整理项目最近的提交和未完成事项')),'overview does not occupy page with prompt');
+    await snapshot('01-overview-light');
+    await clickTab('计划配置');assert.ok(await exists('.m16-config-markdown'));assert.ok(await contains('整理项目最近的提交'));
+    await clickTab('概览');await currentPage('概览');return {rows:await rows(),tabs:await tabs()};
+  });
+  await caseRun('T02-T04','统一列表三类运行及旧试运行版本隔离',async()=>{
+    await navigate('detail');
+    assert.equal(await planCount(),4);
+    await click('立即运行',scope);await waitText('立即运行');
+    await trialStart();await waitText('采用此版本并启用');
+    assert.equal(await planCount(),4);assert.equal(await draftCount(),1);
+    await snapshot('02-trial-detail');
+    const sidebarCorrect=!(await js('[...document.querySelectorAll(".m16-sidebar .m16-side-link.selected")].some(e=>e.innerText.includes("草稿与优化"))'));
+    observations.push({kind:'plan trial sidebar origin',sidebarCorrect});
+    await click('执行过程','.m16-trial-page');assert.ok(await contains('WillYou 固定调度上下文'));
+    await click('返回运行记录','.m16-trial-page');await currentPage('运行记录');
+    let list=await rows();assert.ok(list.some(r=>r[2]==='定时执行'));assert.ok(list.some(r=>r[2]==='立即运行'));assert.ok(list.some(r=>r[2]==='试运行'));assert.ok(list.every(r=>r[1].includes('每日研发摘要')));
+    await snapshot('03-plan-unified-history');
+    await clickTab('概览');await currentPage('概览');
+    const verifiedWithoutPublish=await contains('已验证无人值守');
+    await clickTab('运行记录');await openRow('试运行','每日研发摘要');await waitText('采用此版本并启用');await click('采用此版本并启用','.m16-trial-page');await click('确认启用','.m16-wb-trial-confirm');
+    await currentPage('概览');assert.ok(await contains('已验证无人值守'),'current published revision is verified');assert.equal(await draftCount(),0);
+    await snapshot('04-plan-verified');
+    await click('编辑',scope);await waitText('编辑计划');
+    await input('.m16-form-main input','每日研发摘要（仅重命名）',{replace:true});
+    await click('保存并启用',dialog);await currentPage('概览');
+    assert.ok(await contains('每日研发摘要（仅重命名）'));assert.ok(await contains('已验证无人值守'),'changing only plan name must retain execution proof');
+    await snapshot('28-verified-after-name-only');
+    await click('编辑',scope);await waitText('编辑计划');
+    const md='# 更新后验收\n\n**版本二**\n\n- 关注新增需求\n- 保持历史结果\n\n'+Array.from({length:16},(_,i)=>'## 小节 '+(i+1)+'\n'+('长提示词测试内容。'.repeat(8))).join('\n\n');
+    await input('.m16-prompt-holder .cm-content',md,{replace:true,editor:true});
+    await until('updated editor',()=>js('document.querySelector(".m16-prompt-holder .cm-content")?.innerText.includes("更新后验收")'));
+    await click('保存并启用',dialog);await currentPage('概览');assert.ok(await contains('未验证无人值守'),'new version does not inherit old validation');
+    await snapshot('05-plan-unverified-after-edit');await clickTab('运行记录');await openRow('试运行','每日研发摘要');await until('historical trial accessible',()=>exists('.m16-trial-page'));
+    assert.ok(await contains('每日研发摘要'));assert.ok(!(await exists('.m16-wb-trial-confirm')));assert.ok(!(await js('!!'+textExpr('采用此版本并启用','.m16-trial-page'))));
+    await snapshot('06-old-trial-still-readable');
+    assert.ok(!(await contains('本轮无人干预 · 待你确认')),'historical trial must not suggest current confirmation');
+    await click('返回所属计划','.m16-trial-page');await currentPage('概览');assert.ok(await contains('未验证无人值守'));
+    assert.ok(sidebarCorrect,'plan-origin trial should not select global draft navigation');return {types:list.map(r=>r[2]),verifiedWithoutPublish,historicalTrialRetained:true,sidebarCorrect};
+  });
+  await caseRun('T05a','AI 优化、草稿数量及独立历史关联',async()=>{
+    await navigate('prompt-trial');await waitText('AI 优化');
+    const before=await planCount();
+    await click('AI 优化',dialog);await click('开始优化',dialog);
+    await until('synthetic candidate visible',async()=>!!(await read('[aria-label="优化后的提示词内容"]')).trim());
+    const output=(await read('[aria-label="优化后的提示词内容"]')).slice(0,500);assert.ok(output.length>150);
+    await click('应用优化',dialog);await click('保留草稿',dialog);
+    await until('draft manager',()=>exists('.m16-trial-history'));assert.equal(await draftCount(),1);assert.equal(await planCount(),before);assert.ok(await contains('AI 优化记录'));assert.ok(await contains('每日开源项目分析'));
+    const records=await read('.m16-trial-history');assert.ok(records.includes('未发布计划'));assert.ok(records.includes('已完成'));
+    await snapshot('07-drafts-optimization-list');
+    await clickExpr(cardAction('AI 优化记录','查看记录'));await waitText('独立文本建议，不计入业务运行记录');
+    assert.ok(await contains('原始提示词'));assert.ok(await contains('优化后'));assert.ok(await contains('复制优化内容'));
+    await snapshot('08-ai-optimization-detail');
+    await click('返回草稿与优化',scope);await until('back to draft manager',()=>exists('.m16-trial-history'));await clickSide('运行记录');await waitText('查看所有计划的定时执行');
+    assert.ok((await rows()).every(r=>r[2]!=='AI 优化'));assert.equal(await draftCount(),1);
+    return {draftCount:1,formalPlanCount:before,historyRows:(await rows()).length};
+  });
+  await caseRun('T05b','旧草稿只读、发布历史关联且可查看复制',async()=>{
+    await navigate('detail');await click('编辑',scope);await click('保留草稿',dialog);await until('pending draft',()=>exists('.m16-trial-history'));assert.equal(await draftCount(),1);
+    await clickSide('每日研发摘要');await currentPage('概览');
+    await clickExpr(css('button[aria-label="更多操作"]'));await click('暂停','.m16-more-menu');await waitText('已暂停');assert.equal(await js('document.querySelector(".m16-more-menu button[aria-label=\\"更多操作\\"]")?.getAttribute("aria-expanded")==="true"'),false,'menu should close after pause');
+    await clickTab('草稿与优化');assert.ok(await contains('基于旧版本的草稿'));assert.ok(!(await js('!!'+textExpr('继续编辑','.m16-wb-history-card','button',true))));
+    await clickExpr(cardAction('待处理草稿','查看草稿'));await waitText('旧草稿不会覆盖新版正式计划');assert.ok(await contains('复制提示词'));assert.ok(await contains('整理项目最近的提交'));
+    await snapshot('09-stale-draft-readonly');await click('返回草稿与优化',scope);
+    await until('stale row',()=>contains('基于旧版本的草稿'));
+    if(!await js('document.querySelector(".m16-more-menu button[aria-label=\\"更多操作\\"]")?.getAttribute("aria-expanded")==="true"'))await clickExpr(css('button[aria-label="更多操作"]'));await click('启用','.m16-more-menu');await waitText('已启用');assert.equal(await js('document.querySelector(".m16-more-menu button[aria-label=\\"更多操作\\"]")?.getAttribute("aria-expanded")==="true"'),false,'menu should close after enable');
+    // Fresh trial from current plan creates new draft; adoption makes it a published historical version.
+    await trialStart();await waitText('采用此版本并启用');await click('采用此版本并启用','.m16-trial-page');await click('确认启用','.m16-wb-trial-confirm');
+    await currentPage('概览');await clickTab('草稿与优化');assert.ok(await contains('已发布的历史版本'));
+    const section=await read('.m16-trial-history');assert.ok(section.includes('基于旧版本的草稿')&&section.includes('已发布的历史版本'));assert.equal(await draftCount(),1);
+    await snapshot('10-published-vs-stale-draft');return {unpublishedCount:1,historyReadOnly:true};
+  });
+  await caseRun('T06-T07','真实全局筛选、倒序、跨页、返回还原筛选与滚动',async()=>{
+    await navigate('detail');await click('立即运行',scope);
+    await clickTab('运行记录');
+    const simulation=css('.m16-plan-simulation .m16-sim-button');
+    for(let i=0;i<48;i++){await clickExpr(simulation,{delay:10});if((i+1)%12===0)console.log('fixture records from real UI clicks',i+1);}
+    await clickSide('运行记录');await until('global first 50 rows',async()=>(await rows()).length===50);
+    console.log('T06 phase first-page');const list=await rows();assert.equal(list.length,50);assert.ok(await contains('每页 50 条'));assert.ok(await contains('第 1 / 2 页'));const ticks=list.map(r=>Date.parse(r[0]));assert.ok(ticks.every(Number.isFinite));assert.ok(ticks.every((t,i)=>i===0||t<=ticks[i-1]),'first page actual execution times descending');
+    let y=await js('document.querySelector(".m16-content").scrollTop');assert.equal(y,0);
+    await snapshot('11-global-history-first-page');
+    await click('下一页');await until('page two',()=>contains('第 2 / 2 页'));console.log('T06 phase second-page');const second=await rows();assert.ok(second.length>0&&second.length<50);const ticks2=second.map(r=>Date.parse(r[0]));assert.ok(ticks2.every(Number.isFinite));assert.ok(ticks2.every((t,i)=>i===0||t<=ticks2[i-1]));assert.ok(ticks2[0]<=ticks.at(-1),'second page follows first page order');
+    await click('上一页');await until('page one',()=>contains('第 1 / 2 页'));
+    // Filter search through actual text input.
+    console.log('T06 phase search');await input('[aria-label="搜索运行记录"]','每日研发摘要');
+    await until('search match',async()=>{const r=await rows();return r.length>0&&r.every(row=>row[1].includes('每日研发摘要'))});
+    await click('下一页');await until('filtered page two',()=>contains('第 2 / 2 页'));
+    await click('上一页');await until('filtered page one',()=>contains('第 1 / 2 页'));
+    const visible=28;
+    await position('document.querySelectorAll(".m16-history-table tbody tr")['+visible+'].querySelector("button")');
+    await until('scroll reached by geometry preparation',()=>js('document.querySelector(".m16-content").scrollTop>400'));
+    console.log('T06 phase restore');const saved=await js('document.querySelector(".m16-content").scrollTop');
+    await clickExpr('document.querySelectorAll(".m16-history-table tbody tr")['+visible+'].querySelector("button")',{scroll:false});await until('formal run detail',()=>exists('.m16-run-page'));
+    await click('返回运行记录','.m16-run-page');await until('global history',()=>exists('.m16-unified-history'));
+    assert.equal(await js('document.querySelector("[aria-label=\\"搜索运行记录\\"]").value'),'每日研发摘要');
+    const restored=await js('document.querySelector(".m16-content").scrollTop');assert.ok(Math.abs(restored-saved)<=2,'scroll saved '+saved+' restored '+restored);
+    await snapshot('12-global-return-preserves-scroll');
+    await click('清空筛选');await until('global filter cleared',async()=>(await rows()).length===50);
+    // Native select manipulation must prove actual selected option; track any missing path.
+    const selections=[];
+    const filters=[['[aria-label="按计划筛选"]','weekly-review','每周代码检查',1],['[aria-label="按项目筛选"]','none','未关联项目',1],['[aria-label="按运行类型筛选"]','manual','立即运行',2],['[aria-label="按状态筛选"]','waiting','等待处理',3]];
+    for(const [selector,value,expected,col] of filters){
+      const ok=await selectKeyboard(selector,value); if(ok){await until('filter choice '+value,async()=>{const r=await rows();return r.length>0&&r.every(row=>row[col].includes(expected))});}
+      selections.push({selector,value,verified:ok});await click('清空筛选');
+    }
+    await snapshot('13-global-history-filter-controls');
+    return {page1:list.length,page2:second.length,savedScroll:saved,restoredScroll:restored,search:'通过',nativeSelectFilters:selections,dates:'控件可见；尚未用系统日期选择器执行输入'};
+  });
+  await caseRun('T06-pages','54 条真实合成历史倒序并实际切换两页',async()=>{
+    await navigate('detail');await click('立即运行',scope);await clickTab('运行记录');
+    const simulation=css('.m16-plan-simulation .m16-sim-button');
+    for(let i=0;i<48;i++){await clickExpr(simulation,{delay:5});if((i+1)%12===0)console.log('T06 actual clicks',i+1);}
+    await clickSide('运行记录');await until('global first 50',async()=>(await rows()).length===50);
+    const first=await rows(),times=first.map(r=>Date.parse(r[0]));assert.ok(times.every(Number.isFinite));assert.ok(times.every((t,i)=>i===0||t<=times[i-1]));assert.ok(await contains('共 54 条'));assert.ok(await contains('第 1 / 2 页'));
+    await snapshot('26-v3-pagination-first');await click('下一页');await until('actual page 2',()=>contains('第 2 / 2 页'));
+    const second=await rows(),times2=second.map(r=>Date.parse(r[0]));assert.equal(second.length,4);assert.ok(times2.every(Number.isFinite));assert.ok(times2.every((t,i)=>i===0||t<=times2[i-1]));assert.ok(times2[0]<=times.at(-1));
+    await snapshot('27-v3-pagination-second');await click('上一页');await until('actual page 1',()=>contains('第 1 / 2 页'));assert.deepEqual(await rows(),first);
+    return {first:first.length,second:second.length,descending:true,actualNextPrevious:true};
+  });
+  await caseRun('T07-scroll','真实行点击从两种列表返回筛选和滚动',async()=>{
+    await navigate('detail','light',1100,680);await click('立即运行',scope);await clickTab('运行记录');
+    const simulation=css('.m16-plan-simulation .m16-sim-button');
+    for(let i=0;i<11;i++)await clickExpr(simulation,{delay:15});
+    const exercise=async(global)=>{
+      if(global)await clickSide('运行记录');
+      await input('[aria-label="搜索运行记录"]','每日研发摘要');await until('filtered rows',async()=>(await rows()).length>=10);
+      const row='document.querySelectorAll(".m16-history-table tbody tr")[9].querySelector("button")';
+      await position(row);let before=await js('document.querySelector(".m16-content").scrollTop');assert.ok(before>150);
+      await clickExpr(row,{scroll:false});await until('detail from history',()=>exists('.m16-run-page'));await click('返回运行记录','.m16-run-page');
+      await until('return history',()=>exists('.m16-unified-history'));
+      assert.equal(await js(css('[aria-label="搜索运行记录"]')+'.value'),'每日研发摘要');
+      let after=await js('document.querySelector(".m16-content").scrollTop');assert.ok(Math.abs(after-before)<=2,'before '+before+' after '+after+' global '+global);
+      await snapshot(global?'24-global-scroll-return':'25-plan-scroll-return');return {before,after};
+    };
+    const plan=await exercise(false),global=await exercise(true);return {plan,global};
+  });
+  await caseRun('T06-filters','全局运行记录各筛选项的真实键盘控制',async()=>{
+    await navigate();await clickSide('运行记录');await until('global history',()=>exists('.m16-unified-history'));
+    const selections=[];
+    const filters=[['[aria-label="按计划筛选"]','weekly-review','每周代码检查',1],['[aria-label="按项目筛选"]','none','未关联项目',1],['[aria-label="按运行类型筛选"]','manual','立即运行',2],['[aria-label="按状态筛选"]','waiting','等待处理',3]];
+    for(const [selector,value,expected,col] of filters){
+      const ok=await selectKeyboard(selector,value);
+      if(ok)await until('filter '+value,async()=>{const r=await rows();return r.length>0&&r.every(row=>row[col].includes(expected))});
+      selections.push({selector,value,verified:ok});await click('清空筛选');
+    }
+    // Native date segments are manipulated with actual key events only.
+    let dateVerified=false,dateValue='';
+    const dateSelector='[aria-label="开始日期"]';
+    const rect=await js('(()=>{const r='+css(dateSelector)+'.getBoundingClientRect();return {x:r.x+20,y:r.y+r.height/2}})()');
+    await req('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',x:rect.x,y:rect.y,clickCount:1});await req('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',x:rect.x,y:rect.y,clickCount:1});
+    for(const key of '2035')await press(key);await press('ArrowRight');for(const key of '01')await press(key);await press('ArrowRight');for(const key of '01')await press(key);await sleep(150);
+    dateValue=await js(css(dateSelector)+'.value');
+    if(dateValue==='2035-01-01'){await until('future date excludes seeds',async()=>(await rows()).length===0);dateVerified=true;}
+    observations.push({kind:'native date filter',dateValue,dateVerified,note:'no DOM setter used'});
+    await snapshot('23-native-date-filter');
+    return {nativeSelectFilters:selections,dates:{dateValue,dateVerified}};
+  });
+  await caseRun('T08','运行中、失败、等待处理及部分成功原型状态',async()=>{
+    await navigate('running');await clickSide('运行记录');let list=await rows();assert.ok(list.some(r=>r[3]==='工作中'));assert.ok(list.some(r=>r[3]==='失败'));
+    await snapshot('14-global-status-running');
+    await navigate();await clickSide('运行记录');list=await rows();assert.ok(list.some(r=>r[3]==='等待处理'));await openRow('定时执行','需求进展核对');await waitText('按原插件权限请求本人审批');
+    await snapshot('15-formal-waiting');
+    await navigate('prompt-trial');await click('试运行',dialog);await selectKeyboard('[aria-label="原型演示结果"]','partial',{scenario:true});
+    await click('开始试运行',dialog);await until('trial partial result',()=>contains('部分成功'));assert.ok(!(await js('!!'+textExpr('采用此版本并启用','.m16-trial-page'))));
+    await snapshot('16-partial-trial');await click('返回运行记录','.m16-trial-page');await until('global trial history',()=>exists('.m16-unified-history'));assert.ok((await rows()).some(r=>r[2]==='试运行'&&r[3]==='部分成功'));
+    return {statuses:['running','failed','waiting','partial']};
+  });
+  await caseRun('T05-copy','草稿复制真实点击及隔离浏览器剪贴板接口回执',async()=>{
+    await navigate('detail');await click('编辑',scope);await click('保留草稿',dialog);await until('draft manager',()=>exists('.m16-trial-history'));
+    await clickExpr(cardAction('待处理草稿','查看草稿'));await waitText('旧草稿不会覆盖新版正式计划');
+    const source='整理项目最近的提交和未完成事项，生成简明研发摘要。';
+    // Synthetic browser API fixture: the OS clipboard is not touched in this background verification.
+    await js('(()=>{window.__m16IsolatedClipboardWrites=[];Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async text=>{window.__m16IsolatedClipboardWrites.push(text)}}});return true;})()');
+    await click('复制提示词',scope);await waitText('已复制');let written=await js('window.__m16IsolatedClipboardWrites.slice()');assert.deepEqual(written,[source]);
+    assert.ok(await contains('草稿配置'));assert.ok(await contains('执行频率'));assert.ok(await contains('权限'));await click('复制配置',scope);
+    written=await js('window.__m16IsolatedClipboardWrites.slice()');assert.equal(written.length,2);const draft=JSON.parse(written[1]);assert.equal(draft.name,'每日研发摘要');assert.equal(draft.prompt,source);assert.equal(draft.permission,'ask');assert.ok(draft.schedule?.type);
+    await snapshot('20-copy-draft-isolated-browser-api');
+    return {actualUIClick:true,expectedExactContent:true,systemClipboard:'not invoked; isolated browser API fixture only'};
+  });
+  await caseRun('T09','完成通知显示、关闭通知不影响运行历史',async()=>{
+    await navigate('detail');await click('编辑',scope);
+    const notify='[...document.querySelectorAll(".m16-dialog label")].find(e=>e.innerText.includes("完成时也通知我")&&e.querySelector("input[type=checkbox]"))';
+    assert.ok(await js('!!('+notify+')'));if(!(await js('('+notify+').querySelector("input").checked')))await clickExpr(notify);
+    assert.equal(await js('('+notify+').querySelector("input").checked'),true);
+    await click('保存并启用',dialog);await currentPage('概览');await click('立即运行',scope);await clickTab('运行记录');
+    await openRow('立即运行','每日研发摘要');await until('new formal run',()=>exists('.m16-simulation-panel'));
+    await clickExpr(css('.m16-simulation-panel summary'));await click('完成','.m16-simulation-panel');await waitText('已完成');
+    await clickSide('通知与待处理');await until('notification panel',()=>exists('[aria-label="通知演示"]'));
+    assert.ok(await js('[...document.querySelectorAll(".m16-notice-row")].some(e=>e.innerText.includes("每日研发摘要")&&e.innerText.includes("已完成"))'));
+    await snapshot('21-completed-notification-visible');await clickExpr(css('[aria-label="通知演示"] button[aria-label="关闭"]'));
+    await until('notification closed',async()=>!(await exists('[aria-label="通知演示"]')));await clickSide('运行记录');await until('global records',()=>exists('.m16-unified-history'));
+    assert.ok((await rows()).some(r=>r[1].includes('每日研发摘要')&&r[2]==='立即运行'&&r[3]==='已完成'));
+    await snapshot('22-history-after-notification-closed');return {notice:'modal close in synthetic prototype; completion record unchanged'};
+  });
+  await caseRun('T11','Markdown 长提示词与浅深主题窄窗口布局',async()=>{
+    await navigate('detail');await click('编辑',scope);await waitText('编辑计划');
+    const md='# 章节验收\n\n**加粗文本**\n\n- 第一条\n- 第二条\n\n~~~js\nconst value=1;\n~~~\n\n'+Array.from({length:20},(_,i)=>'## 小标题 '+i+'\n'+('正文内容。'.repeat(12))).join('\n\n');
+    await input('.m16-prompt-holder .cm-content',md,{replace:true,editor:true});await until('long Markdown',()=>js('document.querySelector(".m16-prompt-holder .cm-content").innerText.includes("章节验收")'));
+    await click('保存并启用',dialog);await currentPage('概览');await clickTab('计划配置');
+    assert.equal(await js('document.querySelector(".m16-config-markdown h1")?.innerText'),'章节验收');assert.equal(await js('document.querySelector(".m16-config-markdown strong")?.innerText'),'加粗文本');assert.equal(await count('.m16-config-markdown li'),2);
+    assert.ok(await exists('.m16-config-markdown pre code'));
+    const compact=await js('(()=>{const e=document.querySelector(".m16-config-markdown");return {height:e.clientHeight,scroll:e.scrollHeight}})()');assert.ok(compact.scroll>compact.height);
+    await snapshot('17-markdown-light-collapsed');await click('展开提示词',scope);
+    const expanded=await js('(()=>{const e=document.querySelector(".m16-config-markdown");return {height:e.clientHeight,scroll:e.scrollHeight}})()');assert.ok(expanded.height>compact.height);
+    await click('收起提示词',scope);await currentPage('计划配置');
+    await click('深色主题','.m16-topline');await until('dark theme',()=>js('document.documentElement.dataset.theme==="dark"'));
+    await req('Emulation.setDeviceMetricsOverride',{width:780,height:780,deviceScaleFactor:1,mobile:false});await sleep(200);
+    const narrow=await js('(()=>{const e=document.querySelector(".m16-content"),card=document.querySelector(".m16-detail-grid"),r=e.getBoundingClientRect(),c=card.getBoundingClientRect();return {viewport:innerWidth,root:document.documentElement.scrollWidth,content:[r.x,r.right,r.width],cards:[c.x,c.right,c.width],clientWidth:e.clientWidth,scrollWidth:e.scrollWidth}})()');
+    assert.ok(narrow.cards[0]>=narrow.content[0]-1&&narrow.cards[1]<=narrow.content[1]+1);await snapshot('18-markdown-dark-narrow');
+    await clickTab('运行记录');const tabState=await tabs();assert.ok(tabState.find(t=>t[0]==='运行记录'&&t[1]==='true'));await snapshot('19-history-dark-narrow');
+    return {compact,expanded,narrow};
+  });
+}catch(error){setupFailure=error.stack??String(error);console.error(setupFailure);try{if(ws?.readyState===WebSocket.OPEN)await snapshot('setup-error')}catch{}}
+finally{
+  let clean={chromePid:child?.pid??null,privateProfile:profile,serverPort:port,serverClosed:false,chromeExit:null};
+  if(ws?.readyState===WebSocket.OPEN){try{await req('Browser.close')}catch{}try{ws.close()}catch{}}
+  if(spawnExit){
+    let outcome=await Promise.race([spawnExit,sleep(5000).then(()=>null)]);
+    if(!outcome&&child&&!child.killed){child.kill('SIGTERM');outcome=await Promise.race([spawnExit,sleep(5000).then(()=>null)]);}
+    clean.chromeExit=outcome??{error:'owned child exit not observed'};
+  }
+  await new Promise(r=>server.close(()=>{clean.serverClosed=true;r()}));
+  await writeFile(resolve(evidence,'cleanup.json'),JSON.stringify(clean,null,2));
+  await writeFile(resolve(evidence,'result.json'),JSON.stringify({attempt,baseline:baselineHash,dist,environment:'macOS private headless Chrome; no real app, credentials, model or task',origin,steps,failedCases,setupFailure,errors,screens,observations,scenarioFixtureSelections,cleanup:clean},null,2));
+}
+if(setupFailure||failedCases.length||errors.length)process.exitCode=1;

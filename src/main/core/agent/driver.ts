@@ -44,6 +44,8 @@ export interface DriverOpenOptions {
   recoverGoals?: boolean;
   /** Host-enforced role, independent of permission tier. */
   readOnly?: boolean;
+  /** Text-only prompt refinement; no tool execution or native extensions. */
+  textOnly?: boolean;
   requiredMcpServers?: readonly string[];
   assertStarting?(): void;
   startupSignal?: AbortSignal;

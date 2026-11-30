@@ -256,3 +256,39 @@
 :root[data-theme="dark"] .m16-workspace .m16-button.danger-fill { background: #e06c5e; border-color: #e06c5e; color: #1b1b1b; }
 @media(max-width:1000px){.m16-workspace :is(.m16-page-head,.m16-run-heading) h1 { font-size: 22px; }}
 @media(max-width:850px){.m16-workspace :is(.m16-page-head,.m16-run-heading) h1 { font-size: 20px; line-height: 31px; }}
+
+/* F38 history-management revision — reuse the existing surface and theme tokens. */
+.m16-plan-heading{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.m16-plan-state{display:inline-flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap;color:var(--secondary)}
+.m16-plan-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 24px}
+.m16-plan-overview-grid .m16-detail-card{min-width:0;padding:16px;min-height:116px}
+.m16-plan-overview-grid h3{margin:8px 0;font-size:17px;overflow-wrap:anywhere}
+.m16-plan-overview-grid p{margin:4px 0;color:var(--secondary);font-size:12px}
+.m16-plan-tabs{margin-top:4px;margin-bottom:22px}
+.m16-more-menu{position:relative}
+.m16-more-menu summary{list-style:none;cursor:pointer}
+.m16-more-menu summary::-webkit-details-marker{display:none}
+.m16-more-menu>div{position:absolute;z-index:8;top:calc(100% + 5px);right:0;min-width:128px;display:grid;gap:4px;padding:6px;background:var(--bg);border:1px solid var(--border);border-radius:9px;box-shadow:0 8px 24px #0002}
+.m16-more-menu>div button{white-space:nowrap;justify-content:flex-start}
+.m16-history-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 18px}
+.m16-history-filters :is(input,select){max-width:215px;min-height:32px;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text);font:inherit;padding:5px 8px}
+.m16-history-filters label{display:flex;gap:5px;align-items:center;font-size:12px;color:var(--secondary)}
+.m16-history-table-wrap{overflow-x:auto;max-width:100%}
+.m16-history-table{width:100%;border-collapse:collapse;text-align:left;min-width:590px;font-size:13px}
+.m16-history-table :is(th,td){border-bottom:1px solid var(--border);padding:12px 10px;vertical-align:middle}
+.m16-history-table th{font-weight:500;color:var(--secondary);white-space:nowrap}
+.m16-history-table td:nth-child(2){width:34%;min-width:130px;overflow-wrap:anywhere}
+.m16-history-table td strong{font-weight:500}
+.m16-history-table td small{display:block;margin-top:3px;color:var(--secondary);font-size:12px}
+.m16-history-table td:last-child,.m16-history-table td:nth-child(3),.m16-history-table td:nth-child(4){white-space:nowrap}
+.m16-history-paging{display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+.m16-history-paging small{margin-right:auto;color:var(--secondary)}
+.m16-config-markdown{max-height:245px;overflow:hidden;overflow-wrap:anywhere}
+.m16-config-markdown.expanded{max-height:none}
+.m16-config-markdown pre{overflow:auto}
+.m16-prompt-actions{margin-top:12px}
+.m16-plan-simulation{margin:20px 0}
+.m16-sr-only{position:absolute;clip:rect(0,0,0,0);height:1px;width:1px;overflow:hidden}
+@media(max-width:850px){.m16-plan-overview-grid{grid-template-columns:1fr}.m16-plan-heading{gap:6px}.m16-history-table{min-width:540px}}
+.m16-config-markdown :is(h1,h2,h3,h4,h5,h6){display:block;overflow:visible;line-height:1.4;margin:12px 0 6px;font-weight:600}
+.m16-config-markdown h1{font-size:21px}.m16-config-markdown h2{font-size:18px}.m16-config-markdown h3{font-size:16px}

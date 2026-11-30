@@ -1,0 +1,292 @@
+// Isolated real packaged App validation for the approved schedule management plan.
+// No production schedule RPC mutations. Only fixture provider/project/ordinary
+// control creation is prepared through its normal IPC; user operations use CDP Input.
+import assert from 'node:assert/strict';
+import {randomUUID,createHash} from 'node:crypto';
+import {mkdir,writeFile,readFile,realpath} from 'node:fs/promises';
+import {spawnSync} from 'node:child_process';
+import path from 'node:path';
+import {launchFixture} from './cdp-ui.mjs';
+import {interactions,button,normalize} from './interaction.mjs';
+import {startFixture,SONNET,OPUS,KEY,RULE,QUESTION,candidateFor} from './f38-local-model.mjs';
+const root='/private/tmp/willyou-schedule-history-app-tests/run.ou6ugv';
+const oldApp='/private/tmp/willyou-f38-perf-package.8yXVdP/mac-arm64/WillYou.app/Contents/MacOS/WillYou';
+const oldSha='5ce9f0553ad9e0ba2009f4b4e12bf3f871ab5d5838f91d191cb5081a18b92a07';
+const arg=k=>process.argv[process.argv.indexOf(k)+1];
+assert(process.argv.includes('--coordinator-approved')&&process.argv.includes('--app')&&process.argv.includes('--sha'),'Explicit candidate and test slot required');
+const candidate=arg('--app'),candidateSha=arg('--sha');assert.match(candidateSha,/^[a-f0-9]{64}$/);
+const seedKey=randomUUID().slice(-8),oldMarker='WY_F38_MAIN_'+randomUUID(),mainMarker='WY_F38_MAIN_'+randomUUID(),questionMarker='WY_F38_QUESTION_'+randomUUID();
+const oldTitle='F38 同名历史 '+seedKey,mainTitle='F38 计划与运行 '+seedKey,questionTitle='F38 等待处理 '+seedKey;
+const oldPrompt='# F38 升级前原文\n\n- '+oldMarker+'\n- 输出本机合成结果\n';
+const mainPrompt='# F38 初始提示词\n\n- '+mainMarker+'\n- 输出本机合成结果\n';
+const questionPrompt='# 本人澄清测试\n\n- '+questionMarker+'\n- 汇总范围和结果\n';
+const results=[],exits=[],runInfo={candidate,candidateSha,oldApp,oldSha,startedAt:new Date().toISOString(),platform:process.platform,arch:process.arch,mode:'后台 CDP；隔离 HOME/userData，合成本地模型；历史行预置仅作为前置'};
+let fixture,h,i,stage='startup',oldData,gate;
+const fixtureFolder=path.join(root,'report');
+await mkdir(fixtureFolder,{recursive:true,mode:0o700});
+const write=async(name,value)=>writeFile(path.join(fixtureFolder,name),JSON.stringify(value,null,2),{mode:0o600});
+const bounded=async(p,ms,label)=>{let timer;try{return await Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(label)),ms)})]);}finally{clearTimeout(timer);}};
+const pass=(id,details)=>{results.push({id,outcome:'pass',...details});console.log('PASS '+id);};
+const fail=(id,error,extra={})=>{results.push({id,outcome:'fail',error:String(error),stack:error?.stack,...extra});console.log('FAIL '+id+': '+String(error));};
+const partial=(id,details)=>{results.push({id,outcome:'partial',...details});console.log('PARTIAL '+id);};
+async function caseOf(id,fn){stage=id;try{const data=await fn();if(!data?.outcome)pass(id,data??{});else {results.push({id,...data});console.log(data.outcome.toUpperCase()+' '+id);}return true;}catch(error){fail(id,error);if(h)try{await h.screenshot('failure-'+id.replace(/[^\w-]/g,'-')+'.png');}catch{}return false;}}
+function dbRun(mode,file,seed){
+ const rr=spawnSync('python3',[path.join(root,'database-fixtures.py'),mode,file,...(seed?[JSON.stringify(seed)]:[])],{encoding:'utf8',timeout:15000});assert.equal(rr.status,0,rr.stderr);return JSON.parse(rr.stdout);
+}
+async function start(phase,reuseRunDir=null){
+ h=await launchFixture({candidate:phase==='old'?oldApp:candidate,expectedSha:phase==='old'?oldSha:candidateSha,fixtureOrigin:fixture.origin,coordinatorApproved:true,reuseRunDir,phase});
+ i=interactions(h);await h.log('isolated app start',{phase,port:fixture.origin,mode:'background CDP',runDir:h.runDir});
+ await i.setSize(1400,900);await i.theme('light');return h;
+}
+async function quit(phase){
+ const expected=h;try{const exit=await i.normalQuit();exits.push({phase,...exit,mode:'normal'});}catch(error){await expected.log('normal exit failure',{error:String(error)});try{await expected.app.close();}finally{exits.push({phase,pid:expected.app.processId,mode:'fallback',error:String(error)});}throw error;}
+ await expected.app.close();h=null;i=null;
+}
+async function setupOld(){
+ const {app,log}=h;await h.identity();await app.invoke('agents.refreshTools');const tool=(await app.invoke('agents.tools')).find(t=>t.kind==='claude'&&t.installed);assert(tool,'Actual isolated Claude CLI unavailable');await log('isolated tool',{kind:tool.kind,version:tool.version});
+ const provider=await app.invoke('agents.saveProvider',{name:'F38 本机合成供应商',preset:'magpie',endpoints:{anthropic:fixture.origin},authType:'bearer',models:[OPUS,SONNET].map(id=>({id,name:id,claude:{reasoningLevels:['medium','high'],defaultReasoning:'medium'}}))});
+ assert(provider.hasKey&&new URL(provider.endpoints.anthropic).origin===fixture.origin);
+ for(const model of [OPUS,SONNET]){const c=await app.invoke('agents.checkProviderModel',provider.id,'claude',model);assert.equal(c.models.find(m=>m.id===model)?.availability.claude,'available');assert(fixture.trace.some(r=>r.model===model&&r.action==='provider-check'&&r.keyMatched));}
+ const profile=await app.invoke('agents.save',{name:'F38 私有合成 Claude',toolId:tool.id,source:'provider',providerId:provider.id,models:[OPUS,SONNET],defaultModel:OPUS,isDefault:true});
+ const otherDir=path.join(h.runDir,'project-b');await mkdir(otherDir,{mode:0o700});
+ const createProject=async(name,dir)=>{const p=await app.invoke('projects.create',{name,aliases:[],description:'本机合成验收',rulesPath:null},[{label:dir.endsWith('-b')?'B 目录':'A 目录',path:dir}]);return app.invoke('projects.get',p.id);};
+ const project=await createProject('A F38 私有历史项目',h.project),other=await createProject('B F38 私有历史项目',otherDir);
+ const control=await app.invoke('agentTasks.create',{projectId:project.id,dirId:project.dirs[0].id,title:'F38 正常任务对照',profileId:profile.id,model:OPUS,tier:'ask'});assert(control.taskId);
+ await log('isolated prerequisites',{provider:provider.id,profile:profile.id,projects:[project.id,other.id],ordinaryControl:control.taskId});
+ return {provider,profile,project,other,control,otherDir};
+}
+async function oldPhase(){
+ stage='old App seed';await start('old');assert.equal((await i.plans()).length,0);
+ const fix=await setupOld(),{app,click,wait,screenshot}=h;
+ await i.form({title:oldTitle,raw:oldPrompt,project:fix.project,model:OPUS});await i.checkbox('保存后启用',false);await click(i.formButton('创建'));
+ const saved=await wait(async()=>(await i.plans()).find(p=>p.config.title===oldTitle&&!p.enabled),'old formal plan');assert.equal(saved.config.prompt,oldPrompt);assert.equal(saved.nextDue,null);
+ await i.openPlan(oldTitle,fix.project.name);await click(i.planButton('立即运行'));const manual=await wait(async()=>(await i.formal(saved.id)).history.find(r=>r.trigger==='manual'&&r.status==='completed'),'old real immediate run',40000);
+ await screenshot('01-old-manual.png');
+ await i.openPlan(oldTitle,fix.project.name);await click(i.planButton('编辑'));await wait(()=>i.present('.schedule-form'),'old editor');assert.equal(await i.editorSource(),oldPrompt);await i.openTrialSetup(false);await i.launchTrial();
+ const trial=await i.waitRun(oldMarker,'trial',d=>d.record.run.status==='completed');assert.equal(trial.draft.basePlanId,saved.id);assert.equal(trial.draft.publishedPlanId,null);assert.equal(trial.record.snapshot.config.prompt,oldPrompt);assert.equal((await i.formal(saved.id)).history.length,1);
+ await screenshot('02-old-independent-trial.png');
+ const data={profileId:fix.profile.id,providerId:fix.provider.id,project:fix.project,other:fix.other,control:fix.control,otherDir:fix.otherDir,plan:saved,manualId:manual.id,trialId:trial.record.runId,draftId:trial.draft.id,runDir:h.runDir,userData:h.userData,projectPath:h.project};
+ const before=(await i.formal(saved.id)).plan;assert.equal(before.revision,saved.revision);assert.equal(before.nextDue,null);
+ const oldAsar=await realpath(path.resolve(path.dirname(oldApp),'../Resources/app.asar'));data.oldAsar=oldAsar;await quit('old');
+ const db=path.join(data.userData,'smartdd.db');const lsof=spawnSync('/usr/sbin/lsof',['-t',db],{encoding:'utf8'});assert(!lsof.stdout?.trim(),'private DB still held after old App exit');
+ data.db=db;data.preSeed=dbRun('snapshot',db);
+ const preconditions={planId:saved.id,project:fix.project.id,dir:fix.project.dirs[0].id,otherProject:fix.other.id,otherDir:fix.other.dirs[0].id,otherPlanId:randomUUID(),sameTitle:oldTitle,cwd:data.projectPath,otherCwd:data.otherDir,now:Date.now()};
+ data.seed=dbRun('seed',db,preconditions);assert.equal(data.seed.seeded.length,62);assert.equal(data.seed.baseline.integrity,'ok');data.otherPlanId=data.seed.otherPlanId;
+ // Save no actual credentials; provider public loopback metadata only.
+ await write('old-baseline.json',data);console.log('OLD BASELINE READY '+data.runDir);return data;
+}
+const statusNames={claimed:'待派发',preparing:'准备中',dispatching:'待受理',running:'运行中',waiting:'等待处理',unknown:'待核对',completed:'已完成',partial:'部分成功',failed:'失败',skipped:'已跳过',stopped:'已停止'};
+const triggerNames={scheduled:'定时执行',manual:'立即运行',trial:'试运行'};
+async function assertHistoryPage(input,what){
+ const expected=await i.history(input);
+ const dates=await h.query(times=>{const d=new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});return times.map(n=>d.format(n));},expected.rows.map(r=>r.runTime));
+ function matches(rows){return rows.length===expected.rows.length&&rows.every((v,x)=>{const r=expected.rows[x],cells=v.cells;if(cells.length!==6||cells[0]!==dates[x]||!cells[1].includes(r.planId?(r.planName??'原计划不可用'):'未发布计划')||r.projectName&&!cells[1].includes(r.projectName)||cells[2]!==triggerNames[r.trigger]||cells[3]!==statusNames[r.status])return false;return true;});}
+ let rows;try{rows=await h.wait(async()=>{const v=await i.historyTable();return matches(v)?v:null;},'visible sorted rows '+what,15000);}catch(error){await h.log('history page mismatch',{what,input,expected:expected.rows.map((r,x)=>({date:dates[x],plan:r.planName,project:r.projectName,trigger:r.trigger,status:r.status})),visible:await i.historyTable()});throw error;}
+ for(let j=1;j<expected.rows.length;j++)assert(expected.rows[j-1].runTime>=expected.rows[j].runTime);
+ await h.log('visible history page',{what,input,total:expected.total,page:expected.page,pageSize:expected.pageSize,rows:expected.rows.map(r=>({runId:r.runId,planId:r.planId,trigger:r.trigger,status:r.status,runTime:r.runTime})),visibleCount:rows.length});
+ return expected;
+}
+async function backToHistory(label='返回运行记录'){await h.click(button(label,'.schedule-back'));await h.wait(()=>i.present('.schedule-history-table'),'returned history');}
+async function chooseHistoryRow(expected,runId){
+ const idx=expected.rows.findIndex(r=>r.runId===runId);assert(idx>=0);await i.selectRowByIndex(idx);
+}
+async function selectTodayFilter(){
+ const tomorrow=await h.query(()=>{const d=new Date();d.setDate(d.getDate()+1);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');});
+ await i.setDateKeyboard('开始日期',tomorrow);await h.wait(async()=>(await i.pageText())?.includes('共 0 条'),'date filter returns empty');assert.equal((await i.historyTable()).length,0);await h.screenshot('06f-time-filter.png');await i.clearFilters();return tomorrow;
+}
+async function testHistory(base){
+ const {click,text,wait,screenshot,query}=h;
+ await caseOf('T12',async()=>{
+   const after=dbRun('snapshot',base.db);await write('current-open-database.json',after);assert.deepEqual(after.tables,base.seed.baseline.tables);assert.equal(after.migrationHash,base.seed.baseline.migrationHash);assert.equal(after.integrity,'ok');
+   const p=(await i.plans()).find(p=>p.id===base.plan.id);assert.equal(p.config.prompt,oldPrompt);assert.equal(p.revision,base.plan.revision);
+   const oldDraft=(await i.wc()).drafts.find(d=>d.id===base.draftId);assert(oldDraft&&!oldDraft.publishedPlanId&&oldDraft.basePlanId===base.plan.id);assert.equal(oldDraft.config.prompt,oldPrompt);
+   const d=await i.detail(base.trialId);assert.equal(d.record.snapshot.config.prompt,oldPrompt);assert.equal(d.detail.run.status,'completed');
+   await i.openPlan(oldTitle,base.project.name);assert.equal(await i.activeTab(),'概览');await i.clickTab('运行记录');const page=await assertHistoryPage({planId:base.plan.id},'upgraded plan records');assert(page.rows.some(r=>r.runId===base.trialId)&&page.rows.some(r=>r.runId===base.manualId));await screenshot('03-upgrade-retained.png');
+   return {oldPackageSha:oldSha,newPackageSha:candidateSha,tableHashes:after.tables,oldPlan:base.plan.id,oldDraft:base.draftId,oldTrial:base.trialId,oldManual:base.manualId,seededRows:62};
+ });
+ await caseOf('T03',async()=>{
+   await i.openHistory();await i.clearFilters();const all=await assertHistoryPage({},'global default 50');
+   assert.equal(all.total,64);assert.equal(all.pageSize,50);
+   await i.openPlan(oldTitle,base.project.name);await i.clickTab('运行记录');const a=await assertHistoryPage({planId:base.plan.id},'first same-title plan');
+   assert(a.rows.every(r=>r.planId===base.plan.id));assert(a.rows.some(r=>r.trigger==='scheduled'));assert(a.rows.some(r=>r.runId===base.trialId));await screenshot('04a-same-name-first.png');
+   await i.openPlan(oldTitle,base.other.name);await i.clickTab('运行记录');const b=await assertHistoryPage({planId:base.otherPlanId},'other same-title plan');
+   assert(b.rows.every(r=>r.planId===base.otherPlanId));assert(!b.rows.some(r=>a.rows.some(x=>x.runId===r.runId)));await screenshot('04b-same-name-other.png');
+   return {first:{id:base.plan.id,total:a.total},second:{id:base.otherPlanId,total:b.total},sameTitle:oldTitle};
+ });
+ await caseOf('T02-history-types',async()=>{
+   await i.openPlan(oldTitle,base.project.name);await i.clickTab('运行记录');const p=await assertHistoryPage({planId:base.plan.id},'three types on same stable plan');
+   assert.deepEqual(new Set(p.rows.map(r=>r.trigger)),new Set(['manual','scheduled','trial']));
+   assert(p.rows.some(r=>r.runId===base.manualId)&&p.rows.some(r=>r.runId===base.trialId));
+   await chooseHistoryRow(p,base.manualId);assert((await i.read('.schedule-run-heading')).includes(OPUS));assert((await i.read('.schedule-run-association')).includes('立即运行'));assert(await i.present('.schedule-run-tabs'));await screenshot('05a-formal-run.png');await backToHistory();
+   await chooseHistoryRow(p,base.trialId);assert(await i.present('[aria-label="试运行详情"]'));assert((await i.read('.schedule-run-association')).includes('试运行'));assert((await i.read('.schedule-run-heading')).includes(OPUS));await screenshot('05b-old-trial-detail.png');await backToHistory();
+   return {manual:base.manualId,trial:base.trialId,scheduledRows:p.rows.filter(r=>r.trigger==='scheduled').length,scheduledFixtureScope:'preloaded historical scheduled rows; manual/trial are old package real executions'};
+ });
+ await caseOf('T06',async()=>{
+   await i.openHistory();await i.clearFilters();let expected=await assertHistoryPage({},'default global first page');assert.equal(expected.total,64);await screenshot('06a-global-first-page.png');
+   await click(button('下一页','.schedule-history-paging button'));await wait(async()=>(await i.pageText())?.includes('第 2 / 2 页'),'page 2');const second=await assertHistoryPage({page:2},'second page');assert.equal(second.rows.length,14);await screenshot('06b-global-second-page.png');
+   await click(button('上一页','.schedule-history-paging button'));await wait(async()=>(await i.pageText())?.includes('第 1 / 2 页'),'page 1');await assertHistoryPage({},'first page again');
+   await text({selector:'input[aria-label="搜索运行记录"]'},base.other.name);let filtered=await i.history({query:base.other.name});await wait(async()=>(await i.pageText())?.includes('共 '+filtered.total+' 条'),'search by project');await assertHistoryPage({query:base.other.name},'search');await screenshot('06c-search-project.png');
+   await i.clearFilters();await i.filterSelect('按计划筛选',base.plan.id);filtered=await i.history({planId:base.plan.id});await wait(async()=>(await i.pageText())?.includes('共 '+filtered.total+' 条'),'plan filter');await assertHistoryPage({planId:base.plan.id},'plan filter');await screenshot('06d-plan-filter.png');
+   await i.clearFilters();await i.filterSelect('按项目筛选',base.other.id);await i.filterSelect('按运行类型筛选','scheduled');await i.filterSelect('按状态筛选','failed');filtered=await i.history({projectId:base.other.id,trigger:'scheduled',status:'failed'});assert(filtered.total>0);
+   await wait(async()=>(await i.pageText())?.includes('共 '+filtered.total+' 条'),'combined filters');await assertHistoryPage({projectId:base.other.id,trigger:'scheduled',status:'failed'},'combined project/trigger/state filters');await screenshot('06e-combined-filters.png');
+   await i.clearFilters();let dateResult;try{dateResult=await selectTodayFilter();}catch(error){await h.log('date substep failure',String(error));await screenshot('06f-date-driver-limitation.png');await i.clearFilters();return {outcome:'partial',passed:'search, project/plan/type/status, actual descending order, 50/page',missing:'native date input keyboard value not confirmed; no direct DOM substitution',error:String(error)};}
+   return {records:expected.total,pageSize:50,secondPage:second.rows.length,date:dateResult,combinedCount:filtered.total};
+ });
+ await caseOf('T07',async()=>{
+   await i.openHistory();await i.clearFilters();
+   await text({selector:'input[aria-label="搜索运行记录"]'},oldTitle);
+   await assertHistoryPage({query:oldTitle},'filtered list for scroll return');
+   await i.wheel(930);await wait(async()=>await i.scrollTop()>300,'actual user scroll down');
+   // Scroll stabilization is observed by two consecutive unchanged readings.
+   let top=await i.scrollTop();for(let k=0;k<12;k++){await new Promise(r=>setTimeout(r,50));const t=await i.scrollTop();if(Math.abs(t-top)<1)break;top=t;}
+   const idx=await query(()=>{const area=document.querySelector('.schedule-content')?.getBoundingClientRect();return [...document.querySelectorAll('.schedule-history-table tbody tr')].findIndex((r,k)=>{const b=r.querySelector('button')?.getBoundingClientRect();return k>4&&b&&b.top>=area.top+6&&b.bottom<area.bottom-6;});});
+   assert(idx>4,'visible nonfirst historical row');const before=await i.scrollTop();await screenshot('07a-list-scroll-before.png');await i.selectRowByIndex(idx);await screenshot('07b-row-detail.png');await backToHistory();
+   await wait(async()=>{const t=await i.scrollTop();return Math.abs(t-before)<=2;},'restored scroll position',4000);
+   const after=await i.scrollTop();assert.equal(await query(()=>document.querySelector('input[aria-label="搜索运行记录"]').value),oldTitle);await screenshot('07c-restored-list.png');
+   // A second return from the same plan list preserves its own filters.
+   await i.openPlan(oldTitle,base.project.name);await i.clickTab('运行记录');await text({selector:'input[aria-label="搜索运行记录"]'},oldTitle);const per=await assertHistoryPage({planId:base.plan.id,query:oldTitle},'per-plan filtered list');
+   await i.selectRowByIndex(0);await backToHistory();assert.equal(await i.activeTab(),'运行记录');assert.equal(await query(()=>document.querySelector('input[aria-label="搜索运行记录"]').value),oldTitle);await screenshot('07d-plan-tab-restored.png');
+   return {global:{before,after,index:idx,query:oldTitle},perPlan:base.plan.id,perPlanCount:per.total};
+ });
+ await caseOf('T08-terminal',async()=>{
+   await i.openHistory();await i.clearFilters();await i.filterSelect('按状态筛选','failed');const failed=await assertHistoryPage({status:'failed'},'historical failures');
+   assert(failed.total>0);await screenshot('08a-failed-rows.png');const seed=base.seed.seeded.find(r=>r.id===failed.rows[0].runId);assert(seed?.reason);
+   await i.selectRowByIndex(0);await wait(async()=>(await i.read('.schedule-run-detail'))?.includes(seed.reason),'failure reason visible');await click(button('本次运行配置','.schedule-card summary'));assert((await i.read('.schedule-run-detail')).includes('尝试次数'));await screenshot('08b-failure-receipt.png');await backToHistory();
+   await i.filterSelect('按状态筛选','partial');const p=await assertHistoryPage({status:'partial'},'partial success rows');assert(p.total>0);await screenshot('08c-partial-rows.png');await i.selectRowByIndex(0);assert((await i.read('.schedule-run-heading')).includes('部分成功'));await backToHistory();
+   return {failed:failed.total,partial:p.total,reason:seed.reason,scope:'terminal historical fixture data display, no synthetic record represented as executed run'};
+ });
+}
+async function verifyOrdinaryHidden(base){
+ const {click,wait,query,screenshot,log}=h;
+ await click({selector:'.app-rail button[aria-label="首页"]'});await wait(()=>i.present('.reference-sidebar'),'ordinary sidebar');
+ const selector=`[data-testid="sidebar-agent-task"][data-task-id=${JSON.stringify(base.control.taskId)}]`;
+ if(!await i.present(selector))await click({selector:`[data-testid="sidebar-project"][data-project-id=${JSON.stringify(base.project.id)}] [data-testid="sidebar-project-toggle"]`});
+ await wait(()=>i.present(selector),'ordinary positive control visible');
+ const owned=(await i.allTasks()).filter(x=>x.scheduleOwned),visible=await query(()=>[...document.querySelectorAll('[data-testid="sidebar-agent-task"]')].map(x=>x.getAttribute('data-task-id')));
+ assert(owned.length>=2);for(const r of owned)assert(!visible.includes(r.taskId),'dedicated task leaked to normal sidebar');assert(visible.includes(base.control.taskId));
+ await screenshot('10a-ordinary-isolation.png');await log('ordinary isolation',{control:base.control.taskId,owned:owned.map(x=>x.taskId),visible});return {owned:owned.map(x=>x.taskId),visible};
+}
+async function startMain(base){
+ stage='new F38 actual optimization, trial and adoption';const {app,click,wait,screenshot,query}=h;
+ await i.form({title:mainTitle,raw:mainPrompt,project:base.project,model:OPUS});await i.checkbox('完成时通知',true);
+ const before=(await i.plans()).map(p=>({id:p.id,revision:p.revision,nextDue:p.nextDue}));assert.equal(before.length,2);
+ await click(i.formButton('AI 优化'));await wait(()=>i.readable('[aria-label="AI 优化建议"]'),'optimization preparation');await i.setProfile(SONNET,'中等','[aria-label="AI 优化建议"]');await click(i.formButton('开始优化'));
+ const optimization=await i.waitRun(mainMarker,'optimization',d=>!!d.candidate&&d.canApply);assert.equal(optimization.detail.run.actualConfig.model,SONNET);assert.equal(optimization.record.snapshot.config.model,OPUS);
+ await wait(async()=>await i.read('[aria-label="优化后的提示词内容"]')===candidateFor(mainMarker).prompt,'actual optimizer candidate');await screenshot('09a-new-optimizer.png');await click(i.formButton('应用优化'));await wait(async()=>await i.editorSource()===candidateFor(mainMarker).prompt,'actual optimization applied');
+ await i.openTrialSetup();gate=fixture.holdNextTrial(mainMarker);await i.launchTrial();await bounded(gate.arrived,30000,'synthetic trial request not received');
+ const running=await i.waitRun(mainMarker,'trial',d=>d.record.run.status==='running');assert.equal(running.record.run.trigger,'trial');
+ await i.openHistory();await i.clearFilters();await i.filterSelect('按状态筛选','running');const table=await assertHistoryPage({status:'running'},'actual running independent trial');assert(table.rows.some(r=>r.runId===running.record.runId&&!r.planId));await screenshot('08d-live-running-row.png');
+ const pendingPlans=(await i.plans()).map(p=>({id:p.id,revision:p.revision,nextDue:p.nextDue}));assert.deepEqual(pendingPlans,before);
+ await chooseHistoryRow(table,running.record.runId);assert(await i.present('[aria-label="试运行详情"]'));assert((await i.read('.schedule-run-association')).includes('未发布计划'));
+ gate.finish();gate=null;const trial=await i.waitRun(mainMarker,'trial',d=>d.record.runId===running.record.runId&&d.record.run.status==='completed'&&d.adoptable);
+ assert.equal(trial.questionCount+trial.approvalCount,0);assert.equal(trial.detail.run.actualConfig.model,OPUS);assert.equal(trial.record.snapshot.config.prompt,candidateFor(mainMarker).prompt);
+ await wait(()=>i.readable('.schedule-wb-run .schedule-primary'),'adopt action');await screenshot('09b-unpublished-trial.png');await click(i.runButton('采用此版本并启用'));await wait(()=>i.present('[role="alertdialog"][aria-label="采用此版本并启用"]'),'publish confirmation');await i.confirm('采用此版本并启用','确认');
+ const plan=await wait(async()=>(await i.plans()).find(p=>p.config.title===mainTitle&&p.enabled),'actual adopted plan');assert(plan.nextDue>Date.now()+60000);assert.equal(plan.config.notifyCompleted,true);assert.equal(plan.config.prompt,candidateFor(mainMarker).prompt);assert.equal((await i.formal(plan.id)).history.length,0);
+ await wait(async()=>await i.heading()===mainTitle&&await i.activeTab()==='概览','auto open new plan overview');
+ return {plan,trial,optimization,running};
+}
+async function liveCase(base,main){
+ const {app,click,text,wait,screenshot,query}=h;let saved=main.plan,oldDraft;
+ await caseOf('T01',async()=>{
+   assert.equal(await i.activeTab(),'概览');await wait(async()=>(await i.read('.schedule-plan-overview-grid'))?.includes('已验证无人值守'),'current plan verification');
+   const body=await i.read('.schedule-content');assert(body.includes('下次执行'));assert(body.includes('最近运行记录'));assert(body.includes('尚未运行'));assert(!body.includes(candidateFor(mainMarker).prompt));
+   assert(!await i.present('[aria-label="提示词 Markdown"]'));await screenshot('09c-new-plan-overview.png');return {planId:saved.id,revision:saved.revision,nextDue:saved.nextDue,verification:(await i.formal(saved.id)).verification};
+ });
+ await caseOf('T05-optimization-history',async()=>{
+   await i.clickTab('草稿与优化');await wait(async()=>(await i.read('.schedule-content'))?.includes('发布时已采用试运行验证'),'published draft association');
+   const section=await i.read('.schedule-content');assert(section.includes('已发布的历史版本')&&section.includes('AI 优化记录'));await screenshot('09d-associated-optimization.png');
+   // Existing historical optimization must be independently readable.
+   await click({selector:'.schedule-wb-history-row button',name:'查看记录'});await wait(()=>i.present('[aria-label="AI 优化记录"]'),'historical optimizer');assert((await i.read('.schedule-run-heading')).includes(SONNET));assert((await i.read('.schedule-run-association')).includes(mainTitle));await screenshot('09e-optimization-detail.png');
+   await click(i.runButton('返回所属计划'));await wait(async()=>await i.activeTab()==='概览','back to formal plan overview');
+   await i.openHistory();await i.clearFilters();const all=await assertHistoryPage({},'AI excluded from business history');assert(!all.rows.some(r=>r.runId===main.optimization.record.runId));await i.openPlan(mainTitle,base.project.name);
+   return {draftId:main.trial.draft.id,optimizationId:main.optimization.record.runId,formalId:saved.id};
+ });
+ await caseOf('T10',async()=>{
+   await i.openPlan(mainTitle,base.project.name);const before=(await i.formal(saved.id));await i.openTrialSetup(true);await i.launchTrial();
+   const fresh=await i.waitRun(mainMarker,'trial',d=>d.record.runId!==main.trial.record.runId&&d.record.run.status==='completed');
+   assert.equal(fresh.draft.basePlanId,saved.id);assert.notEqual(fresh.detail.run.taskId,main.trial.detail.run.taskId);const after=await i.formal(saved.id);
+   assert.equal(after.plan.revision,before.plan.revision);assert.equal(after.plan.nextDue,before.plan.nextDue);assert.equal(after.history.length,before.history.length);
+   await screenshot('10b-direct-trial-detail.png');await backToHistory();assert.equal(await i.activeTab(),'运行记录');const page=await assertHistoryPage({planId:saved.id},'trial attached without formal history');assert(page.rows.some(r=>r.runId===fresh.record.runId));
+   const isolation=await verifyOrdinaryHidden(base);return {fromSavedPlan:saved.id,directTrial:fresh.record.runId,unchangedNext:after.plan.nextDue,unchangedFormalRows:after.history.length,isolation};
+ });
+ let firstRun,secondRun;
+ await caseOf('T09-enabled-notice',async()=>{
+   await i.openPlan(mainTitle,base.project.name);await click(i.planButton('立即运行'));firstRun=await wait(async()=>(await i.formal(saved.id)).history.find(r=>r.trigger==='manual'&&r.status==='completed'),'actual formal manual run',40000);
+   await wait(()=>i.present('.schedule-run-detail'),'manual detail');assert((await i.read('.schedule-run-association')).includes('立即运行'));await screenshot('11a-manual-notice-enabled.png');
+   const notices=await wait(async()=>{const all=await app.invoke('schedule.notices');return all.some(n=>n.runId===firstRun.id&&n.status==='completed')?all:null;},'completed notice stored',10000);await h.log('completed notice',{runId:firstRun.id,notices:notices.filter(n=>n.runId===firstRun.id)});
+   await i.openPlan(mainTitle,base.project.name);return {runId:firstRun.id,notice:true};
+ });
+ await caseOf('T05-stale-draft',async()=>{
+   await i.openPlan(mainTitle,base.project.name);await click(i.planButton('编辑'));await wait(()=>i.present('.schedule-form'),'edit saved plan');
+   const retainedText=(await i.editorSource()).trimEnd()+'\n\n- 保留的旧版本草稿（不覆盖正式计划）\n';await i.fillPrompt(retainedText);await click(i.formButton('保留草稿'));
+   oldDraft=await wait(async()=>(await i.wc()).drafts.find(d=>d.basePlanId===saved.id&&!d.publishedPlanId&&d.config.prompt===retainedText),'retained current draft');assert.equal((await i.formal(saved.id)).plan.revision,saved.revision);
+   await screenshot('12a-retained-draft.png');return {draftId:oldDraft.id,baseRevision:oldDraft.baseRevision};
+ });
+ const longPrompt=candidateFor(mainMarker).prompt+'\n## 修改后任务\n\n'+Array.from({length:45},(_,k)=>'- **第 '+(k+1)+' 条**：这是合成 Markdown 验收内容。').join('\n')+'\n';
+ await caseOf('T04',async()=>{
+   await i.openPlan(mainTitle,base.project.name);await click(i.planButton('编辑'));await wait(()=>i.present('.schedule-form'),'edit formal plan');await i.fillPrompt(longPrompt);await i.checkbox('完成时通知',false);await click(i.formButton('保存'));
+   const next=await wait(async()=>{const p=(await i.formal(saved.id)).plan;return p.revision>saved.revision&&p.config.prompt===longPrompt?p:null;},'modified formal plan');const prior=saved;saved=next;
+   assert.equal(saved.config.notifyCompleted,false);assert.equal((await i.formal(saved.id)).verification,null);await wait(async()=>(await i.read('.schedule-plan-overview-grid'))?.includes('未验证无人值守'),'current plan invalidated');await screenshot('12b-revision-invalidated.png');
+   await i.clickTab('运行记录');await i.clearFilters();const per=await assertHistoryPage({planId:saved.id},'old trial retained after prompt revision');await chooseHistoryRow(per,main.trial.record.runId);
+   const older=await i.detail(main.trial.record.runId);assert.equal(older.record.snapshot.config.prompt,prior.config.prompt);assert((await i.read('.schedule-run-detail')).includes('本次试运行曾被采用验证'));assert.equal((await h.locate(i.runButton('采用此版本并启用'))).count,0);
+   await click(button('执行过程','.schedule-run-tabs button'));assert((await i.read('.schedule-prompt-read')).includes('F38 合成计划'));await screenshot('12c-old-trial-readable.png');await backToHistory();
+   if(oldDraft){await i.clickTab('草稿与优化');const row=await query(id=>[...document.querySelectorAll('.schedule-wb-history-row')].findIndex(e=>e.textContent.includes(id)), '基于旧版本的草稿');assert(row>=0);const repeated=await query(()=>[...document.querySelectorAll('.schedule-wb-history-row')].filter(e=>e.textContent.includes('基于旧版本的草稿')).map(e=>({text:e.textContent,buttons:[...e.querySelectorAll('button')].map(b=>b.textContent.trim())})));assert(repeated.length);assert(repeated.every(r=>!r.buttons.some(t=>t.includes('继续编辑'))));await screenshot('12d-stale-draft-list.png');
+     // There can be multiple stale drafts (direct trial and retained edit), so
+     // choose oldDraft by the row status then inspect full frozen content.
+     let found=false;for(let n=0;n<repeated.length;n++){
+       await click({selector:`section[aria-label="草稿与优化"] > section.schedule-card:first-of-type .schedule-wb-history-row:nth-of-type(${n+1}) button`,name:'查看草稿'});
+       await wait(()=>i.present('[aria-label="草稿详情"]'),'read-only old draft');assert((await h.locate(button('继续编辑','[aria-label="草稿详情"] button'))).count===0);assert(await i.present('[aria-label="草稿详情"] [aria-label="提示词 Markdown"]'));assert((await h.locate(button('复制提示词','[aria-label="草稿详情"] button'))).count===1);assert((await h.locate(button('复制配置','[aria-label="草稿详情"] button'))).count===1);const detail=await i.read('[aria-label="草稿详情"]');await screenshot('12e-old-draft-detail-'+n+'.png');
+       if(detail.includes('保留的旧版本草稿')){found=true;break;}await click(button('返回草稿与优化','[aria-label="草稿详情"] .schedule-back'));
+     }assert(found,'retained old draft content visible');}
+   return {previousRevision:prior.revision,currentRevision:saved.revision,historicalTrial:main.trial.record.runId,staleDraft:oldDraft?.id,copyButtons:'real UI present, system clipboard write not performed'};
+ });
+ await caseOf('T09',async()=>{
+   assert(firstRun,'completed notice positive control missing');await i.openPlan(mainTitle,base.project.name);assert.equal((await i.formal(saved.id)).plan.config.notifyCompleted,false);
+   await click(i.planButton('立即运行'));secondRun=await wait(async()=>(await i.formal(saved.id)).history.find(r=>r.id!==firstRun.id&&r.trigger==='manual'&&r.status==='completed'),'actual second manual run with completed notice disabled',40000);
+   const {history:formalRows}=await i.formal(saved.id);assert(formalRows.some(r=>r.id===firstRun.id)&&formalRows.some(r=>r.id===secondRun.id));const notices=await app.invoke('schedule.notices');assert(notices.some(n=>n.runId===firstRun.id&&n.status==='completed'));assert(!notices.some(n=>n.runId===secondRun.id&&n.status==='completed'));
+   await i.openHistory();await i.clearFilters();await i.filterSelect('按计划筛选',saved.id);const p=await assertHistoryPage({planId:saved.id},'formal run history after disabling notification');assert(p.rows.some(r=>r.runId===firstRun.id)&&p.rows.some(r=>r.runId===secondRun.id));await screenshot('13-notice-off-history.png');
+   return {enabledNoticeRun:firstRun.id,disabledNoticeRun:secondRun.id,formalCount:formalRows.length,retainedGlobalCount:p.total,nativeNotificationScope:'application notice ledger; OS permission/display not asserted'};
+ });
+ await caseOf('T11',async()=>{
+   await i.openPlan(mainTitle,base.project.name);await i.clickTab('计划配置');const md='[aria-label="提示词 Markdown"]';assert(await i.present(md));assert(await i.present(md+' h2'));assert((await i.read(md+' h2')).includes('修改后任务'));
+   const collapsed=await query(sel=>{const e=document.querySelector(sel);return {height:e.clientHeight,scroll:e.scrollHeight};},md);assert(collapsed.scroll>collapsed.height);
+   const body=await i.read('.schedule-plan-config-grid');assert(body.includes('请求批准')&&body.includes('使用现有目录')&&body.includes('高'));
+   await screenshot('14a-light-markdown.png');await click(button('展开提示词','.schedule-prompt-read button'));await wait(()=>i.present('.schedule-prompt-markdown.expanded'),'expanded markdown');const expanded=await query(sel=>document.querySelector(sel).clientHeight,md);assert(expanded>collapsed.height);await screenshot('14b-expanded-markdown.png');await click(button('收起提示词','.schedule-prompt-read button'));
+   await i.theme('dark');await i.setSize(850,760);await screenshot('14c-dark-narrow-markdown.png');const g=await query(()=>{const main=document.querySelector('.schedule-content');const grid=document.querySelector('.schedule-plan-config-grid');return {theme:document.documentElement.className,viewport:innerWidth,mainWidth:main.clientWidth,mainScrollWidth:main.scrollWidth,gridRight:grid.getBoundingClientRect().right,mainRight:main.getBoundingClientRect().right};});assert(g.theme.includes('ydark'));assert(g.mainScrollWidth<=g.mainWidth+2&&g.gridRight<=g.mainRight+2,'narrow layout does not spill');
+   await i.setSize(1400,900);await i.theme('light');return {collapsed,expanded,narrow:g,promptLength:longPrompt.length,exactStored:(await i.formal(saved.id)).plan.config.prompt===longPrompt};
+ });
+ return {saved,firstRun,secondRun,oldDraft};
+}
+async function waitingCase(base){
+ const {app,click,wait,screenshot,query}=h;
+ await caseOf('T08-waiting',async()=>{
+   await i.form({title:questionTitle,raw:questionPrompt,project:base.project,model:OPUS});await i.openTrialSetup();await i.launchTrial();
+   const q=await i.waitRun(questionMarker,'trial',d=>d.questionCount===1&&d.pendingQuestions.length>0);assert.equal(q.record.run.status,'waiting');assert(!q.adoptable);
+   await wait(()=>i.readable('.schedule-wb-question .agent-form'),'real pending question');await i.openHistory();await i.clearFilters();await i.filterSelect('按状态筛选','waiting');const p=await assertHistoryPage({status:'waiting'},'actual waiting trial');assert(p.rows.some(r=>r.runId===q.record.runId));await screenshot('15a-waiting-row.png');await chooseHistoryRow(p,q.record.runId);await wait(()=>i.readable('.schedule-wb-question .agent-form'),'return to pending native question');assert((await i.read('.schedule-wb-question .agent-form')).includes(QUESTION));await screenshot('15b-waiting-detail.png');
+   const choice=await query(rule=>[...document.querySelectorAll('.agent-form label')].find(e=>e.textContent.includes(rule))?.textContent.replace(/\s+/g,' ').trim(),RULE);assert(choice);await click({selector:'.agent-form label',name:choice});await click(button('提交回答','.agent-form button'));
+   const answered=await i.waitRun(questionMarker,'trial',d=>d.record.runId===q.record.runId&&d.record.run.status==='completed'&&d.decisions.length===1);assert.equal(answered.detail.run.turnId,q.detail.run.turnId);assert(!answered.adoptable);await screenshot('15c-waiting-resolved.png');
+   return {waiting:q.record.runId,questionCount:answered.questionCount,actualResult:answered.detail.run.status,notAdoptable:!answered.adoptable};
+ });
+}
+try{
+ stage='loopback lease';const lsof=spawnSync('/usr/sbin/lsof',['-nP','-iTCP:3425','-sTCP:LISTEN'],{encoding:'utf8'});assert(!lsof.stdout?.trim(),'3425 occupied; never touch unrelated listener');
+ fixture=await startFixture({fixedPort:3425,authorizationPath:path.join(root,'synthetic-approval-file.txt')});assert.equal(fixture.origin,'http://127.0.0.1:3425');
+ oldData=await oldPhase();stage='new App startup';await start('current',oldData.runDir);
+ for(const f of ['history-app.mjs','cdp-ui.mjs','interaction.mjs','f38-local-model.mjs','database-fixtures.py']){const bytes=await readFile(path.join(root,f));await writeFile(path.join(h.evidenceDir,f+'.snapshot'),bytes,{mode:0o600});}
+ await testHistory(oldData);
+ try{const main=await startMain(oldData);pass('F38-real-new-optimization-trial-adopt',{planId:main.plan.id,trial:main.trial.record.runId,optimization:main.optimization.record.runId});pass('T08-running',{runId:main.running.record.runId,status:'actual running table'});await liveCase(oldData,main);}
+ catch(error){fail('F38-real-new-optimization-trial-adopt',error,{stage});try{await h.screenshot('failure-live-chain.png');}catch{}if(gate){gate.finish();gate=null;}for(const id of ['T01','T04','T05-optimization-history','T05-stale-draft','T09','T10','T11','T08-running'])if(!results.some(r=>r.id===id))results.push({id,outcome:'blocked',reason:'new optimization/trial/adopt chain failed earlier'});}
+ await waitingCase(oldData);
+ assert.equal(fixture.failures.length,0,JSON.stringify(fixture.failures));assert.equal(h.app.rendererErrors.length,0,JSON.stringify(h.app.rendererErrors));await quit('current');
+}catch(error){
+ fail('driver-fatal',error,{stage});if(h)try{await h.screenshot('failure-fatal.png');}catch{}
+}finally{
+ if(gate){gate.finish();gate=null;}
+ if(h){const owned=h;try{await quit('failure-cleanup');}catch(error){try{await owned.app.close();}catch{}exits.push({pid:owned.app.processId,mode:'failure-cleanup',error:String(error)});}h=null;i=null;}
+ if(fixture)await fixture.close();
+ const alivePid=pid=>{try{process.kill(pid,0);return true;}catch(e){return e?.code!=='ESRCH';}};
+ const cleanup={exits:exits.map(e=>({...e,pidAlive:alivePid(e.pid)})),modelListenerClosed:!spawnSync('/usr/sbin/lsof',['-nP','-iTCP:3425','-sTCP:LISTEN'],{encoding:'utf8'}).stdout?.trim(),endedAt:new Date().toISOString()};
+ await write('cleanup.json',cleanup);const report={...runInfo,stage,runDir:oldData?.runDir??null,results,trace:fixture?.trace??[],fixtureFailures:fixture?.failures??[],cleanup};
+ await write('result.json',report);console.log(JSON.stringify({route:fixtureFolder,runDir:report.runDir,results:results.map(({id,outcome,error})=>({id,outcome,error:error?.split('\n')[0]})),cleanup}));
+ if(results.some(r=>r.outcome!=='pass')||cleanup.exits.some(e=>e.pidAlive))process.exitCode=1;
+}

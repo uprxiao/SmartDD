@@ -1,0 +1,47 @@
+// Synthetic loopback Claude SSE. The downstream model responses are controlled
+// fixture data, but the packaged application, provider selection, native driver,
+// user question/answer, workbench data and UI remain real.
+import {createServer} from 'node:http';
+import {once} from 'node:events';
+import {randomUUID} from 'node:crypto';
+import assert from 'node:assert/strict';
+export const MODEL='claude-sonnet-4-6';
+export const KEY='WY_F38_SYNTHETIC_LOCAL_KEY_NOT_REAL';
+export const RULE='首次也分析已有 Fork';
+export const QUESTION='首次运行是否也分析已有 Fork 项目？';
+export const FEEDBACK='每次列出失败原因';
+export const candidateFor=(marker,refined=false)=>({prompt:`# F38 合成计划\n\n- 标记：${marker}\n- 输出本机合成结果\n${refined?'- 每次列出失败原因\n':''}`,changes:[refined?'追加失败原因':'已整理目标与输出']});
+function begin(res,model){
+ res.writeHead(200,{'content-type':'text/event-stream','cache-control':'no-cache','connection':'close'});
+ const emit=(type,input)=>res.write(`event: ${type}\ndata: ${JSON.stringify({type,...input})}\n\n`);
+ emit('message_start',{message:{id:'msg_'+randomUUID(),type:'message',role:'assistant',model,content:[],stop_reason:null,stop_sequence:null,usage:{input_tokens:12,output_tokens:0}}});return emit;
+}
+function text(res,model,answer){const emit=begin(res,model);emit('content_block_start',{index:0,content_block:{type:'text',text:''}});emit('content_block_delta',{index:0,delta:{type:'text_delta',text:answer}});emit('content_block_stop',{index:0});emit('message_delta',{delta:{stop_reason:'end_turn',stop_sequence:null},usage:{output_tokens:10}});emit('message_stop',{});res.end();}
+function tool(res,model,name,input){const emit=begin(res,model);emit('content_block_start',{index:0,content_block:{type:'tool_use',id:'toolu_'+randomUUID().replaceAll('-',''),name,input:{}}});emit('content_block_delta',{index:0,delta:{type:'input_json_delta',partial_json:JSON.stringify(input)}});emit('content_block_stop',{index:0});emit('message_delta',{delta:{stop_reason:'tool_use',stop_sequence:null},usage:{output_tokens:10}});emit('message_stop',{});res.end();}
+export async function startFixture({fixedPort=0,authorizationPath}={}){
+ const trace=[],failures=[];const server=createServer(async(req,res)=>{
+  try{
+   // No proxying, files, external requests, or actual provider/credential handling.
+   if(!req.url?.startsWith('/')){res.writeHead(403).end();return;}
+   const u=new URL(req.url,'http://127.0.0.1');if(req.method==='GET'&&u.pathname.endsWith('/models')){res.writeHead(200,{'content-type':'application/json'}).end(JSON.stringify({data:[{id:MODEL,type:'model',display_name:'F38 合成 Claude'}],has_more:false}));return;}
+   if(req.method!=='POST'||!u.pathname.endsWith('/messages')){res.writeHead(404).end();return;}
+   let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>2_000_000){res.writeHead(413).end();return;}}
+   const body=JSON.parse(raw),model=body.model,toolNames=(body.tools??[]).map(t=>t.name??t.type),messages=JSON.stringify(body.messages??[]),marker=messages.match(/WY_F38_(?:MAIN|QUESTION|AUTH)_[a-z0-9-]+/)?.[0]??null;
+   const markerType=marker?.split('_')[2]??null,optimization=messages.includes('WillYou 定时任务提示词编辑器'),refined=messages.includes(FEEDBACK),keyMatched=req.headers.authorization==='Bearer '+KEY||req.headers['x-api-key']===KEY||req.headers.authorization==='Bearer magpie-claude';
+   const row={time:new Date().toISOString(),model,marker,markerType,optimization,refined,toolNames,keyMatched,action:null};trace.push(row);
+   if(!keyMatched){row.action='bad-synthetic-auth';res.writeHead(401).end(JSON.stringify({type:'error',error:{type:'authentication_error',message:'Synthetic fixture key mismatch'}}));return;}
+   if(toolNames.includes('wy_ping')&&messages.includes('Call the wy_ping tool exactly once.')){row.action='provider-check';tool(res,model,'wy_ping',{});return;}
+   if(!marker){row.action='auxiliary';text(res,model,'F38 合成助手');return;}
+   if(optimization){assert.equal(model,MODEL);assert.equal(toolNames.length,0,'Model received tools in text-only optimizer');row.action='candidate';text(res,model,JSON.stringify(candidateFor(marker,refined)));return;}
+   const toolResult=messages.includes('tool_result');
+   if(markerType==='QUESTION'){
+    if(!messages.includes(RULE)&&!toolResult&&toolNames.includes('AskUserQuestion')){row.action='business-question';tool(res,model,'AskUserQuestion',{questions:[{header:'首次执行',question:QUESTION,options:[{label:RULE,description:'包含已有项目'},{label:'只分析新 Fork',description:'排除已有项目'}],multiSelect:false}]});return;}
+    row.action=toolResult?'after-human-answer':'question-free-trial';text(res,model,`F38 合成结果 ${toolResult?'人工答复后完成':'无人干预完成'} · ${marker}`);return;
+   }
+   if(markerType==='AUTH'&&authorizationPath&&!toolResult&&toolNames.includes('Write')){row.action='permission-request';tool(res,model,'Write',{file_path:authorizationPath,content:'F38_SYNTHETIC_APPROVAL_TEST\n'});return;}
+   row.action='trial-final';text(res,model,`F38 合成最终报告 · ${marker}`);
+  }catch(err){failures.push(String(err));if(!res.headersSent)res.writeHead(500,{'content-type':'application/json'});res.end(JSON.stringify({type:'error',error:{type:'invalid_request_error',message:'Fixture refused this request'}}));}
+ });
+ server.listen(fixedPort,'127.0.0.1');await once(server,'listening');const origin=`http://127.0.0.1:${server.address().port}`;
+ return {origin,trace,failures,close:async()=>{server.closeAllConnections();await new Promise(resolve=>server.close(()=>resolve()));}};
+}

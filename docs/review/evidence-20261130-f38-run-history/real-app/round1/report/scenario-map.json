@@ -1,0 +1,170 @@
+{
+  "candidateSha": "8a51f0835c9d4016531a47cb8f9868ae9dbb84f679ab3a703a630804d836539d",
+  "oldPackageSha": "5ce9f0553ad9e0ba2009f4b4e12bf3f871ab5d5838f91d191cb5081a18b92a07",
+  "allCasesPassed": 12,
+  "cases": [
+    {
+      "id": "T01",
+      "outcome": "pass",
+      "scope": "新包用实际 UI 采用独立试跑后自动打开概览；当前执行签名已验证、下次执行时点、最近正式统计和试跑历史均见。",
+      "screenshots": [
+        "app-89jtdm/evidence-current/09c-new-plan-overview.png"
+      ]
+    },
+    {
+      "id": "T02",
+      "outcome": "pass",
+      "scope": "同一新包正式计划真实产生 1 次宿主定时、2 次立即运行、2 次独立试跑；计划和全局范围及详情语义准确，定时真实任务/模型/结果和标识已验证。",
+      "screenshots": [
+        "app-89jtdm/evidence-supplemental/16d-three-real-types-plan.png",
+        "app-89jtdm/evidence-supplemental/16e-real-scheduled-global.png",
+        "app-89jtdm/evidence-supplemental/16f-real-scheduled-result.png"
+      ]
+    },
+    {
+      "id": "T03",
+      "outcome": "pass",
+      "scope": "两个同名计划分别 43/21 条，稳定 ID 与 A/B 项目独立，无错误关联。另一同名计划及额外历史为明确合成前置。",
+      "screenshots": [
+        "app-89jtdm/evidence-current/04a-same-name-first.png",
+        "app-89jtdm/evidence-current/04b-same-name-other.png"
+      ]
+    },
+    {
+      "id": "T04",
+      "outcome": "pass",
+      "scope": "真实 UI 修改提示词后 revision 1→2，当前验证失效；旧试运行仍可读取完整记录和旧提示词，不可采用或覆盖新版。",
+      "screenshots": [
+        "app-89jtdm/evidence-current/12b-revision-invalidated.png",
+        "app-89jtdm/evidence-current/12c-old-trial-readable.png"
+      ]
+    },
+    {
+      "id": "T05",
+      "outcome": "pass",
+      "scope": "新包真实优化、历史发布稿、待处理稿和旧版本稿分离且关联正确，AI 优化不进入业务历史；历史稿只读，复制提示词/配置入口存在。实际系统剪贴板不操作，截图中的草稿数 4 与关停后私有 DB 未发布草稿数相同，不等于工作台运行数。",
+      "screenshots": [
+        "app-89jtdm/evidence-current/09d-associated-optimization.png",
+        "app-89jtdm/evidence-current/09e-optimization-detail.png",
+        "app-89jtdm/evidence-current/12d-stale-draft-list.png",
+        "app-89jtdm/evidence-current/12e-old-draft-detail-0.png",
+        "app-89jtdm/evidence-supplemental/16c-dark-narrow-markdown-visible.png"
+      ]
+    },
+    {
+      "id": "T06",
+      "outcome": "pass",
+      "scope": "64 条升级/合成历史，默认 50 条，第二页 14 条，UI 搜索、计划/项目/类型/状态和开始日期筛选实点通过，最近时间倒序逐行与只读查询一致。结束日期入口可见，本轮未另输入结束日期。",
+      "screenshots": [
+        "app-89jtdm/evidence-current/06a-global-first-page.png",
+        "app-89jtdm/evidence-current/06b-global-second-page.png",
+        "app-89jtdm/evidence-current/06c-search-project.png",
+        "app-89jtdm/evidence-current/06d-plan-filter.png",
+        "app-89jtdm/evidence-current/06e-combined-filters.png",
+        "app-89jtdm/evidence-current/06f-time-filter.png"
+      ]
+    },
+    {
+      "id": "T07",
+      "outcome": "pass",
+      "scope": "全局列表真实滚动到 930px，进入第 11 条详情返回后 930px 并保留搜索；单计划范围单独保留原筛选和运行记录 Tab。",
+      "screenshots": [
+        "app-89jtdm/evidence-current/07a-list-scroll-before.png",
+        "app-89jtdm/evidence-current/07c-restored-list.png",
+        "app-89jtdm/evidence-current/07d-plan-tab-restored.png"
+      ]
+    },
+    {
+      "id": "T08",
+      "outcome": "pass",
+      "scope": "终态失败/部分成功来自合成历史前置，真实 UI 显示对应状态、详情理由与尝试次数；运行中、等待处理由真实独立试运行及合成本地模型产生，等待问题经实际 UI 回答原回合完成。",
+      "screenshots": [
+        "app-89jtdm/evidence-current/08a-failed-rows.png",
+        "app-89jtdm/evidence-current/08b-failure-receipt.png",
+        "app-89jtdm/evidence-current/08c-partial-rows.png",
+        "app-89jtdm/evidence-current/08d-live-running-row.png",
+        "app-89jtdm/evidence-current/15a-waiting-row.png",
+        "app-89jtdm/evidence-current/15b-waiting-detail.png"
+      ]
+    },
+    {
+      "id": "T09",
+      "outcome": "pass",
+      "scope": "实际立即运行产生完成通知账；UI 关闭完成通知后第二次实际运行无新完成通知，但历史中两条正式运行均可查。只测应用通知账，不断言系统弹窗或授权。",
+      "screenshots": [
+        "app-89jtdm/evidence-current/11a-manual-notice-enabled.png",
+        "app-89jtdm/evidence-current/13-notice-off-history.png"
+      ]
+    },
+    {
+      "id": "T10",
+      "outcome": "pass",
+      "scope": "已启用计划直接试跑通过已有设置 UI，revision/nextDue/正式历史数量不变且独立任务不进入普通侧栏；普通对照任务可见。",
+      "screenshots": [
+        "app-89jtdm/evidence-current/10a-ordinary-isolation.png",
+        "app-89jtdm/evidence-current/10b-direct-trial-detail.png"
+      ]
+    },
+    {
+      "id": "T11",
+      "outcome": "pass",
+      "scope": "真实 Markdown 1564 字符原文不丢失，收起高 245px→展开 1160px；浅色+暗色 850x760 窄屏，提示词和友好字段可读、无横向溢出；另录深色真正滚到 Markdown 正文。",
+      "screenshots": [
+        "app-89jtdm/evidence-current/14a-light-markdown.png",
+        "app-89jtdm/evidence-current/14b-expanded-markdown.png",
+        "app-89jtdm/evidence-supplemental/16c-dark-narrow-markdown-visible.png"
+      ]
+    },
+    {
+      "id": "T12",
+      "outcome": "pass",
+      "scope": "旧 F38 包真实建计划、历史立即运行和未发布试跑；退出后添加 62 条明确终态样本。新包启动后四张计划/运行/草稿/工作台表按 ID 与行级 SHA 完全一致，migration hash 与 integrity_check 均一致，真实 UI 可查旧数据。",
+      "screenshots": [
+        "app-89jtdm/evidence-old/01-old-manual.png",
+        "app-89jtdm/evidence-old/02-old-independent-trial.png",
+        "app-89jtdm/evidence-current/03-upgrade-retained.png"
+      ]
+    }
+  ],
+  "countersPrivateFinal": {
+    "draftsPending": 4,
+    "workbenchRuns": 5,
+    "enabledFormalPlansAfterPause": 0,
+    "unfinishedOccurrences": 0
+  },
+  "cleanup": {
+    "main": {
+      "exits": [
+        {
+          "phase": "old",
+          "pid": 34170,
+          "code": 0,
+          "signal": null,
+          "mode": "normal",
+          "pidAlive": false
+        },
+        {
+          "phase": "current",
+          "pid": 34634,
+          "code": 0,
+          "signal": null,
+          "mode": "normal",
+          "pidAlive": false
+        }
+      ],
+      "modelListenerClosed": true,
+      "endedAt": "2026-11-30T07:05:14.227Z"
+    },
+    "supplemental": {
+      "normalExit": {
+        "pid": 37533,
+        "code": 0,
+        "signal": null
+      },
+      "pidGone": true,
+      "modelListenerClosed": true,
+      "commandError": null
+    }
+  },
+  "evidenceBoundary": "全部产品 UI 被验收操作使用真实后台 CDP Input，提供商响应为本地确定性合成。离线历史为前置，未把它冒充实际执行。未安装日常 App、未使用真实凭据或系统剪贴板。"
+}

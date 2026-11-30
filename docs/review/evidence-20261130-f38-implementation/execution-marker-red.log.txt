@@ -1,0 +1,36 @@
+
+> smartdd@0.1.7 test /Users/liubu/hx/4.uprxiao/SmartDD
+> node scripts/run-tests.mjs --config /private/tmp/willyou-f38-tests/execution/vitest.config.mjs
+
+[1130/112935.562580:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /private/tmp/willyou-f38-tests/execution
+
+[1130/112936.030184:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ ❯ f38-execution.test.ts (20 tests | 2 failed) 990ms
+     × E3 a status marker without actual results cannot certify an unresolved formal business question 45ms
+     × E3 a status marker without actual results cannot certify an unresolved formal business question 43ms
+[1130/112937.700606:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  f38-execution.test.ts > F38 actual claude native protocol through scheduled execution services > E3 a status marker without actual results cannot certify an unresolved formal business question
+ FAIL  f38-execution.test.ts > F38 actual codex native protocol through scheduled execution services > E3 a status marker without actual results cannot certify an unresolved formal business question
+AssertionError: expected [ 'failed', 'partial' ] to include 'completed'
+ ❯ f38-execution.test.ts:114:34
+    112|     const f=await fixture(protocol,[[{kind:'business'},'marker-only']]…
+    113|     const {id}=await f.formal();const row=await f.waitStarted(id);cons…
+    114|     expect(['failed','partial']).toContain(d.run.status);expect(d.repo…
+       |                                  ^
+    115|     expect(f.probes[0].nativeResponses).toHaveLength(1);
+    116|     isRefusal(protocol,f.probes[0].nativeResponses[0].result);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 20 passed (22)
+   Start at  11:29:35
+   Duration  2.24s (transform 446ms, setup 0ms, import 698ms, tests 1.28s, environment 0ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

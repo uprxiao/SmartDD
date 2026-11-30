@@ -1,0 +1,35 @@
+// Private reusable real-App UI helper based on repository's electron-harness.
+// Does not launch anything on import. Explicit candidate/hash and new private
+// HOME/userData are required. Tested behavior must be driven by Input.* only.
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import {realpath,readFile,mkdir,mkdtemp,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {openElectron,pause} from '/Users/liubu/hx/4.uprxiao/SmartDD/scripts/lib/electron-harness.mjs';
+const root='/private/tmp/willyou-f38-perf-tests/ui';
+const repo='/Users/liubu/hx/4.uprxiao/SmartDD';
+const sha=async file=>createHash('sha256').update(await readFile(file)).digest('hex');
+export async function launchFixture({candidate,expectedSha,fixtureOrigin,coordinatorApproved=false}){
+  assert.equal(coordinatorApproved,true,'Coordinate isolated app resources before launch');
+  assert.match(expectedSha,/^[a-f0-9]{64}$/);
+  const exe=await realpath(candidate);assert(exe===repo+'/release/mac-arm64/WillYou.app/Contents/MacOS/WillYou'||(exe.startsWith('/private/tmp/willyou-f38-')&&exe.endsWith('/WillYou.app/Contents/MacOS/WillYou')),'Not designated development package');
+  const provider=new URL(fixtureOrigin);assert.equal(provider.protocol,'http:');assert.equal(provider.hostname,'127.0.0.1');
+  const asar=path.resolve(path.dirname(exe),'../Resources/app.asar');assert.equal(await sha(asar),expectedSha);
+  const runDir=await mkdtemp(root+'/app-'), home=path.join(runDir,'home'),userData=path.join(runDir,'data'),project=path.join(runDir,'project');
+  for(const p of [home,userData,project,path.join(home,'.codex'),path.join(home,'.claude'),path.join(home,'.config')])await mkdir(p,{recursive:true,mode:0o700});
+  const envNames=Object.keys(process.env).filter(n=>/(?:API_?KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL|AUTH_SOCK)/i.test(n));
+  // Strip any inherited credential variables for this process, not the daily app/session.
+  for(const n of envNames)delete process.env[n];
+  const env={HOME:home,SMARTDD_CLI_HOME:home,CODEX_HOME:path.join(home,'.codex'),CLAUDE_CONFIG_DIR:path.join(home,'.claude'),XDG_CONFIG_HOME:path.join(home,'.config'),HTTP_PROXY:'http://127.0.0.1:1',HTTPS_PROXY:'http://127.0.0.1:1',ALL_PROXY:'http://127.0.0.1:1',NO_PROXY:'127.0.0.1,localhost'};
+  let app;try{app=await openElectron({userData,env,executable:exe,cwd:repo,inspectMain:true});}catch(error){await writeFile(path.join(runDir,'startup-failure.json'),JSON.stringify({package:exe,expectedSha,home,userData,error:String(error),logs:error?.electronStartupLogs,process:error?.electronStartupProcess,targets:error?.electronStartupTargets},null,2),{mode:0o600});throw error;}
+  const actions=[];const log=async (action,data)=>{actions.push({at:new Date().toISOString(),action,data});await writeFile(path.join(runDir,'actions.json'),JSON.stringify(actions,null,2),{mode:0o600});};
+  async function identity(){const value=await app.mainEvaluate(`(()=>{const E=process.getBuiltinModule('module').createRequire(process.cwd()+'/package.json')('electron');return {pid:process.pid,data:E.app.getPath('userData'),exe:process.execPath,home:process.env.HOME,cliHome:process.env.SMARTDD_CLI_HOME}})()`);assert.equal(value.pid,app.processId);for(const [k,want] of Object.entries({data:userData,exe,home,cliHome:home}))assert.equal(await realpath(value[k]),want,k);return value;}
+  const query=(fn,...args)=>app.evaluate('('+fn.toString()+')(...'+JSON.stringify(args)+')',5000);
+  const wait=async(fn,what,timeout=10000)=>{const deadline=Date.now()+timeout;while(Date.now()<deadline){const v=await fn();if(v)return v;await pause(80);}throw Error('Timeout waiting for '+what);};
+  const locate=(q,scroll=false)=>query((q,scroll)=>{const normalized=s=>String(s??'').replace(/\s+/g,' ').trim();let matches=[...document.querySelectorAll(q.selector)].filter(e=>{const name=e.getAttribute('aria-label')??e.textContent;return (!q.name||normalized(name)===q.name)&&(!q.label||normalized([...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(''))===q.label);}).map(e=>q.inner?e.querySelector(q.inner):e).filter(e=>{if(!e)return false;const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility==='visible'&&s.display!=='none';});if(matches.length!==1)return {count:matches.length};const el=matches[0];if(scroll)el.scrollIntoView({block:'nearest',inline:'nearest'});const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,hit=document.elementFromPoint(x,y);return {count:1,x,y,available:!!hit&&(hit===el||el.contains(hit)),disabled:!!el.disabled||el.getAttribute('aria-disabled')==='true',focused:el===document.activeElement,value:el.value??el.innerText,checked:el.checked};},q,scroll);
+  async function click(q){await identity();const d=await wait(async()=>{const r=await locate(q,true);return r.count===1&&r.available&&!r.disabled?r:null;},JSON.stringify(q));await identity();await log('click',{q,x:d.x,y:d.y});for(const type of ['mousePressed','mouseReleased'])await app.cdp('Input.dispatchMouseEvent',{type,x:d.x,y:d.y,button:'left',clickCount:1});return d;}
+  async function key(key,code,windowsVirtualKeyCode,modifiers=0,commands){await identity();for(const type of ['keyDown','keyUp'])await app.cdp('Input.dispatchKeyEvent',{type,key,code,windowsVirtualKeyCode,modifiers,...(type==='keyDown'&&commands?{commands}:{})});}
+  async function text(q,value,readValue=true){await click(q);const d=await locate(q);assert(d.focused,'Expected target focus');await key('a','KeyA',65,4,['selectAll']);await identity();if(value)await app.cdp('Input.insertText',{text:value});else await key('Backspace','Backspace',8);if(readValue)await wait(async()=>(await locate(q)).value===value,'input value');await log('type',{q,value});}
+  async function screenshot(name){await identity();assert.match(name,/^[\w-]+\.png$/);await app.screenshot(path.join(runDir,name));}
+  try{const id=await identity();await log('identity',{...id,asar,expectedSha,fixtureOrigin,credentialNamesStripped:envNames});return {app,runDir,home,userData,project,click,key,text,locate,wait,query,identity,screenshot,log,button:(name,selector='button')=>({selector,name}),field:(label,inner='input,select,textarea')=>({selector:'.schedule-form label',label,inner}),prompt:{selector:'.schedule-markdown-source [role="textbox"]'}};}catch(error){await app.close();throw error;}
+}

@@ -1,0 +1,124 @@
+// Real UI input helpers. All business state mutations pass CDP Input.
+import assert from 'node:assert/strict';
+export const normalize=s=>String(s??'').replace(/\s+/g,' ').trim();
+export const button=(name,selector='button')=>({selector,name});
+export function interactions(h) {
+ const {app,query,click,text,key,wait,locate,identity,screenshot,log}=h;
+ const present=(selector)=>query(sel=>!!document.querySelector(sel),selector);
+ const readable=(selector)=>query(sel=>{const e=document.querySelector(sel);return !!e&&!!e.getBoundingClientRect().width&&getComputedStyle(e).visibility==='visible';},selector);
+ const read=(selector)=>query(sel=>document.querySelector(sel)?.textContent??null,selector);
+ const heading=()=>query(()=>document.querySelector('.schedule-heading h1')?.textContent?.trim());
+ const editorSource=()=>query(()=>document.querySelector('.schedule-markdown-source .cm-content')?.cmTile?.root?.view?.state?.doc?.toString()??null);
+ const formButton=name=>button(name,'.schedule-form button');
+ const runButton=name=>button(name,'.schedule-run-detail button');
+ const planButton=name=>button(name,'.schedule-heading button');
+ const confirm=(name,choice)=>click(button(choice,`[role="alertdialog"][aria-label=${JSON.stringify(name)}] button`));
+ const wc=()=>app.invoke('schedule.listWorkbench'),plans=()=>app.invoke('schedule.list'),detail=id=>app.invoke('schedule.workbenchDetail',id),formal=id=>app.invoke('schedule.get',id),history=(q={})=>app.invoke('schedule.history',q);
+ const allTasks=()=>app.invoke('agentTasks.list');
+ const fillPrompt=async raw=>{await text({selector:'.schedule-markdown-source .cm-content'},raw,false);await wait(async()=>await editorSource()===raw,'CodeMirror actual document');};
+ async function nav(name){
+   if(!await present('.scheduled-sidebar'))await click({selector:'.app-rail button[aria-label="定时任务"]'});
+   await wait(()=>present('.scheduled-sidebar'),'schedule sidebar');
+   if(name){const n=await query(name=>[...document.querySelectorAll('.scheduled-sidebar .nav-row')].find(e=>e.textContent.trim().startsWith(name))?.textContent.replace(/\s+/g,' ').trim(),name);assert(n,'nav row '+name);await click(button(n,'.scheduled-sidebar .nav-row'));}
+ }
+ async function hideToPlans(){if(await present('.schedule-form'))await click({selector:'.schedule-form header button[aria-label="关闭"]'});await nav('全部计划');await wait(async()=>await heading()==='全部计划','formal plan list');}
+ async function openPlan(title,projectName){
+   await hideToPlans();
+   const cell=await wait(()=>query((title,project)=>[...document.querySelectorAll('.schedule-content table tbody tr td:first-child')].find(e=>e.firstChild?.textContent?.trim()===title&&(!project||e.textContent.includes(project)))?.textContent.replace(/\s+/g,' ').trim(),title,projectName),'unique formal plan cell');
+   await click({selector:'.schedule-content table tbody tr td:first-child',name:cell});await wait(async()=>await heading()===title,'formal plan view');
+ }
+ const selectTarget=q=>query(q=>{const e=q.label?[...document.querySelectorAll('.schedule-form label')].find(e=>[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim()===q.label)?.querySelector('select'):document.querySelector(q.selector);return e?{value:e.value,focused:document.activeElement===e,options:[...e.options].map(x=>({value:x.value,label:x.textContent.trim()}))}:null;},q);
+ async function selectNative(q,wanted,anchor={selector:'.schedule-form input[placeholder="例如：每日研发摘要"]'}){
+   const name=q.label??q.selector;let cur=await wait(async()=>{const c=await selectTarget(q);return c&&c.options.some(o=>o.value===wanted)?c:null;},'actual options '+name,8000);
+   if(cur.value===wanted)return;
+   await click(anchor);
+   for(let i=0;i<35;i++){if((await selectTarget(q))?.focused)break;if(await query(()=>document.activeElement?.classList.contains('cm-content')))await key('Escape','Escape',27);await key('Tab','Tab',9);}
+   assert((await selectTarget(q))?.focused,'focus '+name);cur=await selectTarget(q);const targetLabel=cur.options.find(x=>x.value===wanted).label;let prefix=targetLabel;
+   for(let i=1;i<=targetLabel.length;i++){if(cur.options.filter(x=>x.label.startsWith(targetLabel.slice(0,i))).length===1){prefix=targetLabel.slice(0,i);break;}}
+   await log('actual closed select target',{name,targetLabel,prefix,value:cur.value});
+   await identity();for(const ch of Array.from(prefix))await app.cdp('Input.dispatchKeyEvent',{type:'char',key:ch,text:ch});
+   try{await wait(async()=>(await selectTarget(q))?.value===wanted,'selected '+name,3500);}catch(error){
+     const before=await selectTarget(q);await log('select typeahead mismatch',{name,wanted,actual:before});
+     // Still actual keyboard input. Arrow navigation is tried only on the known
+     // focused select; each step must update its actual DOM value.
+     if(!before?.focused)throw error;
+     const target=before.options.findIndex(o=>o.value===wanted);let current=before.options.findIndex(o=>o.value===before.value);
+     for(let i=0;current!==target&&i<before.options.length+1;i++){
+       const delta=target>current?1:-1;await key(delta>0?'ArrowDown':'ArrowUp',delta>0?'ArrowDown':'ArrowUp',delta>0?40:38);
+       const actual=await selectTarget(q),index=actual?.options.findIndex(o=>o.value===actual.value);if(index!==current+delta){await key('Escape','Escape',27);throw Error('closed-select input unknown '+name);}current=index;
+     }
+     assert.equal((await selectTarget(q)).value,wanted);
+   }
+   await key('Tab','Tab',9);await log('native-select',{name,wanted});
+ }
+ const formSelect=(label,value)=>selectNative({label},value);
+ const filterSelect=(label,value)=>selectNative({selector:`select[aria-label=${JSON.stringify(label)}]`},value,{selector:'input[aria-label="搜索运行记录"]'});
+ async function setProfile(model,effort,container='.schedule-form'){
+   await click({selector:container+' .agent-model-pill'});await wait(()=>present('.agent-picker[role="dialog"]'),'model picker');
+   const avail=await query(()=>[...document.querySelectorAll('.agent-picker-rail button')].map(e=>({name:e.getAttribute('aria-label'),pressed:e.getAttribute('aria-pressed')})));
+   const p=avail.find(x=>x.name?.includes('F38 私有合成 Claude'));assert(p,'Fixture profile unavailable in picker');
+   if(p.pressed!=='true')await click(button(p.name,'.agent-picker-rail button'));
+   await click(button(model,'.agent-picker .agent-model-row'));
+   if(await present('.agent-picker[role="dialog"]'))await click(button(effort,'.agent-picker-traits button'));
+   if(await present('.agent-picker[role="dialog"]'))await key('Escape','Escape',27);
+   await wait(async()=>!await present('.agent-picker[role="dialog"]'),'model picker closed');
+ }
+ async function form({title,raw,project,model,effort='高'}){
+   await hideToPlans();await click(button('新建计划','.scheduled-sidebar .nav-row'));await wait(()=>present('.schedule-form'),'form');
+   await text({selector:'.schedule-form input[placeholder="例如：每日研发摘要"]'},title);await fillPrompt(raw);await setProfile(model,effort);
+   await formSelect('项目',project.id);await formSelect('项目目录',project.dirs[0].id);
+   await log('actual form filled',{title,project:project.id,prompt:await editorSource()});
+ }
+ async function checkbox(label,want){
+   const q={selector:'.schedule-form label',label,inner:'input'};
+   const cur=await locate(q);assert(cur.count===1,'checkbox '+label);
+   if(cur.checked!==want)await click(q);
+   await wait(async()=>(await locate(q)).checked===want,'checkbox '+label);
+ }
+ async function waitRun(marker,kind,pred,timeout=45000){
+   return wait(async()=>{const r=(await wc()).runs.find(r=>r.kind===kind&&r.snapshot.config.prompt.includes(marker)&&(!pred||true));if(!r)return null;
+      // Newest candidate is first in the actual API; for same marker test all
+      // candidates to avoid stale matches when a specific next record is awaited.
+      const all=(await wc()).runs.filter(r=>r.kind===kind&&r.snapshot.config.prompt.includes(marker));
+      for(const row of all){const d=await detail(row.runId);if(pred(d))return d;}return null;
+   },'durable '+kind+' '+marker,timeout);
+ }
+ async function openTrialSetup(fromHeader=false){
+   await click(fromHeader?planButton('试运行'):formButton('试运行'));
+   await wait(()=>readable('[aria-label="试运行设置"]'),'trial setup');
+   assert((await read('[aria-label="试运行设置"]')).includes('WillYou 内置定时任务'));
+   assert(!/选择.*调度方式/.test(await read('[aria-label="试运行设置"]')));
+ }
+ async function launchTrial(){await click(formButton('开始试运行'));await wait(()=>readable('[aria-label="试运行详情"]'),'trial detail',30000);}
+ async function theme(want){await identity();await app.cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-color-scheme',value:want}]});await wait(()=>query(w=>document.documentElement.classList.contains(w),want==='dark'?'ydark':'ylight'),'actual renderer theme');await log('theme fixture media',want);}
+ async function setSize(width,height){
+   const id=await identity();const r=await app.mainEvaluate(`(()=>{const E=process.getBuiltinModule('module').createRequire(process.cwd()+'/package.json')('electron');if(process.pid!==${id.pid}||E.app.getPath('userData')!==${JSON.stringify(id.data)})throw Error('identity');const wins=E.BaseWindow.getAllWindows().filter(w=>!w.isDestroyed()&&w.getTitle()==='WillYou');if(wins.length!==1)throw Error('nonunique private host');wins[0].setSize(${width},${height});return {id:wins[0].id,bounds:wins[0].getContentBounds()}})()`);
+   await wait(async()=>{const actual=await query(()=>({w:innerWidth,h:innerHeight}));return Math.abs(actual.w-width)<40&&actual.h>=height-90;},'actual private viewport');await log('private viewport',r);
+ }
+ async function normalQuit(){
+   const id=await identity();let commandError=null;
+   try{await app.mainEvaluate(`(()=>{const E=process.getBuiltinModule('module').createRequire(process.cwd()+'/package.json')('electron');if(E.app.getPath('userData')!==${JSON.stringify(id.data)}||process.pid!==${id.pid})throw Error('identity');setTimeout(()=>E.app.quit(),50);return true})()`);}
+   catch(e){commandError=String(e);}
+   const quit=await app.waitForExit(20000);await log('normal exit',{...quit,commandError});assert.equal(quit.code,0);assert.equal(quit.signal,null);return quit;
+ }
+ const historyTable=()=>query(()=>[...document.querySelectorAll('.schedule-history-table tbody tr')].map(tr=>({cells:[...tr.cells].map(td=>td.textContent.replace(/\s+/g,' ').trim()),button:tr.querySelector('button')?.getAttribute('aria-label')??null})));
+ const pageText=()=>read('.schedule-history-paging');
+ const activeTab=()=>query(()=>[...document.querySelectorAll('.schedule-plan-tabs [role="tab"]')].find(e=>e.getAttribute('aria-selected')==='true')?.textContent?.trim());
+ async function clickTab(name){await click(button(name,'.schedule-plan-tabs button'));await wait(async()=>await activeTab()===name,'plan tab '+name);}
+ async function openHistory(){await nav('运行记录');await wait(async()=>await heading()==='运行记录'&&await present('.schedule-history-table'),'global run history');}
+ const selectRowByIndex=async index=>{await click({selector:`.schedule-history-table tbody tr:nth-child(${index+1}) button`});await wait(()=>present('.schedule-run-detail'),'run details');};
+ const wheel=async amount=>{await identity();const point=await query(()=>{const el=document.querySelector('.schedule-content'),r=el?.getBoundingClientRect();if(!r)return null;const x=r.left+r.width*.5,y=r.top+Math.min(r.height*.73,500),hit=document.elementFromPoint(x,y);return hit&&(el===hit||el.contains(hit))?{x,y,scrollTop:el.scrollTop}:null;});assert(point,'scroll target');await app.cdp('Input.dispatchMouseEvent',{type:'mouseWheel',x:point.x,y:point.y,deltaX:0,deltaY:amount});await log('actual wheel',{point,amount});};
+ const scrollTop=()=>query(()=>document.querySelector('.schedule-content')?.scrollTop??null);
+ async function clearFilters(){await click(button('清空筛选','.schedule-history-filters button'));await wait(()=>query(()=>[...document.querySelectorAll('.schedule-history-filters input,.schedule-history-filters select')].every(e=>e.value==='')),'filters cleared');}
+ async function setDateKeyboard(label,target){
+   const q={selector:`input[type="date"][aria-label=${JSON.stringify(label)}]`};
+   const rect=await query(q=>{const e=document.querySelector(q.selector);e?.scrollIntoView({block:'nearest'});const r=e?.getBoundingClientRect();return r?{x:r.left+Math.max(4,parseFloat(getComputedStyle(e).paddingLeft)||4)+8,y:r.top+r.height/2}:null;},q);
+   assert(rect);await identity();for(const type of ['mousePressed','mouseReleased'])await app.cdp('Input.dispatchMouseEvent',{type,x:rect.x,y:rect.y,button:'left',clickCount:1});
+   const [y,m,d]=target.split('-');const locale=await query(()=>({language:navigator.language,languageList:navigator.languages,date:new Intl.DateTimeFormat(navigator.language).format(new Date(2026,10,23))}));
+   const first=locale.date.startsWith('2026')?[y,m,d]:locale.date.startsWith('23')?[d,m,y]:[m,d,y];
+   for(const digits of first){for(const ch of digits){await identity();const code='Digit'+ch,n=Number(ch)+48;await app.cdp('Input.dispatchKeyEvent',{type:'keyDown',key:ch,code,windowsVirtualKeyCode:n,text:ch});await app.cdp('Input.dispatchKeyEvent',{type:'keyUp',key:ch,code,windowsVirtualKeyCode:n});}}
+   const actual=(await locate(q)).value;await log('actual date keyboard',{label,target,actual,locale,ordered:first});
+   assert.equal(actual,target,'date input did not receive the expected complete date');
+ }
+ return {present,readable,read,heading,editorSource,fillPrompt,formButton,runButton,planButton,confirm,wc,plans,detail,formal,history,allTasks,nav,hideToPlans,openPlan,form,setProfile,formSelect,filterSelect,checkbox,waitRun,openTrialSetup,launchTrial,theme,setSize,normalQuit,historyTable,pageText,activeTab,clickTab,openHistory,selectRowByIndex,wheel,scrollTop,clearFilters,setDateKeyboard};
+}

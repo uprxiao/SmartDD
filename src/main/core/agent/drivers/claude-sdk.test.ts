@@ -537,3 +537,29 @@ describe('Claude SDK 驱动', () => {
     expect(events.find(e => e.type === 'turn.completed')).toMatchObject({ status: 'failed', error: 'error_max_turns' });
   });
 });
+
+// OPT01 Claude SDK: actual driver options + negative tool response, all synthetic.
+it('refuses full-tier or resumed Claude optimization before starting an SDK session',async()=>{
+  const f=make([]);
+  try{
+    await expect(f.inst.open({executable:exe,cwd:'/private/tmp/f38-optimizer-empty-fixture',env:{},tier:'full',textOnly:true})).rejects.toThrow(/全新的纯文本/);
+    await expect(f.inst.open({executable:exe,cwd:'/private/tmp/f38-optimizer-empty-fixture',env:{},tier:'ask',textOnly:true,resumeNativeId:'old-native-session'})).rejects.toThrow(/全新的纯文本/);
+    expect(f.sdk.state.options).toBeUndefined();
+  }finally{await f.inst.close();}
+});
+it('Claude text-only optimizer sends selected model and refuses permission, business and MCP inputs despite ordinary profile integrations',async()=>{
+ const attempts:any[]=[];
+ const f=make([async({ask,emit})=>{
+  for(const tool of ['Read','Bash','AskUserQuestion','mcp__fixture__noop'])attempts.push(await ask(tool,{command:'printf fixture-only'}));
+  await ok('{"prompt":"只整理文本","changes":["结构"]}')({options:{},ask,emit,interrupted:()=>false});
+ }]);try{
+  // Profile integrations never make text-only optimisation become a general agent run.
+  await f.inst.open({executable:exe,cwd:'/private/tmp/f38-optimizer-empty-fixture',env:{},tier:'ask',readOnly:true,textOnly:true,model:'chosen-fixture-model',settingSources:['user','project'],mcpServers:{fixture:{command:'/usr/bin/false',args:[]}}});
+  expect(f.sdk.state.options).toMatchObject({model:'chosen-fixture-model',tools:[],strictMcpConfig:true,settingSources:[],mcpServers:{},plugins:[],allowedTools:[],settings:{disableAllHooks:true,syncClaudeAiPlugins:false},persistSession:false});
+  expect(f.sdk.state.options.allowDangerouslySkipPermissions).not.toBe(true);
+  await f.inst.startTurn({clientInputId:'opt',text:'仅编辑文字',tier:'ask',model:'chosen-fixture-model'});
+  await until(()=>f.events.some(e=>e.type==='turn.completed'));
+  expect(attempts).toHaveLength(4);for(const response of attempts)expect(response).toMatchObject({behavior:'deny'});
+  expect(f.events.filter(e=>e.type==='request')).toHaveLength(0);
+ }finally{await f.inst.close();}
+});

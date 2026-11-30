@@ -610,3 +610,14 @@ describe('Codex app-server 驱动', () => {
     await expect(inst.open({ executable: exe, cwd: '/w', env: {}, tier: 'ask' })).rejects.toThrow('thread 响应缺少 id');
   });
 });
+
+// Approved unsupported route: stop before spawning native Codex; never fall back to ordinary execution.
+it('refuses Codex textOnly before launching the native process or creating a thread',async()=>{
+ const f=setup();try{
+   await expect(f.inst.open({executable:exe,cwd:'/private/tmp/f38-optimizer-empty-fixture',env:{},tier:'ask',textOnly:true})).rejects.toThrow(/(?:不支持|不能确认|未验证|工具隔离)/);
+   expect(f.spawned()).toBeUndefined();
+   expect(f.server.calls('initialize')).toHaveLength(0);
+   expect(f.server.calls('thread/start')).toHaveLength(0);
+   expect(f.server.calls('turn/start')).toHaveLength(0);
+ }finally{await f.inst.close();}
+});

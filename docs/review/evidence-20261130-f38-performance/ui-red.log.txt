@@ -1,0 +1,69 @@
+
+> smartdd@0.1.7 test /Users/liubu/hx/4.uprxiao/SmartDD
+> node scripts/run-tests.mjs --config /private/tmp/willyou-f38-perf-tests/ui/vitest.config.ts workspace-perf.test.tsx -t 'PERF-UI01|PERF-UI02' --reporter=dot
+
+[1130/124609.315763:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /private/tmp/willyou-f38-perf-tests/ui
+
+[1130/124609.443153:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+xxxx---
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  workspace-perf.test.tsx > F38 independent optimizer selection and observable streaming progress > PERF-UI01 prepares without dispatch, recommends Sonnet in the current Claude profile, and does not mutate formal Opus/high
+AssertionError: expected [ { …(2) } ] to have a length of +0 but got 1
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ workspace-perf.test.tsx:52:49
+     50|    await setupFormal();f.nextOptimizations.push(optimization(OPT1,'结构整…
+     51|    const p=await enter();await pause(120);
+     52|    expect(f.call('startWorkbenchOptimization')).toHaveLength(0);expect…
+       |                                                 ^
+     53|    expect(picker('测试选择智能体',p).value).toBe('claude-multi');expect(picke…
+     54|    expect([...picker('测试选择智能体',p).options].map(o=>o.value).filter(Bool…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  workspace-perf.test.tsx > F38 independent optimizer selection and observable streaming progress > PERF-UI02 supports explicit separate Claude when formal profile codex-formal is not Claude
+ FAIL  workspace-perf.test.tsx > F38 independent optimizer selection and observable streaming progress > PERF-UI02 supports explicit separate Claude when formal profile unsupported-agy is not Claude
+AssertionError: expected [ { …(2) } ] to have a length of +0 but got 1
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ workspace-perf.test.tsx:61:88
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  workspace-perf.test.tsx > F38 independent optimizer selection and observable streaming progress > PERF-UI02 makes lack of supported Claude explicit and does not run or change raw draft
+AssertionError: expected [ { …(2) } ] to have a length of +0 but got 1
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ workspace-perf.test.tsx:69:49
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 3 skipped (7)
+   Start at  12:46:09
+   Duration  2.27s (transform 442ms, setup 0ms, import 1.14s, tests 694ms, environment 360ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

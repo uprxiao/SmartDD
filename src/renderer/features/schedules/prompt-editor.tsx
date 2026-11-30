@@ -1,4 +1,4 @@
-import {useId,useLayoutEffect,useMemo,useRef,useState} from 'react';
+import {useId,useLayoutEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {EditorState} from '@codemirror/state';
 import {EditorView,drawSelection,keymap,placeholder as cmPlaceholder} from '@codemirror/view';
 import {defaultKeymap,history,historyKeymap,temporarilySetTabFocusMode} from '@codemirror/commands';
@@ -9,7 +9,7 @@ import './prompt-editor.css';
 
 /** A source editor and an inert preview of exactly the same Markdown string.
  * The editor remains mounted during preview, preserving selection and undo history. */
-export function SchedulePromptEditor({value,onChange,label='提示词',placeholder='每次执行需要 Agent 完成什么？'}:{value:string;onChange:(source:string)=>void;label?:string;placeholder?:string}){
+export function SchedulePromptEditor({value,onChange,label='提示词',placeholder='每次执行需要 Agent 完成什么？',actions}:{value:string;onChange:(source:string)=>void;label?:string;placeholder?:string;actions?:ReactNode}){
   const host=useRef<HTMLDivElement>(null),view=useRef<EditorView|null>(null),source=useRef<ReturnType<typeof createSourceField>|null>(null);
   const callbacks=useRef({value,onChange,label,placeholder});callbacks.current={value,onChange,label,placeholder};
   const [mode,setMode]=useState<'edit'|'preview'>('edit'),[status,setStatus]=useState('');
@@ -45,7 +45,7 @@ export function SchedulePromptEditor({value,onChange,label='提示词',placehold
   },[mode]);
   const preview=useMemo(()=>mode==='preview'?renderPromptMarkdown(value):'', [mode,value]);
   return <div className="schedule-markdown-editor">
-    <div className="schedule-markdown-head"><span>{label}</span><div className="schedule-markdown-modes" aria-label="提示词查看方式"><button type="button" aria-pressed={mode==='edit'} onClick={()=>setMode('edit')}>编辑</button><button type="button" aria-pressed={mode==='preview'} onClick={()=>setMode('preview')}>预览</button></div></div>
+    <div className="schedule-markdown-head"><span>{label}</span><div className="schedule-wb-editor-actions">{actions}<div className="schedule-markdown-modes" aria-label="提示词查看方式"><button type="button" aria-pressed={mode==='edit'} onClick={()=>setMode('edit')}>编辑</button><button type="button" aria-pressed={mode==='preview'} onClick={()=>setMode('preview')}>预览</button></div></div></div>
     <div className="schedule-markdown-surface">
       <div className="schedule-markdown-source" hidden={mode!=='edit'} ref={host}/>
       {mode==='preview'&&<div className="schedule-markdown-preview" role="region" aria-label={`${label}预览`}>{value.trim()?<div dangerouslySetInnerHTML={{__html:preview}}/>:<span className="schedule-markdown-placeholder">暂无提示词内容</span>}</div>}

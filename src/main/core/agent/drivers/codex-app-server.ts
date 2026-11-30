@@ -101,6 +101,7 @@ export class CodexAppServerInstance implements DriverInstance {
   on = this.emitter.on.bind(this.emitter);
 
   async open(o: DriverOpenOptions) {
+    if(o.textOnly)throw new DriverError('UNSUPPORTED','当前 Codex 执行器不能确认纯文本工具与用户指令隔离');
     if (this.child) throw new DriverError('STATE', '实例已打开');
     this.modelCache = o.modelCache;
     this.secrets = Object.entries(o.env).filter(([name]) => /KEY|TOKEN|PASSWORD|SECRET/.test(name)).map(([,value]) => value).filter(Boolean);

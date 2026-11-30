@@ -1,6 +1,6 @@
 import type Database from 'better-sqlite3';
 import {randomUUID} from 'node:crypto';
-import {scheduleConfigSchema,scheduleSchema,scheduleSaveSchema,type Schedule,type SchedulePlan,type ScheduleRun,type ScheduleClaim,type ScheduleSave,type ScheduleRunState,type ScheduleActualConfig} from '@shared/schedule';
+import {scheduleConfigSchema,scheduleSchema,scheduleSaveSchema,newSchedule,type Schedule,type ScheduleConfig,type ScheduleGrace,type SchedulePlan,type ScheduleRun,type ScheduleClaim,type ScheduleSave,type ScheduleRunState,type ScheduleActualConfig} from '@shared/schedule';
 import {effectiveZone,nextOccurrence,lastOccurrence,occurrenceIdentity,resolveOnce,assessDeadline,validateSchedule} from '@shared/schedule-engine.mjs';
 const ACTIVE="'claimed','preparing','dispatching','running','waiting','unknown'";
 const terminal=new Set<ScheduleRunState>(['completed','partial','failed','skipped','stopped']);
@@ -23,13 +23,15 @@ export class ScheduleStore{
   // Reuse the compiled statement, not its results; every call still reads the live ledger.
   private activeQuery?:Database.Statement<[],RunRow>;
   private tx<T>(fn:()=>T):T{return this.db.transaction(fn).immediate();}
-  plan(id:string):SchedulePlan|undefined{const row=this.db.prepare(`SELECT ${planColumns} FROM schedule_plans WHERE id=?`).get(id) as PlanRow|undefined;return row&&decodePlan(row);}
+  plan(id:string):SchedulePlan|undefined{const row=this.db.prepare(`SELECT ${planColumns} FROM schedule_plans WHERE id=? AND purpose='formal'`).get(id) as PlanRow|undefined;return row&&decodePlan(row);}
+  /** Internal run anchors deliberately have no calendar and cannot be loaded as formal plans. */
+  executionPlan(id:string):SchedulePlan|undefined{const row=this.db.prepare(`SELECT ${planColumns} FROM schedule_plans WHERE id=?`).get(id) as PlanRow|undefined;return row&&decodePlan(row);}
   run(id:string):ScheduleRun|undefined{const row=this.db.prepare(`SELECT ${runColumns} FROM schedule_occurrences WHERE id=?`).get(id) as RunRow|undefined;return row&&decodeRun(row);}
-  list(includeArchived=false):SchedulePlan[]{return(this.db.prepare(`SELECT ${planColumns} FROM schedule_plans ${includeArchived?'':'WHERE archived=0'} ORDER BY updated_at DESC`).all() as PlanRow[]).map(decodePlan);}
+  list(includeArchived=false):SchedulePlan[]{return(this.db.prepare(`SELECT ${planColumns} FROM schedule_plans WHERE purpose='formal' ${includeArchived?'':'AND archived=0'} ORDER BY updated_at DESC`).all() as PlanRow[]).map(decodePlan);}
   history(planId:string):ScheduleRun[]{return(this.db.prepare(`SELECT ${runColumns} FROM schedule_occurrences WHERE plan_id=? ORDER BY claimed_at DESC,rowid DESC`).all(planId) as RunRow[]).map(decodeRun);}
   active():ScheduleRun[]{return(this.activeQuery??=this.db.prepare<[],RunRow>(`SELECT ${runColumns} FROM schedule_occurrences WHERE status IN (${ACTIVE})`)).all().map(decodeRun);}
-  due(now:number){return this.db.prepare('SELECT id,revision FROM schedule_plans WHERE enabled=1 AND archived=0 AND ended=0 AND repair IS NULL AND next_due<=? ORDER BY next_due,id').all(now) as {id:string;revision:number}[];}
-  nextDue():number|null{return(this.db.prepare('SELECT MIN(next_due) AS due FROM schedule_plans WHERE enabled=1 AND archived=0 AND ended=0 AND repair IS NULL').get() as {due:number|null}).due;}
+  due(now:number){return this.db.prepare("SELECT id,revision FROM schedule_plans WHERE purpose='formal' AND enabled=1 AND archived=0 AND ended=0 AND repair IS NULL AND next_due<=? ORDER BY next_due,id").all(now) as {id:string;revision:number}[];}
+  nextDue():number|null{return(this.db.prepare("SELECT MIN(next_due) AS due FROM schedule_plans WHERE purpose='formal' AND enabled=1 AND archived=0 AND ended=0 AND repair IS NULL").get() as {due:number|null}).due;}
   private assertCurrent(id:string,expected:number):SchedulePlan{const p=this.plan(id);if(!p||p.archived||p.revision!==expected)throw new Error('计划已变化，请重新读取');return p;}
   nextUnclaimed(schedule:Schedule,epoch:number,planId?:string):number|null{
     const used=this.db.prepare('SELECT 1 FROM schedule_occurrences WHERE plan_id=? AND occurrence_key=?');
@@ -62,7 +64,14 @@ export class ScheduleStore{
   });}
   archive(id:string,revision:number,now=Date.now()):SchedulePlan{return this.tx(()=>{this.assertCurrent(id,revision);this.db.prepare('UPDATE schedule_plans SET revision=revision+1,enabled=0,archived=1,next_due=NULL,updated_at=? WHERE id=?').run(now,id);return this.plan(id)!;});}
   reconcileZones(now:number):void{this.tx(()=>{const zone=effectiveZone();for(const p of this.list())if(p.enabled&&!p.ended&&!p.repair&&p.schedule.type!=='once'&&p.schedule.type!=='interval'&&!p.schedule.zone&&p.zone!==zone)this.db.prepare('UPDATE schedule_plans SET zone=?,next_due=?,revision=revision+1,updated_at=? WHERE id=?').run(zone,this.nextUnclaimed(p.schedule,now,p.id),now,p.id);});}
-  markRepair(id:string,reason:string):boolean{return !!this.db.prepare('UPDATE schedule_plans SET repair=?,next_due=NULL,revision=revision+1,updated_at=? WHERE id=? AND archived=0 AND (repair IS NULL OR repair<>?)').run(reason,Date.now(),id,reason).changes;}
+  markRepair(id:string,reason:string):boolean{return !!this.db.prepare("UPDATE schedule_plans SET repair=?,next_due=NULL,revision=revision+1,updated_at=? WHERE id=? AND purpose='formal' AND archived=0 AND (repair IS NULL OR repair<>?)").run(reason,Date.now(),id,reason).changes;}
+  createInternalRun(kind:'trial'|'optimization',config:ScheduleConfig,grace:ScheduleGrace,now=Date.now()):ScheduleRun{return this.tx(()=>{
+    const checked=scheduleConfigSchema.parse(config);if(checked.destination!=='new'||checked.boundTask)throw new Error('独立运行不能绑定正式任务');
+    const planId=randomUUID(),runId=randomUUID(),inputId=randomUUID(),taskId=randomUUID(),schedule=newSchedule();
+    this.db.prepare('INSERT INTO schedule_plans(id,purpose,revision,schedule,config,grace,enabled,next_due,zone,bound_task,created_at,updated_at) VALUES(?,?,1,?,?,?,0,NULL,?,NULL,?,?)').run(planId,kind,JSON.stringify(schedule),JSON.stringify(checked),grace,effectiveZone(schedule.zone),now,now);
+    this.db.prepare("INSERT INTO schedule_occurrences(id,plan_id,revision,occurrence_key,trigger,due,claimed_at,status,task_id,input_id,snapshot) VALUES(?,?,1,?,?,?,?,'claimed',?,?,?)").run(runId,planId,kind+':'+runId,kind,now,now,taskId,inputId,JSON.stringify({schedule,config:checked,grace}));
+    return this.run(runId)!;
+  });}
   claim(id:string,o:{now:number;trigger?:'manual'|'scheduled';expected:number;requestId?:string;reason?:string;hostBusy?:boolean}):ScheduleClaim{return this.tx(()=>{
     const trigger=o.trigger??'scheduled',manual=trigger==='manual',p=this.plan(id);if(!p)return{kind:'unavailable'};
     if(manual&&!o.requestId)throw new Error('缺少请求标识');
@@ -88,7 +97,7 @@ export class ScheduleStore{
   });}
   begin(id:string,now:number):ScheduleRun{const row=this.db.prepare("UPDATE schedule_occurrences SET status='dispatching',attempts=attempts+1,started_at=COALESCE(started_at,?) WHERE id=? AND status='claimed'").run(now,id);if(!row.changes)throw new Error('运行已变化');return this.run(id)!;}
   beforeAccept(id:string,now:number):ScheduleRun|undefined{
-    const r=this.run(id),p=r&&this.plan(r.planId);if(!r||!p||r.status!=='dispatching')return;
+    const r=this.run(id),p=r&&this.executionPlan(r.planId);if(!r||!p||r.status!=='dispatching')return;
     if(p.archived||p.revision!==r.revision||p.repair||r.trigger==='scheduled'&&(!p.enabled||p.ended)){this.finish(id,'skipped',now,'plan_changed_before_accept');return;}
     return r;
   }

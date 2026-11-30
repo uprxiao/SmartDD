@@ -8,6 +8,8 @@ import { join, relative, sep } from 'node:path';
 import type { DriverId } from './capabilities';
 import type { GoalInput } from '@shared/agent-goal';
 import type { AgentModelChoice } from '@shared/agent-model-choice';
+import type { ScheduleRunTrigger } from '@shared/schedule';
+import {SCHEDULE_QUESTION_CODE,type ScheduleQuestionRecord} from '../schedules/unattended';
 
 export type QueuedGoal = GoalInput & { bindingId: string };
 
@@ -448,6 +450,27 @@ export class AgentStore {
     this.sqlite.prepare("UPDATE schedule_occurrences SET actual_config=json_patch(actual_config,?) WHERE id=? AND turn_id=? AND actual_config IS NOT NULL").run(payload,row.occurrence_id,turnId);
   }
   scheduledOrigin(turnId:string|null|undefined){if(!turnId)return undefined;return this.sqlite.prepare('SELECT occurrence_id,root_turn_id,task_id FROM scheduled_turn_origins WHERE turn_id=?').get(turnId) as {occurrence_id:string;root_turn_id:string;task_id:string}|undefined;}
+  scheduledExecution(turnId:string|null|undefined){
+    if(!turnId)return undefined;
+    return this.sqlite.prepare('SELECT o.occurrence_id AS occurrenceId,o.root_turn_id AS rootTurnId,o.turn_id AS turnId,o.task_id AS taskId,r.trigger,r.status FROM scheduled_turn_origins o JOIN schedule_occurrences r ON r.id=o.occurrence_id WHERE o.turn_id=?').get(turnId) as {occurrenceId:string;rootTurnId:string;turnId:string;taskId:string;trigger:ScheduleRunTrigger;status:string}|undefined;
+  }
+  scheduledNativeOwner(taskId:string,runId:string,turnId:string|null,nodeId?:string){
+    const owner=this.scheduledExecution(turnId);
+    if(owner&&owner.taskId===taskId&&['running','waiting','unknown'].includes(owner.status))return owner;
+    if(!nodeId||turnId)return undefined;
+    const rows=this.sqlite.prepare(`SELECT o.occurrence_id AS occurrenceId,o.root_turn_id AS rootTurnId,o.turn_id AS turnId,o.task_id AS taskId,r.trigger,r.status FROM scheduled_turn_origins o JOIN schedule_occurrences r ON r.id=o.occurrence_id JOIN agent_turns t ON t.turn_id=o.turn_id WHERE t.run_id=? AND t.task_id=? AND r.status IN ('running','waiting') ORDER BY t.accepted_at DESC,t.rowid DESC LIMIT 2`).all(runId,taskId) as NonNullable<ReturnType<AgentStore['scheduledExecution']>>[];
+    return rows.length===1||rows.length===2&&rows[0].occurrenceId===rows[1].occurrenceId?rows[0]:undefined;
+  }
+  scheduleWorkbenchTaskKind(taskId:string){return (this.sqlite.prepare("SELECT trigger FROM schedule_occurrences WHERE task_id=? AND trigger IN ('trial','optimization') ORDER BY claimed_at DESC LIMIT 1").get(taskId) as {trigger:'trial'|'optimization'}|undefined)?.trigger;}
+  isScheduleOptimizationTask(taskId:string){return this.scheduleWorkbenchTaskKind(taskId)==='optimization';}
+  scheduledNativeNodeStates(occurrenceId:string){
+    return this.sqlite.prepare(`SELECT i.node_id AS nodeId,json_extract(i.payload_ref,'$.state') AS state,i.terminal_state AS terminal,i.updated_at AS updatedAt FROM agent_items i JOIN scheduled_turn_origins o ON o.turn_id=i.turn_id AND o.task_id=i.task_id
+      WHERE o.occurrence_id=? AND i.type='system_notice' AND json_extract(i.payload_ref,'$.code')='schedule_native_node_state' AND json_extract(i.payload_ref,'$.state') IS NOT 'rebound'`).all(occurrenceId) as {nodeId:string;state:string;terminal:string|null;updatedAt:string}[];
+  }
+  scheduledQuestions(occurrenceId:string){
+    const rows=this.sqlite.prepare(`SELECT i.payload_ref FROM agent_items i JOIN scheduled_turn_origins o ON o.turn_id=i.turn_id AND o.task_id=i.task_id WHERE o.occurrence_id=? AND i.type='system_notice' AND json_extract(i.payload_ref,'$.code')=? ORDER BY i.created_at,i.ordinal`).all(occurrenceId,SCHEDULE_QUESTION_CODE) as {payload_ref:string}[];
+    return rows.map(r=>JSON.parse(r.payload_ref) as ScheduleQuestionRecord);
+  }
   scheduledStopRequested(turnId:string|null|undefined){if(!turnId)return false;return !!this.sqlite.prepare("SELECT 1 FROM scheduled_turn_origins o JOIN schedule_occurrences r ON r.id=o.occurrence_id WHERE o.turn_id=? AND (r.reason='user_stop_requested' OR r.status='stopped')").get(turnId);}
   /** Only an actual, unexecuted host request being retired by task Stop can mark
    * its active scheduled occurrence. Call inside the request-retirement transaction. */
@@ -514,7 +537,9 @@ export class AgentStore {
     const turn = this.turn(turnId)!;
     this.tx(emit => {
       if (this.sqlite.prepare("UPDATE agent_turns SET status=?,ended_at=?,error_code=? WHERE turn_id=? AND status IN ('accepted','dispatching','started')").run(status, now(), errorCode, turnId).changes) {
-        this.sqlite.prepare("UPDATE agent_requests SET status='retired',updated_at=? WHERE class='native' AND status='pending' AND json_extract(origin_json,'$.turnId')=?").run(now(), turnId);
+        // Native subagents can outlive their parent turn. An exact scheduled
+        // origin is provenance, not proof the child's own request has ended.
+        this.sqlite.prepare("UPDATE agent_requests SET status='retired',updated_at=? WHERE class='native' AND status='pending' AND json_extract(origin_json,'$.turnId')=? AND json_extract(origin_json,'$.nodeId') IS NULL").run(now(), turnId);
         this.settleTurnTools(emit, { taskId: turn.task_id, turnId }, true);
         emit(turn.task_id, 'turn.ended', { turnId, status, errorCode });
       }
@@ -877,9 +902,9 @@ export class AgentStore {
       const rows = this.sqlite.prepare(`UPDATE agent_items
         SET payload_ref=json_set(payload_ref,'$.state','interrupted','$.reason','owner-restarted'),
           terminal_state='failed',revision=revision+1,updated_at=?
-        WHERE run_id=? AND type='subagent_status' AND terminal_state IS NULL
-        RETURNING item_id,task_id,revision,payload_ref`).all(now(), runId) as { item_id: string; task_id: string; revision: number; payload_ref: string }[];
-      for (const row of rows) emit(row.task_id, 'item.updated', { type: 'subagent_status', payload: JSON.parse(row.payload_ref) }, row.item_id, row.revision);
+        WHERE run_id=? AND (type='subagent_status' OR type='system_notice' AND json_extract(payload_ref,'$.code')='schedule_native_node_state') AND terminal_state IS NULL
+        RETURNING item_id,task_id,type,revision,payload_ref`).all(now(), runId) as { item_id: string; task_id: string; type:string;revision: number; payload_ref: string }[];
+      for (const row of rows) emit(row.task_id, 'item.updated', { type: row.type, payload: JSON.parse(row.payload_ref) }, row.item_id, row.revision);
     });
   }
   tasksWithQueue() { return (this.sqlite.prepare("SELECT DISTINCT task_id FROM agent_turns WHERE status='accepted'").all() as { task_id: string }[]).map(r => r.task_id); }

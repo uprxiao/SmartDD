@@ -50,6 +50,8 @@ interface Props {
   triggerRef?: Ref<HTMLButtonElement>;
   /** The portal belongs to an already-open modal rather than the normal composer. */
   modalOverlay?: boolean;
+  /** A scheduling text-only selection does not carry extensions or change a task. */
+  isolatedText?: boolean;
   onPick(profileId: string, model: string | null, effort?: string | null): Promise<void | boolean> | void | boolean;
   onExtensions(profileId: string, enabled: boolean): Promise<void> | void;
 }
@@ -187,9 +189,9 @@ export function AgentModelPicker(p: Props) {
           <div className="agent-picker-head"><b>{profileLabel(target)}</b><small>{target.source === 'provider' ? 'WillYou 托管供应商' : '本机订阅／原生登录'}</small></div>
           {p.locked && <div className="agent-picker-note" role="note"><Lock size={12} />清除目标后才能切换；本执行器内换模型不受限</div>}
           <label className="agent-picker-search"><Search size={14} /><input autoFocus value={query} placeholder="搜索模型…" onChange={e => setQuery(e.target.value)} /></label>
-          {target.source === 'provider' ? <div className="agent-extension-toggle"><Lock size={13} /><span>托管配置已隔离<small>不加载你的个人扩展</small></span></div>
+          {p.isolatedText ? <div className="agent-extension-toggle"><Lock size={13}/><span>独立文本优化<small>不加载工具、个人扩展或项目指令</small></span></div> : target.source === 'provider' ? <div className="agent-extension-toggle"><Lock size={13} /><span>托管配置已隔离<small>不加载你的个人扩展</small></span></div>
             : <label className="agent-extension-toggle"><PlugZap size={13} /><span>沿用我的扩展<small>下一个新会话起生效，已有会话保留原配置</small></span><input type="checkbox" role="switch" checked={p.extensions?.[target.profileId] ?? (target.profileId === p.profileId ? p.carryExtensions !== false : true)} onChange={e => void p.onExtensions(target.profileId, e.target.checked)} /></label>}
-          {target.source !== 'provider' && target.extensionSupport === 'partial' && <div className="agent-picker-note">Codex 部分支持：关闭个人 MCP；个人 hooks、Skill、插件仍可能加载。</div>}
+          {!p.isolatedText && target.source !== 'provider' && target.extensionSupport === 'partial' && <div className="agent-picker-note">Codex 部分支持：关闭个人 MCP；个人 hooks、Skill、插件仍可能加载。</div>}
           {p.defaultNotice && target.profileId === p.profileId && <div className="agent-picker-note" role="status">{p.defaultNotice}</div>}
           {claudeFallback && <div className="agent-picker-note" role="status">{claudeFallback}</div>}
           {(status === 'loading' || status === 'refreshing') && <div className="agent-picker-note" role="status">{native.length ? '正在刷新模型目录…' : '正在读取模型目录…'}</div>}
@@ -201,7 +203,7 @@ export function AgentModelPicker(p: Props) {
           <button type="button" aria-pressed={!!applied && !appliedEffort} disabled={saving || !target.available} onClick={() => void pick(appliedModel, null, true)}>{target.source === 'provider' && defaultEffort ? `默认（${effortLabel(defaultEffort)}）` : '默认'}{applied && !appliedEffort && <Check size={14} />}</button>
           {modelInfo.efforts.map(e => <button type="button" key={e} aria-pressed={appliedEffort === e} disabled={saving || !target.available} onClick={() => void pick(appliedModel, e, true)}>{effortLabel(e)}{appliedEffort === e && <Check size={14} />}</button>)}</> : (!status || status === 'ready') && <p>{target.source === 'provider' ? '由供应商决定' : native.some(m => m.efforts.length) ? '选择模型后查看推理强度' : '执行器尚未公布可用选项'}</p>}</div>
       </div>
-      <div className="agent-picker-foot"><span>{p.busy ? '本轮和已有排队输入结束后切换' : '切换后新建或恢复该执行器的会话'}</span><button type="button" onClick={() => navigation.openSettings('aiProfiles')}><Settings size={13} />管理智能体</button></div>
+      <div className="agent-picker-foot"><span>{p.isolatedText?'仅用于本次优化，不改变正式任务':p.busy ? '本轮和已有排队输入结束后切换' : '切换后新建或恢复该执行器的会话'}</span><button type="button" onClick={() => navigation.openSettings('aiProfiles')}><Settings size={13} />管理智能体</button></div>
     </div>, document.body)}
   </div>;
 }

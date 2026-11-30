@@ -1,0 +1,138 @@
+{
+  "finalFrozenPrototype": {
+    "index": "c7d49d009ec1831ae1f9006fb800b87bafd30b6f5c783284a410a933a739608c",
+    "entry": "assets/index-Tm4yJUjG.js",
+    "entrySha256": "f308e5243da3727d1dd44b1c3f189d75bc62f9e899af3e7c2321f3d36988c0d6"
+  },
+  "cases": {
+    "T01": {
+      "status": "pass prototype; original baseline",
+      "attempt": "attempt-002",
+      "evidence": [
+        "01-overview-light.png"
+      ]
+    },
+    "T02/T04": {
+      "status": "pass final v4 prototype",
+      "attempt": "attempt-005",
+      "evidence": [
+        "02-trial-detail.png",
+        "03-plan-unified-history.png",
+        "04-plan-verified.png",
+        "28-verified-after-name-only.png",
+        "05-plan-unverified-after-edit.png",
+        "06-old-trial-still-readable.png"
+      ],
+      "note": "single correct sidebar, three types, unadopted and adopted proof, title-only proof remains, prompt change invalidates, historical detail readable without confirm action"
+    },
+    "T05": {
+      "status": "pass prototype; v2",
+      "attempt": "attempt-003",
+      "evidence": [
+        "09-stale-draft-readonly.png",
+        "10-published-vs-stale-draft.png",
+        "20-copy-draft-isolated-browser-api.png"
+      ],
+      "note": "exact synthetic clipboard API fixture; no OS clipboard test; AI history separately proven in attempt-002"
+    },
+    "T06": {
+      "status": "partial prototype",
+      "evidence": [
+        "attempt-002/11-global-history-first-page.png",
+        "attempt-002/failure-T06-T07.png",
+        "attempt-004/23-native-date-filter.png"
+      ],
+      "note": "54 actual generated synthetic rows, first page50 and two pages indicated; next/previous traversal not confirmed because input timeout; four native selects remained unchanged in headless environment even closed Tab focus; real start-date input 2035-01-01 filtered all, search filter in T07 passed. Formal App and software tests may close coverage independently."
+    },
+    "T07": {
+      "status": "pass prototype v2",
+      "attempt": "attempt-003",
+      "evidence": [
+        "24-global-scroll-return.png",
+        "25-plan-scroll-return.png"
+      ],
+      "scroll": {
+        "plan": [
+          871,
+          871
+        ],
+        "global": [
+          714,
+          714
+        ]
+      }
+    },
+    "T08": {
+      "status": "pass prototype v2",
+      "attempt": "attempt-003",
+      "evidence": [
+        "14-global-status-running.png",
+        "15-formal-waiting.png",
+        "16-partial-trial.png"
+      ],
+      "note": "partial synthetic scenario fixture only; actual trial start and list/detail UI transitions"
+    },
+    "T09": {
+      "status": "pass prototype v2 notification modal behavior",
+      "attempt": "attempt-003",
+      "evidence": [
+        "21-completed-notification-visible.png",
+        "22-history-after-notification-closed.png"
+      ],
+      "note": "v4 notification UI changed to page; not rerun under final v4 because assigned core cases and resource handoff; production layer separately tested"
+    },
+    "T11": {
+      "status": "pass final v4 prototype",
+      "attempt": "attempt-004",
+      "evidence": [
+        "17-markdown-light-collapsed.png",
+        "18-markdown-dark-narrow.png",
+        "19-history-dark-narrow.png"
+      ],
+      "note": "real CodeMirror selection + model document equality; Markdown rendering, expand/collapse, light/dark narrow layout"
+    }
+  },
+  "cleanup": {
+    "attempt-002": {
+      "chromePid": 10202,
+      "privateProfile": "/private/tmp/willyou-schedule-history-prototype-tests.SAnLJ4/attempt-002/chrome-user-data",
+      "serverPort": 55644,
+      "serverClosed": true,
+      "chromeExit": {
+        "code": 0,
+        "signal": null
+      }
+    },
+    "attempt-003": {
+      "chromePid": 16372,
+      "privateProfile": "/private/tmp/willyou-schedule-history-prototype-tests.SAnLJ4/attempt-003/chrome-user-data",
+      "serverPort": 64486,
+      "serverClosed": true,
+      "chromeExit": {
+        "code": 0,
+        "signal": null
+      }
+    },
+    "attempt-004": {
+      "chromePid": 20946,
+      "privateProfile": "/private/tmp/willyou-schedule-history-prototype-tests.SAnLJ4/attempt-004/chrome-user-data",
+      "serverPort": 51883,
+      "serverClosed": true,
+      "chromeExit": {
+        "code": 0,
+        "signal": null
+      }
+    },
+    "attempt-005": {
+      "chromePid": 22828,
+      "privateProfile": "/private/tmp/willyou-schedule-history-prototype-tests.SAnLJ4/attempt-005/chrome-user-data",
+      "serverPort": 53466,
+      "serverClosed": true,
+      "chromeExit": {
+        "code": 0,
+        "signal": null
+      }
+    }
+  },
+  "archive": "Use attempt manifests, screenshots, result/assessment and source driver snapshots; do not archive Chrome user-data fixture."
+}

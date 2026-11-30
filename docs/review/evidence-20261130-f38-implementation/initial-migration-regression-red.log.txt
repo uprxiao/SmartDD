@@ -1,0 +1,818 @@
+
+> smartdd@0.1.7 test /Users/liubu/hx/4.uprxiao/SmartDD
+> node scripts/run-tests.mjs src/main/core/agent src/main/core/schedules src/renderer/features/agent-tasks src/renderer/features/schedules src/main/db
+
+
+ RUN  v4.1.11 /Users/liubu/hx/4.uprxiao/SmartDD
+
+ ❯ src/main/db/migrations.test.ts (30 tests | 20 failed) 1315ms
+     × adds and replays the original H binding anchor without rewriting old snapshots, references or source bytes 54ms
+     × preserves legacy unknown native history and observed evidence when the new nullable column is replayed 42ms
+     × adds native-only restriction receipts without rewriting retained snapshots or the original preparation, including replay 41ms
+     × adds canonical H locations without changing existing C resource IDs, paths or foreign-key references 41ms
+     × adds builtin-source provenance without approving historical packages and preserves proofs on replay 43ms
+     × adds scoped business operations without rewriting old project selection,drafts or retained resources on replay 41ms
+     × adds source-scoped ZenTao reads and preserves fetched revisions,binary files and receipt provenance on replay 42ms
+     × adds mail shared-index lineage and receipt proofs without rewriting original operations or their real caller roles 42ms
+     × M16 A42 upgrades exactly the 0040 schema, atomically rolls back a failed acceptance receipt, and preserves old project/provider/task/browser data 51ms
+     × loads every journal entry with its SQL and hash 3ms
+     × creates the schema on an empty database and records the hash 42ms
+     × upgrades existing draft attachments and seeds independent nullable connection-slot revisions without resetting data 43ms
+     × retains native run history after project deletion and skips its completed FK rebuild on replay 68ms
+     × is a no-op the second time 46ms
+     × re-runs 0001 safely when its tables exist but the record is missing 59ms
+     × re-runs 0002 without duplicating tasks copied from sessions 60ms
+     × re-runs 0003 when its columns already exist, keeping the stored results 65ms
+     × adopts an M0 database without touching existing rows 38ms
+   × upgrades and replays Skill observation metadata without changing retained runs 36ms
+   × upgrades and replays broker-denial metadata without changing existing audit rows 38ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ❯ src/main/db/registered-host-migration.test.ts (9 tests | 3 failed) 349ms
+     × preserves every original row and original FK mode true,including RESTRICT send intent references 52ms
+     × preserves every original row and original FK mode false,including RESTRICT send intent references 37ms
+     × replays the rebuild without deleting static host metadata,new connections or original references 64ms
+ ❯ src/main/db/managed-client.test.ts (15 tests | 5 failed) 36126ms
+   × recovers only proved stopped reads before 'migration-and-activation'; original owner 'stopped' 1069ms
+   × recovers only proved stopped reads before 'migration-and-activation'; original owner 'running' 1086ms
+   × recovers only proved stopped reads before 'migration-and-activation'; original owner 'unknown' 995ms
+   × recovers proved dead cache 'clear' before 'migration-and-activation' without inventing success 1403ms
+   × recovers proved dead cache 'status' before 'migration-and-activation' without inventing success 2313ms
+ ❯ src/main/db/agent-workspace-migration.test.ts (5 tests | 3 failed) 342ms
+   × opens the installed reply-preview schema and preserves existing feedback 107ms
+   × keeps legacy run rows byte-for-byte and leaves foreign keys consistent 67ms
+   × replays without rebuilding twice when the watermark is lost after commit 65ms
+ ❯ src/renderer/features/agent-tasks/workspace-panels.test.tsx (5 tests | 1 failed) 1344ms
+   × shows changed lines and their original line numbers in a long file, with the file list out of the way 1035ms
+ ❯ src/main/db/mail-sender-identity-migration.test.ts (3 tests | 1 failed) 104ms
+     × refuses sender rollback after the real browser migration and preserves its schema and receipts 38ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 33 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/db/agent-workspace-migration.test.ts > opens the installed reply-preview schema and preserves existing feedback
+AssertionError: expected [ '0041_rare_skrulls', …(1) ] to deeply equal [ '0041_rare_skrulls' ]
+
+- Expected
++ Received
+
+  [
+    "0041_rare_skrulls",
++   "0042_silent_lord_tyger",
+  ]
+
+ ❯ src/main/db/agent-workspace-migration.test.ts:35:35
+     33|   const ledger = d.prepare('SELECT * FROM __drizzle_migrations ORDER B…
+     34|   const recorded = ledger.all();
+     35|   expect(runBundledMigrations(d)).toEqual(['0041_rare_skrulls']);
+       |                                   ^
+     36|   expect(ledger.all().slice(0,recorded.length)).toEqual(recorded);
+     37|   expect(runBundledMigrations(d)).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/33]⎯
+
+ FAIL  src/main/db/agent-workspace-migration.test.ts > keeps legacy run rows byte-for-byte and leaves foreign keys consistent
+AssertionError: expected [ '0037_agent_workspace', …(5) ] to deeply equal [ '0037_agent_workspace', …(4) ]
+
+- Expected
++ Received
+
+@@ -2,6 +2,7 @@
+    "0037_agent_workspace",
+    "0038_agent_resource_cleanup",
+    "0039_agent_task_pin",
+    "0040_agent_reply_like",
+    "0041_rare_skrulls",
++   "0042_silent_lord_tyger",
+  ]
+
+ ❯ src/main/db/agent-workspace-migration.test.ts:48:35
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/33]⎯
+
+ FAIL  src/main/db/agent-workspace-migration.test.ts > replays without rebuilding twice when the watermark is lost after commit
+SqliteError: table `schedule_workbench_drafts` already exists
+ ❯ Database.exec node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:9:14
+ ❯ src/main/db/migrations.ts:96:131
+     94|       for (const stmt of m.sql.split('--> statement-breakpoint')) {
+     95|         const trimmed = stmt.trim();
+     96|         if (trimmed && !columnAlreadyExists(connection, trimmed) && !g…
+       |                                                                                                                                   ^
+     97|       }
+     98|       record.run(m.hash, m.when);
+ ❯ sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ runMigrations src/main/db/migrations.ts:104:4
+ ❯ runBundledMigrations src/main/db/migrations.ts:109:10
+ ❯ src/main/db/agent-workspace-migration.test.ts:61:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/33]⎯
+
+ FAIL  src/main/db/mail-sender-identity-migration.test.ts > M11 sender identity upgrade and offline rollback > refuses sender rollback after the real browser migration and preserves its schema and receipts
+AssertionError: expected '0042_silent_lord_tyger' to be '0041_rare_skrulls' // Object.is equality
+
+Expected: "0041_rare_skrulls"
+Received: "0042_silent_lord_tyger"
+
+ ❯ src/main/db/mail-sender-identity-migration.test.ts:24:107
+     22|   const ledger=db.prepare('SELECT * FROM __drizzle_migrations ORDER BY…
+     23|   const schema=db.prepare('SELECT name,sql FROM sqlite_master ORDER BY…
+     24|   expect(migrations.some(m=>m.tag==='0030_browser_operations')).toBe(t…
+       |                                                                                                           ^
+     25|   expect(db.prepare("SELECT name FROM sqlite_master WHERE type='table'…
+     26|   expect(()=>db.exec(rollback)).toThrow(/CHECK/);expect(db.inTransacti…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/33]⎯
+
+ FAIL  src/main/db/managed-client.test.ts > recovers only proved stopped reads before 'migration-and-activation'; original owner 'stopped'
+ FAIL  src/main/db/managed-client.test.ts > recovers only proved stopped reads before 'migration-and-activation'; original owner 'running'
+ FAIL  src/main/db/managed-client.test.ts > recovers only proved stopped reads before 'migration-and-activation'; original owner 'unknown'
+AssertionError: expected [ '0037_agent_workspace', …(5) ] to deeply equal [ '0037_agent_workspace', …(4) ]
+
+- Expected
++ Received
+
+@@ -2,6 +2,7 @@
+    "0037_agent_workspace",
+    "0038_agent_resource_cleanup",
+    "0039_agent_task_pin",
+    "0040_agent_reply_like",
+    "0041_rare_skrulls",
++   "0042_silent_lord_tyger",
+  ]
+
+ ❯ revertAgentWorkspace src/main/db/managed-client.test.ts:24:76
+
+ ❯ src/main/db/managed-client.test.ts:57:4
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/33]⎯
+
+ FAIL  src/main/db/managed-client.test.ts > recovers proved dead cache 'clear' before 'migration-and-activation' without inventing success
+AssertionError: expected [ '0037_agent_workspace', …(5) ] to deeply equal [ '0037_agent_workspace', …(4) ]
+
+- Expected
++ Received
+
+@@ -2,6 +2,7 @@
+    "0037_agent_workspace",
+    "0038_agent_resource_cleanup",
+    "0039_agent_task_pin",
+    "0040_agent_reply_like",
+    "0041_rare_skrulls",
++   "0042_silent_lord_tyger",
+  ]
+
+ ❯ revertAgentWorkspace src/main/db/managed-client.test.ts:24:76
+
+ ❯ src/main/db/managed-client.test.ts:89:41
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/33]⎯
+
+ FAIL  src/main/db/managed-client.test.ts > recovers proved dead cache 'status' before 'migration-and-activation' without inventing success
+AssertionError: expected [ '0037_agent_workspace', …(5) ] to deeply equal [ '0037_agent_workspace', …(4) ]
+
+- Expected
++ Received
+
+@@ -2,6 +2,7 @@
+    "0037_agent_workspace",
+    "0038_agent_resource_cleanup",
+    "0039_agent_task_pin",
+    "0040_agent_reply_like",
+    "0041_rare_skrulls",
++   "0042_silent_lord_tyger",
+  ]
+
+ ❯ revertAgentWorkspace src/main/db/managed-client.test.ts:24:76
+
+ ❯ src/main/db/managed-client.test.ts:89:41
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/33]⎯
+
+ FAIL  src/main/db/migrations.test.ts > bundled migrations > adds and replays the original H binding anchor without rewriting old snapshots, references or source bytes
+AssertionError: expected [ '0025_legacy_h_bindings', …(17) ] to deeply equal [ '0025_legacy_h_bindings', …(16) ]
+
+- Expected
++ Received
+
+@@ -14,6 +14,7 @@
+    "0037_agent_workspace",
+    "0038_agent_resource_cleanup",
+    "0039_agent_task_pin",
+    "0040_agent_reply_like",
+    "0041_rare_skrulls",
++   "0042_silent_lord_tyger",
+  ]
+
+ ❯ src/main/db/migrations.test.ts:30:128
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/33]⎯
+
+ FAIL  src/main/db/migrations.test.ts > bundled migrations > preserves legacy unknown native history and observed evidence when the new nullable column is replayed
+AssertionError: expected [ …(19) ] to deeply equal [ …(18) ]
+
+- Expected
++ Received
+
+@@ -15,6 +15,7 @@
+    "0037_agent_workspace",
+    "0038_agent_resource_cleanup",
+    "0039_agent_task_pin",
+    "0040_agent_reply_like",
+    "0041_rare_skrulls",
++   "0042_silent_lord_tyger",
+  ]
+
+ ❯ src/main/db/migrations.test.ts:38:38
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/33]⎯
+
+ FAIL  src/main/db/migrations.test.ts > bundled migrations > adds native-only restriction receipts without rewriting retained snapshots or the original preparation, including replay
+AssertionError: expected [ …(20) ] to deeply equal [ …(19) ]
+
+- Expected
++ Received
+
+@@ -16,6 +16,7 @@
+    "0037_agent_workspace",
+    "0038_agent_resource_cleanup",
+    "0039_agent_task_pin",
+    "0040_agent_reply_like",
+    "0041_rare_skrulls",
++   "0042_silent_lord_tyger",
+  ]
+
+ ❯ src/main/db/migrations.test.ts:47:653
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/33]⎯
+
+ FAIL  src/main/db/migrations.test.ts > bundled migrations > adds canonical H locations without changing existing C resource IDs, paths or foreign-key references
+AssertionError: expected [ '0014_discovery_catalog', …(28) ] to deeply equal [ '0014_discovery_catalog', …(27) ]
+
+- Expected
++ Received
+
+@@ -25,6 +25,7 @@
+    "0037_agent_workspace",
+    "0038_agent_resource_cleanup",
+    "0039_agent_task_pin",
+    "0040_agent_reply_like",
+    "0041_rare_skrulls",
++   "0042_silent_lord_tyger",
+  ]
+
+ ❯ src/main/db/migrations.test.ts:52:38
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/33]⎯
+
+ FAIL  src/main/db/migrations.test.ts > bundled migrations > adds builtin-source provenance without approving historical packages and preserves proofs on replay
+AssertionError: expected [ …(28) ] to deeply equal [ …(27) ]
+
+- Expected
++ Received
+
+@@ -24,6 +24,7 @@
+    "0037_agent_workspace",
+    "0038_agent_resource_cleanup",
+    "0039_agent_task_pin",
+    "0040_agent_reply_like",
+    "0041_rare_skrulls",
++   "0042_silent_lord_tyger",
+  ]
+
+ ❯ src/main/db/migrations.test.ts:61:38
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/33]⎯
+
+ FAIL  src/main/db/migrations.test.ts > bundled migrations > adds scoped business operations without rewriting old project selection,drafts or retained resources on replay
+AssertionError: expected [ …(27) ] to deeply equal [ …(26) ]
+
+- Expected
++ Received
+
+@@ -23,6 +23,7 @@
+    "0037_agent_workspace",
+    "0038_agent_resource_cleanup",
+    "0039_agent_task_pin",
+    "0040_agent_reply_like",
+    "0041_rare_skrulls",
++   "0042_silent_lord_tyger",
+  ]
+
+ ❯ src/main/db/migrations.test.ts:74:38
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/33]⎯
+
+ FAIL  src/main/db/migrations.test.ts > bundled migrations > adds source-scoped ZenTao reads and preserves fetched revisions,binary files and receipt provenance on replay
+AssertionError: expected [ '0017_zentao_business_reads', …(25) ] to deeply equal [ '0017_zentao_business_reads', …(24) ]
+
+- Expected
++ Received
+
+@@ -22,6 +22,7 @@
+    "0037_agent_workspace",
+    "0038_agent_resource_cleanup",
+    "0039_agent_task_pin",
+    "0040_agent_reply_like",
+    "0041_rare_skrulls",
++   "0042_silent_lord_tyger",
+  ]
+
+ ❯ src/main/db/migrations.test.ts:94:38
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/33]⎯
+
+ FAIL  src/main/db/migrations.test.ts > bundled migrations > adds mail shared-index lineage and receipt proofs without rewriting original operations or their real caller roles
+AssertionError: expected [ '0018_mail_index_provenance', …(24) ] to deeply equal [ '0018_mail_index_provenance', …(23) ]
+
+- Expected
++ Received
+
+@@ -21,6 +21,7 @@
+    "0037_agent_workspace",
+    "0038_agent_resource_cleanup",
+    "0039_agent_task_pin",
+    "0040_agent_reply_like",
+    "0041_rare_skrulls",
++   "0042_silent_lord_tyger",
+  ]
+
+ ❯ src/main/db/migrations.test.ts:106:38
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/33]⎯
+
+ FAIL  src/main/db/migrations.test.ts > bundled migrations > M16 A42 upgrades exactly the 0040 schema, atomically rolls back a failed acceptance receipt, and preserves old project/provider/task/browser data
+AssertionError: expected [ '0041_rare_skrulls', …(1) ] to deeply equal [ '0041_rare_skrulls' ]
+
+- Expected
++ Received
+
+  [
+    "0041_rare_skrulls",
++   "0042_silent_lord_tyger",
+  ]
+
+ ❯ src/main/db/migrations.test.ts:120:42
+    118|     expect(tables(db)).not.toContain('schedule_plans');expect(columns(…
+    119|     for(const table of names)expect(db.prepare('SELECT * FROM '+table)…
+    120|     expect(runMigrations(db,migrations)).toEqual(['0041_rare_skrulls']…
+       |                                          ^
+    121|     for(const table of names.filter(n=>n!=='__drizzle_migrations'))exp…
+    122|     expect(db.pragma('foreign_key_check')).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/33]⎯
+
+ FAIL  src/main/db/migrations.test.ts > bundled migrations > loads every journal entry with its SQL and hash
+AssertionError: expected [ '0000_init', '0001_projects', …(41) ] to deeply equal [ '0000_init', '0001_projects', …(40) ]
+
+- Expected
++ Received
+
+@@ -39,6 +39,7 @@
+    "0037_agent_workspace",
+    "0038_agent_resource_cleanup",
+    "0039_agent_task_pin",
+    "0040_agent_reply_like",
+    "0041_rare_skrulls",
++   "0042_silent_lord_tyger",
+  ]
+
+ ❯ src/main/db/migrations.test.ts:128:42
+    126|   it('loads every journal entry with its SQL and hash', () => {
+    127|     const migrations = bundledMigrations();
+    128|     expect(migrations.map((m) => m.tag)).toEqual(ALL);
+       |                                          ^
+    129|     expect(migrations[0].sql).toContain('app_settings');
+    130|     expect(migrations[1].sql).toContain('project_databases');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/33]⎯
+
+ FAIL  src/main/db/migrations.test.ts > bundled migrations > creates the schema on an empty database and records the hash
+AssertionError: expected [ '0000_init', '0001_projects', …(41) ] to deeply equal [ '0000_init', '0001_projects', …(40) ]
+
+- Expected
++ Received
+
+@@ -39,6 +39,7 @@
+    "0037_agent_workspace",
+    "0038_agent_resource_cleanup",
+    "0039_agent_task_pin",
+    "0040_agent_reply_like",
+    "0041_rare_skrulls",
++   "0042_silent_lord_tyger",
+  ]
+
+ ❯ src/main/db/migrations.test.ts:138:38
+    136|   it('creates the schema on an empty database and records the hash', (…
+    137|     const db = memoryDb();
+    138|     expect(runBundledMigrations(db)).toEqual(ALL);
+       |                                      ^
+    139|     expect(tables(db)).toEqual([
+    140|       '__drizzle_migrations',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/33]⎯
+
+ FAIL  src/main/db/migrations.test.ts > bundled migrations > upgrades existing draft attachments and seeds independent nullable connection-slot revisions without resetting data
+AssertionError: expected [ '0009_mail_execution', …(33) ] to deeply equal [ '0009_mail_execution', …(32) ]
+
+- Expected
++ Received
+
+@@ -30,6 +30,7 @@
+    "0037_agent_workspace",
+    "0038_agent_resource_cleanup",
+    "0039_agent_task_pin",
+    "0040_agent_reply_like",
+    "0041_rare_skrulls",
++   "0042_silent_lord_tyger",
+  ]
+
+ ❯ src/main/db/migrations.test.ts:273:38
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/33]⎯
+
+ FAIL  src/main/db/migrations.test.ts > bundled migrations > retains native run history after project deletion and skips its completed FK rebuild on replay
+SqliteError: table `schedule_workbench_drafts` already exists
+ ❯ Database.exec node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:9:14
+ ❯ src/main/db/migrations.ts:96:131
+     94|       for (const stmt of m.sql.split('--> statement-breakpoint')) {
+     95|         const trimmed = stmt.trim();
+     96|         if (trimmed && !columnAlreadyExists(connection, trimmed) && !g…
+       |                                                                                                                                   ^
+     97|       }
+     98|       record.run(m.hash, m.when);
+ ❯ sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ runMigrations src/main/db/migrations.ts:104:4
+ ❯ runBundledMigrations src/main/db/migrations.ts:109:10
+ ❯ src/main/db/migrations.test.ts:290:63
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/33]⎯
+
+ FAIL  src/main/db/migrations.test.ts > bundled migrations > is a no-op the second time
+AssertionError: expected [ …(43) ] to have a length of 42 but got 43
+
+- Expected
++ Received
+
+- 42
++ 43
+
+ ❯ src/main/db/migrations.test.ts:298:26
+    296|     runBundledMigrations(db);
+    297|     expect(runBundledMigrations(db)).toEqual([]);
+    298|     expect(recorded(db)).toHaveLength(ALL.length);
+       |                          ^
+    299|   });
+    300|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/33]⎯
+
+ FAIL  src/main/db/migrations.test.ts > bundled migrations > re-runs 0001 safely when its tables exist but the record is missing
+SqliteError: table `schedule_workbench_drafts` already exists
+ ❯ Database.exec node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:9:14
+ ❯ src/main/db/migrations.ts:96:131
+     94|       for (const stmt of m.sql.split('--> statement-breakpoint')) {
+     95|         const trimmed = stmt.trim();
+     96|         if (trimmed && !columnAlreadyExists(connection, trimmed) && !g…
+       |                                                                                                                                   ^
+     97|       }
+     98|       record.run(m.hash, m.when);
+ ❯ sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ runMigrations src/main/db/migrations.ts:104:4
+ ❯ runBundledMigrations src/main/db/migrations.ts:109:10
+ ❯ src/main/db/migrations.test.ts:306:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/33]⎯
+
+ FAIL  src/main/db/migrations.test.ts > bundled migrations > re-runs 0002 without duplicating tasks copied from sessions
+SqliteError: table `schedule_workbench_drafts` already exists
+ ❯ Database.exec node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:9:14
+ ❯ src/main/db/migrations.ts:96:131
+     94|       for (const stmt of m.sql.split('--> statement-breakpoint')) {
+     95|         const trimmed = stmt.trim();
+     96|         if (trimmed && !columnAlreadyExists(connection, trimmed) && !g…
+       |                                                                                                                                   ^
+     97|       }
+     98|       record.run(m.hash, m.when);
+ ❯ sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ runMigrations src/main/db/migrations.ts:104:4
+ ❯ runBundledMigrations src/main/db/migrations.ts:109:10
+ ❯ src/main/db/migrations.test.ts:316:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/33]⎯
+
+ FAIL  src/main/db/migrations.test.ts > bundled migrations > re-runs 0003 when its columns already exist, keeping the stored results
+SqliteError: table `schedule_workbench_drafts` already exists
+ ❯ Database.exec node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:9:14
+ ❯ src/main/db/migrations.ts:96:131
+     94|       for (const stmt of m.sql.split('--> statement-breakpoint')) {
+     95|         const trimmed = stmt.trim();
+     96|         if (trimmed && !columnAlreadyExists(connection, trimmed) && !g…
+       |                                                                                                                                   ^
+     97|       }
+     98|       record.run(m.hash, m.when);
+ ❯ sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ runMigrations src/main/db/migrations.ts:104:4
+ ❯ runBundledMigrations src/main/db/migrations.ts:109:10
+ ❯ src/main/db/migrations.test.ts:329:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/33]⎯
+
+ FAIL  src/main/db/migrations.test.ts > bundled migrations > adopts an M0 database without touching existing rows
+AssertionError: expected [ '0000_init', '0001_projects', …(41) ] to deeply equal [ '0000_init', '0001_projects', …(40) ]
+
+- Expected
++ Received
+
+@@ -39,6 +39,7 @@
+    "0037_agent_workspace",
+    "0038_agent_resource_cleanup",
+    "0039_agent_task_pin",
+    "0040_agent_reply_like",
+    "0041_rare_skrulls",
++   "0042_silent_lord_tyger",
+  ]
+
+ ❯ src/main/db/migrations.test.ts:351:38
+    349|       INSERT INTO sessions VALUES ('s1', 'claude', '/tmp', NULL, 'old'…
+    350|     `);
+    351|     expect(runBundledMigrations(db)).toEqual(ALL);
+       |                                      ^
+    352|     expect(tables(db)).toContain('app_settings');
+    353|     expect(tables(db)).toContain('probe_kv');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/33]⎯
+
+ FAIL  src/main/db/migrations.test.ts > upgrades and replays Skill observation metadata without changing retained runs
+AssertionError: expected [ …(16) ] to deeply equal [ …(15) ]
+
+- Expected
++ Received
+
+@@ -12,6 +12,7 @@
+    "0037_agent_workspace",
+    "0038_agent_resource_cleanup",
+    "0039_agent_task_pin",
+    "0040_agent_reply_like",
+    "0041_rare_skrulls",
++   "0042_silent_lord_tyger",
+  ]
+
+ ❯ src/main/db/migrations.test.ts:415:156
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/33]⎯
+
+ FAIL  src/main/db/migrations.test.ts > upgrades and replays broker-denial metadata without changing existing audit rows
+AssertionError: expected [ …(15) ] to deeply equal [ …(14) ]
+
+- Expected
++ Received
+
+@@ -11,6 +11,7 @@
+    "0037_agent_workspace",
+    "0038_agent_resource_cleanup",
+    "0039_agent_task_pin",
+    "0040_agent_reply_like",
+    "0041_rare_skrulls",
++   "0042_silent_lord_tyger",
+  ]
+
+ ❯ src/main/db/migrations.test.ts:424:36
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/33]⎯
+
+ FAIL  src/main/db/registered-host-migration.test.ts > registered host migration preserves the original shared application store > preserves every original row and original FK mode true,including RESTRICT send intent references
+ FAIL  src/main/db/registered-host-migration.test.ts > registered host migration preserves the original shared application store > preserves every original row and original FK mode false,including RESTRICT send intent references
+AssertionError: expected [ …(17) ] to deeply equal [ …(16) ]
+
+- Expected
++ Received
+
+@@ -13,6 +13,7 @@
+    "0037_agent_workspace",
+    "0038_agent_resource_cleanup",
+    "0039_agent_task_pin",
+    "0040_agent_reply_like",
+    "0041_rare_skrulls",
++   "0042_silent_lord_tyger",
+  ]
+
+ ❯ src/main/db/registered-host-migration.test.ts:26:317
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/33]⎯
+
+ FAIL  src/main/db/registered-host-migration.test.ts > registered host migration preserves the original shared application store > replays the rebuild without deleting static host metadata,new connections or original references
+SqliteError: table `schedule_workbench_drafts` already exists
+ ❯ Database.exec node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:9:14
+ ❯ src/main/db/migrations.ts:96:131
+     94|       for (const stmt of m.sql.split('--> statement-breakpoint')) {
+     95|         const trimmed = stmt.trim();
+     96|         if (trimmed && !columnAlreadyExists(connection, trimmed) && !g…
+       |                                                                                                                                   ^
+     97|       }
+     98|       record.run(m.hash, m.when);
+ ❯ sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ runMigrations src/main/db/migrations.ts:104:4
+ ❯ runBundledMigrations src/main/db/migrations.ts:109:10
+ ❯ src/main/db/registered-host-migration.test.ts:33:32
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/33]⎯
+
+ FAIL  src/renderer/features/agent-tasks/workspace-panels.test.tsx > shows changed lines and their original line numbers in a long file, with the file list out of the way
+AssertionError: expected '正在绘制差异…' to contain 'int timeout = 15;'
+
+Ignored nodes: comments, script, style
+<html>
+  <head />
+  <body>
+    <div>
+      <aside
+        aria-label="统一工作面板"
+        class="agent-right-panel"
+        data-maximized="false"
+        data-testid="agent-workspace-panel"
+      >
+        <header
+          class="agent-panel-header"
+          data-testid="agent-workspace-panel-header"
+        >
+          <div
+            aria-label="工作面板"
+            class="agent-panel-tabs"
+            role="tablist"
+          >
+            <div
+              class="agent-surface-tab on"
+            >
+              <button
+                aria-selected="true"
+                role="tab"
+                type="button"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-file-diff"
+                  fill="none"
+                  height="14"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="14"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+                  />
+                  <path
+                    d="M9 10h6"
+                  />
+                  <path
+                    d="M12 13V7"
+                  />
+                  <path
+                    d="M9 17h6"
+                  />
+                </svg>
+                差异
+              </button>
+            </div>
+          </div>
+          <span
+            class="push"
+          />
+          <button
+            title="最大化面板"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-maximize2 lucide-maximize-2"
+              fill="none"
+              height="15"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="15"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M15 3h6v6"
+              />
+              <path
+                d="m21 3-7 7"
+              />
+              <path
+                d="m3 21 7-7"
+              />
+              <path
+                d="M9 21H3v-6"
+              />
+            </svg>
+          </button>
+        </header>
+        <div
+          class="agent-panel-body"
+        >
+          <div
+            class="agent-diff-surface"
+          >
+            <header
+              class="agent-diff-toolbar"
+            >
+              <select
+                aria-label="差异回合"
+              >
+                <option
+                  value="long"
+                >
+                  改动记录
+                  1
+                </option>
+              </select>
+              <div
+                aria-label="差异显示"
+                class="agent-diff-controls"
+              >
+                <div
+                  aria-label="差异布局"
+                  class="agent-diff-layout-toggle"
+                  role="group"
+                >
+                  <button
+                    aria-label="单栏差异"
+                    aria-pressed="true"
+                    title="单栏差异"
+                    type="button"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="lucide lucide-rows2 lucide-rows-2"
+                      fill="none"
+                      height="15"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      width="15"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <rect
+                        height="18"
+                        rx="2"
+                        width="18"
+                        x="3"
+                        y="3"
+                      />
+                      <path
+                        d="M3 12h18"
+                      />
+                    </svg>
+                  </button>
+                  <button
+                    aria-label="并排差异"
+                    aria-pressed="false"
+                    title="并排差异"
+                    type="button"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="l...
+
+Expected: "int timeout = 15;"
+Received: "正在绘制差异…"
+
+ ❯ src/renderer/features/agent-tasks/workspace-panels.test.tsx:62:44
+     60|   const diff=await screen.findByRole('region',{name:'只读差异'});
+     61|   const visibleLines=()=>diff.querySelector('diffs-container')?.shadow…
+     62|   await waitFor(()=>expect(visibleLines()).toContain('int timeout = 15…
+       |                                            ^
+     63|   expect(visibleLines()).toContain('int timeout = 30;');
+     64|   expect(visibleLines()).toContain('6001');
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/33]⎯
+
+
+ Test Files  6 failed | 54 passed | 6 skipped (66)
+      Tests  33 failed | 824 passed | 13 skipped (870)
+   Start at  11:45:33
+   Duration  100.75s (transform 4.62s, setup 0ms, import 14.61s, tests 172.59s, environment 3.77s)
+
+ ELIFECYCLE  Test failed. See above for more details.

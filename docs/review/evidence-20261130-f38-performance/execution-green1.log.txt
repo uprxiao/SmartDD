@@ -1,0 +1,67 @@
+
+> smartdd@0.1.7 test /Users/liubu/hx/4.uprxiao/SmartDD
+> node scripts/run-tests.mjs --config /private/tmp/willyou-f38-perf-tests/execution/vitest.config.mjs
+
+[1130/124917.629650:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /private/tmp/willyou-f38-perf-tests/execution
+
+[1130/124917.753767:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ ❯ f38-perf-execution.test.ts (13 tests | 2 failed) 474ms
+   × P07 streamed text metrics are precisely scoped, native SDK timing/token values preserved and persisted without live text 53ms
+   × P08 no stream/native usage means no fabricated first text, duration or token values; real native final candidate still usable 32ms
+[1130/124918.568501:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  f38-perf-execution.test.ts > P07 streamed text metrics are precisely scoped, native SDK timing/token values preserved and persisted without live text
+AssertionError: expected { …(7) } to match object { …(11) }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "agentRunId": "b18ca070-656c-44e7-a3de-4bf077de387b",
+-   "cacheCreationInputTokens": 89,
+-   "cacheReadInputTokens": 67,
+-   "inputTokens": 123,
+-   "outputTokens": 45,
+-   "sdkApiDurationMs": 4321,
+-   "sdkDurationMs": 5432,
+-   "sdkTimeToRequestMs": 333,
+-   "sdkTtftMs": 111,
+-   "sdkTtftStreamMs": 222,
+-   "streamedCharacters": 54,
++   "inputTokens": 999999,
++   "outputTokens": 999999,
++   "sdkDurationMs": 999999,
++   "streamedCharacters": 29,
+  }
+
+ ❯ f38-perf-execution.test.ts:132:22
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  f38-perf-execution.test.ts > P08 no stream/native usage means no fabricated first text, duration or token values; real native final candidate still usable
+AssertionError: expected +0 to be undefined
+
+- Expected:
+undefined
+
++ Received:
+0
+
+ ❯ f38-perf-execution.test.ts:148:47
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 skipped (2)
+      Tests  2 failed | 11 passed | 1 skipped (14)
+   Start at  12:49:17
+   Duration  949ms (transform 216ms, setup 0ms, import 338ms, tests 474ms, environment 0ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

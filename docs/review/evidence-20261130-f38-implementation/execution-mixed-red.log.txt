@@ -1,0 +1,36 @@
+
+> smartdd@0.1.7 test /Users/liubu/hx/4.uprxiao/SmartDD
+> node scripts/run-tests.mjs --config /private/tmp/willyou-f38-tests/execution/vitest.config.mjs
+
+[1130/113023.094366:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /private/tmp/willyou-f38-tests/execution
+
+[1130/113023.272631:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ ❯ f38-execution.test.ts (24 tests | 2 failed) 956ms
+     × E12 formal multi-question native request cannot hide unresolved business rules behind a known scheduling question 38ms
+     × E12 formal multi-question native request cannot hide unresolved business rules behind a known scheduling question 41ms
+[1130/113024.750851:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  f38-execution.test.ts > F38 actual claude native protocol through scheduled execution services > E12 formal multi-question native request cannot hide unresolved business rules behind a known scheduling question
+ FAIL  f38-execution.test.ts > F38 actual codex native protocol through scheduled execution services > E12 formal multi-question native request cannot hide unresolved business rules behind a known scheduling question
+AssertionError: expected [ 'failed', 'partial' ] to include 'completed'
+ ❯ f38-execution.test.ts:138:34
+    136|     const f=await fixture(protocol,[[{kind:'mixed'},'receipt','result'…
+    137|     const {id}=await f.formal();const row=await f.waitStarted(id);cons…
+    138|     expect(['failed','partial']).toContain(d.run.status);
+       |                                  ^
+    139|     expect(d.report.succeeded).toBeGreaterThanOrEqual(1);
+    140|     expect(d.questions.some(q=>q.kind==='business')).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 24 passed (26)
+   Start at  11:30:23
+   Duration  1.90s (transform 355ms, setup 0ms, import 535ms, tests 1.16s, environment 1ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

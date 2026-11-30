@@ -157,6 +157,7 @@ export class ClaudeSdkInstance implements DriverInstance {
   }
 
   async open(o: DriverOpenOptions) {
+    if(o.textOnly&&(o.tier!=='ask'||o.resumeNativeId))throw new DriverError('REJECTED','提示词优化必须使用全新的纯文本会话');
     this.openOptions=o;
     if (this.query) throw new DriverError('STATE', '实例已打开');
     const params = CLAUDE_TIERS[o.tier];
@@ -190,9 +191,9 @@ export class ClaudeSdkInstance implements DriverInstance {
       env: o.env,
       ...(o.model ? { model: o.model } : {}),
       ...(Object.keys(settings).length ? { settings } : {}),
-      permissionMode: params.permissionMode,
+      permissionMode: o.textOnly?'default':params.permissionMode,
       // Keep the initial mode explicit. This only makes a later user-requested switch available.
-      ...(!o.readOnly ? { allowDangerouslySkipPermissions: true } : {}),
+      ...(!o.readOnly&&!o.textOnly ? { allowDangerouslySkipPermissions: true } : {}),
       settingSources: [...(o.settingSources ?? ['user', 'project', 'local'])],
       ...(Object.keys(mcpServers).length ? { mcpServers } : {}),
       ...(allowedTools.length ? { allowedTools } : {}),
@@ -204,6 +205,7 @@ export class ClaudeSdkInstance implements DriverInstance {
       ...(o.resumeNativeId ? { resume: o.resumeNativeId } : { sessionId: nativeId }),
       canUseTool: (tool: string, input: Record<string, unknown>, ctx: { signal: AbortSignal; title?: string; decisionReason?: string; blockedPath?: string; agentID?: string }) => this.onPermission(tool, input, ctx),
       onElicitation: this.onElicitation,
+      ...(o.textOnly?{tools:[],strictMcpConfig:true,settingSources:[],mcpServers:{},plugins:[],allowedTools:[],settings:{disableAllHooks:true,syncClaudeAiPlugins:false},persistSession:false}:{}),
       stderr: (data: string) => this.emitter.emit({ type: 'diagnostic', message: data.slice(0, 4000) }),
       spawnClaudeCodeProcess: (s: { command: string; args: string[]; cwd?: string; env: Record<string, string | undefined>; signal?: AbortSignal }) => {
         o.assertStarting?.();
@@ -447,6 +449,7 @@ export class ClaudeSdkInstance implements DriverInstance {
   }
 
   private onPermission(tool: string, input: Record<string, unknown>, ctx: { signal: AbortSignal; title?: string; decisionReason?: string; blockedPath?: string; agentID?: string }): Promise<PermissionResult> {
+    if(this.openOptions?.textOnly)return Promise.resolve({behavior:'deny',message:'提示词优化仅允许文本生成，不执行工具'});
     if(tool==='Bash'&&isHostBusinessCli(input,this.openOptions?.hostBusinessCli,this.openOptions?.env??{}))return Promise.resolve({behavior:'allow',updatedInput:input});
     const key = randomUUID();
     return new Promise<PermissionResult>(resolve => {
@@ -458,7 +461,7 @@ export class ClaudeSdkInstance implements DriverInstance {
 
   private readonly onElicitation: OnElicitation = async (request, { signal, requestId }) => {
     const key = `elicitation:${requestId}`;
-    if (signal.aborted || this.exited || this.ended || this.pendingElicitations.has(key)) return { action: 'cancel' };
+    if (this.openOptions?.textOnly || signal.aborted || this.exited || this.ended || this.pendingElicitations.has(key)) return { action: 'cancel' };
     return new Promise(resolve => {
       const finish = (native: boolean) => {
         if (!this.pendingElicitations.delete(key)) return;
@@ -474,7 +477,7 @@ export class ClaudeSdkInstance implements DriverInstance {
   };
 
   async setTurnTier(_current: Tier, next: Tier) {
-    if (!this.query || !this.activeTurn || this.activeTurn.interrupted || this.openOptions?.readOnly) return false;
+    if (!this.query || !this.activeTurn || this.activeTurn.interrupted || this.openOptions?.readOnly||this.openOptions?.textOnly) return false;
     const mode = CLAUDE_TIERS[next]?.permissionMode;
     if (!mode) return false;
     await this.query.setPermissionMode(mode);

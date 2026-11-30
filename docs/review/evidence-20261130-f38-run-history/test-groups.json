@@ -1,0 +1,84 @@
+{
+  "round": "F38-R1.2-20261130",
+  "branch": "feature/0.1.7",
+  "base": "b302c1396",
+  "groups": [
+    {
+      "group": "software-and-build",
+      "owner": "协调者",
+      "cases": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T07",
+        "T08",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "layers": [
+        "unit",
+        "SQLite integration",
+        "renderer integration",
+        "typecheck",
+        "candidate package"
+      ],
+      "evidence": [
+        "regression.log.txt",
+        "native-opt-regression.log.txt",
+        "package.log.txt",
+        "source-baseline.json"
+      ]
+    },
+    {
+      "group": "prototype",
+      "owner": "测试执行者 A",
+      "cases": [
+        "T01",
+        "T02",
+        "T04",
+        "T05",
+        "T06",
+        "T07",
+        "T08",
+        "T09",
+        "T11"
+      ],
+      "resource": "isolated headless Chrome, no daily desktop input",
+      "evidence": [
+        "prototype/summary.json"
+      ],
+      "status": "released; see individual attempt manifests and cleanup"
+    },
+    {
+      "group": "real-app",
+      "owner": "测试执行者 B",
+      "cases": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T07",
+        "T08",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "resource": "exclusive isolated App UI; old, new and real scheduled supplemental serial",
+      "evidence": [
+        "real-app/round1/report/scenario-map.json",
+        "real-app/round1/report/supplemental-scheduled.json",
+        "real-app/round1/manifest.json"
+      ],
+      "status": "released; PID 34170, 34634, 37533 normal exit; loopback listener closed"
+    }
+  ],
+  "candidateAsarSha256": "8a51f0835c9d4016531a47cb8f9868ae9dbb84f679ab3a703a630804d836539d"
+}

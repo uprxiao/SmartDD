@@ -1,0 +1,45 @@
+
+> smartdd@0.1.7 test /Users/liubu/hx/4.uprxiao/SmartDD
+> node scripts/run-tests.mjs --config /private/tmp/willyou-f38-perf-tests/execution/vitest.config.mjs -t 'P11|P12|P13'
+
+[1130/124558.375498:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /private/tmp/willyou-f38-perf-tests/execution
+
+[1130/124558.494793:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ ❯ f38-perf-execution.test.ts (13 tests | 2 failed | 10 skipped) 117ms
+   × P11 optional native timing fields reject malformed values but preserve legitimate zero token counts 51ms
+   × P13 native alias resolved to default Sonnet is eligible ahead of available Opus, without changing formal selection 31ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  f38-perf-execution.test.ts > P11 optional native timing fields reject malformed values but preserve legitimate zero token counts
+TypeError: Cannot read properties of undefined (reading 'metrics')
+ ❯ f38-perf-execution.test.ts:178:21
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  f38-perf-execution.test.ts > P13 native alias resolved to default Sonnet is eligible ahead of available Opus, without changing formal selection
+AssertionError: expected 'claude-opus-4-6' to be 'default' // Object.is equality
+
+Expected: "default"
+Received: "claude-opus-4-6"
+
+ ❯ f38-perf-execution.test.ts:200:28
+    198|  const f=fixture([{}],{main});const draft=f.schedule.saveWorkbenchDraf…
+    199|  const r=await f.begin(draft,'P13');const d=await f.waitEnd(r.runId);
+    200|  expect(actual(f,d).model).toBe('default');expect(f.probes[0].modelSee…
+       |                            ^
+    201|  expect(f.schedule.workbench.draft(draft.id)?.config.model).toBe(OPUS);
+    202| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed | 10 skipped (13)
+   Start at  12:45:58
+   Duration  457ms (transform 214ms, setup 0ms, import 273ms, tests 117ms, environment 0ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

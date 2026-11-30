@@ -3,6 +3,7 @@ import type { QueuedGoal } from './agent-store';
 import { CODEX_LOGIN_EFFORT, CODEX_LOGIN_FALLBACK, CODEX_LOGIN_MODEL, findAgentModel, modelEffortKey, offersCodexLoginDefault, resolveModelEffort, type AgentModelOption } from '@shared/agent-model-choice';
 import type { HostBusinessRequests } from './host-business-requests';
 import type { TurnDiffs } from './turn-diffs';
+import {scheduleDispatchContext} from '../schedules/unattended';
 // M14 任务命令服务（技术方案 T1.5 §3 TaskCommandService）：输入框、IPC 与（后续）MCP 共用。
 // 阶段 2：新任务、草稿／选择 CAS、提交与排队、停止、请求回应、快照与订阅、归档。切换执行器属阶段 3。
 import { randomUUID } from 'node:crypto';
@@ -310,7 +311,7 @@ export class AgentTaskService {
           });
         }
       }
-      if (e.type === 'turn.ended' || e.type === 'run.ended') {
+      if (e.type === 'turn.ended' || e.type === 'run.ended' || e.type==='schedule.native_node_settled') {
         // 派发进行中到达的终态会被门闩挡掉：记下来，门闩释放后补一次调度（复核 NR03）。
         if (this.dispatching.has(e.taskId)) this.missedPump.add(e.taskId);
         queueMicrotask(() => void this.advance(e.taskId));
@@ -395,6 +396,7 @@ export class AgentTaskService {
 
   /** 保存选择，符合执行器能力的权限切换应用到当前轮。 */
   setSelection(taskId: string, patch: { tier?: Tier; model?: string | null; effort?: string | null; carryExtensions?: boolean }, expectedRevision: number) {
+    if(this.d.store.scheduleWorkbenchTaskKind(taskId))throw new DriverError('REJECTED','独立运行配置已冻结，请在草稿中修改后重新运行');
     const { task, selection } = this.selection(taskId);
     const next: Partial<AgentSelection> = {};
     if (patch.tier !== undefined) {
@@ -428,6 +430,7 @@ export class AgentTaskService {
 
   /** 同任务切换：目标锁与空闲边界由服务强制，不依赖界面置灰。 */
   async switchProfile(taskId: string, profileId: string, expectedRevision: number, model?: string | null, effort?: string | null) {
+    if(this.d.store.scheduleWorkbenchTaskKind(taskId))throw new DriverError('REJECTED','独立运行配置已冻结，请在草稿中修改后重新运行');
     const before = this.selection(taskId);
     if (before.revision !== expectedRevision) return { ok: false as const, revision: before.revision, selection: before.selection };
     if (model !== undefined && model !== null && (!model.trim() || model.length > 256 || /[\x00-\x1f]/.test(model))) throw new DriverError('REJECTED', '模型无效');
@@ -541,6 +544,7 @@ export class AgentTaskService {
 
   /** 提交：先持久接受（幂等），忙则排队；空闲立即派发。mode=steer 时尝试插话，不支持则保留在排队并说明原因。 */
   async submit(taskId: string, input: { clientInputId: string; text: string; expectedSelectionRevision: number; mode?: 'queue' | 'steer'; attachments?: unknown[] },sender?:import('../applications/execution-context').ApplicationUiSender, goal?: QueuedGoal) {
+    if(this.d.store.scheduleWorkbenchTaskKind(taskId))throw new DriverError('REJECTED','独立试运行与优化固定使用草稿快照；请在原请求中回答，或修改草稿后重新运行');
     let { revision, task } = this.selection(taskId);
     // 幂等命中直接返回原收据，不再核对选择修订、准备或冻结附件（复核 NR01、FR06）。
     const existing = this.d.store.turnByClientInput(taskId, input.clientInputId);
@@ -785,7 +789,8 @@ export class AgentTaskService {
       this.coordination?.assertTargetCurrent(taskId);
       launch.assertCurrent?.();
     };
-    return { taskId, driverId: launch.driverId, modelCache: launch.modelCache, hostBusinessInstructions: this.business ? HOST_BUSINESS_INSTRUCTIONS : undefined, profileId: selection.profileId, executable: launch.executable, cwd, env: launch.env, stateRoot: launch.stateRoot, compatibility: launch.compatibility, tier: selection.tier as Tier, model: selection.model ?? launch.model, defaultModel: launch.model, extraArgs: launch.extraArgs, settingSources: launch.settingSources, nativeProjectSkillRoots:launch.nativeProjectSkillRoots, capabilities: launch.capabilities, modelsWithoutImageInput: launch.modelsWithoutImageInput, assertCurrent, startCancelled, integrate: launch.integrate, stopWhenWaiting: () => this.coordination?.waitingChildren(taskId) ?? false, readOnly: this.coordination?.readOnly?.(taskId) };
+    const optimization=this.d.store.isScheduleOptimizationTask(taskId);
+    return { taskId, driverId: launch.driverId, modelCache: launch.modelCache, hostBusinessInstructions: !optimization&&this.business ? HOST_BUSINESS_INSTRUCTIONS : undefined, profileId: selection.profileId, executable: launch.executable, cwd, env: launch.env, stateRoot: launch.stateRoot, compatibility: launch.compatibility, tier: selection.tier as Tier, model: selection.model ?? launch.model, defaultModel: launch.model, extraArgs: launch.extraArgs, settingSources: launch.settingSources, nativeProjectSkillRoots:optimization?undefined:launch.nativeProjectSkillRoots, capabilities: launch.capabilities, modelsWithoutImageInput: launch.modelsWithoutImageInput, assertCurrent, startCancelled, integrate: optimization?undefined:launch.integrate, stopWhenWaiting: optimization?undefined:() => this.coordination?.waitingChildren(taskId) ?? false, readOnly: optimization||this.coordination?.readOnly?.(taskId), textOnly:optimization };
   }
 
   private async commandContext(taskId: string, run: RunHandle) {
@@ -798,6 +803,7 @@ export class AgentTaskService {
 
   /** 输入框原生命令：Codex 的 compact／review 走协议；Claude 及其他公布的命令作为文字输入发送。 */
   async command(taskId: string, name: string, args = '') {
+    if(this.d.store.scheduleWorkbenchTaskKind(taskId))throw new DriverError('REJECTED','独立运行不接收额外命令，请修改草稿后重新运行');
     this.requireStableSelection(taskId);
     this.coordination?.userContinued(taskId);
     if (!/^[A-Za-z0-9_:.-]{1,64}$/.test(name)) throw new DriverError('REJECTED', '命令无效');
@@ -843,6 +849,7 @@ export class AgentTaskService {
 
   /** Codex uses its goal RPC. Claude and Gemini use their own slash command in a turn. */
   async goal(taskId: string, op: GoalInput | { kind: 'pause' } | { kind: 'resume' }) {
+    if(this.d.store.scheduleWorkbenchTaskKind(taskId))throw new DriverError('REJECTED','独立运行不启动其他回合，请修改草稿后重新运行');
     this.requireStableSelection(taskId);
     const { selection, revision, task } = this.selection(taskId);
     if (task.parent_task_id) throw new DriverError('UNSUPPORTED', '子任务不支持设置目标');
@@ -907,7 +914,7 @@ export class AgentTaskService {
     }
     if (!next) return;
     const existing = this.d.runs.runForTask(taskId);
-    if (existing && this.d.runs.busy(existing.runId)) return;
+    if (existing && (this.d.runs.busy(existing.runId)||!browserContinuation&&this.d.runs.scheduledNativeBusy(existing.runId))) return;
     this.dispatching.add(taskId);
     const seq = this.stopSeq.get(taskId) ?? 0;
     const stoppedSince = () => (this.stopSeq.get(taskId) ?? 0) !== seq || this.paused.has(taskId)&&!browserContinuation;
@@ -988,8 +995,9 @@ export class AgentTaskService {
       if (!acp && preferred && effort !== preferred) this.d.store.addHostItem(taskId, next.turn_id, 'system_notice', { code: 'settingSkipped', detail: `未应用推理强度 ${preferred}：执行器未公布该模型的此选项。` });
       // Native goal commands need their own prompt. Leave any handoff available to the next ordinary turn.
       const includeContext = !(acp && frozen.goal);
+      const scheduleOrigin=this.d.store.scheduledExecution(next.turn_id);
       const hostContext = includeContext
-        ? [this.coordination?.dispatchContext?.(taskId), run.hostBusinessInstructionsInstalled ? undefined : run.hostBusinessInstructions].filter(Boolean).join('\n\n')
+        ? [scheduleOrigin?scheduleDispatchContext(scheduleOrigin.trigger):undefined, this.coordination?.dispatchContext?.(taskId), run.hostBusinessInstructionsInstalled ? undefined : run.hostBusinessInstructions].filter(Boolean).join('\n\n')
         : '';
       const remaining = INPUT_TEXT_LIMIT - Buffer.byteLength(input.text) - (hostContext ? Buffer.byteLength(hostContext) + 2 : 0);
       if (includeContext) transfer = this.handoffs.prepare(taskId, run.bindingId, next.turn_id, remaining);

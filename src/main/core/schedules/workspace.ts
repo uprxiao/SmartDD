@@ -47,6 +47,7 @@ export class ScheduleWorkspaces{
   async prepare(run:ScheduleRun):Promise<string>{
     const c=run.snapshot.config;
     if(c.workspace==='directory'){
+      if(run.trigger==='trial'&&c.cwd)return this.checked(c.cwd);
       if(c.projectId)return registeredProjectCwd(this.db,c.projectId,c.dirId!);
       if(c.cwd)return this.checked(c.cwd);
       const dir=join(this.userData,'schedule-workspaces',run.planId);await mkdir(dir,{recursive:true,mode:0o700});return this.checked(dir);

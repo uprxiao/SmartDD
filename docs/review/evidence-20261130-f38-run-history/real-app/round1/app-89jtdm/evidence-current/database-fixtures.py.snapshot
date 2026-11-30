@@ -1,0 +1,56 @@
+"""Explicit old-isolated-App history preconditions; never reads/writes daily data."""
+import hashlib,json,sqlite3,sys,uuid,time
+from pathlib import Path
+ROOT=Path('/private/tmp/willyou-schedule-history-app-tests/run.ou6ugv').resolve()
+raw=Path(sys.argv[2]); p=raw.resolve()
+assert not raw.is_symlink() and raw==p and p.name=='smartdd.db', 'non-canonical private DB'
+assert p.parent.name=='data' and p.parent.parent.parent==ROOT and p.parent.parent.name.startswith('app-'), 'not this run DB'
+assert p.is_file()
+mode=sys.argv[1]
+def compact(data): return json.dumps(data,sort_keys=True,ensure_ascii=False,separators=(',',':'))
+def sha(v): return hashlib.sha256(compact(v).encode()).hexdigest()
+def snapshot(db):
+    tables={
+      'schedule_plans':'id','schedule_occurrences':'id','schedule_workbench_drafts':'id','schedule_workbench_runs':'run_id'
+    }
+    values={table:[dict(row) for row in db.execute('SELECT * FROM '+table+' ORDER BY '+column)] for table,column in tables.items()}
+    return {'tables':{table:{'count':len(rows),'sha256':sha(rows),'ids':[row['run_id' if table=='schedule_workbench_runs' else 'id'] for row in rows]} for table,rows in values.items()},
+            'migrationHash':sha([dict(r) for r in db.execute('SELECT * FROM __drizzle_migrations ORDER BY id')]),
+            'integrity':db.execute('PRAGMA integrity_check').fetchone()[0]}
+if mode=='seed':
+    seed=json.loads(sys.argv[3]);first=seed['planId'];project=seed['otherProject'];other_dir=seed['otherDir'];now=seed['now']; other=seed['otherPlanId']
+    with sqlite3.connect(str(p),timeout=2) as db:
+      db.row_factory=sqlite3.Row;db.execute('PRAGMA foreign_keys=ON')
+      one=dict(db.execute("SELECT * FROM schedule_plans WHERE id=? AND purpose='formal'",(first,)).fetchone())
+      assert one['enabled']==0 and one['next_due'] is None and one['archived']==0
+      cfg=json.loads(one['config'])
+      assert cfg['projectId']==seed['project'] and cfg['dirId']==seed['dir']
+      assert cfg['title']==seed['sameTitle'] and cfg['destination']=='new'
+      other_cfg={**cfg,'projectId':project,'dirId':other_dir,'cwd':None,'prompt':'# 合成历史另一个项目\n只用于展示关联隔离。'}
+      assert db.execute("SELECT 1 FROM projects WHERE id=?",(project,)).fetchone()
+      db.execute("INSERT INTO schedule_plans(id,revision,schedule,config,grace,enabled,archived,ended,next_due,zone,bound_task,repair,created_at,updated_at,purpose) VALUES(?,?,?,?,?,0,0,0,NULL,?,NULL,NULL,?,?,'formal')",(other,1,one['schedule'],compact(other_cfg),one['grace'],one['zone'],now-864000000,now-1000))
+      rows=[]
+      for i in range(62):
+        plan_id=other if i%3==0 else first
+        config=other_cfg if plan_id==other else cfg
+        revision=1 if plan_id==other else one['revision']
+        status=('failed' if i%7==0 else 'partial' if i%5==0 else 'completed')
+        trigger='scheduled' if i%2==0 else 'manual'
+        due=now-3*86400000-i*90*60000
+        run_id=str(uuid.uuid4())
+        reason=None if status=='completed' else f'合成历史原因 {i:02} · {status}'
+        started=due+2000;finished=started+(i+10)*1000
+        actual={'cwd':seed['otherCwd'] if plan_id==other else seed['cwd'],'projectId':config['projectId'],'dirId':config['dirId'],'profileId':config['profileId'],'driverId':'claude-sdk','profileName':'F38 私有合成 Claude','model':config.get('model'),'effort':config.get('effort'),'tier':config['tier'],'delegation':config['delegation']}
+        snapshot_data={'schedule':json.loads(one['schedule']),'config':config,'grace':one['grace']}
+        db.execute("INSERT INTO schedule_occurrences(id,plan_id,revision,occurrence_key,trigger,due,claimed_at,missed_from,status,attempts,task_id,input_id,snapshot,turn_id,reason,started_at,finished_at,workspace_id,actual_config) VALUES(?,?,?,?,?,?,?,NULL,?,?,NULL,?,?,NULL,?,?,?,NULL,?)",
+          (run_id,plan_id,revision,'fixture-history:'+run_id,trigger,due,started,status,2 if status=='failed' else 1,str(uuid.uuid4()),compact(snapshot_data),reason,started,finished,compact(actual)))
+        rows.append({'id':run_id,'planId':plan_id,'trigger':trigger,'status':status,'reason':reason,'runTime':started})
+      db.commit()
+      assert db.execute('PRAGMA foreign_key_check').fetchall()==[]
+      result={'otherPlanId':other,'seeded':rows,'baseline':snapshot(db)}
+else:
+    assert mode=='snapshot'
+    db=sqlite3.connect('file:'+str(p)+'?mode=ro',uri=True,timeout=2);db.row_factory=sqlite3.Row
+    try: result=snapshot(db)
+    finally:db.close()
+print(compact(result))

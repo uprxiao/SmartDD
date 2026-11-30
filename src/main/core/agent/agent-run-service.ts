@@ -12,6 +12,7 @@ import { TimelineProjector, type ItemUpsert } from './timeline';
 import type { ProcessIdentityReader } from '../applications/process-identity';
 import { canonicalPath } from './identity';
 import { browserInstructions, type RunIntegration, type RunIntegrationContext } from './run-integration';
+import {scheduleQuestionKind,scheduledQuestionDecline,questionSummary,SCHEDULE_QUESTION_CODE,type ScheduleQuestionKind,type ScheduleQuestionState} from '../schedules/unattended';
 
 export interface HostIdentity { instanceId: string; pid: number; startedAt: string | null }
 export interface OpenRunInput {
@@ -42,6 +43,7 @@ export interface OpenRunInput {
   startupSignal?: AbortSignal;
   stopWhenWaiting?(): boolean;
   readOnly?: boolean;
+  textOnly?: boolean;
   integrate?(context: RunIntegrationContext): Promise<RunIntegration | undefined>;
 }
 export interface RunHandle { runId: string; taskId: string; bindingId: string; generation: number; driverId: DriverId; tier: Tier; tierNotice?: string; version: string; capabilities: Record<CapabilityName, CapabilityResult>; model?: string; defaultModel?: string; models?: DriverModel[]; modelsWithoutImageInput?: ReadonlySet<string>; /** 线程上一次生效的档位（打开或最近一轮）。 */ appliedTier?: Tier; appliedModel?: string; appliedEffort?: string; /** 本运行已发过显式模型。 */ sentModel?: boolean; /** 恢复的原生会话（可能带着旧的模型覆盖）。 */ resumed?: boolean }
@@ -55,7 +57,8 @@ export interface RunHandle {
 interface ActiveRun extends RunHandle { assertCurrent?(): void; openError?: string; catalog?: { commands: string[]; skills: { name: string; description?: string }[] }; instance: DriverInstance; projector: TimelineProjector; turnId: string | null; closing: boolean; ended: Promise<void>; markEnded(): void }
 
 const FORCE_STOP_DELAY_MS = 10_000;
-interface ActiveRun { readonly readOnly: boolean; userStop?: { requestedAt: number; turnId: string | null }; integration?: RunIntegration; registration?: Promise<void>; exitFinishing?: Promise<void>; nodeReads?: Set<Promise<void>>; nativeNodes?: Set<string>; opening?: boolean; startingNativeWork?: number }
+type ScheduledOwner=NonNullable<ReturnType<AgentStore['scheduledExecution']>>;
+interface ActiveRun { readonly readOnly: boolean; readonly textOnly:boolean; scheduledQuestionKeys?: Set<string>; scheduledNodeOwners?:Map<string,ScheduledOwner>; nativeCommandNodes?:Set<string>; userStop?: { requestedAt: number; turnId: string | null }; integration?: RunIntegration; registration?: Promise<void>; exitFinishing?: Promise<void>; nodeReads?: Set<Promise<void>>; nativeNodes?: Set<string>; opening?: boolean; startingNativeWork?: number }
 type NativeNotice = Extract<DriverEvent, { type: 'native' }>;
 const LIFECYCLE_NOTICES = new Set([
   'hook/started', 'hook/completed', 'mcpServer/startupStatus/updated',
@@ -97,13 +100,14 @@ export class AgentRunService {
     if (task.archived_at) throw new DriverError('REJECTED', '任务已归档');
     const driver = this.deps.drivers.get(input.driverId);
     if (!driver) throw new DriverError('UNSUPPORTED', `未登记的执行器：${input.driverId}`);
+    if(input.textOnly&&input.driverId!=='claude-sdk')throw new DriverError('UNSUPPORTED','当前执行器尚不能确认纯文本工具隔离');
     const tier = resolveTier(input.driverId, input.tier);
     if (!tier.ok) throw new DriverError('REJECTED', `不支持的权限档位：${String(input.tier)}`);
     // 正在关闭但尚未观察到退出的运行仍占用该任务（复核 CR04）。
     for (const r of this.runs.values()) if (r.taskId === input.taskId) throw new DriverError('STATE', r.closing ? '上一运行仍在退出，请稍后' : '该任务已有运行中的执行器');
 
     const cwdIdentity = canonicalPath(input.cwd), stateIdentity = canonicalPath(input.stateRoot);
-    const continuationHash = sha256(JSON.stringify({ driver: input.driverId, profile: input.profileId, stateRoot: stateIdentity, cwd: cwdIdentity, compatibility: input.compatibility, ...(input.readOnly ? { readOnly: true } : {}) }));
+    const continuationHash = sha256(JSON.stringify({ driver: input.driverId, profile: input.profileId, stateRoot: stateIdentity, cwd: cwdIdentity, compatibility: input.compatibility, ...(input.readOnly ? { readOnly: true } : {}), ...(input.textOnly ? { textOnly: true } : {}) }));
     const existing = store.findBinding(input.taskId, input.driverId, continuationHash);
     const capabilities = input.capabilities ?? evaluateCapabilities(input.driverId, input.executable.version).capabilities;
     const resumeNativeId = existing?.native_confirmed_at ? existing.native_id ?? undefined : undefined;
@@ -113,13 +117,13 @@ export class AgentRunService {
     store.freezeBinding(bindingId, { compatibility: input.compatibility, stateRoot: stateIdentity, cwd: cwdIdentity });
     const generation = store.nextGeneration(bindingId);
     const runId = randomUUID();
-    const launchPlanHash = sha256(JSON.stringify({ driver: input.driverId, executable: input.executable, cwd: input.cwd, tier: tier.tier, model: input.model ?? null, extraArgs: input.extraArgs ?? [], settingSources: input.settingSources ?? null, readOnly: input.readOnly === true, envNames: Object.keys(input.env).sort() }));
+    const launchPlanHash = sha256(JSON.stringify({ driver: input.driverId, executable: input.executable, cwd: input.cwd, tier: tier.tier, model: input.model ?? null, extraArgs: input.extraArgs ?? [], settingSources: input.settingSources ?? null, readOnly: input.readOnly === true, textOnly: input.textOnly===true, envNames: Object.keys(input.env).sort() }));
     store.insertRun({ runId, taskId: input.taskId, projectId: task.project_id, driverId: input.driverId, bindingId, generation, owner: this.deps.host, launchPlanHash });
 
     const instance = driver.create();
     let markEnded!: () => void;
     const ended = new Promise<void>(r => { markEnded = r; });
-    const run: ActiveRun = { runId, taskId: input.taskId, bindingId, generation, driverId: input.driverId, tier: tier.tier, version: input.executable.version, capabilities, model: input.model, defaultModel: input.defaultModel, modelsWithoutImageInput: input.modelsWithoutImageInput, appliedTier: tier.tier, sentModel: !!(resumeNativeId && input.model && input.driverId === 'codex-app-server'), resumed: !!resumeNativeId, readOnly: input.readOnly === true, ...(tier.downgraded ? { tierNotice: tier.reason } : {}), instance, projector: new TimelineProjector(input.driverId), turnId: null, closing: false, ended, markEnded };
+    const run: ActiveRun = { runId, taskId: input.taskId, bindingId, generation, driverId: input.driverId, tier: tier.tier, version: input.executable.version, capabilities, model: input.model, defaultModel: input.defaultModel, modelsWithoutImageInput: input.modelsWithoutImageInput, appliedTier: tier.tier, sentModel: !!(resumeNativeId && input.model && input.driverId === 'codex-app-server'), resumed: !!resumeNativeId, readOnly: input.readOnly === true, textOnly:input.textOnly===true, ...(tier.downgraded ? { tierNotice: tier.reason } : {}), instance, projector: new TimelineProjector(input.driverId), turnId: null, closing: false, ended, markEnded };
     this.runs.set(runId, run);
     run.opening = true;
     if (mode === 'resume-only') run.prewarmNativeId = resumeNativeId;
@@ -155,7 +159,7 @@ export class AgentRunService {
         skillRoots: capabilities.skills.state === 'enabled' ? run.integration?.skillRoots : undefined,
         plugins: run.integration?.plugins, hostBusinessCli: run.integration?.hostBusinessCli,
         claudeSettings: run.integration?.claudeSettings, codexCliPermissions: run.integration?.codexCliPermissions,
-        stopWhenWaiting: input.stopWhenWaiting, recoverGoals: capabilities.goal.state === 'enabled', readOnly: input.readOnly,
+        stopWhenWaiting: input.stopWhenWaiting, recoverGoals: !input.textOnly&&capabilities.goal.state === 'enabled', readOnly: input.readOnly, textOnly:input.textOnly,
         requiredMcpServers: Object.keys(run.integration?.mcpServers ?? {}), assertStarting, startupSignal: input.startupSignal,
         beforeThreadOpen: run.integration?.beforeThreadOpen,
         beforeInitialize: async () => { await run.registration; assertStarting(); },
@@ -294,10 +298,60 @@ export class AgentRunService {
     if (!discardUnresolved) this.publishMcpFailures(run);
   }
 
+  private scheduleOwner(run:ActiveRun,nodeId?:string):ScheduledOwner|undefined{
+    const store=this.deps.store,known=nodeId?run.scheduledNodeOwners?.get(nodeId):undefined;
+    if(known){
+      const current=store.scheduledExecution(known.turnId);
+      if(current&&current.occurrenceId===known.occurrenceId&&['running','waiting','unknown'].includes(current.status))return current;
+      if(!run.turnId||run.nativeNodes?.has(nodeId!))return;
+    }
+    const owner=store.scheduledNativeOwner(run.taskId,run.runId,run.turnId,nodeId);
+    if(owner&&nodeId)(run.scheduledNodeOwners??=new Map()).set(nodeId,owner);
+    return owner;
+  }
+  private retireScheduledNodeRequests(run:ActiveRun,owner:ScheduledOwner,nodeId:string){
+    const {store}=this.deps;
+    for(const request of store.pendingRequests(run.taskId)){
+      if(request.class!=='native'||!request.origin.nodeId||request.origin.runId!==run.runId||this.responding.has(request.requestId))continue;
+      if(store.scheduledExecution(request.origin.turnId)?.occurrenceId!==owner.occurrenceId)continue;
+      if(request.origin.nodeId===nodeId)store.retireRequest(request.requestId,'native-node-ended');
+    }
+  }
+  private recordScheduledNativeNode(run:ActiveRun,owner:ScheduledOwner,nodeId:string,state:string,nativeRunId?:string,reason?:string){
+    this.deps.store.upsertItem({taskId:run.taskId,turnId:owner.turnId,runId:run.runId,nativeKey:`${run.bindingId}:${run.generation}:schedule-node:${owner.occurrenceId}:${nodeId}`,nodeId,type:'system_notice',payload:{code:'schedule_native_node_state',title:'定时任务原生子 Agent',state,nativeRunId,reason,detail:state==='running'?'原生子 Agent 执行中':state==='completed'?'原生子 Agent 已完成':state==='rebound'?'原生子 Agent 标识已更新':'原生子 Agent 未成功结束'},terminalState:state==='running'?null:state==='completed'?'completed':state==='rebound'?'unconfirmed':'failed'});
+  }
+
+  private handleScheduledQuestion(run:ActiveRun,e:Extract<DriverEvent,{type:'request'}>,owner:NonNullable<ReturnType<AgentStore['scheduledExecution']>>,kind:ScheduleQuestionKind){
+    const {store}=this.deps;
+    const key=`${owner.turnId}:${e.requestKey}`,seen=run.scheduledQuestionKeys??=new Set();
+    if(seen.has(key))return;seen.add(key);
+    const prior=store.scheduledQuestions(owner.occurrenceId);
+    const repeated=prior.length>=1;
+    const identity={taskId:run.taskId,turnId:owner.turnId,runId:run.runId,nativeKey:`${run.bindingId}:${run.generation}:schedule-question:${key}`,nodeId:e.nodeId,type:'system_notice'};
+    const question=questionSummary(e.payload);
+    const write=(state:ScheduleQuestionState)=>store.upsertItem({...identity,payload:{code:SCHEDULE_QUESTION_CODE,kind,state,question,nativeRequest:e.requestKey,severity:state==='unconfirmed'||state==='stopped'?'warning':'info',title:kind==='fixed_context'?'已按 WillYou 内置调度规则处理':kind==='optimization'?'提示词优化不需要执行问答':'正式计划已处理业务澄清',detail:state==='stopped'?'重复请求，已停止并保留本轮结果':state==='unconfirmed'?'原生回应未确认，请核对本轮结果':state==='declining'?'正在通知执行器沿用已确认规则':'已通知执行器继续，缺少必要规则时汇报'},terminalState:state==='declining'?null:state==='declined'?'completed':'failed'});
+    write('declining');
+    const sameTurn=()=>{try{return this.runs.get(run.runId)===run&&(run.turnId===owner.turnId||run.turnId===null&&!!e.nodeId&&this.scheduledNativeBusy(run.runId,owner.occurrenceId)&&['running','waiting'].includes(store.scheduledExecution(owner.turnId)?.status??''));}catch{return false;}};
+    const stop=()=>{
+      if(!sameTurn())return;
+      void run.instance.interrupt().catch(()=>{if(sameTurn())void this.close(run.runId).catch(()=>{});});
+      const timer=setTimeout(()=>{if(sameTurn())void this.close(run.runId).catch(()=>{});},5_000);timer.unref();
+    };
+    let timer:ReturnType<typeof setTimeout>|undefined;
+    void Promise.race([Promise.resolve().then(()=>run.instance.respond(e.requestKey,scheduledQuestionDecline(run.driverId,kind))),new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(new Error('native request response timeout')),5_000);timer.unref();})]).then(()=>{
+      if(repeated){write('stopped');stop();}else write('declined');
+    },()=>{write('unconfirmed');stop();}).catch(()=>{try{stop();}catch{/* Storage may already be closed during shutdown. */}}).finally(()=>clearTimeout(timer));
+  }
+
   private onDriverEvent(run: ActiveRun, e: DriverEvent) {
     const { store } = this.deps;
-    for (const l of [...this.live]) { try { l({ taskId: run.taskId, runId: run.runId, event: e }); } catch { /* 订阅者自身负责 */ } }
     try {
+      const owner=e.type==='request'?this.scheduleOwner(run,e.nodeId):undefined;
+      if(e.type==='request'&&e.kind==='user_input'&&owner){
+        const kind=scheduleQuestionKind(owner.trigger,run.driverId,e.payload);
+        if(kind){try{this.handleScheduledQuestion(run,e,owner,kind);}catch(error){void run.instance.interrupt().catch(()=>{});throw error;}return;}
+      }
+      for (const l of [...this.live]) { try { l({ taskId: run.taskId, runId: run.runId, event: e }); } catch { /* 订阅者自身负责 */ } }
       if (e.type === 'native' && LIFECYCLE_NOTICES.has(e.name)) {
         if (!this.projectLifecycleNotice(run, e)) {
           const pending = run.pendingNotices ??= [];
@@ -370,18 +424,31 @@ export class AgentRunService {
           break;
         }
         case 'request':
-          store.insertNativeRequest({ taskId: run.taskId, kind: e.kind, payload: e.payload, origin: { taskId: run.taskId, bindingId: run.bindingId, runId: run.runId, generation: run.generation, turnId: e.nodeId ? null : run.turnId, nativeRequest: e.requestKey, nodeId: e.nodeId } });
+          store.insertNativeRequest({ taskId: run.taskId, kind: e.kind, payload: e.payload, origin: { taskId: run.taskId, bindingId: run.bindingId, runId: run.runId, generation: run.generation, turnId: owner?.turnId??(e.nodeId ? null : run.turnId), nativeRequest: e.requestKey, nodeId: e.nodeId } });
           break;
         case 'node.message': store.upsertItem({ taskId: run.taskId, turnId: run.turnId, runId: run.runId, nativeKey: `${run.bindingId}:${run.generation}:node:${e.nodeId}:${e.key}`, nodeId: e.nodeId, type: 'subagent_message', payload: e.payload, terminalState: 'completed' }); break;
         case 'node.state': {
+          if(e.nativeTask?.kind==='command')(run.nativeCommandNodes??=new Set()).add(e.nodeId);
+          const earlier=e.replacesNodeId?run.scheduledNodeOwners?.get(e.replacesNodeId):undefined;
+          if(earlier)(run.scheduledNodeOwners??=new Map()).set(e.nodeId,earlier);
+          // Long-running native commands keep their existing receipt semantics;
+          // finite native subagents have a separate exact occurrence lifetime.
+          const nodeOwner=e.nativeTask?.kind==='command'?undefined:this.scheduleOwner(run,e.nodeId);
           if (e.replacesNodeId) {
             run.nativeNodes?.delete(e.replacesNodeId);
             store.upsertItem({ taskId: run.taskId, turnId: null, runId: run.runId, nativeKey: `${run.bindingId}:${run.generation}:node-state:${e.replacesNodeId}`,
               nodeId: e.replacesNodeId, type: 'subagent_status', payload: { state: 'rebound' }, terminalState: 'unconfirmed' });
+            if(earlier)this.recordScheduledNativeNode(run,earlier,e.replacesNodeId,'rebound');
           }
           if (e.state === 'running') (run.nativeNodes ??= new Set()).add(e.nodeId); else run.nativeNodes?.delete(e.nodeId);
           if (run.userStop && !run.userStop.turnId && !run.nativeNodes?.size) run.userStop = undefined;
-          store.upsertItem({ taskId: run.taskId, turnId: null, runId: run.runId, nativeKey: `${run.bindingId}:${run.generation}:node-state:${e.nodeId}`, nodeId: e.nodeId, type: 'subagent_status', payload: { state: e.state, nativeRunId: e.nativeRunId }, terminalState: e.state === 'running' ? null : e.state === 'completed' ? 'completed' : 'failed' }); break;
+          store.upsertItem({ taskId: run.taskId, turnId: null, runId: run.runId, nativeKey: `${run.bindingId}:${run.generation}:node-state:${e.nodeId}`, nodeId: e.nodeId, type: 'subagent_status', payload: { state: e.state, nativeRunId: e.nativeRunId }, terminalState: e.state === 'running' ? null : e.state === 'completed' ? 'completed' : 'failed' });
+          if(nodeOwner)this.recordScheduledNativeNode(run,nodeOwner,e.nodeId,e.state,e.nativeRunId);
+          if(nodeOwner&&e.state!=='running'){
+            this.retireScheduledNodeRequests(run,nodeOwner,e.nodeId);
+            store.tx(emit=>emit(run.taskId,'schedule.native_node_settled',{occurrenceId:nodeOwner.occurrenceId,turnId:nodeOwner.turnId}));
+          }
+          break;
         }
         case 'request.resolved': {
           const row = store.requestByNative(run.runId, e.requestKey);
@@ -421,7 +488,7 @@ export class AgentRunService {
         case 'exit': {
           const closing = run.closing; run.closing = true;
           this.flushLifecycleNotices(run, true);
-          const finish = () => { for (const nodeId of run.nativeNodes ?? []) store.upsertItem({ taskId: run.taskId, turnId: null, runId: run.runId, nativeKey: `${run.bindingId}:${run.generation}:node-state:${nodeId}`, nodeId, type: 'subagent_status', payload: { state: 'interrupted', reason: 'owner-exited' }, terminalState: 'failed' }); run.nativeNodes?.clear(); store.finishRun(run.runId, run.taskId, run.openError ? 'failed' : closing ? 'stopped' : 'failed', run.openError ?? (closing ? null : `EXIT_${e.code ?? e.signal}`)); this.runs.delete(run.runId); run.markEnded(); };
+          const finish = () => { for (const nodeId of run.nativeNodes ?? []) {store.upsertItem({ taskId: run.taskId, turnId: null, runId: run.runId, nativeKey: `${run.bindingId}:${run.generation}:node-state:${nodeId}`, nodeId, type: 'subagent_status', payload: { state: 'interrupted', reason: 'owner-exited' }, terminalState: 'failed' });const owner=run.scheduledNodeOwners?.get(nodeId);if(owner&&!run.nativeCommandNodes?.has(nodeId))this.recordScheduledNativeNode(run,owner,nodeId,'interrupted',undefined,'owner-exited');} run.nativeNodes?.clear(); store.finishRun(run.runId, run.taskId, run.openError ? 'failed' : closing ? 'stopped' : 'failed', run.openError ?? (closing ? null : `EXIT_${e.code ?? e.signal}`)); this.runs.delete(run.runId); run.markEnded(); };
           const integration = run.integration;
           if (!integration?.exited && !integration?.projectRuntime) finish();
           else if (!run.exitFinishing) {
@@ -594,6 +661,10 @@ export class AgentRunService {
 
   busy(runId: string) { const r = this.runs.get(runId); return !!r?.turnId; }
   nativeBusy(runId: string) { return !!this.runs.get(runId)?.nativeNodes?.size; }
+  scheduledNativeBusy(runId:string,occurrenceId?:string){
+    const run=this.runs.get(runId);if(!run?.nativeNodes?.size)return false;
+    return [...run.nativeNodes].some(id=>{const owner=run.scheduledNodeOwners?.get(id);return !run.nativeCommandNodes?.has(id)&&!!owner&&(!occurrenceId||owner.occurrenceId===occurrenceId);});
+  }
   async readGoal(runId: string) { return this.runs.get(runId)?.instance.goalState?.(); }
   respondingForTask(taskId: string) { return [...this.responding].some(id => this.deps.store.request(id)?.task_id === taskId); }
   /** 运行的默认模型：档案或打开时得到的优先，否则向执行器查询并缓存（复核 FR03）。 */

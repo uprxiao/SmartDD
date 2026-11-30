@@ -1,0 +1,73 @@
+// Supplemental current candidate real automatic scheduler test. Operates only the
+// previously created private run path and loopback fixture. UI sets the interval;
+// waits for actual scheduled dispatch, then pauses through UI.
+import assert from 'node:assert/strict';
+import {readFile,writeFile} from 'node:fs/promises';
+import {spawnSync} from 'node:child_process';
+import path from 'node:path';
+import {launchFixture} from './cdp-ui.mjs';
+import {interactions,button} from './interaction.mjs';
+import {startFixture,OPUS} from './f38-local-model.mjs';
+const root='/private/tmp/willyou-schedule-history-app-tests/run.ou6ugv';
+const prior=JSON.parse(await readFile(path.join(root,'report/result.json'),'utf8'));
+const base=JSON.parse(await readFile(path.join(root,'report/old-baseline.json'),'utf8'));
+const p=prior.results.find(x=>x.id==='F38-real-new-optimization-trial-adopt'&&x.outcome==='pass');assert(p?.planId);
+assert(process.argv.includes('--coordinator-approved')&&process.argv.includes('--app')&&process.argv.includes('--sha'));
+const arg=k=>process.argv[process.argv.indexOf(k)+1];const candidate=arg('--app'),sha=arg('--sha');assert.equal(candidate,prior.candidate);assert.equal(sha,prior.candidateSha);
+assert(prior.cleanup.exits.every(e=>!e.pidAlive&&e.code===0));assert(prior.cleanup.modelListenerClosed);
+let fixture,h,i,stage='startup',normalExit=null,result={status:'not-run'},commandError=null;
+const out=path.join(root,'report/supplemental-scheduled.json');
+const waitCondition=async(fn,timeout,label,interval=450)=>{const deadline=Date.now()+timeout;while(Date.now()<deadline){const r=await fn();if(r)return r;await new Promise(r=>setTimeout(r,interval));}throw Error('Timeout '+label);};
+const noProbe=()=>!spawnSync('/usr/sbin/lsof',['-nP','-iTCP:3425','-sTCP:LISTEN'],{encoding:'utf8'}).stdout?.trim();
+try{
+ assert(noProbe(),'loopback port occupied, not reusing other listeners');fixture=await startFixture({fixedPort:3425});assert.equal(fixture.origin,'http://127.0.0.1:3425');
+ h=await launchFixture({candidate,expectedSha:sha,fixtureOrigin:fixture.origin,coordinatorApproved:true,reuseRunDir:prior.runDir,phase:'supplemental'});i=interactions(h);
+ for(const f of ['supplemental-scheduled.mjs','cdp-ui.mjs','interaction.mjs','f38-local-model.mjs'])await writeFile(path.join(h.evidenceDir,f+'.snapshot'),await readFile(path.join(root,f)),{mode:0o600});
+ await i.setSize(1400,900);await i.theme('light');
+ const {click,text,query,wait,screenshot,log,app}=h;
+ const before=await i.formal(p.planId);assert(before.plan.enabled&&before.plan.nextDue>Date.now()+60000);assert.equal(before.plan.config.notifyCompleted,false);
+ const marker=before.plan.config.prompt.match(/WY_F38_MAIN_[a-z0-9-]+/)?.[0];assert(marker);
+ const priorHistory=await i.history({planId:p.planId});assert(priorHistory.rows.some(r=>r.trigger==='trial'&&r.status==='completed')&&priorHistory.rows.some(r=>r.trigger==='manual'&&r.status==='completed'));
+ stage='set actual schedule UI';await i.openPlan(before.plan.config.title,base.project.name);await click(i.planButton('编辑'));await wait(()=>i.present('.schedule-form'),'editor');
+ assert.equal(await i.editorSource(),before.plan.config.prompt);
+ await i.formSelect('日程','interval');await text({selector:'.schedule-form label',label:'间隔（分钟）',inner:'input'},'1');
+ await screenshot('16a-real-interval-setup.png');await click(i.formButton('保存'));
+ const armed=await wait(async()=>{const v=(await i.formal(p.planId)).plan;return v.revision>before.plan.revision&&v.schedule.type==='interval'&&v.schedule.minutes===1?v:null;},'actual persisted interval');
+ assert(armed.enabled);assert(armed.nextDue>Date.now()&&armed.nextDue-Date.now()<=62000);assert.equal(armed.config.prompt,before.plan.config.prompt);
+ const targetDue=armed.nextDue;await log('actual interval armed',{id:armed.id,revision:armed.revision,nextDue:targetDue,delayMs:targetDue-Date.now(),calendar:armed.schedule});await wait(async()=>(await i.read('.schedule-plan-overview-grid'))?.includes('下次执行'),'plan overview next due');await screenshot('16b-armed-overview.png');
+ console.log('SCHEDULE ARMED '+new Date(targetDue).toISOString());
+ stage='dark narrow Markdown visual supplement';await i.clickTab('计划配置');await i.theme('dark');await i.setSize(850,760);
+ const md='[aria-label="提示词 Markdown"]';
+ const actualMd=()=>query(sel=>{const main=document.querySelector('.schedule-content'),e=document.querySelector(sel);if(!main||!e)return null;const m=main.getBoundingClientRect(),r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,mainTop:m.top,mainBottom:m.bottom,theme:document.documentElement.className,scroll:main.scrollTop,head:e.querySelector('h1')?.textContent,sub:e.querySelector('h2')?.textContent,contrast:getComputedStyle(e).color};},md);
+ for(let j=0;j<8;j++){const r=await actualMd();if(r.top>=r.mainTop+10&&r.top<r.mainBottom-130)break;await i.wheel(r.top>=r.mainBottom-130?Math.min(430,Math.max(180,r.top-r.mainBottom+220)):-Math.min(300,r.mainTop+30-r.top));await new Promise(r=>setTimeout(r,150));}
+ const visual=await actualMd();assert(visual.theme.includes('ydark')&&visual.head&&visual.sub&&visual.top<visual.mainBottom-100&&visual.bottom>visual.mainTop+100);
+ await screenshot('16c-dark-narrow-markdown-visible.png');await log('dark Markdown visible',{...visual});
+ await i.setSize(1400,900);await i.theme('light');await i.openPlan(before.plan.config.title,base.project.name);
+ stage='await actual scheduled dispatch';const known=new Set(before.history.map(r=>r.id));
+ const run=await waitCondition(async()=>{const rows=(await i.formal(p.planId)).history;return rows.find(r=>r.trigger==='scheduled'&&!known.has(r.id)&&r.status==='completed');},Math.max(1000,targetDue-Date.now()+35000),'actual scheduled run complete');
+ assert.equal(run.due,targetDue);assert.equal(run.revision,armed.revision);assert(run.taskId&&run.turnId);assert.equal(run.actualConfig.model,OPUS);assert(fixture.trace.some(t=>t.marker===marker&&t.action==='trial-final'&&t.model===OPUS),'native model request associated with actual scheduled occurrence');
+ const d=await app.invoke('schedule.run',run.id);assert.equal(d.run.id,run.id);assert.equal(d.run.trigger,'scheduled');assert(d.result&&JSON.stringify(d.result).includes('F38 合成最终报告')&&JSON.stringify(d.result).includes(marker));
+ console.log('SCHEDULE COMPLETED '+run.id);
+ stage='stop future schedule via UI';await i.openPlan(before.plan.config.title,base.project.name);await click(button('更多操作','.schedule-heading button'));
+ const pauseLabel=await wait(()=>query(()=>[...document.querySelectorAll('[role="menuitem"]')].find(e=>e.textContent.includes('暂停'))?.textContent.trim()),'pause menu');
+ await click(button(pauseLabel,'[role="menuitem"]'));const paused=await wait(async()=>{const v=(await i.formal(p.planId)).plan;return !v.enabled&&v.nextDue===null?v:null;},'future schedule paused');
+ const rowsAfter=(await i.formal(p.planId)).history.filter(r=>r.trigger==='scheduled'&&!known.has(r.id));assert.equal(rowsAfter.length,1);
+ stage='real plan/global history witness';await i.clickTab('运行记录');await i.clearFilters();
+ const planRows=await i.history({planId:p.planId});assert.deepEqual(new Set(planRows.rows.map(r=>r.trigger)),new Set(['scheduled','manual','trial']));
+ const planTable=await wait(async()=>{const v=await i.historyTable();return v.length===planRows.rows.length&&v.some(r=>r.cells[2]==='定时执行')&&v.some(r=>r.cells[2]==='立即运行')&&v.some(r=>r.cells[2]==='试运行')?v:null;},'visible three types for current package');
+ await screenshot('16d-three-real-types-plan.png');await log('same plan actual history',{id:p.planId,rows:planRows.rows.map(r=>({id:r.runId,trigger:r.trigger,status:r.status}))});
+ await i.openHistory();await i.clearFilters();await i.filterSelect('按计划筛选',p.planId);await i.filterSelect('按运行类型筛选','scheduled');
+ const global=await i.history({planId:p.planId,trigger:'scheduled'});assert.equal(global.total,1);assert.equal(global.rows[0].runId,run.id);
+ await wait(async()=>{const rows=await i.historyTable();return rows.length===1&&rows[0].cells[2]==='定时执行'&&rows[0].cells[3]==='已完成';},'global filtered scheduled occurrence');
+ await screenshot('16e-real-scheduled-global.png');await i.selectRowByIndex(0);await wait(async()=>(await i.read('.schedule-run-detail'))?.includes('F38 合成最终报告'),'actual scheduled result shown');
+ assert((await i.read('.schedule-run-association')).includes('定时执行'));assert((await i.read('.schedule-run-heading')).includes(OPUS));assert((await i.read('.schedule-run-association')).includes(before.plan.config.title));assert((await h.locate(i.runButton('查看完整任务'))).count===1);await screenshot('16f-real-scheduled-result.png');
+ assert.equal(fixture.failures.length,0);assert.equal(app.rendererErrors.length,0);result={status:'pass',initialPlanRevision:before.plan.revision,armedRevision:armed.revision,pausedRevision:paused.revision,trigger:'scheduled',targetDue,observedDue:run.due,runId:run.id,taskId:run.taskId,turnId:run.turnId,actualModel:run.actualConfig.model,actualResultConfirmed:true,globalCount:global.total,planRows:planRows.rows.map(r=>({id:r.runId,type:r.trigger})),darkMarkdown:visual,trace:fixture.trace};
+ normalExit=await i.normalQuit();await h.app.close();h=null;
+}catch(error){result={status:'fail',stage,error:String(error),stack:error?.stack};console.log('FAIL supplement '+String(error));if(h)try{await h.screenshot('failure-scheduled.png');}catch{}commandError=String(error);}
+finally{
+ if(h){const old=h;try{normalExit=await i.normalQuit();}catch(e){result.cleanupError=String(e);}try{await old.app.close();}catch{}h=null;}
+ if(fixture)await fixture.close();
+ const gone=normalExit?(()=>{try{process.kill(normalExit.pid,0);return false;}catch(e){return e?.code==='ESRCH';}})():false;
+ result.cleanup={normalExit,pidGone:gone,modelListenerClosed:noProbe(),commandError};result.candidateSha=sha;result.runDir=prior.runDir;await writeFile(out,JSON.stringify(result,null,2),{mode:0o600});console.log(JSON.stringify(result));
+ if(result.status!=='pass'||!gone||!result.cleanup.modelListenerClosed)process.exitCode=1;
+}

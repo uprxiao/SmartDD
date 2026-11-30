@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {parse} from 'postcss';
 import {EditorView} from '@codemirror/view';
 import {ScheduleSidebar,ScheduleWorkspace,scheduleView} from './workspace';
-const h=vi.hoisted(()=>({api:{list:vi.fn(),notices:vi.fn(),get:vi.fn(),run:vi.fn(),setEnabled:vi.fn(),save:vi.fn(),bindingPreview:vi.fn(),reconfirm:vi.fn(),cleanupWorkspace:vi.fn(),preview:vi.fn(async()=>[])},picker:vi.fn(),openTask:vi.fn(),panel:{diffTurn:null as string|null,open:vi.fn()}}));
+const h=vi.hoisted(()=>({api:{list:vi.fn(),notices:vi.fn(),listWorkbench:vi.fn(async()=>({drafts:[] as any[],runs:[] as any[]})),get:vi.fn(),history:vi.fn(),run:vi.fn(),runNow:vi.fn(),setEnabled:vi.fn(),save:vi.fn(),bindingPreview:vi.fn(),reconfirm:vi.fn(),cleanupWorkspace:vi.fn(),preview:vi.fn(async()=>[])},picker:vi.fn(),openTask:vi.fn(),panel:{diffTurn:null as string|null,open:vi.fn()}}));
 vi.mock('@renderer/lib/ipc',()=>({rpc:{schedule:h.api},events:{on:()=>()=>{}}}));
 vi.mock('@renderer/core/navigation',()=>({navigation:{openAgentTask:h.openTask}}));
 vi.mock('@renderer/core/agent-tasks-store',()=>({agentTasksStore:{tasks:[]}}));
@@ -20,7 +20,7 @@ const setPrompt=(text:string)=>act(()=>{const view=promptView();view.dispatch({c
 const schedule={type:'daily' as const,time:'09:00',zone:'UTC'};
 const run={id:'r',planId:'plan',revision:1,trigger:'manual',status:'completed',due:1,claimedAt:1,startedAt:1,finishedAt:2,attempts:1,snapshot:{config,schedule,grace:60},turnId:'turn',taskId:'task',inputId:'input',reason:null,summary:'最终回复'};
 const plan={id:'plan',revision:1,config,schedule,grace:60,enabled:true,archived:false,ended:false,nextDue:1234,repair:null,recent:{id:'r',status:'completed',summary:'最终回复',claimedAt:1}};
-beforeEach(async()=>{vi.clearAllMocks();h.api.list.mockResolvedValue([plan]);h.api.notices.mockResolvedValue([]);h.api.get.mockResolvedValue({plan,history:[run],workspaces:[]});h.api.run.mockResolvedValue({run,requests:[],items:[],hasMore:false,target:{taskId:'task',turnId:'turn',archived:false},result:{taskId:'task',itemId:'reply',payload:{text:'最终回复'}},changes:[{taskId:'task',turnId:'owned-turn',status:'complete',archived:false,total:1,files:['owned.txt']}]});h.api.setEnabled.mockResolvedValue({...plan,enabled:false});scheduleView.open(null);await scheduleView.refresh();});
+beforeEach(async()=>{vi.clearAllMocks();scheduleView.historySelections={};h.api.list.mockResolvedValue([plan]);h.api.notices.mockResolvedValue([]);h.api.listWorkbench.mockResolvedValue({drafts:[],runs:[]});h.api.get.mockResolvedValue({plan,history:[run],workspaces:[],verification:null});h.api.history.mockResolvedValue({rows:[{runId:'r',planId:'plan',planName:config.title,snapshotTitle:config.title,projectId:null,projectName:null,trigger:'manual',status:'completed',runTime:1,startedAt:1,finishedAt:2}],total:1,page:1,pageSize:5});h.api.run.mockResolvedValue({run,requests:[],items:[],hasMore:false,target:{taskId:'task',turnId:'turn',archived:false},result:{taskId:'task',itemId:'reply',payload:{text:'最终回复'}},changes:[{taskId:'task',turnId:'owned-turn',status:'complete',archived:false,total:1,files:['owned.txt']}]});h.api.setEnabled.mockResolvedValue({...plan,enabled:false});scheduleView.open(null);await scheduleView.refresh();});
 afterEach(()=>{cleanup();scheduleView.open(null);});
 it('A41 list shows the real provider and recent run summary, and row pause does not navigate',async()=>{render(<ScheduleWorkspace/>);expect(screen.getByText('Codex · Fixture Hub')).toBeTruthy();expect(screen.getByText('最终回复')).toBeTruthy();fireEvent.click(screen.getByRole('button',{name:'暂停 验收计划'}));await waitFor(()=>expect(h.api.setEnabled).toHaveBeenCalledWith('plan',1,false));expect(scheduleView.planId).toBeNull();});
 it('A41 exact result view opens only owned file change turn, not later task history',async()=>{render(<ScheduleWorkspace/>);fireEvent.click(screen.getByText('验收计划'));await screen.findByRole('button',{name:'查看运行记录 ›'});fireEvent.click(screen.getByRole('button',{name:'查看运行记录 ›'}));await screen.findByText('成果文件');expect(screen.getByText('owned.txt')).toBeTruthy();expect(screen.getByText('最终回复')).toBeTruthy();fireEvent.click(screen.getByRole('button',{name:'查看本轮 1 个文件改动'}));expect(h.panel.diffTurn).toBe('owned-turn');expect(h.panel.open).toHaveBeenCalledWith('diff');expect(h.openTask).toHaveBeenCalledWith('task',false,{turnId:'owned-turn'});});
@@ -146,9 +146,9 @@ it.each(['ylight','ydark'] as const)('schedule typography follows the home sideb
   expect(getComputedStyle(document.querySelector('.schedule-heading .schedule-primary')!).fontSize).toBe('14px');
   expect(getComputedStyle(document.querySelector('.scheduled-sidebar')!).getPropertyValue('--sidebar-foreground')).toBe(getComputedStyle(document.querySelector('.reference-sidebar')!).getPropertyValue('--sidebar-foreground'));
   expect(nav.getAttribute('aria-current')).toBe('page');
-  fireEvent.click(screen.getByRole('button',{name:'通知与历史 0'}));
+  fireEvent.click(screen.getByRole('button',{name:'通知与待处理 0'}));
   expect(nav.getAttribute('aria-current')).toBeNull();
-  expect(screen.getByRole('button',{name:'通知与历史 0'}).getAttribute('aria-current')).toBe('page');
+  expect(screen.getByRole('button',{name:'通知与待处理 0'}).getAttribute('aria-current')).toBe('page');
 }));
 
 it.each(['ylight','ydark'] as const)('schedule form and confirmation keep normal-weight controls, shared sizes and dialog actions in %s',theme=>withScheduleStyles(theme,async()=>{
@@ -167,7 +167,8 @@ it.each(['ylight','ydark'] as const)('schedule form and confirmation keep normal
   expect((create as HTMLButtonElement).disabled).toBe(true);
   fireEvent.click(screen.getByRole('button',{name:'取消'}));
   fireEvent.click(screen.getByText('验收计划'));
-  fireEvent.click(screen.getByRole('button',{name:'删除计划'}));
+  fireEvent.click(screen.getByRole('button',{name:'更多操作'}));
+  fireEvent.click(screen.getByRole('menuitem',{name:'删除计划'}));
   const confirm=screen.getByRole('alertdialog',{name:'删除计划'});
   expect(getComputedStyle(confirm.querySelector('h3')!).fontSize).toBe('18px');
   expect(getComputedStyle(confirm.querySelector('p')!).fontSize).toBe('14px');
@@ -213,7 +214,7 @@ it.each(['ylight','ydark'] as const)('binding repair and workspace cleanup reuse
   expect(binding.querySelector('.schedule-primary')).toBeTruthy();
   fireEvent.click(binding.querySelector('footer button')!);
   await waitFor(()=>expect(screen.queryByRole('alertdialog')).toBeNull());
-  fireEvent.click(screen.getByText('计划工作树'));fireEvent.click(screen.getByRole('button',{name:'清理工作树'}));
+  fireEvent.click(screen.getByRole('tab',{name:'计划配置'}));fireEvent.click(await screen.findByText('计划工作树'));fireEvent.click(screen.getByRole('button',{name:'清理工作树'}));
   const workspace=await screen.findByRole('alertdialog',{name:'清理工作树'});
   expect(getComputedStyle(workspace.querySelector('p')!).fontSize).toBe('14px');
   expect(workspace.querySelector('.schedule-danger')).toBeTruthy();
@@ -240,4 +241,56 @@ it('chooses only ordinary tasks as a new explicit target and retains an already 
     expect(legacy.value).toBe('dedicated-target');
     expect([...legacy.options].map(o=>o.value)).toContain('dedicated-target');
   }finally{agentTasksStore.tasks=old;}
+});
+
+it('T01/T11 plan opens on overview, shows current verification and next run without prompt; config uses expandable inert Markdown and friendly labels',async()=>{
+  const raw='# 当前任务\n\n'+('**真实文字** <script>alert(1)</script>\n\n'.repeat(20));
+  const current={...plan,config:{...config,prompt:raw},recent:plan.recent};
+  h.api.list.mockResolvedValue([current]);h.api.get.mockResolvedValue({plan:current,history:[],workspaces:[],verification:{runId:'trial-v1',revision:1,verifiedAt:1}});
+  await scheduleView.refresh();act(()=>scheduleView.open('plan'));render(<ScheduleWorkspace/>);
+  expect(screen.getByRole('tab',{name:'概览'}).getAttribute('aria-selected')).toBe('true');
+  await screen.findByText('已验证无人值守');expect(screen.getByText('最近运行记录')).toBeTruthy();
+  expect(screen.queryByRole('region',{name:'提示词 Markdown'})).toBeNull();
+  expect(screen.getByText(/每天 09:00 · 未关联项目 · 下次执行/)).toBeTruthy();
+  fireEvent.click(screen.getByRole('tab',{name:'计划配置'}));
+  const md=screen.getByRole('region',{name:'提示词 Markdown'});
+  expect(within(md).getByRole('heading',{name:'当前任务'})).toBeTruthy();expect(md.querySelector('script')).toBeNull();expect(md.querySelector('strong')?.textContent).toBe('真实文字');
+  expect(screen.getByText('请求批准')).toBeTruthy();expect(screen.getByText('使用现有目录')).toBeTruthy();expect(screen.getByText('中等')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button',{name:'展开提示词'}));expect(md.className).toContain('expanded');fireEvent.click(screen.getByRole('button',{name:'收起提示词'}));expect(md.className).not.toContain('expanded');
+  expect(screen.queryByRole('button',{name:'删除计划'})).toBeNull();
+  fireEvent.click(screen.getByRole('button',{name:'更多操作'}));expect(screen.getByRole('menuitem',{name:'删除计划'})).toBeTruthy();fireEvent.keyDown(document,{key:'Escape'});expect(screen.queryByRole('menu')).toBeNull();
+  fireEvent.click(screen.getByRole('button',{name:'试运行'}));expect(screen.getByLabelText('试运行设置')).toBeTruthy();expect(h.api.runNow).not.toHaveBeenCalled();
+});
+
+it('T03/T06/T07 global history sends exact filters and 50-row paging, then restores the previous filters and scroll after formal detail',async()=>{
+  const rows=Array.from({length:55},(_,i)=>({runId:'r-'+i,planId:'plan',planName:'同名任务',snapshotTitle:'同名任务',projectId:null,projectName:null,trigger:'manual',status:'completed',runTime:700000-i*1000,startedAt:700000-i*1000,finishedAt:701000-i*1000}));
+  const other={...plan,id:'other',config:{...config,title:'同名任务'}},thisPlan={...plan,config:{...config,title:'同名任务'}};
+  h.api.list.mockResolvedValue([thisPlan,other]);
+  h.api.history.mockImplementation(async(input:any)=>{const page=input.page??1,pageSize=input.pageSize??50;return {rows:rows.slice((page-1)*pageSize,page*pageSize),total:rows.length,page,pageSize};});
+  h.api.run.mockImplementation(async(id:string)=>({run:{...run,id,snapshot:{...run.snapshot,config:{...config,title:'同名任务'}}},requests:[],items:[],hasMore:false,target:null,result:null,changes:[]}));
+  await scheduleView.refresh();act(()=>scheduleView.openHistory());render(<ScheduleWorkspace/>);
+  await screen.findByText('共 55 条 · 每页 50 条 · 最近执行优先');
+  fireEvent.change(screen.getByLabelText('搜索运行记录'),{target:{value:'同名'}});fireEvent.change(screen.getByLabelText('按计划筛选'),{target:{value:'plan'}});
+  fireEvent.change(screen.getByLabelText('按项目筛选'),{target:{value:'none'}});fireEvent.change(screen.getByLabelText('按运行类型筛选'),{target:{value:'manual'}});fireEvent.change(screen.getByLabelText('按状态筛选'),{target:{value:'completed'}});
+  await waitFor(()=>expect(h.api.history).toHaveBeenLastCalledWith(expect.objectContaining({planId:'plan',projectId:null,trigger:'manual',status:'completed',query:'同名',page:1,pageSize:50})));
+  fireEvent.click(await screen.findByRole('button',{name:'下一页'}));await screen.findByText('第 2 / 2 页');
+  expect(screen.getAllByRole('row')).toHaveLength(6);
+  const main=document.querySelector<HTMLElement>('.schedule-content')!;main.scrollTop=321;
+  fireEvent.click(screen.getAllByRole('button',{name:/查看运行记录：/})[1]);await screen.findByRole('heading',{name:'同名任务'});
+  expect(h.api.run).toHaveBeenLastCalledWith('r-51');expect(screen.getByText(/运行类型：立即运行/)).toBeTruthy();
+  fireEvent.click(screen.getByRole('button',{name:'返回运行记录'}));await screen.findByText('第 2 / 2 页');
+  expect((screen.getByLabelText('搜索运行记录') as HTMLInputElement).value).toBe('同名');expect((screen.getByLabelText('按计划筛选') as HTMLSelectElement).value).toBe('plan');expect((screen.getByLabelText('按状态筛选') as HTMLSelectElement).value).toBe('completed');
+  expect(main.scrollTop).toBe(321);
+  act(()=>scheduleView.open('other'));fireEvent.click(screen.getByRole('tab',{name:'运行记录'}));await waitFor(()=>expect(h.api.history).toHaveBeenLastCalledWith(expect.objectContaining({planId:'other',page:1})));
+  expect(screen.queryByLabelText('按计划筛选')).toBeNull();
+});
+
+it('T05 old drafts are read-only and associated by ID; published historical and AI records are displayed separately',async()=>{
+  const older={id:'old',revision:2,basePlanId:'plan',baseRevision:0,publishedPlanId:null,adoptedTrialId:null,config:{...config,title:'不可覆盖旧稿',prompt:'# 旧提示词'},schedule,grace:60,enabled:true,createdAt:1,updatedAt:1};
+  const pending={...older,id:'current',baseRevision:1,config:{...older.config,title:'当前待处理'}},published={...older,id:'published',publishedPlanId:'plan',config:{...older.config,title:'已发布旧稿'}};
+  const other={...older,id:'else',basePlanId:'other',config:{...older.config,title:'其他计划稿'}},opt={runId:'opt',draftId:'old',kind:'optimization',createdAt:5,draftRevision:2,snapshot:{config:{...config,title:'优化建议历史'}},run:{status:'completed'}};
+  h.api.listWorkbench.mockResolvedValue({drafts:[older,pending,published,other],runs:[opt]});await scheduleView.refresh();act(()=>scheduleView.open('plan'));render(<ScheduleWorkspace/>);fireEvent.click(screen.getByRole('tab',{name:'草稿与优化'}));
+  expect(screen.getByText(/基于旧版本的草稿/)).toBeTruthy();expect(screen.getByText('优化建议历史')).toBeTruthy();expect(screen.getByText('已发布旧稿')).toBeTruthy();expect(screen.queryByText('其他计划稿')).toBeNull();
+  const oldRow=screen.getByText('不可覆盖旧稿').closest('.schedule-wb-history-row')!;expect(within(oldRow as HTMLElement).queryByRole('button',{name:/继续编辑/})).toBeNull();
+  fireEvent.click(within(oldRow as HTMLElement).getByRole('button',{name:'查看草稿'}));expect(screen.getByRole('heading',{name:'旧提示词'})).toBeTruthy();expect(screen.getByRole('button',{name:'复制提示词'})).toBeTruthy();expect(screen.getByRole('button',{name:'复制配置'})).toBeTruthy();expect(screen.queryByRole('button',{name:'继续编辑'})).toBeNull();
 });
