@@ -222,6 +222,47 @@ it('updates compaction and retry in place while keeping the same process record'
   expect(screen.queryByText(/正在重试/)).toBeNull();
 });
 
+it('explains how long the model returned nothing before a retry, and keeps it after recovery', async () => {
+  const turnId = 'silent-turn';
+  const turns = [{ turn_id: turnId, status: 'started', accepted_at: '2026-12-01T08:25:55Z', started_at: '2026-12-01T08:25:55Z', ended_at: null }];
+  const busy = { status: 'working', run: { runId: 'active', busy: true }, turns };
+  const retry = { ...item('error', { code: 'unknown', retry: { status: 'running', attempt: 1, maxAttempts: 10, retryDelayMs: 600, waitedMs: 360_000 } }),
+    turnId, itemId: 'retry', ordinal: 2, terminal: null };
+  let state = snapshot({ ...busy, items: [retry] });
+  let publish!: (event: { taskId: string; seq: number }) => void;
+  mocks.on.mockImplementation((event, cb) => { if (event.name === 'agentTasks:event') publish = cb; return () => {}; });
+  mocks.snapshot.mockImplementation(async () => state);
+  render(<AgentTaskView taskId="task" />);
+  const line = await screen.findByText(/6 分钟未收到模型数据/);
+  expect(line.textContent).toMatch(/正在重试/);
+  state = snapshot({ ...busy, seq: 2, items: [{ ...retry, revision: 2, terminal: 'completed',
+    payload: { ...retry.payload, retry: { ...retry.payload.retry, status: 'completed' } } }] });
+  await act(async () => publish({ taskId: 'task', seq: 2 }));
+  expect(await screen.findByText(/模型请求已恢复/)).toBe(line);
+  expect(line.textContent).toMatch(/此前 6 分钟未收到模型数据/);
+});
+
+it('marks a native first-byte timeout and the HTTP status of a retry', async () => {
+  const turnId = 'no-response-turn';
+  mocks.snapshot.mockResolvedValue(snapshot({ status: 'working', run: { runId: 'active', busy: true },
+    turns: [{ turn_id: turnId, status: 'started', accepted_at: '2026-12-01T00:00:00Z', started_at: '2026-12-01T00:00:00Z', ended_at: null }],
+    items: [{ ...item('error', { retry: { status: 'running', attempt: 1, maxAttempts: 1, waitedMs: 90_500, noResponse: true, httpStatus: 529 } }),
+      turnId, itemId: 'retry', ordinal: 2, terminal: null }] }));
+  render(<AgentTaskView taskId="task" />);
+  const line = await screen.findByText(/模型 1 分 30 秒未返回响应/);
+  expect(line.textContent).toMatch(/HTTP 529/);
+});
+
+it('does not mention a short wait before a retry', async () => {
+  const turnId = 'short-turn';
+  mocks.snapshot.mockResolvedValue(snapshot({ status: 'working', run: { runId: 'active', busy: true },
+    turns: [{ turn_id: turnId, status: 'started', accepted_at: '2026-12-01T00:00:00Z', started_at: '2026-12-01T00:00:00Z', ended_at: null }],
+    items: [{ ...item('error', { retry: { status: 'running', attempt: 2, maxAttempts: 10, waitedMs: 4_000 } }), turnId, itemId: 'retry', ordinal: 2, terminal: null }] }));
+  render(<AgentTaskView taskId="task" />);
+  const line = await screen.findByText(/模型请求异常，正在重试/);
+  expect(line.textContent).not.toMatch(/未收到|未返回/);
+});
+
 it('keeps legacy compaction history and closes activity from a lost process on reopen', async () => {
   const turnId = 'lost-turn';
   mocks.snapshot.mockResolvedValue(snapshot({ items: [

@@ -64,7 +64,7 @@ class RecordingDriver implements DriverInstance {
   }
 }
 
-function fixture(kind: 'codex' | 'claude' | 'antigravity', version: string, mcp = false, withProjection = false) {
+function fixture(kind: 'codex' | 'claude' | 'antigravity', version: string, mcp = false, withProjection = false, shellPath = '/usr/bin:/bin') {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'willyou-project-launch-')));
   const home = join(root, 'home');
   mkdirSync(home);
@@ -118,7 +118,7 @@ function fixture(kind: 'codex' | 'claude' | 'antigravity', version: string, mcp 
   });
   vi.mocked(probeAndRecord).mockResolvedValue({
     ...evaluateCapabilities(driverId, version, name => name !== 'mcp' || mcp),
-    binaryPath: tool.executable, realpath: tool.executable, shellPath: '/usr/bin:/bin',
+    binaryPath: tool.executable, realpath: tool.executable, shellPath,
   });
   const deps = {
     sqlite, capabilities, userData: root,
@@ -154,6 +154,21 @@ function fixture(kind: 'codex' | 'claude' | 'antigravity', version: string, mcp 
     async close() { await workspace.closeAll(); capabilities.dispose(); sqlite.close(); rmSync(root, { recursive: true, force: true }); },
   };
 }
+
+// A Finder/Dock launch only has the system PATH; a Node-based CLI (e.g. the Codex npm shim, `#!/usr/bin/env node`)
+// must still receive the login-shell PATH even when the run also prepares project resources or managed Skills.
+it.each([['codex', '0.171.0', false], ['codex', '0.171.0', true], ['claude', '2.1.332', true]] as const)(
+  'starts %s %s (mcp=%s) with the login-shell PATH even when project resources are prepared', async (kind, version, mcp) => {
+  const login = '/fixture/login-shell/bin:/usr/bin:/bin';
+  const f = fixture(kind, version, mcp, false, login);
+  try {
+    mkdirSync(join(f.home, '.agents/skills/managed-fixture'), { recursive: true });
+    writeFileSync(join(f.home, '.agents/skills/managed-fixture/SKILL.md'), '---\nname: managed-fixture\ndescription: fixture\n---\n');
+    expect((await f.submit())?.status).toBe('completed');
+    const env = f.instances.at(-1)?.openOptions?.env ?? {};
+    expect(env.PATH?.split(':')).toEqual(expect.arrayContaining(login.split(':')));
+  } finally { await f.close(); }
+});
 
 it('lists enabled Codex skills from the configured user and project directories before starting a run', async () => {
   const f = fixture('codex', '0.171.0');

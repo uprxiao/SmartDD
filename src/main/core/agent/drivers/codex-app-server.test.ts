@@ -23,6 +23,19 @@ function setup(extra?: (msg: any, s: FakeAppServer) => boolean) {
 }
 
 describe('Codex app-server 驱动', () => {
+  it('turns a write to a Codex process that already exited into a driver failure instead of an uncaught EPIPE', async () => {
+    const child = new FakeChild();
+    const inst = new CodexAppServerInstance(() => child.asChild());
+    const events: DriverEvent[] = []; inst.on(e => events.push(e));
+    const opening = inst.open({ executable: exe, cwd: '/w', env: {}, tier: 'ask' });
+    child.stderr.write('env: node: No such file or directory\n');
+    const epipe = Object.assign(new Error('write EPIPE'), { code: 'EPIPE' });
+    expect(() => child.stdin.emit('error', epipe)).not.toThrow();
+    child.exit(127);
+    await expect(opening).rejects.toThrow(/Codex 已退出（127）.*env: node: No such file or directory|EPIPE/);
+    expect(events).toContainEqual({ type: 'exit', code: 127, signal: null });
+  });
+
   it('updates only the active reviewer and defers sandbox changes', async () => {
     const { inst, server } = setup((message, peer) => {
       if (message.method !== 'turn/settings/update') return false;

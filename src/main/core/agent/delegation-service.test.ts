@@ -86,6 +86,17 @@ it('A20 refuses a stale listed target but keeps a prior request receipt across c
   expect(f.co.view(f.taskId).childrenTotal).toBe(1);
 });
 
+it('A20 tells the parent that a child cannot see its conversation and must check handed-over findings', async () => {
+  const f = fixture();
+  await f.send('start');
+  const run = f.runs.runForTask(f.taskId)!;
+  const tools = f.co.list({ run: { runId: run.runId, taskId: f.taskId } } as RunContext);
+  const delegate = tools.find(tool => tool.name === 'wy_delegate')!;
+  expect(delegate.description).toContain('子任务看不到你的对话');
+  expect(delegate.description).toContain('对照源码核对');
+  expect((delegate.inputSchema.properties as Record<string, { description?: string }>).instructions.description).toContain('自包含');
+});
+
 it('A59 persists one delegated creation record with the selected target and later native binding', async () => {
   const f = fixture(), parent = await f.send('start');
   const request = { requestKey: 'a59-thread-created', profileId: 'child', profileRevision: 'r1', model: 'test', title: 'child', instructions: 'review fixture' };
@@ -465,6 +476,35 @@ it('A33: only host-verified read roles run beside a writer; promotion closes rea
   expect(f.instances).toHaveLength(2); expect(f.runs.busy(f.runs.runForTask(f.taskId)!.runId)).toBe(true);
   p.finish(); await until(() => f.instances.length >= 3, 5000);
   expect(f.instances[2].options.readOnly).toBe(false); expect(f.co.queue.forTask(c.childTaskId)?.kind).toBe('write');
+});
+it('A33: a read request the host cannot prove read-only is queued as a writer without telling the child it may edit', async () => {
+  const f = fixture(), p = await f.send('parent writer');
+  const c = await f.co.delegate(f.runs.runForTask(f.taskId)!.runId, { requestKey: 'read-unverified-1', profileId: 'child', profileRevision: 'r1', title: 'reader', instructions: 'only inspect, do not modify', access: 'read' });
+  expect(c.message).toContain('按写入型排队');
+  expect(f.co.queue.forTask(c.childTaskId)?.kind).toBe('write');
+  p.finish(); await until(() => f.instances.length === 2, 5000);
+  const text = f.instances[1].turns[0].text;
+  expect(f.instances[1].options.readOnly).toBe(false);
+  expect(text).toContain('主任务按只读委派');
+  expect(text).toContain('不要修改文件');
+  expect(text).not.toContain('可以直接修改');
+  expect(text).not.toContain('wy_request_write');
+  // 打回修改是主任务的新指令：不再沿用初次委派的只读意图。
+  f.instances[1].finish('inspected'); await until(() => f.instances.length === 3, 5000);
+  const parentRun = f.runs.runForTask(f.taskId)!;
+  const reworkReceipt = await f.co.send(parentRun.runId, c.childTaskId, 'rework-read-0001', 'now fix the issue');
+  expect(reworkReceipt.message).not.toContain('按写入型排队');
+  f.instances[2].finish(); await until(() => f.instances.length === 4, 5000);
+  const rework = f.instances[3].turns[0].text;
+  expect(rework).toContain('now fix the issue');
+  expect(rework).toContain('你是写入子任务，可以直接修改授权目录内的文件');
+  expect(rework).not.toContain('主任务按只读委派');
+});
+it('A33: a plain write delegation keeps the writer wording', async () => {
+  const f = fixture(), p = await f.send('parent'), c = await f.delegate();
+  expect(c.message).not.toContain('按写入型排队');
+  p.finish(); await until(() => f.instances.length === 2, 5000);
+  expect(f.instances[1].turns[0].text).toContain('你是写入子任务，可以直接修改授权目录内的文件');
 });
 it('A28: terminal child rework is atomic, reuses its native binding, and explicitly clears an earlier stop', async () => {
   const f = fixture(), p = await f.send('start'), c = await f.delegate(); p.finish(); await until(() => f.instances.length === 2, 5000);

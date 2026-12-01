@@ -135,6 +135,8 @@ export class CodexAppServerInstance implements DriverInstance {
       invalid: line => this.emitter.emit({ type: 'diagnostic', message: `无法解析的输出：${line.slice(0, 500)}` }),
     });
     this.catalog = new CodexCatalogReader(this.rpc, child.stderr);
+    // A write after the process exited (e.g. it failed to start) raises EPIPE on stdin; fail the session, not the main process.
+    child.stdin?.on('error', error => this.rpc?.close(new DriverError('EXITED', `Codex 输入通道已关闭（${(error as NodeJS.ErrnoException).code ?? error.message}）${this.stderrTail ? `：${this.stderrTail.trim()}` : ''}`)));
     const abort = () => this.rpc?.close(new DriverError('STATE', '会话预恢复已取消'));
     o.startupSignal?.addEventListener('abort', abort, { once: true });
     if (o.startupSignal?.aborted) abort();

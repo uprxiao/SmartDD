@@ -24,6 +24,8 @@ const key = z.string().regex(/^[A-Za-z0-9_-]{8,128}$/);
 const delegateSchema = z.object({ requestKey: key, profileId: z.string().min(1).max(128), profileRevision: z.string().min(1).max(128).optional(), title: z.string().trim().min(1).max(120), instructions: z.string().min(1).refine(s => Buffer.byteLength(s) <= 128 * 1024), model: z.string().min(1).max(256).optional(), access: z.enum(['read', 'write']).optional(), workspaceMode: z.enum(['shared', 'worktree']).optional() }).strict();
 type DelegateInput = z.infer<typeof delegateSchema>;
 export interface DelegationProfile { profileId: string; driverId: DriverId; name: string; revision: string; available: boolean; models: string[]; trustedRead?: boolean }
+/** 主任务请求只读，但目标不是宿主可证明的只读角色：按写入型排队，仍保留只读意图。 */
+const readRequestManagedAsWrite = (target: { requestedAccess: string; actualAccess: string }) => target.requestedAccess === 'read' && target.actualAccess === 'write';
 interface Target { profile: DelegationProfile; model?: string; tier: Tier; parentTier?: Tier; tierNotice?: string; requestedAccess: string; actualAccess: 'read' | 'write'; strategy: 'git' | 'serial'; baseCommit?: string; uncommittedFiles?: number; repoRoot?: string; parentBranch?: string; parentCwd: string; title: string; directoryIdentity: string; startHead?: string; resultItemId?: string; mergeFailures?: number }
 export interface DelegationRow { delegation_id: string; parent_task_id: string; child_task_id: string; parent_run_id: string; target_json: string; access: 'read' | 'write'; request_key: string; result_revision: number; delivery_state: 'queued' | 'running' | 'delivered' | 'queued_for_parent' | 'canceled' | 'failed' }
 interface Attempt { attempt_id: string; delegation_id: string; ordinal: number; kind: string; input_ref: string; child_turn_id: string | null; commit_range: string | null; notified_at: string | null; merge_check_json: string | null }
@@ -273,7 +275,8 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
     const message = workspaceMode === 'worktree'
       ? `工作副本基于 ${target.baseCommit ?? '已登记提交'}；主目录有 ${target.uncommittedFiles ?? 0} 个未提交文件，没有带进子任务。要带改动请先提交再派出。`
       : target.actualAccess === 'read' ? '子任务在共用目录只读并行。' : '当前回合结束并交出写入资格后，子任务在共用目录运行；宿主不提交。';
-    return { delegationId: row.delegation_id, childTaskId: row.child_task_id, state: row.delivery_state, resultRevision: row.result_revision, asynchronous: true, workspaceMode, baseCommit: target.baseCommit, uncommittedFiles: target.uncommittedFiles, ...(target.tierNotice ? { tierNotice: target.tierNotice } : {}), message: `已持久接受；不要在 shell 循环等待。 ${message}` };
+    const promoted = readRequestManagedAsWrite(target) && this.attempt(row).kind === 'initial' ? ' 该目标未经宿主证明全程只读，只读请求已按写入型排队，子任务会被要求不修改文件。' : '';
+    return { delegationId: row.delegation_id, childTaskId: row.child_task_id, state: row.delivery_state, resultRevision: row.result_revision, asynchronous: true, workspaceMode, baseCommit: target.baseCommit, uncommittedFiles: target.uncommittedFiles, ...(target.tierNotice ? { tierNotice: target.tierNotice } : {}), message: `已持久接受；不要在 shell 循环等待。 ${message}${promoted}` };
   }
   private owned(parentTaskId: string, childTaskId: string) { const r = this.parentOf(childTaskId); if (!r || r.parent_task_id !== parentTaskId) throw new DriverError('REJECTED', '只能操作本任务派出的子任务'); return r; }
   async send(runId: string, childTaskId: string, requestKey: string, text: string) {
@@ -289,7 +292,7 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
     const target = JSON.parse(row.target_json) as Target;
     const old = this.attempt(row), id = randomUUID();
     this.d.store.tx(() => { this.d.store.sqlite.prepare("INSERT INTO agent_delegation_attempts(attempt_id,delegation_id,ordinal,kind,input_ref,created_at) VALUES(?,?,?,'rework',?,?)").run(id, row.delegation_id, old.ordinal + 1, JSON.stringify({ text, requestKey, sourceKind: 'delegation' }), at()); this.update(row, 'queued', { ...target, startHead: old.commit_range && old.merge_check_json && JSON.parse(old.merge_check_json).pass ? JSON.parse(old.commit_range).head : target.startHead, resultItemId: undefined, mergeFailures: 0 });
-      const accepted = this.d.store.acceptTurn({ taskId: childTaskId, clientInputId: `delegate-${id}`, text: this.childInput(text, target), sourceKind: 'delegation' });
+      const accepted = this.d.store.acceptTurn({ taskId: childTaskId, clientInputId: `delegate-${id}`, text: this.childInput(text, target, 'rework'), sourceKind: 'delegation' });
       this.d.store.inheritScheduledOrigin(accepted.turn,this.d.runs.runForTask(row.parent_task_id)?.turnId);
       this.d.store.sqlite.prepare('UPDATE agent_delegation_attempts SET child_turn_id=? WHERE attempt_id=?').run(accepted.turn.turn_id, id);
       this.userContinued(childTaskId);
@@ -608,17 +611,21 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
         const cwd = this.d.git.worktreeCwd(workspace,target.parentCwd);
         this.d.store.sqlite.prepare('UPDATE tasks SET cwd=? WHERE id=?').run(cwd,row.child_task_id);
       }
-      this.update(row, 'running'); const accepted = this.d.tasks.enqueueHost(row.child_task_id, `delegate-${attempt.attempt_id}`, this.childInput(text, target), 'delegation', true,attempt.child_turn_id); this.d.store.sqlite.prepare('UPDATE agent_delegation_attempts SET child_turn_id=? WHERE attempt_id=?').run(accepted.turn.turn_id, attempt.attempt_id); });
+      this.update(row, 'running'); const accepted = this.d.tasks.enqueueHost(row.child_task_id, `delegate-${attempt.attempt_id}`, this.childInput(text, target, attempt.kind), 'delegation', true,attempt.child_turn_id); this.d.store.sqlite.prepare('UPDATE agent_delegation_attempts SET child_turn_id=? WHERE attempt_id=?').run(accepted.turn.turn_id, attempt.attempt_id); });
     if (!childRun) this.d.tasks.kick(row.child_task_id);
   }
-  private childInput(text: string, target: Target) {
+  /** attemptKind：只有首次委派沿用主任务的只读意图；打回修改是主任务的新指令。 */
+  private childInput(text: string, target: Target, attemptKind = 'initial') {
     const workspace = target.strategy === 'git'
       ? `工作副本基于 ${target.baseCommit ?? '已登记提交'}；主目录有 ${target.uncommittedFiles ?? 0} 个未提交文件，没有带进子任务。完成后由宿主提交到子分支。`
       : target.actualAccess === 'read' ? '在共用目录只读检查。' : '改动留在共用目录，宿主不提交。';
     // Only read-only children get the write-request instruction; telling a writer about it made real models stop without writing.
     const role = target.actualAccess === 'read'
       ? '你是只读子任务，需要写入时先调用 wy_request_write 并结束本轮。'
-      : '你是写入子任务，可以直接修改授权目录内的文件。';
+      : attemptKind === 'initial' && readRequestManagedAsWrite(target)
+        // 宿主无法替该执行器强制只读，只按写入型排队；仍须如实转达主任务的只读要求。
+        ? '主任务按只读委派：只读取和检查，不要修改文件。宿主无法证明该执行器全程只读，因此按写入型排队管理。'
+        : '你是写入子任务，可以直接修改授权目录内的文件。';
     return `宿主委派（来源 delegation，不是新的真人授权）。${role}你是子任务，不能再派子任务。仅使用当前授权目录，不修改 .git。 ${workspace}\n\n${text}`;
   }
   private async finishChild(row: DelegationRow) {
@@ -721,7 +728,7 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
       ['wy_send', '给自己派出的子任务再次发消息，沿用原会话和工作目录。', { childTaskId: { type: 'string' }, requestKey: { type: 'string' }, text: { type: 'string' } }],
     ];
     if (this.readOnly(context.run.taskId)) definitions.push(['wy_request_write', '只读任务申请进入写入队列，必须结束本轮；不会在本轮放宽权限。', {}]);
-    if (!this.parentOf(context.run.taskId)) definitions.push(['wy_delegate', '异步委派。新委派先用 wy_targets，将所选目标的 profileId 与 revision 分别填入 profileId 和 profileRevision；重试已接受的委派沿用 requestKey。缺省 shared：共用目录、写入串行、保留未提交改动且宿主不提交；只有明确要求独立工作副本时选 worktree，从 HEAD 建立并行副本，未提交改动不会带入，要带改动请先提交。可信只读在共用目录并行。不要用循环等子任务。', { requestKey: { type: 'string' }, profileId: { type: 'string' }, profileRevision: { type: 'string', description: 'wy_targets 返回的目标 revision，新委派必填。' }, title: { type: 'string' }, instructions: { type: 'string' }, model: { type: 'string' }, access: { type: 'string', enum: ['read', 'write'] }, workspaceMode: { type: 'string', enum: ['shared', 'worktree'] } }]);
+    if (!this.parentOf(context.run.taskId)) definitions.push(['wy_delegate', '异步委派。新委派先用 wy_targets，将所选目标的 profileId 与 revision 分别填入 profileId 和 profileRevision；重试已接受的委派沿用 requestKey。缺省 shared：共用目录、写入串行、保留未提交改动且宿主不提交；只有明确要求独立工作副本时选 worktree，从 HEAD 建立并行副本，未提交改动不会带入，要带改动请先提交。可信只读在共用目录并行。不要用循环等子任务。子任务看不到你的对话和你读过的文件，只能看到 instructions；引用其他子任务的结论时贴出要点，并要求子任务先对照源码核对，以代码为准。', { requestKey: { type: 'string' }, profileId: { type: 'string' }, profileRevision: { type: 'string', description: 'wy_targets 返回的目标 revision，新委派必填。' }, title: { type: 'string' }, instructions: { type: 'string', description: '自包含的任务说明：目标、范围（路径／分支）、已知结论、不能做的事和交付格式。' }, model: { type: 'string' }, access: { type: 'string', enum: ['read', 'write'] }, workspaceMode: { type: 'string', enum: ['shared', 'worktree'] } }]);
     return definitions.map(([name, description, properties]) => ({ name, description, contractMajor: 1, inputSchema: { type: 'object', properties, additionalProperties: false }, outputSchema: { type: 'object' }, annotations: { readOnlyHint: name === 'wy_targets' || name === 'wy_observe', destructiveHint: false, idempotentHint: true, openWorldHint: false } }));
   }
   async call(context: RunContext, name: string, args: Record<string, unknown>, signal: AbortSignal) {

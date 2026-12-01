@@ -21,6 +21,9 @@ type CodexQuotaWindow = { usedPercent?: unknown; resetsAt?: unknown };
 function positiveInteger(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0 ? value : undefined;
 }
+function nonNegativeInteger(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : undefined;
+}
 
 function claudeToolType(name: string): ItemType {
   if (name === 'Bash') return 'command_execution';
@@ -47,6 +50,9 @@ const CLAUDE_PROGRESS_MODELS = new Set([
   'claude-mythos-5-1', 'claude-mythos-5-2',
 ]);
 const CLAUDE_THINKING_UPDATE_MS = 100;
+// 本地心跳、钩子与状态帧不是模型返回的数据，不重置重试前的等待计时。
+const CLAUDE_NON_MODEL_FRAMES = new Set(['tool_progress', 'system/api_retry', 'system/status',
+  'system/hook_started', 'system/hook_progress', 'system/hook_response']);
 
 interface ClaudeThinkingBlock {
   key: string;
@@ -94,13 +100,17 @@ export class TimelineProjector {
   private claudeCompactionId?: string;
   private readonly claudeActivityFrames = new Set<string>();
 
+  /** 本回合最后一次收到模型数据的时刻，用于说明重试前已等待多久。 */
+  private modelDataAt?: number;
+
   private readonly acpTools = new Map<string, Record<string, unknown>>();
-  constructor(private readonly driverId: DriverId) {}
+  constructor(private readonly driverId: DriverId, private readonly now: () => number = Date.now) {}
 
   project(e: DriverEvent): ItemUpsert[] {
     if (e.type === 'turn.started' && this.activityTurnId !== e.nativeTurnId) {
       this.resetActivity();
       this.activityTurnId = e.nativeTurnId;
+      this.modelDataAt = this.now();
     }
     if (e.type === 'activity') return this.projectActivity(e.nativeTurnId, e.activity);
     const items = this.driverId === 'claude-sdk' ? this.claude(e)
@@ -117,6 +127,7 @@ export class TimelineProjector {
     this.compactions.clear();
     this.retry = undefined;
     this.claudeCompactionId = undefined;
+    this.modelDataAt = undefined;
   }
 
   private projectActivity(turnId: string | undefined, update: AgentActivityUpdate): ItemUpsert[] {
@@ -132,7 +143,10 @@ export class TimelineProjector {
     }
     if (status !== 'running' && !this.retry) return [];
     const retry: AgentRetryProgress = status === 'running'
-      ? { status, attempt: update.attempt, maxAttempts: update.maxAttempts, retryDelayMs: update.retryDelayMs }
+      ? { status, attempt: update.attempt, maxAttempts: update.maxAttempts, retryDelayMs: update.retryDelayMs,
+        ...(update.waitedMs === undefined ? {} : { waitedMs: update.waitedMs }),
+        ...(update.noResponse ? { noResponse: true } : {}),
+        ...(update.httpStatus === undefined ? {} : { httpStatus: update.httpStatus }) }
       : { ...this.retry, status };
     this.retry = status === 'running' ? retry : undefined;
     return [{ key: `retry:${turnId}`, type: 'error', terminal,
@@ -183,7 +197,8 @@ export class TimelineProjector {
 
   private claudeSystemActivity(p: { subtype?: string; status?: string | null; uuid?: string;
     compact_result?: 'success' | 'failed'; compact_error?: string; attempt?: number; max_retries?: number;
-    retry_delay_ms?: number; error?: string }, turnId: string, turnInterrupted?: true): ItemUpsert[] {
+    retry_delay_ms?: number; error?: string; error_status?: number | null; no_response?: { waited_ms?: number } },
+    turnId: string, turnInterrupted?: true): ItemUpsert[] {
     if (p.subtype === 'status' && p.status !== 'compacting' && !p.compact_result) return [];
     if (p.uuid) {
       if (this.claudeActivityFrames.has(p.uuid)) return [];
@@ -192,9 +207,13 @@ export class TimelineProjector {
         this.claudeActivityFrames.delete(this.claudeActivityFrames.values().next().value!);
     }
     if (p.subtype === 'api_retry') {
+      const nativeWait = nonNegativeInteger(p.no_response?.waited_ms);
+      const silent = this.modelDataAt === undefined ? undefined : Math.max(0, Math.round(this.now() - this.modelDataAt));
+      const httpStatus = positiveInteger(p.error_status);
       return this.projectActivity(turnId, { kind: 'retry', status: 'running',
         attempt: positiveInteger(p.attempt), maxAttempts: positiveInteger(p.max_retries),
-        retryDelayMs: typeof p.retry_delay_ms === 'number' && Number.isSafeInteger(p.retry_delay_ms) && p.retry_delay_ms >= 0 ? p.retry_delay_ms : undefined,
+        retryDelayMs: nonNegativeInteger(p.retry_delay_ms),
+        waitedMs: nativeWait ?? silent, noResponse: !!p.no_response, httpStatus,
         code: typeof p.error === 'string' ? p.error : undefined });
     }
     if (p.subtype === 'compact_boundary') {
@@ -308,6 +327,7 @@ export class TimelineProjector {
   }
 
   private claude(e: DriverEvent): ItemUpsert[] {
+    if (e.type === 'native' && this.modelDataAt !== undefined && !CLAUDE_NON_MODEL_FRAMES.has(e.name)) this.modelDataAt = this.now();
     if (e.type === 'native' && e.name === 'tool_progress') return this.claudeHeartbeat(e.payload);
     if (e.type === 'node.state') return this.claudeTask(e);
     if (e.type === 'native' && e.name === 'stream_event') {

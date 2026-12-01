@@ -137,6 +137,42 @@ describe('回合活动的原生事件回放', () => {
       terminal: 'failed', payload: { retry: { status: 'interrupted' } } }]);
   });
 
+  it('Claude 重试保留等待时长与 HTTP 状态，恢复后仍可看到此前无响应多久', () => {
+    let now = 1_000_000;
+    const projector = new TimelineProjector('claude-sdk', () => now);
+    const retry = (payload: Record<string, unknown>) => projector.project({ type: 'native', name: 'system/api_retry',
+      payload: { type: 'system', subtype: 'api_retry', max_retries: 10, retry_delay_ms: 600, error: 'unknown', ...payload } });
+    projector.project({ type: 'turn.started', ...turn });
+    // 心跳与钩子不是模型数据，不重置等待计时。
+    now += 60_000;
+    projector.project({ type: 'native', name: 'tool_progress', payload: { type: 'tool_progress', tool_use_id: 'x', elapsed_time_seconds: 1 } });
+    projector.project({ type: 'native', name: 'system/hook_started', payload: { type: 'system', subtype: 'hook_started', hook_id: 'h' } });
+    now += 300_000;
+    const [first] = retry({ uuid: 'r1', attempt: 1, error_status: null });
+    expect(first).toMatchObject({ terminal: null,
+      payload: { code: 'unknown', retry: { status: 'running', attempt: 1, maxAttempts: 10, waitedMs: 360_000 } } });
+    expect(first.payload.retry).not.toHaveProperty('httpStatus');
+    expect(first.payload.retry).not.toHaveProperty('noResponse');
+    projector.project({ type: 'native', name: 'assistant', payload: { type: 'assistant', parent_tool_use_id: null,
+      message: { model: 'claude-sonnet-5-5', content: [{ type: 'text', text: '继续' }] } } });
+    // 模型数据到达后重新计时；原生首字节超时以原生等待时长为准，并保留 HTTP 状态。
+    now += 5_000;
+    const [second] = retry({ uuid: 'r2', attempt: 1, error_status: 529, no_response: { waited_ms: 120_000, retry_wait_ms: 120_000 } });
+    expect(second.payload.retry).toMatchObject({ status: 'running', waitedMs: 120_000, noResponse: true, httpStatus: 529 });
+  });
+
+  it('Claude 恢复后的重试行保留此前等待时长', () => {
+    let now = 0;
+    const projector = new TimelineProjector('claude-sdk', () => now);
+    projector.project({ type: 'turn.started', ...turn });
+    now = 360_000;
+    projector.project({ type: 'native', name: 'system/api_retry', payload: { type: 'system', subtype: 'api_retry', uuid: 'r',
+      attempt: 1, max_retries: 10, retry_delay_ms: 600, error_status: null, error: 'unknown' } });
+    expect(projector.project({ type: 'native', name: 'assistant', payload: { type: 'assistant', parent_tool_use_id: null,
+      message: { model: 'claude-sonnet-5-5', content: [{ type: 'text', text: 'ok' }] } } })).toMatchObject([{ terminal: 'completed',
+      payload: { retry: { status: 'completed', attempt: 1, waitedMs: 360_000 } } }]);
+  });
+
   it('Claude 将停止后报告的压缩失败更新为中断', () => {
     const projector = new TimelineProjector('claude-sdk');
     projector.project({ type: 'turn.started', ...turn });

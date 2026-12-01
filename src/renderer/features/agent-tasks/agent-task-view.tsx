@@ -70,6 +70,22 @@ const COMPACTION_LABEL: Record<AgentActivityStatus, string> = {
 const RETRY_LABEL: Record<AgentActivityStatus, string> = {
   running: '模型请求异常，正在重试', completed: '模型请求已恢复', failed: '模型请求重试失败', interrupted: '模型请求重试已中断',
 };
+/** 短暂抖动不提示；等待较久时说明重试前模型多久没有返回数据，便于区分上游无响应与执行器卡住。 */
+const RETRY_WAIT_NOTICE_MS = 30_000;
+
+function waitDuration(ms: number) {
+  const s = Math.floor(ms / 1000);
+  if (s < 60) return `${s} 秒`;
+  return s % 60 ? `${Math.floor(s / 60)} 分 ${s % 60} 秒` : `${s / 60} 分钟`;
+}
+
+function retryWaitText(retry: AgentRetryProgress, status: AgentActivityStatus) {
+  if (!retry.waitedMs || retry.waitedMs < RETRY_WAIT_NOTICE_MS) return '';
+  const d = waitDuration(retry.waitedMs), live = status === 'running';
+  return retry.noResponse
+    ? ` · ${live ? '' : '此前'}模型 ${d}未返回响应`
+    : ` · ${live ? '已' : '此前'} ${d}未收到模型数据`;
+}
 
 function activityStatus(status: AgentActivityStatus, turnStatus?: TurnGroup['status']): AgentActivityStatus {
   if (status !== 'running') return status;
@@ -423,8 +439,10 @@ function ItemRow({ item, finalReply, completedAt, turnStatus }: {
         const delay = status === 'running' && retry.retryDelayMs
           ? ` · ${retry.retryDelayMs < 1000 ? retry.retryDelayMs + ' 毫秒' : retry.retryDelayMs / 1000 + ' 秒'}后重试`
           : '';
+        const waited = retryWaitText(retry, status);
+        const http = retry.httpStatus ? ` · HTTP ${retry.httpStatus}` : '';
         return <div className="agent-retry-activity" data-status={status}>
-          <div role="status">{status === 'running' && <Loader2 size={13} className="spin" aria-hidden />}{RETRY_LABEL[status]}{count}{delay}</div>
+          <div role="status">{status === 'running' && <Loader2 size={13} className="spin" aria-hidden />}{RETRY_LABEL[status]}{count}{delay}{waited}{http}</div>
           {status === 'failed' && (p.message || p.code) && <details>
             <summary>查看错误详情</summary><pre>{String(p.message ?? p.code)}</pre>{more}
           </details>}

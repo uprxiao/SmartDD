@@ -266,7 +266,8 @@ export function createAgentWorkspace(d: AgentWorkspaceDeps) {
           if (!result && !projectRuntime && !skills?.references.length) return undefined;
           return {
             ...result, projectRuntime, projectContextMcp,
-            env: { ...actual.env, ...result?.env, ...projected?.env, ...projectRuntime?.env },
+            // The run-scoped launch re-resolves the App environment; keep the login-shell PATH and proxy the probe found (D06-79).
+            env: { ...withShellProxy(probe.shellPath ? { ...actual.env, PATH: probe.shellPath } : actual.env, probe.shellProxy), ...result?.env, ...projected?.env, ...projectRuntime?.env },
             extraArgs: [...(kind === 'antigravity' ? [] : actual.extraArgs), ...(result?.extraArgs ?? []), ...(kind === 'codex' ? projected?.args ?? [] : [])],
             claudeMcp: projected?.claude,
             plugins: skillPlugin ? [...(result?.plugins ?? []), { type: 'local' as const, path: skillPlugin }] : result?.plugins,
