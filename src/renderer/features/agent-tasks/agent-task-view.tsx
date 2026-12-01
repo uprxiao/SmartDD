@@ -856,8 +856,22 @@ function RequestPanel({ requests, more = 0,focusRequestId, driverId, visiblePlan
   const disabled = (key: string) => (busy && key !== 'revoke')
     || isMail && key === 'edit' && (!canReviewMail || !!edits)
     || isMail && key === 'allow' && (!canReviewMail || !!edits || (unknownExecutions.length > 0 && !unknownConfirmed));
+  // 输入框是第三种处理方式：不选 1/2、只写说明也能确认，说明交给 Agent（2026-12-01 用户确认）。
+  const noteBox = !form && r.kind !== 'elicitation' && !!(r.ownerTaskId || hostBusiness || r.kind === 'plan_approval');
+  const note = (reason[r.requestId] ?? '').trim();
+  const reviseOption = options.find(o => o.key === 'revise');
+  const canInstruct = noteBox && !selected && !!note && !busy && (hostBusiness ? phase === 'waiting_user' : !!reviseOption);
+  const canConfirm = selected ? !disabled(selected.key) : canInstruct;
   const choose = () => {
-    const o = selected; if (!o || disabled(o.key)) return;
+    const o = selected;
+    if (!o) {
+      if (!canInstruct) return;
+      if (isMail) { void send({ choice:'agentedit', instructions:note }); return; }
+      if (hostBusiness) { void send({ choice:'instruct', instructions:note }); return; }
+      if (reviseOption) void send(reviseOption.result(note));
+      return;
+    }
+    if (disabled(o.key)) return;
     if (o.key === 'open-child' && r.ownerTaskId) { openRelatedTask(taskId, r.ownerTaskId, false); return; }
     const why = reason[r.requestId] ?? '';
     if (o.key === 'revoke') { void onRespond(r, o.result(why)).catch(e => toast.error(rpcErrorMessage(e))); return; }
@@ -923,12 +937,13 @@ function RequestPanel({ requests, more = 0,focusRequestId, driverId, visiblePlan
     {typeof cwd === 'string' && cwd && <small className="agent-request-cwd">工作目录 · <code>{cwd}</code></small>}
     {form ? <RequestFormView key={reqKey} form={form} busy={busy} onSubmit={result => void send(result)} /> : <>
       <div className="agent-request-options" role="listbox">{options.map((o, i) => <button key={o.key} type="button" role="option" aria-label={o.label} aria-selected={selected?.key === o.key} disabled={disabled(o.key)} className={`${o.deny ? 'deny' : ''}${selected?.key === o.key ? ' on' : ''}${o.key === 'open-child' ? ' agent-child-request-link' : ''}`} onClick={() => setSelection({ request: reqKey, option: o.key })}><kbd>{i + 1}</kbd><span>{o.label}{optionNote(o.key, o.deny) && <small>{optionNote(o.key, o.deny)}</small>}</span></button>)}</div>
-      {r.kind !== 'elicitation' && (r.ownerTaskId || hostBusiness || r.kind === 'plan_approval') && <textarea className="agent-request-reason" placeholder="可写原因或意见（可选）" value={reason[r.requestId] ?? ''} onChange={e => setReason(s => ({ ...s, [r.requestId]: e.target.value }))} rows={2} />}
+      {noteBox && <textarea className="agent-request-reason" aria-label="告诉 Agent 怎么做" placeholder="或直接告诉 Agent 怎么做，写完即可确认" value={reason[r.requestId] ?? ''} onChange={e => setReason(s => ({ ...s, [r.requestId]: e.target.value }))}
+        onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && e.keyCode !== 229 && canConfirm) { e.preventDefault(); choose(); } }} rows={2} />}
     </>}
     <div className="agent-request-foot">
       {!form && options.length > 0 && <span className="agent-request-hint">数字键选择 · Enter 确认</span>}
       <button type="button" className="agent-stop agent-stop-run" onClick={() => onStop(r)}><CircleStop size={14} />{r.origin.nodeId ? '停止所属运行' : r.ownerTaskId ? '停止子任务本轮' : '停止'}</button>
-      {!form && options.length > 0 && <button type="button" className="agent-confirm-choice" disabled={!selected || disabled(selected.key)} onClick={choose}>确认</button>}
+      {!form && options.length > 0 && <button type="button" className="agent-confirm-choice" disabled={!canConfirm} onClick={choose}>确认</button>}
     </div>
   </div>;
 }

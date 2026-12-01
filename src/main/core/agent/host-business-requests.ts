@@ -124,8 +124,11 @@ export class HostBusinessRequests {
     if (record.row.task_id !== taskId || record.row.revision !== revision || !['pending','approved_pending_bind'].includes(record.row.status) || !['waiting_user','approved_pending_bind','queued_for_slot'].includes(record.payload.phase)) throw new DriverError('REJECTED', '请求已更新、已处理或正在处理');
     const choice = z.object({ choice: z.string().max(128),displayReceiptId:z.uuid().optional(),reviewedUnknownExecutionIds:z.array(z.uuid()).max(100).optional(),instructions:z.string().max(16000).optional(),edits:z.object({to:z.string().max(8000),cc:z.string().max(8000),bcc:z.string().max(8000),subject:z.string().max(2000),text:z.string().max(512*1024)}).strict().optional() }).strict().parse(decision);
     if(record.payload.businessKind==='browser_login'&&!sender)throw new DriverError('REJECTED','请在原任务窗口确认登录');
-    if (choice.choice === 'deny' || choice.choice === 'cancel') {
-      this.retire(requestId, record.payload.phase === 'waiting_user' ? '用户拒绝' : '用户撤销批准');
+    // 第三种处理：不批准，改为把用户写的说明交给 Agent（拒绝时附带的说明同样转交）。
+    const note = record.payload.phase === 'waiting_user' && (choice.choice === 'deny' || choice.choice === 'instruct') ? choice.instructions?.trim() : undefined;
+    if (choice.choice === 'instruct' && !note) throw new DriverError('REJECTED', '请先写要告诉 Agent 的说明');
+    if (choice.choice === 'deny' || choice.choice === 'cancel' || choice.choice === 'instruct') {
+      this.retire(requestId, choice.choice === 'instruct' ? '用户未批准，改为给出说明' : record.payload.phase === 'waiting_user' ? '用户拒绝' : '用户撤销批准', true, false, note);
       return { state: 'retired' };
     }
     if (this.deciding.has(requestId) || record.payload.phase !== 'waiting_user') throw new DriverError('REJECTED', '该请求正在处理或已批准，只能撤销');
@@ -309,7 +312,7 @@ export class HostBusinessRequests {
       throw e;
     } finally { release?.(); this.executing.delete(id); }
   }
-  retire(id: string, reason: string, wake=true, stopScheduledOccurrence=false) {
+  retire(id: string, reason: string, wake=true, stopScheduledOccurrence=false, userNote?: string) {
     const record = this.record(id); this.executing.get(id)?.abort(new Error(reason));
     if (!['pending','approved_pending_bind'].includes(record.row.status)) return;
     this.d.store.tx(emit => {
@@ -321,7 +324,9 @@ export class HostBusinessRequests {
     });
     try{const cleanup=this.handlers.get(record.payload.businessKind)?.retire?.(record);if(cleanup){this.inflight.add(cleanup);void cleanup.catch(e=>{if(!this.closed)this.d.store.addHostItem(record.row.task_id,null,'system_notice',{code:'businessRetirementPending',detail:'请求已退役；原业务清理仍需核对：'+String((e as Error).message)});}).finally(()=>this.inflight.delete(cleanup));}}catch(e){this.d.store.addHostItem(record.row.task_id,null,'system_notice',{code:'businessRetirementPending',detail:'请求已退役；原业务清理仍需核对：'+String((e as Error).message)});}
     this.d.store.addHostItem(record.row.task_id, null, 'system_notice', { code: 'businessRequestRetired', detail: reason });
-    if(record.payload.businessKind!=='browser_login')
+    if(userNote)
+      this.d.notify(record.row.task_id,`business-note-${id}`,`用户没有批准「${record.payload.title}」，而是给出了说明：${userNote}\n原请求已撤销，未批准的操作不会执行；请按用户说明继续，需要时重新发起请求。`,wake&&!this.stopped(record.row.task_id),record.origin.turnId);
+    else if(record.payload.businessKind!=='browser_login')
       this.d.notify(record.row.task_id,`business-retired-${id}`,`宿主业务请求已退役：${record.payload.title}。${reason}。未批准的操作不会执行；这是状态通知，不是新的真人授权。`,wake&&!this.stopped(record.row.task_id),record.origin.turnId);
   }
   stop(taskId: string) {

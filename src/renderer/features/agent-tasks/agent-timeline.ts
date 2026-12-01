@@ -255,7 +255,7 @@ export function requestOptions(r: TimelineRequest, driverId: string): RequestOpt
   if (r.kind === 'host_business') {
     if (r.payload.phase === 'executing') return [];
     if (r.payload.phase === 'queued_for_slot') return [{ key: 'revoke', label: '撤销批准', result: () => ({ choice: 'cancel' }), deny: true }];
-    const deny = { key: 'deny', label: r.status === 'approved_pending_bind' ? '撤销授权' : '拒绝', result: () => ({ choice: 'deny' }), deny: true };
+    const deny = { key: 'deny', label: r.status === 'approved_pending_bind' ? '撤销授权' : '拒绝', result: (reason: string) => reason.trim() ? { choice: 'deny', instructions: reason.trim() } : { choice: 'deny' }, deny: true };
     if (r.status === 'approved_pending_bind') return [{ ...deny, key: 'revoke' }];
     return [...(r.payload.options ?? [{ label: '批准', value: 'allow' }]).map((o: { label: string; value: string }) => ({ key: o.value, label: o.label, result: () => ({ choice: o.value }) })), deny];
   }

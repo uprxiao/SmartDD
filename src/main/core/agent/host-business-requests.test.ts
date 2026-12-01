@@ -107,6 +107,31 @@ it('preserves an early login confirmation and only queues one authenticated cont
   f.service.stop(f.taskId);
   expect(f.store.turn(turn.turn_id)?.status).toBe('canceled');
 });
+it('登录接力：用户写说明代替批准时撤销请求，并把说明唤醒交给 Agent；空说明被拒绝', async () => {
+  const f = fixture(true);
+  const retire = vi.fn(), execute = vi.fn(async () => ({ status: 'verified' }));
+  f.service.register('browser_login', { needsRun: true, validate: async () => {}, execute, retire });
+  const request = f.service.create(f.origin, { operationId: randomUUID(), kind: 'browser_login', title: '请在原网页完成登录', review: {}, data: { pageId: 'page' } });
+  const sender = {} as ApplicationUiSender;
+  await expect(f.service.respond(f.taskId, request.requestId, 1, { choice: 'instruct', instructions: '  ' }, sender)).rejects.toThrow('说明');
+  expect(f.store.request(request.requestId)?.status).toBe('pending');
+  expect(await f.service.respond(f.taskId, request.requestId, 1, { choice: 'instruct', instructions: '你自己登录，账号密码我给过了' }, sender)).toEqual({ state: 'retired' });
+  expect(f.store.request(request.requestId)?.status).toBe('retired');
+  expect(retire).toHaveBeenCalledTimes(1);
+  expect(execute).not.toHaveBeenCalled();
+  expect(f.notices).toEqual([{ text: expect.stringContaining('你自己登录，账号密码我给过了'), wake: true }]);
+});
+it('拒绝时附带的说明会交给 Agent；不写说明的登录拒绝保持不通知', async () => {
+  const f = fixture();
+  const denied = f.create();
+  await f.service.respond(f.taskId, denied.requestId, 1, { choice: 'deny', instructions: '换个收件人' });
+  expect(f.notices.at(-1)).toEqual({ text: expect.stringContaining('换个收件人'), wake: true });
+  f.service.register('browser_login', { needsRun: true, validate: async () => {}, execute: async () => ({}) });
+  const login = f.service.create(f.origin, { operationId: randomUUID(), kind: 'browser_login', title: '登录', review: {}, data: { pageId: 'page' } });
+  const before = f.notices.length;
+  await f.service.respond(f.taskId, login.requestId, 1, { choice: 'deny' }, {} as ApplicationUiSender);
+  expect(f.notices).toHaveLength(before);
+});
 it.each(['pending', 'approved_pending_bind'])('retires a %s login request when its original tab identity is lost', async status => {
   const f = fixture(true);
   let originalTabExists = true;
