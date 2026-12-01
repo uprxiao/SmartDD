@@ -674,6 +674,27 @@ it('P3: the request panel can revoke a queued approval while the original approv
   await waitFor(() => expect(screen.queryByRole('dialog', { name: '待处理请求' })).toBeNull());
 });
 
+it('登录接力：只在输入框写说明、不选 1/2 也能确认，说明交给 Agent；选拒绝时说明同样带上', async () => {
+  const login = { requestId: 'login', kind: 'host_business', origin: {}, revision: 1, status: 'pending',
+    payload: { businessKind: 'browser_login', title: '请在原网页完成登录', phase: 'waiting_user', review: {}, options: [{ label: '已登录，继续', value: 'allow' }] } };
+  mocks.snapshot.mockResolvedValue(snapshot({ requests: [login] }));
+  mocks.respond.mockReset().mockResolvedValue(undefined);
+  render(<AgentTaskView taskId="task" />);
+  const panel = within(await screen.findByRole('dialog', { name: '待处理请求' }));
+  const confirm = () => panel.getByRole('button', { name: '确认' }) as HTMLButtonElement;
+  const note = panel.getByRole('textbox', { name: '告诉 Agent 怎么做' });
+  expect(confirm().disabled).toBe(true);
+  fireEvent.change(note, { target: { value: '   ' } });
+  expect(confirm().disabled).toBe(true);
+  fireEvent.change(note, { target: { value: '你自己登录，账号密码我给过了' } });
+  expect(confirm().disabled).toBe(false);
+  fireEvent.click(confirm());
+  await waitFor(() => expect(mocks.respond).toHaveBeenCalledExactlyOnceWith('task', 'login', 1, { choice: 'instruct', instructions: '你自己登录，账号密码我给过了' }));
+  fireEvent.click(panel.getByRole('option', { name: '拒绝' }));
+  fireEvent.click(confirm());
+  await waitFor(() => expect(mocks.respond).toHaveBeenLastCalledWith('task', 'login', 1, { choice: 'deny', instructions: '你自己登录，账号密码我给过了' }));
+});
+
 it('A11/A32 keeps each approval usable while an unrelated business reply is pending', async () => {
   const business = {
     requestId: 'business', kind: 'host_business', origin: {}, revision: 1,
