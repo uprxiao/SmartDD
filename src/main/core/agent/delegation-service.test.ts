@@ -115,6 +115,48 @@ it('A59 persists one delegated creation record with the selected target and late
   expect(creations()[0]).toMatchObject({ itemId: initial.itemId, revision: initial.revision + 1, payload: { bindingId } });
 });
 
+it('BUGFIX-B01 resolves nested child-result wakeups to the original user round, not the next genuine user input', async () => {
+  const f = fixture(), parent = await f.send('original delegation workflow');
+  const origin = f.runs.runForTask(f.taskId)!.turnId!;
+  const first = await f.delegate('anchor-first');
+  const creation = f.store.items(f.taskId).find(item => item.type === 'thread_created')!;
+  // The screenshots predate the explicit attempt provenance field. Their
+  // persisted creation item must still anchor the notification chain.
+  f.db.prepare("UPDATE agent_delegation_attempts SET input_ref=json_remove(input_ref,'$.parentTurnId') WHERE delegation_id=?").run(first.delegationId);
+  parent.finish('waiting for first child');
+  await until(() => !!f.runs.runForTask(first.childTaskId)?.turnId, 5000);
+  (f.runs.runForTask(first.childTaskId)!.instance as Instance).finish('first done');
+  await until(() => {
+    const current = f.runs.runForTask(f.taskId)?.turnId;
+    return !!current && f.store.turn(current)?.source_kind === 'notification';
+  }, 5000);
+  const notifyTurn = f.runs.runForTask(f.taskId)!.turnId!;
+  const second = await f.delegate('anchor-second');
+  f.db.prepare("UPDATE agent_delegation_attempts SET input_ref=json_remove(input_ref,'$.parentTurnId') WHERE delegation_id=?").run(second.delegationId);
+  const secondCreation = f.store.items(f.taskId).find(item => item.type === 'thread_created' && item.payload.childTaskId === second.childTaskId)!;
+  expect(secondCreation.turnId).toBe(notifyTurn);
+  expect(f.co.view(f.taskId).children).toMatchObject([
+    { childTaskId: first.childTaskId, originTurnId: origin, creationItemId: creation.itemId },
+    { childTaskId: second.childTaskId, originTurnId: origin, creationItemId: secondCreation.itemId },
+  ]);
+  (f.runs.runForTask(f.taskId)!.instance as Instance).finish('waiting for second child');
+  await until(() => !!f.runs.runForTask(second.childTaskId)?.turnId, 5000);
+  (f.runs.runForTask(second.childTaskId)!.instance as Instance).finish('second done');
+  await until(() => {
+    const current = f.runs.runForTask(f.taskId)?.turnId;
+    return !!current && current !== notifyTurn && f.store.turn(current)?.source_kind === 'notification';
+  }, 5000);
+  (f.runs.runForTask(f.taskId)!.instance as Instance).finish('workflow done');
+  await f.send('unrelated new user request');
+  const newTurn = f.runs.runForTask(f.taskId)!.turnId!;
+  const third = await f.delegate('anchor-third');
+  expect(f.co.view(f.taskId).children).toMatchObject([
+    { childTaskId: first.childTaskId, originTurnId: origin },
+    { childTaskId: second.childTaskId, originTurnId: origin },
+    { childTaskId: third.childTaskId, originTurnId: newTurn },
+  ]);
+}, 25000);
+
 it('A20 revalidates a listed target after the asynchronous Git preflight before accepting', async () => {
   const f = fixture();
   await f.send('start');

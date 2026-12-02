@@ -386,6 +386,9 @@ export class ClaudeSdkInstance implements DriverInstance {
       && (m.subtype === 'compact_boundary' || m.subtype === 'api_retry'
         || m.subtype === 'status' && (m.status === 'compacting' || m.compact_result)))
       this.markStarted();
+    // A message_start can be the very first model event. Establish the active
+    // turn before projecting its native block identity, not after that frame.
+    if (m?.type === 'stream_event' && !m.parent_tool_use_id && this.activeTurn && !this.historyPending) this.markStarted();
     this.emitter.emit({ type: 'native', name: m?.type === 'system' ? `system/${m.subtype}` : String(m?.type ?? 'unknown'),
       payload: m, ...(this.activeTurn?.interrupted ? { turnInterrupted: true } : {}) });
     if (m?.type === 'tool_progress') return;
@@ -437,7 +440,8 @@ export class ClaudeSdkInstance implements DriverInstance {
         else if (active) this.emitter.emit({ type: 'goal', objective: active[1].trim(), status: 'active' });
         else if (/^(Goal cleared|No goal set)/.test(text)) this.emitter.emit({ type: 'goal', objective: null, status: 'cleared' });
       }
-      this.emitter.emit({ type: 'item.completed', nativeItemId: String(m.uuid ?? randomUUID()), itemType: 'assistant', payload: { ...m.message, parentToolUseId: parent } });
+      this.emitter.emit({ type: 'item.completed', nativeItemId: String(m.uuid ?? randomUUID()), itemType: 'assistant', payload: { ...m.message, parentToolUseId: parent },
+        ...(this.activeTurn && !parent ? { nativeTurnId: this.activeTurn.nativeTurnId } : {}) });
     } else if (m?.type === 'result') {
       const t = this.activeTurn;
       if (!t) return;

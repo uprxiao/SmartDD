@@ -380,8 +380,8 @@ describe('Codex app-server 驱动', () => {
     server.notify('turn/completed', { threadId: 'thr-1', turn: { id: 'turn-1', status: 'completed' } });
     await until(() => events.some(e => e.type === 'turn.completed'));
     expect(events.filter(e => e.type === 'turn.started')).toEqual([{ type: 'turn.started', nativeTurnId: 'turn-1', clientInputId: 'a' }]);
-    expect(events).toContainEqual({ type: 'message.delta', nativeItemId: 'm1', text: '你' });
-    expect(events).toContainEqual({ type: 'item.completed', nativeItemId: 'm1', itemType: 'agentMessage', payload: { id: 'm1', type: 'agentMessage', text: '你好' } });
+    expect(events).toContainEqual({ type: 'message.delta', nativeItemId: 'm1', text: '你', nativeTurnId: 'turn-1' });
+    expect(events).toContainEqual({ type: 'item.completed', nativeItemId: 'm1', itemType: 'agentMessage', nativeTurnId: 'turn-1', payload: { id: 'm1', type: 'agentMessage', text: '你好' } });
     expect(events).toContainEqual({ type: 'turn.completed', nativeTurnId: 'turn-1', status: 'completed' });
     // 下一轮可以开始
     await inst.startTurn({ clientInputId: 'b', text: 'y', tier: 'ask' });
@@ -404,7 +404,7 @@ describe('Codex app-server 驱动', () => {
     expect(events.filter(event => event.type === 'message.delta').map(event => event.text))
       .toEqual(['first prefix', 'other active item', 'next prefix']);
     expect(events.filter(event => event.type === 'item.completed')).toEqual([
-      { type: 'item.completed', nativeItemId: 'first-item', itemType: 'agentMessage', payload: { id: 'first-item', type: 'agentMessage', text: 'first complete' } },
+      { type: 'item.completed', nativeItemId: 'first-item', itemType: 'agentMessage', nativeTurnId: 'turn-1', payload: { id: 'first-item', type: 'agentMessage', text: 'first complete' } },
     ]);
   });
 

@@ -240,6 +240,7 @@ export function createFileController(service: FileService, trusted: (event: IpcM
     markdownRemoteImage: (event: IpcMainInvokeEvent, ref: FileRef, input: MarkdownRemoteImageRequest) => service.markdownRemoteImage(owner(event), ref, input),
     cancelMarkdownRemoteImage: (event: IpcMainInvokeEvent, id: string) => service.cancelMarkdownRemoteImage(owner(event), id),
     diagram: (event: IpcMainInvokeEvent, ref: FileRef, request: FileDiagramRequest) => service.diagram(owner(event), ref, request),
+    messageDiagram: (event: IpcMainInvokeEvent, request: FileDiagramRequest) => service.messageDiagram(owner(event), request),
     cancelDiagram: (event: IpcMainInvokeEvent, id: string) => service.cancelDiagram(owner(event), id),
     raster: (event: IpcMainInvokeEvent, ref: FileRef, request: FileRasterRequest) => service.raster(owner(event), ref, request),
     cancelRaster: (event: IpcMainInvokeEvent, id: string) => service.cancelRaster(owner(event), id),

@@ -2,7 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 
 const fixture=vi.hoisted(()=>({
-  opened:null as null|((event:{type:string;taskId:string;scheduled?:boolean})=>void),
+  opened:null as null|((event:{type:string;taskId:string;scheduled?:boolean;payload?:unknown})=>void),
   list:vi.fn(async()=>[]),notify:vi.fn(async()=>undefined),
   openTask:vi.fn(),notification:vi.fn(),
 }));
@@ -33,6 +33,13 @@ it('M16 A50 keeps the original ordinary background notification and suppresses i
   fixture.opened!({type:'request.opened',taskId:'ordinary-task'});
   expect(fixture.notification).toHaveBeenCalledTimes(1);
   await vi.advanceTimersByTimeAsync(150);
+  const lists = fixture.list.mock.calls.length;
+  for (let i = 0; i < 20; i++) fixture.opened!({ type: 'item.updated', taskId: 'ordinary-task', payload: { streamCheckpoint: true } });
+  await vi.advanceTimersByTimeAsync(300);
+  expect(fixture.list).toHaveBeenCalledTimes(lists);
+  fixture.opened!({ type: 'turn.ended', taskId: 'ordinary-task' });
+  await vi.advanceTimersByTimeAsync(150);
+  expect(fixture.list).toHaveBeenCalledTimes(lists + 1);
 });
 
 // Append to src/renderer/core/agent-tasks-store.test.ts (existing mocks and store).

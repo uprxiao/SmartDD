@@ -13,7 +13,7 @@ import { BrowserScriptCard } from '@renderer/features/browser/script-card';
 import { BrowserCheckpointCard } from '@renderer/features/browser/checkpoint-card';
 // M14 新任务区（阶段 2：单 Agent）。时间线、工作折叠、请求面板（输入框位置）、输入框（档位／模型／排队／停止）。
 // 视觉以共享原型 prototypes/m6-codex/?preview=m14 为准，逐项对齐在原型评审基线上继续。
-import MarkdownIt from 'markdown-it';
+import MarkdownIt, { type Token } from 'markdown-it';
 import { Archive, MoreHorizontal, Plug, PanelBottom, PanelRight, Brain, ChevronRight, CircleAlert, CircleStop, Clock3, Copy, FilePenLine, FileSearch, GitBranch, Globe, Info, List, Loader2, Network, SquareTerminal, Target, ThumbsUp, Trash2, TriangleAlert, WifiOff, Wrench, X } from 'lucide-react';
 import { AgentTerminalDrawer } from './agent-terminal';
 import { AgentCommandDetails } from './agent-command-details';
@@ -23,7 +23,7 @@ import { ComposerPrimaryAction, ComposerStopIcon, QueuedSendIcon } from './compo
 import { ANTIGRAVITY_FULL_ACCESS_WARNING, FULL_ACCESS_NOTE, FULL_ACCESS_WARNING } from '@renderer/features/agents/full-access-confirm';
 import { PermissionPicker } from '@renderer/features/agents/permission-picker';
 import { agentPermissionSchema } from '@shared/agent-permissions';
-import { AgentChildSummary, AgentLineage, AgentRelations, openRelatedTask, workspaceModeLabel, type Relations } from './agent-relations';
+import { AgentChildSummary, AgentLineage, AgentRelations, anchoredChildSummaries, openRelatedTask, workspaceModeLabel, type Relations } from './agent-relations';
 import { AttachmentChips, prepareChip, type Chip, type PreparedAttachment } from './attachment-chips';
 import { attachmentImageBlob, MessageWithAttachments } from './attachment-images';
 import { attachmentImageMime } from '@shared/agent-attachment-image';
@@ -35,17 +35,18 @@ import { navigation } from '@renderer/core/navigation';
 import { agentTasksStore } from '@renderer/core/agent-tasks-store';
 import { useAppSettingsKey } from '@renderer/lib/hooks/useAppSettingsKey';
 import { AgentDialog } from '@renderer/features/agents/ui';
-import { Fragment, createContext, useContext, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { Fragment, createContext, useContext, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { AgentActivityStatus, AgentRetryProgress } from '@shared/agent-activity';
 import type { MailSendReview } from '@shared/mail-execution';
 import { BrowserAccessReview, MailReviewCard, mailEdits, type MailEdits } from './agent-business-review';
 import { toast } from 'sonner';
-import { agentTaskEvent, agentTaskLiveEvent, agentToolsChangedEvent, applicationsChangedEvent, windowShownEvent } from '@shared/events';
+import { agentTaskEvent, agentToolsChangedEvent, applicationsChangedEvent, windowShownEvent } from '@shared/events';
 import { rpcErrorMessage } from '@shared/ipc/rpc';
 import { events, rpc } from '@renderer/lib/ipc';
 import { useProject } from '@renderer/lib/hooks/useProjects';
 import { buildTimeline, visibleRunDiagnostics, retainOlderTimeline, formatDuration, requestForm, requestOptions, requestTitle, workLabel, workSegments, summarizeTools, type RequestForm, type TurnGroup, type TurnInfo, type TimelineItem, type TimelineRequest } from './agent-timeline';
+import { AgentMermaid, closedMermaid, type MarkdownDiagramEnv } from './agent-mermaid';
 import './agent-tasks.css';
 
 type Snapshot = Awaited<ReturnType<typeof rpc.agentTasks.snapshot>>;
@@ -59,10 +60,6 @@ function hostQueueLabel(q: { sourceKind?: string; text: string }) {
 }
 const RESULT_STATUS: Record<string, string> = { completed: '已完成', finished: '已完成', canceled: '已取消', failed: '失败', unknown: '结果未知' };
 const STATUS_LABEL: Record<string, string> = { idle: '', working: '工作中', waiting: '等待你处理', needs_attention: '需要你处理', completed: '已完成', stopped: '已停止', failed: '失败', limited: '受限' };
-const LIVE_PREVIEW_BYTES = 8 * 1024 * 1024;
-const LIVE_PREVIEW_ITEMS = 2_000;
-const liveEncoder = new TextEncoder();
-const emptyLive = { items: {} as Record<string, string>, bytes: 0, incomplete: false };
 const LIMIT_LABEL: Record<string, string> = { usage: '额度已用完', rate: '请求过于频繁，已被限流', context: '上下文已达上限', output: '输出长度到上限' };
 const COMPACTION_LABEL: Record<AgentActivityStatus, string> = {
   running: '正在压缩上下文…', completed: '上下文已压缩', failed: '上下文压缩失败', interrupted: '上下文压缩已中断',
@@ -156,7 +153,7 @@ linkifier.set({ fuzzyLink: false, fuzzyEmail: false }).add('//', null).add('ftp:
   normalize(match) { match.url = 'http://' + match.raw; },
 });
 // 本项目的 markdown-it 类型声明只含最小接口；这里只覆盖链接与图片的渲染规则。
-const mdRules = (md as unknown as { renderer: { rules: Record<string, (tokens: { content: string }[], idx: number) => string> } }).renderer.rules;
+const mdRules = (md as unknown as { renderer: { rules: Record<string, (tokens: Token[], idx: number, options: unknown, env: MarkdownDiagramEnv) => string> } }).renderer.rules;
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 const anchor=(href:string,label:string)=>`<a href="#" data-agent-link="${escapeHtml(encodeURIComponent(href))}">${label}</a>`;
 mdRules.link_open = (tokens,idx) => `<a href="#" data-agent-link="${escapeHtml(encodeURIComponent((tokens[idx] as any).attrGet('href')??''))}">`;
@@ -166,9 +163,13 @@ mdRules.table_close = () => '</table></div>';
 mdRules.code_inline=(tokens,idx)=>{const text=tokens[idx].content,path=inlineCodeFilePathCandidate(text);return '<code>'+(path?anchor(path,escapeHtml(text)):escapeHtml(text))+'</code>';};
 mdRules.text=(tokens,idx)=>{const text=tokens[idx].content;if(tokens.slice(0,idx).reduce((n,t)=>n+((t as any).type==='link_open'?1:(t as any).type==='link_close'?-1:0),0)>0)return escapeHtml(text);const matches=absoluteFilePathMatches(text);let pos=0,out='';for(const m of matches){out+=escapeHtml(text.slice(pos,m.index))+anchor(m.path,escapeHtml(m.path));pos=m.index+m.path.length;}return out+escapeHtml(text.slice(pos));};
 // 代码块带“在终端运行”：把完整命令送入本任务手动终端的输入行，不自动执行（用例 A52）。
-mdRules.fence = (tokens, idx) => {
-  const t = tokens[idx] as { content: string; info?: string };
+mdRules.fence = (tokens, idx, _options, env) => {
+  const t = tokens[idx];
   const lang = String(t.info ?? '').trim().split(/\s+/)[0];
+  if (env?.diagrams && closedMermaid(t, env)) {
+    const slot = env.diagrams.push({ source: t.content }) - 1;
+    return `<div class="agent-mermaid-slot" data-agent-mermaid="${slot}"></div>`;
+  }
   const runnable = !lang || /^(sh|bash|zsh|shell|console|fish)$/i.test(lang);
   return `<div class="agent-code">${runnable ? `<button type="button" class="agent-run-in-terminal" data-code="${escapeHtml(encodeURIComponent(t.content))}">在终端运行</button>` : ''}<pre><code>${escapeHtml(t.content)}</code></pre></div>`;
 };
@@ -182,21 +183,31 @@ const ArchivedScope = createContext(false);
 const NativeProcessScope = createContext<(item: TimelineItem) => void>(() => {});
 const RelationsScope = createContext<Relations|null>(null);
 const RunInTerminal = createContext<null|((code:string)=>void)>(null);
-function Markdown({ text, itemId, readOnly = false,scheduled=false }: { text: string; itemId?: string; readOnly?: boolean;scheduled?:boolean }) {
+function Markdown({ text, itemId, readOnly = false,scheduled=false, streaming=false }: { text: string; itemId?: string; readOnly?: boolean;scheduled?:boolean;streaming?:boolean }) {
   const archived=useContext(ArchivedScope),taskId=useContext(TaskScope),terminal=useContext(RunInTerminal);const [menu,setMenu]=useState<{href:string;x:number;y:number}|null>(null);
   const passive = archived || readOnly;
   const route=(href:string,external=false)=>{if(!itemId){toast.message('这条内容仍在生成，完成后再打开链接');return;}if(scheduled)navigation.openAgentTask(taskId);void openMessageLink(taskId,itemId,href,external).catch(e=>toast.error(rpcErrorMessage(e)));};
-  const html = useMemo(() => {
-    const rendered = md.render(text);
-    const body = passive||scheduled ? rendered.replace(/<button[^>]*class="agent-run-in-terminal"[^>]*>[\s\S]*?<\/button>/g,'') : rendered;
-    return readOnly ? body.replace(/<a href="#" data-agent-link="[^"]*">([\s\S]*?)<\/a>/g, '$1') : body;
-  }, [text,passive,readOnly,scheduled]);
-  return <><div className="agent-md" onContextMenu={e=>{if(passive)return; const link=(e.target as HTMLElement).closest<HTMLElement>('[data-agent-link]');if(link?.dataset.agentLink){e.preventDefault();setMenu({href:decodeURIComponent(link.dataset.agentLink),x:Math.min(e.clientX,window.innerWidth-210),y:Math.min(e.clientY,window.innerHeight-180)});}}} dangerouslySetInnerHTML={{ __html: html }} onClick={e => {
+  const rendered = useMemo(() => {
+    const normalized = text.replace(/\r\n?/g, '\n');
+    const env: MarkdownDiagramEnv = { diagrams: [], streaming, sourceLines: normalized.split('\n').length,
+      endsWithNewline: normalized.endsWith('\n') };
+    const html = md.render(text, env as unknown as Record<string, unknown>);
+    const body = passive||scheduled ? html.replace(/<button[^>]*class="agent-run-in-terminal"[^>]*>[\s\S]*?<\/button>/g,'') : html;
+    return { html: readOnly ? body.replace(/<a href="#" data-agent-link="[^"]*">([\s\S]*?)<\/a>/g, '$1') : body, diagrams: env.diagrams };
+  }, [text,passive,readOnly,scheduled,streaming]);
+  const host = useRef<HTMLDivElement>(null);
+  const [targets, setTargets] = useState<HTMLElement[]>([]);
+  useLayoutEffect(() => {
+    const next = [...host.current?.querySelectorAll<HTMLElement>('[data-agent-mermaid]') ?? []];
+    setTargets(old => old.length === next.length && old.every((el, index) => el === next[index]) ? old : next);
+  }, [rendered.html]);
+  return <><div ref={host} className="agent-md" onContextMenu={e=>{if(passive)return; const link=(e.target as HTMLElement).closest<HTMLElement>('[data-agent-link]');if(link?.dataset.agentLink){e.preventDefault();setMenu({href:decodeURIComponent(link.dataset.agentLink),x:Math.min(e.clientX,window.innerWidth-210),y:Math.min(e.clientY,window.innerHeight-180)});}}} dangerouslySetInnerHTML={{ __html: rendered.html }} onClick={e => {
     if (passive) { e.preventDefault(); return; }
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.agent-run-in-terminal');
     if (btn?.dataset.code) terminal?.(decodeURIComponent(btn.dataset.code));
     const link=(e.target as HTMLElement).closest<HTMLElement>('[data-agent-link]');if(link?.dataset.agentLink){e.preventDefault();route(decodeURIComponent(link.dataset.agentLink),e.metaKey||e.ctrlKey);}
-  }} />{!passive&&menu&&<><button type='button' className='agent-context-scrim' aria-label='关闭链接菜单' onClick={()=>setMenu(null)}/><div className='agent-link-menu' style={{left:menu.x,top:menu.y}}><button type='button' onClick={()=>{route(menu.href);setMenu(null);}}>打开</button><button type='button' onClick={()=>{route(menu.href,true);setMenu(null);}}>在外部编辑器打开</button><button type='button' onClick={()=>{if(itemId)void resolveMessageLink(taskId,itemId,menu.href).then(r=>navigator.clipboard.writeText(r.kind==='file'?r.absolutePath:r.url)).then(()=>toast.success('已复制完整路径')).catch(e=>toast.error(rpcErrorMessage(e)));setMenu(null);}}>复制完整路径</button></div></>}</>;
+  }} />{rendered.diagrams.map((diagram, index) => targets[index] && <AgentMermaid key={index} source={diagram.source} target={targets[index]}/>)}
+    {!passive&&menu&&<><button type='button' className='agent-context-scrim' aria-label='关闭链接菜单' onClick={()=>setMenu(null)}/><div className='agent-link-menu' style={{left:menu.x,top:menu.y}}><button type='button' onClick={()=>{route(menu.href);setMenu(null);}}>打开</button><button type='button' onClick={()=>{route(menu.href,true);setMenu(null);}}>在外部编辑器打开</button><button type='button' onClick={()=>{if(itemId)void resolveMessageLink(taskId,itemId,menu.href).then(r=>navigator.clipboard.writeText(r.kind==='file'?r.absolutePath:r.url)).then(()=>toast.success('已复制完整路径')).catch(e=>toast.error(rpcErrorMessage(e)));setMenu(null);}}>复制完整路径</button></div></>}</>;
 }
 export function ScheduledReply({text,itemId,taskId,archived}:{text:string;itemId:string;taskId:string;archived:boolean}){
   return <TaskScope.Provider value={taskId}><Markdown text={text} itemId={itemId} scheduled readOnly={archived}/></TaskScope.Provider>;
@@ -250,25 +261,45 @@ function useFullPayload(item: TimelineItem) {
   }, [taskId, item.itemId]);
   const valid = full && full.key === key ? full.payload : null;
   const truncated = !!item.payload?.truncated && !valid;
-  const load = async (): Promise<any> => {
+  const stream = useRef(false);
+  if (item.type === 'assistant_message' && item.terminal === null) stream.current = true;
+  const followStream = item.type === 'assistant_message' && stream.current;
+  const lastText = useRef<{ scope: string; text: string } | null>(null);
+  const scope = `${taskId}:${item.itemId}`;
+  const confirmed = valid ?? (!truncated ? item.payload : null);
+  if (followStream && typeof confirmed?.text === 'string') lastText.current = { scope, text: confirmed.text };
+  // A revision can cross the IPC preview threshold mid-stream. Keep the
+  // longer, already displayed prefix while fetching that revision's body;
+  // never concatenate it with unrelated text or use it for copying.
+  const previous = followStream && truncated && lastText.current?.scope === scope
+    && typeof item.payload?.text === 'string' && lastText.current.text.startsWith(item.payload.text)
+    ? lastText.current.text : undefined;
+  const load = async (silent = false, revisionSignal?: AbortSignal): Promise<any> => {
     const want = key;
-    const signal = reading.current?.signal;
+    const ownerSignal = reading.current?.signal;
+    const signal = ownerSignal && revisionSignal ? AbortSignal.any([ownerSignal, revisionSignal]) : ownerSignal;
     if (!signal || signal.aborted) return null;
     try {
       const { value } = await readRange(off => rpc.agentTasks.itemBody(taskId, item.itemId, off, item.revision), signal);
       if (signal.aborted) return null;
       // 读取期间条目已更新：旧结果不写回，也不交给复制／下载。
-      if (current.current !== want) { toast.message('内容已更新，请重试'); return null; }
+      if (current.current !== want) { if (!silent) toast.message('内容已更新，请重试'); return null; }
       // 旧版本只剩前缀与摘要的截断记录不是全文：不缓存，明确失败（复核 T02）。
-      if (isLegacyTruncated(value)) { toast.error('历史只保留了开头部分，无法读取全文'); return null; }
+      if (isLegacyTruncated(value)) { if (!silent) toast.error('历史只保留了开头部分，无法读取全文'); return null; }
       setFull({ key: want, payload: value }); setExpanded(true); return value;
     } catch (e) {
-      if (!signal.aborted) toast.error(`读取完整内容失败：${rpcErrorMessage(e)}`);
+      if (!signal.aborted && !silent) toast.error(`读取完整内容失败：${rpcErrorMessage(e)}`);
       return null;
     }
   };
-  useEffect(() => { if (expanded && item.payload?.truncated && !valid) void load(); }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
-  return { payload: valid ?? item.payload ?? {}, truncated, load };
+  useEffect(() => {
+    if (!(expanded || followStream) || !item.payload?.truncated || valid) return;
+    const revision = new AbortController();
+    void load(followStream, revision.signal);
+    return () => revision.abort();
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const preview = previous !== undefined ? { ...item.payload, text: previous } : item.payload;
+  return { payload: valid ?? preview ?? {}, truncated, load };
 }
 /** 历史正文是否不完整：超过保存上限按结构截短（storedTruncated），或旧版本的通用截断记录。 */
 const isLegacyTruncated = (v: any) => !!v && v.truncated === true && typeof v.sha256 === 'string' && 'head' in v && !v.storedTruncated;
@@ -375,6 +406,7 @@ function ItemRow({ item, finalReply, completedAt, turnStatus }: {
     }
     case 'assistant_message': {
       const text = String(p.text ?? '');
+      const streaming = item.terminal === null;
       const stamp = new Date(completedAt || item.updatedAt || item.createdAt);
       const copy = async () => {
         const value = truncated ? await load() : p;
@@ -384,7 +416,9 @@ function ItemRow({ item, finalReply, completedAt, turnStatus }: {
         try { await navigator.clipboard.writeText(value.text); toast.success('已复制回复'); }
         catch (e) { toast.error(`复制失败：${rpcErrorMessage(e)}`); }
       };
-      return <div className="agent-assistant"><Markdown itemId={item.itemId} text={text} />{more}
+      return <div className={`agent-assistant${streaming ? ' streaming' : ''}`}><Markdown itemId={streaming ? undefined : item.itemId} text={text} streaming={streaming || truncated} />{more}
+        {streaming && p.streamTruncated === true && <p className="agent-limited" role="status">部分内容未在流式预览中显示，完成后可查看全文。</p>}
+        {item.terminal === 'unconfirmed' && <p className="agent-limited" role="note">回复未取得完整结束确认，已保留收到的正文。{p.streamTruncated === true ? '部分流式内容超过保留上限。' : ''}</p>}
         {finalReply && (text.trim() || truncated) && <ReplyActions item={item} stamp={stamp}
           copy={truncated || !isIncomplete(p) ? () => void copy() : undefined}/>}
       </div>;
@@ -682,7 +716,9 @@ function WorkContents({ items, now }: { items: TimelineItem[]; now: number }) {
 const countsAsActivity = (row: TurnGroup['rows'][number]) => row.kind !== 'item'
   || !['user_message', 'system_notice', 'files_changed', 'handoff'].includes(row.item.type);
 
-function TurnRows({ group, stopping, showActivity, liveChildIds, now }: { group: TurnGroup; stopping: boolean; showActivity: boolean; liveChildIds: ReadonlySet<string>; now: number }) {
+function TurnRows({ group, stopping, showActivity, liveChildIds, now, childrenCard, childAnchor, coveredChildren }: {
+  group: TurnGroup; stopping: boolean; showActivity: boolean; liveChildIds: ReadonlySet<string>; now: number; childrenCard?: ReactNode; childAnchor?: string; coveredChildren?: ReadonlySet<string>;
+}) {
   const completed = group.status === 'completed';
   const running = showActivity || group.status === 'dispatching' || group.status === 'started';
   const [choice, setChoice] = useState<{ completed: boolean; open: boolean }>();
@@ -693,8 +729,10 @@ function TurnRows({ group, stopping, showActivity, liveChildIds, now }: { group:
   else if (group.status === 'interrupted') heading = { text:`你在 ${duration}后停止了`, tone:'stop' };
   else if (group.failed) heading = { text:`工作 ${duration}后失败`, tone:'failed' };
 
+  const activeReply = running ? group.rows.findLast(row => row.kind === 'item' && row.item.type === 'assistant_message') : undefined;
   const isProcess = (row: TurnGroup['rows'][number]) => row.kind === 'work'
-    || ((completed || running) && row.kind === 'item' && row.item.type === 'assistant_message' && !row.finalReply);
+    || ((completed || running) && row.kind === 'item' && row.item.type === 'assistant_message' && !row.finalReply
+      && row.item.terminal !== null && row.item.terminal !== 'unconfirmed' && row !== activeReply);
   const waitDetail = !stopping && ['completed', 'interrupted', 'failed', 'unknown'].includes(group.status ?? '') && group.waitingSeconds > 0
     ? `用户处理耗时 ${formatDuration(group.waitingSeconds)}` : undefined;
   const hasDetails = !!waitDetail || group.rows.some(isProcess);
@@ -718,22 +756,27 @@ function TurnRows({ group, stopping, showActivity, liveChildIds, now }: { group:
     {open && waitDetail && <div className="agent-turn-footer">{waitDetail}</div>}
   </div>;
   const thinking = showThinking && <div className="agent-starting-phase" role="status"><Brain size={14} aria-hidden/><span>思考中……</span></div>;
+  const anchorIndex = childAnchor ? group.rows.findIndex(row => row.kind === 'item' && row.item.itemId === childAnchor) : -1;
+  const beforeReply = anchorIndex < 0 ? group.rows.findIndex(row => row.kind === 'item' && !!row.finalReply) : -1;
   const rows = group.rows.map((row, index) => {
     if (row.kind === 'footer') return null;
-    const visible = open || !isProcess(row);
+    const visible = (open || !isProcess(row)) && !(row.kind === 'item' && row.item.type === 'subtask' && coveredChildren?.has(row.item.payload?.childTaskId));
     const work = row.kind === 'work' ? (visible ? row.items : row.items.filter(item => liveChildIds.has(item.itemId))) : [];
     const content = row.kind === 'work' ? (work.length > 0 && <WorkContents items={work} now={now}/>)
       : visible && <ItemRow item={row.item} finalReply={row.finalReply} completedAt={group.completedAt} turnStatus={group.status}/>;
     return <Fragment key={row.kind === 'item' ? row.item.itemId : row.id}>
+      {index === beforeReply && childrenCard}
       {content}
       {index === firstUser && summary}
       {index === Math.max(firstUser, lastSteer) && thinking}
+      {index === anchorIndex && childrenCard}
     </Fragment>;
   });
   return <div className="agent-turn" data-turn-id={group.turnId ?? undefined} data-status={group.status ?? undefined}>
     {firstUser < 0 && summary}
     {firstUser < 0 && thinking}
     {rows}
+    {anchorIndex < 0 && beforeReply < 0 && childrenCard}
     {group.failed && !group.rows.some(row => row.kind === 'item' && row.item.type === 'error') && <div className="agent-error agent-error-details"><details>
       <summary><CircleAlert size={15} aria-hidden/>查看错误详情</summary><pre>{group.failureCode ?? '未提供错误详情'}</pre>
     </details></div>}
@@ -1055,7 +1098,6 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
   const actionInputs = useRef(new Map<string, string>());
   const sendingRef = useRef(false);
   const pendingInput = useRef<{ text: string; chips: string; goalMode: boolean; clientInputId: string } | null>(null);
-  const [live, setLive] = useState(emptyLive);
   const [now, setNow] = useState(Date.now());
   const permissionPref = useAppSettingsKey('agentPermissions');
   const [confirmFull, setConfirmFull] = useState(false);
@@ -1085,6 +1127,18 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
   }, [trigger?.kind, trigger?.query, taskId]);
   const draftRev = useRef(0), draftTimer = useRef<ReturnType<typeof setTimeout> | null>(null), reloadTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const followTail = useRef(true);
+  const hasSnapshot = snap !== null;
+  useEffect(() => {
+    const el = scroller.current, timeline = timelineRef.current;
+    if (!el || !timeline || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      if (followTail.current) el.scrollTop = el.scrollHeight;
+    });
+    observer.observe(timeline);
+    return () => observer.disconnect();
+  }, [hasSnapshot, taskId]);
   const seqRef = useRef(0);
   const snapshotAssigned = useRef(false);
   const timelineScope = useRef(0);
@@ -1226,7 +1280,6 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
             }) }));
           }
           applySnapshot(snapshot);
-          setLive(emptyLive);
         } catch (e) {
           if (currentScope()) toast.error(rpcErrorMessage(e));
         }
@@ -1251,17 +1304,6 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
     const onVisible = () => { if (document.visibilityState === 'visible') recoverTimeline(); };
     const offWindowShown = events.on(windowShownEvent, recoverTimeline);
     window.addEventListener('focus', onVisible); document.addEventListener('visibilitychange', onVisible);
-    const offLive = events.on(agentTaskLiveEvent, e => {
-      if (e.taskId !== taskId || e.commandRevision !== undefined) return;
-      setLive(current => {
-        if (current.incomplete) return current;
-        const existing = Object.hasOwn(current.items, e.itemKey);
-        const bytes = current.bytes + liveEncoder.encode(e.text).length;
-        if (bytes > LIVE_PREVIEW_BYTES || (!existing && Object.keys(current.items).length >= LIVE_PREVIEW_ITEMS)) return { ...current, incomplete: true };
-        const previous = existing ? current.items[e.itemKey] : '';
-        return { items: { ...current.items, [e.itemKey]: previous + e.text }, bytes, incomplete: e.previewIncomplete === true };
-      });
-    });
     void (async () => {
       const s = await rpc.agentTasks.snapshot(taskId).catch(e => { toast.error(rpcErrorMessage(e)); return null; });
       if (!alive || !s) return;
@@ -1279,7 +1321,6 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
       reloadAgain.current = false;
       recoveringTimeline.current = false;
       offEvent();
-      offLive();
       offWindowShown();
       offToolsChanged();
       window.removeEventListener('focus', onVisible);
@@ -1331,7 +1372,7 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
       const request=scheduledFocus.requestId;
       if(request&&snap.requests.some(r=>r.requestId===request)){skipScroll.current=true;return;}
       const target=[...el?.querySelectorAll<HTMLElement>('[data-turn-id]')??[]].find(node=>node.dataset.turnId===scheduledFocus.turnId);
-      if(target){target.scrollIntoView({block:'start'});skipScroll.current=true;navigation.clearScheduledTaskFocus(taskId,scheduledFocus.turnId);}
+      if(target){followTail.current=false;target.scrollIntoView({block:'start'});skipScroll.current=true;navigation.clearScheduledTaskFocus(taskId,scheduledFocus.turnId);}
       else if((history.hasOlder??snap.hasOlder)&&!loadingOlder&&!olderRequest.current)void loadOlder();
       else if(!(history.hasOlder??snap.hasOlder)&&!loadingOlder){
         toast.message('原回合已不可读取；可从定时任务运行记录查看保留证据');
@@ -1340,8 +1381,8 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
       return;
     }
     if(skipScroll.current){skipScroll.current=false;return;}
-    if(el)el.scrollTop=el.scrollHeight;
-  },[snap?.seq,Object.keys(live.items).length,relations?.childrenTotal,childRequests.length,scheduledFocus,older.length,history.hasOlder,loadingOlder]);
+    if(el && followTail.current)el.scrollTop=el.scrollHeight;
+  },[snap?.seq,relations?.childrenTotal,childRequests.length,scheduledFocus,older.length,history.hasOlder,loadingOlder]);
 
   const chipsRef = useRef<Chip[]>([]); chipsRef.current = chips;
   const textRef = useRef(''); textRef.current = text;
@@ -1507,14 +1548,15 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
     if (!cached || item.revision >= cached.revision) byItemId.set(item.itemId, item);
   }
   const items = [...byItemId.values()];
-  const coveredChildren = new Set(relations?.children.map(child => child.childTaskId));
   const groups = buildTimeline(items.filter(it => {
     if (it.type === 'user_message' && it.turnId) {
       const status = turnById.get(it.turnId)?.status;
       if (status === 'canceled' || (status === 'accepted' && it.turnId !== snap.preparingTurnId)) return false;
     }
-    return it.type !== 'subtask' || !coveredChildren.has(it.payload?.childTaskId);
+    return true;
   }), turns, now);
+  const inlineChildren = anchoredChildSummaries(groups, relations);
+  const coveredChildren = new Set([...inlineChildren.values()].flatMap(summary => summary.value.children.map(child => child.childTaskId)));
   const diagnostics = diagnosticsOpen ? visibleRunDiagnostics(items).sort((a,b)=>a.ordinal-b.ordinal) : [];
   const visiblePlans = new Map<string,string>(items.filter(it => it.type === 'proposed_plan' && !it.payload?.truncated && !isIncomplete(it.payload) && it.turnId).map(it => [it.turnId!, it.payload.plan]));
   const hasOlder = history.hasOlder ?? snap.hasOlder;
@@ -1530,7 +1572,6 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
   const backgroundCommands = backgroundWork.length - liveChildIds.size;
   const backgroundLabel = [liveChildIds.size ? `${liveChildIds.size} 个子 Agent` : '',
     backgroundCommands ? `${backgroundCommands} 条命令` : ''].filter(Boolean).join(' · ');
-  const liveText = Object.values(live.items).join('');
 
   const addFiles = (files: File[]) => {
     for (const file of files) {
@@ -1621,6 +1662,7 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
         await rpc.agentTasks.submit(taskId, { clientInputId, text: value, expectedSelectionRevision: snap.selectionRevision, mode: 'queue', attachments });
       }
       pendingInput.current = null;
+      followTail.current = true;
       // 只清除这次发出的内容：回执期间新写的文字与新加的附件保留。
       const rest = chipsRef.current.filter(c => !frozenChipIds.has(c.localId));
       setChips(rest); chipsRef.current = rest;
@@ -1775,24 +1817,30 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
   return <RelationsScope.Provider value={relations}><ArchivedScope.Provider value={archived}><RunInTerminal.Provider value={archived ? null : code=>{setTerminalOpen(true);void rpc.agentTasks.pasteToTerminal(taskId,code).then(()=>toast.message('已送入终端输入行，按回车执行')).catch(e=>toast.error(rpcErrorMessage(e)));}}><TaskScope.Provider value={taskId}><section className="agent-task-view agent-task-layout" aria-label="统一任务区"><NativeProcessScope.Provider value={openNativeProcess}><div className="agent-task-main">
     {titlebarTarget === undefined ? taskHeader : titlebarTarget && createPortal(taskHeader, titlebarTarget)}
     <AgentRelations taskId={taskId} value={relations} readOnly={archived} reload={() => { loadRelations(); void reload(); }} />
-    <div className="agent-scroll" ref={scroller}><div className="agent-timeline"><TimelineActionScope.Provider value={timelineActions}>
+    <div className="agent-scroll" ref={scroller} onScroll={event => {
+      const el = event.currentTarget;
+      followTail.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+    }}><div className="agent-timeline" ref={timelineRef}><TimelineActionScope.Provider value={timelineActions}>
       {hasOlder && <button type="button" className="agent-older" disabled={loadingOlder} onClick={() => void loadOlder()}>加载更早的记录</button>}
       {history.clipped && <div className="agent-divider" role="status">部分历史记录已收起<button type="button" className="agent-older" onClick={() => {
         resetHistory();
+        followTail.current = true;
         requestAnimationFrame(() => { const el = scroller.current; if (el) el.scrollTop = el.scrollHeight; });
       }}>回到最新记录</button></div>}
       {groups.map(group => {
         const active = group.turnId !== null && group.turnId === activeTurnId;
+        const childSummary = inlineChildren.get(group.key);
         return <TurnRows key={group.key} group={group} stopping={active && !!stopping} liveChildIds={liveChildIds} now={now}
-          showActivity={active && !archived && !stopping && snap.status === 'working' && !liveText && !live.incomplete}/>;
+          coveredChildren={coveredChildren}
+          childAnchor={childSummary?.anchorItemId}
+          childrenCard={childSummary && <AgentChildSummary taskId={taskId} value={childSummary.value} readOnly={archived} reload={() => void reload()} />}
+          showActivity={active && !archived && !stopping && snap.status === 'working'}/>;
       })}
-      {working && (liveText || live.incomplete) && <div className="agent-assistant streaming">{liveText && <Markdown text={liveText} />}{live.incomplete && <p role="status">部分内容未在流式预览中显示，完成后可查看全文。</p>}</div>}
       {!archived && backgroundOnly && <section className="agent-background-work" aria-label="后台工作">
         <header><Clock3 size={14} aria-hidden/><b>后台仍在运行</b><span>{backgroundLabel}</span></header>
         {backgroundWork.filter(item => item.type === 'command_execution' || !byItemId.has(item.itemId)).map(item =>
           <WorkItem key={item.itemId} it={byItemId.get(item.itemId) ?? item} now={now}/>)}
       </section>}
-      {!!relations?.childrenTotal && <AgentChildSummary taskId={taskId} value={relations} readOnly={archived} reload={() => void reload()} />}
       {!archived && snap.goal && <GoalRow goal={snap.goal} driverId={snap.selection.driverId} working={goalWorking} liveSeconds={goalLiveSeconds} pending={!!snap.goalPending} onOp={op => void goalOp(op)} />}
       {!archived && snap.goalPending && <div className="agent-goal pending" data-testid="agent-goal-pending"><Target size={14} /><div className="agent-goal-body"><b>{snap.goalPending.kind === 'set' ? snap.goalPending.objective : '清除目标'}</b><small>{snap.goalPending.queued ? '目标命令排队中' : '已发给执行器，等待确认'}</small></div></div>}
       {!archived && !snap.goalPending && snap.goalUnknown && <div className="agent-goal" data-testid="agent-goal-unknown"><Target size={14} /><div className="agent-goal-body"><b>{snap.goalUnknown.kind === 'set' ? snap.goalUnknown.objective : '清除目标'}</b><small>状态未知 · 执行器的回复无法识别</small></div><div className="agent-goal-actions"><button type="button" onClick={() => void goalOp('clear')}>清除</button></div></div>}

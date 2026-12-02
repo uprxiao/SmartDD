@@ -225,6 +225,7 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
 
   async delegate(runId: string, raw: DelegateInput) {
     const run = this.caller(runId), parent = this.selection(run.taskId), value = delegateSchema.parse(raw);
+    const parentTurnId = run.turnId;
     const findReceipt = () => this.d.store.sqlite.prepare('SELECT * FROM agent_delegations WHERE parent_task_id=? AND request_key=?').get(run.taskId, value.requestKey) as DelegationRow | undefined;
     const known = findReceipt();
     if (known) return this.receipt(known);
@@ -252,13 +253,13 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
       const childTaskId = this.d.store.createTask({ projectId: parent.task.project_id, dirId: null, cwd: parent.task.cwd, title: value.title, parentTaskId: run.taskId, selection: { driverId: profile.driverId, profileId: profile.profileId, model: value.model, tier: tier.tier, carryExtensions: parent.selection.extensionPreferences?.[profile.profileId] ?? true } });
       const id = randomUUID(), attempt = randomUUID();
       this.d.store.sqlite.prepare("INSERT INTO agent_delegations(delegation_id,parent_task_id,child_task_id,parent_run_id,target_json,access,request_key,delivery_state,created_at,updated_at) VALUES(?,?,?,?,?,?,?,'queued',?,?)").run(id, run.taskId, childTaskId, runId, JSON.stringify(target), target.actualAccess, value.requestKey, at(), at());
-      this.d.store.sqlite.prepare("INSERT INTO agent_delegation_attempts(attempt_id,delegation_id,ordinal,kind,input_ref,created_at) VALUES(?,?,1,'initial',?,?)").run(attempt, id, JSON.stringify({ text: value.instructions, sourceKind: 'delegation', parentRunId: runId }), at());
+      this.d.store.sqlite.prepare("INSERT INTO agent_delegation_attempts(attempt_id,delegation_id,ordinal,kind,input_ref,created_at) VALUES(?,?,1,'initial',?,?)").run(attempt, id, JSON.stringify({ text: value.instructions, sourceKind: 'delegation', parentRunId: runId, parentTurnId }), at());
       const accepted = this.d.store.acceptTurn({ taskId: childTaskId, clientInputId: `delegate-${attempt}`, text: this.childInput(value.instructions, target), sourceKind: 'delegation' });
-      this.d.store.inheritScheduledOrigin(accepted.turn,run.turnId);
+      this.d.store.inheritScheduledOrigin(accepted.turn,parentTurnId);
       this.d.store.sqlite.prepare('UPDATE agent_delegation_attempts SET child_turn_id=? WHERE attempt_id=?').run(accepted.turn.turn_id, attempt);
       if (tierNotice) this.d.store.addHostItem(childTaskId, null, 'system_notice', { code: 'delegatedTierFallback', detail: tierNotice });
       if (target.strategy === 'serial' && target.actualAccess === 'write') this.queue.enter(childTaskId, root.identity);
-      this.d.store.addHostItem(run.taskId, run.turnId ?? null, 'thread_created', {
+      this.d.store.addHostItem(run.taskId, parentTurnId ?? null, 'thread_created', {
         delegationId: id, childTaskId, bindingId: null, title: value.title,
         target: { profileId: profile.profileId, driverId: profile.driverId, name: profile.name }, model: value.model ?? null,
         status: 'queued', access: target.actualAccess, workspaceMode: target.strategy === 'git' ? 'worktree' : 'shared',
@@ -291,7 +292,7 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
     }
     const target = JSON.parse(row.target_json) as Target;
     const old = this.attempt(row), id = randomUUID();
-    this.d.store.tx(() => { this.d.store.sqlite.prepare("INSERT INTO agent_delegation_attempts(attempt_id,delegation_id,ordinal,kind,input_ref,created_at) VALUES(?,?,?,'rework',?,?)").run(id, row.delegation_id, old.ordinal + 1, JSON.stringify({ text, requestKey, sourceKind: 'delegation' }), at()); this.update(row, 'queued', { ...target, startHead: old.commit_range && old.merge_check_json && JSON.parse(old.merge_check_json).pass ? JSON.parse(old.commit_range).head : target.startHead, resultItemId: undefined, mergeFailures: 0 });
+    this.d.store.tx(() => { this.d.store.sqlite.prepare("INSERT INTO agent_delegation_attempts(attempt_id,delegation_id,ordinal,kind,input_ref,created_at) VALUES(?,?,?,'rework',?,?)").run(id, row.delegation_id, old.ordinal + 1, JSON.stringify({ text, requestKey, sourceKind: 'delegation', parentTurnId: run.turnId }), at()); this.update(row, 'queued', { ...target, startHead: old.commit_range && old.merge_check_json && JSON.parse(old.merge_check_json).pass ? JSON.parse(old.commit_range).head : target.startHead, resultItemId: undefined, mergeFailures: 0 });
       const accepted = this.d.store.acceptTurn({ taskId: childTaskId, clientInputId: `delegate-${id}`, text: this.childInput(text, target, 'rework'), sourceKind: 'delegation' });
       this.d.store.inheritScheduledOrigin(accepted.turn,this.d.runs.runForTask(row.parent_task_id)?.turnId);
       this.d.store.sqlite.prepare('UPDATE agent_delegation_attempts SET child_turn_id=? WHERE attempt_id=?').run(accepted.turn.turn_id, id);
@@ -306,6 +307,48 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
     return { state: 'queued_for_write', message: '本轮仍是只读。结束本轮并排空后才能进入写入队列，禁止继续尝试写入。' };
   }
   async cancel(parentTaskId: string, childTaskId: string) { this.selection(parentTaskId); this.selection(childTaskId); const row = this.owned(parentTaskId, childTaskId); this.update(row, 'canceled'); await this.d.tasks.stop(childTaskId, true); this.schedule(); return this.receipt({ ...row, delivery_state: 'canceled' }); }
+
+  /** Creation rows are the stable timeline anchors, including pre-upgrade
+   * history. A host result notification is a continuation of its exact
+   * attempt, not a new human round (which may already have been queued). */
+  private creationOrigins(taskId: string) {
+    const creations = new Map<string, { itemId: string; turnId: string | null }>();
+    const rows = this.d.store.sqlite.prepare(`SELECT item_id,turn_id,json_extract(payload_ref,'$.childTaskId') AS child
+      FROM agent_items WHERE task_id=? AND type IN ('thread_created','subtask') AND json_valid(payload_ref)
+      ORDER BY ordinal`).all(taskId) as { item_id: string; turn_id: string | null; child: string | null }[];
+    for (const row of rows) if (row.child && !creations.has(row.child)) creations.set(row.child, { itemId: row.item_id, turnId: row.turn_id });
+    const attempt = this.d.store.sqlite.prepare(`SELECT a.ordinal,a.input_ref,d.child_task_id FROM agent_delegation_attempts a
+      JOIN agent_delegations d ON d.delegation_id=a.delegation_id WHERE a.attempt_id=? AND d.parent_task_id=?`);
+    const memo = new Map<string, string>();
+    const root = (turnId: string, visiting = new Set<string>()): string => {
+      const known = memo.get(turnId);
+      if (known) return known;
+      if (visiting.has(turnId)) return turnId;
+      visiting.add(turnId);
+      const turn = this.d.store.inputForTurn(turnId);
+      let origin = turnId;
+      const receipt = turn?.task_id === taskId && turn.source_kind === 'notification'
+        ? /^(?:result-|merge-verified-)(.+)$/.exec(turn.client_input_id)?.[1]
+          ?? /^merge-check-(.+)-\d+$/.exec(turn.client_input_id)?.[1] : undefined;
+      if (receipt) {
+        const from = attempt.get(receipt, taskId) as { ordinal: number; input_ref: string; child_task_id: string } | undefined;
+        if (from) {
+          const input = JSON.parse(from.input_ref) as { parentTurnId?: string | null };
+          // Initial attempts on older builds still have the creation item.
+          // An older rework without a parent turn cannot safely be guessed.
+          const source = input.parentTurnId ?? (from.ordinal === 1 ? creations.get(from.child_task_id)?.turnId : null);
+          if (source && this.d.store.turn(source)?.task_id === taskId && !visiting.has(source)) origin = root(source, visiting);
+        }
+      }
+      memo.set(turnId, origin);
+      return origin;
+    };
+    return (childTaskId: string) => {
+      const creation = creations.get(childTaskId);
+      return { creationItemId: creation?.itemId ?? null, originTurnId: creation?.turnId ? root(creation.turnId) : null };
+    };
+  }
+
   view(taskId: string) {
     const task = this.d.store.task(taskId);
     if (!task) throw new DriverError('REJECTED', '任务不存在');
@@ -315,7 +358,8 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
     const queue = this.queue.forTask(taskId);
     if (queue?.kind === 'write') identities.add(queue.directory_identity);
     const counts = { running:0, waiting:0, queued:0, completed:0, pending:0 };
-    const children: { delegationId: string; childTaskId: string; state: DelegationRow['delivery_state']; resultRevision: number; title: string; profileName: string; attempts: number; needsHandling: boolean; workspace: ReturnType<typeof workspace>; workspaceMode: 'worktree' | 'shared'; access: 'read' | 'write'; archived: boolean; waitingUser:boolean; elapsedSeconds:number|null; merged:boolean; pendingMerge:boolean }[] = [];
+    const origin = rows.length ? this.creationOrigins(taskId) : () => ({ creationItemId: null, originTurnId: null });
+    const children: { delegationId: string; childTaskId: string; state: DelegationRow['delivery_state']; resultRevision: number; title: string; profileName: string; attempts: number; needsHandling: boolean; workspace: ReturnType<typeof workspace>; workspaceMode: 'worktree' | 'shared'; access: 'read' | 'write'; archived: boolean; waitingUser:boolean; elapsedSeconds:number|null; merged:boolean; pendingMerge:boolean; creationItemId:string|null; originTurnId:string|null }[] = [];
     for (const r of rows) {
       const t = JSON.parse(r.target_json) as Target, a = this.attempt(r);
       if (t.strategy === 'serial' && r.access === 'write') identities.add(t.directoryIdentity);
@@ -329,7 +373,7 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
       if (children.length >= 100) continue;
       const turn = a.child_turn_id ? this.d.store.inputForTurn(a.child_turn_id) : undefined;
       const merge = a.merge_check_json ? JSON.parse(a.merge_check_json) : null;
-      const c = { delegationId: r.delegation_id, childTaskId: r.child_task_id, state: r.delivery_state, resultRevision: r.result_revision, title: t.title, profileName: t.profile.name, attempts: a.ordinal, needsHandling: (t.mergeFailures ?? 0) >= 2 && !!merge && !merge.pass, workspace: workspace(r.child_task_id), workspaceMode: t.strategy === 'git' ? 'worktree' as const : 'shared' as const, access: r.access, archived: !!this.d.store.task(r.child_task_id)?.archived_at, waitingUser, elapsedSeconds: elapsedSeconds(turn), merged:!!merge?.pass, pendingMerge };
+      const c = { delegationId: r.delegation_id, childTaskId: r.child_task_id, state: r.delivery_state, resultRevision: r.result_revision, title: t.title, profileName: t.profile.name, attempts: a.ordinal, needsHandling: (t.mergeFailures ?? 0) >= 2 && !!merge && !merge.pass, workspace: workspace(r.child_task_id), workspaceMode: t.strategy === 'git' ? 'worktree' as const : 'shared' as const, access: r.access, archived: !!this.d.store.task(r.child_task_id)?.archived_at, waitingUser, elapsedSeconds: elapsedSeconds(turn), merged:!!merge?.pass, pendingMerge, ...origin(r.child_task_id) };
       if (Buffer.byteLength(JSON.stringify(children)) + Buffer.byteLength(JSON.stringify(c)) > 64 * 1024) continue;
       children.push(c);
     }

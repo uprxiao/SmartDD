@@ -43,6 +43,71 @@ function setup() {
 }
 
 describe('运行服务', () => {
+  it('BUGFIX-B02 journals the complete cumulative Codex draft, replaces it in place, and retains an interrupted reply', async () => {
+    const f = setup(), run = await f.service.open(f.base), instance = f.instances[0];
+    const submit = (clientInputId: string) => f.service.submit(run.runId, { clientInputId, text: 'fixture' });
+    const delta = (nativeItemId: string, text: string) => instance.emit({ type: 'message.delta', nativeItemId, text });
+    const replies = () => f.store.items(f.taskId).filter(item => item.type === 'assistant_message');
+    const first = await submit('stream-first');
+    vi.useFakeTimers();
+    try {
+      delta('reply-1', '开头不会被吞掉。');
+      expect(replies()).toMatchObject([{ turnId: first.turnId, terminal: null, payload: { text: '开头不会被吞掉。' } }]);
+      const firstId = replies()[0].itemId;
+      delta('reply-1', '\n\n# 标题');
+      f.store.addHostItem(f.taskId, first.turnId, 'system_notice', { code: 'fixture', detail: 'unrelated refresh' });
+      for (let i = 0; i < 80; i++) delta('reply-1', '字');
+      await vi.advanceTimersByTimeAsync(250);
+      expect(replies()).toMatchObject([{ itemId: firstId, terminal: null, payload: { text: '开头不会被吞掉。\n\n# 标题' + '字'.repeat(80) } }]);
+      expect(replies()[0].revision).toBeLessThan(10); // no database write per token
+      const checkpoints = f.db.prepare("SELECT payload FROM agent_events WHERE item_id=? ORDER BY seq").all(firstId) as { payload: string }[];
+      expect(checkpoints.length).toBeGreaterThanOrEqual(2);
+      expect(checkpoints.every(event => JSON.parse(event.payload).streamCheckpoint === true && !event.payload.includes('开头不会被吞掉'))).toBe(true);
+      instance.emit({ type: 'item.completed', nativeItemId: 'reply-1', itemType: 'agentMessage',
+        payload: { id: 'reply-1', type: 'agentMessage', text: '完整的最终正文。', phase: 'final_answer' } });
+      delta('reply-1', '迟到正文');
+      instance.emit({ type: 'turn.completed', nativeTurnId: 'nt-1', status: 'completed' });
+      await vi.advanceTimersByTimeAsync(250);
+      expect(replies()).toMatchObject([{ itemId: firstId, terminal: 'completed', payload: { text: '完整的最终正文。' } }]);
+      const second = await submit('stream-second');
+      delta('reply-2', '中断前的');
+      delta('reply-2', '最后一段。');
+      instance.emit({ type: 'turn.completed', nativeTurnId: 'nt-2', status: 'interrupted' });
+      await vi.advanceTimersByTimeAsync(250);
+      expect(replies()).toMatchObject([
+        { itemId: firstId, terminal: 'completed' },
+        { turnId: second.turnId, terminal: 'unconfirmed', payload: { text: '中断前的最后一段。' } },
+      ]);
+      const third = await submit('stream-third');
+      delta('reply-3', '下一轮独立正文');
+      instance.emit({ type: 'exit', code: 1, signal: null });
+      await vi.advanceTimersByTimeAsync(250);
+      expect(replies().at(-1)).toMatchObject({ turnId: third.turnId, terminal: 'unconfirmed', payload: { text: '下一轮独立正文' } });
+    } finally { vi.useRealTimers(); await f.service.closeAll(); }
+  });
+  it('BUGFIX-B02 keeps old native completions in their own turn even when an item key is reused, and recovers a saved draft after a lost run', async () => {
+    const f = setup(), run = await f.service.open(f.base), instance = f.instances[0];
+    const first = await f.service.submit(run.runId, { text: 'one', clientInputId: 'one' });
+    const delta = (nativeTurnId: string, text: string) => instance.emit({ type: 'message.delta', nativeItemId: 'same-item', nativeTurnId, text });
+    const complete = (nativeTurnId: string, text: string) => instance.emit({ type: 'item.completed', nativeItemId: 'same-item', nativeTurnId,
+      itemType: 'agentMessage', payload: { id: 'same-item', type: 'agentMessage', text } });
+    delta('nt-1', 'first prefix');
+    instance.emit({ type: 'turn.completed', nativeTurnId: 'nt-1', status: 'interrupted' });
+    const second = await f.service.submit(run.runId, { text: 'two', clientInputId: 'two' });
+    delta('nt-2', 'second prefix');
+    delta('nt-1', 'wrong late text');
+    complete('nt-1', 'first terminal received late');
+    const replies = () => f.store.items(f.taskId).filter(item => item.type === 'assistant_message');
+    expect(replies()).toMatchObject([
+      { turnId: first.turnId, terminal: 'completed', payload: { text: 'first terminal received late' } },
+      { turnId: second.turnId, terminal: null, payload: { text: 'second prefix' } },
+    ]);
+    f.store.recoverOrphanRuns('new-host-after-fixture-crash');
+    expect(replies().at(-1)).toMatchObject({ turnId: second.turnId, terminal: 'unconfirmed', payload: { text: 'second prefix' } });
+    expect(f.store.turn(second.turnId)?.status).toBe('unknown');
+    await f.service.closeAll();
+  });
+
   it('A59 binds early MCP failures and late hooks by native identity across two turns', async () => {
     const f = setup();
     const run = await f.service.open(f.base);

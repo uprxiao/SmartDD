@@ -55,8 +55,8 @@ export class HandoffService {
       let content: unknown;
       try { body = this.store.readItemBody(taskId, s.item_id); if (!body) throw new Error('原文不存在'); content = JSON.parse(body.text); }
       catch (e) { omissions.push({ itemId: s.item_id, reason: `原文不可读：${(e as Error).message.slice(0, 200)}` }); continue; }
-      const saved = content as { storedTruncated?: boolean; truncated?: boolean; sha256?: string; head?: unknown } | null;
-      if (saved?.storedTruncated === true || (saved?.truncated && typeof saved.sha256 === 'string' && 'head' in saved)) { omissions.push({ itemId: s.item_id, reason: '历史正文不完整，不能声称已覆盖全文' }); continue; }
+      const saved = content as { storedTruncated?: boolean; streamTruncated?: boolean; truncated?: boolean; sha256?: string; head?: unknown } | null;
+      if (saved?.storedTruncated === true || saved?.streamTruncated === true || (saved?.truncated && typeof saved.sha256 === 'string' && 'head' in saved)) { omissions.push({ itemId: s.item_id, reason: '历史正文不完整，不能声称已覆盖全文' }); continue; }
       const entry = JSON.stringify({ itemId: s.item_id, revision: s.revision, sourceKind: 'history', type: s.type, content }) + '\n';
       const bytes = Buffer.byteLength(entry);
       if (bytes > bodyLimit) { omissions.push({ itemId: s.item_id, reason: '单条正文超出本次交接预算；原文可按 itemId 读取' }); continue; }

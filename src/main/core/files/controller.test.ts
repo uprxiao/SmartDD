@@ -14,6 +14,29 @@ vi.mock('@main/app/window-host',()=>({mainWindowForContents:()=>native.window}))
 vi.mock('electron', () => ({ BrowserWindow: { fromWebContents: () => native.window }, dialog: { showSaveDialog: native.choose }, shell: { openExternal: vi.fn() } }));
 
 describe('file IPC sender boundary', () => {
+  it('BUGFIX-B03 permits message diagram rendering/cancellation only from the trusted owning main renderer', async () => {
+    const messageDiagram = vi.fn(async () => '<svg/>'), cancelDiagram = vi.fn(), closeOwner = vi.fn();
+    const service = { messageDiagram, cancelDiagram, closeOwner } as unknown as FileService;
+    const sender = Object.assign(new EventEmitter(), { id: 4, mainFrame: { processId: 13, routingId: 9 }, isDestroyed: () => false });
+    const event = { sender, senderFrame: sender.mainFrame } as unknown as IpcMainInvokeEvent;
+    let trusted = true;
+    const handlers = new Map<string, (event:IpcMainInvokeEvent, ...args:unknown[])=>unknown>();
+    registerRPCRouter({files:createFileController(service,()=>trusted)},{handle:(name:string,fn:(e:IpcMainInvokeEvent,...args:unknown[])=>unknown)=>handlers.set(name,fn)} as unknown as IpcMain);
+    const render = handlers.get('files.messageDiagram')!, cancel = handlers.get('files.cancelDiagram')!;
+    const input = { id: randomUUID(), source: 'flowchart LR\n A-->B', theme: 'light' };
+    expect(render).toBeTypeOf('function');
+    expect(()=>render({...event,senderFrame:{}} as IpcMainInvokeEvent,input)).toThrow('UNTRUSTED');
+    expect(messageDiagram).not.toHaveBeenCalled();
+    await expect(render(event,input)).resolves.toBe('<svg/>');
+    expect(messageDiagram).toHaveBeenCalledWith('4:13:9', input);
+    trusted = false;
+    expect(()=>cancel(event,input.id)).toThrow('UNTRUSTED');
+    expect(cancelDiagram).not.toHaveBeenCalled();
+    trusted = true; cancel(event,input.id);
+    expect(cancelDiagram).toHaveBeenCalledWith('4:13:9',input.id);
+    sender.emit('did-start-navigation',{},'file:///other.html',false,true);
+    expect(closeOwner).toHaveBeenCalledWith('4:13:9');
+  });
   it('authenticates every PPTX entry before edit, persistence, projection or release',()=>{
     const routes={openPptx:'open',editPptx:'edit',pptxHistory:'history',checkpointPptx:'checkpoint',savePptx:'save',restorePptx:'restore',rebasePptx:'rebase',renderPptx:'render',pptxChunk:'chunk',cancelPptxRender:'cancelRender',closePptx:'close'};
     const pptx=Object.fromEntries(Object.values(routes).map(name=>[name,vi.fn()])),service={pptx,closeOwner:vi.fn()} as unknown as FileService;

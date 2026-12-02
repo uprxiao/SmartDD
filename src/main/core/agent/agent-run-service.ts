@@ -74,7 +74,10 @@ interface ActiveRun {
   claudeHookTurns?: Map<string, string | null>;
   modelCatalog?: Promise<DriverModel[] | undefined>;
   firstModelCatalog?: Promise<DriverModel[] | undefined>;
+  assistantWrites?: Map<string, { turnId: string; itemKey: string; pending?: ItemUpsert }>;
+  assistantTimer?: ReturnType<typeof setTimeout>;
 }
+const ASSISTANT_CHECKPOINT_MS = 100;
 export class AgentRunService {
   private readonly runs = new Map<string, ActiveRun>();
   private readonly previousRecovery = new Map<string, Promise<void>>();
@@ -86,7 +89,8 @@ export class AgentRunService {
   hold(taskId: string, on: boolean) { if (on) this.held.add(taskId); else this.held.delete(taskId); }
   constructor(private readonly deps: { store: AgentStore; drivers: ReadonlyMap<DriverId, AgentDriver>; processes: ProcessIdentityReader; host: HostIdentity }) {}
 
-  /** 流式增量等短期事件只推给在线订阅者，不写历史（历史正文与短期事件分开保留）。 */
+  /** Raw engine events are still available to telemetry and command previews;
+   * chat text is projected separately into recoverable cumulative checkpoints. */
   onLive(listener: LiveListener) { this.live.add(listener); return () => { this.live.delete(listener); }; }
 
   active(runId: string) { return this.runs.get(runId); }
@@ -123,7 +127,8 @@ export class AgentRunService {
     const instance = driver.create();
     let markEnded!: () => void;
     const ended = new Promise<void>(r => { markEnded = r; });
-    const run: ActiveRun = { runId, taskId: input.taskId, bindingId, generation, driverId: input.driverId, tier: tier.tier, version: input.executable.version, capabilities, model: input.model, defaultModel: input.defaultModel, modelsWithoutImageInput: input.modelsWithoutImageInput, appliedTier: tier.tier, sentModel: !!(resumeNativeId && input.model && input.driverId === 'codex-app-server'), resumed: !!resumeNativeId, readOnly: input.readOnly === true, textOnly:input.textOnly===true, ...(tier.downgraded ? { tierNotice: tier.reason } : {}), instance, projector: new TimelineProjector(input.driverId), turnId: null, closing: false, ended, markEnded };
+    // The pure-text schedule optimizer has a separate, ephemeral preview contract.
+    const run: ActiveRun = { runId, taskId: input.taskId, bindingId, generation, driverId: input.driverId, tier: tier.tier, version: input.executable.version, capabilities, model: input.model, defaultModel: input.defaultModel, modelsWithoutImageInput: input.modelsWithoutImageInput, appliedTier: tier.tier, sentModel: !!(resumeNativeId && input.model && input.driverId === 'codex-app-server'), resumed: !!resumeNativeId, readOnly: input.readOnly === true, textOnly:input.textOnly===true, ...(tier.downgraded ? { tierNotice: tier.reason } : {}), instance, projector: new TimelineProjector(input.driverId, Date.now, !input.textOnly), turnId: null, closing: false, ended, markEnded };
     this.runs.set(runId, run);
     run.opening = true;
     if (mode === 'resume-only') run.prewarmNativeId = resumeNativeId;
@@ -239,6 +244,69 @@ export class AgentRunService {
       nativeKey: `${run.bindingId}:${run.generation}:${item.key}`,
       type: item.type, payload: item.payload, terminalState: item.terminal ?? null,
     });
+  }
+
+  private writeProjected(run: ActiveRun, item: ItemUpsert, turnId: string | null) {
+    const key = item.type === 'assistant_message' && turnId ? `assistant:${turnId}:${item.key}` : item.key;
+    this.deps.store.upsertItem({ taskId: run.taskId, turnId, runId: run.runId,
+      nativeKey: `${run.bindingId}:${run.generation}:${key}`, type: item.type, payload: item.payload, terminalState: item.terminal ?? null });
+  }
+
+  private flushAssistantWrites(run: ActiveRun) {
+    clearTimeout(run.assistantTimer);
+    run.assistantTimer = undefined;
+    if (this.runs.get(run.runId) !== run) return;
+    for (const entry of run.assistantWrites?.values() ?? []) {
+      const pending = entry.pending;
+      if (!pending) continue;
+      try {
+        this.writeProjected(run, pending, entry.turnId);
+        entry.pending = undefined;
+      } catch (error) {
+        // Keep the cumulative draft for the next update/finalization. A timer
+        // must not surface an unhandled main-process exception.
+        for (const listener of this.live) try { listener({ taskId: run.taskId, runId: run.runId,
+          event: { type: 'diagnostic', message: `流式正文保存失败：${(error as Error).message}` } }); } catch { /* subscriber owns failure */ }
+      }
+    }
+  }
+
+  private projectItem(run: ActiveRun, event: DriverEvent, item: ItemUpsert) {
+    if (item.type !== 'assistant_message') { this.writeProjected(run, item, run.turnId); return; }
+    let turnId = run.turnId;
+    if (event.type === 'item.completed' && event.nativeTurnId) {
+      const owner = this.deps.store.turnByNative(run.runId, event.nativeTurnId);
+      if (!owner) return; // never attach an unowned native reply to a newer turn
+      turnId = owner.turn_id;
+    }
+    const writes = run.assistantWrites ??= new Map();
+    if (item.terminal === 'unconfirmed' && item.payload.streamPartial) {
+      // A terminal event can arrive during a turn handoff. The captured
+      // checkpoint identity, not the currently selected turn, owns its text.
+      const previous = [...writes.values()].find(entry => entry.itemKey === item.key);
+      if (previous) turnId = previous.turnId;
+    }
+    if (!turnId) return; // a foreground text item needs its recorded turn
+    const slot = JSON.stringify([turnId, item.key]);
+    const entry = writes.get(slot);
+    if (!item.terminal && item.payload.streamPartial) {
+      if (!entry) {
+        // Establish the timeline position synchronously before tools or other
+        // messages get an ordinal, then coalesce cumulative revisions.
+        this.writeProjected(run, item, turnId);
+        writes.set(slot, { turnId, itemKey: item.key });
+      } else {
+        entry.pending = item;
+        if (!run.assistantTimer) {
+          run.assistantTimer = setTimeout(() => this.flushAssistantWrites(run), ASSISTANT_CHECKPOINT_MS);
+          run.assistantTimer.unref();
+        }
+      }
+      return;
+    }
+    this.writeProjected(run, item, turnId);
+    writes.delete(slot);
+    if (!writes.size) { clearTimeout(run.assistantTimer); run.assistantTimer = undefined; }
   }
 
   private projectLifecycleNotice(run: ActiveRun, event: NativeNotice, discardUnresolved = false) {
@@ -363,7 +431,7 @@ export class AgentRunService {
       // Partial Claude blocks belong only to the turn that dispatched the query.
       if (run.driverId === 'claude-sdk' && !run.turnId && e.type === 'native' && e.name === 'stream_event') return;
       for (const item of run.projector.project(e)) {
-        store.upsertItem({ taskId: run.taskId, turnId: run.turnId, runId: run.runId, nativeKey: `${run.bindingId}:${run.generation}:${item.key}`, type: item.type, payload: item.payload, terminalState: item.terminal ?? null });
+        this.projectItem(run, e, item);
         if (item.type === 'subagent' && item.payload.nativeNodeIds && run.instance.nativeChildHistory) for (const nodeId of item.payload.nativeNodeIds as string[]) this.captureNode(run, nodeId);
       }
       switch (e.type) {
@@ -567,7 +635,7 @@ export class AgentRunService {
       }
       // STATE：驱动在写出前拒绝（如原生仍有回合在跑），输入未发出，放回排队；REJECTED：协议明确拒绝记失败；其余记未知。
       if (e instanceof DriverError && e.code === 'STATE') store.requeueTurn(turnId);
-      else store.endTurn(turnId, e instanceof DriverError && e.code === 'REJECTED' ? 'failed' : 'unknown', e instanceof DriverError ? e.code : 'START_FAILED');
+      else { this.flushAssistantWrites(run); store.endTurn(turnId, e instanceof DriverError && e.code === 'REJECTED' ? 'failed' : 'unknown', e instanceof DriverError ? e.code : 'START_FAILED'); }
       throw e;
     }
   }

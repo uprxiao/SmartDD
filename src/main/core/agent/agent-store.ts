@@ -82,7 +82,7 @@ export interface RequestRow { request_id: string; task_id: string; class: 'nativ
 export interface StoredEvent { taskId: string; seq: number; type: string; itemId: string | null; payload: unknown }
 export type EventListener = (event: StoredEvent) => void;
 type EmitEvent = (taskId: string, type: string, payload: unknown, itemId?: string | null, revision?: number | null) => void;
-const TURN_TOOL_TYPES = ['command_execution', 'file_change', 'file_search', 'web_search', 'tool_call', 'proposed_plan'];
+const TURN_SETTLED_TYPES = ['command_execution', 'file_change', 'file_search', 'web_search', 'tool_call', 'proposed_plan', 'assistant_message'];
 type TimelineRow = { item_id: string; turn_id: string | null; run_id: string | null; type: string; ordinal: number; revision: number; payload_ref: string; terminal_state: string | null; created_at: string; updated_at: string; liked: 0 | 1 };
 
 export const BRANCH_HISTORY_KEY = 'branch-history:';
@@ -406,7 +406,7 @@ export class AgentStore {
       for (const t of open) {
         // 已开始但没有原生终态：状态未知，不自动重发。
         this.sqlite.prepare("UPDATE agent_turns SET status='unknown',ended_at=?,error_code='RUN_ENDED' WHERE turn_id=?").run(now(), t.turn_id);
-        this.settleTurnTools(emit, { taskId, turnId: t.turn_id });
+        this.settleTurnItems(emit, { taskId, turnId: t.turn_id });
         emit(taskId, 'turn.ended', { turnId: t.turn_id, status: 'unknown' });
       }
       this.settleBackgroundTools(emit, runId);
@@ -540,23 +540,23 @@ export class AgentStore {
         // Native subagents can outlive their parent turn. An exact scheduled
         // origin is provenance, not proof the child's own request has ended.
         this.sqlite.prepare("UPDATE agent_requests SET status='retired',updated_at=? WHERE class='native' AND status='pending' AND json_extract(origin_json,'$.turnId')=? AND json_extract(origin_json,'$.nodeId') IS NULL").run(now(), turnId);
-        this.settleTurnTools(emit, { taskId: turn.task_id, turnId }, true);
+        this.settleTurnItems(emit, { taskId: turn.task_id, turnId }, true);
         emit(turn.task_id, 'turn.ended', { turnId, status, errorCode });
       }
     });
   }
 
   /** Preserve the last native payload and its body revision, including any artifact. */
-  private settleTurnTools(emit: EmitEvent, turn?: { taskId: string; turnId: string }, keepBackground = false) {
+  private settleTurnItems(emit: EmitEvent, turn?: { taskId: string; turnId: string }, keepBackground = false) {
     const scope = turn
       ? 'task_id=? AND turn_id=?'
       : "turn_id IN (SELECT turn_id FROM agent_turns WHERE status IN ('completed','failed','interrupted','unknown','canceled'))";
     const rows = this.sqlite.prepare(`UPDATE agent_items SET terminal_state='unconfirmed',updated_at=?
       WHERE terminal_state IS NULL AND node_id IS NULL AND ${scope}
-        AND type IN (${TURN_TOOL_TYPES.map(() => '?').join(',')})
+        AND type IN (${TURN_SETTLED_TYPES.map(() => '?').join(',')})
         ${keepBackground ? "AND (type <> 'command_execution' OR json_extract(payload_ref,'$.background') IS NOT 1)" : ''}
       RETURNING task_id,item_id,type,revision`)
-      .all(now(), ...(turn ? [turn.taskId, turn.turnId] : []), ...TURN_TOOL_TYPES) as
+      .all(now(), ...(turn ? [turn.taskId, turn.turnId] : []), ...TURN_SETTLED_TYPES) as
       { task_id: string; item_id: string; type: string; revision: number }[];
     for (const row of rows) emit(row.task_id, 'item.updated', { type: row.type, terminal: 'unconfirmed' }, row.item_id, row.revision);
   }
@@ -571,23 +571,28 @@ export class AgentStore {
 
   /** 规范条目：ordinal 稳定；原生键包含 binding/run/generation，同一原生条目重复到达只升修订。 */
   upsertItem(i: { taskId: string; turnId: string | null; runId: string | null; nativeKey: string; nodeId?: string; type: string; payload: unknown; terminalState?: string | null }): string {
+    // Checkpoints overwrite the authoritative item body. Event subscribers only
+    // need the committed identity/revision; duplicating the entire growing
+    // string into the event log every 100ms would amplify storage and IPC.
+    const eventData = i.type === 'assistant_message' && !i.terminalState && (i.payload as { streamPartial?: boolean } | null)?.streamPartial === true
+      ? { type: i.type, streamCheckpoint: true } : { type: i.type, payload: i.payload };
     return this.itemTx((written, replaced, emit) => {
       const existing = this.sqlite.prepare('SELECT item_id,revision,payload_ref,terminal_state FROM agent_items WHERE task_id=? AND native_key=?').get(i.taskId, i.nativeKey) as { item_id: string; revision: number; payload_ref: string; terminal_state: string | null } | undefined;
       if (existing) {
         const confirmedInBackground = existing.terminal_state === 'unconfirmed' && i.type === 'command_execution'
           && (i.payload as { background?: boolean } | null)?.background === true;
-        if (existing.terminal_state && !i.terminalState && TURN_TOOL_TYPES.includes(i.type) && !confirmedInBackground) return existing.item_id;
+        if (existing.terminal_state && !i.terminalState && TURN_SETTLED_TYPES.includes(i.type) && !confirmedInBackground) return existing.item_id;
         const revision = existing.revision + 1;
         const old = AgentStore.artifactOf(existing.payload_ref); if (old) replaced.push(old.file);
         this.sqlite.prepare('UPDATE agent_items SET payload_ref=?,revision=?,terminal_state=?,updated_at=? WHERE item_id=?').run(this.itemBody(i.taskId, existing.item_id, revision, i.payload, written), revision, i.terminalState ?? null, now(), existing.item_id);
-        emit(i.taskId, 'item.updated', { type: i.type, payload: i.payload }, existing.item_id, revision);
+        emit(i.taskId, 'item.updated', eventData, existing.item_id, revision);
         return existing.item_id;
       }
       const itemId = randomUUID();
       const { ordinal } = this.sqlite.prepare('SELECT COALESCE(MAX(ordinal),0)+1 AS ordinal FROM agent_items WHERE task_id=?').get(i.taskId) as { ordinal: number };
       this.sqlite.prepare('INSERT INTO agent_items(item_id,task_id,turn_id,run_id,node_id,type,ordinal,revision,native_key,payload_ref,terminal_state,created_at,updated_at) VALUES(?,?,?,?,?,?,?,1,?,?,?,?,?)')
         .run(itemId, i.taskId, i.turnId, i.runId, i.nodeId ?? null, i.type, ordinal, i.nativeKey, this.itemBody(i.taskId, itemId, 1, i.payload, written), i.terminalState ?? null, now(), now());
-      emit(i.taskId, 'item.created', { type: i.type, ordinal, payload: i.payload }, itemId, 1);
+      emit(i.taskId, 'item.created', { ...eventData, ordinal }, itemId, 1);
       return itemId;
     });
   }
@@ -881,8 +886,9 @@ export class AgentStore {
         this.settleBackgroundTools(emit, r.run_id);
         emit(r.task_id, 'run.ended', { runId: r.run_id, state: 'orphaned', errorCode: 'HOST_RESTARTED' });
       }
-      // Repair historical turns that ended before the host settled their foreground tools.
-      this.settleTurnTools(emit);
+      // Repair historical turns whose foreground tools or assistant drafts
+      // did not receive their native terminal event before the host stopped.
+      this.settleTurnItems(emit);
       return rows.map(r => ({ runId: r.run_id, taskId: r.task_id, pid: r.pid, processStartedAt: r.process_started_at }));
     });
   }

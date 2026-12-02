@@ -149,6 +149,15 @@ test('P0.10：协作的运行中与完成阶段，所有子任务都带自己的
   assert.ok(!SCENARIOS.some(s => s.id === 'multi' || s.id === 'multi-done'));
   assert.ok(SCENARIOS.find(s => s.id === 'team-done').children.every(c => c.state === 'done'));
 });
+test('2026-12-02: 子任务卡归原轮；流程图合成场景保留后续未闭合的源码', () => {
+  const team = SCENARIOS.find(s => s.id === 'team-done');
+  assert.equal(team.turns[0].entries.filter(e => e.kind === 'subagents').length, 1);
+  assert.ok(team.turns.slice(1).every(t => !t.entries.some(e => e.kind === 'subagents')));
+  const diagram = SCENARIOS.find(s => s.id === 'chat-diagram');
+  assert.ok(deriveRows(diagram.turns[0]).find(r => r.kind === 'final').lines.includes('```'));
+  const live = deriveRows(diagram.turns[1]).find(r => r.kind === 'final');
+  assert.ok(live.streaming && live.lines.includes('```mermaid') && !live.lines.includes('```'));
+});
 test('P0.13：SVN 项目写入子任务排队、不建工作副本', () => {
   const sc = SCENARIOS.find(s => s.id === 'team-svn');
   const sub = deriveRows(sc.turns[0]).find(r => r.kind === 'subagents').entry.rows;

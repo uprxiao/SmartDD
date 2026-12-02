@@ -10,7 +10,8 @@ import type { AgentLiveFrame } from '@shared/events';
 const mocks = vi.hoisted(() => ({ snapshot: vi.fn(), managedSkills: vi.fn(), history: vi.fn(), events: vi.fn(), historyItems: vi.fn(), profiles: vi.fn(), submit: vi.fn(), saveDraft: vi.fn(), holdDraftAttachments: vi.fn(), on: vi.fn(), archive:vi.fn(), unarchive:vi.fn(), discardAttachment:vi.fn(), prepareAttachment: vi.fn(), itemBody: vi.fn(), draftBody: vi.fn(), businessReview: vi.fn(), requestBody: vi.fn(), respond: vi.fn(), readUserInput: vi.fn(), editQueued: vi.fn(), sendQueued: vi.fn(), cancelQueued: vi.fn(), retryFailedInput: vi.fn(), stop: vi.fn(), forceStop: vi.fn(), setReplyLiked: vi.fn(), branchFromReply: vi.fn(), saveProjectPlan: vi.fn(), command: vi.fn(), goal: vi.fn(), toast: vi.fn() }));
 const imageRead = vi.hoisted(() => vi.fn());
 const commandPreview = vi.hoisted(() => vi.fn());
-vi.mock('@renderer/lib/ipc', () => ({ rpc: { agentTasks: Object.assign(mocks, { attachmentImage: imageRead, commandPreview }) }, events: { on: mocks.on } }));
+const diagrams = vi.hoisted(() => ({ messageDiagram: vi.fn(), cancelDiagram: vi.fn() }));
+vi.mock('@renderer/lib/ipc', () => ({ rpc: { agentTasks: Object.assign(mocks, { attachmentImage: imageRead, commandPreview }), files: diagrams }, events: { on: mocks.on } }));
 vi.mock('@renderer/core/agent-tasks-store', () => ({ agentTasksStore: { refresh: vi.fn() } }));
 vi.mock('@renderer/core/navigation', () => ({ navigation: { newTask: vi.fn(), openAgentTask:vi.fn(), setAgentTaskReadOnly:vi.fn() } }));
 vi.mock('@renderer/lib/hooks/useAppSettingsKey', () => ({ useAppSettingsKey: () => ({ value: { fullConfirmed: true }, update: vi.fn() }) }));
@@ -18,9 +19,10 @@ vi.mock('@renderer/features/agents/ui', () => ({ AgentDialog: ({title,children,f
 vi.mock('./agent-terminal', () => ({ AgentTerminalDrawer: ({ onClose }: { onClose: () => void }) => <div data-testid="mock-terminal"><button type="button" onClick={onClose}>mock-close-terminal</button></div> }));
 vi.mock('sonner', () => ({ toast: { warning: mocks.toast, error: mocks.toast, message: mocks.toast, success: mocks.toast } }));
 import {agentComposerTargets} from './composer-target';
-import { AgentTaskView } from './agent-task-view';
+import { AgentTaskView, ScheduledReply } from './agent-task-view';
 import { navigation } from '@renderer/core/navigation';
 import { AgentChildSummary, type Relations } from './agent-relations';
+import { panelsFor } from './workspace-panels-store';
 
 function render(element: React.ReactElement) {
   const client = new QueryClient({defaultOptions:{queries:{retry:false, gcTime:0}}});
@@ -38,12 +40,170 @@ beforeEach(() => {
   mocks.holdDraftAttachments.mockReset().mockResolvedValue(undefined);
   mocks.stop.mockReset().mockResolvedValue({ stopped: true });
   mocks.on.mockImplementation(() => () => {});
+  diagrams.messageDiagram.mockReset();
+  diagrams.cancelDiagram.mockReset().mockResolvedValue(undefined);
   mocks.prepareAttachment.mockResolvedValue({ id: 'prepared', kind: 'path', name: 'note.txt', mime: 'text/plain', size: 1, image: false, relativePath: 'note.txt' });
   (window as any).electronAPI = { pathForFile: () => '/w/note.txt' };
   HTMLElement.prototype.scrollTo = vi.fn();
 });
 const snapshot = (extra: any = {}) => ({ taskId: 'task', title: 't', cwd: '/w', projectId: null, selection: { driverId: 'codex-app-server', profileId: 'p', tier: 'ask' }, selectionRevision: 1, draft: null, items: [], turns: [], requests: [], queued: [], queuedTotal: 0, run: null, goal: null, goalPending: null, status: 'idle', seq: 1, hasOlder: false, ...extra });
 const item = (type: string, payload: any) => ({ itemId: 'long', turnId: null, ordinal: 1, revision: 1, type, terminal: 'completed', createdAt: '', updatedAt: '', payload });
+
+const fixtureTurn = (turn_id: string, status: string, order = 0) => {
+  const start = new Date(Date.UTC(2026, 11, 2, 0, order)).toISOString();
+  return { turn_id, status, accepted_at: start, started_at: start,
+    ended_at: status === 'started' ? null : new Date(Date.parse(start) + 5000).toISOString(), error_code: null };
+};
+const fixtureItem = (turnId: string, ordinal: number, type: string, payload: any, terminal: string | null = 'completed', revision = 1) =>
+  ({ ...item(type, payload), turnId, ordinal, itemId: 'fixture-' + ordinal, runId: 'run', terminal, revision });
+function publishTaskUpdates(initial: ReturnType<typeof snapshot>) {
+  let state = initial;
+  let publish!: (event: { taskId: string; seq: number }) => void;
+  mocks.snapshot.mockImplementation(async () => state);
+  mocks.on.mockImplementation((event, callback) => { if (event.name === 'agentTasks:event') publish = callback; return () => {}; });
+  return async (next: typeof state) => { state = next; await act(async () => publish({ taskId: 'task', seq: state.seq })); };
+}
+
+it('BUGFIX-B01 pins the original subtask summary before unrelated continuations, splits new delegations, and keeps the family panel global', async () => {
+  const first = fixtureTurn('original', 'completed'), notification = { ...fixtureTurn('notify', 'completed', 1), source_kind: 'notification' };
+  const later = fixtureTurn('later', 'started', 2);
+  const history = [fixtureItem('original', 1, 'user_message', { text: '初次多 Agent 委派' }),
+    fixtureItem('original', 2, 'thread_created', { childTaskId: 'c1', title: '第一子任务' }),
+    fixtureItem('original', 3, 'assistant_message', { text: '已委派' }),
+    fixtureItem('notify', 4, 'thread_created', { childTaskId: 'c2', title: '通知触发子任务' }),
+    fixtureItem('notify', 5, 'assistant_message', { text: '原任务结束' })];
+  const child = (childTaskId: string, title: string, originTurnId: string, creationItemId: string, state = 'delivered') =>
+    ({ childTaskId, title, originTurnId, creationItemId, state, profileName: 'Fixture', workspaceMode: 'shared', access: 'write', attempts: 1, elapsedSeconds: 2 });
+  const oldChildren = [child('c1', '第一子任务', 'original', 'fixture-2'), child('c2', '通知触发子任务', 'original', 'fixture-4')];
+  const relation = (children: ReturnType<typeof child>[]) => ({
+    taskTitle: 't', children, childrenTotal: children.length,
+    counts: { running: children.filter(c => c.state === 'running').length, queued: 0, waiting: 0,
+      completed: children.filter(c => c.state === 'delivered').length, pending: children.filter(c => c.state === 'running').length }
+  });
+  let family = relation(oldChildren);
+  const api = mocks as typeof mocks & { relations?: ReturnType<typeof vi.fn> };
+  api.relations = vi.fn(async () => family);
+  const publish = publishTaskUpdates(snapshot({ items: history, turns: [first, notification], status: 'completed' }));
+  try {
+    const { container } = render(<AgentTaskView taskId="task" />);
+    const summary = (await screen.findByText('2 个子任务')).closest('.agent-child-summary')!;
+    expect(summary.closest('.agent-turn')?.getAttribute('data-turn-id')).toBe('original');
+    expect(summary.compareDocumentPosition(screen.getByText('原任务结束')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const nextItems = [...history, fixtureItem('later', 6, 'user_message', { text: '与旧任务无关的续聊' })];
+    await publish(snapshot({ items: nextItems, turns: [first, notification, later], status: 'working', seq: 2, run: { runId: 'run', busy: true } }));
+    const newUser = await screen.findByText('与旧任务无关的续聊');
+    expect(screen.getByText('2 个子任务').closest('.agent-child-summary')).toBe(summary);
+    expect(summary.compareDocumentPosition(newUser) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    family = relation([...oldChildren, child('c3', '新一轮子任务', 'later', 'fixture-7', 'running')]);
+    await publish(snapshot({ items: [...nextItems, fixtureItem('later', 7, 'thread_created', { childTaskId: 'c3', title: '新一轮子任务' })],
+      turns: [first, notification, later], status: 'working', seq: 3, run: { runId: 'run', busy: true } }));
+    const newSummary = (await screen.findByText('1 个子任务')).closest('.agent-child-summary')!;
+    expect(newSummary.closest('.agent-turn')?.getAttribute('data-turn-id')).toBe('later');
+    expect(within(summary as HTMLElement).getByText('2 完成')).toBeTruthy();
+    expect(within(newSummary as HTMLElement).getByText('1 运行')).toBeTruthy();
+    expect(container.querySelectorAll('.agent-child-summary')).toHaveLength(2);
+    fireEvent.click(await screen.findByRole('button', { name: '任务关系 · 3' }));
+    expect(within(screen.getByRole('region', { name: '任务关系' })).getByText('通知触发子任务')).toBeTruthy();
+    await publish(snapshot({ items: nextItems.slice(-1), turns: [later], status: 'working', seq: 4, hasOlder: true }));
+    await waitFor(() => expect(container.querySelector('[data-turn-id="original"]')).toBeNull());
+    expect(screen.queryByText('2 个子任务')).toBeNull(); // history page not loaded: never fall back to the tail
+  } finally {
+    act(() => panelsFor({ kind: 'task', taskId: 'task' }).setLineage(false));
+    delete api.relations;
+  }
+});
+
+it('BUGFIX-B02 does not hide the active assistant text on work collapse, refresh or long-body preview transition', async () => {
+  const t = fixtureTurn('stream', 'started');
+  const rows = [fixtureItem('stream', 1, 'user_message', { text: '检查回复完整性' }),
+    fixtureItem('stream', 2, 'command_execution', { command: 'date', status: 'completed' })];
+  const prefix = '开头不能消失。'.repeat(400);
+  const body = prefix + '\n\n# 新增长正文 ' + '继续输出。'.repeat(6000);
+  const draft = (text: string, rev: number, extra = {}) => fixtureItem('stream', 3, 'assistant_message', { text, ...extra }, null, rev);
+  const live = (reply: ReturnType<typeof fixtureItem>, seq: number) => snapshot({ items: [...rows, reply], turns: [t], status: 'working', seq, run: { runId: 'run', busy: true } });
+  const publish = publishTaskUpdates(live(draft(prefix, 1), 1));
+  const { container } = render(<AgentTaskView taskId="task" />);
+  const message = await screen.findByText(prefix);
+  const fold = await screen.findByRole('button', { name: /工作中/ });
+  fireEvent.click(fold);
+  expect(screen.getByText(prefix)).toBe(message);
+  let release!: (value: unknown) => void;
+  mocks.itemBody.mockReset().mockImplementationOnce(() => new Promise(resolve => { release = resolve; }));
+  await publish(live(draft(prefix.slice(0, 100), 2, { truncated: true, bytes: body.length * 3 }), 2));
+  await waitFor(() => expect(mocks.itemBody).toHaveBeenCalledWith('task', 'fixture-3', 0, 2));
+  expect(container.querySelector('.agent-assistant')?.textContent).toContain(prefix);
+  await act(async () => release({ chunk: JSON.stringify({ text: body }), next: 1, done: true, revision: 2 }));
+  expect(await screen.findByText(/新增长正文/)).toBeTruthy();
+  fireEvent(window, new Event('focus'));
+  await waitFor(() => expect(container.querySelector('.agent-assistant')?.textContent).toContain(body.slice(-80)));
+  await publish(snapshot({ items: [...rows, fixtureItem('stream', 3, 'assistant_message', { text: '已接管的最终回复。' }, 'completed', 3)],
+    turns: [{ ...t, status: 'completed', ended_at: new Date().toISOString() }], status: 'completed', seq: 3 }));
+  expect(await screen.findByText('已接管的最终回复。')).toBeTruthy();
+  expect(container.querySelectorAll('.agent-assistant')).toHaveLength(1);
+  expect(screen.queryByText(prefix)).toBeNull();
+});
+
+it('BUGFIX-B03 renders closed Mermaid fences once, updates themes, keeps/source copies and falls back to text on failure', async () => {
+  const oldClass = document.documentElement.className;
+  const create = vi.fn(() => 'blob:diagram-' + create.mock.calls.length), revoke = vi.fn();
+  vi.stubGlobal('URL', class extends URL { static createObjectURL = create; static revokeObjectURL = revoke; });
+  const writeText = vi.fn(async () => {});
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+  const code = 'flowchart TD\n  A[开始] --> B[完成]\n';
+  const open = '# 流式图表\n\n' + '```mermaid\n' + code;
+  const closed = open + '```\n';
+  const t = fixtureTurn('chart', 'started');
+  const response = (text: string, revision: number, terminal: string | null = null) => fixtureItem('chart', 2, 'assistant_message', { text }, terminal, revision);
+  const state = (reply: ReturnType<typeof fixtureItem>, seq: number) => snapshot({ items: [fixtureItem('chart', 1, 'user_message', { text: '绘制流程图' }), reply],
+    status: reply.terminal ? 'completed' : 'working', run: { runId: 'run', busy: !reply.terminal }, turns: [reply.terminal ? { ...t, status: 'completed' } : t], seq });
+  diagrams.messageDiagram.mockResolvedValue('<svg xmlns="http://www.w3.org/2000/svg"/>');
+  document.documentElement.className = 'ylight';
+  const publish = publishTaskUpdates(state(response(open, 1), 1));
+  try {
+    const { container } = render(<AgentTaskView taskId="task" />);
+    expect(await screen.findByText(/flowchart TD/)).toBeTruthy();
+    expect(diagrams.messageDiagram).not.toHaveBeenCalled();
+    await publish(state(response(closed, 2), 2));
+    expect(await screen.findByRole('img', { name: 'Mermaid 图表' })).toBeTruthy();
+    expect(diagrams.messageDiagram).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ source: code, theme: 'light' }));
+    const id = diagrams.messageDiagram.mock.calls[0][0].id;
+    await publish(state(response(closed + '\n新生成的句子。', 3), 3));
+    expect(await screen.findByText('新生成的句子。')).toBeTruthy();
+    expect(diagrams.messageDiagram).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: '显示图表源码' }));
+    expect(screen.getByText(/flowchart TD/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '复制图表源码' }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(code));
+    fireEvent.click(screen.getByRole('button', { name: '隐藏图表源码' }));
+    document.documentElement.className = 'ydark';
+    await waitFor(() => expect(diagrams.messageDiagram).toHaveBeenCalledTimes(2));
+    expect(diagrams.messageDiagram.mock.calls[1][0]).toMatchObject({ source: code, theme: 'dark' });
+    expect(diagrams.messageDiagram.mock.calls[1][0].id).not.toBe(id);
+    diagrams.messageDiagram.mockRejectedValueOnce(new Error('fixture parse failure'));
+    const wrong = closed + '\n\n```mermaid\nnot a diagram\n```\n\n```js\nlet x = 1\n```';
+    await publish(state(response(wrong, 4, 'completed'), 4));
+    expect(await screen.findByText(/fixture parse failure/)).toBeTruthy();
+    expect(screen.getByText('not a diagram')).toBeTruthy();
+    expect(container.querySelector('.agent-code pre')?.textContent).toContain('let x = 1');
+    expect(diagrams.messageDiagram).toHaveBeenCalledTimes(3);
+  } finally { document.documentElement.className = oldClass; }
+});
+
+it('BUGFIX-B03 cancels an in-flight historical diagram when leaving the view and ignores the late response', async () => {
+  let resolve!: (svg: string) => void;
+  diagrams.messageDiagram.mockImplementationOnce(() => new Promise<string>(done => { resolve = done; }));
+  const create = vi.fn(() => 'blob:late'), revoke = vi.fn();
+  vi.stubGlobal('URL', class extends URL { static createObjectURL = create; static revokeObjectURL = revoke; });
+  const text = '```mermaid\nsequenceDiagram\n A->>B: 已完成\n```';
+  const view = render(<ScheduledReply taskId="task" itemId="item" archived text={text}/>);
+  await waitFor(() => expect(diagrams.messageDiagram).toHaveBeenCalledTimes(1));
+  const id = diagrams.messageDiagram.mock.calls[0][0].id;
+  view.unmount();
+  expect(diagrams.cancelDiagram).toHaveBeenCalledWith(id);
+  await act(async () => resolve('<svg xmlns="http://www.w3.org/2000/svg"/>'));
+  expect(create).not.toHaveBeenCalled();
+  expect(screen.queryByRole('img', { name: 'Mermaid 图表' })).toBeNull();
+});
 
 it('starts a goal from the task composer, keeps its draft on cancellation and rejection, and sends one native goal', async () => {
   mocks.snapshot.mockResolvedValue(snapshot({ run: { runId: 'run', goal: true } }));
@@ -652,16 +812,19 @@ it('child result card shows a Chinese status and the result text', async () => {
 });
 
 it('A45 retains the available streaming prefix and marks a preview that exceeds its buffer', async () => {
-  let publish!: (value: { taskId: string; itemKey: string; text: string }) => void;
-  mocks.on.mockImplementation((event, callback) => { if (event.name === 'agentTasks:live') publish = callback; return () => {}; });
-  mocks.snapshot.mockResolvedValue(snapshot({ status: 'working' }));
+  // Chat now reads cumulative checkpoints, not the lossy live-frame buffer.
+  const turn = fixtureTurn('limit', 'started');
+  const reply = fixtureItem('limit', 1, 'assistant_message', { text: 'Visible live prefix' }, null);
+  const publish = publishTaskUpdates(snapshot({ status: 'working', items: [reply], turns: [turn] }));
   render(<AgentTaskView taskId="task" />);
-  await screen.findByRole('heading', { name: 't' });
-  await act(async () => publish({ taskId: 'task', itemKey: 'answer', text: 'Visible live prefix' }));
+  expect(await screen.findByText('Visible live prefix')).toBeTruthy();
+  await publish(snapshot({ status: 'working', seq: 2, items: [{ ...reply, revision: 2, payload: { ...reply.payload, streamTruncated: true } }], turns: [turn] }));
+  expect(await screen.findByText('部分内容未在流式预览中显示，完成后可查看全文。')).toBeTruthy();
   expect(screen.getByText('Visible live prefix')).toBeTruthy();
-  await act(async () => publish({ taskId: 'task', itemKey: 'answer', text: '😀'.repeat(2 * 1024 * 1024) }));
-  expect(screen.getByText('Visible live prefix')).toBeTruthy();
-  expect(screen.getByText('部分内容未在流式预览中显示，完成后可查看全文。')).toBeTruthy();
+  await publish(snapshot({ status: 'completed', seq: 3, items: [{ ...reply, terminal: 'completed', revision: 3, payload: { text: 'Visible live prefix and final' } }],
+    turns: [{ ...turn, status: 'completed' }] }));
+  expect(await screen.findByText('Visible live prefix and final')).toBeTruthy();
+  expect(screen.queryByText('部分内容未在流式预览中显示，完成后可查看全文。')).toBeNull();
 });
 
 it('A09 shows the MCP URL as text and confirms only cancellation', async () => {

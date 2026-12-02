@@ -23,7 +23,9 @@ class AgentTasksStore {
       if (e.type === 'task.removed' && navigation.currentViewId === 'agentTask' && navigation.currentAgentTaskId === e.taskId) {
         navigation.newTask(this.tasks.find(task => task.taskId === e.taskId)?.projectId ?? undefined);
       }
-      this.scheduleRefresh();
+      // A cumulative assistant checkpoint changes a message, not the task
+      // list's title/status. Lifecycle and terminal events still refresh it.
+      if (!(e.payload as { streamCheckpoint?: boolean } | null)?.streamCheckpoint) this.scheduleRefresh();
       // 窗口在后台时用系统通知提醒待处理请求（需求 R01，设置可关）；页面内不做通知卡片。
       if (e.type === 'request.opened' && !e.scheduled && requestNotifyEnabled() && typeof Notification !== 'undefined' && !document.hasFocus()) {
         const title = this.tasks.find(t => t.taskId === e.taskId)?.title ?? '任务';

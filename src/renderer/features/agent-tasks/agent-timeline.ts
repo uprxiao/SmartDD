@@ -153,14 +153,14 @@ export function buildTimeline(items: TimelineItem[], turns: TurnInfo[], now = Da
       if (it.type === 'files_changed') { changes.push({ kind: 'item', item: it }); continue; }
       if (WORK.has(it.type)) { work.push(it); continue; }
       // 过程正文随回合展开，但会隔开工具分组；最终回答独立显示。
-      if (it.type === 'assistant_message' && it.payload?.phase === 'commentary') { work.push(it); continue; }
+      if (it.type === 'assistant_message' && it.payload?.phase === 'commentary' && it.terminal !== 'unconfirmed') { work.push(it); continue; }
       flush(false);
       if (VISIBLE.has(it.type) || !WORK.has(it.type)) rows.push({ kind: 'item', item: it });
     }
     flush(true);
-    const lastReply = rows.findLastIndex(row => row.kind === 'item' && row.item.type === 'assistant_message' && row.item.terminal === 'completed');
+    const lastReply = rows.findLastIndex(row => row.kind === 'item' && row.item.type === 'assistant_message');
     const reply = rows[lastReply];
-    if (reply?.kind === 'item' && turn?.status === 'completed') {
+    if (reply?.kind === 'item' && reply.item.terminal === 'completed' && turn?.status === 'completed') {
       reply.finalReply = true;
       // Some executors report buffered reasoning after the reply.
       const trailing = rows.slice(lastReply + 1);

@@ -284,7 +284,7 @@ class AntigravityInstance implements DriverInstance {
 
   private publishProgress(turn:ActiveTurn){
     if(!turn.text)return;
-    this.events.emit({type:'item.completed',nativeItemId:turn.messageId,itemType:'agentMessage',payload:{text:turn.text,model:turn.model,phase:'commentary'}});
+    this.events.emit({type:'item.completed',nativeItemId:turn.messageId,nativeTurnId:turn.id,itemType:'agentMessage',payload:{text:turn.text,model:turn.model,phase:'commentary'}});
     turn.text='';turn.messageId=`${turn.id}:after-tools:${turn.progress=(turn.progress??0)+1}`;
   }
   private promptEnded(turn:ActiveTurn,reason?:string){
@@ -315,7 +315,7 @@ class AntigravityInstance implements DriverInstance {
     if (this.turn !== turn) return;
     clearTimeout(turn.poll);clearTimeout(turn.settle);
     if(turn.ended&&pendingTools(turn).length)this.publishProgress(turn);
-    if (turn.text) this.events.emit({ type: 'item.completed', nativeItemId: turn.messageId, itemType: 'agentMessage', payload: { text: turn.text, model: turn.model } });
+    if (turn.text) this.events.emit({ type: 'item.completed', nativeItemId: turn.messageId, nativeTurnId: turn.id, itemType: 'agentMessage', payload: { text: turn.text, model: turn.model } });
     if (turn.thoughts) this.events.emit({ type: 'item.completed', nativeItemId: `${turn.id}:thoughts`, itemType: 'reasoning', payload: { text: turn.thoughts } });
     for (const key of this.requests.keys()) this.events.emit({ type: 'request.resolved', requestKey: key });
     this.requests.clear();
@@ -412,7 +412,7 @@ class AntigravityInstance implements DriverInstance {
     if (update.sessionUpdate === 'agent_message_chunk' && content?.type === 'text' && typeof content.text === 'string') {
       if (content.text) this.confirmGoalActivity(turn);
       turn.text += content.text;
-      this.events.emit({ type: 'message.delta', nativeItemId: turn.messageId, text: content.text });
+      this.events.emit({ type: 'message.delta', nativeItemId: turn.messageId, text: content.text, nativeTurnId: turn.id });
       if(turn.ended&&!pendingTools(turn).length)this.observeBackground(turn);
     } else if (update.sessionUpdate === 'agent_thought_chunk' && typeof content?.text === 'string') {
       if (content.text) this.confirmGoalActivity(turn);

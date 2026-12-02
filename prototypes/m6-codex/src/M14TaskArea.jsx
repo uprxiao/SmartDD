@@ -11,6 +11,7 @@ import { RequestPanel, buildRequests } from './M14Requests.jsx';
 import { GoalComposerMode, GoalRow, slashBlocked } from './M14Extras';
 import { AttachmentChips, Banner, BackgroundWork, BusinessApprovalRow, CodeBlock, ComposerChips, CompactionRow, LinkMenu, MentionMenu, NativeDrawer, NativeSubagentRow, addFilesToChips, pasteToChips, PlanCard, SysNoteRow, TodoRow, mentionItems, mentionTrigger } from './M14Extras.jsx';
 import { AGENTS, PERMISSIONS, SCENARIOS, TEAM_CHILDREN, clock, deriveRows, entryLabel, formatDuration, inlineSegments, routeLink, statusLine, thoughtHeading, goalLock, goalStatus } from './m14-model.mjs';
+import { renderThemedMermaid } from './file-markdown-mermaid.mjs';
 
 const ICON = { thought: Brain, read: FileText, edit: Pencil, command: SquareTerminal, search: Search, web: Globe, tool: Wrench, mixed: Layers };
 
@@ -28,14 +29,42 @@ function Inline({ text, onLink, readOnly = false }) {
     return <span key={i} role="link" tabIndex={0} className={'m14-link' + (s.code ? ' is-code' : '') + (r.ok ? '' : ' blocked')} data-tip={r.ok ? r.label + ' · ⌘ 点击用系统打开' : r.reason} onClick={e => onLink(s.href, e.metaKey || e.ctrlKey)} onContextMenu={e => { e.preventDefault(); UICtx.linkMenu({ x: Math.min(e.clientX, innerWidth - 220), y: Math.min(e.clientY, innerHeight - 180), href: s.href, route: r }); }} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); onLink(s.href, e.metaKey || e.ctrlKey); } }}>{s.code ? <code>{s.v}</code> : s.v}</span>;
   });
 }
+let chatDiagramId = 0;
+function ChatDiagram({ source }) {
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'light');
+  const [state, setState] = useState(null), [show, setShow] = useState(false);
+  useEffect(() => {
+    const observer = new MutationObserver(() => setTheme(document.documentElement.dataset.theme || 'light'));
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    let cancelled = false;
+    const id = 'm14-diagram-' + ++chatDiagramId;
+    setState(null);
+    renderThemedMermaid({ id, source, theme, cancelled: () => cancelled }).then(svg => {
+      if (!cancelled && svg) setState({ svg, source, theme });
+    }).catch(error => { if (!cancelled) setState({ error: String(error.message), source, theme }); });
+    return () => { cancelled = true; };
+  }, [source, theme]);
+  const current = state?.source === source && state.theme === theme ? state : null;
+  return <figure className="m14-mermaid"><header><span>Mermaid</span><div>
+    {!current?.error && <button onClick={() => setShow(!show)}>{show ? '隐藏图表源码' : '显示图表源码'}</button>}
+    <button onClick={() => UICtx.toast('已复制图表源码 · 合成')}>复制图表源码</button>
+  </div></header>
+    {current?.svg ? <div className="m14-mermaid-image" aria-label="Mermaid 图表" dangerouslySetInnerHTML={{ __html: current.svg }} /> : <p>{current?.error ? '图表渲染失败：' + current.error : '正在渲染图表…'}</p>}
+    {(show || current?.error) && <pre className="m14-output">{source}</pre>}
+  </figure>;
+}
 function Markdown({ lines, onLink, streaming, readOnly = false }) {
   const out = []; let list = [], code = null;
   const flush = () => { if (list.length) { out.push(<ul key={'l' + out.length}>{list}</ul>); list = []; } };
   lines.forEach((l, i) => {
-    if (code) { if (l.startsWith('```')) { out.push(readOnly ? <pre className="m14-output" key={'c' + i}>{code.body.join('\n')}</pre> : <CodeBlock key={'c' + i} lang={code.lang} code={code.body.join('\n')} onToast={UICtx.toast} onRunInTerminal={UICtx.runInTerminal} />); code = null; } else code.body.push(l); return; }
+    if (code) { if (code.lang === 'mermaid' ? /^`{3,}[ \t]*$/.test(l) : l.startsWith('```')) { out.push(code.lang === 'mermaid' && code.body.join('\n').trim() ? <ChatDiagram key={'c' + i} source={code.body.join('\n') + '\n'} /> : readOnly ? <pre className="m14-output" key={'c' + i}>{code.body.join('\n')}</pre> : <CodeBlock key={'c' + i} lang={code.lang} code={code.body.join('\n')} onToast={UICtx.toast} onRunInTerminal={UICtx.runInTerminal} />); code = null; } else code.body.push(l); return; }
     if (l.startsWith('```')) { flush(); code = { lang: l.slice(3).trim(), body: [] }; return; }
     if (l.startsWith('- ')) list.push(<li key={i}><Inline text={l.slice(2)} onLink={onLink} readOnly={readOnly} />{streaming && i === lines.length - 1 && <span className="m14-caret" />}</li>); else { flush(); out.push(<p key={i}><Inline text={l} onLink={onLink} readOnly={readOnly} />{streaming && i === lines.length - 1 && <span className="m14-caret" />}</p>); } });
   flush();
+  if (code) out.push(<pre className="m14-output" key="open-fence">{code.body.join('\n')}</pre>);
   return <div className="m14-md">{out}</div>;
 }
 

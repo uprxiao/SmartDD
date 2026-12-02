@@ -1,6 +1,72 @@
 import { describe, expect, it } from 'vitest';
 import { TimelineProjector } from './timeline';
 
+describe('BUGFIX-B02 canonical streamed assistant items', () => {
+  it('bounds unconfirmed UTF-8 text without severing a code point and lets the authoritative final replace it', () => {
+    const p = new TimelineProjector('codex-app-server');
+    p.project({ type: 'turn.started', nativeTurnId: 't', clientInputId: 'input' });
+    const delta = (text: string, nativeTurnId = 't') => p.project({ type: 'message.delta', nativeItemId: 'item', nativeTurnId, text });
+    const prefix = 'a'.repeat(8 * 1024 * 1024 - 2);
+    expect(delta(prefix)[0].payload.text).toBe(prefix);
+    const [limited] = delta('😀后续');
+    expect(limited.payload.streamTruncated).toBe(true);
+    expect(limited.payload.text).toBe(prefix);
+    expect(delta('不能截去开头')).toEqual([]);
+    expect(p.project({ type: 'item.completed', itemType: 'agentMessage', nativeItemId: 'item', nativeTurnId: 't',
+      payload: { id: 'item', type: 'agentMessage', text: '最终全文' } })).toMatchObject([{ terminal: 'completed', payload: { text: '最终全文' } }]);
+    p.project({ type: 'turn.completed', nativeTurnId: 't', status: 'completed' });
+    p.project({ type: 'turn.started', nativeTurnId: 'next', clientInputId: 'input-2' });
+    expect(delta('旧轮迟到的字')).toEqual([]);
+    expect(delta('新轮自己的正文', 'next')).toMatchObject([{ terminal: null, payload: { text: '新轮自己的正文' } }]);
+  });
+  it('keeps the received prefix when the native terminal item has no body', () => {
+    const p = new TimelineProjector('codex-app-server');
+    p.project({ type: 'turn.started', nativeTurnId: 't', clientInputId: 'input' });
+    p.project({ type: 'message.delta', nativeItemId: 'item', text: '已收到的内容' });
+    expect(p.project({ type: 'item.completed', itemType: 'agentMessage', nativeItemId: 'item',
+      payload: { id: 'item', type: 'agentMessage', text: '' } })).toMatchObject([
+      { key: 'item', terminal: 'unconfirmed', payload: { text: '已收到的内容', streamPartial: true } },
+    ]);
+  });
+  it('correlates Claude text blocks with distinct SDK snapshot UUIDs, including repeated snapshots and child frames', () => {
+    const p = new TimelineProjector('claude-sdk');
+    p.project({ type: 'turn.started', nativeTurnId: 'one', clientInputId: 'input' });
+    const stream = (event: object, child?: string) => p.project({ type: 'native', name: 'stream_event', payload: { event, parent_tool_use_id: child ?? null } });
+    const start = (index: number) => stream({ type: 'content_block_start', index, content_block: { type: 'text', text: '' } });
+    const delta = (index: number, text: string, child?: string) => stream({ type: 'content_block_delta', index, delta: { type: 'text_delta', text } }, child);
+    const stop = (index: number) => stream({ type: 'content_block_stop', index });
+    const complete = (uuid: string, text: string) => p.project({ type: 'item.completed', itemType: 'assistant', nativeItemId: uuid,
+      payload: { id: 'native-message', model: 'fixture', content: [{ type: 'text', text }] } });
+    stream({ type: 'message_start', message: { id: 'native-message', model: 'fixture' } });
+    start(0);
+    const [first] = delta(0, '第一段');
+    expect(first).toMatchObject({ type: 'assistant_message', terminal: null, payload: { text: '第一段' } });
+    expect(delta(0, '子进程无关正文', 'native-child')).toEqual([]);
+    expect(delta(0, '完整')).toMatchObject([{ key: first.key, terminal: null, payload: { text: '第一段完整' } }]);
+    stop(0);
+    expect(complete('sdk-snapshot-1', '第一段完整')).toMatchObject([{ key: first.key, terminal: 'completed', payload: { text: '第一段完整' } }]);
+    start(2);
+    const [second] = delta(2, '第二段');
+    expect(second.key).not.toBe(first.key);
+    expect(complete('sdk-snapshot-1', '第一段完整')).toMatchObject([{ key: first.key, terminal: 'completed' }]);
+    expect(delta(2, '未完成')).toMatchObject([{ key: second.key, terminal: null, payload: { text: '第二段未完成' } }]);
+    expect(p.project({ type: 'turn.completed', nativeTurnId: 'one', status: 'interrupted' })).toMatchObject([
+      { key: second.key, terminal: 'unconfirmed', payload: { text: '第二段未完成' } },
+    ]);
+  });
+  it('separates Antigravity progress before tools and the final assistant message', () => {
+    const p = new TimelineProjector('antigravity-acp');
+    p.project({ type: 'turn.started', nativeTurnId: 't', clientInputId: 'input' });
+    const delta = (nativeItemId: string, text: string) => p.project({ type: 'message.delta', nativeItemId, text });
+    const complete = (nativeItemId: string, text: string, phase?: string) => p.project({ type: 'item.completed', nativeItemId, itemType: 'agentMessage', payload: { text, ...(phase ? { phase } : {}) } });
+    expect(delta('t', '执行前')).toMatchObject([{ key: 't', terminal: null, payload: { text: '执行前' } }]);
+    expect(complete('t', '执行前说明', 'commentary')).toMatchObject([{ key: 't', terminal: 'completed', payload: { text: '执行前说明', phase: 'commentary' } }]);
+    expect(delta('t:after-tools:1', '最终')).toMatchObject([{ key: 't:after-tools:1', terminal: null, payload: { text: '最终' } }]);
+    expect(complete('t:after-tools:1', '最终回复')).toMatchObject([{ key: 't:after-tools:1', terminal: 'completed', payload: { text: '最终回复' } }]);
+    expect(p.project({ type: 'turn.completed', nativeTurnId: 't', status: 'completed' })).toEqual([]);
+  });
+});
+
 describe('Claude 后台工作和命令进度', () => {
   const scenario = (name: 'Agent' | 'Bash', input: Record<string, unknown>) => {
     const projector = new TimelineProjector('claude-sdk');
