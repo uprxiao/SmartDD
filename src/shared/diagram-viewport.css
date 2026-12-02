@@ -1,0 +1,19 @@
+.diagram-zoom-controls { display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; }
+.diagram-icon, .diagram-zoom-value { display: inline-flex; justify-content: center; align-items: center; flex-shrink: 0; border-radius: 5px; color: var(--secondary); }
+.diagram-icon { width: 26px; height: 26px; padding: 0; }
+.diagram-zoom-value { min-width: 46px; min-height: 26px; padding: 2px 5px; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.diagram-icon:not(:disabled):hover, .diagram-zoom-value:not(:disabled):hover { background: var(--hover); color: var(--text); }
+.diagram-icon:focus-visible, .diagram-zoom-value:focus-visible, .diagram-viewport:focus-visible { outline: 2px solid var(--accent, #14756c); outline-offset: -2px; }
+.diagram-icon:disabled, .diagram-zoom-value:disabled { cursor: default; opacity: .42; }
+.diagram-viewport { min-width: 0; min-height: 0; overflow: auto; scrollbar-gutter: stable; }
+.diagram-viewport-width { margin-top: 12px; max-height: min(62dvh, 560px); }
+.diagram-viewport-window { flex: 1; margin: 12px 16px 16px; overscroll-behavior: contain; }
+.diagram-view-canvas { display: flex; align-items: center; justify-content: center; width: max-content; min-width: 100%; min-height: 100%; }
+.diagram-view-canvas > img { display: block; flex: none; max-width: none; max-height: none; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.diagram-viewport[data-pannable="true"] { cursor: grab; }
+.diagram-viewport[data-dragging="true"] { cursor: grabbing; }
+.diagram-fullscreen-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; flex-shrink: 0; gap: 8px; padding: 10px 16px; color: var(--text); border-bottom: 1px solid var(--border); -webkit-app-region: no-drag; }
+.diagram-fullscreen-header > div { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.diagram-fullscreen-header .diagram-icon { width: 32px; height: 32px; border: 1px solid var(--border); }
+.diagram-fullscreen-header .diagram-zoom-value { height: 32px; border: 1px solid var(--border); }
+.diagram-fullscreen-status { flex: 1; display: grid; place-items: center; color: var(--secondary); padding: 20px; }

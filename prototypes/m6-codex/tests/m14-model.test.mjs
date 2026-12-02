@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as AGENTS_MODULE from '../src/m14-model.mjs';
 import { classifyToken, routeLink, inlineSegments, unionSeconds, formatDuration, SCENARIOS, deriveRows, summarizeGroup, entryLabel, thoughtHeading, AGENTS } from '../src/m14-model.mjs';
+import { diagramViewBox, diagramSize, fitDiagramZoom, stepDiagramZoom, clampDiagramZoom, scaledDiagramSize, diagramZoomBounds, diagramZoomLabel } from '../../../src/shared/diagram-view-model.mjs';
 
 test('D2：只有文件名不做链接，含路径或 file:// 才是链接', () => {
   assert.equal(classifyToken('notes.txt'), null);
@@ -157,6 +158,29 @@ test('2026-12-02: 子任务卡归原轮；流程图合成场景保留后续未�
   assert.ok(deriveRows(diagram.turns[0]).find(r => r.kind === 'final').lines.includes('```'));
   const live = deriveRows(diagram.turns[1]).find(r => r.kind === 'final');
   assert.ok(live.streaming && live.lines.includes('```mermaid') && !live.lines.includes('```'));
+});
+test('2026-12-02: 长图适应宽度和适应窗口不同；缩放可达大图细节且边界安全', () => {
+  const size = diagramViewBox('-10, -10, 1200, 2400');
+  assert.deepEqual(size, { width: 1200, height: 2400 });
+  assert.equal(diagramViewBox('0 0 0 500'), undefined);
+  assert.equal(diagramViewBox('0 0 Infinity 500'), undefined);
+  assert.equal(diagramViewBox('0 0 100'), undefined);
+  assert.equal(diagramSize(0, 150), undefined);
+  assert.equal(fitDiagramZoom(size, {width:600,height:400}, 'width'), .5);
+  const fit = fitDiagramZoom(size, {width:900,height:600}, 'window');
+  assert.equal(fit, .25);
+  assert.deepEqual(scaledDiagramSize(size, fit), {width:300,height:600});
+  assert.equal(stepDiagramZoom(fit, 1, size, fit), .33);
+  assert.equal(stepDiagramZoom(.33, -1, size, fit), fit);
+  assert.equal(clampDiagramZoom(99, size, fit), 5);
+  const enormous = {width:9000,height:9000000}, tiny = fitDiagramZoom(enormous, {width:800,height:600}, 'window');
+  assert.ok(tiny > 0 && tiny < .001);
+  assert.ok(stepDiagramZoom(tiny, 1, enormous, tiny) < tiny * 1.3);
+  const {min,max} = diagramZoomBounds(enormous, tiny);
+  assert.equal(stepDiagramZoom(max, 1, enormous, tiny), max);
+  assert.equal(stepDiagramZoom(min, -1, enormous, tiny), min);
+  assert.ok(scaledDiagramSize(enormous, max).height <= 524288);
+  assert.notEqual(diagramZoomLabel(tiny), '0%');
 });
 test('P0.13：SVN 项目写入子任务排队、不建工作副本', () => {
   const sc = SCENARIOS.find(s => s.id === 'team-svn');

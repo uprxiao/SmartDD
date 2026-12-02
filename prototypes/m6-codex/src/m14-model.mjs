@@ -280,8 +280,8 @@ export const SCENARIOS = [
     '**可以打开**', '- 绝对路径带行号：/workspace/SmartDD/src/main.ts:12', '- 相对路径带行列：`src/renderer/App.tsx:40:5`', '- Markdown 链接：[验收 PDF](docs/验收.pdf)', '- 显式 file 链接：[package.json](file:///workspace/SmartDD/package.json)', '- 显式目录链接：[docs](docs/)', '- 网页：https://qa.example.test/ 或 www.example.com',
     '**不会打开（点击后提示原因）**', '- 项目外：/etc/hosts', '- 已删除：fixtures/已删除.md', '- 越界：../../secret/key.txt', '- 协议：[执行脚本](javascript:run)',
     '**不是链接**：裸写的 docs/、file:///workspace/SmartDD/package.json、CHANGELOG.md、main.py、deploy.sh 保持纯文本。'] }] },
-  { id: 'chat-diagram', group: '联动', name: 'S02 回复流程图（合成）', desc: '历史回复渲染 Mermaid；续聊生成未闭合的代码块时保持源码可见。', status: 'running', turns: [
-    { id: 't1', user: { id: 'u1', text: '画一下数据处理流程。', time: '14:20' }, state: 'done', entries: [], final: ['完整流程如下：', '```mermaid', 'flowchart TD', '  A[读取数据] --> B[校验]', '  B --> C[生成报告]', '```', '以上是本轮结果。'] },
+  { id: 'chat-diagram', group: '联动', name: 'S02 回复流程图（合成）', desc: '历史回复渲染长 Mermaid，可缩放和全屏；续聊生成未闭合的代码块时保持源码可见。', status: 'running', turns: [
+    { id: 't1', user: { id: 'u1', text: '画一下数据处理流程。', time: '14:20' }, state: 'done', entries: [], final: ['完整流程如下：', '```mermaid', 'flowchart TD', '  A[读取数据] --> B[校验格式]', '  B --> C{校验通过?}', '  C -->|是| D[清洗数据]', '  C -->|否| E[记录问题]', '  E --> B', '  D --> F[去重并匹配字段]', '  F --> G[汇总与统计]', '  G --> H[生成报告]', '  H --> I[核对结果]', '  I --> J[归档与交付]', '```', '以上是本轮结果。'] },
     { id: 't2', user: { id: 'u2', text: '再画时序图。', time: '14:21' }, state: 'live', elapsed: 5, streaming: true, entries: [], final: ['下面是协作时序：', '```mermaid', 'sequenceDiagram', '  主任务->>子任务: 发送任务'] },
   ] },
 ];

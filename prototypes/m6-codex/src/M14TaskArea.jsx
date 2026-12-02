@@ -1,9 +1,10 @@
 // M14 统一任务区（原型 P0.5）。时间线的行规则移植自 T3 fe59fa44d0（MessagesTimeline.logic.ts、work-log/presentation.ts），
 // 行样式对照 TimelineWorkGroupRows／TimelineWorkEntryRow／TimelineUserMessageRow／ChangedFilesTree／QueuedRunsControl；
 // 模型选择器对照 ModelPickerContent／ModelPickerSidebar／TraitsPicker。输入框外壳、左侧栏、右侧文件／浏览器沿用 WillYou。全部为合成数据。
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { GitBranch, GitMerge, ThumbsUp } from 'lucide-react';
-import { AlertCircle, AlertTriangle, ArrowRightLeft, ArrowUp, Bell, Brain, Check, CheckCircle2, ChevronDown, ChevronRight, CircleDashed, Copy, FileDiff, FilePlus2, FileText, Globe, Hourglass, ListChecks, LoaderCircle, Pencil, Plus, Search, Settings, ShieldAlert, Square, SquareTerminal, Star, Wrench, X, Zap, Layers, ArrowUpLeft, Network, Lock, PlugZap, RefreshCw, WifiOff, Minimize2, Paperclip, Target, Gauge } from 'lucide-react';
+import { AlertCircle, AlertTriangle, ArrowRightLeft, ArrowUp, Bell, Brain, Check, CheckCircle2, ChevronDown, ChevronRight, CircleDashed, Copy, FileDiff, FilePlus2, FileText, Globe, Hourglass, ListChecks, LoaderCircle, Pencil, Plus, Search, Settings, ShieldAlert, Square, SquareTerminal, Star, Wrench, X, Zap, Layers, ArrowUpLeft, Network, Lock, PlugZap, RefreshCw, WifiOff, Maximize2, Minimize2, Paperclip, Target, Gauge } from 'lucide-react';
 import { AgentIcon, PermIcon, ProviderIcon } from './m13-icons.jsx';
 import { VoiceButton } from './VoicePreview';
 import { FILE_DRAG_TYPE, resolveFileDrag } from './file-drag-model.mjs';
@@ -12,6 +13,8 @@ import { GoalComposerMode, GoalRow, slashBlocked } from './M14Extras';
 import { AttachmentChips, Banner, BackgroundWork, BusinessApprovalRow, CodeBlock, ComposerChips, CompactionRow, LinkMenu, MentionMenu, NativeDrawer, NativeSubagentRow, addFilesToChips, pasteToChips, PlanCard, SysNoteRow, TodoRow, mentionItems, mentionTrigger } from './M14Extras.jsx';
 import { AGENTS, PERMISSIONS, SCENARIOS, TEAM_CHILDREN, clock, deriveRows, entryLabel, formatDuration, inlineSegments, routeLink, statusLine, thoughtHeading, goalLock, goalStatus } from './m14-model.mjs';
 import { renderThemedMermaid } from './file-markdown-mermaid.mjs';
+import { diagramViewBox } from '../../../src/shared/diagram-view-model.mjs';
+import { DiagramViewport, DiagramZoomControls, useDiagramView } from '../../../src/shared/diagram-viewport.tsx';
 
 const ICON = { thought: Brain, read: FileText, edit: Pencil, command: SquareTerminal, search: Search, web: Globe, tool: Wrench, mixed: Layers };
 
@@ -30,31 +33,60 @@ function Inline({ text, onLink, readOnly = false }) {
   });
 }
 let chatDiagramId = 0;
+function PrototypeDiagramDialog({ children, onClose, trigger, view }) {
+  const ref = useRef(null), close = useRef(null);
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    dialog.showModal(); close.current?.focus();
+    return () => { dialog.close(); if (trigger.current?.isConnected) trigger.current.focus({ preventScroll: true }); };
+  }, []);
+  return createPortal(<dialog ref={ref} className="m14-diagram-fullscreen" aria-label="Mermaid 图表全屏预览" onCancel={event => { event.preventDefault(); onClose(); }}>
+    <header className="diagram-fullscreen-header"><b>Mermaid 图表全屏预览</b><div><DiagramZoomControls view={view}/>
+      <button ref={close} className="diagram-icon" type="button" aria-label="关闭全屏预览" title="关闭（Esc）" onClick={onClose}><X size={18}/></button>
+    </div></header>{children}
+  </dialog>, document.body);
+}
 function ChatDiagram({ source }) {
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'light');
-  const [state, setState] = useState(null), [show, setShow] = useState(false);
+  const [state, setState] = useState(null), [show, setShow] = useState(false), [fullscreenSource, setFullscreenSource] = useState(null);
+  const trigger = useRef(null);
   useEffect(() => {
     const observer = new MutationObserver(() => setTheme(document.documentElement.dataset.theme || 'light'));
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     return () => observer.disconnect();
   }, []);
   useEffect(() => {
-    let cancelled = false;
+    let cancelled = false, url;
     const id = 'm14-diagram-' + ++chatDiagramId;
     setState(null);
     renderThemedMermaid({ id, source, theme, cancelled: () => cancelled }).then(svg => {
-      if (!cancelled && svg) setState({ svg, source, theme });
+      if (!cancelled && svg) {
+        url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+        const size = diagramViewBox(new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement.getAttribute('viewBox'));
+        setState({ url, size, source, theme });
+      }
     }).catch(error => { if (!cancelled) setState({ error: String(error.message), source, theme }); });
-    return () => { cancelled = true; };
+    return () => { cancelled = true; if (url) URL.revokeObjectURL(url); };
   }, [source, theme]);
   const current = state?.source === source && state.theme === theme ? state : null;
-  return <figure className="m14-mermaid"><header><span>Mermaid</span><div>
-    {!current?.error && <button onClick={() => setShow(!show)}>{show ? '隐藏图表源码' : '显示图表源码'}</button>}
-    <button onClick={() => UICtx.toast('已复制图表源码 · 合成')}>复制图表源码</button>
+  const inline = useDiagramView(current?.size, 'width', source);
+  const full = useDiagramView(current?.size, 'window', source);
+  useEffect(() => setFullscreenSource(previous => previous === source ? previous : null), [source]);
+  const onSize = size => setState(value => value && value.url === current?.url && !value.size ? { ...value, size } : value);
+  const onError = () => setState(value => value && value.url === current?.url ? { source, theme, error: '无法显示图表图片' } : value);
+  const preview = view => current?.url ? <DiagramViewport view={view} src={current.url} onSize={onSize} onError={onError}/> : null;
+  return <><figure className="m14-mermaid"><header><span>Mermaid</span><div>
+    <DiagramZoomControls view={inline}/>
+    <button ref={trigger} type="button" className="diagram-icon" aria-label="全屏查看图表" title="全屏查看图表" disabled={!current?.url || !current.size} onClick={() => { full.reset(); setFullscreenSource(source); }}><Maximize2 size={14}/></button>
+    {!current?.error && <button className="m14-mermaid-source-button" onClick={() => setShow(!show)}>{show ? '隐藏图表源码' : '显示图表源码'}</button>}
+    <button className="m14-mermaid-source-button" onClick={() => UICtx.toast('已复制图表源码 · 合成')}>复制图表源码</button>
   </div></header>
-    {current?.svg ? <div className="m14-mermaid-image" aria-label="Mermaid 图表" dangerouslySetInnerHTML={{ __html: current.svg }} /> : <p>{current?.error ? '图表渲染失败：' + current.error : '正在渲染图表…'}</p>}
+    {preview(inline)}
+    {!current?.url && <p>{current?.error ? '图表渲染失败：' + current.error : '正在渲染图表…'}</p>}
     {(show || current?.error) && <pre className="m14-output">{source}</pre>}
-  </figure>;
+  </figure>{fullscreenSource === source && <PrototypeDiagramDialog onClose={() => setFullscreenSource(null)} trigger={trigger} view={full}>
+    {preview(full)}{!current?.url && <div className="diagram-fullscreen-status">{current?.error ? '图表渲染失败：' + current.error : '正在渲染图表…'}</div>}
+  </PrototypeDiagramDialog>}</>;
 }
 function Markdown({ lines, onLink, streaming, readOnly = false }) {
   const out = []; let list = [], code = null;
