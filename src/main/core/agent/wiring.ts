@@ -292,7 +292,7 @@ export function createAgentWorkspace(d: AgentWorkspaceDeps) {
       const profile = d.agents.configs().find(c => c.id === id);
       if (!profile) return { options: [] };
       const provider = profile.providerId ? d.agents.providers().find(p => p.id === profile.providerId) : undefined;
-      return { defaultModel: profile.defaultModel, providerBacked: profile.source === 'provider', options: providerModelOptions(provider, profile) };
+      return { defaultModel: profile.defaultModel, providerBacked: profile.source === 'provider', options: providerModelOptions(provider, profile), contextWindows: Object.fromEntries((provider?.models??[]).map(m=>[m.id,m.contextWindow])) };
     },
     userData: d.userData,
     capabilityRegistry: d.capabilityRegistry,

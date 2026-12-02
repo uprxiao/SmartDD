@@ -7,6 +7,7 @@ import { evaluateCapabilities, type CapabilityName, type CapabilityResult, type 
 import type { AgentDriver, DriverEvent, DriverExecutable, DriverInstance, DriverModel, DriverModelCache } from './driver';
 import { DriverError } from './driver';
 import { AgentStore, sha256 } from './agent-store';
+import type { HandoffUsage } from './handoff';
 import { resolveTier, type Tier } from './permissions';
 import { TimelineProjector, type ItemUpsert } from './timeline';
 import type { ProcessIdentityReader } from '../applications/process-identity';
@@ -48,7 +49,7 @@ export interface OpenRunInput {
 }
 export interface RunHandle { runId: string; taskId: string; bindingId: string; generation: number; driverId: DriverId; tier: Tier; tierNotice?: string; version: string; capabilities: Record<CapabilityName, CapabilityResult>; model?: string; defaultModel?: string; models?: DriverModel[]; modelsWithoutImageInput?: ReadonlySet<string>; /** 线程上一次生效的档位（打开或最近一轮）。 */ appliedTier?: Tier; appliedModel?: string; appliedEffort?: string; /** 本运行已发过显式模型。 */ sentModel?: boolean; /** 恢复的原生会话（可能带着旧的模型覆盖）。 */ resumed?: boolean }
 export type LiveListener = (e: { taskId: string; runId: string; event: DriverEvent }) => void;
-type QueuedTurnInput={clientInputId:string;text:string;images?:{path:string;mime:string}[];tier?:Tier;model?:string;effort?:string;context?:string;goal?:GoalInput};
+type QueuedTurnInput={historyReceipt?:(state:'accepted'|'unknown'|'unsent')=>void;clientInputId:string;text:string;images?:{path:string;mime:string}[];tier?:Tier;model?:string;effort?:string;context?:string;goal?:GoalInput};
 export interface RunHandle {
   hostBusinessInstructions?: string;
   hostBusinessInstructionsInstalled?: boolean;
@@ -112,7 +113,8 @@ export class AgentRunService {
 
     const cwdIdentity = canonicalPath(input.cwd), stateIdentity = canonicalPath(input.stateRoot);
     const continuationHash = sha256(JSON.stringify({ driver: input.driverId, profile: input.profileId, stateRoot: stateIdentity, cwd: cwdIdentity, compatibility: input.compatibility, ...(input.readOnly ? { readOnly: true } : {}), ...(input.textOnly ? { textOnly: true } : {}) }));
-    const existing = store.findBinding(input.taskId, input.driverId, continuationHash);
+    let existing = store.findBinding(input.taskId, input.driverId, continuationHash);
+    if (existing && store.sqlite.prepare("SELECT 1 FROM agent_events WHERE task_id=? AND event_type='binding.portable_reset' AND json_extract(payload,'$.bindingId')=? LIMIT 1").get(input.taskId,existing.binding_id)) existing=undefined;
     const capabilities = input.capabilities ?? evaluateCapabilities(input.driverId, input.executable.version).capabilities;
     const resumeNativeId = existing?.native_confirmed_at ? existing.native_id ?? undefined : undefined;
     if (mode === 'resume-only' && (!resumeNativeId || capabilities.resume.state !== 'enabled')) return;
@@ -420,6 +422,14 @@ export class AgentRunService {
         if(kind){try{this.handleScheduledQuestion(run,e,owner,kind);}catch(error){void run.instance.interrupt().catch(()=>{});throw error;}return;}
       }
       for (const l of [...this.live]) { try { l({ taskId: run.taskId, runId: run.runId, event: e }); } catch { /* 订阅者自身负责 */ } }
+      if (e.type === 'native' && run.driverId==='codex-app-server' && e.name==='thread/tokenUsage/updated') {
+        const p=e.payload as {threadId?:string;tokenUsage?:{last?:{totalTokens?:number};modelContextWindow?:number}};
+        const binding=store.binding(run.bindingId), used=p?.tokenUsage?.last?.totalTokens, window=p?.tokenUsage?.modelContextWindow;
+        if(binding?.native_confirmed_at && p?.threadId===binding.native_id && typeof used==='number'&&Number.isFinite(used)&&used>=0) {
+          store.tx(emit=>emit(run.taskId,'binding.context_usage',{bindingId:run.bindingId,nativeId:binding.native_id,usedTokens:used,windowTokens:typeof window==='number'&&window>0?window:undefined, model:run.appliedModel??run.model}));
+        }
+        return;
+      }
       if (e.type === 'native' && LIFECYCLE_NOTICES.has(e.name)) {
         if (!this.projectLifecycleNotice(run, e)) {
           const pending = run.pendingNotices ??= [];
@@ -604,7 +614,16 @@ export class AgentRunService {
     if (run.turnId) throw new DriverError('STATE', '上一轮尚未结束');
     const { store } = this.deps;
     this.assertIdleRunCurrent(run);
-    if (input.context) await this.injectHistory(runId, input.context);
+    if (input.context) {
+      input.historyReceipt?.('unknown'); // write-ahead: crash/timeout cannot imply unsent
+      try {
+        await this.injectHistory(runId, input.context);
+        if(run.driverId!=='antigravity-acp') input.historyReceipt?.('accepted');
+      } catch(e) {
+        if(e instanceof DriverError && ['STATE','REJECTED','UNSUPPORTED'].includes(e.code)) input.historyReceipt?.('unsent');
+        throw e;
+      }
+    }
     if (this.runs.get(runId) !== run || run.closing || this.held.has(run.taskId)) throw new DriverError('STATE', '已停止或会话已退出，输入保留在排队');
     if (input.context) this.assertIdleRunCurrent(run);
     if(beforeNative){
@@ -627,6 +646,7 @@ export class AgentRunService {
       const { nativeTurnId } = await run.instance.startTurn({ clientInputId: input.clientInputId, text, images: input.images, tier: tier.tier, model: input.model, effort: input.effort, ...(input.goal ? { goal: input.goal } : {}) });
       run.appliedTier = tier.tier; run.appliedModel = input.model; run.appliedEffort = input.effort; if (input.model) run.sentModel = true;
       store.startTurn(turnId, nativeTurnId);
+      input.historyReceipt?.('accepted');
       return { nativeTurnId };
     } catch (e) {
       if (run.turnId === turnId) {
@@ -698,6 +718,14 @@ export class AgentRunService {
     if (!run) throw new DriverError('STATE', '运行不存在');
     if (!run.instance.command) throw new DriverError('UNSUPPORTED', '该执行器不支持此命令');
     await this.startNativeWork(run, () => run.instance.command!(name));
+  }
+  async handoffContextUsage(runId:string):Promise<HandoffUsage|undefined> {
+    const run=this.runs.get(runId); if(!run||run.closing||run.turnId) return;
+    const binding=this.deps.store.binding(run.bindingId);
+    if(!binding?.native_confirmed_at) return;
+    if(run.instance.contextUsage) return run.instance.contextUsage();
+    const row=this.deps.store.sqlite.prepare("SELECT payload FROM agent_events WHERE task_id=? AND event_type='binding.context_usage' AND json_extract(payload,'$.bindingId')=? AND json_extract(payload,'$.nativeId')=? ORDER BY seq DESC LIMIT 1").get(run.taskId,run.bindingId,binding.native_id) as {payload:string}|undefined;
+    if(row) return JSON.parse(row.payload) as HandoffUsage;
   }
   async injectHistory(runId: string, text: string) {
     const run = this.runs.get(runId);

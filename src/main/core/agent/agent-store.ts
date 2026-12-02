@@ -330,13 +330,13 @@ export class AgentStore {
     const row = this.sqlite.prepare('SELECT COALESCE(MAX(revision),0)+1 AS revision FROM agent_capability_sessions WHERE binding_id=?').get(bindingId) as { revision: number };
     this.sqlite.prepare('INSERT INTO agent_capability_sessions(capability_session_id,binding_id,revision,content_hash,snapshot_json,created_at) VALUES(?,?,?,?,?,?)').run(randomUUID(), bindingId, row.revision, sha256(text), text, now());
   }
-  recordTransfer(t: { id: string; taskId: string; bindingId: string; turnId: string | null; kind: 'full' | 'incremental'; text: string; covered: { itemId: string; revision: number }[]; omissions: { itemId: string; reason: string }[] }) {
+  recordTransfer(t: { id: string; taskId: string; bindingId: string; turnId: string | null; kind: 'full' | 'incremental'; text: string; covered: { itemId: string; revision: number }[]; omissions: { itemId: string; revision?: number; reason: string }[] }) {
     return this.itemTx((written, _replaced, emit) => {
       this.sqlite.prepare('INSERT INTO agent_transfers(transfer_id,task_id,target_binding_id,kind,through_seq,covered_ids_json,omissions_json,payload_hash,delivery_state,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)')
         .run(t.id, t.taskId, t.bindingId, t.kind, this.watermark(t.taskId), JSON.stringify(t.covered), JSON.stringify(t.omissions), sha256(t.text), 'pending', now());
       const itemId = randomUUID();
       const { ordinal } = this.sqlite.prepare('SELECT COALESCE(MAX(ordinal),0)+1 AS ordinal FROM agent_items WHERE task_id=?').get(t.taskId) as { ordinal: number };
-      const payload = { transferId: t.id, inputTurnId: t.turnId, text: t.text, covered: t.covered, omissions: t.omissions, kind: t.kind, sourceKind: 'history' };
+      const payload = { transferId: t.id, inputTurnId: t.turnId, text: t.text, covered: t.covered, omissions: t.omissions, omittedCount: t.omissions.length, receiptVersion: 2, kind: t.kind, sourceKind: 'history' };
       this.sqlite.prepare("INSERT INTO agent_items(item_id,task_id,turn_id,type,ordinal,revision,native_key,payload_ref,terminal_state,created_at,updated_at) VALUES(?,?,?,'handoff',?,1,?,?,'completed',?,?)")
         .run(itemId, t.taskId, t.turnId, ordinal, `transfer:${t.id}`, this.itemBody(t.taskId, itemId, 1, payload, written), now(), now());
       emit(t.taskId, 'item.created', { type: 'handoff', ordinal, payload }, itemId, 1);
@@ -791,10 +791,18 @@ export class AgentStore {
     });
   }
   /** 最近的条目（renderer 每任务上限 2000 条，技术方案 §3.1）；beforeOrdinal 分页读更早的。 */
+  private timelineWithHandoffCount(taskId:string,row:TimelineRow) {
+    const item=timelineItem(row);
+    if(item.type==='handoff'&&typeof item.payload?.transferId==='string') {
+      const transfer=this.sqlite.prepare("SELECT json_array_length(omissions_json) AS count FROM agent_transfers WHERE task_id=? AND transfer_id=?").get(taskId,item.payload.transferId) as {count:number}|undefined;
+      if(transfer)item.payload.omittedCount=transfer.count;
+    }
+    return item;
+  }
   items(taskId: string, opts: { limit?: number; beforeOrdinal?: number } = {}) {
     const limit = Math.min(opts.limit ?? 2000, 2000);
     return (this.sqlite.prepare(`SELECT * FROM (SELECT item_id,turn_id,run_id,type,ordinal,revision,payload_ref,terminal_state,created_at,updated_at,liked FROM agent_items WHERE task_id=? AND type NOT IN ('subagent_message','subagent_status') AND ordinal<? ORDER BY ordinal DESC LIMIT ?) ORDER BY ordinal`).all(taskId, opts.beforeOrdinal ?? Number.MAX_SAFE_INTEGER, limit) as TimelineRow[])
-      .map(timelineItem);
+      .map(row=>this.timelineWithHandoffCount(taskId,row));
   }
   /** The status projection uses exactly the same 200 visible-item boundary as items().
    * Filter by turn/type after applying the limit, without decoding unrelated bodies. */
@@ -813,7 +821,7 @@ export class AgentStore {
     const rows = this.sqlite.prepare(`SELECT item_id,turn_id,run_id,type,ordinal,revision,payload_ref,terminal_state,created_at,updated_at,liked
       FROM agent_items WHERE task_id=? AND type NOT IN ('subagent_message','subagent_status') AND ordinal<?
       ORDER BY ordinal DESC LIMIT ?`).iterate(taskId, opts.beforeOrdinal ?? Number.MAX_SAFE_INTEGER, limit) as Iterable<TimelineRow>;
-    for (const row of rows) yield timelineItem(row);
+    for (const row of rows) yield this.timelineWithHandoffCount(taskId,row);
   }
   /** Query the occurrence first, then page the timeline. A reused task may
    * contain thousands of unrelated later items; they must not hide old runs. */
@@ -845,7 +853,7 @@ export class AgentStore {
     const rows = this.sqlite.prepare(`SELECT item_id,turn_id,run_id,type,ordinal,revision,payload_ref,terminal_state,created_at,updated_at,liked
       FROM agent_items WHERE task_id=? AND type NOT IN ('subagent_message','subagent_status') AND item_id IN (${params}) ORDER BY ordinal`)
       .all(taskId, ...itemIds) as TimelineRow[];
-    return rows.map(timelineItem);
+    return rows.map(row=>this.timelineWithHandoffCount(taskId,row));
   }
   pendingRequests(taskId: string, present = false) {
     return (this.sqlite.prepare("SELECT request_id,class,kind,revision,payload_ref,origin_json,status,created_at FROM agent_requests WHERE task_id=? AND status IN ('pending','approved_pending_bind') ORDER BY created_at,rowid").all(taskId) as Record<string, any>[])

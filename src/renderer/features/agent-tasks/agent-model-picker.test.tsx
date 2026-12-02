@@ -5,6 +5,7 @@ import type { ReactElement } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { AgentModelPicker } from './agent-model-picker';
 import { providerModelOptions } from '@shared/agent-model-choice';
+import { modelHubEndpoints } from '@shared/provider-catalog';
 import type { ProviderView } from '@shared/ai-agents';
 vi.mock('@renderer/core/navigation', () => ({ navigation: { openSettings: vi.fn() } }));
 const catalog = vi.hoisted(() => vi.fn());
@@ -252,6 +253,26 @@ it('shows the official DeepSeek Claude levels before a session starts', async ()
   expect(screen.queryByRole('button', { name: '中等' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: '最高' }));
   await waitFor(() => expect(pick).toHaveBeenCalledWith(config.profileId, null, 'max'));
+});
+
+it('BUGFIX Model Hub Claude effort: shows the five options for an already verified Opus 5.5 with missing catalog metadata and sends the chosen level', async () => {
+  const model = 'claude-opus-5-5';
+  const provider: ProviderView = {
+    id: 'hub', name: 'Model Hub', preset: 'ultracloud', endpoints: modelHubEndpoints,
+    authType: 'bearer', hasKey: true, identityRevision: 1, recommended: {}, refreshedAt: null,
+    models: [{ id: model, name: model, contextWindow: null, offline: false, availability: { claude: 'available', codex: 'unavailable' } }],
+  };
+  const config = { profileId: 'hub-claude', name: 'CC·MH', kind: 'claude', source: 'provider', available: true, models: [model], defaultModel: model };
+  const pick = vi.fn();
+  render(<AgentModelPicker profiles={[{ ...config, modelOptions: providerModelOptions(provider, config) }]} profileId={config.profileId} model={model}
+    nativeModels={[{ id: model, name: 'Claude Opus 5.5', efforts: ['high'] }]} onPick={pick} onExtensions={() => {}} />);
+  open();
+  expect(screen.queryByText('由供应商决定')).toBeNull();
+  expect(screen.getByRole('button', { name: '默认' }).getAttribute('aria-pressed')).toBe('true');
+  for (const name of ['低', '中等', '高', '更高', '最高']) expect(screen.getByRole('button', { name })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: '更高' }));
+  await waitFor(() => expect(pick).toHaveBeenCalledWith(config.profileId, model, 'xhigh'));
+  await waitFor(() => expect(screen.getByRole('button', { name: '更高' }).getAttribute('aria-pressed')).toBe('true'));
 });
 
 it('reserves the Model Hub Claude choices for its declared route and leaves its unspecified default to the supplier', () => {

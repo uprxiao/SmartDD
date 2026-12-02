@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildTimeline, runDiagnostics, visibleRunDiagnostics, retainOlderTimeline, requestForm, requestOptions, requestTitle, workLabel, type TimelineItem } from './agent-timeline';
+import { buildTimeline, runDiagnostics, visibleRunDiagnostics, retainOlderTimeline, requestForm, requestOptions, requestTitle, summarizeTools, workSegments, workLabel, type TimelineItem } from './agent-timeline';
 
 // M14-A52 统一时间线与工作折叠、A60 终态尾注、A11 请求选项（界面逻辑层）。
 const item = (o: Partial<TimelineItem> & { type: string; ordinal: number }): TimelineItem => ({ itemId: `i${o.ordinal}`, turnId: 't1', revision: 1, payload: {}, terminal: 'completed', createdAt: '', updatedAt: '', ...o });
@@ -174,6 +174,25 @@ describe('时间线分组', () => {
     expect(workLabel(item({ type: 'command_execution', ordinal: 1, payload: { command: 'ls', status: 'running' } }))).toBe('正在运行 ls');
     expect(workLabel(item({ type: 'file_change', ordinal: 1, payload: { input: { file_path: 'a.ts' }, status: 'failed' } }))).toBe('未能修改 a.ts');
     expect(workLabel(item({ type: 'tool_call', ordinal: 1, payload: { name: 'mcp/x', status: 'completed' } }))).toBe('调用了 mcp/x');
+  });
+  it('BUGFIX imageView: 图片查看与普通文件读取分别汇总，保留原始路径和运行／失败状态', () => {
+    const image = (ordinal: number, status = 'completed', terminal: TimelineItem['terminal'] = 'completed', path: string | null = `/fixture/图 ${ordinal}.png`) => item({
+      ordinal, type: 'file_search', terminal, payload: { nativeType: 'imageView', name: 'ViewImage', input: { file_path: path }, status },
+    });
+    const first = image(1), second = image(2);
+    const read = item({ ordinal: 3, type: 'file_search', payload: { name: 'Read', input: { file_path: '/fixture/a.txt' }, status: 'completed' } });
+    const running = image(4, 'running', null), failed = image(5, 'failed', 'failed'), declined = image(6, 'declined', 'failed');
+    const uncertain = image(7, 'running', 'unconfirmed'), absent = image(8, 'completed', 'completed', null);
+    expect(summarizeTools([first, second])).toBe('查看了 2 张图片');
+    expect(summarizeTools([first, second, read])).toBe('查看了 2 张图片，读取了 1 个文件');
+    expect(workSegments([first, second, read, running, failed, declined, uncertain])).toEqual([
+      { kind: 'tools', items: [first, second, read] }, ...[running, failed, declined, uncertain].map(item => ({ kind: 'single', item })),
+    ]);
+    expect([first, running, failed, declined, uncertain, absent].map(it => workLabel(it))).toEqual([
+      '查看了图片 /fixture/图 1.png', '正在查看图片 /fixture/图 4.png', '查看图片失败 /fixture/图 5.png',
+      '已拒绝查看图片 /fixture/图 6.png', '未收到工具结果 · /fixture/图 7.png', '查看了图片',
+    ]);
+    expect(workLabel(read)).toBe('查看了 /fixture/a.txt');
   });
 });
 

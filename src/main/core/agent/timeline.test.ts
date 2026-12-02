@@ -449,6 +449,26 @@ describe('Codex 投影', () => {
     expect(completed('unexpected-2', 'newNativeType')).toEqual([]);
     expect(x.project({ type: 'native', name: 'account/updated', payload: {} })).toEqual([]);
   });
+  it('BUGFIX imageView: 原生查看图片条目按实际图片路径和 ID 保留，不误报或按类型丢弃后续图片', () => {
+    const x = p();
+    const completed = (id: string, fields: object = {}) => x.project({ type: 'item.completed', nativeItemId: id, itemType: 'imageView', payload: { id, type: 'imageView', ...fields } });
+    const view = (id: string, path: string | null, status: string, terminal: string | null) => ({
+      key: id, type: 'file_search', payload: { nativeType: 'imageView', name: 'ViewImage', input: { file_path: path }, status }, terminal,
+    });
+    // Codex 0.171 原生回执可能只有 completed、没有 status；同轮实际记录了连续四个此格式条目。
+    for (let i = 1; i <= 4; i++) {
+      expect(completed(`img-${i}`, { path: `/fixture/图片 ${i}.png` })).toEqual([view(`img-${i}`, `/fixture/图片 ${i}.png`, 'completed', 'completed')]);
+    }
+    expect(x.project({ type: 'native', name: 'item/started', payload: { item: { id: 'later', type: 'imageView', path: '/fixture/later.png' } } })).toEqual([view('later', '/fixture/later.png', 'running', null)]);
+    expect(completed('later', { path: '/fixture/later.png' })).toEqual([view('later', '/fixture/later.png', 'completed', 'completed')]);
+    expect(completed('absent')).toEqual([view('absent', null, 'completed', 'completed')]);
+    expect(completed('malformed', { path: { not: 'a path' } })).toEqual([view('malformed', null, 'completed', 'completed')]);
+    expect(completed('failure', { path: '/fixture/broken.png', status: 'failed' })).toEqual([view('failure', '/fixture/broken.png', 'failed', 'failed')]);
+    expect(completed('denied', { path: '/fixture/denied.png', status: 'declined' })).toEqual([view('denied', '/fixture/denied.png', 'declined', 'failed')]);
+    const unrelated = (id: string) => x.project({ type: 'item.completed', nativeItemId: id, itemType: 'futureNativeType', payload: { id, type: 'futureNativeType' } });
+    expect(unrelated('future-1')).toMatchObject([{ type: 'system_notice', payload: { severity: 'warning', code: 'unknownNativeItem', detail: 'futureNativeType' } }]);
+    expect(unrelated('future-2')).toEqual([]);
+  });
 });
 
 describe('复核 1755 投影回归', () => {

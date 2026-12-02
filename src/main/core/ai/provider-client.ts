@@ -201,10 +201,11 @@ function readClaudeEfforts(row: Record<string, unknown>): ProviderModel['claude'
   const capability = (row.capabilities as { effort?: unknown } | undefined)?.effort;
   if (!capability || typeof capability !== 'object') return undefined;
   const effort = capability as Record<string, unknown>;
-  if (effort.supported === false) return undefined;
+  // Distinguish an explicit negative/empty capability from a directory that
+  // omitted effort entirely, so a known-model fallback cannot override it.
+  if (effort.supported === false) return { reasoningLevels: [], defaultReasoning: null };
   const reasoningLevels = claudeEffortSchema.options.filter(level =>
     (effort[level] as { supported?: unknown } | undefined)?.supported === true);
-  if (!reasoningLevels.length) return undefined;
   const reportedDefault = claudeEffortSchema.safeParse(effort.default_level);
   return { reasoningLevels, defaultReasoning: reportedDefault.success && reasoningLevels.includes(reportedDefault.data) ? reportedDefault.data : null };
 }
@@ -273,6 +274,13 @@ async function fetchMagpieModels(target:ProviderTarget,options:ProviderClientOpt
 export async function fetchProviderModels(target: ProviderTarget, options: ProviderClientOptions = {}): Promise<ProviderCatalogModel[]> {
   if(target.preset==='magpie'&&(['codex','claude'] as const).some(kind=>verifiedPresetProtocol('magpie',target.endpoints,kind)))return fetchMagpieModels(target,options);
   const endpoints = Object.entries(target.endpoints).filter((entry): entry is [string, string] => Boolean(entry[1]));
+  // The canonical Model Hub's two routes share /v1/models. Read its Anthropic
+  // representation first so the common directory does not lose Claude metadata
+  // merely because Responses happened to be inserted first in a config object.
+  if (target.preset === 'ultracloud' && target.endpoints.anthropic === modelHubEndpoints.anthropic &&
+      target.endpoints.responses === modelHubEndpoints.responses) {
+    endpoints.sort(([a], [b]) => Number(b === 'anthropic') - Number(a === 'anthropic'));
+  }
   let last: ProviderRequestError | undefined;
   for (const [protocol, base] of endpoints) {
     // The documented Model Hub directory remains under /v1 for both API protocols.

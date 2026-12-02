@@ -185,6 +185,40 @@ it('sends the first Claude turn with the selected DeepSeek level and keeps each 
   expect(insts.at(-1)?.opened?.resumeNativeId).toBe('n1');
 });
 
+it('BUGFIX Model Hub Claude effort: dispatches the selected documented levels, remembers each model and does not apply unknown levels after switching', async () => {
+  const opus = 'claude-opus-5-5', sonnet = 'claude-sonnet-5-5', haiku = 'claude-haiku-5-5', fable = 'claude-fable-5-2', unknown = 'unverified-model';
+  const models = [opus, sonnet, haiku, fable, unknown];
+  const provider = {
+    id: 'provider', name: 'Model Hub', preset: 'ultracloud', endpoints: modelHubEndpoints,
+    identityRevision: 1, authType: 'bearer' as const, hasKey: true, recommended: {}, refreshedAt: null,
+    models: models.map(id => ({ id, name: id, contextWindow: null, offline: false, availability: { claude: 'available' as const, codex: 'unavailable' as const } })),
+  };
+  const { svc, store, runs, insts } = setup({
+    launchModel: opus,
+    modelCatalog: async () => models.map(id => ({ id, name: id, efforts: ['medium'] })),
+    profileModelSettings: () => ({ defaultModel: opus, providerBacked: true, options: providerModelOptions(provider, { kind: 'claude', models }) }),
+  });
+  const { taskId } = svc.create({ projectId: null, dirId: null, cwd: '/w', title: 'Model Hub Claude strength', profileId: 'cc', tier: 'ask', model: opus, effort: 'high' });
+  const revision = () => svc.snapshot(taskId).selectionRevision;
+  const choices = [
+    { model: opus, expected: 'high' }, { model: sonnet, effort: 'xhigh', expected: 'xhigh' },
+    { model: haiku, effort: 'medium', expected: 'medium' }, { model: fable, effort: 'max', expected: 'max' },
+    { model: unknown, effort: 'medium', expected: undefined }, { model: opus, expected: 'high' },
+    { model: opus, effort: null, expected: undefined },
+  ];
+  for (const [index, choice] of choices.entries()) {
+    if (index) expect((await svc.switchProfile(taskId, 'cc', revision(), choice.model, choice.effort)).ok).toBe(true);
+    const { turnId } = await svc.submit(taskId, { clientInputId: id(1930 + index), text: 'check effort', expectedSelectionRevision: revision() });
+    await until(() => store.turn(turnId)?.status === 'started' && !svc.isDispatching(taskId));
+    const instance = insts.at(-1)!;
+    expect(instance.turns.at(-1)).toMatchObject({ model: choice.model, effort: choice.expected });
+    instance.finish();
+    await until(() => store.turn(turnId)?.status === 'completed');
+    if (index === 4) await runs.close(runs.runForTask(taskId)!.runId);
+  }
+  expect(insts.at(-1)?.opened?.resumeNativeId).toBe('n1');
+});
+
 it('uses Model Hub medium on both turns and after resuming a binding with legacy none', async () => {
   const model = 'gpt-6.1-sol';
   const provider = {

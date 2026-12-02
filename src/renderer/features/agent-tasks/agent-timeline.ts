@@ -185,6 +185,7 @@ export function buildTimeline(items: TimelineItem[], turns: TurnInfo[], now = Da
 
 const toolSummaryLabels: Record<string, (n: number) => string> = {
   read: n => `读取了 ${n} 个文件`,
+  image_view: n => `查看了 ${n} 张图片`,
   file_search: n => `搜索了 ${n} 次文件`,
   command_execution: n => `运行了 ${n} 条命令`,
   file_change: n => `修改了 ${n} 次文件`,
@@ -213,7 +214,8 @@ export function workSegments(items: readonly TimelineItem[]) {
 export function summarizeTools(items: readonly TimelineItem[]) {
   const counts = new Map<string, number>();
   for (const item of items) {
-    const action = item.type === 'file_search' && (item.payload?.input?.file_path || item.payload?.name === 'Read') ? 'read' : item.type;
+    const action = item.type === 'file_search' && item.payload?.nativeType === 'imageView' ? 'image_view'
+      : item.type === 'file_search' && (item.payload?.input?.file_path || item.payload?.name === 'Read') ? 'read' : item.type;
     counts.set(action, (counts.get(action) ?? 0) + 1);
   }
   return [...counts].map(([action, count]) => toolSummaryLabels[action](count)).join('，');
@@ -238,7 +240,14 @@ export function workLabel(it: TimelineItem, summarizeCommand = false): string {
       const paths: string[] = p.changes?.map((c: any) => c.path) ?? (p.input?.file_path ? [p.input.file_path] : []);
       return toolLabel(p.status === 'running' ? '正在修改' : p.status === 'declined' ? '已拒绝修改' : p.status === 'failed' ? '未能修改' : '修改了', paths.join('、'));
     }
-    case 'file_search': return toolLabel(p.status === 'running' ? '正在查看' : '查看了', p.input?.file_path ?? p.input?.pattern ?? p.input?.path ?? '');
+    case 'file_search': {
+      if (p.nativeType === 'imageView') {
+        const action = p.status === 'running' ? '正在查看图片' : p.status === 'declined' ? '已拒绝查看图片'
+          : p.status === 'failed' ? '查看图片失败' : '查看了图片';
+        return toolLabel(action, p.input?.file_path ?? '');
+      }
+      return toolLabel(p.status === 'running' ? '正在查看' : '查看了', p.input?.file_path ?? p.input?.pattern ?? p.input?.path ?? '');
+    }
     case 'web_search': return toolLabel('搜索', p.query ?? p.input?.query ?? p.input?.url ?? '');
     case 'reasoning': return '思考';
     case 'subagent': return `子 Agent ${p.input?.description ?? p.tool ?? ''}`.trim();

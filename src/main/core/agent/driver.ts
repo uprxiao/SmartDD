@@ -117,6 +117,8 @@ export interface DriverInstance {
   modelCatalog?(onFallback?: (models: DriverModel[]) => void): Promise<DriverModel[]>;
   /** 只追加模型可见历史，不触发新回合；不改变真人输入的命令文本。 */
   injectHistory?(text: string): Promise<void>;
+  /** Latest current native context (not cumulative billing usage). */
+  contextUsage?(): Promise<import('./handoff').HandoffUsage | undefined>;
   open(options: DriverOpenOptions): Promise<{
     nativeId: string;
     confirmed: boolean;

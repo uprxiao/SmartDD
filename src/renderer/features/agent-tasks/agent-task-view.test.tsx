@@ -1818,6 +1818,45 @@ it('F14 requires another decision if keeping the local draft encounters a newer 
   expect(editor.value).toBe('保住本地正文');
 });
 
+it('BUGFIX imageView: 图片查看显示正常工作记录，旧版提示中性化，其它未知类型仍告警', async () => {
+  const turnId = 'image-views';
+  const view = (ordinal: number, path: string) => fixtureItem(turnId, ordinal, 'file_search', {
+    nativeType: 'imageView', name: 'ViewImage', input: { file_path: path }, status: 'completed',
+  });
+  const notice = (ordinal: number, detail: string) => fixtureItem(turnId, ordinal, 'system_notice', {
+    severity: 'warning', code: 'unknownNativeItem', title: '收到未识别的 Codex 时间线条目', detail,
+  });
+  mocks.snapshot.mockResolvedValue(snapshot({
+    items: [
+      fixtureItem(turnId, 1, 'user_message', { text: '检查两张图片' }),
+      view(2, '/fixture/第一张.png'), view(3, '/fixture/第二张.png'),
+      notice(4, 'imageView'), notice(5, 'futureNativeType'),
+      fixtureItem(turnId, 6, 'assistant_message', { text: '图片检查完毕' }),
+    ], turns: [fixtureTurn(turnId, 'completed')],
+  }));
+  const { container } = render(<AgentTaskView taskId="task"/>);
+  await screen.findByText('图片检查完毕');
+  fireEvent.click(screen.getByRole('button', { name: '用时 5 秒' }));
+  const group = screen.getByText('查看了 2 张图片').closest('details')!;
+  expect(group.open).toBe(false);
+  fireEvent.click(group.querySelector('summary')!);
+  expect(group.open).toBe(true);
+  const first = within(group).getByText('查看了图片 /fixture/第一张.png').closest('details')!;
+  expect(within(group).getByText('查看了图片 /fixture/第二张.png')).toBeTruthy();
+  fireEvent.click(first.querySelector('summary')!);
+  expect(within(first).getByText('/fixture/第一张.png')).toBeTruthy();
+  const legacy = screen.getByText('查看图片 · 旧版记录').closest('details')!;
+  expect(legacy.classList.contains('info')).toBe(true);
+  fireEvent.click(legacy.querySelector('summary')!);
+  expect(within(legacy).getByText('旧版仅记录了条目类型，未保存图片路径和次数；这不是原生执行错误。')).toBeTruthy();
+  const unknown = screen.getByText('收到未识别的 Codex 时间线条目').closest('details')!;
+  expect(unknown.classList.contains('warning')).toBe(true);
+  expect(within(unknown).getByText('futureNativeType')).toBeTruthy();
+  expect(container.querySelectorAll('.agent-system-notice.warning')).toHaveLength(1);
+  expect(group.querySelector('img')).toBeNull();
+  expect(imageRead).not.toHaveBeenCalled();
+});
+
 it('V03 combines completed reads and commands on one row, with process prose between tool rows', async () => {
   const row=(ordinal:number,type:string,payload:unknown,terminal:string|null='completed')=>({...item(type,payload),itemId:'work-'+ordinal,ordinal,turnId:'t',terminal});
   mocks.snapshot.mockResolvedValue(snapshot({
@@ -2168,4 +2207,16 @@ it('A52 closing the terminal does not steal focus the user already moved elsewhe
   act(() => { panelsFor({ kind: 'task', taskId: 'task' }).drawer = false; });
   await waitFor(() => expect(screen.queryByTestId('mock-terminal')).toBeNull());
   expect(document.activeElement).toBe(other);
+});
+
+it('B07 displays the true omission count, not the first 20 preview rows', async () => {
+  const turn = fixtureTurn('handoff-turn','completed');
+  mocks.snapshot.mockResolvedValue(snapshot({turns:[turn],status:'completed',items:[
+    fixtureItem(turn.turn_id,1,'user_message',{text:'continue'}),
+    fixtureItem(turn.turn_id,2,'handoff',{kind:'incremental',text:'bounded history',omittedCount:334,
+      omissions:Array.from({length:20},(_,i)=>({itemId:'old-'+i,reason:'超预算'})),truncated:true}),
+  ]}));
+  render(<AgentTaskView taskId="task" />);
+  await screen.findByText(/已准备增量交接.*334 项未交接/);
+  expect(screen.queryByText(/20 项未交接/)).toBeNull();
 });

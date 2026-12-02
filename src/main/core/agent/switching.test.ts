@@ -7,12 +7,13 @@ import { AgentRunService } from './agent-run-service';
 import { AgentTaskService, type LaunchResolver } from './agent-task-service';
 import { DriverError, Emitter, type AgentDriver, type DriverInstance, type DriverOpenOptions, type TurnInput } from './driver';
 import type { DriverId } from './capabilities';
-import { HandoffService } from './handoff';
+import { HandoffService, handoffBudget } from './handoff';
 import { until } from './test-doubles';
 
 class Instance implements DriverInstance {
   readonly events = new Emitter(); on = this.events.on.bind(this.events);
   readonly turns: TurnInput[] = []; readonly history: string[] = []; opened!: DriverOpenOptions; nativeId = ''; delayedExit = false;
+  contextUsage?: DriverInstance['contextUsage'];
   constructor(readonly driverId: DriverId) {}
   async open(o: DriverOpenOptions) { this.opened = o; this.nativeId = o.resumeNativeId ?? randomUUID(); return { nativeId: this.nativeId, confirmed: true, defaultModel: 'native-default' }; }
   async modelCatalog() { return [{ id: 'native-default', name: 'Native model', efforts: ['low', 'high'], defaultEffort: 'low' }]; }
@@ -28,7 +29,7 @@ class Instance implements DriverInstance {
 }
 const fixtures: { db: Database.Database; runs: AgentRunService; service: AgentTaskService }[] = [];
 afterEach(async () => { for (const f of fixtures.splice(0)) { await f.service.closePrewarms(); await f.runs.closeAll(); await new Promise(r => setTimeout(r, 0)); f.db.close(); } });
-function setup(resolve?: LaunchResolver, resume?: (options: DriverOpenOptions) => Promise<void>) {
+function setup(resolve?: LaunchResolver, resume?: (options: DriverOpenOptions) => Promise<void>, decorate?: (instance: Instance) => void) {
   const db = new Database(':memory:'); db.pragma('foreign_keys=ON'); runBundledMigrations(db);
   const store = new AgentStore(db), instances: Instance[] = [];
   const make = (id: DriverId): AgentDriver => ({ id, command: 'fake', create: () => {
@@ -39,6 +40,7 @@ function setup(resolve?: LaunchResolver, resume?: (options: DriverOpenOptions) =
       if (options.resumeNativeId) await resume?.(options);
       return open(options);
     };
+    decorate?.(i);
     instances.push(i);
     return i;
   } });
@@ -341,9 +343,13 @@ it('P2: a 30-round switch favors the newest history and preserves chronological 
   expect(included.at(-1)).toBe(29);
   expect(included[0]).toBeGreaterThan(0);
   expect(included).toEqual(Array.from({ length: 30 - included[0] }, (_, i) => included[0] + i));
-  expect(Buffer.byteLength(history)).toBeGreaterThan(128 * 1024);
+  expect(history).toContain('question-0'); // Initial request and latest exchange have priority.
+  expect(history).toContain('question-29');
+  expect(Buffer.byteLength(history)).toBeGreaterThan(Buffer.byteLength(answer(29)));
+  expect(Buffer.byteLength(history)).toBeLessThanOrEqual(16_000);
   expect(Buffer.byteLength(history) + Buffer.byteLength(prompt)).toBeLessThanOrEqual(256 * 1024);
-  expect(history).toContain('较早');
+  expect(history).toContain('遗漏');
+  expect(history).toContain('wy_history');
 });
 
 it('A14: stop cancels an unapplied switch', async () => {
@@ -401,4 +407,414 @@ it('A03: only a published reasoning effort is dispatched; obsolete settings are 
   await s.send('third');
   expect(a.turns.at(-1)?.effort).toBe('low');
   expect(s.store.items(s.taskId).some(i => i.type === 'system_notice' && i.payload.code === 'settingSkipped')).toBe(true);
+});
+
+// Handoff regression: accepted budgeting decisions account for source revisions,
+// not just the items that happened to fit in the first native prompt.
+const handoffCap = 256 * 1024;
+function handoffTarget(s: ReturnType<typeof setup>, taskId = s.taskId, name = 'target') {
+  return s.store.createBinding({ task_id: taskId, driver_id: 'codex-app-server', profile_id: name,
+    continuation_hash: 'f'.repeat(64), state_root: `/fixture/${name}`, cwd_identity: '/work' });
+}
+function handoffSources() {
+  const s = setup();
+  const bindingId = handoffTarget(s, s.taskId, 'source');
+  const runId = randomUUID();
+  s.store.insertRun({ runId, taskId: s.taskId, bindingId, generation: 1, projectId: null, driverId: 'codex-app-server',
+    owner: { instanceId: 'test', pid: process.pid, startedAt: null }, launchPlanHash: 'c'.repeat(64) });
+  const target = handoffTarget(s);
+  const write = (key: string, text: string, terminalState: string | null = 'completed') => s.store.upsertItem({
+    taskId: s.taskId, turnId: null, runId, nativeKey: `handoff-regression:${key}`, type: 'assistant_message', payload: { text }, terminalState,
+  });
+  const h = new HandoffService(s.store);
+  return { ...s, target, sourceRunId: runId, write, h };
+}
+
+it('BUG handoff: a larger later budget never backfills accepted omissions, but includes fresh external items or revisions', () => {
+  const s = handoffSources();
+  const omittedBody = 'OLD-OMITTED-BODY-甲:' + '旧'.repeat(3000);
+  const omitted = s.write('old', omittedBody);
+  const alreadyDelivered = s.write('recent', 'MOST-RECENT-DELIVERED');
+  s.store.addHostItem(s.taskId, null, 'provider_switch', { detail: 'DO-NOT-REPLAY-PROVIDER-SWITCH-META' });
+  s.store.addHostItem(s.taskId, null, 'omission_notice', { detail: 'DO-NOT-REPLAY-OMISSION-META' });
+  const first = s.h.prepare(s.taskId, s.target, null, 1_400)!;
+  expect(Buffer.byteLength(first.text)).toBeLessThanOrEqual(1_400);
+  expect(first.text).toContain('MOST-RECENT-DELIVERED');
+  expect(first.text).not.toContain('OLD-OMITTED-BODY');
+  expect(first.covered).toContainEqual({ itemId: alreadyDelivered, revision: 1 });
+  expect(first.omissions).toContainEqual(expect.objectContaining({ itemId: omitted }));
+  s.h.delivered(first.id, 'accepted');
+  expect(s.h.prepare(s.taskId, s.target, null, handoffCap)).toBeNull();
+  expect(JSON.parse(s.store.readItemBody(s.taskId, omitted)!.text)).toEqual({ text: omittedBody });
+
+  expect(s.write('old', 'REVISED-EXTERNAL-BODY-乙')).toBe(omitted);
+  const fresh = s.write('fresh', 'FRESH-EXTERNAL-BODY-丙');
+  const next = s.h.prepare(s.taskId, s.target, null, handoffCap)!;
+  expect(next.covered).toEqual([{ itemId: omitted, revision: 2 }, { itemId: fresh, revision: 1 }]);
+  expect(next.text).toContain('REVISED-EXTERNAL-BODY-乙');
+  expect(next.text).toContain('FRESH-EXTERNAL-BODY-丙');
+  expect(next.text).not.toMatch(/MOST-RECENT-DELIVERED|OLD-OMITTED-BODY|DO-NOT-REPLAY/);
+  expect(s.db.prepare('SELECT kind FROM agent_transfers WHERE transfer_id=?').get(next.id)).toEqual({ kind: 'incremental' });
+  s.h.delivered(next.id, 'accepted');
+  expect(s.h.prepare(s.taskId, s.target, null, handoffCap)).toBeNull();
+});
+
+it('BUG handoff: legacy accepted omission JSON without revisions does not swallow revisions after its through_seq watermark', () => {
+  const s = handoffSources();
+  const stable = s.write('stable', 'LEGACY-STABLE-OMISSION-r1:' + 'x'.repeat(6000));
+  s.write('stable', 'LEGACY-STABLE-OMISSION-r2:' + 'x'.repeat(6000));
+  const revised = s.write('changes', 'LEGACY-REVISED-OMISSION-r1:' + 'x'.repeat(6000));
+  s.write('changes', 'LEGACY-REVISED-OMISSION-r2:' + 'x'.repeat(6000));
+  s.write('recent', 'LEGACY-SMALL-DELIVERED');
+  const first = s.h.prepare(s.taskId, s.target, null, 1_400)!;
+  expect(first.omissions.map(o => o.itemId)).toEqual(expect.arrayContaining([stable, revised]));
+  s.h.delivered(first.id, 'accepted');
+  // Re-create old application storage, stripping new revision metadata from both the
+  // transfer record and its visible audit item. Keep the real historical watermark.
+  const legacy = first.omissions.map(({ itemId, reason }) => ({ itemId, reason }));
+  s.db.prepare('UPDATE agent_transfers SET omissions_json=? WHERE transfer_id=?').run(JSON.stringify(legacy), first.id);
+  const item = s.db.prepare("SELECT item_id,payload_ref FROM agent_items WHERE task_id=? AND native_key=?").get(s.taskId, `transfer:${first.id}`) as { item_id: string; payload_ref: string };
+  const oldBody = { ...JSON.parse(item.payload_ref), omissions: legacy };
+  s.db.prepare('UPDATE agent_items SET payload_ref=? WHERE item_id=?').run(JSON.stringify(oldBody), item.item_id);
+  const audit = s.db.prepare("SELECT seq,payload FROM agent_events WHERE task_id=? AND item_id=? AND event_type='item.created'").get(s.taskId, item.item_id) as { seq: number; payload: string };
+  const oldEvent = JSON.parse(audit.payload);
+  if (oldEvent.payload) s.db.prepare('UPDATE agent_events SET payload=? WHERE task_id=? AND seq=?').run(JSON.stringify({ ...oldEvent, payload: { ...oldEvent.payload, omissions: legacy } }), s.taskId, audit.seq);
+
+  expect(s.write('changes', 'LEGACY-ACTUAL-NEW-r3')).toBe(revised);
+  const next = new HandoffService(s.store).prepare(s.taskId, s.target, null, handoffCap)!;
+  expect(next.covered).toEqual([{ itemId: revised, revision: 3 }]);
+  expect(next.text).toContain('LEGACY-ACTUAL-NEW-r3');
+  expect(next.text).not.toMatch(/LEGACY-STABLE-OMISSION|LEGACY-REVISED-OMISSION|LEGACY-SMALL-DELIVERED/);
+  s.h.delivered(next.id, 'accepted');
+  expect(s.h.prepare(s.taskId, s.target, null, handoffCap)).toBeNull();
+});
+
+it.each(['pending', 'unsent', 'unknown'] as const)('BUG handoff: %s transfer never settles its covered or omitted source revisions', state => {
+  const s = handoffSources();
+  const omitted = s.write('large', 'UNCONFIRMED-OMITTED:' + 'x'.repeat(4500));
+  const included = s.write('small', 'UNCONFIRMED-INCLUDED');
+  const first = s.h.prepare(s.taskId, s.target, null, 1_400)!;
+  expect(first.covered).toContainEqual({ itemId: included, revision: 1 });
+  expect(first.omissions).toContainEqual(expect.objectContaining({ itemId: omitted }));
+  if (state !== 'pending') s.h.delivered(first.id, state);
+  const turn = s.store.acceptTurn({ taskId: s.taskId, clientInputId: randomUUID(), text: 'CURRENT-PROMPT-NOT-HISTORY', sourceKind: 'user' }).turn;
+  const retry = s.h.prepare(s.taskId, s.target, turn.turn_id, handoffCap)!;
+  expect(retry.id).not.toBe(first.id);
+  expect(retry.covered).toEqual([{ itemId: omitted, revision: 1 }, { itemId: included, revision: 1 }]);
+  expect(retry.text).toContain('UNCONFIRMED-OMITTED');
+  expect(retry.text).toContain('UNCONFIRMED-INCLUDED');
+  expect(retry.text).not.toContain('CURRENT-PROMPT-NOT-HISTORY');
+  expect(s.db.prepare('SELECT kind FROM agent_transfers WHERE transfer_id=?').get(retry.id)).toEqual({ kind: 'full' });
+  s.h.delivered(retry.id, 'accepted');
+  // An accepted receipt cannot be downgraded by a delayed failure notification.
+  s.h.delivered(retry.id, 'unknown');
+  expect(s.db.prepare('SELECT delivery_state FROM agent_transfers WHERE transfer_id=?').get(retry.id)).toEqual({ delivery_state: 'accepted' });
+  expect(s.h.prepare(s.taskId, s.target, turn.turn_id, handoffCap)).toBeNull();
+});
+
+it('BUG handoff: a known-unsent same-turn payload respects the revised byte budget and cannot be re-used after a newer receipt', () => {
+  const s = handoffSources();
+  const large = s.write('large', 'BUDGET-LARGE-多:' + '多'.repeat(1900));
+  const small = s.write('small', 'BUDGET-SMALL');
+  const first = s.h.prepare(s.taskId, s.target, null, 12_000)!;
+  expect(first.covered).toEqual([{ itemId: large, revision: 1 }, { itemId: small, revision: 1 }]);
+  s.h.delivered(first.id, 'unsent');
+  const reduced = s.h.prepare(s.taskId, s.target, null, 1_400)!;
+  expect(reduced.id).not.toBe(first.id);
+  expect(Buffer.byteLength(reduced.text)).toBeLessThanOrEqual(1_400);
+  expect(reduced.text).toContain('BUDGET-SMALL');
+  expect(reduced.text).not.toContain('BUDGET-LARGE');
+  expect(reduced.omissions).toContainEqual(expect.objectContaining({ itemId: large }));
+  expect(s.db.prepare('SELECT delivery_state FROM agent_transfers WHERE transfer_id=?').get(first.id)).toEqual({ delivery_state: 'unsent' });
+  s.h.delivered(reduced.id, 'accepted');
+  expect(s.h.prepare(s.taskId, s.target, null, handoffCap)).toBeNull();
+});
+
+it('BUG handoff: A→B→A→B only moves new history and never backfills the original accepted omission on ordinary B follow-up', async () => {
+  const s = setup();
+  const a = await s.send('SOURCE-A-FIRST-PROMPT');
+  a.finish('SOURCE-A-OLD-OMITTED:' + 'x'.repeat(180 * 1024));
+  await until(() => s.service.status(s.taskId) === 'completed');
+  await s.change('b');
+  // Both the old 256 KiB transport ceiling and the new context-aware budget omit this large reply.
+  const largePrompt = 'B-FIRST:' + 'p'.repeat(90 * 1024 - 'B-FIRST:'.length);
+  const b = await s.send(largePrompt);
+  expect(b.turns[0].text).toBe(largePrompt);
+  expect(b.history).toHaveLength(1);
+  expect(Buffer.byteLength(b.history[0]) + Buffer.byteLength(largePrompt)).toBeLessThanOrEqual(handoffCap);
+  expect(b.history[0]).toContain('SOURCE-A-FIRST-PROMPT');
+  expect(b.history[0]).not.toContain('SOURCE-A-OLD-OMITTED');
+  b.finish('SOURCE-B-FIRST-RESULT');
+  await until(() => s.service.status(s.taskId) === 'completed');
+
+  expect(await s.send('B-ORDINARY-FOLLOWUP')).toBe(b);
+  expect(b.history).toHaveLength(1);
+  b.finish('SOURCE-B-SECOND-RESULT');
+  await until(() => s.service.status(s.taskId) === 'completed');
+  await s.change('a');
+  const aAgain = await s.send('A-RETURN-PROMPT');
+  expect(aAgain.opened.resumeNativeId).toBe(a.nativeId);
+  expect(aAgain.history).toHaveLength(1);
+  expect(aAgain.history[0]).toContain('SOURCE-B-FIRST-RESULT');
+  expect(aAgain.history[0]).toContain('SOURCE-B-SECOND-RESULT');
+  expect(aAgain.history[0]).not.toMatch(/SOURCE-A-FIRST-PROMPT|SOURCE-A-OLD-OMITTED/);
+  aAgain.finish('SOURCE-A-RETURN-RESULT');
+  await until(() => s.service.status(s.taskId) === 'completed');
+  await s.change('b');
+  const bAgain = await s.send('B-RETURN-PROMPT');
+  expect(bAgain.opened.resumeNativeId).toBe(b.nativeId);
+  expect(bAgain.history).toHaveLength(1);
+  expect(bAgain.history[0]).toContain('SOURCE-A-RETURN-RESULT');
+  expect(bAgain.history[0]).not.toMatch(/SOURCE-A-OLD-OMITTED|SOURCE-A-FIRST-PROMPT|SOURCE-B-(FIRST|SECOND)-RESULT/);
+});
+
+it.each([false, true])('BUG handoff: first reply branch binding accounts for omitted copied history (legacy receipts=%s)', async legacyReceipts => {
+  const s = setup();
+  const first = await s.send('BRANCH-OLD-PROMPT');
+  first.finish('BRANCH-OLD-OMITTED:' + 'x'.repeat(6000));
+  await until(() => s.service.status(s.taskId) === 'completed');
+  const same = await s.send('BRANCH-NEW-PROMPT');
+  same.finish('BRANCH-NEW-REPLY');
+  await until(() => s.service.status(s.taskId) === 'completed');
+  const anchor = s.service.snapshot(s.taskId).items.find(item => item.type === 'assistant_message' && item.payload.text === 'BRANCH-NEW-REPLY')!;
+  const branch = s.service.branchFromReply(s.taskId, anchor.itemId).taskId;
+  const target = handoffTarget(s, branch, 'branch-target');
+  const omitted = s.store.items(branch).find(item => item.type === 'assistant_message' && String(item.payload.text).includes('BRANCH-OLD-OMITTED'))!.itemId;
+  const h = new HandoffService(s.store);
+  const transfer = h.prepare(branch, target, null, 1_400)!;
+  expect(transfer.text).toContain('BRANCH-NEW-PROMPT');
+  expect(transfer.text).toContain('BRANCH-NEW-REPLY');
+  expect(transfer.text).not.toContain('BRANCH-OLD-OMITTED');
+  expect(transfer.omissions).toContainEqual(expect.objectContaining({ itemId: omitted }));
+  expect(s.db.prepare('SELECT kind FROM agent_transfers WHERE transfer_id=?').get(transfer.id)).toEqual({ kind: 'full' });
+  h.delivered(transfer.id, 'accepted');
+  if (legacyReceipts) {
+    // A copied source item has no individual creation event in the branch.
+    expect(s.db.prepare('SELECT COUNT(*) FROM agent_events WHERE task_id=? AND item_id=?').pluck().get(branch, omitted)).toBe(0);
+    const legacy = transfer.omissions.map(({itemId, reason}) => ({itemId, reason}));
+    s.db.prepare('UPDATE agent_transfers SET omissions_json=? WHERE transfer_id=?').run(JSON.stringify(legacy), transfer.id);
+    const audit = s.db.prepare('SELECT item_id,payload_ref FROM agent_items WHERE task_id=? AND native_key=?').get(branch, `transfer:${transfer.id}`) as {item_id:string;payload_ref:string};
+    s.db.prepare('UPDATE agent_items SET payload_ref=? WHERE item_id=?').run(JSON.stringify({...JSON.parse(audit.payload_ref), omissions:legacy}), audit.item_id);
+  }
+  expect(h.prepare(branch, target, null, handoffCap)).toBeNull();
+  expect(s.db.prepare('SELECT COUNT(*) FROM agent_transfers WHERE task_id=?').pluck().get(s.taskId)).toBe(0);
+});
+
+
+it('BUG handoff: only actual historical conversation is imported, never pending/canceled prompts, native reasoning or attachment metadata', () => {
+  const s = handoffSources();
+  const done = s.store.acceptTurn({taskId:s.taskId,clientInputId:randomUUID(),text:'HISTORY-COMPLETED-PROMPT',sourceKind:'user',attachments:[{name:'NO-REPLAY-ATTACHMENT-META-041', relativePath:'fixture/past.png'}]}).turn;
+  s.store.dispatchTurn(done.turn_id,s.sourceRunId);s.store.startTurn(done.turn_id,'native-done');
+  const item = (key:string,type:string,payload:unknown,terminalState = 'completed') => s.store.upsertItem({taskId:s.taskId,turnId:done.turn_id,runId:s.sourceRunId,nativeKey:`history-boundary:${key}`,type,payload,terminalState});
+  item('answer','assistant_message',{text:'HISTORY-COMPLETED-ANSWER',runtimeExtra:'NO-REPLAY-INTERNAL-FIELD'});
+  item('tool','tool_call',{detail:'NO-REPLAY-NATIVE-TOOL'});
+  item('thinking','reasoning',{text:'NO-REPLAY-REASONING'});
+  s.store.endTurn(done.turn_id,'completed');
+  const interrupted = s.store.acceptTurn({taskId:s.taskId,clientInputId:randomUUID(),text:'HISTORY-INTERRUPTED-AFTER-SENDING',sourceKind:'user'}).turn;
+  s.store.dispatchTurn(interrupted.turn_id,s.sourceRunId);s.store.startTurn(interrupted.turn_id,'native-interrupted');s.store.endTurn(interrupted.turn_id,'interrupted');
+  s.store.acceptTurn({taskId:s.taskId,clientInputId:randomUUID(),text:'NO-REPLAY-FUTURE-QUEUED',sourceKind:'user'});
+  const canceled = s.store.acceptTurn({taskId:s.taskId,clientInputId:randomUUID(),text:'NO-REPLAY-CANCELED-UNSENT',sourceKind:'user'}).turn;
+  s.store.endTurn(canceled.turn_id,'canceled');
+  const transfer = s.h.prepare(s.taskId,s.target,null,handoffCap)!;
+  expect(transfer.text).toContain('HISTORY-COMPLETED-PROMPT');
+  expect(transfer.text).toContain('HISTORY-COMPLETED-ANSWER');
+  expect(transfer.text).toContain('HISTORY-INTERRUPTED-AFTER-SENDING');
+  expect(transfer.text).not.toMatch(/NO-REPLAY-/);
+  // Nothing was removed from the host's actual timeline or attachment records.
+  expect(s.store.items(s.taskId).map(i=>JSON.stringify(i.payload)).join('\n')).toContain('NO-REPLAY-ATTACHMENT-META-041');
+  expect(s.store.items(s.taskId).map(i=>JSON.stringify(i.payload)).join('\n')).toContain('NO-REPLAY-FUTURE-QUEUED');
+});
+
+it('BUG handoff: budget clamps the separate history payload by the global service cap, current context usage, user bytes and images', () => {
+  const base = { requestedBytes:handoffCap, usedTokens:0, currentBytes:0 };
+  expect(handoffBudget(base)).toBe(16_000);
+  expect(handoffBudget({...base,requestedBytes:1_234})).toBe(1_234);
+  const small = {...base,windowTokens:32_768,usedTokens:13_000,currentBytes:1_000};
+  const plain = handoffBudget(small);
+  expect(plain).toBeGreaterThan(0);
+  expect(plain).toBeLessThan(16_000);
+  expect(handoffBudget({...small,imageCount:1})).toBeLessThan(plain);
+  expect(handoffBudget({...small,currentBytes:small.currentBytes+1_000})).toBeLessThan(plain);
+  expect(handoffBudget({...small,usedTokens:small.windowTokens})).toBe(0);
+  expect(handoffBudget({...base,requestedBytes:0})).toBe(0);
+});
+
+const handoffRecoveryReceipts = (s: ReturnType<typeof setup>) => s.db.prepare('SELECT transfer_id,target_binding_id,kind,delivery_state FROM agent_transfers WHERE task_id=? ORDER BY rowid').all(s.taskId) as Array<{transfer_id:string;target_binding_id:string;kind:string;delivery_state:string}>;
+const handoffResetCount = (s: ReturnType<typeof setup>) => s.db.prepare("SELECT COUNT(*) FROM agent_events WHERE task_id=? AND event_type='binding.portable_reset'").pluck().get(s.taskId);
+async function handoffFailedSubmit(s: ReturnType<typeof setup>, text: string) {
+  const receipt = await s.service.submit(s.taskId, {clientInputId:randomUUID(),text,expectedSelectionRevision:s.service.snapshot(s.taskId).selectionRevision});
+  await until(() => s.store.turn(receipt.turnId)?.status === 'failed' && !s.service.isDispatching(s.taskId));
+  return receipt.turnId;
+}
+function handoffNativeFailure(s: ReturnType<typeof setup>, instance: Instance, error: string, compact = false) {
+  const turnId = s.store.turns(s.taskId).at(-1)!.turn_id;
+  const nativeTurnId = s.store.turn(turnId)!.native_turn_id!;
+  if(compact) instance.events.emit({type:'activity',nativeTurnId,activity:{kind:'compaction',id:'fixture-compact',status:'failed',message:error}});
+  instance.events.emit({type:'turn.completed',nativeTurnId,status:'failed',error});
+  return until(() => s.store.turn(turnId)?.status === 'failed' && !s.service.isDispatching(s.taskId));
+}
+
+it('BUG handoff service: native append acceptance survives a later, explicitly rejected startTurn without repeating the accepted old history', async () => {
+  let fail = true;
+  const s = setup(undefined, undefined, instance => {
+    if(instance.driverId !== 'claude-sdk') return;
+    const start = instance.startTurn.bind(instance);
+    instance.startTurn = async turn => {
+      if(fail) {
+        fail=false;
+        expect(handoffRecoveryReceipts(s).at(-1)?.delivery_state).toBe('accepted');
+        throw new DriverError('REJECTED','Fixture API Error 400: request explicitly rejected before start');
+      }
+      return start(turn);
+    };
+  });
+  const a = await s.send('APPEND-ACCEPTED-FIRST-A');a.finish('APPEND-ACCEPTED-OLD-ANSWER');
+  await until(()=>s.service.status(s.taskId)==='completed');
+  await s.change('b');
+  const failedTurnId = await handoffFailedSubmit(s,'APPEND-START-REJECTED-B');
+  const b = s.instances.at(-1)!;
+  expect(b.turns).toHaveLength(0);
+  expect(b.history).toHaveLength(1);
+  expect(b.history[0]).toContain('APPEND-ACCEPTED-OLD-ANSWER');
+  const original = handoffRecoveryReceipts(s)[0];
+  expect(original.delivery_state).toBe('accepted');
+  expect(s.store.turn(failedTurnId)?.native_turn_id).toBeNull();
+  const follow = await s.send('APPEND-EXPLICIT-NEXT-B');
+  expect(follow).toBe(b);
+  expect(follow.turns.map(t=>t.text)).toEqual(['APPEND-EXPLICIT-NEXT-B']);
+  expect(follow.history.slice(1).join('\n')).not.toMatch(/APPEND-ACCEPTED-(FIRST-A|OLD-ANSWER)/);
+  expect(handoffRecoveryReceipts(s).find(row=>row.transfer_id===original.transfer_id)?.delivery_state).toBe('accepted');
+  expect(handoffResetCount(s)).toBe(0);
+});
+
+it('BUG handoff service: an unknown native append is never replayed to that native id; explicit later input establishes a fresh binding', async () => {
+  let loseReceipt = true;
+  const s=setup(undefined,undefined,instance=>{
+    if(instance.driverId!=='claude-sdk')return;
+    const append=instance.injectHistory.bind(instance);
+    instance.injectHistory=async text=>{
+      await append(text); // Native side exercised the possible write before losing its receipt.
+      if(loseReceipt){
+        loseReceipt=false;
+        expect(handoffRecoveryReceipts(s).at(-1)?.delivery_state).toBe('unknown');
+        throw new DriverError('TIMEOUT','Fixture append receipt lost');
+      }
+    };
+  });
+  const a=await s.send('UNKNOWN-OLD-A-REQUEST');a.finish('UNKNOWN-OLD-A-ANSWER');
+  await until(()=>s.service.status(s.taskId)==='completed');await s.change('b');
+  const failedTurnId=await handoffFailedSubmit(s,'UNKNOWN-B-UNSENT-REQUEST');
+  const old=s.instances.at(-1)!;
+  const first=handoffRecoveryReceipts(s)[0];
+  expect(first.delivery_state).toBe('unknown');expect(old.history).toHaveLength(1);expect(old.turns).toHaveLength(0);
+  expect(s.instances).toHaveLength(2);expect(handoffResetCount(s)).toBe(0);
+  const follow=await s.send('UNKNOWN-USER-DECIDED-NEXT');
+  expect(follow).not.toBe(old);expect(follow.opened.resumeNativeId).toBeUndefined();expect(follow.nativeId).not.toBe(old.nativeId);
+  expect(follow.history.join('\n')).toContain('UNKNOWN-OLD-A-ANSWER');
+  expect(follow.turns.map(t=>t.text)).toEqual(['UNKNOWN-USER-DECIDED-NEXT']);
+  expect(old.history).toHaveLength(1);expect(old.turns).toHaveLength(0);
+  const receipts=handoffRecoveryReceipts(s);
+  expect(receipts[0]).toEqual(first);expect(receipts.at(-1)?.delivery_state).toBe('accepted');expect(receipts.at(-1)?.target_binding_id).not.toBe(first.target_binding_id);expect(receipts.at(-1)?.kind).toBe('full');
+  expect(handoffResetCount(s)).toBe(1);
+  expect(s.store.turn(failedTurnId)?.status).toBe('failed');
+  expect(s.store.items(s.taskId).map(i=>i.payload.text)).toContain('UNKNOWN-OLD-A-ANSWER');
+});
+
+it.each([{ error:'Prompt is too long', compact:false, resets:true },{ error:'Automatic compaction failed', compact:true, resets:true },{ error:'API Error 400: invalid request', compact:false, resets:false }])('BUG handoff service: recovery recognizes proven context failure ("$error") without treating generic 400 as context loss', async ({error,compact,resets})=>{
+  const s=setup();const a=await s.send('RECOVERY-HISTORY-PROMPT');a.finish('RECOVERY-HISTORY-ANSWER');
+  await until(()=>s.service.status(s.taskId)==='completed');
+  expect(await s.send('RECOVERY-FAILURE-PROMPT')).toBe(a);
+  const previousBinding=s.runs.runForTask(s.taskId)!.bindingId;
+  await handoffNativeFailure(s,a,error,compact);
+  const next=await s.send('RECOVERY-EXPLICIT-CONTINUE');
+  if(resets){
+    expect(next).not.toBe(a);expect(next.opened.resumeNativeId).toBeUndefined();expect(next.nativeId).not.toBe(a.nativeId);
+    expect(s.runs.runForTask(s.taskId)?.bindingId).not.toBe(previousBinding);
+    expect(next.history.join('\n')).toContain('RECOVERY-HISTORY-ANSWER');expect(handoffResetCount(s)).toBe(1);
+  }else{
+    expect(next).toBe(a);expect(s.runs.runForTask(s.taskId)?.bindingId).toBe(previousBinding);
+    expect(next.history).toEqual([]);expect(handoffResetCount(s)).toBe(0);
+  }
+  expect(next.turns.at(-1)?.text).toBe('RECOVERY-EXPLICIT-CONTINUE');
+  expect(s.store.items(s.taskId).map(i=>i.payload.text)).toContain('RECOVERY-HISTORY-ANSWER');
+});
+
+it.each(['native busy','active goal','paused goal'] as const)('BUG handoff service: %s prevents unsafe native reset after proven context failure',async guard=>{
+  const s=setup();const a=await s.send('GUARDED-FIRST-REQUEST');a.finish('GUARDED-OLD-ANSWER');
+  await until(()=>s.service.status(s.taskId)==='completed');await s.send('GUARDED-FAILURE-REQUEST');
+  const bindingId=s.runs.runForTask(s.taskId)!.bindingId;
+  if(guard==='native busy')a.events.emit({type:'node.state',nodeId:'fixture-live-child',state:'running',nativeTask:{kind:'subagent',background:true}});
+  await handoffNativeFailure(s,a,'Prompt is too long');
+  if(guard!=='native busy')s.store.upsertGoal({taskId:s.taskId,bindingId,objective:'GUARDED-GOAL',status:guard==='active goal'?'active':'paused'});
+  const failed=await handoffFailedSubmit(s,'GUARDED-UNSAFE-CONTINUE');
+  expect(s.store.turn(failed)?.native_turn_id).toBeNull();expect(s.instances).toHaveLength(1);expect(a.turns).toHaveLength(2);
+  expect(handoffResetCount(s)).toBe(0);expect(s.runs.runForTask(s.taskId)?.bindingId).toBe(bindingId);
+  expect(s.store.items(s.taskId).map(i=>JSON.stringify(i.payload)).join('\n')).toContain('仍有未收口工作');
+  if(guard==='native busy')expect(s.runs.nativeBusy(s.runs.runForTask(s.taskId)!.runId)).toBe(true);
+  else expect(s.store.goal(s.taskId)).toMatchObject({bindingId,objective:'GUARDED-GOAL',status:guard==='active goal'?'active':'paused'});
+});
+
+it.each([false,true])('BUG handoff service: 95k/100k occupied native context preflights capacity before sending (oversized current=%s)',async oversized=>{
+  const s=setup(undefined,undefined,instance=>{
+    if(instance.driverId==='codex-app-server')instance.contextUsage=async()=>instance.opened.resumeNativeId?{usedTokens:95_000,windowTokens:100_000}:undefined;
+  });
+  const original=await visitClaude(s);await until(()=>s.service.status(s.taskId)==='completed');
+  await s.change('a');await until(()=>!!s.instances[2]?.opened?.resumeNativeId);
+  const resumed=s.instances[2];expect(resumed.opened.resumeNativeId).toBe(original.nativeId);
+  const large='CAPACITY-CURRENT-BEGIN:'+ '中'.repeat(31_000)+ ':CAPACITY-CURRENT-END';
+  if(oversized){
+    const failed=await handoffFailedSubmit(s,large);
+    expect(JSON.parse(s.store.inputForTurn(failed)!.input_ref).text).toBe(large);
+    expect(s.instances).toHaveLength(3);expect(resumed.turns).toHaveLength(0);expect(resumed.history).toHaveLength(0);
+    expect(handoffResetCount(s)).toBe(0);
+    expect(s.store.items(s.taskId).map(i=>JSON.stringify(i.payload)).join('\n')).toContain('原请求未被截断');
+  }else{
+    const fresh=await s.send('CAPACITY-EXPLICIT-CONTINUE');
+    expect(fresh).not.toBe(resumed);expect(fresh.opened.resumeNativeId).toBeUndefined();expect(fresh.nativeId).not.toBe(original.nativeId);
+    expect(resumed.turns).toHaveLength(0);expect(resumed.history).toHaveLength(0);
+    expect(fresh.history.join('\n')).toContain('Claude reply');expect(fresh.history.join('\n')).toContain('original reply');
+    expect(fresh.turns.map(t=>t.text)).toEqual(['CAPACITY-EXPLICIT-CONTINUE']);expect(handoffRecoveryReceipts(s).at(-1)?.kind).toBe('full');expect(handoffResetCount(s)).toBe(1);
+  }
+});
+
+it('BUG handoff service: readHistory is paginated and bound to the task/current revision with byte-exact UTF-8 chunks',()=>{
+  const s=handoffSources();
+  const body='HISTORY-READER-BEGIN-甲'+ '历史😀'.repeat(1800)+':HISTORY-READER-END';
+  const id=s.write('reader',body);
+  for(let i=0;i<25;i++)s.write(`list-${i}`,`READER-LIST-${i}`);
+  const transfer=s.h.prepare(s.taskId,s.target,null,900)!;
+  const handoffRow=s.db.prepare('SELECT item_id FROM agent_items WHERE task_id=? AND native_key=?').pluck().get(s.taskId,`transfer:${transfer.id}`) as string;
+  const first=s.h.readHistory(s.taskId,{}) as {items:Array<{itemId:string;ordinal:number}>;nextBeforeOrdinal:number|null};
+  expect(first.items).toHaveLength(20);expect(first.nextBeforeOrdinal).not.toBeNull();
+  const second=s.h.readHistory(s.taskId,{beforeOrdinal:first.nextBeforeOrdinal!}) as typeof first;
+  expect(second.items.length).toBeGreaterThan(0);expect(second.nextBeforeOrdinal).toBeNull();
+  expect([...first.items,...second.items].map(item=>item.itemId)).toContain(id);
+  expect(new Set([...first.items,...second.items].map(item=>item.itemId)).size).toBe(first.items.length+second.items.length);
+  expect([...first.items,...second.items].map(item=>item.itemId)).not.toContain(handoffRow);
+  const other=s.service.create({projectId:null,dirId:null,cwd:'/work',title:'private unrelated task',profileId:'a',tier:'ask'}).taskId;
+  expect(()=>s.h.readHistory(other,{itemId:id})).toThrow(/本任务/);
+  expect(()=>s.h.readHistory(s.taskId,{itemId:handoffRow})).toThrow();
+  const readChunk=(offset=0,revision=1)=>s.h.readHistory(s.taskId,{itemId:id,offset,revision}) as {chunk:string;next:number|null;totalBytes:number;revision:number;sourceKind:string};
+  const original=s.store.readItemBody(s.taskId,id)!.text;
+  const chunks:string[]=[];let offset:number|null=0;
+  while(offset!==null){const page=readChunk(offset);expect(page.revision).toBe(1);expect(page.sourceKind).toBe('history');expect(Buffer.byteLength(page.chunk)).toBeLessThanOrEqual(4096);chunks.push(page.chunk);offset=page.next;}
+  expect(chunks.length).toBeGreaterThan(1);expect(chunks.join('')).toBe(original);expect(JSON.parse(chunks.join(''))).toEqual({text:body});
+  expect(()=>readChunk(Buffer.from(original).indexOf(Buffer.from('甲'))+1)).toThrow(/偏移/);
+  expect(s.write('reader','HISTORY-READER-REVISION-2')).toBe(id);
+  expect(()=>readChunk(0,1)).toThrow(/修订/);
+  expect(JSON.parse(readChunk(0,2).chunk)).toEqual({text:'HISTORY-READER-REVISION-2'});
+});
+
+it('B07 preserves the authoritative omission total through a legacy long-history preview', () => {
+  const s = handoffSources(), id = randomUUID();
+  const omissions = Array.from({length:334},()=>({itemId:randomUUID(),reason:'old history exceeded budget'}));
+  const itemId = s.store.recordTransfer({id,taskId:s.taskId,bindingId:s.target,turnId:null,kind:'full',
+    text:'long-history '.repeat(4000),covered:[],omissions});
+  const old = JSON.parse(s.store.itemById(s.taskId,itemId)!.payloadJson);
+  delete old.omittedCount; delete old.receiptVersion;
+  s.db.prepare('UPDATE agent_items SET payload_ref=? WHERE item_id=?').run(JSON.stringify(old),itemId);
+  const preview = s.service.historyItems(s.taskId,[itemId])[0].payload;
+  expect(preview.omittedCount).toBe(334);
+  expect(preview.omissions.length).toBeLessThanOrEqual(20);
+  expect(JSON.parse(s.store.readItemBody(s.taskId,itemId)!.text).omissions).toHaveLength(334);
 });

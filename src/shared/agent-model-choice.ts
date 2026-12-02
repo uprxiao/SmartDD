@@ -63,6 +63,20 @@ export function providerCodexMetadata(provider: Pick<ProviderView, 'preset' | 'e
   };
 }
 
+const modelHubClaudeEffortModels = new Set(['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-haiku-5-5', 'claude-fable-5-2']);
+
+/** The canonical Model Hub route has verified the exact Claude model, but its
+ * directory may omit effort capabilities. These four upstream model IDs all
+ * document the five levels: https://platform.claude.com/docs/en/build-with-claude/effort
+ * A supplier declaration (even an empty set) wins; an omitted default stays
+ * omitted rather than overriding the gateway's default. Never infer aliases. */
+function providerClaudeMetadata(provider: Pick<ProviderView, 'preset' | 'endpoints'>, model: ProviderModel): ProviderModel['claude'] {
+  if (model.claude !== undefined || provider.preset !== 'ultracloud' ||
+      provider.endpoints.anthropic !== modelHubEndpoints.anthropic || model.availability.claude !== 'available' ||
+      model.offline || !modelHubClaudeEffortModels.has(model.id)) return model.claude;
+  return { reasoningLevels: ['low', 'medium', 'high', 'xhigh', 'max'], defaultReasoning: null };
+}
+
 export function providerModelOptions(provider: ProviderView | undefined, profile: { kind: string; models: string[] }): AgentModelOption[] {
   if (!provider) return [];
   if (profile.kind === 'antigravity') return provider.models.flatMap(model =>
@@ -78,7 +92,7 @@ export function providerModelOptions(provider: ProviderView | undefined, profile
     const deepSeekLevels = officialClaudeDeepSeek && (model.id === 'deepseek-flash' || model.id === 'deepseek-v4-pro')
       ? { reasoningLevels: ['low', 'high', 'max'], defaultReasoning: 'high' }
       : undefined;
-    const metadata = profile.kind === 'claude' ? deepSeekLevels ?? model.claude : providerCodexMetadata(provider, model);
+    const metadata = profile.kind === 'claude' ? deepSeekLevels ?? providerClaudeMetadata(provider, model) : providerCodexMetadata(provider, model);
     if (!metadata?.reasoningLevels.length) return [];
     return [{ id: model.id, name: model.id, efforts: metadata.reasoningLevels, defaultEffort: metadata.defaultReasoning ?? undefined }];
   });

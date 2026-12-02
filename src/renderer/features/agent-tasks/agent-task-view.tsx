@@ -14,7 +14,7 @@ import { BrowserCheckpointCard } from '@renderer/features/browser/checkpoint-car
 // M14 新任务区（阶段 2：单 Agent）。时间线、工作折叠、请求面板（输入框位置）、输入框（档位／模型／排队／停止）。
 // 视觉以共享原型 prototypes/m6-codex/?preview=m14 为准，逐项对齐在原型评审基线上继续。
 import MarkdownIt, { type Token } from 'markdown-it';
-import { Archive, MoreHorizontal, Plug, PanelBottom, PanelRight, Brain, ChevronRight, CircleAlert, CircleStop, Clock3, Copy, FilePenLine, FileSearch, GitBranch, Globe, Info, List, Loader2, Network, SquareTerminal, Target, ThumbsUp, Trash2, TriangleAlert, WifiOff, Wrench, X } from 'lucide-react';
+import { Archive, MoreHorizontal, Plug, PanelBottom, PanelRight, Brain, ChevronRight, CircleAlert, CircleStop, Clock3, Copy, FilePenLine, FileSearch, GitBranch, Globe, Image as ImageIcon, Info, List, Loader2, Network, SquareTerminal, Target, ThumbsUp, Trash2, TriangleAlert, WifiOff, Wrench, X } from 'lucide-react';
 import { AgentTerminalDrawer } from './agent-terminal';
 import { AgentCommandDetails } from './agent-command-details';
 import { NativeChildTimeline } from './native-child-timeline';
@@ -503,9 +503,13 @@ function ItemRow({ item, finalReply, completedAt, turnStatus }: {
       </div>;
     }
     case 'provider_switch': return <div className="agent-divider">此处切换到 {p.toName ?? p.to}{more}</div>;
-    case 'handoff': return <details className="agent-notice"><summary>{p.kind === 'full' ? '已准备全量交接' : '已准备增量交接'}{p.omissions?.length ? ` · ${p.omissions.length} 项因预算未覆盖` : ''}</summary><pre>{p.text}</pre>{p.omissions?.map((x: any) => <div key={x.itemId}>{x.itemId}：{x.reason}</div>)}{more}</details>;
+    case 'handoff': return <details className="agent-notice"><summary>{p.kind === 'full' ? '已准备全量交接' : '已准备增量交接'}{(p.omittedCount ?? p.omissions?.length) ? ` · ${p.omittedCount ?? p.omissions.length} 项未交接` : ''}</summary><pre>{p.text}</pre>{p.omissions?.map((x: any) => <div key={x.itemId}>{x.itemId}：{x.reason}</div>)}{more}</details>;
     case 'omission_notice': return <div className="agent-limited">{p.detail}{more}</div>;
     case 'system_notice': {
+      if (p.code === 'unknownNativeItem' && p.detail === 'imageView') {
+        return <details className="agent-notice agent-system-notice info"><summary><ImageIcon size={15} aria-hidden/>查看图片 · 旧版记录</summary>
+          <pre>旧版仅记录了条目类型，未保存图片路径和次数；这不是原生执行错误。</pre>{more}</details>;
+      }
       const severity = p.severity === 'error' ? 'error' : p.severity === 'warning' || ['warning','configWarning','guardianWarning','deprecationNotice'].includes(p.code) ? 'warning' : 'info';
       const Icon = severity === 'error' ? CircleAlert : severity === 'warning' ? TriangleAlert : Info;
       return <details className={`agent-notice agent-system-notice ${severity}`}><summary><Icon size={15}/>{p.title ?? NOTICE_LABEL[String(p.code)] ?? '提示'}</summary><pre>{String(p.detail ?? '')}</pre>{more}</details>;
@@ -649,7 +653,8 @@ function WorkItem({ it, now, inGroup = false }: { it: TimelineItem; now: number;
   const trackOpen = (event: React.SyntheticEvent<HTMLDetailsElement>) => {
     if (event.target === event.currentTarget) setOpen(event.currentTarget.open);
   };
-  const Icon = WORK_ICONS[it.type] ?? Info;
+  const isImageView = it.type === 'file_search' && p.nativeType === 'imageView';
+  const Icon = isImageView ? ImageIcon : WORK_ICONS[it.type] ?? Info;
   const isCommand = it.type === 'command_execution';
   const entry = { ...it, payload: p };
   const completeness = <Completeness truncated={truncated} payload={p} onExpand={() => void load()} />;
@@ -678,16 +683,18 @@ function WorkItem({ it, now, inGroup = false }: { it: TimelineItem; now: number;
       </div>
     </details>;
   }
+  const label = workLabel(entry, isCommand && !inGroup);
   return <details className={`agent-work-row ${it.terminal === 'unconfirmed' ? 'unconfirmed' : p.status ?? ''}${isCommand ? ' agent-work-command-row' : ''}`}
     onToggle={isCommand ? trackOpen : undefined}>
-    <summary><Icon size={14} aria-hidden/><span>{workLabel(entry, isCommand && !inGroup)}</span>{isCommand && <ChevronRight size={13} aria-hidden/>}</summary>
+    <summary><Icon size={14} aria-hidden/><span title={isImageView ? label : undefined}>{label}</span>{(isCommand || isImageView) && <ChevronRight size={13} aria-hidden/>}</summary>
     {isCommand ? open && <>
       <AgentCommandDetails command={String(p.command ?? p.input?.command ?? '')} output={String(p.output ?? '')}
         outputTruncated={p.outputTruncated} exitCode={typeof p.exitCode === 'number' ? p.exitCode : undefined} running={p.status === 'running' && !it.terminal}
         taskId={taskId} runId={it.runId} itemKey={p.outputKey} startedAt={it.createdAt} heartbeatAt={p.heartbeatAt} elapsedSeconds={p.elapsedSeconds} now={now}/>
       {completeness}
     </> : <>
-      {p.output ? <pre>{String(p.output)}</pre> : it.type === 'reasoning' ? <Markdown itemId={it.itemId} text={String(p.text ?? '')} /> : null}
+      {isImageView ? <pre>{p.input?.file_path || '原生条目未提供图片路径。'}</pre>
+        : p.output ? <pre>{String(p.output)}</pre> : it.type === 'reasoning' ? <Markdown itemId={it.itemId} text={String(p.text ?? '')} /> : null}
       {completeness}
     </>}
   </details>;

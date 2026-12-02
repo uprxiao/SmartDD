@@ -644,6 +644,8 @@ export class TimelineProjector {
         return { key, type: 'tool_call', payload: { name: `${item.server ? item.server + '/' : ''}${item.tool ?? item.name ?? ''}`, input: item.arguments ?? null, output: item.result ?? item.error ?? null, status }, terminal };
       case 'fileSearch':
         return { key, type: 'file_search', payload: { input: { pattern: text(item.query), path: item.scope ?? null }, output: text(item.results).slice(0, 16_000), status }, terminal };
+      case 'imageView':
+        return { key, type: 'file_search', payload: { nativeType: 'imageView', name: 'ViewImage', input: { file_path: typeof item.path === 'string' ? item.path : null }, status }, terminal };
       case 'webSearch':
         return { key, type: 'web_search', payload: { query: text(item.query), status }, terminal };
       case 'collabAgentToolCall':

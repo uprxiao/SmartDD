@@ -18,7 +18,7 @@ import type { AttachmentImageSource } from '@shared/agent-attachment-image';
 import { nativeChildBlocks, type NativeChildBlock } from '@shared/agent-native-history';
 import type { CapabilityName, CapabilityResult } from './capabilities';
 import { searchProjectFiles } from './file-search';
-import { HandoffService, type Transfer } from './handoff';
+import { HandoffService, handoffBudget, type Transfer } from './handoff';
 import type { RunIntegration, RunIntegrationContext } from './run-integration';
 import type { TaskCoordination } from './task-coordination';
 import type { CapabilityRegistryService } from '../capabilities/capability-registry';
@@ -90,7 +90,7 @@ function previewItem<T extends { payload: any }>(it: T, limit = ITEM_PREVIEW): T
   // 原文在 artifact 里的条目，库内只是预览：无论大小都标截断，界面经正文接口读全文（复核 U01）。
   const { artifact, ...fields } = it.payload ?? {};
   const marker = { truncated: true, bytes: artifact?.bytes ?? bytes };
-  const preview = { ...boundedPreview(fields, limit), ...marker };
+  const preview = { ...boundedPreview(fields, limit), ...(Array.isArray(fields.omissions) ? { omittedCount: fields.omittedCount ?? fields.omissions.length } : {}), ...marker };
   return { ...it, payload: jsonBytes(preview) <= limit ? preview : marker };
 }
 
@@ -268,7 +268,7 @@ export class AgentTaskService {
   // A /goal turn that ended without a recognised confirmation: the goal state is unknown (A69, D06-66).
   private readonly goalUnknown = new Map<string, { kind: 'set' | 'clear'; objective?: string }>();
 
-  constructor(private readonly d: { store: AgentStore; runs: AgentRunService; resolveLaunch: LaunchResolver; profileDriver: ProfileDriver; profileName?(id: string): string; profileModelSettings?(id: string): { defaultModel?: string | null; providerBacked?: boolean; options: AgentModelOption[] }; userData?: string; capabilityRegistry?: Pick<CapabilityRegistryService, 'selected'> }) {
+  constructor(private readonly d: { store: AgentStore; runs: AgentRunService; resolveLaunch: LaunchResolver; profileDriver: ProfileDriver; profileName?(id: string): string; profileModelSettings?(id: string): { defaultModel?: string | null; providerBacked?: boolean; options: AgentModelOption[]; contextWindows?: Record<string, number | null> }; userData?: string; capabilityRegistry?: Pick<CapabilityRegistryService, 'selected'> }) {
     this.handoffs = new HandoffService(d.store);
     // 重启后排队的输入保留但不自动发出，等用户再次提交或取消（未知接收不自动重发）。
     for (const taskId of d.store.tasksWithQueue()) this.paused.add(taskId);
@@ -793,12 +793,49 @@ export class AgentTaskService {
     return { taskId, driverId: launch.driverId, modelCache: launch.modelCache, hostBusinessInstructions: !optimization&&this.business ? HOST_BUSINESS_INSTRUCTIONS : undefined, profileId: selection.profileId, executable: launch.executable, cwd, env: launch.env, stateRoot: launch.stateRoot, compatibility: launch.compatibility, tier: selection.tier as Tier, model: selection.model ?? launch.model, defaultModel: launch.model, extraArgs: launch.extraArgs, settingSources: launch.settingSources, nativeProjectSkillRoots:optimization?undefined:launch.nativeProjectSkillRoots, capabilities: launch.capabilities, modelsWithoutImageInput: launch.modelsWithoutImageInput, assertCurrent, startCancelled, integrate: optimization?undefined:launch.integrate, stopWhenWaiting: optimization?undefined:() => this.coordination?.waitingChildren(taskId) ?? false, readOnly: optimization||this.coordination?.readOnly?.(taskId), textOnly:optimization };
   }
 
-  private async commandContext(taskId: string, run: RunHandle) {
+  private async handoffPlan(taskId:string,run:NonNullable<ReturnType<AgentRunService['runForTask']>>,turnId:string|null,text:string,hostContext:string,imageCount:number,model:string|undefined,allowReset:()=>boolean) {
+    const hasHistory=this.handoffs.hasHistory(taskId,run.bindingId,turnId);
+    const reason=this.handoffs.recoveryReason(taskId,run.bindingId);
+    if(!hasHistory&&!reason) return {run,budget:0};
+    const known=this.d.profileModelSettings?.(this.selection(taskId).selection.profileId)?.contextWindows?.[model??''];
+    const usage=await this.d.runs.handoffContextUsage(run.runId);
+    const nativeWindow=usage?.model && model && usage.model!==model ? undefined : usage?.windowTokens;
+    const window=known && nativeWindow ? Math.min(known,nativeWindow) : known ?? nativeWindow;
+    const current=Buffer.byteLength(JSON.stringify(text))+Buffer.byteLength(hostContext);
+    const requested=INPUT_TEXT_LIMIT-Buffer.byteLength(text)-Buffer.byteLength(hostContext)-(hostContext?2:0);
+    const budget=handoffBudget({requestedBytes:requested,windowTokens:window,
+      usedTokens:usage?.usedTokens??this.handoffs.estimatedNativeTokens(taskId,run.bindingId),currentBytes:current,imageCount});
+    if(!reason && budget>=512) return {run,budget};
+    const freshBudget=handoffBudget({requestedBytes:requested,windowTokens:window,usedTokens:0,currentBytes:current,imageCount});
+    if(freshBudget<512) throw new DriverError('REJECTED','当前请求与附件没有留下足够的历史交接空间；请缩短本轮请求或选择更大上下文模型。原请求未被截断。');
+    const goal=this.d.store.goal(taskId);
+    if(!allowReset() || this.d.runs.busy(run.runId)||this.d.runs.nativeBusy(run.runId)
+      ||this.d.store.pendingRequests(taskId).length||this.business?.busy(taskId)
+      ||this.coordination?.hasUnfinishedChildren(taskId)||this.coordination?.blocked(taskId)
+      ||goal?.status==='active'||goal?.status==='paused')
+      throw new DriverError('REJECTED','原生会话需要安全恢复，但仍有未收口工作或本轮命令不允许替换会话；请先完成或停止相关工作。');
+    // Retire only the native binding; keep the app task, historical turns, and receipts.
+    this.d.store.tx(emit=>emit(taskId,'binding.portable_reset',{bindingId:run.bindingId,reason:reason??'原会话剩余交接空间不足'}));
+    this.d.store.addHostItem(taskId,turnId,'system_notice',{code:'portableContextRecovery',detail:'原生会话需要恢复，保留全部聊天记录，并在新的原生会话中按预算交接历史。'});
+    await this.d.runs.close(run.runId);
+    if(!allowReset())throw new DriverError('STATE','已停止，未启动新的原生会话');
+    const replacement=await this.ensureRun(taskId);
+    if(replacement.bindingId===run.bindingId) throw new DriverError('STATE','未能建立独立原生会话，历史未重复发送');
+    return {run:replacement,budget:freshBudget};
+  }
+
+  private async commandContext(taskId: string, run: NonNullable<ReturnType<AgentRunService['runForTask']>>) {
     if (this.d.runs.busy(run.runId)) return;
-    const transfer = this.handoffs.prepare(taskId, run.bindingId, null, INPUT_TEXT_LIMIT);
+    const plan=await this.handoffPlan(taskId,run,null,'','',0,run.appliedModel??run.model,()=>false);
+    const transfer = this.handoffs.prepare(taskId, plan.run.bindingId, null, plan.budget);
     if (!transfer) return;
-    try { if (transfer.text) await this.d.runs.injectHistory(run.runId, transfer.text); this.handoffs.delivered(transfer.id, 'accepted'); }
-    catch (e) { this.handoffs.delivered(transfer.id, e instanceof DriverError && ['STATE', 'REJECTED', 'UNSUPPORTED'].includes(e.code) ? 'unsent' : 'unknown'); throw e; }
+    try {
+      if(transfer.text){this.handoffs.delivered(transfer.id,'unknown');await this.d.runs.injectHistory(run.runId, transfer.text);}
+      this.handoffs.delivered(transfer.id, 'accepted');
+    } catch (e) {
+      if(e instanceof DriverError && ['STATE','REJECTED','UNSUPPORTED'].includes(e.code))this.handoffs.delivered(transfer.id,'unsent');
+      throw e;
+    }
   }
 
   /** 输入框原生命令：Codex 的 compact／review 走协议；Claude 及其他公布的命令作为文字输入发送。 */
@@ -815,7 +852,7 @@ export class AgentTaskService {
       // 原生命令沿用线程上一次生效的档位：与当前选择不一致时先发一条消息让新档位生效，不借用旧配置。
       if (run.appliedTier && run.appliedTier !== selection.tier) throw new DriverError('STATE', '档位已变化，新档位要在下一条消息生效；请先发送一条消息再执行该命令');
       if (this.d.runs.busy(run.runId)) throw new DriverError('STATE', '本轮结束后再执行该命令');
-      await this.commandContext(taskId, run);
+      if(name==='review')await this.commandContext(taskId, run);
       this.paused.delete(taskId);
       await this.d.runs.command(run.runId, name);
       return { ok: true };
@@ -919,6 +956,7 @@ export class AgentTaskService {
     const seq = this.stopSeq.get(taskId) ?? 0;
     const stoppedSince = () => (this.stopSeq.get(taskId) ?? 0) !== seq || this.paused.has(taskId)&&!browserContinuation;
     let transfer: Transfer | null = null;
+    let transferState: 'pending'|'accepted'|'unknown'|'unsent'='pending';
     try {
       if (existing?.tierChange) await existing.tierChange;
       let { selection } = this.selection(taskId);
@@ -932,8 +970,7 @@ export class AgentTaskService {
       // 空闲时改档或原生未确认切换时，按新权限恢复原会话。
       if (existing && existing.driverId === 'claude-sdk' && existing.appliedTier !== selection.tier) await this.d.runs.close(existing.runId);
       if (stoppedSince()) return;
-      const run = await this.ensureRun(taskId);
-      await this.business?.bindPending(taskId,run);
+      let run = await this.ensureRun(taskId);
       this.gateTier(run, selection.tier as Tier);
       // 异步打开期间用户按了停止：输入保留在排队，不派发（复核 CR03）。
       if (stoppedSince()) return;
@@ -994,20 +1031,30 @@ export class AgentTaskService {
       const effort = acp || confirmedNativeEffort ? preferred : resolveModelEffort(modelInfo, preferred, isCodex);
       if (!acp && preferred && effort !== preferred) this.d.store.addHostItem(taskId, next.turn_id, 'system_notice', { code: 'settingSkipped', detail: `未应用推理强度 ${preferred}：执行器未公布该模型的此选项。` });
       // Native goal commands need their own prompt. Leave any handoff available to the next ordinary turn.
-      const includeContext = !(acp && frozen.goal);
+      const includeContext = !(acp && frozen.goal) && !(run.driverId==='claude-sdk' && frozen.text.trim()==='/compact');
       const scheduleOrigin=this.d.store.scheduledExecution(next.turn_id);
       const hostContext = includeContext
         ? [scheduleOrigin?scheduleDispatchContext(scheduleOrigin.trigger):undefined, this.coordination?.dispatchContext?.(taskId), run.hostBusinessInstructionsInstalled ? undefined : run.hostBusinessInstructions].filter(Boolean).join('\n\n')
         : '';
-      const remaining = INPUT_TEXT_LIMIT - Buffer.byteLength(input.text) - (hostContext ? Buffer.byteLength(hostContext) + 2 : 0);
-      if (includeContext) transfer = this.handoffs.prepare(taskId, run.bindingId, next.turn_id, remaining);
+      if(includeContext) {
+        const plan=await this.handoffPlan(taskId,run,next.turn_id,input.text,hostContext,input.images?.length??0,model,()=>!frozen.goal&&!browserContinuation&&!stoppedSince());
+        run=plan.run;
+        if(stoppedSince())return;
+        if(plan.budget>0)transfer=this.handoffs.prepare(taskId,run.bindingId,next.turn_id,plan.budget);
+      }
+      await this.business?.bindPending(taskId,run);
+      const historyReceipt=transfer ? (state:'accepted'|'unknown'|'unsent')=>{
+        if(transferState==='accepted')return;
+        transferState=state;
+        this.handoffs.delivered(transfer!.id,state);
+      } : undefined;
       const context = [transfer?.text, hostContext].filter(Boolean).join('\n\n');
       if (!run.readOnly) await this.diffs?.before(taskId, next.turn_id, run.runId, this.d.runs.nativeBusy(run.runId));
       if(stoppedSince())return;
-      const dispatched=await this.d.runs.dispatch(run.runId, next.turn_id, { clientInputId: next.client_input_id, ...input, goal: frozen.goal, context: context || undefined, tier: selection.tier as Tier, model, effort },
+      const dispatched=await this.d.runs.dispatch(run.runId, next.turn_id, { clientInputId: next.client_input_id, ...input, goal: frozen.goal, context: context || undefined, historyReceipt, tier: selection.tier as Tier, model, effort },
         browserContinuation?async()=>!stoppedSince()&&!!await this.business?.authorizeLoginDispatch(taskId,next.client_input_id,run)&&!stoppedSince():undefined);
       if(dispatched===null){
-        if(transfer)this.handoffs.delivered(transfer.id,'unsent');
+        if(transfer&&transferState==='pending')this.handoffs.delivered(transfer.id,'unsent');
         return;
       }
       this.d.store.recordScheduledDispatch(next.turn_id,model,effort,selection.tier);
@@ -1019,10 +1066,10 @@ export class AgentTaskService {
       }
       this.reportOmittedImages(taskId, next.turn_id, omittedImages);
       if(this.d.store.turn(next.turn_id)?.source_kind==='user')this.humanSent(next.turn_id,run,frozen.text);
-      if (transfer) this.handoffs.delivered(transfer.id, 'accepted');
+      if (transfer) historyReceipt?.('accepted');
       if (stoppedSince()) await this.d.runs.interrupt(run.runId).catch(() => {});
     } catch (e) {
-      if (transfer) this.handoffs.delivered(transfer.id, e instanceof DriverError && ['REJECTED', 'STATE', 'UNSUPPORTED'].includes(e.code) ? 'unsent' : 'unknown');
+      if (transfer && transferState==='pending') { transferState='unsent'; this.handoffs.delivered(transfer.id,'unsent'); }
       if (stoppedSince()) return;
       const t = this.d.store.turn(next.turn_id);
       if(browserContinuation&&t?.status==='accepted'&&e instanceof DriverError&&e.code==='REJECTED'){
@@ -1048,6 +1095,7 @@ export class AgentTaskService {
       this.d.store.addHostItem(taskId, next.turn_id, 'error', { code: e instanceof DriverError ? e.code : 'OPEN_FAILED', message });
       this.paused.add(taskId);
     } finally {
+      if(transfer&&transferState==='pending')this.handoffs.delivered(transfer.id,'unsent');
       if (this.preparingTurns.delete(taskId) && this.d.store.turn(next.turn_id)?.status === 'accepted') {
         this.d.store.tx(emit => emit(taskId, 'turn.queued', { turnId: next.turn_id }));
       }
@@ -1488,7 +1536,7 @@ export class AgentTaskService {
     if (!Array.isArray(itemIds) || itemIds.length > 8 || itemIds.some(id => typeof id !== 'string' || !id.length || id.length > 128)) {
       throw new DriverError('REJECTED', '历史条目查询超出范围');
     }
-    return this.d.store.historyItems(taskId, itemIds).map(previewItem);
+    return this.d.store.historyItems(taskId, itemIds).map(item => previewItem(item));
   }
   draftBody(taskId: string, offset: number, revision?: number) {
     this.selection(taskId, true);

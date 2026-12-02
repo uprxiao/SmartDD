@@ -2,6 +2,8 @@ import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { ProviderInput } from '@shared/ai-agents';
+import { providerModelOptions } from '@shared/agent-model-choice';
+import { modelHubEndpoints } from '@shared/provider-catalog';
 import { runBundledMigrations } from '../../db/migrations';
 import * as schema from '../../db/schema';
 import { SecretsStore } from '../../secrets';
@@ -48,6 +50,23 @@ it('keeps the Claude effort declared by the Model Hub Messages directory only fo
   expect(agents.providers()[0].models[0].claude).toEqual(refreshed.models[0].claude);
   expect(service.save(input({ name: refreshed.name, preset: refreshed.preset, key: undefined, endpoints: { anthropic: 'https://different.example' },
     models: refreshed.models }), saved.id).models[0].claude).toBeUndefined();
+});
+
+it('BUGFIX Model Hub Claude effort: persists an explicit capability denial on refresh instead of reviving the known-model fallback', async () => {
+  const model = 'claude-opus-5-5';
+  const p = agents.saveProvider(input({ name: 'Model Hub', preset: 'ultracloud', endpoints: modelHubEndpoints,
+    models: [{ id: model, name: model, availability: { claude: 'available', codex: 'unavailable' } }] }));
+  const profile = { kind: 'claude', models: [model] };
+  expect(providerModelOptions(p, profile)[0].efforts).toEqual(['low', 'medium', 'high', 'xhigh', 'max']);
+  const service = new ProviderService(db, secrets, agents, { fetch: async () => json({ data: [
+    { id: model, capabilities: { effort: { supported: false } } },
+  ] }) });
+  const refreshed = await service.refresh(p.id);
+  expect(refreshed.models[0].claude).toEqual({ reasoningLevels: [], defaultReasoning: null });
+  const persisted = agents.providers().find(row => row.id === p.id)!;
+  expect(persisted.models[0].availability.claude).toBe('available');
+  expect(persisted.models[0].claude).toEqual({ reasoningLevels: [], defaultReasoning: null });
+  expect(providerModelOptions(persisted, profile)).toEqual([]);
 });
 
 it('keeps a manual model list at launch and checks the protocol without calling a broken model directory', async () => {

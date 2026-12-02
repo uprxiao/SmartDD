@@ -791,3 +791,24 @@ it('A28/A67: rework before the first result is merged includes the previous unme
  await until(()=>f.co.observe(f.taskId,f.child.childTaskId)[0].resultRevision===2,6000);
  const second=f.co.observe(f.taskId,f.child.childTaskId)[0].commitRange;expect(second.commits).toHaveLength(2);expect(second.commits[0]).toBe(first.commits[0]);expect(second.base).toBe(first.base);
 },20_000);
+
+it('B07 publishes a read-only task-scoped history tool and rejects foreign run/task/item ids', async () => {
+  const f = fixture();
+  await f.send('current task history');
+  const run = f.runs.runForTask(f.taskId)!;
+  const signal = new AbortController().signal;
+  const context = {run:{runId:run.runId,taskId:f.taskId},signal} as RunContext;
+  const tool = f.co.list(context).find(t=>t.name==='wy_history');
+  expect(tool?.annotations?.readOnlyHint).toBe(true);
+  const local = f.store.items(f.taskId).find(i=>i.type==='user_message')!;
+  const foreignTask=f.store.createTask({projectId:null,dirId:null,cwd:f.root,title:'other',selection:{driverId:'codex-app-server',profileId:'parent',tier:'ask'}});
+  const foreign=f.store.upsertItem({taskId:foreignTask,turnId:null,runId:null,nativeKey:'private-other',type:'assistant_message',payload:{text:'OTHER TASK CONTENT'},terminalState:'completed'});
+  const listing=await f.co.call(context,'wy_history',{},signal) as {items:{itemId:string}[]};
+  expect(listing.items.map(i=>i.itemId)).toContain(local.itemId);
+  expect(listing.items.map(i=>i.itemId)).not.toContain(foreign);
+  const result=await f.co.call(context,'wy_history',{itemId:local.itemId},signal) as {chunk:string};
+  expect(result.chunk).toContain('current task history');
+  await expect(f.co.call(context,'wy_history',{itemId:foreign},signal)).rejects.toThrow('本任务没有');
+  await expect(f.co.call(context,'wy_history',{taskId:foreignTask,itemId:foreign},signal)).rejects.toThrow();
+  await expect(f.co.call({...context,run:{...context.run,taskId:foreignTask}},'wy_history',{},signal)).rejects.toThrow('宿主来源不符');
+});

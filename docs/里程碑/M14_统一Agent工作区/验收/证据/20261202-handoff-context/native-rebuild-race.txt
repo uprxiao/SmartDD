@@ -1,0 +1,43 @@
+
+> smartdd@0.1.7 test /Users/liubu/hx/4.uprxiao/SmartDD-bugfix
+> node scripts/run-tests.mjs src/main/core/agent/switching.test.ts src/main/core/agent/agent-run-service.test.ts src/main/core/agent/agent-task-service.test.ts src/main/core/agent/delegation-service.test.ts src/main/core/agent/drivers/claude-sdk.test.ts src/main/core/agent/drivers/codex-app-server.test.ts src/main/core/agent/drivers/antigravity-acp.test.ts src/renderer/features/agent-tasks/agent-task-view.test.tsx
+
+[1202/174747.609729:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /Users/liubu/hx/4.uprxiao/SmartDD-bugfix
+
+
+ FAIL  src/main/core/agent/agent-run-service.test.ts > 运行服务 > BUGFIX-B02 journals the complete cumulative Codex draft, replaces it in place, and retains an interrupted reply
+Error: Could not locate the bindings file. Tried:
+ → /Users/liubu/hx/4.uprxiao/SmartDD-bugfix/node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/build/better_sqlite3.node
+ → /Users/liubu/hx/4.uprxiao/SmartDD-bugfix/node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/build/Debug/better_sqlite3.node
+ → /Users/liubu/hx/4.uprxiao/SmartDD-bugfix/node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/build/Release/better_sqlite3.node
+ → /Users/liubu/hx/4.uprxiao/SmartDD-bugfix/node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/out/Debug/better_sqlite3.node
+ → /Users/liubu/hx/4.uprxiao/SmartDD-bugfix/node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/Debug/better_sqlite3.node
+ → /Users/liubu/hx/4.uprxiao/SmartDD-bugfix/node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/out/Release/better_sqlite3.node
+ → /Users/liubu/hx/4.uprxiao/SmartDD-bugfix/node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/Release/better_sqlite3.node
+ → /Users/liubu/hx/4.uprxiao/SmartDD-bugfix/node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/build/default/better_sqlite3.node
+ → /Users/liubu/hx/4.uprxiao/SmartDD-bugfix/node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/compiled/24.19.0/darwin/arm64/better_sqlite3.node
+ → /Users/liubu/hx/4.uprxiao/SmartDD-bugfix/node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/addon-build/release/install-root/better_sqlite3.node
+ → /Users/liubu/hx/4.uprxiao/SmartDD-bugfix/node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/addon-build/debug/install-root/better_sqlite3.node
+ → /Users/liubu/hx/4.uprxiao/SmartDD-bugfix/node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/addon-build/default/install-root/better_sqlite3.node
+ → /Users/liubu/hx/4.uprxiao/SmartDD-bugfix/node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/binding/node-v146-darwin-arm64/better_sqlite3.node
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:126:9
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ setup src/main/core/agent/agent-run-service.test.ts:33:14
+     31| afterEach(() => open.splice(0).forEach(d => d.close()));
+     32| function setup() {
+     33|   const db = new Database(':memory:'); open.push(db); db.pragma('forei…
+       |              ^
+     34|   db.exec("INSERT INTO projects(id,name,created_at,updated_at) VALUES(…
+     35|   const store = new AgentStore(db);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[182/207]⎯
+
+
+ Test Files  3 failed | 4 passed | 1 skipped (8)
+      Tests  207 failed | 245 passed | 5 skipped (457)
+   Start at  17:47:47
+   Duration  32.39s (transform 865ms, setup 0ms, import 1.83s, tests 47.63s, environment 419ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

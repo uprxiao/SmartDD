@@ -4,7 +4,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { GitBranch, GitMerge, ThumbsUp } from 'lucide-react';
-import { AlertCircle, AlertTriangle, ArrowRightLeft, ArrowUp, Bell, Brain, Check, CheckCircle2, ChevronDown, ChevronRight, CircleDashed, Copy, FileDiff, FilePlus2, FileText, Globe, Hourglass, ListChecks, LoaderCircle, Pencil, Plus, Search, Settings, ShieldAlert, Square, SquareTerminal, Star, Wrench, X, Zap, Layers, ArrowUpLeft, Network, Lock, PlugZap, RefreshCw, WifiOff, Maximize2, Minimize2, Paperclip, Target, Gauge } from 'lucide-react';
+import { AlertCircle, AlertTriangle, ArrowRightLeft, ArrowUp, Bell, Brain, Check, CheckCircle2, ChevronDown, ChevronRight, CircleDashed, Copy, FileDiff, FilePlus2, FileText, Globe, Hourglass, Image as ImageIcon, ListChecks, LoaderCircle, Pencil, Plus, Search, Settings, ShieldAlert, Square, SquareTerminal, Star, Wrench, X, Zap, Layers, ArrowUpLeft, Network, Lock, PlugZap, RefreshCw, WifiOff, Maximize2, Minimize2, Paperclip, Target, Gauge } from 'lucide-react';
 import { AgentIcon, PermIcon, ProviderIcon } from './m13-icons.jsx';
 import { VoiceButton } from './VoicePreview';
 import { FILE_DRAG_TYPE, resolveFileDrag } from './file-drag-model.mjs';
@@ -16,7 +16,7 @@ import { renderThemedMermaid } from './file-markdown-mermaid.mjs';
 import { diagramViewBox } from '../../../src/shared/diagram-view-model.mjs';
 import { DiagramViewport, DiagramZoomControls, useDiagramView } from '../../../src/shared/diagram-viewport.tsx';
 
-const ICON = { thought: Brain, read: FileText, edit: Pencil, command: SquareTerminal, search: Search, web: Globe, tool: Wrench, mixed: Layers };
+const ICON = { thought: Brain, read: FileText, image_view: ImageIcon, edit: Pencil, command: SquareTerminal, search: Search, web: Globe, tool: Wrench, mixed: Layers };
 
 // ---------- 正文 ----------
 const UICtx = { taskId: 'demo', mailBase: null, toast: () => {}, runInTerminal: () => {}, linkMenu: () => {}, openDiff: () => {}, mail: null, openNative: () => {} }; // 由 M14TaskArea 每次渲染时赋值，供深层消息组件使用
@@ -145,12 +145,13 @@ function EntryBody({ e }) {
   if (e.kind === 'thought') return <div className="m14-log-body thought"><Markdown lines={e.text.split('\n')} onLink={() => {}} /></div>;
   if (e.kind === 'command') return <div className="m14-log-body"><pre className="m14-output"><span className="m14-prompt">$ {e.cmd}</span>{'\n'}{e.output ?? '（等待输出）'}{e.exit != null && `\n\n退出码 ${e.exit}`}</pre></div>;
   if (e.kind === 'read' && e.output) return <div className="m14-log-body"><pre className="m14-output">{e.output}</pre></div>;
+  if (e.kind === 'image_view') return <div className="m14-log-body"><pre className="m14-output">{e.path || '原生条目未提供图片路径。'}</pre></div>;
   if (e.kind === 'edit') return <div className="m14-log-body muted">{e.path}：<i className="add">+{e.add}</i> <i className="del">−{e.del}</i>，完整差异见本轮改动</div>;
   return null;
 }
 function WorkEntry({ e, onToggle, open, compactCommand = false, live = false }) {
   const Icon = ICON[e.kind] || Wrench;
-  const canOpen = e.kind === 'thought' || e.kind === 'command' || e.kind === 'edit' || (e.kind === 'read' && e.output);
+  const canOpen = e.kind === 'thought' || e.kind === 'command' || e.kind === 'edit' || e.kind === 'image_view' || (e.kind === 'read' && e.output);
   const label = compactCommand ? live ? '正在运行 1 条命令' : e.exit != null && e.exit !== 0 ? '1 条命令运行失败' : '运行了 1 条命令'
     : e.kind === 'thought' && open ? '思考' : entryLabel(e);
   const detail = e.kind === 'edit' ? <><i className="add">+{e.add}</i> <i className="del">−{e.del}</i></> : e.kind === 'command' && e.exit != null && e.exit !== 0 ? <span className="del">退出码 {e.exit}</span> : null;
@@ -184,9 +185,9 @@ function SwitchDivider({ sw }) {
   return <div className="m14-switch">
     <div className="m14-divider"><span /><button aria-expanded={open} onClick={() => setOpen(!open)}><ArrowRightLeft size={12} />此处切换到 {sw.to}<ChevronDown size={12} className={'m14-chev-d' + (open ? ' open' : '')} /></button><span /></div>
     {open && <div className="m14-handoff">
-      <div><b>交接方式</b>{sw.mode === 'full' ? '新会话，交付全部可用摘要' : '恢复原会话，只补切走后的新增内容'}</div>
-      <div><b>来自</b>{sw.from}</div><div><b>已覆盖</b>{sw.covered}</div><div><b>未包含</b>{sw.omitted}</div>
-      <p>原消息保留不变；交接内容只作为上下文，不产生新的真人授权。</p>
+      <div><b>交接方式</b>{sw.mode === 'full' ? '新会话，按预算选择关键历史原文' : '恢复原会话，只补尚未评估的新增历史'}</div>
+      <div><b>来自</b>{sw.from}</div><div><b>已送达</b>{sw.covered}</div><div><b>未交接</b>{sw.omitted}</div>
+      <p>原消息保留不变；预算遗漏不随续聊回填，需要时按需读取。交接内容不产生新的真人授权。</p>
     </div>}
   </div>;
 }
@@ -377,7 +378,10 @@ export function ModelPicker({ agent, model, effort, onPick, onClose, onToast, ru
       </div>
       <div className="m14-picker-traits">
         <div className="m14-traits-head"><span>推理强度</span><small>{a.models.find(m => m.id === (preview?.model ?? a.models[0].id))?.name}</small></div>
-        {efforts.length ? efforts.map(x => <button type="button" key={x} className={(preview?.effort ?? defaultEffort) === x ? 'on' : ''} onClick={() => pick(previewModel.id, x)}>{x}{x === defaultEffort && <small>默认</small>}{(preview?.effort ?? defaultEffort) === x && <Check size={13} />}</button>)
+        {efforts.length ? <>
+          {a.id === 'cc-hub' && !defaultEffort && <button type="button" className={preview?.effort == null ? 'on' : ''} onClick={() => pick(previewModel.id, null)}>默认{preview?.effort == null && <Check size={13} />}</button>}
+          {efforts.map(x => <button type="button" key={x} className={(preview?.effort ?? defaultEffort) === x ? 'on' : ''} onClick={() => pick(previewModel.id, x)}>{x}{x === defaultEffort && <small>默认</small>}{(preview?.effort ?? defaultEffort) === x && <Check size={13} />}</button>)}
+        </>
           : <p className="m14-traits-none">{a.provider ? '由供应商决定' : '该执行器未公布推理强度选项'}</p>}
       </div>
     </div>

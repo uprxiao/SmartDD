@@ -156,6 +156,20 @@ describe.skipIf(process.platform !== 'darwin')('private Unix broker credentials,
       expect(count).toBe(1);
     }finally{lines.close();}
   });
+  it('B07 admits the advertised task history tool through the authenticated host-only broker without opening arbitrary wy_ operations',async()=>{
+    const prepared=await ticket(),connection=await peer(broker.endpoint),token=valueToken(await connection.send(exchange(prepared.data))).token;
+    const itemId=randomUUID(),args={itemId,revision:2,offset:0};
+    const dispatch=vi.spyOn(tools,'call').mockImplementation(async(runId,id,call)=>({schema:1,id,status:'ok',value:{runId,operation:call.operation,arguments:call.arguments}}));
+    try {
+      const request={schema:1,method:'tools/call',token,call:{operation:'wy_history',contractMajor:1,connectionId:null,arguments:args}};
+      expect(await connection.send(request)).toMatchObject({status:'ok',value:{runId:run.runId,operation:'wy_history',arguments:args}});
+      expect(dispatch).toHaveBeenCalledTimes(1);
+      expect(await connection.send({...request,call:{...request.call,operation:'wy_unregistered'}})).toMatchObject({status:'error',error:{code:'INVALID_INPUT',layer:'bridge'}});
+      expect(dispatch).toHaveBeenCalledTimes(1);
+      expect(await connection.send({...request,token:'0'.repeat(64)})).toMatchObject({status:'error',error:{code:'AUTH_REQUIRED'}});
+      expect(dispatch).toHaveBeenCalledTimes(1);
+    } finally { dispatch.mockRestore(); }
+  });
   it('rejects invalid method,missing and mistyped fields without invoking the adapter or revoking a valid socket',async()=>{
     const prepared=await ticket(),connection=await peer(broker.endpoint),token=valueToken(await connection.send(exchange(prepared.data))).token;
     for(const request of [{schema:1,method:'not-declared',token},{schema:1,method:'tools/call',token},{schema:1,method:'tools/list',token:12},{schema:1,method:'tools/list',token,approved:true},{schema:1,method:'tools/list',token,callerKind:'ui'}]){

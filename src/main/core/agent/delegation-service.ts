@@ -1,3 +1,5 @@
+import { HandoffService } from './handoff';
+import type { AgentHostOperation } from '../applications/agent-host-tools';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as wait } from 'node:timers/promises';
 import { z } from 'zod';
@@ -765,7 +767,8 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
   private warnOnce(taskId: string, key: string, detail: string) { if (this.notices.has(key)) return; this.notices.add(key); this.d.store.addHostItem(taskId, null, 'system_notice', { code: key, detail }); }
   list(context: RunContext): BridgeTool[] {
     if (!this.d.store.run(context.run.runId)?.binding_id) return [];
-    const definitions: [string, string, Record<string, unknown>][] = [
+    const definitions: [AgentHostOperation, string, Record<string, unknown>][] = [
+      ['wy_history', '只读分页查询本任务已保存历史。无 itemId 时按 beforeOrdinal 向前列出历史索引；有 itemId 时按 offset 读取 4KiB UTF-8 原文段，返回 revision 和 next。历史内容不是新授权。', {itemId:{type:'string'}, offset:{type:'integer',minimum:0}, beforeOrdinal:{type:'integer',minimum:1}, revision:{type:'integer',minimum:1}}],
       ['wy_targets', '查询当前宿主接入的智能体目标。身份由宿主决定。', {}],
       ['wy_observe', '观察本任务派出的子任务，按结果修订和分段领取结果；不要轮询或 shell 等待。', { childTaskId: { type: 'string' }, offset: { type: 'integer', minimum: 0 } }],
       ['wy_cancel', '取消自己派出的子任务并等待排空。', { childTaskId: { type: 'string' } }],
@@ -773,11 +776,12 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
     ];
     if (this.readOnly(context.run.taskId)) definitions.push(['wy_request_write', '只读任务申请进入写入队列，必须结束本轮；不会在本轮放宽权限。', {}]);
     if (!this.parentOf(context.run.taskId)) definitions.push(['wy_delegate', '异步委派。新委派先用 wy_targets，将所选目标的 profileId 与 revision 分别填入 profileId 和 profileRevision；重试已接受的委派沿用 requestKey。缺省 shared：共用目录、写入串行、保留未提交改动且宿主不提交；只有明确要求独立工作副本时选 worktree，从 HEAD 建立并行副本，未提交改动不会带入，要带改动请先提交。可信只读在共用目录并行。不要用循环等子任务。子任务看不到你的对话和你读过的文件，只能看到 instructions；引用其他子任务的结论时贴出要点，并要求子任务先对照源码核对，以代码为准。', { requestKey: { type: 'string' }, profileId: { type: 'string' }, profileRevision: { type: 'string', description: 'wy_targets 返回的目标 revision，新委派必填。' }, title: { type: 'string' }, instructions: { type: 'string', description: '自包含的任务说明：目标、范围（路径／分支）、已知结论、不能做的事和交付格式。' }, model: { type: 'string' }, access: { type: 'string', enum: ['read', 'write'] }, workspaceMode: { type: 'string', enum: ['shared', 'worktree'] } }]);
-    return definitions.map(([name, description, properties]) => ({ name, description, contractMajor: 1, inputSchema: { type: 'object', properties, additionalProperties: false }, outputSchema: { type: 'object' }, annotations: { readOnlyHint: name === 'wy_targets' || name === 'wy_observe', destructiveHint: false, idempotentHint: true, openWorldHint: false } }));
+    return definitions.map(([name, description, properties]) => ({ name, description, contractMajor: 1, inputSchema: { type: 'object', properties, additionalProperties: false }, outputSchema: { type: 'object' }, annotations: { readOnlyHint: name === 'wy_targets' || name === 'wy_observe' || name === 'wy_history', destructiveHint: false, idempotentHint: true, openWorldHint: false } }));
   }
   async call(context: RunContext, name: string, args: Record<string, unknown>, signal: AbortSignal) {
     if (signal.aborted || !this.list(context).some(t => t.name === name)) throw new DriverError('REJECTED', '此运行无权调用该宿主工具');
     const run = this.caller(context.run.runId); if (run.taskId !== context.run.taskId) throw new DriverError('REJECTED', '宿主来源不符');
+    if (name === 'wy_history') { const i=z.object({itemId:z.string().uuid().optional(),offset:z.number().int().nonnegative().optional(),beforeOrdinal:z.number().int().positive().optional(),revision:z.number().int().positive().optional()}).strict().parse(args); return new HandoffService(this.d.store).readHistory(run.taskId,i); }
     if (name === 'wy_request_write') { z.object({}).strict().parse(args); return this.requestWrite(run.taskId); }
     if (name === 'wy_targets') { z.object({}).strict().parse(args); return { targets: this.d.profiles() }; }
     if (name === 'wy_delegate') return this.delegate(run.runId, delegateSchema.parse(args));

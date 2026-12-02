@@ -9,13 +9,17 @@ const MISSING = new Set(['fixtures/已删除.md', 'src/missing.ts']);
 const DIRECTORIES = new Set(['docs', 'src', 'src/renderer', 'fixtures', 'resources', 'scripts']);
 
 // ---------- 智能体与权限（合成） ----------
+const MODEL_HUB_CLAUDE_EFFORTS = ['低', '中等', '高', '更高', '最高'];
 export const AGENTS = [
   { id: 'cc-sub', tool: 'claude', caps: { goal: true, compact: true, init: true }, name: 'Claude Code · 订阅', short: 'Claude Code', source: '本机登录（订阅）', models: [{ id: 'default', name: '默认模型', note: '执行器当前默认' }, { id: 'opus', name: 'Opus' }, { id: 'sonnet', name: 'Sonnet' }, { id: 'haiku', name: 'Haiku' }, { id: 'opus-1m', name: 'Opus（1M 上下文）', more: true }], efforts: ['低', '中', '高'], defaultEffort: '中', steer: true },
   { id: 'cc-ds', tool: 'claude', caps: { goal: true, compact: true, init: true }, provider: true, name: 'Claude Code · DeepSeek', short: 'DeepSeek', source: 'WillYou 托管 · 隔离配置', models: [{ id: 'deepseek-flash', name: 'deepseek-flash' }, { id: 'deepseek-v4-pro', name: 'deepseek-v4-pro' }], efforts: ['低', '高', '最高'], defaultEffort: '高', steer: true },
   { id: 'cx-sub', tool: 'codex', caps: { goal: true, compact: true, review: true }, name: 'Codex · 订阅', short: 'Codex', source: '本机登录（订阅）', models: [{ id: 'gpt-6.2-sol', name: 'GPT-6.2-Sol' }, { id: 'default', name: '执行器默认' }], efforts: ['低', '中等', '高'], defaultEffort: '中等', steer: true },
   { id: 'cx-ds', tool: 'codex', caps: { goal: true, compact: true, review: true }, provider: true, name: 'Codex · DeepSeek', short: 'Codex', source: 'WillYou 托管 · 隔离配置', models: [{ id: 'deepseek-flash', name: 'deepseek-flash' }], efforts: ['低', '中', '高'], defaultEffort: '中', steer: true },
   { id: 'cx-hub', tool: 'codex', caps: { goal: true, compact: true, review: true }, provider: true, providerBadge: { catalog: 'ultracloud', name: 'Model Hub' }, name: 'Codex · Model Hub', short: 'Codex · Model Hub', source: 'WillYou 托管 · 合成目录', models: [{ id: 'gpt-6.1-sol', name: 'gpt-6.1-sol', efforts: ['低', '中等', '高', '更高', '最高'], defaultEffort: '中等' }, { id: 'gpt-6-astra', name: 'gpt-6-astra' }], efforts: [], steer: true },
-  { id: 'cc-hub', tool: 'claude', caps: { goal: true, compact: true, init: true }, provider: true, providerBadge: { catalog: 'ultracloud', name: 'Model Hub' }, name: 'Claude Code · Model Hub', short: 'Claude Code · Model Hub', source: 'WillYou 托管 · 合成目录', models: [{ id: 'claude-sonnet-5-5', name: 'claude-sonnet-5-5' }, { id: 'declared-claude-effort', name: '档位声明示例（合成）', efforts: ['低', '中等', '高'] }], efforts: [], steer: true },
+  { id: 'cc-hub', tool: 'claude', caps: { goal: true, compact: true, init: true }, provider: true, providerBadge: { catalog: 'ultracloud', name: 'Model Hub' }, name: 'Claude Code · Model Hub', short: 'Claude Code · Model Hub', source: 'WillYou 托管 · 合成目录', models: [
+    ...['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-haiku-5-5', 'claude-fable-5-2'].map(id => ({ id, name: id, efforts: MODEL_HUB_CLAUDE_EFFORTS })),
+    { id: 'declared-claude-effort', name: '档位声明示例（合成）', efforts: ['低', '中等', '高'] }, { id: 'unknown-claude-effort', name: '未知档位示例（合成）' },
+  ], efforts: [], steer: true },
   { id: 'cc-rj', tool: null, name: 'CC-rj', short: 'CC-rj', source: '本机程序 · 旧版配置', status: { kind: 'unavailable', label: '不可用', reason: '本机 claude 2.0.1 低于已验证的最低版本 2.1.321，请升级后重新检测' }, models: [{ id: 'default', name: '默认模型', note: '执行器当前默认' }], efforts: [], steer: false, steerReason: '未验证运行中插话，只能排队' },
   ...(F35_PREVIEW ? [{
     id: 'agy-hub', tool: 'antigravity', caps: { goal: true }, provider: true, providerBadge: { catalog: 'ultracloud', name: 'Model Hub' },
@@ -109,12 +113,13 @@ export function formatDuration(s) {
 export function clock(t) { const base = 14 * 60 + 2; const m = base + Math.floor(t / 60); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; }
 
 // ---------- 工作记录的展示规则（移植自 T3 fe59fa44d0：MessagesTimeline.logic.ts、client-runtime/work-log/presentation.ts） ----------
-// 记录种类：thought 思考、read 读文件、edit 改文件、command 命令、search 搜代码、web 搜网页、tool 其他工具（MCP 等）。
+// 记录种类：thought 思考、read 读文件、image_view 查看图片、edit 改文件、command 命令、search 搜代码、web 搜网页、tool 其他工具（MCP 等）。
 // 打断分组的独立行：message 中间正文、notice 通知、error 错误、todo 待办、approval 待审批（T3 同样把这些作为单独行）。
-const ACTION = { read: 'read', edit: 'edit', command: 'command', search: 'code-search', web: 'search', tool: 'other' };
+const ACTION = { read: 'read', image_view: 'image_view', edit: 'edit', command: 'command', search: 'code-search', web: 'search', tool: 'other' };
 const PRIORITY = { command: 0, edit: 0, other: 2 };
 const ACTION_LABEL = {
   read: n => `读取了 ${n} 个文件`, edit: n => `修改了 ${n} 个文件`, command: n => `运行了 ${n} 条命令`,
+  image_view: n => `查看了 ${n} 张图片`,
   'code-search': n => `搜索代码 ${n} 次`, search: n => `搜索网页 ${n} 次`, other: n => `使用了 ${n} 个工具`,
 };
 // T3 summarizeToolGroup：思考不计入；只有思考时为“思考”／“思考（×N）”；取优先级最高的两类动作，其余写“及其他 N 项操作”。
@@ -141,6 +146,7 @@ export function entryLabel(e, live = false) {
   switch (e.kind) {
     case 'thought': return live ? '思考中……' : thoughtHeading(e.text) || '思考';
     case 'read': return (live ? '正在读取 ' : '读取 ') + e.path;
+    case 'image_view': return (live ? '正在查看图片' : '查看了图片') + (e.path ? ' ' + e.path : '');
     case 'edit': return (live ? '正在修改 ' : '修改 ') + e.path;
     case 'command': return live ? `正在运行 ${e.cmd.split(/\s+/)[0]}` : e.cmd;
     case 'search': return (live ? '正在搜索 ' : '搜索 ') + `“${e.query}”`;
@@ -250,6 +256,13 @@ const live = e => ({ ...e, live: true });
 
 export const SCENARIOS = [
   { id: 'done', group: '基础', name: 'S02 一轮完成', desc: '顶部显示一次“用时”，展开可查看过程。最终回答和改动仍可查看', status: 'done', turns: [DONE_TURN] },
+  { id: 'image-views', group: '基础', name: 'S02 查看图片（合成）', desc: '查看图片是正常工作记录，展开可看到各次查看的路径；旧版记录不再显示异常。', status: 'done', turns: [{
+    id: 'image-view-turn', user: { id: 'image-view-user', text: '帮我检查两张截图。', time: '14:03' }, state: 'done', elapsed: 5, entries: [
+      { id: 'image-view-1', kind: 'image_view', path: 'fixtures/截图1.png', at: [0, 2] },
+      { id: 'image-view-2', kind: 'image_view', path: 'fixtures/截图2.png', at: [2, 4] },
+      { id: 'image-view-legacy', kind: 'sysnote', keep: true, level: 'info', text: '查看图片 · 旧版记录', detail: '旧版仅记录了条目类型，未保存图片路径和次数；这不是原生执行错误。' },
+    ], final: ['两张图片已检查。'], completedTime: '14:04',
+  }] },
   { id: 'starting', group: '基础', name: 'S02 刚开始（思考中）', desc: '“工作中”计时＋末尾“思考中”', status: 'running', turns: [{ id: 't1', user: USER1, state: 'live', elapsed: 0, entries: [] }] },
   { id: 'running', group: '基础', name: 'S02 工作中＋排队', desc: '思考、中间正文、已完成的一组和实时行；排队消息可“立即发送”', status: 'running', turns: [{ id: 't1', user: USER1, state: 'live', elapsed: 38, entries: [T.think1, T.msg1, T.read1, T.read2, T.read3, T.grep, T.msgMid, live({ id: 'e7t', kind: 'thought', at: [10, 12], text: '**跑基线测试**\n先确认现有发布测试全部通过，再动构建脚本。' }), live({ ...T.test1, output: undefined })] }], queued: [{ id: 'q1', text: '顺便把 Linux 的 deb 也检查一下', time: '14:03' }] },
   { id: 'reply-table', group: '基础', name: '回复表格与操作（合成）', status: 'done', turns: [{

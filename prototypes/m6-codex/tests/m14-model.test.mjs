@@ -36,6 +36,28 @@ test('每个演示状态都有轮次，且没有回退操作', () => {
 });
 const kinds = (t, ui) => deriveRows(t, ui).map(r => r.kind);
 const turn = id => SCENARIOS.find(s => s.id === id).turns[0];
+test('BUGFIX Model Hub Claude effort：四个已验证型号显示五档，未声明默认与未知型号仍不猜测', () => {
+  const hub = AGENTS.find(a => a.id === 'cc-hub');
+  for (const id of ['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-haiku-5-5', 'claude-fable-5-2']) {
+    const model = hub.models.find(m => m.id === id);
+    assert.deepEqual(model.efforts, ['低', '中等', '高', '更高', '最高']);
+    assert.equal(model.defaultEffort, undefined);
+  }
+  assert.deepEqual(hub.models.find(m => m.id === 'declared-claude-effort').efforts, ['低', '中等', '高']);
+  assert.deepEqual(hub.models.find(m => m.id === 'unknown-claude-effort').efforts ?? hub.efforts, []);
+});
+test('BUGFIX imageView：原型区分查看图片与读取普通文件，展开工作过程保留两张图的路径', () => {
+  const imageTurn = turn('image-views');
+  const images = imageTurn.entries.filter(e => e.kind === 'image_view');
+  assert.equal(images.length, 2);
+  assert.equal(summarizeGroup(images), '查看了 2 张图片');
+  assert.equal(summarizeGroup([...images, { kind: 'read', path: 'README.md' }]), '查看了 2 张图片，读取了 1 个文件');
+  assert.equal(entryLabel(images[0]), '查看了图片 ' + images[0].path);
+  assert.equal(entryLabel(images[0], true), '正在查看图片 ' + images[0].path);
+  const group = deriveRows(imageTurn, { expandedTurns: new Set([imageTurn.id]) }).find(r => r.kind === 'work-toggle');
+  assert.equal(group.summary, '查看了 2 张图片');
+  assert.deepEqual(group.entries, images);
+});
 test('T3 规则：正常结束整轮折叠，只露最终回答和改动；展开后按时间顺序', () => {
   assert.deepEqual(kinds(turn('done')), ['turn-fold', 'final', 'changes']);
   const open = kinds(turn('done'), { expandedTurns: new Set(['t1']) });
