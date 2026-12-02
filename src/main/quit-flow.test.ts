@@ -27,8 +27,13 @@ it('取消退出保留运行，确认后等 Agent、手动终端和文件监听�
       return new Promise<void>(resolve => { finishWatcher = resolve; watcherStarted(); });
     } } },
     dialog: { showMessageBoxSync: () => confirm ? 0 : 1 },
-    quitConfirmed: false, quitPending: false,
-    getMainWindow: () => null, managedTasks: undefined, applications: undefined, markAppQuitting: () => {},
+    quitConfirmed: false, quitPending: false, quitCommitted: false,
+    getMainWindow: () => null, getMainWindowContents: () => null, managedTasks: undefined, applications: undefined, markAppQuitting: () => {},
+    // M16：确认退出后先暂停领取并停止定时任务，再关闭 Agent；取消退出时恢复领取。
+    schedules: { pauseClaims: () => operations.push('pause schedules'), resumeClaims: () => operations.push('resume schedules'), stop: async () => { operations.push('stop schedules'); } },
+    scheduleNotifications: { dispose: () => operations.push('notifications') },
+    beginAppShutdown: () => operations.push('shutdown'),
+    rpcErrorMessage: (error: unknown) => String(error),
   };
   const js = ts.transpileModule(`const cb = ${callbacks[0]};`, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
   app.on('before-quit', new Function(...Object.keys(context), `${js}; return cb;`)(...Object.values(context)));
@@ -38,8 +43,11 @@ it('取消退出保留运行，确认后等 Agent、手动终端和文件监听�
   confirm = true;
   app.emit('before-quit', { preventDefault() {} });
   await watcherDisposing;
-  expect(operations).toEqual(['agent', 'shell', 'file watcher']);
+  const teardown = ['pause schedules', 'shutdown', 'notifications', 'stop schedules', 'agent', 'shell', 'file watcher'];
+  expect(operations).toEqual(teardown);
   finishWatcher();
   await quit;
-  expect(operations).toEqual(['agent', 'shell', 'file watcher', 'quit']);
+  await new Promise(resolve => setImmediate(resolve));
+  // 已确认退出：不再恢复定时领取。
+  expect(operations).toEqual([...teardown, 'quit']);
 });

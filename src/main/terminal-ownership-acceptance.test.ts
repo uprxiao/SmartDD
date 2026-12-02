@@ -9,10 +9,12 @@ vi.mock('electron', () => ({
   nativeTheme: { shouldUseDarkColors: false }, app: {quit:vi.fn()},
   BaseWindow: class extends EventEmitter {
     contentView={children:[] as any[],addChildView:(view:any)=>{this.contentView.children.push(view);}};
-    visible=false;destroyed=false;
+    visible=false;destroyed=false;minimized=false;
     constructor(){super();windows.push(this);}
     isDestroyed(){return this.destroyed;}
     isVisible(){return this.visible;}
+    isMinimized(){return this.minimized;}
+    restore(){this.minimized=false;}
     show(){this.visible=true;}
     showInactive(){this.visible=true;}
     hide(){this.visible=false;}

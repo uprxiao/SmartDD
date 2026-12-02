@@ -59,7 +59,8 @@ it('shows changed lines and their original line numbers in a long file, with the
   render(<AgentWorkspacePanels scope={scope} projectId="p" readOnly/>);
   const diff=await screen.findByRole('region',{name:'只读差异'});
   const visibleLines=()=>diff.querySelector('diffs-container')?.shadowRoot?.querySelector('pre')?.textContent ?? diff.textContent;
-  await waitFor(()=>expect(visibleLines()).toContain('int timeout = 15;'));
+  // The diff renderer is lazy-loaded and lays out a 6000-line file; CI runners (2 workers) need more than the 1 s default.
+  await waitFor(()=>expect(visibleLines()).toContain('int timeout = 15;'),{timeout:10_000});
   expect(visibleLines()).toContain('int timeout = 30;');
   expect(visibleLines()).toContain('6001');
   expect(visibleLines()).not.toContain('// unchanged');
@@ -68,4 +69,4 @@ it('shows changed lines and their original line numbers in a long file, with the
   expect(screen.queryByRole('navigation',{name:'改动文件'})).toBeNull();
   fireEvent.click(screen.getByRole('button',{name:'显示改动文件'}));
   expect(screen.getByRole('navigation',{name:'改动文件'}).textContent).toContain('Service.java');
-});
+},20_000);
