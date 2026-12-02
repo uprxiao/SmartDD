@@ -28,7 +28,10 @@ runs:
       env:
         npm_config_msvs_version: '2022'
         GYP_MSVS_VERSION: '2022'
-      run: pnpm install --frozen-lockfile
+      # Copy instead of hard-linking from the store: on Windows, gyp's realpath of a hard-linked
+      # node_addon_api.gyp can return the store's hash-named link, so its relative noexcept.gypi
+      # include is not found and the node-pty rebuild fails on some runners.
+      run: pnpm install --frozen-lockfile --package-import-method=copy
     - name: Install dependencies (macOS/Linux)
       if: runner.os != 'Windows'
       shell: bash
