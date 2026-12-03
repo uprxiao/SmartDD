@@ -1060,6 +1060,8 @@ describe('容量与分页（技术方案 §3.1）', () => {
     const turns = vi.spyOn(store, 'turns');
     try {
       expect(new Map(svc.list().map(task => [task.taskId, task.status]))).toEqual(expected);
+      expect(svc.list().find(t=>t.taskId===completed)?.completionTurnId).toBe(completed+'-1');
+      expect(svc.list().find(t=>t.taskId===failed)?.completionTurnId).toBeNull();
       expect(turns).not.toHaveBeenCalled();
       const snap = svc.snapshot(completed);
       expect(snap.status).toBe('completed');

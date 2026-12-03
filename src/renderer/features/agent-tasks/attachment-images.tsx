@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { ImageIcon, Loader2 } from 'lucide-react';
 import { rpc } from '@renderer/lib/ipc';
@@ -16,15 +16,17 @@ interface Picture {
 
 export function useAttachmentGallery(ids: string[]) {
   const sources = useRef(new Map<string, Picture>());
+  const currentIds = useRef(ids);
+  currentIds.current = ids;
   const [gallery, setGallery] = useState<{ picture: Picture; pictures: Picture[] } | null>(null);
   const register = useCallback((id: string, picture?: Picture) => {
     if (picture) sources.current.set(id, picture);
     else sources.current.delete(id);
   }, []);
-  const open = (id: string) => {
+  const open = useCallback((id: string) => {
     const picture = sources.current.get(id);
-    if (picture) setGallery({ picture, pictures: ids.flatMap(key => sources.current.get(key) ?? []) });
-  };
+    if (picture) setGallery({ picture, pictures: currentIds.current.flatMap(key => sources.current.get(key) ?? []) });
+  }, []);
   return {
     register, open,
     dialog: gallery && createPortal(
@@ -61,7 +63,7 @@ async function readImage(taskId: string, source: AttachmentImageSource, signal: 
   }
 }
 
-export function AttachmentThumbnail({ id, name, taskId, source, blob, register, open }: {
+interface ThumbnailProps {
   id: string;
   name: string;
   taskId?: string;
@@ -69,13 +71,27 @@ export function AttachmentThumbnail({ id, name, taskId, source, blob, register, 
   blob?: Blob;
   register: ReturnType<typeof useAttachmentGallery>['register'];
   open: ReturnType<typeof useAttachmentGallery>['open'];
-}) {
+}
+
+function sameSource(a?: AttachmentImageSource, b?: AttachmentImageSource) {
+  if (a === b) return true;
+  if (a?.kind === 'draft' && b?.kind === 'draft') return a.attachmentId === b.attachmentId;
+  if (a?.kind === 'message' && b?.kind === 'message') return a.turnId === b.turnId && a.index === b.index;
+  return false;
+}
+
+/** The current local Blob is the preview's identity, independent of its asynchronous persistence receipt. */
+export const AttachmentThumbnail = memo(function AttachmentThumbnail({ id, name, taskId, source, blob, register, open }: ThumbnailProps) {
   const tile = useRef<HTMLButtonElement>(null);
   const [visible, setVisible] = useState(!taskId || Boolean(blob));
   const [src, setSrc] = useState('');
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const sourceKey = source?.kind === 'message' ? source.turnId + '/' + source.index : source?.attachmentId;
+  const remoteTaskId = blob ? undefined : taskId;
+  const remoteSource = blob ? undefined : source;
+  const sourceKey = remoteSource?.kind === 'message' ? JSON.stringify([remoteSource.turnId, remoteSource.index]) : remoteSource?.attachmentId;
+  const decoded = useRef<string | undefined>(undefined);
+
 
   useEffect(() => {
     if (visible) return;
@@ -93,7 +109,7 @@ export function AttachmentThumbnail({ id, name, taskId, source, blob, register, 
     let url: string | undefined;
     const load = async () => {
       try {
-        const image = blob ?? (taskId && source ? await readImage(taskId, source, abort.signal) : undefined);
+        const image = blob ?? (remoteTaskId && remoteSource ? await readImage(remoteTaskId, remoteSource, abort.signal) : undefined);
         abort.signal.throwIfAborted();
         if (!image) throw new Error('图片副本不可用');
         url = URL.createObjectURL(image);
@@ -102,29 +118,39 @@ export function AttachmentThumbnail({ id, name, taskId, source, blob, register, 
         if (!abort.signal.aborted) setFailed(true);
       }
     };
+    decoded.current = undefined;
     setSrc('');
     setFailed(false);
     void load();
     return () => {
       abort.abort();
+      decoded.current = undefined;
       register(id);
       if (url) URL.revokeObjectURL(url);
     };
-  }, [id, visible, blob, taskId, source?.kind, sourceKey, attempt, register]);
+  }, [id, visible, blob, remoteTaskId, remoteSource?.kind, sourceKey, attempt, register]);
+
+  // A preparation receipt can supply a final display name without changing the image.
+  // Keep the gallery metadata current without revoking a decoded URL.
+  useEffect(() => {
+    if (src && !failed && decoded.current === src) register(id, { id, src, name, alt: name });
+  }, [id, src, name, failed, register]);
 
   const label = failed ? '重试加载图片' : '预览图片';
   return <button ref={tile} type="button" className="agent-attachment-thumbnail" aria-label={label + ' ' + name} title={name}
     aria-busy={!src && !failed} aria-disabled={!src && !failed} onClick={() => failed ? setAttempt(value => value + 1) : open(id)}>
     {src && !failed
       ? <img src={src} alt={name} decoding="async" draggable={false}
-        onLoad={() => register(id, { id, src, name, alt: name })}
-        onError={() => { register(id); setFailed(true); }} />
+        onLoad={() => { decoded.current = src; register(id, { id, src, name, alt: name }); }}
+        onError={() => { decoded.current = undefined; register(id); setFailed(true); }} />
       : <span className="agent-attachment-placeholder">
         {failed ? <ImageIcon size={16} aria-hidden/> : <Loader2 size={16} aria-hidden className="spin"/>}
         <span>{name}</span>
       </span>}
   </button>;
-}
+}, (previous, next) => previous.id === next.id && previous.name === next.name
+  && previous.blob === next.blob && previous.register === next.register && previous.open === next.open
+  && (Boolean(next.blob) || (previous.taskId === next.taskId && sameSource(previous.source, next.source))));
 
 interface MessageAttachment {
   kind: 'file' | 'path';

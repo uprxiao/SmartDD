@@ -290,9 +290,9 @@ export const HomeView = observer(function HomeView() {
       if (sameDraft) navigation.setHomeInput(projectId, '', false);
       if (sameScope && sameDraft && navigation.currentViewId === 'home' && navigation.homePreset === presetAtLaunch) {
         draft.update({ projectId, dirId: dir.id, aiProfileId: profile.id });
-        if (goal) navigation.openAgentTask(created.taskId);
+        if (goal) navigation.openLaunchedAgentTask(created.taskId);
         else {
-          const pending=enterBrowserPresentationTask(created.taskId,attempt.inputId,()=>navigation.openAgentTask(created.taskId));
+          const pending=enterBrowserPresentationTask(created.taskId,attempt.inputId,()=>navigation.openLaunchedAgentTask(created.taskId));
           if(pending)void showBrowserPresentation(pending).catch(()=>{});
         }
       }

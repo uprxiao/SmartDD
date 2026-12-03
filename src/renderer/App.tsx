@@ -42,7 +42,8 @@ export function App() {
   useEffect(installFileCloseHost, []);
   useEffect(() => {
     agentTasksStore.start();
-    return events.on(menuOpenSettingsEvent, () => navigation.openSettings());
+    const offSettings=events.on(menuOpenSettingsEvent, () => navigation.openSettings());
+    return ()=>{offSettings();agentTasksStore.stop();};
   }, []);
   useGlobalShortcuts();
 

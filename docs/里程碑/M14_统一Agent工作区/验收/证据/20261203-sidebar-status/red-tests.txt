@@ -1,0 +1,170 @@
+
+> smartdd@0.1.7 test /Users/liubu/hx/4.uprxiao/SmartDD-bugfix
+> node scripts/run-tests.mjs src/renderer/lib/layout/sidebar-projects.test.tsx src/main/core/agent/agent-task-service.test.ts -t 'B11|任务状态不重复物化完整回合历史'
+
+[1203/111554.604258:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /Users/liubu/hx/4.uprxiao/SmartDD-bugfix
+
+[1203/111554.942327:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+[1203/111554.942347:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ ❯ src/main/core/agent/agent-task-service.test.ts (130 tests | 1 failed | 129 skipped) 37ms
+     × 任务状态不重复物化完整回合历史，快照仍保留原回合及同时间顺序 36ms
+ ❯ src/renderer/lib/layout/sidebar-projects.test.tsx (11 tests | 2 failed | 9 skipped) 44ms
+   × B11 saves each project expansion choice instead of relying on renderer memory 34ms
+   × B11 shows running and unread chat markers, preserves special statuses, and aggregates for a collapsed project 10ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/agent/agent-task-service.test.ts > 容量与分页（技术方案 §3.1） > 任务状态不重复物化完整回合历史，快照仍保留原回合及同时间顺序
+AssertionError: expected undefined to be 'f341ece9-626e-4bc2-b996-b73b103235e3-1' // Object.is equality
+
+- Expected:
+"f341ece9-626e-4bc2-b996-b73b103235e3-1"
+
++ Received:
+undefined
+
+ ❯ src/main/core/agent/agent-task-service.test.ts:1063:74
+    1061|     try {
+    1062|       expect(new Map(svc.list().map(task => [task.taskId, task.status]…
+    1063|       expect(svc.list().find(t=>t.taskId===completed)?.completionTurnI…
+       |                                                                          ^
+    1064|       expect(svc.list().find(t=>t.taskId===failed)?.completionTurnId).…
+    1065|       expect(turns).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/renderer/lib/layout/sidebar-projects.test.tsx > B11 saves each project expansion choice instead of relying on renderer memory
+AssertionError: expected undefined to deeply equal [ 'p1' ]
+
+- Expected:
+[
+  "p1",
+]
+
++ Received:
+undefined
+
+ ❯ src/renderer/lib/layout/sidebar-projects.test.tsx:166:102
+    164|   const toggle=within(screen.getByText('AIS').closest('[data-testid="s…
+    165|   fireEvent.click(toggle);
+    166|   expect(JSON.parse(localStorage.getItem('willyou-sidebar-expansion-v1…
+       |                                                                                                      ^
+    167|   fireEvent.click(toggle);
+    168|   expect(JSON.parse(localStorage.getItem('willyou-sidebar-expansion-v1…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/renderer/lib/layout/sidebar-projects.test.tsx > B11 shows running and unread chat markers, preserves special statuses, and aggregates for a collapsed project
+TestingLibraryElementError: Unable to find a label with the text of: 正在执行
+
+Ignored nodes: comments, script, style
+<div
+  class="select-none reference-task-row agent-sidebar-row"
+>
+  <button
+    class="reference-task-title"
+    data-task-id="run"
+    data-testid="sidebar-agent-task"
+    title="Working"
+    type="button"
+  >
+    <span
+      class="truncate"
+    >
+      Working
+    </span>
+  </button>
+  <span
+    class="task-state-tail agent-tail working"
+  >
+    工作中
+  </span>
+  <div
+    class="agent-sidebar-actions"
+  >
+    <button
+      aria-label="置顶"
+      class="row-action"
+      title="置顶"
+      type="button"
+    >
+      <svg
+        aria-hidden="true"
+        class="lucide lucide-pin"
+        fill="none"
+        height="14"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+        width="14"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M12 17v5"
+        />
+        <path
+          d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"
+        />
+      </svg>
+    </button>
+    <button
+      aria-label="归档"
+      class="row-action"
+      title="归档"
+      type="button"
+    >
+      <svg
+        aria-hidden="true"
+        class="lucide lucide-archive"
+        fill="none"
+        height="14"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+        width="14"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <rect
+          height="5"
+          rx="1"
+          width="20"
+          x="2"
+          y="3"
+        />
+        <path
+          d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"
+        />
+        <path
+          d="M10 12h4"
+        />
+      </svg>
+    </button>
+  </div>
+</div>
+ ❯ Object.getElementError node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ getAllByLabelText node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/queries/label-text.js:111:38
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/renderer/lib/layout/sidebar-projects.test.tsx:183:32
+    181|   // Markers are observed in each real task row, not the project aggre…
+    182|   const actual=(id:string)=>screen.getAllByTestId('sidebar-agent-task'…
+    183|   expect(within(actual('run')).getByLabelText('正在执行')).toBeTruthy();
+       |                                ^
+    184|   expect(within(actual('unread')).getByLabelText('已完成，未查看')).toBeTruth…
+    185|   expect(within(actual('read')).queryByTestId('sidebar-task-activity')…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 138 skipped (141)
+   Start at  11:15:54
+   Duration  953ms (transform 304ms, setup 0ms, import 708ms, tests 81ms, environment 393ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

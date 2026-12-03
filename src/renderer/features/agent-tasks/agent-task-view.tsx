@@ -394,7 +394,7 @@ function ItemRow({ item, finalReply, completedAt, turnStatus }: {
         {fold && <button type="button" className="agent-inline-action agent-fold" aria-expanded={showMessage} onClick={() => setShowMessage(!showMessage)}>{showMessage ? '收起全文' : '显示全文'}</button>}
         <Completeness truncated={truncated} payload={p} onExpand={() => { setShowMessage(true); void load(); }}/>
       </div>;
-      return <div className="agent-user"><div className="agent-user-bubble">
+      return <div data-history-row={item.itemId} className="agent-user"><div className="agent-user-bubble">
         {Array.isArray(p.attachments) && p.attachments.length > 0
           ? <MessageWithAttachments attachments={p.attachments} taskId={useTaskId} turnId={item.turnId}>{body}</MessageWithAttachments>
           : body}
@@ -416,20 +416,20 @@ function ItemRow({ item, finalReply, completedAt, turnStatus }: {
         try { await navigator.clipboard.writeText(value.text); toast.success('已复制回复'); }
         catch (e) { toast.error(`复制失败：${rpcErrorMessage(e)}`); }
       };
-      return <div className={`agent-assistant${streaming ? ' streaming' : ''}`}><Markdown itemId={streaming ? undefined : item.itemId} text={text} streaming={streaming || truncated} />{more}
+      return <div data-history-row={item.itemId} className={`agent-assistant${streaming ? ' streaming' : ''}`}><Markdown itemId={streaming ? undefined : item.itemId} text={text} streaming={streaming || truncated} />{more}
         {streaming && p.streamTruncated === true && <p className="agent-limited" role="status">部分内容未在流式预览中显示，完成后可查看全文。</p>}
         {item.terminal === 'unconfirmed' && <p className="agent-limited" role="note">回复未取得完整结束确认，已保留收到的正文。{p.streamTruncated === true ? '部分流式内容超过保留上限。' : ''}</p>}
         {finalReply && (text.trim() || truncated) && <ReplyActions item={item} stamp={stamp}
           copy={truncated || !isIncomplete(p) ? () => void copy() : undefined}/>}
       </div>;
     }
-    case 'proposed_plan': return <div className="agent-plan"><div className="agent-plan-head">计划 · Claude Code 计划模式</div><Markdown itemId={item.itemId} text={String(p.plan ?? '')} />{more}
+    case 'proposed_plan': return <div data-history-row={item.itemId} className="agent-plan"><div className="agent-plan-head">计划 · Claude Code 计划模式</div><Markdown itemId={item.itemId} text={String(p.plan ?? '')} />{more}
       <div className="agent-plan-actions"><button type="button" onClick={() => void copyPlan()}>复制</button>
         <button type="button" onClick={() => void downloadPlan()}>下载</button>
         {!archived && <button type="button" disabled={savingPlan} onClick={() => void saveProjectPlan()}>保存到项目</button>}</div></div>;
     case 'todo_list': {
       const entries: {id:string;status:string;subject:string}[] = p.entries ?? [];
-      return <div className="agent-todo"><header><b>待办清单</b><span>{entries.filter(e => e.status === 'completed').length}/{entries.length}{truncated ? '（预览）' : ''}</span></header>
+      return <div data-history-row={item.itemId} className="agent-todo"><header><b>待办清单</b><span>{entries.filter(e => e.status === 'completed').length}/{entries.length}{truncated ? '（预览）' : ''}</span></header>
         {entries.map(e => <div key={e.id} className={`agent-todo-row ${e.status}`}><span className="agent-todo-box" aria-hidden>{e.status === 'completed' ? '✓' : ''}</span>{e.subject}</div>)}{more}</div>;
     }
     case 'subtask':
@@ -437,7 +437,7 @@ function ItemRow({ item, finalReply, completedAt, turnStatus }: {
       const child = relations?.children.find(value=>value.childTaskId===p.childTaskId);
       const mode = workspaceModeLabel(child?.workspaceMode??p.workspaceMode,child?.access??p.access,child?.workspace?.branch);
       const detail = [p.target?.name, item.type === 'thread_created' ? p.model ?? '默认模型' : null, mode ?? '已接受委派', p.notice].filter(Boolean).join(' · ');
-      return <div className="agent-child-result">
+      return <div data-history-row={item.itemId} className="agent-child-result">
         <button type="button" onClick={()=>openRelatedTask(useTaskId,p.childTaskId,child?.archived??archived)}>宿主子任务 · {p.title}</button>
         <small>{detail}</small>{more}
       </div>;
@@ -456,14 +456,14 @@ function ItemRow({ item, finalReply, completedAt, turnStatus }: {
       const pageId = receipt?.data?.pageId;
       if (p.status === 'finished' && receipt?.status === 'ok' && receipt.source?.appId === 'browser'
         && ['browser.tab.create','browser.tab.open'].includes(receipt.capabilityId) && typeof pageId === 'string') {
-        return <div className="agent-child-result">
+        return <div data-history-row={item.itemId} className="agent-child-result">
           <b>{receipt.capabilityId==='browser.tab.open'&&receipt.data.reused?'内置浏览器已复用标签':'内置浏览器已创建标签'}</b>
           {typeof receipt.data?.url === 'string' && <small>{receipt.data.url}</small>}
           {!archived && useTaskId && <button type="button" onClick={() => void revealBrowserTab(useTaskId, pageId)
             .catch(error => toast.error(rpcErrorMessage(error)))}>查看网页标签</button>}
         </div>;
       }
-      return <div className="agent-child-result"><b>{p.title ?? '任务结果'} · {RESULT_STATUS[p.status] ?? p.status ?? '已收到'}</b>{p.childTaskId && <button type="button" onClick={() => openRelatedTask(useTaskId,p.childTaskId,archived)}>查看子任务</button>}<small>来源：{p.sourceKind === 'child_result' ? '子任务结果' : '宿主业务通知'}</small>{(p.summary||p.error||p.result)&&<pre>{p.summary??p.error??JSON.stringify(p.result,null,2)}</pre>}{more}</div>;
+      return <div data-history-row={item.itemId} className="agent-child-result"><b>{p.title ?? '任务结果'} · {RESULT_STATUS[p.status] ?? p.status ?? '已收到'}</b>{p.childTaskId && <button type="button" onClick={() => openRelatedTask(useTaskId,p.childTaskId,archived)}>查看子任务</button>}<small>来源：{p.sourceKind === 'child_result' ? '子任务结果' : '宿主业务通知'}</small>{(p.summary||p.error||p.result)&&<pre>{p.summary??p.error??JSON.stringify(p.result,null,2)}</pre>}{more}</div>;
     }
     case 'error': {
       const retry = p.retry as AgentRetryProgress | undefined;
@@ -475,14 +475,14 @@ function ItemRow({ item, finalReply, completedAt, turnStatus }: {
           : '';
         const waited = retryWaitText(retry, status);
         const http = retry.httpStatus ? ` · HTTP ${retry.httpStatus}` : '';
-        return <div className="agent-retry-activity" data-status={status}>
+        return <div data-history-row={item.itemId} className="agent-retry-activity" data-status={status}>
           <div role="status">{status === 'running' && <Loader2 size={13} className="spin" aria-hidden />}{RETRY_LABEL[status]}{count}{delay}{waited}{http}</div>
           {status === 'failed' && (p.message || p.code) && <details>
             <summary>查看错误详情</summary><pre>{String(p.message ?? p.code)}</pre>{more}
           </details>}
         </div>;
       }
-      if (!p.limited) return <div className="agent-error agent-error-details">
+      if (!p.limited) return <div data-history-row={item.itemId} className="agent-error agent-error-details">
         <details><summary><CircleAlert size={15} aria-hidden/>查看错误详情</summary>
           <pre>{String(p.message ?? p.code ?? '未提供错误详情')}</pre>
           {p.code && p.message && <small>{String(p.code)}</small>}{more}
@@ -490,7 +490,7 @@ function ItemRow({ item, finalReply, completedAt, turnStatus }: {
       </div>;
       const { kind, resetAt } = p.limited;
       const resume = actions?.continuation(item.itemId);
-      return <div className="agent-limit-card" role="status"><TriangleAlert size={16}/><div><b>{LIMIT_LABEL[kind] ?? '受限'}</b>
+      return <div data-history-row={item.itemId} className="agent-limit-card" role="status"><TriangleAlert size={16}/><div><b>{LIMIT_LABEL[kind] ?? '受限'}</b>
         {retry && <small>{RETRY_LABEL.failed}{count}</small>}
         <small>{kind === 'output' ? '部分回答已保留，可手动继续。' : `本轮已暂停，部分结果已保留。${resetAt ? `可在 ${resetAt} 后` : '稍后'}手动继续（不会自动换账号或到点重跑）。`}</small>{more}</div>
         {resume && <button type="button" className="agent-inline-action" disabled={actions?.busy} onClick={resume}>继续</button>}
@@ -498,21 +498,21 @@ function ItemRow({ item, finalReply, completedAt, turnStatus }: {
     }
     case 'compaction': {
       const status = activityStatus(p.status ?? 'completed', turnStatus);
-      return <div className="agent-divider agent-compaction-activity" role="status" data-status={status} title={p.message}>
+      return <div data-history-row={item.itemId} className="agent-divider agent-compaction-activity" role="status" data-status={status} title={p.message}>
         <span>{status === 'running' && <Loader2 size={13} className="spin" aria-hidden />}{COMPACTION_LABEL[status]}</span>
       </div>;
     }
-    case 'provider_switch': return <div className="agent-divider">此处切换到 {p.toName ?? p.to}{more}</div>;
-    case 'handoff': return <details className="agent-notice"><summary>{p.kind === 'full' ? '已准备全量交接' : '已准备增量交接'}{(p.omittedCount ?? p.omissions?.length) ? ` · ${p.omittedCount ?? p.omissions.length} 项未交接` : ''}</summary><pre>{p.text}</pre>{p.omissions?.map((x: any) => <div key={x.itemId}>{x.itemId}：{x.reason}</div>)}{more}</details>;
-    case 'omission_notice': return <div className="agent-limited">{p.detail}{more}</div>;
+    case 'provider_switch': return <div data-history-row={item.itemId} className="agent-divider">此处切换到 {p.toName ?? p.to}{more}</div>;
+    case 'handoff': return <details data-history-row={item.itemId} className="agent-notice"><summary>{p.kind === 'full' ? '已准备全量交接' : '已准备增量交接'}{(p.omittedCount ?? p.omissions?.length) ? ` · ${p.omittedCount ?? p.omissions.length} 项未交接` : ''}</summary><pre>{p.text}</pre>{p.omissions?.map((x: any) => <div key={x.itemId}>{x.itemId}：{x.reason}</div>)}{more}</details>;
+    case 'omission_notice': return <div data-history-row={item.itemId} className="agent-limited">{p.detail}{more}</div>;
     case 'system_notice': {
       if (p.code === 'unknownNativeItem' && p.detail === 'imageView') {
-        return <details className="agent-notice agent-system-notice info"><summary><ImageIcon size={15} aria-hidden/>查看图片 · 旧版记录</summary>
+        return <details data-history-row={item.itemId} className="agent-notice agent-system-notice info"><summary><ImageIcon size={15} aria-hidden/>查看图片 · 旧版记录</summary>
           <pre>旧版仅记录了条目类型，未保存图片路径和次数；这不是原生执行错误。</pre>{more}</details>;
       }
       const severity = p.severity === 'error' ? 'error' : p.severity === 'warning' || ['warning','configWarning','guardianWarning','deprecationNotice'].includes(p.code) ? 'warning' : 'info';
       const Icon = severity === 'error' ? CircleAlert : severity === 'warning' ? TriangleAlert : Info;
-      return <details className={`agent-notice agent-system-notice ${severity}`}><summary><Icon size={15}/>{p.title ?? NOTICE_LABEL[String(p.code)] ?? '提示'}</summary><pre>{String(p.detail ?? '')}</pre>{more}</details>;
+      return <details data-history-row={item.itemId} className={`agent-notice agent-system-notice ${severity}`}><summary><Icon size={15}/>{p.title ?? NOTICE_LABEL[String(p.code)] ?? '提示'}</summary><pre>{String(p.detail ?? '')}</pre>{more}</details>;
     }
     default: return null;
   }
@@ -666,7 +666,7 @@ function WorkItem({ it, now, inGroup = false }: { it: TimelineItem; now: number;
     const preview = result.slice(0, 600).split(/\r?\n/).map(line => line.trim())
       .find(line => line && !/^(?:#{1,6}\s|```|---+$)/.test(line))
       ?.replace(/^(?:[-+*>]|\d+\.)\s+/, '').replace(/[`*]/g, '').slice(0, 180);
-    return <details className="agent-work-row agent-subagent-card" data-status={status} onToggle={trackOpen}>
+    return <details data-history-row={it.itemId} className="agent-work-row agent-subagent-card" data-status={status} onToggle={trackOpen}>
       <summary>
         <Network size={15} aria-hidden />
         <div className="agent-subagent-caption">
@@ -684,7 +684,7 @@ function WorkItem({ it, now, inGroup = false }: { it: TimelineItem; now: number;
     </details>;
   }
   const label = workLabel(entry, isCommand && !inGroup);
-  return <details className={`agent-work-row ${it.terminal === 'unconfirmed' ? 'unconfirmed' : p.status ?? ''}${isCommand ? ' agent-work-command-row' : ''}`}
+  return <details data-history-row={it.itemId} className={`agent-work-row ${it.terminal === 'unconfirmed' ? 'unconfirmed' : p.status ?? ''}${isCommand ? ' agent-work-command-row' : ''}`}
     onToggle={isCommand ? trackOpen : undefined}>
     <summary><Icon size={14} aria-hidden/><span title={isImageView ? label : undefined}>{label}</span>{(isCommand || isImageView) && <ChevronRight size={13} aria-hidden/>}</summary>
     {isCommand ? open && <>
@@ -713,7 +713,7 @@ function WorkContents({ items, now }: { items: TimelineItem[]; now: number }) {
       : <WorkItem key={segment.item.itemId} it={segment.item} now={now}/>;
     const [first] = segment.items;
     if (segment.items.length === 1) return <WorkItem key={first.itemId} it={first} now={now}/>;
-    return <details className="agent-work-row agent-work-group" key={first.itemId}>
+    return <details data-history-row={first.itemId} className="agent-work-row agent-work-group" key={first.itemId}>
       <summary><Wrench size={14} aria-hidden/><span>{summarizeTools(segment.items)}</span><ChevronRight size={13} aria-hidden/></summary>
       {segment.items.map(item => <WorkItem key={item.itemId} it={item} now={now} inGroup/>)}
     </details>;
@@ -1136,12 +1136,28 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
   const scroller = useRef<HTMLDivElement>(null);
   const timelineRef = useRef<HTMLDivElement>(null);
   const followTail = useRef(true);
+  const lastHistoryScrollTop = useRef(0);
+  const autoHistory = useRef(false);
+  const historyBrowsing = useRef(false);
+  const historyAnchor = useRef<{ key?: string; top: number; scrollTop: number; scrollHeight: number } | null>(null);
+  const historyThreshold = 280;
+  useLayoutEffect(() => {
+    const el = scroller.current, anchor = historyAnchor.current;
+    if (!el || !anchor) return;
+    historyAnchor.current = null;
+    if (followTail.current) return;
+    const node = anchor.key && [...el.querySelectorAll<HTMLElement>('[data-history-row]')].find(row => row.dataset.historyRow === anchor.key);
+    // Read the actual row offset: Chromium may already have compensated for the prepend.
+    if (node) el.scrollTop += node.getBoundingClientRect().top - el.getBoundingClientRect().top - anchor.top;
+    else el.scrollTop = anchor.scrollTop + el.scrollHeight - anchor.scrollHeight;
+    lastHistoryScrollTop.current = el.scrollTop;
+  });
   const hasSnapshot = snap !== null;
   useEffect(() => {
     const el = scroller.current, timeline = timelineRef.current;
     if (!el || !timeline || typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(() => {
-      if (followTail.current) el.scrollTop = el.scrollHeight;
+      if (followTail.current) { el.scrollTop = el.scrollHeight; lastHistoryScrollTop.current = el.scrollTop; }
     });
     observer.observe(timeline);
     return () => observer.disconnect();
@@ -1152,7 +1168,7 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
   const reloadWork = useRef<Promise<void> | null>(null);
   const reloadAgain = useRef(false);
   const recoveringTimeline = useRef(false);
-  const [history, setHistory] = useState({ items: [] as TimelineItem[], turns: [] as TurnInfo[], hasOlder: null as boolean | null, cursor: null as string | null, clipped: false });
+  const [history, setHistory] = useState({ items: [] as TimelineItem[], turns: [] as TurnInfo[], hasOlder: null as boolean | null, cursor: null as string | null });
   const { items: older, turns: olderTurns } = history;
   // Completed timeline durations are fixed. Avoid rebuilding the entire visible history every second
   // while idle; keep the clock for progressing turns, waiting/stop time and live command details.
@@ -1177,8 +1193,11 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
   const olderRequest = useRef<symbol | null>(null);
   const resetHistory = useCallback(() => {
     olderRequest.current = null;
+    historyAnchor.current = null;
+    autoHistory.current = false;
+    historyBrowsing.current = false;
     setLoadingOlder(false);
-    setHistory({ items: [], turns: [], hasOlder: null, cursor: null, clipped: false });
+    setHistory({ items: [], turns: [], hasOlder: null, cursor: null });
   }, []);
   useEffect(() => () => { olderRequest.current = null; }, [taskId]);
   const [draftConflict, setDraftConflict] = useState<number | null>(null);
@@ -1229,7 +1248,7 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
     setHistory(prev => {
       if (!prev.items.length) return prev;
       const kept = retainOlderTimeline(prev, { items: s.items as TimelineItem[], turns: s.turns as TurnInfo[] });
-      return { ...prev, ...kept, clipped: prev.clipped || kept.clipped };
+      return { ...prev, ...kept };
     });
     setSnap(s);
     void adoptDraft(s);
@@ -1256,10 +1275,13 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
           const reset = snapshot.seq < from && recovering && before === from;
           if (snapshot.seq < from && !reset) continue;
           let contiguous = !reset;
+          const previousSnapshot = snapshotRef.current;
+          const nextIds = historyBrowsing.current ? new Set(snapshot.items.map(item => item.itemId)) : null;
+          const retainedLive = nextIds ? (previousSnapshot?.items ?? []).filter(item => !nextIds.has(item.itemId)) as TimelineItem[] : [];
           let updates: TimelineItem[] = [], requested: string[] = [];
           if (snapshotAssigned.current && snapshot.seq > from) {
             try {
-              const cached = new Set(olderItems.current.map(item => item.itemId));
+              const cached = new Set([...olderItems.current, ...retainedLive].map(item => item.itemId));
               const changes = await changedHistoryIds(taskId, from, snapshot.seq, cached, currentScope);
               contiguous = changes !== null;
               if (changes) {
@@ -1278,13 +1300,23 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
           }
           if (!contiguous) {
             resetHistory();
-          } else if (requested.length) {
+          } else if (requested.length || retainedLive.length) {
             const ids = new Set(requested), byId = new Map(updates.map(item => [item.itemId, item]));
-            setHistory(prev => ({ ...prev, items: prev.items.flatMap(item => {
-              if (!ids.has(item.itemId)) return [item];
-              const latest = byId.get(item.itemId);
-              return latest ? [latest.revision >= item.revision ? latest : item] : [];
-            }) }));
+            setHistory(prev => {
+              const merged = new Map(prev.items.map(item => [item.itemId, item]));
+              // When the latest bounded snapshot rolls forward during reading, keep the rows it
+              // previously contained. Reconcile changed/deleted rows using the same event range.
+              for (const item of retainedLive) {
+                const previous = merged.get(item.itemId);
+                if (!previous || previous.revision <= item.revision) merged.set(item.itemId, item);
+              }
+              return { ...prev, turns: [...prev.turns, ...(previousSnapshot?.turns as TurnInfo[] ?? [])],
+                items: [...merged.values()].flatMap(item => {
+                  if (!ids.has(item.itemId)) return [item];
+                  const latest = byId.get(item.itemId);
+                  return latest ? [latest.revision >= item.revision ? latest : item] : [];
+                }).sort((a,b) => a.ordinal-b.ordinal) };
+            });
           }
           applySnapshot(snapshot);
         } catch (e) {
@@ -1337,12 +1369,13 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
     };
   }, [taskId, reload, applySnapshot]);
 
-  const loadOlder = async () => {
-    if(!snap)return;
+  const loadOlder = async (fromScroll = false) => {
+    if (!snap || !(history.hasOlder ?? snap.hasOlder) || loadingOlder || olderRequest.current) return;
     const first=older[0]??(snap.items as TimelineItem[])[0];
     const cursor = history.cursor ?? (older.length ? null : snap.historyCursor) ?? first?.ordinal;
-    if (cursor === undefined || olderRequest.current) return;
+    if (cursor === undefined) { autoHistory.current = false; return; }
     const request = Symbol();
+    historyBrowsing.current = true;
     olderRequest.current = request;
     setLoadingOlder(true);
     try {
@@ -1357,13 +1390,27 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
         if (olderRequest.current !== request) return;
       }
       const latest = snapshotRef.current ?? snap;
+      const el = scroller.current;
+      if (fromScroll && el && !followTail.current) {
+        const viewport = el.getBoundingClientRect();
+        const row = [...el.querySelectorAll<HTMLElement>('[data-history-row]')].find(node => {
+          const rect = node.getBoundingClientRect();
+          return rect.bottom > viewport.top && rect.top < viewport.bottom;
+        });
+        historyAnchor.current = { key: row?.dataset.historyRow, top: row ? row.getBoundingClientRect().top - viewport.top : 0, scrollTop: el.scrollTop, scrollHeight: el.scrollHeight };
+      }
+      const nextCursor = page.historyCursor ?? incoming[0]?.ordinal;
+      if (!page.hasOlder || nextCursor === undefined || nextCursor === cursor) autoHistory.current = false;
       setHistory(prev => {
         const olderPage = { items: [...incoming, ...prev.items], turns: [...page.turns as TurnInfo[], ...prev.turns] };
         const kept = retainOlderTimeline(olderPage, { items: latest.items as TimelineItem[], turns: latest.turns as TurnInfo[] });
-        return { ...kept, hasOlder: page.hasOlder, cursor: page.historyCursor, clipped: prev.clipped || kept.clipped };
+        return { ...kept, hasOlder: page.hasOlder, cursor: page.historyCursor };
       });
     } catch (e) {
-      if (olderRequest.current === request) toast.error(rpcErrorMessage(e));
+      if (olderRequest.current === request) {
+        autoHistory.current = false;
+        toast.error(rpcErrorMessage(e));
+      }
     } finally {
       if (olderRequest.current === request) {
         olderRequest.current = null;
@@ -1371,6 +1418,20 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
       }
     }
   };
+  const requestHistoryAtTop = (el: HTMLDivElement) => {
+    if (el.scrollTop > historyThreshold || !(history.hasOlder ?? snap?.hasOlder)) return;
+    followTail.current = false;
+    autoHistory.current = true;
+    void loadOlder(true);
+  };
+  // A short/hidden page can leave the view at the top. Continue until enough visible content
+  // arrives or the cursor reaches the beginning, without another click or overlapping request.
+  useEffect(() => {
+    const el = scroller.current;
+    if (!autoHistory.current || loadingOlder || !el || followTail.current) return;
+    if (el.scrollTop <= historyThreshold && (history.hasOlder ?? snap?.hasOlder)) void loadOlder(true);
+    else autoHistory.current = false;
+  }, [history, loadingOlder]);
   const scheduledFocus=navigation.scheduledTaskFocus,skipScroll=useRef(false);
   const scheduledRequest=scheduledFocus?.taskId===taskId?scheduledFocus.requestId:undefined;
   useEffect(()=>{
@@ -1379,7 +1440,7 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
       const request=scheduledFocus.requestId;
       if(request&&snap.requests.some(r=>r.requestId===request)){skipScroll.current=true;return;}
       const target=[...el?.querySelectorAll<HTMLElement>('[data-turn-id]')??[]].find(node=>node.dataset.turnId===scheduledFocus.turnId);
-      if(target){followTail.current=false;target.scrollIntoView({block:'start'});skipScroll.current=true;navigation.clearScheduledTaskFocus(taskId,scheduledFocus.turnId);}
+      if(target){followTail.current=false;target.scrollIntoView({block:'start'});lastHistoryScrollTop.current=el?.scrollTop??0;skipScroll.current=true;navigation.clearScheduledTaskFocus(taskId,scheduledFocus.turnId);}
       else if((history.hasOlder??snap.hasOlder)&&!loadingOlder&&!olderRequest.current)void loadOlder();
       else if(!(history.hasOlder??snap.hasOlder)&&!loadingOlder){
         toast.message('原回合已不可读取；可从定时任务运行记录查看保留证据');
@@ -1388,7 +1449,7 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
       return;
     }
     if(skipScroll.current){skipScroll.current=false;return;}
-    if(el && followTail.current)el.scrollTop=el.scrollHeight;
+    if(el && followTail.current){el.scrollTop=el.scrollHeight;lastHistoryScrollTop.current=el.scrollTop;}
   },[snap?.seq,relations?.childrenTotal,childRequests.length,scheduledFocus,older.length,history.hasOlder,loadingOlder]);
 
   const chipsRef = useRef<Chip[]>([]); chipsRef.current = chips;
@@ -1824,16 +1885,25 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
   return <RelationsScope.Provider value={relations}><ArchivedScope.Provider value={archived}><RunInTerminal.Provider value={archived ? null : code=>{setTerminalOpen(true);void rpc.agentTasks.pasteToTerminal(taskId,code).then(()=>toast.message('已送入终端输入行，按回车执行')).catch(e=>toast.error(rpcErrorMessage(e)));}}><TaskScope.Provider value={taskId}><section className="agent-task-view agent-task-layout" aria-label="统一任务区"><NativeProcessScope.Provider value={openNativeProcess}><div className="agent-task-main">
     {titlebarTarget === undefined ? taskHeader : titlebarTarget && createPortal(taskHeader, titlebarTarget)}
     <AgentRelations taskId={taskId} value={relations} readOnly={archived} reload={() => { loadRelations(); void reload(); }} />
-    <div className="agent-scroll" ref={scroller} onScroll={event => {
+    <div className="agent-scroll" ref={scroller} onWheel={event => {
       const el = event.currentTarget;
+      // A wheel pressed against the very top may not generate a scroll event.
+      // Zoom gestures or an inner scrollable preview must not browse conversation history.
+      if (event.deltaY >= 0 || event.ctrlKey || event.metaKey || el.scrollTop > 1) return;
+      for (let node = event.target instanceof Element ? event.target : null; node && node !== el; node = node.parentElement) {
+        const style = getComputedStyle(node);
+        if (/(auto|scroll)/.test(style.overflowY) && (node.scrollTop > 0 || style.overscrollBehaviorY === 'contain' || style.overscrollBehaviorY === 'none')) return;
+      }
+      requestHistoryAtTop(el);
+    }} onScroll={event => {
+      const el = event.currentTarget;
+      const movingUp = el.scrollTop < lastHistoryScrollTop.current;
+      const movingDown = el.scrollTop > lastHistoryScrollTop.current;
+      lastHistoryScrollTop.current = el.scrollTop;
       followTail.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+      if (movingDown) autoHistory.current = false;
+      if (movingUp) requestHistoryAtTop(el);
     }}><div className="agent-timeline" ref={timelineRef}><TimelineActionScope.Provider value={timelineActions}>
-      {hasOlder && <button type="button" className="agent-older" disabled={loadingOlder} onClick={() => void loadOlder()}>加载更早的记录</button>}
-      {history.clipped && <div className="agent-divider" role="status">部分历史记录已收起<button type="button" className="agent-older" onClick={() => {
-        resetHistory();
-        followTail.current = true;
-        requestAnimationFrame(() => { const el = scroller.current; if (el) el.scrollTop = el.scrollHeight; });
-      }}>回到最新记录</button></div>}
       {groups.map(group => {
         const active = group.turnId !== null && group.turnId === activeTurnId;
         const childSummary = inlineChildren.get(group.key);
@@ -1977,7 +2047,7 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
           {!diagnostics.length && <p>当前记录没有运行诊断。</p>}
           {diagnostics.map(item=><ItemRow key={item.itemId} item={item}/>)}
         </TimelineActionScope.Provider>
-        {hasOlder && <button type="button" className="m10-button" disabled={loadingOlder} onClick={()=>void loadOlder()}>加载更早的记录</button>}
+        {hasOlder && <button type="button" className="m10-button" disabled={loadingOlder} onClick={()=>void loadOlder()}>加载更早的诊断记录</button>}
       </div>
     </AgentDialog>}
     {!archived && draftConflict !== null && confirmOtherDraft && <AgentDialog title="用另一份草稿？" onClose={() => { if (!resolvingDraft) setConfirmOtherDraft(false); }} footer={<>

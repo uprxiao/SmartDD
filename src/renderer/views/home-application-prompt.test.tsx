@@ -41,6 +41,29 @@ it('combines selected executor Skills and WillYou-managed Skills before the firs
   expect(agent.create).not.toHaveBeenCalled();
 });
 
+it('BUGFIX-B10 home image preview persists across preparation and typing',async()=>{
+  const create=vi.fn(()=> 'blob:http://localhost/home-image-'+create.mock.calls.length),revoke=vi.fn();
+  vi.stubGlobal('URL',class extends URL{static createObjectURL=create;static revokeObjectURL=revoke;});
+  const file=new File(['image'],'image.png',{type:'image/png'});
+  vi.stubGlobal('electronAPI',{pathForFile:()=>'/private/fixture/image.png'});
+  let finish!:(v:any)=>void;
+  agent.prepareAttachment.mockImplementationOnce(()=>new Promise(r=>{finish=r;}));
+  const {container}=render(<HomeView/>);
+  const input=screen.getByTestId('home-input');
+  fireEvent.paste(input,{clipboardData:{files:[file]}});
+  const image=await screen.findByRole('img',{name:file.name});
+  const source=image.getAttribute('src');
+  fireEvent.change(input,{target:{value:'写'}}); fireEvent.change(input,{target:{value:'写一段'}});
+  await act(async()=>finish({id:'prepared',kind:'path',name:file.name,relativePath:file.name,image:true,mime:file.type}));
+  await waitFor(()=>expect(container.querySelector('.agent-image-chip')?.getAttribute('title')).toContain('项目文件'));
+  expect(screen.getByRole('img',{name:file.name})).toBe(image);
+  expect(image.getAttribute('src')).toBe(source);
+  expect(create).toHaveBeenCalledTimes(1);
+  expect(revoke).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button',{name:'移除 '+file.name}));
+  expect(revoke).toHaveBeenCalledWith(source);
+});
+
 it('opens the attachment picker from + and passes the chosen file to the first message', async () => {
   const file = new File(['fixture'], 'notes.txt', { type: 'text/plain' });
   const attachment = { id: 'attachment', kind: 'path', name: file.name, relativePath: file.name, image: false };
@@ -239,3 +262,81 @@ describe('M14-A43 home first send',()=>{
   });
 });
 
+
+describe('B08 keeps the right panel state during the first home send', () => {
+  function fromHome(savedOpen: boolean, homeOpen: boolean) {
+    act(() => {
+      navigation.openAgentTask('previous-panel-task');
+      if (navigation.filePanelOpen !== savedOpen) navigation.toggleFilePanel();
+      navigation.newTask('p1');
+      if (homeOpen) navigation.toggleFilePanel();
+    });
+    expect(navigation.filePanelOpen).toBe(homeOpen);
+  }
+  async function firstMessage(text: string) {
+    render(<HomeView/>);
+    const input = await screen.findByTestId('home-input');
+    fireEvent.change(input, {target:{value:text}});
+    await waitFor(() => expect(screen.getByTestId('home-launch')).toHaveProperty('disabled', false));
+    return input;
+  }
+  it('keeps a collapsed draft collapsed on Enter despite an open previous task and preserves the previous preference', async () => {
+    fromHome(true, false);
+    const persisted = localStorage.getItem('willyou-file-panel-open');
+    agent.create.mockResolvedValue({taskId:'b08-collapsed-new'});
+    agent.submit.mockResolvedValue({turnId:'b08-first'});
+    const input = await firstMessage('B08 new task from collapsed composer');
+    fireEvent.keyDown(input,{key:'Enter'});
+    await waitFor(() => expect(navigation.currentAgentTaskId).toBe('b08-collapsed-new'));
+    expect(navigation.currentViewId).toBe('agentTask');
+    expect(navigation.filePanelOpen).toBe(false);
+    expect(localStorage.getItem('willyou-file-panel-open')).toBe(persisted);
+    // Selecting an existing task is not equivalent to the first-send transition.
+    act(() => navigation.openAgentTask('previous-panel-task'));
+    expect(navigation.filePanelOpen).toBe(true);
+  });
+  it('keeps a manually opened home panel open on send and lets the user close it', async () => {
+    fromHome(false, true);
+    agent.create.mockResolvedValue({taskId:'b08-open-new'});
+    agent.submit.mockResolvedValue({turnId:'b08-first'});
+    await firstMessage('B08 new task with manually opened files');
+    fireEvent.click(screen.getByTestId('home-launch'));
+    await waitFor(() => expect(navigation.currentAgentTaskId).toBe('b08-open-new'));
+    expect(navigation.filePanelOpen).toBe(true);
+    act(() => navigation.toggleFilePanel());
+    expect(navigation.filePanelOpen).toBe(false);
+    expect(localStorage.getItem('willyou-file-panel-open')).toBe('false');
+  });
+  it('uses the latest home visibility when acknowledgement arrives and allows explicit open/close', async () => {
+    fromHome(true, true);
+    agent.create.mockResolvedValue({taskId:'b08-delayed-new'});
+    let acknowledge!: (value: {turnId:string})=>void;
+    agent.submit.mockImplementationOnce(()=>new Promise(resolve=>{acknowledge=resolve;}));
+    const input = await firstMessage('B08 delayed submit');
+    fireEvent.keyDown(input,{key:'Enter'});
+    await waitFor(() => expect(agent.submit).toHaveBeenCalledTimes(1));
+    act(() => navigation.toggleFilePanel());
+    expect(navigation.filePanelOpen).toBe(false);
+    await act(async()=>acknowledge({turnId:'b08-first'}));
+    await waitFor(() => expect(navigation.currentAgentTaskId).toBe('b08-delayed-new'));
+    expect(navigation.filePanelOpen).toBe(false);
+    act(() => navigation.toggleFilePanel());
+    expect(navigation.filePanelOpen).toBe(true);
+    act(() => navigation.toggleFilePanel());
+    expect(navigation.filePanelOpen).toBe(false);
+  });
+  it('keeps a collapsed home panel collapsed when starting a goal', async () => {
+    fromHome(true, false);
+    agent.create.mockResolvedValue({taskId:'b08-goal-new'});
+    agent.goal.mockResolvedValue({ok:true});
+    render(<HomeView/>);
+    fireEvent.click(await screen.findByTestId('composer-add'));
+    fireEvent.click(await screen.findByRole('menuitem',{name:/目标/}));
+    fireEvent.change(screen.getByPlaceholderText('描述目标和可验证的完成条件'),{target:{value:'B08 goal panel remains collapsed'}});
+    fireEvent.click(screen.getByTestId('home-launch'));
+    await waitFor(()=>expect(navigation.currentAgentTaskId).toBe('b08-goal-new'));
+    expect(agent.goal).toHaveBeenCalledTimes(1);
+    expect(agent.submit).not.toHaveBeenCalled();
+    expect(navigation.filePanelOpen).toBe(false);
+  });
+});

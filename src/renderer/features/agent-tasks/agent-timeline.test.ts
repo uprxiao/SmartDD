@@ -82,29 +82,24 @@ it('A59 keeps incomplete captures out of chat and anchors real changes after the
   ]);
 });
 
-describe('A45 历史显示预算', () => {
-  it('保留当前快照和刚请求的较早记录，不重复计入快照条目', () => {
+describe('B09 按需加载的历史连续性', () => {
+  it('超过原 2000 条限制时仍保留全部已加载记录，与当前快照去重', () => {
     const items = Array.from({ length: 2110 }, (_, i) => item({ type: 'assistant_message', ordinal: i + 1 }));
     const current = { items: items.slice(-110), turns: [turn('completed')] };
     const result = retainOlderTimeline({ items, turns: [turn('started')] }, current);
-    expect(result.clipped).toBe(true);
-    expect(result.items.map(row => row.ordinal)).toEqual(items.slice(0, 1890).map(row => row.ordinal));
+    expect(result.items.map(row => row.ordinal)).toEqual(items.slice(0, -110).map(row => row.ordinal));
     expect(result.turns).toEqual([]);
   });
 
-  it('按 UTF-8 序列化字节累计条目和回合信息，达到大小上限时继续保持最早载入的页', () => {
+  it('超过原 8 MiB 限制后依然保留完整的已加载预览及所属回合，不形成中间缺口', () => {
     const payload = { text: '甲😀'.repeat(1600) };
     const items = Array.from({ length: 1000 }, (_, i) => item({ type: 'assistant_message', ordinal: i + 1, payload, turnId: `t${i}` }));
     const turns = items.map(row => ({ ...turn('completed'), turn_id: row.turnId! }));
     const current = { items: items.slice(-10), turns: turns.slice(-10) };
     const result = retainOlderTimeline({ items, turns }, current);
-    expect(result.clipped).toBe(true);
-    expect(result.items[0]?.ordinal).toBe(1);
-    expect(result.turns).toHaveLength(result.items.length);
-    const size = (extraItems: TimelineItem[] = [], extraTurns: typeof turns = []) => new TextEncoder().encode(JSON.stringify({ items: [...result.items, ...extraItems, ...current.items], turns: [...result.turns, ...extraTurns, ...current.turns] })).byteLength;
-    expect(size()).toBeLessThanOrEqual(8 * 1024 * 1024);
-    const next = result.items.length;
-    expect(size([items[next]], [turns[next]])).toBeGreaterThan(8 * 1024 * 1024);
+    expect(result.items.map(row => row.ordinal)).toEqual(items.slice(0, -10).map(row => row.ordinal));
+    expect(result.turns).toEqual(turns.slice(0, -10));
+    expect(new TextEncoder().encode(JSON.stringify(result)).byteLength).toBeGreaterThan(8 * 1024 * 1024);
   });
 });
 

@@ -1,4 +1,4 @@
-import { Archive, ArchiveRestore, ChevronDown, ChevronRight, Edit3, Ellipsis, Folder, FolderOpen, MessageCircle, Pin, PinOff, Plus, Settings, SquarePen, Download, Trash2, Upload } from 'lucide-react';
+import { Archive, ArchiveRestore, ChevronDown, ChevronRight, Edit3, Ellipsis, Folder, FolderOpen, LoaderCircle, MessageCircle, Pin, PinOff, Plus, Settings, SquarePen, Download, Trash2, Upload } from 'lucide-react';
 import { observer } from 'mobx-react-lite';
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -20,9 +20,27 @@ import { Dialog, DialogContent, DialogContentArea, DialogDescription, DialogFoot
 import { Button } from '@renderer/lib/ui/button';
 import { Input } from '@renderer/lib/ui/input';
 
+type SidebarActivity = 'running' | 'unread';
+function taskActivity(task: AgentTaskSummary): SidebarActivity | null {
+  if (task.stopping || task.status === 'working') return 'running';
+  return agentTasksStore.isUnread(task) ? 'unread' : null;
+}
+function aggregateActivity(tasks: AgentTaskSummary[]): SidebarActivity | null {
+  return tasks.some(task => taskActivity(task) === 'running') ? 'running'
+    : tasks.some(task => taskActivity(task) === 'unread') ? 'unread' : null;
+}
+function ActivityIndicator({ activity, label, project = false }: { activity: SidebarActivity; label: string; project?: boolean }) {
+  return <span role="img" aria-label={label} title={label} data-testid={project ? 'sidebar-project-activity' : 'sidebar-task-activity'}
+    data-activity={activity} className={cn('sidebar-activity', project && 'sidebar-project-activity', activity === 'running' && 'sidebar-activity-running')}>
+    {activity === 'running' ? <LoaderCircle size={14} aria-hidden="true" /> : <span className="sidebar-activity-dot" aria-hidden="true" />}
+  </span>;
+}
+
 const ProjectNode = observer(function ProjectNode({ project }: { project: ProjectSummary }) {
   const { t } = useTranslation();
   const open = !navigation.collapsedSidebarProjects.has(project.id);
+  const tasks = agentTasksStore.of(project.id);
+  const activity = open ? null : aggregateActivity(tasks);
   const tasksId = useId();
   const toggleLabel = t(open ? 'tasks.collapseProject' : 'tasks.expandProject', { name: project.name });
   const [menu, setMenu] = useState(false);
@@ -51,9 +69,10 @@ const ProjectNode = observer(function ProjectNode({ project }: { project: Projec
         </span>
         <span className="reference-project-name" title={project.name}>{project.name}</span>
       </button>
+      {activity && <ActivityIndicator project activity={activity} label={activity==='running'?'项目有任务正在执行':'项目有已完成未查看的任务'} />}
       <div className="row-actions"><Popover open={menu} onOpenChange={setMenu}><PopoverTrigger ref={menuTrigger} className="row-action" data-testid="sidebar-project-more" aria-label={`${t('m6.projectMenu')}: ${project.name}`}><Ellipsis size={16} /></PopoverTrigger><PopoverContent side="right" align="start" sideOffset={8} className="m6-project-popup project-detail-popup" data-testid="project-detail-popup">
         <button className="popup-project-title" onClick={edit}><Folder size={16} /><span>{project.name}</span></button>
-        <div className="popup-meta"><MessageCircle size={15} /><span>{t('m6.taskCount', { count: agentTasksStore.of(project.id).length })}</span></div>
+        <div className="popup-meta"><MessageCircle size={15} /><span>{t('m6.taskCount', { count: tasks.length })}</span></div>
         <div className="popup-divider" /><div className="popup-meta popup-project-path" title={dir?.path}><Folder size={15} /><span>{dir?.path ?? t('home.noDir')}</span></div><div className="popup-divider" />
         <button data-testid="sidebar-project-edit" onClick={edit}><Settings size={16} />{t('m6.projectResources')}</button>
         <button data-testid="sidebar-project-export" onClick={() => { setMenu(false); projectTransferNavigation.openExport(project.id, menuTrigger.current); }}><Download size={16} />导出项目</button>
@@ -64,26 +83,28 @@ const ProjectNode = observer(function ProjectNode({ project }: { project: Projec
     </div>
     {detail && <ProjectDeleteDialog project={detail} open={deleting} onOpenChange={setDeleting} />}
     <div id={tasksId} className="reference-project-tasks" hidden={!open}>
-      {open && agentTasksStore.of(project.id).map(task => <AgentTaskRow key={task.taskId} task={task} />)}
+      {open && tasks.map(task => <AgentTaskRow key={task.taskId} task={task} />)}
     </div>
   </div>;
 });
 
-function Toggle({ open, onClick, label, testId }: { open: boolean; onClick: () => void; label: string; testId: string }) {
+function Toggle({ open, onClick, label, testId, activity }: { open: boolean; onClick: () => void; label: string; testId: string; activity?: SidebarActivity | null }) {
   return (
     <button
       type="button"
       data-testid={testId}
+      aria-expanded={open}
       onClick={onClick}
       className="flex h-7 w-full items-center gap-1 px-2 text-xs text-foreground-passive hover:text-foreground"
     >
       <ChevronRight className={cn('size-3 transition-transform', open && 'rotate-90')} />
       {label}
+      {!open && activity && <span className="ml-auto"><ActivityIndicator activity={activity} label={activity==='running'?'有任务正在执行':'有已完成未查看的任务'} /></span>}
     </button>
   );
 }
 
-const AGENT_STATUS: Record<string, string> = { working: '工作中', waiting: '等待批准', stopped: '已停止', failed: '失败', limited: '受限', needs_attention: '需要你处理', completed: '' };
+const AGENT_STATUS: Record<string, string> = { waiting: '等待批准', stopped: '已停止', failed: '失败', limited: '受限', needs_attention: '需要你处理', completed: '' };
 /** M14 新任务行：只列新任务（旧任务不迁移，需求 R10）。 */
 const AgentTaskRow = observer(function AgentTaskRow({ task }: { task: AgentTaskSummary }) {
   const [dialog, setDialog] = useState<'rename' | 'delete' | null>(null);
@@ -91,6 +112,7 @@ const AgentTaskRow = observer(function AgentTaskRow({ task }: { task: AgentTaskS
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const active = navigation.currentViewId === 'agentTask' && navigation.currentAgentTaskId === task.taskId;
+  const activity = taskActivity(task);
   const pinLabel = task.pinnedAt ? '取消置顶' : '置顶';
   const PinIcon = task.pinnedAt ? PinOff : Pin;
   const run = async (action: () => Promise<unknown>) => {
@@ -105,11 +127,12 @@ const AgentTaskRow = observer(function AgentTaskRow({ task }: { task: AgentTaskS
   return <>
     <ContextMenu onOpenChange={setMenu}>
       <ContextMenuTrigger className="reference-task-row agent-sidebar-row" data-menu-open={menu || undefined} data-active={active || undefined} style={task.parentTaskId ? { paddingLeft: 43 } : undefined}>
-        <button type="button" data-testid="sidebar-agent-task" data-task-id={task.taskId} aria-current={active ? 'page' : undefined} className="reference-task-title" title={task.title} onClick={() => navigation.openAgentTask(task.taskId)}>
+        <button type="button" data-testid="sidebar-agent-task" data-task-id={task.taskId} aria-current={active ? 'page' : undefined} className="reference-task-title" title={task.title} onClick={() => { agentTasksStore.markTaskViewed(task.taskId); navigation.openAgentTask(task.taskId); }}>
           <span className="truncate">{task.title}</span>
         </button>
         {task.pinnedAt && <Pin className="agent-sidebar-pinned" aria-label="已置顶" size={13} />}
-        {(task.stopping || AGENT_STATUS[task.status]) && <span className={`task-state-tail agent-tail ${task.status}`}>{task.stopping ? '正在停止…' : task.goalRunning ? '目标进行中' : AGENT_STATUS[task.status]}</span>}
+        {activity && <ActivityIndicator activity={activity} label={activity === 'unread' ? '已完成，未查看' : task.stopping ? '正在停止…' : task.goalRunning ? '目标进行中' : '正在执行'} />}
+        {!activity && AGENT_STATUS[task.status] && <span className={`task-state-tail agent-tail ${task.status}`}>{AGENT_STATUS[task.status]}</span>}
         <div className="agent-sidebar-actions">
           {task.projectId&&<button type="button" className="row-action" title={pinLabel} aria-label={pinLabel} disabled={busy} onClick={pin}><PinIcon size={14} /></button>}
           <button type="button" className="row-action" title="归档" aria-label="归档" disabled={busy} onClick={archive}><Archive size={14} /></button>
@@ -152,8 +175,8 @@ export const SidebarProjects = observer(function SidebarProjects() {
   const { data: all = [] } = useProjectList(true);
   const [creating, setCreating] = useState(0);
   const projectActions = useRef<HTMLButtonElement>(null);
-  const [showArchivedProjects, setShowArchivedProjects] = useState(false);
-  const [showStandalone,setShowStandalone]=useState(true);
+  const showArchivedProjects=navigation.sidebarArchivedOpen;
+  const showStandalone=navigation.sidebarStandaloneOpen;
   const activeProjects = all.filter((p) => p.archivedAt === null);
   const archivedProjects = all.filter((p) => p.archivedAt !== null);
   const standalone=agentTasksStore.of(null);
@@ -170,7 +193,7 @@ export const SidebarProjects = observer(function SidebarProjects() {
           <ProjectNode key={p.id} project={p} />
         ))}
         {standalone.length>0&&<div className="reference-project-group" data-testid="sidebar-standalone-tasks">
-          <Toggle testId="sidebar-standalone-toggle" open={showStandalone} onClick={()=>setShowStandalone(v=>!v)} label={t('tasks.noProjectGroup')}/>
+          <Toggle testId="sidebar-standalone-toggle" open={showStandalone} onClick={()=>navigation.toggleSidebarStandalone()} label={t('tasks.noProjectGroup')} activity={showStandalone?null:aggregateActivity(standalone)}/>
           {showStandalone&&<div className="reference-project-tasks">{standalone.map(task=><AgentTaskRow key={task.taskId} task={task}/>)}</div>}
         </div>}
         {archivedProjects.length > 0 && (
@@ -178,7 +201,7 @@ export const SidebarProjects = observer(function SidebarProjects() {
             <Toggle
               testId="sidebar-archived-toggle"
               open={showArchivedProjects}
-              onClick={() => setShowArchivedProjects((v) => !v)}
+              onClick={() => navigation.toggleSidebarArchived()}
               label={t('projects.archived', { count: archivedProjects.length })}
             />
             {showArchivedProjects && archivedProjects.map((p) => <ProjectNode key={p.id} project={p} />)}

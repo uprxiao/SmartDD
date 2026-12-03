@@ -1374,12 +1374,12 @@ export class AgentTaskService {
     });
   }
 
-  status(taskId: string): TaskStatus {
+  status(taskId: string, summary?: ReturnType<AgentStore['turnStatusSummary']>): TaskStatus {
     if(this.scheduleRecoveryHolds.has(taskId))return 'working';
     const pending = this.d.store.pendingRequests(taskId).some(r => r.status === 'pending');
     if (pending) return 'waiting';
     const native = this.d.runs.runForTask(taskId); if (native && this.d.runs.nativeBusy(native.runId)) return 'working';
-    const turns = this.d.store.turnStatusSummary(taskId);
+    const turns = summary ?? this.d.store.turnStatusSummary(taskId);
     if (this.coordination?.hasUnfinishedChildren(taskId) && !this.paused.has(taskId)) return 'working';
     if (this.stoppedByUser.has(taskId) && !turns.has_running) return 'stopped';
     if (turns.has_active) return this.paused.has(taskId) && !turns.has_running ? 'stopped' : 'working';
@@ -1391,10 +1391,11 @@ export class AgentTaskService {
 
   list() {
     return this.d.store.listTasks().map(t => {
-      const status = this.status(t.id);
+      const summary = this.d.store.turnStatusSummary(t.id);
+      const status = this.status(t.id, summary);
       return { taskId: t.id, parentTaskId: t.parent_task_id, projectId: t.project_id, dirId: t.dir_id, cwd: t.cwd, title: t.title,
         selection: JSON.parse(t.selection_json) as AgentSelection, createdAt: t.created_at, updatedAt: t.updated_at,
-        pinnedAt: t.pinned_at, scheduleOwned:!!t.schedule_owned, status, goalRunning: status === 'working' && this.d.store.goal(t.id)?.status === 'active',
+        pinnedAt: t.pinned_at, scheduleOwned:!!t.schedule_owned, status, completionTurnId: status === 'completed' ? summary.turn_id : null, goalRunning: status === 'working' && this.d.store.goal(t.id)?.status === 'active',
         stopping: !!this.d.runs.stopProgress(t.id) };
     });
   }

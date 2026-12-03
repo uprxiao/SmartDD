@@ -1006,7 +1006,100 @@ function holdInit() {
   return { setInitial: (later: any) => mocks.snapshot.mockImplementationOnce(() => new Promise(r => { initial = r; })).mockResolvedValue(later), fire: (seq: number) => event({ taskId: 'task', seq, type: 'item.created' }), resolve: (s: any) => initial(s) };
 }
 
-it('A44 keeps one history request in flight when the same cursor is clicked twice', async () => {
+function historyScroller() {
+  const el = document.querySelector<HTMLDivElement>('.agent-scroll')!;
+  const initial = el.querySelectorAll('[data-history-row]').length;
+  Object.defineProperties(el, { clientHeight: { configurable: true, value: 500 },
+    scrollHeight: { configurable: true, get: () => 1500 + (el.querySelectorAll('[data-history-row]').length - initial) * 700 } });
+  return el;
+}
+
+function scrollHistory(el = historyScroller(), top = 40) {
+  el.scrollTop = 900;
+  fireEvent.scroll(el);
+  el.scrollTop = top;
+  fireEvent.scroll(el);
+  return el;
+}
+
+it('BUGFIX-B09 loads history only on upward scroll, without a manual button, and continues through each cursor', async () => {
+  const message = (ordinal: number) => ({ ...item('assistant_message', { text: 'History ' + ordinal }), itemId: 'history-' + ordinal, ordinal });
+  mocks.snapshot.mockResolvedValue(snapshot({ items: [message(30)], hasOlder: true, historyCursor: 'page-30' }));
+  mocks.history.mockResolvedValueOnce({ items: [message(20)], turns: [], hasOlder: true, historyCursor: 'page-20' })
+    .mockResolvedValueOnce({ items: [message(10)], turns: [], hasOlder: false });
+  render(<AgentTaskView taskId="task" />);
+  await screen.findByText('History 30');
+  expect(screen.queryByRole('button', { name: '加载更早的记录' })).toBeNull();
+  expect(mocks.history).not.toHaveBeenCalled();
+  const el = scrollHistory();
+  await screen.findByText('History 20');
+  expect(el.scrollTop).toBe(740);
+  expect(mocks.history).toHaveBeenCalledTimes(1);
+  scrollHistory(el);
+  await screen.findByText('History 10');
+  expect(mocks.history.mock.calls).toEqual([['task', 'page-30'], ['task', 'page-20']]);
+  expect(screen.getByText('History 30')).toBeTruthy();
+  expect(screen.getByText('History 20')).toBeTruthy();
+  scrollHistory(el);
+  expect(mocks.history).toHaveBeenCalledTimes(2);
+});
+
+it('BUGFIX-B09 upward wheel at the conversation boundary loads history, but zoom and nested scroll do not', async () => {
+  const newest = { ...item('assistant_message', { text: 'Newest visible row' }), itemId: 'newest', ordinal: 20 };
+  const older = { ...item('assistant_message', { text: 'Oldest visible row' }), itemId: 'oldest', ordinal: 10 };
+  mocks.snapshot.mockResolvedValue(snapshot({ items: [newest], hasOlder: true }));
+  mocks.history.mockResolvedValueOnce({ items: [older], turns: [], hasOlder: false });
+  render(<AgentTaskView taskId="task" />);
+  const content = await screen.findByText('Newest visible row');
+  const el = historyScroller();
+  el.scrollTop = 0;
+  fireEvent.wheel(el, { deltaY: -100, ctrlKey: true });
+  content.style.overflowY = 'auto'; content.scrollTop = 50;
+  fireEvent.wheel(content, { deltaY: -100 });
+  expect(mocks.history).not.toHaveBeenCalled();
+  fireEvent.wheel(el, { deltaY: -100 });
+  await screen.findByText('Oldest visible row');
+  expect(mocks.history).toHaveBeenCalledTimes(1);
+});
+
+it('BUGFIX-B09 preserves already read messages when the live snapshot rolls forward', async () => {
+  const message = (ordinal: number) => ({ ...item('assistant_message', { text: 'History ' + ordinal }), itemId: 'history-' + ordinal, ordinal });
+  const publish = publishTaskUpdates(snapshot({ items: [message(30)], hasOlder: true, historyCursor: 'page-30' }));
+  mocks.history.mockResolvedValue({ items: [message(20)], turns: [], hasOlder: false });
+  mocks.events.mockResolvedValue([{ taskId: 'task', seq: 2, type: 'item.created', itemId: 'history-40' }]);
+  render(<AgentTaskView taskId="task" />);
+  await screen.findByText('History 30');
+  scrollHistory();
+  await screen.findByText('History 20');
+  await publish(snapshot({ seq: 2, items: [message(40)], hasOlder: true, historyCursor: 'page-40' }));
+  await screen.findByText('History 40');
+  expect(screen.getByText('History 20')).toBeTruthy();
+  expect(screen.getByText('History 30')).toBeTruthy();
+  mocks.events.mockResolvedValue([{ taskId: 'task', seq: 3, type: 'item.updated', itemId: 'history-40' }]);
+  await publish(snapshot({ seq: 3, items: [{ ...message(40), revision: 2, payload: { text: 'History 40 updated' } }], hasOlder: true }));
+  await screen.findByText('History 40 updated');
+  expect(mocks.historyItems).not.toHaveBeenCalled();
+});
+
+it('BUGFIX-B09 keeps short pages loading until an older visible record arrives, without retrying a failed request', async () => {
+  const newest = { ...item('assistant_message', { text: 'History newest' }), itemId: 'newest', ordinal: 30 };
+  const hidden = { ...item('unrecognised_fixture', {}), itemId: 'hidden', ordinal: 20 };
+  const older = { ...item('assistant_message', { text: 'History oldest' }), itemId: 'oldest', ordinal: 10 };
+  mocks.snapshot.mockResolvedValue(snapshot({ items: [newest], hasOlder: true, historyCursor: 'page-30' }));
+  mocks.history.mockResolvedValueOnce({ items: [hidden], turns: [], hasOlder: true, historyCursor: 'page-20' })
+    .mockRejectedValueOnce(Error('temporary fixture failure'))
+    .mockResolvedValueOnce({ items: [older], turns: [], hasOlder: false });
+  render(<AgentTaskView taskId="task" />);
+  await screen.findByText('History newest');
+  const el = scrollHistory();
+  await waitFor(() => expect(mocks.toast).toHaveBeenCalledTimes(1));
+  expect(mocks.history.mock.calls).toEqual([['task', 'page-30'], ['task', 'page-20']]);
+  el.scrollTop = 0; fireEvent.scroll(el);
+  await screen.findByText('History oldest');
+  expect(mocks.history.mock.calls).toEqual([['task', 'page-30'], ['task', 'page-20'], ['task', 'page-20']]);
+});
+
+it('A44 keeps one history request in flight during repeated upward scrolling', async () => {
   const latest = { ...item('assistant_message', { text: 'Newest row' }), itemId: 'newest', ordinal: 10 };
   const fromHistory = { ...item('assistant_message', { text: 'History row' }), itemId: 'historical', ordinal: 9 };
   mocks.snapshot.mockResolvedValue(snapshot({ items: [latest], hasOlder: true }));
@@ -1015,9 +1108,10 @@ it('A44 keeps one history request in flight when the same cursor is clicked twic
     finish = () => resolve({ items: [fromHistory], turns: [], hasOlder: false });
   }));
   render(<AgentTaskView taskId="task" />);
-  const more = await screen.findByRole('button', { name: '加载更早的记录' });
-  fireEvent.click(more);
-  fireEvent.click(more);
+  await screen.findByText('Newest row');
+  const el = scrollHistory();
+  el.scrollTop = 0; fireEvent.scroll(el);
+  fireEvent.wheel(el, { deltaY: -100 });
   expect(mocks.history).toHaveBeenCalledTimes(1);
   expect(mocks.history).toHaveBeenCalledWith('task', 10);
   await act(async () => finish());
@@ -1036,7 +1130,8 @@ it('A44 ignores an older revision from a pending history page when the snapshot 
     finish = () => resolve({ items: [historical], turns: [], hasOlder: false });
   }));
   render(<AgentTaskView taskId="task" />);
-  fireEvent.click(await screen.findByRole('button', { name: '加载更早的记录' }));
+  await screen.findByText('Newest row');
+  scrollHistory();
   state = snapshot({ seq: 2, items: [{ ...historical, revision: 2, payload: { text: 'New row revision' } }, latest] });
   await act(async () => publish({ taskId: 'task', seq: 2 }));
   await screen.findByText('New row revision');
@@ -1060,7 +1155,8 @@ it('A44 recovers missing notifications and refreshes changed history outside the
   ]);
   mocks.historyItems.mockResolvedValue([updated]);
   render(<AgentTaskView taskId="task" />);
-  fireEvent.click(await screen.findByRole('button', { name: '加载更早的记录' }));
+  await screen.findByText('Newest row');
+  scrollHistory();
   await screen.findByText('Cached row revision one');
   state = snapshot({ seq: 3, items: [latest], hasOlder: true });
   await act(async () => publish({ taskId: 'task', seq: 3 }));
@@ -1098,12 +1194,15 @@ it('A44 discards an unsafe page when the event sequence was cropped while the wi
   mocks.history.mockResolvedValue({ items: [old], turns: [], hasOlder: false });
   mocks.events.mockResolvedValue([{ taskId: 'task', seq: 9, type: 'selection.changed', itemId: null, payload: {} }]);
   render(<AgentTaskView taskId="task" />);
-  fireEvent.click(await screen.findByRole('button', { name: '加载更早的记录' }));
+  await screen.findByText('Newest row');
+  scrollHistory();
   await screen.findByText('Old untrusted page');
   state = snapshot({ seq: 9, items: [latest], hasOlder: true });
   await act(async () => window.dispatchEvent(new Event('focus')));
   await waitFor(() => expect(screen.queryByText('Old untrusted page')).toBeNull());
-  expect(screen.getByRole('button', { name: '加载更早的记录' })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: '加载更早的记录' })).toBeNull();
+  scrollHistory();
+  await screen.findByText('Old untrusted page');
   expect(mocks.events).toHaveBeenCalledWith('task', 4, 9);
 });
 
@@ -1990,6 +2089,69 @@ it('A60 shows an unconfirmed command result, retaining its partial output after 
   expect(screen.queryByText('正在运行 ls')).toBeNull();
   fireEvent.click(label.closest('summary')!);
   expect((await screen.findByLabelText('命令输出')).textContent).toContain('partial output');
+});
+
+it('BUGFIX-B10 keeps the pasted image mounted and its URL stable during typing, attachment preparation and draft saves', async () => {
+  const create = vi.fn(() => 'blob:http://localhost/draft-image-' + create.mock.calls.length);
+  const revoke = vi.fn();
+  vi.stubGlobal('URL', class extends URL { static createObjectURL = create; static revokeObjectURL = revoke; });
+  const file = new File(['fixture image'], 'draft.png', { type: 'image/png' });
+  const prepared = { id: 'prepared-picture', name: file.name, kind: 'path', relativePath: file.name, mime: file.type, size: file.size, image: true };
+  let finish!: (value: any) => void;
+  mocks.prepareAttachment.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  mocks.snapshot.mockResolvedValue(snapshot());
+  const {container} = render(<AgentTaskView taskId="task" />);
+  const input = await screen.findByPlaceholderText('随心输入');
+  fireEvent.paste(input, { clipboardData: { files: [file] } });
+  const picture = await screen.findByRole('img', { name: file.name });
+  const src = picture.getAttribute('src');
+  for (const text of ['d','df','你好']) {
+    fireEvent.change(input,{target:{value:text}});
+    expect(screen.getByRole('img',{name:file.name})).toBe(picture);
+    expect(picture.getAttribute('src')).toBe(src);
+  }
+  await act(async () => finish(prepared));
+  await waitFor(() => expect(container.querySelector('.agent-image-chip')?.getAttribute('title')).toContain('项目文件'));
+  expect(screen.getByRole('img', {name:file.name})).toBe(picture);
+  expect(picture.getAttribute('src')).toBe(src);
+  fireEvent.change(input, {target:{value:'你好，继续输入'}});
+  await waitFor(() => expect(mocks.saveDraft).toHaveBeenCalledWith('task',expect.objectContaining({text:'你好，继续输入',attachments:[prepared]}), expect.any(Number)));
+  expect(create).toHaveBeenCalledTimes(1);
+  expect(revoke).not.toHaveBeenCalled();
+  expect(screen.getByRole('img',{name:file.name})).toBe(picture);
+  fireEvent.click(screen.getByRole('button',{name:'移除 '+file.name}));
+  expect(screen.queryByRole('img',{name:file.name})).toBeNull();
+  expect(revoke).toHaveBeenCalledTimes(1);
+  expect(revoke).toHaveBeenCalledWith(src);
+});
+
+it('BUGFIX-B10 restored draft preview reads once through text edits, saved draft events and IME composition', async () => {
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+  const create = vi.fn(() => 'blob:http://localhost/restored-image-' + create.mock.calls.length);
+  const revoke = vi.fn();
+  vi.stubGlobal('URL', class extends URL { static createObjectURL = create; static revokeObjectURL = revoke; });
+  imageRead.mockClear();
+  imageRead.mockResolvedValue({ mime: 'image/png', base64: 'YWJj', totalBytes: 3, next: 3, revision: 'r' });
+  const prepared = { id: 'saved-picture', name: 'saved.png', kind: 'path', relativePath: 'saved.png', mime: 'image/png', size: 3, image: true };
+  const publish=publishTaskUpdates(snapshot({ draft:{revision:1,draft:{text:'initial',attachments:[prepared]}} }));
+  render(<AgentTaskView taskId="task" />);
+  const input=await screen.findByPlaceholderText('随心输入');
+  const image=await screen.findByRole('img',{name:prepared.name});
+  const src=image.getAttribute('src');
+  fireEvent.compositionStart(input);
+  for (const value of ['n','ni','你好']) fireEvent.change(input,{target:{value}});
+  fireEvent.compositionEnd(input,{data:'你好'});
+  await waitFor(()=>expect(mocks.saveDraft).toHaveBeenCalledWith('task',expect.objectContaining({text:'你好',attachments:[prepared]}),1));
+  mocks.events.mockResolvedValue([{taskId:'task',seq:2,type:'draft.updated'}]);
+  await publish(snapshot({seq:2,draft:{revision:2,draft:{text:'你好',attachments:[prepared]}}}));
+  expect(screen.getByRole('img',{name:prepared.name})).toBe(image);
+  expect(image.getAttribute('src')).toBe(src);
+  expect(imageRead).toHaveBeenCalledTimes(1);
+  expect(create).toHaveBeenCalledTimes(1);
+  expect(revoke).not.toHaveBeenCalled();
+  fireEvent.load(image);
+  fireEvent.click(screen.getByRole('button',{name:'预览图片 '+prepared.name}));
+  expect(await screen.findByRole('dialog',{name:'图片预览'})).toBeTruthy();
 });
 
 it('shows sent images, file attachments, then message text and keeps image sources separate', async () => {
