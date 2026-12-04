@@ -1,0 +1,453 @@
+{
+  "projectHead": "0fb65a2cd972a753c5fe87bb8611605684d72bf7",
+  "branch": "feature/0.1.8",
+  "files": [
+    {
+      "layer": "M14",
+      "path": "src/main/core/agent/agent-task-service.ts",
+      "sha256": "46f28c3ad4f73f27f7b1e9009a72aa00615fbd158f91509f28e40d36464e1529",
+      "lines": 1514,
+      "anchors": [
+        {
+          "from": 223,
+          "to": 248,
+          "sha256": "8e828ad02cd964c68271582acbc949a5383b660d4a8462c25249fede07b53556"
+        },
+        {
+          "from": 322,
+          "to": 359,
+          "sha256": "294729b6a6c82279d41ddaca9073187f497c408ac1993b56b7818323b0c765d2"
+        },
+        {
+          "from": 546,
+          "to": 568,
+          "sha256": "e9a08f85844966c5d9e9438caa44d342a540aa78fb864471ee51215b1fc93644"
+        },
+        {
+          "from": 1059,
+          "to": 1088,
+          "sha256": "373988ed07ee29726a3f1ec09f7094746affa7df37df39be74b1d6cb655f8252"
+        }
+      ],
+      "observation": "现有创建、可信宿主输入、定时同库接受与 stop。Bot 不是新的 task driver。"
+    },
+    {
+      "layer": "M14",
+      "path": "src/main/core/agent/agent-store.ts",
+      "sha256": "f1b549353b9dcf290e0f14bce0d89e24457acf4a33734561e66e58373de04a69",
+      "lines": 1009,
+      "anchors": [
+        {
+          "from": 420,
+          "to": 439,
+          "sha256": "bb93cf7a186c2a88d3a0ebe6d381d67b0297c7ca86fa731c048340010ac8c6f2"
+        },
+        {
+          "from": 871,
+          "to": 892,
+          "sha256": "d5c979c6eedbe6c5f989dc4a18eae54ea04a53d154387d7d8d1ea95c1b04b843"
+        }
+      ],
+      "observation": "同 task+clientInputId 去重；existing 分支不比较正文摘要。M17 业务意图摘要另校验。孤儿恢复 unknown 不能作重发证据。"
+    },
+    {
+      "layer": "M14",
+      "path": "src/main/core/agent/agent-run-service.ts",
+      "sha256": "b67f85589195aad2ce069dd82dac7f9b47640823063732d9247d66dc6fbc4789",
+      "lines": 815,
+      "anchors": [
+        {
+          "from": 531,
+          "to": 575,
+          "sha256": "591a414c9f20fc356998bbd3bade68f1ab32c4d1b5eaaa79e9935a89403ef261"
+        },
+        {
+          "from": 755,
+          "to": 789,
+          "sha256": "6469f7ab93325b6db35f25c047c95e0046ea48e251cdf4ddeb4ffcabc41548d0"
+        }
+      ],
+      "observation": "真实 native 执行与恢复接口；不由 Bot 私自调用新 driver 或声明完成。"
+    },
+    {
+      "layer": "M14",
+      "path": "src/main/core/agent/task-coordination.ts",
+      "sha256": "5c74a92b88e8249cef1e3e24f9e1767875632e8f18696a5994e01b17b0e1eedd",
+      "lines": 15,
+      "anchors": [
+        {
+          "from": 1,
+          "to": 13,
+          "sha256": "c66ca61901caf68d3a1d3a541b0e464dd98aafe4144f6702640e0fe15a8e7252"
+        }
+      ],
+      "observation": "实际协调挂接合同存在但不是通用 WorkflowRun，依 M17 统一资源设计扩展。"
+    },
+    {
+      "layer": "M13",
+      "path": "src/main/core/capabilities/capability-registry.ts",
+      "sha256": "2fe2d231d2e2e9532ce4e82ef9cb15ecfe8545ab9e084abac38622ebf48e42ec",
+      "lines": 205,
+      "anchors": [
+        {
+          "from": 162,
+          "to": 175,
+          "sha256": "e261f0be03cf72faf6d1883e04b598b56b8c12233ba2d03a74a1f7e13e73b515"
+        }
+      ],
+      "observation": "registry.selected(projectRoot)实际按项目，不已实现 Bot 专属/节点隔离。"
+    },
+    {
+      "layer": "M13",
+      "path": "src/main/core/capabilities/skill-projection.ts",
+      "sha256": "3ba62d4cb32521fb11e7b47da096f64f2e20df2d73b159dd5a6ffffe1c7fb0be",
+      "lines": 91,
+      "anchors": [
+        {
+          "from": 16,
+          "to": 65,
+          "sha256": "163f0da066b5095b1419082848b3df860e46a8ec9ddfa63a1c73500b4e535021"
+        }
+      ],
+      "observation": "现有投影以运行 cwd 等选择 Skill；Bot 不从全部仓库或记忆隐式增权。"
+    },
+    {
+      "layer": "M13",
+      "path": "src/main/core/capabilities/capability-service.ts",
+      "sha256": "b83dc6d3fe65b62614dcd769bafcd97be55b96b50e78cfdd1008be9f6c8cae94",
+      "lines": 402,
+      "anchors": [
+        {
+          "from": 27,
+          "to": 41,
+          "sha256": "0df6188aa436667deb7d8a84d13b141f611d5d9a675b454613eedc595bcdb120"
+        },
+        {
+          "from": 183,
+          "to": 213,
+          "sha256": "1fba076655e7cad9e4a8492fff5014171f8957626ba3867414cf747cd610bf1e"
+        }
+      ],
+      "observation": "现有 runtime capability prepare；需要 M17 角色/节点实际受控快照。"
+    },
+    {
+      "layer": "M16",
+      "path": "src/main/core/schedules/store.ts",
+      "sha256": "9fd26a269479ba43ac6d6594d34919e446395784cdd46936e087cf0e203e2f8f",
+      "lines": 115,
+      "anchors": [
+        {
+          "from": 75,
+          "to": 108,
+          "sha256": "3ee04a2a338aae246acb53ec69e06238ad322f43cc03033b1f41569b7a13180b"
+        },
+        {
+          "from": 110,
+          "to": 114,
+          "sha256": "cfa4595f82b5820c34143453cc246c6cd8c8854744b686d9b6ec6a0c77f9d12a"
+        }
+      ],
+      "observation": "occurrence 领取、唯一 key、revision、同库 accept 与归属记录。不能让 Bot 另建定时执行器。"
+    },
+    {
+      "layer": "M16",
+      "path": "src/main/core/schedules/service.ts",
+      "sha256": "8a4a1f2fed17ffc5cc1da33a0a1f512165406e7b21c78b77754c9e3f8a105cef",
+      "lines": 570,
+      "anchors": [
+        {
+          "from": 361,
+          "to": 382,
+          "sha256": "47818add2fc802ca36b3decc8d440478550c2f3ccc1e13e5cdc07149c771dab4"
+        },
+        {
+          "from": 457,
+          "to": 474,
+          "sha256": "967ff763e7ba05478c5494ca40f3afcabe95e3fb33bb4951fd21086802bcebea"
+        }
+      ],
+      "observation": "实际 profile/项目核验及 acceptScheduledOccurrence；状态从持久运行真实状态 reconcile。"
+    },
+    {
+      "layer": "DB",
+      "path": "src/main/db/migrations.ts",
+      "sha256": "962e595db53032594c3d0d9a00c166d00e6d259ac0eecada0d7fbc9da263bc93",
+      "lines": 110,
+      "anchors": [
+        {
+          "from": 23,
+          "to": 32,
+          "sha256": "09534f21000d37e0d3392653301026ca0096d0d3ac5ac2564d57744dffe8ba82"
+        },
+        {
+          "from": 58,
+          "to": 108,
+          "sha256": "3cf772547108f0f3f13d73bf9d7b984cc0f903f5ceb4624c7cd59896ff679dde"
+        }
+      ],
+      "observation": "实际 bundled migration ledger、预检、整批 transaction、回执失败 rollback。"
+    },
+    {
+      "layer": "DB",
+      "path": "src/main/db/managed-client.ts",
+      "sha256": "e88adbf1700d8891f2088f9d0cabcc847c669181b6cdc555c975c6df3bf109b3",
+      "lines": 71,
+      "anchors": [
+        {
+          "from": 20,
+          "to": 45,
+          "sha256": "e8a250cb080dbe209019664a815c6301db65f6dfa50c6a69ca2747cb8ceeb44e"
+        },
+        {
+          "from": 46,
+          "to": 70,
+          "sha256": "17f1d2e90014404f856d6428e9d488cd5bed154cf03a0fe4483f0de01d8bac8e"
+        }
+      ],
+      "observation": "维护门、旧持有者、协调迁移及重开；候选 runner 测试不等于实际 maintenance/packaged App。"
+    },
+    {
+      "layer": "DB",
+      "path": "src/main/db/migration-coordinator.ts",
+      "sha256": "ba05684d2fdba3cd1d32b2d57c33f36aac302a6143a3c5e517e3f0a277a7a3b8",
+      "lines": 67,
+      "anchors": [
+        {
+          "from": 13,
+          "to": 28,
+          "sha256": "342c5fee03f22f99db6a95242f7709bd0583c811be825e4dea4bb5bc826bfe46"
+        },
+        {
+          "from": 60,
+          "to": 67,
+          "sha256": "b74e395fb1bbae70601ad67a673f34fe5d0624997e92b1926055aad7f025bda6"
+        }
+      ],
+      "observation": "migration operation/receipt 与同事务提交。"
+    },
+    {
+      "layer": "DB",
+      "path": "drizzle/0037_agent_workspace.sql",
+      "sha256": "56a5178ac37f0071645a7ae6ca6e0182c652adffafe6fcea8403fd3e560e5077",
+      "lines": 308,
+      "anchors": [
+        {
+          "from": 110,
+          "to": 125,
+          "sha256": "de16dbe4d2aa61515b808718b746ac49bfcf2124aa30b0eb6ce1918e9e362cfa"
+        }
+      ],
+      "observation": "agent_turns UNIQUE(task_id,client_input_id)；source_kind 仅有 user/delegation/notification/system；未来 Bot origin 不冒充 user。"
+    },
+    {
+      "layer": "M17 R0.5",
+      "path": "docs/里程碑/M17_多Agent编排/历史/需求_R0.5_20261203.md",
+      "sha256": "d2a3b2720d9bf953bd1ca498efb47c496a1ed856d4be71a6b9fa5621dc4d84ae",
+      "lines": 84,
+      "anchors": [
+        {
+          "from": 17,
+          "to": 32,
+          "sha256": "9d752e65849a68b65cb14e92aea27e31e98a211d2333f1f54ff54f8732c33894"
+        }
+      ],
+      "observation": "已经确认的 R01/R02/R03/R04/R05/R09/R10/R11/R12/R17，启动归属独立于模式。"
+    },
+    {
+      "layer": "M17 T0.18",
+      "path": "docs/里程碑/M17_多Agent编排/技研/历史/技术方案_T0.18_20261203.md",
+      "sha256": "1876824ddaad80c3a1f487f0ef72ffea245a9250adb97012db407b3043c7fe58",
+      "lines": 171,
+      "anchors": [
+        {
+          "from": 17,
+          "to": 25,
+          "sha256": "3833dcf056b3897695a296b62fe565cb28e948dbc09a3c53f21ab9f6cd73eeb1"
+        },
+        {
+          "from": 39,
+          "to": 43,
+          "sha256": "c53a5a4e42dfe8b8ecc0540cac1724bf08c006bafafdc1d33be4c80812dfb61c"
+        },
+        {
+          "from": 88,
+          "to": 89,
+          "sha256": "b06a20fa8203ac692c2fdaa00c1ee5954a2ca74420bce688323247e91482904c"
+        }
+      ],
+      "observation": "规划候选 WorkflowDefinition/Revision/Team/Role/Member/WorkflowRun/Attempt；非已存在产品 API。"
+    },
+    {
+      "layer": "M18 F40",
+      "path": "docs/F40_Bots数字员工.md",
+      "sha256": "5070c63d2c981127f4f3bab6c51744f9cd1da3e6992c7a0d9435834cab1dd00a",
+      "lines": 74,
+      "anchors": [
+        {
+          "from": 9,
+          "to": 33,
+          "sha256": "b497e0329805dfc2b75a041528e400eb493d4faec7f47b7b829b267dd6da81fc"
+        },
+        {
+          "from": 39,
+          "to": 52,
+          "sha256": "142298da478b51c4c027b7fb58ab5166c65f0a173bb693d45a372b4c2e653f4b"
+        }
+      ],
+      "observation": "前期候选 Bot 长期身份/记忆、可选模板、复用 M17 和 M14/M13/M16；详细方案待正式评审。"
+    }
+  ],
+  "orcaPinned": "1a23c997a27964bbf5d9e5db3db02d7454938343",
+  "orcaCurrentHead": "3a8b411f4d40a1e4d3922b70dd44461efd9f5b6e",
+  "orcaPinnedObjects": [
+    {
+      "path": "src/shared/bots/bot-record-schemas.ts",
+      "gitBlob": "abf9ab5d36ffbe786e65031f5b7c94a11558fe71",
+      "sha256": "8233717342c64f79c209e889f75ecae460737698770b7ebfb4342dc04fa9f552",
+      "lines": 256,
+      "anchors": [
+        {
+          "from": 143,
+          "to": 154,
+          "sha256": "5580ed6193258ed24c4fef547af06a48adae9e6def8f1e636a4b32b2530b9aad"
+        },
+        {
+          "from": 191,
+          "to": 195,
+          "sha256": "9fc05517cfd09bdb1c2e30c8061cf55c071c4db2541f86d66c064d59a99488a4"
+        }
+      ],
+      "observation": "Bot durable identity/host/local stable folder/project Skills; no assumption actual WillYou same schema."
+    },
+    {
+      "path": "src/shared/bots/bot-templates.ts",
+      "gitBlob": "4bf98038f6903ba19037356b1dd94b41a19e01a2",
+      "sha256": "e85a37cac4580ba97f170b3af1fcc86a8a976019c0a74ebe30ef4bf96aa017e8",
+      "lines": 119,
+      "anchors": [
+        {
+          "from": 67,
+          "to": 89,
+          "sha256": "cfde2e4b247db30c2f441a79ef66776fe3102e7bdbb83ed14bd7b170c3a18752"
+        },
+        {
+          "from": 99,
+          "to": 113,
+          "sha256": "198c7352b78f9e3e839c04334e34da3ba46cc36271226c09b4144eb986cf218a"
+        }
+      ],
+      "observation": "template catalog and selection separated."
+    },
+    {
+      "path": "src/main/bots/bot-template-create.ts",
+      "gitBlob": "18e3576da9020d9dbf21913d9e1488bd50dab2d6",
+      "sha256": "1d9244accfabe5c02d597ff37735ccc3e0ca5efb01e513925782d9becd856940",
+      "lines": 84,
+      "anchors": [
+        {
+          "from": 24,
+          "to": 49,
+          "sha256": "bc35aec73e41c549029bfa02f09cb2da20e44811c1ecb2b81c78c67824ff1f4d"
+        },
+        {
+          "from": 61,
+          "to": 84,
+          "sha256": "e56d041b02c8c6ef97d8b68c9eddd3556b29d867c08243aca587354f335b20ec"
+        }
+      ],
+      "observation": "owner seed, template applied at creation, source template; upstream default agent must not be copied."
+    },
+    {
+      "path": "src/main/bots/bot-home.ts",
+      "gitBlob": "5993538d75cb3631ee19a16f2ed36b78e28ce0b1",
+      "sha256": "9d2025eba2db9115d60c6bd5ddb2484cf91b2986f6be74a939ee32bf9668537e",
+      "lines": 245,
+      "anchors": [
+        {
+          "from": 150,
+          "to": 166,
+          "sha256": "bf82c29eff2b64404101b84e8de5c1eac9b5cd949497083e1eebfe01b66b5858"
+        },
+        {
+          "from": 196,
+          "to": 207,
+          "sha256": "71d4dc4ed4b5c07d55c1420d3e7508cff215abbd9412e6172d1d7f45a5e47d56"
+        },
+        {
+          "from": 209,
+          "to": 245,
+          "sha256": "d48b7213519fd913dfc641242712ab1c683abded40b951f53f2d60678dc4849d"
+        }
+      ],
+      "observation": "SOUL/MEMORY/home files and owned home assertions."
+    },
+    {
+      "path": "src/main/bots/bot-preamble.ts",
+      "gitBlob": "69a5eda736dd06f2e39fdfe25846a464648d53d1",
+      "sha256": "414f11adc87e3624c019917a07bf7609522b3abcd5c628f3c5c8653d82b17904",
+      "lines": 238,
+      "anchors": [
+        {
+          "from": 18,
+          "to": 24,
+          "sha256": "69d7ae852ed04de2109e6e9dd3d756430aaeb27998773f3f19e7a584afaa5bab"
+        },
+        {
+          "from": 54,
+          "to": 58,
+          "sha256": "adda53b6c29c7adbbb68e1b59d7c19b3795812921d08f6dd7504e523966bfc76"
+        },
+        {
+          "from": 82,
+          "to": 83,
+          "sha256": "c7a85cbf3ed68beda1ce59f61c152bf4a680272b7ac494b66264c9d955cae899"
+        },
+        {
+          "from": 136,
+          "to": 142,
+          "sha256": "1df45ddb12a8065b11acb63c5473c8efe372c7af23a219fac7ea9d1990c4eade"
+        }
+      ],
+      "observation": "memory not live task facts, no secret storage; own Skills and context notes. Don't run upstream tool commands."
+    },
+    {
+      "path": "src/main/bots/bot-package-apply.ts",
+      "gitBlob": "0f6b8c0dcf8c8d885c50e2955b91ac78e821bddb",
+      "sha256": "ff4611b58f227e1eedbd19b89a53d124c33bdc7ef5fc139e9130aece802672ad",
+      "lines": 82,
+      "anchors": [
+        {
+          "from": 46,
+          "to": 81,
+          "sha256": "e78cec44edcdb7271c667a8823ecddc6d4b3386d2a12f6ff5fd2768c93f9b902"
+        }
+      ],
+      "observation": "file/schedule apply uses paused schedules and delete-on-failure; WillYou needs own journal and no automatic deletion of durable data."
+    },
+    {
+      "path": "src/main/bots/bot-group-runtime.ts",
+      "gitBlob": "da7b5a5f1598a0effaaff76fd18adc72b650aaab",
+      "sha256": "e160f0b2880d0c46a7b332e7aca2f09b735bf32cff6483e421237db8969ca570",
+      "lines": 258,
+      "anchors": [
+        {
+          "from": 55,
+          "to": 77,
+          "sha256": "a4d50da02b20df3ca0feb30b6b26dc10e141f991e8076aeb27be599eab498714"
+        },
+        {
+          "from": 173,
+          "to": 199,
+          "sha256": "9cb5e69bd6f81dceb7c6739dd2513c4795663315ac9ab3bdd3d847d69183fb0e"
+        }
+      ],
+      "observation": "group runtime is independent reference for later, not M17 graph or M18 initial scope."
+    }
+  ],
+  "limits": [
+    "read-only exact local Git objects, no shell/third-party bot or agent execution",
+    "no production WorkflowRun/Bot service or schema presently; current services are reuse points; candidate tests only",
+    "first-party docs R0.5/ T0.18 frozen historical if available; parent may independently update review docs",
+    "no credentials/user DB read"
+  ]
+}

@@ -1,0 +1,209 @@
+[
+  {
+    "label": "exclusion-guard-guard-exclusion",
+    "launch": {
+      "path": "/usr/bin/sandbox-exec",
+      "argv": [
+        "-p",
+        "(version 1)(allow default)(deny network*)",
+        "/Users/liubu/.local/lib/node_modules/@openai/codex/node_modules/@openai/codex-darwin-arm64/vendor/aarch64-apple-darwin/bin/codex",
+        "app-server",
+        "-c",
+        "analytics.enabled=false",
+        "-c",
+        "features.hooks=false",
+        "-c",
+        "features.plugins=false",
+        "-c",
+        "features.remote_plugin=false"
+      ],
+      "cwd": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-001/runtime/project",
+      "envNames": [
+        "ALL_PROXY",
+        "CODEX_HOME",
+        "CODEX_INTERNAL_ORIGINATOR_OVERRIDE",
+        "HOME",
+        "HTTPS_PROXY",
+        "HTTP_PROXY",
+        "LOGNAME",
+        "NO_PROXY",
+        "PATH",
+        "SHELL",
+        "TERM",
+        "TMPDIR",
+        "USER",
+        "XDG_CACHE_HOME",
+        "XDG_CONFIG_HOME"
+      ],
+      "policy": "(version 1)(allow default)(deny network*)",
+      "pid": 13776
+    },
+    "out": [
+      {
+        "message": {
+          "id": 1,
+          "method": "initialize",
+          "params": {
+            "clientInfo": {
+              "name": "willyou",
+              "version": "1"
+            },
+            "capabilities": {
+              "experimentalApi": true
+            }
+          }
+        },
+        "rawSHA256": "b0eae635d5ad9be60a2ca118153eb47348ea79f813f6037931e6aae7e2f47dc8"
+      },
+      {
+        "message": {
+          "method": "initialized"
+        },
+        "rawSHA256": "aba8c91241d7fab24e31ec3a6740ba9d9b3dd12695edbc8f14b78eaf23c9ba55"
+      },
+      {
+        "message": {
+          "id": 2,
+          "method": "skills/extraRoots/set",
+          "params": {
+            "extraRoots": [
+              "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-001/runtime/roles/worker/implement",
+              "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-001/runtime/roles/worker/m17-project-rule"
+            ]
+          }
+        },
+        "rawSHA256": "11c6e4aea1a2e949b5542e81c5510944a07fe4040c4b852ec31400c6bbd64a88"
+      },
+      {
+        "message": {
+          "id": 3,
+          "method": "skills/list",
+          "params": {
+            "cwds": [
+              "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-001/runtime/project"
+            ]
+          }
+        },
+        "rawSHA256": "b7aa2970459f91e94195ba3454b478be38c8959e836d582da01572be5e426781"
+      }
+    ],
+    "in": [
+      {
+        "method": "initialize",
+        "id": 1,
+        "rawSHA256": "d955590e42df644297f20f7cae771673b382fb351de7c53a14bd74a2033dfcb6",
+        "result": {
+          "userAgent": "willyou/0.171.0 (Mac OS 26.6.1; arm64) dumb (willyou; 1)",
+          "codexHome": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-001/runtime/exclusion-guard/codex",
+          "platformFamily": "unix",
+          "platformOs": "macos"
+        }
+      },
+      {
+        "method": "remoteControl/status/changed",
+        "id": null,
+        "rawSHA256": "2e23b1c19b03123be3c06123d1a982ca73512d4a4b2542aef0aff62fc6fce533",
+        "notification": true
+      },
+      {
+        "method": "skills/changed",
+        "id": null,
+        "rawSHA256": "d232d4ce223b8362a5ee76f698404a96bf9242db58d80fa17c29a2c5e9e09825",
+        "notification": true
+      },
+      {
+        "method": "skills/extraRoots/set",
+        "id": 2,
+        "rawSHA256": "65fc7eded6b6f5d58d4454a7fa079aa2662df218b13975c1b211527ac8df6e40",
+        "result": {}
+      },
+      {
+        "method": "skills/list",
+        "id": 3,
+        "rawSHA256": "c31d5981378c062fd4efd51fd3b113b6290606e343f9f4ead0c997c8af7361b3",
+        "result": {
+          "data": [
+            {
+              "cwd": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-001/runtime/project",
+              "skills": [
+                {
+                  "name": "m17-unrelated-local",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-001/runtime/project/.agents/skills/m17-unrelated-local/SKILL.md",
+                  "scope": "repo",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "implement",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-001/runtime/roles/worker/implement/SKILL.md",
+                  "scope": "user",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "m17-project-rule",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-001/runtime/roles/worker/m17-project-rule/SKILL.md",
+                  "scope": "user",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "create-statusline",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-001/runtime/exclusion-guard/codex/skills/.system/create-statusline/SKILL.md",
+                  "scope": "system",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "imagegen",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-001/runtime/exclusion-guard/codex/skills/.system/imagegen/SKILL.md",
+                  "scope": "system",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "openai-docs",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-001/runtime/exclusion-guard/codex/skills/.system/openai-docs/SKILL.md",
+                  "scope": "system",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "review-agent",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-001/runtime/exclusion-guard/codex/skills/.system/review-agent/SKILL.md",
+                  "scope": "system",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "skill-creator",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-001/runtime/exclusion-guard/codex/skills/.system/skill-creator/SKILL.md",
+                  "scope": "system",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "skill-installer",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-001/runtime/exclusion-guard/codex/skills/.system/skill-installer/SKILL.md",
+                  "scope": "system",
+                  "enabled": true,
+                  "pluginId": null
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "denied": [],
+    "stderr": [],
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "close": {
+      "code": 0,
+      "signal": null
+    }
+  }
+]

@@ -1,0 +1,287 @@
+{
+  "scope": "actual frozen application-domain gate process primitive and candidate guarded business contract, not M17 production integration",
+  "platform": "darwin",
+  "arch": "arm64",
+  "node": "v24.19.0",
+  "electron": "42.11.14",
+  "typescript": "5.9.3",
+  "checks": [
+    {
+      "id": "G01",
+      "description": "actual coordinator gate and exact owned process identity while owner holds business connection",
+      "status": "passed",
+      "facts": {
+        "ownerIdentity": {
+          "pid": 93388,
+          "birth": "darwin-proc-v1:1796225069:560403"
+        },
+        "epoch": 1,
+        "gate": {
+          "dev": 16777231,
+          "ino": 407127184
+        },
+        "protocol": "sqlite-exclusive-v1",
+        "nativeHelperSqliteFiles": [],
+        "nativeHelperScope": "known Codex native DB filenames only",
+        "scopedLsof": "p93388\nf17\ni407127184\nn/private/tmp/m17-t06-r4.yo5afw/gate/owned-gate-fixture-QplT1L/normal/locks/.resource.lock.gate.sqlite\nf18\ni407127147\nn/private/tmp/m17-t06-r4.yo5afw/gate/owned-gate-fixture-QplT1L/normal/business.sqlite\n",
+        "observedHeldPrivateFiles": [
+          {
+            "path": "/private/tmp/m17-t06-r4.yo5afw/gate/owned-gate-fixture-QplT1L/normal/locks/.resource.lock.gate.sqlite",
+            "dev": "16777231",
+            "ino": "407127184"
+          },
+          {
+            "path": "/private/tmp/m17-t06-r4.yo5afw/gate/owned-gate-fixture-QplT1L/normal/business.sqlite",
+            "dev": "16777231",
+            "ino": "407127147"
+          }
+        ],
+        "logical": {
+          "schema": 43,
+          "old": [
+            {
+              "id": "old",
+              "note": "old-data-kept"
+            }
+          ],
+          "ownership": {
+            "epoch": 1,
+            "token": "4349d4cb-d83d-4a96-a2ec-339d1e278e53",
+            "pid": 93388,
+            "birth": "darwin-proc-v1:1796225069:560403",
+            "clean": 0
+          },
+          "attempts": [],
+          "writes": [
+            {
+              "id": "owner1",
+              "owner_epoch": 1,
+              "body": "pre-maintenance"
+            }
+          ],
+          "candidate": false,
+          "integrity": "ok"
+        }
+      }
+    },
+    {
+      "id": "G02",
+      "description": "competing live host cannot enter recovery or migrate, unchanged old schema/data/ownership",
+      "status": "passed",
+      "facts": {
+        "refused": "RESOURCE_BUSY",
+        "exit": {
+          "code": 0,
+          "signal": null
+        },
+        "entered": false,
+        "unchanged": "7a07ee537e2f7bace875b4a0148de813db31d7aaa3b625083d87ed85d5958672",
+        "schema": 43,
+        "oldStillRunning": true
+      }
+    },
+    {
+      "id": "G03",
+      "description": "canceling a waiting process does not steal owner or mutate business",
+      "status": "passed",
+      "facts": {
+        "refused": "CANCELED",
+        "ownerStillRunning": true,
+        "unchanged": "7a07ee537e2f7bace875b4a0148de813db31d7aaa3b625083d87ed85d5958672"
+      }
+    },
+    {
+      "id": "G04",
+      "description": "real waiting host acquires only after orderly old owner closes and releases identical gate",
+      "status": "passed",
+      "facts": {
+        "oldExit": {
+          "code": 0,
+          "signal": null
+        },
+        "newEpoch": 2,
+        "oldEpoch": 1,
+        "oldIdentity": "stopped",
+        "ordinaryOwnerClosed": true,
+        "waitingBeforeRelease": true,
+        "gate": {
+          "dev": 16777231,
+          "ino": 407127184
+        }
+      }
+    },
+    {
+      "id": "G05",
+      "description": "new live owner rejects stale callback epoch and migrates only in new ownership while preserving old data",
+      "status": "passed",
+      "facts": {
+        "stale": "STALE_OWNER_EPOCH",
+        "after": {
+          "version": 44,
+          "oldHistory": [
+            {
+              "id": "old",
+              "note": "old-data-kept"
+            }
+          ]
+        },
+        "oldRowsPreserved": true,
+        "guardedWritesPreserved": true,
+        "gateStillSame": true,
+        "ownerDirRemoved": true
+      }
+    },
+    {
+      "id": "G06",
+      "description": "crash fixture commits distinct business attempt and external dispatch receipt under genuine gate",
+      "status": "passed",
+      "facts": {
+        "fixtureAttempt": {
+          "id": "ticket-001",
+          "operation": "stable-op-001",
+          "epoch": 1,
+          "token": "16df485f-33df-47cf-8b6b-25ff6b10ff24",
+          "state": "running",
+          "worker_pid": 93418,
+          "worker_birth": "darwin-proc-v1:1796225071:231993"
+        },
+        "externalDispatchCommitted": true,
+        "cleanExitWhileActiveRefused": "ATTEMPT_UNRESOLVED",
+        "independentFixtureActor": {
+          "pid": 93418,
+          "startedAt": "darwin-proc-v1:1796225071:231993"
+        },
+        "stillRunning": "running",
+        "refusal": "RESOURCE_BUSY",
+        "gate": {
+          "dev": 16777231,
+          "ino": 407127200
+        }
+      }
+    },
+    {
+      "id": "G07",
+      "description": "exact SIGKILL owner death releases kernel gate; durable running attempt remains until explicit new owner reconciliation",
+      "status": "passed",
+      "facts": {
+        "exit": {
+          "code": null,
+          "signal": "SIGKILL"
+        },
+        "oldExactState": "stopped",
+        "oldOwnerRecordSurvivedCrash": true,
+        "oldReceiptBeforeClaim": "running",
+        "newEpoch": 2,
+        "afterClaim": "unknown",
+        "independentActorStillRunning": true,
+        "sameGate": true
+      }
+    },
+    {
+      "id": "G08",
+      "description": "unknown business attempt blocks migration/new dispatch and stale-owner mutation with old schema unchanged",
+      "status": "passed",
+      "facts": {
+        "migration": "ATTEMPT_UNRESOLVED",
+        "dispatch": "ATTEMPT_UNRESOLVED",
+        "staleWrite": "STALE_OWNER_EPOCH",
+        "unchanged": "4201e3be4c630f31dc05dba6491a4e74e5b210c3fee112fec17b9859b11c4ef0",
+        "version": 43,
+        "oldState": "unknown"
+      }
+    },
+    {
+      "id": "G09",
+      "description": "mismatched receipt is rejected; exact independent dispatch receipt only confirms dispatch (no terminal success)",
+      "status": "passed",
+      "facts": {
+        "bad": "RECEIPT_IDENTITY_MISMATCH",
+        "confirmed": "dispatch-confirmed",
+        "dispatchProof": {
+          "operation": "stable-op-001",
+          "attempt": "ticket-001",
+          "epoch": 1,
+          "token": "16df485f-33df-47cf-8b6b-25ff6b10ff24",
+          "body": "fixture tool action accepted once"
+        },
+        "completionMissing": "RECEIPT_NOT_PROVED",
+        "migrationStillBlocked": "ATTEMPT_UNRESOLVED",
+        "version": 43
+      }
+    },
+    {
+      "id": "G10",
+      "description": "separate fixture proof subprocess commits exact terminal receipt; only then may recovery complete and migrate",
+      "status": "passed",
+      "facts": {
+        "proofExit": {
+          "code": 0,
+          "signal": null
+        },
+        "whileActorAlive": "WORKER_NOT_DRAINED",
+        "actorExactStopped": "stopped",
+        "workerExit": {
+          "code": 0,
+          "signal": null
+        },
+        "fixtureTerminal": {
+          "operation": "stable-op-001",
+          "attempt": "ticket-001",
+          "epoch": 1,
+          "token": "16df485f-33df-47cf-8b6b-25ff6b10ff24",
+          "artifact": "bc088f90b09ff41c0efaa02cb94c088316b0cc0b41d8ec488ca0d8172029dbc3"
+        },
+        "reconciled": "completed",
+        "migration": 44,
+        "exactlyOneOriginalAttempt": 1,
+        "oldHistory": [
+          {
+            "id": "old",
+            "note": "old-data-kept"
+          }
+        ],
+        "integrity": "ok"
+      }
+    },
+    {
+      "id": "G11",
+      "description": "clean recovered owner closes gate and a fresh startup preserves data/receipt and exact gate inode",
+      "status": "passed",
+      "facts": {
+        "newEpoch": 3,
+        "finalVersion": 44,
+        "finalReceipt": "completed",
+        "gateIdentityPreserved": true,
+        "oldHistory": [
+          {
+            "id": "old",
+            "note": "old-data-kept"
+          }
+        ],
+        "ownerDirRemoved": true
+      }
+    },
+    {
+      "id": "G12",
+      "description": "two actual processes racing the brand-new gate split into a single first owner and later owner",
+      "status": "passed",
+      "facts": {
+        "firstOwner": "cold-b",
+        "secondOwner": "cold-a",
+        "epochs": [
+          1,
+          2
+        ],
+        "samePersistentInode": true,
+        "ownerDirRemoved": true
+      }
+    }
+  ],
+  "error": null,
+  "limitations": [
+    "Not actual Agent host startup or dual Electron App; no GUI/model/real user production DB.",
+    "Persistent SQLite gate only excludes compliant peers; all supported versions must obtain one identity-scoped gate before opening writable DB. This does not force unrelated legacy writers to obey.",
+    "Fixture migration is candidate additive DDL, not M17 final production schema.",
+    "Stale fence and actor-drain proof are candidate contract; independent actor is a benign actual local fixture, not M17 worker. Receipt is synthetic business evidence, not a real model or production operation."
+  ]
+}

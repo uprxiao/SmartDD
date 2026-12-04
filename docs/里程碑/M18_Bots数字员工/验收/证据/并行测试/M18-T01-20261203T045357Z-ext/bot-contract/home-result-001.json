@@ -1,0 +1,116 @@
+{
+  "scope": "synthetic home projection and create journal; same-filesystem single-owner restart simulation and real SQLite/file observations; no user home, live Agent, production DB, external tools or authority",
+  "checks": [
+    {
+      "id": "BH01",
+      "status": "passed",
+      "label": "create journal, no auto activation without files, same-intent replay",
+      "evidence": {
+        "state": "active",
+        "snapshot": {
+          "botId": "bot-a",
+          "template": {
+            "id": "official",
+            "revision": 1
+          },
+          "snapshotDigest": "157b88e8117c0a6f302acbccf69e8a91a3ca60afe5403d1142961075db723af7",
+          "fileHashes": {
+            "MEMORY.md": "d7870cdadd1ac3b46461cce0776275aeb54f15f19338e597fafd0f277b1f0070",
+            "SOUL.md": "0b369d1591d47f30291514d0513d8e289f253a12865fe418c0b4bb68f9391afd"
+          }
+        },
+        "sameIntentReplay": true,
+        "conflict": "INTENT_CONFLICT"
+      }
+    },
+    {
+      "id": "BH02",
+      "status": "passed",
+      "label": "real rename succeeds before injected missing DB activation",
+      "evidence": {
+        "afterRenameDbState": "prepared",
+        "stagedGone": true,
+        "ownedDestinationExists": true
+      }
+    },
+    {
+      "id": "BH03",
+      "status": "passed",
+      "label": "reopen verifies exact existing files and finalizes one Bot, distinct identity and empty notes",
+      "evidence": {
+        "separateStableFolders": true,
+        "independentIdentity": true,
+        "emptyNotes": true,
+        "reopenedState": "active",
+        "botBSnapshot": {
+          "botId": "bot-b",
+          "template": {
+            "id": "official",
+            "revision": 1
+          },
+          "snapshotDigest": "f815df37d7cb252ab4bac1428c7a36cd55c0aa1fd49f3beb760cacc585c818bd",
+          "fileHashes": {
+            "MEMORY.md": "d7870cdadd1ac3b46461cce0776275aeb54f15f19338e597fafd0f277b1f0070",
+            "SOUL.md": "386a9e4c1421339fed195ccd9f7b1d9faed5299078cf33cf28c14a45befc423a"
+          }
+        }
+      }
+    },
+    {
+      "id": "BH04",
+      "status": "passed",
+      "label": "template change cannot silently alter prior Home projection",
+      "evidence": {
+        "priorTemplate": {
+          "id": "official",
+          "revision": 1
+        },
+        "candidateNewTemplate": {
+          "id": "official",
+          "revision": 2
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "id": "BH05",
+      "status": "passed",
+      "label": "staged content mismatch blocked and preserved, not auto-delete or publish",
+      "evidence": {
+        "state": "blocked",
+        "partialFilePreserved": true,
+        "noActiveHome": true
+      }
+    },
+    {
+      "id": "BH06",
+      "status": "passed",
+      "label": "edited active file is not a confirmed revision; independent Bot and frozen refs remain",
+      "evidence": {
+        "newRunBlocked": "HOME_REVISION_UNVERIFIED",
+        "priorSnapshotDigest": "f815df37d7cb252ab4bac1428c7a36cd55c0aa1fd49f3beb760cacc585c818bd",
+        "differentBotUnchanged": true,
+        "changedNotesNotAuthorization": true
+      }
+    },
+    {
+      "id": "BH07",
+      "status": "passed",
+      "label": "archive retains history files, does not delete user Home",
+      "evidence": {
+        "archivePreservesHome": true,
+        "startBlocked": "HOME_REVISION_UNVERIFIED"
+      }
+    }
+  ],
+  "status": "passed",
+  "summary": {
+    "passed": 7,
+    "failed": 0,
+    "actualProductAcceptance": false
+  },
+  "cleanup": {
+    "ownedRuntimeRemoved": true,
+    "ownedDbClosed": true
+  }
+}

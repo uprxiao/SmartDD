@@ -1,0 +1,14 @@
+R11 fresh authorized public reads (R10 timeout original receipts preserved and not overwritten).
+Use current existing unauthenticated loopback HTTP(S)_PROXY/http(s)_proxy only, preserve NO_PROXY, do not archive values.
+No inherited credential/env/account beyond allowed proxy transport; isolated HOME/XDG, system/global git config off, credential.helper=, askpass/terminal prompt disabled, HTTPS only, http.followRedirects=false, no alternate URLs or refs.
+Per exact origin:
+  git init --bare --template=<private empty template> <private objects.git>
+  git config --local remote.origin.url <known public URL>
+  git config --local remote.origin.promisor true
+  git config --local remote.origin.partialclonefilter blob:none
+  git fetch --no-tags --depth=1 --filter=blob:none origin <known exact SHA>
+After exact commit/tree receipt: read only R9 explicit candidate/ref package trees and ancestor LICENSE/NOTICE metadata, then one bounded request:
+  git fetch --no-tags --no-write-fetch-head --filter=blob:none --stdin origin
+stdin = only missing selected/ref/license blob IDs from exact fetched tree. Actual exact OIDs, argv, exit captured.
+Independently read actual received blobs offline with git cat-file, canonical SHA1, SHA256. Recheck object inventory/tree and no refs/tags.
+Offline saved-receipt replay after cleanup never uses public network.

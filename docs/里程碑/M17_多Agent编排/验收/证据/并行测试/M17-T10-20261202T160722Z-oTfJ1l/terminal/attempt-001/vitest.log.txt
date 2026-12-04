@@ -1,0 +1,39 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/m17-t10-r8.oTfJ1l/terminal/source[39m
+
+[90mstdout[2m | research/tty.probe.test.ts[2m > [22m[2mR8-B0 original pgrp scope is not the entire ordinary terminal session
+[22m[39m{"id":"R8-B0","outcome":"observed-red","root":{"pid":79793,"startedAt":"darwin-proc-v1:1796227760:290234"},"initial":{"schema":1,"state":"observed_live_tty","scope":"live-controlling-tty-members-only","rootPid":79793,"rootBirth":"darwin-proc-v1:1796227760:290234","sessionId":79793,"ttyDev":268435471,"foregroundPgid":79793,"members":[{"pid":79793,"ppid":79790,"birth":"darwin-proc-v1:1796227760:290234","sessionId":79793,"pgid":79793,"ttyDev":268435471},{"pid":79798,"ppid":79793,"birth":"darwin-proc-v1:1796227760:302761","sessionId":79793,"pgid":79793,"ttyDev":268435471}]},"foreground":{"schema":1,"state":"observed_live_tty","scope":"live-controlling-tty-members-only","rootPid":79793,"rootBirth":"darwin-proc-v1:1796227760:290234","sessionId":79793,"ttyDev":268435471,"foregroundPgid":79804,"members":[{"pid":79793,"ppid":79790,"birth":"darwin-proc-v1:1796227760:290234","sessionId":79793,"pgid":79793,"ttyDev":268435471},{"pid":79804,"ppid":79793,"birth":"darwin-proc-v1:1796227760:319793","sessionId":79793,"pgid":79804,"ttyDev":268435471}]},"ordinaryForegroundJob":{"pid":79804,"ppid":79793,"birth":"darwin-proc-v1:1796227760:319793","sessionId":79793,"pgid":79804,"ttyDev":268435471},"originalPgrp":{"state":"running","processes":[{"pid":79793,"startedAt":"darwin-proc-v1:1796227760:290234"}]}}
+
+ [31m❯[39m research/tty.probe.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m1 failed[39m[2m | [22m[33m3 skipped[39m[2m)[22m[32m 145[2mms[22m[39m
+[31m   [31m×[31m R8-B0 original pgrp scope is not the entire ordinary terminal session[39m[32m 145[2mms[22m[39m
+   [2m[90m↓[39m[22m R8-T01 live native-owned terminal birth, session, tty and ordinary foreground membership are observable but only live controlling TTY
+   [2m[90m↓[39m[22m R8-T02 normal job and normal shell exit: exact known identities and root group stop, but session query loses live leader authority; candidate retains owner
+   [2m[90m↓[39m[22m R8-T03 exact scoped observer does not accept missing or stale receipt and sees only the two independently owned TTYs separately
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m research/tty.probe.test.ts[2m > [22mR8-B0 original pgrp scope is not the entire ordinary terminal session
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m research/tty.probe.test.ts:[2m146:104[22m[39m
+    [90m144|[39m   fact('R8-B0','observed-red',{root:shell.identity,initial:x.initial,f…
+    [90m145|[39m   // Desired but overbroad assertion on the existing helper: it is onl…
+    [90m146|[39m   expect(x.running.members.every(m=>x.group?.processes.some(p=>p.pid==…
+    [90m   |[39m                                                                                                        [31m^[39m
+    [90m147|[39m  }[35mfinally[39m{
+    [90m148|[39m   // The normal foreground command must finish; then close this privat…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m3 skipped[39m[90m (4)[39m
+[2m   Start at [22m 00:09:19
+[2m   Duration [22m 598ms[2m (transform 274ms, setup 0ms, import 372ms, tests 145ms, environment 0ms)[22m
+

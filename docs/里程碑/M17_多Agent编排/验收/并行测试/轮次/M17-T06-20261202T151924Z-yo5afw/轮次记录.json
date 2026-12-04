@@ -1,0 +1,87 @@
+{
+  "runId": "M17-T06-20261202T151924Z-yo5afw",
+  "updatedAt": "2026-12-02T15:28:18.896323+00:00",
+  "state": "archived_resources_released",
+  "scope": "R0.3/T0.6/A0.5 第四轮前置技研；目标全验证。无生产改动；仅测试账号及短请求，实际可用性如实登记",
+  "baseline": {
+    "branch": "feature/0.1.8",
+    "head": "0fb65a2cd972a753c5fe87bb8611605684d72bf7",
+    "frozen_inputs": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T06-20261202T151924Z-yo5afw/input/SHA256.txt",
+    "production_diff": "none"
+  },
+  "private_root": "/private/tmp/m17-t06-r4.yo5afw",
+  "groups": [
+    {
+      "id": "M17-T06-LIVE",
+      "owner": "协调者",
+      "layer": "真实执行器候选模型验证（仅明确测试配置；缺资质则保留）",
+      "cases": [
+        "E05",
+        "E10",
+        "A11",
+        "A17",
+        "A27"
+      ],
+      "resources": "私有 HOME/测试项目/允许的测试 API 配置，无日常凭据",
+      "state": "released",
+      "private_path": "/private/tmp/m17-t06-r4.yo5afw/live",
+      "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T06-20261202T151924Z-yo5afw/M17-T06-LIVE",
+      "manifest_sha256": "ef921e50000ad32f66f8479ec0fb52afaa2dc9425ecd2cb2e2238665083cf13e",
+      "finalAttempt": "native-receipt-summary.json",
+      "cleanup": "native-receipt-summary.json/processCleanup"
+    },
+    {
+      "id": "M17-T06-WORKFLOW",
+      "owner": "独立闭环执行者",
+      "layer": "E07候选研究级闭环/真实 Git、实际测试及持久编排",
+      "cases": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E07",
+        "E11",
+        "A05",
+        "A06",
+        "A12",
+        "A19",
+        "A20",
+        "A21"
+      ],
+      "resources": "独立轻量 Node/Python、Git、SQLite、实际本地测试；无模型",
+      "state": "released",
+      "private_path": "/private/tmp/m17-t06-r4.yo5afw/workflow",
+      "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T06-20261202T151924Z-yo5afw/M17-T06-WORKFLOW",
+      "manifest_sha256": "e22545a9e3d8741b21e63fbee4d4dc35b03d57cf68fb1bd4a873049198d11509",
+      "finalAttempt": "attempt-005",
+      "cleanup": "group-cleanup.json",
+      "repeatability": "repeatability.json"
+    },
+    {
+      "id": "M17-T06-GATE",
+      "owner": "独立所有权验证执行者",
+      "layer": "真实多进程独占维护门候选、读取/恢复及迁移前置",
+      "cases": [
+        "E01",
+        "E03",
+        "E08",
+        "E09",
+        "A23",
+        "A26",
+        "A28"
+      ],
+      "resources": "独立 SQLite 临时根、多本机进程，无 GUI及外部网络",
+      "state": "released",
+      "private_path": "/private/tmp/m17-t06-r4.yo5afw/gate",
+      "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T06-20261202T151924Z-yo5afw/M17-T06-GATE",
+      "manifest_sha256": "f06d6fd2ba8f0f34192647e59761cb72911b786f4c7542a176dc3609afdecf78",
+      "finalAttempt": "attempt-005",
+      "cleanup": "group-cleanup.json",
+      "repeatability": "repeatability.json"
+    }
+  ],
+  "evidence_manifest": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T06-20261202T151924Z-yo5afw/manifest.json",
+  "evidence_manifest_sha256": "0b3adc84deab02bfa9e153252b39b26f45a165ebbbd25afc14292f4f52113e2a",
+  "accounting": "2/3 actual model Skill consumption confirmations; AGY prompt terminal unknown (no retry); real native named read-only; 10 candidate preflight checks with actual receipts; 12 gate and 12 candidate E07 observations; no formal product acceptance",
+  "next": "Actual AGY response and D04/D05 identity/budget binding; real model E07 not yet run; product integration separately authorized"
+}

@@ -1,0 +1,258 @@
+{
+  "scope": "技术专项：现有组件回归+独立宿主/Skill 探针+本地原生目录；均非 M17 正式实现/打包验收",
+  "head": "0fb65a2cd972a753c5fe87bb8611605684d72bf7",
+  "branch": "feature/0.1.8",
+  "environment": {
+    "system": "Darwin 25.6.0 arm64",
+    "node": "22.23.1",
+    "electron": "42.11.14",
+    "vitest": "4.1.11",
+    "codex": "0.171.0"
+  },
+  "checks": [
+    {
+      "id": "E01-existing",
+      "passed": 109,
+      "skipped": 1,
+      "log": "e01-existing.txt.gz",
+      "boundary": "既有组件测试；未运行长时真实 FIFO 可选用例"
+    },
+    {
+      "id": "E01-P01/P02",
+      "passed": 2,
+      "log": "e01-direct-try1.txt.gz",
+      "boundary": "真实宿主/SQLite，确定性假 Driver、合成排空凭据"
+    },
+    {
+      "id": "E01-M16-atomic",
+      "passed": 3,
+      "filtered": 126,
+      "log": "e01-m16-atomic.txt.gz",
+      "boundary": "M16 原子接受测试的定向执行"
+    },
+    {
+      "id": "E05-existing",
+      "passed": 117,
+      "log": "e05-existing.txt.gz",
+      "boundary": "现有 Registry/Projection/discovery/profile/wiring 组件用例"
+    },
+    {
+      "id": "E05-P01/P02/P03",
+      "passed": 3,
+      "log": "e05-scope-try1.txt.gz",
+      "boundary": "真实宿主与 Git/文件，候选冻结拷贝和目录发现，非原生模型消费"
+    },
+    {
+      "id": "E05-N01",
+      "passed": 2,
+      "evidence": "e05-native-result.json",
+      "log": "e05-native-try1.txt.gz",
+      "boundary": "两个原生 Codex app-server 的目录加载，未启动模型轮次；普通项目 Skill 仍可见"
+    },
+    {
+      "id": "E08-existing",
+      "passed": 39,
+      "log": "e08-existing-m16.txt.gz",
+      "boundary": "M16 既有定向回归，不是统一协调改造后的验证"
+    }
+  ],
+  "raw_logs": [
+    {
+      "file": "e01-direct-try1.txt",
+      "raw_sha256": "d1e2145249430ac13cd448c06c28b1325d4d132165eb187ddd6672528a931e33",
+      "archive": "e01-direct-try1.txt.gz"
+    },
+    {
+      "file": "e01-existing.txt",
+      "raw_sha256": "681471391fb8b102265cce1503f6c514291ec771ffebb9853b54aa2399313b5e",
+      "archive": "e01-existing.txt.gz"
+    },
+    {
+      "file": "e01-m16-atomic.txt",
+      "raw_sha256": "12d179f73aa2088eee19a7afe53a392834e9bea72ff381978272ffcac358ed01",
+      "archive": "e01-m16-atomic.txt.gz"
+    },
+    {
+      "file": "e08-existing-m16.txt",
+      "raw_sha256": "3b45895db708314586de88165e0d0ce0910bdef593a34cad617d87724275f3e2",
+      "archive": "e08-existing-m16.txt.gz"
+    },
+    {
+      "file": "e05-existing.txt",
+      "raw_sha256": "5b86a78064dfdb53a44d0f05db1c04328f46fcd1c09209abf4552dc0bf7d1779",
+      "archive": "e05-existing.txt.gz"
+    },
+    {
+      "file": "e05-native-try1.txt",
+      "raw_sha256": "75c81991ee300d9f0b07a457ba1a04c5557ce644ca4c323534bc85cdc80b2598",
+      "archive": "e05-native-try1.txt.gz"
+    },
+    {
+      "file": "e05-scope-try1.txt",
+      "raw_sha256": "75849649eb9fb3dca04252ddce6b98896d9a1ca1c18eebb459709d3ccedabf65",
+      "archive": "e05-scope-try1.txt.gz"
+    }
+  ],
+  "sources": [
+    {
+      "path": "package.json",
+      "sha256": "afc0db4b2cb2d45a7b14e82c69dd0d5c83b0557675b491779c380056a66efb64"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "sha256": "41db201ed0e581f68166d6a7bbc18ae6f3e94a6e97e72ac340b419911c5fe240"
+    },
+    {
+      "path": "scripts/run-tests.mjs",
+      "sha256": "c8eb4fda8cf33dc74d5c079776ad12fadd3e3716fa01203e82e3b214357b8543"
+    },
+    {
+      "path": "src/main/core/agent/agent-run-service.test.ts",
+      "sha256": "293a1699ff425a8cb68ea540a34559084ba79a875e452d1dcda5bfe8f31c0f84"
+    },
+    {
+      "path": "src/main/core/agent/agent-run-service.ts",
+      "sha256": "b67f85589195aad2ce069dd82dac7f9b47640823063732d9247d66dc6fbc4789"
+    },
+    {
+      "path": "src/main/core/agent/agent-task-service.test.ts",
+      "sha256": "86884844ed2e36854dd8bbad0882b6e96f1b69af33f0136bea30866c0b722f91"
+    },
+    {
+      "path": "src/main/core/agent/agent-task-service.ts",
+      "sha256": "46f28c3ad4f73f27f7b1e9009a72aa00615fbd158f91509f28e40d36464e1529"
+    },
+    {
+      "path": "src/main/core/agent/delegation-service.test.ts",
+      "sha256": "abe55fd0c620c0e435349ed0bc6f5aa401b73836f8d9eac6b256b559a72bb03a"
+    },
+    {
+      "path": "src/main/core/agent/delegation-service.ts",
+      "sha256": "8343d3367df2ec99f86f3774846c62ed52f696df583fba36f1b5bb98f9109258"
+    },
+    {
+      "path": "src/main/core/agent/directory-queue.test.ts",
+      "sha256": "bfb89bc415025aaebf5429e3b6d558cb7f20184731c873712fd2a94e7d0d9e25"
+    },
+    {
+      "path": "src/main/core/agent/directory-queue.ts",
+      "sha256": "b6450019cd9d69de035db9b7b3a1cc1d76a6b842ddd1679a30ee58482584f762"
+    },
+    {
+      "path": "src/main/core/agent/drivers/antigravity-acp.ts",
+      "sha256": "4986bc7f910c4a92f1ce5f572a8bf0d94d4aa14accae709259a4a72cba1ddb73"
+    },
+    {
+      "path": "src/main/core/agent/drivers/claude-sdk.ts",
+      "sha256": "b0bd880d98d2f61ebe01c73fa9ac8d3ee994ff8a7478c5cc8c930cea361dbc73"
+    },
+    {
+      "path": "src/main/core/agent/drivers/codex-app-server.ts",
+      "sha256": "48b2de5d4267c7f91b06d514dc81498450c03a8579b348444377442b61489b66"
+    },
+    {
+      "path": "src/main/core/agent/git-workspaces.test.ts",
+      "sha256": "074af09c70126ea8a7b010b2f0b6fcff0f9845d0308d20f414e6c8c020b535e1"
+    },
+    {
+      "path": "src/main/core/agent/git-workspaces.ts",
+      "sha256": "9416f96f1d9f24bf71da0fd752f9cb027e90c85aa77ede554eb12a8a21e525f2"
+    },
+    {
+      "path": "src/main/core/agent/profile-launch.test.ts",
+      "sha256": "88bb14c35c3819d5b7ef4554b16aa23c592e8c72cb182f6afcc1ebbea0d70733"
+    },
+    {
+      "path": "src/main/core/agent/project-resources.test.ts",
+      "sha256": "fc8bb307a3b57c034723e2c608b5370bd13d57975a10da15ac432199330d86d5"
+    },
+    {
+      "path": "src/main/core/agent/task-coordination.ts",
+      "sha256": "5c74a92b88e8249cef1e3e24f9e1767875632e8f18696a5994e01b17b0e1eedd"
+    },
+    {
+      "path": "src/main/core/agent/wiring.test.ts",
+      "sha256": "3dfa088dc1673ebe578c2bc031d5ebcc457921813147a46e35de0bd08eaf258d"
+    },
+    {
+      "path": "src/main/core/agent/wiring.ts",
+      "sha256": "de889180b07db72cc17890b4ec168e576d968a2986c4947baee5ed915d6c2741"
+    },
+    {
+      "path": "src/main/core/capabilities/capability-registry.test.ts",
+      "sha256": "6a383fad163cfb52cb55064e32001d47372c785019e57fe414947c09bf6f8c27"
+    },
+    {
+      "path": "src/main/core/capabilities/capability-registry.ts",
+      "sha256": "2fe2d231d2e2e9532ce4e82ef9cb15ecfe8545ab9e084abac38622ebf48e42ec"
+    },
+    {
+      "path": "src/main/core/capabilities/discovery.test.ts",
+      "sha256": "22856480ab2a32573da123bccf232719beda12c863ca0bc2852d08437042ceaf"
+    },
+    {
+      "path": "src/main/core/capabilities/skill-adapters.ts",
+      "sha256": "4051b3ede86ae119dfb3922ddcb2e4af997f0d7d1e2a59daa3db81160a9af5ce"
+    },
+    {
+      "path": "src/main/core/capabilities/skill-projection.test.ts",
+      "sha256": "c551d792d9a003150c2f5075dc2bc51d88a9c4c062b262ee0cbc1b8457c1dab4"
+    },
+    {
+      "path": "src/main/core/capabilities/skill-projection.ts",
+      "sha256": "3ba62d4cb32521fb11e7b47da096f64f2e20df2d73b159dd5a6ffffe1c7fb0be"
+    },
+    {
+      "path": "src/main/core/schedules/f38-native-node.test.ts",
+      "sha256": "2fec8c7f758fd2875fe93f517157a63ff0e9dce141a075cc003d56648d69eceb"
+    },
+    {
+      "path": "src/main/core/schedules/schedule-acp-regression.test.ts",
+      "sha256": "39ca127e50f312ea15fb44c9013b946cde64888ddb0e1d8af75e9a929ed4df69"
+    },
+    {
+      "path": "src/main/core/schedules/store.test.ts",
+      "sha256": "5c31a9b1e2d4898fd030cfd9dfb6b2d310855c740d5207e13786a06d91e657cd"
+    },
+    {
+      "path": "src/main/core/schedules/workspace.test.ts",
+      "sha256": "d46b9ca47ef204dd5cddea4a7dcfd1e4382a731ecac231524fb2bb7870e7eddb"
+    },
+    {
+      "path": "src/main/core/schedules/workspace.ts",
+      "sha256": "2284a8925b8579b261ac330ac426246d784f101638a58f8daf96ec6c73ca3874"
+    }
+  ],
+  "experiment_sources": [
+    {
+      "path": "docs/里程碑/M17_多Agent编排/技研/实验/e01-host-worker.probe.test.ts",
+      "sha256": "c60d17ecfe0eacdc77cab90c38db39c4b7ecc07df3ed157121f8107e75ef0eb2"
+    },
+    {
+      "path": "docs/里程碑/M17_多Agent编排/技研/实验/e02-e03-e04-sqlite.py",
+      "sha256": "0b8a995489e50a8211e1db877d7fb09afa1f812693b304c25ceaf346dab66ce7"
+    },
+    {
+      "path": "docs/里程碑/M17_多Agent编排/技研/实验/e05-native-catalog.py",
+      "sha256": "240b0451b59a12d59b5bd3d8220222c7a0396145eef8dd20a0798c2e0ff2d60c"
+    },
+    {
+      "path": "docs/里程碑/M17_多Agent编排/技研/实验/e05-skill-scope.probe.test.ts",
+      "sha256": "8ec747aa13ea06ffc73310d4259e15cfdb0b749af4f0a4c439271b0f0fead050"
+    },
+    {
+      "path": "docs/里程碑/M17_多Agent编排/技研/实验/e11-git-worktree.py",
+      "sha256": "105d4991aef1e619b1ad9f26fc72931e5a82a4501bbad55ec255d4ac83479c79"
+    },
+    {
+      "path": "docs/里程碑/M17_多Agent编排/技研/实验/vitest.probes.config.mjs",
+      "sha256": "bf4894c5b463d1e7c26a0bf0f30411ac0f53c63e5dab2a965c021f3e2e1082cc"
+    }
+  ],
+  "limitations": [
+    "持久化/资源测试含假执行器和合成 drain",
+    "未接实际用户模型/凭据或业务系统",
+    "未修改 M14/M16 生产代码",
+    "尚未验证 Claude/Antigravity 实际模型端的节点级 Skill 消费、严格只读下的许可、统一准入及真实 Worker 恢复"
+  ]
+}

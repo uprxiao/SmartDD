@@ -1,0 +1,350 @@
+{
+  "id": "review-01",
+  "template": "data-only-review",
+  "revision": "v1",
+  "source": "用户手工",
+  "status": "已完成（合成）",
+  "team": "独立质量评审团队",
+  "states": {
+    "snapshot": "passed",
+    "review-maintainability": "passed",
+    "review-behavior": "passed",
+    "check": "passed",
+    "report": "passed"
+  },
+  "integrationVersion": null,
+  "plan": null,
+  "events": [
+    {
+      "kind": "launch",
+      "nodeId": null,
+      "text": "标准工作流已冻结；仅合成运行，宿主按依赖推进。"
+    },
+    {
+      "kind": "start",
+      "nodeId": "snapshot",
+      "text": "已分派合成 Worker；已冻结本次输入和成员。",
+      "attemptId": "review-01/snapshot/a1"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "snapshot",
+      "text": "已登记合成产物与凭据。",
+      "handoff": {
+        "type": "普通业务评审基线",
+        "version": "review-01/snapshot/a1/artifact"
+      },
+      "attemptId": "review-01/snapshot/a1"
+    },
+    {
+      "kind": "start",
+      "nodeId": "review-maintainability",
+      "text": "已分派合成 Worker；已冻结本次输入和成员。",
+      "consumed": [
+        {
+          "producerId": "snapshot",
+          "artifactType": "普通业务评审基线",
+          "version": "review-01/snapshot/a1/artifact",
+          "ready": true
+        }
+      ],
+      "attemptId": "review-01/review-maintainability/a1"
+    },
+    {
+      "kind": "start",
+      "nodeId": "review-behavior",
+      "text": "已分派合成 Worker；已冻结本次输入和成员。",
+      "consumed": [
+        {
+          "producerId": "snapshot",
+          "artifactType": "普通业务评审基线",
+          "version": "review-01/snapshot/a1/artifact",
+          "ready": true
+        }
+      ],
+      "attemptId": "review-01/review-behavior/a1"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "review-maintainability",
+      "text": "已登记合成产物与凭据。",
+      "handoff": {
+        "type": "维护性证据",
+        "version": "review-01/review-maintainability/a1/artifact"
+      },
+      "attemptId": "review-01/review-maintainability/a1"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "review-behavior",
+      "text": "已登记合成产物与凭据。",
+      "handoff": {
+        "type": "普通业务一致性证据",
+        "version": "review-01/review-behavior/a1/artifact"
+      },
+      "attemptId": "review-01/review-behavior/a1"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "check",
+      "text": "宿主依据当前合成证据自动通过；不是真实质量验收。",
+      "handoff": {
+        "type": "评审关卡收据",
+        "version": "review-01/check/check-1"
+      }
+    },
+    {
+      "kind": "start",
+      "nodeId": "report",
+      "text": "已分派合成 Worker；已冻结本次输入和成员。",
+      "consumed": [
+        {
+          "producerId": "snapshot",
+          "artifactType": "普通业务评审基线",
+          "version": "review-01/snapshot/a1/artifact",
+          "ready": true
+        },
+        {
+          "producerId": "check",
+          "artifactType": "评审关卡收据",
+          "version": "review-01/check/check-1",
+          "ready": true
+        }
+      ],
+      "attemptId": "review-01/report/a1"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "report",
+      "text": "已登记合成产物与凭据。",
+      "handoff": {
+        "type": "代码质量评审报告",
+        "version": "review-01/report/a1/artifact"
+      },
+      "attemptId": "review-01/report/a1"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "snapshot",
+      "type": "普通业务评审基线",
+      "version": "review-01/snapshot/a1/artifact",
+      "inputArtifactRefs": [],
+      "target": "demo-base-v1",
+      "attempts": [
+        {
+          "id": "review-01/snapshot/a1",
+          "session": "synthetic-session:review-01/snapshot/a1",
+          "status": "passed",
+          "stale": false,
+          "member": "quality-prep",
+          "skillPlan": {
+            "role": [
+              "docs"
+            ],
+            "node": [
+              "research"
+            ],
+            "project": [
+              "project-rules"
+            ],
+            "primary": "research",
+            "companions": [],
+            "optional": [],
+            "selectedOptional": [],
+            "unknownOptions": [],
+            "selected": [
+              "project-rules",
+              "docs",
+              "research"
+            ],
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "review-maintainability",
+      "type": "维护性证据",
+      "version": "review-01/review-maintainability/a1/artifact",
+      "inputArtifactRefs": [
+        {
+          "producerId": "snapshot",
+          "artifactType": "普通业务评审基线",
+          "version": "review-01/snapshot/a1/artifact",
+          "ready": true
+        }
+      ],
+      "target": "review-01/snapshot/a1/artifact",
+      "attempts": [
+        {
+          "id": "review-01/review-maintainability/a1",
+          "session": "synthetic-session:review-01/review-maintainability/a1",
+          "status": "passed",
+          "stale": false,
+          "member": "quality-review-a",
+          "skillPlan": {
+            "role": [
+              "review-checklist"
+            ],
+            "node": [
+              "code-review",
+              "principle-boundary-discipline"
+            ],
+            "project": [
+              "project-rules"
+            ],
+            "primary": "code-review",
+            "companions": [
+              "principle-boundary-discipline"
+            ],
+            "optional": [],
+            "selectedOptional": [],
+            "unknownOptions": [],
+            "selected": [
+              "project-rules",
+              "review-checklist",
+              "code-review",
+              "principle-boundary-discipline"
+            ],
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "review-behavior",
+      "type": "普通业务一致性证据",
+      "version": "review-01/review-behavior/a1/artifact",
+      "inputArtifactRefs": [
+        {
+          "producerId": "snapshot",
+          "artifactType": "普通业务评审基线",
+          "version": "review-01/snapshot/a1/artifact",
+          "ready": true
+        }
+      ],
+      "target": "review-01/snapshot/a1/artifact",
+      "attempts": [
+        {
+          "id": "review-01/review-behavior/a1",
+          "session": "synthetic-session:review-01/review-behavior/a1",
+          "status": "passed",
+          "stale": false,
+          "member": "quality-review-b",
+          "skillPlan": {
+            "role": [
+              "review-checklist"
+            ],
+            "node": [
+              "code-review"
+            ],
+            "project": [
+              "project-rules"
+            ],
+            "primary": "code-review",
+            "companions": [],
+            "optional": [
+              "interrogate"
+            ],
+            "selectedOptional": [
+              {
+                "skill": "interrogate",
+                "reason": "确认已声明的普通业务边界"
+              }
+            ],
+            "unknownOptions": [],
+            "selected": [
+              "project-rules",
+              "review-checklist",
+              "code-review",
+              "interrogate"
+            ],
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "type": "评审关卡收据",
+      "version": "review-01/check/check-1",
+      "inputArtifactRefs": [
+        {
+          "producerId": "review-maintainability",
+          "artifactType": "维护性证据",
+          "version": "review-01/review-maintainability/a1/artifact",
+          "ready": true
+        },
+        {
+          "producerId": "review-behavior",
+          "artifactType": "普通业务一致性证据",
+          "version": "review-01/review-behavior/a1/artifact",
+          "ready": true
+        }
+      ],
+      "target": null,
+      "attempts": [
+        {
+          "id": "review-01/check/check-1",
+          "session": null,
+          "status": "passed",
+          "stale": false,
+          "member": null,
+          "skillPlan": null
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "type": "代码质量评审报告",
+      "version": "review-01/report/a1/artifact",
+      "inputArtifactRefs": [
+        {
+          "producerId": "snapshot",
+          "artifactType": "普通业务评审基线",
+          "version": "review-01/snapshot/a1/artifact",
+          "ready": true
+        },
+        {
+          "producerId": "check",
+          "artifactType": "评审关卡收据",
+          "version": "review-01/check/check-1",
+          "ready": true
+        }
+      ],
+      "target": "review-01/check/check-1",
+      "attempts": [
+        {
+          "id": "review-01/report/a1",
+          "session": "synthetic-session:review-01/report/a1",
+          "status": "passed",
+          "stale": false,
+          "member": "quality-report",
+          "skillPlan": {
+            "role": [
+              "technical-writing"
+            ],
+            "node": [
+              "technical-writing"
+            ],
+            "project": [
+              "project-rules"
+            ],
+            "primary": "technical-writing",
+            "companions": [],
+            "optional": [],
+            "selectedOptional": [],
+            "unknownOptions": [],
+            "selected": [
+              "project-rules",
+              "technical-writing"
+            ],
+            "missing": []
+          }
+        }
+      ]
+    }
+  ],
+  "tickets": []
+}

@@ -1,0 +1,76 @@
+/* WillYou original M18 design, scoped to the synthetic Bot surface. */
+.m18-root .m18-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:0}
+.m18-root .m18-wide{grid-column:1/-1}
+.m18-root .m18-checks,.m18-root .m18-chips{display:flex;flex-wrap:wrap;gap:8px}
+.m18-root .m18-checks label{display:flex;align-items:center;gap:6px;color:var(--m-text)}
+.m18-root .m18-checks input{width:auto}
+.m18-root .m18-section-row{display:flex;justify-content:space-between;align-items:center}
+.m18-root .m18-binding{margin:10px 0}
+.m18-root .m18-home-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0}
+.m18-root .m18-home-summary .m17-config-card{display:flex;flex-direction:column;gap:5px;margin:0}
+.m18-root .m18-home-summary h2{margin:0;color:var(--m-accent);font-size:24px}
+.m18-root .m18-create-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.m18-root .m18-create-grid article{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.m18-root .m18-create-grid article>svg{color:var(--m-accent)}
+.m18-root .m18-create-grid article button{margin-top:auto}
+.m18-root .m17-side-section{min-height:100px}
+.m18-root .m17-side-note button{display:block;text-align:left}
+.m18-root .m18-editor .m17-actions{margin-top:18px}
+@media(max-width:1050px){.m18-root .m18-create-grid{grid-template-columns:1fr}.m18-root .m18-grid{grid-template-columns:1fr}.m18-root .m18-home-summary{gap:6px}}
+@media(max-width:750px){.m18-root .m18-home-summary{grid-template-columns:1fr}.m18-root .m17-side{width:175px;flex-basis:175px}.m18-root .m17-config{padding:16px 12px}}
+
+/* B0.3 — conversation-first Bot, same shared M17 ledger. */
+.m18-root .m18-bot-nav{margin-top:12px;padding-top:12px;border-top:1px solid var(--m-line)}
+.m18-root .m17-side-section{flex:0 1 auto;min-height:0;max-height:40%;overflow:auto}
+.m18-root .m18-count{margin-left:auto;border-radius:10px;background:var(--m-hover);padding:0 7px;font-size:11px;min-width:22px;text-align:center}
+.m18-chat-layout{display:flex;min-height:0;flex:1;overflow:hidden}
+.m18-chat-main{display:flex;flex-direction:column;min-width:0;min-height:0;flex:1}
+.m18-chat-head{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--m-line);padding:13px 20px;background:var(--m-bg);flex-shrink:0}
+.m18-chat-head>div{min-width:0;flex:1}
+.m18-chat-head h1{font-size:15px;margin:0}
+.m18-agent-icon,.m18-welcome-icon{display:grid;place-items:center;width:38px;height:38px;background:var(--m-tint);color:var(--m-accent);border-radius:9px;flex-shrink:0}
+.m18-chat-scroll{flex:1;min-height:0;overflow:auto}
+.m18-thread{min-height:100%;max-width:750px;margin:auto;padding:22px 24px;display:flex;flex-direction:column;gap:24px}
+.m18-welcome{width:min(100%,460px);margin:auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:22px 0}
+.m18-welcome-icon{width:68px;height:68px;border-radius:18px;margin-bottom:8px}
+.m18-welcome h2{font-size:24px}
+.m18-welcome p{color:var(--m-muted);max-width:100%}
+.m18-suggestions{width:100%;display:grid;gap:7px;margin-top:13px}
+.m18-root .m18-suggestions button{justify-content:flex-start;text-align:left;padding:10px 12px}
+.m18-suggestions button svg:last-child{margin-left:auto}
+.m18-compose{width:min(100%,750px);padding:10px 20px 13px;margin:auto;flex-shrink:0;background:var(--m-bg)}
+.m18-compose .m18-composer{border-radius:13px;padding:12px 12px 8px;box-shadow:0 3px 12px #00000009}
+.m18-compose .m18-composer textarea{min-height:48px;height:55px;font-size:14px}
+.m18-compose .m18-composer-tools{display:flex;justify-content:flex-start;gap:6px;flex-wrap:wrap;align-items:center}
+.m18-compose .m18-composer-tools select{font-size:11px;padding:5px 7px;max-width:40%;background:var(--m-bg)}
+.m18-compose .m17-send{margin-left:auto;width:30px;height:30px}
+.m18-compose-note{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10px;color:var(--m-muted);padding-top:5px}
+.m18-home-panel{width:285px;flex:0 0 285px;padding:18px 14px;overflow:auto;border-left:1px solid var(--m-line);background:var(--m-pane);min-width:0}
+.m18-home-panel h3{margin:3px 0 10px}
+.m18-stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:22px}
+.m18-root .m18-stats button{display:grid;justify-content:start;text-align:left;gap:1px;padding:8px 11px}
+.m18-stats b{font-size:20px;color:var(--m-accent)}
+.m18-home-panel .m18-work-list button{padding:9px 5px;gap:6px;align-items:start;flex-wrap:wrap}
+.m18-home-panel .m18-work-list button>div{flex-basis:calc(100% - 28px)}
+.m18-home-panel .m18-work-list button .m17-pill{margin-left:22px}
+.m18-home-panel .m17-empty{padding:14px 0}
+.m18-home-panel .m18-side-config{border-top:1px solid var(--m-line);margin-top:22px;padding-top:14px}
+.m18-side-config details{margin:12px 0;font-size:12px}
+.m18-side-config summary{cursor:pointer;color:var(--m-muted)}
+.m18-revision{padding:7px 0;border-bottom:1px solid var(--m-line)}
+.m18-message{display:flex;flex-direction:column;gap:14px}
+.m18-agent-reply{display:flex;gap:9px;align-items:flex-start}
+.m18-agent-reply .m18-agent-icon{width:28px;height:28px;border-radius:7px}
+.m18-reply-body{flex:1;min-width:0;display:grid;gap:5px}
+.m18-reply-body p{color:var(--m-text);overflow-wrap:anywhere}
+.m18-reply-body b>small{display:inline;color:var(--m-muted);font-weight:400}
+.m18-proposal{margin:5px 0;font-size:12px}
+.m18-proposal .m18-section-row b{display:flex;gap:5px;align-items:center}
+.m18-proposal .m17-primary{justify-self:start}
+.m18-config-tabs{position:sticky;top:0;background:var(--m-bg);z-index:2}
+.m18-editor-footer{position:sticky;bottom:0;background:var(--m-bg);border-top:1px solid var(--m-line);padding:11px 0;z-index:2}
+.m18-work-list button>div{min-width:0}
+.m18-work-list .m17-pill{flex-shrink:0}
+@media(max-width:1150px){.m18-home-panel{width:245px;flex-basis:245px}.m18-thread{padding:15px}.m18-compose{padding:8px 12px}.m18-welcome h2{font-size:22px}}
+@media(max-width:980px){.m18-home-panel{width:220px;flex-basis:220px}.m18-thread{padding:12px}.m18-welcome{padding:10px 0}.m18-welcome-icon{width:50px;height:50px}.m18-welcome h2{font-size:18px}.m18-compose .m18-composer-tools select{max-width:100%}}
+@media(max-width:850px){.m18-home-panel{position:absolute;right:0;bottom:0;top:46px;z-index:5;width:min(270px,48vw);box-shadow:-9px 0 22px #0002}.m18-chat-layout{position:relative}.m18-chat-head{padding:8px 12px}}

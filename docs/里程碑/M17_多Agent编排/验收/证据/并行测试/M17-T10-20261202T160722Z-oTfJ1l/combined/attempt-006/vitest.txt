@@ -1,0 +1,34 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/m17-t10-r8.oTfJ1l/combined/source[39m
+
+ [31m❯[39m research/registry.probe.test.ts [2m([22m[2m7 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 5953[2mms[22m[39m
+   [33m[2m✓[22m[39m C00 real uncoordinated registry setManaged callback mutates shared exclude while candidate W is active; negative observation only [33m 635[2mms[22m[39m
+   [33m[2m✓[22m[39m C01 combined PTY + prior warm + prior registry receipt + M17 + later linked registry effect, exact FIFO and independent repo [33m 2474[2mms[22m[39m
+   [33m[2m✓[22m[39m C03 general Registry callback applies real revoke then loses receipt before managed flag: unknown, no replay, independent root works [33m 595[2mms[22m[39m
+   [33m[2m✓[22m[39m C02raw physical-only prewarm can still project related common Git metadata while W owns it; negative observation [33m 503[2mms[22m[39m
+   [33m[2m✓[22m[39m C02a shared metadata guard skips same common-dir background launch before resolver, independent repo still prewarms [33m 536[2mms[22m[39m
+   [33m[2m✓[22m[39m C02b earlier linked prewarm reserves shared metadata before resolver and holds through real projection receipt; W waits despite independent physical tree [33m 592[2mms[22m[39m
+[31m   [31m×[31m C04 actual registry scan/reconcile of two independent projected roots, one active W prevents any partial batch grant[39m[33m 617[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m research/registry.probe.test.ts[2m > [22mC04 actual registry scan/reconcile of two independent projected roots, one active W prevents any partial batch grant
+[31m[1mError[22m: ENOENT: no such file or directory, open '/private/tmp/m17-t10-r8.oTfJ1l/combined/attempt-006/c04-lP1JX0/project/.claude/skills/m17-fixture-0/SKILL.md'[39m
+[36m [2m❯[22m sha research/registry.probe.test.ts:[2m26:51[22m[39m
+    [90m 24|[39m const root=realpathSync(process.env.M17_ATTEMPT!);if(!root.startsWith(…
+    [90m 25|[39m const facts: any[]=[]; const log=(id:string,x:unknown)=>{facts.push({i…
+    [90m 26|[39m const sha=(x:string)=>createHash('sha256').update(readFileSync(x)).dig…
+    [90m   |[39m                                                   [31m^[39m
+    [90m 27|[39m const file=(x:string,t:string)=>{mkdirSync(dirname(x),{recursive:true}…
+    [90m 28|[39m const gate=()=>{let open!:()=>void;const promise=new Promise<void>(r=>…
+[90m [2m❯[22m cleanup research/registry.probe.test.ts:[2m97:755[22m[39m
+[90m [2m❯[22m research/registry.probe.test.ts:[2m43:55[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m6 passed[39m[22m[90m (7)[39m
+[2m   Start at [22m 00:12:43
+[2m   Duration [22m 6.44s[2m (transform 261ms, setup 0ms, import 416ms, tests 5.95s, environment 0ms)[22m
+

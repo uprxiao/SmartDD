@@ -1,0 +1,219 @@
+{
+  "schema": "m17-p04-model-validation-v1",
+  "phase": "独立原型模型复验 / R2，修复后的新冻结基线",
+  "root": "/private/tmp/m17-p04.RoERwi/model-r2",
+  "executedAtUtc": "2026-12-02T10:18:58Z",
+  "environment": {
+    "os": "Darwin",
+    "osRelease": "25.6.0",
+    "arch": "arm64",
+    "node": "v22.23.1"
+  },
+  "shaManifest": [
+    "728dd7e1efd4886141c5250584b32df220214e68887f58e50a4c332b84c22607  src/m17-config.mjs",
+    "962ae8030717366a17d31037896fe5e96f09d8bcf262b006cca709f7f87bc31b  src/m17-fixtures.mjs",
+    "4e478692e05d56b4c251e9e6573fd0b3451fc11b51839d7a26af7d87ac1a3b01  src/m17-model.mjs",
+    "582a378eca82daf3885521ec682e4b22c3379d2ea4c5f79369a69fe2b83fb9ab  tests/m17-config.test.mjs",
+    "211179e089ec7fb3c399ef5adefea25ed3c4e4bd2187d0142ae4956f38c612a0  tests/m17-model.test.mjs",
+    "09bb3c08ca3aedc1825320a54f97b70027a31d3dadce626ef9a943621d72a148  additional.test.mjs"
+  ],
+  "shaVerifiedBeforeAndAfter": true,
+  "commands": [
+    {
+      "cmd": "shasum -a 256 -c SHA256.txt",
+      "result": "6/6 文件一致",
+      "exitCode": 0
+    },
+    {
+      "cmd": "node --test tests/m17-config.test.mjs",
+      "exitCode": 0,
+      "passed": 9,
+      "failed": 0,
+      "durationMs": 46.671209,
+      "log": "formal.log"
+    },
+    {
+      "cmd": "node --test tests/m17-model.test.mjs",
+      "exitCode": 0,
+      "passed": 10,
+      "failed": 0,
+      "durationMs": 103.859709,
+      "log": "formal.log"
+    },
+    {
+      "cmd": "node --test additional.test.mjs",
+      "exitCode": 0,
+      "passed": 6,
+      "failed": 0,
+      "durationMs": 55.366541,
+      "log": "additional.log"
+    }
+  ],
+  "formal": {
+    "total": 19,
+    "passed": 19,
+    "failed": 0,
+    "log": "formal.log",
+    "criteria": [
+      {
+        "criterion": "official definition is role based and freezes layered Skills and actual resources",
+        "status": "passed"
+      },
+      {
+        "criterion": "one role has multiple candidates, unique default, and a member can serve many roles; priority is explicit node then role then default",
+        "status": "passed"
+      },
+      {
+        "criterion": "missing default can be repaired by an explicit node selection, without implicit fallback",
+        "status": "passed"
+      },
+      {
+        "criterion": "strict cross-model policy cannot be downgraded at startup; separate allowed definition uses same-model independent sessions",
+        "status": "passed"
+      },
+      {
+        "criterion": "two review slots resolving to same member are blocked even when same-model sessions allowed",
+        "status": "passed"
+      },
+      {
+        "criterion": "strict read and missing Skills block; advisory read does not imply strong read or extra permission",
+        "status": "passed"
+      },
+      {
+        "criterion": "declared roots and ends, invalid refs, cycle and explicit rewire; no implicit root after deletion",
+        "status": "passed"
+      },
+      {
+        "criterion": "custom team, role, local workflow and immutable run configuration",
+        "status": "passed"
+      },
+      {
+        "criterion": "second preflight rejects absent members, incomplete/cyclic plan and excessive size; explicit ticket binding has priority",
+        "status": "passed"
+      },
+      {
+        "criterion": "frozen workflow and configuration; only declared ready nodes run",
+        "status": "passed"
+      },
+      {
+        "criterion": "plan waits, validates before confirm, and a repeated/stale receipt never expands twice",
+        "status": "passed"
+      },
+      {
+        "criterion": "same engine runs one Ticket and multiple Tickets; integrate waits for all required results",
+        "status": "passed"
+      },
+      {
+        "criterion": "shared-resource serialization and worker slots are respected",
+        "status": "passed"
+      },
+      {
+        "criterion": "host quality depends on actual current evidence and cannot be settled by a Worker result",
+        "status": "passed"
+      },
+      {
+        "criterion": "local rework invalidates dependent Ticket, integration and evidence; unrelated results survive",
+        "status": "passed"
+      },
+      {
+        "criterion": "temporary failure retries same input within limit; business failure and unknown cannot retry",
+        "status": "passed"
+      },
+      {
+        "criterion": "unknown attempt retains shared resource and worker budget until original receipt is reconciled",
+        "status": "passed"
+      },
+      {
+        "criterion": "changing upstream specification invalidates frozen plan and requires a new confirmation",
+        "status": "passed"
+      },
+      {
+        "criterion": "pause stops dispatch, note does not mutate plan, stop closes synthetic active workers",
+        "status": "passed"
+      }
+    ]
+  },
+  "supplementary": {
+    "total": 6,
+    "passed": 6,
+    "failed": 0,
+    "driver": "additional.test.mjs",
+    "log": "additional.log",
+    "cases": [
+      {
+        "id": "SUP01",
+        "criterion": "supplement: unknown shared writer remains responsible for resource until same receipt verified",
+        "status": "passed",
+        "previousStatus": "failed"
+      },
+      {
+        "id": "SUP02",
+        "criterion": "supplement: unknown outcome does not prematurely release full worker budget",
+        "status": "passed",
+        "previousStatus": "failed"
+      },
+      {
+        "id": "SUP03",
+        "criterion": "supplement: old attempt result is rejected even when new attempt for same node is active",
+        "status": "passed",
+        "previousStatus": "passed"
+      },
+      {
+        "id": "SUP04",
+        "criterion": "supplement: adjusting pending plan with stale revision and explicit bad member both block expansion",
+        "status": "passed",
+        "previousStatus": "passed"
+      },
+      {
+        "id": "SUP05",
+        "criterion": "supplement: explicit node binding is honored before any missing or removed role default when all role slots are bound",
+        "status": "passed",
+        "previousStatus": "failed"
+      },
+      {
+        "id": "SUP06",
+        "criterion": "supplement: strict gate rejects same reviewer session even with different declared models",
+        "status": "passed",
+        "previousStatus": "passed"
+      }
+    ]
+  },
+  "regressions": [
+    {
+      "id": "SUP01",
+      "requirement": "R05/R09/R19/A05/A20",
+      "previous": "A unknown 后共享串行 B 实际 running",
+      "current": "B 保持 queued；原尝试核实后 B running，A 不新建尝试",
+      "status": "passed"
+    },
+    {
+      "id": "SUP02",
+      "requirement": "R05/R09/A05",
+      "previous": "maxWorkers=1 时 A unknown 后 B 实际 running",
+      "current": "未知尝试保留 Worker 预算，B 保持 queued",
+      "status": "passed"
+    },
+    {
+      "id": "SUP05",
+      "requirement": "R03/A03/A17",
+      "previous": "显式 build 选择 GLM 解析正确却因无角色默认产生未绑定错误",
+      "current": "合法显式节点选择解决缺默认且无隐式替换；预检通过",
+      "status": "passed"
+    }
+  ],
+  "newlyCovered": [
+    {
+      "criterion": "未知尝试下停止状态为停止待核实 · 结果未知；核实停止的原收据后未派发任务仍 stopped",
+      "source": "tests/m17-model.test.mjs",
+      "status": "passed"
+    },
+    {
+      "criterion": "二次预检当前 Profile / 模型能力变化时阻塞，不能仅以一预检冻结能力直接确认",
+      "source": "tests/m17-config.test.mjs",
+      "status": "passed"
+    }
+  ],
+  "limitations": "仅冻结合成原型模型层，不计正式业务用例整条真实通过；未执行 UI、真实 E01/E05、模型/Skill 投射、Git worktree、生产 IPC、真实恢复/验收。",
+  "previousAttempt": "旧红测历史不改；R2 使用独立冻结根和相同原 supplemental 驱动。",
+  "cleanup": "cleanup.json"
+}

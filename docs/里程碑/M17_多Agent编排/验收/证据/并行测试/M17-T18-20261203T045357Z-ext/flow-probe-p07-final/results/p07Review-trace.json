@@ -1,0 +1,255 @@
+{
+  "id": "p07-fixture-review",
+  "template": "sample-review",
+  "revision": "v1",
+  "source": "用户手工",
+  "status": "已完成（合成）",
+  "team": "软件研发团队",
+  "states": {
+    "scope": "passed",
+    "review": "passed",
+    "check": "passed",
+    "report": "passed"
+  },
+  "integrationVersion": null,
+  "plan": null,
+  "events": [
+    {
+      "kind": "launch",
+      "nodeId": null,
+      "text": "标准工作流已冻结；仅合成运行，宿主按依赖推进。"
+    },
+    {
+      "kind": "start",
+      "nodeId": "scope",
+      "text": "已分派合成 Worker；已冻结本次输入和成员。",
+      "attemptId": "p07-fixture-review/scope/a1"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "scope",
+      "text": "已登记合成产物与凭据。",
+      "handoff": {
+        "type": "评审范围",
+        "version": "p07-fixture-review/scope/a1/artifact"
+      },
+      "attemptId": "p07-fixture-review/scope/a1"
+    },
+    {
+      "kind": "start",
+      "nodeId": "review",
+      "text": "已分派合成 Worker；已冻结本次输入和成员。",
+      "consumed": [
+        {
+          "producerId": "scope",
+          "artifactType": "评审范围",
+          "version": "p07-fixture-review/scope/a1/artifact",
+          "ready": true
+        }
+      ],
+      "attemptId": "p07-fixture-review/review/a1"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "review",
+      "text": "已登记合成产物与凭据。",
+      "handoff": {
+        "type": "质量评审凭据",
+        "version": "p07-fixture-review/review/a1/artifact"
+      },
+      "attemptId": "p07-fixture-review/review/a1"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "check",
+      "text": "宿主依据当前合成证据自动通过；不是真实质量验收。",
+      "handoff": {
+        "type": "检查收据",
+        "version": "p07-fixture-review/check/check-1"
+      }
+    },
+    {
+      "kind": "start",
+      "nodeId": "report",
+      "text": "已分派合成 Worker；已冻结本次输入和成员。",
+      "consumed": [
+        {
+          "producerId": "check",
+          "artifactType": "检查收据",
+          "version": "p07-fixture-review/check/check-1",
+          "ready": true
+        },
+        {
+          "producerId": "review",
+          "artifactType": "质量评审凭据",
+          "version": "p07-fixture-review/review/a1/artifact",
+          "ready": true
+        }
+      ],
+      "attemptId": "p07-fixture-review/report/a1"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "report",
+      "text": "已登记合成产物与凭据。",
+      "handoff": {
+        "type": "质量报告",
+        "version": "p07-fixture-review/report/a1/artifact"
+      },
+      "attemptId": "p07-fixture-review/report/a1"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "scope",
+      "type": "评审范围",
+      "version": "p07-fixture-review/scope/a1/artifact",
+      "inputArtifactRefs": [],
+      "target": "demo-base-v1",
+      "attempts": [
+        {
+          "id": "p07-fixture-review/scope/a1",
+          "session": "synthetic-session:p07-fixture-review/scope/a1",
+          "status": "passed",
+          "stale": false,
+          "member": "member-architect",
+          "skillPlan": {
+            "role": [],
+            "node": [
+              "research"
+            ],
+            "project": [
+              "project-rules"
+            ],
+            "primary": "research",
+            "companions": [],
+            "optional": [],
+            "selectedOptional": [],
+            "unknownOptions": [],
+            "selected": [
+              "project-rules",
+              "research"
+            ],
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "type": "质量评审凭据",
+      "version": "p07-fixture-review/review/a1/artifact",
+      "inputArtifactRefs": [
+        {
+          "producerId": "scope",
+          "artifactType": "评审范围",
+          "version": "p07-fixture-review/scope/a1/artifact",
+          "ready": true
+        }
+      ],
+      "target": "p07-fixture-review/scope/a1/artifact",
+      "attempts": [
+        {
+          "id": "p07-fixture-review/review/a1",
+          "session": "synthetic-session:p07-fixture-review/review/a1",
+          "status": "passed",
+          "stale": false,
+          "member": "member-spec",
+          "skillPlan": {
+            "role": [],
+            "node": [
+              "code-review",
+              "principle-boundary-discipline"
+            ],
+            "project": [
+              "project-rules"
+            ],
+            "primary": "code-review",
+            "companions": [
+              "principle-boundary-discipline"
+            ],
+            "optional": [],
+            "selectedOptional": [],
+            "unknownOptions": [],
+            "selected": [
+              "project-rules",
+              "code-review",
+              "principle-boundary-discipline"
+            ],
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "type": "检查收据",
+      "version": "p07-fixture-review/check/check-1",
+      "inputArtifactRefs": [
+        {
+          "producerId": "review",
+          "artifactType": "质量评审凭据",
+          "version": "p07-fixture-review/review/a1/artifact",
+          "ready": true
+        }
+      ],
+      "target": null,
+      "attempts": [
+        {
+          "id": "p07-fixture-review/check/check-1",
+          "session": null,
+          "status": "passed",
+          "stale": false,
+          "member": null,
+          "skillPlan": null
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "type": "质量报告",
+      "version": "p07-fixture-review/report/a1/artifact",
+      "inputArtifactRefs": [
+        {
+          "producerId": "check",
+          "artifactType": "检查收据",
+          "version": "p07-fixture-review/check/check-1",
+          "ready": true
+        },
+        {
+          "producerId": "review",
+          "artifactType": "质量评审凭据",
+          "version": "p07-fixture-review/review/a1/artifact",
+          "ready": true
+        }
+      ],
+      "target": "p07-fixture-review/review/a1/artifact",
+      "attempts": [
+        {
+          "id": "p07-fixture-review/report/a1",
+          "session": "synthetic-session:p07-fixture-review/report/a1",
+          "status": "passed",
+          "stale": false,
+          "member": "member-lead",
+          "skillPlan": {
+            "role": [],
+            "node": [],
+            "project": [
+              "project-rules"
+            ],
+            "primary": null,
+            "companions": [],
+            "optional": [],
+            "selectedOptional": [],
+            "unknownOptions": [],
+            "selected": [
+              "project-rules"
+            ],
+            "missing": []
+          }
+        }
+      ]
+    }
+  ],
+  "tickets": []
+}

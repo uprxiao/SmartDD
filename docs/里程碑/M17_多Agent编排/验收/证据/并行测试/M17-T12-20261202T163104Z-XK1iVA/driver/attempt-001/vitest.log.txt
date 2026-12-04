@@ -1,0 +1,35 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/m17-t12-r10.XK1iVA/driver/source[39m
+
+[90mstdout[2m | research/driver.probe.test.ts[2m > [22m[2mD03 nativeProjectSkillRoots exclusion guard rejects unrelated visible project skill before any thread open
+[22m[39m{"id":"D03","outcome":"rejection-before-thread","ok":false,"error":{"name":"Error","code":"REJECTED","message":"通用任务检测到原生项目 Skill 仍启用，已停止本次启动以保留原项目作用域"},"nativeOpenMethod":null,"methods":["initialize","initialized","skills/extraRoots/set","skills/list"],"catalog":[{"name":"m17-unrelated-local","path":"/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-001/runtime/project/.agents/skills/m17-unrelated-local/SKILL.md","scope":"repo","enabled":true,"pluginId":null},{"name":"implement","path":"/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-001/runtime/roles/worker/implement/SKILL.md","scope":"user","enabled":true,"pluginId":null},{"name":"m17-project-rule","path":"/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-001/runtime/roles/worker/m17-project-rule/SKILL.md","scope":"user","enabled":true,"pluginId":null},{"name":"create-statusline","path":"/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-001/runtime/exclusion-guard/codex/skills/.system/create-statusline/SKILL.md","scope":"system","enabled":true,"pluginId":null},{"name":"imagegen","path":"/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-001/runtime/exclusion-guard/codex/skills/.system/imagegen/SKILL.md","scope":"system","enabled":true,"pluginId":null},{"name":"openai-docs","path":"/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-001/runtime/exclusion-guard/codex/skills/.system/openai-docs/SKILL.md","scope":"system","enabled":true,"pluginId":null},{"name":"review-agent","path":"/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-001/runtime/exclusion-guard/codex/skills/.system/review-agent/SKILL.md","scope":"system","enabled":true,"pluginId":null},{"name":"skill-creator","path":"/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-001/runtime/exclusion-guard/codex/skills/.system/skill-creator/SKILL.md","scope":"system","enabled":true,"pluginId":null},{"name":"skill-installer","path":"/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-001/runtime/exclusion-guard/codex/skills/.system/skill-installer/SKILL.md","scope":"system","enabled":true,"pluginId":null}],"drain":{"identity":{"pid":13776,"startedAt":"darwin-proc-v1:1796229352:956501"},"liveGroup":null,"exit":{"code":0,"signal":null},"close":{"code":0,"signal":null},"drained":true,"stoppedGroup":{"state":"stopped","processes":[]},"unknownRejected":false,"exactStopped":"stopped"}}
+
+ [31m❯[39m research/driver.probe.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 747[2mms[22m[39m
+[31m   [31m×[31m D01 same exact role restore and changed roots without role digest all choose the same existing host binding[39m[32m 220[2mms[22m[39m
+[31m   [31m×[31m D02 role binding digest in host continuation compatibility creates fresh real session; same digest and new task retain distinct identity rules[39m[32m 199[2mms[22m[39m
+   [32m✓[39m D03 nativeProjectSkillRoots exclusion guard rejects unrelated visible project skill before any thread open[32m 96[2mms[22m[39m
+[31m   [31m×[31m D04 whole-tree receipt is separate from native name/path and optional beforeThreadOpen host guard rejects a harmless changed support file[39m[32m 231[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m research/driver.probe.test.ts[2m > [22mD01 same exact role restore and changed roots without role digest all choose the same existing host binding
+[41m[1m FAIL [22m[49m research/driver.probe.test.ts[2m > [22mD02 role binding digest in host continuation compatibility creates fresh real session; same digest and new task retain distinct identity rules
+[41m[1m FAIL [22m[49m research/driver.probe.test.ts[2m > [22mD04 whole-tree receipt is separate from native name/path and optional beforeThreadOpen host guard rejects a harmless changed support file
+[31m[1mError[22m: thread/read: {"code":-32601,"message":"list_turns is not supported yet"}[39m
+[36m [2m❯[22m JsonlRpcPeer.onLine src/main/core/agent/jsonl-rpc.ts:[2m38:18[22m[39m
+    [90m 36|[39m       [35mif[39m (msg[33m.[39merror [33m!==[39m undefined) {
+    [90m 37|[39m         [35mconst[39m code [33m=[39m (msg[33m.[39merror [35mas[39m { code[33m?[39m[33m:[39m unknown } [33m|[39m [35mnull[39m)[33m?.[39mcode[33m;[39m
+    [90m 38|[39m         p.reject(new DriverError('REJECTED', `${p.method}: ${JSON.stri…
+    [90m   |[39m                  [31m^[39m
+    [90m 39|[39m       } [35melse[39m p[33m.[39m[34mresolve[39m(msg[33m.[39mresult)[33m;[39m
+    [90m 40|[39m       [35mreturn[39m[33m;[39m
+[90m [2m❯[22m Interface.<anonymous> src/main/core/agent/jsonl-rpc.ts:[2m22:77[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 00:35:52
+[2m   Duration [22m 1.04s[2m (transform 159ms, setup 0ms, import 218ms, tests 747ms, environment 0ms)[22m
+

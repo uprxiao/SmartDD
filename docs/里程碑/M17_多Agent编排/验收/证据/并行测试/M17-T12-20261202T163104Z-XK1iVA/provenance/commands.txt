@@ -1,0 +1,13 @@
+# Actual exact public operation occurred only once per source:
+# env isolated (PATH /usr/bin:/bin:/usr/sbin:/sbin, isolated HOME/XDG_CONFIG_HOME, no system/global config)
+# credentials helper empty, prompts/askpass disabled, HTTPS only, redirect disabled, no auth retry.
+git init --bare --template=<private empty template> <private objects.git>
+git --git-dir=<private objects.git> config --local remote.origin.url <known public URL>
+git --git-dir=<private objects.git> config --local remote.origin.promisor true
+git --git-dir=<private objects.git> config --local remote.origin.partialclonefilter blob:none
+git -c credential.helper= -c core.askPass=/usr/bin/false -c http.followRedirects=false -c http.lowSpeedLimit=100 -c http.lowSpeedTime=20 -c protocol.file.allow=never --git-dir=<private objects.git> fetch --no-tags --depth=1 --filter=blob:none origin <exact SHA>
+# Both timed out after 90 seconds, individual exit=124, raw stdout/stderr empty.
+# Full argv/cwd/result in attempt-001/*-commands.json. No branch/alternate refs or authentication retries.
+# Verification reads only actual local R9 bounded package and known source path:
+python3 verify_provenance.py --out <private verify folder> --runtime <private runtime folder> --r9-result <frozen R9 JSON> --frozen-input <R10 input> --fetch-summary <actual fetch summary>
+# Reproducibility after cleanup is offline; replay-local.sh retains prior blocked receipt.

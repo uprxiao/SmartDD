@@ -1,0 +1,145 @@
+[
+  {
+    "id": "X01",
+    "outcome": "frozen config+plan",
+    "receipt": {
+      "runId": "run-integrated-one",
+      "receipt": "integrated-one",
+      "snapshotHash": "2c93c6527a41a89f42675d3142dda6b513b292795c60e2aab65e84f0ad2add1d"
+    },
+    "planHash": "9795d87da279848f6fb9cbf61bb5e358239de424479da35201e3fb376a8c61e5",
+    "planRows": [
+      {
+        "id": "a",
+        "binding_hash": "5991316367a8bbacb8e21682e0f51fcd4b3285d9edf78162389d9e40537f61a6",
+        "deps": "[]",
+        "state": "pending"
+      },
+      {
+        "id": "b",
+        "binding_hash": "5991316367a8bbacb8e21682e0f51fcd4b3285d9edf78162389d9e40537f61a6",
+        "deps": "[]",
+        "state": "pending"
+      },
+      {
+        "id": "c",
+        "binding_hash": "5991316367a8bbacb8e21682e0f51fcd4b3285d9edf78162389d9e40537f61a6",
+        "deps": "[\"a\",\"b\"]",
+        "state": "pending"
+      }
+    ],
+    "staleLiveEdit": true
+  },
+  {
+    "id": "X02",
+    "outcome": "actual legacy handoff + independent actual concurrent tickets",
+    "a": {
+      "run_id": "run-integrated-one",
+      "id": "a",
+      "node_slot": "implementation",
+      "binding_hash": "5991316367a8bbacb8e21682e0f51fcd4b3285d9edf78162389d9e40537f61a6",
+      "deps": "[]",
+      "cwd": "/private/tmp/m17-t08-r6.aZbpoK/integrated/tmp/r6-integrated-uysMiw/work-a",
+      "path": "a.txt",
+      "instruction": "write a locally",
+      "attempt": 1,
+      "task_id": "8db3a00e-619f-4355-82a7-1a2ceb8d932c",
+      "turn_id": "54f5a52c-8b55-4e21-aeeb-30896077e6d5",
+      "native_run_id": null,
+      "queue_id": "c89e3f00-f3d6-428e-be41-86b4e112701e",
+      "base_commit": "435e5507989711ac59b73a6d0c930e6fa051b9a0",
+      "result_commit": null,
+      "state": "accepted"
+    },
+    "b": {
+      "run_id": "run-integrated-one",
+      "id": "b",
+      "node_slot": "implementation",
+      "binding_hash": "5991316367a8bbacb8e21682e0f51fcd4b3285d9edf78162389d9e40537f61a6",
+      "deps": "[]",
+      "cwd": "/private/tmp/m17-t08-r6.aZbpoK/integrated/tmp/r6-integrated-uysMiw/work-b",
+      "path": "b.txt",
+      "instruction": "write b locally",
+      "attempt": 1,
+      "task_id": "1ba8b88e-fe43-4d8e-9384-c7ef59416166",
+      "turn_id": "436f9e3c-f152-488f-819f-cb2b3918a116",
+      "native_run_id": null,
+      "queue_id": "e6ceed26-e306-4146-8a18-349fc29adf23",
+      "base_commit": "435e5507989711ac59b73a6d0c930e6fa051b9a0",
+      "result_commit": null,
+      "state": "accepted"
+    },
+    "previousRun": "188de5e0-9bc7-49eb-9a2c-a8db8596b7ec",
+    "queuedBeforeDrain": true,
+    "actualSimulatedNativeOverlap": true
+  },
+  {
+    "id": "X03",
+    "outcome": "actual git results + host test proof",
+    "base": "435e5507989711ac59b73a6d0c930e6fa051b9a0",
+    "merged": "08c2e33a2d3e1df35d0b61c3b2e4aeb569bfcb0b",
+    "target": "4b321424ddfafcf02baa919959581a2f46b8757f",
+    "a": "a213583c3dbc62abfa06e903420b5abd43b6f1c0",
+    "b": "5ab8bf22c187eceff2f0cdcaa78b92650d11f2bf",
+    "c": "4b321424ddfafcf02baa919959581a2f46b8757f",
+    "gate": {
+      "runId": "run-integrated-one",
+      "snapshotHash": "2c93c6527a41a89f42675d3142dda6b513b292795c60e2aab65e84f0ad2add1d",
+      "planHash": "9795d87da279848f6fb9cbf61bb5e358239de424479da35201e3fb376a8c61e5",
+      "target": "4b321424ddfafcf02baa919959581a2f46b8757f",
+      "command": [
+        "/usr/bin/python3",
+        "-c",
+        "three file assertions; full source in commands.json"
+      ],
+      "exit": 0,
+      "stdoutSha256": "00e0d3f1bf21e4cd472ac717c3e6907b5e392e7627cdd15a2b941228af671977",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tickets": [
+        {
+          "task_id": "8db3a00e-619f-4355-82a7-1a2ceb8d932c",
+          "turn_id": "54f5a52c-8b55-4e21-aeeb-30896077e6d5",
+          "native_run_id": "445aa3cd-c749-4379-9dbd-1013d5553066",
+          "result_commit": "a213583c3dbc62abfa06e903420b5abd43b6f1c0"
+        },
+        {
+          "task_id": "1ba8b88e-fe43-4d8e-9384-c7ef59416166",
+          "turn_id": "436f9e3c-f152-488f-819f-cb2b3918a116",
+          "native_run_id": "8faf35d2-f298-4119-8be0-9edddaf64d61",
+          "result_commit": "5ab8bf22c187eceff2f0cdcaa78b92650d11f2bf"
+        },
+        {
+          "task_id": "c0ba5848-7509-4a0b-a3f0-f41b82ff7877",
+          "turn_id": "0a39806b-7a1a-405a-9710-d850bf322043",
+          "native_run_id": "0a56cfbf-72d0-4b6a-b2ff-20f652ea466d",
+          "result_commit": "4b321424ddfafcf02baa919959581a2f46b8757f"
+        }
+      ]
+    },
+    "wrongCommitRejected": true,
+    "wrongTurnRejected": true,
+    "dirtyUserTreePreserved": true
+  },
+  {
+    "id": "X04",
+    "outcome": "actual sqlite reopen unknown owner and exact run+plan+ticket claim",
+    "run": {
+      "runId": "run-unknown-two",
+      "receipt": "unknown-two",
+      "snapshotHash": "91eb5bbc720c932186eefc66ab467d6d231dc3face312d72f9fd4993472ccc0f"
+    },
+    "taskId": "4af04733-8eb2-44aa-bbad-aa12a3bbbdb8",
+    "turnId": "478dbf3c-5f6d-43ae-a751-6ecca7987f07",
+    "queueId": "39109652-60c9-491a-ac77-d1884a8eb148",
+    "sameUnknown": true,
+    "sameReceipt": true,
+    "noDuplicateNative": true,
+    "independentAfterReopen": true
+  },
+  {
+    "id": "X05",
+    "outcome": "cleanup real Git worktrees",
+    "remaining": "worktree /private/tmp/m17-t08-r6.aZbpoK/integrated/tmp/r6-integrated-uysMiw/root\nHEAD 435e5507989711ac59b73a6d0c930e6fa051b9a0\nbranch refs/heads/main",
+    "dirtyUnchanged": true
+  }
+]

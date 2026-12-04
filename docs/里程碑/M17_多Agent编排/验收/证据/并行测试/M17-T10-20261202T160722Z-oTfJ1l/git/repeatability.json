@@ -1,0 +1,148 @@
+{
+  "note": "Same source + semantics; UUID/temporary paths/commit/time differ. Both final 2/2 tests.",
+  "runs": [
+    {
+      "attempt": "003",
+      "sourceSha": "61850d4edba6d76fe7b7089aefec808bb4a2236321e1ec0ecd4b6aadf86fb391",
+      "metaLaneSha": "7ee89655485fcb666edbd9630edef49ac196330f5820f70e1d57d15820d05e8c",
+      "checks": [
+        "H01",
+        "H02",
+        "H03",
+        "H04",
+        "H05",
+        "H06",
+        "H07",
+        "H08",
+        "H09"
+      ],
+      "fifoOrder": [
+        "m14-create",
+        "m17-exclusive",
+        "m14-create",
+        "m14-finalize",
+        "m14-cleanup",
+        "m16-prepare",
+        "m16-cleanup",
+        "m17-exclusive"
+      ],
+      "nonWorkflowStateById": {
+        "a1": "done",
+        "a2": "done",
+        "a3": "done",
+        "a4": "done",
+        "b1": "done",
+        "c1": "done",
+        "schedule-old-plan": "done",
+        "prior-meta": "done",
+        "later-create": "done",
+        "later-finalize": "done",
+        "later-remove": "done",
+        "later-schedule-prepare": "done",
+        "later-schedule-cleanup": "done",
+        "b-late": "done",
+        "no-effect": "no_effect",
+        "after-unknown-W": "queued",
+        "unknown-old-meta": "unknown",
+        "after-unknown-B": "queued",
+        "reopen-c": "done"
+      },
+      "workflowStates": [
+        "done",
+        "done",
+        "done",
+        "queued",
+        "unknown"
+      ],
+      "oldMetaLoss": {
+        "actualCode": 0,
+        "deliveredCode": -1
+      },
+      "integrity": [
+        {
+          "integrity_check": "ok"
+        }
+      ],
+      "foreignKeys": [],
+      "actualProvenanceCount": 1
+    },
+    {
+      "attempt": "004",
+      "sourceSha": "61850d4edba6d76fe7b7089aefec808bb4a2236321e1ec0ecd4b6aadf86fb391",
+      "metaLaneSha": "7ee89655485fcb666edbd9630edef49ac196330f5820f70e1d57d15820d05e8c",
+      "checks": [
+        "H01",
+        "H02",
+        "H03",
+        "H04",
+        "H05",
+        "H06",
+        "H07",
+        "H08",
+        "H09"
+      ],
+      "fifoOrder": [
+        "m14-create",
+        "m17-exclusive",
+        "m14-create",
+        "m14-finalize",
+        "m14-cleanup",
+        "m16-prepare",
+        "m16-cleanup",
+        "m17-exclusive"
+      ],
+      "nonWorkflowStateById": {
+        "a1": "done",
+        "a2": "done",
+        "a3": "done",
+        "a4": "done",
+        "b1": "done",
+        "c1": "done",
+        "schedule-old-plan": "done",
+        "prior-meta": "done",
+        "later-create": "done",
+        "later-finalize": "done",
+        "later-remove": "done",
+        "later-schedule-prepare": "done",
+        "later-schedule-cleanup": "done",
+        "b-late": "done",
+        "no-effect": "no_effect",
+        "after-unknown-W": "queued",
+        "unknown-old-meta": "unknown",
+        "after-unknown-B": "queued",
+        "reopen-c": "done"
+      },
+      "workflowStates": [
+        "done",
+        "done",
+        "done",
+        "queued",
+        "unknown"
+      ],
+      "oldMetaLoss": {
+        "actualCode": 0,
+        "deliveredCode": -1
+      },
+      "integrity": [
+        {
+          "integrity_check": "ok"
+        }
+      ],
+      "foreignKeys": [],
+      "actualProvenanceCount": 1
+    }
+  ],
+  "r7Contrast": {
+    "exit": 1,
+    "actualEarlyEffect": true
+  },
+  "candidateFailureTraces": [
+    "001 release incorrectly required stopped",
+    "002 completed turn alone not enough to close idle native session"
+  ],
+  "existingRegression": {
+    "passed": 14,
+    "failed": 0,
+    "skipped": 0
+  }
+}

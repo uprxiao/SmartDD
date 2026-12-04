@@ -1,0 +1,77 @@
+{
+  "runId": "M17-T10-20261202T160722Z-oTfJ1l",
+  "scope": "R0.3/T0.10/A0.9 第八轮前置技研；候选跨入口联合/真 Git/实际 native 终端本机证据；不改变 D04、不正式开发、无额外真实模型",
+  "updatedAt": "2026-12-02T16:18:04.041640+00:00",
+  "state": "archived_resources_released",
+  "baseline": {
+    "branch": "feature/0.1.8",
+    "head": "0fb65a2cd972a753c5fe87bb8611605684d72bf7",
+    "frozen_inputs": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T10-20261202T160722Z-oTfJ1l/input/SHA256.txt"
+  },
+  "private_root": "/private/tmp/m17-t10-r8.oTfJ1l",
+  "groups": [
+    {
+      "id": "M17-T10-TERMINAL",
+      "owner": "终端生命周期验证者",
+      "layer": "实际普通 PTY 和内核身份/Session 原语、候选证据边界",
+      "cases": [
+        "E01",
+        "E03",
+        "E08",
+        "A15",
+        "A23",
+        "A26"
+      ],
+      "private_path": "/private/tmp/m17-t10-r8.oTfJ1l/terminal",
+      "state": "released",
+      "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T10-20261202T160722Z-oTfJ1l/terminal",
+      "manifest_sha256": "3c76d0b42342343e93f91c253d0f0ff130b68d1787c1486c31963e03a3c18d18",
+      "finalAttempt": "attempt-002/003, 004/005 comparison/regression",
+      "cleanup": "round-cleanup.json"
+    },
+    {
+      "id": "M17-T10-GIT",
+      "owner": "Git 生命周期验证者",
+      "layer": "真实 Git 双向元数据准入、实际回执及恢复、旧入口兼容",
+      "cases": [
+        "E01",
+        "E03",
+        "E08",
+        "E11",
+        "A15",
+        "A20",
+        "A26"
+      ],
+      "private_path": "/private/tmp/m17-t10-r8.oTfJ1l/git",
+      "state": "released",
+      "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T10-20261202T160722Z-oTfJ1l/git",
+      "manifest_sha256": "9ff8658905dda1b426ddd1d5084175daf62c9a43e211e469e355ce8aca345ac9",
+      "finalAttempt": "attempt-003/004 + attempt-regression",
+      "cleanup": "round-cleanup.json"
+    },
+    {
+      "id": "M17-T10-COMBINED",
+      "owner": "协调者",
+      "layer": "合并私有候选与实际 registry 管理动作的资源/持久化合同",
+      "cases": [
+        "E01",
+        "E03",
+        "E05",
+        "E08",
+        "E11",
+        "A15",
+        "A26",
+        "A27"
+      ],
+      "private_path": "/private/tmp/m17-t10-r8.oTfJ1l/combined",
+      "state": "released",
+      "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T10-20261202T160722Z-oTfJ1l/combined",
+      "manifest_sha256": "1b893ce4f02dd88b2bb4551362a5e0eca936697467898dac4ffff57a56687420",
+      "finalAttempt": "attempt-009/010; 001–003 merged source, 004/006 raw red/negative",
+      "cleanup": "round-cleanup.json"
+    }
+  ],
+  "formalPassed": 0,
+  "summary": "native terminal 3/3×2（1 缺项；原 pgrp 全 session red）；Git 2/2×2（H01–H09）；合并 R7 两补丁回归＋同源 MetaLane 8/8×2（6 正向/保守、2 反证）；旧组件 55/55；零追加模型调用；未生产接线。",
+  "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T10-20261202T160722Z-oTfJ1l/manifest.json"
+}

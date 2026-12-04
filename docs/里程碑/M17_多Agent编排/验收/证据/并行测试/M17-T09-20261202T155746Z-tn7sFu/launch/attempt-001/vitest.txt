@@ -1,0 +1,113 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/m17-t09-r7.tn7sFu/launch/source[39m
+
+ [31m❯[39m research/launch.probe.test.ts [2m([22m[2m5 tests[22m[2m | [22m[31m5 failed[39m[2m)[22m[33m 9404[2mms[22m[39m
+[31m   [31m×[31m L01 preserves speculative resume with no workflow and binds owner; foreground reuses original session[39m[33m 2250[2mms[22m[39m
+[31m   [31m×[31m L02 pending/active workflow prevents new background resolve on same root but not independent root; no speculative queue row[39m[33m 3213[2mms[22m[39m
+[31m   [31m×[31m L03 pending workflow during pre-run launch resolution retains ownership until resolver settles, then skips new prewarm[39m[33m 369[2mms[22m[39m
+[31m   [31m×[31m L04 actual project Skill projection effect and shared Git exclude before receipt: no handover until integration settles and drain is proved[39m[33m 3267[2mms[22m[39m
+[31m   [31m×[31m L05 failed pre-run resolution releases exact new claim; later foreground different operation starts once[39m[33m 304[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 5 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m research/launch.probe.test.ts[2m > [22mL01 preserves speculative resume with no workflow and binds owner; foreground reuses original session
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m research/launch.probe.test.ts:[2m88:17[22m[39m
+    [90m 86|[39m  const warmed=await until(()=>f.instances.length===3&&!!f.instances[2]…
+    [90m 87|[39m  log('L01',{warmed,instances:f.instances.length,resolving:f.resolving.…
+    [90m 88|[39m  expect(warmed).toBe(true);const warm=f.instances[2];expect(warm.opene…
+    [90m   |[39m                 [31m^[39m
+    [90m 89|[39m  expect(await f.send(t,'third')).toBe(warm);expect(warm.turns.map(t=>t…
+    [90m 90|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m research/launch.probe.test.ts[2m > [22mL02 pending/active workflow prevents new background resolve on same root but not independent root; no speculative queue row
+[31m[1mAssertionError[22m: expected 1 to be +0 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 0[39m
+[31m+ 1[39m
+
+[36m [2m❯[22m research/launch.probe.test.ts:[2m100:24[22m[39m
+    [90m 98|[39m  const unrelated=await until(()=>!!f.ownerHeld(u)?.run_id,2000).then((…
+    [90m 99|[39m  log('L02',{sameRootCalls,sameQueue,sameOwner,unrelated,independentRes…
+    [90m100|[39m  expect(sameRootCalls).toBe(0);expect(sameQueue).toBeFalsy();expect(sa…
+    [90m   |[39m                        [31m^[39m
+    [90m101|[39m })[33m;[39m
+    [90m102|[39m it('L03 pending workflow during pre-run launch resolution retains owne…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m research/launch.probe.test.ts[2m > [22mL03 pending workflow during pre-run launch resolution retains ownership until resolver settles, then skips new prewarm
+[31m[1mAssertionError[22m: expected undefined to be null[39m
+
+[32m- Expected:[39m
+null
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m research/launch.probe.test.ts:[2m108:26[22m[39m
+    [90m106|[39m  const during={owner:pre,workflow:f.co.queue.forTask(w)?.state,started…
+    [90m107|[39m  [34mlog[39m([32m'L03-before'[39m[33m,[39m{during[33m,[39minstances[33m:[39mf[33m.[39minstances[33m.[39mlength})[33m;[39m
+    [90m108|[39m  try{expect(pre?.run_id).toBeNull();expect(during.workflow).toBe('queu…
+    [90m   |[39m                          [31m^[39m
+    [90m109|[39m  [35mfinally[39m{f[33m.[39mcontrols[33m.[39mresolve[33m.[39m[34mopen[39m()[33m;[39m}
+    [90m110|[39m  await until(()=>!!f.instFor(receipt.turn.turn_id),5000);expect(f.owne…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m research/launch.probe.test.ts[2m > [22mL04 actual project Skill projection effect and shared Git exclude before receipt: no handover until integration settles and drain is proved
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m research/launch.probe.test.ts:[2m119:91[22m[39m
+    [90m117|[39m  [35mawait[39m f[33m.[39m[34mchange[39m(t[33m,[39m[32m'a'[39m)[33m;[39m
+    [90m118|[39m  const projected=await until(()=>f.projecting.length===1,3000).then(()…
+    [90m119|[39m  if(!projected){log('L04',{projected,instanceCount:f.instances.length}…
+    [90m   |[39m                                                                                           [31m^[39m
+    [90m120|[39m  [35mconst[39m p[33m=[39mf[33m.[39mprojecting[[34m0[39m][33m,[39m receipt[33m=[39mf[33m.[39m[34mwClaim[39m(w)[33m;[39m[35mawait[39m [34mtick[39m([34m150[39m)[33m;[39m
+    [90m121|[39m  let phase={owners:f.owners(t),workflow:f.co.queue.forTask(w)?.state,s…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m research/launch.probe.test.ts[2m > [22mL05 failed pre-run resolution releases exact new claim; later foreground different operation starts once
+[31m[1mAssertionError[22m: expected 2 to be 3 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 3[39m
+[31m+ 2[39m
+
+[36m [2m❯[22m research/launch.probe.test.ts:[2m136:23[22m[39m
+    [90m134|[39m  await f.change(t,'a');await until(()=>!f.switching(t),5000);const aft…
+    [90m135|[39m  [34mlog[39m([32m'L05-before'[39m[33m,[39m{after[33m,[39mresolveCount[33m:[39mf[33m.[39mresolving[33m.[39mlength})[33m;[39m
+    [90m136|[39m  expect(after.length).toBe(3);expect(after.at(-1)).toMatchObject({run_…
+    [90m   |[39m                       [31m^[39m
+    [90m137|[39m  f.controls.denyResolve=false;const fresh=await f.send(t,'new foregrou…
+    [90m138|[39m  log('L05-after',{owners:f.owners(t),foregroundOne:fresh.turns.length}…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m5 failed[39m[22m[90m (5)[39m
+[2m   Start at [22m 00:00:42
+[2m   Duration [22m 9.93s[2m (transform 258ms, setup 0ms, import 447ms, tests 9.40s, environment 0ms)[22m
+

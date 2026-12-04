@@ -1,0 +1,53 @@
+{
+  "attempt": 1,
+  "exitCode": 1,
+  "probeFacts": [
+    {
+      "id": "E01-R2-02",
+      "runId": "082d2369-be7a-45eb-9389-8a1072b9a63d",
+      "identity": {
+        "pid": 73078,
+        "startedAt": "darwin-proc-v1:1796220162:512369"
+      },
+      "sandbox": "read-only",
+      "policy": "never",
+      "reply": {
+        "direction": "fixture",
+        "event": "approval-result",
+        "decision": null,
+        "error": {
+          "code": -32001,
+          "message": "Read-only role: write/escalation denied; request wy_request_write and end this turn to enter the write queue."
+        }
+      },
+      "pending": 0,
+      "actualSandbox": "not proven by offline peer"
+    },
+    {
+      "id": "E04-R2-04",
+      "ok": {
+        "stdout": "fixture-test-pass\n",
+        "stderr": "",
+        "code": 0
+      },
+      "fail": {
+        "stdout": "",
+        "stderr": "fixture-test-fail\n",
+        "code": 7
+      },
+      "cancel": {
+        "stdout": "",
+        "stderr": "\n宿主命令超时或输出超限",
+        "code": -1
+      }
+    }
+  ],
+  "classification": "2 passed, 2 fixture failures (public pendingRequests presentation vs raw record); no production defect from those two red tests",
+  "limitations": [
+    "actual host services and Codex driver implementation, local deterministic JSONL peer; no model or real native Codex",
+    "direct API not real App",
+    "strict read-only protocol setting/guard not OS sandbox",
+    "premature recoverOrphanRuns probe is a precondition demonstration, not actual multi-App startup",
+    "owned local command primitive not complete M17 evidence pipeline"
+  ]
+}

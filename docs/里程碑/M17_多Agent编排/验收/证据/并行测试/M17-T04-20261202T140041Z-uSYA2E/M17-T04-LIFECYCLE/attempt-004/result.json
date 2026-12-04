@@ -1,0 +1,127 @@
+{
+  "attempt": 4,
+  "exitCode": 0,
+  "probeFacts": [
+    {
+      "id": "E01-R2-01",
+      "task": "bf59f94a-4ed5-4b7d-b2e5-daa856421f8e",
+      "turn": "61edfe8a-6ac6-42ad-94de-bdf12a6bed41",
+      "runId": "8b305f7a-5d47-4818-98f0-777e274c5798",
+      "identity": {
+        "pid": 74220,
+        "startedAt": "darwin-proc-v1:1796220230:158058"
+      },
+      "receipt": "61edfe8a-6ac6-42ad-94de-bdf12a6bed41",
+      "request": "cc2531ed-d06b-4b21-ad6a-78be13d378f3",
+      "origin": {
+        "taskId": "bf59f94a-4ed5-4b7d-b2e5-daa856421f8e",
+        "bindingId": "a2edd16b-7765-45a1-93aa-8d43f5058947",
+        "runId": "8b305f7a-5d47-4818-98f0-777e274c5798",
+        "generation": 1,
+        "turnId": "61edfe8a-6ac6-42ad-94de-bdf12a6bed41",
+        "nativeRequest": "701"
+      },
+      "duplicateDispatch": true,
+      "staleAndForeignRejected": true,
+      "actualReplies": [
+        "decline",
+        "accept"
+      ],
+      "afterClose": {
+        "state": "stopped",
+        "processes": []
+      }
+    },
+    {
+      "id": "E01-R2-02",
+      "runId": "b8439510-d7cb-4ee9-8ef2-7a24a1c3252f",
+      "identity": {
+        "pid": 74229,
+        "startedAt": "darwin-proc-v1:1796220230:495317"
+      },
+      "sandbox": "read-only",
+      "policy": "never",
+      "reply": {
+        "direction": "fixture",
+        "event": "approval-result",
+        "decision": null,
+        "error": {
+          "code": -32001,
+          "message": "Read-only role: write/escalation denied; request wy_request_write and end this turn to enter the write queue."
+        }
+      },
+      "pending": 0,
+      "actualSandbox": "not proven by offline peer"
+    },
+    {
+      "id": "E03-R2-03",
+      "runId": "d47cf526-e075-44ca-9d91-6b8a3b6c6377",
+      "identity": {
+        "pid": 74236,
+        "startedAt": "darwin-proc-v1:1796220230:627062"
+      },
+      "signal": "SIGKILL",
+      "turnStatus": "failed",
+      "requestStatus": "retired",
+      "duplicate": true,
+      "childCount": 1,
+      "unrelatedTurns": 0,
+      "group": {
+        "state": "stopped",
+        "processes": []
+      }
+    },
+    {
+      "id": "E04-R2-04",
+      "ok": {
+        "stdout": "fixture-test-pass\n",
+        "stderr": "",
+        "code": 0
+      },
+      "fail": {
+        "stdout": "",
+        "stderr": "fixture-test-fail\n",
+        "code": 7
+      },
+      "cancel": {
+        "stdout": "",
+        "stderr": "\n宿主命令超时或输出超限",
+        "code": -1
+      }
+    },
+    {
+      "id": "E04-R2-05",
+      "descendant": {
+        "pid": 74383,
+        "startedAt": "darwin-proc-v1:1796220232:900749"
+      },
+      "before": "running",
+      "after": "stopped",
+      "result": {
+        "stdout": "host-test-complete\n",
+        "stderr": "",
+        "code": 0
+      }
+    },
+    {
+      "id": "E03-R2-06",
+      "runId": "d877fae3-1c4e-43e1-84ec-facc8862cb14",
+      "identity": {
+        "pid": 74394,
+        "startedAt": "darwin-proc-v1:1796220233:100415"
+      },
+      "otherConnectionMark": "orphaned",
+      "turn": "unknown",
+      "childAtRecovery": "running",
+      "meaning": "owner gate must precede recoverOrphanRuns; not an actual second App"
+    }
+  ],
+  "classification": "final 6/6",
+  "limitations": [
+    "actual host services and Codex driver implementation, local deterministic JSONL peer; no model or real native Codex",
+    "direct API not real App",
+    "strict read-only protocol setting/guard not OS sandbox",
+    "premature recoverOrphanRuns probe is a precondition demonstration, not actual multi-App startup",
+    "owned local command primitive not complete M17 evidence pipeline"
+  ]
+}

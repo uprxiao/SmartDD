@@ -1,0 +1,80 @@
+{
+  "runId": "M17-T05-20261202T141336Z-vLEsko",
+  "updatedAt": "2026-12-02T14:19:59.307883+00:00",
+  "state": "archived_resources_released",
+  "scope": "R0.3/T0.5/A0.4 第三轮前置技研，不修改生产/原型；真实模型待账号预算授权",
+  "baseline": {
+    "branch": "feature/0.1.8",
+    "head": "0fb65a2cd972a753c5fe87bb8611605684d72bf7",
+    "frozen_inputs": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T05-20261202T141336Z-vLEsko/input/SHA256.txt",
+    "production_diff": "none"
+  },
+  "private_root": "/private/tmp/m17-t05-r3.vLEsko",
+  "groups": [
+    {
+      "id": "M17-T05-EXECUTORS",
+      "owner": "协调者",
+      "layer": "真实原生执行器目录/配置/协议，模型授权另核",
+      "cases": [
+        "E05",
+        "E10",
+        "A11",
+        "A17",
+        "A27"
+      ],
+      "resources": "私有 HOME 与各执行器独立配置、边界探针",
+      "state": "released",
+      "private_path": "/private/tmp/m17-t05-r3.vLEsko/executor",
+      "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T05-20261202T141336Z-vLEsko/M17-T05-EXECUTORS",
+      "finalAttempt": "attempt-004",
+      "manifest_sha256": "563d53e4a2fa1221852292e9749c4a718121a4312d00e9a48d10a219411d7cb1",
+      "cleanup": "attempt-004/cleanup.json"
+    },
+    {
+      "id": "M17-T05-COORDINATION",
+      "owner": "独立共享协调执行者",
+      "layer": "实际既有宿主协调、候选适配/真实底座",
+      "cases": [
+        "E01",
+        "E03",
+        "E08",
+        "A05",
+        "A08",
+        "A15",
+        "A23",
+        "A26"
+      ],
+      "resources": "独立源码快照/SQLite/cache/轻量 Node runtime",
+      "state": "released",
+      "private_path": "/private/tmp/m17-t05-r3.vLEsko/coordination",
+      "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T05-20261202T141336Z-vLEsko/M17-T05-COORDINATION",
+      "finalAttempt": "attempt-004",
+      "manifest_sha256": "c7c7836d5e8f8491cfc87409de86f31f698ed5503936bfe4803d943e4b2d2592",
+      "replay": "attempt-003 and attempt-004",
+      "cleanup": "group-cleanup.json"
+    },
+    {
+      "id": "M17-T05-MIGRATION",
+      "owner": "独立迁移执行者",
+      "layer": "实际生产 schema 基线与候选迁移/兼容",
+      "cases": [
+        "E09",
+        "E08",
+        "A16",
+        "A18",
+        "A28"
+      ],
+      "resources": "独立 SQLite、Python 或轻量 Node",
+      "state": "released",
+      "private_path": "/private/tmp/m17-t05-r3.vLEsko/migration",
+      "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T05-20261202T141336Z-vLEsko/M17-T05-MIGRATION",
+      "finalAttempt": "attempt-002",
+      "manifest_sha256": "4e25404761578941aed8a61dbb59058dc443b1ee8b222db997618f9ff8501a1c",
+      "cleanup": "attempt-002/cleanup.json"
+    }
+  ],
+  "accounting": "原生执行器 13 项（包括阻塞边界观察）、候选协调 7 项、迁移 11 项，合计 31 项技术判据，非正式完整验收；各组独立结果及复跑留存",
+  "evidence_manifest": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T05-20261202T141336Z-vLEsko/manifest.json",
+  "evidence_manifest_sha256": "6c214e5e3c6d68f1fe4df646d40ac69b1e3491037220be9b1ec845846b0ebce0",
+  "next": "真实账号与模型/预算授权后验证实际消费及身份；生产统一协调/迁移及真实研发验收须正式开发范围评审"
+}

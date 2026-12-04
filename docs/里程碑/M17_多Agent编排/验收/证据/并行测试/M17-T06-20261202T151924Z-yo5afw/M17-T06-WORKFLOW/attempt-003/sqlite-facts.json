@@ -1,0 +1,1686 @@
+{
+  "integrity": "ok",
+  "foreign_keys": [],
+  "tables": {
+    "runs": [
+      {
+        "id": "single",
+        "kind": "single",
+        "baseline": "478878d0499329f8808f3d661d530bbe3368adb8",
+        "spec": "{\"requirement\":\"Normalize a customer name by trimming, collapsing whitespace and title-casing.\",\"tests\":[\"normalize_words\",\"normalize_blank\"]}",
+        "spec_hash": "ce0610ba4f6e476a441bfaceeb255d4fd85c4d26bfe2c7d527ed5a073c2584dc",
+        "definition_hash": "5b3bdfbf2eb1f3a44da6a53c462b024f57649e84466c65cca6d6b6aa2f8c22dd",
+        "plan_state": "sealed",
+        "state": "delivered-candidate-only",
+        "plan_revision": 1,
+        "plan_json": "[{\"access\":\"write\",\"deps\":[],\"id\":\"S\",\"member\":\"worker-S\",\"name\":\"Implement formatting.py\",\"output\":\"committed source\",\"role\":\"developer\",\"target\":\"formatting.py\",\"workspace\":\"isolated-git\"}]",
+        "plan_hash": "366dd13fa0fa26ed988657dd2ec1b6371b86405bf46f8aac544d2c170a770e18",
+        "gate_policy": "fixture-only; formal-model-independence-unproved",
+        "resource_limit": 2,
+        "refwork_limit": 1
+      },
+      {
+        "id": "multi",
+        "kind": "multi",
+        "baseline": "478878d0499329f8808f3d661d530bbe3368adb8",
+        "spec": "{\"requirement\":\"Loyal discount=10%; total after discount uses discount rate; tax at 5%; guest discount=0.\",\"tests\":[\"loyal_rate\",\"guest_rate\",\"tax_5_percent\",\"loyal_summary\",\"guest_summary\"]}",
+        "spec_hash": "9a3f1ddfb3fcd04e5d7033c0e47267ec1b4efd76f1b1bbe1885ba32ffe0661e1",
+        "definition_hash": "5b3bdfbf2eb1f3a44da6a53c462b024f57649e84466c65cca6d6b6aa2f8c22dd",
+        "plan_state": "sealed",
+        "state": "delivered-candidate-only",
+        "plan_revision": 1,
+        "plan_json": "[{\"access\":\"write\",\"deps\":[],\"id\":\"A\",\"member\":\"worker-A\",\"name\":\"Implement discount.py\",\"output\":\"committed source\",\"role\":\"developer\",\"target\":\"discount.py\",\"workspace\":\"isolated-git\"},{\"access\":\"write\",\"deps\":[],\"id\":\"B\",\"member\":\"worker-B\",\"name\":\"Implement tax.py\",\"output\":\"committed source\",\"role\":\"developer\",\"target\":\"tax.py\",\"workspace\":\"isolated-git\"},{\"access\":\"write\",\"deps\":[\"A\"],\"id\":\"C\",\"member\":\"worker-C\",\"name\":\"Implement summary.py\",\"output\":\"committed source\",\"role\":\"developer\",\"target\":\"summary.py\",\"workspace\":\"isolated-git\"}]",
+        "plan_hash": "6349b498639e007a8ffd943a82c0f5c7126fefd0d554ecf3649d65c3a519f5d8",
+        "gate_policy": "fixture-only; formal-model-independence-unproved",
+        "resource_limit": 2,
+        "refwork_limit": 1
+      },
+      {
+        "id": "unknown",
+        "kind": "unknown",
+        "baseline": "478878d0499329f8808f3d661d530bbe3368adb8",
+        "spec": "{\"requirement\":\"A non-delivery retry-recovery negative fixture.\",\"tests\":[\"normalize_words\"]}",
+        "spec_hash": "95acf7131597350a740b10f3248ace2e8e7359dc475300ae14fb6577179fe928",
+        "definition_hash": "5b3bdfbf2eb1f3a44da6a53c462b024f57649e84466c65cca6d6b6aa2f8c22dd",
+        "plan_state": "sealed",
+        "state": "unknown",
+        "plan_revision": 1,
+        "plan_json": "[{\"access\":\"write\",\"deps\":[],\"id\":\"U\",\"member\":\"worker-U\",\"name\":\"Implement other.py\",\"output\":\"committed source\",\"role\":\"developer\",\"target\":\"other.py\",\"workspace\":\"isolated-git\"}]",
+        "plan_hash": "92d0d2a895aa95d7c6a346e15897e35ec1b2cfd153b3bb9e9c1b96295b6f9454",
+        "gate_policy": "fixture-only; formal-model-independence-unproved",
+        "resource_limit": 2,
+        "refwork_limit": 1
+      },
+      {
+        "id": "conflict",
+        "kind": "conflict",
+        "baseline": "478878d0499329f8808f3d661d530bbe3368adb8",
+        "spec": "{\"requirement\":\"Negative fixture: independent incompatible edits on one source path must block integration.\",\"tests\":[\"normalize_words\"]}",
+        "spec_hash": "f3d2cac37d8b76ec6b5eb076dab9ef984480fef11146fd5b5375c6b81bb9c238",
+        "definition_hash": "5b3bdfbf2eb1f3a44da6a53c462b024f57649e84466c65cca6d6b6aa2f8c22dd",
+        "plan_state": "sealed",
+        "state": "integration-conflict",
+        "plan_revision": 1,
+        "plan_json": "[{\"access\":\"write\",\"deps\":[],\"id\":\"X\",\"member\":\"worker-X\",\"name\":\"Implement conflict.py\",\"output\":\"committed source\",\"role\":\"developer\",\"target\":\"conflict.py\",\"workspace\":\"isolated-git\"},{\"access\":\"write\",\"deps\":[],\"id\":\"Y\",\"member\":\"worker-Y\",\"name\":\"Implement conflict.py\",\"output\":\"committed source\",\"role\":\"developer\",\"target\":\"conflict.py\",\"workspace\":\"isolated-git\"}]",
+        "plan_hash": "aca38e091660a41b9e473c0a5c111ff62e00dcc3134679793250b8a71f2f5427",
+        "gate_policy": "fixture-only; formal-model-independence-unproved",
+        "resource_limit": 2,
+        "refwork_limit": 1
+      }
+    ],
+    "stages": [
+      {
+        "run": "single",
+        "ordinal": 1,
+        "name": "alignment",
+        "payload": "{\"origin\":\"simulated requester fixture\",\"requirement\":\"Normalize a customer name by trimming, collapsing whitespace and title-casing.\"}",
+        "payload_hash": "2b5cf1940209b8d6f5579168eee25a522fcdc2e9b6bff88c3fea591a332a4e17"
+      },
+      {
+        "run": "single",
+        "ordinal": 2,
+        "name": "research",
+        "payload": "{\"choice\":\"python standard library, no external dependencies\",\"python\":\"3.11.9\"}",
+        "payload_hash": "7ac18052e8c6be2edf6282709f24f8250df0da266df1dfd1abca7b536330e0a8"
+      },
+      {
+        "run": "single",
+        "ordinal": 3,
+        "name": "architecture",
+        "payload": "{\"allowed_files\":[\"formatting.py\"],\"base\":\"478878d0499329f8808f3d661d530bbe3368adb8\",\"dependency_graph\":{\"S\":[]}}",
+        "payload_hash": "794bd4433aecfe19a8814a088b1ca0b7b2bce5529c9ec890716df3262ada9958"
+      },
+      {
+        "run": "single",
+        "ordinal": 4,
+        "name": "design-review",
+        "payload": "{\"decision\":\"fixture-design-review accepts\",\"source\":\"fixed separate reviewer fixture, not model\"}",
+        "payload_hash": "a740613b6800a4b41d366312fb88480a88c4f69fc6dc5d10c213b5e672ba9177"
+      },
+      {
+        "run": "single",
+        "ordinal": 5,
+        "name": "spec-breakdown",
+        "payload": "{\"plan_hash\":\"366dd13fa0fa26ed988657dd2ec1b6371b86405bf46f8aac544d2c170a770e18\",\"spec_hash\":\"ce0610ba4f6e476a441bfaceeb255d4fd85c4d26bfe2c7d527ed5a073c2584dc\"}",
+        "payload_hash": "0ba74ad299a5cd50822fb9e9c53208be5d52d83a1efed64978ae3ceaeb3eb06d"
+      },
+      {
+        "run": "multi",
+        "ordinal": 1,
+        "name": "alignment",
+        "payload": "{\"origin\":\"simulated requester fixture\",\"requirement\":\"Loyal discount=10%; total after discount uses discount rate; tax at 5%; guest discount=0.\"}",
+        "payload_hash": "3a4b1d6211bc228ddb7ab61a8ccc20c7248ee039eb7106f7e34da59479a4417b"
+      },
+      {
+        "run": "multi",
+        "ordinal": 2,
+        "name": "research",
+        "payload": "{\"choice\":\"python standard library, no external dependencies\",\"python\":\"3.11.9\"}",
+        "payload_hash": "7ac18052e8c6be2edf6282709f24f8250df0da266df1dfd1abca7b536330e0a8"
+      },
+      {
+        "run": "multi",
+        "ordinal": 3,
+        "name": "architecture",
+        "payload": "{\"allowed_files\":[\"discount.py\",\"tax.py\",\"summary.py\"],\"base\":\"478878d0499329f8808f3d661d530bbe3368adb8\",\"dependency_graph\":{\"A\":[],\"B\":[],\"C\":[\"A\"]}}",
+        "payload_hash": "499991a316d4415ffa7fe9a25bce8e98db2ab7f951425b62125bfbd203b8ae57"
+      },
+      {
+        "run": "multi",
+        "ordinal": 4,
+        "name": "design-review",
+        "payload": "{\"decision\":\"fixture-design-review accepts\",\"source\":\"fixed separate reviewer fixture, not model\"}",
+        "payload_hash": "a740613b6800a4b41d366312fb88480a88c4f69fc6dc5d10c213b5e672ba9177"
+      },
+      {
+        "run": "multi",
+        "ordinal": 5,
+        "name": "spec-breakdown",
+        "payload": "{\"plan_hash\":\"6349b498639e007a8ffd943a82c0f5c7126fefd0d554ecf3649d65c3a519f5d8\",\"spec_hash\":\"9a3f1ddfb3fcd04e5d7033c0e47267ec1b4efd76f1b1bbe1885ba32ffe0661e1\"}",
+        "payload_hash": "9b1c9dc88a93151f499eac1c06588562ff3248692e6429c736dd94125a68ac7d"
+      },
+      {
+        "run": "unknown",
+        "ordinal": 1,
+        "name": "alignment",
+        "payload": "{\"origin\":\"simulated requester fixture\",\"requirement\":\"A non-delivery retry-recovery negative fixture.\"}",
+        "payload_hash": "7ed847a278cc9188e7216c0e9b73de3c20ffaa5dc0ecf67227ce600361e73d58"
+      },
+      {
+        "run": "unknown",
+        "ordinal": 2,
+        "name": "research",
+        "payload": "{\"choice\":\"python standard library, no external dependencies\",\"python\":\"3.11.9\"}",
+        "payload_hash": "7ac18052e8c6be2edf6282709f24f8250df0da266df1dfd1abca7b536330e0a8"
+      },
+      {
+        "run": "unknown",
+        "ordinal": 3,
+        "name": "architecture",
+        "payload": "{\"allowed_files\":[\"other.py\"],\"base\":\"478878d0499329f8808f3d661d530bbe3368adb8\",\"dependency_graph\":{\"U\":[]}}",
+        "payload_hash": "e07a8679f6f42d8ed2dca99d12b8151762af16494e68fd582b904a60b91a14fe"
+      },
+      {
+        "run": "unknown",
+        "ordinal": 4,
+        "name": "design-review",
+        "payload": "{\"decision\":\"fixture-design-review accepts\",\"source\":\"fixed separate reviewer fixture, not model\"}",
+        "payload_hash": "a740613b6800a4b41d366312fb88480a88c4f69fc6dc5d10c213b5e672ba9177"
+      },
+      {
+        "run": "unknown",
+        "ordinal": 5,
+        "name": "spec-breakdown",
+        "payload": "{\"plan_hash\":\"92d0d2a895aa95d7c6a346e15897e35ec1b2cfd153b3bb9e9c1b96295b6f9454\",\"spec_hash\":\"95acf7131597350a740b10f3248ace2e8e7359dc475300ae14fb6577179fe928\"}",
+        "payload_hash": "d9c8df6d082331bb6728d747d3370c2d7a9c0496b4635cf16eba6493a2d4bf67"
+      },
+      {
+        "run": "conflict",
+        "ordinal": 1,
+        "name": "alignment",
+        "payload": "{\"origin\":\"simulated requester fixture\",\"requirement\":\"Negative fixture: independent incompatible edits on one source path must block integration.\"}",
+        "payload_hash": "5c1a2900db8e614e98120c511f2c38641559ca112dddae72b14f42cfc8c1fdcf"
+      },
+      {
+        "run": "conflict",
+        "ordinal": 2,
+        "name": "research",
+        "payload": "{\"choice\":\"python standard library, no external dependencies\",\"python\":\"3.11.9\"}",
+        "payload_hash": "7ac18052e8c6be2edf6282709f24f8250df0da266df1dfd1abca7b536330e0a8"
+      },
+      {
+        "run": "conflict",
+        "ordinal": 3,
+        "name": "architecture",
+        "payload": "{\"allowed_files\":[\"conflict.py\",\"conflict.py\"],\"base\":\"478878d0499329f8808f3d661d530bbe3368adb8\",\"dependency_graph\":{\"X\":[],\"Y\":[]}}",
+        "payload_hash": "01d4aef322a26e781e84e5b3774aafe497e5408c5839d4a3aa3928c8af9ed9c2"
+      },
+      {
+        "run": "conflict",
+        "ordinal": 4,
+        "name": "design-review",
+        "payload": "{\"decision\":\"fixture-design-review accepts\",\"source\":\"fixed separate reviewer fixture, not model\"}",
+        "payload_hash": "a740613b6800a4b41d366312fb88480a88c4f69fc6dc5d10c213b5e672ba9177"
+      },
+      {
+        "run": "conflict",
+        "ordinal": 5,
+        "name": "spec-breakdown",
+        "payload": "{\"plan_hash\":\"aca38e091660a41b9e473c0a5c111ff62e00dcc3134679793250b8a71f2f5427\",\"spec_hash\":\"f3d2cac37d8b76ec6b5eb076dab9ef984480fef11146fd5b5375c6b81bb9c238\"}",
+        "payload_hash": "34b0af60d0714573c325a6a57e49615aef2eb57c7be8921da432a706b9a65484"
+      },
+      {
+        "run": "single",
+        "ordinal": 6,
+        "name": "preflight-confirm",
+        "payload": "{\"decision_key\":\"confirm:single\",\"plan\":[{\"access\":\"write\",\"deps\":[],\"id\":\"S\",\"member\":\"worker-S\",\"name\":\"Implement formatting.py\",\"output\":\"committed source\",\"role\":\"developer\",\"target\":\"formatting.py\",\"workspace\":\"isolated-git\"}],\"revision\":1,\"simulated_authority\":true}",
+        "payload_hash": "a18107675dfa9d3d639fee3c6d78f06f24227fd9d4286108d98d07c55880fa89"
+      },
+      {
+        "run": "multi",
+        "ordinal": 6,
+        "name": "preflight-confirm",
+        "payload": "{\"decision_key\":\"confirm:multi\",\"plan\":[{\"access\":\"write\",\"deps\":[],\"id\":\"A\",\"member\":\"worker-A\",\"name\":\"Implement discount.py\",\"output\":\"committed source\",\"role\":\"developer\",\"target\":\"discount.py\",\"workspace\":\"isolated-git\"},{\"access\":\"write\",\"deps\":[],\"id\":\"B\",\"member\":\"worker-B\",\"name\":\"Implement tax.py\",\"output\":\"committed source\",\"role\":\"developer\",\"target\":\"tax.py\",\"workspace\":\"isolated-git\"},{\"access\":\"write\",\"deps\":[\"A\"],\"id\":\"C\",\"member\":\"worker-C\",\"name\":\"Implement summary.py\",\"output\":\"committed source\",\"role\":\"developer\",\"target\":\"summary.py\",\"workspace\":\"isolated-git\"}],\"revision\":1,\"simulated_authority\":true}",
+        "payload_hash": "e23b1a7e52013f8de8f6c85ac1592291f818f53b31bde2600c495f3192934107"
+      },
+      {
+        "run": "unknown",
+        "ordinal": 6,
+        "name": "preflight-confirm",
+        "payload": "{\"decision_key\":\"confirm:unknown\",\"plan\":[{\"access\":\"write\",\"deps\":[],\"id\":\"U\",\"member\":\"worker-U\",\"name\":\"Implement other.py\",\"output\":\"committed source\",\"role\":\"developer\",\"target\":\"other.py\",\"workspace\":\"isolated-git\"}],\"revision\":1,\"simulated_authority\":true}",
+        "payload_hash": "e878ff6e9593d92697fdfc6da110d846bc9d7826f1a8c7eba9b6810bb7d729b8"
+      },
+      {
+        "run": "conflict",
+        "ordinal": 6,
+        "name": "preflight-confirm",
+        "payload": "{\"decision_key\":\"confirm:conflict\",\"plan\":[{\"access\":\"write\",\"deps\":[],\"id\":\"X\",\"member\":\"worker-X\",\"name\":\"Implement conflict.py\",\"output\":\"committed source\",\"role\":\"developer\",\"target\":\"conflict.py\",\"workspace\":\"isolated-git\"},{\"access\":\"write\",\"deps\":[],\"id\":\"Y\",\"member\":\"worker-Y\",\"name\":\"Implement conflict.py\",\"output\":\"committed source\",\"role\":\"developer\",\"target\":\"conflict.py\",\"workspace\":\"isolated-git\"}],\"revision\":1,\"simulated_authority\":true}",
+        "payload_hash": "35afa48c0272575b0b3d0ba33010737047dc3a225866e9cbe1dfd5b02b64a250"
+      },
+      {
+        "run": "single",
+        "ordinal": 7,
+        "name": "development-group",
+        "payload": "{\"accepted_current_tickets\":[{\"accepted\":\"d4d1db0a30111403905ef5181344e63cb2894232\",\"current_attempt\":1,\"id\":\"S\"}]}",
+        "payload_hash": "59f23f392d93d2325f1a44ac0a6a1e6d8f5a915172df43840bdc043ef65d9af8"
+      },
+      {
+        "run": "single",
+        "ordinal": 8,
+        "name": "integration",
+        "payload": "{\"sha\":\"4f495794f72c427850bebc59ea6988b6248ff571\",\"spec_hash\":\"ce0610ba4f6e476a441bfaceeb255d4fd85c4d26bfe2c7d527ed5a073c2584dc\",\"version\":1}",
+        "payload_hash": "a82fe136baa79fe160a63b8ac52667837db56d283c9205d916781e63c5a8fd26"
+      },
+      {
+        "run": "single",
+        "ordinal": 9,
+        "name": "independent-test",
+        "payload": "{\"candidate_process_evidence\":{\"complete\":true,\"executed\":[\"normalize_words\",\"normalize_blank\"],\"exit\":0,\"failures\":[],\"id\":\"single:v1:test\",\"pid\":94948,\"success\":true,\"version\":\"4f495794f72c427850bebc59ea6988b6248ff571\"}}",
+        "payload_hash": "c6e6a946f6e5cd8a5c91695cb5afd56c85af57349b07430a8aa971c0ea1765bc"
+      },
+      {
+        "run": "single",
+        "ordinal": 10,
+        "name": "engineering-review",
+        "payload": "{\"candidate_process_evidence\":{\"complete\":true,\"executed\":[\"compile_and_scope\"],\"exit\":0,\"failures\":[],\"id\":\"single:v1:engineering\",\"pid\":94955,\"success\":true,\"version\":\"4f495794f72c427850bebc59ea6988b6248ff571\"}}",
+        "payload_hash": "f7b3a629fa8cfc304f1822eb0338aef0c8775641286a8e68b3ab0650409db68f"
+      },
+      {
+        "run": "single",
+        "ordinal": 11,
+        "name": "requirement-review",
+        "payload": "{\"candidate_process_evidence\":{\"complete\":true,\"executed\":[\"requirement-contract\"],\"exit\":0,\"failures\":[],\"id\":\"single:v1:requirements\",\"pid\":94963,\"success\":true,\"version\":\"4f495794f72c427850bebc59ea6988b6248ff571\"}}",
+        "payload_hash": "154e7725ec662d5c4e4dad2b786ad71705582401290c11fb023f662ad18989e3"
+      },
+      {
+        "run": "single",
+        "ordinal": 12,
+        "name": "quality-gate",
+        "payload": "{\"current_sha\":\"4f495794f72c427850bebc59ea6988b6248ff571\",\"eligible_slots\":[\"engineering\",\"requirements\",\"test\"],\"excluded\":[],\"formal_status\":\"blocked-unproved-model-independence\",\"passing_slots\":[\"engineering\",\"requirements\",\"test\"],\"reasons\":[],\"status\":\"passed-candidate\",\"version\":1}",
+        "payload_hash": "ec3c78ac886cf7ae06de0ec5110de902457907231668b2db2026a733cd47e2ef"
+      },
+      {
+        "run": "single",
+        "ordinal": 13,
+        "name": "delivery-retrospective",
+        "payload": "{\"candidate_only\":true,\"commit\":\"4f495794f72c427850bebc59ea6988b6248ff571\",\"frozen_spec\":\"ce0610ba4f6e476a441bfaceeb255d4fd85c4d26bfe2c7d527ed5a073c2584dc\",\"improvement\":\"separate durable dispatch receipt from completion; targeted rework\",\"limitations\":[\"No actual LLM or user decision\",\"Formal independence unproved\",\"No user branch merge or release\"]}",
+        "payload_hash": "6e64e30dce46fbcc28b8d88ee4268e3a3bbd776ddd39fd38e2a268a99251803e"
+      },
+      {
+        "run": "multi",
+        "ordinal": 7,
+        "name": "development-group",
+        "payload": "{\"accepted_current_tickets\":[{\"accepted\":\"cd3b568e4db66ec484d57c3a24b8dbead27ce655\",\"current_attempt\":2,\"id\":\"A\"},{\"accepted\":\"aee261460ec387b444604898d4c29e1bdb8cbbc3\",\"current_attempt\":1,\"id\":\"B\"},{\"accepted\":\"12dd6436b15e476f23b4c6903146ab1a90509569\",\"current_attempt\":2,\"id\":\"C\"}]}",
+        "payload_hash": "61a31d5c7548e08dcd512b033efeb205d55d2aa4c4b81585c0be6af6aa294949"
+      },
+      {
+        "run": "multi",
+        "ordinal": 8,
+        "name": "integration",
+        "payload": "{\"sha\":\"b9f3bf938f72c349ee04cca9d7f087b30aeb3c22\",\"spec_hash\":\"9a3f1ddfb3fcd04e5d7033c0e47267ec1b4efd76f1b1bbe1885ba32ffe0661e1\",\"version\":2}",
+        "payload_hash": "744c8280a032de1de3eb99c464a70c84e0df2cc660bc9b4dc5c3b0b4f8b13b48"
+      },
+      {
+        "run": "multi",
+        "ordinal": 9,
+        "name": "independent-test",
+        "payload": "{\"candidate_process_evidence\":{\"complete\":true,\"executed\":[\"loyal_rate\",\"guest_rate\",\"tax_5_percent\",\"loyal_summary\",\"guest_summary\"],\"exit\":0,\"failures\":[],\"id\":\"multi:v2:test\",\"pid\":95208,\"success\":true,\"version\":\"b9f3bf938f72c349ee04cca9d7f087b30aeb3c22\"}}",
+        "payload_hash": "6c7095f0ceec9107e8f39889056af847a77e768b5950c03e3c57dbb9dfb4990e"
+      },
+      {
+        "run": "multi",
+        "ordinal": 10,
+        "name": "engineering-review",
+        "payload": "{\"candidate_process_evidence\":{\"complete\":true,\"executed\":[\"compile_and_scope\"],\"exit\":0,\"failures\":[],\"id\":\"multi:v2:engineering\",\"pid\":95216,\"success\":true,\"version\":\"b9f3bf938f72c349ee04cca9d7f087b30aeb3c22\"}}",
+        "payload_hash": "30035f498a0d9af7b950f4377f395c80f47f686ca77cf8a1a8017af578b9dc2f"
+      },
+      {
+        "run": "multi",
+        "ordinal": 11,
+        "name": "requirement-review",
+        "payload": "{\"candidate_process_evidence\":{\"complete\":true,\"executed\":[\"requirement-contract\"],\"exit\":0,\"failures\":[],\"id\":\"multi:v2:requirements\",\"pid\":95224,\"success\":true,\"version\":\"b9f3bf938f72c349ee04cca9d7f087b30aeb3c22\"}}",
+        "payload_hash": "1bba32b4c6e4031a81f4a4006198365b9ec464bfa362ee9e2536188b765bd012"
+      },
+      {
+        "run": "multi",
+        "ordinal": 12,
+        "name": "quality-gate",
+        "payload": "{\"current_sha\":\"b9f3bf938f72c349ee04cca9d7f087b30aeb3c22\",\"eligible_slots\":[\"engineering\",\"requirements\",\"test\"],\"excluded\":[{\"id\":\"multi:v2:untrusted\",\"reason\":\"untrusted origin or wrong target\"},{\"id\":\"multi:v2:claim-host\",\"reason\":\"no exact original host command receipt/hash\"},{\"id\":\"multi:v2:wrong-version\",\"reason\":\"untrusted origin or wrong target\"}],\"formal_status\":\"blocked-unproved-model-independence\",\"passing_slots\":[\"engineering\",\"requirements\",\"test\"],\"reasons\":[],\"status\":\"passed-candidate\",\"version\":2}",
+        "payload_hash": "38af4a5b417bbed1ba6bd968b68005855190c9ef0889e51a6142047b9df3244b"
+      },
+      {
+        "run": "multi",
+        "ordinal": 13,
+        "name": "delivery-retrospective",
+        "payload": "{\"candidate_only\":true,\"commit\":\"b9f3bf938f72c349ee04cca9d7f087b30aeb3c22\",\"frozen_spec\":\"9a3f1ddfb3fcd04e5d7033c0e47267ec1b4efd76f1b1bbe1885ba32ffe0661e1\",\"improvement\":\"separate durable dispatch receipt from completion; targeted rework\",\"limitations\":[\"No actual LLM or user decision\",\"Formal independence unproved\",\"No user branch merge or release\"]}",
+        "payload_hash": "3793427e83c864eaad0b19525e8367fff6814e32f15abaf3002886b9af77f666"
+      }
+    ],
+    "decisions": [
+      {
+        "key": "confirm:single",
+        "run": "single",
+        "revision": 1,
+        "kind": "plan-confirm",
+        "body_hash": "df4f42cd707774ea14c3ff7250bed08fd56988f5fc324b0b1bb0ab81acc16c3a",
+        "origin": "simulated human decision fixture",
+        "created_ns": 1796225145887247000
+      },
+      {
+        "key": "confirm:multi",
+        "run": "multi",
+        "revision": 1,
+        "kind": "plan-confirm",
+        "body_hash": "376fde11bae2625c681d79259037b879b765f9b10f9b8d544c16932c8ee02be4",
+        "origin": "simulated human decision fixture",
+        "created_ns": 1796225145887631000
+      },
+      {
+        "key": "confirm:unknown",
+        "run": "unknown",
+        "revision": 1,
+        "kind": "plan-confirm",
+        "body_hash": "73916aeee70e1e1c7ffdbdef32dc8b7fbd2990ee377f260675ff37160925356f",
+        "origin": "simulated human decision fixture",
+        "created_ns": 1796225145888592000
+      },
+      {
+        "key": "confirm:conflict",
+        "run": "conflict",
+        "revision": 1,
+        "kind": "plan-confirm",
+        "body_hash": "b3fa40a8670fb903d6aecb934b501b1d88ba85e777d297808e947fc9f1b0f8cb",
+        "origin": "simulated human decision fixture",
+        "created_ns": 1796225145888977000
+      }
+    ],
+    "tickets": [
+      {
+        "run": "single",
+        "id": "S",
+        "scope": "formatting.py",
+        "deps": "[]",
+        "member": "worker-S",
+        "role": "developer",
+        "current_attempt": 1,
+        "accepted": "d4d1db0a30111403905ef5181344e63cb2894232",
+        "state": "accepted"
+      },
+      {
+        "run": "multi",
+        "id": "A",
+        "scope": "discount.py",
+        "deps": "[]",
+        "member": "worker-A",
+        "role": "developer",
+        "current_attempt": 2,
+        "accepted": "cd3b568e4db66ec484d57c3a24b8dbead27ce655",
+        "state": "accepted"
+      },
+      {
+        "run": "multi",
+        "id": "B",
+        "scope": "tax.py",
+        "deps": "[]",
+        "member": "worker-B",
+        "role": "developer",
+        "current_attempt": 1,
+        "accepted": "aee261460ec387b444604898d4c29e1bdb8cbbc3",
+        "state": "accepted"
+      },
+      {
+        "run": "multi",
+        "id": "C",
+        "scope": "summary.py",
+        "deps": "[\"A\"]",
+        "member": "worker-C",
+        "role": "developer",
+        "current_attempt": 2,
+        "accepted": "12dd6436b15e476f23b4c6903146ab1a90509569",
+        "state": "accepted"
+      },
+      {
+        "run": "unknown",
+        "id": "U",
+        "scope": "other.py",
+        "deps": "[]",
+        "member": "worker-U",
+        "role": "developer",
+        "current_attempt": 1,
+        "accepted": null,
+        "state": "unknown"
+      },
+      {
+        "run": "conflict",
+        "id": "X",
+        "scope": "conflict.py",
+        "deps": "[]",
+        "member": "worker-X",
+        "role": "developer",
+        "current_attempt": 1,
+        "accepted": "4958f38b00858a9858df0d6945ab8d10df19ba21",
+        "state": "accepted"
+      },
+      {
+        "run": "conflict",
+        "id": "Y",
+        "scope": "conflict.py",
+        "deps": "[]",
+        "member": "worker-Y",
+        "role": "developer",
+        "current_attempt": 1,
+        "accepted": "90360fbf7c9568b497f9dc87ed558bc6dd75ceba",
+        "state": "accepted"
+      }
+    ],
+    "attempts": [
+      {
+        "op": "single:S:a1",
+        "run": "single",
+        "id": "S",
+        "n": 1,
+        "revision": 1,
+        "base": "478878d0499329f8808f3d661d530bbe3368adb8",
+        "deps_json": "{}",
+        "path": "/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/single-S-a1",
+        "branch": "m17-fixture/single/S/a1",
+        "member": "worker-S",
+        "status": "finished",
+        "worker_pid": 94918
+      },
+      {
+        "op": "multi:A:a1",
+        "run": "multi",
+        "id": "A",
+        "n": 1,
+        "revision": 1,
+        "base": "478878d0499329f8808f3d661d530bbe3368adb8",
+        "deps_json": "{}",
+        "path": "/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/multi-A-a1",
+        "branch": "m17-fixture/multi/A/a1",
+        "member": "worker-A",
+        "status": "finished",
+        "worker_pid": 94983
+      },
+      {
+        "op": "multi:B:a1",
+        "run": "multi",
+        "id": "B",
+        "n": 1,
+        "revision": 1,
+        "base": "478878d0499329f8808f3d661d530bbe3368adb8",
+        "deps_json": "{}",
+        "path": "/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/multi-B-a1",
+        "branch": "m17-fixture/multi/B/a1",
+        "member": "worker-B",
+        "status": "finished",
+        "worker_pid": 94984
+      },
+      {
+        "op": "unknown:U:a1",
+        "run": "unknown",
+        "id": "U",
+        "n": 1,
+        "revision": 1,
+        "base": "478878d0499329f8808f3d661d530bbe3368adb8",
+        "deps_json": "{}",
+        "path": "/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/unknown-U-a1",
+        "branch": "m17-fixture/unknown/U/a1",
+        "member": "worker-U",
+        "status": "unknown",
+        "worker_pid": 95011
+      },
+      {
+        "op": "multi:C:a1",
+        "run": "multi",
+        "id": "C",
+        "n": 1,
+        "revision": 1,
+        "base": "f69dc08f38b620ab5e9a71d08dfb0d2246bcbb39",
+        "deps_json": "{\"A\":\"f69dc08f38b620ab5e9a71d08dfb0d2246bcbb39\"}",
+        "path": "/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/multi-C-a1",
+        "branch": "m17-fixture/multi/C/a1",
+        "member": "worker-C",
+        "status": "finished",
+        "worker_pid": 95024
+      },
+      {
+        "op": "conflict:X:a1",
+        "run": "conflict",
+        "id": "X",
+        "n": 1,
+        "revision": 1,
+        "base": "478878d0499329f8808f3d661d530bbe3368adb8",
+        "deps_json": "{}",
+        "path": "/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/conflict-X-a1",
+        "branch": "m17-fixture/conflict/X/a1",
+        "member": "worker-X",
+        "status": "finished",
+        "worker_pid": 95093
+      },
+      {
+        "op": "conflict:Y:a1",
+        "run": "conflict",
+        "id": "Y",
+        "n": 1,
+        "revision": 1,
+        "base": "478878d0499329f8808f3d661d530bbe3368adb8",
+        "deps_json": "{}",
+        "path": "/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/conflict-Y-a1",
+        "branch": "m17-fixture/conflict/Y/a1",
+        "member": "worker-Y",
+        "status": "finished",
+        "worker_pid": 95108
+      },
+      {
+        "op": "multi:A:a2",
+        "run": "multi",
+        "id": "A",
+        "n": 2,
+        "revision": 1,
+        "base": "478878d0499329f8808f3d661d530bbe3368adb8",
+        "deps_json": "{}",
+        "path": "/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/multi-A-a2",
+        "branch": "m17-fixture/multi/A/a2",
+        "member": "worker-A",
+        "status": "finished",
+        "worker_pid": 95143
+      },
+      {
+        "op": "multi:C:a2",
+        "run": "multi",
+        "id": "C",
+        "n": 2,
+        "revision": 1,
+        "base": "cd3b568e4db66ec484d57c3a24b8dbead27ce655",
+        "deps_json": "{\"A\":\"cd3b568e4db66ec484d57c3a24b8dbead27ce655\"}",
+        "path": "/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/multi-C-a2",
+        "branch": "m17-fixture/multi/C/a2",
+        "member": "worker-C",
+        "status": "finished",
+        "worker_pid": 95162
+      }
+    ],
+    "receipts": [
+      {
+        "op": "single:S:a1",
+        "body": "{\"base\":\"478878d0499329f8808f3d661d530bbe3368adb8\",\"commit\":\"d4d1db0a30111403905ef5181344e63cb2894232\",\"exit\":0,\"op\":\"single:S:a1\",\"paths\":[\"formatting.py\"],\"pid\":94918,\"plan_hash\":\"366dd13fa0fa26ed988657dd2ec1b6371b86405bf46f8aac544d2c170a770e18\",\"revision\":1,\"run\":\"single\",\"stderr_sha\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"stdout_sha\":\"7860b30e06f992ced60c1dda9db0b49fdb779701c53e5d2cf363704bb7024d26\",\"worker_self_report_is_not_evidence\":true,\"worktree\":\"/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/single-S-a1\"}",
+        "body_hash": "2e0c6c50eb80584e3091d3449bff63712791cbac563a2bb90f26e882256295ac",
+        "host_pid": 94913
+      },
+      {
+        "op": "multi:A:a1",
+        "body": "{\"base\":\"478878d0499329f8808f3d661d530bbe3368adb8\",\"commit\":\"f69dc08f38b620ab5e9a71d08dfb0d2246bcbb39\",\"exit\":0,\"op\":\"multi:A:a1\",\"paths\":[\"discount.py\"],\"pid\":94983,\"plan_hash\":\"6349b498639e007a8ffd943a82c0f5c7126fefd0d554ecf3649d65c3a519f5d8\",\"revision\":1,\"run\":\"multi\",\"stderr_sha\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"stdout_sha\":\"17b06dd9fc9768a70244eda07191ce06fea769d5cbf8f5bdb08ddcc147374b3d\",\"worker_self_report_is_not_evidence\":true,\"worktree\":\"/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/multi-A-a1\"}",
+        "body_hash": "1d4d65d0c613c5e2570a81d516140d7d1427548475b42ad6e4375d1cd28f64f1",
+        "host_pid": 94913
+      },
+      {
+        "op": "multi:B:a1",
+        "body": "{\"base\":\"478878d0499329f8808f3d661d530bbe3368adb8\",\"commit\":\"aee261460ec387b444604898d4c29e1bdb8cbbc3\",\"exit\":0,\"op\":\"multi:B:a1\",\"paths\":[\"tax.py\"],\"pid\":94984,\"plan_hash\":\"6349b498639e007a8ffd943a82c0f5c7126fefd0d554ecf3649d65c3a519f5d8\",\"revision\":1,\"run\":\"multi\",\"stderr_sha\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"stdout_sha\":\"0ecb53d2c75378094de4ee5e1d93e5c3c2fb3b9d1439dbb5ad38394f5e1f6f8a\",\"worker_self_report_is_not_evidence\":true,\"worktree\":\"/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/multi-B-a1\"}",
+        "body_hash": "e0778f2fbe001574e083981cdadec6196d02f2545c6aae1723fe3601d9f4d44a",
+        "host_pid": 94913
+      },
+      {
+        "op": "multi:C:a1",
+        "body": "{\"base\":\"f69dc08f38b620ab5e9a71d08dfb0d2246bcbb39\",\"commit\":\"941293f1a19452a502cd4a1aac8fb40f11b615e7\",\"exit\":0,\"op\":\"multi:C:a1\",\"paths\":[\"summary.py\"],\"pid\":95024,\"plan_hash\":\"6349b498639e007a8ffd943a82c0f5c7126fefd0d554ecf3649d65c3a519f5d8\",\"revision\":1,\"run\":\"multi\",\"stderr_sha\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"stdout_sha\":\"c453b42b29069b1ca8623e74ea66454437f2b9c08f86e85d6d99351526a6f411\",\"worker_self_report_is_not_evidence\":true,\"worktree\":\"/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/multi-C-a1\"}",
+        "body_hash": "7fe0322958b24866560cb200000abc3b4da90a443670d518e971702fe001a0a8",
+        "host_pid": 95017
+      },
+      {
+        "op": "conflict:X:a1",
+        "body": "{\"base\":\"478878d0499329f8808f3d661d530bbe3368adb8\",\"commit\":\"4958f38b00858a9858df0d6945ab8d10df19ba21\",\"exit\":0,\"op\":\"conflict:X:a1\",\"paths\":[\"conflict.py\"],\"pid\":95093,\"plan_hash\":\"aca38e091660a41b9e473c0a5c111ff62e00dcc3134679793250b8a71f2f5427\",\"revision\":1,\"run\":\"conflict\",\"stderr_sha\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"stdout_sha\":\"8466d582215278d1971ff0c87018099936df8620a3dca3efb45e5482959702b0\",\"worker_self_report_is_not_evidence\":true,\"worktree\":\"/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/conflict-X-a1\"}",
+        "body_hash": "3fb64aa1d58edd766f786bfcf36434d2df6b13e20f6074a2734511a3fc74e942",
+        "host_pid": 95088
+      },
+      {
+        "op": "conflict:Y:a1",
+        "body": "{\"base\":\"478878d0499329f8808f3d661d530bbe3368adb8\",\"commit\":\"90360fbf7c9568b497f9dc87ed558bc6dd75ceba\",\"exit\":0,\"op\":\"conflict:Y:a1\",\"paths\":[\"conflict.py\"],\"pid\":95108,\"plan_hash\":\"aca38e091660a41b9e473c0a5c111ff62e00dcc3134679793250b8a71f2f5427\",\"revision\":1,\"run\":\"conflict\",\"stderr_sha\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"stdout_sha\":\"3c9e65fb350551ecdf2a671c7596f0b191c1a5232f1e89730985a849340e418c\",\"worker_self_report_is_not_evidence\":true,\"worktree\":\"/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/conflict-Y-a1\"}",
+        "body_hash": "c67239ce5e7e604bdeb7b323bf351f2818881091db2328c50d66843b8a99d38c",
+        "host_pid": 95088
+      },
+      {
+        "op": "multi:A:a2",
+        "body": "{\"base\":\"478878d0499329f8808f3d661d530bbe3368adb8\",\"commit\":\"cd3b568e4db66ec484d57c3a24b8dbead27ce655\",\"exit\":0,\"op\":\"multi:A:a2\",\"paths\":[\"discount.py\"],\"pid\":95143,\"plan_hash\":\"6349b498639e007a8ffd943a82c0f5c7126fefd0d554ecf3649d65c3a519f5d8\",\"revision\":1,\"run\":\"multi\",\"stderr_sha\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"stdout_sha\":\"00a244be663c785b24a72cc08024b7b6d921b2e63a683f26e364c841b03fa926\",\"worker_self_report_is_not_evidence\":true,\"worktree\":\"/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/multi-A-a2\"}",
+        "body_hash": "7cf8335ecf781f8d9fcf483fc00977fd465b258cbc70a0b8e4bfc9c3c53ff1e2",
+        "host_pid": 95135
+      },
+      {
+        "op": "multi:C:a2",
+        "body": "{\"base\":\"cd3b568e4db66ec484d57c3a24b8dbead27ce655\",\"commit\":\"12dd6436b15e476f23b4c6903146ab1a90509569\",\"exit\":0,\"op\":\"multi:C:a2\",\"paths\":[\"summary.py\"],\"pid\":95162,\"plan_hash\":\"6349b498639e007a8ffd943a82c0f5c7126fefd0d554ecf3649d65c3a519f5d8\",\"revision\":1,\"run\":\"multi\",\"stderr_sha\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"stdout_sha\":\"19a9a6ae563bcf2f0a9cfcff87ac2e9d07e29853fb3658d7d6173bbca61bdf39\",\"worker_self_report_is_not_evidence\":true,\"worktree\":\"/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/multi-C-a2\"}",
+        "body_hash": "cf45310acf1bc76ecd977b6e17f2c29854e06b4bcca45f035a81e90b4313f8e6",
+        "host_pid": 95135
+      }
+    ],
+    "artifacts": [
+      {
+        "op": "single:S:a1",
+        "sha": "d4d1db0a30111403905ef5181344e63cb2894232",
+        "current": 1
+      },
+      {
+        "op": "multi:B:a1",
+        "sha": "aee261460ec387b444604898d4c29e1bdb8cbbc3",
+        "current": 1
+      },
+      {
+        "op": "multi:A:a1",
+        "sha": "f69dc08f38b620ab5e9a71d08dfb0d2246bcbb39",
+        "current": 0
+      },
+      {
+        "op": "multi:C:a1",
+        "sha": "941293f1a19452a502cd4a1aac8fb40f11b615e7",
+        "current": 0
+      },
+      {
+        "op": "conflict:X:a1",
+        "sha": "4958f38b00858a9858df0d6945ab8d10df19ba21",
+        "current": 1
+      },
+      {
+        "op": "conflict:Y:a1",
+        "sha": "90360fbf7c9568b497f9dc87ed558bc6dd75ceba",
+        "current": 1
+      },
+      {
+        "op": "multi:A:a2",
+        "sha": "cd3b568e4db66ec484d57c3a24b8dbead27ce655",
+        "current": 1
+      },
+      {
+        "op": "multi:C:a2",
+        "sha": "12dd6436b15e476f23b4c6903146ab1a90509569",
+        "current": 1
+      }
+    ],
+    "integrations": [
+      {
+        "run": "single",
+        "version": 1,
+        "sha": "4f495794f72c427850bebc59ea6988b6248ff571",
+        "path": "/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/single-integration-v1",
+        "branch": "m17-fixture/single/integration/v1",
+        "current": 1
+      },
+      {
+        "run": "multi",
+        "version": 1,
+        "sha": "63f7d3b6929763c4db15642162d2b3408ef04df4",
+        "path": "/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/multi-integration-v1",
+        "branch": "m17-fixture/multi/integration/v1",
+        "current": 0
+      },
+      {
+        "run": "multi",
+        "version": 2,
+        "sha": "b9f3bf938f72c349ee04cca9d7f087b30aeb3c22",
+        "path": "/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/multi-integration-v2",
+        "branch": "m17-fixture/multi/integration/v2",
+        "current": 1
+      }
+    ],
+    "evidence": [
+      {
+        "id": "single:v1:test",
+        "run": "single",
+        "version": 1,
+        "sha": "4f495794f72c427850bebc59ea6988b6248ff571",
+        "spec_hash": "ce0610ba4f6e476a441bfaceeb255d4fd85c4d26bfe2c7d527ed5a073c2584dc",
+        "kind": "actual-unittest",
+        "slot": "test",
+        "origin": "host_child",
+        "attempt": "single:v1:test",
+        "command": "[\"/Library/Frameworks/Python.framework/Versions/3.11/bin/python3\",\"-B\",\"/private/tmp/m17-t06-r4.yo5afw/workflow/attempt-003/workflow_probe.py\",\"--validator\",\"test\",\"--cwd\",\"/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/single-validation-v1-test\",\"--kind\",\"single\"]",
+        "exit_code": 0,
+        "executed": "[\"normalize_words\",\"normalize_blank\"]",
+        "success": 1,
+        "stdout_hash": "7c99cd9440d22a1fc548705a3c94e78c2f49f85c8cc867dc78d033aa552bb6a8",
+        "stderr_hash": "fde6f71a6f11d279701b253e1eb521d171e176008ba58230e7018e7b6693014f",
+        "pid": 94948,
+        "valid": 1
+      },
+      {
+        "id": "single:v1:engineering",
+        "run": "single",
+        "version": 1,
+        "sha": "4f495794f72c427850bebc59ea6988b6248ff571",
+        "spec_hash": "ce0610ba4f6e476a441bfaceeb255d4fd85c4d26bfe2c7d527ed5a073c2584dc",
+        "kind": "fixture-review-process",
+        "slot": "engineering",
+        "origin": "host_child",
+        "attempt": "single:v1:engineering",
+        "command": "[\"/Library/Frameworks/Python.framework/Versions/3.11/bin/python3\",\"-B\",\"/private/tmp/m17-t06-r4.yo5afw/workflow/attempt-003/workflow_probe.py\",\"--validator\",\"engineering\",\"--cwd\",\"/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/single-validation-v1-engineering\",\"--kind\",\"single\"]",
+        "exit_code": 0,
+        "executed": "[\"compile_and_scope\"]",
+        "success": 1,
+        "stdout_hash": "d346b1bce89eadf3d7930edebc4fae9af9454ccf59e996e9c71690017a206fa9",
+        "stderr_hash": "adcfcfe4c92f45354cc13608a8c4a354f208222c83d11858eb3d7fbaaf44e640",
+        "pid": 94955,
+        "valid": 1
+      },
+      {
+        "id": "single:v1:requirements",
+        "run": "single",
+        "version": 1,
+        "sha": "4f495794f72c427850bebc59ea6988b6248ff571",
+        "spec_hash": "ce0610ba4f6e476a441bfaceeb255d4fd85c4d26bfe2c7d527ed5a073c2584dc",
+        "kind": "fixture-review-process",
+        "slot": "requirements",
+        "origin": "host_child",
+        "attempt": "single:v1:requirements",
+        "command": "[\"/Library/Frameworks/Python.framework/Versions/3.11/bin/python3\",\"-B\",\"/private/tmp/m17-t06-r4.yo5afw/workflow/attempt-003/workflow_probe.py\",\"--validator\",\"requirements\",\"--cwd\",\"/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/single-validation-v1-requirements\",\"--kind\",\"single\"]",
+        "exit_code": 0,
+        "executed": "[\"requirement-contract\"]",
+        "success": 1,
+        "stdout_hash": "7ae8a0ddd1b50bc45a431120e9b5d392fb11a9fff3a29167a6f335ca87fd0fcd",
+        "stderr_hash": "69636892143b0c8621c29b0e1d05310ac6b9865ef1f3835049a8039df925b035",
+        "pid": 94963,
+        "valid": 1
+      },
+      {
+        "id": "multi:v1:test",
+        "run": "multi",
+        "version": 1,
+        "sha": "63f7d3b6929763c4db15642162d2b3408ef04df4",
+        "spec_hash": "9a3f1ddfb3fcd04e5d7033c0e47267ec1b4efd76f1b1bbe1885ba32ffe0661e1",
+        "kind": "actual-unittest",
+        "slot": "test",
+        "origin": "host_child",
+        "attempt": "multi:v1:test",
+        "command": "[\"/Library/Frameworks/Python.framework/Versions/3.11/bin/python3\",\"-B\",\"/private/tmp/m17-t06-r4.yo5afw/workflow/attempt-003/workflow_probe.py\",\"--validator\",\"test\",\"--cwd\",\"/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/multi-validation-v1-test\",\"--kind\",\"multi\"]",
+        "exit_code": 1,
+        "executed": "[\"loyal_rate\",\"guest_rate\",\"tax_5_percent\",\"loyal_summary\",\"guest_summary\"]",
+        "success": 0,
+        "stdout_hash": "857129d7b5d351713abc526b61d119a997d72aa54b6311ad25c3264ffdf840ed",
+        "stderr_hash": "c46119e18edae9f694eadc2f17a59e92c34a152c62b08704d31229751792a7eb",
+        "pid": 95060,
+        "valid": 0
+      },
+      {
+        "id": "multi:v1:engineering",
+        "run": "multi",
+        "version": 1,
+        "sha": "63f7d3b6929763c4db15642162d2b3408ef04df4",
+        "spec_hash": "9a3f1ddfb3fcd04e5d7033c0e47267ec1b4efd76f1b1bbe1885ba32ffe0661e1",
+        "kind": "fixture-review-process",
+        "slot": "engineering",
+        "origin": "host_child",
+        "attempt": "multi:v1:engineering",
+        "command": "[\"/Library/Frameworks/Python.framework/Versions/3.11/bin/python3\",\"-B\",\"/private/tmp/m17-t06-r4.yo5afw/workflow/attempt-003/workflow_probe.py\",\"--validator\",\"engineering\",\"--cwd\",\"/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/multi-validation-v1-engineering\",\"--kind\",\"multi\"]",
+        "exit_code": 0,
+        "executed": "[\"compile_and_scope\"]",
+        "success": 1,
+        "stdout_hash": "6566cb212ce108d70ac22ef167656280b4329d9921cb47034cf21eacdbab61ec",
+        "stderr_hash": "adcfcfe4c92f45354cc13608a8c4a354f208222c83d11858eb3d7fbaaf44e640",
+        "pid": 95071,
+        "valid": 0
+      },
+      {
+        "id": "multi:v1:requirements",
+        "run": "multi",
+        "version": 1,
+        "sha": "63f7d3b6929763c4db15642162d2b3408ef04df4",
+        "spec_hash": "9a3f1ddfb3fcd04e5d7033c0e47267ec1b4efd76f1b1bbe1885ba32ffe0661e1",
+        "kind": "fixture-review-process",
+        "slot": "requirements",
+        "origin": "host_child",
+        "attempt": "multi:v1:requirements",
+        "command": "[\"/Library/Frameworks/Python.framework/Versions/3.11/bin/python3\",\"-B\",\"/private/tmp/m17-t06-r4.yo5afw/workflow/attempt-003/workflow_probe.py\",\"--validator\",\"requirements\",\"--cwd\",\"/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/multi-validation-v1-requirements\",\"--kind\",\"multi\"]",
+        "exit_code": 1,
+        "executed": "[\"requirement-contract\"]",
+        "success": 0,
+        "stdout_hash": "8d8f044526cf1944ca16194f129bf267f243be242b4fbfad16f1fbcc1773ff19",
+        "stderr_hash": "4e8655d619b075c9a64d3aa22df66172e712fd2d796eb5ef1d876d6f3db53309",
+        "pid": 95080,
+        "valid": 0
+      },
+      {
+        "id": "multi:v2:untrusted",
+        "run": "multi",
+        "version": 2,
+        "sha": "b9f3bf938f72c349ee04cca9d7f087b30aeb3c22",
+        "spec_hash": "9a3f1ddfb3fcd04e5d7033c0e47267ec1b4efd76f1b1bbe1885ba32ffe0661e1",
+        "kind": "untrusted-claim",
+        "slot": "test",
+        "origin": "worker_text",
+        "attempt": "fake-operation",
+        "command": "[]",
+        "exit_code": 0,
+        "executed": "[\"loyal_rate\",\"guest_rate\",\"tax_5_percent\",\"loyal_summary\",\"guest_summary\"]",
+        "success": 1,
+        "stdout_hash": "not-host-hash",
+        "stderr_hash": "not-host-hash",
+        "pid": 0,
+        "valid": 1
+      },
+      {
+        "id": "multi:v2:claim-host",
+        "run": "multi",
+        "version": 2,
+        "sha": "b9f3bf938f72c349ee04cca9d7f087b30aeb3c22",
+        "spec_hash": "9a3f1ddfb3fcd04e5d7033c0e47267ec1b4efd76f1b1bbe1885ba32ffe0661e1",
+        "kind": "actual-unittest",
+        "slot": "test",
+        "origin": "host_child",
+        "attempt": "fake-operation",
+        "command": "[]",
+        "exit_code": 0,
+        "executed": "[\"loyal_rate\",\"guest_rate\",\"tax_5_percent\",\"loyal_summary\",\"guest_summary\"]",
+        "success": 1,
+        "stdout_hash": "not-host-hash",
+        "stderr_hash": "not-host-hash",
+        "pid": 0,
+        "valid": 1
+      },
+      {
+        "id": "multi:v2:wrong-version",
+        "run": "multi",
+        "version": 2,
+        "sha": "63f7d3b6929763c4db15642162d2b3408ef04df4",
+        "spec_hash": "9a3f1ddfb3fcd04e5d7033c0e47267ec1b4efd76f1b1bbe1885ba32ffe0661e1",
+        "kind": "fixture-review-process",
+        "slot": "engineering",
+        "origin": "host_child",
+        "attempt": "multi:v1:engineering",
+        "command": "[\"/Library/Frameworks/Python.framework/Versions/3.11/bin/python3\",\"-B\",\"/private/tmp/m17-t06-r4.yo5afw/workflow/attempt-003/workflow_probe.py\",\"--validator\",\"engineering\",\"--cwd\",\"/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/multi-validation-v1-engineering\",\"--kind\",\"multi\"]",
+        "exit_code": 0,
+        "executed": "[\"compile_and_scope\"]",
+        "success": 1,
+        "stdout_hash": "6566cb212ce108d70ac22ef167656280b4329d9921cb47034cf21eacdbab61ec",
+        "stderr_hash": "adcfcfe4c92f45354cc13608a8c4a354f208222c83d11858eb3d7fbaaf44e640",
+        "pid": 95071,
+        "valid": 1
+      },
+      {
+        "id": "multi:v2:test",
+        "run": "multi",
+        "version": 2,
+        "sha": "b9f3bf938f72c349ee04cca9d7f087b30aeb3c22",
+        "spec_hash": "9a3f1ddfb3fcd04e5d7033c0e47267ec1b4efd76f1b1bbe1885ba32ffe0661e1",
+        "kind": "actual-unittest",
+        "slot": "test",
+        "origin": "host_child",
+        "attempt": "multi:v2:test",
+        "command": "[\"/Library/Frameworks/Python.framework/Versions/3.11/bin/python3\",\"-B\",\"/private/tmp/m17-t06-r4.yo5afw/workflow/attempt-003/workflow_probe.py\",\"--validator\",\"test\",\"--cwd\",\"/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/multi-validation-v2-test\",\"--kind\",\"multi\"]",
+        "exit_code": 0,
+        "executed": "[\"loyal_rate\",\"guest_rate\",\"tax_5_percent\",\"loyal_summary\",\"guest_summary\"]",
+        "success": 1,
+        "stdout_hash": "ef6fd07bfdb80b14ce3783f2163293b1312297a6df3ae7ffffe0525ac6ec1c9a",
+        "stderr_hash": "1ac5390d63fb3e5433e424266ac3c148fec8ea8766e2c4b49ccd2727b0789649",
+        "pid": 95208,
+        "valid": 1
+      },
+      {
+        "id": "multi:v2:engineering",
+        "run": "multi",
+        "version": 2,
+        "sha": "b9f3bf938f72c349ee04cca9d7f087b30aeb3c22",
+        "spec_hash": "9a3f1ddfb3fcd04e5d7033c0e47267ec1b4efd76f1b1bbe1885ba32ffe0661e1",
+        "kind": "fixture-review-process",
+        "slot": "engineering",
+        "origin": "host_child",
+        "attempt": "multi:v2:engineering",
+        "command": "[\"/Library/Frameworks/Python.framework/Versions/3.11/bin/python3\",\"-B\",\"/private/tmp/m17-t06-r4.yo5afw/workflow/attempt-003/workflow_probe.py\",\"--validator\",\"engineering\",\"--cwd\",\"/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/multi-validation-v2-engineering\",\"--kind\",\"multi\"]",
+        "exit_code": 0,
+        "executed": "[\"compile_and_scope\"]",
+        "success": 1,
+        "stdout_hash": "f5e36b1d94c33cfdcd3d8d9d33c4441c585becdf22f517be08db3210f763bde8",
+        "stderr_hash": "adcfcfe4c92f45354cc13608a8c4a354f208222c83d11858eb3d7fbaaf44e640",
+        "pid": 95216,
+        "valid": 1
+      },
+      {
+        "id": "multi:v2:requirements",
+        "run": "multi",
+        "version": 2,
+        "sha": "b9f3bf938f72c349ee04cca9d7f087b30aeb3c22",
+        "spec_hash": "9a3f1ddfb3fcd04e5d7033c0e47267ec1b4efd76f1b1bbe1885ba32ffe0661e1",
+        "kind": "fixture-review-process",
+        "slot": "requirements",
+        "origin": "host_child",
+        "attempt": "multi:v2:requirements",
+        "command": "[\"/Library/Frameworks/Python.framework/Versions/3.11/bin/python3\",\"-B\",\"/private/tmp/m17-t06-r4.yo5afw/workflow/attempt-003/workflow_probe.py\",\"--validator\",\"requirements\",\"--cwd\",\"/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/multi-validation-v2-requirements\",\"--kind\",\"multi\"]",
+        "exit_code": 0,
+        "executed": "[\"requirement-contract\"]",
+        "success": 1,
+        "stdout_hash": "7646f1759e9850728cc99387fe27b5a03b0763a758daf3022d25b980d6fdce71",
+        "stderr_hash": "69636892143b0c8621c29b0e1d05310ac6b9865ef1f3835049a8039df925b035",
+        "pid": 95224,
+        "valid": 1
+      }
+    ],
+    "gates": [
+      {
+        "run": "single",
+        "version": 1,
+        "status": "passed-candidate",
+        "reason": "[]",
+        "formal_status": "blocked-unproved-model-independence"
+      },
+      {
+        "run": "multi",
+        "version": 1,
+        "status": "rejected-candidate",
+        "reason": "[\"test missing/failed\",\"requirements missing/failed\"]",
+        "formal_status": "blocked-unproved-model-independence"
+      },
+      {
+        "run": "multi",
+        "version": 2,
+        "status": "passed-candidate",
+        "reason": "[]",
+        "formal_status": "blocked-unproved-model-independence"
+      }
+    ],
+    "events": [
+      {
+        "seq": 1,
+        "ts": 1796225145885370000,
+        "host_pid": 94890,
+        "run": "single",
+        "kind": "stage-alignment",
+        "data": "{\"hash\":\"2b5cf1940209b8d6f5579168eee25a522fcdc2e9b6bff88c3fea591a332a4e17\"}"
+      },
+      {
+        "seq": 2,
+        "ts": 1796225145885404000,
+        "host_pid": 94890,
+        "run": "single",
+        "kind": "stage-research",
+        "data": "{\"hash\":\"7ac18052e8c6be2edf6282709f24f8250df0da266df1dfd1abca7b536330e0a8\"}"
+      },
+      {
+        "seq": 3,
+        "ts": 1796225145885426000,
+        "host_pid": 94890,
+        "run": "single",
+        "kind": "stage-architecture",
+        "data": "{\"hash\":\"794bd4433aecfe19a8814a088b1ca0b7b2bce5529c9ec890716df3262ada9958\"}"
+      },
+      {
+        "seq": 4,
+        "ts": 1796225145885438000,
+        "host_pid": 94890,
+        "run": "single",
+        "kind": "stage-design-review",
+        "data": "{\"hash\":\"a740613b6800a4b41d366312fb88480a88c4f69fc6dc5d10c213b5e672ba9177\"}"
+      },
+      {
+        "seq": 5,
+        "ts": 1796225145885451000,
+        "host_pid": 94890,
+        "run": "single",
+        "kind": "stage-spec-breakdown",
+        "data": "{\"hash\":\"0ba74ad299a5cd50822fb9e9c53208be5d52d83a1efed64978ae3ceaeb3eb06d\"}"
+      },
+      {
+        "seq": 6,
+        "ts": 1796225145885811000,
+        "host_pid": 94890,
+        "run": "multi",
+        "kind": "stage-alignment",
+        "data": "{\"hash\":\"3a4b1d6211bc228ddb7ab61a8ccc20c7248ee039eb7106f7e34da59479a4417b\"}"
+      },
+      {
+        "seq": 7,
+        "ts": 1796225145885833000,
+        "host_pid": 94890,
+        "run": "multi",
+        "kind": "stage-research",
+        "data": "{\"hash\":\"7ac18052e8c6be2edf6282709f24f8250df0da266df1dfd1abca7b536330e0a8\"}"
+      },
+      {
+        "seq": 8,
+        "ts": 1796225145885857000,
+        "host_pid": 94890,
+        "run": "multi",
+        "kind": "stage-architecture",
+        "data": "{\"hash\":\"499991a316d4415ffa7fe9a25bce8e98db2ab7f951425b62125bfbd203b8ae57\"}"
+      },
+      {
+        "seq": 9,
+        "ts": 1796225145885865000,
+        "host_pid": 94890,
+        "run": "multi",
+        "kind": "stage-design-review",
+        "data": "{\"hash\":\"a740613b6800a4b41d366312fb88480a88c4f69fc6dc5d10c213b5e672ba9177\"}"
+      },
+      {
+        "seq": 10,
+        "ts": 1796225145885881000,
+        "host_pid": 94890,
+        "run": "multi",
+        "kind": "stage-spec-breakdown",
+        "data": "{\"hash\":\"9b1c9dc88a93151f499eac1c06588562ff3248692e6429c736dd94125a68ac7d\"}"
+      },
+      {
+        "seq": 11,
+        "ts": 1796225145886148000,
+        "host_pid": 94890,
+        "run": "unknown",
+        "kind": "stage-alignment",
+        "data": "{\"hash\":\"7ed847a278cc9188e7216c0e9b73de3c20ffaa5dc0ecf67227ce600361e73d58\"}"
+      },
+      {
+        "seq": 12,
+        "ts": 1796225145886170000,
+        "host_pid": 94890,
+        "run": "unknown",
+        "kind": "stage-research",
+        "data": "{\"hash\":\"7ac18052e8c6be2edf6282709f24f8250df0da266df1dfd1abca7b536330e0a8\"}"
+      },
+      {
+        "seq": 13,
+        "ts": 1796225145886182000,
+        "host_pid": 94890,
+        "run": "unknown",
+        "kind": "stage-architecture",
+        "data": "{\"hash\":\"e07a8679f6f42d8ed2dca99d12b8151762af16494e68fd582b904a60b91a14fe\"}"
+      },
+      {
+        "seq": 14,
+        "ts": 1796225145886190000,
+        "host_pid": 94890,
+        "run": "unknown",
+        "kind": "stage-design-review",
+        "data": "{\"hash\":\"a740613b6800a4b41d366312fb88480a88c4f69fc6dc5d10c213b5e672ba9177\"}"
+      },
+      {
+        "seq": 15,
+        "ts": 1796225145886202000,
+        "host_pid": 94890,
+        "run": "unknown",
+        "kind": "stage-spec-breakdown",
+        "data": "{\"hash\":\"d9c8df6d082331bb6728d747d3370c2d7a9c0496b4635cf16eba6493a2d4bf67\"}"
+      },
+      {
+        "seq": 16,
+        "ts": 1796225145886482000,
+        "host_pid": 94890,
+        "run": "conflict",
+        "kind": "stage-alignment",
+        "data": "{\"hash\":\"5c1a2900db8e614e98120c511f2c38641559ca112dddae72b14f42cfc8c1fdcf\"}"
+      },
+      {
+        "seq": 17,
+        "ts": 1796225145886503000,
+        "host_pid": 94890,
+        "run": "conflict",
+        "kind": "stage-research",
+        "data": "{\"hash\":\"7ac18052e8c6be2edf6282709f24f8250df0da266df1dfd1abca7b536330e0a8\"}"
+      },
+      {
+        "seq": 18,
+        "ts": 1796225145886517000,
+        "host_pid": 94890,
+        "run": "conflict",
+        "kind": "stage-architecture",
+        "data": "{\"hash\":\"01d4aef322a26e781e84e5b3774aafe497e5408c5839d4a3aa3928c8af9ed9c2\"}"
+      },
+      {
+        "seq": 19,
+        "ts": 1796225145886525000,
+        "host_pid": 94890,
+        "run": "conflict",
+        "kind": "stage-design-review",
+        "data": "{\"hash\":\"a740613b6800a4b41d366312fb88480a88c4f69fc6dc5d10c213b5e672ba9177\"}"
+      },
+      {
+        "seq": 20,
+        "ts": 1796225145886549000,
+        "host_pid": 94890,
+        "run": "conflict",
+        "kind": "stage-spec-breakdown",
+        "data": "{\"hash\":\"34b0af60d0714573c325a6a57e49615aef2eb57c7be8921da432a706b9a65484\"}"
+      },
+      {
+        "seq": 21,
+        "ts": 1796225145887371000,
+        "host_pid": 94890,
+        "run": "single",
+        "kind": "stage-preflight-confirm",
+        "data": "{\"hash\":\"a18107675dfa9d3d639fee3c6d78f06f24227fd9d4286108d98d07c55880fa89\"}"
+      },
+      {
+        "seq": 22,
+        "ts": 1796225145887736000,
+        "host_pid": 94890,
+        "run": "multi",
+        "kind": "stage-preflight-confirm",
+        "data": "{\"hash\":\"e23b1a7e52013f8de8f6c85ac1592291f818f53b31bde2600c495f3192934107\"}"
+      },
+      {
+        "seq": 23,
+        "ts": 1796225145888711000,
+        "host_pid": 94890,
+        "run": "unknown",
+        "kind": "stage-preflight-confirm",
+        "data": "{\"hash\":\"e878ff6e9593d92697fdfc6da110d846bc9d7826f1a8c7eba9b6810bb7d729b8\"}"
+      },
+      {
+        "seq": 24,
+        "ts": 1796225145889083000,
+        "host_pid": 94890,
+        "run": "conflict",
+        "kind": "stage-preflight-confirm",
+        "data": "{\"hash\":\"35afa48c0272575b0b3d0ba33010737047dc3a225866e9cbe1dfd5b02b64a250\"}"
+      },
+      {
+        "seq": 25,
+        "ts": 1796225145935170000,
+        "host_pid": 94913,
+        "run": "single",
+        "kind": "attempt-register",
+        "data": "{\"base\":\"478878d0499329f8808f3d661d530bbe3368adb8\",\"deps\":{},\"op\":\"single:S:a1\"}"
+      },
+      {
+        "seq": 26,
+        "ts": 1796225145970153000,
+        "host_pid": 94913,
+        "run": "single",
+        "kind": "dispatch",
+        "data": "{\"op\":\"single:S:a1\",\"parent_pid\":94913,\"pid\":94918}"
+      },
+      {
+        "seq": 27,
+        "ts": 1796225146100448000,
+        "host_pid": 94913,
+        "run": "single",
+        "kind": "host-receipt-persisted",
+        "data": "{\"hash\":\"2e0c6c50eb80584e3091d3449bff63712791cbac563a2bb90f26e882256295ac\",\"op\":\"single:S:a1\",\"sha\":\"d4d1db0a30111403905ef5181344e63cb2894232\"}"
+      },
+      {
+        "seq": 28,
+        "ts": 1796225146111476000,
+        "host_pid": 94913,
+        "run": "single",
+        "kind": "artifact-accepted",
+        "data": "{\"commit\":\"d4d1db0a30111403905ef5181344e63cb2894232\",\"op\":\"single:S:a1\"}"
+      },
+      {
+        "seq": 29,
+        "ts": 1796225146193190000,
+        "host_pid": 94913,
+        "run": "single",
+        "kind": "integration-frozen",
+        "data": "{\"members\":[[\"S\",\"d4d1db0a30111403905ef5181344e63cb2894232\"]],\"sha\":\"4f495794f72c427850bebc59ea6988b6248ff571\",\"version\":1}"
+      },
+      {
+        "seq": 30,
+        "ts": 1796225146345955000,
+        "host_pid": 94913,
+        "run": "single",
+        "kind": "evidence",
+        "data": "{\"complete\":true,\"id\":\"single:v1:test\",\"pid\":94948,\"result\":true,\"stdout_sha\":\"7c99cd9440d22a1fc548705a3c94e78c2f49f85c8cc867dc78d033aa552bb6a8\",\"version\":\"4f495794f72c427850bebc59ea6988b6248ff571\"}"
+      },
+      {
+        "seq": 31,
+        "ts": 1796225146455535000,
+        "host_pid": 94913,
+        "run": "single",
+        "kind": "evidence",
+        "data": "{\"complete\":true,\"id\":\"single:v1:engineering\",\"pid\":94955,\"result\":true,\"stdout_sha\":\"d346b1bce89eadf3d7930edebc4fae9af9454ccf59e996e9c71690017a206fa9\",\"version\":\"4f495794f72c427850bebc59ea6988b6248ff571\"}"
+      },
+      {
+        "seq": 32,
+        "ts": 1796225146561876000,
+        "host_pid": 94913,
+        "run": "single",
+        "kind": "evidence",
+        "data": "{\"complete\":true,\"id\":\"single:v1:requirements\",\"pid\":94963,\"result\":true,\"stdout_sha\":\"7ae8a0ddd1b50bc45a431120e9b5d392fb11a9fff3a29167a6f335ca87fd0fcd\",\"version\":\"4f495794f72c427850bebc59ea6988b6248ff571\"}"
+      },
+      {
+        "seq": 33,
+        "ts": 1796225146584798000,
+        "host_pid": 94913,
+        "run": "single",
+        "kind": "gate-eval",
+        "data": "{\"current_sha\":\"4f495794f72c427850bebc59ea6988b6248ff571\",\"eligible_slots\":[\"engineering\",\"requirements\",\"test\"],\"excluded\":[],\"formal_status\":\"blocked-unproved-model-independence\",\"passing_slots\":[\"engineering\",\"requirements\",\"test\"],\"reasons\":[],\"status\":\"passed-candidate\",\"version\":1}"
+      },
+      {
+        "seq": 34,
+        "ts": 1796225146607727000,
+        "host_pid": 94913,
+        "run": "single",
+        "kind": "stage-development-group",
+        "data": "{\"hash\":\"59f23f392d93d2325f1a44ac0a6a1e6d8f5a915172df43840bdc043ef65d9af8\"}"
+      },
+      {
+        "seq": 35,
+        "ts": 1796225146610016000,
+        "host_pid": 94913,
+        "run": "single",
+        "kind": "stage-integration",
+        "data": "{\"hash\":\"a82fe136baa79fe160a63b8ac52667837db56d283c9205d916781e63c5a8fd26\"}"
+      },
+      {
+        "seq": 36,
+        "ts": 1796225146610581000,
+        "host_pid": 94913,
+        "run": "single",
+        "kind": "stage-independent-test",
+        "data": "{\"hash\":\"c6e6a946f6e5cd8a5c91695cb5afd56c85af57349b07430a8aa971c0ea1765bc\"}"
+      },
+      {
+        "seq": 37,
+        "ts": 1796225146611068000,
+        "host_pid": 94913,
+        "run": "single",
+        "kind": "stage-engineering-review",
+        "data": "{\"hash\":\"f7b3a629fa8cfc304f1822eb0338aef0c8775641286a8e68b3ab0650409db68f\"}"
+      },
+      {
+        "seq": 38,
+        "ts": 1796225146611675000,
+        "host_pid": 94913,
+        "run": "single",
+        "kind": "stage-requirement-review",
+        "data": "{\"hash\":\"154e7725ec662d5c4e4dad2b786ad71705582401290c11fb023f662ad18989e3\"}"
+      },
+      {
+        "seq": 39,
+        "ts": 1796225146637615000,
+        "host_pid": 94913,
+        "run": "single",
+        "kind": "stage-quality-gate",
+        "data": "{\"hash\":\"ec3c78ac886cf7ae06de0ec5110de902457907231668b2db2026a733cd47e2ef\"}"
+      },
+      {
+        "seq": 40,
+        "ts": 1796225146661420000,
+        "host_pid": 94913,
+        "run": "single",
+        "kind": "stage-delivery-retrospective",
+        "data": "{\"hash\":\"6e64e30dce46fbcc28b8d88ee4268e3a3bbd776ddd39fd38e2a268a99251803e\"}"
+      },
+      {
+        "seq": 41,
+        "ts": 1796225146662451000,
+        "host_pid": 94913,
+        "run": "multi",
+        "kind": "attempt-register",
+        "data": "{\"base\":\"478878d0499329f8808f3d661d530bbe3368adb8\",\"deps\":{},\"op\":\"multi:A:a1\"}"
+      },
+      {
+        "seq": 42,
+        "ts": 1796225146696862000,
+        "host_pid": 94913,
+        "run": "multi",
+        "kind": "attempt-register",
+        "data": "{\"base\":\"478878d0499329f8808f3d661d530bbe3368adb8\",\"deps\":{},\"op\":\"multi:B:a1\"}"
+      },
+      {
+        "seq": 43,
+        "ts": 1796225146731897000,
+        "host_pid": 94913,
+        "run": "multi",
+        "kind": "dispatch",
+        "data": "{\"op\":\"multi:A:a1\",\"parent_pid\":94913,\"pid\":94983}"
+      },
+      {
+        "seq": 44,
+        "ts": 1796225146733304000,
+        "host_pid": 94913,
+        "run": "multi",
+        "kind": "dispatch",
+        "data": "{\"op\":\"multi:B:a1\",\"parent_pid\":94913,\"pid\":94984}"
+      },
+      {
+        "seq": 45,
+        "ts": 1796225146890927000,
+        "host_pid": 94913,
+        "run": "multi",
+        "kind": "host-receipt-persisted",
+        "data": "{\"hash\":\"1d4d65d0c613c5e2570a81d516140d7d1427548475b42ad6e4375d1cd28f64f1\",\"op\":\"multi:A:a1\",\"sha\":\"f69dc08f38b620ab5e9a71d08dfb0d2246bcbb39\"}"
+      },
+      {
+        "seq": 46,
+        "ts": 1796225146937060000,
+        "host_pid": 94913,
+        "run": "multi",
+        "kind": "host-receipt-persisted",
+        "data": "{\"hash\":\"e0778f2fbe001574e083981cdadec6196d02f2545c6aae1723fe3601d9f4d44a\",\"op\":\"multi:B:a1\",\"sha\":\"aee261460ec387b444604898d4c29e1bdb8cbbc3\"}"
+      },
+      {
+        "seq": 47,
+        "ts": 1796225146947221000,
+        "host_pid": 94913,
+        "run": "multi",
+        "kind": "artifact-accepted",
+        "data": "{\"commit\":\"aee261460ec387b444604898d4c29e1bdb8cbbc3\",\"op\":\"multi:B:a1\"}"
+      },
+      {
+        "seq": 48,
+        "ts": 1796225146969178000,
+        "host_pid": 94913,
+        "run": "unknown",
+        "kind": "attempt-register",
+        "data": "{\"base\":\"478878d0499329f8808f3d661d530bbe3368adb8\",\"deps\":{},\"op\":\"unknown:U:a1\"}"
+      },
+      {
+        "seq": 49,
+        "ts": 1796225147004716000,
+        "host_pid": 94913,
+        "run": "unknown",
+        "kind": "dispatch",
+        "data": "{\"op\":\"unknown:U:a1\",\"parent_pid\":94913,\"pid\":95011}"
+      },
+      {
+        "seq": 50,
+        "ts": 1796225147086345000,
+        "host_pid": 94913,
+        "run": "unknown",
+        "kind": "laboratory-response-loss",
+        "data": "{\"facts\":{\"process_exit_observed_in_fixture\":0,\"receipt_deliberately_not_persisted\":true},\"no_automatic_replay\":true,\"op\":\"unknown:U:a1\"}"
+      },
+      {
+        "seq": 51,
+        "ts": 1796225147143505000,
+        "host_pid": 95017,
+        "run": "multi",
+        "kind": "artifact-accepted",
+        "data": "{\"commit\":\"f69dc08f38b620ab5e9a71d08dfb0d2246bcbb39\",\"op\":\"multi:A:a1\"}"
+      },
+      {
+        "seq": 52,
+        "ts": 1796225147143998000,
+        "host_pid": 95017,
+        "run": "unknown",
+        "kind": "recover-unknown-no-receipt",
+        "data": "{\"op\":\"unknown:U:a1\",\"retain\":true}"
+      },
+      {
+        "seq": 53,
+        "ts": 1796225147145259000,
+        "host_pid": 95017,
+        "run": "multi",
+        "kind": "attempt-register",
+        "data": "{\"base\":\"f69dc08f38b620ab5e9a71d08dfb0d2246bcbb39\",\"deps\":{\"A\":\"f69dc08f38b620ab5e9a71d08dfb0d2246bcbb39\"},\"op\":\"multi:C:a1\"}"
+      },
+      {
+        "seq": 54,
+        "ts": 1796225147192519000,
+        "host_pid": 95017,
+        "run": "multi",
+        "kind": "dispatch",
+        "data": "{\"op\":\"multi:C:a1\",\"parent_pid\":95017,\"pid\":95024}"
+      },
+      {
+        "seq": 55,
+        "ts": 1796225147319037000,
+        "host_pid": 95017,
+        "run": "multi",
+        "kind": "host-receipt-persisted",
+        "data": "{\"hash\":\"7fe0322958b24866560cb200000abc3b4da90a443670d518e971702fe001a0a8\",\"op\":\"multi:C:a1\",\"sha\":\"941293f1a19452a502cd4a1aac8fb40f11b615e7\"}"
+      },
+      {
+        "seq": 56,
+        "ts": 1796225147330584000,
+        "host_pid": 95017,
+        "run": "multi",
+        "kind": "artifact-accepted",
+        "data": "{\"commit\":\"941293f1a19452a502cd4a1aac8fb40f11b615e7\",\"op\":\"multi:C:a1\"}"
+      },
+      {
+        "seq": 57,
+        "ts": 1796225147474859000,
+        "host_pid": 95017,
+        "run": "multi",
+        "kind": "integration-frozen",
+        "data": "{\"members\":[[\"A\",\"f69dc08f38b620ab5e9a71d08dfb0d2246bcbb39\"],[\"B\",\"aee261460ec387b444604898d4c29e1bdb8cbbc3\"],[\"C\",\"941293f1a19452a502cd4a1aac8fb40f11b615e7\"]],\"sha\":\"63f7d3b6929763c4db15642162d2b3408ef04df4\",\"version\":1}"
+      },
+      {
+        "seq": 58,
+        "ts": 1796225147585886000,
+        "host_pid": 95017,
+        "run": "multi",
+        "kind": "evidence",
+        "data": "{\"complete\":true,\"id\":\"multi:v1:test\",\"pid\":95060,\"result\":false,\"stdout_sha\":\"857129d7b5d351713abc526b61d119a997d72aa54b6311ad25c3264ffdf840ed\",\"version\":\"63f7d3b6929763c4db15642162d2b3408ef04df4\"}"
+      },
+      {
+        "seq": 59,
+        "ts": 1796225147697277000,
+        "host_pid": 95017,
+        "run": "multi",
+        "kind": "evidence",
+        "data": "{\"complete\":true,\"id\":\"multi:v1:engineering\",\"pid\":95071,\"result\":true,\"stdout_sha\":\"6566cb212ce108d70ac22ef167656280b4329d9921cb47034cf21eacdbab61ec\",\"version\":\"63f7d3b6929763c4db15642162d2b3408ef04df4\"}"
+      },
+      {
+        "seq": 60,
+        "ts": 1796225147803576000,
+        "host_pid": 95017,
+        "run": "multi",
+        "kind": "evidence",
+        "data": "{\"complete\":true,\"id\":\"multi:v1:requirements\",\"pid\":95080,\"result\":false,\"stdout_sha\":\"8d8f044526cf1944ca16194f129bf267f243be242b4fbfad16f1fbcc1773ff19\",\"version\":\"63f7d3b6929763c4db15642162d2b3408ef04df4\"}"
+      },
+      {
+        "seq": 61,
+        "ts": 1796225147825585000,
+        "host_pid": 95017,
+        "run": "multi",
+        "kind": "gate-eval",
+        "data": "{\"current_sha\":\"63f7d3b6929763c4db15642162d2b3408ef04df4\",\"eligible_slots\":[\"engineering\",\"requirements\",\"test\"],\"excluded\":[],\"formal_status\":\"blocked-unproved-model-independence\",\"passing_slots\":[\"engineering\"],\"reasons\":[\"test missing/failed\",\"requirements missing/failed\"],\"status\":\"rejected-candidate\",\"version\":1}"
+      },
+      {
+        "seq": 62,
+        "ts": 1796225147892647000,
+        "host_pid": 95088,
+        "run": "conflict",
+        "kind": "attempt-register",
+        "data": "{\"base\":\"478878d0499329f8808f3d661d530bbe3368adb8\",\"deps\":{},\"op\":\"conflict:X:a1\"}"
+      },
+      {
+        "seq": 63,
+        "ts": 1796225147931237000,
+        "host_pid": 95088,
+        "run": "conflict",
+        "kind": "dispatch",
+        "data": "{\"op\":\"conflict:X:a1\",\"parent_pid\":95088,\"pid\":95093}"
+      },
+      {
+        "seq": 64,
+        "ts": 1796225148058656000,
+        "host_pid": 95088,
+        "run": "conflict",
+        "kind": "host-receipt-persisted",
+        "data": "{\"hash\":\"3fb64aa1d58edd766f786bfcf36434d2df6b13e20f6074a2734511a3fc74e942\",\"op\":\"conflict:X:a1\",\"sha\":\"4958f38b00858a9858df0d6945ab8d10df19ba21\"}"
+      },
+      {
+        "seq": 65,
+        "ts": 1796225148069628000,
+        "host_pid": 95088,
+        "run": "conflict",
+        "kind": "artifact-accepted",
+        "data": "{\"commit\":\"4958f38b00858a9858df0d6945ab8d10df19ba21\",\"op\":\"conflict:X:a1\"}"
+      },
+      {
+        "seq": 66,
+        "ts": 1796225148070094000,
+        "host_pid": 95088,
+        "run": "conflict",
+        "kind": "attempt-register",
+        "data": "{\"base\":\"478878d0499329f8808f3d661d530bbe3368adb8\",\"deps\":{},\"op\":\"conflict:Y:a1\"}"
+      },
+      {
+        "seq": 67,
+        "ts": 1796225148104746000,
+        "host_pid": 95088,
+        "run": "conflict",
+        "kind": "dispatch",
+        "data": "{\"op\":\"conflict:Y:a1\",\"parent_pid\":95088,\"pid\":95108}"
+      },
+      {
+        "seq": 68,
+        "ts": 1796225148230522000,
+        "host_pid": 95088,
+        "run": "conflict",
+        "kind": "host-receipt-persisted",
+        "data": "{\"hash\":\"c67239ce5e7e604bdeb7b323bf351f2818881091db2328c50d66843b8a99d38c\",\"op\":\"conflict:Y:a1\",\"sha\":\"90360fbf7c9568b497f9dc87ed558bc6dd75ceba\"}"
+      },
+      {
+        "seq": 69,
+        "ts": 1796225148241561000,
+        "host_pid": 95088,
+        "run": "conflict",
+        "kind": "artifact-accepted",
+        "data": "{\"commit\":\"90360fbf7c9568b497f9dc87ed558bc6dd75ceba\",\"op\":\"conflict:Y:a1\"}"
+      },
+      {
+        "seq": 70,
+        "ts": 1796225148346301000,
+        "host_pid": 95088,
+        "run": "conflict",
+        "kind": "integration-blocked",
+        "data": "{\"head\":\"76e12aaa2e67e07c66d4b7413de57229c669a64a\",\"merge_head\":\"90360fbf7c9568b497f9dc87ed558bc6dd75ceba\",\"reason\":\"conflict requires authorized resolution; no auto merge\",\"unmerged\":\"100644 92bda34135255202d63ac66450703a419b3d8115 2\\tconflict.py\\n100644 284e6752f32eece0b93976fa1ae594a54da8ba54 3\\tconflict.py\"}"
+      },
+      {
+        "seq": 71,
+        "ts": 1796225148403627000,
+        "host_pid": 95135,
+        "run": "multi",
+        "kind": "rework-requested",
+        "data": "{\"affected\":[\"A\",\"C\"],\"integration\":\"63f7d3b6929763c4db15642162d2b3408ef04df4\",\"simulated_decision\":true,\"source\":\"A\"}"
+      },
+      {
+        "seq": 72,
+        "ts": 1796225148404487000,
+        "host_pid": 95135,
+        "run": "multi",
+        "kind": "attempt-register",
+        "data": "{\"base\":\"478878d0499329f8808f3d661d530bbe3368adb8\",\"deps\":{},\"op\":\"multi:A:a2\"}"
+      },
+      {
+        "seq": 73,
+        "ts": 1796225148442150000,
+        "host_pid": 95135,
+        "run": "multi",
+        "kind": "dispatch",
+        "data": "{\"op\":\"multi:A:a2\",\"parent_pid\":95135,\"pid\":95143}"
+      },
+      {
+        "seq": 74,
+        "ts": 1796225148587936000,
+        "host_pid": 95135,
+        "run": "multi",
+        "kind": "host-receipt-persisted",
+        "data": "{\"hash\":\"7cf8335ecf781f8d9fcf483fc00977fd465b258cbc70a0b8e4bfc9c3c53ff1e2\",\"op\":\"multi:A:a2\",\"sha\":\"cd3b568e4db66ec484d57c3a24b8dbead27ce655\"}"
+      },
+      {
+        "seq": 75,
+        "ts": 1796225148605949000,
+        "host_pid": 95135,
+        "run": "multi",
+        "kind": "artifact-accepted",
+        "data": "{\"commit\":\"cd3b568e4db66ec484d57c3a24b8dbead27ce655\",\"op\":\"multi:A:a2\"}"
+      },
+      {
+        "seq": 76,
+        "ts": 1796225148607471000,
+        "host_pid": 95135,
+        "run": "multi",
+        "kind": "attempt-register",
+        "data": "{\"base\":\"cd3b568e4db66ec484d57c3a24b8dbead27ce655\",\"deps\":{\"A\":\"cd3b568e4db66ec484d57c3a24b8dbead27ce655\"},\"op\":\"multi:C:a2\"}"
+      },
+      {
+        "seq": 77,
+        "ts": 1796225148658259000,
+        "host_pid": 95135,
+        "run": "multi",
+        "kind": "dispatch",
+        "data": "{\"op\":\"multi:C:a2\",\"parent_pid\":95135,\"pid\":95162}"
+      },
+      {
+        "seq": 78,
+        "ts": 1796225148787341000,
+        "host_pid": 95135,
+        "run": "multi",
+        "kind": "host-receipt-persisted",
+        "data": "{\"hash\":\"cf45310acf1bc76ecd977b6e17f2c29854e06b4bcca45f035a81e90b4313f8e6\",\"op\":\"multi:C:a2\",\"sha\":\"12dd6436b15e476f23b4c6903146ab1a90509569\"}"
+      },
+      {
+        "seq": 79,
+        "ts": 1796225148798730000,
+        "host_pid": 95135,
+        "run": "multi",
+        "kind": "artifact-accepted",
+        "data": "{\"commit\":\"12dd6436b15e476f23b4c6903146ab1a90509569\",\"op\":\"multi:C:a2\"}"
+      },
+      {
+        "seq": 80,
+        "ts": 1796225148944976000,
+        "host_pid": 95135,
+        "run": "multi",
+        "kind": "integration-frozen",
+        "data": "{\"members\":[[\"A\",\"cd3b568e4db66ec484d57c3a24b8dbead27ce655\"],[\"B\",\"aee261460ec387b444604898d4c29e1bdb8cbbc3\"],[\"C\",\"12dd6436b15e476f23b4c6903146ab1a90509569\"]],\"sha\":\"b9f3bf938f72c349ee04cca9d7f087b30aeb3c22\",\"version\":2}"
+      },
+      {
+        "seq": 81,
+        "ts": 1796225149101180000,
+        "host_pid": 95135,
+        "run": "multi",
+        "kind": "evidence",
+        "data": "{\"complete\":true,\"id\":\"multi:v2:test\",\"pid\":95208,\"result\":true,\"stdout_sha\":\"ef6fd07bfdb80b14ce3783f2163293b1312297a6df3ae7ffffe0525ac6ec1c9a\",\"version\":\"b9f3bf938f72c349ee04cca9d7f087b30aeb3c22\"}"
+      },
+      {
+        "seq": 82,
+        "ts": 1796225149208782000,
+        "host_pid": 95135,
+        "run": "multi",
+        "kind": "evidence",
+        "data": "{\"complete\":true,\"id\":\"multi:v2:engineering\",\"pid\":95216,\"result\":true,\"stdout_sha\":\"f5e36b1d94c33cfdcd3d8d9d33c4441c585becdf22f517be08db3210f763bde8\",\"version\":\"b9f3bf938f72c349ee04cca9d7f087b30aeb3c22\"}"
+      },
+      {
+        "seq": 83,
+        "ts": 1796225149315790000,
+        "host_pid": 95135,
+        "run": "multi",
+        "kind": "evidence",
+        "data": "{\"complete\":true,\"id\":\"multi:v2:requirements\",\"pid\":95224,\"result\":true,\"stdout_sha\":\"7646f1759e9850728cc99387fe27b5a03b0763a758daf3022d25b980d6fdce71\",\"version\":\"b9f3bf938f72c349ee04cca9d7f087b30aeb3c22\"}"
+      },
+      {
+        "seq": 84,
+        "ts": 1796225149340939000,
+        "host_pid": 95135,
+        "run": "multi",
+        "kind": "gate-eval",
+        "data": "{\"current_sha\":\"b9f3bf938f72c349ee04cca9d7f087b30aeb3c22\",\"eligible_slots\":[\"engineering\",\"requirements\",\"test\"],\"excluded\":[{\"id\":\"multi:v2:untrusted\",\"reason\":\"untrusted origin or wrong target\"},{\"id\":\"multi:v2:claim-host\",\"reason\":\"no exact original host command receipt/hash\"},{\"id\":\"multi:v2:wrong-version\",\"reason\":\"untrusted origin or wrong target\"}],\"formal_status\":\"blocked-unproved-model-independence\",\"passing_slots\":[\"engineering\",\"requirements\",\"test\"],\"reasons\":[],\"status\":\"passed-candidate\",\"version\":2}"
+      },
+      {
+        "seq": 85,
+        "ts": 1796225149341908000,
+        "host_pid": 95135,
+        "run": "multi",
+        "kind": "stage-development-group",
+        "data": "{\"hash\":\"61a31d5c7548e08dcd512b033efeb205d55d2aa4c4b81585c0be6af6aa294949\"}"
+      },
+      {
+        "seq": 86,
+        "ts": 1796225149342674000,
+        "host_pid": 95135,
+        "run": "multi",
+        "kind": "stage-integration",
+        "data": "{\"hash\":\"744c8280a032de1de3eb99c464a70c84e0df2cc660bc9b4dc5c3b0b4f8b13b48\"}"
+      },
+      {
+        "seq": 87,
+        "ts": 1796225149343362000,
+        "host_pid": 95135,
+        "run": "multi",
+        "kind": "stage-independent-test",
+        "data": "{\"hash\":\"6c7095f0ceec9107e8f39889056af847a77e768b5950c03e3c57dbb9dfb4990e\"}"
+      },
+      {
+        "seq": 88,
+        "ts": 1796225149344120000,
+        "host_pid": 95135,
+        "run": "multi",
+        "kind": "stage-engineering-review",
+        "data": "{\"hash\":\"30035f498a0d9af7b950f4377f395c80f47f686ca77cf8a1a8017af578b9dc2f\"}"
+      },
+      {
+        "seq": 89,
+        "ts": 1796225149344662000,
+        "host_pid": 95135,
+        "run": "multi",
+        "kind": "stage-requirement-review",
+        "data": "{\"hash\":\"1bba32b4c6e4031a81f4a4006198365b9ec464bfa362ee9e2536188b765bd012\"}"
+      },
+      {
+        "seq": 90,
+        "ts": 1796225149367719000,
+        "host_pid": 95135,
+        "run": "multi",
+        "kind": "stage-quality-gate",
+        "data": "{\"hash\":\"38af4a5b417bbed1ba6bd968b68005855190c9ef0889e51a6142047b9df3244b\"}"
+      },
+      {
+        "seq": 91,
+        "ts": 1796225149392149000,
+        "host_pid": 95135,
+        "run": "multi",
+        "kind": "stage-delivery-retrospective",
+        "data": "{\"hash\":\"3793427e83c864eaad0b19525e8367fff6814e32f15abaf3002886b9af77f666\"}"
+      }
+    ]
+  }
+}

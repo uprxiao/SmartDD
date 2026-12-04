@@ -1,0 +1,43 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/m17-t07-r5.vJAG3H/coordfix/snapshot[39m
+
+[90mstdout[2m | research/coordfix.probe.test.ts[2m > [22m[2mF01 strict candidate blocks an ordinary host writer while actual M14 serial child owns the root
+[22m[39m{"id":"F01","outcome":"observed-before-assert","ordinaryTurn":"accepted","ordinaryQueue":"queued","childLease":"active","driverDispatched":false}
+
+[90mstdout[2m | research/coordfix.probe.test.ts[2m > [22m[2mF02 strict unified admission coordinates actual M14 and M16 contracts, FIFO, unknown drainage, alias and independent root
+[22m[39m{"id":"E01-R3-02a","outcome":"candidate-observed","sameRootFIFO":[2,3,4,5],"duplicateDelegationReceipt":"6aa1bc3c-f9de-4691-b97f-88186aca3b0e","duplicateHostReceipt":"dd4ae064-3af8-48ce-b723-1f47efdf2f8a","independentRootDispatched":true,"scheduleAcceptedBeforeNativeDispatch":"035fbd69-8f50-4731-844b-d044e0d70458"}
+
+[90mstdout[2m | research/coordfix.probe.test.ts[2m > [22m[2mF02 strict unified admission coordinates actual M14 and M16 contracts, FIFO, unknown drainage, alias and independent root
+[22m[39m{"id":"E03-R3-02b","outcome":"candidate-observed","nativeExitReceived":true,"drainEvidence":false,"ownerRetained":"active","waiterRetained":"queued","queuedCancel":"canceled","scheduleStillWaiting":true,"otherRootUnaffected":true}
+
+[90mstdout[2m | research/coordfix.probe.test.ts[2m > [22m[2mF02 strict unified admission coordinates actual M14 and M16 contracts, FIFO, unknown drainage, alias and independent root
+[22m[39m{"id":"E08-R3-02c","outcome":"candidate-observed","nativeStartOrder":["8bfdb89e-8c1b-4d15-b0dd-d43daa5eaa9f","dd4ae064-3af8-48ce-b723-1f47efdf2f8a","035fbd69-8f50-4731-844b-d044e0d70458","d4db3208-6f34-44b9-9272-39166e33e563"],"scheduledFinal":"completed","canceledNeverDispatched":true,"legacyParentNotificationSource":"notification","distinctRootCompleted":"completed"}
+
+[90mstdout[2m | research/coordfix.probe.test.ts[2m > [22m[2mF03 strict startup preserves durable nondelegated queue and resumes same accepted turn once
+[22m[39m{"id":"F03","outcome":"observed-before-assert","before":"queued","after":"queued","turnStatus":"accepted"}
+
+[90mstdout[2m | research/coordfix.probe.test.ts[2m > [22m[2mF04 failed resolveLaunch is released only by exact live no-start proof, waiter proceeds and receipt is unchanged
+[22m[39m{"id":"F04","outcome":"observed-before-assert","failedTurn":"failed","queue":{"queue_id":"2576978c-3ea7-4d91-8e76-03c46f8f82aa","directory_identity":"/private/tmp/m17-t07-r5.vJAG3H/coordfix/tmp2/prelaunch-release-keUmfK/root:16777231:407202125","task_id":"09ef74cf-deb7-4d63-9ead-bc26e20d4735","run_id":null,"kind":"write","state":"released","accepted_order":1,"created_at":"2026-12-02T15:36:21.933Z","ended_at":"2026-12-02T15:36:21.935Z"},"runRows":0,"instances":0}
+
+[90mstdout[2m | research/coordfix.probe.test.ts[2m > [22m[2mF05 unresolved active/no-run claim on restart blocks own and overlapping writers, preserves unknown without redispatch
+[22m[39m{"id":"F05","outcome":"observed-before-assert","ownerQueue":"active","ownerRun":null,"ownerTurn":"accepted","waiterQueue":"queued","waiterStarted":false,"ownerStarted":false,"otherStarted":true}
+
+[90mstdout[2m | research/coordfix.probe.test.ts[2m > [22m[2mF06 stopped during exact pre-run launch does not start a process and safely hands off
+[22m[39m{"id":"F06","outcome":"precise-prelaunch-stop","priorQueue":"released","originalTurn":"accepted","originalNative":false,"nextStarted":true}
+
+[90mstdout[2m | research/coordfix.probe.test.ts[2m > [22m[2mF07 post-fork failure cannot use no-start release, exact actual run retained until separate drain receipt
+[22m[39m{"id":"F07","outcome":"postfork-retained","boundRun":"6d15f6fe-aa60-4d70-925d-0959a408720b","originalTurn":"failed","nextStarted":true,"drainChecks":2}
+
+[90mstdout[2m | research/coordfix.probe.test.ts[2m > [22m[2mF08 active standalone owner cancellation retains exact slot until drain proof and does not interrupt another root
+[22m[39m{"id":"E03-R3-05","outcome":"candidate-observed","exactOwnerRun":"bb6078b8-1ebb-4d21-8303-493089eca1ee","ownerTurn":"interrupted","ownerInterrupts":1,"releaseAfterDrainProof":"released","waiterDispatched":true,"otherRootInterrupts":0}
+
+ [32m✓[39m research/coordfix.probe.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 4277[2mms[22m[39m
+   [33m[2m✓[22m[39m F02 strict unified admission coordinates actual M14 and M16 contracts, FIFO, unknown drainage, alias and independent root [33m 1163[2mms[22m[39m
+   [33m[2m✓[22m[39m F07 post-fork failure cannot use no-start release, exact actual run retained until separate drain receipt [33m 1117[2mms[22m[39m
+   [33m[2m✓[22m[39m F08 active standalone owner cancellation retains exact slot until drain proof and does not interrupt another root [33m 1101[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m8 passed[39m[22m[90m (8)[39m
+[2m   Start at [22m 23:36:20
+[2m   Duration [22m 4.64s[2m (transform 224ms, setup 0ms, import 291ms, tests 4.28s, environment 0ms)[22m
+

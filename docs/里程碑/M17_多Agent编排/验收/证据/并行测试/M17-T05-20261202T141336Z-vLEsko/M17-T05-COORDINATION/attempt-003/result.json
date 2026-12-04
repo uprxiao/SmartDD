@@ -1,0 +1,85 @@
+{
+  "state": "observed",
+  "tests_executed": 5,
+  "tests_passed": 5,
+  "technical_observations": 7,
+  "candidate_not_production": true,
+  "success_classification": "assertions reproduce properties or explicit failure boundaries; no complete formal user-visible use case pass count",
+  "checks": [
+    {
+      "id": "E01-R3-01",
+      "outcome": "observed-existing-boundary",
+      "legacyChildQueue": "075b49c1-6498-4092-80ad-618909ef18be",
+      "standaloneQueue": "canceled",
+      "legacyChildActive": "active",
+      "standaloneNativeDispatch": true,
+      "classification": "candidate manual queue row canceled before standalone host input dispatch; ordinary agent does not join M14 shared queue by default"
+    },
+    {
+      "id": "E01-R3-02a",
+      "outcome": "candidate-observed",
+      "sameRootFIFO": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "duplicateDelegationReceipt": "cf51d493-23e8-411c-a48b-bdd8c6b91d80",
+      "duplicateHostReceipt": "1aa43d4a-4ce3-43d8-8a43-4f68d88ff689",
+      "independentRootDispatched": true,
+      "scheduleAcceptedBeforeNativeDispatch": "97bad9d4-94c3-42e0-be92-6db5ba41fbe7"
+    },
+    {
+      "id": "E03-R3-02b",
+      "outcome": "candidate-observed",
+      "nativeExitReceived": true,
+      "drainEvidence": false,
+      "ownerRetained": "active",
+      "waiterRetained": "queued",
+      "queuedCancel": "canceled",
+      "scheduleStillWaiting": true,
+      "otherRootUnaffected": true
+    },
+    {
+      "id": "E08-R3-02c",
+      "outcome": "candidate-observed",
+      "nativeStartOrder": [
+        "f3817f9d-7c1b-40da-ac1a-d3129286707c",
+        "1aa43d4a-4ce3-43d8-8a43-4f68d88ff689",
+        "97bad9d4-94c3-42e0-be92-6db5ba41fbe7",
+        "ab33af7d-449e-4da2-a10b-bc5a3f33d36d"
+      ],
+      "scheduledFinal": "completed",
+      "canceledNeverDispatched": true,
+      "legacyParentNotificationSource": "notification",
+      "distinctRootCompleted": "completed"
+    },
+    {
+      "id": "E03-R3-03",
+      "outcome": "observed-existing-boundary",
+      "diskBeforeLegacyConstructor": "queued",
+      "afterLegacyConstructor": "canceled",
+      "scope": "requires durable owner kind and startup preservation/reconciliation redesign"
+    },
+    {
+      "id": "E01-R3-04",
+      "outcome": "candidate-failure-boundary",
+      "failedTurn": "failed",
+      "activeQueue": "b3139a93-6440-4bef-b2a7-d2f307a3cc10",
+      "boundRun": null,
+      "waiterQueue": "queued",
+      "reason": "admission before resolveLaunch requires explicit pre-run rollback or retained unknown admission reconciliation; no unsafe release by timer"
+    },
+    {
+      "id": "E03-R3-05",
+      "outcome": "candidate-observed",
+      "exactOwnerRun": "72cd27cd-b2d0-42cf-96ae-4690ac62e83a",
+      "ownerTurn": "interrupted",
+      "ownerInterrupts": 1,
+      "releaseAfterDrainProof": "released",
+      "waiterDispatched": true,
+      "otherRootInterrupts": 0
+    }
+  ],
+  "scope": "actual production host services and fresh disk SQLite, scripted in-memory driver process IDs/exit/drain reports, one host process; only private candidate wrapper via public TaskCoordination attach, no production changes"
+}

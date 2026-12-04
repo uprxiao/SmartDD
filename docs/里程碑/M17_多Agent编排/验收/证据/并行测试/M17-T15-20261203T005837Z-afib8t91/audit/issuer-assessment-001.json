@@ -1,0 +1,299 @@
+{
+  "scope": "R12 actual authenticated provider evidence + native evidence audit; no physical or production attestation",
+  "officialSourceContracts": [
+    {
+      "authority": "DeepSeek",
+      "url": "https://api-docs.deepseek.com/api/list-models/",
+      "claim": "Official /models declares API identifier, owner and provider offering name/capabilities."
+    },
+    {
+      "authority": "DeepSeek",
+      "url": "https://api-docs.deepseek.com/guides/anthropic_api/",
+      "claim": "Official Anthropic compatibility endpoint and model alias-to-offering mapping."
+    },
+    {
+      "authority": "Google Gemini",
+      "url": "https://aistudio.google.com/api-reference/models",
+      "claim": "Official model resource metadata, not per-call receipt."
+    },
+    {
+      "authority": "Google Gemini",
+      "url": "https://aistudio.google.com/api-reference/generate-content",
+      "claim": "GenerateContentResponse has output-only modelVersion and responseId when supplied."
+    },
+    {
+      "authority": "Google Gemini",
+      "url": "https://aistudio.google.com/docs/api-key",
+      "claim": "Gemini API key authenticates official Gemini API."
+    }
+  ],
+  "nativePriorReceipts": [
+    {
+      "driver": "codex",
+      "source": {
+        "path": "workflow/real-001/single-A/rpc-redacted.json",
+        "sha256": "15743a08a74ce46d923c2895bc499b8d902ae0bd44b17c47353c2deffa339196"
+      },
+      "structuredProtocolFields": {
+        "model": 7,
+        "modelProvider": 4
+      }
+    },
+    {
+      "driver": "claude",
+      "source": {
+        "path": "workflow/real-001/single-review/stdout.jsonl.txt",
+        "sha256": "908a3a579bb14d2b1f5563999db59e3cefd3212989678e0cdbda2b8ba41ea94d"
+      },
+      "structuredProtocolFields": {
+        "model": 3
+      }
+    },
+    {
+      "driver": "agy",
+      "source": {
+        "path": "agy/attempt-001/acp-sanitized.json",
+        "sha256": "ffdf31d38468073cb6c2e4eed6135ec90c6d5296b981d7e10f9b25969d86cb0e"
+      },
+      "structuredProtocolFields": {
+        "modelId": 25
+      }
+    }
+  ],
+  "nativeSourceFiles": [
+    {
+      "path": "src/main/core/agent/drivers/gemini-response-relay.ts",
+      "sha256": "efe35ba3757cc27d3398207104ad529f4e1c1775dc170267adc24b362eff1c91"
+    },
+    {
+      "path": "src/main/core/agent/drivers/antigravity-acp.ts",
+      "sha256": "4986bc7f910c4a92f1ce5f572a8bf0d94d4aa14accae709259a4a72cba1ddb73"
+    },
+    {
+      "path": "src/main/core/agent/drivers/claude-sdk.ts",
+      "sha256": "b0bd880d98d2f61ebe01c73fa9ac8d3ee994ff8a7478c5cc8c930cea361dbc73"
+    },
+    {
+      "path": "src/main/core/agent/drivers/codex-app-server.ts",
+      "sha256": "48b2de5d4267c7f91b06d514dc81498450c03a8579b348444377442b61489b66"
+    }
+  ],
+  "actualAuthorityRows": [
+    {
+      "name": "DeepSeek direct actual response",
+      "proofLevel": "issuer-confirmed-offering",
+      "issuer": "api.deepseek.com",
+      "canonicalFamily": "DeepSeek:DeepSeek-V4.1-Flash",
+      "reportedModel": "deepseek-flash",
+      "operationReceiptId": "07f4206e-d98b-4424-8a21-b1d5d81b250e",
+      "actualOperationConfirmed": true,
+      "nativeTurnBound": false,
+      "physicalAttestation": false,
+      "sourceSHA256": "4f60316c54a1ff5e93e5bbcb6fc9b72d0148dd1e603d413e35d8c0f07348d37b"
+    },
+    {
+      "name": "RJModel direct actual gateway response",
+      "proofLevel": "gateway-assertion-only",
+      "issuer": "rjmodel.rjupc.com",
+      "canonicalFamily": null,
+      "reportedModel": "gpt-6.1-sol",
+      "reportedOwnerByGateway": "OpenAI",
+      "operationReceiptId": "resp_02c997091805862e016b10bfbba28481908d79db257e7976bb",
+      "actualOperationConfirmed": true,
+      "nativeTurnBound": false,
+      "physicalAttestation": false,
+      "sourceSHA256": "4f60316c54a1ff5e93e5bbcb6fc9b72d0148dd1e603d413e35d8c0f07348d37b"
+    },
+    {
+      "name": "Google official gemini-3.8-flash",
+      "proofLevel": "issuer-catalog-only",
+      "issuer": "generativelanguage.googleapis.com",
+      "canonicalFamily": null,
+      "catalogModel": {
+        "name": "models/gemini-3.8-flash",
+        "version": "3.0",
+        "displayName": "Gemini 3.8 Flash",
+        "supportedGenerationMethods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ],
+        "inputTokenLimit": 1048576,
+        "outputTokenLimit": 65536
+      },
+      "generationHttp": 503,
+      "generationError": {
+        "code": 503,
+        "status": "UNAVAILABLE"
+      },
+      "operationReceiptId": null,
+      "actualOperationConfirmed": false,
+      "nativeTurnBound": false,
+      "physicalAttestation": false,
+      "sources": [
+        {
+          "path": "google-system-tls/catalog-exact-receipt.json",
+          "sha256": "a57cc874fdfc7bebc17faad6398d1d4531843981ec6327b7e94899cc1e876a4a"
+        },
+        {
+          "path": "google-system-tls/generation-receipt.json",
+          "sha256": "6248c6444106017ada668216e9ca86dd1a43048dbeed4b909be95a5ebfc3ce41"
+        }
+      ]
+    },
+    {
+      "name": "Google official gemini-3.7-flash",
+      "proofLevel": "issuer-catalog-only",
+      "issuer": "generativelanguage.googleapis.com",
+      "canonicalFamily": null,
+      "catalogModel": {
+        "name": "models/gemini-3.7-flash",
+        "version": "3.7-flash-08-2026",
+        "displayName": "Gemini 3.7 Flash",
+        "supportedGenerationMethods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ],
+        "inputTokenLimit": 1048576,
+        "outputTokenLimit": 65536
+      },
+      "generationHttp": 503,
+      "generationError": {
+        "code": 503,
+        "status": "UNAVAILABLE"
+      },
+      "operationReceiptId": null,
+      "actualOperationConfirmed": false,
+      "nativeTurnBound": false,
+      "physicalAttestation": false,
+      "sources": [
+        {
+          "path": "google-system-tls-alt/catalog-exact-receipt.json",
+          "sha256": "fa5086b4aed4abbb49a1cb8efb280fbf5a0399fe2f5549252252a0152d009724"
+        },
+        {
+          "path": "google-system-tls-alt/generation-receipt.json",
+          "sha256": "175957c81be20d04143d31287a0531fce0a9900e65373c4a43fc5828b40e8c4a"
+        }
+      ]
+    },
+    {
+      "name": "Google official gemini-4-neon",
+      "proofLevel": "issuer-catalog-only",
+      "issuer": "generativelanguage.googleapis.com",
+      "canonicalFamily": null,
+      "catalogModel": {
+        "name": "models/gemini-4-neon",
+        "version": "3.0",
+        "displayName": "Gemini 4 Neon",
+        "supportedGenerationMethods": [
+          "generateContent",
+          "countTokens",
+          "batchGenerateContent"
+        ],
+        "inputTokenLimit": 1048576,
+        "outputTokenLimit": 65536
+      },
+      "generationHttp": 429,
+      "generationError": {
+        "code": 429,
+        "status": "RESOURCE_EXHAUSTED"
+      },
+      "operationReceiptId": null,
+      "actualOperationConfirmed": false,
+      "nativeTurnBound": false,
+      "physicalAttestation": false,
+      "sources": [
+        {
+          "path": "google-system-tls-neon/catalog-exact-receipt.json",
+          "sha256": "306054f30c6aa0e6c7d7cb285335ee200d42755a96f36fd56a014442bb954b2d"
+        },
+        {
+          "path": "google-system-tls-neon/generation-receipt.json",
+          "sha256": "1236652a210abee04d36346cc9d81ba7fde8fcfd423aaac1a6f31d249c818bbf"
+        }
+      ]
+    }
+  ],
+  "actualPairComparisons": [
+    {
+      "left": "DeepSeek direct actual response",
+      "right": "RJModel direct actual gateway response",
+      "directComparison": "blocked:missing-issuer-per-operation-proof",
+      "nativeComparison": "blocked:missing-issuer-per-operation-proof"
+    },
+    {
+      "left": "DeepSeek direct actual response",
+      "right": "Google official gemini-3.8-flash",
+      "directComparison": "blocked:missing-issuer-per-operation-proof",
+      "nativeComparison": "blocked:missing-issuer-per-operation-proof"
+    },
+    {
+      "left": "DeepSeek direct actual response",
+      "right": "Google official gemini-3.7-flash",
+      "directComparison": "blocked:missing-issuer-per-operation-proof",
+      "nativeComparison": "blocked:missing-issuer-per-operation-proof"
+    },
+    {
+      "left": "DeepSeek direct actual response",
+      "right": "Google official gemini-4-neon",
+      "directComparison": "blocked:missing-issuer-per-operation-proof",
+      "nativeComparison": "blocked:missing-issuer-per-operation-proof"
+    },
+    {
+      "left": "RJModel direct actual gateway response",
+      "right": "Google official gemini-3.8-flash",
+      "directComparison": "blocked:missing-issuer-per-operation-proof",
+      "nativeComparison": "blocked:missing-issuer-per-operation-proof"
+    },
+    {
+      "left": "RJModel direct actual gateway response",
+      "right": "Google official gemini-3.7-flash",
+      "directComparison": "blocked:missing-issuer-per-operation-proof",
+      "nativeComparison": "blocked:missing-issuer-per-operation-proof"
+    },
+    {
+      "left": "RJModel direct actual gateway response",
+      "right": "Google official gemini-4-neon",
+      "directComparison": "blocked:missing-issuer-per-operation-proof",
+      "nativeComparison": "blocked:missing-issuer-per-operation-proof"
+    },
+    {
+      "left": "Google official gemini-3.8-flash",
+      "right": "Google official gemini-3.7-flash",
+      "directComparison": "blocked:missing-issuer-per-operation-proof",
+      "nativeComparison": "blocked:missing-issuer-per-operation-proof"
+    },
+    {
+      "left": "Google official gemini-3.8-flash",
+      "right": "Google official gemini-4-neon",
+      "directComparison": "blocked:missing-issuer-per-operation-proof",
+      "nativeComparison": "blocked:missing-issuer-per-operation-proof"
+    },
+    {
+      "left": "Google official gemini-3.7-flash",
+      "right": "Google official gemini-4-neon",
+      "directComparison": "blocked:missing-issuer-per-operation-proof",
+      "nativeComparison": "blocked:missing-issuer-per-operation-proof"
+    }
+  ],
+  "actualDirectDistinctPairProved": false,
+  "actualStrictNativePairProved": false,
+  "oneActualIssuerConfirmedOffering": true,
+  "candidateComparisonTestOnly": {
+    "sameReceiptDifferentDisplayBlocked": true,
+    "sameFamilyDifferentReceiptBlocked": true,
+    "syntheticDifferentOfferingShapeEligible": true,
+    "unboundNativeProofBlocked": true
+  },
+  "driverBoundaries": [
+    "Existing optional Gemini relay diagnostics contains count/credentialMatched/httpStatus, no per-response modelVersion/responseId proof",
+    "Claude SDK current assistant item payload model is reported metadata; no independent HTTP issuer binding in the captured evidence",
+    "Codex native historical receipts show selected/reported model/provider labels; gateway does not supply upstream issuer proof",
+    "Official catalogue alone is not per-call proof; direct standalone receipt cannot retroactively authorize unrelated native turn"
+  ],
+  "formalPassed": 0
+}

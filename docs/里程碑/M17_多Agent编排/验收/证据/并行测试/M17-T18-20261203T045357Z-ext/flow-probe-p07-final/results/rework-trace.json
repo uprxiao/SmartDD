@@ -1,0 +1,808 @@
+{
+  "id": "rework-01",
+  "template": "data-only-content",
+  "revision": "v1",
+  "source": "用户手工",
+  "status": "已完成（合成）",
+  "team": "知识简报编辑团队",
+  "states": {
+    "brief": "passed",
+    "sources": "passed",
+    "outline": "passed",
+    "approve": "passed",
+    "write": "passed",
+    "fact-check": "passed",
+    "style-check": "passed",
+    "check": "passed",
+    "deliver": "passed"
+  },
+  "integrationVersion": null,
+  "plan": null,
+  "events": [
+    {
+      "kind": "launch",
+      "nodeId": null,
+      "text": "标准工作流已冻结；仅合成运行，宿主按依赖推进。"
+    },
+    {
+      "kind": "start",
+      "nodeId": "brief",
+      "text": "已分派合成 Worker；已冻结本次输入和成员。",
+      "attemptId": "rework-01/brief/a1"
+    },
+    {
+      "kind": "start",
+      "nodeId": "sources",
+      "text": "已分派合成 Worker；已冻结本次输入和成员。",
+      "attemptId": "rework-01/sources/a1"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "sources",
+      "text": "已登记合成产物与凭据。",
+      "handoff": {
+        "type": "资料索引",
+        "version": "rework-01/sources/a1/artifact"
+      },
+      "attemptId": "rework-01/sources/a1"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "brief",
+      "text": "已登记合成产物与凭据。",
+      "handoff": {
+        "type": "读者问题单",
+        "version": "rework-01/brief/a1/artifact"
+      },
+      "attemptId": "rework-01/brief/a1"
+    },
+    {
+      "kind": "start",
+      "nodeId": "outline",
+      "text": "已分派合成 Worker；已冻结本次输入和成员。",
+      "consumed": [
+        {
+          "producerId": "brief",
+          "artifactType": "读者问题单",
+          "version": "rework-01/brief/a1/artifact",
+          "ready": true
+        },
+        {
+          "producerId": "sources",
+          "artifactType": "资料索引",
+          "version": "rework-01/sources/a1/artifact",
+          "ready": true
+        }
+      ],
+      "attemptId": "rework-01/outline/a1"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "outline",
+      "text": "已登记合成产物与凭据。",
+      "handoff": {
+        "type": "编辑提纲",
+        "version": "rework-01/outline/a1/artifact"
+      },
+      "attemptId": "rework-01/outline/a1"
+    },
+    {
+      "kind": "question",
+      "nodeId": "approve",
+      "text": "等待用户确认业务决定。"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "approve",
+      "text": "用户确认合成业务范围",
+      "handoff": {
+        "type": "编辑确认",
+        "version": "rework-01/approve/decision-1"
+      }
+    },
+    {
+      "kind": "start",
+      "nodeId": "write",
+      "text": "已分派合成 Worker；已冻结本次输入和成员。",
+      "consumed": [
+        {
+          "producerId": "approve",
+          "artifactType": "编辑确认",
+          "version": "rework-01/approve/decision-1",
+          "ready": true
+        },
+        {
+          "producerId": "sources",
+          "artifactType": "资料索引",
+          "version": "rework-01/sources/a1/artifact",
+          "ready": true
+        }
+      ],
+      "attemptId": "rework-01/write/a1"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "write",
+      "text": "已登记合成产物与凭据。",
+      "handoff": {
+        "type": "简报稿件",
+        "version": "rework-01/write/a1/artifact"
+      },
+      "attemptId": "rework-01/write/a1"
+    },
+    {
+      "kind": "start",
+      "nodeId": "fact-check",
+      "text": "已分派合成 Worker；已冻结本次输入和成员。",
+      "consumed": [
+        {
+          "producerId": "write",
+          "artifactType": "简报稿件",
+          "version": "rework-01/write/a1/artifact",
+          "ready": true
+        },
+        {
+          "producerId": "sources",
+          "artifactType": "资料索引",
+          "version": "rework-01/sources/a1/artifact",
+          "ready": true
+        }
+      ],
+      "attemptId": "rework-01/fact-check/a1"
+    },
+    {
+      "kind": "start",
+      "nodeId": "style-check",
+      "text": "已分派合成 Worker；已冻结本次输入和成员。",
+      "consumed": [
+        {
+          "producerId": "write",
+          "artifactType": "简报稿件",
+          "version": "rework-01/write/a1/artifact",
+          "ready": true
+        },
+        {
+          "producerId": "approve",
+          "artifactType": "编辑确认",
+          "version": "rework-01/approve/decision-1",
+          "ready": true
+        }
+      ],
+      "attemptId": "rework-01/style-check/a1"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "fact-check",
+      "text": "已登记合成产物与凭据。",
+      "handoff": {
+        "type": "事实复核报告",
+        "version": "rework-01/fact-check/a1/artifact"
+      },
+      "attemptId": "rework-01/fact-check/a1"
+    },
+    {
+      "kind": "failed",
+      "nodeId": "style-check",
+      "text": "合成业务检查未通过：需要针对成果返工。",
+      "attemptId": "rework-01/style-check/a1"
+    },
+    {
+      "kind": "rework",
+      "nodeId": "write",
+      "text": "已打回指定源头；受影响的旧证据过期，未受影响的 Ticket 保留。",
+      "failedId": "style-check"
+    },
+    {
+      "kind": "start",
+      "nodeId": "write",
+      "text": "已分派合成 Worker；已冻结本次输入和成员。",
+      "consumed": [
+        {
+          "producerId": "approve",
+          "artifactType": "编辑确认",
+          "version": "rework-01/approve/decision-1",
+          "ready": true
+        },
+        {
+          "producerId": "sources",
+          "artifactType": "资料索引",
+          "version": "rework-01/sources/a1/artifact",
+          "ready": true
+        }
+      ],
+      "attemptId": "rework-01/write/a2"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "write",
+      "text": "已登记合成产物与凭据。",
+      "handoff": {
+        "type": "简报稿件",
+        "version": "rework-01/write/a2/artifact"
+      },
+      "attemptId": "rework-01/write/a2"
+    },
+    {
+      "kind": "start",
+      "nodeId": "fact-check",
+      "text": "已分派合成 Worker；已冻结本次输入和成员。",
+      "consumed": [
+        {
+          "producerId": "write",
+          "artifactType": "简报稿件",
+          "version": "rework-01/write/a2/artifact",
+          "ready": true
+        },
+        {
+          "producerId": "sources",
+          "artifactType": "资料索引",
+          "version": "rework-01/sources/a1/artifact",
+          "ready": true
+        }
+      ],
+      "attemptId": "rework-01/fact-check/a2"
+    },
+    {
+      "kind": "start",
+      "nodeId": "style-check",
+      "text": "已分派合成 Worker；已冻结本次输入和成员。",
+      "consumed": [
+        {
+          "producerId": "write",
+          "artifactType": "简报稿件",
+          "version": "rework-01/write/a2/artifact",
+          "ready": true
+        },
+        {
+          "producerId": "approve",
+          "artifactType": "编辑确认",
+          "version": "rework-01/approve/decision-1",
+          "ready": true
+        }
+      ],
+      "attemptId": "rework-01/style-check/a2"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "fact-check",
+      "text": "已登记合成产物与凭据。",
+      "handoff": {
+        "type": "事实复核报告",
+        "version": "rework-01/fact-check/a2/artifact"
+      },
+      "attemptId": "rework-01/fact-check/a2"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "style-check",
+      "text": "已登记合成产物与凭据。",
+      "handoff": {
+        "type": "编辑复核报告",
+        "version": "rework-01/style-check/a2/artifact"
+      },
+      "attemptId": "rework-01/style-check/a2"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "check",
+      "text": "宿主依据当前合成证据自动通过；不是真实质量验收。",
+      "handoff": {
+        "type": "编辑检查收据",
+        "version": "rework-01/check/check-1"
+      }
+    },
+    {
+      "kind": "start",
+      "nodeId": "deliver",
+      "text": "已分派合成 Worker；已冻结本次输入和成员。",
+      "consumed": [
+        {
+          "producerId": "check",
+          "artifactType": "编辑检查收据",
+          "version": "rework-01/check/check-1",
+          "ready": true
+        },
+        {
+          "producerId": "write",
+          "artifactType": "简报稿件",
+          "version": "rework-01/write/a2/artifact",
+          "ready": true
+        }
+      ],
+      "attemptId": "rework-01/deliver/a1"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "deliver",
+      "text": "已登记合成产物与凭据。",
+      "handoff": {
+        "type": "已复核简报",
+        "version": "rework-01/deliver/a1/artifact"
+      },
+      "attemptId": "rework-01/deliver/a1"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "brief",
+      "type": "读者问题单",
+      "version": "rework-01/brief/a1/artifact",
+      "inputArtifactRefs": [],
+      "target": "demo-base-v1",
+      "attempts": [
+        {
+          "id": "rework-01/brief/a1",
+          "session": "synthetic-session:rework-01/brief/a1",
+          "status": "passed",
+          "stale": false,
+          "member": "content-brief",
+          "skillPlan": {
+            "role": [
+              "docs"
+            ],
+            "node": [
+              "grilling"
+            ],
+            "project": [
+              "project-rules"
+            ],
+            "primary": "grilling",
+            "companions": [],
+            "optional": [],
+            "selectedOptional": [],
+            "unknownOptions": [],
+            "selected": [
+              "project-rules",
+              "docs",
+              "grilling"
+            ],
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "sources",
+      "type": "资料索引",
+      "version": "rework-01/sources/a1/artifact",
+      "inputArtifactRefs": [],
+      "target": "demo-base-v1",
+      "attempts": [
+        {
+          "id": "rework-01/sources/a1",
+          "session": "synthetic-session:rework-01/sources/a1",
+          "status": "passed",
+          "stale": false,
+          "member": "content-brief",
+          "skillPlan": {
+            "role": [
+              "docs"
+            ],
+            "node": [
+              "research"
+            ],
+            "project": [
+              "project-rules"
+            ],
+            "primary": "research",
+            "companions": [],
+            "optional": [],
+            "selectedOptional": [],
+            "unknownOptions": [],
+            "selected": [
+              "project-rules",
+              "docs",
+              "research"
+            ],
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "outline",
+      "type": "编辑提纲",
+      "version": "rework-01/outline/a1/artifact",
+      "inputArtifactRefs": [
+        {
+          "producerId": "brief",
+          "artifactType": "读者问题单",
+          "version": "rework-01/brief/a1/artifact",
+          "ready": true
+        },
+        {
+          "producerId": "sources",
+          "artifactType": "资料索引",
+          "version": "rework-01/sources/a1/artifact",
+          "ready": true
+        }
+      ],
+      "target": "rework-01/sources/a1/artifact",
+      "attempts": [
+        {
+          "id": "rework-01/outline/a1",
+          "session": "synthetic-session:rework-01/outline/a1",
+          "status": "passed",
+          "stale": false,
+          "member": "content-brief",
+          "skillPlan": {
+            "role": [
+              "docs"
+            ],
+            "node": [
+              "docs"
+            ],
+            "project": [
+              "project-rules"
+            ],
+            "primary": "docs",
+            "companions": [],
+            "optional": [
+              "why"
+            ],
+            "selectedOptional": [
+              {
+                "skill": "why",
+                "reason": "说明取舍依据"
+              }
+            ],
+            "unknownOptions": [],
+            "selected": [
+              "project-rules",
+              "docs",
+              "why"
+            ],
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "approve",
+      "type": "编辑确认",
+      "version": "rework-01/approve/decision-1",
+      "inputArtifactRefs": [
+        {
+          "producerId": "outline",
+          "artifactType": "编辑提纲",
+          "version": "rework-01/outline/a1/artifact",
+          "ready": true
+        }
+      ],
+      "target": null,
+      "attempts": [
+        {
+          "id": "rework-01/approve/decision-attempt-1",
+          "session": null,
+          "status": "passed",
+          "stale": false,
+          "member": null,
+          "skillPlan": null
+        }
+      ]
+    },
+    {
+      "id": "write",
+      "type": "简报稿件",
+      "version": "rework-01/write/a2/artifact",
+      "inputArtifactRefs": [
+        {
+          "producerId": "approve",
+          "artifactType": "编辑确认",
+          "version": "rework-01/approve/decision-1",
+          "ready": true
+        },
+        {
+          "producerId": "sources",
+          "artifactType": "资料索引",
+          "version": "rework-01/sources/a1/artifact",
+          "ready": true
+        }
+      ],
+      "target": "rework-01/sources/a1/artifact",
+      "attempts": [
+        {
+          "id": "rework-01/write/a1",
+          "session": "synthetic-session:rework-01/write/a1",
+          "status": "passed",
+          "stale": true,
+          "member": "content-writer",
+          "skillPlan": {
+            "role": [
+              "technical-writing"
+            ],
+            "node": [
+              "technical-writing"
+            ],
+            "project": [
+              "project-rules"
+            ],
+            "primary": "technical-writing",
+            "companions": [],
+            "optional": [],
+            "selectedOptional": [],
+            "unknownOptions": [],
+            "selected": [
+              "project-rules",
+              "technical-writing"
+            ],
+            "missing": []
+          }
+        },
+        {
+          "id": "rework-01/write/a2",
+          "session": "synthetic-session:rework-01/write/a2",
+          "status": "passed",
+          "stale": false,
+          "member": "content-writer",
+          "skillPlan": {
+            "role": [
+              "technical-writing"
+            ],
+            "node": [
+              "technical-writing"
+            ],
+            "project": [
+              "project-rules"
+            ],
+            "primary": "technical-writing",
+            "companions": [],
+            "optional": [],
+            "selectedOptional": [],
+            "unknownOptions": [],
+            "selected": [
+              "project-rules",
+              "technical-writing"
+            ],
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "fact-check",
+      "type": "事实复核报告",
+      "version": "rework-01/fact-check/a2/artifact",
+      "inputArtifactRefs": [
+        {
+          "producerId": "write",
+          "artifactType": "简报稿件",
+          "version": "rework-01/write/a2/artifact",
+          "ready": true
+        },
+        {
+          "producerId": "sources",
+          "artifactType": "资料索引",
+          "version": "rework-01/sources/a1/artifact",
+          "ready": true
+        }
+      ],
+      "target": "rework-01/write/a2/artifact",
+      "attempts": [
+        {
+          "id": "rework-01/fact-check/a1",
+          "session": "synthetic-session:rework-01/fact-check/a1",
+          "status": "passed",
+          "stale": true,
+          "member": "content-review-a",
+          "skillPlan": {
+            "role": [
+              "review-checklist"
+            ],
+            "node": [
+              "research",
+              "review-checklist"
+            ],
+            "project": [
+              "project-rules"
+            ],
+            "primary": "research",
+            "companions": [
+              "review-checklist"
+            ],
+            "optional": [],
+            "selectedOptional": [],
+            "unknownOptions": [],
+            "selected": [
+              "project-rules",
+              "review-checklist",
+              "research"
+            ],
+            "missing": []
+          }
+        },
+        {
+          "id": "rework-01/fact-check/a2",
+          "session": "synthetic-session:rework-01/fact-check/a2",
+          "status": "passed",
+          "stale": false,
+          "member": "content-review-a",
+          "skillPlan": {
+            "role": [
+              "review-checklist"
+            ],
+            "node": [
+              "research",
+              "review-checklist"
+            ],
+            "project": [
+              "project-rules"
+            ],
+            "primary": "research",
+            "companions": [
+              "review-checklist"
+            ],
+            "optional": [],
+            "selectedOptional": [],
+            "unknownOptions": [],
+            "selected": [
+              "project-rules",
+              "review-checklist",
+              "research"
+            ],
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "style-check",
+      "type": "编辑复核报告",
+      "version": "rework-01/style-check/a2/artifact",
+      "inputArtifactRefs": [
+        {
+          "producerId": "write",
+          "artifactType": "简报稿件",
+          "version": "rework-01/write/a2/artifact",
+          "ready": true
+        },
+        {
+          "producerId": "approve",
+          "artifactType": "编辑确认",
+          "version": "rework-01/approve/decision-1",
+          "ready": true
+        }
+      ],
+      "target": "rework-01/write/a2/artifact",
+      "attempts": [
+        {
+          "id": "rework-01/style-check/a1",
+          "session": "synthetic-session:rework-01/style-check/a1",
+          "status": "failed",
+          "stale": true,
+          "member": "content-review-b",
+          "skillPlan": {
+            "role": [
+              "review-checklist"
+            ],
+            "node": [
+              "review-checklist"
+            ],
+            "project": [
+              "project-rules"
+            ],
+            "primary": "review-checklist",
+            "companions": [],
+            "optional": [],
+            "selectedOptional": [],
+            "unknownOptions": [],
+            "selected": [
+              "project-rules",
+              "review-checklist"
+            ],
+            "missing": []
+          }
+        },
+        {
+          "id": "rework-01/style-check/a2",
+          "session": "synthetic-session:rework-01/style-check/a2",
+          "status": "passed",
+          "stale": false,
+          "member": "content-review-b",
+          "skillPlan": {
+            "role": [
+              "review-checklist"
+            ],
+            "node": [
+              "review-checklist"
+            ],
+            "project": [
+              "project-rules"
+            ],
+            "primary": "review-checklist",
+            "companions": [],
+            "optional": [],
+            "selectedOptional": [],
+            "unknownOptions": [],
+            "selected": [
+              "project-rules",
+              "review-checklist"
+            ],
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "type": "编辑检查收据",
+      "version": "rework-01/check/check-1",
+      "inputArtifactRefs": [
+        {
+          "producerId": "fact-check",
+          "artifactType": "事实复核报告",
+          "version": "rework-01/fact-check/a2/artifact",
+          "ready": true
+        },
+        {
+          "producerId": "style-check",
+          "artifactType": "编辑复核报告",
+          "version": "rework-01/style-check/a2/artifact",
+          "ready": true
+        }
+      ],
+      "target": null,
+      "attempts": [
+        {
+          "id": "rework-01/check/check-1",
+          "session": null,
+          "status": "passed",
+          "stale": false,
+          "member": null,
+          "skillPlan": null
+        }
+      ]
+    },
+    {
+      "id": "deliver",
+      "type": "已复核简报",
+      "version": "rework-01/deliver/a1/artifact",
+      "inputArtifactRefs": [
+        {
+          "producerId": "check",
+          "artifactType": "编辑检查收据",
+          "version": "rework-01/check/check-1",
+          "ready": true
+        },
+        {
+          "producerId": "write",
+          "artifactType": "简报稿件",
+          "version": "rework-01/write/a2/artifact",
+          "ready": true
+        }
+      ],
+      "target": "rework-01/write/a2/artifact",
+      "attempts": [
+        {
+          "id": "rework-01/deliver/a1",
+          "session": "synthetic-session:rework-01/deliver/a1",
+          "status": "passed",
+          "stale": false,
+          "member": "content-delivery",
+          "skillPlan": {
+            "role": [
+              "docs"
+            ],
+            "node": [
+              "docs"
+            ],
+            "project": [
+              "project-rules"
+            ],
+            "primary": "docs",
+            "companions": [],
+            "optional": [],
+            "selectedOptional": [],
+            "unknownOptions": [],
+            "selected": [
+              "project-rules",
+              "docs"
+            ],
+            "missing": []
+          }
+        }
+      ]
+    }
+  ],
+  "tickets": []
+}

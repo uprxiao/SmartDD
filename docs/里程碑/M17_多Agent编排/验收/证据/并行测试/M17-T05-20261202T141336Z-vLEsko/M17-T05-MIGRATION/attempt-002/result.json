@@ -1,0 +1,536 @@
+{
+  "schema": "m17-r3-genuine-schema-candidate-migration-v1",
+  "scope": "pre-development research; actual frozen production migration runner and SQL, synthetic rows, additive candidate extension; not production M17 implementation or actual startup coordinator",
+  "startedAt": "2026-12-02T14:16:53.953Z",
+  "process": {
+    "pid": 87896,
+    "node": "v24.19.0",
+    "electron": "42.11.14",
+    "modules": "146",
+    "typescript": "5.9.3",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "checks": [
+    {
+      "id": "M01",
+      "status": "passed",
+      "description": "genuine production runner applies all frozen migrations, hashes/watermark/integrity valid",
+      "evidence": {
+        "appliedCount": 43,
+        "first": "0000_init",
+        "last": "0042_silent_lord_tyger",
+        "schemaCount": 323,
+        "ledgerHash": "9b0f410ddb8ed057bb2c464f06c22f22d9267b6db1dff0ab4cd30f13272840b2",
+        "foreignKeyViolations": 0,
+        "integrity": "ok",
+        "foreignKeys": 1
+      }
+    },
+    {
+      "id": "M02",
+      "status": "passed",
+      "description": "real production table layout holds representative M13/M14/M16 rows and nonterminal history",
+      "evidence": {
+        "oldSnapshotHash": "28488299a53b058733555cf0e4eced9aee4d5ec5d9353c0a0af0eb70ef69ff4c",
+        "rows": {
+          "ai_profiles": 1,
+          "ai_providers": 1,
+          "ai_run_configs": 1,
+          "ai_task_snapshots": 2,
+          "tasks": 2,
+          "agent_tasks": 2,
+          "agent_bindings": 2,
+          "agent_capability_sessions": 2,
+          "capability_runs": 2,
+          "agent_turns": 2,
+          "agent_delegations": 1,
+          "agent_delegation_attempts": 1,
+          "agent_directory_queue": 2,
+          "schedule_plans": 1,
+          "schedule_occurrences": 2,
+          "schedule_manual_requests": 1,
+          "scheduled_turn_origins": 1,
+          "schedule_workbench_drafts": 1,
+          "schedule_workbench_runs": 1
+        },
+        "pending": [
+          {
+            "id": "occ-old",
+            "status": "completed"
+          },
+          {
+            "id": "occ-unknown",
+            "status": "unknown"
+          }
+        ],
+        "queue": [
+          {
+            "queue_id": "queue-parent",
+            "state": "active",
+            "accepted_order": 1
+          },
+          {
+            "queue_id": "queue-child",
+            "state": "queued",
+            "accepted_order": 2
+          }
+        ],
+        "foreignKeyViolations": 0,
+        "integrity": "ok",
+        "foreignKeys": 1
+      }
+    },
+    {
+      "id": "M03",
+      "status": "passed",
+      "description": "failed late SQL in real migration transaction leaves old logical schema/data/ledger unchanged",
+      "evidence": {
+        "failure": {
+          "code": "SQLITE_ERROR",
+          "message": "no such table: missing_failure_injection_table"
+        },
+        "oldSchemaDataHashBefore": "28488299a53b058733555cf0e4eced9aee4d5ec5d9353c0a0af0eb70ef69ff4c",
+        "after": "28488299a53b058733555cf0e4eced9aee4d5ec5d9353c0a0af0eb70ef69ff4c",
+        "watermark": 43,
+        "foreignKeyViolations": 0,
+        "integrity": "ok",
+        "foreignKeys": 1
+      }
+    },
+    {
+      "id": "M04",
+      "status": "passed",
+      "description": "late operation receipt failure also rolls back DDL and migration ledger in actual runMigrations",
+      "evidence": {
+        "error": {
+          "code": null,
+          "message": "fixture receipt commit failure"
+        },
+        "insideBeforeFailure": {
+          "applied": [
+            "R3_CANDIDATE_ONLY_NOT_RELEASE"
+          ],
+          "ledger": 44,
+          "newTable": 1
+        },
+        "afterRollbackHash": "28488299a53b058733555cf0e4eced9aee4d5ec5d9353c0a0af0eb70ef69ff4c",
+        "watermark": 43,
+        "foreignKeyViolations": 0,
+        "integrity": "ok",
+        "foreignKeys": 1
+      }
+    },
+    {
+      "id": "M05",
+      "status": "passed",
+      "description": "successful candidate extension applies once, retains byte-for-byte old logical SQL rows/schema and existing migration ledger prefix",
+      "evidence": {
+        "applied": [
+          "R3_CANDIDATE_ONLY_NOT_RELEASE"
+        ],
+        "oldSchemaObjects": 323,
+        "oldTableRowsCompared": 124,
+        "watermark": 44,
+        "schemaHash": "3176ba2cfe53e5bbd2b60100380490e80490a4c6924ad4065fd4684f5e3da873",
+        "oldLedgerPrefixStillValid": true,
+        "foreignKeyViolations": 0,
+        "integrity": "ok",
+        "foreignKeys": 1
+      }
+    },
+    {
+      "id": "M06",
+      "status": "passed",
+      "description": "candidate immutable workflow revision/run snapshot, restrictive references and operation-key idempotence verified",
+      "evidence": {
+        "rejects": {
+          "mutateRevision": {
+            "code": "SQLITE_CONSTRAINT_TRIGGER",
+            "message": "immutable workflow revision"
+          },
+          "deleteRevision": {
+            "code": "SQLITE_CONSTRAINT_TRIGGER",
+            "message": "FOREIGN KEY constraint failed"
+          },
+          "mutateSnapshot": {
+            "code": "SQLITE_CONSTRAINT_TRIGGER",
+            "message": "immutable workflow run snapshot"
+          },
+          "duplicateOperation": {
+            "code": "SQLITE_CONSTRAINT_UNIQUE",
+            "message": "UNIQUE constraint failed: r3_m17_receipts.run_id, r3_m17_receipts.operation_key"
+          },
+          "missingRevision": {
+            "code": "SQLITE_CONSTRAINT_FOREIGNKEY",
+            "message": "FOREIGN KEY constraint failed"
+          }
+        },
+        "frozenRun": {
+          "run_id": "wf-run-1",
+          "revision_id": "rev1",
+          "profile_snapshot_json": "{\"tool\":\"tool1\",\"model\":\"fixture-model\",\"providerRevision\":7}",
+          "snapshot_json": "{\"prompts\":\"version1\",\"profile\":\"p1\",\"providerRevision\":7}"
+        },
+        "currentProviderRevision": 8,
+        "newRevision": {
+          "prompts": "version2",
+          "profile": "p1",
+          "providerRevision": 7
+        },
+        "foreignKeyViolations": 0,
+        "integrity": "ok",
+        "foreignKeys": 1
+      }
+    },
+    {
+      "id": "M07",
+      "status": "passed",
+      "description": "legacy SQL constraints still reject duplicate/unsafe M14/M16 rows with candidate extension present",
+      "evidence": {
+        "rejects": {
+          "duplicateQueueOrder": {
+            "code": "SQLITE_CONSTRAINT_UNIQUE",
+            "message": "UNIQUE constraint failed: agent_directory_queue.directory_identity, agent_directory_queue.accepted_order"
+          },
+          "duplicateDelegateRequest": {
+            "code": "SQLITE_CONSTRAINT_UNIQUE",
+            "message": "UNIQUE constraint failed: agent_delegations.parent_task_id, agent_delegations.request_key"
+          },
+          "invalidRunOwner": {
+            "code": "SQLITE_CONSTRAINT_TRIGGER",
+            "message": "capability_runs: 运行归属不可修改"
+          },
+          "duplicateScheduleUntilUnknownResolves": {
+            "code": "SQLITE_CONSTRAINT_UNIQUE",
+            "message": "UNIQUE constraint failed: schedule_occurrences.task_id"
+          }
+        },
+        "oldValidUpdateCount": 1,
+        "queue": [
+          {
+            "queue_id": "queue-parent",
+            "state": "active"
+          },
+          {
+            "queue_id": "queue-child",
+            "state": "queued"
+          }
+        ],
+        "schedule": [
+          {
+            "id": "occ-old",
+            "status": "completed"
+          },
+          {
+            "id": "occ-unknown",
+            "status": "unknown"
+          }
+        ],
+        "foreignKeyViolations": 0,
+        "integrity": "ok",
+        "foreignKeys": 1
+      }
+    },
+    {
+      "id": "M08",
+      "status": "passed",
+      "description": "reopen retains old histories, nonterminal states and new frozen revision/receipt; candidate watermark no pending changes",
+      "evidence": {
+        "retainedRun": {
+          "revision_id": "rev1",
+          "status": "unknown",
+          "profile_snapshot_json": "{\"tool\":\"tool1\",\"model\":\"fixture-model\",\"providerRevision\":7}"
+        },
+        "receipt": {
+          "status": "unknown",
+          "input_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        },
+        "delegationHistory": 1,
+        "oldScheduleHistory": 2,
+        "foreignKeyViolations": 0,
+        "integrity": "ok",
+        "foreignKeys": 1
+      }
+    },
+    {
+      "id": "M09",
+      "status": "passed",
+      "description": "old startup runner blocks newer ledger without mutating it; independent verified pre-upgrade backup still readable; no downgrade",
+      "evidence": {
+        "reject": {
+          "code": null,
+          "message": "数据库已执行 44 个迁移，当前版本只包含 43 个，请使用更新版本的 WillYou"
+        },
+        "rejectRun": {
+          "code": null,
+          "message": "数据库已执行 44 个迁移，当前版本只包含 43 个，请使用更新版本的 WillYou"
+        },
+        "liveLogicalHashUnchanged": "92844826cb185b7bced2ad4edbafe8bc4ce5354abdce3ebc3c3f37a500364585",
+        "beforeBackupLogicalHash": "28488299a53b058733555cf0e4eced9aee4d5ec5d9353c0a0af0eb70ef69ff4c",
+        "newDataRetained": true,
+        "oldWriterWarning": "Schema additive, old valid SQL can still execute if startup ownership gate is bypassed; do not infer live maintenance exclusion from startup ledger guard."
+      }
+    },
+    {
+      "id": "M10",
+      "status": "passed",
+      "description": "already-connected old peer can write compatible old SQL without startup gate; watermark is not exclusive ownership",
+      "evidence": {
+        "oldPeerBeforeUpgrade": 43,
+        "oldPeerAfterUpgrade": 44,
+        "oldPreparedSqlChanges": 1,
+        "liveBefore": 1796173200001,
+        "liveAfter": 1796173200002,
+        "refusesOnReplan": {
+          "code": null,
+          "message": "数据库已执行 44 个迁移，当前版本只包含 43 个，请使用更新版本的 WillYou"
+        },
+        "conclusion": "Existing old connection is not physically fenced by additive DDL or ledger validation. Production startup maintenance/owner gate must precede schema upgrade; not tested here."
+      }
+    },
+    {
+      "id": "M11",
+      "status": "passed",
+      "description": "mismatched migration hash is rejected on equal watermark without data mutation",
+      "evidence": {
+        "reject": {
+          "code": null,
+          "message": "迁移记录与当前程序不一致（R3_CANDIDATE_ONLY_NOT_RELEASE），已保留原数据库，请核查原版本"
+        },
+        "rejectWrite": {
+          "code": null,
+          "message": "迁移记录与当前程序不一致（R3_CANDIDATE_ONLY_NOT_RELEASE），已保留原数据库，请核查原版本"
+        },
+        "oldLedgerPrefix": 43,
+        "watermark": 44,
+        "liveLogicalHashUnchanged": "bf52ec9c49b39e41dfd780b1cb41c9552c6eb69cfbea124e22583223fd0f9014",
+        "foreignKeyViolations": 0,
+        "integrity": "ok",
+        "foreignKeys": 1
+      }
+    }
+  ],
+  "limitations": [
+    "Production migrations.ts runMigrations and planMigrations behavior preserved; only Vite raw-glob/journal imports replaced by literal bindings before TypeScript transpile. No bundled App startup or maintenance-gate acquisition.",
+    "All 43 production migrations applied to a new private empty SQLite database, then synthetic M13/M14/M16 records seeded using actual tables. No user database read or rollback executed.",
+    "Candidate workflow DDL is intentionally minimal. It checks migration mechanics, revision references and preservation of old schema/rows, not full workflow table design or M17 integration.",
+    "Old SQL constraints are executed from the frozen production schema; application service/UI behavior and real queue scheduling are not tested here.",
+    "Old-version startup plan rejects a newer migration ledger; an already-connected old writer could still write compatible old tables if maintenance ownership were absent. This design requires real exclusive migration/host gates.",
+    "Pre-commit failure rolls back in the real runner. Post-commit downgrade/restoration is neither performed nor safe after new writes. Backup is checked only as separate read-only pre-upgrade evidence."
+  ],
+  "frozenProduction": [
+    {
+      "name": "./drizzle/0000_init.sql",
+      "sha": "be40f3d6257fdef5a7217b17944be56a5bdcd9f85ba54a6b05027ac901869abc"
+    },
+    {
+      "name": "./drizzle/0001_projects.sql",
+      "sha": "4bab5cf57bdceb9c06fc57e0038813e0d9ed46a2abb49047c2e3d9719158663a"
+    },
+    {
+      "name": "./drizzle/0002_tasks.sql",
+      "sha": "904773c9e8b4da27b9353ab94fecabffedfe735c32f677183fd8d04d78f559ab"
+    },
+    {
+      "name": "./drizzle/0003_ai_profile_check.sql",
+      "sha": "6bfc36642b0c06118be8832b4934495f52ce55d033d23f86d1e0c054a0c9ca07"
+    },
+    {
+      "name": "./drizzle/0004_capabilities.sql",
+      "sha": "f2bc3557385f76b4e477f37d7b851139be27da379101fb79393073a87e774cea"
+    },
+    {
+      "name": "./drizzle/0005_project_transfer.sql",
+      "sha": "fdaed3e47b42942aacdb9819c21f781d69516a721d66d802f3aca210a34090e8"
+    },
+    {
+      "name": "./drizzle/0006_application_packages.sql",
+      "sha": "1caf98558cb1df6019377944cdce8331ffb8835cd817091bf3be468e3cc3cd85"
+    },
+    {
+      "name": "./drizzle/0007_application_connections.sql",
+      "sha": "9380e0ef13b50a2746ab230d5356ceff496a5c73ed7635f6e5cffad9565fa981"
+    },
+    {
+      "name": "./drizzle/0008_mail_drafts.sql",
+      "sha": "9a5fdd76319ed7142bb28297ca1da2b7bbaad9f4c8254b5db4592f070e768afd"
+    },
+    {
+      "name": "./drizzle/0009_mail_execution.sql",
+      "sha": "6a384b27bc72c2929a66033f32aaa8d3e4e1526192606fe98cf91f00566bc92f"
+    },
+    {
+      "name": "./drizzle/0010_capability_session_identity.sql",
+      "sha": "fdff765aab04d6690b5ab16ad0c7fc6d66719f29824bc23f1c4642184405de64"
+    },
+    {
+      "name": "./drizzle/0011_capability_run_lifecycle.sql",
+      "sha": "8870b5206914cf411863e7fe60c48eaf5250233be97a9367bc0532c9564ab461"
+    },
+    {
+      "name": "./drizzle/0012_application_invocations.sql",
+      "sha": "af86db1bccbb4ae4bf177f381def368089a481c725050a85748de2040d86a707"
+    },
+    {
+      "name": "./drizzle/0013_agent_adapters.sql",
+      "sha": "41c0ad4c019e54ac464f608dd5520569ab11b52aab18d3bf029446a5a101e1ba"
+    },
+    {
+      "name": "./drizzle/0014_discovery_catalog.sql",
+      "sha": "7045ad7d93f78906170d249cce7e1a4f828af07dad9d66e31ae96cdfa21ebd4b"
+    },
+    {
+      "name": "./drizzle/0015_builtin_package_sources.sql",
+      "sha": "9ab0392e2b85a38631dfbb0c1bd394553f9e500b19c31d05abafab8bc4fc973f"
+    },
+    {
+      "name": "./drizzle/0016_application_data_operations.sql",
+      "sha": "53f4acac1b3fd243baac7f78b10ca361dd9264fb6a242a8547f08fb5bcc01f47"
+    },
+    {
+      "name": "./drizzle/0017_zentao_business_reads.sql",
+      "sha": "90b45345febe2d1a18c9c35678b7c898e739f5a8220973e0976bdeae15f6f747"
+    },
+    {
+      "name": "./drizzle/0018_mail_index_provenance.sql",
+      "sha": "1803f48431be0895b648697d5b052bfc5560fe3a6dd7cd633c461da718ab93c6"
+    },
+    {
+      "name": "./drizzle/0019_mail_user_action_sources.sql",
+      "sha": "d7426823d98863dd1f1ced3dc2c4b553838ea5f722241a4c731068a3f33e78fe"
+    },
+    {
+      "name": "./drizzle/0020_application_activity_subjects.sql",
+      "sha": "9b48a5f6a3718088932ee066b296d5d03267ea240a0d72568fc7d07692b54193"
+    },
+    {
+      "name": "./drizzle/0021_capability_run_evidence.sql",
+      "sha": "9246563053b650cf21d92136d35fb6d434c49baa0d259049d86eb5c770091a9e"
+    },
+    {
+      "name": "./drizzle/0022_legacy_task_migration_preparations.sql",
+      "sha": "d22eb6341c34e42fca2c41a11c616732e8c42a47ba90464e45df791551a03613"
+    },
+    {
+      "name": "./drizzle/0023_capability_run_restrictions.sql",
+      "sha": "f2d5672bd1ef4518c1168a31da2043f350db27857649f9e6f897da66d3effd38"
+    },
+    {
+      "name": "./drizzle/0024_native_history_observation.sql",
+      "sha": "49df754443ae88bfafdaed9c6f9db97e8691c0d08a2e310b4eda8e401b98beeb"
+    },
+    {
+      "name": "./drizzle/0025_legacy_h_bindings.sql",
+      "sha": "f5a49f39cdb3649ee4031cf31475180267f6435d229a9b0cb85e55b8f2eac257"
+    },
+    {
+      "name": "./drizzle/0026_registered_application_hosts.sql",
+      "sha": "3bdf781a665fde585a452b2c94e3ef8437449cd673304742d7ce31cb3d3a8918"
+    },
+    {
+      "name": "./drizzle/0027_capability_skill_observations.sql",
+      "sha": "0d594d25a2bcb542b160a342538774b1d9e5be12f305e6859150d6d1a2a767d5"
+    },
+    {
+      "name": "./drizzle/0028_capability_broker_denials.sql",
+      "sha": "6bf80e62b46289877ea457758ea6bbb825968ef903b6f58c3907dd52e44af8b7"
+    },
+    {
+      "name": "./drizzle/0029_mail_sender_identity.sql",
+      "sha": "376aec9d05539593311b6c4dfd816a11b4694d9f9c92618b3eb2a7e9ba761dec"
+    },
+    {
+      "name": "./drizzle/0030_browser_operations.sql",
+      "sha": "4a24c1123d81dea27e1c3cd185c5ada6a7bc593f5f7626a8dd366ceab7599a70"
+    },
+    {
+      "name": "./drizzle/0031_external_plugins.sql",
+      "sha": "094fde2bacd04ee2e1b56954df90eb3bafc6df498c108bbc7b38766b630f9f1f"
+    },
+    {
+      "name": "./drizzle/0032_ai_agent_entities.sql",
+      "sha": "77795e4c352239f0c3bd491496eb32c600eb24a9f938ea0383cf5e3a71feae79"
+    },
+    {
+      "name": "./drizzle/0033_ai_provider_key_hint.sql",
+      "sha": "b3f815424e50becd63586e7756f768d30973751b804b5fef4b12d5d0f1cf0ebe"
+    },
+    {
+      "name": "./drizzle/0034_capability_registry.sql",
+      "sha": "284995e6c7a95829420ba8f6bd218a3d8d2bbcc044f9f6605ca735b3a06b29f3"
+    },
+    {
+      "name": "./drizzle/0035_builtin_plugin_preferences.sql",
+      "sha": "625023680b5ce028b5cc717254529b33f55fb30576bc1f553cd7b8bff967e873"
+    },
+    {
+      "name": "./drizzle/0036_connection_history_retention.sql",
+      "sha": "faf4e85ca2fbd514f791ae96005a9c8a0b3cac4d8209d02bde6eddb334347d54"
+    },
+    {
+      "name": "./drizzle/0037_agent_workspace.sql",
+      "sha": "56a5178ac37f0071645a7ae6ca6e0182c652adffafe6fcea8403fd3e560e5077"
+    },
+    {
+      "name": "./drizzle/0038_agent_resource_cleanup.sql",
+      "sha": "196506bb414499b0f77f370b4977bc2d3aad22cd02fc394255163fad59776998"
+    },
+    {
+      "name": "./drizzle/0039_agent_task_pin.sql",
+      "sha": "c6d83eccead1a1beb79f8d7eb1d7b7892a6a4498293cb7e597d9f8ec01743206"
+    },
+    {
+      "name": "./drizzle/0040_agent_reply_like.sql",
+      "sha": "3ca918fb9f6c92ebf7d59365a5c72674e18b4ba1c3854b02cd314296756c70fe"
+    },
+    {
+      "name": "./drizzle/0041_rare_skrulls.sql",
+      "sha": "446c19cac74ff3c63758cb3d87e8382dbd0cf963df2624f23da5a44ff6aa6753"
+    },
+    {
+      "name": "./drizzle/0042_silent_lord_tyger.sql",
+      "sha": "86e9df28036c9118e26e93eca694291d3e85af0e9544d9595741899ff43f500e"
+    },
+    {
+      "name": "./drizzle/meta/_journal.json",
+      "sha": "90c32cbc02e58335cc81569f36f6e56f1a6f559145fc7d19cb50febc884ed6ad"
+    },
+    {
+      "name": "./src/main/db/migrations.ts",
+      "sha": "962e595db53032594c3d0d9a00c166d00e6d259ac0eecada0d7fbc9da263bc93"
+    }
+  ],
+  "frozenInputs": [
+    {
+      "name": "A0.4.md",
+      "sha": "cebc4c6d48a387e5f756e3a22a8a9309083d78385301a330d9dc8edadeda401b"
+    },
+    {
+      "name": "R0.3.md",
+      "sha": "f56273813ffb5129b3747d0b287a900bf29502d6c1b6d7b70d7cc452a174abc9"
+    },
+    {
+      "name": "T0.5.md",
+      "sha": "5bd52cad6a0f06a25f351e8eab3e69f280319f48a630433f6a683900f11282b5"
+    },
+    {
+      "name": "round2.md",
+      "sha": "2a3761a8dda20ab301c6e8c356b7c108a1ec647a8e4ff8e940f1d9541e1983a5"
+    }
+  ],
+  "runnerSource": {
+    "originalSha": "962e595db53032594c3d0d9a00c166d00e6d259ac0eecada0d7fbc9da263bc93",
+    "untouchedBodySha": "4928dbc41a82a88fd022add54d59129f375afc1bb16d959c3c6d46f7cc970b17",
+    "transpiledSha": "3cd5142fa148c0fc739cab5bb4228e3a332cf528b240623e9e563dcf08932118",
+    "compileAdapter": "literal Vite journal and raw glob only; ts.transpileModule ES2022/CommonJS"
+  },
+  "sqliteVersion": "3.53.2",
+  "status": "passed",
+  "finishedAt": "2026-12-02T14:16:54.060Z",
+  "summary": {
+    "total": 11,
+    "passed": 11,
+    "failed": 0
+  }
+}

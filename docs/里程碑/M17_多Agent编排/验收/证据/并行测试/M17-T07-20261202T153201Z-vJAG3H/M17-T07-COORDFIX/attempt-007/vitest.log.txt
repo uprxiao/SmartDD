@@ -1,0 +1,65 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/m17-t07-r5.vJAG3H/coordfix/conditional[39m
+
+[90mstdout[2m | research/coordfix.probe.test.ts[2m > [22m[2mF01 strict candidate blocks an ordinary host writer while actual M14 serial child owns the root
+[22m[39m{"id":"F01","outcome":"observed-before-assert","ordinaryTurn":"accepted","ordinaryQueue":"queued","childLease":"active","driverDispatched":false}
+
+[90mstdout[2m | research/coordfix.probe.test.ts[2m > [22m[2mF02 strict unified admission coordinates actual M14 and M16 contracts, FIFO, unknown drainage, alias and independent root
+[22m[39m{"id":"E01-R3-02a","outcome":"candidate-observed","sameRootFIFO":[2,3,4,5],"duplicateDelegationReceipt":"ef8c0e3a-6af2-4f1b-9f8c-8c0eb4f601d2","duplicateHostReceipt":"9881312d-e8c3-49ef-ab08-94102f0042ca","independentRootDispatched":true,"scheduleAcceptedBeforeNativeDispatch":"612dfaf2-284c-4c36-9ea2-4df8d62805e8"}
+
+[90mstdout[2m | research/coordfix.probe.test.ts[2m > [22m[2mF02 strict unified admission coordinates actual M14 and M16 contracts, FIFO, unknown drainage, alias and independent root
+[22m[39m{"id":"E03-R3-02b","outcome":"candidate-observed","nativeExitReceived":true,"drainEvidence":false,"ownerRetained":"active","waiterRetained":"queued","queuedCancel":"canceled","scheduleStillWaiting":true,"otherRootUnaffected":true}
+
+[90mstdout[2m | research/coordfix.probe.test.ts[2m > [22m[2mF02 strict unified admission coordinates actual M14 and M16 contracts, FIFO, unknown drainage, alias and independent root
+[22m[39m{"id":"E08-R3-02c","outcome":"candidate-observed","nativeStartOrder":["aa8bbdc4-edc0-46be-8318-3ffd56e51228","9881312d-e8c3-49ef-ab08-94102f0042ca","612dfaf2-284c-4c36-9ea2-4df8d62805e8","4755c588-0358-40b8-9bc4-1da5f6315ab3"],"scheduledFinal":"completed","canceledNeverDispatched":true,"legacyParentNotificationSource":"notification","distinctRootCompleted":"completed"}
+
+[90mstdout[2m | research/coordfix.probe.test.ts[2m > [22m[2mF03 strict startup preserves durable nondelegated queue and resumes same accepted turn once
+[22m[39m{"id":"F03","outcome":"observed-before-assert","before":"queued","after":"queued","turnStatus":"accepted"}
+
+[90mstdout[2m | research/coordfix.probe.test.ts[2m > [22m[2mF04 failed resolveLaunch is released only by exact live no-start proof, waiter proceeds and receipt is unchanged
+[22m[39m{"id":"F04","outcome":"observed-before-assert","failedTurn":"failed","queue":{"queue_id":"fd6d37d5-0fd7-4b02-b582-4bf7b5c5c47a","directory_identity":"/private/tmp/m17-t07-r5.vJAG3H/coordfix/tmp7/prelaunch-release-EIKI5F/root:16777231:407268681","task_id":"cc2c0731-6fa8-40cc-9da8-9cbbefdb5d98","run_id":null,"kind":"write","state":"released","accepted_order":1,"created_at":"2026-12-02T15:41:26.757Z","ended_at":"2026-12-02T15:41:26.759Z"},"runRows":0,"instances":0}
+
+[90mstdout[2m | research/coordfix.probe.test.ts[2m > [22m[2mF05 unresolved active/no-run claim on restart blocks own and overlapping writers, preserves unknown without redispatch
+[22m[39m{"id":"F05","outcome":"observed-before-assert","ownerQueue":"active","ownerRun":null,"ownerTurn":"accepted","waiterQueue":"queued","waiterStarted":false,"ownerStarted":false,"otherStarted":true}
+
+[90mstdout[2m | research/coordfix.probe.test.ts[2m > [22m[2mF06 stopped during exact pre-run launch does not start a process and safely hands off
+[22m[39m{"id":"F06","outcome":"precise-prelaunch-stop","priorQueue":"released","originalTurn":"accepted","originalNative":false,"nextStarted":true}
+
+[90mstdout[2m | research/coordfix.probe.test.ts[2m > [22m[2mF07 post-fork failure cannot use no-start release, exact actual run retained until separate drain receipt
+[22m[39m{"id":"F07","outcome":"postfork-retained","boundRun":"1fede7b9-14b2-4d4a-b0cd-5d5209890586","originalTurn":"failed","nextStarted":true,"drainChecks":2}
+
+[90mstdout[2m | research/coordfix.probe.test.ts[2m > [22m[2mF08 active standalone owner cancellation retains exact slot until drain proof and does not interrupt another root
+[22m[39m{"id":"E03-R3-05","outcome":"candidate-observed","exactOwnerRun":"ce14d8a8-29d9-4106-9f74-86ab0f051149","ownerTurn":"interrupted","ownerInterrupts":1,"releaseAfterDrainProof":"released","waiterDispatched":true,"otherRootInterrupts":0}
+
+[90mstdout[2m | research/coordfix.probe.test.ts[2m > [22m[2mC01 conditional preserves ordinary same-root overlap then freezes new same-root/M16 behind workflow and waits for every prior owner
+[22m[39m{"id":"C01a","outcome":"old-concurrency-and-exact-fence","actualOldOwners":["4e33db93-4887-4a3a-a0d6-fa400c26003c","c00978b6-d9fe-4af6-9e29-ed1ab6ef6b8e"],"oldNativeOverlap":true,"orderedQueue":[1,2,3],"oneOldDrainedOtherRetained":true,"workflowNotNative":true,"newWriterNotNative":true,"independentRootNative":true,"duplicateSameReceipt":true}
+
+[90mstdout[2m | research/coordfix.probe.test.ts[2m > [22m[2mC01 conditional preserves ordinary same-root overlap then freezes new same-root/M16 behind workflow and waits for every prior owner
+[22m[39m{"id":"C01b","outcome":"exclusive-tail-handoff","oldBothDrained":true,"workflowNativeStarted":true,"nativeOrder":["00e8c0ba-c499-41a7-8860-af719f17a943","86ea5cfa-5354-4d7d-a65e-a226c29316ff","73eded51-b6bb-49d9-a84b-c242b839c700"],"scheduleCompleted":"completed","workflowReceiptCount":1,"otherStillOwned":true}
+
+[90mstdout[2m | research/coordfix.probe.test.ts[2m > [22m[2mC02 conditional claim arriving during an existing pre-run legacy admission waits (reject launch=false)
+[22m[39m{"id":"C02-false","outcome":"pre-run-holder-fenced","admissionBeforeRun":true,"workflowWaited":true,"oldNativeStarted":true,"oldTurn":"completed","oldLedgerState":"released","workflowThenNext":true}
+
+[90mstdout[2m | research/coordfix.probe.test.ts[2m > [22m[2mC02 conditional claim arriving during an existing pre-run legacy admission waits (reject launch=true)
+[22m[39m{"id":"C02-true","outcome":"pre-run-holder-fenced","admissionBeforeRun":true,"workflowWaited":true,"oldNativeStarted":false,"oldTurn":"failed","oldLedgerState":"released","workflowThenNext":true}
+
+[90mstdout[2m | research/coordfix.probe.test.ts[2m > [22m[2mC03 conditional M14 serial child queued before an M17 claim retains FIFO and real M16 follows
+[22m[39m{"id":"C03","outcome":"legacy-and-workflow-conditional-fifo","nativeOrder":["8e99c684-f2d0-4792-be70-e92528858f90","b9f3be0a-647c-4df3-af71-90ce99b490d3","a85b6f81-819a-41f2-a709-dd7908c61703","d935dba6-5de4-4d7d-9857-4df3f7062d54"],"scheduleCompleted":"completed","parentNotification":"notification"}
+
+[90mstdout[2m | research/coordfix.probe.test.ts[2m > [22m[2mC04 conditional SQLite reopen preserves real pre-run shared owner and workflow claim; unknown never redispatches
+[22m[39m{"id":"C04","outcome":"persisted-unknown-and-claim","sameUnboundOwner":true,"ownerRun":null,"workflowOriginalQueue":true,"workflowReceiptCount":1,"unknownOwnerNotNative":true,"laterNotNative":true,"otherRootNative":true}
+
+ [32m✓[39m research/coordfix.probe.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 10086[2mms[22m[39m
+   [33m[2m✓[22m[39m F02 strict unified admission coordinates actual M14 and M16 contracts, FIFO, unknown drainage, alias and independent root [33m 1155[2mms[22m[39m
+   [33m[2m✓[22m[39m F07 post-fork failure cannot use no-start release, exact actual run retained until separate drain receipt [33m 1104[2mms[22m[39m
+   [33m[2m✓[22m[39m F08 active standalone owner cancellation retains exact slot until drain proof and does not interrupt another root [33m 1110[2mms[22m[39m
+   [33m[2m✓[22m[39m C01 conditional preserves ordinary same-root overlap then freezes new same-root/M16 behind workflow and waits for every prior owner [33m 3129[2mms[22m[39m
+   [33m[2m✓[22m[39m C02 conditional claim arriving during an existing pre-run legacy admission waits (reject launch=false) [33m 1113[2mms[22m[39m
+   [33m[2m✓[22m[39m C03 conditional M14 serial child queued before an M17 claim retains FIFO and real M16 follows [33m 1149[2mms[22m[39m
+   [33m[2m✓[22m[39m C04 conditional SQLite reopen preserves real pre-run shared owner and workflow claim; unknown never redispatches [33m 318[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m13 passed[39m[22m[90m (13)[39m
+[2m   Start at [22m 23:41:24
+[2m   Duration [22m 10.45s[2m (transform 228ms, setup 0ms, import 292ms, tests 10.09s, environment 0ms)[22m
+

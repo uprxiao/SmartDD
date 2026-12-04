@@ -1,0 +1,143 @@
+{
+  "grill-with-docs": {
+    "advice": "not-directly-installable-as-self-contained-nine",
+    "role": "需求澄清、架构决策访谈；不是审批者或执行者",
+    "input": "明确选定的需求范围、现有产品决策和可读项目上下文",
+    "output": "经本人确认的决策草稿与术语/ADR建议，写入M阶段唯一需求/技研入口",
+    "hostAdaptation": ["其入口是组合调用，必须明确冻结/授权两个非本九项Skill的绑定或改成宿主本地角色流程，不以同名搜索兜底", "实际用户回答与最终确认走宿主待人节点，Agent的建议/转述不能授予权限", "术语/ADR写入仅限授权当前产物，不能新建第二权威文档或改全局指导"],
+    "facts": [
+      {"file":"SKILL.md","line":7,"needle":"grilling","type":"skill-call-required","detail":"实际主体只有对 grilling 与 domain-modeling 两个独立 Skill 的调用；均不在九项中"},
+      {"file":"SKILL.md","line":4,"needle":"disable-model-invocation","type":"declared-invocation-policy","detail":"声明非自动模型调用；运行器是否强制须另验"},
+      {"file":"agents/openai.yaml","line":5,"needle":"allow_implicit_invocation","type":"declared-invocation-policy","detail":"Codex agent metadata 明示禁隐式调用"}
+    ]
+  },
+  "research": {
+    "advice": "host-adaptation-required",
+    "role": "研究者或宿主受调度的研究Worker",
+    "input": "问题、已授权来源范围、冻结项目上下文",
+    "output": "本地一份可追溯的研究Markdown，逐项主张关联原始依据/未知；不冒充验收",
+    "hostAdaptation": ["由宿主分配 fresh-context worker/预算/并发，不允许 Skill 自建无账本子Agent", "来源可为本地；在线原始资料、账户/第三方访问须依宿主权限与真人授权，禁止自动联网推断", "Markdown 路径预先由技研/调研产物合同固定"],
+    "facts": [
+      {"file":"SKILL.md","line":6,"needle":"background agent","type":"dynamic-agent","detail":"需要单独后台Agent及fresh context，非包内代码"},
+      {"file":"SKILL.md","line":10,"needle":"primary sources","type":"dynamic-source-access","detail":"官方文档、源码、规范、第一方API来源，不指定具体外部端点"},
+      {"file":"SKILL.md","line":11,"needle":"Markdown file","type":"artifact-write","detail":"研究结果写文件并关联依据，行12要求遵循仓库已有存放惯例"}
+    ]
+  },
+  "codebase-design": {
+    "advice": "reusable-reference-core-only",
+    "role": "架构/研发/评审共享的设计词汇与设计参考",
+    "input": "项目实际代码、边界和已确认术语",
+    "output": "界面/适配器/不变量/依赖分类与设计备选，引用唯一技术方案",
+    "hostAdaptation": ["核心词汇和两份本地辅助Markdown可作为纯阅读参考，不能把概念规则代替现有模块命名或产品边界", "扩展设计分支要求3+新鲜子Agent，必须按宿主并发配额/预算且不越授权", "重构扩展建议删除旧浅层测试，必须由宿主确认受影响测试覆盖和授权，不能自动删用例"],
+    "facts": [
+      {"file":"SKILL.md","line":113,"needle":"DEEPENING.md","type":"package-resource","detail":"同包说明文件，依赖分类与测试策略"},
+      {"file":"SKILL.md","line":114,"needle":"DESIGN-IT-TWICE.md","type":"package-resource","detail":"可选设计备选分支，不是纯词汇调用的必经执行"},
+      {"file":"DEEPENING.md","line":34,"needle":"delete them","type":"destructive-test-change","detail":"扩展分支提出替代浅层测试后删除旧测试；不可自动授予删除"},
+      {"file":"DESIGN-IT-TWICE.md","line":21,"needle":"3+ sub-agents","type":"dynamic-agent","detail":"要求多个并行fresh-context设计者，超过M17普通默认执行组约束"},
+      {"file":"DESIGN-IT-TWICE.md","line":30,"needle":"GLOSSARY.md","type":"project-context-resource","detail":"项目术语文件是动态上下文，不在当前包中"},
+      {"file":"DESIGN-IT-TWICE.md","line":44,"needle":"recommendation","type":"human-decision-boundary","detail":"设计推荐是建议，不是已批准方案"}
+    ]
+  },
+  "to-spec": {
+    "advice": "not-directly-installable-as-workflow-step",
+    "role": "已确认对话→需求/规格草稿作者；非审批与发布者",
+    "input": "冻结会话/确认决策、目标项目、代码/术语/ADR",
+    "output": "M阶段唯一需求/技术设计草稿及测试界面说明",
+    "hostAdaptation": ["不能自动调用未选setup或创建第三方tracker配置", "将issue tracker发布/ready-for-agent标签改为宿主显式外部操作；默认本地草稿，不绕正式开发批准", "测试界面/范围需本人确认；禁止把Agent生成的规格当作真人授权", "所产规格不可另造重复权威需求文件"],
+    "facts": [
+      {"file":"SKILL.md","line":9,"needle":"setup-matt-pocock-skills","type":"upstream-config-dependent","detail":"依赖tracker和标签词汇；缺失建议setup，该Skill不在九项中"},
+      {"file":"SKILL.md","line":13,"needle":"ADR","type":"project-context-resource","detail":"实际代码、项目术语与ADR读取"},
+      {"file":"SKILL.md","line":17,"needle":"Check with the user","type":"human-confirmation","detail":"测试界面需向用户核实"},
+      {"file":"SKILL.md","line":19,"needle":"publish it","type":"external-write","detail":"默认将规格发布tracker并加 ready-for-agent 标签，非本地只写草稿"},
+      {"file":"SKILL.md","line":4,"needle":"disable-model-invocation","type":"declared-invocation-policy","detail":"声明非自动模型调用"}
+    ]
+  },
+  "to-tickets": {
+    "advice": "not-directly-installable-as-workflow-step",
+    "role": "计划/票据图草案作者；不具备独立派发或发布权限",
+    "input": "冻结已确认spec、任务角色/授权范围与现有依赖约束",
+    "output": "宿主可校验Ticket DAG草案、阻塞边与可证验收条件，待本人确认",
+    "hostAdaptation": ["引用issue/URL须由宿主授权读取，禁止任意联网或继承用户账户", "M17 host严格校验重复/环/悬空、授权与绑定并保存冻结Plan；只文本阻塞边不能作为真实调度准入", "本人批准粒度/依赖后才应用；外部issue创建/标签/子issue关系经宿主单独授权，默认不发布", "集成分支/expand-contract与文件作用域需遵从本M Git/owner规则"],
+    "facts": [
+      {"file":"SKILL.md","line":11,"needle":"setup-matt-pocock-skills","type":"upstream-config-dependent","detail":"依赖tracker和标签配置"},
+      {"file":"SKILL.md","line":17,"needle":"fetch it","type":"dynamic-source-access","detail":"可获取给定issue/URL正文与评论"},
+      {"file":"SKILL.md","line":38,"needle":"blocking edges","type":"artifact-dag","detail":"票据显式声明阻塞边；无阻塞可进入frontier"},
+      {"file":"SKILL.md","line":56,"needle":"user approves","type":"human-confirmation","detail":"要求用户批准拆分后才发布"},
+      {"file":"SKILL.md","line":62,"needle":".scratch/","type":"artifact-write","detail":"本地方案每票文件写入动态scratch路径"},
+      {"file":"SKILL.md","line":63,"needle":"GitHub","type":"external-write","detail":"真实tracker走 issue/关系/标签写操作，非仅内部Ticket"},
+      {"file":"SKILL.md","line":67,"needle":"Do NOT close","type":"scope-constraint","detail":"明确不修改或关闭父issue；不等同授权子issue写"}
+    ]
+  },
+  "implement": {
+    "advice": "not-directly-installable-as-workflow-step",
+    "role": "被宿主派发、在授权worktree内实施冻结Ticket的Worker",
+    "input": "冻结Ticket/角色绑定、基线树、已批准测试界面与权限",
+    "output": "作用域内源码/测试变化、真实宿主运行/提交/Evidence，可待返工",
+    "hostAdaptation": ["上游裸名 tdd 在两来源冲突，明确选择与冻结来源前不可调用；Matt TDD 另有测试界面本人确认", "先限定Worker worktree与写权限，宿主负责Git ownership、commit和集成验收；不能自动提交当前默认分支", "独立评审由宿主派发；Worker不可直接调用code-review并自己提交评审修复冒充独立复核", "测试/网络/第三方命令由真实执行Evidence和审批保护；Skill描述不产生权限"],
+    "facts": [
+      {"file":"SKILL.md","line":9,"needle":"issue tracker","type":"dynamic-source-access","detail":"取票据；歧义时询问"},
+      {"file":"SKILL.md","line":11,"needle":"tdd","type":"skill-call-conditional","detail":"裸名tdd且where possible；同名冲突须冻结"},
+      {"file":"SKILL.md","line":13,"needle":"full test suite","type":"dynamic-command","detail":"项目typecheck与测试命令动态选择"},
+      {"file":"SKILL.md","line":15,"needle":"commit","type":"git-write","detail":"默认提交当前分支，需宿主管理实际工作树和受控元数据"},
+      {"file":"SKILL.md","line":17,"needle":"code-review","type":"skill-call-required-cross-role","detail":"要求再调评审并提交修复；与独立审核角色分离冲突"}
+    ]
+  },
+  "code-review": {
+    "advice": "host-adaptation-required",
+    "role": "独立只读评审；双轴报告可复用",
+    "input": "宿主冻结commit/diff、规格版本、仓库规范、真实身份/权限证明",
+    "output": "Standards与Spec两个独立轴的可追溯意见，Gate由宿主决定",
+    "hostAdaptation": ["固定基线由宿主审计，不让Agent自行改变提交目标；只读访问和真实模型独立性另核", "两轴子Agent由宿主调度与预算控制，不把两个并发上下文说成跨模型独立", "issue读取须授权；规格缺失只能标不可评，不得把Spec跳过算通过", "只读评审不提交修改，改动走返工Worker/重新验收"],
+    "facts": [
+      {"file":"SKILL.md","line":11,"needle":"parallel sub-agents","type":"dynamic-agent","detail":"两轴并行fresh-context子Agent"},
+      {"file":"SKILL.md","line":13,"needle":"setup-matt-pocock-skills","type":"upstream-config-dependent","detail":"tracker未提供则建议setup"},
+      {"file":"SKILL.md","line":19,"needle":"ask for it","type":"human-confirmation","detail":"固定比较点没有时需用户提供"},
+      {"file":"SKILL.md","line":21,"needle":"git diff","type":"git-read","detail":"固定基线三点diff和commit list；第23行检查ref与非空"},
+      {"file":"SKILL.md","line":29,"needle":"tracker doc","type":"dynamic-source-access","detail":"可能从真实issue取源规格"},
+      {"file":"SKILL.md","line":36,"needle":"CODING_STANDARDS.md","type":"project-context-resource","detail":"项目规范命中则必读，覆盖通用smell heuristics"},
+      {"file":"SKILL.md","line":74,"needle":"skip","type":"missing-evidence","detail":"无spec跳过Spec轴，不能视作已通过"},
+      {"file":"SKILL.md","line":78,"needle":"Do **not** merge","type":"artifact-review","detail":"两轴分别报告，避免互相掩盖"}
+    ]
+  },
+  "retro": {
+    "advice": "not-directly-installable-as-unrestricted-retro",
+    "role": "对本次授权运行的复盘建议者，不修改产品策略或用户全局环境",
+    "input": "用户明确选择的Run/会话与经宿主最小化的合法证据",
+    "output": "按严重度的复盘建议、可追溯失效原因；变更须另行授权",
+    "hostAdaptation": ["writing-for-agents 非九项，先解决依赖冻结；不自动从任意同名目录找", "仅访问宿主选择的Run证据；不能默认搜索本机全部日志/其他用户会话/凭据", "全局AGENTS、安装Skill、CI hook、第三方访问等建议不自动实施，按当前授权与产品唯一规则处理"],
+    "facts": [
+      {"file":"SKILL.md","line":11,"needle":"writing-for-agents","type":"skill-call-required","detail":"必须调写作参考，非当前九项"},
+      {"file":"SKILL.md","line":13,"needle":"session logs","type":"sensitive-dynamic-source","detail":"可能搜索本机session日志；确切Scope须由宿主限定"},
+      {"file":"SKILL.md","line":18,"needle":"Automated checks","type":"policy-and-command-context","detail":"读项目检查脚本/CI，提出可自动检查项"},
+      {"file":"SKILL.md","line":20,"needle":"Global AGENTS.md","type":"global-config-boundary","detail":"检查repo或用户global指令；不能隐式读取/修改非当前任务范围"},
+      {"file":"SKILL.md","line":23,"needle":"third-party services","type":"external-permission-proposal","detail":"提出改善只读第三方信息访问，仍需授权"},
+      {"file":"SKILL.md","line":25,"needle":"Present these candidates","type":"artifact-recommendations","detail":"结果是候选改进建议对人呈现，不等同实施"}
+    ]
+  },
+  "create-verification-skill": {
+    "advice": "not-directly-installable-as-unrestricted-generator",
+    "role": "验证工程师的生成器参考，应独立授权；不是运行期QA自动授权",
+    "input": "授权目标Repo/构建版本、隔离环境、真实入口/证据合同与可用测试夹具",
+    "output": "版本化项目验证Skill/feature-map/明确权限的helper草稿；单条真实验证及保留证据",
+    "hostAdaptation": ["上游生成Skill会写项目Skill目录；必须用宿主受控写入/版本冻结/发现重载和权限审查，不改用户全局安装", "实际构建、启动、UI/CLI/API操作、鉴权、数据和清理均依宿主真实进程/权限与人工确认；不自动复制日常配置或种子", "原文允许先修坏checkout，超出验证阶段授权时须报告/另行批准，禁止擅改产品", "示例Notes工具/localhost仅示例，不代表WillYou实际依赖；一条生成验证不是M所有正式验收", "维护 Skill 另选并授权，禁止自动PR/外部发版"],
+    "facts": [
+      {"file":"SKILL.md","line":9,"needle":"verify-<app>","type":"dynamic-project-skill-write","detail":"项目本地Skill路径由原生harness决定"},
+      {"file":"SKILL.md","line":16,"needle":"auth","type":"dynamic-command-auth","detail":"读取构建/启动、端口/环境/seed/auth前置，不等于授权"},
+      {"file":"SKILL.md","line":17,"needle":"Playwright","type":"dynamic-driver","detail":"选择现有UI/CDP、PTY、HTTP等驱动，非包内实际依赖"},
+      {"file":"SKILL.md","line":19,"needle":"profiles","type":"runtime-isolation","detail":"须独立端口/data/profile；共享实例不可双驱动"},
+      {"file":"SKILL.md","line":21,"needle":"fix that first","type":"possible-production-write","detail":"允许先修坏checkout或建scaffolding；超权限必须报告"},
+      {"file":"SKILL.md","line":25,"needle":"SKILL.md","type":"dynamic-project-skill-write","detail":"生成可被新Agent读取的Skill与注册元数据"},
+      {"file":"SKILL.md","line":27,"needle":"Launch","type":"dynamic-command","detail":"启动/迁移/seed及teardown"},
+      {"file":"SKILL.md","line":30,"needle":"Evidence","type":"artifact-real-evidence","detail":"真实用户路径/副作用/证据，不以测试setter代替；示例网络不是执行授权"},
+      {"file":"SKILL.md","line":31,"needle":"Never kill by process name","type":"cleanup-identity","detail":"只结束本次创建的实例，保留证据"},
+      {"file":"SKILL.md","line":32,"needle":"executable","type":"generated-helper-execution","detail":"可能生成可执行helper；需定范围、审阅与受控运行"},
+      {"file":"SKILL.md","line":36,"needle":"feature-map-example","type":"package-resource","detail":"引用包内feature-map示例目录"},
+      {"file":"SKILL.md","line":40,"needle":"ONE mapped feature","type":"verification-limited","detail":"要求真跑一次映射功能，修失败并清理；不证明全功能覆盖"},
+      {"file":"SKILL.md","line":44,"needle":"maintain-verification-skill","type":"optional-upstream-followup","detail":"建议另用维护Skill，不在九项且不能自动调用"},
+      {"file":"references/feature-map-example/README.md","line":7,"needle":"127.0.0.1","type":"example-only","detail":"Notes示例本地地址和disposable state，不是WillYou目标"},
+      {"file":"references/feature-map-example/README.md","line":10,"needle":"control-notes","type":"example-only","detail":"示例二进制与PATH，当前包不含这些工具"},
+      {"file":"references/feature-map-example/create-note.md","line":31,"needle":"control-notes","type":"example-only","detail":"只读示例命令文本，不执行"},
+      {"file":"references/feature-map-example/search.md","line":35,"needle":"control-notes","type":"example-only","detail":"只读示例搜索命令文本，不执行"}
+    ]
+  }
+}

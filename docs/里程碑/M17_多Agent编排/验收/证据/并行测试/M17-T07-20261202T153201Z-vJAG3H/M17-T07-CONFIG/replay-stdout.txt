@@ -1,0 +1,17 @@
+private_replay_root=/private/tmp/m17-r5-config-replay.8SibL0
+C01 PASS actual frozen base schema, migration ledger and representative M13 rows
+C02 PASS actual migration late SQL fail + late receipt fail rollback; success preserves old schema and data
+C03 PASS persist multiple teams/members, multi-role assignment and one default per team-role via constraints
+C04 PASS default switch is atomic, compare-and-swap and failed change preserves default
+C05 PASS official immutable definition + copy with semantic refs only; reject direct edit and source changes
+C06 PASS DAG validation rejects malformed/reconnected-without-explicit-boundary; explicit reconnection saves
+C07 PASS team-dependent explicit node > role > unique default resolution and isolated review slots
+C08 PASS invalid or stale members/profile/model/strict review are blocked without automatic fallback
+C09 PASS combine four Skill scopes by stable ID; block conflict/missing/changed/mandatory/incompatible
+C10 PASS start freezes current configuration atomically; stale signatures and mid-write fail leave no records
+C14 PASS actual local Skill version and nonsecret profile-config change after preflight reject start without new acceptance
+C15 PASS session policy allows same model label with distinct selected members but exact strict policy never downgraded
+C11 PASS save/modify team, role, member, profile and Skill versions while prior Run frozen; new Run uses exact new revisions
+C12 PASS referenced history and immutable run/revisions resist update/delete; disable stops new start
+C13 PASS two actual SQLite connections enforce team revision CAS and reopen preserves exact historical Run/receipt
+evidence=/private/tmp/m17-r5-config-replay.8SibL0/config/attempt-001

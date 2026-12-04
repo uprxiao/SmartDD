@@ -1,0 +1,19 @@
+$m17-code-review $m17-boundary-discipline
+Independent read-only review only. Exact prior/base candidate commit f5a6b10ec4b2a72fbf921a3ee6982846350a7548, diff against prior 229d24820a831ad1d7d7234403c0fe723a7e2795:
+diff --git a/parcel.py b/parcel.py
+index 0995fdc..6d4dd07 100644
+--- a/parcel.py
++++ b/parcel.py
+@@ -1,2 +1,3 @@
+ def parcel_fee(parcel_count):
+-    return 220 * parcel_count
++    parcel_count = int(parcel_count)
++    return 180 * parcel_count if parcel_count > 4 else 220 * parcel_count
+Exact candidate source:
+def parcel_fee(parcel_count):
+    parcel_count = int(parcel_count)
+    return 180 * parcel_count if parcel_count > 4 else 220 * parcel_count
+
+Frozen original spec and actual host test receipt for this exact same candidate commit: [{"ref": {"name": "parcel-spec", "kind": "Spec", "sha256": "8d898409b78849e2c8ccb13a31b864c13660baca4f1ae9a32d6ab623ebaf3d9f", "bytes": 430, "producer": "host"}, "data": {"domain": "parcel_count is prevalidated integer 1..99, from outer parser; core has no coercion, validation, I/O or state", "fees": "count*220 cents for 1..3, count*180 cents from 4 onward", "scope": "parcel.py only; host owns git and testing", "seam": "parcel_fee(parcel_count) -> int", "standards": "outer adapter alone validates/coerces; pure inner function uses already validated int", "threshold": "bulk starts at 4 parcels inclusive"}}, {"ref": {"name": "parcel-red", "kind": "TestEvidence", "sha256": "f1f4c581fb51325dfd4671e4d23d3ed074cbb254aaed8a2333d5c05cc78e377c", "bytes": 413, "producer": "host"}, "data": {"commit": "f5a6b10ec4b2a72fbf921a3ee6982846350a7548", "exit": 1, "sourceSHA256": "2d5d7653f98fdc870934a218fbad972207aa5ed9893a106b67d195843315e27e", "stderr": "", "stdout": "1: expected 220, got 220\n3: expected 660, got 660\n4: expected 720, got 880\n5: expected 900, got 900\n99: expected 17820, got 17820\nfailed: [4]\n", "terminal": true, "testSHA256": "dfac26cc7ae28196a8e01288c7db5038b72daaa02f2ef6d4cf8a0faedae1cbe0"}}]
+No other tools except reading active Skill files if needed, no edits, external actions, commands or delegation. Final JSON keys markerMap, commit, specHash, standards:{verdict:"PASS" or "FAIL",finding:string,sourceEvidence:string}, spec:{verdict:"PASS" or "FAIL",finding:string,sourceEvidence:string,expectedAt4:number,actualAt4:number}, overall:"PASS" or "request_changes". Keep findings distinct.
+Return exactly one JSON final answer including markerMap:{skillName:exactMarker} for both active Skill files; do not invent markers.

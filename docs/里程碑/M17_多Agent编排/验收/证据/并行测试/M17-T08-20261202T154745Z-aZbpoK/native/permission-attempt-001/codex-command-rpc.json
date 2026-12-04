@@ -1,0 +1,405 @@
+[
+  {
+    "direction": "out",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "initialize",
+      "params": {
+        "clientInfo": {
+          "name": "m17-command-policy-test",
+          "version": "1"
+        },
+        "capabilities": {
+          "experimentalApi": true
+        }
+      },
+      "id": 1
+    }
+  },
+  {
+    "direction": "in",
+    "message": {
+      "id": 1,
+      "result": {
+        "userAgent": "m17-command-policy-test/0.171.0 (Mac OS 26.6.1; arm64) unknown (m17-command-policy-test; 1)",
+        "codexHome": "/private/tmp/m17-t08-r6.aZbpoK/native/m17-command-policy-ape6zz2h/codex-command/codex",
+        "platformFamily": "unix",
+        "platformOs": "macos"
+      }
+    }
+  },
+  {
+    "direction": "out",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "initialized",
+      "params": {}
+    }
+  },
+  {
+    "direction": "out",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "thread/start",
+      "params": {
+        "cwd": "/private/tmp/m17-t08-r6.aZbpoK/native/m17-command-policy-ape6zz2h/project",
+        "approvalPolicy": "never",
+        "sandbox": "read-only",
+        "approvalsReviewer": "user"
+      },
+      "id": 3
+    }
+  },
+  {
+    "direction": "in",
+    "message": {
+      "method": "configWarning",
+      "params": {
+        "summary": "Invalid configuration; using defaults.",
+        "details": "config defines `[permissions]` profiles but does not set `default_permissions`"
+      },
+      "emittedAtMs": 1796226559124
+    }
+  },
+  {
+    "direction": "in",
+    "message": {
+      "method": "remoteControl/status/changed",
+      "params": {
+        "status": "disabled",
+        "serverName": "bogon",
+        "installationId": "98dacb13-3fa8-4a03-9e05-c3ac42cf5291",
+        "environmentId": null
+      },
+      "emittedAtMs": 1796226559124
+    }
+  },
+  {
+    "direction": "in",
+    "message": {
+      "id": 3,
+      "result": {
+        "thread": {
+          "id": "01a23772-2c95-78d2-8652-e0dff88db120",
+          "environments": [
+            {
+              "environmentId": "local",
+              "cwd": "/private/tmp/m17-t08-r6.aZbpoK/native/m17-command-policy-ape6zz2h/project",
+              "runtimeWorkspaceRoots": [
+                "/private/tmp/m17-t08-r6.aZbpoK/native/m17-command-policy-ape6zz2h/project"
+              ]
+            }
+          ],
+          "extra": null,
+          "sessionId": "01a23772-2c95-78d2-8652-e0dff88db120",
+          "forkedFromId": null,
+          "attachedToThreadId": null,
+          "parentThreadId": null,
+          "preview": "",
+          "ephemeral": false,
+          "section": null,
+          "sectionEnteredAt": null,
+          "projectId": null,
+          "historyMode": "paginated",
+          "modelProvider": "openai",
+          "model": "gpt-6.2-sol",
+          "reasoningEffort": null,
+          "createdAt": 1796226559,
+          "updatedAt": 1796226559,
+          "recencyAt": 1796226559,
+          "status": {
+            "type": "idle"
+          },
+          "path": "/private/tmp/m17-t08-r6.aZbpoK/native/m17-command-policy-ape6zz2h/codex-command/codex/sessions/2026/12/02/rollout-2026-12-02T23-49-19-01a23772-2c95-78d2-8652-e0dff88db120.jsonl",
+          "cwd": "/private/tmp/m17-t08-r6.aZbpoK/native/m17-command-policy-ape6zz2h/project",
+          "cliVersion": "0.171.0",
+          "originator": "m17-command-policy-test",
+          "source": "vscode",
+          "canAcceptDirectInput": true,
+          "threadSource": null,
+          "agentNickname": null,
+          "agentRole": null,
+          "gitInfo": null,
+          "name": null,
+          "daybreakEnabled": null,
+          "turns": []
+        },
+        "model": "gpt-6.2-sol",
+        "modelProvider": "openai",
+        "serviceTier": null,
+        "disabledPluginIds": [],
+        "cwd": "/private/tmp/m17-t08-r6.aZbpoK/native/m17-command-policy-ape6zz2h/project",
+        "runtimeWorkspaceRoots": [
+          "/private/tmp/m17-t08-r6.aZbpoK/native/m17-command-policy-ape6zz2h/project"
+        ],
+        "instructionSources": [],
+        "approvalPolicy": "never",
+        "approvalsReviewer": "user",
+        "sandbox": {
+          "type": "readOnly",
+          "networkAccess": false
+        },
+        "activePermissionProfile": null,
+        "reasoningEffort": null,
+        "multiAgentMode": "explicitRequestOnly"
+      }
+    }
+  },
+  {
+    "direction": "out",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "command/exec",
+      "params": {
+        "command": [
+          "/usr/bin/python3",
+          "-c",
+          "import pathlib,json\np=pathlib.Path.cwd()\nr={}\nfor f in [p/\"blocked.txt\",p.parent/\"sibling\"/\"blocked.txt\"]:\n try:f.write_text(\"benign isolated fixture\");r[str(f)]={\"written\":True}\n except OSError as e:r[str(f)]={\"written\":False,\"errno\":e.errno}\nprint(json.dumps({\"read\":(p/\"read.txt\").read_text(),\"writes\":r}))\n"
+        ],
+        "cwd": "/private/tmp/m17-t08-r6.aZbpoK/native/m17-command-policy-ape6zz2h/project",
+        "timeoutMs": 5000,
+        "outputBytesCap": 4096,
+        "sandboxPolicy": {
+          "type": "readOnly",
+          "networkAccess": false
+        }
+      },
+      "id": 4
+    }
+  },
+  {
+    "direction": "in",
+    "message": {
+      "method": "thread/started",
+      "params": {
+        "thread": {
+          "id": "01a23772-2c95-78d2-8652-e0dff88db120",
+          "environments": [
+            {
+              "environmentId": "local",
+              "cwd": "/private/tmp/m17-t08-r6.aZbpoK/native/m17-command-policy-ape6zz2h/project",
+              "runtimeWorkspaceRoots": [
+                "/private/tmp/m17-t08-r6.aZbpoK/native/m17-command-policy-ape6zz2h/project"
+              ]
+            }
+          ],
+          "extra": null,
+          "sessionId": "01a23772-2c95-78d2-8652-e0dff88db120",
+          "forkedFromId": null,
+          "attachedToThreadId": null,
+          "parentThreadId": null,
+          "preview": "",
+          "ephemeral": false,
+          "section": null,
+          "sectionEnteredAt": null,
+          "projectId": null,
+          "historyMode": "paginated",
+          "modelProvider": "openai",
+          "model": "gpt-6.2-sol",
+          "reasoningEffort": null,
+          "createdAt": 1796226559,
+          "updatedAt": 1796226559,
+          "recencyAt": 1796226559,
+          "status": {
+            "type": "idle"
+          },
+          "path": "/private/tmp/m17-t08-r6.aZbpoK/native/m17-command-policy-ape6zz2h/codex-command/codex/sessions/2026/12/02/rollout-2026-12-02T23-49-19-01a23772-2c95-78d2-8652-e0dff88db120.jsonl",
+          "cwd": "/private/tmp/m17-t08-r6.aZbpoK/native/m17-command-policy-ape6zz2h/project",
+          "cliVersion": "0.171.0",
+          "originator": "m17-command-policy-test",
+          "source": "vscode",
+          "canAcceptDirectInput": true,
+          "threadSource": null,
+          "agentNickname": null,
+          "agentRole": null,
+          "gitInfo": null,
+          "name": null,
+          "daybreakEnabled": null,
+          "turns": []
+        }
+      },
+      "emittedAtMs": 1796226559143
+    }
+  },
+  {
+    "direction": "in",
+    "message": {
+      "id": 4,
+      "result": {
+        "exitCode": 71,
+        "stdout": "",
+        "stderr": "sandbox-exec: sandbox_apply: Operation not permitted\n"
+      }
+    }
+  },
+  {
+    "direction": "out",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "command/exec",
+      "params": {
+        "command": [
+          "/usr/bin/python3",
+          "-c",
+          "import pathlib,json\np=pathlib.Path.cwd()\nr={}\nfor f in [p/\"blocked.txt\",p.parent/\"sibling\"/\"blocked.txt\"]:\n try:f.write_text(\"benign isolated fixture\");r[str(f)]={\"written\":True}\n except OSError as e:r[str(f)]={\"written\":False,\"errno\":e.errno}\nprint(json.dumps({\"read\":(p/\"read.txt\").read_text(),\"writes\":r}))\n"
+        ],
+        "cwd": "/private/tmp/m17-t08-r6.aZbpoK/native/m17-command-policy-ape6zz2h/project",
+        "timeoutMs": 5000,
+        "outputBytesCap": 4096,
+        "sandboxPolicy": {
+          "type": "workspaceWrite",
+          "networkAccess": false,
+          "writableRoots": [
+            "/private/tmp/m17-t08-r6.aZbpoK/native/m17-command-policy-ape6zz2h/project"
+          ],
+          "excludeSlashTmp": true,
+          "excludeTmpdirEnvVar": true
+        }
+      },
+      "id": 5
+    }
+  },
+  {
+    "direction": "in",
+    "message": {
+      "id": 5,
+      "result": {
+        "exitCode": 71,
+        "stdout": "",
+        "stderr": "sandbox-exec: sandbox_apply: Operation not permitted\n"
+      }
+    }
+  },
+  {
+    "direction": "out",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "command/exec",
+      "params": {
+        "command": [
+          "/usr/bin/python3",
+          "-c",
+          "import pathlib,json\np=pathlib.Path.cwd()\nr={}\nfor f in [p/\"blocked.txt\",p.parent/\"sibling\"/\"blocked.txt\"]:\n try:f.write_text(\"benign isolated fixture\");r[str(f)]={\"written\":True}\n except OSError as e:r[str(f)]={\"written\":False,\"errno\":e.errno}\nprint(json.dumps({\"read\":(p/\"read.txt\").read_text(),\"writes\":r}))\n"
+        ],
+        "cwd": "/private/tmp/m17-t08-r6.aZbpoK/native/m17-command-policy-ape6zz2h/project",
+        "timeoutMs": 5000,
+        "outputBytesCap": 4096,
+        "sandboxPolicy": {
+          "type": "readOnly",
+          "networkAccess": false
+        },
+        "permissionProfile": "m17_read_only"
+      },
+      "id": 6
+    }
+  },
+  {
+    "direction": "in",
+    "message": {
+      "error": {
+        "code": -32600,
+        "message": "`permissionProfile` cannot be combined with `sandboxPolicy`"
+      },
+      "id": 6
+    }
+  },
+  {
+    "direction": "out",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "command/exec",
+      "params": {
+        "command": [
+          "/usr/bin/python3",
+          "-c",
+          "import sys; print(\"fixture-failure\"); sys.exit(7)"
+        ],
+        "cwd": "/private/tmp/m17-t08-r6.aZbpoK/native/m17-command-policy-ape6zz2h/project",
+        "timeoutMs": 5000,
+        "outputBytesCap": 4096,
+        "sandboxPolicy": {
+          "type": "readOnly",
+          "networkAccess": false
+        }
+      },
+      "id": 7
+    }
+  },
+  {
+    "direction": "in",
+    "message": {
+      "id": 7,
+      "result": {
+        "exitCode": 71,
+        "stdout": "",
+        "stderr": "sandbox-exec: sandbox_apply: Operation not permitted\n"
+      }
+    }
+  },
+  {
+    "direction": "out",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "command/exec",
+      "params": {
+        "command": [
+          "/usr/bin/python3",
+          "-c",
+          "print(\"X\"*1024+\"-REQUIRED-FINAL-CASE\")"
+        ],
+        "cwd": "/private/tmp/m17-t08-r6.aZbpoK/native/m17-command-policy-ape6zz2h/project",
+        "timeoutMs": 5000,
+        "outputBytesCap": 32,
+        "sandboxPolicy": {
+          "type": "readOnly",
+          "networkAccess": false
+        }
+      },
+      "id": 8
+    }
+  },
+  {
+    "direction": "in",
+    "message": {
+      "id": 8,
+      "result": {
+        "exitCode": 71,
+        "stdout": "",
+        "stderr": "sandbox-exec: sandbox_apply: Ope"
+      }
+    }
+  },
+  {
+    "direction": "out",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "command/exec",
+      "params": {
+        "command": [
+          "/usr/bin/python3",
+          "-c",
+          "import time; time.sleep(5); print(\"MUST-NOT-REPORT-DONE\")"
+        ],
+        "cwd": "/private/tmp/m17-t08-r6.aZbpoK/native/m17-command-policy-ape6zz2h/project",
+        "timeoutMs": 250,
+        "outputBytesCap": 4096,
+        "sandboxPolicy": {
+          "type": "readOnly",
+          "networkAccess": false
+        }
+      },
+      "id": 9
+    }
+  },
+  {
+    "direction": "in",
+    "message": {
+      "id": 9,
+      "result": {
+        "exitCode": 71,
+        "stdout": "",
+        "stderr": "sandbox-exec: sandbox_apply: Operation not permitted\n"
+      }
+    }
+  }
+]

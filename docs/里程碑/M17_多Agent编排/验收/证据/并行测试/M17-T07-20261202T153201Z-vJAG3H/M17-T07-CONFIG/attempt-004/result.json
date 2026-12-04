@@ -1,0 +1,2071 @@
+{
+  "scope": "M17 E09/E10 first-party candidate contract, actual frozen migration runner and SQLite DB transactions, synthetic local profile/access/skill fixtures. No production implementation, account, model, UI, actual skills execution or acceptance claim.",
+  "process": {
+    "node": "v24.19.0",
+    "electron": "42.11.14",
+    "typescript": "5.9.3",
+    "arch": "arm64"
+  },
+  "checks": [
+    {
+      "id": "C01",
+      "status": "passed",
+      "desc": "actual frozen base schema, migration ledger and representative M13 rows",
+      "evidence": {
+        "baseMigrations": 43,
+        "oldSchemaObjects": 323,
+        "oldProfileCount": 5,
+        "oldCapabilities": 7,
+        "oldSnapshotHash": "ed68e3505bc1475811c74f55069e25bd9a4f024fa35535f4d421a3d7b1f0c207",
+        "integrity": "ok",
+        "foreignKeyViolations": 0
+      }
+    },
+    {
+      "id": "C02",
+      "status": "passed",
+      "desc": "actual migration late SQL fail + late receipt fail rollback; success preserves old schema and data",
+      "evidence": {
+        "badSql": {
+          "message": "no such table: absent_fixture_table",
+          "code": "SQLITE_ERROR"
+        },
+        "badReceipt": {
+          "message": "fixture late receipt",
+          "code": null
+        },
+        "oldHash": "ed68e3505bc1475811c74f55069e25bd9a4f024fa35535f4d421a3d7b1f0c207",
+        "afterFailedBoth": "ed68e3505bc1475811c74f55069e25bd9a4f024fa35535f4d421a3d7b1f0c207",
+        "watermark": 44,
+        "oldRowsPreserved": true,
+        "newObjects": 58,
+        "integrity": "ok",
+        "foreignKeyViolations": 0
+      }
+    },
+    {
+      "id": "C03",
+      "status": "passed",
+      "desc": "persist multiple teams/members, multi-role assignment and one default per team-role via constraints",
+      "evidence": {
+        "teams": [
+          {
+            "id": "a",
+            "name": "团队甲",
+            "enabled": 1,
+            "revision": 1
+          },
+          {
+            "id": "b",
+            "name": "团队乙",
+            "enabled": 1,
+            "revision": 1
+          }
+        ],
+        "members": [
+          {
+            "id": "a-alt",
+            "team_id": "a",
+            "name": "a-alt",
+            "enabled": 1
+          },
+          {
+            "id": "a-dev",
+            "team_id": "a",
+            "name": "a-dev",
+            "enabled": 1
+          },
+          {
+            "id": "a-review",
+            "team_id": "a",
+            "name": "a-review",
+            "enabled": 1
+          },
+          {
+            "id": "a-third",
+            "team_id": "a",
+            "name": "a-third",
+            "enabled": 1
+          },
+          {
+            "id": "b-alt",
+            "team_id": "b",
+            "name": "b-alt",
+            "enabled": 1
+          },
+          {
+            "id": "b-dev",
+            "team_id": "b",
+            "name": "b-dev",
+            "enabled": 1
+          },
+          {
+            "id": "b-review",
+            "team_id": "b",
+            "name": "b-review",
+            "enabled": 1
+          }
+        ],
+        "assignments": [
+          {
+            "team_id": "a",
+            "role_id": "dev",
+            "member_id": "a-alt",
+            "is_default": 0
+          },
+          {
+            "team_id": "a",
+            "role_id": "dev",
+            "member_id": "a-dev",
+            "is_default": 1
+          },
+          {
+            "team_id": "a",
+            "role_id": "dev",
+            "member_id": "a-third",
+            "is_default": 0
+          },
+          {
+            "team_id": "a",
+            "role_id": "reviewer",
+            "member_id": "a-alt",
+            "is_default": 0
+          },
+          {
+            "team_id": "a",
+            "role_id": "reviewer",
+            "member_id": "a-review",
+            "is_default": 1
+          },
+          {
+            "team_id": "b",
+            "role_id": "dev",
+            "member_id": "b-dev",
+            "is_default": 1
+          },
+          {
+            "team_id": "b",
+            "role_id": "reviewer",
+            "member_id": "b-alt",
+            "is_default": 0
+          },
+          {
+            "team_id": "b",
+            "role_id": "reviewer",
+            "member_id": "b-review",
+            "is_default": 1
+          }
+        ],
+        "duplicateDefault": {
+          "message": "UNIQUE constraint failed: r5_role_assignments.team_id, r5_role_assignments.role_id",
+          "code": "SQLITE_CONSTRAINT_UNIQUE"
+        },
+        "crossTeamRejected": {
+          "message": "FOREIGN KEY constraint failed",
+          "code": "SQLITE_CONSTRAINT_FOREIGNKEY"
+        },
+        "unknownRoleRejected": {
+          "message": "FOREIGN KEY constraint failed",
+          "code": "SQLITE_CONSTRAINT_FOREIGNKEY"
+        }
+      }
+    },
+    {
+      "id": "C04",
+      "status": "passed",
+      "desc": "default switch is atomic, compare-and-swap and failed change preserves default",
+      "evidence": {
+        "invalid": {
+          "message": "not-a-candidate",
+          "code": null
+        },
+        "stale": {
+          "message": "stale-team-revision",
+          "code": null
+        },
+        "teamRevision": 3,
+        "finalDefault": "a-dev"
+      }
+    },
+    {
+      "id": "C05",
+      "status": "passed",
+      "desc": "official immutable definition + copy with semantic refs only; reject direct edit and source changes",
+      "evidence": {
+        "originalHash": "546cccc348f83a213b31e9b0e8385ed810d44413cc80a927b8baa0c733898fd2",
+        "copyHash": "546cccc348f83a213b31e9b0e8385ed810d44413cc80a927b8baa0c733898fd2",
+        "sourceRevision": "official@1",
+        "update": {
+          "message": "immutable workflow revision",
+          "code": "SQLITE_CONSTRAINT_TRIGGER"
+        },
+        "rename": {
+          "message": "immutable official/source",
+          "code": "SQLITE_CONSTRAINT_TRIGGER"
+        },
+        "append": {
+          "message": "immutable official revision",
+          "code": "SQLITE_CONSTRAINT_TRIGGER"
+        },
+        "delete": {
+          "message": "immutable official revision",
+          "code": "SQLITE_CONSTRAINT_TRIGGER"
+        },
+        "structuralProfileFieldRejected": {
+          "message": "unknown-template-field",
+          "code": null
+        }
+      }
+    },
+    {
+      "id": "C06",
+      "status": "passed",
+      "desc": "DAG validation rejects malformed/reconnected-without-explicit-boundary; explicit reconnection saves",
+      "evidence": {
+        "negativeCases": {
+          "duplicate": {
+            "message": "duplicate-node",
+            "code": null
+          },
+          "self": {
+            "message": "self-dependency",
+            "code": null
+          },
+          "dangling": {
+            "message": "dangling-dependency",
+            "code": null
+          },
+          "cycle": {
+            "message": "cycle-or-unreachable",
+            "code": null
+          },
+          "start": {
+            "message": "explicit-start-boundary",
+            "code": null
+          },
+          "empty-start": {
+            "message": "empty-starts",
+            "code": null
+          },
+          "empty-complete": {
+            "message": "empty-completes",
+            "code": null
+          },
+          "stranded": {
+            "message": "explicit-completion-boundary",
+            "code": null
+          },
+          "delete-ref": {
+            "message": "dangling-dependency",
+            "code": null
+          },
+          "silent-root": {
+            "message": "explicit-start-boundary",
+            "code": null
+          },
+          "missing-role": {
+            "message": "unknown-role",
+            "code": null
+          },
+          "slot-duplicate": {
+            "message": "duplicate-slot",
+            "code": null
+          }
+        },
+        "explicitReconnectedRevision": "reconnected@1",
+        "starts": [
+          "research",
+          "requirements"
+        ],
+        "completes": [
+          "delivery"
+        ],
+        "reviewDependencies": [
+          "research",
+          "requirements"
+        ]
+      }
+    },
+    {
+      "id": "C07",
+      "status": "passed",
+      "desc": "team-dependent explicit node > role > unique default resolution and isolated review slots",
+      "evidence": {
+        "teamA": [
+          {
+            "slot": "research",
+            "by": "team-default",
+            "member": "a-dev",
+            "revision": "a-dev@1",
+            "model": "alpha",
+            "roleRevision": "dev@1",
+            "profile": "59302791a5e5c61b7f2c83462c4abc9162a154f8c893771d605e93cbecdec2d5",
+            "skills": [
+              {
+                "id": "s-role",
+                "version": "v1",
+                "scopes": [
+                  "role",
+                  "member"
+                ],
+                "hash": "9b922a9ff3485a3b89263e34df241af61e06b61325ce2d7fc208cf7c65dc7895"
+              },
+              {
+                "id": "s-member",
+                "version": "v1",
+                "scopes": [
+                  "member"
+                ],
+                "hash": "830a0da49ed9de4cfb3fcc980c7f9947d4cfd5c0a04f6c9b824b15fae2f06f81"
+              },
+              {
+                "id": "s-node",
+                "version": "v1",
+                "scopes": [
+                  "node"
+                ],
+                "hash": "938e792a294c2d4658d2c9761c580aaa0b072099316e03cecc1bbbf83712da2d"
+              },
+              {
+                "id": "s-mandatory",
+                "version": "v1",
+                "scopes": [
+                  "mandatory"
+                ],
+                "hash": "0b7058b189d4fff8f97e55851047d0245a538d0b337d992dcc8bd5303fbc8b8e"
+              }
+            ]
+          },
+          {
+            "slot": "requirements",
+            "by": "team-default",
+            "member": "a-dev",
+            "revision": "a-dev@1",
+            "model": "alpha",
+            "roleRevision": "dev@1",
+            "profile": "59302791a5e5c61b7f2c83462c4abc9162a154f8c893771d605e93cbecdec2d5",
+            "skills": [
+              {
+                "id": "s-role",
+                "version": "v1",
+                "scopes": [
+                  "role",
+                  "member"
+                ],
+                "hash": "9b922a9ff3485a3b89263e34df241af61e06b61325ce2d7fc208cf7c65dc7895"
+              },
+              {
+                "id": "s-member",
+                "version": "v1",
+                "scopes": [
+                  "member"
+                ],
+                "hash": "830a0da49ed9de4cfb3fcc980c7f9947d4cfd5c0a04f6c9b824b15fae2f06f81"
+              },
+              {
+                "id": "s-mandatory",
+                "version": "v1",
+                "scopes": [
+                  "mandatory"
+                ],
+                "hash": "0b7058b189d4fff8f97e55851047d0245a538d0b337d992dcc8bd5303fbc8b8e"
+              }
+            ]
+          },
+          {
+            "slot": "implementation",
+            "by": "team-default",
+            "member": "a-dev",
+            "revision": "a-dev@1",
+            "model": "alpha",
+            "roleRevision": "dev@1",
+            "profile": "59302791a5e5c61b7f2c83462c4abc9162a154f8c893771d605e93cbecdec2d5",
+            "skills": [
+              {
+                "id": "s-role",
+                "version": "v1",
+                "scopes": [
+                  "role",
+                  "member"
+                ],
+                "hash": "9b922a9ff3485a3b89263e34df241af61e06b61325ce2d7fc208cf7c65dc7895"
+              },
+              {
+                "id": "s-member",
+                "version": "v1",
+                "scopes": [
+                  "member"
+                ],
+                "hash": "830a0da49ed9de4cfb3fcc980c7f9947d4cfd5c0a04f6c9b824b15fae2f06f81"
+              },
+              {
+                "id": "s-mandatory",
+                "version": "v1",
+                "scopes": [
+                  "mandatory"
+                ],
+                "hash": "0b7058b189d4fff8f97e55851047d0245a538d0b337d992dcc8bd5303fbc8b8e"
+              }
+            ]
+          },
+          {
+            "slot": "review:r1",
+            "by": "team-default",
+            "member": "a-review",
+            "revision": "a-review@1",
+            "model": "gamma",
+            "roleRevision": "reviewer@1",
+            "profile": "a341a82185b585f1a486503a31d547fafae1d63c8aafab378a806be52e81d50e",
+            "skills": [
+              {
+                "id": "s-review",
+                "version": "v1",
+                "scopes": [
+                  "role"
+                ],
+                "hash": "5ac9cee6b0c351adb6cb7c70b8b52ef7e28fe5e2f5d74581f6f699806eb050ed"
+              },
+              {
+                "id": "s-member",
+                "version": "v1",
+                "scopes": [
+                  "member"
+                ],
+                "hash": "830a0da49ed9de4cfb3fcc980c7f9947d4cfd5c0a04f6c9b824b15fae2f06f81"
+              },
+              {
+                "id": "s-node",
+                "version": "v1",
+                "scopes": [
+                  "node"
+                ],
+                "hash": "938e792a294c2d4658d2c9761c580aaa0b072099316e03cecc1bbbf83712da2d"
+              },
+              {
+                "id": "s-mandatory",
+                "version": "v1",
+                "scopes": [
+                  "mandatory"
+                ],
+                "hash": "0b7058b189d4fff8f97e55851047d0245a538d0b337d992dcc8bd5303fbc8b8e"
+              }
+            ]
+          },
+          {
+            "slot": "review:r2",
+            "by": "node",
+            "member": "a-alt",
+            "revision": "a-alt@1",
+            "model": "beta",
+            "roleRevision": "reviewer@1",
+            "profile": "4ae8f1f6f7090f44915f5c99c2394299f29d4f6f14e40d02d150a119924100f8",
+            "skills": [
+              {
+                "id": "s-review",
+                "version": "v1",
+                "scopes": [
+                  "role"
+                ],
+                "hash": "5ac9cee6b0c351adb6cb7c70b8b52ef7e28fe5e2f5d74581f6f699806eb050ed"
+              },
+              {
+                "id": "s-member",
+                "version": "v1",
+                "scopes": [
+                  "member"
+                ],
+                "hash": "830a0da49ed9de4cfb3fcc980c7f9947d4cfd5c0a04f6c9b824b15fae2f06f81"
+              },
+              {
+                "id": "s-node",
+                "version": "v1",
+                "scopes": [
+                  "node"
+                ],
+                "hash": "938e792a294c2d4658d2c9761c580aaa0b072099316e03cecc1bbbf83712da2d"
+              },
+              {
+                "id": "s-mandatory",
+                "version": "v1",
+                "scopes": [
+                  "mandatory"
+                ],
+                "hash": "0b7058b189d4fff8f97e55851047d0245a538d0b337d992dcc8bd5303fbc8b8e"
+              }
+            ]
+          }
+        ],
+        "overridden": [
+          {
+            "slot": "research",
+            "by": "node",
+            "member": "a-alt",
+            "revision": "a-alt@1",
+            "model": "beta",
+            "roleRevision": "dev@1",
+            "profile": "4ae8f1f6f7090f44915f5c99c2394299f29d4f6f14e40d02d150a119924100f8",
+            "skills": [
+              {
+                "id": "s-role",
+                "version": "v1",
+                "scopes": [
+                  "role"
+                ],
+                "hash": "9b922a9ff3485a3b89263e34df241af61e06b61325ce2d7fc208cf7c65dc7895"
+              },
+              {
+                "id": "s-member",
+                "version": "v1",
+                "scopes": [
+                  "member"
+                ],
+                "hash": "830a0da49ed9de4cfb3fcc980c7f9947d4cfd5c0a04f6c9b824b15fae2f06f81"
+              },
+              {
+                "id": "s-node",
+                "version": "v1",
+                "scopes": [
+                  "node"
+                ],
+                "hash": "938e792a294c2d4658d2c9761c580aaa0b072099316e03cecc1bbbf83712da2d"
+              },
+              {
+                "id": "s-mandatory",
+                "version": "v1",
+                "scopes": [
+                  "mandatory"
+                ],
+                "hash": "0b7058b189d4fff8f97e55851047d0245a538d0b337d992dcc8bd5303fbc8b8e"
+              }
+            ]
+          },
+          {
+            "slot": "requirements",
+            "by": "role",
+            "member": "a-third",
+            "revision": "a-third@1",
+            "model": "alpha",
+            "roleRevision": "dev@1",
+            "profile": "02fa824f3c79724fbf97ea974e8f5e796dbac3cd963f253744200fe02d5b5545",
+            "skills": [
+              {
+                "id": "s-role",
+                "version": "v1",
+                "scopes": [
+                  "role"
+                ],
+                "hash": "9b922a9ff3485a3b89263e34df241af61e06b61325ce2d7fc208cf7c65dc7895"
+              },
+              {
+                "id": "s-member",
+                "version": "v1",
+                "scopes": [
+                  "member"
+                ],
+                "hash": "830a0da49ed9de4cfb3fcc980c7f9947d4cfd5c0a04f6c9b824b15fae2f06f81"
+              },
+              {
+                "id": "s-mandatory",
+                "version": "v1",
+                "scopes": [
+                  "mandatory"
+                ],
+                "hash": "0b7058b189d4fff8f97e55851047d0245a538d0b337d992dcc8bd5303fbc8b8e"
+              }
+            ]
+          },
+          {
+            "slot": "implementation",
+            "by": "role",
+            "member": "a-third",
+            "revision": "a-third@1",
+            "model": "alpha",
+            "roleRevision": "dev@1",
+            "profile": "02fa824f3c79724fbf97ea974e8f5e796dbac3cd963f253744200fe02d5b5545",
+            "skills": [
+              {
+                "id": "s-role",
+                "version": "v1",
+                "scopes": [
+                  "role"
+                ],
+                "hash": "9b922a9ff3485a3b89263e34df241af61e06b61325ce2d7fc208cf7c65dc7895"
+              },
+              {
+                "id": "s-member",
+                "version": "v1",
+                "scopes": [
+                  "member"
+                ],
+                "hash": "830a0da49ed9de4cfb3fcc980c7f9947d4cfd5c0a04f6c9b824b15fae2f06f81"
+              },
+              {
+                "id": "s-mandatory",
+                "version": "v1",
+                "scopes": [
+                  "mandatory"
+                ],
+                "hash": "0b7058b189d4fff8f97e55851047d0245a538d0b337d992dcc8bd5303fbc8b8e"
+              }
+            ]
+          },
+          {
+            "slot": "review:r1",
+            "by": "team-default",
+            "member": "a-review",
+            "revision": "a-review@1",
+            "model": "gamma",
+            "roleRevision": "reviewer@1",
+            "profile": "a341a82185b585f1a486503a31d547fafae1d63c8aafab378a806be52e81d50e",
+            "skills": [
+              {
+                "id": "s-review",
+                "version": "v1",
+                "scopes": [
+                  "role"
+                ],
+                "hash": "5ac9cee6b0c351adb6cb7c70b8b52ef7e28fe5e2f5d74581f6f699806eb050ed"
+              },
+              {
+                "id": "s-member",
+                "version": "v1",
+                "scopes": [
+                  "member"
+                ],
+                "hash": "830a0da49ed9de4cfb3fcc980c7f9947d4cfd5c0a04f6c9b824b15fae2f06f81"
+              },
+              {
+                "id": "s-node",
+                "version": "v1",
+                "scopes": [
+                  "node"
+                ],
+                "hash": "938e792a294c2d4658d2c9761c580aaa0b072099316e03cecc1bbbf83712da2d"
+              },
+              {
+                "id": "s-mandatory",
+                "version": "v1",
+                "scopes": [
+                  "mandatory"
+                ],
+                "hash": "0b7058b189d4fff8f97e55851047d0245a538d0b337d992dcc8bd5303fbc8b8e"
+              }
+            ]
+          },
+          {
+            "slot": "review:r2",
+            "by": "node",
+            "member": "a-alt",
+            "revision": "a-alt@1",
+            "model": "beta",
+            "roleRevision": "reviewer@1",
+            "profile": "4ae8f1f6f7090f44915f5c99c2394299f29d4f6f14e40d02d150a119924100f8",
+            "skills": [
+              {
+                "id": "s-review",
+                "version": "v1",
+                "scopes": [
+                  "role"
+                ],
+                "hash": "5ac9cee6b0c351adb6cb7c70b8b52ef7e28fe5e2f5d74581f6f699806eb050ed"
+              },
+              {
+                "id": "s-member",
+                "version": "v1",
+                "scopes": [
+                  "member"
+                ],
+                "hash": "830a0da49ed9de4cfb3fcc980c7f9947d4cfd5c0a04f6c9b824b15fae2f06f81"
+              },
+              {
+                "id": "s-node",
+                "version": "v1",
+                "scopes": [
+                  "node"
+                ],
+                "hash": "938e792a294c2d4658d2c9761c580aaa0b072099316e03cecc1bbbf83712da2d"
+              },
+              {
+                "id": "s-mandatory",
+                "version": "v1",
+                "scopes": [
+                  "mandatory"
+                ],
+                "hash": "0b7058b189d4fff8f97e55851047d0245a538d0b337d992dcc8bd5303fbc8b8e"
+              }
+            ]
+          }
+        ],
+        "teamB": [
+          {
+            "slot": "research",
+            "by": "team-default",
+            "member": "b-dev",
+            "revision": "b-dev@1",
+            "model": "alpha",
+            "roleRevision": "dev@1",
+            "profile": "02fa824f3c79724fbf97ea974e8f5e796dbac3cd963f253744200fe02d5b5545",
+            "skills": [
+              {
+                "id": "s-role",
+                "version": "v1",
+                "scopes": [
+                  "role"
+                ],
+                "hash": "9b922a9ff3485a3b89263e34df241af61e06b61325ce2d7fc208cf7c65dc7895"
+              },
+              {
+                "id": "s-member",
+                "version": "v1",
+                "scopes": [
+                  "member"
+                ],
+                "hash": "830a0da49ed9de4cfb3fcc980c7f9947d4cfd5c0a04f6c9b824b15fae2f06f81"
+              },
+              {
+                "id": "s-node",
+                "version": "v1",
+                "scopes": [
+                  "node"
+                ],
+                "hash": "938e792a294c2d4658d2c9761c580aaa0b072099316e03cecc1bbbf83712da2d"
+              },
+              {
+                "id": "s-mandatory",
+                "version": "v1",
+                "scopes": [
+                  "mandatory"
+                ],
+                "hash": "0b7058b189d4fff8f97e55851047d0245a538d0b337d992dcc8bd5303fbc8b8e"
+              }
+            ]
+          },
+          {
+            "slot": "requirements",
+            "by": "team-default",
+            "member": "b-dev",
+            "revision": "b-dev@1",
+            "model": "alpha",
+            "roleRevision": "dev@1",
+            "profile": "02fa824f3c79724fbf97ea974e8f5e796dbac3cd963f253744200fe02d5b5545",
+            "skills": [
+              {
+                "id": "s-role",
+                "version": "v1",
+                "scopes": [
+                  "role"
+                ],
+                "hash": "9b922a9ff3485a3b89263e34df241af61e06b61325ce2d7fc208cf7c65dc7895"
+              },
+              {
+                "id": "s-member",
+                "version": "v1",
+                "scopes": [
+                  "member"
+                ],
+                "hash": "830a0da49ed9de4cfb3fcc980c7f9947d4cfd5c0a04f6c9b824b15fae2f06f81"
+              },
+              {
+                "id": "s-mandatory",
+                "version": "v1",
+                "scopes": [
+                  "mandatory"
+                ],
+                "hash": "0b7058b189d4fff8f97e55851047d0245a538d0b337d992dcc8bd5303fbc8b8e"
+              }
+            ]
+          },
+          {
+            "slot": "implementation",
+            "by": "team-default",
+            "member": "b-dev",
+            "revision": "b-dev@1",
+            "model": "alpha",
+            "roleRevision": "dev@1",
+            "profile": "02fa824f3c79724fbf97ea974e8f5e796dbac3cd963f253744200fe02d5b5545",
+            "skills": [
+              {
+                "id": "s-role",
+                "version": "v1",
+                "scopes": [
+                  "role"
+                ],
+                "hash": "9b922a9ff3485a3b89263e34df241af61e06b61325ce2d7fc208cf7c65dc7895"
+              },
+              {
+                "id": "s-member",
+                "version": "v1",
+                "scopes": [
+                  "member"
+                ],
+                "hash": "830a0da49ed9de4cfb3fcc980c7f9947d4cfd5c0a04f6c9b824b15fae2f06f81"
+              },
+              {
+                "id": "s-mandatory",
+                "version": "v1",
+                "scopes": [
+                  "mandatory"
+                ],
+                "hash": "0b7058b189d4fff8f97e55851047d0245a538d0b337d992dcc8bd5303fbc8b8e"
+              }
+            ]
+          },
+          {
+            "slot": "review:r1",
+            "by": "team-default",
+            "member": "b-review",
+            "revision": "b-review@1",
+            "model": "gamma",
+            "roleRevision": "reviewer@1",
+            "profile": "a341a82185b585f1a486503a31d547fafae1d63c8aafab378a806be52e81d50e",
+            "skills": [
+              {
+                "id": "s-review",
+                "version": "v1",
+                "scopes": [
+                  "role"
+                ],
+                "hash": "5ac9cee6b0c351adb6cb7c70b8b52ef7e28fe5e2f5d74581f6f699806eb050ed"
+              },
+              {
+                "id": "s-node",
+                "version": "v1",
+                "scopes": [
+                  "node"
+                ],
+                "hash": "938e792a294c2d4658d2c9761c580aaa0b072099316e03cecc1bbbf83712da2d"
+              },
+              {
+                "id": "s-mandatory",
+                "version": "v1",
+                "scopes": [
+                  "mandatory"
+                ],
+                "hash": "0b7058b189d4fff8f97e55851047d0245a538d0b337d992dcc8bd5303fbc8b8e"
+              }
+            ]
+          },
+          {
+            "slot": "review:r2",
+            "by": "node",
+            "member": "b-alt",
+            "revision": "b-alt@1",
+            "model": "delta",
+            "roleRevision": "reviewer@1",
+            "profile": "bb92e88833ca5509f6bf599a6e0a2bdd49e942f06cc8cbc18057f23e21373d9a",
+            "skills": [
+              {
+                "id": "s-review",
+                "version": "v1",
+                "scopes": [
+                  "role"
+                ],
+                "hash": "5ac9cee6b0c351adb6cb7c70b8b52ef7e28fe5e2f5d74581f6f699806eb050ed"
+              },
+              {
+                "id": "s-member",
+                "version": "v1",
+                "scopes": [
+                  "member"
+                ],
+                "hash": "830a0da49ed9de4cfb3fcc980c7f9947d4cfd5c0a04f6c9b824b15fae2f06f81"
+              },
+              {
+                "id": "s-node",
+                "version": "v1",
+                "scopes": [
+                  "node"
+                ],
+                "hash": "938e792a294c2d4658d2c9761c580aaa0b072099316e03cecc1bbbf83712da2d"
+              },
+              {
+                "id": "s-mandatory",
+                "version": "v1",
+                "scopes": [
+                  "mandatory"
+                ],
+                "hash": "0b7058b189d4fff8f97e55851047d0245a538d0b337d992dcc8bd5303fbc8b8e"
+              }
+            ]
+          }
+        ],
+        "defaultDuplicationRejected": {
+          "message": "review-member-not-distinct",
+          "code": null
+        },
+        "sameGraph": true,
+        "configDiff": true
+      }
+    },
+    {
+      "id": "C08",
+      "status": "passed",
+      "desc": "invalid or stale members/profile/model/strict review are blocked without automatic fallback",
+      "evidence": {
+        "blocked": {
+          "unknown": {
+            "message": "not-a-candidate:research",
+            "code": null
+          },
+          "crossTeam": {
+            "message": "not-a-candidate:research",
+            "code": null
+          },
+          "unusedChoice": {
+            "message": "unknown-explicit-choice",
+            "code": null
+          },
+          "member-disabled": {
+            "message": "member-disabled:research",
+            "code": null
+          },
+          "logged-out": {
+            "message": "profile-invalid",
+            "code": null
+          },
+          "command-pending": {
+            "message": "profile-invalid",
+            "code": null
+          },
+          "tool-missing": {
+            "message": "profile-invalid",
+            "code": null
+          },
+          "model-gone": {
+            "message": "model-unavailable",
+            "code": null
+          },
+          "proof-missing": {
+            "message": "model-proof-missing",
+            "code": null
+          },
+          "strict-read-unproved": {
+            "message": "strict-read-unproved:review:r1",
+            "code": null
+          },
+          "role-disabled": {
+            "message": "role-disabled",
+            "code": null
+          },
+          "missing-default": {
+            "message": "no-role-default:dev",
+            "code": null
+          },
+          "strictUnknown": {
+            "message": "strict-model-identity-unproved",
+            "code": null
+          }
+        },
+        "defaultUnchanged": true,
+        "fixtureOnly": true
+      }
+    },
+    {
+      "id": "C09",
+      "status": "passed",
+      "desc": "combine four Skill scopes by stable ID; block conflict/missing/changed/mandatory/incompatible",
+      "evidence": {
+        "merged": [
+          {
+            "id": "s-role",
+            "scopes": [
+              "role",
+              "member"
+            ],
+            "version": "v1",
+            "hash": "9b922a9ff3485a3b89263e34df241af61e06b61325ce2d7fc208cf7c65dc7895"
+          },
+          {
+            "id": "s-member",
+            "scopes": [
+              "member"
+            ],
+            "version": "v1",
+            "hash": "830a0da49ed9de4cfb3fcc980c7f9947d4cfd5c0a04f6c9b824b15fae2f06f81"
+          },
+          {
+            "id": "s-node",
+            "scopes": [
+              "node"
+            ],
+            "version": "v1",
+            "hash": "938e792a294c2d4658d2c9761c580aaa0b072099316e03cecc1bbbf83712da2d"
+          },
+          {
+            "id": "s-mandatory",
+            "scopes": [
+              "mandatory"
+            ],
+            "version": "v1",
+            "hash": "0b7058b189d4fff8f97e55851047d0245a538d0b337d992dcc8bd5303fbc8b8e"
+          }
+        ],
+        "blocked": {
+          "mandatory-disabled": {
+            "message": "mandatory-project-disabled",
+            "code": null
+          },
+          "skill-disabled": {
+            "message": "skill-missing-disabled-invalid:s-role",
+            "code": null
+          },
+          "missing": {
+            "message": "skill-missing-disabled-invalid:s-node",
+            "code": null
+          },
+          "invalid": {
+            "message": "skill-missing-disabled-invalid:s-member",
+            "code": null
+          },
+          "version-mismatch": {
+            "message": "skill-version-mismatch:s-role",
+            "code": null
+          },
+          "collision": {
+            "message": "same-name-skill-conflict:project standard",
+            "code": null
+          },
+          "wrong-runner": {
+            "message": "skill-incompatible:s-incompatible",
+            "code": null
+          },
+          "hashMismatch": {
+            "message": "skill-hash-mismatch:s-node",
+            "code": null
+          }
+        }
+      }
+    },
+    {
+      "id": "C10",
+      "status": "passed",
+      "desc": "start freezes current configuration atomically; stale signatures and mid-write fail leave no records",
+      "evidence": {
+        "injected": {
+          "message": "injected-before-receipt",
+          "code": null
+        },
+        "stale": {
+          "message": "preflight-stale",
+          "code": null
+        },
+        "conflict": {
+          "message": "operation-key-conflict",
+          "code": null
+        },
+        "atomicRows": {
+          "runs": 1,
+          "bindings": 5,
+          "receipts": 1
+        },
+        "receipt": {
+          "runId": "run-first",
+          "receipt": "first",
+          "snapshotHash": "1e4bca2ddb49ae34dece28cde62f1d24e877281893bed167790c35b714620bd2"
+        },
+        "runSnapshotHash": "1e4bca2ddb49ae34dece28cde62f1d24e877281893bed167790c35b714620bd2",
+        "bindingHashes": [
+          "24e344a6eed088f5009d357cce4f13522fffeb3fd8d49547d5eabf4147e41f7c",
+          "c76f68a47d4edfaf2326b0256d32770c96cf06e33c4a341a3c74497b2e9be43d",
+          "688ddca379be874ea7e3d7a90f0b396c3cca9e25e057b13b08d263c1d709c5c3",
+          "da1776ceef4d45cec999783c2b20ee3fcad4d4b7509b9ca003ebb290c0ed32fa",
+          "233f1d3cb2eb98d37e5ecd894896c22e833875a2107522dd3fb072f26e594e4c"
+        ]
+      }
+    },
+    {
+      "id": "C14",
+      "status": "passed",
+      "desc": "actual local Skill version and nonsecret profile-config change after preflight reject start without new acceptance",
+      "evidence": {
+        "skillChange": {
+          "message": "preflight-stale",
+          "code": null
+        },
+        "changedArgs": {
+          "message": "preflight-stale",
+          "code": null
+        },
+        "rowsUnchanged": {
+          "runs": 1,
+          "bindings": 5,
+          "receipts": 1
+        },
+        "recomputedSignatureRestored": true
+      }
+    },
+    {
+      "id": "C15",
+      "status": "passed",
+      "desc": "session policy allows same model label with distinct selected members but exact strict policy never downgraded",
+      "evidence": {
+        "candidateSessionPlanAllowed": true,
+        "reviewers": [
+          {
+            "slot": "review:r1",
+            "member": "a-dev",
+            "model": "alpha"
+          },
+          {
+            "slot": "review:r2",
+            "member": "a-third",
+            "model": "alpha"
+          }
+        ],
+        "strictDefinitionWithDowngradeRequestRejected": {
+          "message": "strict-model-identity-unproved",
+          "code": null
+        },
+        "actualRuntimeIndependentSessionsProven": false
+      }
+    },
+    {
+      "id": "C11",
+      "status": "passed",
+      "desc": "save/modify team, role, member, profile and Skill versions while prior Run frozen; new Run uses exact new revisions",
+      "evidence": {
+        "old": [
+          {
+            "slot": "research",
+            "by": "team-default",
+            "member": "a-dev",
+            "revision": "a-dev@1",
+            "model": "alpha",
+            "roleRevision": "dev@1",
+            "profile": "59302791a5e5c61b7f2c83462c4abc9162a154f8c893771d605e93cbecdec2d5",
+            "skills": [
+              {
+                "id": "s-role",
+                "version": "v1",
+                "scopes": [
+                  "role",
+                  "member"
+                ],
+                "hash": "9b922a9ff3485a3b89263e34df241af61e06b61325ce2d7fc208cf7c65dc7895"
+              },
+              {
+                "id": "s-member",
+                "version": "v1",
+                "scopes": [
+                  "member"
+                ],
+                "hash": "830a0da49ed9de4cfb3fcc980c7f9947d4cfd5c0a04f6c9b824b15fae2f06f81"
+              },
+              {
+                "id": "s-node",
+                "version": "v1",
+                "scopes": [
+                  "node"
+                ],
+                "hash": "938e792a294c2d4658d2c9761c580aaa0b072099316e03cecc1bbbf83712da2d"
+              },
+              {
+                "id": "s-mandatory",
+                "version": "v1",
+                "scopes": [
+                  "mandatory"
+                ],
+                "hash": "0b7058b189d4fff8f97e55851047d0245a538d0b337d992dcc8bd5303fbc8b8e"
+              }
+            ]
+          },
+          {
+            "slot": "requirements",
+            "by": "team-default",
+            "member": "a-dev",
+            "revision": "a-dev@1",
+            "model": "alpha",
+            "roleRevision": "dev@1",
+            "profile": "59302791a5e5c61b7f2c83462c4abc9162a154f8c893771d605e93cbecdec2d5",
+            "skills": [
+              {
+                "id": "s-role",
+                "version": "v1",
+                "scopes": [
+                  "role",
+                  "member"
+                ],
+                "hash": "9b922a9ff3485a3b89263e34df241af61e06b61325ce2d7fc208cf7c65dc7895"
+              },
+              {
+                "id": "s-member",
+                "version": "v1",
+                "scopes": [
+                  "member"
+                ],
+                "hash": "830a0da49ed9de4cfb3fcc980c7f9947d4cfd5c0a04f6c9b824b15fae2f06f81"
+              },
+              {
+                "id": "s-mandatory",
+                "version": "v1",
+                "scopes": [
+                  "mandatory"
+                ],
+                "hash": "0b7058b189d4fff8f97e55851047d0245a538d0b337d992dcc8bd5303fbc8b8e"
+              }
+            ]
+          },
+          {
+            "slot": "implementation",
+            "by": "team-default",
+            "member": "a-dev",
+            "revision": "a-dev@1",
+            "model": "alpha",
+            "roleRevision": "dev@1",
+            "profile": "59302791a5e5c61b7f2c83462c4abc9162a154f8c893771d605e93cbecdec2d5",
+            "skills": [
+              {
+                "id": "s-role",
+                "version": "v1",
+                "scopes": [
+                  "role",
+                  "member"
+                ],
+                "hash": "9b922a9ff3485a3b89263e34df241af61e06b61325ce2d7fc208cf7c65dc7895"
+              },
+              {
+                "id": "s-member",
+                "version": "v1",
+                "scopes": [
+                  "member"
+                ],
+                "hash": "830a0da49ed9de4cfb3fcc980c7f9947d4cfd5c0a04f6c9b824b15fae2f06f81"
+              },
+              {
+                "id": "s-mandatory",
+                "version": "v1",
+                "scopes": [
+                  "mandatory"
+                ],
+                "hash": "0b7058b189d4fff8f97e55851047d0245a538d0b337d992dcc8bd5303fbc8b8e"
+              }
+            ]
+          },
+          {
+            "slot": "review:r1",
+            "by": "team-default",
+            "member": "a-review",
+            "revision": "a-review@1",
+            "model": "gamma",
+            "roleRevision": "reviewer@1",
+            "profile": "a341a82185b585f1a486503a31d547fafae1d63c8aafab378a806be52e81d50e",
+            "skills": [
+              {
+                "id": "s-review",
+                "version": "v1",
+                "scopes": [
+                  "role"
+                ],
+                "hash": "5ac9cee6b0c351adb6cb7c70b8b52ef7e28fe5e2f5d74581f6f699806eb050ed"
+              },
+              {
+                "id": "s-member",
+                "version": "v1",
+                "scopes": [
+                  "member"
+                ],
+                "hash": "830a0da49ed9de4cfb3fcc980c7f9947d4cfd5c0a04f6c9b824b15fae2f06f81"
+              },
+              {
+                "id": "s-node",
+                "version": "v1",
+                "scopes": [
+                  "node"
+                ],
+                "hash": "938e792a294c2d4658d2c9761c580aaa0b072099316e03cecc1bbbf83712da2d"
+              },
+              {
+                "id": "s-mandatory",
+                "version": "v1",
+                "scopes": [
+                  "mandatory"
+                ],
+                "hash": "0b7058b189d4fff8f97e55851047d0245a538d0b337d992dcc8bd5303fbc8b8e"
+              }
+            ]
+          },
+          {
+            "slot": "review:r2",
+            "by": "node",
+            "member": "a-alt",
+            "revision": "a-alt@1",
+            "model": "beta",
+            "roleRevision": "reviewer@1",
+            "profile": "4ae8f1f6f7090f44915f5c99c2394299f29d4f6f14e40d02d150a119924100f8",
+            "skills": [
+              {
+                "id": "s-review",
+                "version": "v1",
+                "scopes": [
+                  "role"
+                ],
+                "hash": "5ac9cee6b0c351adb6cb7c70b8b52ef7e28fe5e2f5d74581f6f699806eb050ed"
+              },
+              {
+                "id": "s-member",
+                "version": "v1",
+                "scopes": [
+                  "member"
+                ],
+                "hash": "830a0da49ed9de4cfb3fcc980c7f9947d4cfd5c0a04f6c9b824b15fae2f06f81"
+              },
+              {
+                "id": "s-node",
+                "version": "v1",
+                "scopes": [
+                  "node"
+                ],
+                "hash": "938e792a294c2d4658d2c9761c580aaa0b072099316e03cecc1bbbf83712da2d"
+              },
+              {
+                "id": "s-mandatory",
+                "version": "v1",
+                "scopes": [
+                  "mandatory"
+                ],
+                "hash": "0b7058b189d4fff8f97e55851047d0245a538d0b337d992dcc8bd5303fbc8b8e"
+              }
+            ]
+          }
+        ],
+        "new": [
+          {
+            "slot": "research",
+            "by": "team-default",
+            "member": "a-dev",
+            "revision": "a-dev@2",
+            "model": "alpha",
+            "roleRevision": "dev@2",
+            "profile": "06bc81bd5f552132f1086c76ecc42d6a77f94617528e38d754646186c039da70",
+            "skills": [
+              {
+                "id": "s-role",
+                "version": "v2",
+                "scopes": [
+                  "role"
+                ],
+                "hash": "ef0f27ad51ad0db95cda8dc08f3a252241ef196370ee8661f1083ee4b8aaef6b"
+              },
+              {
+                "id": "s-member",
+                "version": "v1",
+                "scopes": [
+                  "member"
+                ],
+                "hash": "830a0da49ed9de4cfb3fcc980c7f9947d4cfd5c0a04f6c9b824b15fae2f06f81"
+              },
+              {
+                "id": "s-node",
+                "version": "v1",
+                "scopes": [
+                  "node"
+                ],
+                "hash": "938e792a294c2d4658d2c9761c580aaa0b072099316e03cecc1bbbf83712da2d"
+              },
+              {
+                "id": "s-mandatory",
+                "version": "v1",
+                "scopes": [
+                  "mandatory"
+                ],
+                "hash": "0b7058b189d4fff8f97e55851047d0245a538d0b337d992dcc8bd5303fbc8b8e"
+              }
+            ]
+          },
+          {
+            "slot": "requirements",
+            "by": "team-default",
+            "member": "a-dev",
+            "revision": "a-dev@2",
+            "model": "alpha",
+            "roleRevision": "dev@2",
+            "profile": "06bc81bd5f552132f1086c76ecc42d6a77f94617528e38d754646186c039da70",
+            "skills": [
+              {
+                "id": "s-role",
+                "version": "v2",
+                "scopes": [
+                  "role"
+                ],
+                "hash": "ef0f27ad51ad0db95cda8dc08f3a252241ef196370ee8661f1083ee4b8aaef6b"
+              },
+              {
+                "id": "s-member",
+                "version": "v1",
+                "scopes": [
+                  "member"
+                ],
+                "hash": "830a0da49ed9de4cfb3fcc980c7f9947d4cfd5c0a04f6c9b824b15fae2f06f81"
+              },
+              {
+                "id": "s-mandatory",
+                "version": "v1",
+                "scopes": [
+                  "mandatory"
+                ],
+                "hash": "0b7058b189d4fff8f97e55851047d0245a538d0b337d992dcc8bd5303fbc8b8e"
+              }
+            ]
+          },
+          {
+            "slot": "implementation",
+            "by": "team-default",
+            "member": "a-dev",
+            "revision": "a-dev@2",
+            "model": "alpha",
+            "roleRevision": "dev@2",
+            "profile": "06bc81bd5f552132f1086c76ecc42d6a77f94617528e38d754646186c039da70",
+            "skills": [
+              {
+                "id": "s-role",
+                "version": "v2",
+                "scopes": [
+                  "role"
+                ],
+                "hash": "ef0f27ad51ad0db95cda8dc08f3a252241ef196370ee8661f1083ee4b8aaef6b"
+              },
+              {
+                "id": "s-member",
+                "version": "v1",
+                "scopes": [
+                  "member"
+                ],
+                "hash": "830a0da49ed9de4cfb3fcc980c7f9947d4cfd5c0a04f6c9b824b15fae2f06f81"
+              },
+              {
+                "id": "s-mandatory",
+                "version": "v1",
+                "scopes": [
+                  "mandatory"
+                ],
+                "hash": "0b7058b189d4fff8f97e55851047d0245a538d0b337d992dcc8bd5303fbc8b8e"
+              }
+            ]
+          },
+          {
+            "slot": "review:r1",
+            "by": "team-default",
+            "member": "a-review",
+            "revision": "a-review@1",
+            "model": "gamma",
+            "roleRevision": "reviewer@1",
+            "profile": "a341a82185b585f1a486503a31d547fafae1d63c8aafab378a806be52e81d50e",
+            "skills": [
+              {
+                "id": "s-review",
+                "version": "v1",
+                "scopes": [
+                  "role"
+                ],
+                "hash": "5ac9cee6b0c351adb6cb7c70b8b52ef7e28fe5e2f5d74581f6f699806eb050ed"
+              },
+              {
+                "id": "s-member",
+                "version": "v1",
+                "scopes": [
+                  "member"
+                ],
+                "hash": "830a0da49ed9de4cfb3fcc980c7f9947d4cfd5c0a04f6c9b824b15fae2f06f81"
+              },
+              {
+                "id": "s-node",
+                "version": "v1",
+                "scopes": [
+                  "node"
+                ],
+                "hash": "938e792a294c2d4658d2c9761c580aaa0b072099316e03cecc1bbbf83712da2d"
+              },
+              {
+                "id": "s-mandatory",
+                "version": "v1",
+                "scopes": [
+                  "mandatory"
+                ],
+                "hash": "0b7058b189d4fff8f97e55851047d0245a538d0b337d992dcc8bd5303fbc8b8e"
+              }
+            ]
+          },
+          {
+            "slot": "review:r2",
+            "by": "node",
+            "member": "a-alt",
+            "revision": "a-alt@1",
+            "model": "beta",
+            "roleRevision": "reviewer@1",
+            "profile": "4ae8f1f6f7090f44915f5c99c2394299f29d4f6f14e40d02d150a119924100f8",
+            "skills": [
+              {
+                "id": "s-review",
+                "version": "v1",
+                "scopes": [
+                  "role"
+                ],
+                "hash": "5ac9cee6b0c351adb6cb7c70b8b52ef7e28fe5e2f5d74581f6f699806eb050ed"
+              },
+              {
+                "id": "s-member",
+                "version": "v1",
+                "scopes": [
+                  "member"
+                ],
+                "hash": "830a0da49ed9de4cfb3fcc980c7f9947d4cfd5c0a04f6c9b824b15fae2f06f81"
+              },
+              {
+                "id": "s-node",
+                "version": "v1",
+                "scopes": [
+                  "node"
+                ],
+                "hash": "938e792a294c2d4658d2c9761c580aaa0b072099316e03cecc1bbbf83712da2d"
+              },
+              {
+                "id": "s-mandatory",
+                "version": "v1",
+                "scopes": [
+                  "mandatory"
+                ],
+                "hash": "0b7058b189d4fff8f97e55851047d0245a538d0b337d992dcc8bd5303fbc8b8e"
+              }
+            ]
+          }
+        ],
+        "first": {
+          "runId": "run-first",
+          "receipt": "first",
+          "snapshotHash": "1e4bca2ddb49ae34dece28cde62f1d24e877281893bed167790c35b714620bd2"
+        },
+        "second": {
+          "runId": "run-second",
+          "receipt": "second",
+          "snapshotHash": "90851a6f8fa989368d00f955900d54498ce5312818ca7c74522f73533d01f859"
+        },
+        "oldSameBytes": true,
+        "oldSkillContentHash": "9b922a9ff3485a3b89263e34df241af61e06b61325ce2d7fc208cf7c65dc7895",
+        "newSkillContentHash": "ef0f27ad51ad0db95cda8dc08f3a252241ef196370ee8661f1083ee4b8aaef6b",
+        "officialUnchanged": true
+      }
+    },
+    {
+      "id": "C12",
+      "status": "passed",
+      "desc": "referenced history and immutable run/revisions resist update/delete; disable stops new start",
+      "evidence": {
+        "blocked": {
+          "revision-edit": {
+            "message": "immutable workflow revision",
+            "code": "SQLITE_CONSTRAINT_TRIGGER"
+          },
+          "old-revision-delete": {
+            "message": "FOREIGN KEY constraint failed",
+            "code": "SQLITE_CONSTRAINT_TRIGGER"
+          },
+          "member-revision-delete": {
+            "message": "FOREIGN KEY constraint failed",
+            "code": "SQLITE_CONSTRAINT_TRIGGER"
+          },
+          "role-revision-delete": {
+            "message": "FOREIGN KEY constraint failed",
+            "code": "SQLITE_CONSTRAINT_TRIGGER"
+          },
+          "team-delete": {
+            "message": "FOREIGN KEY constraint failed",
+            "code": "SQLITE_CONSTRAINT_TRIGGER"
+          },
+          "profile-delete": {
+            "message": "FOREIGN KEY constraint failed",
+            "code": "SQLITE_CONSTRAINT_TRIGGER"
+          },
+          "skill-delete": {
+            "message": "FOREIGN KEY constraint failed",
+            "code": "SQLITE_CONSTRAINT_TRIGGER"
+          },
+          "skill-ref-unlink": {
+            "message": "immutable saved skill ref",
+            "code": "SQLITE_CONSTRAINT_TRIGGER"
+          },
+          "snapshot-edit": {
+            "message": "immutable run snapshot",
+            "code": "SQLITE_CONSTRAINT_TRIGGER"
+          },
+          "binding-edit": {
+            "message": "immutable run binding",
+            "code": "SQLITE_CONSTRAINT_TRIGGER"
+          },
+          "receipt-edit": {
+            "message": "immutable receipt",
+            "code": "SQLITE_CONSTRAINT_TRIGGER"
+          },
+          "binding-delete": {
+            "message": "immutable historical binding",
+            "code": "SQLITE_CONSTRAINT_TRIGGER"
+          },
+          "receipt-delete": {
+            "message": "immutable historical receipt",
+            "code": "SQLITE_CONSTRAINT_TRIGGER"
+          },
+          "run-delete": {
+            "message": "immutable historical run",
+            "code": "SQLITE_CONSTRAINT_TRIGGER"
+          },
+          "disabledDefinition": {
+            "message": "definition-missing-disabled",
+            "code": null
+          },
+          "disabledTeam": {
+            "message": "team-missing-disabled",
+            "code": null
+          }
+        },
+        "counts": {
+          "runs": 2,
+          "bindings": 10,
+          "receipts": 2
+        },
+        "oldSnapshotUnchanged": true
+      }
+    },
+    {
+      "id": "C13",
+      "status": "passed",
+      "desc": "two actual SQLite connections enforce team revision CAS and reopen preserves exact historical Run/receipt",
+      "evidence": {
+        "stalePeer": {
+          "message": "stale-team-revision",
+          "code": null
+        },
+        "oldRunnerRejected": {
+          "message": "数据库已执行 44 个迁移，当前版本只包含 43 个，请使用更新版本的 WillYou",
+          "code": null
+        },
+        "persistedDbHash": "dea198f9eab7226c3044fa0a88bd4929c6999da9d533793737bd8d6a92d03ea5",
+        "reopenedDbHash": "dea198f9eab7226c3044fa0a88bd4929c6999da9d533793737bd8d6a92d03ea5",
+        "counts": {
+          "runs": 2,
+          "bindings": 10,
+          "receipts": 2
+        },
+        "replayedReceipt": {
+          "runId": "run-first",
+          "receipt": "first",
+          "snapshotHash": "1e4bca2ddb49ae34dece28cde62f1d24e877281893bed167790c35b714620bd2"
+        },
+        "integrity": "ok",
+        "foreignKeyViolations": 0
+      }
+    }
+  ],
+  "limits": [
+    "Data model DDL and host domain operations are experimental only; no SmartDD production source edits or migration tags reserved.",
+    "Uses real existing production base SQL and migrator, and actual profile/provider/tool and skill registry/project tables populated with synthetic metadata only. No actual authentication or execution attestation; access/model proof fixture rows deliberately synthetic, strict physical identity unproved.",
+    "Real local SQLite writes/read/reopen, compare-and-swap, atomic receipts and negative cases; no live Agent run, production UI or cross-machine template migration.",
+    "Template structural whitelist excludes Profile/account/credential/path fields. Arbitrary human free text cannot be automatically guaranteed secret-free; final product boundary still needs validation.",
+    "Candidate preflight reads actual fixture Skill files from allowlisted private runtime and freezes bytes. It does not prove atomic file-version publication against concurrent external writers, actual node Skill load or exclusion. Final production must use immutable materialized content and revalidate at dispatch.",
+    "Current schema uses conservative RESTRICT references to protect history. Product deletion vs archive semantics must be confirmed before real migration. Actual host-exclusive maintenance gate validated separately; not integrated here.",
+    "Historical run snapshot contains only nonsecret selected identifiers and synthetic Skill bytes; does not resolve subsequent actual model/session receipts."
+  ],
+  "frozenProduction": [
+    {
+      "name": "./drizzle/0000_init.sql",
+      "sha": "be40f3d6257fdef5a7217b17944be56a5bdcd9f85ba54a6b05027ac901869abc"
+    },
+    {
+      "name": "./drizzle/0001_projects.sql",
+      "sha": "4bab5cf57bdceb9c06fc57e0038813e0d9ed46a2abb49047c2e3d9719158663a"
+    },
+    {
+      "name": "./drizzle/0002_tasks.sql",
+      "sha": "904773c9e8b4da27b9353ab94fecabffedfe735c32f677183fd8d04d78f559ab"
+    },
+    {
+      "name": "./drizzle/0003_ai_profile_check.sql",
+      "sha": "6bfc36642b0c06118be8832b4934495f52ce55d033d23f86d1e0c054a0c9ca07"
+    },
+    {
+      "name": "./drizzle/0004_capabilities.sql",
+      "sha": "f2bc3557385f76b4e477f37d7b851139be27da379101fb79393073a87e774cea"
+    },
+    {
+      "name": "./drizzle/0005_project_transfer.sql",
+      "sha": "fdaed3e47b42942aacdb9819c21f781d69516a721d66d802f3aca210a34090e8"
+    },
+    {
+      "name": "./drizzle/0006_application_packages.sql",
+      "sha": "1caf98558cb1df6019377944cdce8331ffb8835cd817091bf3be468e3cc3cd85"
+    },
+    {
+      "name": "./drizzle/0007_application_connections.sql",
+      "sha": "9380e0ef13b50a2746ab230d5356ceff496a5c73ed7635f6e5cffad9565fa981"
+    },
+    {
+      "name": "./drizzle/0008_mail_drafts.sql",
+      "sha": "9a5fdd76319ed7142bb28297ca1da2b7bbaad9f4c8254b5db4592f070e768afd"
+    },
+    {
+      "name": "./drizzle/0009_mail_execution.sql",
+      "sha": "6a384b27bc72c2929a66033f32aaa8d3e4e1526192606fe98cf91f00566bc92f"
+    },
+    {
+      "name": "./drizzle/0010_capability_session_identity.sql",
+      "sha": "fdff765aab04d6690b5ab16ad0c7fc6d66719f29824bc23f1c4642184405de64"
+    },
+    {
+      "name": "./drizzle/0011_capability_run_lifecycle.sql",
+      "sha": "8870b5206914cf411863e7fe60c48eaf5250233be97a9367bc0532c9564ab461"
+    },
+    {
+      "name": "./drizzle/0012_application_invocations.sql",
+      "sha": "af86db1bccbb4ae4bf177f381def368089a481c725050a85748de2040d86a707"
+    },
+    {
+      "name": "./drizzle/0013_agent_adapters.sql",
+      "sha": "41c0ad4c019e54ac464f608dd5520569ab11b52aab18d3bf029446a5a101e1ba"
+    },
+    {
+      "name": "./drizzle/0014_discovery_catalog.sql",
+      "sha": "7045ad7d93f78906170d249cce7e1a4f828af07dad9d66e31ae96cdfa21ebd4b"
+    },
+    {
+      "name": "./drizzle/0015_builtin_package_sources.sql",
+      "sha": "9ab0392e2b85a38631dfbb0c1bd394553f9e500b19c31d05abafab8bc4fc973f"
+    },
+    {
+      "name": "./drizzle/0016_application_data_operations.sql",
+      "sha": "53f4acac1b3fd243baac7f78b10ca361dd9264fb6a242a8547f08fb5bcc01f47"
+    },
+    {
+      "name": "./drizzle/0017_zentao_business_reads.sql",
+      "sha": "90b45345febe2d1a18c9c35678b7c898e739f5a8220973e0976bdeae15f6f747"
+    },
+    {
+      "name": "./drizzle/0018_mail_index_provenance.sql",
+      "sha": "1803f48431be0895b648697d5b052bfc5560fe3a6dd7cd633c461da718ab93c6"
+    },
+    {
+      "name": "./drizzle/0019_mail_user_action_sources.sql",
+      "sha": "d7426823d98863dd1f1ced3dc2c4b553838ea5f722241a4c731068a3f33e78fe"
+    },
+    {
+      "name": "./drizzle/0020_application_activity_subjects.sql",
+      "sha": "9b48a5f6a3718088932ee066b296d5d03267ea240a0d72568fc7d07692b54193"
+    },
+    {
+      "name": "./drizzle/0021_capability_run_evidence.sql",
+      "sha": "9246563053b650cf21d92136d35fb6d434c49baa0d259049d86eb5c770091a9e"
+    },
+    {
+      "name": "./drizzle/0022_legacy_task_migration_preparations.sql",
+      "sha": "d22eb6341c34e42fca2c41a11c616732e8c42a47ba90464e45df791551a03613"
+    },
+    {
+      "name": "./drizzle/0023_capability_run_restrictions.sql",
+      "sha": "f2d5672bd1ef4518c1168a31da2043f350db27857649f9e6f897da66d3effd38"
+    },
+    {
+      "name": "./drizzle/0024_native_history_observation.sql",
+      "sha": "49df754443ae88bfafdaed9c6f9db97e8691c0d08a2e310b4eda8e401b98beeb"
+    },
+    {
+      "name": "./drizzle/0025_legacy_h_bindings.sql",
+      "sha": "f5a49f39cdb3649ee4031cf31475180267f6435d229a9b0cb85e55b8f2eac257"
+    },
+    {
+      "name": "./drizzle/0026_registered_application_hosts.sql",
+      "sha": "3bdf781a665fde585a452b2c94e3ef8437449cd673304742d7ce31cb3d3a8918"
+    },
+    {
+      "name": "./drizzle/0027_capability_skill_observations.sql",
+      "sha": "0d594d25a2bcb542b160a342538774b1d9e5be12f305e6859150d6d1a2a767d5"
+    },
+    {
+      "name": "./drizzle/0028_capability_broker_denials.sql",
+      "sha": "6bf80e62b46289877ea457758ea6bbb825968ef903b6f58c3907dd52e44af8b7"
+    },
+    {
+      "name": "./drizzle/0029_mail_sender_identity.sql",
+      "sha": "376aec9d05539593311b6c4dfd816a11b4694d9f9c92618b3eb2a7e9ba761dec"
+    },
+    {
+      "name": "./drizzle/0030_browser_operations.sql",
+      "sha": "4a24c1123d81dea27e1c3cd185c5ada6a7bc593f5f7626a8dd366ceab7599a70"
+    },
+    {
+      "name": "./drizzle/0031_external_plugins.sql",
+      "sha": "094fde2bacd04ee2e1b56954df90eb3bafc6df498c108bbc7b38766b630f9f1f"
+    },
+    {
+      "name": "./drizzle/0032_ai_agent_entities.sql",
+      "sha": "77795e4c352239f0c3bd491496eb32c600eb24a9f938ea0383cf5e3a71feae79"
+    },
+    {
+      "name": "./drizzle/0033_ai_provider_key_hint.sql",
+      "sha": "b3f815424e50becd63586e7756f768d30973751b804b5fef4b12d5d0f1cf0ebe"
+    },
+    {
+      "name": "./drizzle/0034_capability_registry.sql",
+      "sha": "284995e6c7a95829420ba8f6bd218a3d8d2bbcc044f9f6605ca735b3a06b29f3"
+    },
+    {
+      "name": "./drizzle/0035_builtin_plugin_preferences.sql",
+      "sha": "625023680b5ce028b5cc717254529b33f55fb30576bc1f553cd7b8bff967e873"
+    },
+    {
+      "name": "./drizzle/0036_connection_history_retention.sql",
+      "sha": "faf4e85ca2fbd514f791ae96005a9c8a0b3cac4d8209d02bde6eddb334347d54"
+    },
+    {
+      "name": "./drizzle/0037_agent_workspace.sql",
+      "sha": "56a5178ac37f0071645a7ae6ca6e0182c652adffafe6fcea8403fd3e560e5077"
+    },
+    {
+      "name": "./drizzle/0038_agent_resource_cleanup.sql",
+      "sha": "196506bb414499b0f77f370b4977bc2d3aad22cd02fc394255163fad59776998"
+    },
+    {
+      "name": "./drizzle/0039_agent_task_pin.sql",
+      "sha": "c6d83eccead1a1beb79f8d7eb1d7b7892a6a4498293cb7e597d9f8ec01743206"
+    },
+    {
+      "name": "./drizzle/0040_agent_reply_like.sql",
+      "sha": "3ca918fb9f6c92ebf7d59365a5c72674e18b4ba1c3854b02cd314296756c70fe"
+    },
+    {
+      "name": "./drizzle/0041_rare_skrulls.sql",
+      "sha": "446c19cac74ff3c63758cb3d87e8382dbd0cf963df2624f23da5a44ff6aa6753"
+    },
+    {
+      "name": "./drizzle/0042_silent_lord_tyger.sql",
+      "sha": "86e9df28036c9118e26e93eca694291d3e85af0e9544d9595741899ff43f500e"
+    },
+    {
+      "name": "./drizzle/meta/_journal.json",
+      "sha": "90c32cbc02e58335cc81569f36f6e56f1a6f559145fc7d19cb50febc884ed6ad"
+    },
+    {
+      "name": "./src/main/db/migrations.ts",
+      "sha": "962e595db53032594c3d0d9a00c166d00e6d259ac0eecada0d7fbc9da263bc93"
+    }
+  ],
+  "frozenInputs": [
+    {
+      "name": "A0.6.md",
+      "sha": "8e587adf4b5d666df339d98d2536330ecc1db6bcc2030a348c3bd88e6c3a314a"
+    },
+    {
+      "name": "R0.3.md",
+      "sha": "66318528c8a8e663ff3a1f3accc992cfeb17fc89539ad9061907e70a5c8e679e"
+    },
+    {
+      "name": "T0.7.md",
+      "sha": "3c50c6e198789fb629e7355eae31fabc7bab6ed441879df5d1aa6ec1d61a3479"
+    },
+    {
+      "name": "round4.md",
+      "sha": "cfb92d2773ca9d041cc7111a03253559ee8ca7fbd4baef96ffcf1bc525f868fa"
+    }
+  ],
+  "runnerSource": {
+    "originalSha": "962e595db53032594c3d0d9a00c166d00e6d259ac0eecada0d7fbc9da263bc93",
+    "unchangedBodySha": "4928dbc41a82a88fd022add54d59129f375afc1bb16d959c3c6d46f7cc970b17",
+    "compiledSha": "3cd5142fa148c0fc739cab5bb4228e3a332cf528b240623e9e563dcf08932118",
+    "adapter": "literal Vite raw-glob and journal imports only"
+  },
+  "sqliteVersion": "3.53.2",
+  "final": {
+    "counts": {
+      "runs": 2,
+      "bindings": 10,
+      "receipts": 2
+    },
+    "catalog": {
+      "teams": [
+        {
+          "id": "a",
+          "name": "团队甲",
+          "enabled": 0,
+          "revision": 4
+        },
+        {
+          "id": "b",
+          "name": "团队乙",
+          "enabled": 1,
+          "revision": 2
+        }
+      ],
+      "roleRevisions": [
+        {
+          "id": "dev@1",
+          "role_id": "dev",
+          "seq": 1,
+          "content_hash": "a35d9c104b800567a6b7b1b140a004777bfab9c18abc082d8c626c51c741ae10"
+        },
+        {
+          "id": "dev@2",
+          "role_id": "dev",
+          "seq": 2,
+          "content_hash": "fdca6e5bf733d9c074cd831bbca2124c5be8a759cb7ac837bf3c67a4be530f2f"
+        },
+        {
+          "id": "reviewer@1",
+          "role_id": "reviewer",
+          "seq": 1,
+          "content_hash": "a7cd1ccfa11265e8c9a72f98fe2cbd8edccb6b6cc71d4e9f8f4e89769c4020b3"
+        }
+      ],
+      "memberRevisions": [
+        {
+          "id": "a-alt@1",
+          "member_id": "a-alt",
+          "seq": 1,
+          "profile_id": "p2",
+          "model": "beta",
+          "effort": "medium",
+          "content_hash": "c514db4c62f667c9cb82b3bcef18376dd57a89eaeba68880521493734bbee642"
+        },
+        {
+          "id": "a-dev@1",
+          "member_id": "a-dev",
+          "seq": 1,
+          "profile_id": "p1",
+          "model": "alpha",
+          "effort": "medium",
+          "content_hash": "53e0a41fa0febd231d28f27065e44efdcaee4e30098d35ca54d16d7b67fcd7c1"
+        },
+        {
+          "id": "a-dev@2",
+          "member_id": "a-dev",
+          "seq": 2,
+          "profile_id": "p1",
+          "model": "alpha",
+          "effort": "high",
+          "content_hash": "c514db4c62f667c9cb82b3bcef18376dd57a89eaeba68880521493734bbee642"
+        },
+        {
+          "id": "a-review@1",
+          "member_id": "a-review",
+          "seq": 1,
+          "profile_id": "p3",
+          "model": "gamma",
+          "effort": "medium",
+          "content_hash": "c514db4c62f667c9cb82b3bcef18376dd57a89eaeba68880521493734bbee642"
+        },
+        {
+          "id": "a-third@1",
+          "member_id": "a-third",
+          "seq": 1,
+          "profile_id": "p4",
+          "model": "alpha",
+          "effort": "medium",
+          "content_hash": "c514db4c62f667c9cb82b3bcef18376dd57a89eaeba68880521493734bbee642"
+        },
+        {
+          "id": "b-alt@1",
+          "member_id": "b-alt",
+          "seq": 1,
+          "profile_id": "p5",
+          "model": "delta",
+          "effort": "medium",
+          "content_hash": "c514db4c62f667c9cb82b3bcef18376dd57a89eaeba68880521493734bbee642"
+        },
+        {
+          "id": "b-dev@1",
+          "member_id": "b-dev",
+          "seq": 1,
+          "profile_id": "p4",
+          "model": "alpha",
+          "effort": "medium",
+          "content_hash": "c514db4c62f667c9cb82b3bcef18376dd57a89eaeba68880521493734bbee642"
+        },
+        {
+          "id": "b-review@1",
+          "member_id": "b-review",
+          "seq": 1,
+          "profile_id": "p3",
+          "model": "gamma",
+          "effort": "medium",
+          "content_hash": "a55350dd590bc7bbe5a5eebbf5452f68457f033d8099440d887663cabc566375"
+        }
+      ],
+      "definitionRevisions": [
+        {
+          "id": "collision@1",
+          "definition_id": "collision",
+          "seq": 1,
+          "graph_hash": "fc84be8ee1302cf0a10f0d94f5638b40281299b448b6151c0c3f25e8a2962411"
+        },
+        {
+          "id": "custom@1",
+          "definition_id": "custom",
+          "seq": 1,
+          "graph_hash": "546cccc348f83a213b31e9b0e8385ed810d44413cc80a927b8baa0c733898fd2"
+        },
+        {
+          "id": "custom@2",
+          "definition_id": "custom",
+          "seq": 2,
+          "graph_hash": "8a62952dc482d534d04effdea094edf7fc51178a02bd3d041ee3f3e18d1017f7"
+        },
+        {
+          "id": "official@1",
+          "definition_id": "official",
+          "seq": 1,
+          "graph_hash": "546cccc348f83a213b31e9b0e8385ed810d44413cc80a927b8baa0c733898fd2"
+        },
+        {
+          "id": "reconnected@1",
+          "definition_id": "reconnected",
+          "seq": 1,
+          "graph_hash": "4407e95f819696e285fda04cb6fd262904cec232f8764fab92bb747664968cbd"
+        },
+        {
+          "id": "strict@1",
+          "definition_id": "strict",
+          "seq": 1,
+          "graph_hash": "e2716c17accfad6c871632a0150878553499409a8dc89bb4f40006427e20ce85"
+        },
+        {
+          "id": "wrong-runner@1",
+          "definition_id": "wrong-runner",
+          "seq": 1,
+          "graph_hash": "bd964600921910b6222db9d947c3f4f2f765b7486294a29648e1909777a75765"
+        }
+      ],
+      "runs": [
+        {
+          "id": "run-first",
+          "definition_id": "custom",
+          "definition_revision": "custom@1",
+          "team_id": "a",
+          "team_revision": 3,
+          "snapshot_hash": "1e4bca2ddb49ae34dece28cde62f1d24e877281893bed167790c35b714620bd2"
+        },
+        {
+          "id": "run-second",
+          "definition_id": "custom",
+          "definition_revision": "custom@2",
+          "team_id": "a",
+          "team_revision": 4,
+          "snapshot_hash": "90851a6f8fa989368d00f955900d54498ce5312818ca7c74522f73533d01f859"
+        }
+      ],
+      "receipts": [
+        {
+          "operation_key": "first",
+          "request_hash": "5e185cfbd92a267d2d8d7b24f3e8a6c9cae824f4985a0ef837b3551a486c7d9f",
+          "run_id": "run-first",
+          "receipt_json": "{\"runId\":\"run-first\",\"receipt\":\"first\",\"snapshotHash\":\"1e4bca2ddb49ae34dece28cde62f1d24e877281893bed167790c35b714620bd2\"}"
+        },
+        {
+          "operation_key": "second",
+          "request_hash": "366dcd063ca643b8541153845f6529617f891e94499e12d6e5df5dee14bb8459",
+          "run_id": "run-second",
+          "receipt_json": "{\"runId\":\"run-second\",\"receipt\":\"second\",\"snapshotHash\":\"90851a6f8fa989368d00f955900d54498ce5312818ca7c74522f73533d01f859\"}"
+        }
+      ]
+    },
+    "integrity": "ok",
+    "foreignKeyViolations": 0
+  },
+  "finishedAt": "2026-12-02T15:38:16.276Z",
+  "passed": 15,
+  "formalAcceptancePassed": 0
+}

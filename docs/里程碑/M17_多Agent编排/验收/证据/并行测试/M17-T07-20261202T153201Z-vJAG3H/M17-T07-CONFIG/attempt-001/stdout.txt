@@ -1,0 +1,178 @@
+C01 PASS actual frozen base schema, migration ledger and representative M13 rows
+C02 FAIL AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  [
+    {
+      name: 'agent_bindings_native_key',
+      sql: 'CREATE UNIQUE INDEX agent_bindings_native_key ON agent_bindings(driver_id,continuation_hash,state_root,native_id) WHERE native_id IS NOT NULL',
+      tbl_name: 'agent_bindings',
+...
+    {
++     name: 'sqlite_autoindex_r5_definition_revisions_1',
++     sql: null,
++     tbl_name: 'r5_definition_revisions',
++     type: 'index'
++   },
++   {
++     name: 'sqlite_autoindex_r5_definition_revisions_2',
++     sql: null,
++     tbl_name: 'r5_definition_revisions',
++     type: 'index'
++   },
++   {
++     name: 'sqlite_autoindex_r5_definition_revisions_3',
++     sql: null,
++     tbl_name: 'r5_definition_revisions',
++     type: 'index'
++   },
++   {
++     name: 'sqlite_autoindex_r5_definitions_1',
++     sql: null,
++     tbl_name: 'r5_definitions',
++     type: 'index'
++   },
++   {
++     name: 'sqlite_autoindex_r5_definitions_2',
++     sql: null,
++     tbl_name: 'r5_definitions',
++     type: 'index'
++   },
++   {
++     name: 'sqlite_autoindex_r5_member_revisions_1',
++     sql: null,
++     tbl_name: 'r5_member_revisions',
++     type: 'index'
++   },
++   {
++     name: 'sqlite_autoindex_r5_member_revisions_2',
++     sql: null,
++     tbl_name: 'r5_member_revisions',
++     type: 'index'
++   },
++   {
++     name: 'sqlite_autoindex_r5_member_revisions_3',
++     sql: null,
++     tbl_name: 'r5_member_revisions',
++     type: 'index'
++   },
++   {
++     name: 'sqlite_autoindex_r5_members_1',
++     sql: null,
++     tbl_name: 'r5_members',
++     type: 'index'
++   },
++   {
++     name: 'sqlite_autoindex_r5_members_2',
++     sql: null,
++     tbl_name: 'r5_members',
++     type: 'index'
++   },
++   {
++     name: 'sqlite_autoindex_r5_members_3',
++     sql: null,
++     tbl_name: 'r5_members',
++     type: 'index'
++   },
++   {
++     name: 'sqlite_autoindex_r5_profile_proof_1',
++     sql: null,
++     tbl_name: 'r5_profile_proof',
++     type: 'index'
++   },
++   {
++     name: 'sqlite_autoindex_r5_project_skill_policy_1',
++     sql: null,
++     tbl_name: 'r5_project_skill_policy',
++     type: 'index'
++   },
++   {
++     name: 'sqlite_autoindex_r5_role_assignments_1',
++     sql: null,
++     tbl_name: 'r5_role_assignments',
++     type: 'index'
++   },
++   {
++     name: 'sqlite_autoindex_r5_role_revisions_1',
++     sql: null,
++     tbl_name: 'r5_role_revisions',
++     type: 'index'
++   },
++   {
++     name: 'sqlite_autoindex_r5_role_revisions_2',
++     sql: null,
++     tbl_name: 'r5_role_revisions',
++     type: 'index'
++   },
++   {
++     name: 'sqlite_autoindex_r5_role_revisions_3',
++     sql: null,
++     tbl_name: 'r5_role_revisions',
++     type: 'index'
++   },
++   {
++     name: 'sqlite_autoindex_r5_roles_1',
++     sql: null,
++     tbl_name: 'r5_roles',
++     type: 'index'
++   },
++   {
++     name: 'sqlite_autoindex_r5_roles_2',
++     sql: null,
++     tbl_name: 'r5_roles',
++     type: 'index'
++   },
++   {
++     name: 'sqlite_autoindex_r5_run_bindings_1',
++     sql: null,
++     tbl_name: 'r5_run_bindings',
++     type: 'index'
++   },
++   {
++     name: 'sqlite_autoindex_r5_run_receipts_1',
++     sql: null,
++     tbl_name: 'r5_run_receipts',
++     type: 'index'
++   },
++   {
++     name: 'sqlite_autoindex_r5_run_receipts_2',
++     sql: null,
++     tbl_name: 'r5_run_receipts',
++     type: 'index'
++   },
++   {
++     name: 'sqlite_autoindex_r5_runs_1',
++     sql: null,
++     tbl_name: 'r5_runs',
++     type: 'index'
++   },
++   {
++     name: 'sqlite_autoindex_r5_teams_1',
++     sql: null,
++     tbl_name: 'r5_teams',
++     type: 'index'
++   },
++   {
++     name: 'sqlite_autoindex_r5_teams_2',
++     sql: null,
++     tbl_name: 'r5_teams',
++     type: 'index'
++   },
++   {
+      name: 'sqlite_autoindex_schedule_manual_requests_1',
+      sql: null,
+      tbl_name: 'schedule_manual_requests',
+      type: 'index'
+    },
+
+    at /private/tmp/m17-t07-r5.vJAG3H/config/attempt-001/config-probe.cjs:178:32
+    at check (/private/tmp/m17-t07-r5.vJAG3H/config/attempt-001/config-probe.cjs:21:47)
+    at main (/private/tmp/m17-t07-r5.vJAG3H/config/attempt-001/config-probe.cjs:173:2)
+    at Object.<anonymous> (/private/tmp/m17-t07-r5.vJAG3H/config/attempt-001/config-probe.cjs:338:5)
+    at Module._compile (node:internal/modules/cjs/loader:1880:14)
+    at Object..js (node:internal/modules/cjs/loader:2013:10)
+    at Module.load (node:internal/modules/cjs/loader:1601:32)
+    at node:internal/modules/cjs/loader:1403:12
+    at Module._load (node:electron/js2c/node_init:2:18159)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:262:19)

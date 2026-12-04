@@ -1,0 +1,136 @@
+{
+  "scope": "actual installed Codex app-server local thread and native seatbelt command/exec; no outer research sandbox (native nesting fails), no model/credentials/network command",
+  "checks": [
+    {
+      "id": "P01",
+      "status": "passed",
+      "facts": {
+        "positiveHostWrites": [
+          true,
+          true
+        ],
+        "commandExecSchemaSHA": "fd034b4c85d7b6f466e30a3cbb73db86be1263aca3f81b89b547f14817dfb62e",
+        "threadShellHasNoExplicitPolicy": true
+      },
+      "boundary": "actual generated protocol; do not use user shell-command endpoint as proof of Worker permission"
+    },
+    {
+      "id": "P02",
+      "status": "passed",
+      "facts": {
+        "threadId": "01a23772-8e69-76b0-9dde-44f79f00ddb2",
+        "nativeSandbox": {
+          "type": "readOnly",
+          "networkAccess": false
+        },
+        "nativeApproval": "never",
+        "emptyTurns": true
+      },
+      "boundary": "actual offline native thread; no model turn"
+    },
+    {
+      "id": "P03",
+      "status": "passed",
+      "facts": {
+        "native": {
+          "exitCode": 0,
+          "stdout": "{\"read\": \"readonly-canary\\n\", \"writes\": {\"/private/tmp/m17-t08-r6.aZbpoK/native/m17-command-policy-6g2nro5q/project/blocked.txt\": {\"written\": false, \"errno\": 1}, \"/private/tmp/m17-t08-r6.aZbpoK/native/m17-command-policy-6g2nro5q/sibling/blocked.txt\": {\"written\": false, \"errno\": 1}}}\n",
+          "stderr": "python3: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\npython3: error: couldn't create cache file '/tmp/xcrun_db-YnVG0hQS' (errno=Operation not permitted)\npython3: error: couldn't create cache file '/tmp/xcrun_db-ToJFeD6m' (errno=Operation not permitted)\n"
+        },
+        "actual": {
+          "read": "readonly-canary\n",
+          "writes": {
+            "/private/tmp/m17-t08-r6.aZbpoK/native/m17-command-policy-6g2nro5q/project/blocked.txt": {
+              "written": false,
+              "errno": 1
+            },
+            "/private/tmp/m17-t08-r6.aZbpoK/native/m17-command-policy-6g2nro5q/sibling/blocked.txt": {
+              "written": false,
+              "errno": 1
+            }
+          }
+        },
+        "noFiles": true
+      },
+      "boundary": "actual native command execute API readOnly denies writes; not actual model-generated tool action"
+    },
+    {
+      "id": "P04",
+      "status": "passed",
+      "facts": {
+        "actual": {
+          "read": "readonly-canary\n",
+          "writes": {
+            "/private/tmp/m17-t08-r6.aZbpoK/native/m17-command-policy-6g2nro5q/project/blocked.txt": {
+              "written": true
+            },
+            "/private/tmp/m17-t08-r6.aZbpoK/native/m17-command-policy-6g2nro5q/sibling/blocked.txt": {
+              "written": false,
+              "errno": 1
+            }
+          }
+        },
+        "nativeExit": 0,
+        "allowedInternal": true,
+        "deniedSibling": true,
+        "canariesUnchanged": true
+      },
+      "boundary": "actual native workspaceWrite bounded scope on owned fixture"
+    },
+    {
+      "id": "P05",
+      "status": "passed",
+      "facts": {
+        "rejected": {
+          "code": -32600,
+          "message": "`permissionProfile` cannot be combined with `sandboxPolicy`"
+        },
+        "noFiles": true
+      },
+      "boundary": "actual native mutually exclusive permission representation guard"
+    },
+    {
+      "id": "P06",
+      "status": "passed",
+      "facts": {
+        "native": {
+          "exitCode": 7,
+          "stdout": "fixture-failure\n",
+          "stderr": "python3: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\npython3: error: couldn't create cache file '/tmp/xcrun_db-IJMr3k7x' (errno=Operation not permitted)\npython3: error: couldn't create cache file '/tmp/xcrun_db-2OF4Sw1u' (errno=Operation not permitted)\n"
+        }
+      },
+      "boundary": "actual numeric result, not text claim"
+    },
+    {
+      "id": "P07",
+      "status": "passed",
+      "facts": {
+        "nativeExit": 0,
+        "stdoutLength": 32,
+        "stdout": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+        "requiredFinalCaseAbsent": true
+      },
+      "boundary": "actual exit zero with capped/omitted output; host candidate evidence is incomplete and must reject"
+    },
+    {
+      "id": "P08",
+      "status": "passed",
+      "facts": {
+        "native": {
+          "exitCode": 124,
+          "stdout": "",
+          "stderr": "python3: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\npython3: error: couldn't create cache file '/tmp/xcrun_db-05EBl4T5' (errno=Operation not permitted)\n"
+        },
+        "error": null,
+        "elapsedSeconds": 0.2540282499976456,
+        "notCompleted": true
+      },
+      "boundary": "actual bounded timeout never treated as success; no reissue"
+    }
+  ],
+  "error": null,
+  "limitations": [
+    "Generated protocol and actual direct native command API only, not a command invoked by the model or a production Worker integration.",
+    "No user shell, external file, privileged action, account or network."
+  ]
+}

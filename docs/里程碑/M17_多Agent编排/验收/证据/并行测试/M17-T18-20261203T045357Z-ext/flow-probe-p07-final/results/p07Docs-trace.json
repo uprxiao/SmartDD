@@ -1,0 +1,398 @@
+{
+  "id": "p07-fixture-docs",
+  "template": "sample-docs",
+  "revision": "v1",
+  "source": "用户手工",
+  "status": "已完成（合成）",
+  "team": "文档交付团队（扩展示例）",
+  "states": {
+    "outline": "passed",
+    "terms": "passed",
+    "write": "passed",
+    "review": "passed",
+    "gate": "passed",
+    "deliver": "passed"
+  },
+  "integrationVersion": null,
+  "plan": null,
+  "events": [
+    {
+      "kind": "launch",
+      "nodeId": null,
+      "text": "标准工作流已冻结；仅合成运行，宿主按依赖推进。"
+    },
+    {
+      "kind": "start",
+      "nodeId": "outline",
+      "text": "已分派合成 Worker；已冻结本次输入和成员。",
+      "attemptId": "p07-fixture-docs/outline/a1"
+    },
+    {
+      "kind": "start",
+      "nodeId": "terms",
+      "text": "已分派合成 Worker；已冻结本次输入和成员。",
+      "attemptId": "p07-fixture-docs/terms/a1"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "terms",
+      "text": "已登记合成产物与凭据。",
+      "handoff": {
+        "type": "术语清单",
+        "version": "p07-fixture-docs/terms/a1/artifact"
+      },
+      "attemptId": "p07-fixture-docs/terms/a1"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "outline",
+      "text": "已登记合成产物与凭据。",
+      "handoff": {
+        "type": "范围清单",
+        "version": "p07-fixture-docs/outline/a1/artifact"
+      },
+      "attemptId": "p07-fixture-docs/outline/a1"
+    },
+    {
+      "kind": "start",
+      "nodeId": "write",
+      "text": "已分派合成 Worker；已冻结本次输入和成员。",
+      "consumed": [
+        {
+          "producerId": "outline",
+          "artifactType": "范围清单",
+          "version": "p07-fixture-docs/outline/a1/artifact",
+          "ready": true
+        },
+        {
+          "producerId": "terms",
+          "artifactType": "术语清单",
+          "version": "p07-fixture-docs/terms/a1/artifact",
+          "ready": true
+        }
+      ],
+      "attemptId": "p07-fixture-docs/write/a1"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "write",
+      "text": "已登记合成产物与凭据。",
+      "handoff": {
+        "type": "文档稿",
+        "version": "p07-fixture-docs/write/a1/artifact"
+      },
+      "attemptId": "p07-fixture-docs/write/a1"
+    },
+    {
+      "kind": "start",
+      "nodeId": "review",
+      "text": "已分派合成 Worker；已冻结本次输入和成员。",
+      "consumed": [
+        {
+          "producerId": "write",
+          "artifactType": "文档稿",
+          "version": "p07-fixture-docs/write/a1/artifact",
+          "ready": true
+        }
+      ],
+      "attemptId": "p07-fixture-docs/review/a1"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "review",
+      "text": "已登记合成产物与凭据。",
+      "handoff": {
+        "type": "审校凭据",
+        "version": "p07-fixture-docs/review/a1/artifact"
+      },
+      "attemptId": "p07-fixture-docs/review/a1"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "gate",
+      "text": "宿主依据当前合成证据自动通过；不是真实质量验收。",
+      "handoff": {
+        "type": "关卡收据",
+        "version": "p07-fixture-docs/gate/check-1"
+      }
+    },
+    {
+      "kind": "start",
+      "nodeId": "deliver",
+      "text": "已分派合成 Worker；已冻结本次输入和成员。",
+      "consumed": [
+        {
+          "producerId": "gate",
+          "artifactType": "关卡收据",
+          "version": "p07-fixture-docs/gate/check-1",
+          "ready": true
+        },
+        {
+          "producerId": "write",
+          "artifactType": "文档稿",
+          "version": "p07-fixture-docs/write/a1/artifact",
+          "ready": true
+        },
+        {
+          "producerId": "review",
+          "artifactType": "审校凭据",
+          "version": "p07-fixture-docs/review/a1/artifact",
+          "ready": true
+        }
+      ],
+      "attemptId": "p07-fixture-docs/deliver/a1"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "deliver",
+      "text": "已登记合成产物与凭据。",
+      "handoff": {
+        "type": "文档交付",
+        "version": "p07-fixture-docs/deliver/a1/artifact"
+      },
+      "attemptId": "p07-fixture-docs/deliver/a1"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "outline",
+      "type": "范围清单",
+      "version": "p07-fixture-docs/outline/a1/artifact",
+      "inputArtifactRefs": [],
+      "target": "demo-base-v1",
+      "attempts": [
+        {
+          "id": "p07-fixture-docs/outline/a1",
+          "session": "synthetic-session:p07-fixture-docs/outline/a1",
+          "status": "passed",
+          "stale": false,
+          "member": "member-doc-lead",
+          "skillPlan": {
+            "role": [],
+            "node": [
+              "docs"
+            ],
+            "project": [
+              "project-rules"
+            ],
+            "primary": "docs",
+            "companions": [],
+            "optional": [],
+            "selectedOptional": [],
+            "unknownOptions": [],
+            "selected": [
+              "project-rules",
+              "docs"
+            ],
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "terms",
+      "type": "术语清单",
+      "version": "p07-fixture-docs/terms/a1/artifact",
+      "inputArtifactRefs": [],
+      "target": "demo-base-v1",
+      "attempts": [
+        {
+          "id": "p07-fixture-docs/terms/a1",
+          "session": "synthetic-session:p07-fixture-docs/terms/a1",
+          "status": "passed",
+          "stale": false,
+          "member": "member-doc-author",
+          "skillPlan": {
+            "role": [
+              "technical-writing"
+            ],
+            "node": [
+              "technical-writing"
+            ],
+            "project": [
+              "project-rules"
+            ],
+            "primary": "technical-writing",
+            "companions": [],
+            "optional": [],
+            "selectedOptional": [],
+            "unknownOptions": [],
+            "selected": [
+              "project-rules",
+              "technical-writing"
+            ],
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "write",
+      "type": "文档稿",
+      "version": "p07-fixture-docs/write/a1/artifact",
+      "inputArtifactRefs": [
+        {
+          "producerId": "outline",
+          "artifactType": "范围清单",
+          "version": "p07-fixture-docs/outline/a1/artifact",
+          "ready": true
+        },
+        {
+          "producerId": "terms",
+          "artifactType": "术语清单",
+          "version": "p07-fixture-docs/terms/a1/artifact",
+          "ready": true
+        }
+      ],
+      "target": "p07-fixture-docs/terms/a1/artifact",
+      "attempts": [
+        {
+          "id": "p07-fixture-docs/write/a1",
+          "session": "synthetic-session:p07-fixture-docs/write/a1",
+          "status": "passed",
+          "stale": false,
+          "member": "member-doc-author",
+          "skillPlan": {
+            "role": [
+              "technical-writing"
+            ],
+            "node": [
+              "technical-writing"
+            ],
+            "project": [
+              "project-rules"
+            ],
+            "primary": "technical-writing",
+            "companions": [],
+            "optional": [],
+            "selectedOptional": [],
+            "unknownOptions": [],
+            "selected": [
+              "project-rules",
+              "technical-writing"
+            ],
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "type": "审校凭据",
+      "version": "p07-fixture-docs/review/a1/artifact",
+      "inputArtifactRefs": [
+        {
+          "producerId": "write",
+          "artifactType": "文档稿",
+          "version": "p07-fixture-docs/write/a1/artifact",
+          "ready": true
+        }
+      ],
+      "target": "p07-fixture-docs/write/a1/artifact",
+      "attempts": [
+        {
+          "id": "p07-fixture-docs/review/a1",
+          "session": "synthetic-session:p07-fixture-docs/review/a1",
+          "status": "passed",
+          "stale": false,
+          "member": "member-doc-review",
+          "skillPlan": {
+            "role": [],
+            "node": [
+              "review-checklist"
+            ],
+            "project": [
+              "project-rules"
+            ],
+            "primary": "review-checklist",
+            "companions": [],
+            "optional": [],
+            "selectedOptional": [],
+            "unknownOptions": [],
+            "selected": [
+              "project-rules",
+              "review-checklist"
+            ],
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "type": "关卡收据",
+      "version": "p07-fixture-docs/gate/check-1",
+      "inputArtifactRefs": [
+        {
+          "producerId": "review",
+          "artifactType": "审校凭据",
+          "version": "p07-fixture-docs/review/a1/artifact",
+          "ready": true
+        }
+      ],
+      "target": null,
+      "attempts": [
+        {
+          "id": "p07-fixture-docs/gate/check-1",
+          "session": null,
+          "status": "passed",
+          "stale": false,
+          "member": null,
+          "skillPlan": null
+        }
+      ]
+    },
+    {
+      "id": "deliver",
+      "type": "文档交付",
+      "version": "p07-fixture-docs/deliver/a1/artifact",
+      "inputArtifactRefs": [
+        {
+          "producerId": "gate",
+          "artifactType": "关卡收据",
+          "version": "p07-fixture-docs/gate/check-1",
+          "ready": true
+        },
+        {
+          "producerId": "write",
+          "artifactType": "文档稿",
+          "version": "p07-fixture-docs/write/a1/artifact",
+          "ready": true
+        },
+        {
+          "producerId": "review",
+          "artifactType": "审校凭据",
+          "version": "p07-fixture-docs/review/a1/artifact",
+          "ready": true
+        }
+      ],
+      "target": "p07-fixture-docs/review/a1/artifact",
+      "attempts": [
+        {
+          "id": "p07-fixture-docs/deliver/a1",
+          "session": "synthetic-session:p07-fixture-docs/deliver/a1",
+          "status": "passed",
+          "stale": false,
+          "member": "member-doc-lead",
+          "skillPlan": {
+            "role": [],
+            "node": [],
+            "project": [
+              "project-rules"
+            ],
+            "primary": null,
+            "companions": [],
+            "optional": [],
+            "selectedOptional": [],
+            "unknownOptions": [],
+            "selected": [
+              "project-rules"
+            ],
+            "missing": []
+          }
+        }
+      ]
+    }
+  ],
+  "tickets": []
+}

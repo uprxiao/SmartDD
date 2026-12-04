@@ -1,0 +1,1171 @@
+{
+  "schema": "m17-launch-candidate-v1",
+  "scope": "private standard-library SQLite candidate, fixture host identities/permissions/configuration and controlled time; no production driver, IPC, native/model/actual App, or actual authority",
+  "sqliteVersion": "3.45.3",
+  "pythonVersion": "3.12.7",
+  "checks": [
+    {
+      "id": "L01",
+      "description": "durable prepare, same key replay/conflict, bound waiting with idempotent explicit approval, post-commit stub claim",
+      "status": "passed",
+      "evidence": {
+        "first": {
+          "origin": [
+            "user",
+            "u1"
+          ],
+          "key": "r",
+          "prepareId": "2111b37f7a1646c19394d890423e5066",
+          "inputDigest": "e482c5f4f57dbca2e6112e183ba72527cea4e547e0cd55291ee5dbef8acf8682",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "a00c388063e1fea9614dc3af1330e2f75eb417f36cd47947af74f95c7538112e",
+          "state": "prepared",
+          "reason": null,
+          "receiptId": null,
+          "runId": null,
+          "canContinue": true,
+          "deadline": 110
+        },
+        "waiting": {
+          "origin": [
+            "user",
+            "u1"
+          ],
+          "key": "wait",
+          "prepareId": "350f624bc0bb497ba2c643c0cab11730",
+          "inputDigest": "65ad0b0904cec53bb6eef035cd508209aa9cdf974e3e9bd804ced4625472e3da",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "975a71a8c5b139e62cf5d1e868567ae37ccd8ced9f3e44525d43f15d7c21c811",
+          "state": "prepared",
+          "reason": null,
+          "receiptId": null,
+          "runId": null,
+          "canContinue": true,
+          "deadline": 110
+        },
+        "acceptedAfterBoundConfirmation": {
+          "origin": [
+            "user",
+            "u1"
+          ],
+          "key": "wait",
+          "prepareId": "350f624bc0bb497ba2c643c0cab11730",
+          "inputDigest": "65ad0b0904cec53bb6eef035cd508209aa9cdf974e3e9bd804ced4625472e3da",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "975a71a8c5b139e62cf5d1e868567ae37ccd8ced9f3e44525d43f15d7c21c811",
+          "state": "accepted",
+          "reason": null,
+          "receiptId": "a6521f9899304b7cb5c5b2c283e2a009",
+          "runId": "50e8557c69394d91a82ab1f668c411dd",
+          "canContinue": false,
+          "deadline": 110
+        },
+        "sameKeyReplay": true,
+        "wrongInputConflict": true,
+        "stubClaimOnce": true
+      },
+      "counts": {
+        "preparation": 2,
+        "run": 1,
+        "initial_event": 1,
+        "admission_stub": 1
+      },
+      "dbIntegrity": "ok"
+    },
+    {
+      "id": "L02",
+      "description": "trusted origin/prepare/key/digest binding negatives without poisoning valid key",
+      "status": "passed",
+      "evidence": {
+        "wrongPrepareKeyDigestAndSourceBlocked": true,
+        "cannotReserveOthersKey": true,
+        "forgedOriginFieldRejected": true,
+        "original": {
+          "origin": [
+            "user",
+            "u1"
+          ],
+          "key": "r",
+          "prepareId": "8a1a0d0d108c448f8b560ae4931f3eff",
+          "inputDigest": "e482c5f4f57dbca2e6112e183ba72527cea4e547e0cd55291ee5dbef8acf8682",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "a00c388063e1fea9614dc3af1330e2f75eb417f36cd47947af74f95c7538112e",
+          "state": "prepared",
+          "reason": null,
+          "receiptId": null,
+          "runId": null,
+          "canContinue": true,
+          "deadline": 110
+        }
+      },
+      "counts": {
+        "preparation": 1,
+        "run": 0,
+        "initial_event": 0,
+        "admission_stub": 0
+      },
+      "dbIntegrity": "ok"
+    },
+    {
+      "id": "L03",
+      "description": "explicit denial is immutable no-run rejected, same original receipt",
+      "status": "passed",
+      "evidence": {
+        "rejected": {
+          "origin": [
+            "user",
+            "u1"
+          ],
+          "key": "r",
+          "prepareId": "4c5f6062cd7946df80d80fc85338f363",
+          "inputDigest": "65ad0b0904cec53bb6eef035cd508209aa9cdf974e3e9bd804ced4625472e3da",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "975a71a8c5b139e62cf5d1e868567ae37ccd8ced9f3e44525d43f15d7c21c811",
+          "state": "rejected",
+          "reason": "declined",
+          "receiptId": "15e3480e25f74c8397fcd1f55953c090",
+          "runId": null,
+          "canContinue": false,
+          "deadline": 110
+        },
+        "sameTerminalAfterWithdraw": true,
+        "retryGate": true
+      },
+      "counts": {
+        "preparation": 1,
+        "run": 0,
+        "initial_event": 0,
+        "admission_stub": 0
+      },
+      "dbIntegrity": "ok"
+    },
+    {
+      "id": "L04",
+      "description": "selected Profile execution drift blocks old prepare, verified rejection allows new key, accepted never rechecks directory",
+      "status": "passed",
+      "evidence": {
+        "old": {
+          "origin": [
+            "user",
+            "u1"
+          ],
+          "key": "r",
+          "prepareId": "cdc0b47953d840a3a10d5c6f91ef09c5",
+          "inputDigest": "e482c5f4f57dbca2e6112e183ba72527cea4e547e0cd55291ee5dbef8acf8682",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "a00c388063e1fea9614dc3af1330e2f75eb417f36cd47947af74f95c7538112e",
+          "state": "rejected",
+          "reason": "config-drift",
+          "receiptId": "260b3da00ee347e7adfbc76fcdd252b2",
+          "runId": null,
+          "canContinue": false,
+          "deadline": 110
+        },
+        "new": {
+          "origin": [
+            "user",
+            "u1"
+          ],
+          "key": "new",
+          "prepareId": "9e7df0fc9376440491797d1e4d07d5a9",
+          "inputDigest": "e482c5f4f57dbca2e6112e183ba72527cea4e547e0cd55291ee5dbef8acf8682",
+          "configDigest": "1c99c9bd85a358adca4667bc3b98348dc4fa6038d16531f744969a7c9588084f",
+          "intentDigest": "206fa9f02a4c86d097fc196f8327f88f9c50c12025df5f98ec7d1a420f4d254b",
+          "state": "accepted",
+          "reason": null,
+          "receiptId": "7d3999110dab486b804c7e165885b45e",
+          "runId": "297a6e725a9e4265817c10705771d23d",
+          "canContinue": false,
+          "deadline": 110
+        },
+        "oldPrepareReplayUnchanged": true,
+        "acceptedSnapshotFrozen": true,
+        "oldAndNewRunCounts": [
+          0,
+          1
+        ]
+      },
+      "counts": {
+        "preparation": 2,
+        "run": 1,
+        "initial_event": 1,
+        "admission_stub": 1
+      },
+      "dbIntegrity": "ok"
+    },
+    {
+      "id": "L05",
+      "description": "unused selected-team member profile drift invalidates prepared; fresh optional unavailability does not alone block",
+      "status": "passed",
+      "evidence": {
+        "unusedDriftRejected": {
+          "origin": [
+            "user",
+            "u1"
+          ],
+          "key": "r",
+          "prepareId": "7a9479afb35043c9b2ade73ca3069e75",
+          "inputDigest": "e482c5f4f57dbca2e6112e183ba72527cea4e547e0cd55291ee5dbef8acf8682",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "a00c388063e1fea9614dc3af1330e2f75eb417f36cd47947af74f95c7538112e",
+          "state": "rejected",
+          "reason": "config-drift",
+          "receiptId": "5063e3f0165f456da821ab86514e1124",
+          "runId": null,
+          "canContinue": false,
+          "deadline": 110
+        },
+        "currentUnusedUnavailableStillReady": {
+          "origin": [
+            "user",
+            "u1"
+          ],
+          "key": "fresh",
+          "prepareId": "2021794df5904860aa5edfb819e61967",
+          "inputDigest": "e482c5f4f57dbca2e6112e183ba72527cea4e547e0cd55291ee5dbef8acf8682",
+          "configDigest": "9479d89aaefdd25906c881f83deeaab56273439e7d960d10bb8515ffd4cd4f6d",
+          "intentDigest": "ab3746f52616456084f0cc2e609b74053407abfcb594f599c2ae45b1e492a24b",
+          "state": "accepted",
+          "reason": null,
+          "receiptId": "edc750bb825d492fa8091c57dbfffc9c",
+          "runId": "bf4d9bf601ce4bbcb627ba12bca5b6b0",
+          "canContinue": false,
+          "deadline": 110
+        }
+      },
+      "counts": {
+        "preparation": 2,
+        "run": 1,
+        "initial_event": 1,
+        "admission_stub": 1
+      },
+      "dbIntegrity": "ok"
+    },
+    {
+      "id": "L06",
+      "description": "all-member, effective skill and project execution reference drift",
+      "status": "passed",
+      "evidence": {
+        "memberEnabledChange": {
+          "origin": [
+            "user",
+            "u1"
+          ],
+          "key": "role-change",
+          "prepareId": "56f2eae8888d4e24b2b48a2a73519921",
+          "inputDigest": "e482c5f4f57dbca2e6112e183ba72527cea4e547e0cd55291ee5dbef8acf8682",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "a00c388063e1fea9614dc3af1330e2f75eb417f36cd47947af74f95c7538112e",
+          "state": "rejected",
+          "reason": "config-drift",
+          "receiptId": "82b734c3a04e46fdbdf934881ebd8038",
+          "runId": null,
+          "canContinue": false,
+          "deadline": 110
+        },
+        "skillRevisionChange": {
+          "origin": [
+            "user",
+            "u1"
+          ],
+          "key": "skill-change",
+          "prepareId": "e4c1fe13b0f7421f950edebc38c7a682",
+          "inputDigest": "e482c5f4f57dbca2e6112e183ba72527cea4e547e0cd55291ee5dbef8acf8682",
+          "configDigest": "e2407b4776fb29b48e991a7dcec42dd61eea6e4c90e04e1df123d63e09688342",
+          "intentDigest": "c6ad5e28ca62fc767076f2b5cd7213494396da6e4f028bba9a5911c26c43444e",
+          "state": "rejected",
+          "reason": "config-drift",
+          "receiptId": "418d056dff2c49778cb361609cf9e5a7",
+          "runId": null,
+          "canContinue": false,
+          "deadline": 110
+        },
+        "projectSkillChange": {
+          "origin": [
+            "user",
+            "u1"
+          ],
+          "key": "project-change",
+          "prepareId": "1be17fe32abf4196bcdbb4403cbfca91",
+          "inputDigest": "e482c5f4f57dbca2e6112e183ba72527cea4e547e0cd55291ee5dbef8acf8682",
+          "configDigest": "0eaaae964f4188d3bc1233f9eabc915a4041da4131f72d1f53c9cce53d3312a2",
+          "intentDigest": "3a4e211188d1bb06da2c6cbae62cbfc942c74699bbd4f7e6a4ed19a3929fd580",
+          "state": "rejected",
+          "reason": "config-drift",
+          "receiptId": "84fba478fce54324b77725ac4f94e2ca",
+          "runId": null,
+          "canContinue": false,
+          "deadline": 110
+        }
+      },
+      "counts": {
+        "preparation": 3,
+        "run": 0,
+        "initial_event": 0,
+        "admission_stub": 0
+      },
+      "dbIntegrity": "ok"
+    },
+    {
+      "id": "L07",
+      "description": "presentation-only and order-only selected-team changes, unrelated team profile changes do not invalidate",
+      "status": "passed",
+      "evidence": {
+        "displayOnlyAccepted": {
+          "origin": [
+            "user",
+            "u1"
+          ],
+          "key": "display",
+          "prepareId": "95da700192f542f8a885cd2f5a5a0a5b",
+          "inputDigest": "e482c5f4f57dbca2e6112e183ba72527cea4e547e0cd55291ee5dbef8acf8682",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "a00c388063e1fea9614dc3af1330e2f75eb417f36cd47947af74f95c7538112e",
+          "state": "accepted",
+          "reason": null,
+          "receiptId": "e2843a9800e64d4f85e94f703e4f2008",
+          "runId": "f138a1fac5ee4ab0975137a147740558",
+          "canContinue": false,
+          "deadline": 110
+        },
+        "unreferencedOtherTeamAccepted": {
+          "origin": [
+            "user",
+            "u1"
+          ],
+          "key": "other",
+          "prepareId": "6f98e1720e454e2cbd33c0d774e93df8",
+          "inputDigest": "e482c5f4f57dbca2e6112e183ba72527cea4e547e0cd55291ee5dbef8acf8682",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "a00c388063e1fea9614dc3af1330e2f75eb417f36cd47947af74f95c7538112e",
+          "state": "accepted",
+          "reason": null,
+          "receiptId": "7a00c4ae0e6a4b3e9533bfe65b74a33c",
+          "runId": "465c0612b2c34e85be8dc7a5331e006b",
+          "canContinue": false,
+          "deadline": 110
+        },
+        "canonicalOrderStable": true
+      },
+      "counts": {
+        "preparation": 2,
+        "run": 2,
+        "initial_event": 2,
+        "admission_stub": 2
+      },
+      "dbIntegrity": "ok"
+    },
+    {
+      "id": "L08",
+      "description": "permissions checked again and actual required fixture dependency unavailable; rejected no run, no revival",
+      "status": "passed",
+      "evidence": {
+        "revoked": {
+          "origin": [
+            "user",
+            "u1"
+          ],
+          "key": "authority",
+          "prepareId": "1c264a92e13f4b688aa2e3784093b157",
+          "inputDigest": "e482c5f4f57dbca2e6112e183ba72527cea4e547e0cd55291ee5dbef8acf8682",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "a00c388063e1fea9614dc3af1330e2f75eb417f36cd47947af74f95c7538112e",
+          "state": "rejected",
+          "reason": "authority-revoked",
+          "receiptId": "d62b741d9c114ccf97e8f9b7ac4935bd",
+          "runId": null,
+          "canContinue": false,
+          "deadline": 110
+        },
+        "missingRequired": {
+          "origin": [
+            "user",
+            "u1"
+          ],
+          "key": "invalid",
+          "prepareId": "860538914258432f91f579fa85767451",
+          "inputDigest": "e482c5f4f57dbca2e6112e183ba72527cea4e547e0cd55291ee5dbef8acf8682",
+          "configDigest": "f9fad4b1c33f26fc997cf1bfffe1c565501e38ae4d88b93d2efad23a6359bc69",
+          "intentDigest": "8afb0574a95096f07d36c8e1389aeb68f5a5a31283bd4e08400b919370669376",
+          "state": "rejected",
+          "reason": "invalid-configuration",
+          "receiptId": "a03e0ce823d64ca6a550d15193e480a6",
+          "runId": null,
+          "canContinue": false,
+          "deadline": 110
+        },
+        "restoredAuthorityDoesNotResurrect": true
+      },
+      "counts": {
+        "preparation": 2,
+        "run": 0,
+        "initial_event": 0,
+        "admission_stub": 0
+      },
+      "dbIntegrity": "ok"
+    },
+    {
+      "id": "L09",
+      "description": "two actual OS processes duplicate accept, observed SQLite writer contention, one accepted",
+      "status": "passed",
+      "evidence": {
+        "first": "accept",
+        "second": "accept",
+        "actualOSProcesses": [
+          79447,
+          79449
+        ],
+        "secondObservedSQLiteBusy": true,
+        "bothExit0": true,
+        "childResultsIdentical": true,
+        "receipt": {
+          "origin": [
+            "user",
+            "u1"
+          ],
+          "key": "race",
+          "prepareId": "f39fd0da95f74576be610aa42aa4cc2c",
+          "inputDigest": "e482c5f4f57dbca2e6112e183ba72527cea4e547e0cd55291ee5dbef8acf8682",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "a00c388063e1fea9614dc3af1330e2f75eb417f36cd47947af74f95c7538112e",
+          "state": "accepted",
+          "reason": null,
+          "receiptId": "2bd9767c8b494aef820540e8e44b9d4c",
+          "runId": "b1a0753ba4bd463fb7c60549e58d60e0",
+          "canContinue": false,
+          "deadline": 110
+        }
+      },
+      "counts": {
+        "preparation": 1,
+        "run": 1,
+        "initial_event": 1,
+        "admission_stub": 1
+      },
+      "dbIntegrity": "ok"
+    },
+    {
+      "id": "L10",
+      "description": "two actual processes withdraw obtains transaction first, accept returns same rejection; explicit verified replacement",
+      "status": "passed",
+      "evidence": {
+        "first": "withdraw",
+        "second": "accept",
+        "actualOSProcesses": [
+          79450,
+          79454
+        ],
+        "secondObservedSQLiteBusy": true,
+        "bothExit0": true,
+        "childResultsIdentical": true,
+        "receipt": {
+          "origin": [
+            "user",
+            "u1"
+          ],
+          "key": "race",
+          "prepareId": "af2430367bd94206ad6ddbf757c0db65",
+          "inputDigest": "e482c5f4f57dbca2e6112e183ba72527cea4e547e0cd55291ee5dbef8acf8682",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "a00c388063e1fea9614dc3af1330e2f75eb417f36cd47947af74f95c7538112e",
+          "state": "rejected",
+          "reason": "withdrawn",
+          "receiptId": "65fa9e79b53a41b1a7141040ffec1fb2",
+          "runId": null,
+          "canContinue": false,
+          "deadline": 110
+        },
+        "replacementAfterVerifiedRejection": {
+          "origin": [
+            "user",
+            "u1"
+          ],
+          "key": "retry",
+          "prepareId": "a123e25a8ae143dfa414fbb3498115d2",
+          "inputDigest": "e482c5f4f57dbca2e6112e183ba72527cea4e547e0cd55291ee5dbef8acf8682",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "a00c388063e1fea9614dc3af1330e2f75eb417f36cd47947af74f95c7538112e",
+          "state": "accepted",
+          "reason": null,
+          "receiptId": "c79c76101a4d4c408851b9b57d4a9e8b",
+          "runId": "c9bfeeb03d924f4ea38342c6844e0afd",
+          "canContinue": false,
+          "deadline": 110
+        },
+        "oldRunCount": 0,
+        "newRunCount": 1
+      },
+      "counts": {
+        "preparation": 2,
+        "run": 1,
+        "initial_event": 1,
+        "admission_stub": 1
+      },
+      "dbIntegrity": "ok"
+    },
+    {
+      "id": "L11",
+      "description": "two actual processes accept obtains transaction first; withdraw returns same accepted, no replacement",
+      "status": "passed",
+      "evidence": {
+        "first": "accept",
+        "second": "withdraw",
+        "actualOSProcesses": [
+          79459,
+          79460
+        ],
+        "secondObservedSQLiteBusy": true,
+        "bothExit0": true,
+        "childResultsIdentical": true,
+        "receipt": {
+          "origin": [
+            "user",
+            "u1"
+          ],
+          "key": "race",
+          "prepareId": "a6dea6f561f340e88eaf400d7ff43c97",
+          "inputDigest": "e482c5f4f57dbca2e6112e183ba72527cea4e547e0cd55291ee5dbef8acf8682",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "a00c388063e1fea9614dc3af1330e2f75eb417f36cd47947af74f95c7538112e",
+          "state": "accepted",
+          "reason": null,
+          "receiptId": "03eceb98686148e3ba0154d81a869e21",
+          "runId": "4a857739a638445d9b55c26780d84531",
+          "canContinue": false,
+          "deadline": 110
+        },
+        "replacementPermitted": false,
+        "runCount": 1
+      },
+      "counts": {
+        "preparation": 1,
+        "run": 1,
+        "initial_event": 1,
+        "admission_stub": 1
+      },
+      "dbIntegrity": "ok"
+    },
+    {
+      "id": "L12",
+      "description": "before-commit rollback, after-commit response loss, durable recovery and original receipt",
+      "status": "passed",
+      "evidence": {
+        "rollbackObservedNoRunEventAdmission": true,
+        "responseLost": "after-commit injected",
+        "reopen": {
+          "origin": [
+            "user",
+            "u1"
+          ],
+          "key": "r",
+          "prepareId": "0e352f8200c341c4ae3f93ad60364075",
+          "inputDigest": "e482c5f4f57dbca2e6112e183ba72527cea4e547e0cd55291ee5dbef8acf8682",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "a00c388063e1fea9614dc3af1330e2f75eb417f36cd47947af74f95c7538112e",
+          "state": "accepted",
+          "reason": null,
+          "receiptId": "b28532706f4e43b4b3bee588691084d7",
+          "runId": "2886b1e674c24240a93ab4069e033408",
+          "canContinue": false,
+          "deadline": 110
+        },
+        "replayedSameReceipt": true
+      },
+      "counts": {
+        "preparation": 1,
+        "run": 1,
+        "initial_event": 1,
+        "admission_stub": 1
+      },
+      "dbIntegrity": "ok"
+    },
+    {
+      "id": "L13",
+      "description": "lost withdraw response: no new key until original rejected no-Run receipt verified",
+      "status": "passed",
+      "evidence": {
+        "afterLostWithdrawalKnownByOriginalKey": {
+          "origin": [
+            "user",
+            "u1"
+          ],
+          "key": "r",
+          "prepareId": "cf493fe07806459cabe052bb55209c23",
+          "inputDigest": "e482c5f4f57dbca2e6112e183ba72527cea4e547e0cd55291ee5dbef8acf8682",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "a00c388063e1fea9614dc3af1330e2f75eb417f36cd47947af74f95c7538112e",
+          "state": "rejected",
+          "reason": "withdrawn",
+          "receiptId": "7a759ce98614429cb8c447bb82b1d074",
+          "runId": null,
+          "canContinue": false,
+          "deadline": 110
+        },
+        "secondLaunchOnlyAfterVerifiedRejection": {
+          "origin": [
+            "user",
+            "u1"
+          ],
+          "key": "new",
+          "prepareId": "5ad42a76cff245429d3486916d519e7f",
+          "inputDigest": "e482c5f4f57dbca2e6112e183ba72527cea4e547e0cd55291ee5dbef8acf8682",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "a00c388063e1fea9614dc3af1330e2f75eb417f36cd47947af74f95c7538112e",
+          "state": "accepted",
+          "reason": null,
+          "receiptId": "905b027669f0447896cb728ec6bb5fcb",
+          "runId": "e19654c615ff498c99282157d319cd94",
+          "canContinue": false,
+          "deadline": 110
+        }
+      },
+      "counts": {
+        "preparation": 2,
+        "run": 1,
+        "initial_event": 1,
+        "admission_stub": 1
+      },
+      "dbIntegrity": "ok"
+    },
+    {
+      "id": "L14",
+      "description": "uniform expiry via accept on independent database (cleanup off unless explicitly named)",
+      "status": "passed",
+      "evidence": {
+        "entry": "accept",
+        "clockAtDeadline": 110,
+        "terminal": {
+          "origin": [
+            "bot",
+            "bot-a"
+          ],
+          "key": "target",
+          "prepareId": "c2288c6153cb4c5d979d8c3f171ad31d",
+          "inputDigest": "779674032be9f6c091ac74b5f32155fe5de3d213f9d153aa11a47f7395c7176d",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "4accbff5331d0381a2c2c9570a4f25d9f869260600414334fed72e4bba61bd5f",
+          "state": "rejected",
+          "reason": "expired",
+          "receiptId": "bb14d659d91f4b818c4635a2af945f65",
+          "runId": null,
+          "canContinue": false,
+          "deadline": 110
+        },
+        "reopenThenClockRollback": 90,
+        "stillSameTerminal": true,
+        "backgroundCleanupWasNotUsed": true
+      },
+      "counts": {
+        "preparation": 1,
+        "run": 0,
+        "initial_event": 0,
+        "admission_stub": 0
+      },
+      "dbIntegrity": "ok"
+    },
+    {
+      "id": "L15",
+      "description": "uniform expiry via prepare on independent database (cleanup off unless explicitly named)",
+      "status": "passed",
+      "evidence": {
+        "entry": "prepare",
+        "clockAtDeadline": 110,
+        "terminal": {
+          "origin": [
+            "bot",
+            "bot-a"
+          ],
+          "key": "target",
+          "prepareId": "8b9f0907d5a24003b2f4a433dc95e4b5",
+          "inputDigest": "779674032be9f6c091ac74b5f32155fe5de3d213f9d153aa11a47f7395c7176d",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "4accbff5331d0381a2c2c9570a4f25d9f869260600414334fed72e4bba61bd5f",
+          "state": "rejected",
+          "reason": "expired",
+          "receiptId": "94c1fc0dc0304b05af64c3951e10c9b4",
+          "runId": null,
+          "canContinue": false,
+          "deadline": 110
+        },
+        "reopenThenClockRollback": 90,
+        "stillSameTerminal": true,
+        "backgroundCleanupWasNotUsed": true
+      },
+      "counts": {
+        "preparation": 1,
+        "run": 0,
+        "initial_event": 0,
+        "admission_stub": 0
+      },
+      "dbIntegrity": "ok"
+    },
+    {
+      "id": "L16",
+      "description": "uniform expiry via receipt on independent database (cleanup off unless explicitly named)",
+      "status": "passed",
+      "evidence": {
+        "entry": "receipt",
+        "clockAtDeadline": 110,
+        "terminal": {
+          "origin": [
+            "bot",
+            "bot-a"
+          ],
+          "key": "target",
+          "prepareId": "22c4b4ef2f3740a2bb0a9617c2b165a7",
+          "inputDigest": "779674032be9f6c091ac74b5f32155fe5de3d213f9d153aa11a47f7395c7176d",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "4accbff5331d0381a2c2c9570a4f25d9f869260600414334fed72e4bba61bd5f",
+          "state": "rejected",
+          "reason": "expired",
+          "receiptId": "9e836cf5d95149a0a01991aa34c76e91",
+          "runId": null,
+          "canContinue": false,
+          "deadline": 110
+        },
+        "reopenThenClockRollback": 90,
+        "stillSameTerminal": true,
+        "backgroundCleanupWasNotUsed": true
+      },
+      "counts": {
+        "preparation": 1,
+        "run": 0,
+        "initial_event": 0,
+        "admission_stub": 0
+      },
+      "dbIntegrity": "ok"
+    },
+    {
+      "id": "L17",
+      "description": "uniform expiry via history on independent database (cleanup off unless explicitly named)",
+      "status": "passed",
+      "evidence": {
+        "entry": "history",
+        "clockAtDeadline": 110,
+        "terminal": {
+          "origin": [
+            "bot",
+            "bot-a"
+          ],
+          "key": "target",
+          "prepareId": "420331e021f346a4982b5dcdfb153920",
+          "inputDigest": "779674032be9f6c091ac74b5f32155fe5de3d213f9d153aa11a47f7395c7176d",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "4accbff5331d0381a2c2c9570a4f25d9f869260600414334fed72e4bba61bd5f",
+          "state": "rejected",
+          "reason": "expired",
+          "receiptId": "ffdbee5782db4a94a141d8170d317cbd",
+          "runId": null,
+          "canContinue": false,
+          "deadline": 110
+        },
+        "reopenThenClockRollback": 90,
+        "stillSameTerminal": true,
+        "backgroundCleanupWasNotUsed": true
+      },
+      "counts": {
+        "preparation": 1,
+        "run": 0,
+        "initial_event": 0,
+        "admission_stub": 0
+      },
+      "dbIntegrity": "ok"
+    },
+    {
+      "id": "L18",
+      "description": "uniform expiry via pending on independent database (cleanup off unless explicitly named)",
+      "status": "passed",
+      "evidence": {
+        "entry": "pending",
+        "clockAtDeadline": 110,
+        "terminal": {
+          "origin": [
+            "bot",
+            "bot-a"
+          ],
+          "key": "target",
+          "prepareId": "cd6067e458914276b6d047563ff69796",
+          "inputDigest": "779674032be9f6c091ac74b5f32155fe5de3d213f9d153aa11a47f7395c7176d",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "4accbff5331d0381a2c2c9570a4f25d9f869260600414334fed72e4bba61bd5f",
+          "state": "rejected",
+          "reason": "expired",
+          "receiptId": "71a3f5918e68407e828420857217d8b8",
+          "runId": null,
+          "canContinue": false,
+          "deadline": 110
+        },
+        "reopenThenClockRollback": 90,
+        "stillSameTerminal": true,
+        "backgroundCleanupWasNotUsed": true
+      },
+      "counts": {
+        "preparation": 1,
+        "run": 0,
+        "initial_event": 0,
+        "admission_stub": 0
+      },
+      "dbIntegrity": "ok"
+    },
+    {
+      "id": "L19",
+      "description": "uniform expiry via withdraw on independent database (cleanup off unless explicitly named)",
+      "status": "passed",
+      "evidence": {
+        "entry": "withdraw",
+        "clockAtDeadline": 110,
+        "terminal": {
+          "origin": [
+            "bot",
+            "bot-a"
+          ],
+          "key": "target",
+          "prepareId": "7fa91d351faa4355abe65b853ec180bd",
+          "inputDigest": "779674032be9f6c091ac74b5f32155fe5de3d213f9d153aa11a47f7395c7176d",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "4accbff5331d0381a2c2c9570a4f25d9f869260600414334fed72e4bba61bd5f",
+          "state": "rejected",
+          "reason": "expired",
+          "receiptId": "206db0a45e3e407da59e9f57eb62d398",
+          "runId": null,
+          "canContinue": false,
+          "deadline": 110
+        },
+        "reopenThenClockRollback": 90,
+        "stillSameTerminal": true,
+        "backgroundCleanupWasNotUsed": true
+      },
+      "counts": {
+        "preparation": 1,
+        "run": 0,
+        "initial_event": 0,
+        "admission_stub": 0
+      },
+      "dbIntegrity": "ok"
+    },
+    {
+      "id": "L20",
+      "description": "uniform expiry via cleanup on independent database (cleanup off unless explicitly named)",
+      "status": "passed",
+      "evidence": {
+        "entry": "cleanup",
+        "clockAtDeadline": 110,
+        "terminal": {
+          "origin": [
+            "bot",
+            "bot-a"
+          ],
+          "key": "target",
+          "prepareId": "5aa873fd2fe04cfbaab406207842b620",
+          "inputDigest": "779674032be9f6c091ac74b5f32155fe5de3d213f9d153aa11a47f7395c7176d",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "4accbff5331d0381a2c2c9570a4f25d9f869260600414334fed72e4bba61bd5f",
+          "state": "rejected",
+          "reason": "expired",
+          "receiptId": "2b8f2bf6fd174868b2bbb504ff2afa32",
+          "runId": null,
+          "canContinue": false,
+          "deadline": 110
+        },
+        "reopenThenClockRollback": 90,
+        "stillSameTerminal": true,
+        "backgroundCleanupWasNotUsed": false
+      },
+      "counts": {
+        "preparation": 1,
+        "run": 0,
+        "initial_event": 0,
+        "admission_stub": 0
+      },
+      "dbIntegrity": "ok"
+    },
+    {
+      "id": "L21",
+      "description": "time failure and backwards clock candidate fail closed, only verified expiry terminal",
+      "status": "passed",
+      "evidence": {
+        "clockRollbackAndUnavailableTimeFailClosed": true,
+        "uncertainNotReportedAsContinue": true,
+        "confirmedExpiry": {
+          "origin": [
+            "user",
+            "u1"
+          ],
+          "key": "r",
+          "prepareId": "441dd0a5ea3b493db7ded021dd98b4b5",
+          "inputDigest": "e482c5f4f57dbca2e6112e183ba72527cea4e547e0cd55291ee5dbef8acf8682",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "a00c388063e1fea9614dc3af1330e2f75eb417f36cd47947af74f95c7538112e",
+          "state": "rejected",
+          "reason": "expired",
+          "receiptId": "bdfca0ad8c334c17b1f9cf96dee30839",
+          "runId": null,
+          "canContinue": false,
+          "deadline": 110
+        }
+      },
+      "counts": {
+        "preparation": 1,
+        "run": 0,
+        "initial_event": 0,
+        "admission_stub": 0
+      },
+      "dbIntegrity": "ok"
+    },
+    {
+      "id": "L22",
+      "description": "same client key across trusted actors stays independent; history recovers no-run/accepted associations after reopen, permission scope",
+      "status": "passed",
+      "evidence": {
+        "manualAccepted": {
+          "origin": [
+            "user",
+            "u1"
+          ],
+          "key": "shared",
+          "prepareId": "2f84d76b7f3c44b3a27777cf13e5b4ba",
+          "inputDigest": "e482c5f4f57dbca2e6112e183ba72527cea4e547e0cd55291ee5dbef8acf8682",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "a00c388063e1fea9614dc3af1330e2f75eb417f36cd47947af74f95c7538112e",
+          "state": "accepted",
+          "reason": null,
+          "receiptId": "967ef72b054841509a6d9ac15cc28a15",
+          "runId": "20037005bae54618abf5ed69d9ed563e",
+          "canContinue": false,
+          "deadline": 110
+        },
+        "botARejected": {
+          "origin": [
+            "bot",
+            "bot-a"
+          ],
+          "key": "shared",
+          "prepareId": "450ae964350c4799815a9db1346fce3e",
+          "inputDigest": "779674032be9f6c091ac74b5f32155fe5de3d213f9d153aa11a47f7395c7176d",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "4accbff5331d0381a2c2c9570a4f25d9f869260600414334fed72e4bba61bd5f",
+          "state": "rejected",
+          "reason": "withdrawn",
+          "receiptId": "d53c40804fec4600af20c7f0bbb54b7c",
+          "runId": null,
+          "canContinue": false,
+          "deadline": 110
+        },
+        "botBOriginallyPending": {
+          "origin": [
+            "bot",
+            "bot-b"
+          ],
+          "key": "shared",
+          "prepareId": "62e1029f8a8340309b8099f30b709c6a",
+          "inputDigest": "779674032be9f6c091ac74b5f32155fe5de3d213f9d153aa11a47f7395c7176d",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "4accbff5331d0381a2c2c9570a4f25d9f869260600414334fed72e4bba61bd5f",
+          "state": "prepared",
+          "reason": null,
+          "receiptId": null,
+          "runId": null,
+          "canContinue": true,
+          "deadline": 110
+        },
+        "botBAcceptedSameOneHistoryItem": {
+          "origin": [
+            "bot",
+            "bot-b"
+          ],
+          "key": "shared",
+          "prepareId": "62e1029f8a8340309b8099f30b709c6a",
+          "inputDigest": "779674032be9f6c091ac74b5f32155fe5de3d213f9d153aa11a47f7395c7176d",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "4accbff5331d0381a2c2c9570a4f25d9f869260600414334fed72e4bba61bd5f",
+          "state": "accepted",
+          "reason": null,
+          "receiptId": "1941c6479b2545a79abfde8816cd5eb5",
+          "runId": "d1b9676abcf944dfbf6c4105b85e09d9",
+          "canContinue": false,
+          "deadline": 110
+        },
+        "actualSharedLedgerIndependentOriginCount": 3,
+        "crossSourceNotVisible": true
+      },
+      "counts": {
+        "preparation": 3,
+        "run": 2,
+        "initial_event": 2,
+        "admission_stub": 2
+      },
+      "dbIntegrity": "ok"
+    },
+    {
+      "id": "L23",
+      "description": "unauthorized/wrong input cannot mutate even expired valid row; authorized read does",
+      "status": "passed",
+      "evidence": {
+        "expiredRowNotPoisonedByUnauthorizedOrConflictingEntrypoints": true,
+        "authorizedReadTerminal": {
+          "origin": [
+            "user",
+            "u1"
+          ],
+          "key": "target",
+          "prepareId": "532f03568d304e868507c42cb6da8432",
+          "inputDigest": "e482c5f4f57dbca2e6112e183ba72527cea4e547e0cd55291ee5dbef8acf8682",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "a00c388063e1fea9614dc3af1330e2f75eb417f36cd47947af74f95c7538112e",
+          "state": "rejected",
+          "reason": "expired",
+          "receiptId": "0456898db8954cc1832fbcc460864db0",
+          "runId": null,
+          "canContinue": false,
+          "deadline": 110
+        }
+      },
+      "counts": {
+        "preparation": 1,
+        "run": 0,
+        "initial_event": 0,
+        "admission_stub": 0
+      },
+      "dbIntegrity": "ok"
+    },
+    {
+      "id": "L24",
+      "description": "deliberately independent different keys not silently content-deduplicated",
+      "status": "passed",
+      "evidence": {
+        "intentDigestsEqual": true,
+        "differentValidKeys": true,
+        "separateRunIds": true,
+        "scope": "host does not infer same human intent across keys; caller replacement gate is separate"
+      },
+      "counts": {
+        "preparation": 2,
+        "run": 2,
+        "initial_event": 2,
+        "admission_stub": 2
+      },
+      "dbIntegrity": "ok"
+    },
+    {
+      "id": "L25",
+      "description": "actual fixture BotRevision binding, unbound workflow/false revision denied, old prepared staleness, accepted immutable",
+      "status": "passed",
+      "evidence": {
+        "staleBotRevisionBlocked": {
+          "origin": [
+            "bot",
+            "bot-a"
+          ],
+          "key": "bot",
+          "prepareId": "e8a7994617fd4ce8889168f25879410f",
+          "inputDigest": "779674032be9f6c091ac74b5f32155fe5de3d213f9d153aa11a47f7395c7176d",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "4accbff5331d0381a2c2c9570a4f25d9f869260600414334fed72e4bba61bd5f",
+          "state": "rejected",
+          "reason": "bot-revision-stale",
+          "receiptId": "90f5972c058f468c9ff143e28577a61f",
+          "runId": null,
+          "canContinue": false,
+          "deadline": 110
+        },
+        "newExplicitRevision": {
+          "origin": [
+            "bot",
+            "bot-a"
+          ],
+          "key": "bot-new",
+          "prepareId": "4400fdde806d4ab3ad1f56ac5c54b24c",
+          "inputDigest": "41391cf05339383e8a773f7640adc9093a311a2a70cf35b41f8c8bade57ecb91",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "9c66afb6e6f35398851723c2b0524ff89fc2ad2b54b5dccb64604dc24bc7d23d",
+          "state": "accepted",
+          "reason": null,
+          "receiptId": "0666ac45dc2a4c89bfe4696086c2b5a9",
+          "runId": "dd7d2720a19048b39d3938c65767916e",
+          "canContinue": false,
+          "deadline": 110
+        },
+        "acceptedOldRevisionStillStable": true
+      },
+      "counts": {
+        "preparation": 2,
+        "run": 1,
+        "initial_event": 1,
+        "admission_stub": 1
+      },
+      "dbIntegrity": "ok"
+    },
+    {
+      "id": "L26",
+      "description": "default role resolution then explicit valid member override; noncandidate choice blocked",
+      "status": "passed",
+      "evidence": {
+        "firstDefault": {
+          "origin": [
+            "user",
+            "u1"
+          ],
+          "key": "default",
+          "prepareId": "8d75eecd6398409b8f2b5b644cd0e5de",
+          "inputDigest": "229af07f8a8c23a341afabd8e0bf0d48412f6cec4e8d8f0d30fd38c95e0b29fa",
+          "configDigest": "75cec69d799a56f8d25474f149a19cf9379512b99c266c762b92e0b59393a381",
+          "intentDigest": "7e3d73ff6ec4a640b02476f56a598c0899ac39dc654e8d4aa0368185105e202f",
+          "state": "accepted",
+          "reason": null,
+          "receiptId": "fea7e3853c5340b891b4a46f98372566",
+          "runId": "ade82ee3f2374b6db932a10c899f325d",
+          "canContinue": false,
+          "deadline": 110
+        },
+        "updatedDefault": {
+          "origin": [
+            "user",
+            "u1"
+          ],
+          "key": "new-default",
+          "prepareId": "00192c2a7f454420945efc67dc0f595b",
+          "inputDigest": "229af07f8a8c23a341afabd8e0bf0d48412f6cec4e8d8f0d30fd38c95e0b29fa",
+          "configDigest": "dabe4e89235fc34a4d5c338eea95e6141f0bc5d673dce005cbb544fce9d5b440",
+          "intentDigest": "4b97f7c2f88075592a50a96f611ff808d594cdd75acf9b8950785c956cee7deb",
+          "state": "accepted",
+          "reason": null,
+          "receiptId": "c6d72cff5b0946ab9134046aaa5293fa",
+          "runId": "b17a6d804abf4d76bf8042331b7a0b4b",
+          "canContinue": false,
+          "deadline": 110
+        },
+        "explicitOverride": {
+          "origin": [
+            "user",
+            "u1"
+          ],
+          "key": "explicit",
+          "prepareId": "a1f015dd901f4da58fef7a842d857f83",
+          "inputDigest": "e482c5f4f57dbca2e6112e183ba72527cea4e547e0cd55291ee5dbef8acf8682",
+          "configDigest": "44fac041caa67dff3f936acb1976e566f52cadb99592a16bd1657086bf109ebf",
+          "intentDigest": "2ec09318dae4dc21d9a366d4f4936d23d1c223ba57fd3f01fa3390b846aa8ff6",
+          "state": "accepted",
+          "reason": null,
+          "receiptId": "4726aed20a724485bb31a22f741431d1",
+          "runId": "015cc00613a84929bc7cd0e8a7dcfa09",
+          "canContinue": false,
+          "deadline": 110
+        },
+        "noncandidateSelectionBlocked": true
+      },
+      "counts": {
+        "preparation": 4,
+        "run": 3,
+        "initial_event": 3,
+        "admission_stub": 3
+      },
+      "dbIntegrity": "ok"
+    }
+  ],
+  "status": "passed",
+  "summary": {
+    "matched": 26,
+    "failed": 0
+  },
+  "formalPassed": 0
+}

@@ -1,0 +1,432 @@
+{
+  "scope": "actual generated local schema + preserved R4 true receipts; test-only authority contract, no actual issuer",
+  "checks": [
+    {
+      "id": "I01",
+      "status": "passed",
+      "facts": {
+        "selectedSchemas": {
+          "ThreadStartResponse": {
+            "sha256": "1e3c5bf155d2861994e76b63ab5c1f23b9e265aac79bbe7515a28028b179b4b8",
+            "properties": [
+              "activePermissionProfile",
+              "approvalPolicy",
+              "approvalsReviewer",
+              "cwd",
+              "disabledPluginIds",
+              "instructionSources",
+              "model",
+              "modelProvider",
+              "multiAgentMode",
+              "reasoningEffort",
+              "runtimeWorkspaceRoots",
+              "sandbox",
+              "serviceTier",
+              "thread"
+            ],
+            "relevantDefinitions": {
+              "Thread": [
+                "agentNickname",
+                "agentRole",
+                "attachedToThreadId",
+                "canAcceptDirectInput",
+                "cliVersion",
+                "createdAt",
+                "cwd",
+                "daybreakEnabled",
+                "environments",
+                "ephemeral",
+                "extra",
+                "forkedFromId",
+                "gitInfo",
+                "historyMode",
+                "id",
+                "model",
+                "modelProvider",
+                "name",
+                "originator",
+                "parentThreadId",
+                "path",
+                "preview",
+                "projectId",
+                "reasoningEffort",
+                "recencyAt",
+                "section",
+                "sectionEnteredAt",
+                "sessionId",
+                "source",
+                "status",
+                "threadSource",
+                "turns",
+                "updatedAt"
+              ],
+              "Turn": [
+                "completedAt",
+                "durationMs",
+                "error",
+                "id",
+                "items",
+                "itemsView",
+                "rootTurnId",
+                "startedAt",
+                "status"
+              ]
+            }
+          },
+          "ThreadReadResponse": {
+            "sha256": "e00173a4037e7492b2c1aaef52834706d60de5201b692f5686777c49fa0d43e1",
+            "properties": [
+              "readState",
+              "thread"
+            ],
+            "relevantDefinitions": {
+              "Thread": [
+                "agentNickname",
+                "agentRole",
+                "attachedToThreadId",
+                "canAcceptDirectInput",
+                "cliVersion",
+                "createdAt",
+                "cwd",
+                "daybreakEnabled",
+                "environments",
+                "ephemeral",
+                "extra",
+                "forkedFromId",
+                "gitInfo",
+                "historyMode",
+                "id",
+                "model",
+                "modelProvider",
+                "name",
+                "originator",
+                "parentThreadId",
+                "path",
+                "preview",
+                "projectId",
+                "reasoningEffort",
+                "recencyAt",
+                "section",
+                "sectionEnteredAt",
+                "sessionId",
+                "source",
+                "status",
+                "threadSource",
+                "turns",
+                "updatedAt"
+              ],
+              "Turn": [
+                "completedAt",
+                "durationMs",
+                "error",
+                "id",
+                "items",
+                "itemsView",
+                "rootTurnId",
+                "startedAt",
+                "status"
+              ]
+            }
+          },
+          "TurnStartResponse": {
+            "sha256": "9604458949acd680b5c7c768d0e0f70eb3e026bff5496f5ad7afa02021ef305f",
+            "properties": [
+              "turn"
+            ],
+            "relevantDefinitions": {
+              "Turn": [
+                "completedAt",
+                "durationMs",
+                "error",
+                "id",
+                "items",
+                "itemsView",
+                "rootTurnId",
+                "startedAt",
+                "status"
+              ]
+            }
+          },
+          "TurnCompletedNotification": {
+            "sha256": "f454bca363503aa6b56ca6ad673737dd8d86bee49d0c536b14d93c7df9f88005",
+            "properties": [
+              "threadId",
+              "turn"
+            ],
+            "relevantDefinitions": {
+              "Turn": [
+                "completedAt",
+                "durationMs",
+                "error",
+                "id",
+                "items",
+                "itemsView",
+                "rootTurnId",
+                "startedAt",
+                "status"
+              ]
+            }
+          },
+          "ThreadTokenUsageUpdatedNotification": {
+            "sha256": "aba4f6c7e4a19b2b842c08ee793b57000c07dafd57b922ad0d8e7c76609108c2",
+            "properties": [
+              "threadId",
+              "tokenUsage",
+              "turnId"
+            ],
+            "relevantDefinitions": {
+              "ThreadTokenUsage": [
+                "last",
+                "modelContextWindow",
+                "total"
+              ],
+              "TokenUsageBreakdown": [
+                "cacheWriteInputTokens",
+                "cachedInputTokens",
+                "inputTokens",
+                "outputTokens",
+                "reasoningOutputTokens",
+                "totalTokens"
+              ]
+            }
+          },
+          "ModelListResponse": {
+            "sha256": "2fb387a2ed258fc74258828ea342d68f89ce4e8e22cd0329ca59d2b423f9108b",
+            "properties": [
+              "data",
+              "nextCursor"
+            ],
+            "relevantDefinitions": {
+              "Model": [
+                "additionalSpeedTiers",
+                "availabilityNux",
+                "availableAccessPrograms",
+                "defaultReasoningEffort",
+                "defaultServiceTier",
+                "description",
+                "displayName",
+                "hidden",
+                "id",
+                "inputModalities",
+                "isDefault",
+                "model",
+                "modelSpecialty",
+                "multiAgentVersion",
+                "serviceTiers",
+                "supportedReasoningEfforts",
+                "supportsPersonality",
+                "upgrade",
+                "upgradeInfo"
+              ]
+            }
+          },
+          "GetAccountTokenUsageResponse": {
+            "sha256": "e725ed04b39667eec1494f1f269d4afc7b27034477c1f5429a3051b8721741de",
+            "properties": [
+              "dailyUsageBuckets",
+              "summary",
+              "threadUsage"
+            ],
+            "relevantDefinitions": {}
+          }
+        },
+        "observation": "client-reported model/provider/turn/usage fields; no independent authority established"
+      },
+      "boundary": "Actual installed native generated schemas only. Unknown extension fields or another provider protocol are not certified."
+    },
+    {
+      "id": "I02",
+      "status": "passed",
+      "facts": {
+        "actualEvidence": {
+          "codex": {
+            "profile": "codex-test",
+            "frozenConfig": "12593702897a5a399c34f237b09251c77d19ff189b009aa12b54d4fdba32c9f7",
+            "actualSession": "01a2375a-c1f1-7292-8e82-f36b3b91448e",
+            "nativeTurn": "01a2375a-c1f8-7152-ad40-d4a41358752b",
+            "completed": true,
+            "skillProof": true,
+            "reportedModel": "gpt-6.1-sol",
+            "physicalIdentity": "unknown-opaque-gateway",
+            "cost": null,
+            "nativeEstimate": null,
+            "nativeEstimateBasis": null,
+            "strongReadOnly": "native startup policy + separate named sandbox primitive; not model-tool enforcement"
+          },
+          "claude": {
+            "profile": "claude-test",
+            "frozenConfig": "f55197e5111824784e29c02887e20f24fe5285fa69ce452b9104ed867816a411",
+            "actualSession": "0f809dd3-fab8-4171-8637-eddfd47a2117",
+            "nativeTurn": "native result same session",
+            "completed": true,
+            "skillProof": true,
+            "reportedModel": "deepseek-flash",
+            "physicalIdentity": "reported-by-client-no-independent-provider-proof",
+            "cost": null,
+            "nativeEstimate": 0.01081,
+            "nativeEstimateBasis": "unknown",
+            "strongReadOnly": "tools disabled; not OS sandbox enforcement"
+          },
+          "agy": {
+            "profile": "agy-test",
+            "frozenConfig": "b791be0b14444c6127c0b1a157a6560aac5cd1255ce5dff30a755384a7b3364c",
+            "actualSession": "64dba0a8-3093-483b-b347-8189b940bd70",
+            "nativeTurn": null,
+            "completed": false,
+            "skillProof": false,
+            "reportedModel": "gemini-3.8-flash",
+            "physicalIdentity": "unknown-no-terminal-receipt",
+            "cost": null,
+            "nativeEstimate": null,
+            "nativeEstimateBasis": null,
+            "strongReadOnly": "not verified"
+          }
+        },
+        "receiptSourceHashes": {
+          "M17-T06-LIVE/native-receipt-summary.json": "1f6e390179b001fc54ceaccb1965f263036508d49fdd6f9642b2ec7a949d3e21",
+          "M17-T06-LIVE/preflight-attempt-001/result.json": "5f09bff1c80cfa9ab1ae7e9947c1cc1d43ef323dbb4394e7d8792f06521083d3",
+          "M17-T06-LIVE/codex-attempt-001/result.json": "c50d6c675d75c14823e98255f824bb562b3a3e6552c776b08ca62db84d0a5855",
+          "M17-T06-LIVE/claude-attempt-001/result.json": "125910d5ede588f3e0372d660ca4d85401ff63e217f0e7f5723d22390c8b053a",
+          "M17-T06-LIVE/agy-attempt-001/result.json": "b91797af3d2a916c4be70a5551830ed3851c4f8c601c4ecec56a3a35aa94e088"
+        }
+      },
+      "boundary": "R4 actual test model sessions/terminal outcomes, not independent code reviewers."
+    },
+    {
+      "id": "I03",
+      "status": "passed",
+      "facts": {
+        "nonStrictQualificationEvidence": {
+          "ready": true,
+          "reasons": [],
+          "scope": "actual-evidence-only"
+        },
+        "strict": {
+          "ready": false,
+          "reasons": [
+            "independent-authority-unproved"
+          ],
+          "scope": "actual-evidence-only"
+        }
+      },
+      "boundary": "Separate successful native test sessions may qualify only a non-strict evidence shape; no actual physical identity proof."
+    },
+    {
+      "id": "I04",
+      "status": "passed",
+      "facts": {
+        "candidate": {
+          "ready": false,
+          "reasons": [
+            "independent-authority-unproved"
+          ],
+          "scope": "actual-evidence-only"
+        }
+      },
+      "boundary": "Untrusted text, client report, or receipt reference cannot self-assert authority."
+    },
+    {
+      "id": "I05",
+      "status": "passed",
+      "facts": {
+        "syntheticOnly": {
+          "ready": true,
+          "reasons": [],
+          "scope": "TEST_ONLY"
+        },
+        "actualNeverPromoted": {
+          "ready": false,
+          "reasons": [
+            "independent-authority-unproved"
+          ],
+          "scope": "actual-evidence-only"
+        }
+      },
+      "boundary": "Synthetic host verifier contract only; actual path refuses fixture authority."
+    },
+    {
+      "id": "I06",
+      "status": "passed",
+      "facts": {
+        "differentReportedAliases": [
+          "gpt-6.1-sol",
+          "deepseek-flash"
+        ],
+        "syntheticSameCanonical": {
+          "ready": false,
+          "reasons": [
+            "same-canonical-model"
+          ],
+          "scope": "TEST_ONLY"
+        }
+      },
+      "boundary": "Synthetic canonical identity duplicate must reject even if route aliases differ."
+    },
+    {
+      "id": "I07",
+      "status": "passed",
+      "facts": {
+        "staleRev": {
+          "ready": false,
+          "reasons": [
+            "independent-authority-unproved"
+          ],
+          "scope": "TEST_ONLY"
+        },
+        "otherAttempt": {
+          "ready": false,
+          "reasons": [
+            "independent-authority-unproved"
+          ],
+          "scope": "TEST_ONLY"
+        }
+      },
+      "boundary": "Proof must bind exact host scope/attempt; synthetic replay negative only."
+    },
+    {
+      "id": "I08",
+      "status": "passed",
+      "facts": {
+        "tamperedFixture": {
+          "ready": false,
+          "reasons": [
+            "independent-authority-unproved"
+          ],
+          "scope": "TEST_ONLY"
+        }
+      },
+      "boundary": "A fixture integrity guard cannot substitute for a real authoritative signature/verifier."
+    },
+    {
+      "id": "I09",
+      "status": "passed",
+      "facts": {
+        "AGY": {
+          "ready": false,
+          "reasons": [
+            "actual-qualification-incomplete",
+            "independent-authority-unproved"
+          ],
+          "scope": "actual-evidence-only"
+        },
+        "hardCost": {
+          "ready": false,
+          "reasons": [
+            "actual-hard-cost-unproved"
+          ],
+          "scope": "actual-evidence-only"
+        },
+        "nativeEstimate": 0.01081,
+        "estimateBasis": "unknown"
+      },
+      "boundary": "Unknown operation and unknown billing cannot be promoted to completed or zero; not budget hard cap proof."
+    }
+  ],
+  "actualStrictQualified": 0,
+  "modelCalls": 0,
+  "formalPassed": 0,
+  "limits": [
+    "No current external provider attestation or verifier was accessed. The selected schema is not exhaustive for all APIs/providers.",
+    "Fixture verifier cannot certify actual physical model or granted authority. Real model calls need explicit additional authorization; unknown AGY not retried."
+  ]
+}

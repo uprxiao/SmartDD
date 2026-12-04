@@ -1,0 +1,661 @@
+[
+  {
+    "id": "H01",
+    "outcome": "earlier real metadata holder, queued W and all later real services in exact common-dir FIFO",
+    "common": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+    "aliasIdentity": {
+      "root": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_workflow-tree",
+      "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_workflow-tree:16777231:408682212"
+    },
+    "blockers": [
+      {
+        "ordinal": 8,
+        "id": "prior-meta",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a",
+        "operation": "m14-create",
+        "state": "held",
+        "receipt": null
+      },
+      {
+        "ordinal": 9,
+        "id": "m17:5d40fe84-710f-4ed0-81c2-a03322c76d8a",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/alias-a1",
+        "operation": "m17-exclusive",
+        "state": "queued",
+        "receipt": null
+      },
+      {
+        "ordinal": 10,
+        "id": "later-create",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a",
+        "operation": "m14-create",
+        "state": "queued",
+        "receipt": null
+      },
+      {
+        "ordinal": 11,
+        "id": "later-finalize",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_finalize-tree",
+        "operation": "m14-finalize",
+        "state": "queued",
+        "receipt": null
+      },
+      {
+        "ordinal": 12,
+        "id": "later-remove",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a",
+        "operation": "m14-cleanup",
+        "state": "queued",
+        "receipt": null
+      },
+      {
+        "ordinal": 13,
+        "id": "later-schedule-prepare",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_finalize-tree",
+        "operation": "m16-prepare",
+        "state": "queued",
+        "receipt": null
+      },
+      {
+        "ordinal": 14,
+        "id": "later-schedule-cleanup",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_finalize-tree",
+        "operation": "m16-cleanup",
+        "state": "queued",
+        "receipt": null
+      },
+      {
+        "ordinal": 15,
+        "id": "m17:394c54ae-ef2e-4976-aa39-5325e68dae99",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_workflow-tree",
+        "operation": "m17-exclusive",
+        "state": "queued",
+        "receipt": null
+      }
+    ],
+    "workflow": {
+      "queue_id": "b10a771c-2272-4352-b81a-37e3b8ccd567",
+      "directory_identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_workflow-tree:16777231:408682212",
+      "task_id": "5d40fe84-710f-4ed0-81c2-a03322c76d8a",
+      "run_id": null,
+      "kind": "write",
+      "state": "queued",
+      "accepted_order": 1,
+      "created_at": "2026-12-02T16:13:08.740Z",
+      "ended_at": null
+    },
+    "oldNativeRun": "3df835c5-988d-49f7-8506-0e781093d158"
+  },
+  {
+    "id": "H02",
+    "outcome": "pending M17 exclusive metadata owner blocks later effects while physical owner undrained, other roots proceed",
+    "workflowMeta": {
+      "ordinal": 9,
+      "id": "m17:5d40fe84-710f-4ed0-81c2-a03322c76d8a",
+      "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+      "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/alias-a1",
+      "operation": "m17-exclusive",
+      "state": "held",
+      "receipt": null
+    },
+    "actualWorkflowQueue": {
+      "queue_id": "b10a771c-2272-4352-b81a-37e3b8ccd567",
+      "directory_identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_workflow-tree:16777231:408682212",
+      "task_id": "5d40fe84-710f-4ed0-81c2-a03322c76d8a",
+      "run_id": null,
+      "kind": "write",
+      "state": "queued",
+      "accepted_order": 1,
+      "created_at": "2026-12-02T16:13:08.740Z",
+      "ended_at": null
+    },
+    "independentWorkspace": {
+      "workspace_id": "1ebe75ef-678c-4e16-a549-ac26190462f7",
+      "task_id": "d151f29e-d1f1-43d2-8e72-4e9ac48ffc59",
+      "child_task_id": "06cdb91d-7cf9-46c0-a9b7-ea3fe4bae9ef",
+      "kind": "git_worktree",
+      "repo_root": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-b",
+      "path": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_independent-late-meta",
+      "branch": "main_willyou_independent-late-meta",
+      "base_commit": "92a7db0ecc0ff07e328ec3c4f575635a71225169",
+      "auto_commit": null,
+      "state": "ready",
+      "deps_result": "{\"state\":\"skipped\",\"reason\":\"没有受支持的 JS 锁文件（Maven／Gradle 不安装）\"}",
+      "created_at": "2026-12-02T16:13:09.039Z",
+      "updated_at": "2026-12-02T16:13:09.060Z"
+    },
+    "ordinaryRuns": [
+      "929facb0-7c21-47e1-a479-1bbeba1e16f8",
+      "06b721af-8e8d-4a00-b68a-659b399f1b5e"
+    ]
+  },
+  {
+    "id": "H03",
+    "outcome": "active then completed/exit but undrained M17 blocks all actual later metadata effects",
+    "workflowMeta": {
+      "ordinal": 9,
+      "id": "m17:5d40fe84-710f-4ed0-81c2-a03322c76d8a",
+      "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+      "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/alias-a1",
+      "operation": "m17-exclusive",
+      "state": "held",
+      "receipt": null
+    },
+    "queueBeforeDrain": {
+      "queue_id": "b10a771c-2272-4352-b81a-37e3b8ccd567",
+      "directory_identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_workflow-tree:16777231:408682212",
+      "task_id": "5d40fe84-710f-4ed0-81c2-a03322c76d8a",
+      "run_id": "62ffb946-22c9-402f-8d1a-cc11227b56a3",
+      "kind": "write",
+      "state": "active",
+      "accepted_order": 1,
+      "created_at": "2026-12-02T16:13:08.740Z",
+      "ended_at": null
+    },
+    "actualTurn": {
+      "turn_id": "9cc86337-e50b-4e0e-9ef8-2dd52b8c564c",
+      "task_id": "5d40fe84-710f-4ed0-81c2-a03322c76d8a",
+      "run_id": "62ffb946-22c9-402f-8d1a-cc11227b56a3",
+      "client_input_id": "m17-w1",
+      "input_ref": "{\"text\":\"offline workflow\"}",
+      "source_kind": "system",
+      "status": "completed",
+      "native_turn_id": "turn-1",
+      "accepted_at": "2026-12-02T16:13:08.740Z",
+      "started_at": "2026-12-02T16:13:10.550Z",
+      "ended_at": "2026-12-02T16:13:10.665Z",
+      "error_code": null
+    },
+    "run": {
+      "run_id": "62ffb946-22c9-402f-8d1a-cc11227b56a3",
+      "task_id": "5d40fe84-710f-4ed0-81c2-a03322c76d8a",
+      "project_id": "standalone-task-5d40fe84-710f-4ed0-81c2-a03322c76d8a",
+      "runner": "codex-app-server",
+      "pid": 1200004,
+      "process_started_at": "fixture-birth",
+      "state": "failed",
+      "started_at": "2026-12-02T16:13:10.545Z",
+      "ended_at": "2026-12-02T16:13:10.677Z",
+      "error_code": "EXIT_0",
+      "snapshot_hash": null,
+      "owner_instance_id": "fixture-r8-git",
+      "owner_pid": 85312,
+      "owner_started_at": null,
+      "bindings_json": "[]",
+      "pty_id": null,
+      "revocation_state": "open",
+      "binding_mode": "run",
+      "binding_id": "1de007c4-3810-4975-9be6-8f5c63e3dc87",
+      "capability_session_id": "23917a31-3a2f-4839-a4ae-a3d70a7c5639",
+      "generation": 1,
+      "driver_id": "codex-app-server",
+      "launch_plan_hash": "708bc512649cf430b41c553dd885fed13b1dde2335cd26216cc52bae23130e45"
+    },
+    "later": [
+      {
+        "ordinal": 10,
+        "id": "later-create",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a",
+        "operation": "m14-create",
+        "state": "queued",
+        "receipt": null
+      },
+      {
+        "ordinal": 11,
+        "id": "later-finalize",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_finalize-tree",
+        "operation": "m14-finalize",
+        "state": "queued",
+        "receipt": null
+      },
+      {
+        "ordinal": 12,
+        "id": "later-remove",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a",
+        "operation": "m14-cleanup",
+        "state": "queued",
+        "receipt": null
+      },
+      {
+        "ordinal": 13,
+        "id": "later-schedule-prepare",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_finalize-tree",
+        "operation": "m16-prepare",
+        "state": "queued",
+        "receipt": null
+      },
+      {
+        "ordinal": 14,
+        "id": "later-schedule-cleanup",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_finalize-tree",
+        "operation": "m16-cleanup",
+        "state": "queued",
+        "receipt": null
+      },
+      {
+        "ordinal": 15,
+        "id": "m17:394c54ae-ef2e-4976-aa39-5325e68dae99",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_workflow-tree",
+        "operation": "m17-exclusive",
+        "state": "queued",
+        "receipt": null
+      }
+    ]
+  },
+  {
+    "id": "H04",
+    "outcome": "real finalize commit effect observed before its provenance/attempt receipt, later FIFO still held",
+    "release": {
+      "taskId": "5d40fe84-710f-4ed0-81c2-a03322c76d8a",
+      "queueId": "b10a771c-2272-4352-b81a-37e3b8ccd567",
+      "turnId": "9cc86337-e50b-4e0e-9ef8-2dd52b8c564c",
+      "runId": "62ffb946-22c9-402f-8d1a-cc11227b56a3",
+      "queueState": "released",
+      "turnStatus": "completed",
+      "runState": "failed",
+      "runErrorCode": "EXIT_0",
+      "drained": true
+    },
+    "finalizeOwner": {
+      "ordinal": 11,
+      "id": "later-finalize",
+      "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+      "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_finalize-tree",
+      "operation": "m14-finalize",
+      "state": "held",
+      "receipt": null
+    },
+    "gitCommit": "857c1575d0e611222fd560aa3e865aa8588aab2f",
+    "parent": "92a7db0ecc0ff07e328ec3c4f575635a71225169",
+    "intents": [
+      {
+        "intent_id": "fb41798f-601e-4a64-8e98-4512be0e7ccb",
+        "task_id": "bdcc2ee8-0b7f-45cf-bb16-bbbcdbb824c6",
+        "action": "child_result_commit",
+        "target_ref": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_finalize-tree",
+        "expected_parent": "92a7db0ecc0ff07e328ec3c4f575635a71225169",
+        "head_before": "92a7db0ecc0ff07e328ec3c4f575635a71225169",
+        "state": "intended",
+        "result_json": "{\"attemptId\":\"bb3b8458-bfab-428e-816e-a7aef8673d9b\",\"workspaceId\":\"8516f796-f319-4533-96d6-2e8b98d5964e\",\"message\":\"willyou: actual fixture result（子任务提交）\",\"kind\":\"child_result\"}",
+        "created_at": "2026-12-02T16:13:11.781Z",
+        "updated_at": "2026-12-02T16:13:11.781Z"
+      }
+    ],
+    "next": [
+      {
+        "ordinal": 11,
+        "id": "later-finalize",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_finalize-tree",
+        "operation": "m14-finalize",
+        "state": "held",
+        "receipt": null
+      },
+      {
+        "ordinal": 12,
+        "id": "later-remove",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a",
+        "operation": "m14-cleanup",
+        "state": "queued",
+        "receipt": null
+      },
+      {
+        "ordinal": 13,
+        "id": "later-schedule-prepare",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_finalize-tree",
+        "operation": "m16-prepare",
+        "state": "queued",
+        "receipt": null
+      },
+      {
+        "ordinal": 14,
+        "id": "later-schedule-cleanup",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_finalize-tree",
+        "operation": "m16-cleanup",
+        "state": "queued",
+        "receipt": null
+      },
+      {
+        "ordinal": 15,
+        "id": "m17:394c54ae-ef2e-4976-aa39-5325e68dae99",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_workflow-tree",
+        "operation": "m17-exclusive",
+        "state": "queued",
+        "receipt": null
+      }
+    ]
+  },
+  {
+    "id": "H05",
+    "outcome": "real operation effects and durable receipts FIFO after M17, second M17 last",
+    "order": [
+      {
+        "ordinal": 8,
+        "id": "prior-meta",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a",
+        "operation": "m14-create",
+        "state": "done",
+        "receipt": "{\"workspace\":{\"workspace_id\":\"bf8d4dd5-2c59-46c3-be3f-b581ee4cf6bb\",\"task_id\":\"5ac454e0-77cb-4a0b-a761-c80c9591b69a\",\"child_task_id\":\"13abbfe5-caf9-4baf-af29-1ec4fb4e84e6\",\"kind\":\"git_worktree\",\"repo_root\":\"/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a\",\"path\":\"/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_prior-metadata\",\"branch\":\"main_willyou_prior-metadata\",\"base_commit\":\"92a7db0ecc0ff07e328ec3c4f575635a71225169\",\"auto_commit\":null,\"state\":\"ready\",\"deps_result\":\"{\\\"state\\\":\\\"skipped\\\",\\\"reason\\\":\\\"没有受支持的 JS 锁文件（Maven／Gradle 不安装）\\\"}\",\"created_at\":\"2026-12-02T16:13:08.702Z\",\"updated_at\":\"2026-12-02T16:13:08.926Z\"},\"intent\":{\"intent_id\":\"1bb84759-ea49-4b33-b3e7-251473bf57ef\",\"task_id\":\"5ac454e0-77cb-4a0b-a761-c80c9591b69a\",\"action\":\"worktree_add\",\"target_ref\":\"/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_prior-metadata\",\"expected_parent\":\"92a7db0ecc0ff07e328ec3c4f575635a71225169\",\"head_before\":\"92a7db0ecc0ff07e328ec3c4f575635a71225169\",\"state\":\"done\",\"result_json\":\"{\\\"childTaskId\\\":\\\"13abbfe5-caf9-4baf-af29-1ec4fb4e84e6\\\",\\\"branch\\\":\\\"main_willyou_prior-metadata\\\",\\\"path\\\":\\\"/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_prior-metadata\\\",\\\"base\\\":\\\"92a7db0ecc0ff07e328ec3c4f575635a71225169\\\"}\",\"created_at\":\"2026-12-02T16:13:08.702Z\",\"updated_at\":\"2026-12-02T16:13:08.926Z\"}}"
+      },
+      {
+        "ordinal": 9,
+        "id": "m17:5d40fe84-710f-4ed0-81c2-a03322c76d8a",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/alias-a1",
+        "operation": "m17-exclusive",
+        "state": "done",
+        "receipt": "{\"taskId\":\"5d40fe84-710f-4ed0-81c2-a03322c76d8a\",\"queueId\":\"b10a771c-2272-4352-b81a-37e3b8ccd567\",\"turnId\":\"9cc86337-e50b-4e0e-9ef8-2dd52b8c564c\",\"runId\":\"62ffb946-22c9-402f-8d1a-cc11227b56a3\",\"queueState\":\"released\",\"turnStatus\":\"completed\",\"runState\":\"failed\",\"runErrorCode\":\"EXIT_0\",\"drained\":true}"
+      },
+      {
+        "ordinal": 10,
+        "id": "later-create",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a",
+        "operation": "m14-create",
+        "state": "done",
+        "receipt": "{\"workspace\":{\"workspace_id\":\"c5fef36a-c312-4ac9-92f0-66dfc151ea39\",\"task_id\":\"1d1cd48d-aa4e-4082-81b9-7329dbc2a6cf\",\"child_task_id\":\"291f775b-dac8-4494-a64c-4306d1f771f8\",\"kind\":\"git_worktree\",\"repo_root\":\"/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a\",\"path\":\"/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_later-create\",\"branch\":\"main_willyou_later-create\",\"base_commit\":\"92a7db0ecc0ff07e328ec3c4f575635a71225169\",\"auto_commit\":null,\"state\":\"ready\",\"deps_result\":\"{\\\"state\\\":\\\"skipped\\\",\\\"reason\\\":\\\"没有受支持的 JS 锁文件（Maven／Gradle 不安装）\\\"}\",\"created_at\":\"2026-12-02T16:13:11.638Z\",\"updated_at\":\"2026-12-02T16:13:11.661Z\"},\"intent\":{\"intent_id\":\"71f460aa-6a05-46f6-87de-308e0f8d9ff8\",\"task_id\":\"1d1cd48d-aa4e-4082-81b9-7329dbc2a6cf\",\"action\":\"worktree_add\",\"target_ref\":\"/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_later-create\",\"expected_parent\":\"92a7db0ecc0ff07e328ec3c4f575635a71225169\",\"head_before\":\"92a7db0ecc0ff07e328ec3c4f575635a71225169\",\"state\":\"done\",\"result_json\":\"{\\\"childTaskId\\\":\\\"291f775b-dac8-4494-a64c-4306d1f771f8\\\",\\\"branch\\\":\\\"main_willyou_later-create\\\",\\\"path\\\":\\\"/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_later-create\\\",\\\"base\\\":\\\"92a7db0ecc0ff07e328ec3c4f575635a71225169\\\"}\",\"created_at\":\"2026-12-02T16:13:11.637Z\",\"updated_at\":\"2026-12-02T16:13:11.662Z\"}}"
+      },
+      {
+        "ordinal": 11,
+        "id": "later-finalize",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_finalize-tree",
+        "operation": "m14-finalize",
+        "state": "done",
+        "receipt": "{\"range\":{\"branch\":\"main_willyou_finalize-tree\",\"base\":\"92a7db0ecc0ff07e328ec3c4f575635a71225169\",\"head\":\"857c1575d0e611222fd560aa3e865aa8588aab2f\",\"commits\":[\"857c1575d0e611222fd560aa3e865aa8588aab2f\"],\"files\":[\"result.txt\"],\"summary\":\"result.txt | 1 +\\n 1 file changed, 1 insertion(+)\"},\"prov\":{\"commit_sha\":\"857c1575d0e611222fd560aa3e865aa8588aab2f\",\"workspace_id\":\"8516f796-f319-4533-96d6-2e8b98d5964e\",\"attempt_id\":\"bb3b8458-bfab-428e-816e-a7aef8673d9b\",\"intent_id\":\"fb41798f-601e-4a64-8e98-4512be0e7ccb\",\"kind\":\"child_result\",\"message\":\"willyou: actual fixture result（子任务提交）\",\"created_at\":\"2026-12-02T16:13:11.841Z\"},\"intent\":{\"intent_id\":\"fb41798f-601e-4a64-8e98-4512be0e7ccb\",\"task_id\":\"bdcc2ee8-0b7f-45cf-bb16-bbbcdbb824c6\",\"action\":\"child_result_commit\",\"target_ref\":\"/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_finalize-tree\",\"expected_parent\":\"92a7db0ecc0ff07e328ec3c4f575635a71225169\",\"head_before\":\"92a7db0ecc0ff07e328ec3c4f575635a71225169\",\"state\":\"done\",\"result_json\":\"{\\\"attemptId\\\":\\\"bb3b8458-bfab-428e-816e-a7aef8673d9b\\\",\\\"workspaceId\\\":\\\"8516f796-f319-4533-96d6-2e8b98d5964e\\\",\\\"message\\\":\\\"willyou: actual fixture result（子任务提交）\\\",\\\"kind\\\":\\\"child_result\\\",\\\"head\\\":\\\"857c1575d0e611222fd560aa3e865aa8588aab2f\\\"}\",\"created_at\":\"2026-12-02T16:13:11.781Z\",\"updated_at\":\"2026-12-02T16:13:11.841Z\"}}"
+      },
+      {
+        "ordinal": 12,
+        "id": "later-remove",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a",
+        "operation": "m14-cleanup",
+        "state": "done",
+        "receipt": "{\"workspace_id\":\"e87c1a39-d222-41a0-b1dd-86d30ec7a006\",\"task_id\":\"d5890bc8-7409-4e7d-b55c-b2eee2dec93b\",\"child_task_id\":\"c2c131e8-50b4-4749-a574-7fd4a9f1c462\",\"kind\":\"git_worktree\",\"repo_root\":\"/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a\",\"path\":\"/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_remove-tree\",\"branch\":\"main_willyou_remove-tree\",\"base_commit\":\"92a7db0ecc0ff07e328ec3c4f575635a71225169\",\"auto_commit\":null,\"state\":\"archived\",\"deps_result\":\"{\\\"state\\\":\\\"skipped\\\",\\\"reason\\\":\\\"没有受支持的 JS 锁文件（Maven／Gradle 不安装）\\\"}\",\"created_at\":\"2026-12-02T16:13:08.069Z\",\"updated_at\":\"2026-12-02T16:13:11.956Z\"}"
+      },
+      {
+        "ordinal": 13,
+        "id": "later-schedule-prepare",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_finalize-tree",
+        "operation": "m16-prepare",
+        "state": "done",
+        "receipt": "{\"link\":{\"id\":\"7ea4649f-6c02-4b93-9fa3-583a53995733\",\"owner_kind\":\"plan\",\"owner_id\":\"216cba41-e3fa-4be3-91ba-fc7413673bec\",\"project_id\":\"j1\",\"repo\":\"/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_finalize-tree\",\"path\":\"/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/schedule-7ea4649f-6c02-4b93-9fa3-583a53995733\",\"base_ref\":\"main\",\"base_commit\":\"92a7db0ecc0ff07e328ec3c4f575635a71225169\",\"branch\":\"willyou/schedule-7ea4649f-6c02-4b93-9fa3-583a53995733\",\"status\":\"ready\",\"reason\":null,\"created_at\":1796227992010},\"occurrence\":{\"id\":\"158734c1-340c-4bae-8114-b8d8e926f745\",\"planId\":\"216cba41-e3fa-4be3-91ba-fc7413673bec\",\"revision\":1,\"occurrenceKey\":\"manual:new-plan\",\"trigger\":\"manual\",\"due\":1796227988613,\"claimedAt\":1796227988613,\"missedFrom\":null,\"status\":\"dispatching\",\"attempts\":1,\"taskId\":\"aed915a1-751b-4dd6-856d-31d2d3cce3c8\",\"inputId\":\"cce95eab-7880-4f59-85e1-81ff5eba8f6a\",\"snapshot\":{\"schedule\":{\"type\":\"interval\",\"minutes\":60,\"anchor\":1796227988612,\"zone\":\"UTC\"},\"config\":{\"title\":\"private M16 plan\",\"prompt\":\"fixture\",\"projectId\":\"j1\",\"dirId\":\"j11\",\"cwd\":null,\"workspace\":\"plan-worktree\",\"baseRef\":\"main\",\"destination\":\"new\",\"boundTask\":null,\"profileId\":\"p\",\"tier\":\"ask\",\"delegation\":false,\"notifyCompleted\":false},\"grace\":60},\"turnId\":null,\"reason\":null,\"startedAt\":1796227988613,\"finishedAt\":null,\"workspaceId\":\"7ea4649f-6c02-4b93-9fa3-583a53995733\",\"actualConfig\":null}}"
+      },
+      {
+        "ordinal": 14,
+        "id": "later-schedule-cleanup",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_finalize-tree",
+        "operation": "m16-cleanup",
+        "state": "done",
+        "receipt": "{\"id\":\"6a458ded-4a60-445b-97df-b44d99316e32\",\"owner_kind\":\"plan\",\"owner_id\":\"fff7281c-a2f9-429f-93e7-7fcda2af25ba\",\"project_id\":\"j0\",\"repo\":\"/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_finalize-tree\",\"path\":\"/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/schedule-6a458ded-4a60-445b-97df-b44d99316e32\",\"base_ref\":\"main\",\"base_commit\":\"92a7db0ecc0ff07e328ec3c4f575635a71225169\",\"branch\":\"willyou/schedule-6a458ded-4a60-445b-97df-b44d99316e32\",\"status\":\"archived\",\"reason\":null,\"created_at\":1796227988551}"
+      },
+      {
+        "ordinal": 15,
+        "id": "m17:394c54ae-ef2e-4976-aa39-5325e68dae99",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_workflow-tree",
+        "operation": "m17-exclusive",
+        "state": "done",
+        "receipt": "{\"taskId\":\"394c54ae-ef2e-4976-aa39-5325e68dae99\",\"queueId\":\"e2bef3ae-c01a-4226-8295-ecef36cf2af1\",\"turnId\":\"18bcbccc-c298-4b37-bbae-d36e7ce00c4a\",\"runId\":\"d35e2cc7-8c11-42e1-8783-524d1794ce7f\",\"queueState\":\"released\",\"turnStatus\":\"completed\",\"runState\":\"stopped\",\"runErrorCode\":null,\"drained\":true}"
+      }
+    ],
+    "release2": {
+      "taskId": "394c54ae-ef2e-4976-aa39-5325e68dae99",
+      "queueId": "e2bef3ae-c01a-4226-8295-ecef36cf2af1",
+      "turnId": "18bcbccc-c298-4b37-bbae-d36e7ce00c4a",
+      "runId": "d35e2cc7-8c11-42e1-8783-524d1794ce7f",
+      "queueState": "released",
+      "turnStatus": "completed",
+      "runState": "stopped",
+      "runErrorCode": null,
+      "drained": true
+    },
+    "finalizeHead": "857c1575d0e611222fd560aa3e865aa8588aab2f",
+    "finalizeActualRange": {
+      "branch": "main_willyou_finalize-tree",
+      "base": "92a7db0ecc0ff07e328ec3c4f575635a71225169",
+      "head": "857c1575d0e611222fd560aa3e865aa8588aab2f",
+      "commits": [
+        "857c1575d0e611222fd560aa3e865aa8588aab2f"
+      ],
+      "files": [
+        "result.txt"
+      ],
+      "summary": "result.txt | 1 +\n 1 file changed, 1 insertion(+)"
+    }
+  },
+  {
+    "id": "H06",
+    "outcome": "both directions unknown are fail-closed, unrelated repo continues",
+    "unknownW": {
+      "ordinal": 18,
+      "id": "m17:5df8cd25-b0d2-4120-a4af-d3e5453903c8",
+      "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+      "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_workflow-tree",
+      "operation": "m17-exclusive",
+      "state": "unknown",
+      "receipt": "{\"taskId\":\"5df8cd25-b0d2-4120-a4af-d3e5453903c8\",\"reason\":\"fixture drain unproved after actual host terminal event\",\"actualQueue\":{\"queue_id\":\"ee243dce-11f8-4ef9-842a-fd0b9578dae3\",\"directory_identity\":\"/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_workflow-tree:16777231:408682212\",\"task_id\":\"5df8cd25-b0d2-4120-a4af-d3e5453903c8\",\"run_id\":\"79b89429-12fe-48aa-a8ad-adcc166d3d1d\",\"kind\":\"write\",\"state\":\"active\",\"accepted_order\":3,\"created_at\":\"2026-12-02T16:13:12.272Z\",\"ended_at\":null},\"actualTurns\":[{\"turn_id\":\"cf9f1c65-4d84-4584-80f3-792eba17fede\",\"client_input_id\":\"unknown-workflow\",\"status\":\"completed\",\"native_turn_id\":\"turn-1\",\"accepted_at\":\"2026-12-02T16:13:12.272Z\",\"started_at\":\"2026-12-02T16:13:12.278Z\",\"ended_at\":\"2026-12-02T16:13:12.279Z\",\"error_code\":null,\"run_id\":\"79b89429-12fe-48aa-a8ad-adcc166d3d1d\",\"source_kind\":\"system\"}]}"
+    },
+    "afterUnknownW": {
+      "ordinal": 19,
+      "id": "after-unknown-W",
+      "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+      "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a",
+      "operation": "m14-create",
+      "state": "queued",
+      "receipt": null
+    },
+    "oldMetaUnknown": {
+      "ordinal": 20,
+      "id": "unknown-old-meta",
+      "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-b/.git:16777231:408682067",
+      "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-b",
+      "operation": "m14-create",
+      "state": "unknown",
+      "receipt": "{\"error\":\"Git worktree 失败：fixture result lost after real effect\",\"before\":{\"trees\":\"worktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-b\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main\\n\\nworktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_independent-late-meta\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main_willyou_independent-late-meta\\n\\nworktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_independent-workflow\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main_willyou_independent-workflow\",\"refs\":\"92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main\\n92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main_willyou_independent-late-meta\\n92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main_willyou_independent-workflow\"},\"after\":{\"trees\":\"worktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-b\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main\\n\\nworktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_independent-late-meta\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main_willyou_independent-late-meta\\n\\nworktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_independent-workflow\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main_willyou_independent-workflow\\n\\nworktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_lost-old-metadata-reply\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main_willyou_lost-old-metadata-reply\",\"refs\":\"92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main\\n92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main_willyou_independent-late-meta\\n92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main_willyou_independent-workflow\\n92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main_willyou_lost-old-metadata-reply\"},\"noEffectProof\":null,\"lost\":true,\"observedEffects\":[{\"args\":[\"worktree\",\"add\",\"-b\",\"main_willyou_lost-old-metadata-reply\",\"/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_lost-old-metadata-reply\",\"92a7db0ecc0ff07e328ec3c4f575635a71225169\"],\"result\":{\"stdout\":\"HEAD is now at 92a7db0 fixture base\\n\",\"stderr\":\"Preparing worktree (new branch 'main_willyou_lost-old-metadata-reply')\\n\",\"code\":0}}]}"
+    },
+    "blockedW": {
+      "ordinal": 21,
+      "id": "m17:76009251-6339-419d-a037-a5175943b6ea",
+      "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-b/.git:16777231:408682067",
+      "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_independent-workflow",
+      "operation": "m17-exclusive",
+      "state": "queued",
+      "receipt": null
+    },
+    "afterUnknownMeta": {
+      "ordinal": 22,
+      "id": "after-unknown-B",
+      "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-b/.git:16777231:408682067",
+      "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-b",
+      "operation": "m14-create",
+      "state": "queued",
+      "receipt": null
+    },
+    "independent": {
+      "ordinal": 23,
+      "id": "m17:5df60cca-33e3-49cc-b417-cb9dea85b0a0",
+      "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-c/.git:16777231:408682133",
+      "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_third-repo-tree",
+      "operation": "m17-exclusive",
+      "state": "done",
+      "receipt": "{\"taskId\":\"5df60cca-33e3-49cc-b417-cb9dea85b0a0\",\"queueId\":\"af8aac9b-f3de-407e-8c8e-90094de96405\",\"turnId\":\"9b9123b5-6775-4cae-ab10-80a626f31b48\",\"runId\":\"a07c058a-ce20-4972-8bc3-2f6aa8b4c810\",\"queueState\":\"released\",\"turnStatus\":\"completed\",\"runState\":\"stopped\",\"runErrorCode\":null,\"drained\":true}"
+    },
+    "noEffect": {
+      "ordinal": 17,
+      "id": "no-effect",
+      "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+      "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a",
+      "operation": "m14-create",
+      "state": "no_effect",
+      "receipt": "{\"error\":\"接受委派后主分支已经变化，未创建工作副本\",\"before\":{\"trees\":\"worktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main\\n\\nworktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_finalize-tree\\nHEAD 857c1575d0e611222fd560aa3e865aa8588aab2f\\nbranch refs/heads/main_willyou_finalize-tree\\n\\nworktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_later-create\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main_willyou_later-create\\n\\nworktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_ordinary-independent-tree\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main_willyou_ordinary-independent-tree\\n\\nworktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_prior-metadata\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main_willyou_prior-metadata\\n\\nworktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_workflow-tree\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main_willyou_workflow-tree\\n\\nworktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/schedule-7ea4649f-6c02-4b93-9fa3-583a53995733\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/willyou/schedule-7ea4649f-6c02-4b93-9fa3-583a53995733\",\"refs\":\"92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main\\n857c1575d0e611222fd560aa3e865aa8588aab2f refs/heads/main_willyou_finalize-tree\\n92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main_willyou_later-create\\n92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main_willyou_ordinary-independent-tree\\n92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main_willyou_prior-metadata\\n92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main_willyou_remove-tree\\n92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main_willyou_workflow-tree\\n92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/willyou/schedule-6a458ded-4a60-445b-97df-b44d99316e32\\n92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/willyou/schedule-7ea4649f-6c02-4b93-9fa3-583a53995733\"},\"after\":{\"trees\":\"worktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main\\n\\nworktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_finalize-tree\\nHEAD 857c1575d0e611222fd560aa3e865aa8588aab2f\\nbranch refs/heads/main_willyou_finalize-tree\\n\\nworktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_later-create\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main_willyou_later-create\\n\\nworktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_ordinary-independent-tree\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main_willyou_ordinary-independent-tree\\n\\nworktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_prior-metadata\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main_willyou_prior-metadata\\n\\nworktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_workflow-tree\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main_willyou_workflow-tree\\n\\nworktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/schedule-7ea4649f-6c02-4b93-9fa3-583a53995733\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/willyou/schedule-7ea4649f-6c02-4b93-9fa3-583a53995733\",\"refs\":\"92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main\\n857c1575d0e611222fd560aa3e865aa8588aab2f refs/heads/main_willyou_finalize-tree\\n92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main_willyou_later-create\\n92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main_willyou_ordinary-independent-tree\\n92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main_willyou_prior-metadata\\n92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main_willyou_remove-tree\\n92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main_willyou_workflow-tree\\n92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/willyou/schedule-6a458ded-4a60-445b-97df-b44d99316e32\\n92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/willyou/schedule-7ea4649f-6c02-4b93-9fa3-583a53995733\"},\"noEffectProof\":\"no_mutating_command_observed\",\"lost\":false,\"observedEffects\":[]}"
+    }
+  },
+  {
+    "id": "H07",
+    "outcome": "actual DB/service reopen preserves exact both-direction unknown state and duplicate receipts",
+    "unknownW": {
+      "ordinal": 18,
+      "id": "m17:5df8cd25-b0d2-4120-a4af-d3e5453903c8",
+      "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+      "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_workflow-tree",
+      "operation": "m17-exclusive",
+      "state": "unknown",
+      "receipt": "{\"taskId\":\"5df8cd25-b0d2-4120-a4af-d3e5453903c8\",\"reason\":\"fixture drain unproved after actual host terminal event\",\"actualQueue\":{\"queue_id\":\"ee243dce-11f8-4ef9-842a-fd0b9578dae3\",\"directory_identity\":\"/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_workflow-tree:16777231:408682212\",\"task_id\":\"5df8cd25-b0d2-4120-a4af-d3e5453903c8\",\"run_id\":\"79b89429-12fe-48aa-a8ad-adcc166d3d1d\",\"kind\":\"write\",\"state\":\"active\",\"accepted_order\":3,\"created_at\":\"2026-12-02T16:13:12.272Z\",\"ended_at\":null},\"actualTurns\":[{\"turn_id\":\"cf9f1c65-4d84-4584-80f3-792eba17fede\",\"client_input_id\":\"unknown-workflow\",\"status\":\"completed\",\"native_turn_id\":\"turn-1\",\"accepted_at\":\"2026-12-02T16:13:12.272Z\",\"started_at\":\"2026-12-02T16:13:12.278Z\",\"ended_at\":\"2026-12-02T16:13:12.279Z\",\"error_code\":null,\"run_id\":\"79b89429-12fe-48aa-a8ad-adcc166d3d1d\",\"source_kind\":\"system\"}]}"
+    },
+    "unknownMeta": {
+      "ordinal": 20,
+      "id": "unknown-old-meta",
+      "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-b/.git:16777231:408682067",
+      "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-b",
+      "operation": "m14-create",
+      "state": "unknown",
+      "receipt": "{\"error\":\"Git worktree 失败：fixture result lost after real effect\",\"before\":{\"trees\":\"worktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-b\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main\\n\\nworktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_independent-late-meta\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main_willyou_independent-late-meta\\n\\nworktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_independent-workflow\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main_willyou_independent-workflow\",\"refs\":\"92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main\\n92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main_willyou_independent-late-meta\\n92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main_willyou_independent-workflow\"},\"after\":{\"trees\":\"worktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-b\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main\\n\\nworktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_independent-late-meta\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main_willyou_independent-late-meta\\n\\nworktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_independent-workflow\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main_willyou_independent-workflow\\n\\nworktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_lost-old-metadata-reply\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main_willyou_lost-old-metadata-reply\",\"refs\":\"92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main\\n92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main_willyou_independent-late-meta\\n92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main_willyou_independent-workflow\\n92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main_willyou_lost-old-metadata-reply\"},\"noEffectProof\":null,\"lost\":true,\"observedEffects\":[{\"args\":[\"worktree\",\"add\",\"-b\",\"main_willyou_lost-old-metadata-reply\",\"/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_lost-old-metadata-reply\",\"92a7db0ecc0ff07e328ec3c4f575635a71225169\"],\"result\":{\"stdout\":\"HEAD is now at 92a7db0 fixture base\\n\",\"stderr\":\"Preparing worktree (new branch 'main_willyou_lost-old-metadata-reply')\\n\",\"code\":0}}]}"
+    },
+    "blockersA": [
+      {
+        "ordinal": 18,
+        "id": "m17:5df8cd25-b0d2-4120-a4af-d3e5453903c8",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_workflow-tree",
+        "operation": "m17-exclusive",
+        "state": "unknown",
+        "receipt": "{\"taskId\":\"5df8cd25-b0d2-4120-a4af-d3e5453903c8\",\"reason\":\"fixture drain unproved after actual host terminal event\",\"actualQueue\":{\"queue_id\":\"ee243dce-11f8-4ef9-842a-fd0b9578dae3\",\"directory_identity\":\"/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_workflow-tree:16777231:408682212\",\"task_id\":\"5df8cd25-b0d2-4120-a4af-d3e5453903c8\",\"run_id\":\"79b89429-12fe-48aa-a8ad-adcc166d3d1d\",\"kind\":\"write\",\"state\":\"active\",\"accepted_order\":3,\"created_at\":\"2026-12-02T16:13:12.272Z\",\"ended_at\":null},\"actualTurns\":[{\"turn_id\":\"cf9f1c65-4d84-4584-80f3-792eba17fede\",\"client_input_id\":\"unknown-workflow\",\"status\":\"completed\",\"native_turn_id\":\"turn-1\",\"accepted_at\":\"2026-12-02T16:13:12.272Z\",\"started_at\":\"2026-12-02T16:13:12.278Z\",\"ended_at\":\"2026-12-02T16:13:12.279Z\",\"error_code\":null,\"run_id\":\"79b89429-12fe-48aa-a8ad-adcc166d3d1d\",\"source_kind\":\"system\"}]}"
+      },
+      {
+        "ordinal": 19,
+        "id": "after-unknown-W",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a/.git:16777231:408682000",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a",
+        "operation": "m14-create",
+        "state": "queued",
+        "receipt": null
+      }
+    ],
+    "blockersB": [
+      {
+        "ordinal": 20,
+        "id": "unknown-old-meta",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-b/.git:16777231:408682067",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-b",
+        "operation": "m14-create",
+        "state": "unknown",
+        "receipt": "{\"error\":\"Git worktree 失败：fixture result lost after real effect\",\"before\":{\"trees\":\"worktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-b\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main\\n\\nworktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_independent-late-meta\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main_willyou_independent-late-meta\\n\\nworktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_independent-workflow\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main_willyou_independent-workflow\",\"refs\":\"92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main\\n92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main_willyou_independent-late-meta\\n92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main_willyou_independent-workflow\"},\"after\":{\"trees\":\"worktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-b\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main\\n\\nworktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_independent-late-meta\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main_willyou_independent-late-meta\\n\\nworktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_independent-workflow\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main_willyou_independent-workflow\\n\\nworktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_lost-old-metadata-reply\\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\\nbranch refs/heads/main_willyou_lost-old-metadata-reply\",\"refs\":\"92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main\\n92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main_willyou_independent-late-meta\\n92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main_willyou_independent-workflow\\n92a7db0ecc0ff07e328ec3c4f575635a71225169 refs/heads/main_willyou_lost-old-metadata-reply\"},\"noEffectProof\":null,\"lost\":true,\"observedEffects\":[{\"args\":[\"worktree\",\"add\",\"-b\",\"main_willyou_lost-old-metadata-reply\",\"/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_lost-old-metadata-reply\",\"92a7db0ecc0ff07e328ec3c4f575635a71225169\"],\"result\":{\"stdout\":\"HEAD is now at 92a7db0 fixture base\\n\",\"stderr\":\"Preparing worktree (new branch 'main_willyou_lost-old-metadata-reply')\\n\",\"code\":0}}]}"
+      },
+      {
+        "ordinal": 21,
+        "id": "m17:76009251-6339-419d-a037-a5175943b6ea",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-b/.git:16777231:408682067",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_independent-workflow",
+        "operation": "m17-exclusive",
+        "state": "queued",
+        "receipt": null
+      },
+      {
+        "ordinal": 22,
+        "id": "after-unknown-B",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-b/.git:16777231:408682067",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-b",
+        "operation": "m14-create",
+        "state": "queued",
+        "receipt": null
+      }
+    ],
+    "duplicates": [
+      "cf9f1c65-4d84-4584-80f3-792eba17fede",
+      "dbd4a73d-a7a9-4a14-bd94-da3e56d5b2c9"
+    ],
+    "unrelated": {
+      "workspace_id": "c953857f-7d06-4a1e-8f50-1142050f1a18",
+      "task_id": "0548166b-acd8-41e1-a131-0dbd1428fd59",
+      "child_task_id": "49c45dbd-50bc-4262-9db3-f6ebaba115ad",
+      "kind": "git_worktree",
+      "repo_root": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-c",
+      "path": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/.willyou/worktrees/fixture-fixtur/main_willyou_another-repo-after-reopen",
+      "branch": "main_willyou_another-repo-after-reopen",
+      "base_commit": "92a7db0ecc0ff07e328ec3c4f575635a71225169",
+      "auto_commit": null,
+      "state": "ready",
+      "deps_result": "{\"state\":\"skipped\",\"reason\":\"没有受支持的 JS 锁文件（Maven／Gradle 不安装）\"}",
+      "created_at": "2026-12-02T16:13:13.402Z",
+      "updated_at": "2026-12-02T16:13:13.427Z"
+    }
+  },
+  {
+    "id": "H08",
+    "outcome": "fixture-only physical worktree cleanup",
+    "A": "worktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-a\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\nbranch refs/heads/main",
+    "B": "worktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-b\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\nbranch refs/heads/main",
+    "C": "worktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-git-GyE0NP/repo-c\nHEAD 92a7db0ecc0ff07e328ec3c4f575635a71225169\nbranch refs/heads/main",
+    "closedOldDrivers": 7
+  },
+  {
+    "id": "H09",
+    "outcome": "R7 missing old common FIFO order remains unknown, no inferred order or rerun",
+    "legacy": {
+      "ordinal": 1,
+      "id": "legacy-m17:f6b58e5e-bad2-4219-b6d1-b26d800bd95d",
+      "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-migration-x7cmN8/old-repo/.git:16777231:408682818",
+      "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-migration-x7cmN8/old-repo",
+      "operation": "m17-exclusive",
+      "state": "unknown",
+      "receipt": "{\"legacyOrderUnknown\":true,\"taskId\":\"f6b58e5e-bad2-4219-b6d1-b26d800bd95d\"}"
+    },
+    "actualOriginalTurn": {
+      "turn_id": "6aabd5d5-060a-4554-9b2c-acd5a35015fc",
+      "task_id": "f6b58e5e-bad2-4219-b6d1-b26d800bd95d",
+      "run_id": null,
+      "client_input_id": "legacy-wf",
+      "input_ref": "{\"text\":\"old candidate\"}",
+      "source_kind": "system",
+      "status": "accepted",
+      "native_turn_id": null,
+      "accepted_at": "2026-12-02T16:13:13.912Z",
+      "started_at": null,
+      "ended_at": null,
+      "error_code": null
+    },
+    "blockers": [
+      {
+        "ordinal": 1,
+        "id": "legacy-m17:f6b58e5e-bad2-4219-b6d1-b26d800bd95d",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-migration-x7cmN8/old-repo/.git:16777231:408682818",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-migration-x7cmN8/old-repo",
+        "operation": "m17-exclusive",
+        "state": "unknown",
+        "receipt": "{\"legacyOrderUnknown\":true,\"taskId\":\"f6b58e5e-bad2-4219-b6d1-b26d800bd95d\"}"
+      },
+      {
+        "ordinal": 2,
+        "id": "migrated-later",
+        "identity": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-migration-x7cmN8/old-repo/.git:16777231:408682818",
+        "source": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-migration-x7cmN8/old-repo",
+        "operation": "m14-create",
+        "state": "queued",
+        "receipt": null
+      }
+    ],
+    "noNative": true
+  }
+]

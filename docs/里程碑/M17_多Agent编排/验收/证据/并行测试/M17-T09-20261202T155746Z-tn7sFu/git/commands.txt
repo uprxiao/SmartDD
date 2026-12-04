@@ -1,0 +1,8 @@
+Frozen full HEAD: 0fb65a2cd972a753c5fe87bb8611605684d72bf7
+git archive <HEAD> | tar -xf - -C "$B/source"
+cp -cR "$REPO/node_modules" "$B/source/node_modules"
+cd "$B/source"; shasum -a 256 -c production-inputs.sha256.txt; patch -p1 < combined-final-candidate.patch
+# candidate exact argv/environment: run-local.sh, artifact scripts copied from each attempt
+# Existing regression:
+env -i PATH="/Users/liubu/.local/bin:/usr/bin:/bin:/usr/sbin:/sbin" HOME="$B/home" TMPDIR="$B/tmp" WILLYOU_TEST_CACHE_DIR="$B/cache" ELECTRON_RUN_AS_NODE=1 GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null npm_config_offline=true npm_config_audit=false npm_config_fund=false npm_config_update_notifier=false ./node_modules/electron/dist/Electron.app/Contents/MacOS/Electron ./node_modules/vitest/vitest.mjs run --config git.regression.config.mjs
+# Git commands per candidate attempt: actual cwd, argv, captured exit, stdout/stderr, and synthetic post-effect loss label in commands.json.

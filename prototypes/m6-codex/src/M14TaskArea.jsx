@@ -100,6 +100,12 @@ function WorkEntry({ e, onToggle, open, compactCommand = false, live = false }) 
 }
 function useToggles() { const [set, setSet] = useState(() => new Set()); return [set, id => setSet(s => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; })]; }
 
+// Read-only recorded work entries; shares M14 row, command output, expansion, and markdown rendering.
+export function M14RecordedWorkLog({entries=[],lines=[]}){
+ const [open,toggle]=useToggles();
+ return <div className="m14-recorded-work"><GroupEntries entries={entries} openEntries={open} toggleEntry={toggle}/>{lines.length>0&&<div className="m14-log-body"><M14RecordedOutput lines={lines}/></div>}</div>;
+}
+
 function GroupEntries({ entries, openEntries, toggleEntry }) {
   return <div className="m14-group-body">{entries.map(e => <WorkEntry key={e.id} e={e} open={openEntries.has(e.id)} onToggle={() => toggleEntry(e.id)} />)}</div>;
 }
@@ -501,8 +507,8 @@ export function m14TaskStatus(s, resolved) {
   if (s.childApprovals?.length && !resolved) return { kind: 'waiting', label: '等待批准' };
   return { running: { kind: 'running', label: '工作中' }, stopping: { kind: 'running', label: '正在停止' }, waiting: { kind: 'waiting', label: '等待批准' }, failed: { kind: 'failed', label: '失败' }, limited: { kind: 'limited', label: '受限 15:30' }, stopped: { kind: 'stopped', label: '已停止' } }[s.status] || { kind: 'done', label: '已完成' };
 }
-export function M14TaskArea({ onOpenFile, onRevealDir, onOpenUrl, onOpenDiff, terminalOpen, onTerminal, hasProject = true, projectRoot = '/workspace/SmartDD', taskId, archived = false, onRestore, ptyId, onStatus, initialSel, initialPermission, initialMessage, onChildChange, fullConfirmed, requestFullAccess }) {
-  const [linkMenu, setLinkMenu] = useState(null), [delegation, setDelegation] = useState(true), [reqIndex, setReqIndex] = useState(0), [mail, setMail] = useState({ editing: false, edited: false, values: null }), [native, setNative] = useState(null);
+export function M14TaskArea({ onOpenFile, onRevealDir, onOpenUrl, onOpenDiff, terminalOpen, onTerminal, hasProject = true, projectRoot = '/workspace/SmartDD', taskId, archived = false, onRestore, ptyId, onStatus, initialSel, initialPermission, initialMessage, onChildChange, fullConfirmed, requestFullAccess, handoffScenario, initialDelegation = true }) {
+  const [linkMenu, setLinkMenu] = useState(null), [delegation, setDelegation] = useState(initialDelegation), [reqIndex, setReqIndex] = useState(0), [mail, setMail] = useState({ editing: false, edited: false, values: null }), [native, setNative] = useState(null);
   const [diagnostics, setDiagnostics] = useState(false);
   useEffect(() => { const open = () => setDiagnostics(true); addEventListener('m14:diagnostics', open); return () => removeEventListener('m14:diagnostics', open); }, []);
   useEffect(() => {
@@ -514,7 +520,7 @@ export function M14TaskArea({ onOpenFile, onRevealDir, onOpenUrl, onOpenDiff, te
     return () => removeEventListener('m14:show-diff', open);
   }, []);
   const [scenarioId, setScenarioId] = useState(() => new URLSearchParams(location.search).get('m14') || 'done');
-  const scenario = SCENARIOS.find(s => s.id === (archived ? 'done' : scenarioId)) || SCENARIOS[0];
+  const scenario = SCENARIOS.find(s => s.id === (archived ? (handoffScenario || 'done') : scenarioId)) || SCENARIOS[0];
   const [sel, setSelRaw] = useState(() => taskState(taskId).sel ?? initialSel ?? { agent: 'cc-sub', model: 'default', effort: '中' }); // 首页所选用于新任务，之后归属任务（评审 RV09／RR05）
   const setSel = v => setSelRaw(cur => { const next = typeof v === 'function' ? v(cur) : v; taskState(taskId, { sel: next }); return next; });
   const [bound, setBound] = useState(sel); // 当前一轮实际绑定的执行器；切换只在本轮结束后生效
@@ -615,7 +621,7 @@ export function M14TaskArea({ onOpenFile, onRevealDir, onOpenUrl, onOpenDiff, te
   }
   const effTurns = scenario.children ? eff.turns.map(t => ({ ...t, entries: t.entries.map(e => e.kind === 'subagents' ? { ...e, rows: e.rows.map(childState) } : e) })) : eff.turns;
   return <section className={'m14-area' + (native ? ' side-drawer' : lineage ? ' side-lineage' : '')} aria-label="统一任务区">
-    {archived ? <div className="m14-archive-readonly"><span>已归档 · 只读</span><button type="button" className="button secondary" onClick={onRestore}>恢复</button></div> : <div className="m14-demobar"><ScenarioPicker value={scenario.id} onChange={setScenarioId} />{scenario.teamPanel && <button className="m14-lineage-btn" aria-expanded={lineage} onClick={() => setLineage(!lineage)}><Network size={13} />任务关系 · {kids.length}</button>}</div>}
+    {archived ? <div className="m14-archive-readonly"><span>{handoffScenario?"原会话已交接 · 只读":"已归档 · 只读"}</span>{!handoffScenario&&<button type="button" className="button secondary" onClick={onRestore}>恢复</button>}</div> : <div className="m14-demobar"><ScenarioPicker value={scenario.id} onChange={setScenarioId} />{scenario.teamPanel && <button className="m14-lineage-btn" aria-expanded={lineage} onClick={() => setLineage(!lineage)}><Network size={13} />任务关系 · {kids.length}</button>}</div>}
     {lineageCard}
     <div className="m14-scroll" ref={scroller}>
       <div className="m14-timeline">
@@ -627,7 +633,7 @@ export function M14TaskArea({ onOpenFile, onRevealDir, onOpenUrl, onOpenDiff, te
       </div>
     </div>
     <div className="m14-bottom">
-      {archived ? <div className="m14-archive-composer"><textarea aria-label="已归档任务输入" disabled placeholder="恢复后可以继续此会话" /></div> : <Composer initialGoal={initialMessage?.objective} requests={requests} reqIndex={Math.min(reqIndex, Math.max(0, requests.length - 1))} setReqIndex={setReqIndex} onDecide={onDecide} taskId={taskId} ptyId={ptyId} delegation={delegation} setDelegation={setDelegation} scenario={eff} sel={sel} setSel={setSel} bound={bound} fullConfirmed={fullConfirmed} requestFullAccess={requestFullAccess} permission={permission} setPermission={setPermission} queued={queued} setQueued={setQueued} onPromote={q => {
+      {archived ? <div className="m14-archive-composer"><textarea aria-label="已归档任务输入" disabled placeholder={handoffScenario?"已交给团队处理，请在团队工作中沟通":"恢复后可以继续此会话"} /></div> : <Composer initialGoal={initialMessage?.objective} requests={requests} reqIndex={Math.min(reqIndex, Math.max(0, requests.length - 1))} setReqIndex={setReqIndex} onDecide={onDecide} taskId={taskId} ptyId={ptyId} delegation={delegation} setDelegation={setDelegation} scenario={eff} sel={sel} setSel={setSel} bound={bound} fullConfirmed={fullConfirmed} requestFullAccess={requestFullAccess} permission={permission} setPermission={setPermission} queued={queued} setQueued={setQueued} onPromote={q => {
           setQueued(items => items.filter(item => item.id !== q.id));
           setPromoted(items => [...items, { ...q, steer: eff.turns.at(-1)?.state === 'running' }]);
           requestAnimationFrame(() => { if (scroller.current) scroller.current.scrollTop = scroller.current.scrollHeight; });

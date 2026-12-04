@@ -1,0 +1,10 @@
+M01 PASS genuine production runner applies all frozen migrations, hashes/watermark/integrity valid
+M02 PASS real production table layout holds representative M13/M14/M16 rows and nonterminal history
+M03 PASS failed late SQL in real migration transaction leaves old logical schema/data/ledger unchanged
+M04 PASS late operation receipt failure also rolls back DDL and migration ledger in actual runMigrations
+M05 PASS successful candidate extension applies once, retains byte-for-byte old logical SQL rows/schema and existing migration ledger prefix
+M06 PASS candidate immutable workflow revision/run snapshot, restrictive references and operation-key idempotence verified
+M07 PASS legacy SQL constraints still reject duplicate/unsafe M14/M16 rows with candidate extension present
+M08 PASS reopen retains old histories, nonterminal states and new frozen revision/receipt; candidate watermark no pending changes
+M09 PASS old startup runner blocks newer ledger without mutating it; independent verified pre-upgrade backup still readable; no downgrade
+{"status":"passed","summary":{"total":9,"passed":9,"failed":0},"cleanup":{"runtime":"/private/tmp/m17-t05-r3.vLEsko/migration/runtime-8w0jhE","removed":true,"allConnectionsClosed":true,"noExternalProcessesOrNetwork":true,"candidatesOnly":true}}

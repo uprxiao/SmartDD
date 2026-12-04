@@ -1,0 +1,136 @@
+== START 2026-12-02T10:18:58Z ==
+TAP version 13
+# Subtest: official definition is role based and freezes layered Skills and actual resources
+ok 1 - official definition is role based and freezes layered Skills and actual resources
+  ---
+  duration_ms: 1.6555
+  type: 'test'
+  ...
+# Subtest: one role has multiple candidates, unique default, and a member can serve many roles; priority is explicit node then role then default
+ok 2 - one role has multiple candidates, unique default, and a member can serve many roles; priority is explicit node then role then default
+  ---
+  duration_ms: 1.42075
+  type: 'test'
+  ...
+# Subtest: missing default can be repaired by an explicit node selection, without implicit fallback
+ok 3 - missing default can be repaired by an explicit node selection, without implicit fallback
+  ---
+  duration_ms: 0.281709
+  type: 'test'
+  ...
+# Subtest: strict cross-model policy cannot be downgraded at startup; separate allowed definition uses same-model independent sessions
+ok 4 - strict cross-model policy cannot be downgraded at startup; separate allowed definition uses same-model independent sessions
+  ---
+  duration_ms: 0.934708
+  type: 'test'
+  ...
+# Subtest: two review slots resolving to same member are blocked even when same-model sessions allowed
+ok 5 - two review slots resolving to same member are blocked even when same-model sessions allowed
+  ---
+  duration_ms: 0.401083
+  type: 'test'
+  ...
+# Subtest: strict read and missing Skills block; advisory read does not imply strong read or extra permission
+ok 6 - strict read and missing Skills block; advisory read does not imply strong read or extra permission
+  ---
+  duration_ms: 0.3405
+  type: 'test'
+  ...
+# Subtest: declared roots and ends, invalid refs, cycle and explicit rewire; no implicit root after deletion
+ok 7 - declared roots and ends, invalid refs, cycle and explicit rewire; no implicit root after deletion
+  ---
+  duration_ms: 0.139083
+  type: 'test'
+  ...
+# Subtest: custom team, role, local workflow and immutable run configuration
+ok 8 - custom team, role, local workflow and immutable run configuration
+  ---
+  duration_ms: 0.316917
+  type: 'test'
+  ...
+# Subtest: second preflight rejects absent members, incomplete/cyclic plan and excessive size; explicit ticket binding has priority
+ok 9 - second preflight rejects absent members, incomplete/cyclic plan and excessive size; explicit ticket binding has priority
+  ---
+  duration_ms: 4.647541
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46.671209
+TAP version 13
+# Subtest: frozen workflow and configuration; only declared ready nodes run
+ok 1 - frozen workflow and configuration; only declared ready nodes run
+  ---
+  duration_ms: 2.826625
+  type: 'test'
+  ...
+# Subtest: plan waits, validates before confirm, and a repeated/stale receipt never expands twice
+ok 2 - plan waits, validates before confirm, and a repeated/stale receipt never expands twice
+  ---
+  duration_ms: 4.859
+  type: 'test'
+  ...
+# Subtest: same engine runs one Ticket and multiple Tickets; integrate waits for all required results
+ok 3 - same engine runs one Ticket and multiple Tickets; integrate waits for all required results
+  ---
+  duration_ms: 10.980417
+  type: 'test'
+  ...
+# Subtest: shared-resource serialization and worker slots are respected
+ok 4 - shared-resource serialization and worker slots are respected
+  ---
+  duration_ms: 10.813834
+  type: 'test'
+  ...
+# Subtest: host quality depends on actual current evidence and cannot be settled by a Worker result
+ok 5 - host quality depends on actual current evidence and cannot be settled by a Worker result
+  ---
+  duration_ms: 7.290417
+  type: 'test'
+  ...
+# Subtest: local rework invalidates dependent Ticket, integration and evidence; unrelated results survive
+ok 6 - local rework invalidates dependent Ticket, integration and evidence; unrelated results survive
+  ---
+  duration_ms: 9.3755
+  type: 'test'
+  ...
+# Subtest: temporary failure retries same input within limit; business failure and unknown cannot retry
+ok 7 - temporary failure retries same input within limit; business failure and unknown cannot retry
+  ---
+  duration_ms: 11.095625
+  type: 'test'
+  ...
+# Subtest: unknown attempt retains shared resource and worker budget until original receipt is reconciled
+ok 8 - unknown attempt retains shared resource and worker budget until original receipt is reconciled
+  ---
+  duration_ms: 0.7245
+  type: 'test'
+  ...
+# Subtest: changing upstream specification invalidates frozen plan and requires a new confirmation
+ok 9 - changing upstream specification invalidates frozen plan and requires a new confirmation
+  ---
+  duration_ms: 6.128167
+  type: 'test'
+  ...
+# Subtest: pause stops dispatch, note does not mutate plan, stop closes synthetic active workers
+ok 10 - pause stops dispatch, note does not mutate plan, stop closes synthetic active workers
+  ---
+  duration_ms: 4.609375
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 103.859709
+status config=0 model=0; END 2026-12-02T10:18:58Z

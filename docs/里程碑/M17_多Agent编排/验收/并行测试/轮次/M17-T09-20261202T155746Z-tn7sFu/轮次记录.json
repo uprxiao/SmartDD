@@ -1,0 +1,76 @@
+{
+  "runId": "M17-T09-20261202T155746Z-tn7sFu",
+  "scope": "R0.3/T0.9/A0.8 第七轮开发前私有候选：受宿主控制的合法写入口生命周期；未选择 D04，未授权额外模型调用或正式开发",
+  "updatedAt": "2026-12-02T16:06:27.402138+00:00",
+  "state": "archived_resources_released",
+  "baseline": {
+    "branch": "feature/0.1.8",
+    "head": "0fb65a2cd972a753c5fe87bb8611605684d72bf7",
+    "frozen_inputs": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T09-20261202T155746Z-tn7sFu/input/SHA256.txt"
+  },
+  "private_root": "/private/tmp/m17-t09-r7.tn7sFu",
+  "groups": [
+    {
+      "id": "M17-T09-TERMINAL",
+      "owner": "独立终端生命周期验证者",
+      "layer": "隔离真实 PTY、持久 owner、候选准入与排空",
+      "cases": [
+        "E01",
+        "E03",
+        "E08",
+        "A15",
+        "A23",
+        "A26"
+      ],
+      "private_path": "/private/tmp/m17-t09-r7.tn7sFu/terminal",
+      "state": "released",
+      "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T09-20261202T155746Z-tn7sFu/terminal",
+      "manifest_sha256": "95d550edfcc04da4af32f4da617706be79548633c4c55d99cd88a7c3970cf6d6",
+      "finalAttempt": "attempt-003/004 + 005 regression",
+      "cleanup": "round-cleanup.json"
+    },
+    {
+      "id": "M17-T09-GIT",
+      "owner": "独立 Git/定时资源验证者",
+      "layer": "实际 Git 与 M14/M16 prepare/cleanup、共享 Git 资源身份、候选生命周期",
+      "cases": [
+        "E01",
+        "E03",
+        "E08",
+        "E11",
+        "A15",
+        "A20",
+        "A26"
+      ],
+      "private_path": "/private/tmp/m17-t09-r7.tn7sFu/git",
+      "state": "released",
+      "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T09-20261202T155746Z-tn7sFu/git",
+      "manifest_sha256": "27757fed94afc51584bb5fa28e5ab008529ec0c09d57953daa310d9ade3b1299",
+      "finalAttempt": "attempt-002/003 + regression",
+      "cleanup": "round-cleanup.json"
+    },
+    {
+      "id": "M17-T09-LAUNCH",
+      "owner": "协调者",
+      "layer": "预热/launch 投射与 owner 生命周期、原有行为兼容",
+      "cases": [
+        "E01",
+        "E03",
+        "E05",
+        "E08",
+        "A15",
+        "A26",
+        "A27"
+      ],
+      "private_path": "/private/tmp/m17-t09-r7.tn7sFu/launch",
+      "state": "released",
+      "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T09-20261202T155746Z-tn7sFu/launch",
+      "manifest_sha256": "645949aec103fdbbabdeec6e2f6c69b8d133927e4ed4bfa0106f2bf7900c154a",
+      "finalAttempt": "attempt-005/007 same source, 006 R5 red, 004 regression",
+      "cleanup": "round-cleanup.json"
+    }
+  ],
+  "formalPassed": 0,
+  "summary": "terminal 两轮 6/6（1 缺项）；Git 两轮联合 1/1、9 分段；launch 两轮 8/8（1 缺项），同源 R5 7 红/1 反证；原回归合计 55/55；零额外真实模型，未统一生产装配。",
+  "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T09-20261202T155746Z-tn7sFu/manifest.json"
+}

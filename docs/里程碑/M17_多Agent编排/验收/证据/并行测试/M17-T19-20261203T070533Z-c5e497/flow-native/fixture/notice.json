@@ -1,0 +1,137 @@
+{
+  "format": "m17-generic-native-workflow-v1",
+  "model": "gpt-6.1-sol",
+  "permission": "readOnly",
+  "reviewStrategy": "independentSessions",
+  "profileRevision": "research-configured-route-observed-v1",
+  "networkAccess": false,
+  "runId": "run-notice-1",
+  "definitionId": "local-notice",
+  "revision": 1,
+  "sources": [
+    {
+      "id": "facts",
+      "kind": "SourceFacts",
+      "data": {
+        "records": [
+          {
+            "sourceId": "SRC-SCHEDULE-01",
+            "facts": {
+              "eventName": "Community reading afternoon",
+              "date": "2026-09-20",
+              "start": "14:00",
+              "end": "15:30",
+              "location": "Room Cedar"
+            }
+          },
+          {
+            "sourceId": "SRC-RULES-02",
+            "facts": {
+              "capacity": 18,
+              "fee": "free",
+              "registration": "required"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "draft",
+      "kind": "native",
+      "role": "document-author",
+      "effort": "low",
+      "skills": [
+        "m17-flow-document"
+      ],
+      "conditionSkills": [
+        {
+          "id": "m17-flow-citations",
+          "reason": "public notice requires traceable frozen source identifiers"
+        }
+      ],
+      "inputs": [
+        {
+          "id": "facts",
+          "kind": "SourceFacts"
+        }
+      ],
+      "outputKind": "PublicNotice",
+      "instruction": "Produce a notice from these source records. Return exactly JSON {\"facts\":{\"eventName\":string,\"date\":string,\"start\":string,\"end\":string,\"capacity\":number,\"fee\":string,\"registration\":string,\"location\":string},\"sourceIds\":[strings],\"body\":string,\"markers\":{activeSkillName:marker}}. Copy exact facts, source IDs in source order. The host validates exact literals. Body a short complete natural public notice with the time, date, place, capacity, fee, registration; do not publish.",
+      "checks": [
+        {
+          "path": "facts",
+          "equals": {
+            "eventName": "Community reading afternoon",
+            "date": "2026-09-20",
+            "start": "14:00",
+            "end": "15:30",
+            "capacity": 18,
+            "fee": "free",
+            "registration": "required",
+            "location": "Room Cedar"
+          }
+        },
+        {
+          "path": "sourceIds",
+          "equals": [
+            "SRC-SCHEDULE-01",
+            "SRC-RULES-02"
+          ]
+        },
+        {
+          "path": "body",
+          "containsAll": [
+            "2026-09-20",
+            "14:00",
+            "15:30",
+            "18",
+            "Room Cedar"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "kind": "native",
+      "role": "independent-reviewer",
+      "effort": "max",
+      "skills": [
+        "m17-flow-review"
+      ],
+      "conditionSkills": [],
+      "inputs": [
+        {
+          "id": "facts",
+          "kind": "SourceFacts"
+        },
+        {
+          "id": "draft",
+          "kind": "PublicNotice"
+        }
+      ],
+      "outputKind": "ReviewEvidence",
+      "instruction": "Review draft facts/body/sourceIds against SourceFacts and frozen input version. Ignore marker fields in artifact; they are redacted by host. If all notice fields match source facts and no unsupported claims return PASS. Return exactly JSON {\"artifactSha\":string,\"verdict\":\"PASS\"|\"FAIL\",\"findings\":[strings],\"markers\":{activeSkillName:marker}}. artifactSha is the input PublicNotice ref sha256.",
+      "checks": [
+        {
+          "path": "artifactSha",
+          "shaOf": "draft"
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "kind": "gate",
+      "inputs": [
+        {
+          "id": "review",
+          "kind": "ReviewEvidence"
+        }
+      ],
+      "outputKind": "GateEvidence",
+      "verdictPath": "verdict",
+      "passValue": "PASS"
+    }
+  ]
+}

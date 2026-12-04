@@ -1,0 +1,24 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/m17-t08-r6.aZbpoK/writer/source[39m
+
+[90mstdout[2m | research/writer.probe.test.ts[2m > [22m[2mW01 business admission: two leases before workflow, late business FIFO, unrelated root, idempotent release
+[22m[39m{"id":"W01","outcome":"passed","firstRelease":{"busy":true,"shared":[{"owner_id":"94ee49f9-e300-49ad-b6f4-edd66fa6fbb7","state":"held","run_id":null}],"workflow":"queued","late":false},"finalShared":[{"owner_id":"94ee49f9-e300-49ad-b6f4-edd66fa6fbb7","state":"released","run_id":null}],"lateQueue":"released","otherBusinessAdmitted":true,"lateAcquiredAfterWorkflow":true}
+
+[90mstdout[2m | research/writer.probe.test.ts[2m > [22m[2mW02 recovered unbound business owner preserves uncertainty after simulated restart
+[22m[39m{"id":"W02","outcome":"observed-before-assert","priorOwner":{"state":"held","run_id":null},"reassigned":false,"workflowState":"queued","workflowStarted":false,"unrelatedAdmission":true}
+
+[90mstdout[2m | research/writer.probe.test.ts[2m > [22m[2mW03 manual terminal service: existing legitimate task shell has a separate lifecycle, no candidate ownership receipt
+[22m[39m{"id":"W03","outcome":"unsupported-manual-terminal-lifecycle","manualPid":48092,"manualLive":true,"fixtureFileVerified":true,"manualOwnerCount":0,"workflowState":"active"}
+
+[90mstdout[2m | research/writer.probe.test.ts[2m > [22m[2mW04 Git preparation service: actual isolated worktree effect completed, pending preparation receipt is not in candidate ownership ledger
+[22m[39m{"id":"W04","outcome":"unsupported-direct-Git-preparation-receipt","effectCompleted":true,"prepState":"preparing","workflowState":"active","ownerCount":0,"worktreeFileVerified":true,"barrier":"after actual private Git write completed, before preparation receipt"}
+
+ [32m✓[39m research/writer.probe.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1093[2mms[22m[39m
+   [33m[2m✓[22m[39m W01 business admission: two leases before workflow, late business FIFO, unrelated root, idempotent release [33m 307[2mms[22m[39m
+   [33m[2m✓[22m[39m W02 recovered unbound business owner preserves uncertainty after simulated restart [33m 416[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 23:51:28
+[2m   Duration [22m 1.48s[2m (transform 232ms, setup 0ms, import 315ms, tests 1.09s, environment 0ms)[22m
+

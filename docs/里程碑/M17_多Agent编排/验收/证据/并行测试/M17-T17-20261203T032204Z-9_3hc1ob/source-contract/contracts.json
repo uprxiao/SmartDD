@@ -1,0 +1,1436 @@
+{
+  "envelopeRequired": [
+    "runId",
+    "stepId",
+    "attemptId",
+    "artifactId",
+    "artifactKind",
+    "revision",
+    "contentSHA256",
+    "inputRefs",
+    "sourceRole",
+    "skillBindingDigest"
+  ],
+  "externalInputKinds": [
+    "userGoal",
+    "projectRules",
+    "repoSnapshot",
+    "acceptedPredecessorArtifacts",
+    "frozenGitBase",
+    "TestEvidenceRefsIfAvailable",
+    "runEvidence"
+  ],
+  "scope": "R14 research-only pairing and artifact contract. Not final runtime schema, installed Skill, production workflow or new product decision.",
+  "sourceContract": {
+    "matt:code-review": {
+      "anchors": [
+        8,
+        9,
+        11,
+        21,
+        23,
+        27,
+        32,
+        36,
+        40,
+        41,
+        58,
+        66,
+        72,
+        74,
+        78,
+        80
+      ],
+      "dependencies": [
+        {
+          "disposition": "remove; host artifact",
+          "target": "setup-matt-pocock-skills"
+        },
+        {
+          "disposition": "host-only",
+          "target": "subagent"
+        }
+      ],
+      "keep": "pinned nonempty baseline+target diff; independent Standards and Spec labels, repo standard overrides heuristic, no-spec is explicit missing not success",
+      "kind": "primary",
+      "replace": [
+        "native subagent parallel -> host independent slots and model/effort/session proof",
+        "native issue tracker -> frozen spec"
+      ],
+      "role": "独立设计/质量评审"
+    },
+    "matt:domain-modeling": {
+      "anchors": [
+        46,
+        54,
+        58,
+        62,
+        64,
+        68,
+        74
+      ],
+      "dependencies": [
+        {
+          "disposition": "include-or-equivalent-attribution",
+          "target": "GLOSSARY-FORMAT.md"
+        },
+        {
+          "disposition": "include-or-equivalent-attribution",
+          "target": "ADR-FORMAT.md"
+        }
+      ],
+      "keep": "canonical domain terms, edge scenarios, code contradictions, ADR only when costly surprising genuine trade-off; glossary not an implementation spec",
+      "kind": "primary",
+      "replace": [
+        "inline authoritative glossary edits -> versioned proposed artifact; approved project writes only"
+      ],
+      "role": "领域/架构"
+    },
+    "matt:grill-with-docs": {
+      "anchors": [
+        4,
+        7
+      ],
+      "dependencies": [
+        {
+          "disposition": "core by host",
+          "target": "matt:grilling"
+        },
+        {
+          "disposition": "core by host",
+          "target": "matt:domain-modeling"
+        }
+      ],
+      "keep": "grilling and domain modeling pair",
+      "kind": "reference-only",
+      "replace": [
+        "native composite tool calls -> separate or combined host-bound Skill payload"
+      ],
+      "role": "需求与术语组合思想"
+    },
+    "matt:grilling": {
+      "anchors": [
+        6,
+        8,
+        26,
+        28,
+        30
+      ],
+      "dependencies": [
+        {
+          "disposition": "host-only",
+          "target": "subagent"
+        }
+      ],
+      "keep": "decision tree, only currently unblocked questions, each recommendation and evidence; user settles genuine business choice",
+      "kind": "primary",
+      "replace": [
+        "native recursive exploration -> host read-only research",
+        "unconditionally asking every branch -> confirm unresolved business decisions only"
+      ],
+      "role": "需求澄清"
+    },
+    "matt:implement": {
+      "anchors": [
+        4,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17
+      ],
+      "dependencies": [
+        {
+          "disposition": "same-step explicit frozen pairing",
+          "target": "matt:tdd"
+        },
+        {
+          "disposition": "separate host review node; never worker self approval",
+          "target": "matt:code-review"
+        }
+      ],
+      "keep": "one assigned spec/Ticket, agreed seams, red-green and targeted type/test plus full-suite evidence when appropriate",
+      "kind": "primary",
+      "replace": [
+        "tracker read -> frozen input",
+        "native Skill tool self review -> independent host review slot",
+        "arbitrary commit -> host-owned authorized private Worktree commit/receipt"
+      ],
+      "role": "Ticket研发"
+    },
+    "matt:implement-spec": {
+      "anchors": [
+        4,
+        11,
+        13,
+        15,
+        17,
+        19,
+        27,
+        29,
+        31,
+        32,
+        34,
+        36,
+        38,
+        40,
+        42
+      ],
+      "dependencies": [
+        {
+          "disposition": "worker paired by host",
+          "target": "matt:tdd"
+        },
+        {
+          "disposition": "independent host slots",
+          "target": "matt:code-review"
+        },
+        {
+          "disposition": "disabled",
+          "target": "tracker/PR/subagents"
+        }
+      ],
+      "keep": "frontier, isolated fresh worktrees, merge receipts, final review",
+      "kind": "reference-only",
+      "replace": [
+        "entire native tracker branch/PR/subagent scheduler -> no runtime install or dispatch, sole host coordinator"
+      ],
+      "role": "调度思想"
+    },
+    "matt:prototype": {
+      "anchors": [
+        14,
+        15,
+        17,
+        21,
+        22,
+        23,
+        25,
+        26
+      ],
+      "dependencies": [
+        {
+          "disposition": "freeze branch-specific attachment",
+          "target": "LOGIC.md"
+        },
+        {
+          "disposition": "freeze branch-specific attachment",
+          "target": "UI.md"
+        }
+      ],
+      "keep": "throwaway answered question, choose logic/UI, no default persistence, observable state, distinguish prototype from production proof",
+      "kind": "conditional",
+      "replace": [
+        "native commit/issue tracker pointer -> isolated prototype artifact and decision record"
+      ],
+      "role": "设计"
+    },
+    "matt:research": {
+      "anchors": [
+        6,
+        10,
+        11,
+        12
+      ],
+      "dependencies": [
+        {
+          "disposition": "host-only",
+          "target": "subagent"
+        }
+      ],
+      "keep": "claim-level primary source with uncertainty, repo convention",
+      "kind": "primary",
+      "replace": [
+        "native background spawn -> host node or approved bounded read-only task"
+      ],
+      "role": "调研"
+    },
+    "matt:retro": {
+      "anchors": [
+        4,
+        11,
+        13,
+        18,
+        19,
+        25,
+        29,
+        35
+      ],
+      "dependencies": [
+        {
+          "disposition": "outside 28; host format only",
+          "target": "matt:writing-for-agents"
+        }
+      ],
+      "keep": "specific evidence from this run, mechanical guard versus judgment rule, ordered concrete improvement suggestions",
+      "kind": "conditional",
+      "replace": [
+        "search arbitrary session logs -> only explicit run-owned evidence",
+        "never auto-edit global/project Skills/rules or write external PR"
+      ],
+      "role": "交付/复盘"
+    },
+    "matt:tdd": {
+      "anchors": [
+        10,
+        14,
+        16,
+        20,
+        22,
+        26,
+        30,
+        31,
+        32,
+        36,
+        37,
+        38
+      ],
+      "dependencies": [
+        {
+          "disposition": "include-or-equivalent-attribution",
+          "target": "tests.md"
+        },
+        {
+          "disposition": "include-or-equivalent-attribution",
+          "target": "mocking.md"
+        },
+        {
+          "disposition": "outside proposed 28; freeze only needed vocabulary or expand source audit before inclusion",
+          "target": "matt:codebase-design"
+        },
+        {
+          "disposition": "separate host review node",
+          "target": "matt:code-review"
+        }
+      ],
+      "keep": "designated public seams, test-first, one red/one minimal green, independent expected value; snapshot not a proxy",
+      "kind": "support",
+      "replace": [
+        "native new seam interview -> actual host design decision when needed",
+        "raw reference codebase-design -> frozen design vocabulary derivative, source reference only",
+        "native review/refactor -> host review/repair"
+      ],
+      "role": "Ticket研发"
+    },
+    "matt:to-spec": {
+      "anchors": [
+        4,
+        7,
+        9,
+        13,
+        15,
+        17,
+        19,
+        23,
+        31,
+        43,
+        55,
+        57,
+        59,
+        67
+      ],
+      "dependencies": [
+        {
+          "disposition": "remove; host config",
+          "target": "setup-matt-pocock-skills"
+        },
+        {
+          "disposition": "remove; no external publication M17",
+          "target": "issue tracker"
+        }
+      ],
+      "keep": "already agreed requirements synthesized, domain and ADR references, user-approved test seams, stories, implementation and testing decisions, scope exclusions",
+      "kind": "primary",
+      "replace": [
+        "tracker publishing/triage/setup -> local freeze and approval receipt"
+      ],
+      "role": "规格/拆解"
+    },
+    "matt:to-tickets": {
+      "anchors": [
+        4,
+        27,
+        31,
+        32,
+        33,
+        34,
+        38,
+        40,
+        42,
+        53,
+        56,
+        58,
+        62,
+        65,
+        67
+      ],
+      "dependencies": [
+        {
+          "disposition": "remove; host config",
+          "target": "setup-matt-pocock-skills"
+        },
+        {
+          "disposition": "remove; local only",
+          "target": "issue tracker"
+        }
+      ],
+      "keep": "vertical independently observable slices, true blocking edges, approved granularity, wide refactor expand-contract exception",
+      "kind": "primary",
+      "replace": [
+        "native tracker/publish/local scratch path -> host candidate manifest plus explicit confirmation/re-preflight",
+        "native frontier execution -> host DAG ownership"
+      ],
+      "role": "规格/拆解"
+    },
+    "pstack:architect": {
+      "anchors": [
+        4,
+        23,
+        29,
+        31,
+        33,
+        35,
+        37,
+        41,
+        43,
+        45,
+        47,
+        53,
+        57,
+        72,
+        75,
+        79
+      ],
+      "dependencies": [
+        {
+          "disposition": "optional host research",
+          "target": "pstack:how"
+        },
+        {
+          "disposition": "optional scoped sources only",
+          "target": "pstack:why"
+        },
+        {
+          "disposition": "reference only, no runtime dispatch",
+          "target": "pstack:arena"
+        },
+        {
+          "disposition": "optional host review",
+          "target": "pstack:interrogate"
+        },
+        {
+          "disposition": "outside 28; retained two-alternative principle only",
+          "target": "pstack:principle-exhaust-the-design-space"
+        },
+        {
+          "disposition": "outside 28; retained sketch-first principle only",
+          "target": "pstack:principle-foundational-thinking"
+        },
+        {
+          "disposition": "outside 28; host artifact scope",
+          "target": "pstack:principle-outcome-oriented-execution"
+        },
+        {
+          "disposition": "outside 28; report deviations and revise approved design",
+          "target": "pstack:principle-redesign-from-first-principles"
+        },
+        {
+          "disposition": "outside 28; root cause notes",
+          "target": "pstack:principle-fix-root-causes"
+        },
+        {
+          "disposition": "outside 28; simplify revised candidate",
+          "target": "pstack:principle-subtract-before-you-add"
+        },
+        {
+          "disposition": "adapt without model defaults",
+          "target": "references/runner-prompt.md"
+        },
+        {
+          "disposition": "freeze relevant checklist",
+          "target": "references/design-red-flags.md"
+        },
+        {
+          "disposition": "freeze equivalent rationale format",
+          "target": "references/rationale-template.md"
+        }
+      ],
+      "keep": "ground existing system, at least two structurally distinct candidates, sketch caller usage then types, red flags and rationale, deviations reported",
+      "kind": "primary",
+      "replace": [
+        "raw arena/how/why/model defaults -> host bounded research/alternatives and one independent design review",
+        "default automatic implementation/no checkpoint -> R15 design review and authority separation",
+        "native commit/scaffold -> design artifact only"
+      ],
+      "role": "领域/架构"
+    },
+    "pstack:arena": {
+      "anchors": [
+        4,
+        17,
+        18,
+        28,
+        36,
+        38,
+        44,
+        46
+      ],
+      "dependencies": [
+        {
+          "disposition": "reference only",
+          "target": "pstack:poteto-mode"
+        },
+        {
+          "disposition": "host proof",
+          "target": "pstack:principle-prove-it-works"
+        },
+        {
+          "disposition": "outside 28; no runtime call",
+          "target": "pstack:principle-redesign-from-first-principles"
+        }
+      ],
+      "keep": "structurally different alternatives, independent candidate outputs, rationale and verify",
+      "kind": "reference-only",
+      "replace": [
+        "runner families/replacement logic/cross-judge routing -> host explicit configured slots; no fallback or strict identity claims"
+      ],
+      "role": "多方案比较思想"
+    },
+    "pstack:blast-radius": {
+      "anchors": [
+        17,
+        21,
+        24,
+        25,
+        26,
+        27,
+        33,
+        35,
+        36,
+        37,
+        38,
+        43,
+        44,
+        45,
+        46
+      ],
+      "dependencies": [
+        {
+          "disposition": "optional bounded research",
+          "target": "pstack:why"
+        },
+        {
+          "disposition": "reference; no dispatch",
+          "target": "pstack:arena"
+        },
+        {
+          "disposition": "outside 28; local format",
+          "target": "pstack:unslop"
+        }
+      ],
+      "keep": "impact hypotheses beyond caller list, identify key safety fact, annotate proof depth and unproved risk",
+      "kind": "conditional",
+      "replace": [
+        "native arena/PR/external sources -> permitted host research only"
+      ],
+      "role": "影响范围专项"
+    },
+    "pstack:create-verification-skill": {
+      "anchors": [
+        4,
+        9,
+        13,
+        17,
+        18,
+        19,
+        21,
+        25,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        36,
+        40,
+        44
+      ],
+      "dependencies": [
+        {
+          "disposition": "adapt format only",
+          "target": "references/feature-map-example/"
+        },
+        {
+          "disposition": "optional separately authorized maintenance",
+          "target": "pstack:maintain-verification-skill"
+        }
+      ],
+      "keep": "actual user surface and existing harness; isolated launch/doctor/drive/evidence/cleanup/helpers, feature map, real positive run and survival of proof, unreachable explicitly blocked",
+      "kind": "primary",
+      "replace": [
+        "auto write project Skill/install/repair base -> run-scoped candidate draft, explicit approved project change; host run executes authorized isolated path",
+        "never claim entire map covered from one seeded run"
+      ],
+      "role": "验证准备"
+    },
+    "pstack:figure-it-out": {
+      "anchors": [
+        13,
+        19,
+        21,
+        23,
+        27,
+        29,
+        30,
+        31,
+        32,
+        34,
+        38,
+        42,
+        46,
+        50
+      ],
+      "dependencies": [
+        {
+          "disposition": "reference only",
+          "target": "pstack:poteto-mode"
+        },
+        {
+          "disposition": "approved architecture node",
+          "target": "pstack:architect"
+        },
+        {
+          "disposition": "reference only",
+          "target": "pstack:arena"
+        },
+        {
+          "disposition": "host quality evidence",
+          "target": "pstack:principle-prove-it-works"
+        },
+        {
+          "disposition": "optional approved support",
+          "target": "pstack:principle-sequence-verifiable-units"
+        },
+        {
+          "disposition": "outside 28; host event trail",
+          "target": "pstack:show-me-your-work"
+        },
+        {
+          "disposition": "outside 28; not dynamic invocation",
+          "target": "other named principles"
+        }
+      ],
+      "keep": "falsifiable done predicate, quantify risk, small verified units and preserved negative/unknown; plan as artifact",
+      "kind": "conditional-reference-workflow",
+      "replace": [
+        "raw self-designed execution loop -> plan suggestion within frozen R15 graph; no new DAG or autonomous control"
+      ],
+      "role": "调研/复杂设计补充"
+    },
+    "pstack:how": {
+      "anchors": [
+        11,
+        13,
+        22,
+        24,
+        28,
+        32,
+        36
+      ],
+      "dependencies": [
+        {
+          "disposition": "frozen adaptation",
+          "target": "references/explorer-prompt.md"
+        },
+        {
+          "disposition": "frozen adaptation",
+          "target": "references/explainer-prompt.md"
+        },
+        {
+          "disposition": "reference only",
+          "target": "pstack:poteto-mode"
+        }
+      ],
+      "keep": "explain actual existing flow/layers and citations",
+      "kind": "conditional",
+      "replace": [
+        "hardcoded model and spawn fallback -> approved host read-only role"
+      ],
+      "role": "调查架构现状"
+    },
+    "pstack:interrogate": {
+      "anchors": [
+        9,
+        13,
+        17,
+        19,
+        23,
+        25,
+        29,
+        30,
+        31
+      ],
+      "dependencies": [
+        {
+          "disposition": "outside 28; host frozen intent",
+          "target": "pstack:in-your-own-words"
+        },
+        {
+          "disposition": "reference; host-only dispatch",
+          "target": "pstack:arena"
+        }
+      ],
+      "keep": "scope+intent, evidence-bearing proof of ordinary functional issue, independently confirmed, no fixes by reviewer",
+      "kind": "conditional",
+      "replace": [
+        "raw arena fanout/config -> host independently authorized review slots and safe probes; no raw autonomous execution"
+      ],
+      "role": "设计或质量专项评审"
+    },
+    "pstack:maintain-verification-skill": {
+      "anchors": [
+        9,
+        15,
+        16,
+        17,
+        21,
+        25,
+        27,
+        29,
+        31,
+        33,
+        35,
+        37
+      ],
+      "dependencies": [
+        {
+          "disposition": "approved existing verification map prerequisite",
+          "target": "pstack:create-verification-skill"
+        },
+        {
+          "disposition": "host only",
+          "target": "subagents"
+        }
+      ],
+      "keep": "separate doc drift/harness gap/product regression, per-feature live coverage, doctor after anomalies, evidence preserved, explicit blocked",
+      "kind": "conditional",
+      "replace": [
+        "auto edit or PR -> proposal only or independently approved local revision; no product edits"
+      ],
+      "role": "交付后验证资产维护"
+    },
+    "pstack:poteto-mode": {
+      "anchors": [
+        4,
+        20,
+        23,
+        24,
+        25,
+        29,
+        30,
+        31,
+        33,
+        36,
+        37,
+        41,
+        94,
+        98,
+        106,
+        110,
+        114,
+        134,
+        138
+      ],
+      "dependencies": [
+        {
+          "disposition": "archive hashes only; no execution",
+          "target": "playbooks/ and scripts/"
+        },
+        {
+          "disposition": "outside M17 runtime closure",
+          "target": "many named skills and cursor-team-kit"
+        }
+      ],
+      "keep": "principles and role clarity only",
+      "kind": "reference-only",
+      "replace": [
+        "router, model defaults, fallback, MCP, PR polling, automation, dynamic external control/playbook dispatch -> no runtime install"
+      ],
+      "role": "方法参考"
+    },
+    "pstack:principle-boundary-discipline": {
+      "anchors": [
+        4,
+        9,
+        14,
+        15,
+        16,
+        21,
+        22,
+        23,
+        26,
+        28,
+        29,
+        30,
+        33,
+        34
+      ],
+      "dependencies": [],
+      "keep": "parse external inputs to domain types, pure business logic, narrow mechanism and policy boundary",
+      "kind": "support",
+      "replace": [
+        "unconditional internal trust -> only actual validated typed invariant; persisted/untrusted/provider/IPC/reopen boundaries still checked"
+      ],
+      "role": "领域/架构；研发"
+    },
+    "pstack:principle-prove-it-works": {
+      "anchors": [
+        4,
+        9,
+        13,
+        16,
+        18,
+        20,
+        22
+      ],
+      "dependencies": [
+        {
+          "disposition": "outside 28; host Evidence and event trail",
+          "target": "pstack:show-me-your-work"
+        }
+      ],
+      "keep": "direct artifact not self-report, deterministic rerunnable check and durable proof",
+      "kind": "support",
+      "replace": [
+        "optional source-native commit -> host evidence store"
+      ],
+      "role": "独立测试/宿主关卡"
+    },
+    "pstack:principle-sequence-verifiable-units": {
+      "anchors": [
+        9,
+        11,
+        13,
+        15,
+        17
+      ],
+      "dependencies": [
+        {
+          "disposition": "frozen pairing",
+          "target": "pstack:principle-prove-it-works"
+        },
+        {
+          "disposition": "outside 28; host verification interfaces",
+          "target": "pstack:principle-build-the-lever"
+        }
+      ],
+      "keep": "one sequential unit before/after check; verified predecessor releases dependent work",
+      "kind": "conditional",
+      "replace": [
+        "rebase trunk/stack PR -> frozen run worktree versions; no external action; independent tickets still parallel"
+      ],
+      "role": "规划/研发"
+    },
+    "pstack:principle-test-behavior-not-implementation": {
+      "anchors": [
+        4,
+        9,
+        11,
+        13,
+        14,
+        16,
+        18,
+        20
+      ],
+      "dependencies": [],
+      "keep": "test observable contract, mutation should fail when behavior breaks and survive internal refactoring; independent expectation",
+      "kind": "support",
+      "replace": [],
+      "role": "研发/独立测试"
+    },
+    "pstack:statechart": {
+      "anchors": [
+        13,
+        15,
+        19,
+        21,
+        25,
+        27,
+        62,
+        72,
+        78
+      ],
+      "dependencies": [
+        {
+          "disposition": "unexecuted source; requires runtime",
+          "target": "scripts/statechart"
+        },
+        {
+          "disposition": "blocked until independently verified dependencies and authorization",
+          "target": "Java/TLC/mise/network"
+        },
+        {
+          "disposition": "format reference",
+          "target": "references/render.md"
+        }
+      ],
+      "keep": "model explicit invariant and reachable paths; optional formal artifact, not proof of real implemented app",
+      "kind": "conditional-blocked-toolchain",
+      "replace": [
+        "raw first-run Java/TLC mise network install -> separately approved pinned toolchain and offline isolated runner; no execution this round"
+      ],
+      "role": "复杂状态专项"
+    },
+    "pstack:swarm": {
+      "anchors": [
+        4,
+        18,
+        22,
+        25,
+        37,
+        41
+      ],
+      "dependencies": [
+        {
+          "disposition": "reference only",
+          "target": "pstack:poteto-mode"
+        },
+        {
+          "disposition": "host only",
+          "target": "subagents/worktrees"
+        }
+      ],
+      "keep": "bounded independent fanout and aggregation, retain individual results",
+      "kind": "reference-only",
+      "replace": [
+        "raw spawn/model fallback -> sole host task group, configured concurrency and no automatic model substitution"
+      ],
+      "role": "并行思想"
+    },
+    "pstack:why": {
+      "anchors": [
+        11,
+        13,
+        19,
+        27,
+        29,
+        33,
+        56,
+        58,
+        70,
+        79,
+        92,
+        98
+      ],
+      "dependencies": [
+        {
+          "disposition": "optional scope",
+          "target": "pstack:how"
+        },
+        {
+          "disposition": "reference only",
+          "target": "pstack:poteto-mode"
+        },
+        {
+          "disposition": "package hash, no external connector invocation",
+          "target": "references/"
+        },
+        {
+          "disposition": "not M17 automatic capabilities; separate authority",
+          "target": "gh/MCP/Slack/Notion/Datadog/Sentry/Linear/Databricks"
+        }
+      ],
+      "keep": "source anchor and confidence, distinguish rationale from actual behavior",
+      "kind": "conditional",
+      "replace": [
+        "automatic MCP discovery/agent mode/search external chat/observability/warehouse/gh -> only explicitly authorized local sources, missing evidence remains missing"
+      ],
+      "role": "调查设计缘由"
+    }
+  },
+  "steps": [
+    {
+      "authority": "explicit-profile-bound-role",
+      "consumes": [
+        "userGoal",
+        "projectRules"
+      ],
+      "dependsOn": [],
+      "gate": "真实业务未决问题已解决/确认，Agent 文本不替代用户",
+      "id": "requirements",
+      "invocation": "declared-version-bound-explicit; optional support only when pre-authorized",
+      "next": "research",
+      "primary": [
+        "matt:grilling"
+      ],
+      "produces": {
+        "DecisionTree": [
+          "questionIds",
+          "dependencies",
+          "settled",
+          "open",
+          "proposedRecommendation"
+        ],
+        "RequirementBaseline": [
+          "requirementIds",
+          "confirmedScope",
+          "excludedScope",
+          "acceptancePredicates",
+          "decisionReceiptRefs"
+        ]
+      },
+      "role": "调度/需求",
+      "support": [
+        "matt:domain-modeling"
+      ]
+    },
+    {
+      "authority": "explicit-profile-bound-role",
+      "consumes": [
+        "RequirementBaseline",
+        "repoSnapshot"
+      ],
+      "dependsOn": [
+        "requirements"
+      ],
+      "gate": "关键可行性缺证保留为 unknown，阻碍设计则阻塞",
+      "id": "research",
+      "invocation": "declared-version-bound-explicit; optional support only when pre-authorized",
+      "next": "design",
+      "primary": [
+        "matt:research"
+      ],
+      "produces": {
+        "ResearchReport": [
+          "claims",
+          "primarySourceRefs",
+          "observations",
+          "uncertainties",
+          "testedLimits"
+        ]
+      },
+      "role": "调研",
+      "support": [
+        "pstack:how",
+        "pstack:why"
+      ]
+    },
+    {
+      "authority": "explicit-profile-bound-role",
+      "consumes": [
+        "RequirementBaseline",
+        "ResearchReport",
+        "repoSnapshot"
+      ],
+      "dependsOn": [
+        "research"
+      ],
+      "gate": "设计输出不作生产改动；设计 review 独立于作者",
+      "id": "design",
+      "invocation": "declared-version-bound-explicit; optional support only when pre-authorized",
+      "next": "design-review",
+      "primary": [
+        "matt:domain-modeling",
+        "pstack:architect"
+      ],
+      "produces": {
+        "DesignPackage": [
+          "glossary",
+          "adrRefs",
+          "alternatives",
+          "selectedRationale",
+          "moduleContracts",
+          "testSeams",
+          "openRisks",
+          "prototypeRefs"
+        ]
+      },
+      "role": "架构",
+      "support": [
+        "pstack:principle-boundary-discipline",
+        "matt:prototype",
+        "pstack:statechart"
+      ]
+    },
+    {
+      "authority": "explicit-profile-bound-role",
+      "consumes": [
+        "RequirementBaseline",
+        "ResearchReport",
+        "DesignPackage"
+      ],
+      "dependsOn": [
+        "design"
+      ],
+      "gate": "适用于设计文本的冻结需求/标准/设计评审适配，不假装已有代码 diff，缺硬证据返工/阻塞",
+      "id": "design-review",
+      "invocation": "declared-version-bound-explicit; optional support only when pre-authorized",
+      "next": "spec",
+      "primary": [
+        "matt:code-review"
+      ],
+      "produces": {
+        "DesignReview": [
+          "reviewSlot",
+          "sessionIdentity",
+          "specRef",
+          "designRef",
+          "findings",
+          "verdict"
+        ]
+      },
+      "role": "独立设计评审",
+      "support": [
+        "pstack:interrogate",
+        "pstack:blast-radius"
+      ]
+    },
+    {
+      "authority": "explicit-profile-bound-role",
+      "consumes": [
+        "RequirementBaseline",
+        "DesignPackage",
+        "DesignReview"
+      ],
+      "dependsOn": [
+        "design-review"
+      ],
+      "gate": "规格绑定已批准 seam，不发 tracker",
+      "id": "spec",
+      "invocation": "declared-version-bound-explicit; optional support only when pre-authorized",
+      "next": "tickets",
+      "primary": [
+        "matt:to-spec"
+      ],
+      "produces": {
+        "Spec": [
+          "storyIds",
+          "acceptedDesignRef",
+          "requirementsMap",
+          "testSeams",
+          "testDecisions",
+          "outOfScope",
+          "approvedInputRefs"
+        ]
+      },
+      "role": "规格",
+      "support": [
+        "pstack:principle-test-behavior-not-implementation"
+      ]
+    },
+    {
+      "authority": "explicit-profile-bound-role",
+      "consumes": [
+        "Spec",
+        "DesignPackage"
+      ],
+      "dependsOn": [
+        "spec"
+      ],
+      "gate": "宿主验证图、权限、候选成员及资源，用户确认清单、二次预检",
+      "id": "tickets",
+      "invocation": "declared-version-bound-explicit; optional support only when pre-authorized",
+      "next": "plan-confirm",
+      "primary": [
+        "matt:to-tickets"
+      ],
+      "produces": {
+        "TicketPlan": [
+          "planRevision",
+          "ticketIds",
+          "blockingEdges",
+          "acceptancePredicates",
+          "writeScopes",
+          "roleRequirements",
+          "worktreeRequests",
+          "frozenSpecRef"
+        ]
+      },
+      "role": "拆解",
+      "support": [
+        "pstack:principle-sequence-verifiable-units"
+      ]
+    },
+    {
+      "authority": "host-only",
+      "consumes": [
+        "TicketPlan",
+        "Spec"
+      ],
+      "dependsOn": [
+        "tickets"
+      ],
+      "gate": "真实人工确认及二次预检；候选清单有重复/悬空/环/授权超范围或缺成员则阻塞",
+      "id": "plan-confirm",
+      "invocation": "host-structural",
+      "next": "ticket-worker",
+      "primary": [],
+      "produces": {
+        "ApprovedPlanReceipt": [
+          "planRevision",
+          "planContentSHA256",
+          "userDecisionRef",
+          "preflightSnapshot",
+          "authorityScope",
+          "candidateMemberBindings"
+        ]
+      },
+      "role": "宿主/人工决策",
+      "support": []
+    },
+    {
+      "authority": "explicit-profile-bound-role",
+      "consumes": [
+        "Spec",
+        "DesignPackage",
+        "repoSnapshot"
+      ],
+      "dependsOn": [
+        "spec"
+      ],
+      "gate": "与研发组允许并行；计划可用不等于行为验证完成；未执行生成包为草案",
+      "id": "verification-prep",
+      "invocation": "declared-version-bound-explicit; optional support only when pre-authorized",
+      "next": "verification",
+      "primary": [
+        "pstack:create-verification-skill"
+      ],
+      "produces": {
+        "VerificationPlan": [
+          "testIds",
+          "userPath",
+          "seam",
+          "runnerCmd",
+          "expectedFromSpec",
+          "launchDoctorDriveCleanup",
+          "fixtureScope",
+          "featureMap",
+          "proofRefs"
+        ]
+      },
+      "role": "验证准备",
+      "support": [
+        "pstack:principle-test-behavior-not-implementation",
+        "pstack:principle-prove-it-works"
+      ]
+    },
+    {
+      "authority": "explicit-profile-bound-role",
+      "consumes": [
+        "Spec",
+        "TicketPlan",
+        "acceptedPredecessorArtifacts",
+        "frozenGitBase",
+        "ApprovedPlanReceipt"
+      ],
+      "dependsOn": [
+        "plan-confirm"
+      ],
+      "gate": "前置已接受产物版本实在可读；当前工作树写入权限与实际 commit receipts；禁止 worker 自评当独立审核",
+      "id": "ticket-worker",
+      "invocation": "declared-version-bound-explicit; optional support only when pre-authorized",
+      "next": "integration",
+      "primary": [
+        "matt:implement"
+      ],
+      "produces": {
+        "TicketResult": [
+          "ticketId",
+          "ticketInputDigest",
+          "actualSourceCommit",
+          "actualTargetCommit",
+          "worktreeIdentity",
+          "redProofRefs",
+          "greenProofRefs",
+          "typecheckProofRefs",
+          "changedFiles",
+          "blockingIssues"
+        ]
+      },
+      "role": "研发",
+      "support": [
+        "matt:tdd",
+        "pstack:principle-test-behavior-not-implementation",
+        "pstack:principle-boundary-discipline"
+      ]
+    },
+    {
+      "authority": "host-only",
+      "consumes": [
+        "TicketPlan",
+        "TicketResult"
+      ],
+      "dependsOn": [
+        "ticket-worker"
+      ],
+      "gate": "宿主独占合入及当前版本冻结；不得合入用户主分支；未决冲突不得测试交付",
+      "id": "integration",
+      "invocation": "host-structural",
+      "next": "verification,quality-review",
+      "primary": [],
+      "produces": {
+        "IntegrationBaseline": [
+          "actualGitBase",
+          "actualGitTarget",
+          "treeSHA",
+          "acceptedTicketArtifactRefs",
+          "mergeReceipts",
+          "unresolvedConflicts"
+        ]
+      },
+      "role": "宿主/授权集成角色",
+      "support": [
+        "pstack:principle-prove-it-works"
+      ]
+    },
+    {
+      "authority": "explicit-profile-bound-role",
+      "consumes": [
+        "Spec",
+        "IntegrationBaseline",
+        "VerificationPlan"
+      ],
+      "dependsOn": [
+        "integration",
+        "verification-prep"
+      ],
+      "gate": "真实 host-owned receipt，独立 observer；unknown/失败不通过",
+      "id": "verification",
+      "invocation": "declared-version-bound-explicit; optional support only when pre-authorized",
+      "next": "quality-gate",
+      "primary": [
+        "pstack:principle-prove-it-works"
+      ],
+      "produces": {
+        "TestEvidence": [
+          "testId",
+          "runId",
+          "attemptId",
+          "actualIntegrationCommit",
+          "specRef",
+          "actualCommand",
+          "runnerReceipt",
+          "startedEnded",
+          "exit",
+          "expectedObservable",
+          "actualObservable",
+          "outcome",
+          "rawEvidenceRefs",
+          "cleanupReceipt"
+        ]
+      },
+      "role": "独立测试",
+      "support": [
+        "pstack:principle-test-behavior-not-implementation",
+        "pstack:create-verification-skill"
+      ]
+    },
+    {
+      "authority": "explicit-profile-bound-role",
+      "consumes": [
+        "Spec",
+        "IntegrationBaseline",
+        "projectRules",
+        "TestEvidenceRefsIfAvailable"
+      ],
+      "dependsOn": [
+        "integration"
+      ],
+      "gate": "分别报告 Standards, Spec；非同作者会话；缺 spec 或硬独立性不通过；测试和 review 可并行读同一提交",
+      "id": "quality-review",
+      "invocation": "declared-version-bound-explicit; optional support only when pre-authorized",
+      "next": "quality-gate",
+      "primary": [
+        "matt:code-review"
+      ],
+      "produces": {
+        "ReviewEvidence": [
+          "axis",
+          "reviewSlot",
+          "actualMember",
+          "nativeSession",
+          "modelIdentityProof",
+          "effortProof",
+          "specRef",
+          "actualIntegrationCommit",
+          "findings",
+          "verdict",
+          "rawEvidenceRefs"
+        ]
+      },
+      "role": "规范/需求双轴独立评审",
+      "support": [
+        "pstack:interrogate",
+        "pstack:blast-radius",
+        "pstack:principle-test-behavior-not-implementation"
+      ]
+    },
+    {
+      "authority": "host-only",
+      "consumes": [
+        "Spec",
+        "IntegrationBaseline",
+        "TestEvidence",
+        "ReviewEvidence"
+      ],
+      "dependsOn": [
+        "verification",
+        "quality-review"
+      ],
+      "gate": "仅真实同版本证据、所有强制项和无阻塞；禁止按钮/Agent 例外放行",
+      "id": "quality-gate",
+      "invocation": "host-structural",
+      "next": "delivery or bound rework",
+      "primary": [],
+      "produces": {
+        "GateDecision": [
+          "currentInputVersionRefs",
+          "requiredSlots",
+          "verifiedReceiptRefs",
+          "blockingReasons",
+          "outcome"
+        ]
+      },
+      "role": "宿主非 Agent",
+      "support": []
+    },
+    {
+      "authority": "explicit-profile-bound-role",
+      "conditionalNote": "固定交付与复盘节点必需，详细复盘 Skill 可按定义显式选择；不能因此取消交付及 R14 改进建议。",
+      "consumes": [
+        "GateDecision",
+        "IntegrationBaseline",
+        "runEvidence"
+      ],
+      "dependsOn": [
+        "quality-gate"
+      ],
+      "gate": "不直接修改 Skills/规范、推送、PR 或发布",
+      "id": "delivery",
+      "invocation": "declared-version-bound-explicit; optional support only when pre-authorized",
+      "next": "finish",
+      "primary": [],
+      "produces": {
+        "Delivery": [
+          "frozenCommit",
+          "specRef",
+          "evidenceIndex",
+          "limitations",
+          "userMergeDecisionPending"
+        ],
+        "RetroProposal": [
+          "runEvidenceRefs",
+          "guardOrJudgment",
+          "proposedChanges",
+          "approvalRequired"
+        ]
+      },
+      "role": "交付/复盘",
+      "support": [
+        "matt:retro",
+        "pstack:principle-prove-it-works"
+      ]
+    }
+  ]
+}

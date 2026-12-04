@@ -1,0 +1,3862 @@
+TAP version 13
+# Subtest: global and index operations never acquire an Agent run during storage projection
+ok 1 - global and index operations never acquire an Agent run during storage projection
+  ---
+  duration_ms: 1.079875
+  type: 'test'
+  ...
+# Subtest: combined filters keep connection, project and global records separate without executing unknowns
+ok 2 - combined filters keep connection, project and global records separate without executing unknowns
+  ---
+  duration_ms: 0.466834
+  type: 'test'
+  ...
+# Subtest: recovery is bound to the original application and project, including colliding foreign draft IDs
+ok 3 - recovery is bound to the original application and project, including colliding foreign draft IDs
+  ---
+  duration_ms: 0.211459
+  type: 'test'
+  ...
+# Subtest: public record projection excludes arbitrary secret and raw error fields and keeps unknown status
+ok 4 - public record projection excludes arbitrary secret and raw error fields and keeps unknown status
+  ---
+  duration_ms: 0.078834
+  type: 'test'
+  ...
+# Subtest: an explicitly selected foreign or stopped task never falls back to the only eligible task
+ok 5 - an explicitly selected foreign or stopped task never falls back to the only eligible task
+  ---
+  duration_ms: 0.614333
+  type: 'test'
+  ...
+# Subtest: a captured detail rejects task, project, terminal generation, stop and archive changes
+ok 6 - a captured detail rejects task, project, terminal generation, stop and archive changes
+  ---
+  duration_ms: 0.095125
+  type: 'test'
+  ...
+# Subtest: a source connection must retain its captured identity/revision and remain available
+ok 7 - a source connection must retain its captured identity/revision and remain available
+  ---
+  duration_ms: 0.109959
+  type: 'test'
+  ...
+# Subtest: R01.7 download names follow Orca sanitizing rules
+ok 8 - R01.7 download names follow Orca sanitizing rules
+  ---
+  duration_ms: 1.05075
+  type: 'test'
+  ...
+# Subtest: R01.7 collisions append " (n)" before the extension
+ok 9 - R01.7 collisions append " (n)" before the extension
+  ---
+  duration_ms: 0.143791
+  type: 'test'
+  ...
+# Subtest: B05 certificate error until the user adds a per-host exception (O3)
+ok 10 - B05 certificate error until the user adds a per-host exception (O3)
+  ---
+  duration_ms: 0.403542
+  type: 'test'
+  ...
+# Subtest: B06 HTTP basic auth host until the user signs in
+ok 11 - B06 HTTP basic auth host until the user signs in
+  ---
+  duration_ms: 0.054041
+  type: 'test'
+  ...
+# Subtest: O4 site permissions are remembered per site and revocable
+ok 12 - O4 site permissions are remembered per site and revocable
+  ---
+  duration_ms: 0.08425
+  type: 'test'
+  ...
+# Subtest: C1/R05 task profiles: create, clone (copies exceptions/permissions), delete falls back to the project profile
+ok 13 - C1/R05 task profiles: create, clone (copies exceptions/permissions), delete falls back to the project profile
+  ---
+  duration_ms: 0.206917
+  type: 'test'
+  ...
+# Subtest: P4 cross-task: same project asks, other projects and unattended runs are denied
+ok 14 - P4 cross-task: same project asks, other projects and unattended runs are denied
+  ---
+  duration_ms: 0.094291
+  type: 'test'
+  ...
+# Subtest: B13 import outcomes: keychain denied/timeout write nothing; success excludes Google
+ok 15 - B13 import outcomes: keychain denied/timeout write nothing; success excludes Google
+  ---
+  duration_ms: 0.189125
+  type: 'test'
+  ...
+# Subtest: R01.11 recommendations follow real visit time across tasks (review R09: T1 visits A, B, then T2 visits C)
+ok 16 - R01.11 recommendations follow real visit time across tasks (review R09: T1 visits A, B, then T2 visits C)
+  ---
+  duration_ms: 2.044917
+  type: 'test'
+  ...
+# Subtest: R01.11 revisiting a host moves it to the front and keeps one entry per host
+ok 17 - R01.11 revisiting a host moves it to the front and keeps one entry per host
+  ---
+  duration_ms: 0.197167
+  type: 'test'
+  ...
+# Subtest: R01.11 blank and search pages are not recorded, and the list is bounded
+ok 18 - R01.11 blank and search pages are not recorded, and the list is bounded
+  ---
+  duration_ms: 0.214125
+  type: 'test'
+  ...
+# Subtest: R01.11 the log survives a JSON round trip (restart) and closing tabs does not affect it
+ok 19 - R01.11 the log survives a JSON round trip (restart) and closing tabs does not affect it
+  ---
+  duration_ms: 0.121042
+  type: 'test'
+  ...
+# Subtest: C1 a tab bound to a task profile stays bound after reload (review R08)
+ok 20 - C1 a tab bound to a task profile stays bound after reload (review R08)
+  ---
+  duration_ms: 0.269458
+  type: 'test'
+  ...
+# Subtest: R06.4 a failed rollback marks the profile; retry clears the mark and keeps the import record (review3 F09)
+ok 21 - R06.4 a failed rollback marks the profile; retry clears the mark and keeps the import record (review3 F09)
+  ---
+  duration_ms: 0.091208
+  type: 'test'
+  ...
+# Subtest: R06.4 clearing the login of a profile that needs attention also drops its import record
+ok 22 - R06.4 clearing the login of a profile that needs attention also drops its import record
+  ---
+  duration_ms: 0.215333
+  type: 'test'
+  ...
+# Subtest: R06.4 the Agent is refused with BROWSER_UNAVAILABLE while the profile needs attention (review4 G04)
+ok 23 - R06.4 the Agent is refused with BROWSER_UNAVAILABLE while the profile needs attention (review4 G04)
+  ---
+  duration_ms: 0.104042
+  type: 'test'
+  ...
+# Subtest: R06.4 the import summary reports reloaded pages and no conflict count
+ok 24 - R06.4 the import summary reports reloaded pages and no conflict count
+  ---
+  duration_ms: 0.406459
+  type: 'test'
+  ...
+# Subtest: R01.3 failed navigation retains the last successful title through repeated failures
+ok 25 - R01.3 failed navigation retains the last successful title through repeated failures
+  ---
+  duration_ms: 0.948542
+  type: 'test'
+  ...
+# Subtest: R01.1 empty and about:blank open the blank page
+ok 26 - R01.1 empty and about:blank open the blank page
+  ---
+  duration_ms: 0.59275
+  type: 'test'
+  ...
+# Subtest: R01.1 scheme-less local dev addresses get http
+ok 27 - R01.1 scheme-less local dev addresses get http
+  ---
+  duration_ms: 0.202333
+  type: 'test'
+  ...
+# Subtest: R01.1 dotted domain with port gets https, *.localhost gets http
+ok 28 - R01.1 dotted domain with port gets https, *.localhost gets http
+  ---
+  duration_ms: 0.194209
+  type: 'test'
+  ...
+# Subtest: R01.1 full http(s) and file URLs pass through; other schemes are invalid
+ok 29 - R01.1 full http(s) and file URLs pass through; other schemes are invalid
+  ---
+  duration_ms: 0.11975
+  type: 'test'
+  ...
+# Subtest: R01.1 absolute local paths become file URLs (O1)
+ok 30 - R01.1 absolute local paths become file URLs (O1)
+  ---
+  duration_ms: 0.074792
+  type: 'test'
+  ...
+# Subtest: R01.1 search fallback follows Orca looksLikeSearchQuery (O2)
+ok 31 - R01.1 search fallback follows Orca looksLikeSearchQuery (O2)
+  ---
+  duration_ms: 0.282292
+  type: 'test'
+  ...
+# Subtest: R01.4 synthetic hosts map to the seven applicable failure kinds
+ok 32 - R01.4 synthetic hosts map to the seven applicable failure kinds
+  ---
+  duration_ms: 0.0705
+  type: 'test'
+  ...
+# Subtest: R01.4 a started local server stops failing (auto-reload demo)
+ok 33 - R01.4 a started local server stops failing (auto-reload demo)
+  ---
+  duration_ms: 0.205458
+  type: 'test'
+  ...
+# Subtest: synthetic pages never claim real content
+ok 34 - synthetic pages never claim real content
+  ---
+  duration_ms: 0.270583
+  type: 'test'
+  ...
+# Subtest: security state and host label for the address bar
+ok 35 - security state and host label for the address bar
+  ---
+  duration_ms: 0.155416
+  type: 'test'
+  ...
+# Subtest: tabs: open, navigate, back/forward, close selects a neighbour
+ok 36 - tabs: open, navigate, back/forward, close selects a neighbour
+  ---
+  duration_ms: 0.785459
+  type: 'test'
+  ...
+# Subtest: R01.9 recent closed tabs are task-scoped, capped at ten and restore addresses without page state
+ok 37 - R01.9 recent closed tabs are task-scoped, capped at ten and restore addresses without page state
+  ---
+  duration_ms: 0.546042
+  type: 'test'
+  ...
+# Subtest: R07.2 agent mark lasts while running and for 20 s after the last command
+ok 38 - R07.2 agent mark lasts while running and for 20 s after the last command
+  ---
+  duration_ms: 0.095625
+  type: 'test'
+  ...
+# Subtest: R07.6 pause rejects new commands, interrupts a running read-only wait, lets a write finish
+ok 39 - R07.6 pause rejects new commands, interrupts a running read-only wait, lets a write finish
+  ---
+  duration_ms: 0.066
+  type: 'test'
+  ...
+# Subtest: R07.6 ending the run clears pause and the activity mark (not persisted)
+ok 40 - R07.6 ending the run clears pause and the activity mark (not persisted)
+  ---
+  duration_ms: 0.035541
+  type: 'test'
+  ...
+# Subtest: R01.9 persistence keeps only tab addresses and the active index
+ok 41 - R01.9 persistence keeps only tab addresses and the active index
+  ---
+  duration_ms: 0.13075
+  type: 'test'
+  ...
+# Subtest: complete original remains unavailable until explicit cancellation
+ok 42 - complete original remains unavailable until explicit cancellation
+  ---
+  duration_ms: 0.388125
+  type: 'test'
+  ...
+# Subtest: complete moved remains unavailable until explicit cancellation
+ok 43 - complete moved remains unavailable until explicit cancellation
+  ---
+  duration_ms: 0.047792
+  type: 'test'
+  ...
+# Subtest: partial cannot become ready by requesting cancellation
+ok 44 - partial cannot become ready by requesting cancellation
+  ---
+  duration_ms: 0.044167
+  type: 'test'
+  ...
+# Subtest: occupied cannot become ready by requesting cancellation
+ok 45 - occupied cannot become ready by requesting cancellation
+  ---
+  duration_ms: 0.036458
+  type: 'test'
+  ...
+# Subtest: unknown cannot become ready by requesting cancellation
+ok 46 - unknown cannot become ready by requesting cancellation
+  ---
+  duration_ms: 0.931459
+  type: 'test'
+  ...
+# Subtest: disconnect with failed credential deletion revokes before retaining public cleanup evidence
+ok 47 - disconnect with failed credential deletion revokes before retaining public cleanup evidence
+  ---
+  duration_ms: 0.958208
+  type: 'test'
+  ...
+# Subtest: cleanup pending survives public state projection and repeated disconnect, without restoring credentials
+ok 48 - cleanup pending survives public state projection and repeated disconnect, without restoring credentials
+  ---
+  duration_ms: 0.238917
+  type: 'test'
+  ...
+# Subtest: explicit synthetic cleanup recovery only clears pending flag and never changes identity/revision/auth/project use
+ok 49 - explicit synthetic cleanup recovery only clears pending flag and never changes identity/revision/auth/project use
+  ---
+  duration_ms: 0.37375
+  type: 'test'
+  ...
+# Subtest: successful deletion and credential-free source disconnect never invent pending cleanup
+ok 50 - successful deletion and credential-free source disconnect never invent pending cleanup
+  ---
+  duration_ms: 0.205458
+  type: 'test'
+  ...
+# Subtest: unknown connection cannot change unrelated configuration or pending data
+ok 51 - unknown connection cannot change unrelated configuration or pending data
+  ---
+  duration_ms: 0.078583
+  type: 'test'
+  ...
+# Subtest: no test, changed candidate and newer credential generation cannot save a ready connection
+ok 52 - no test, changed candidate and newer credential generation cannot save a ready connection
+  ---
+  duration_ms: 0.776875
+  type: 'test'
+  ...
+# Subtest: concurrent connection updates and new historical references invalidate even an acknowledged plan
+ok 53 - concurrent connection updates and new historical references invalidate even an acknowledged plan
+  ---
+  duration_ms: 5.839416
+  type: 'test'
+  ...
+# Subtest: unknown historical snapshots stay unverified in a compatible scene and require explicit impact review
+ok 54 - unknown historical snapshots stay unverified in a compatible scene and require explicit impact review
+  ---
+  duration_ms: 0.829959
+  type: 'test'
+  ...
+# Subtest: fixed histories retain their own version and connection identity without attributing another source
+ok 55 - fixed histories retain their own version and connection identity without attributing another source
+  ---
+  duration_ms: 0.363959
+  type: 'test'
+  ...
+# Subtest: incompatible and unverified plans show distinct reasons; review does not change their compatibility claim
+ok 56 - incompatible and unverified plans show distinct reasons; review does not change their compatibility claim
+  ---
+  duration_ms: 0.573375
+  type: 'test'
+  ...
+# Subtest: identity replacement is refused for ZenTao, local account or path, and SMTP even with impact review
+ok 57 - identity replacement is refused for ZenTao, local account or path, and SMTP even with impact review
+  ---
+  duration_ms: 0.226333
+  type: 'test'
+  ...
+# Subtest: an absolute local path without an explicit account cannot pass the source test
+ok 58 - an absolute local path without an explicit account cannot pass the source test
+  ---
+  duration_ms: 0.992292
+  type: 'test'
+  ...
+# Subtest: expiry and a scene change require a fresh test rather than silently accepting the old success
+ok 59 - expiry and a scene change require a fresh test rather than silently accepting the old success
+  ---
+  duration_ms: 0.193084
+  type: 'test'
+  ...
+# Subtest: accepting an impact preserves the fixed session but does not mark its incompatible capability usable; repair restores it
+ok 60 - accepting an impact preserves the fixed session but does not mark its incompatible capability usable; repair restores it
+  ---
+  duration_ms: 1.354166
+  type: 'test'
+  ...
+# Subtest: damaged saved compatibility metadata stays unverified instead of becoming a missing successful report
+ok 61 - damaged saved compatibility metadata stays unverified instead of becoming a missing successful report
+  ---
+  duration_ms: 0.443041
+  type: 'test'
+  ...
+# Subtest: a connection cannot change its provider or application under the same identity
+ok 62 - a connection cannot change its provider or application under the same identity
+  ---
+  duration_ms: 0.135959
+  type: 'test'
+  ...
+# Subtest: repairing a bridge preserves the repaired part but never claims that an incompatible connection became usable
+ok 63 - repairing a bridge preserves the repaired part but never claims that an incompatible connection became usable
+  ---
+  duration_ms: 0.38
+  type: 'test'
+  ...
+# Subtest: plans and persisted state never retain secret fields or write a credential per historical version
+ok 64 - plans and persisted state never retain secret fields or write a credential per historical version
+  ---
+  duration_ms: 0.153709
+  type: 'test'
+  ...
+# Subtest: a held reply delivered after form cancellation or a newer test is observed but cannot overwrite state
+ok 65 - a held reply delivered after form cancellation or a newer test is observed but cannot overwrite state
+  ---
+  duration_ms: 0.222166
+  type: 'test'
+  ...
+# Subtest: range and sender-address edits invalidate the tested candidate and survive a new test
+ok 66 - range and sender-address edits invalidate the tested candidate and survive a new test
+  ---
+  duration_ms: 0.252042
+  type: 'test'
+  ...
+# Subtest: fixed long preview survives projection without persisting body text
+ok 67 - fixed long preview survives projection without persisting body text
+  ---
+  duration_ms: 2.739042
+  type: 'test'
+  ...
+# Subtest: old approval rejects content CAS and sender changes, then a fresh explicit revision can approve
+ok 68 - old approval rejects content CAS and sender changes, then a fresh explicit revision can approve
+  ---
+  duration_ms: 0.331584
+  type: 'test'
+  ...
+# Subtest: approval cannot cross project, draft identity or completed/unknown states
+ok 69 - approval cannot cross project, draft identity or completed/unknown states
+  ---
+  duration_ms: 0.132417
+  type: 'test'
+  ...
+# Subtest: copy editing preserves the original fixture and revision-derived content
+ok 70 - copy editing preserves the original fixture and revision-derived content
+  ---
+  duration_ms: 0.196667
+  type: 'test'
+  ...
+# Subtest: E06: explicit remember alone replaces a missing preference and survives workspace serialization
+ok 71 - E06: explicit remember alone replaces a missing preference and survives workspace serialization
+  ---
+  duration_ms: 3.026125
+  type: 'test'
+  ...
+# Subtest: E06: failed or missing-target opens never update remembered preferences
+ok 72 - E06: failed or missing-target opens never update remembered preferences
+  ---
+  duration_ms: 0.094166
+  type: 'test'
+  ...
+# Subtest: E07: ordinary files, directories and root keep exact parent and selection
+ok 73 - E07: ordinary files, directories and root keep exact parent and selection
+  ---
+  duration_ms: 0.205458
+  type: 'test'
+  ...
+# Subtest: E07: missing or invalid targets fail without returning a fallback path
+ok 74 - E07: missing or invalid targets fail without returning a fallback path
+  ---
+  duration_ms: 0.058542
+  type: 'test'
+  ...
+# Subtest: Notebook schema accepts optional fields and unknown cell types become raw
+ok 75 - Notebook schema accepts optional fields and unknown cell types become raw
+  ---
+  duration_ms: 1.640583
+  type: 'test'
+  ...
+# Subtest: malformed JSON and schema values give an explicit error, not an empty success
+ok 76 - malformed JSON and schema values give an explicit error, not an empty success
+  ---
+  duration_ms: 0.20225
+  type: 'test'
+  ...
+# Subtest: code disclosure is controlled by description, not the presence of outputs
+ok 77 - code disclosure is controlled by description, not the presence of outputs
+  ---
+  duration_ms: 0.185916
+  type: 'test'
+  ...
+# Subtest: metadata namespace and property priority preserves cell title, description, and output summary
+ok 78 - metadata namespace and property priority preserves cell title, description, and output summary
+  ---
+  duration_ms: 0.097792
+  type: 'test'
+  ...
+# Subtest: MIME priority is image png, jpeg, svg, html, markdown, plain, json, vega
+ok 79 - MIME priority is image png, jpeg, svg, html, markdown, plain, json, vega
+  ---
+  duration_ms: 0.245375
+  type: 'test'
+  ...
+# Subtest: blank html/markdown falls through but blank text is a real output
+ok 80 - blank html/markdown falls through but blank text is a real output
+  ---
+  duration_ms: 0.051375
+  type: 'test'
+  ...
+# Subtest: streams, error defaults, traceback, execute_result and unsupported branches
+ok 81 - streams, error defaults, traceback, execute_result and unsupported branches
+  ---
+  duration_ms: 0.356833
+  type: 'test'
+  ...
+# Subtest: Notebook fixture covers all cell/output categories and invalid/empty states
+ok 82 - Notebook fixture covers all cell/output categories and invalid/empty states
+  ---
+  duration_ms: 0.397541
+  type: 'test'
+  ...
+# Subtest: frame policy explicitly denies scripts, connections, frames, forms, objects and base changes
+ok 83 - frame policy explicitly denies scripts, connections, frames, forms, objects and base changes
+  ---
+  duration_ms: 0.338375
+  type: 'test'
+  ...
+# Subtest: PDF client coordinates scale to page coordinates and clamp at every edge
+ok 84 - PDF client coordinates scale to page coordinates and clamp at every edge
+  ---
+  duration_ms: 0.264834
+  type: 'test'
+  ...
+# Subtest: PDF reverse-direction drag yields a bounded positive rectangle
+ok 85 - PDF reverse-direction drag yields a bounded positive rectangle
+  ---
+  duration_ms: 0.116334
+  type: 'test'
+  ...
+# Subtest: queued comments keep page/region/text context and can be edited or deleted
+ok 86 - queued comments keep page/region/text context and can be edited or deleted
+  ---
+  duration_ms: 0.096042
+  type: 'test'
+  ...
+# Subtest: blank/invalid annotation cannot be queued
+ok 87 - blank/invalid annotation cannot be queued
+  ---
+  duration_ms: 0.035583
+  type: 'test'
+  ...
+# Subtest: failed batches retain comments; retries deliver once and clear only the queue
+ok 88 - failed batches retain comments; retries deliver once and clear only the queue
+  ---
+  duration_ms: 0.06275
+  type: 'test'
+  ...
+# Subtest: stopped or foreign-scope completion cannot consume current comments
+ok 89 - stopped or foreign-scope completion cannot consume current comments
+  ---
+  duration_ms: 0.039583
+  type: 'test'
+  ...
+# Subtest: working batch locks edits/deletion and cannot be submitted a second time
+ok 90 - working batch locks edits/deletion and cannot be submitted a second time
+  ---
+  duration_ms: 0.031084
+  type: 'test'
+  ...
+# Subtest: prototype shares attachment suffix/MIME policy while keeping ordinary and binary/artifact kinds
+ok 91 - prototype shares attachment suffix/MIME policy while keeping ordinary and binary/artifact kinds
+  ---
+  duration_ms: 0.458916
+  type: 'test'
+  ...
+# Subtest: D20 prototype projection excludes callback attachments, active route and closed entries from JSON
+ok 92 - D20 prototype projection excludes callback attachments, active route and closed entries from JSON
+  ---
+  duration_ms: 1.848167
+  type: 'test'
+  ...
+# Subtest: D20 prototype ordinary close remains restorable; callback attachment never enters undo-close
+ok 93 - D20 prototype ordinary close remains restorable; callback attachment never enters undo-close
+  ---
+  duration_ms: 0.137667
+  type: 'test'
+  ...
+# Subtest: D20 prototype attachment remains read-only even if an edit/save call bypasses the disabled view
+ok 94 - D20 prototype attachment remains read-only even if an edit/save call bypasses the disabled view
+  ---
+  duration_ms: 0.125667
+  type: 'test'
+  ...
+# Subtest: a deleted dirty prototype document cannot save into a same-name replacement, even with conflict override
+ok 95 - a deleted dirty prototype document cannot save into a same-name replacement, even with conflict override
+  ---
+  duration_ms: 0.594709
+  type: 'test'
+  ...
+# Subtest: external add/delete/rename is staged per root and applied as one refresh, old tab becomes missing
+ok 96 - external add/delete/rename is staged per root and applied as one refresh, old tab becomes missing
+  ---
+  duration_ms: 0.589041
+  type: 'test'
+  ...
+# Subtest: dirty deletion and same-bytes recreation retains the old draft and blocks retry/save until explicit close
+ok 97 - dirty deletion and same-bytes recreation retains the old draft and blocks retry/save until explicit close
+  ---
+  duration_ms: 0.240458
+  type: 'test'
+  ...
+# Subtest: restoring the same synthetic identity permits retry and keeps an independent manual draft
+ok 98 - restoring the same synthetic identity permits retry and keeps an independent manual draft
+  ---
+  duration_ms: 0.101042
+  type: 'test'
+  ...
+# Subtest: deletion tombstones default fixtures and no-op refresh cannot resurrect them or undo saved edits
+ok 99 - deletion tombstones default fixtures and no-op refresh cannot resurrect them or undo saved edits
+  ---
+  duration_ms: 0.219834
+  type: 'test'
+  ...
+# Subtest: file drag resolves a complete path preserving Chinese, spaces, quotes and image extension
+ok 100 - file drag resolves a complete path preserving Chinese, spaces, quotes and image extension
+  ---
+  duration_ms: 0.933834
+  type: 'test'
+  ...
+# Subtest: file drag rejects control/bidi/lone surrogate paths rather than sanitising another file
+ok 101 - file drag rejects control/bidi/lone surrogate paths rather than sanitising another file
+  ---
+  duration_ms: 0.210958
+  type: 'test'
+  ...
+# Subtest: file drag rejects missing or ambiguous roots, traversal and foreign absolute paths
+ok 102 - file drag rejects missing or ambiguous roots, traversal and foreign absolute paths
+  ---
+  duration_ms: 0.069875
+  type: 'test'
+  ...
+# Subtest: drag payload is an ephemeral catalog token and cannot be replayed or moved to another task
+ok 103 - drag payload is an ephemeral catalog token and cannot be replayed or moved to another task
+  ---
+  duration_ms: 0.085958
+  type: 'test'
+  ...
+# Subtest: path insertion preserves input, separates successive paths, leaves space for typing and never Enter
+ok 104 - path insertion preserves input, separates successive paths, leaves space for typing and never Enter
+  ---
+  duration_ms: 0.173
+  type: 'test'
+  ...
+# Subtest: path insertion refuses stopped or unrelated terminals without starting a task
+ok 105 - path insertion refuses stopped or unrelated terminals without starting a task
+  ---
+  duration_ms: 2.199958
+  type: 'test'
+  ...
+# Subtest: a successful drop consumes its token and a newer drag invalidates the previous token
+ok 106 - a successful drop consumes its token and a newer drag invalidates the previous token
+  ---
+  duration_ms: 0.129875
+  type: 'test'
+  ...
+# Subtest: cancelled prototype drop gives one re-drag reason; newer input clears old cancellation
+ok 107 - cancelled prototype drop gives one re-drag reason; newer input clears old cancellation
+  ---
+  duration_ms: 0.065917
+  type: 'test'
+  ...
+# Subtest: same task with a rebuilt PTY cannot consume an old captured drag
+ok 108 - same task with a rebuilt PTY cannot consume an old captured drag
+  ---
+  duration_ms: 0.249375
+  type: 'test'
+  ...
+# Subtest: Y39 forged DataTransfer path/root/file/task or URL never becomes or consumes a catalog source
+ok 109 - Y39 forged DataTransfer path/root/file/task or URL never becomes or consumes a catalog source
+  ---
+  duration_ms: 0.288292
+  type: 'test'
+  ...
+# Subtest: Y35 all legal filename classes preserve exact catalog paths; all control bytes reject whole identity
+ok 110 - Y35 all legal filename classes preserve exact catalog paths; all control bytes reject whole identity
+  ---
+  duration_ms: 0.317209
+  type: 'test'
+  ...
+# Subtest: Y35 exactly L-1/L/L+1 count the final separator and never truncate an over-limit file identity
+ok 111 - Y35 exactly L-1/L/L+1 count the final separator and never truncate an over-limit file identity
+  ---
+  duration_ms: 0.1015
+  type: 'test'
+  ...
+# Subtest: Y33 every file suffix follows the same catalog token/path contract, independent of optional CLI labels
+ok 112 - Y33 every file suffix follows the same catalog token/path contract, independent of optional CLI labels
+  ---
+  duration_ms: 0.19225
+  type: 'test'
+  ...
+# Subtest: prefix, complete-name and exact-case weights have independently derived scores
+ok 113 - prefix, complete-name and exact-case weights have independently derived scores
+  ---
+  duration_ms: 1.519458
+  type: 'test'
+  ...
+# Subtest: ordinary query case and surrounding whitespace are normalized, candidate case is not
+ok 114 - ordinary query case and surrounding whitespace are normalized, candidate case is not
+  ---
+  duration_ms: 0.931125
+  type: 'test'
+  ...
+# Subtest: fragment splitting, camel boundary, and later-fragment penalty
+ok 115 - fragment splitting, camel boundary, and later-fragment penalty
+  ---
+  duration_ms: 0.200375
+  type: 'test'
+  ...
+# Subtest: arbitrary subsequence matching does not replace fragment eligibility
+ok 116 - arbitrary subsequence matching does not replace fragment eligibility
+  ---
+  duration_ms: 0.142667
+  type: 'test'
+  ...
+# Subtest: internal space is a wildcard with a word-boundary restriction
+ok 117 - internal space is a wildcard with a word-boundary restriction
+  ---
+  duration_ms: 0.068292
+  type: 'test'
+  ...
+# Subtest: a short entire remaining match can succeed inside a word
+ok 118 - a short entire remaining match can succeed inside a word
+  ---
+  duration_ms: 0.048292
+  type: 'test'
+  ...
+# Subtest: adjacent numeric query characters cannot skip a candidate digit
+ok 119 - adjacent numeric query characters cannot skip a candidate digit
+  ---
+  duration_ms: 0.099583
+  type: 'test'
+  ...
+# Subtest: a dotted query cannot jump across an unrelated intervening dot
+ok 120 - a dotted query cannot jump across an unrelated intervening dot
+  ---
+  duration_ms: 0.050583
+  type: 'test'
+  ...
+# Subtest: path query falls back to a prefix of the basename, not a substring
+ok 121 - path query falls back to a prefix of the basename, not a substring
+  ---
+  duration_ms: 0.29275
+  type: 'test'
+  ...
+# Subtest: primary path pattern can match a supplied separator-containing label
+ok 122 - primary path pattern can match a supplied separator-containing label
+  ---
+  duration_ms: 0.303
+  type: 'test'
+  ...
+# Subtest: trailing separator does not silently become a basename query
+ok 123 - trailing separator does not silently become a basename query
+  ---
+  duration_ms: 0.863834
+  type: 'test'
+  ...
+# Subtest: ranking uses file_name rather than relative path or native score
+ok 124 - ranking uses file_name rather than relative path or native score
+  ---
+  duration_ms: 0.325834
+  type: 'test'
+  ...
+# Subtest: zero-score candidates stay in the returned candidate set
+ok 125 - zero-score candidates stay in the returned candidate set
+  ---
+  duration_ms: 0.431041
+  type: 'test'
+  ...
+# Subtest: equal scores use raw JS label order, not locale or natural ordering
+ok 126 - equal scores use raw JS label order, not locale or natural ordering
+  ---
+  duration_ms: 0.158417
+  type: 'test'
+  ...
+# Subtest: identical basenames preserve original index, not root or path order
+ok 127 - identical basenames preserve original index, not root or path order
+  ---
+  duration_ms: 0.195709
+  type: 'test'
+  ...
+# Subtest: empty query preserves supplied order and yields no client highlights
+ok 128 - empty query preserves supplied order and yields no client highlights
+  ---
+  duration_ms: 0.069834
+  type: 'test'
+  ...
+# Subtest: indices and length penalty use UTF-16 units, including surrogate pairs
+ok 129 - indices and length penalty use UTF-16 units, including surrogate pairs
+  ---
+  duration_ms: 0.132166
+  type: 'test'
+  ...
+# Subtest: literal Chinese works without claiming pinyin or accent normalization
+ok 130 - literal Chinese works without claiming pinyin or accent normalization
+  ---
+  duration_ms: 0.04875
+  type: 'test'
+  ...
+# Subtest: lowercasing that expands UTF-16 length preserves the original character
+ok 131 - lowercasing that expands UTF-16 length preserves the original character
+  ---
+  duration_ms: 0.03925
+  type: 'test'
+  ...
+# Subtest: compiled pattern threshold includes the automatically inserted star
+ok 132 - compiled pattern threshold includes the automatically inserted star
+  ---
+  duration_ms: 0.125916
+  type: 'test'
+  ...
+# Subtest: long-pattern fallback removes stars but treats internal spaces literally
+ok 133 - long-pattern fallback removes stars but treats internal spaces literally
+  ---
+  duration_ms: 0.070209
+  type: 'test'
+  ...
+# Subtest: wildcard-only patterns produce a positive match with no fragments
+ok 134 - wildcard-only patterns produce a positive match with no fragments
+  ---
+  duration_ms: 0.032
+  type: 'test'
+  ...
+# Subtest: input objects and native indices are not mutated
+ok 135 - input objects and native indices are not mutated
+  ---
+  duration_ms: 0.069459
+  type: 'test'
+  ...
+# Subtest: missing file_name derives basename from either path separator
+ok 136 - missing file_name derives basename from either path separator
+  ---
+  duration_ms: 0.046625
+  type: 'test'
+  ...
+# Subtest: mock candidate path separators preserve basename ranking: src/foo
+ok 137 - mock candidate path separators preserve basename ranking: src/foo
+  ---
+  duration_ms: 4.645458
+  type: 'test'
+  ...
+# Subtest: mock candidate path separators preserve basename ranking: src\\foo
+ok 138 - mock candidate path separators preserve basename ranking: src\\foo
+  ---
+  duration_ms: 0.193292
+  type: 'test'
+  ...
+# Subtest: trailing separators do not become basename matches: src/foo/
+ok 139 - trailing separators do not become basename matches: src/foo/
+  ---
+  duration_ms: 0.100333
+  type: 'test'
+  ...
+# Subtest: trailing separators do not become basename matches: src\\foo\\
+ok 140 - trailing separators do not become basename matches: src\\foo\\
+  ---
+  duration_ms: 0.054208
+  type: 'test'
+  ...
+# Subtest: trailing separators do not become basename matches: src/foo\\
+ok 141 - trailing separators do not become basename matches: src/foo\\
+  ---
+  duration_ms: 0.1085
+  type: 'test'
+  ...
+# Subtest: trailing separators do not become basename matches: src\\foo/
+ok 142 - trailing separators do not become basename matches: src\\foo/
+  ---
+  duration_ms: 0.086666
+  type: 'test'
+  ...
+# Subtest: unknown never calls an image transport or changes existing input
+ok 143 - unknown never calls an image transport or changes existing input
+  ---
+  duration_ms: 2.865583
+  type: 'test'
+  ...
+# Subtest: unsupported never calls an image transport or changes existing input
+ok 144 - unsupported never calls an image transport or changes existing input
+  ---
+  duration_ms: 0.384084
+  type: 'test'
+  ...
+# Subtest: retains actual synthetic payload identity separately from the visible token, idempotently and without submission
+ok 145 - retains actual synthetic payload identity separately from the visible token, idempotently and without submission
+  ---
+  duration_ms: 0.8465
+  type: 'test'
+  ...
+# Subtest: an adapter rejection clears only this pending request
+ok 146 - an adapter rejection clears only this pending request
+  ---
+  duration_ms: 0.130584
+  type: 'test'
+  ...
+# Subtest: source invalidation rejects a delayed acceptance and preserves old input/images
+ok 147 - source invalidation rejects a delayed acceptance and preserves old input/images
+  ---
+  duration_ms: 0.318292
+  type: 'test'
+  ...
+# Subtest: task invalidation rejects a delayed acceptance and preserves old input/images
+ok 148 - task invalidation rejects a delayed acceptance and preserves old input/images
+  ---
+  duration_ms: 0.11025
+  type: 'test'
+  ...
+# Subtest: uncertain post-acceptance failure retains the image and never repeats the write
+ok 149 - uncertain post-acceptance failure retains the image and never repeats the write
+  ---
+  duration_ms: 0.215917
+  type: 'test'
+  ...
+# Subtest: receipt timeout prevents late acceptance after the original 1500ms boundary
+ok 150 - receipt timeout prevents late acceptance after the original 1500ms boundary
+  ---
+  duration_ms: 0.321416
+  type: 'test'
+  ...
+# Subtest: a bare path cannot be accepted as an image payload
+ok 151 - a bare path cannot be accepted as an image payload
+  ---
+  duration_ms: 0.11525
+  type: 'test'
+  ...
+# Subtest: interrupted candidate cannot save until explicit edit
+ok 152 - interrupted candidate cannot save until explicit edit
+  ---
+  duration_ms: 3.323333
+  type: 'test'
+  ...
+# Subtest: interrupted candidate cannot save until explicit undo
+ok 153 - interrupted candidate cannot save until explicit undo
+  ---
+  duration_ms: 0.0985
+  type: 'test'
+  ...
+# Subtest: directory queries expose only immediate children including stable sorted empty folders
+ok 154 - directory queries expose only immediate children including stable sorted empty folders
+  ---
+  duration_ms: 6.32125
+  type: 'test'
+  ...
+# Subtest: unexpanded directories never trigger recursive list calls
+ok 155 - unexpanded directories never trigger recursive list calls
+  ---
+  duration_ms: 17.003458
+  type: 'test'
+  ...
+# Subtest: loaded rows preserve distinct loading, rejected and empty child states
+ok 156 - loaded rows preserve distinct loading, rejected and empty child states
+  ---
+  duration_ms: 0.213042
+  type: 'test'
+  ...
+# Subtest: confirmed refreshing rows remain navigable with explicit loading; errors never expose cached entries
+ok 157 - confirmed refreshing rows remain navigable with explicit loading; errors never expose cached entries
+  ---
+  duration_ms: 0.1705
+  type: 'test'
+  ...
+# Subtest: a directory error can be retried without substituting an empty result
+ok 158 - a directory error can be retried without substituting an empty result
+  ---
+  duration_ms: 1.500041
+  type: 'test'
+  ...
+# Subtest: 6,000 rows keep the rendered window bounded and retain full scroll extent
+ok 159 - 6,000 rows keep the rendered window bounded and retain full scroll extent
+  ---
+  duration_ms: 8.434542
+  type: 'test'
+  ...
+# Subtest: sticky ancestry follows path boundaries rather than similar folder prefixes
+ok 160 - sticky ancestry follows path boundaries rather than similar folder prefixes
+  ---
+  duration_ms: 0.218625
+  type: 'test'
+  ...
+# Subtest: nearest reveal preserves visible position and avoids the sticky overlay
+ok 161 - nearest reveal preserves visible position and avoids the sticky overlay
+  ---
+  duration_ms: 0.1075
+  type: 'test'
+  ...
+# Subtest: superseding query and root identities abort and reject old completion tokens
+ok 162 - superseding query and root identities abort and reject old completion tokens
+  ---
+  duration_ms: 0.316583
+  type: 'test'
+  ...
+# Subtest: abort cancels a pending fixture callback rather than delivering a late result
+ok 163 - abort cancels a pending fixture callback rather than delivering a late result
+  ---
+  duration_ms: 0.406958
+  type: 'test'
+  ...
+# Subtest: async candidates cover unopened descendants and omit excluded path segments
+ok 164 - async candidates cover unopened descendants and omit excluded path segments
+  ---
+  duration_ms: 14.247916
+  type: 'test'
+  ...
+# Subtest: candidate cancellation is observed during a multi-batch large scan
+ok 165 - candidate cancellation is observed during a multi-batch large scan
+  ---
+  duration_ms: 16.564167
+  type: 'test'
+  ...
+# Subtest: fulltext streams bounded batches and preserves UTF-16 editor columns
+ok 166 - fulltext streams bounded batches and preserves UTF-16 editor columns
+  ---
+  duration_ms: 4.016417
+  type: 'test'
+  ...
+# Subtest: exactly 100 matches are not falsely labelled truncated and glob negation excludes
+ok 167 - exactly 100 matches are not falsely labelled truncated and glob negation excludes
+  ---
+  duration_ms: 6.224334
+  type: 'test'
+  ...
+# Subtest: ranked search rows preserve compact ancestor and collapsed hierarchy for large candidates
+ok 168 - ranked search rows preserve compact ancestor and collapsed hierarchy for large candidates
+  ---
+  duration_ms: 1.579292
+  type: 'test'
+  ...
+# Subtest: Markdown editing retains untouched bytes and line endings
+ok 169 - Markdown editing retains untouched bytes and line endings
+  ---
+  duration_ms: 2.691542
+  type: 'test'
+  ...
+# Subtest: fenced code, table, frontmatter, and math preserve complete source ranges
+ok 170 - fenced code, table, frontmatter, and math preserve complete source ranges
+  ---
+  duration_ms: 1.026541
+  type: 'test'
+  ...
+# Subtest: relative document navigation rejects root escape and executable URLs
+ok 171 - relative document navigation rejects root escape and executable URLs
+  ---
+  duration_ms: 0.161417
+  type: 'test'
+  ...
+# Subtest: location navigation decodes literal separators after removing actual URL fragments, and normalizes decoded root escape
+ok 172 - location navigation decodes literal separators after removing actual URL fragments, and normalizes decoded root escape
+  ---
+  duration_ms: 0.068042
+  type: 'test'
+  ...
+# Subtest: local image menu has exact gated order
+ok 173 - local image menu has exact gated order
+  ---
+  duration_ms: 0.148167
+  type: 'test'
+  ...
+# Subtest: animation cannot select or copy, remote cannot reveal
+ok 174 - animation cannot select or copy, remote cannot reveal
+  ---
+  duration_ms: 0.0565
+  type: 'test'
+  ...
+# Subtest: clipboard capability and host mismatch gate independent image controls
+ok 175 - clipboard capability and host mismatch gate independent image controls
+  ---
+  duration_ms: 0.095125
+  type: 'test'
+  ...
+# Subtest: fit does not upscale; stepping inserts nonstandard fit and clamps at endpoints
+ok 176 - fit does not upscale; stepping inserts nonstandard fit and clamps at endpoints
+  ---
+  duration_ms: 0.095166
+  type: 'test'
+  ...
+# Subtest: wheel delta modes and anchor preserve location under zoom
+ok 177 - wheel delta modes and anchor preserve location under zoom
+  ---
+  duration_ms: 0.236958
+  type: 'test'
+  ...
+# Subtest: document find uses UTF16 offsets, escaped literal, and guarded regex
+ok 178 - document find uses UTF16 offsets, escaped literal, and guarded regex
+  ---
+  duration_ms: 0.425708
+  type: 'test'
+  ...
+# Subtest: shared prototype follows the real 131072-unit image window without truncating full source
+ok 179 - shared prototype follows the real 131072-unit image window without truncating full source
+  ---
+  duration_ms: 102.77525
+  type: 'test'
+  ...
+# Subtest: every document round-trips byte-for-byte through block raw ranges
+ok 180 - every document round-trips byte-for-byte through block raw ranges
+  ---
+  duration_ms: 6.582459
+  type: 'test'
+  ...
+# Subtest: fuzzed documents never lose or reorder bytes
+ok 181 - fuzzed documents never lose or reorder bytes
+  ---
+  duration_ms: 28.523917
+  type: 'test'
+  ...
+# Subtest: block classification covers CommonMark structures and gaps
+ok 182 - block classification covers CommonMark structures and gaps
+  ---
+  duration_ms: 0.828667
+  type: 'test'
+  ...
+# Subtest: rendering is escaped and links are non-executable
+ok 183 - rendering is escaped and links are non-executable
+  ---
+  duration_ms: 0.705084
+  type: 'test'
+  ...
+# Subtest: Math placeholders preserve inline/block source for the lazy real engine
+ok 184 - Math placeholders preserve inline/block source for the lazy real engine
+  ---
+  duration_ms: 0.308375
+  type: 'test'
+  ...
+# Subtest: task toggles carry the exact absolute source line, including after frontmatter
+ok 185 - task toggles carry the exact absolute source line, including after frontmatter
+  ---
+  duration_ms: 0.245042
+  type: 'test'
+  ...
+# Subtest: editing one block changes only its range; CJK/emoji offsets stay UTF-16 exact
+ok 186 - editing one block changes only its range; CJK/emoji offsets stay UTF-16 exact
+  ---
+  duration_ms: 0.099958
+  type: 'test'
+  ...
+# Subtest: tables keep alignment and inline code containing pipes
+ok 187 - tables keep alignment and inline code containing pipes
+  ---
+  duration_ms: 0.162917
+  type: 'test'
+  ...
+# Subtest: frontmatter parses valid YAML and reports invalid or non-mapping documents
+ok 188 - frontmatter parses valid YAML and reports invalid or non-mapping documents
+  ---
+  duration_ms: 1.735625
+  type: 'test'
+  ...
+# Subtest: standalone image and fallback source policy
+ok 189 - standalone image and fallback source policy
+  ---
+  duration_ms: 0.441
+  type: 'test'
+  ...
+# Subtest: non-ASCII link and image targets keep the author text for path resolution
+ok 190 - non-ASCII link and image targets keep the author text for path resolution
+  ---
+  duration_ms: 0.193584
+  type: 'test'
+  ...
+# Subtest: inline consumption maps repeated text, emphasis, emoji, escapes and entities to original source
+ok 191 - inline consumption maps repeated text, emphasis, emoji, escapes and entities to original source
+  ---
+  duration_ms: 2.968584
+  type: 'test'
+  ...
+# Subtest: two identical formulas retain distinct source ranges rather than searching rendered math
+ok 192 - two identical formulas retain distinct source ranges rather than searching rendered math
+  ---
+  duration_ms: 0.706708
+  type: 'test'
+  ...
+# Subtest: CRLF quotes and nested list task markers keep source line and character offsets
+ok 193 - CRLF quotes and nested list task markers keep source line and character offsets
+  ---
+  duration_ms: 1.19225
+  type: 'test'
+  ...
+# Subtest: table cells cannot borrow a repeated word from an earlier escaped-pipe cell
+ok 194 - table cells cannot borrow a repeated word from an earlier escaped-pipe cell
+  ---
+  duration_ms: 0.330208
+  type: 'test'
+  ...
+# Subtest: ambiguous or normalized source projection is explicit rather than a guessed offset
+ok 195 - ambiguous or normalized source projection is explicit rather than a guessed offset
+  ---
+  duration_ms: 0.096958
+  type: 'test'
+  ...
+# Subtest: cross-block endpoint range includes source markup and validates document bounds
+ok 196 - cross-block endpoint range includes source markup and validates document bounds
+  ---
+  duration_ms: 0.053
+  type: 'test'
+  ...
+# Subtest: highlighted fences use existing language aliases and escape unknown code safely
+ok 197 - highlighted fences use existing language aliases and escape unknown code safely
+  ---
+  duration_ms: 199.384417
+  type: 'test'
+  ...
+# Subtest: only a complete lowercase mermaid fence becomes a diagram
+ok 198 - only a complete lowercase mermaid fence becomes a diagram
+  ---
+  duration_ms: 0.103875
+  type: 'test'
+  ...
+# Subtest: textarea edits preserve untouched mixed line endings and adopt local EOL for inserted lines
+ok 199 - textarea edits preserve untouched mixed line endings and adopt local EOL for inserted lines
+  ---
+  duration_ms: 0.337334
+  type: 'test'
+  ...
+# Subtest: a large single inline token keeps source positions without argument-list overflow
+ok 200 - a large single inline token keeps source positions without argument-list overflow
+  ---
+  duration_ms: 12.128458
+  type: 'test'
+  ...
+# Subtest: synthetic pending save commits exact draft before the current mode changes
+ok 201 - synthetic pending save commits exact draft before the current mode changes
+  ---
+  duration_ms: 1.472083
+  type: 'test'
+  ...
+# Subtest: save-error keeps mode and exact draft
+ok 202 - save-error keeps mode and exact draft
+  ---
+  duration_ms: 0.184416
+  type: 'test'
+  ...
+# Subtest: conflict keeps mode and exact draft
+ok 203 - conflict keeps mode and exact draft
+  ---
+  duration_ms: 0.059167
+  type: 'test'
+  ...
+# Subtest: navigation away lets synthetic save finish without stale mode change
+ok 204 - navigation away lets synthetic save finish without stale mode change
+  ---
+  duration_ms: 0.12725
+  type: 'test'
+  ...
+# Subtest: navigation away and back lets synthetic save finish without stale mode change
+ok 205 - navigation away and back lets synthetic save finish without stale mode change
+  ---
+  duration_ms: 0.19275
+  type: 'test'
+  ...
+# Subtest: changed draft or another scope never accepts the obsolete pending demo result
+ok 206 - changed draft or another scope never accepts the obsolete pending demo result
+  ---
+  duration_ms: 0.054375
+  type: 'test'
+  ...
+# Subtest: closing and reopening the same path creates a new instance that rejects the old demo owner
+ok 207 - closing and reopening the same path creates a new instance that rejects the old demo owner
+  ---
+  duration_ms: 0.136958
+  type: 'test'
+  ...
+# Subtest: C13 full scoring precedes the display limit and narrowing recovers an omitted tail
+ok 208 - C13 full scoring precedes the display limit and narrowing recovers an omitted tail
+  ---
+  duration_ms: 59.335167
+  type: 'test'
+  ...
+# Subtest: Notebook keeps static styles and rejects tested resource-loading CSS forms
+ok 209 - Notebook keeps static styles and rejects tested resource-loading CSS forms
+  ---
+  duration_ms: 0.429
+  type: 'test'
+  ...
+# Subtest: read-only Markdown model covers lists, tables, quotes, code, math placeholders and escaped HTML
+ok 210 - read-only Markdown model covers lists, tables, quotes, code, math placeholders and escaped HTML
+  ---
+  duration_ms: 4.086541
+  type: 'test'
+  ...
+# Subtest: read-only task checkboxes are disabled
+ok 211 - read-only task checkboxes are disabled
+  ---
+  duration_ms: 0.336625
+  type: 'test'
+  ...
+# Subtest: remote images fall back to the local placeholder in read-only Markdown
+ok 212 - remote images fall back to the local placeholder in read-only Markdown
+  ---
+  duration_ms: 0.2965
+  type: 'test'
+  ...
+# Subtest: highlighter: aliases, unknown languages, escaping and illegal input
+ok 213 - highlighter: aliases, unknown languages, escaping and illegal input
+  ---
+  duration_ms: 45.602
+  type: 'test'
+  ...
+# Subtest: Office context captures exact draft/page/selection independently of document edits
+ok 214 - Office context captures exact draft/page/selection independently of document edits
+  ---
+  duration_ms: 0.4525
+  type: 'test'
+  ...
+# Subtest: inserted receipt ends delivery without CLI review or resend
+ok 215 - inserted receipt ends delivery without CLI review or resend
+  ---
+  duration_ms: 0.407167
+  type: 'test'
+  ...
+# Subtest: failed receipt retains content and permits one explicit retry
+ok 216 - failed receipt retains content and permits one explicit retry
+  ---
+  duration_ms: 0.223166
+  type: 'test'
+  ...
+# Subtest: unknown is retained and excluded from retry while a new queued comment remains eligible
+ok 217 - unknown is retained and excluded from retry while a new queued comment remains eligible
+  ---
+  duration_ms: 0.158084
+  type: 'test'
+  ...
+# Subtest: late scope/operation/duplicate receipts cannot update another delivery
+ok 218 - late scope/operation/duplicate receipts cannot update another delivery
+  ---
+  duration_ms: 0.555625
+  type: 'test'
+  ...
+# Subtest: a newly added draft is not implicitly appended to an in-flight batch
+ok 219 - a newly added draft is not implicitly appended to an in-flight batch
+  ---
+  duration_ms: 0.129208
+  type: 'test'
+  ...
+# Subtest: terminal receipt classifier treats absent/timeout as unknown and explicit rejection as failed
+ok 220 - terminal receipt classifier treats absent/timeout as unknown and explicit rejection as failed
+  ---
+  duration_ms: 0.145417
+  type: 'test'
+  ...
+# Subtest: delivery uses the Promise adapter without appending Enter or changing metadata
+ok 221 - delivery uses the Promise adapter without appending Enter or changing metadata
+  ---
+  duration_ms: 0.166291
+  type: 'test'
+  ...
+# Subtest: transport rejection and timeout are unknown, no adapter is explicit failure
+ok 222 - transport rejection and timeout are unknown, no adapter is explicit failure
+  ---
+  duration_ms: 5.481458
+  type: 'test'
+  ...
+# Subtest: host readOnly is a hard guard for every source and DOCX stays readonly
+ok 223 - host readOnly is a hard guard for every source and DOCX stays readonly
+  ---
+  duration_ms: 0.556
+  type: 'test'
+  ...
+# Subtest: workbook live editing and manual format gates are independent
+ok 224 - workbook live editing and manual format gates are independent
+  ---
+  duration_ms: 0.139709
+  type: 'test'
+  ...
+# Subtest: PPT source and annotation gates and DOCX route controls
+ok 225 - PPT source and annotation gates and DOCX route controls
+  ---
+  duration_ms: 0.094583
+  type: 'test'
+  ...
+# Subtest: readonly legacy DOCX may hand off selected context without gaining edit or Popcorn controls
+ok 226 - readonly legacy DOCX may hand off selected context without gaining edit or Popcorn controls
+  ---
+  duration_ms: 0.061167
+  type: 'test'
+  ...
+# Subtest: legacy fixtures migrate preserving titles, sheets, wide rows and string zero
+ok 227 - legacy fixtures migrate preserving titles, sheets, wide rows and string zero
+  ---
+  duration_ms: 0.297041
+  type: 'test'
+  ...
+# Subtest: serialization roundtrip preserves formats, notes, merges and identifiers
+ok 228 - serialization roundtrip preserves formats, notes, merges and identifiers
+  ---
+  duration_ms: 1.615042
+  type: 'test'
+  ...
+# Subtest: address mapping, reverse selections and clipping do not escape sheet
+ok 229 - address mapping, reverse selections and clipping do not escape sheet
+  ---
+  duration_ms: 0.401
+  type: 'test'
+  ...
+# Subtest: range formatting applies all selected cells and does not touch neighbors
+ok 230 - range formatting applies all selected cells and does not touch neighbors
+  ---
+  duration_ms: 0.224334
+  type: 'test'
+  ...
+# Subtest: readOnly rejects edits and disabled manual UI rejects format and clear-format
+ok 231 - readOnly rejects edits and disabled manual UI rejects format and clear-format
+  ---
+  duration_ms: 0.290666
+  type: 'test'
+  ...
+# Subtest: undo redo restore complete model; branching discards redo
+ok 232 - undo redo restore complete model; branching discards redo
+  ---
+  duration_ms: 0.693583
+  type: 'test'
+  ...
+# Subtest: save acknowledgement for older snapshot never marks newer model clean
+ok 233 - save acknowledgement for older snapshot never marks newer model clean
+  ---
+  duration_ms: 0.54125
+  type: 'test'
+  ...
+# Subtest: sheet names validate empty, reserved, overlength and case duplicate
+ok 234 - sheet names validate empty, reserved, overlength and case duplicate
+  ---
+  duration_ms: 0.282375
+  type: 'test'
+  ...
+# Subtest: sheet add move and delete retain identity and guard last sheet
+ok 235 - sheet add move and delete retain identity and guard last sheet
+  ---
+  duration_ms: 0.7525
+  type: 'test'
+  ...
+# Subtest: merge collision is rejected; unmerge retains underlying values
+ok 236 - merge collision is rejected; unmerge retains underlying values
+  ---
+  duration_ms: 0.241709
+  type: 'test'
+  ...
+# Subtest: fill/clear separates values and formats
+ok 237 - fill/clear separates values and formats
+  ---
+  duration_ms: 0.266125
+  type: 'test'
+  ...
+# Subtest: validation rejects invalid numbers and checkbox creates boolean fixtures
+ok 238 - validation rejects invalid numbers and checkbox creates boolean fixtures
+  ---
+  duration_ms: 0.214542
+  type: 'test'
+  ...
+# Subtest: restricted formulas calculate refs, ranges and arithmetic and recalculate dependencies
+ok 239 - restricted formulas calculate refs, ranges and arithmetic and recalculate dependencies
+  ---
+  duration_ms: 0.8205
+  type: 'test'
+  ...
+# Subtest: unsupported formulas, references, cycles and divide-by-zero remain explicit
+ok 240 - unsupported formulas, references, cycles and divide-by-zero remain explicit
+  ---
+  duration_ms: 0.696542
+  type: 'test'
+  ...
+# Subtest: number display changes presentation without modifying raw value
+ok 241 - number display changes presentation without modifying raw value
+  ---
+  duration_ms: 0.217209
+  type: 'test'
+  ...
+# Subtest: slide insertion duplication visibility and last-delete safety
+ok 242 - slide insertion duplication visibility and last-delete safety
+  ---
+  duration_ms: 0.355875
+  type: 'test'
+  ...
+# Subtest: PPT object insertion properties table and layer actions serialize
+ok 243 - PPT object insertion properties table and layer actions serialize
+  ---
+  duration_ms: 1.21325
+  type: 'test'
+  ...
+# Subtest: slide notes and title update participate in undo
+ok 244 - slide notes and title update participate in undo
+  ---
+  duration_ms: 0.327458
+  type: 'test'
+  ...
+# Subtest: PPT verified shortcut guards exclude input, IME, repeat, double primary and wrong modifiers
+ok 245 - PPT verified shortcut guards exclude input, IME, repeat, double primary and wrong modifiers
+  ---
+  duration_ms: 0.083416
+  type: 'test'
+  ...
+# Subtest: primary range input preserves literal formulas, other cells and styles as one undo entry
+ok 246 - primary range input preserves literal formulas, other cells and styles as one undo entry
+  ---
+  duration_ms: 3.237875
+  type: 'test'
+  ...
+# Subtest: a rejected range input preserves every target and the undo history
+ok 247 - a rejected range input preserves every target and the undo history
+  ---
+  duration_ms: 0.275375
+  type: 'test'
+  ...
+# Subtest: default synthetic path accepts once, reports success and releases acknowledgement timer
+ok 248 - default synthetic path accepts once, reports success and releases acknowledgement timer
+  ---
+  duration_ms: 1.211667
+  type: 'test'
+  ...
+# Subtest: 1500ms unknown never retries acceptance; original late success updates only its receipt
+ok 249 - 1500ms unknown never retries acceptance; original late success updates only its receipt
+  ---
+  duration_ms: 0.362959
+  type: 'test'
+  ...
+# Subtest: explicit failure and delayed original failure remain distinct from unknown and do not accept
+ok 250 - explicit failure and delayed original failure remain distinct from unknown and do not accept
+  ---
+  duration_ms: 0.93125
+  type: 'test'
+  ...
+# Subtest: stop/dispose reject a late acceptance and leave the new context status unchanged
+ok 251 - stop/dispose reject a late acceptance and leave the new context status unchanged
+  ---
+  duration_ms: 0.117166
+  type: 'test'
+  ...
+# Subtest: transport rejection after dispatch stays unknown with no duplicate synthetic input
+ok 252 - transport rejection after dispatch stays unknown with no duplicate synthetic input
+  ---
+  duration_ms: 0.202209
+  type: 'test'
+  ...
+# Subtest: without an available target there is no synthetic request, input or false success
+ok 253 - without an available target there is no synthetic request, input or false success
+  ---
+  duration_ms: 0.0595
+  type: 'test'
+  ...
+# Subtest: root invalidation isolates original late inserted from a newer successful delivery
+ok 254 - root invalidation isolates original late inserted from a newer successful delivery
+  ---
+  duration_ms: 0.247333
+  type: 'test'
+  ...
+# Subtest: root invalidation isolates original late failed from a newer successful delivery
+ok 255 - root invalidation isolates original late failed from a newer successful delivery
+  ---
+  duration_ms: 0.059334
+  type: 'test'
+  ...
+# Subtest: PDF tray retains actual page/region and selected text without source line labels
+ok 256 - PDF tray retains actual page/region and selected text without source line labels
+  ---
+  duration_ms: 1.949
+  type: 'test'
+  ...
+# Subtest: PDF location accepts points and rejects out-of-page, non-finite, line-shaped or fake-line comments
+ok 257 - PDF location accepts points and rejects out-of-page, non-finite, line-shaped or fake-line comments
+  ---
+  duration_ms: 0.271417
+  type: 'test'
+  ...
+# Subtest: normal letter page at 100% keeps full resolution within the canvas budget
+ok 258 - normal letter page at 100% keeps full resolution within the canvas budget
+  ---
+  duration_ms: 0.486333
+  type: 'test'
+  ...
+# Subtest: huge page is downscaled below the area and side caps and reports it
+ok 259 - huge page is downscaled below the area and side caps and reports it
+  ---
+  duration_ms: 0.066084
+  type: 'test'
+  ...
+# Subtest: long thin page is limited by the side cap, not only by area
+ok 260 - long thin page is limited by the side cap, not only by area
+  ---
+  duration_ms: 0.046375
+  type: 'test'
+  ...
+# Subtest: zoom scales the display size; DPR never goes below 1
+ok 261 - zoom scales the display size; DPR never goes below 1
+  ---
+  duration_ms: 0.102125
+  type: 'test'
+  ...
+# Subtest: fit width never upscales beyond max and respects the lower clamp
+ok 262 - fit width never upscales beyond max and respects the lower clamp
+  ---
+  duration_ms: 0.071834
+  type: 'test'
+  ...
+# Subtest: error classification distinguishes password states from corruption
+ok 263 - error classification distinguishes password states from corruption
+  ---
+  duration_ms: 0.558416
+  type: 'test'
+  ...
+# Subtest: destination resolution handles refs, integers, named destinations and bad input
+ok 264 - destination resolution handles refs, integers, named destinations and bad input
+  ---
+  duration_ms: 0.193208
+  type: 'test'
+  ...
+# Subtest: render window covers visible pages plus margin and stays in range
+ok 265 - render window covers visible pages plus margin and stays in range
+  ---
+  duration_ms: 0.127459
+  type: 'test'
+  ...
+# Subtest: prototype PDF reading hints survive close/restore and serialization, while invalid hints and callback attachments stay bounded
+ok 266 - prototype PDF reading hints survive close/restore and serialization, while invalid hints and callback attachments stay bounded
+  ---
+  duration_ms: 0.855125
+  type: 'test'
+  ...
+# Subtest: 2000 mixed-size PDF pages mount a viewport window and retain exact scroll offsets
+ok 267 - 2000 mixed-size PDF pages mount a viewport window and retain exact scroll offsets
+  ---
+  duration_ms: 2.88725
+  type: 'test'
+  ...
+# Subtest: PDF batch tracks each delivery, retains unknown and rejects late callbacks
+ok 268 - PDF batch tracks each delivery, retains unknown and rejects late callbacks
+  ---
+  duration_ms: 0.229083
+  type: 'test'
+  ...
+# Subtest: PDF delivery receipts describe insertion, including unavailable and ambiguous results
+ok 269 - PDF delivery receipts describe insertion, including unavailable and ambiguous results
+  ---
+  duration_ms: 0.061625
+  type: 'test'
+  ...
+# Subtest: bounded numeric selection and independent source/render views survive actual JSON store serialization
+ok 270 - bounded numeric selection and independent source/render views survive actual JSON store serialization
+  ---
+  duration_ms: 1.408709
+  type: 'test'
+  ...
+# Subtest: same length changed content and another root never inherit the old hint
+ok 271 - same length changed content and another root never inherit the old hint
+  ---
+  duration_ms: 0.400458
+  type: 'test'
+  ...
+# Subtest: invalid hint {"selection":{"anchor":999,"head":1}} is not recorded
+ok 272 - invalid hint {"selection":{"anchor":999,"head":1}} is not recorded
+  ---
+  duration_ms: 0.166875
+  type: 'test'
+  ...
+# Subtest: invalid hint {"selection":{"anchor":-1,"head":0}} is not recorded
+ok 273 - invalid hint {"selection":{"anchor":-1,"head":0}} is not recorded
+  ---
+  duration_ms: 0.134084
+  type: 'test'
+  ...
+# Subtest: invalid hint {"view":{"mode":"source","top":null,"left":0}} is not recorded
+ok 274 - invalid hint {"view":{"mode":"source","top":null,"left":0}} is not recorded
+  ---
+  duration_ms: 0.128292
+  type: 'test'
+  ...
+# Subtest: invalid hint {"view":{"mode":"render","top":0,"left":null}} is not recorded
+ok 275 - invalid hint {"view":{"mode":"render","top":0,"left":null}} is not recorded
+  ---
+  duration_ms: 0.045958
+  type: 'test'
+  ...
+# Subtest: invalid hint {"view":{"mode":"invalid","top":0,"left":0}} is not recorded
+ok 276 - invalid hint {"view":{"mode":"invalid","top":0,"left":0}} is not recorded
+  ---
+  duration_ms: 0.087708
+  type: 'test'
+  ...
+# Subtest: preview and attachment hints are excluded from durable scope, closed pinned routes remain allowed
+ok 277 - preview and attachment hints are excluded from durable scope, closed pinned routes remain allowed
+  ---
+  duration_ms: 0.174375
+  type: 'test'
+  ...
+# Subtest: old records without reading metadata keep their original serializable shape
+ok 278 - old records without reading metadata keep their original serializable shape
+  ---
+  duration_ms: 0.240708
+  type: 'test'
+  ...
+# Subtest: sanitizer keeps tab/newline and text, removes ESC, C0, DEL, C1 and bidi controls
+ok 279 - sanitizer keeps tab/newline and text, removes ESC, C0, DEL, C1 and bidi controls
+  ---
+  duration_ms: 0.970708
+  type: 'test'
+  ...
+# Subtest: sanitizer leaves normal Chinese, emoji and symbols untouched and replaces lone surrogates
+ok 280 - sanitizer leaves normal Chinese, emoji and symbols untouched and replaces lone surrogates
+  ---
+  duration_ms: 0.190875
+  type: 'test'
+  ...
+# Subtest: an escape sequence cannot terminate the bracketed paste early
+ok 281 - an escape sequence cannot terminate the bracketed paste early
+  ---
+  duration_ms: 0.109791
+  type: 'test'
+  ...
+# Subtest: bracketed paste keeps line breaks; plain mode collapses them so it can never submit; no trailing CR in either
+ok 282 - bracketed paste keeps line breaks; plain mode collapses them so it can never submit; no trailing CR in either
+  ---
+  duration_ms: 0.113375
+  type: 'test'
+  ...
+# Subtest: reference normalisation rejects traversal, drive paths, bad kinds and ranges
+ok 283 - reference normalisation rejects traversal, drive paths, bad kinds and ranges
+  ---
+  duration_ms: 0.2265
+  type: 'test'
+  ...
+# Subtest: reference formatting: plain and @ styles, comment quoting, indented selected text, truncation and size cap
+ok 284 - reference formatting: plain and @ styles, comment quoting, indented selected text, truncation and size cap
+  ---
+  duration_ms: 0.784625
+  type: 'test'
+  ...
+# Subtest: staleness: revision or text hash change is stale, missing blocks, unknown stays fresh
+ok 285 - staleness: revision or text hash change is stale, missing blocks, unknown stays fresh
+  ---
+  duration_ms: 0.139208
+  type: 'test'
+  ...
+# Subtest: selection truncation never splits the emoji crossing UTF-16 position 4000
+ok 286 - selection truncation never splits the emoji crossing UTF-16 position 4000
+  ---
+  duration_ms: 0.391292
+  type: 'test'
+  ...
+# Subtest: terminal insertion validates ownership, running state, size, emptiness and reports sanitising
+ok 287 - terminal insertion validates ownership, running state, size, emptiness and reports sanitising
+  ---
+  duration_ms: 0.631667
+  type: 'test'
+  ...
+# Subtest: selection line ranges use 1-based lines and ignore a trailing newline
+ok 288 - selection line ranges use 1-based lines and ignore a trailing newline
+  ---
+  duration_ms: 0.787542
+  type: 'test'
+  ...
+# Subtest: text fingerprint is stable, 8 hex chars, and sensitive to content
+ok 289 - text fingerprint is stable, 8 hex chars, and sensitive to content
+  ---
+  duration_ms: 0.155042
+  type: 'test'
+  ...
+# Subtest: tray validates the aggregate including separators, reports the exact total and rejects missing sources
+ok 290 - tray validates the aggregate including separators, reports the exact total and rejects missing sources
+  ---
+  duration_ms: 0.946959
+  type: 'test'
+  ...
+# Subtest: a captured initial revision zero becomes stale after an edit
+ok 291 - a captured initial revision zero becomes stale after an edit
+  ---
+  duration_ms: 0.096209
+  type: 'test'
+  ...
+# Subtest: D17 labelled synthetic background completion keeps the user C route and its exact draft
+ok 292 - D17 labelled synthetic background completion keeps the user C route and its exact draft
+  ---
+  duration_ms: 0.465292
+  type: 'test'
+  ...
+# Subtest: D15 prototype checkpoint keeps directory visibility/order/active while omitting previews
+ok 293 - D15 prototype checkpoint keeps directory visibility/order/active while omitting previews
+  ---
+  duration_ms: 0.404167
+  type: 'test'
+  ...
+# Subtest: C15 stale delete result revalidates against pending external data without refreshing the visible tree
+ok 294 - C15 stale delete result revalidates against pending external data without refreshing the visible tree
+  ---
+  duration_ms: 1.004292
+  type: 'test'
+  ...
+# Subtest: C15 stale rename result revalidates against pending external data without refreshing the visible tree
+ok 295 - C15 stale rename result revalidates against pending external data without refreshing the visible tree
+  ---
+  duration_ms: 0.135458
+  type: 'test'
+  ...
+# Subtest: C12 synthetic permission remains a distinct rejected search instead of empty success
+ok 296 - C12 synthetic permission remains a distinct rejected search instead of empty success
+  ---
+  duration_ms: 13.086084
+  type: 'test'
+  ...
+# Subtest: C12 synthetic timeout remains a distinct rejected search instead of empty success
+ok 297 - C12 synthetic timeout remains a distinct rejected search instead of empty success
+  ---
+  duration_ms: 1.870792
+  type: 'test'
+  ...
+# Subtest: C12 genuine empty synthetic candidate list completes successfully
+ok 298 - C12 genuine empty synthetic candidate list completes successfully
+  ---
+  duration_ms: 2.262042
+  type: 'test'
+  ...
+# Subtest: R07 prototype: normalizes old masks before de-duplication and keeps 30 queries / 20 masks
+ok 299 - R07 prototype: normalizes old masks before de-duplication and keeps 30 queries / 20 masks
+  ---
+  duration_ms: 0.523375
+  type: 'test'
+  ...
+# Subtest: R07 prototype: malformed JSON and shape recover, then new history survives a new read
+ok 300 - R07 prototype: malformed JSON and shape recover, then new history survives a new read
+  ---
+  duration_ms: 1.03225
+  type: 'test'
+  ...
+# Subtest: R07 prototype: 21 scopes evict the least recently remembered scope and reads preserve order
+ok 301 - R07 prototype: 21 scopes evict the least recently remembered scope and reads preserve order
+  ---
+  duration_ms: 1.702583
+  type: 'test'
+  ...
+# Subtest: R07 prototype: bad entries and duplicate scopes never overwrite the newest valid scope
+ok 302 - R07 prototype: bad entries and duplicate scopes never overwrite the newest valid scope
+  ---
+  duration_ms: 0.085791
+  type: 'test'
+  ...
+# Subtest: R07 prototype: write failures propagate for the existing visible error state
+ok 303 - R07 prototype: write failures propagate for the existing visible error state
+  ---
+  duration_ms: 0.193125
+  type: 'test'
+  ...
+# Subtest: P R08 shares whole-codepoint256 limit and refuses malformed/oversized history
+ok 304 - P R08 shares whole-codepoint256 limit and refuses malformed/oversized history
+  ---
+  duration_ms: 0.680583
+  type: 'test'
+  ...
+# Subtest: synthetic fulltext priority precedes its 100-line cap but cannot reintroduce forced exclusions or mask misses
+ok 305 - synthetic fulltext priority precedes its 100-line cap but cannot reintroduce forced exclusions or mask misses
+  ---
+  duration_ms: 9.695708
+  type: 'test'
+  ...
+# Subtest: synthetic priority matches path segments, preserves unrelated order and never searches file names as body
+ok 306 - synthetic priority matches path segments, preserves unrelated order and never searches file names as body
+  ---
+  duration_ms: 1.46625
+  type: 'test'
+  ...
+# Subtest: synthetic save/close prepares only this task and preserves routes and recovery data
+ok 307 - synthetic save/close prepares only this task and preserves routes and recovery data
+  ---
+  duration_ms: 1.000333
+  type: 'test'
+  ...
+# Subtest: synthetic conflict keeps the same draft and refuses close
+ok 308 - synthetic conflict keeps the same draft and refuses close
+  ---
+  duration_ms: 0.180083
+  type: 'test'
+  ...
+# Subtest: explicit synthetic discard clears only this task drafts and keeps all recovery material
+ok 309 - explicit synthetic discard clears only this task drafts and keeps all recovery material
+  ---
+  duration_ms: 0.148625
+  type: 'test'
+  ...
+# Subtest: D12 undo uses reverse close order and original indices
+ok 310 - D12 undo uses reverse close order and original indices
+  ---
+  duration_ms: 1.022458
+  type: 'test'
+  ...
+# Subtest: D12 undo keeps an already open file in its existing position without duplicates
+ok 311 - D12 undo keeps an already open file in its existing position without duplicates
+  ---
+  duration_ms: 0.122208
+  type: 'test'
+  ...
+# Subtest: D13 exactly the latest25 of26 closed fixed files can restore
+ok 312 - D13 exactly the latest25 of26 closed fixed files can restore
+  ---
+  duration_ms: 0.401667
+  type: 'test'
+  ...
+# Subtest: D06 editing a preview pins it before opening another preview
+ok 313 - D06 editing a preview pins it before opening another preview
+  ---
+  duration_ms: 0.103583
+  type: 'test'
+  ...
+# Subtest: D04 roots with the same basename retain separate tabs and drafts
+ok 314 - D04 roots with the same basename retain separate tabs and drafts
+  ---
+  duration_ms: 0.110167
+  type: 'test'
+  ...
+# Subtest: D11 an unchanged close context belongs to its original task/tab/draft only
+ok 315 - D11 an unchanged close context belongs to its original task/tab/draft only
+  ---
+  duration_ms: 0.54975
+  type: 'test'
+  ...
+# Subtest: D11 reopening the same route invalidates its old close confirmation
+ok 316 - D11 reopening the same route invalidates its old close confirmation
+  ---
+  duration_ms: 0.115333
+  type: 'test'
+  ...
+# Subtest: D11 a newer draft cannot be discarded by an older confirmation
+ok 317 - D11 a newer draft cannot be discarded by an older confirmation
+  ---
+  duration_ms: 0.056333
+  type: 'test'
+  ...
+# Subtest: D18 background restore completes T1 without changing T2 route or draft
+ok 318 - D18 background restore completes T1 without changing T2 route or draft
+  ---
+  duration_ms: 0.1235
+  type: 'test'
+  ...
+# Subtest: configured server is not a viewer: availability follows declared capabilities
+ok 319 - configured server is not a viewer: availability follows declared capabilities
+  ---
+  duration_ms: 0.593709
+  type: 'test'
+  ...
+# Subtest: only the session resource URI may be read or written
+ok 320 - only the session resource URI may be read or written
+  ---
+  duration_ms: 0.164916
+  type: 'test'
+  ...
+# Subtest: resource contents: size is measured on decoded bytes, base64 is validated, shapes are strict
+ok 321 - resource contents: size is measured on decoded bytes, base64 is validated, shapes are strict
+  ---
+  duration_ms: 0.185667
+  type: 'test'
+  ...
+# Subtest: write results: only well-formed saved updates the baseline
+ok 322 - write results: only well-formed saved updates the baseline
+  ---
+  duration_ms: 0.517375
+  type: 'test'
+  ...
+# Subtest: notification limiter drops over-limit bursts and recovers after the window
+ok 323 - notification limiter drops over-limit bursts and recovers after the window
+  ---
+  duration_ms: 0.18375
+  type: 'test'
+  ...
+# Subtest: synthetic charts bind their original selected values and headers across edits, gaps and JSON reopen
+ok 324 - synthetic charts bind their original selected values and headers across edits, gaps and JSON reopen
+  ---
+  duration_ms: 5.206792
+  type: 'test'
+  ...
+# Subtest: text placement/text edit participate in JSON undo/redo and respect readonly/manual gates
+ok 325 - text placement/text edit participate in JSON undo/redo and respect readonly/manual gates
+  ---
+  duration_ms: 0.417375
+  type: 'test'
+  ...
+# Subtest: invalid selections and unsupported chart choices report failure without inserting demo data
+ok 326 - invalid selections and unsupported chart choices report failure without inserting demo data
+  ---
+  duration_ms: 0.196709
+  type: 'test'
+  ...
+# Subtest: H18 continuing a conflict retains local source against the selected disk baseline
+ok 327 - H18 continuing a conflict retains local source against the selected disk baseline
+  ---
+  duration_ms: 0.653
+  type: 'test'
+  ...
+# Subtest: H18 a new external revision after continuation creates another conflict
+ok 328 - H18 a new external revision after continuation creates another conflict
+  ---
+  duration_ms: 0.211875
+  type: 'test'
+  ...
+# Subtest: preview replacement retains fixed tabs and activates the latest file
+ok 329 - preview replacement retains fixed tabs and activates the latest file
+  ---
+  duration_ms: 0.331625
+  type: 'test'
+  ...
+# Subtest: overlapping roots reuse the first open document and its unsaved buffer
+ok 330 - overlapping roots reuse the first open document and its unsaved buffer
+  ---
+  duration_ms: 0.19075
+  type: 'test'
+  ...
+# Subtest: active root view survives persistence without needing to leave the root first
+ok 331 - active root view survives persistence without needing to leave the root first
+  ---
+  duration_ms: 0.189666
+  type: 'test'
+  ...
+# Subtest: right arrow on leaf or empty expanded directory cannot move to a sibling
+ok 332 - right arrow on leaf or empty expanded directory cannot move to a sibling
+  ---
+  duration_ms: 0.100291
+  type: 'test'
+  ...
+# Subtest: same draft callback after save remains clean; undo to base clears dirty
+ok 333 - same draft callback after save remains clean; undo to base clears dirty
+  ---
+  duration_ms: 0.097
+  type: 'test'
+  ...
+# Subtest: double click pins; reopening pinned file never downgrades it
+ok 334 - double click pins; reopening pinned file never downgrades it
+  ---
+  duration_ms: 0.048417
+  type: 'test'
+  ...
+# Subtest: same basename and relative path in separate roots are different files
+ok 335 - same basename and relative path in separate roots are different files
+  ---
+  duration_ms: 0.234625
+  type: 'test'
+  ...
+# Subtest: dirty preview survives another preview open
+ok 336 - dirty preview survives another preview open
+  ---
+  duration_ms: 0.263958
+  type: 'test'
+  ...
+# Subtest: closing active tab picks nearest remaining item and restores original position
+ok 337 - closing active tab picks nearest remaining item and restores original position
+  ---
+  duration_ms: 0.176625
+  type: 'test'
+  ...
+# Subtest: close history is bounded to 25 and an empty history is a no-op
+ok 338 - close history is bounded to 25 and an empty history is a no-op
+  ---
+  duration_ms: 0.136625
+  type: 'test'
+  ...
+# Subtest: durable prototype snapshot excludes preview routes, without mutating live state
+ok 339 - durable prototype snapshot excludes preview routes, without mutating live state
+  ---
+  duration_ms: 0.042834
+  type: 'test'
+  ...
+# Subtest: collapsed tree hides descendants, expanded tree and dotfiles are present
+ok 340 - collapsed tree hides descendants, expanded tree and dotfiles are present
+  ---
+  duration_ms: 5.871333
+  type: 'test'
+  ...
+# Subtest: filename search reaches unopened descendants and omits excluded dependency paths
+ok 341 - filename search reaches unopened descendants and omits excluded dependency paths
+  ---
+  duration_ms: 0.821792
+  type: 'test'
+  ...
+# Subtest: no-match and Unicode queries produce deterministic results
+ok 342 - no-match and Unicode queries produce deterministic results
+  ---
+  duration_ms: 0.260875
+  type: 'test'
+  ...
+# Subtest: directory navigation uses path segment boundaries and allows dotted directories
+ok 343 - directory navigation uses path segment boundaries and allows dotted directories
+  ---
+  duration_ms: 0.110708
+  type: 'test'
+  ...
+# Subtest: tree keyboard distinguishes focus, folder expansion, and range selection
+ok 344 - tree keyboard distinguishes focus, folder expansion, and range selection
+  ---
+  duration_ms: 0.083166
+  type: 'test'
+  ...
+# Subtest: filename results retain hierarchy and can collapse a compact directory
+ok 345 - filename results retain hierarchy and can collapse a compact directory
+  ---
+  duration_ms: 0.375292
+  type: 'test'
+  ...
+# Subtest: nested navigation roots share one physical synthetic document and migration is ambiguity-safe
+ok 346 - nested navigation roots share one physical synthetic document and migration is ambiguity-safe
+  ---
+  duration_ms: 0.122333
+  type: 'test'
+  ...
+# Subtest: document identity separates projects and hosts while retaining aliases for the same root
+ok 347 - document identity separates projects and hosts while retaining aliases for the same root
+  ---
+  duration_ms: 0.048083
+  type: 'test'
+  ...
+# Subtest: saving the same relative path in two projects never reads or overwrites the other project
+ok 348 - saving the same relative path in two projects never reads or overwrites the other project
+  ---
+  duration_ms: 0.11375
+  type: 'test'
+  ...
+# Subtest: same underlying document may share saved content but keeps task drafts independent
+ok 349 - same underlying document may share saved content but keeps task drafts independent
+  ---
+  duration_ms: 0.085666
+  type: 'test'
+  ...
+# Subtest: conflict survives visiting another tab and persistence; ordinary save cannot clear it
+ok 350 - conflict survives visiting another tab and persistence; ordinary save cannot clear it
+  ---
+  duration_ms: 0.070709
+  type: 'test'
+  ...
+# Subtest: saving a non-active conflict consults its own status and explicit resolution affects only that file
+ok 351 - saving a non-active conflict consults its own status and explicit resolution affects only that file
+  ---
+  duration_ms: 0.05675
+  type: 'test'
+  ...
+# Subtest: selection handoff captures the exact UTF-16 range without editing the source
+ok 352 - selection handoff captures the exact UTF-16 range without editing the source
+  ---
+  duration_ms: 0.055125
+  type: 'test'
+  ...
+# Subtest: selection handoff rejects stale file, task, revision, or changed source
+ok 353 - selection handoff rejects stale file, task, revision, or changed source
+  ---
+  duration_ms: 0.040833
+  type: 'test'
+  ...
+# Subtest: adopting disk invalidates the viewer instance and old selection without discarding another draft
+ok 354 - adopting disk invalidates the viewer instance and old selection without discarding another draft
+  ---
+  duration_ms: 0.056167
+  type: 'test'
+  ...
+# Subtest: slide edits survive serialization on their own page and preserve other slides/comments
+ok 355 - slide edits survive serialization on their own page and preserve other slides/comments
+  ---
+  duration_ms: 0.148125
+  type: 'test'
+  ...
+# Subtest: workbook edits are isolated per sheet and an explicit disk reload uses the new model
+ok 356 - workbook edits are isolated per sheet and an explicit disk reload uses the new model
+  ---
+  duration_ms: 0.08975
+  type: 'test'
+  ...
+# Subtest: another task saving the same document makes a stale draft conflict instead of overwriting
+ok 357 - another task saving the same document makes a stale draft conflict instead of overwriting
+  ---
+  duration_ms: 0.04525
+  type: 'test'
+  ...
+# Subtest: changing a task root cannot rebind its old draft aliases to another project
+ok 358 - changing a task root cannot rebind its old draft aliases to another project
+  ---
+  duration_ms: 0.075833
+  type: 'test'
+  ...
+# Subtest: Shift+arrow without an anchor starts at the focused row, not the first row
+ok 359 - Shift+arrow without an anchor starts at the focused row, not the first row
+  ---
+  duration_ms: 1.476334
+  type: 'test'
+  ...
+# Subtest: Shift+arrow keeps a valid anchor when extending in both directions
+ok 360 - Shift+arrow keeps a valid anchor when extending in both directions
+  ---
+  duration_ms: 0.452083
+  type: 'test'
+  ...
+# Subtest: tree set info counts siblings per parent over the visible rows
+ok 361 - tree set info counts siblings per parent over the visible rows
+  ---
+  duration_ms: 1.53
+  type: 'test'
+  ...
+# Subtest: IME composition is detected from the native event, keyCode 229, or the synthetic flag
+ok 362 - IME composition is detected from the native event, keyCode 229, or the synthetic flag
+  ---
+  duration_ms: 0.088875
+  type: 'test'
+  ...
+# Subtest: external update refreshes a clean file and remains latest after reopening, with no request state
+ok 363 - external update refreshes a clean file and remains latest after reopening, with no request state
+  ---
+  duration_ms: 0.083208
+  type: 'test'
+  ...
+# Subtest: external update protects a manual draft; ordinary conflict actions choose disk or local
+ok 364 - external update protects a manual draft; ordinary conflict actions choose disk or local
+  ---
+  duration_ms: 0.076042
+  type: 'test'
+  ...
+# Subtest: external update matching the draft becomes clean, matching its base preserves draft without conflict
+ok 365 - external update matching the draft becomes clean, matching its base preserves draft without conflict
+  ---
+  duration_ms: 0.047
+  type: 'test'
+  ...
+# Subtest: external update cannot overwrite another file draft or cross the root identity
+ok 366 - external update cannot overwrite another file draft or cross the root identity
+  ---
+  duration_ms: 0.0465
+  type: 'test'
+  ...
+# Subtest: synthetic external file appears only after directory refresh and stays scoped to its root
+ok 367 - synthetic external file appears only after directory refresh and stays scoped to its root
+  ---
+  duration_ms: 0.279625
+  type: 'test'
+  ...
+# Subtest: projection drops passwords, tokens, unknown apps and dangling project bindings
+ok 368 - projection drops passwords, tokens, unknown apps and dangling project bindings
+  ---
+  duration_ms: 1.259875
+  type: 'test'
+  ...
+# Subtest: availability checks current project binding, connection health and application installation
+ok 369 - availability checks current project binding, connection health and application installation
+  ---
+  duration_ms: 0.157583
+  type: 'test'
+  ...
+# Subtest: editing a paused connection keeps it paused and stores a credential-presence flag only
+ok 370 - editing a paused connection keeps it paused and stores a credential-presence flag only
+  ---
+  duration_ms: 0.137
+  type: 'test'
+  ...
+# Subtest: ZenTao config rejects embedded secrets, query strings and non-HTTP addresses
+ok 371 - ZenTao config rejects embedded secrets, query strings and non-HTTP addresses
+  ---
+  duration_ms: 0.171375
+  type: 'test'
+  ...
+# Subtest: local mailbox needs an absolute source and never needs a password
+ok 372 - local mailbox needs an absolute source and never needs a password
+  ---
+  duration_ms: 0.084583
+  type: 'test'
+  ...
+# Subtest: sender validates account, service and integer port separately from local reading
+ok 373 - sender validates account, service and integer port separately from local reading
+  ---
+  duration_ms: 0.199833
+  type: 'test'
+  ...
+# Subtest: object references preserve Bug/Story namespace and contain no executable control characters
+ok 374 - object references preserve Bug/Story namespace and contain no executable control characters
+  ---
+  duration_ms: 0.111417
+  type: 'test'
+  ...
+# Subtest: new prototype projects keep bindings through persistence projection
+ok 375 - new prototype projects keep bindings through persistence projection
+  ---
+  duration_ms: 0.123125
+  type: 'test'
+  ...
+# Subtest: old saved configurations gain package metadata without replacing connections or project bindings
+ok 376 - old saved configurations gain package metadata without replacing connections or project bindings
+  ---
+  duration_ms: 0.375125
+  type: 'test'
+  ...
+# Subtest: project application enablement bundles skills once and never enables pending external writes
+ok 377 - project application enablement bundles skills once and never enables pending external writes
+  ---
+  duration_ms: 0.318917
+  type: 'test'
+  ...
+# Subtest: application disablement preserves selection and other projects; enabling never selects a fallback
+ok 378 - application disablement preserves selection and other projects; enabling never selects a fallback
+  ---
+  duration_ms: 0.126416
+  type: 'test'
+  ...
+# Subtest: fixed session identity survives edits, upgrades and revocation but cannot cross projects
+ok 379 - fixed session identity survives edits, upgrades and revocation but cannot cross projects
+  ---
+  duration_ms: 0.247958
+  type: 'test'
+  ...
+# Subtest: simulated upgrade preserves all local records; a failed migration leaves the original state untouched
+ok 380 - simulated upgrade preserves all local records; a failed migration leaves the original state untouched
+  ---
+  duration_ms: 0.281833
+  type: 'test'
+  ...
+# Subtest: unhealthy connections do not remove capabilities from a new snapshot
+ok 381 - unhealthy connections do not remove capabilities from a new snapshot
+  ---
+  duration_ms: 0.220959
+  type: 'test'
+  ...
+# Subtest: mail can be enabled without any connection and draft ability does not imply SMTP availability
+ok 382 - mail can be enabled without any connection and draft ability does not imply SMTP availability
+  ---
+  duration_ms: 0.149708
+  type: 'test'
+  ...
+# Subtest: ZenTao switching is rejected until all related runs stop and leaves other projects unchanged
+ok 383 - ZenTao switching is rejected until all related runs stop and leaves other projects unchanged
+  ---
+  duration_ms: 0.168667
+  type: 'test'
+  ...
+# Subtest: removal preserves credentials, history, drafts and references; adding again does not re-enable projects
+ok 384 - removal preserves credentials, history, drafts and references; adding again does not re-enable projects
+  ---
+  duration_ms: 1.089917
+  type: 'test'
+  ...
+# Subtest: mail query days enforce integers 1–100 and migration preserves an existing valid 7
+ok 385 - mail query days enforce integers 1–100 and migration preserves an existing valid 7
+  ---
+  duration_ms: 0.378125
+  type: 'test'
+  ...
+# Subtest: synthetic draft roundtrip keeps identity and revision, drops arbitrary body and detects concurrent edits
+ok 386 - synthetic draft roundtrip keeps identity and revision, drops arbitrary body and detects concurrent edits
+  ---
+  duration_ms: 0.233625
+  type: 'test'
+  ...
+# Subtest: stopped and archived sessions protect old versions; unknown historical capability is conservative
+ok 387 - stopped and archived sessions protect old versions; unknown historical capability is conservative
+  ---
+  duration_ms: 0.155833
+  type: 'test'
+  ...
+# Subtest: shared-discovery runs postpone upgrade publication without stopping the Agent or changing defaults
+ok 388 - shared-discovery runs postpone upgrade publication without stopping the Agent or changing defaults
+  ---
+  duration_ms: 0.092916
+  type: 'test'
+  ...
+# Subtest: editing an existing account identity is rejected; ordinary same-identity credential rotation remains allowed
+ok 389 - editing an existing account identity is rejected; ordinary same-identity credential rotation remains allowed
+  ---
+  duration_ms: 0.11775
+  type: 'test'
+  ...
+# Subtest: natural-day query windows include today and pin a concrete range
+ok 390 - natural-day query windows include today and pin a concrete range
+  ---
+  duration_ms: 12.027208
+  type: 'test'
+  ...
+# Subtest: verifying an unknown send synchronizes only the exact related draft revision without a second send
+ok 391 - verifying an unknown send synchronizes only the exact related draft revision without a second send
+  ---
+  duration_ms: 0.182875
+  type: 'test'
+  ...
+# Subtest: mail has independent nullable source and sender selections; legacy ambiguous groups fail closed
+ok 392 - mail has independent nullable source and sender selections; legacy ambiguous groups fail closed
+  ---
+  duration_ms: 0.364417
+  type: 'test'
+  ...
+# Subtest: clearing the last mail connection preserves independent enablement and draft capability across reload
+ok 393 - clearing the last mail connection preserves independent enablement and draft capability across reload
+  ---
+  duration_ms: 0.184542
+  type: 'test'
+  ...
+# Subtest: changing project mail sender invalidates old draft intent and requires explicit new revision
+ok 394 - changing project mail sender invalidates old draft intent and requires explicit new revision
+  ---
+  duration_ms: 3.11325
+  type: 'test'
+  ...
+# Subtest: fixed-package fault repairs preserve session identity, default version, business data and failure state
+ok 395 - fixed-package fault repairs preserve session identity, default version, business data and failure state
+  ---
+  duration_ms: 0.384667
+  type: 'test'
+  ...
+# Subtest: bridge that requires next launch cannot be reconnected in place or bypass current revocation
+ok 396 - bridge that requires next launch cannot be reconnected in place or bypass current revocation
+  ---
+  duration_ms: 0.075333
+  type: 'test'
+  ...
+# Subtest: capability name conflicts require explicit resolved evidence and never overwrite or rename user capabilities
+ok 397 - capability name conflicts require explicit resolved evidence and never overwrite or rename user capabilities
+  ---
+  duration_ms: 0.1105
+  type: 'test'
+  ...
+# Subtest: Foxmail partial, unsupported and failed reads never masquerade as a complete empty search
+ok 398 - Foxmail partial, unsupported and failed reads never masquerade as a complete empty search
+  ---
+  duration_ms: 0.1065
+  type: 'test'
+  ...
+# Subtest: mail reading and SMTP slot revisions change independently and retain a clear/reselect tombstone
+ok 399 - mail reading and SMTP slot revisions change independently and retain a clear/reselect tombstone
+  ---
+  duration_ms: 0.122959
+  type: 'test'
+  ...
+# Subtest: impact lists retain disabled and archived project references without copying connection configuration
+ok 400 - impact lists retain disabled and archived project references without copying connection configuration
+  ---
+  duration_ms: 0.200333
+  type: 'test'
+  ...
+# Subtest: prototype switch scope excludes known ordinary/no-app/native-only work and refuses explicitly unknown scope
+ok 401 - prototype switch scope excludes known ordinary/no-app/native-only work and refuses explicitly unknown scope
+  ---
+  duration_ms: 0.20075
+  type: 'test'
+  ...
+# Subtest: T27 rejects unsupported authentication and SMTP transport without rejecting legacy defaults
+ok 402 - T27 rejects unsupported authentication and SMTP transport without rejecting legacy defaults
+  ---
+  duration_ms: 0.136125
+  type: 'test'
+  ...
+# Subtest: content-only draft revision retains sender identity until an explicit adoption and rejects stale adoption
+ok 403 - content-only draft revision retains sender identity until an explicit adoption and rejects stale adoption
+  ---
+  duration_ms: 0.10125
+  type: 'test'
+  ...
+# Subtest: stale missing draft references cannot silently create new drafts
+ok 404 - stale missing draft references cannot silently create new drafts
+  ---
+  duration_ms: 0.048958
+  type: 'test'
+  ...
+# Subtest: sent and unknown records remain immutable while an explicit new draft preserves original evidence
+ok 405 - sent and unknown records remain immutable while an explicit new draft preserves original evidence
+  ---
+  duration_ms: 0.132417
+  type: 'test'
+  ...
+# Subtest: both supported ZenTao authentication modes retain and require the explicit account
+ok 406 - both supported ZenTao authentication modes retain and require the explicit account
+  ---
+  duration_ms: 0.055291
+  type: 'test'
+  ...
+# Subtest: local connection queryDays validate, migrate and persist separately from another source
+ok 407 - local connection queryDays validate, migrate and persist separately from another source
+  ---
+  duration_ms: 0.277375
+  type: 'test'
+  ...
+# Subtest: SMTP login and from address are independent and survive public projection without secrets
+ok 408 - SMTP login and from address are independent and survive public projection without secrets
+  ---
+  duration_ms: 0.107459
+  type: 'test'
+  ...
+# Subtest: legacy global application state defaults on and explicit off survives public projection
+ok 409 - legacy global application state defaults on and explicit off survives public projection
+  ---
+  duration_ms: 0.179125
+  type: 'test'
+  ...
+# Subtest: global suspension preserves project choices,bindings,connections and fixed snapshots
+ok 410 - global suspension preserves project choices,bindings,connections and fixed snapshots
+  ---
+  duration_ms: 0.109958
+  type: 'test'
+  ...
+# Subtest: changing a source while globally off preserves the latent enabled project and never reopens access
+ok 411 - changing a source while globally off preserves the latent enabled project and never reopens access
+  ---
+  duration_ms: 0.138625
+  type: 'test'
+  ...
+# Subtest: remove and explicit re-add reopen global availability without restoring project authorization
+ok 412 - remove and explicit re-add reopen global availability without restoring project authorization
+  ---
+  duration_ms: 0.111292
+  type: 'test'
+  ...
+# Subtest: global off/on invalidates old synthetic send approval without editing the frozen draft
+ok 413 - global off/on invalidates old synthetic send approval without editing the frozen draft
+  ---
+  duration_ms: 0.128
+  type: 'test'
+  ...
+# Subtest: mailboxOf only accepts mailbox-shaped values and lowercases them
+ok 414 - mailboxOf only accepts mailbox-shaped values and lowercases them
+  ---
+  duration_ms: 0.512875
+  type: 'test'
+  ...
+# Subtest: no SMTP: cannot send, reading and drafts are unaffected
+ok 415 - no SMTP: cannot send, reading and drafts are unaffected
+  ---
+  duration_ms: 0.631083
+  type: 'test'
+  ...
+# Subtest: mailbox directory matching the from address auto-confirms (case-insensitive)
+ok 416 - mailbox directory matching the from address auto-confirms (case-insensitive)
+  ---
+  duration_ms: 0.917459
+  type: 'test'
+  ...
+# Subtest: mailbox directory that differs is rejected and cannot be overridden by confirmation
+ok 417 - mailbox directory that differs is rejected and cannot be overridden by confirmation
+  ---
+  duration_ms: 1.736417
+  type: 'test'
+  ...
+# Subtest: SMTP only (no Foxmail): needs user confirmation, then confirmed
+ok 418 - SMTP only (no Foxmail): needs user confirmation, then confirmed
+  ---
+  duration_ms: 0.660583
+  type: 'test'
+  ...
+# Subtest: non-mailbox Foxmail directory needs confirmation
+ok 419 - non-mailbox Foxmail directory needs confirmation
+  ---
+  duration_ms: 4.638875
+  type: 'test'
+  ...
+# Subtest: confirmation is invalidated when the bound SMTP revision or Foxmail selection changes
+ok 420 - confirmation is invalidated when the bound SMTP revision or Foxmail selection changes
+  ---
+  duration_ms: 0.285917
+  type: 'test'
+  ...
+# Subtest: confirmations survive state sanitisation but are dropped when malformed
+ok 421 - confirmations survive state sanitisation but are dropped when malformed
+  ---
+  duration_ms: 0.621084
+  type: 'test'
+  ...
+# Subtest: mail capability rows follow slots; reply needs Foxmail, drafts and resources do not
+ok 422 - mail capability rows follow slots; reply needs Foxmail, drafts and resources do not
+  ---
+  duration_ms: 0.311875
+  type: 'test'
+  ...
+# Subtest: run plan: mail is always MCP; zentao uses CLI when declared, read-only fallback MCP otherwise
+ok 423 - run plan: mail is always MCP; zentao uses CLI when declared, read-only fallback MCP otherwise
+  ---
+  duration_ms: 0.309292
+  type: 'test'
+  ...
+# Subtest: adapter levels: original review state stays closed; undeclared versions do not get CLI
+ok 424 - adapter levels: original review state stays closed; undeclared versions do not get CLI
+  ---
+  duration_ms: 0.146042
+  type: 'test'
+  ...
+# Subtest: S10 increment declares L2 without enabling chat authorization or switching entries
+ok 425 - S10 increment declares L2 without enabling chat authorization or switching entries
+  ---
+  duration_ms: 0.051167
+  type: 'test'
+  ...
+# Subtest: D08 matching automatic identity invalidates on source switches, switch-back and SMTP revision changes
+ok 426 - D08 matching automatic identity invalidates on source switches, switch-back and SMTP revision changes
+  ---
+  duration_ms: 0.103708
+  type: 'test'
+  ...
+# Subtest: 安装校验：新装、升级、宿主接口不兼容、原生模块、结构异常、同版本
+ok 427 - 安装校验：新装、升级、宿主接口不兼容、原生模块、结构异常、同版本
+  ---
+  duration_ms: 1.582833
+  type: 'test'
+  ...
+# Subtest: 一键纳管只处理新发现，冲突与不支持项保持原状
+ok 428 - 一键纳管只处理新发现，冲突与不支持项保持原状
+  ---
+  duration_ms: 0.452959
+  type: 'test'
+  ...
+# Subtest: 取消纳管不改来源，只把目标退回待纳管；MCP 重新纳管仍为按次注入（审核 P09）
+ok 429 - 取消纳管不改来源，只把目标退回待纳管；MCP 重新纳管仍为按次注入（审核 P09）
+  ---
+  duration_ms: 0.104333
+  type: 'test'
+  ...
+# Subtest: 禅道只保留原有三个只读能力；浏览器打开页面按 M12 命令映射归为写入（审核 P02）
+ok 430 - 禅道只保留原有三个只读能力；浏览器打开页面按 M12 命令映射归为写入（审核 P02）
+  ---
+  duration_ms: 0.12375
+  type: 'test'
+  ...
+# Subtest: 连接表单按插件声明：禅道含 Token／密码认证，邮件分读取来源与 SMTP；必填与范围校验（审核 P03）
+ok 431 - 连接表单按插件声明：禅道含 Token／密码认证，邮件分读取来源与 SMTP；必填与范围校验（审核 P03）
+  ---
+  duration_ms: 0.138292
+  type: 'test'
+  ...
+# Subtest: 插件自带 Skill 随插件状态派生：停用或卸载后消失、版本随插件（审核 P04）
+ok 432 - 插件自带 Skill 随插件状态派生：停用或卸载后消失、版本随插件（审核 P04）
+  ---
+  duration_ms: 0.127042
+  type: 'test'
+  ...
+# Subtest: 更换 Provider 时重建 Claude 档位，只保留属于新 Provider 的模型（审核 P07）
+ok 433 - 更换 Provider 时重建 Claude 档位，只保留属于新 Provider 的模型（审核 P07）
+  ---
+  duration_ms: 0.235584
+  type: 'test'
+  ...
+# Subtest: 筛选与计数：需处理包含冲突、悬空、不支持、缺变量、需认证；隐藏项不计
+ok 434 - 筛选与计数：需处理包含冲突、悬空、不支持、缺变量、需认证；隐藏项不计
+  ---
+  duration_ms: 0.114375
+  type: 'test'
+  ...
+# Subtest: 智能体兼容性与名称（P0.12：订阅/API 按登录方式命名）
+ok 435 - 智能体兼容性与名称（P0.12：订阅/API 按登录方式命名）
+  ---
+  duration_ms: 0.264584
+  type: 'test'
+  ...
+# Subtest: 第三方 Claude 运行说明包含“不应用项目设置”，Codex 包含插件不可用
+ok 436 - 第三方 Claude 运行说明包含“不应用项目设置”，Codex 包含插件不可用
+  ---
+  duration_ms: 0.272625
+  type: 'test'
+  ...
+# Subtest: 探测只给候选协议；失败分类明确
+ok 437 - 探测只给候选协议；失败分类明确
+  ---
+  duration_ms: 0.145166
+  type: 'test'
+  ...
+# Subtest: 全局模型提醒：只读生成还原内容；原无键时提示删除；无变化不提醒
+ok 438 - 全局模型提醒：只读生成还原内容；原无键时提示删除；无变化不提醒
+  ---
+  duration_ms: 0.060791
+  type: 'test'
+  ...
+# Subtest: 连接：未记录的项目跟随全局默认；个性化即使选的是原默认也算个性化；关闭的项目不可用
+ok 439 - 连接：未记录的项目跟随全局默认；个性化即使选的是原默认也算个性化；关闭的项目不可用
+  ---
+  duration_ms: 0.138167
+  type: 'test'
+  ...
+# Subtest: 删除连接：运行中任务在用时阻止；删全局默认需选新默认；个性化项目列出；唯一连接提示不可用
+ok 440 - 删除连接：运行中任务在用时阻止；删全局默认需选新默认；个性化项目列出；唯一连接提示不可用
+  ---
+  duration_ms: 0.098625
+  type: 'test'
+  ...
+# Subtest: 插件更新：新版本删除能力且无旧名映射时提示
+ok 441 - 插件更新：新版本删除能力且无旧名映射时提示
+  ---
+  duration_ms: 0.058584
+  type: 'test'
+  ...
+# Subtest: 导出：勾选智能体自动带上供应商；默认不含 Key；订阅/API 智能体不导出（P0.12）
+ok 442 - 导出：勾选智能体自动带上供应商；默认不含 Key；订阅/API 智能体不导出（P0.12）
+  ---
+  duration_ms: 0.157791
+  type: 'test'
+  ...
+# Subtest: 导入预览：同名不覆盖并加“（导入）”；未带 Key 标需要填写；非本格式拒绝
+ok 443 - 导入预览：同名不覆盖并加“（导入）”；未带 Key 标需要填写；非本格式拒绝
+  ---
+  duration_ms: 0.096
+  type: 'test'
+  ...
+# Subtest: 本机工具自定义路径校验
+ok 444 - 本机工具自定义路径校验
+  ---
+  duration_ms: 0.103625
+  type: 'test'
+  ...
+# Subtest: 供应商目录（P0.12）：不再有订阅组；加 Anthropic、OpenAI 官方；SMG 按用户提供的地址；未核实的标为占位
+ok 445 - 供应商目录（P0.12）：不再有订阅组；加 Anthropic、OpenAI 官方；SMG 按用户提供的地址；未核实的标为占位
+  ---
+  duration_ms: 0.058209
+  type: 'test'
+  ...
+# Subtest: 适用工具：Codex 需 Responses、Claude Code 需 Anthropic；只有 OpenAI 兼容时都不能用
+ok 446 - 适用工具：Codex 需 Responses、Claude Code 需 Anthropic；只有 OpenAI 兼容时都不能用
+  ---
+  duration_ms: 0.050791
+  type: 'test'
+  ...
+# Subtest: 自定义供应商检测协议（合成）
+ok 447 - 自定义供应商检测协议（合成）
+  ---
+  duration_ms: 0.073917
+  type: 'test'
+  ...
+# Subtest: 会话生效规则（P0.8）：统一文案，运行中会话数提示重启
+ok 448 - 会话生效规则（P0.8）：统一文案，运行中会话数提示重启
+  ---
+  duration_ms: 0.2925
+  type: 'test'
+  ...
+# Subtest: 更新（P0.8）：只接受同一插件、不允许降级、只列变化
+ok 449 - 更新（P0.8）：只接受同一插件、不允许降级、只列变化
+  ---
+  duration_ms: 0.146083
+  type: 'test'
+  ...
+# Subtest: 受影响会话（P0.10 B3）：按插件可用项目、项目、技能作用域、纳管目标工具计数
+ok 450 - 受影响会话（P0.10 B3）：按插件可用项目、项目、技能作用域、纳管目标工具计数
+  ---
+  duration_ms: 0.203834
+  type: 'test'
+  ...
+# Subtest: 模型可用性按工具记录；下拉只列可用与未测试，推荐的排第一（需求第 6 项）
+ok 451 - 模型可用性按工具记录；下拉只列可用与未测试，推荐的排第一（需求第 6 项）
+  ---
+  duration_ms: 0.083166
+  type: 'test'
+  ...
+# Subtest: 新建智能体（P0.13/P0.15）：按 Code Agent 协议过滤供应商；不兼容的带原因；摘要按工具统计；同一 Code Agent＋供应商不重复；名称不重复
+ok 452 - 新建智能体（P0.13/P0.15）：按 Code Agent 协议过滤供应商；不兼容的带原因；摘要按工具统计；同一 Code Agent＋供应商不重复；名称不重复
+  ---
+  duration_ms: 0.299875
+  type: 'test'
+  ...
+# Subtest: 排序（P0.13/P0.14）：上移下移与拖动；默认固定第一；设为默认即排第一；隐藏的不能设为默认；首页下拉按列表顺序
+ok 453 - 排序（P0.13/P0.14）：上移下移与拖动；默认固定第一；设为默认即排第一；隐藏的不能设为默认；首页下拉按列表顺序
+  ---
+  duration_ms: 1.433958
+  type: 'test'
+  ...
+# Subtest: 订阅/API 检测（P0.13）：不自动添加；方式变化改名；退出登录保留标记并交接默认；重新登录恢复
+ok 454 - 订阅/API 检测（P0.13）：不自动添加；方式变化改名；退出登录保留标记并交接默认；重新登录恢复
+  ---
+  duration_ms: 0.306041
+  type: 'test'
+  ...
+# Subtest: 删除供应商：列出并删除使用它的智能体；默认交接；首页只列打开显示的
+ok 455 - 删除供应商：列出并删除使用它的智能体；默认交接；首页只列打开显示的
+  ---
+  duration_ms: 0.187375
+  type: 'test'
+  ...
+# Subtest: 接入时自动测试推荐模型并写回可用性
+ok 456 - 接入时自动测试推荐模型并写回可用性
+  ---
+  duration_ms: 0.139959
+  type: 'test'
+  ...
+# Subtest: P0.17 权限档位：Codex 三档，Claude 只有请求批准与完全访问，都没有自定义
+ok 457 - P0.17 权限档位：Codex 三档，Claude 只有请求批准与完全访问，都没有自定义
+  ---
+  duration_ms: 0.044959
+  type: 'test'
+  ...
+# Subtest: P0.17 记住的帮我批准在 Claude 下按默认档位，切回 Codex 恢复
+ok 458 - P0.17 记住的帮我批准在 Claude 下按默认档位，切回 Codex 恢复
+  ---
+  duration_ms: 0.043416
+  type: 'test'
+  ...
+# Subtest: P0.17 第一次选完全访问需要确认，确认后不再询问
+ok 459 - P0.17 第一次选完全访问需要确认，确认后不再询问
+  ---
+  duration_ms: 0.039
+  type: 'test'
+  ...
+# Subtest: P0.17 权限快照的启动参数（补验 E）
+ok 460 - P0.17 权限快照的启动参数（补验 E）
+  ---
+  duration_ms: 0.043041
+  type: 'test'
+  ...
+# Subtest: N01 任务快照：记录智能体的工具、供应商、默认模型与勾选模型；恢复只列同工具可用的
+ok 461 - N01 任务快照：记录智能体的工具、供应商、默认模型与勾选模型；恢复只列同工具可用的
+  ---
+  duration_ms: 0.731334
+  type: 'test'
+  ...
+# Subtest: N02 Claude 档位一律等于默认模型；隐藏的模型不能留在勾选里
+ok 462 - N02 Claude 档位一律等于默认模型；隐藏的模型不能留在勾选里
+  ---
+  duration_ms: 0.15175
+  type: 'test'
+  ...
+# Subtest: N03 导出保留勾选的模型、各协议地址与推荐模型；连续导入两次不重名
+ok 463 - N03 导出保留勾选的模型、各协议地址与推荐模型；连续导入两次不重名
+  ---
+  duration_ms: 0.315041
+  type: 'test'
+  ...
+# Subtest: N04 默认智能体的工具没了：从上往下第一个可用的设为默认并排第一；工具恢复不抢回
+ok 464 - N04 默认智能体的工具没了：从上往下第一个可用的设为默认并排第一；工具恢复不抢回
+  ---
+  duration_ms: 0.126209
+  type: 'test'
+  ...
+# Subtest: N05 插件更新：权限等元数据按新包；新版本清空能力或 Skill 时生效并提示删除
+ok 465 - N05 插件更新：权限等元数据按新包；新版本清空能力或 Skill 时生效并提示删除
+  ---
+  duration_ms: 0.188125
+  type: 'test'
+  ...
+# Subtest: N06 邮件草稿按项目：项目关闭时只读；发件账号用本项目生效的 SMTP 连接
+ok 466 - N06 邮件草稿按项目：项目关闭时只读；发件账号用本项目生效的 SMTP 连接
+  ---
+  duration_ms: 0.109209
+  type: 'test'
+  ...
+# Subtest: N07 删除连接只看运行中任务启动时的连接：任务停止后不再阻止
+ok 467 - N07 删除连接只看运行中任务启动时的连接：任务停止后不再阻止
+  ---
+  duration_ms: 0.157709
+  type: 'test'
+  ...
+# Subtest: N08 SMG 测试判定：错误事件、截断流不算可用；读取正文也受超时约束
+ok 468 - N08 SMG 测试判定：错误事件、截断流不算可用；读取正文也受超时约束
+  ---
+  duration_ms: 314.876875
+  type: 'test'
+  ...
+# Subtest: Q01 恢复：上次模型仍在所选智能体允许列表时保留，不换成现在的默认
+ok 469 - Q01 恢复：上次模型仍在所选智能体允许列表时保留，不换成现在的默认
+  ---
+  duration_ms: 0.555125
+  type: 'test'
+  ...
+# Subtest: Q01 恢复：上次模型已不在允许列表时用所选智能体默认，并提示
+ok 470 - Q01 恢复：上次模型已不在允许列表时用所选智能体默认，并提示
+  ---
+  duration_ms: 0.123417
+  type: 'test'
+  ...
+# Subtest: Q02 恢复：按当前插件状态与生效连接重新生成快照（全局默认改为 B 后恢复用 B）
+ok 471 - Q02 恢复：按当前插件状态与生效连接重新生成快照（全局默认改为 B 后恢复用 B）
+  ---
+  duration_ms: 0.244833
+  type: 'test'
+  ...
+# Subtest: Q03 启动预检：供应商缺 Key 或已删除时拒绝，订阅智能体不受影响
+ok 472 - Q03 启动预检：供应商缺 Key 或已删除时拒绝，订阅智能体不受影响
+  ---
+  duration_ms: 0.119917
+  type: 'test'
+  ...
+# Subtest: F01 同一 ID 从订阅改为供应商：识别为身份变化，显示原来源 → 新来源
+ok 473 - F01 同一 ID 从订阅改为供应商：识别为身份变化，显示原来源 → 新来源
+  ---
+  duration_ms: 0.459625
+  type: 'test'
+  ...
+# Subtest: F01 同一 ID 从供应商 A 改为 B：识别为身份变化
+ok 474 - F01 同一 ID 从供应商 A 改为 B：识别为身份变化
+  ---
+  duration_ms: 0.1175
+  type: 'test'
+  ...
+# Subtest: F01 同一供应商的地址、协议或 Key 被替换（修订号变化）：识别为身份变化，快照不含 Key 原文
+ok 475 - F01 同一供应商的地址、协议或 Key 被替换（修订号变化）：识别为身份变化，快照不含 Key 原文
+  ---
+  duration_ms: 0.070792
+  type: 'test'
+  ...
+# Subtest: F01 订阅↔API 登录方式变化：识别为身份变化
+ok 476 - F01 订阅↔API 登录方式变化：识别为身份变化
+  ---
+  duration_ms: 0.048333
+  type: 'test'
+  ...
+# Subtest: F01 对照：只改名称、排序、默认模型或勾选模型，不算身份变化
+ok 477 - F01 对照：只改名称、排序、默认模型或勾选模型，不算身份变化
+  ---
+  duration_ms: 0.1185
+  type: 'test'
+  ...
+# Subtest: F01 主流程复核：身份已变时未经用户明确选择不能恢复；明确选择后按新来源恢复
+ok 478 - F01 主流程复核：身份已变时未经用户明确选择不能恢复；明确选择后按新来源恢复
+  ---
+  duration_ms: 0.247666
+  type: 'test'
+  ...
+# Subtest: F01 对照：身份未变时恢复不需要额外确认（保留 Q01 模型沿用）
+ok 479 - F01 对照：身份未变时恢复不需要额外确认（保留 Q01 模型沿用）
+  ---
+  duration_ms: 0.157708
+  type: 'test'
+  ...
+# Subtest: K01 更换已有 Key：修订号加 1，只保留脱敏后四位
+ok 480 - K01 更换已有 Key：修订号加 1，只保留脱敏后四位
+  ---
+  duration_ms: 0.454375
+  type: 'test'
+  ...
+# Subtest: K01 首次填写 Key（原来缺 Key）：修订号不变
+ok 481 - K01 首次填写 Key（原来缺 Key）：修订号不变
+  ---
+  duration_ms: 0.062291
+  type: 'test'
+  ...
+# Subtest: K01 端到端：任务创建后经保存入口更换 Key，恢复识别为身份变化并要求重新选择
+ok 482 - K01 端到端：任务创建后经保存入口更换 Key，恢复识别为身份变化并要求重新选择
+  ---
+  duration_ms: 0.33975
+  type: 'test'
+  ...
+# Subtest: K01 对照：缺 Key 时先填写再恢复（审核 Q03 流程）不触发身份变化
+ok 483 - K01 对照：缺 Key 时先填写再恢复（审核 Q03 流程）不触发身份变化
+  ---
+  duration_ms: 0.075334
+  type: 'test'
+  ...
+# Subtest: D2：只有文件名不做链接，含路径或 file:// 才是链接
+ok 484 - D2：只有文件名不做链接，含路径或 file:// 才是链接
+  ---
+  duration_ms: 0.690958
+  type: 'test'
+  ...
+# Subtest: R13 路由：文件定位行列、目录定位、网页新标签
+ok 485 - R13 路由：文件定位行列、目录定位、网页新标签
+  ---
+  duration_ms: 0.487083
+  type: 'test'
+  ...
+# Subtest: R13 拒绝：根外、越界、已删除、未知协议、无项目打开网页
+ok 486 - R13 拒绝：根外、越界、已删除、未知协议、无项目打开网页
+  ---
+  duration_ms: 0.230208
+  type: 'test'
+  ...
+# Subtest: 消息切片：行内代码里的纯文件名保持代码样式，路径变链接
+ok 487 - 消息切片：行内代码里的纯文件名保持代码样式，路径变链接
+  ---
+  duration_ms: 0.245416
+  type: 'test'
+  ...
+# Subtest: 工作耗时取区间并集，重叠不重复累计
+ok 488 - 工作耗时取区间并集，重叠不重复累计
+  ---
+  duration_ms: 0.08525
+  type: 'test'
+  ...
+# Subtest: 每个演示状态都有轮次，且没有回退操作
+ok 489 - 每个演示状态都有轮次，且没有回退操作
+  ---
+  duration_ms: 0.303166
+  type: 'test'
+  ...
+# Subtest: T3 规则：正常结束整轮折叠，只露最终回答和改动；展开后按时间顺序
+ok 490 - T3 规则：正常结束整轮折叠，只露最终回答和改动；展开后按时间顺序
+  ---
+  duration_ms: 0.414584
+  type: 'test'
+  ...
+# Subtest: 已结束的用户处理耗时随工作过程展开，最终回复独立显示
+ok 491 - 已结束的用户处理耗时随工作过程展开，最终回复独立显示
+  ---
+  duration_ms: 0.973
+  type: 'test'
+  ...
+# Subtest: T3 规则：运行中不折叠，轮首“工作中”，末尾实时行或“思考中”
+ok 492 - T3 规则：运行中不折叠，轮首“工作中”，末尾实时行或“思考中”
+  ---
+  duration_ms: 0.801875
+  type: 'test'
+  ...
+# Subtest: 单条命令从运行到完成只占一行，整轮收起后仅显示最终回复
+ok 493 - 单条命令从运行到完成只占一行，整轮收起后仅显示最终回复
+  ---
+  duration_ms: 0.603667
+  type: 'test'
+  ...
+# Subtest: T3 规则：停止和失败的轮次不折叠
+ok 494 - T3 规则：停止和失败的轮次不折叠
+  ---
+  duration_ms: 0.385208
+  type: 'test'
+  ...
+# Subtest: T3 summarizeToolGroup：思考不计入，取优先级最高两类，其余写“其他 N 项操作”
+ok 495 - T3 summarizeToolGroup：思考不计入，取优先级最高两类，其余写“其他 N 项操作”
+  ---
+  duration_ms: 0.110459
+  type: 'test'
+  ...
+# Subtest: 实时标签只写程序名；思考取 **标题**
+ok 496 - 实时标签只写程序名；思考取 **标题**
+  ---
+  duration_ms: 0.141167
+  type: 'test'
+  ...
+# Subtest: 多 Agent 协作（Git）：只读并行、等待批准、写入在工作副本里同时运行，末尾为“等待 3 个子任务”
+ok 497 - 多 Agent 协作（Git）：只读并行、等待批准、写入在工作副本里同时运行，末尾为“等待 3 个子任务”
+  ---
+  duration_ms: 0.130458
+  type: 'test'
+  ...
+# Subtest: P0.7：业务审批在场时不显示“思考中”；计划与压缩在折叠后仍露出
+ok 498 - P0.7：业务审批在场时不显示“思考中”；计划与压缩在折叠后仍露出
+  ---
+  duration_ms: 0.090542
+  type: 'test'
+  ...
+# Subtest: P0.7：系统提示随整轮折叠；演示用 openFold 默认展开、点击可收起
+ok 499 - P0.7：系统提示随整轮折叠；演示用 openFold 默认展开、点击可收起
+  ---
+  duration_ms: 0.06275
+  type: 'test'
+  ...
+# Subtest: A59：寒暄结束后显示一次用时和回答，有文件变化或快照状态时才生成改动行
+ok 500 - A59：寒暄结束后显示一次用时和回答，有文件变化或快照状态时才生成改动行
+  ---
+  duration_ms: 0.099875
+  type: 'test'
+  ...
+# Subtest: P0.7：正在停止时轮首写“正在停止…”，不再显示“思考中”
+ok 501 - P0.7：正在停止时轮首写“正在停止…”，不再显示“思考中”
+  ---
+  duration_ms: 0.149625
+  type: 'test'
+  ...
+# Subtest: P0.7：内置子 Agent 运行时末行为“等待内置子 Agent”
+ok 502 - P0.7：内置子 Agent 运行时末行为“等待内置子 Agent”
+  ---
+  duration_ms: 0.060959
+  type: 'test'
+  ...
+# Subtest: P0.8：额度用完按“暂停”显示（照 T3），保留工作过程；输出长度上限单独成状态
+ok 503 - P0.8：额度用完按“暂停”显示（照 T3），保留工作过程；输出长度上限单独成状态
+  ---
+  duration_ms: 0.08725
+  type: 'test'
+  ...
+# Subtest: P0.8：演示数据里不再有主动额度提示／压缩建议；M12 跨任务授权取代浏览器逐次审批
+ok 504 - P0.8：演示数据里不再有主动额度提示／压缩建议；M12 跨任务授权取代浏览器逐次审批
+  ---
+  duration_ms: 0.375416
+  type: 'test'
+  ...
+# Subtest: P0.9：停止／失败的轮次末尾有“共工作 N”行，正常完成的不重复加
+ok 505 - P0.9：停止／失败的轮次末尾有“共工作 N”行，正常完成的不重复加
+  ---
+  duration_ms: 0.130167
+  type: 'test'
+  ...
+# Subtest: P0.9：额度用完的轮次不加末行，保留“已暂停”轮首
+ok 506 - P0.9：额度用完的轮次不加末行，保留“已暂停”轮首
+  ---
+  duration_ms: 0.047208
+  type: 'test'
+  ...
+# Subtest: P0.10：协作的运行中与完成阶段，所有子任务都带自己的时间线（都能点开）
+ok 507 - P0.10：协作的运行中与完成阶段，所有子任务都带自己的时间线（都能点开）
+  ---
+  duration_ms: 0.064875
+  type: 'test'
+  ...
+# Subtest: P0.13：SVN 项目写入子任务排队、不建工作副本
+ok 508 - P0.13：SVN 项目写入子任务排队、不建工作副本
+  ---
+  duration_ms: 0.050375
+  type: 'test'
+  ...
+# Subtest: P0.13：合并由主 Agent 完成，宿主核对结果在折叠后仍露出；未通过两次标“需要你处理”
+ok 509 - P0.13：合并由主 Agent 完成，宿主核对结果在折叠后仍露出；未通过两次标“需要你处理”
+  ---
+  duration_ms: 0.139792
+  type: 'test'
+  ...
+# Subtest: P0.20：共用目录原子任务连续审查、修改、再审查
+ok 510 - P0.20：共用目录原子任务连续审查、修改、再审查
+  ---
+  duration_ms: 0.036667
+  type: 'test'
+  ...
+# Subtest: P0.13：目标条目独立成行、折叠后仍露出；Claude 目标只能清除
+ok 511 - P0.13：目标条目独立成行、折叠后仍露出；Claude 目标只能清除
+  ---
+  duration_ms: 0.135417
+  type: 'test'
+  ...
+# Subtest: P0.14（评审）：命令能力与目标演示执行器、压缩不显示 token、不做到点自动继续
+ok 512 - P0.14（评审）：命令能力与目标演示执行器、压缩不显示 token、不做到点自动继续
+  ---
+  duration_ms: 0.066083
+  type: 'test'
+  ...
+# Subtest: P0.15（复核 RR08）：/review 只属 Codex、/init 只属 Claude
+ok 513 - P0.15（复核 RR08）：/review 只属 Codex、/init 只属 Claude
+  ---
+  duration_ms: 0.035417
+  type: 'test'
+  ...
+# Subtest: P0.17（复核 AR01）：档位只有请求批准、帮我批准、完全访问
+ok 514 - P0.17（复核 AR01）：档位只有请求批准、帮我批准、完全访问
+  ---
+  duration_ms: 0.0335
+  type: 'test'
+  ...
+# Subtest: RF01 目标状态按任务隔离：清除 A 不解锁同执行器同文字的 B，新目标不继承旧状态
+ok 515 - RF01 目标状态按任务隔离：清除 A 不解锁同执行器同文字的 B，新目标不继承旧状态
+  ---
+  duration_ms: 0.130875
+  type: 'test'
+  ...
+# Subtest: 演示场景的目标条目 ID 唯一
+ok 516 - 演示场景的目标条目 ID 唯一
+  ---
+  duration_ms: 0.066208
+  type: 'test'
+  ...
+# Subtest: fixed daily and working-day times use selected zone
+ok 517 - fixed daily and working-day times use selected zone
+  ---
+  duration_ms: 10.486209
+  type: 'test'
+  ...
+# Subtest: weekly validates days and interval does not drift from anchor
+ok 518 - weekly validates days and interval does not drift from anchor
+  ---
+  duration_ms: 0.212291
+  type: 'test'
+  ...
+# Subtest: single time requires a valid future wall time and DST gap rejected
+ok 519 - single time requires a valid future wall time and DST gap rejected
+  ---
+  duration_ms: 0.36
+  type: 'test'
+  ...
+# Subtest: monthly last / missing day, cron and invalid zone preview match common engine
+ok 520 - monthly last / missing day, cron and invalid zone preview match common engine
+  ---
+  duration_ms: 1.472625
+  type: 'test'
+  ...
+# Subtest: project optional, no-project local path and file/dir guards
+ok 521 - project optional, no-project local path and file/dir guards
+  ---
+  duration_ms: 1.84
+  type: 'test'
+  ...
+# Subtest: worktree only Git, dedicated works with reuse, per-run only new
+ok 522 - worktree only Git, dedicated works with reuse, per-run only new
+  ---
+  duration_ms: 1.223375
+  type: 'test'
+  ...
+# Subtest: specified task must belong to same scope and uses actual cwd
+ok 523 - specified task must belong to same scope and uses actual cwd
+  ---
+  duration_ms: 1.039375
+  type: 'test'
+  ...
+# Subtest: executor supported permission tiers only; default ask
+ok 524 - executor supported permission tiers only; default ask
+  ---
+  duration_ms: 0.063125
+  type: 'test'
+  ...
+# Subtest: new vs reused vs existing run identities and worktree snapshot
+ok 525 - new vs reused vs existing run identities and worktree snapshot
+  ---
+  duration_ms: 0.678417
+  type: 'test'
+  ...
+# Subtest: seed records are valid and include no ordinary project for general example
+ok 526 - seed records are valid and include no ordinary project for general example
+  ---
+  duration_ms: 2.468208
+  type: 'test'
+  ...
+# Subtest: manual while paused preserves schedule anchor and no double run
+ok 527 - manual while paused preserves schedule anchor and no double run
+  ---
+  duration_ms: 0.40875
+  type: 'test'
+  ...
+# Subtest: scheduled overlap records skip, independent plans dispatch
+ok 528 - scheduled overlap records skip, independent plans dispatch
+  ---
+  duration_ms: 0.510916
+  type: 'test'
+  ...
+# Subtest: two plans bound to same task do not enqueue
+ok 529 - two plans bound to same task do not enqueue
+  ---
+  duration_ms: 0.474333
+  type: 'test'
+  ...
+# Subtest: model/effort follow; important config change holds until explicit reconfirmation
+ok 530 - model/effort follow; important config change holds until explicit reconfirmation
+  ---
+  duration_ms: 0.509292
+  type: 'test'
+  ...
+# Subtest: archived bound task becomes repair state and cannot be reconfirmed as available
+ok 531 - archived bound task becomes repair state and cannot be reconfirmed as available
+  ---
+  duration_ms: 0.13875
+  type: 'test'
+  ...
+# Subtest: actual pending notification dedupe, wait does not complete without simulated human action
+ok 532 - actual pending notification dedupe, wait does not complete without simulated human action
+  ---
+  duration_ms: 0.273667
+  type: 'test'
+  ...
+# Subtest: success preference, failure history and retry distinct identity
+ok 533 - success preference, failure history and retry distinct identity
+  ---
+  duration_ms: 0.237125
+  type: 'test'
+  ...
+# Subtest: one-shot manual early preserves due; terminal scheduled transition ends but manual remains
+ok 534 - one-shot manual early preserves due; terminal scheduled transition ends but manual remains
+  ---
+  duration_ms: 0.111416
+  type: 'test'
+  ...
+# Subtest: coalesce latest missed and skip when out of grace
+ok 535 - coalesce latest missed and skip when out of grace
+  ---
+  duration_ms: 0.249875
+  type: 'test'
+  ...
+# Subtest: unknown receipt blocks retry, known reconciliation retains identity
+ok 536 - unknown receipt blocks retry, known reconciliation retains identity
+  ---
+  duration_ms: 0.275666
+  type: 'test'
+  ...
+# Subtest: startup retry retains one record, edits do not rewrite snapshots and deletion preserves runs
+ok 537 - startup retry retains one record, edits do not rewrite snapshots and deletion preserves runs
+  ---
+  duration_ms: 0.355375
+  type: 'test'
+  ...
+# Subtest: review regression: reuse records an actual demo task and validates model/identity on later runs
+ok 538 - review regression: reuse records an actual demo task and validates model/identity on later runs
+  ---
+  duration_ms: 0.179875
+  type: 'test'
+  ...
+# Subtest: review regression: archived/missing continued task cannot fall back to its synthetic prior identity
+ok 539 - review regression: archived/missing continued task cannot fall back to its synthetic prior identity
+  ---
+  duration_ms: 0.65725
+  type: 'test'
+  ...
+# Subtest: review regression: explicit deleted Agent/model or missing cwd never silently uses a default
+ok 540 - review regression: explicit deleted Agent/model or missing cwd never silently uses a default
+  ---
+  duration_ms: 0.352291
+  type: 'test'
+  ...
+# Subtest: review regression: old once run does not end a new paused date
+ok 541 - review regression: old once run does not end a new paused date
+  ---
+  duration_ms: 0.508
+  type: 'test'
+  ...
+# Subtest: P1.1 completed run has its own recorded message and artifact; skipped and predispatch failures have no result or confirmed turn
+ok 542 - P1.1 completed run has its own recorded message and artifact; skipped and predispatch failures have no result or confirmed turn
+  ---
+  duration_ms: 1.068709
+  type: 'test'
+  ...
+# Subtest: P1.1 transition from waiting preserves recorded progress and exact turn on failure
+ok 543 - P1.1 transition from waiting preserves recorded progress and exact turn on failure
+  ---
+  duration_ms: 0.377458
+  type: 'test'
+  ...
+# Subtest: P1.1 unknown has no confirmed turn/output and reconciliation does not create a second record
+ok 544 - P1.1 unknown has no confirmed turn/output and reconciliation does not create a second record
+  ---
+  duration_ms: 0.580583
+  type: 'test'
+  ...
+# Subtest: P1.1 latest-first navigation is plan-specific and does not reorder by scheduled time
+ok 545 - P1.1 latest-first navigation is plan-specific and does not reorder by scheduled time
+  ---
+  duration_ms: 0.277791
+  type: 'test'
+  ...
+# Subtest: confirmed grace choices remain compatible with prior plans and validate the added periods
+ok 546 - confirmed grace choices remain compatible with prior plans and validate the added periods
+  ---
+  duration_ms: 3.264334
+  type: 'test'
+  ...
+# Subtest: optimization keeps the original and requires explicit application; feedback extends the candidate
+ok 547 - optimization keeps the original and requires explicit application; feedback extends the candidate
+  ---
+  duration_ms: 2.908458
+  type: 'test'
+  ...
+# Subtest: optimizer recommends an independent Sonnet without changing the formal Opus model
+ok 548 - optimizer recommends an independent Sonnet without changing the formal Opus model
+  ---
+  duration_ms: 0.230917
+  type: 'test'
+  ...
+# Subtest: only execution settings invalidate trial matching; optimizer additionally tracks plan context
+ok 549 - only execution settings invalidate trial matching; optimizer additionally tracks plan context
+  ---
+  duration_ms: 0.258708
+  type: 'test'
+  ...
+# Subtest: new trial has independent frozen identity and does not insert an official plan or run
+ok 550 - new trial has independent frozen identity and does not insert an official plan or run
+  ---
+  duration_ms: 12.927917
+  type: 'test'
+  ...
+# Subtest: editing a bound existing plan keeps its task and revision intact during trial
+ok 551 - editing a bound existing plan keeps its task and revision intact during trial
+  ---
+  duration_ms: 1.7925
+  type: 'test'
+  ...
+# Subtest: every trial has a new task and a pending trial prevents duplicates or premature enabling
+ok 552 - every trial has a new task and a pending trial prevents duplicates or premature enabling
+  ---
+  duration_ms: 1.468667
+  type: 'test'
+  ...
+# Subtest: normal completion with current configuration can be adopted only with a separate publish action
+ok 553 - normal completion with current configuration can be adopted only with a separate publish action
+  ---
+  duration_ms: 0.639167
+  type: 'test'
+  ...
+# Subtest: the old scheduler-question review link now completes with the fixed WillYou context and no user question
+ok 554 - the old scheduler-question review link now completes with the fixed WillYou context and no user question
+  ---
+  duration_ms: 0.660584
+  type: 'test'
+  ...
+# Subtest: trial failed is not a passing unattended result
+ok 555 - trial failed is not a passing unattended result
+  ---
+  duration_ms: 0.6945
+  type: 'test'
+  ...
+# Subtest: trial partial is not a passing unattended result
+ok 556 - trial partial is not a passing unattended result
+  ---
+  duration_ms: 0.7535
+  type: 'test'
+  ...
+# Subtest: trial unknown is not a passing unattended result
+ok 557 - trial unknown is not a passing unattended result
+  ---
+  duration_ms: 0.680792
+  type: 'test'
+  ...
+# Subtest: trial waiting is not a passing unattended result
+ok 558 - trial waiting is not a passing unattended result
+  ---
+  duration_ms: 2.464541
+  type: 'test'
+  ...
+# Subtest: trial stopped is not a passing unattended result
+ok 559 - trial stopped is not a passing unattended result
+  ---
+  duration_ms: 0.4865
+  type: 'test'
+  ...
+# Subtest: only a missing business rule is clarified, the same trial resumes, and a confirmed rule is not asked again
+ok 560 - only a missing business rule is clarified, the same trial resumes, and a confirmed rule is not asked again
+  ---
+  duration_ms: 0.878542
+  type: 'test'
+  ...
+# Subtest: the generic business fixture does not reuse the fork or scheduler questions
+ok 561 - the generic business fixture does not reuse the fork or scheduler questions
+  ---
+  duration_ms: 0.384833
+  type: 'test'
+  ...
+# Subtest: closing and reopening drafts preserves test history, without a phantom formal plan
+ok 562 - closing and reopening drafts preserves test history, without a phantom formal plan
+  ---
+  duration_ms: 0.408709
+  type: 'test'
+  ...
+# Subtest: trial validates the current executable configuration separately from future calendar
+ok 563 - trial validates the current executable configuration separately from future calendar
+  ---
+  duration_ms: 1.162
+  type: 'test'
+  ...
+# Subtest: formal scheduled and immediate runs get fixed WillYou context before execution, without changing the prompt
+ok 564 - formal scheduled and immediate runs get fixed WillYou context before execution, without changing the prompt
+  ---
+  duration_ms: 0.56375
+  type: 'test'
+  ...
+# Subtest: scheduled missing business rule records context once and ends visibly without requesting a scheduling decision
+ok 565 - scheduled missing business rule records context once and ends visibly without requesting a scheduling decision
+  ---
+  duration_ms: 1.5645
+  type: 'test'
+  ...
+# Subtest: official definition is role based and freezes layered Skills and actual resources
+ok 566 - official definition is role based and freezes layered Skills and actual resources
+  ---
+  duration_ms: 2.306667
+  type: 'test'
+  ...
+# Subtest: one role has multiple candidates, unique default, and a member can serve many roles; priority is explicit node then role then default
+ok 567 - one role has multiple candidates, unique default, and a member can serve many roles; priority is explicit node then role then default
+  ---
+  duration_ms: 1.788375
+  type: 'test'
+  ...
+# Subtest: missing default can be repaired by an explicit node selection, without implicit fallback
+ok 568 - missing default can be repaired by an explicit node selection, without implicit fallback
+  ---
+  duration_ms: 0.98525
+  type: 'test'
+  ...
+# Subtest: default independent favors different identities; strict definition cannot be downgraded at startup
+ok 569 - default independent favors different identities; strict definition cannot be downgraded at startup
+  ---
+  duration_ms: 1.438625
+  type: 'test'
+  ...
+# Subtest: same-model independent reviews require ordered actual fixture levels; fixed known grade vs unknown distinct
+ok 570 - same-model independent reviews require ordered actual fixture levels; fixed known grade vs unknown distinct
+  ---
+  duration_ms: 1.690333
+  type: 'test'
+  ...
+# Subtest: second preflight checks actual proposed Ticket members against reviewer levels, not only the group default
+ok 571 - second preflight checks actual proposed Ticket members against reviewer levels, not only the group default
+  ---
+  duration_ms: 16.014125
+  type: 'test'
+  ...
+# Subtest: two review slots resolving to same member are blocked even when same-model sessions allowed
+ok 572 - two review slots resolving to same member are blocked even when same-model sessions allowed
+  ---
+  duration_ms: 0.997958
+  type: 'test'
+  ...
+# Subtest: strict read and missing Skills block; advisory read does not imply strong read or extra permission
+ok 573 - strict read and missing Skills block; advisory read does not imply strong read or extra permission
+  ---
+  duration_ms: 0.583042
+  type: 'test'
+  ...
+# Subtest: declared roots and ends, invalid refs, cycle and explicit rewire; no implicit root after deletion
+ok 574 - declared roots and ends, invalid refs, cycle and explicit rewire; no implicit root after deletion
+  ---
+  duration_ms: 0.338625
+  type: 'test'
+  ...
+# Subtest: custom team, role, local workflow and immutable run configuration
+ok 575 - custom team, role, local workflow and immutable run configuration
+  ---
+  duration_ms: 1.243459
+  type: 'test'
+  ...
+# Subtest: second preflight rejects absent members, incomplete/cyclic plan and excessive size; explicit ticket binding has priority
+ok 576 - second preflight rejects absent members, incomplete/cyclic plan and excessive size; explicit ticket binding has priority
+  ---
+  duration_ms: 11.989458
+  type: 'test'
+  ...
+# Subtest: strict review can be a single independent reviewer versus an actual producer, not a fixed two-reviewer requirement
+ok 577 - strict review can be a single independent reviewer versus an actual producer, not a fixed two-reviewer requirement
+  ---
+  duration_ms: 0.665917
+  type: 'test'
+  ...
+# Subtest: node optional Skill requires declared membership and explicit reason; no whole-package preload
+ok 578 - node optional Skill requires declared membership and explicit reason; no whole-package preload
+  ---
+  duration_ms: 1.071458
+  type: 'test'
+  ...
+# Subtest: project verification lifecycle selects exactly the conditional preparation method and blocks absent authorization
+ok 579 - project verification lifecycle selects exactly the conditional preparation method and blocks absent authorization
+  ---
+  duration_ms: 1.643958
+  type: 'test'
+  ...
+# Subtest: prepare has no Run, replay is idempotent, withdrawal terminal, original key never reusable
+ok 580 - prepare has no Run, replay is idempotent, withdrawal terminal, original key never reusable
+  ---
+  duration_ms: 8.764083
+  type: 'test'
+  ...
+# Subtest: accepted original returns same Run, withdraw cannot stop it, unknown projection preserves original
+ok 581 - accepted original returns same Run, withdraw cannot stop it, unknown projection preserves original
+  ---
+  duration_ms: 1.007084
+  type: 'test'
+  ...
+# Subtest: expiry applies before acceptance and query, rejects old key; changed selected Team member blocks even unused
+ok 582 - expiry applies before acceptance and query, rejects old key; changed selected Team member blocks even unused
+  ---
+  duration_ms: 1.059708
+  type: 'test'
+  ...
+# Subtest: workflow dispatch count limit blocks later workers; limits freeze independently of edited workflow
+ok 583 - workflow dispatch count limit blocks later workers; limits freeze independently of edited workflow
+  ---
+  duration_ms: 3.89675
+  type: 'test'
+  ...
+# Subtest: Bot synthetic routing supports user choice, clarification and does not establish a run; memory belongs to revision
+ok 584 - Bot synthetic routing supports user choice, clarification and does not establish a run; memory belongs to revision
+  ---
+  duration_ms: 0.39975
+  type: 'test'
+  ...
+# Subtest: frozen workflow and configuration; only declared ready nodes run
+ok 585 - frozen workflow and configuration; only declared ready nodes run
+  ---
+  duration_ms: 4.532708
+  type: 'test'
+  ...
+# Subtest: plan waits, validates before confirm, and a repeated/stale receipt never expands twice
+ok 586 - plan waits, validates before confirm, and a repeated/stale receipt never expands twice
+  ---
+  duration_ms: 16.53725
+  type: 'test'
+  ...
+# Subtest: same engine runs one Ticket and multiple Tickets; integrate waits for all required results
+ok 587 - same engine runs one Ticket and multiple Tickets; integrate waits for all required results
+  ---
+  duration_ms: 45.013417
+  type: 'test'
+  ...
+# Subtest: shared-resource serialization and worker slots are respected
+ok 588 - shared-resource serialization and worker slots are respected
+  ---
+  duration_ms: 33.73275
+  type: 'test'
+  ...
+# Subtest: host quality depends on actual current evidence and cannot be settled by a Worker result
+ok 589 - host quality depends on actual current evidence and cannot be settled by a Worker result
+  ---
+  duration_ms: 30.727834
+  type: 'test'
+  ...
+# Subtest: local rework invalidates dependent Ticket, integration and evidence; unrelated results survive
+ok 590 - local rework invalidates dependent Ticket, integration and evidence; unrelated results survive
+  ---
+  duration_ms: 32.9895
+  type: 'test'
+  ...
+# Subtest: temporary failure retries same input within limit; business failure and unknown cannot retry
+ok 591 - temporary failure retries same input within limit; business failure and unknown cannot retry
+  ---
+  duration_ms: 25.1195
+  type: 'test'
+  ...
+# Subtest: unknown attempt retains shared resource and worker budget until original receipt is reconciled
+ok 592 - unknown attempt retains shared resource and worker budget until original receipt is reconciled
+  ---
+  duration_ms: 0.906959
+  type: 'test'
+  ...
+# Subtest: changing upstream specification invalidates frozen plan and requires a new confirmation
+ok 593 - changing upstream specification invalidates frozen plan and requires a new confirmation
+  ---
+  duration_ms: 17.210166
+  type: 'test'
+  ...
+# Subtest: pause stops dispatch, note does not mutate plan, stop closes synthetic active workers
+ok 594 - pause stops dispatch, note does not mutate plan, stop closes synthetic active workers
+  ---
+  duration_ms: 10.137167
+  type: 'test'
+  ...
+# Subtest: quality uses actual review evidence grade, not the preflight selection or display label
+ok 595 - quality uses actual review evidence grade, not the preflight selection or display label
+  ---
+  duration_ms: 22.50375
+  type: 'test'
+  ...
+# Subtest: required stage output type, current attempt and lineage gate downstream dispatch
+ok 596 - required stage output type, current attempt and lineage gate downstream dispatch
+  ---
+  duration_ms: 1.841166
+  type: 'test'
+  ...
+# Subtest: the same run freezes the two methods and optional selection per worker and the specification handoff is split
+ok 597 - the same run freezes the two methods and optional selection per worker and the specification handoff is split
+  ---
+  duration_ms: 6.8905
+  type: 'test'
+  ...
+# Subtest: missing verification entry is prepared as an authorized candidate before any verification can run
+ok 598 - missing verification entry is prepared as an authorized candidate before any verification can run
+  ---
+  duration_ms: 25.620708
+  type: 'test'
+  ...
+# Subtest: one Bot uses multiple workflows, two Bots share definition and exact revision, same M17 executor
+ok 599 - one Bot uses multiple workflows, two Bots share definition and exact revision, same M17 executor
+  ---
+  duration_ms: 9.247625
+  type: 'test'
+  ...
+# Subtest: draft/template copy needs local profile/project/team; no memory, credentials or prior runs
+ok 600 - draft/template copy needs local profile/project/team; no memory, credentials or prior runs
+  ---
+  duration_ms: 0.18625
+  type: 'test'
+  ...
+# Subtest: frozen source survives Bot name/state, workflow current revision and team update; old proposal rejected after Bot change
+ok 601 - frozen source survives Bot name/state, workflow current revision and team update; old proposal rejected after Bot change
+  ---
+  duration_ms: 1.055417
+  type: 'test'
+  ...
+# Subtest: unbound workflow, project, tampered binding, missing model, stale target and memory permission are rejected
+ok 602 - unbound workflow, project, tampered binding, missing model, stale target and memory permission are rejected
+  ---
+  duration_ms: 0.12675
+  type: 'test'
+  ...
+# Subtest: generic task group uses node data not ordered-app defaults, inherits chosen companion skill and rejects unknown kind
+ok 603 - generic task group uses node data not ordered-app defaults, inherits chosen companion skill and rejects unknown kind
+  ---
+  duration_ms: 0.9365
+  type: 'test'
+  ...
+# Subtest: generic non-integration gate rejects wrong review target version
+ok 604 - generic non-integration gate rejects wrong review target version
+  ---
+  duration_ms: 0.927375
+  type: 'test'
+  ...
+# Subtest: selected source defaults and saves remain isolated and survive projection/restart
+ok 605 - selected source defaults and saves remain isolated and survive projection/restart
+  ---
+  duration_ms: 11.065792
+  type: 'test'
+  ...
+# Subtest: started query facts retain their original source/range/diagnostic after default and project source changes
+ok 606 - started query facts retain their original source/range/diagnostic after default and project source changes
+  ---
+  duration_ms: 0.733959
+  type: 'test'
+  ...
+# Subtest: invalid ranges and no selected source cannot overwrite configuration or report a complete read
+ok 607 - invalid ranges and no selected source cannot overwrite configuration or report a complete read
+  ---
+  duration_ms: 0.210917
+  type: 'test'
+  ...
+# Subtest: a save from a former selected source cannot silently target the newly selected source
+ok 608 - a save from a former selected source cannot silently target the newly selected source
+  ---
+  duration_ms: 0.215416
+  type: 'test'
+  ...
+# Subtest: fixed complete and empty source display data carry exact captured range and minute-format input timestamps
+ok 609 - fixed complete and empty source display data carry exact captured range and minute-format input timestamps
+  ---
+  duration_ms: 0.638042
+  type: 'test'
+  ...
+# Subtest: failed source provides no success reply or new success timestamp and leaves the prior display data untouched
+ok 610 - failed source provides no success reply or new success timestamp and leaves the prior display data untouched
+  ---
+  duration_ms: 0.145583
+  type: 'test'
+  ...
+# Subtest: partial fixed body/attachment failures retain the last complete timestamp and cannot be shown as complete empty success
+ok 611 - partial fixed body/attachment failures retain the last complete timestamp and cannot be shown as complete empty success
+  ---
+  duration_ms: 0.056916
+  type: 'test'
+  ...
+# Subtest: missing source and invalid captured range cannot produce a synthetic success
+ok 612 - missing source and invalid captured range cannot produce a synthetic success
+  ---
+  duration_ms: 0.069541
+  type: 'test'
+  ...
+# Subtest: PPTX annotations have their own suppression gate without changing source editing
+ok 613 - PPTX annotations have their own suppression gate without changing source editing
+  ---
+  duration_ms: 0.374833
+  type: 'test'
+  ...
+# Subtest: authored empty picture preserves genuine placeholder/frame through serialization and history
+ok 614 - authored empty picture preserves genuine placeholder/frame through serialization and history
+  ---
+  duration_ms: 2.160083
+  type: 'test'
+  ...
+# Subtest: readonly and invalid placeholder bounds leave the original synthetic document unchanged
+ok 615 - readonly and invalid placeholder bounds leave the original synthetic document unchanged
+  ---
+  duration_ms: 0.262417
+  type: 'test'
+  ...
+# Subtest: code directory defaults follow edits and removal without changing other projects
+ok 616 - code directory defaults follow edits and removal without changing other projects
+  ---
+  duration_ms: 0.486792
+  type: 'test'
+  ...
+# Subtest: removing the last directory makes the project unavailable for launch
+ok 617 - removing the last directory makes the project unavailable for launch
+  ---
+  duration_ms: 0.261333
+  type: 'test'
+  ...
+# Subtest: database default is unique across the project, matching the existing app
+ok 618 - database default is unique across the project, matching the existing app
+  ---
+  duration_ms: 0.095166
+  type: 'test'
+  ...
+# Subtest: saved passwords survive keep, clear explicitly, and never enter prototype model
+ok 619 - saved passwords survive keep, clear explicitly, and never enter prototype model
+  ---
+  duration_ms: 0.617541
+  type: 'test'
+  ...
+# Subtest: empty replacement is not reported as a saved credential
+ok 620 - empty replacement is not reported as a saved credential
+  ---
+  duration_ms: 0.10625
+  type: 'test'
+  ...
+# Subtest: serves existing static assets without a fallback
+ok 621 - serves existing static assets without a fallback
+  ---
+  duration_ms: 12.136167
+  type: 'test'
+  ...
+# Subtest: falls back to index.html for an unknown app route
+ok 622 - falls back to index.html for an unknown app route
+  ---
+  duration_ms: 0.724042
+  type: 'test'
+  ...
+# Subtest: does not turn missing API or write requests into the app shell
+ok 623 - does not turn missing API or write requests into the app shell
+  ---
+  duration_ms: 0.300042
+  type: 'test'
+  ...
+# Subtest: emits the files required by Sites packaging
+ok 624 - emits the files required by Sites packaging
+  ---
+  duration_ms: 3.5295
+  type: 'test'
+  ...
+# Subtest: version view preserves default and unknown history rather than manufacturing cleanup eligibility
+ok 625 - version view preserves default and unknown history rather than manufacturing cleanup eligibility
+  ---
+  duration_ms: 1.093209
+  type: 'test'
+  ...
+# Subtest: one original task is counted once,with separate deleted and actual running counts
+ok 626 - one original task is counted once,with separate deleted and actual running counts
+  ---
+  duration_ms: 0.229334
+  type: 'test'
+  ...
+# Subtest: explicit cleanup changes only the current fixture file-state and survives public normalization
+ok 627 - explicit cleanup changes only the current fixture file-state and survives public normalization
+  ---
+  duration_ms: 0.755333
+  type: 'test'
+  ...
+# Subtest: default,reference,tombstone,unknown,cross-app and changed scene all reject cleanup unchanged
+ok 628 - default,reference,tombstone,unknown,cross-app and changed scene all reject cleanup unchanged
+  ---
+  duration_ms: 0.469
+  type: 'test'
+  ...
+# Subtest: untrusted preview metadata never removes defaults or other scenes
+ok 629 - untrusted preview metadata never removes defaults or other scenes
+  ---
+  duration_ms: 0.133459
+  type: 'test'
+  ...
+# Subtest: SY fixed publication row staged is distinct,protected and keeps business/default metadata
+ok 630 - SY fixed publication row staged is distinct,protected and keeps business/default metadata
+  ---
+  duration_ms: 0.127334
+  type: 'test'
+  ...
+# Subtest: SY fixed publication row verified is distinct,protected and keeps business/default metadata
+ok 631 - SY fixed publication row verified is distinct,protected and keeps business/default metadata
+  ---
+  duration_ms: 0.068166
+  type: 'test'
+  ...
+# Subtest: SY fixed publication row recovery-required is distinct,protected and keeps business/default metadata
+ok 632 - SY fixed publication row recovery-required is distinct,protected and keeps business/default metadata
+  ---
+  duration_ms: 0.101083
+  type: 'test'
+  ...
+# Subtest: SY fixed publication row ready is distinct,protected and keeps business/default metadata
+ok 633 - SY fixed publication row ready is distinct,protected and keeps business/default metadata
+  ---
+  duration_ms: 1.587833
+  type: 'test'
+  ...
+# Subtest: SY incomplete publication never claims measured source bytes or no retention
+ok 634 - SY incomplete publication never claims measured source bytes or no retention
+  ---
+  duration_ms: 0.396333
+  type: 'test'
+  ...
+# Subtest: SZ cleanup recovery cleanup-complete conservatively separates retain eligibility
+ok 635 - SZ cleanup recovery cleanup-complete conservatively separates retain eligibility
+  ---
+  duration_ms: 0.146125
+  type: 'test'
+  ...
+# Subtest: SZ cleanup recovery cleanup-partial conservatively separates retain eligibility
+ok 636 - SZ cleanup recovery cleanup-partial conservatively separates retain eligibility
+  ---
+  duration_ms: 0.048959
+  type: 'test'
+  ...
+# Subtest: SZ cleanup recovery cleanup-occupied conservatively separates retain eligibility
+ok 637 - SZ cleanup recovery cleanup-occupied conservatively separates retain eligibility
+  ---
+  duration_ms: 0.039916
+  type: 'test'
+  ...
+# Subtest: SZ cleanup recovery cleanup-unknown conservatively separates retain eligibility
+ok 638 - SZ cleanup recovery cleanup-unknown conservatively separates retain eligibility
+  ---
+  duration_ms: 0.036
+  type: 'test'
+  ...
+# Subtest: SZ explicit retain is scoped,rechecks current state and normalizes only its own public marker
+ok 639 - SZ explicit retain is scoped,rechecks current state and normalizes only its own public marker
+  ---
+  duration_ms: 0.365875
+  type: 'test'
+  ...
+# Subtest: type and numeric identity stay distinct for colliding demo objects and references
+ok 640 - type and numeric identity stay distinct for colliding demo objects and references
+  ---
+  duration_ms: 0.910583
+  type: 'test'
+  ...
+# Subtest: bounded paging and filtered empty results never borrow another object type
+ok 641 - bounded paging and filtered empty results never borrow another object type
+  ---
+  duration_ms: 0.174208
+  type: 'test'
+  ...
+# Subtest: long/missing attachment fixtures do not mutate original object data
+ok 642 - long/missing attachment fixtures do not mutate original object data
+  ---
+  duration_ms: 0.142167
+  type: 'test'
+  ...
+1..642
+# tests 642
+# suites 0
+# pass 642
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 678.54125

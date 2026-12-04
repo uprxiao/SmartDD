@@ -1,0 +1,87 @@
+{
+  "runId": "M17-T08-20261202T154745Z-aZbpoK",
+  "updatedAt": "2026-12-02T15:55:42.877935+00:00",
+  "state": "archived_resources_released",
+  "scope": "R0.3/T0.8/A0.7 第六轮前置技研；私有候选集成、实际 local 原生；无正式开发授权、无额外真实模型消费",
+  "baseline": {
+    "branch": "feature/0.1.8",
+    "head": "0fb65a2cd972a753c5fe87bb8611605684d72bf7",
+    "frozen_inputs": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T08-20261202T154745Z-aZbpoK/input/SHA256.txt",
+    "production_diff": "none"
+  },
+  "private_root": "/private/tmp/m17-t08-r6.aZbpoK",
+  "groups": [
+    {
+      "id": "M17-T08-NATIVE",
+      "owner": "协调者",
+      "layer": "真实 native 权限/本地真实模型闭环执行前准备",
+      "cases": [
+        "E05",
+        "E07",
+        "E10",
+        "A11",
+        "A12",
+        "A22",
+        "A27"
+      ],
+      "resources": "私有 HOME/模型未授权不调用；native app-server",
+      "state": "released",
+      "private_path": "/private/tmp/m17-t08-r6.aZbpoK/native",
+      "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T08-20261202T154745Z-aZbpoK/native",
+      "manifest_sha256": "82a54dc9410f90c725b44548b6cd855a362eb7330feaeafc2142e364d4d884d7",
+      "finalAttempt": "permission-002/003 + E07 prep-002/003 (fixture, no prompts)",
+      "cleanup": "round-cleanup.json"
+    },
+    {
+      "id": "M17-T08-INTEGRATED",
+      "owner": "独立跨域集成验证者",
+      "layer": "私有真实宿主组件/候选 workflow+config+资源+Git/真实测试",
+      "cases": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E07",
+        "E09",
+        "E11",
+        "A05",
+        "A12",
+        "A19",
+        "A20",
+        "A21"
+      ],
+      "resources": "独立私有源码/SQLite/Git/轻量 Electron-as-Node",
+      "state": "released",
+      "private_path": "/private/tmp/m17-t08-r6.aZbpoK/integrated",
+      "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T08-20261202T154745Z-aZbpoK/integrated",
+      "manifest_sha256": "f32ce7fad87a62aa770e548ed6927e375b27e47cd8cb177d0ea6b42f5c462fd2",
+      "finalAttempt": "attempt-002/003 same source",
+      "cleanup": "round-cleanup.json"
+    },
+    {
+      "id": "M17-T08-WRITER",
+      "owner": "独立资源入口验证者",
+      "layer": "真实候选 shared writer 入口与相容/回归、未覆盖边界",
+      "cases": [
+        "E01",
+        "E03",
+        "E08",
+        "A05",
+        "A08",
+        "A15",
+        "A23",
+        "A26"
+      ],
+      "resources": "私有冻结源码与依赖，SQLite/runtime，不执行外部动作",
+      "state": "released",
+      "private_path": "/private/tmp/m17-t08-r6.aZbpoK/writer",
+      "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T08-20261202T154745Z-aZbpoK/writer",
+      "manifest_sha256": "12bf07f0bf05ed26483b990827f4edaf0c73a2f030fb7961f679f3c3a25d6cac",
+      "finalAttempt": "attempt-004 + attempt-003 original regression",
+      "cleanup": "round-cleanup.json"
+    }
+  ],
+  "formalPassed": 0,
+  "summary": "8 native 判据，两次同源；6 联合候选判据，两次同源；W01/02 正向，W03/04 缺项；旧组件 56/56；离线单/多两场景重复；0 追加模型回合；非正式验收。",
+  "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T08-20261202T154745Z-aZbpoK/manifest.json"
+}

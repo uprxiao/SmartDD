@@ -1,0 +1,47 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/m17-t07-r5.vJAG3H/coordfix/snapshot[39m
+
+ [32m✓[39m src/main/core/agent/delegation-service.test.ts [2m([22m[2m45 tests[22m[2m | [22m[33m1 skipped[39m[2m)[22m[33m 31559[2mms[22m[39m
+   [33m[2m✓[22m[39m A59 persists one delegated creation record with the selected target and later native binding [33m 1052[2mms[22m[39m
+   [33m[2m✓[22m[39m A20 rejects a delegated input when the target changes while the native owner is being opened [33m 1056[2mms[22m[39m
+   [33m[2m✓[22m[39m A74 does not drain a directory writer while its first turn is preparing [33m 1149[2mms[22m[39m
+   [33m[2m✓[22m[39m A74 does not drain a directory writer while its first turn is registered [33m 1149[2mms[22m[39m
+   [33m[2m✓[22m[39m A19/A24/A32: delegation is durable/idempotent and returns before the child starts; release requires actual exit plus independent drain [33m 2055[2mms[22m[39m
+   [33m[2m✓[22m[39m M16 A49 keeps the scheduled occurrence open across the real delegation queue, child and final parent result notification [33m 1071[2mms[22m[39m
+   [33m[2m✓[22m[39m M16 A36 stops an accepted occurrence’s delegated work without launching a stale parent continuation or stopping later ordinary input [33m 1063[2mms[22m[39m
+   [33m[2m✓[22m[39m M16 A36 cancels a queued owned child before native launch while stopping the actual root [33m 1059[2mms[22m[39m
+   [33m[2m✓[22m[39m M16 A36 retires only the owned result delivery when stopping its already queued parent notification [33m 1081[2mms[22m[39m
+   [33m[2m✓[22m[39m A24/A31/A32: two children and a new parent input share FIFO; the parent cannot reacquire ahead of either child [33m 1076[2mms[22m[39m
+   [33m[2m✓[22m[39m A66/A68: Git child runs in the mapped host worktree; child result is committed by the host and only its attempt commits are advertised [33m 670[2mms[22m[39m
+   [33m[2m✓[22m[39m F35 A21: four worktree children occupy the host limit, and a child cannot create another delegation [33m 1060[2mms[22m[39m
+   [33m[2m✓[22m[39m D06-64 reports an unsuccessful worktree commit to the parent once and preserves the child changes [33m 1462[2mms[22m[39m
+   [33m[2m✓[22m[39m A29/A32: native background work outlives the parent turn and retains the write slot until its own terminal event [33m 1052[2mms[22m[39m
+   [33m[2m✓[22m[39m A70: reopening the same paused goal preserves the wait and resumes it after the notification starts [33m 1057[2mms[22m[39m
+   [33m[2m✓[22m[39m A70: user stop while waiting preserves the result without waking or restoring the goal [33m 1154[2mms[22m[39m
+   [33m[2m✓[22m[39m A70: a different native revision declines automatic recovery and leaves a manual continuation [33m 1059[2mms[22m[39m
+   [33m[2m✓[22m[39m A33: only host-verified read roles run beside a writer; promotion closes read ownership before FIFO write admission [33m 1051[2mms[22m[39m
+   [33m[2m✓[22m[39m A33: a read request the host cannot prove read-only is queued as a writer without telling the child it may edit [33m 1062[2mms[22m[39m
+   [33m[2m✓[22m[39m A33: a plain write delegation keeps the writer wording [33m 1058[2mms[22m[39m
+   [33m[2m✓[22m[39m A28: terminal child rework is atomic, reuses its native binding, and explicitly clears an earlier stop [33m 1071[2mms[22m[39m
+   [33m[2m✓[22m[39m A67/A70: an active goal still reaches a stable merge check and resumes after a proven merge [33m 545[2mms[22m[39m
+   [33m[2m✓[22m[39m A67: exactly two failed merge rounds produce a persistent needs-attention state without another automatic retry [33m 774[2mms[22m[39m
+   [33m[2m✓[22m[39m P1: another independent task can answer while a related parent and child hand off the same SVN directory [33m 1057[2mms[22m[39m
+   [33m[2m✓[22m[39m G3: Git defaults to serial shared writing, with visible uncommitted input and stable child session on rework [33m 1079[2mms[22m[39m
+   [33m[2m✓[22m[39m P3: stop releases the canceled business reservation from the real directory FIFO [33m 1068[2mms[22m[39m
+   [33m[2m✓[22m[39m P3: revoke releases the canceled business reservation from the real directory FIFO [33m 1071[2mms[22m[39m
+   [33m[2m✓[22m[39m A28/A67: rework before the first result is merged includes the previous unmerged commits in its final range [33m 610[2mms[22m[39m
+ [32m✓[39m src/main/core/schedules/f38-execution.test.ts [2m([22m[2m30 tests[22m[2m)[22m[33m 1127[2mms[22m[39m
+ [32m✓[39m src/main/core/schedules/schedule-acp-regression.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 6230[2mms[22m[39m
+     [33m[2m✓[22m[39m does not certify a run while seven commands still have no final receipt, nor release its reused task [33m 649[2mms[22m[39m
+     [33m[2m✓[22m[39m attributes all seven late outcomes to the original occurrence, refuses false success, and never repeats the accepted input [33m 641[2mms[22m[39m
+     [33m[2m✓[22m[39m uses only exact native SQLite receipts when ACP omits every late tool update [33m 2604[2mms[22m[39m
+     [33m[2m✓[22m[39m preserves a real final response and distinguishes partial success from a completed conversation [33m 623[2mms[22m[39m
+   [33m[2m✓[22m[39m opted-in full-access recovery retries only known failed Git operations twice without resubmitting the original prompt [33m 671[2mms[22m[39m
+   [33m[2m✓[22m[39m a daemon does not block a completed occurrence once all finite operations have receipts [33m 641[2mms[22m[39m
+ [32m✓[39m src/main/core/agent/directory-queue.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 62[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[32m86 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (87)[39m
+[2m   Start at [22m 23:36:50
+[2m   Duration [22m 39.81s[2m (transform 331ms, setup 0ms, import 540ms, tests 38.98s, environment 0ms)[22m
+

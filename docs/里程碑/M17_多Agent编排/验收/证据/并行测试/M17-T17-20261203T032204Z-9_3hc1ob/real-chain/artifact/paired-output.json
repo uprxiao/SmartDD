@@ -1,0 +1,90 @@
+{
+  "domain": {
+    "glossary": [
+      {
+        "term": "order total",
+        "definition": "Non-negative integer order value in cents."
+      },
+      {
+        "term": "eligibility threshold",
+        "definition": "Minimum order total that qualifies for a discount."
+      },
+      {
+        "term": "discount",
+        "definition": "Integer cents calculated from an eligible order total."
+      }
+    ],
+    "invariants": [
+      "All inputs and discounts use integer cents.",
+      "Totals below 3000 cents receive zero discount.",
+      "Totals of 3000 cents or more receive floor(order_total_cents / 8) cents.",
+      "Discounts are non-negative and never exceed the order total.",
+      "The calculation has no fees, I/O or state."
+    ],
+    "edgeCases": [
+      {
+        "inputCents": 0,
+        "discountCents": 0
+      },
+      {
+        "inputCents": 2999,
+        "discountCents": 0
+      },
+      {
+        "inputCents": 3000,
+        "discountCents": 375
+      },
+      {
+        "inputCents": 3001,
+        "discountCents": 375
+      },
+      {
+        "inputCents": 3007,
+        "discountCents": 375
+      },
+      {
+        "inputCents": 3008,
+        "discountCents": 376
+      }
+    ]
+  },
+  "decision": {
+    "questions": [
+      {
+        "question": "What input domain and unit apply?",
+        "recommendation": "Use non-negative integer cents.",
+        "confirmedAnswer": "non-negative integer order_total_cents"
+      },
+      {
+        "question": "What exact threshold and boundary determine eligibility?",
+        "recommendation": "Qualify totals at or above 3000 cents.",
+        "confirmedAnswer": "3000 cents inclusive"
+      },
+      {
+        "question": "For eligible totals, what amount and rounding apply?",
+        "recommendation": "Divide the order total by 8 and round down to integer cents.",
+        "confirmedAnswer": "floor(order_total_cents / 8), in integer cents"
+      },
+      {
+        "question": "What discount applies below the threshold?",
+        "recommendation": "Return zero cents.",
+        "confirmedAnswer": "zero discount when total below 3000"
+      },
+      {
+        "question": "What behavior is within scope?",
+        "recommendation": "Limit scope to the pure calculation over the declared input domain.",
+        "confirmedAnswer": "pure calculation only; no fees, I/O, state or validation behavior beyond declared input domain"
+      }
+    ],
+    "unresolved": [],
+    "thresholdCents": 3000,
+    "inclusive": true,
+    "divisor": 8,
+    "rounding": "floor",
+    "belowDiscountCents": 0,
+    "inputDomain": "non-negative integer order_total_cents",
+    "scope": "pure calculation only; no fees, I/O, state or validation behavior beyond declared input domain"
+  },
+  "primaryMarker": "CLARIFY-b66e0d982cf256095a243024",
+  "companionMarker": "DOMAIN-654604bdad9a534a6cdd9fae"
+}

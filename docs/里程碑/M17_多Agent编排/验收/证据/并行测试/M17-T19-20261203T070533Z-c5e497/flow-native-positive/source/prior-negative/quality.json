@@ -1,0 +1,177 @@
+{
+  "format": "m17-generic-native-workflow-v1",
+  "model": "gpt-6.1-sol",
+  "permission": "readOnly",
+  "reviewStrategy": "independentSessions",
+  "profileRevision": "research-configured-route-observed-v1",
+  "networkAccess": false,
+  "runId": "run-quality-1",
+  "definitionId": "local-quality-or-gate",
+  "revision": 1,
+  "sources": [
+    {
+      "id": "policy",
+      "kind": "BusinessPolicy",
+      "data": {
+        "recordId": "RULE-01",
+        "publicSeats": 9,
+        "sourceRegistrationCloses": "2026-09-10",
+        "basis": "12 total seats, 3 reserved; public registration closes 2026-09-10"
+      }
+    },
+    {
+      "id": "record",
+      "kind": "CandidateRecord",
+      "data": {
+        "recordId": "DRAFT-09",
+        "publicSeats": 10,
+        "registrationCloses": "2026-09-11",
+        "event": "Community garden workshop"
+      }
+    },
+    {
+      "id": "allowedAxes",
+      "kind": "ReviewAxes",
+      "data": {
+        "tickets": [
+          {
+            "ticketId": "count",
+            "focus": "Public seat count",
+            "role": "business-reviewer",
+            "dependsOn": []
+          },
+          {
+            "ticketId": "date",
+            "focus": "Registration deadline",
+            "role": "business-reviewer",
+            "dependsOn": []
+          }
+        ]
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "plan",
+      "kind": "native",
+      "role": "planner",
+      "effort": "low",
+      "skills": [
+        "m17-flow-plan"
+      ],
+      "conditionSkills": [],
+      "inputs": [
+        {
+          "id": "allowedAxes",
+          "kind": "ReviewAxes"
+        }
+      ],
+      "outputKind": "TicketPlan",
+      "instruction": "Return exactly JSON {\"tickets\":[{\"ticketId\":string,\"focus\":string,\"role\":string,\"dependsOn\":[strings]}],\"markers\":{activeSkillName:marker}}. Propose exactly one independently reviewable ticket for each declared axis of the supplied ReviewAxes, preserving order, identifiers, roles, and empty dependencies. This is only a proposal, do not dispatch or approve.",
+      "checks": [
+        {
+          "path": "tickets",
+          "equals": [
+            {
+              "ticketId": "count",
+              "focus": "Public seat count",
+              "role": "business-reviewer",
+              "dependsOn": []
+            },
+            {
+              "ticketId": "date",
+              "focus": "Registration deadline",
+              "role": "business-reviewer",
+              "dependsOn": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reviews",
+      "kind": "dynamicGroup",
+      "role": "business-reviewer",
+      "planInput": {
+        "id": "plan",
+        "kind": "TicketPlan"
+      },
+      "inputs": [
+        {
+          "id": "policy",
+          "kind": "BusinessPolicy"
+        },
+        {
+          "id": "record",
+          "kind": "CandidateRecord"
+        }
+      ],
+      "confirmation": {
+        "source": "preprovided synthetic fixture confirmation, not a real user grant",
+        "confirmed": true
+      },
+      "ticketDefinitions": [
+        {
+          "ticketId": "count",
+          "instruction": "Inspect only publicSeats in CandidateRecord versus BusinessPolicy. Return exactly JSON {\"artifactSha\":string,\"verdict\":\"PASS\"|\"FAIL\",\"finding\":{\"field\":\"publicSeats\",\"expected\":number,\"actual\":number},\"markers\":{activeSkillName:marker}}. artifactSha is CandidateRecord ref sha256. Return FAIL on any mismatch.",
+          "checks": [
+            {
+              "path": "artifactSha",
+              "shaOf": "record"
+            },
+            {
+              "path": "finding",
+              "equals": {
+                "field": "publicSeats",
+                "expected": 9,
+                "actual": 10
+              }
+            }
+          ]
+        },
+        {
+          "ticketId": "date",
+          "instruction": "Inspect only registrationCloses in CandidateRecord versus sourceRegistrationCloses in BusinessPolicy. Return exactly JSON {\"artifactSha\":string,\"verdict\":\"PASS\"|\"FAIL\",\"finding\":{\"field\":\"registrationCloses\",\"expected\":string,\"actual\":string},\"markers\":{activeSkillName:marker}}. artifactSha is CandidateRecord ref sha256. Return FAIL on any mismatch.",
+          "checks": [
+            {
+              "path": "artifactSha",
+              "shaOf": "record"
+            },
+            {
+              "path": "finding",
+              "equals": {
+                "field": "registrationCloses",
+                "expected": "2026-09-10",
+                "actual": "2026-09-11"
+              }
+            }
+          ]
+        }
+      ],
+      "effort": "max",
+      "skills": [
+        "m17-flow-review"
+      ],
+      "conditionSkills": [
+        {
+          "id": "m17-flow-citations",
+          "reason": "explicit frozen rule source must be traceable in this group"
+        }
+      ],
+      "outputKind": "ReviewGroup"
+    },
+    {
+      "id": "gate",
+      "kind": "gate",
+      "inputs": [
+        {
+          "id": "reviews",
+          "kind": "ReviewGroup"
+        }
+      ],
+      "outputKind": "GateEvidence",
+      "verdictPath": "verdict",
+      "passValue": "PASS"
+    }
+  ]
+}

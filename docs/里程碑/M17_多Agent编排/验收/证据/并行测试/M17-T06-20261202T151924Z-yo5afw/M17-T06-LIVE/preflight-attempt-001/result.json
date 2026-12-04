@@ -1,0 +1,214 @@
+{
+  "scope": "candidate gate over real native receipts and synthetic negative selection changes; no real Workflow run or product preflight",
+  "sources": {
+    "codex": {
+      "manifest": "4de6966d0515426005e93052b35c39d09e28f046a944ae2915c9d0bc36578bc6",
+      "result": "c50d6c675d75c14823e98255f824bb562b3a3e6552c776b08ca62db84d0a5855"
+    },
+    "claude": {
+      "manifest": "11c642404793e4547cf686772691e2d5601d27369e2f11571d6b22eab620882d",
+      "result": "125910d5ede588f3e0372d660ca4d85401ff63e217f0e7f5723d22390c8b053a"
+    },
+    "agy": {
+      "manifest": "b121afdf61f0be207ba942a1bbc71dc98aeafe8715ad73ca502b0259d369df7b",
+      "result": "b91797af3d2a916c4be70a5551830ed3851c4f8c601c4ecec56a3a35aa94e088"
+    }
+  },
+  "samples": {
+    "codex": {
+      "profile": "codex-test",
+      "frozenConfig": "12593702897a5a399c34f237b09251c77d19ff189b009aa12b54d4fdba32c9f7",
+      "actualSession": "01a2375a-c1f1-7292-8e82-f36b3b91448e",
+      "nativeTurn": "01a2375a-c1f8-7152-ad40-d4a41358752b",
+      "completed": true,
+      "skillProof": true,
+      "reportedModel": "gpt-6.1-sol",
+      "physicalIdentity": "unknown-opaque-gateway",
+      "tokens": {
+        "totalTokens": 11084,
+        "inputTokens": 11068,
+        "cachedInputTokens": 0,
+        "cacheWriteInputTokens": 11065,
+        "outputTokens": 16,
+        "reasoningOutputTokens": 0
+      },
+      "cost": null,
+      "strongReadOnly": "native startup policy + separate named sandbox primitive; not model-tool enforcement"
+    },
+    "claude": {
+      "profile": "claude-test",
+      "frozenConfig": "f55197e5111824784e29c02887e20f24fe5285fa69ce452b9104ed867816a411",
+      "actualSession": "0f809dd3-fab8-4171-8637-eddfd47a2117",
+      "nativeTurn": "native result same session",
+      "completed": true,
+      "skillProof": true,
+      "reportedModel": "deepseek-flash",
+      "physicalIdentity": "reported-by-client-no-independent-provider-proof",
+      "tokens": {
+        "input_tokens": 1392,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "output_tokens": 154,
+        "output_tokens_details": {
+          "thinking_tokens": 140
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "service_tier": "standard",
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "inference_geo": "",
+        "iterations": [],
+        "speed": "standard",
+        "fallback_credit": null
+      },
+      "cost": null,
+      "nativeEstimate": 0.01081,
+      "nativeEstimateBasis": "unknown",
+      "strongReadOnly": "tools disabled; not OS sandbox enforcement"
+    },
+    "agy": {
+      "profile": "agy-test",
+      "frozenConfig": "b791be0b14444c6127c0b1a157a6560aac5cd1255ce5dff30a755384a7b3364c",
+      "actualSession": "64dba0a8-3093-483b-b347-8189b940bd70",
+      "completed": false,
+      "skillProof": false,
+      "catalogueProof": true,
+      "reportedModel": "gemini-3.8-flash",
+      "physicalIdentity": "unknown-no-terminal-receipt",
+      "tokens": null,
+      "cost": null,
+      "contextUsageUpdate": [
+        {
+          "sessionUpdate": "usage_update",
+          "used": 0,
+          "size": 1048576
+        }
+      ],
+      "strongReadOnly": "not verified",
+      "reason": "timeout"
+    }
+  },
+  "checks": [
+    {
+      "id": "P01",
+      "status": "passed",
+      "result": {
+        "ready": false,
+        "reasons": [
+          "slot-count"
+        ]
+      },
+      "requiredReason": "slot-count"
+    },
+    {
+      "id": "P02",
+      "status": "passed",
+      "result": {
+        "ready": false,
+        "reasons": [
+          "slot-count"
+        ]
+      },
+      "requiredReason": "slot-count"
+    },
+    {
+      "id": "P03",
+      "status": "passed",
+      "result": {
+        "ready": true,
+        "reasons": []
+      },
+      "requiredReason": null
+    },
+    {
+      "id": "P04",
+      "status": "passed",
+      "result": {
+        "ready": false,
+        "reasons": [
+          "strict-model-identity-unproved"
+        ]
+      },
+      "requiredReason": "strict-model-identity-unproved"
+    },
+    {
+      "id": "P05",
+      "status": "passed",
+      "result": {
+        "ready": false,
+        "reasons": [
+          "duplicate-or-missing-session"
+        ]
+      },
+      "requiredReason": "duplicate-or-missing-session"
+    },
+    {
+      "id": "P06",
+      "status": "passed",
+      "result": {
+        "ready": false,
+        "reasons": [
+          "model-terminal-unknown",
+          "required-skill-unproved"
+        ]
+      },
+      "requiredReason": "model-terminal-unknown"
+    },
+    {
+      "id": "P07",
+      "status": "passed",
+      "result": {
+        "ready": false,
+        "reasons": [
+          "model-terminal-unknown",
+          "required-skill-unproved"
+        ]
+      },
+      "requiredReason": "required-skill-unproved"
+    },
+    {
+      "id": "P08",
+      "status": "passed",
+      "result": {
+        "ready": false,
+        "reasons": [
+          "stale-config"
+        ]
+      },
+      "requiredReason": "stale-config"
+    },
+    {
+      "id": "P09",
+      "status": "passed",
+      "result": {
+        "ready": false,
+        "reasons": [
+          "strict-tool-access-unproved"
+        ]
+      },
+      "requiredReason": "strict-tool-access-unproved"
+    },
+    {
+      "id": "P10",
+      "status": "passed",
+      "result": {
+        "ready": false,
+        "reasons": [
+          "hard-cost-unproved"
+        ]
+      },
+      "requiredReason": "hard-cost-unproved"
+    }
+  ],
+  "limits": [
+    "P03 only confirms two actual separate successful test sessions can satisfy this candidate non-strict slot check; they were not software reviewers.",
+    "P04 rejects strict physical model identity without trusted provider-attested metadata; reported aliases are insufficient.",
+    "The Antigravity context usage update is not billing tokens; unknown does not equal zero.",
+    "No API/credentials or external actions in this probe."
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "runId": "M17-T19-20261203T070533Z-c5e497",
+  "scope": "针对性技研：最新共用启动契约、真实通用编排及权限/Skill边界",
+  "updatedAt": "2026-12-03T07:23:17.896336+00:00",
+  "state": "archived_resources_released",
+  "baseline": {
+    "head": "0fb65a2cd972a753c5fe87bb8611605684d72bf7",
+    "branch": "feature/0.1.8",
+    "inputFreezeSHA256": "99a57118e0a78760f2cab42d94343cea6286af528a5c4223dd00b1121ea0f191",
+    "layer": "T",
+    "productionChanged": false
+  },
+  "private_root": "/private/tmp/m17-m18-targeted-t83f_5vn",
+  "groups": [
+    {
+      "id": "M17-T19-LAUNCH",
+      "owner": "独立测试执行者1",
+      "layer": "T（真实SQLite、真实多进程；候选，非正式宿主）",
+      "cases": [
+        "A03",
+        "A04",
+        "A10",
+        "A35",
+        "B-A06",
+        "B-A09",
+        "B-A10",
+        "B-A13"
+      ],
+      "private_path": "/private/tmp/m17-m18-targeted-t83f_5vn/launch",
+      "state": "released",
+      "resources": "独立临时DB、进程和可控时钟；无模型",
+      "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T19-20261203T070533Z-c5e497/launch",
+      "manifest_sha256": "b3d263183b1c60415d0da4df09061f1b6d5ae8a4bec987ba4fdb4e154dfc6889",
+      "finalAttempt": "26/26×2、独立重放26/26×2;真实多进程SQLite竞争；候选"
+    },
+    {
+      "id": "M17-T19-FLOW",
+      "owner": "独立测试执行者2",
+      "layer": "T（实际模型候选；允许普通文档/非研发）",
+      "cases": [
+        "A06",
+        "A11",
+        "A17",
+        "A22",
+        "A27",
+        "A29",
+        "A30",
+        "A33",
+        "A34"
+      ],
+      "private_path": "/private/tmp/m17-m18-targeted-t83f_5vn/flow-native",
+      "state": "released",
+      "resources": "单组独立原生模型；获准测试用途；不使用日常会话",
+      "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T19-20261203T070533Z-c5e497/flow-native",
+      "manifest_sha256": "6b5facbd52b83c56fcae8997b684aacbd2f2f1d78049125f7c0df994b7f771af",
+      "finalAttempt": "5实际完成回合，7/7观察；一真实通过流程、一实际双轴负评正确拒绝、实际Registry和native只读证据；原归档错误离线核对"
+    },
+    {
+      "id": "M17-T19-FLOW-POSITIVE",
+      "owner": "独立测试执行者2",
+      "layer": "T（实际模型正向动态组复验）",
+      "cases": [
+        "A06",
+        "A24",
+        "A34"
+      ],
+      "private_path": "/private/tmp/m17-m18-targeted-t83f_5vn/flow-native-positive",
+      "state": "released",
+      "resources": "原生模型资源已释放后串行",
+      "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T19-20261203T070533Z-c5e497/flow-native-positive",
+      "manifest_sha256": "b647d52e5514b50ff1ba39906d28bda9690dfc3aba3f3494bb1ee9f0f9cb7a4a",
+      "finalAttempt": "3实际完成回合，8/8候选观察；同配置v2两独立max审校通过；模型只读canary未改文件但未观测工具拒绝"
+    },
+    {
+      "id": "M17-T19-USAGE",
+      "owner": "独立测试执行者1",
+      "layer": "T（真实native回执+SQLite候选计量；迟到/预算夹具）",
+      "cases": [
+        "A25"
+      ],
+      "private_path": "/private/tmp/m17-m18-targeted-t83f_5vn/usage",
+      "state": "released",
+      "resources": "零模型，独立临时DB和只读归档",
+      "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T19-20261203T070533Z-c5e497/usage",
+      "manifest_sha256": "9775d1257568577e295de9365a8d1f652360b360dda4ab5789d74bd541d25168",
+      "finalAttempt": "9/9×2，独立重放9/9×2；14真实native绑定回执、迟到/冲突/重开/派发额度候选"
+    }
+  ],
+  "formalPassed": 0,
+  "manifest": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T19-20261203T070533Z-c5e497/manifest.json",
+  "manifest_sha256": "d2d68b95f2e32fe490f326e92ed1d3019abc867183e591a9989d3d372672b300"
+}

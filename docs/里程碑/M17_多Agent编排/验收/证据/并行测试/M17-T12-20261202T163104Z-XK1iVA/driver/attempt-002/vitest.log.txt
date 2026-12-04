@@ -1,0 +1,57 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/m17-t12-r10.XK1iVA/driver/source[39m
+
+[90mstdout[2m | research/driver.probe.test.ts[2m > [22m[2mD01 same exact role restore and changed roots without role digest all choose the same existing host binding
+[22m[39m{"id":"D01","outcome":"observed-real-resume-boundary","first":{"binding":"12b0e833-f98c-4694-85d9-236761d56f03","thread":"01a2379d-0fe3-7df2-9bed-666ce02fce68","method":"thread/start"},"same":{"ok":false,"binding":"12b0e833-f98c-4694-85d9-236761d56f03","thread":"01a2379d-0fe3-7df2-9bed-666ce02fce68","method":null,"error":{"name":"Error","code":"REJECTED","message":"thread/goal/get: {\"code\":-32600,\"message\":\"thread not found: 01a2379d-0fe3-7df2-9bed-666ce02fce68\"}"}},"changed":{"ok":false,"binding":"12b0e833-f98c-4694-85d9-236761d56f03","thread":"01a2379d-0fe3-7df2-9bed-666ce02fce68","method":null,"error":{"name":"Error","code":"REJECTED","message":"thread/goal/get: {\"code\":-32600,\"message\":\"thread not found: 01a2379d-0fe3-7df2-9bed-666ce02fce68\"}"}},"generations":[1,2,3],"sameCompatibilityHash":true}
+
+[90mstdout[2m | research/driver.probe.test.ts[2m > [22m[2mD02 role binding digest in host continuation compatibility creates fresh real session; same digest and new task retain distinct identity rules
+[22m[39m{"id":"D02","outcome":"observed-role-digest-native-boundary","rows":[{"label":"scope-planning","ok":true,"binding":"bd33e0dc-fcba-419c-8379-287b87cec740","thread":"01a2379d-10fd-7d01-b88c-85d1c420e026","nativeMethod":"thread/start","hash":"f323f19607c76a41e1f8074eae7a8f7fcccb012ee19b7b16dd188f506103bc34","guardCalls":1},{"label":"restore-planning","ok":false,"binding":"bd33e0dc-fcba-419c-8379-287b87cec740","thread":"01a2379d-10fd-7d01-b88c-85d1c420e026","nativeMethod":null,"error":{"name":"Error","code":"REJECTED","message":"thread/goal/get: {\"code\":-32600,\"message\":\"thread not found: 01a2379d-10fd-7d01-b88c-85d1c420e026\"}"},"hash":"f323f19607c76a41e1f8074eae7a8f7fcccb012ee19b7b16dd188f506103bc34","guardCalls":0},{"label":"scope-worker","ok":true,"binding":"9e2863e0-130f-4eff-a3ba-b6113424f499","thread":"01a2379d-11b0-71e0-a9f4-576333d1ae0f","nativeMethod":"thread/start","hash":"385b63366699071eb4f309c6be2939a91703b0d4cd7c61843aa99dae3ab24f4c","guardCalls":1},{"label":"fresh-task-worker","ok":true,"binding":"576b1c2a-9c0c-4eea-8504-e49c236fd7c4","thread":"01a2379d-123e-7a40-a8d8-56065c30d353","nativeMethod":"thread/start","hash":"385b63366699071eb4f309c6be2939a91703b0d4cd7c61843aa99dae3ab24f4c","guardCalls":1}]}
+
+[90mstdout[2m | research/driver.probe.test.ts[2m > [22m[2mD03 nativeProjectSkillRoots exclusion guard rejects unrelated visible project skill before any thread open
+[22m[39m{"id":"D03","outcome":"rejection-before-thread","ok":false,"error":{"name":"Error","code":"REJECTED","message":"通用任务检测到原生项目 Skill 仍启用，已停止本次启动以保留原项目作用域"},"nativeOpenMethod":null,"methods":["initialize","initialized","skills/extraRoots/set","skills/list"],"catalog":[{"name":"m17-unrelated-local","path":"/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/project/.agents/skills/m17-unrelated-local/SKILL.md","scope":"repo","enabled":true,"pluginId":null},{"name":"implement","path":"/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/roles/worker/implement/SKILL.md","scope":"user","enabled":true,"pluginId":null},{"name":"m17-project-rule","path":"/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/roles/worker/m17-project-rule/SKILL.md","scope":"user","enabled":true,"pluginId":null},{"name":"create-statusline","path":"/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/exclusion-guard/codex/skills/.system/create-statusline/SKILL.md","scope":"system","enabled":true,"pluginId":null},{"name":"imagegen","path":"/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/exclusion-guard/codex/skills/.system/imagegen/SKILL.md","scope":"system","enabled":true,"pluginId":null},{"name":"openai-docs","path":"/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/exclusion-guard/codex/skills/.system/openai-docs/SKILL.md","scope":"system","enabled":true,"pluginId":null},{"name":"review-agent","path":"/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/exclusion-guard/codex/skills/.system/review-agent/SKILL.md","scope":"system","enabled":true,"pluginId":null},{"name":"skill-creator","path":"/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/exclusion-guard/codex/skills/.system/skill-creator/SKILL.md","scope":"system","enabled":true,"pluginId":null},{"name":"skill-installer","path":"/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/exclusion-guard/codex/skills/.system/skill-installer/SKILL.md","scope":"system","enabled":true,"pluginId":null}],"drain":{"identity":{"pid":14164,"startedAt":"darwin-proc-v1:1796229370:580822"},"liveGroup":null,"exit":{"code":0,"signal":null},"close":{"code":0,"signal":null},"drained":true,"stoppedGroup":{"state":"stopped","processes":[]},"unknownRejected":false,"exactStopped":"stopped"}}
+
+[90mstdout[2m | research/driver.probe.test.ts[2m > [22m[2mD04 whole-tree receipt is separate from native name/path and optional beforeThreadOpen host guard rejects a harmless changed support file
+[22m[39m{"id":"D04","outcome":"actual-native-name-path-not-whole-tree","entryHashesUnchanged":true,"changedSupportSha":"5d40b291da7cb42dae230364b3c4e2e05dbb126a509585c88b8efa0306ea0b87","originalSupportSha":"f3dd099ce99289bd213914d8ee3e2429b78309c3957ca4583f7659551b1d53c1","unguardedActualNative":true,"guardedActualNative":false,"guardCalls":1,"guardError":{"name":"Error","code":"REJECTED","message":"whole frozen Skill tree mismatch: codebase-design"},"guardMethods":["initialize","initialized","skills/extraRoots/set","skills/list"],"guardNativeId":null}
+
+ [31m❯[39m research/driver.probe.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 1169[2mms[22m[39m
+[31m   [31m×[31m D01 same exact role restore and changed roots without role digest all choose the same existing host binding[39m[32m 283[2mms[22m[39m
+[31m   [31m×[31m D02 role binding digest in host continuation compatibility creates fresh real session; same digest and new task retain distinct identity rules[39m[33m 535[2mms[22m[39m
+   [32m✓[39m D03 nativeProjectSkillRoots exclusion guard rejects unrelated visible project skill before any thread open[32m 97[2mms[22m[39m
+   [32m✓[39m D04 whole-tree receipt is separate from native name/path and optional beforeThreadOpen host guard rejects a harmless changed support file[32m 255[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m research/driver.probe.test.ts[2m > [22mD01 same exact role restore and changed roots without role digest all choose the same existing host binding
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m research/driver.probe.test.ts:[2m182:18[22m[39m
+
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m research/driver.probe.test.ts[2m > [22mD02 role binding digest in host continuation compatibility creates fresh real session; same digest and new task retain distinct identity rules
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m research/driver.probe.test.ts:[2m192:55[22m[39m
+
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 00:36:09
+[2m   Duration [22m 1.40s[2m (transform 128ms, setup 0ms, import 167ms, tests 1.17s, environment 0ms)[22m
+

@@ -1,0 +1,40 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/m17-t08-r6.aZbpoK/writer/source[39m
+
+ [32m✓[39m src/main/core/agent/switching.test.ts [2m([22m[2m24 tests[22m[2m)[22m[33m 1163[2mms[22m[39m
+ [32m✓[39m src/main/core/agent/host-business-requests.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 435[2mms[22m[39m
+ [31m❯[39m src/main/core/agent/git-workspaces.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 2224[2mms[22m[39m
+   [33m[2m✓[22m[39m A66: maps a subdirectory, keeps dirty files on the original branch, uses lowercase unique branches and never pushes [33m 472[2mms[22m[39m
+   [32m✓[39m A66: recorded worktree intent is reconciled without recreating it; exact commit recovery requires matching the expected parent[32m 193[2mms[22m[39m
+   [33m[2m✓[22m[39m A67: unrelated same-title commits fail, ancestor merge and patch-equivalent cherry-pick pass, in-progress state is resolved through Git [33m 529[2mms[22m[39m
+   [33m[2m✓[22m[39m A67: a resolved -x pick proves provenance while unfinished linked-worktree cherry-pick and marker/branch errors fail closed [33m 739[2mms[22m[39m
+   [32m✓[39m A66: dependency selection honors mapped cwd then repository root; failed install is recorded and does not hide the worktree[32m 199[2mms[22m[39m
+[31m   [31m×[31m A66: the actual installer materializes a local dependency inside the new worktree, with an isolated offline cache[39m[32m 92[2mms[22m[39m
+ [32m✓[39m src/main/core/agent/manual-terminal.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 4066[2mms[22m[39m
+     [33m[2m✓[22m[39m 代码块送入终端输入行：括号粘贴整段送入、不带回车；未开启括号粘贴时拒绝多行 [33m 4049[2mms[22m[39m
+ [32m✓[39m src/main/pty-manager.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 195[2mms[22m[39m
+ [32m✓[39m src/main/core/agent/owned-command.integration.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 651[2mms[22m[39m
+   [33m[2m✓[22m[39m host jobs prove the real group before writes and drain background/canceled descendants before returning [33m 651[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/main/core/agent/git-workspaces.test.ts[2m > [22mA66: the actual installer materializes a local dependency inside the new worktree, with an isolated offline cache
+[31m[1mAssertionError[22m: expected -1 to be +0 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 0[39m
+[31m+ -1[39m
+
+[36m [2m❯[22m src/main/core/agent/git-workspaces.test.ts:[2m77:169[22m[39m
+
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m5 passed[39m[22m[90m (6)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m55 passed[39m[22m[90m (56)[39m
+[2m   Start at [22m 23:50:38
+[2m   Duration [22m 9.69s[2m (transform 292ms, setup 0ms, import 483ms, tests 8.73s, environment 0ms)[22m
+

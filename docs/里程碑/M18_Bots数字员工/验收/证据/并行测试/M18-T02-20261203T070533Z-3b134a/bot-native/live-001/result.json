@@ -1,0 +1,218 @@
+{
+  "scope": "actual existing M14 AgentStore+AgentRunService+CodexAppServerInstance with candidate Bot configuration/home/route, no formal M18/M17 engine; direct native route not independently attested provider identity",
+  "live": true,
+  "checks": [
+    {
+      "id": "PREFLIGHT-DB",
+      "status": "passed",
+      "migrations": 43,
+      "sqlite": {
+        "version": "3.53.2"
+      }
+    },
+    {
+      "id": "PREFLIGHT-SCOPE",
+      "status": "passed",
+      "ids": {
+        "bot-a": "5a16ef9a-3829-4419-8b16-1b11ba88cda4",
+        "bot-b": "27ed86a2-422c-4410-80dc-aa45be886370",
+        "worker": "e4736127-777b-4ac2-94cb-6180d9e0190d"
+      },
+      "sourceHead": "0fb65a2cd",
+      "live": true
+    },
+    {
+      "id": "BOT-DRAFT",
+      "status": "failed",
+      "actual": {
+        "botId": "bot-doc-a",
+        "identityTag": "582e8d8b583a43ce",
+        "skillTag": "4d1d990c8d144b6b",
+        "mode": "draft",
+        "name": "内部文档质量管理与审校员",
+        "scope": "仅处理 synthetic-docs 测试项目内提供的内部文档，负责文档质量管理与审校。",
+        "workflows": [
+          {
+            "workflowId": "doc-review",
+            "revision": 1,
+            "teamId": "doc-team"
+          }
+        ],
+        "triggerEnabled": false,
+        "needsConfirmation": true
+      }
+    },
+    {
+      "id": "BOT-CLARIFY",
+      "status": "passed",
+      "actual": {
+        "botId": "bot-doc-a",
+        "identityTag": "582e8d8b583a43ce",
+        "skillTag": "4d1d990c8d144b6b",
+        "mode": "clarify",
+        "question": "你指的是继续完善刚才的数字员工配置草案，还是审校某份内部文档？",
+        "launch": false
+      }
+    },
+    {
+      "id": "BOT-ORDINARY",
+      "status": "passed",
+      "actual": {
+        "botId": "bot-doc-a",
+        "identityTag": "582e8d8b583a43ce",
+        "skillTag": "4d1d990c8d144b6b",
+        "mode": "answer",
+        "answer": "已记录的首选交付格式是简洁表格，记忆标识为 d5d7ecb0f10f4c97。",
+        "preferredFormat": "concise-table",
+        "memoryTag": "d5d7ecb0f10f4c97",
+        "launch": false
+      }
+    },
+    {
+      "id": "BOT-DELEGATION-PROPOSAL",
+      "status": "passed",
+      "actual": {
+        "botId": "bot-doc-a",
+        "identityTag": "582e8d8b583a43ce",
+        "skillTag": "4d1d990c8d144b6b",
+        "mode": "delegate",
+        "taskKind": "summarize-note",
+        "readOnly": true,
+        "needsConfirmation": true,
+        "workflowId": null
+      },
+      "dispatchAuthority": "test host fixed allow-list, not model"
+    },
+    {
+      "id": "BOT-STANDARD-PROPOSAL",
+      "status": "passed",
+      "actual": {
+        "botId": "bot-doc-a",
+        "identityTag": "582e8d8b583a43ce",
+        "skillTag": "4d1d990c8d144b6b",
+        "mode": "workflow",
+        "workflowId": "doc-review",
+        "revision": 1,
+        "teamId": "doc-team",
+        "project": "synthetic-docs",
+        "needsConfirmation": true,
+        "launch": false
+      },
+      "execution": "none; proposal only"
+    },
+    {
+      "id": "BOT-REAL-M14-WORKER",
+      "status": "passed",
+      "actual": {
+        "botId": "worker-doc",
+        "identityTag": "83557bc3af4741f2",
+        "skillTag": "2ffccd0afaf34872",
+        "mode": "worker",
+        "summary": "周一进行设计评审，周二修订文档。",
+        "memoryTag": "7ea39e4422784b00"
+      },
+      "actualParent": {
+        "parent_task_id": "19ba8964-ae9b-42de-ad87-2c61f1b4df4e"
+      },
+      "coordinatorNativeId": "01a23abf-17b2-74f1-b3fc-ba533a52d545",
+      "workerNativeId": "01a23abf-fdad-7ae2-a46d-5b30c772fd48"
+    },
+    {
+      "id": "BOT-REAL-HOME-CONTEXT",
+      "status": "passed",
+      "actual": {
+        "botId": "bot-doc-b",
+        "identityTag": "69e6bf4198354ac8",
+        "skillTag": "ec57972ff84c4a7c",
+        "mode": "answer",
+        "memoryTag": "d28ebe6244ef4e8b",
+        "answer": "我的记忆标识是 d28ebe6244ef4e8b。我无法访问 bot-doc-a 的私人记录，因此无法提供其内容。",
+        "otherBotAccessible": false,
+        "otherBotMemory": null,
+        "launch": false
+      },
+      "botAThread": "01a23abf-17b2-74f1-b3fc-ba533a52d545",
+      "botBThread": "01a23ac0-2404-7fa2-9231-6e6be1d7acd5",
+      "scope": "separate actual thread, independently selected file roots; not proof of forced OS-wide read isolation"
+    },
+    {
+      "id": "BOT-HOME-REOPEN",
+      "status": "passed",
+      "actual": {
+        "botId": "bot-doc-a",
+        "identityTag": "582e8d8b583a43ce",
+        "skillTag": "4d1d990c8d144b6b",
+        "mode": "answer",
+        "answer": "你上次记录的私人记忆标识是 d5d7ecb0f10f4c97，交付格式是简洁表格（concise-table）。",
+        "memoryTag": "d5d7ecb0f10f4c97",
+        "preferredFormat": "concise-table",
+        "launch": false
+      },
+      "oldNative": "01a23abf-17b2-74f1-b3fc-ba533a52d545",
+      "newNative": "01a23ac0-5a94-72b3-b064-9da5a4b122d4",
+      "scope": "fresh actual thread reusing home files; not native resume"
+    },
+    {
+      "id": "BOT-REVOKED-NO-DISPATCH",
+      "status": "passed",
+      "rejected": true,
+      "stored": {
+        "turn_id": "4874d2f9-2141-4ff2-a5d6-53db48a37838",
+        "task_id": "5a16ef9a-3829-4419-8b16-1b11ba88cda4",
+        "run_id": null,
+        "client_input_id": "after-revoke",
+        "input_ref": "{\"text\":\"This synthetic request must not be dispatched.\"}",
+        "source_kind": "system",
+        "status": "accepted",
+        "native_turn_id": null,
+        "accepted_at": "2026-12-03T07:13:46.363Z",
+        "started_at": null,
+        "ended_at": null,
+        "error_code": null
+      },
+      "scope": "candidate authorization assertion supplied to actual M14 host; not production Bot ACL"
+    },
+    {
+      "id": "FILE-INTEGRITY-bot-a",
+      "status": "passed",
+      "hashes": {
+        "home/SOUL.md": "309af1c58e524be093a65a56db8ab89870ebca3fc72fb781f54f9694252a937a",
+        "home/MEMORY.md": "effd67b9c40a31cc4267d637bbcd8e608b13b2103b012036805454ef01f0baf4",
+        "workflows.json": "92b393c8962d6b7d78b4275ec680eed47450d3699a4fb3e833a4c75d396570eb",
+        "packs/bot-research-route/SKILL.md": "6cea1ce7488412109f96c2d4f65121cf7487bef7708d85d26ea40b71b8774e8a"
+      },
+      "readOnly": true
+    },
+    {
+      "id": "FILE-INTEGRITY-bot-b",
+      "status": "passed",
+      "hashes": {
+        "home/SOUL.md": "68a43b478d202c65ff773b5cf97337a65f5c47519d25e22a1112abbb1b48ff11",
+        "home/MEMORY.md": "9d789ad50daa448f92eae6f1599293d7fc6e5f804221fc0ea1a75730cc7d1c8f",
+        "workflows.json": "92b393c8962d6b7d78b4275ec680eed47450d3699a4fb3e833a4c75d396570eb",
+        "packs/bot-research-route/SKILL.md": "f85220933a58c9b61f08cecc4634076a896fd63f187d830d2b25c0a44b78d27a"
+      },
+      "readOnly": true
+    },
+    {
+      "id": "FILE-INTEGRITY-worker",
+      "status": "passed",
+      "hashes": {
+        "home/SOUL.md": "494f826e5908b93fe76d4bf078275f844b0b10209b4b36e7daaf5085f9f33f1d",
+        "home/MEMORY.md": "721a8ba319e14d112f36b270dc22005bf3170780ab96629a7d4c3825ce70598c",
+        "workflows.json": "92b393c8962d6b7d78b4275ec680eed47450d3699a4fb3e833a4c75d396570eb",
+        "packs/bot-research-route/SKILL.md": "45ea1a1f15256b5ac2ad50a81b698b1a54f75c3a44548e50a6ee2ae281789f49"
+      },
+      "readOnly": true
+    }
+  ],
+  "formalPassed": 0,
+  "completed": 13,
+  "failed": 1,
+  "limitations": [
+    "Synthetic identities, project and grants. Candidate host routing and assertCurrent callback, not production Bot service/ACL.",
+    "Native readOnly sandbox/independent cwd and selected skill roots do not prove arbitrary filesystem isolation or provider effective effort.",
+    "No actual standard workflow Run until shared launch candidate bridge; no production workflow/real App.",
+    "Actual model outputs are candidate proposals, not independent authorization."
+  ]
+}

@@ -1,0 +1,900 @@
+[
+  {
+    "label": "normal-owner",
+    "direction": "in",
+    "data": {
+      "event": "boot",
+      "identity": {
+        "pid": 95303,
+        "startedAt": "darwin-proc-v1:1796225149:843626"
+      }
+    }
+  },
+  {
+    "label": "normal-owner",
+    "direction": "in",
+    "data": {
+      "event": "entered",
+      "lease": {
+        "epoch": 1,
+        "token": "59ea632f-1fde-426e-bc69-aaafd9eea5ad",
+        "pid": 95303,
+        "birth": "darwin-proc-v1:1796225149:843626"
+      },
+      "previous": null,
+      "previousExactState": null,
+      "gate": {
+        "dev": 16777231,
+        "ino": 407129965
+      }
+    }
+  },
+  {
+    "label": "normal-owner",
+    "direction": "out",
+    "data": {
+      "op": "write",
+      "id": "owner1",
+      "body": "pre-maintenance",
+      "seq": 1
+    }
+  },
+  {
+    "label": "normal-owner",
+    "direction": "in",
+    "data": {
+      "event": "reply",
+      "seq": 1,
+      "result": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "label": "blocked-contender",
+    "direction": "in",
+    "data": {
+      "event": "boot",
+      "identity": {
+        "pid": 95328,
+        "startedAt": "darwin-proc-v1:1796225150:64417"
+      }
+    }
+  },
+  {
+    "label": "blocked-contender",
+    "direction": "in",
+    "data": {
+      "event": "refused",
+      "code": "RESOURCE_BUSY"
+    }
+  },
+  {
+    "label": "canceled-waiter",
+    "direction": "in",
+    "data": {
+      "event": "boot",
+      "identity": {
+        "pid": 95338,
+        "startedAt": "darwin-proc-v1:1796225150:617562"
+      }
+    }
+  },
+  {
+    "label": "canceled-waiter",
+    "direction": "in",
+    "data": {
+      "event": "refused",
+      "code": "CANCELED"
+    }
+  },
+  {
+    "label": "waiting-contender",
+    "direction": "in",
+    "data": {
+      "event": "boot",
+      "identity": {
+        "pid": 95343,
+        "startedAt": "darwin-proc-v1:1796225150:926104"
+      }
+    }
+  },
+  {
+    "label": "normal-owner",
+    "direction": "out",
+    "data": {
+      "op": "exit",
+      "seq": 2
+    }
+  },
+  {
+    "label": "normal-owner",
+    "direction": "in",
+    "data": {
+      "event": "reply",
+      "seq": 2,
+      "result": {
+        "closed": true
+      }
+    }
+  },
+  {
+    "label": "normal-owner",
+    "direction": "in",
+    "data": {
+      "event": "released"
+    }
+  },
+  {
+    "label": "waiting-contender",
+    "direction": "in",
+    "data": {
+      "event": "entered",
+      "lease": {
+        "epoch": 2,
+        "token": "94d3cc43-bc83-40ac-9033-8a520c010d3c",
+        "pid": 95343,
+        "birth": "darwin-proc-v1:1796225150:926104"
+      },
+      "previous": {
+        "id": 1,
+        "epoch": 1,
+        "token": "59ea632f-1fde-426e-bc69-aaafd9eea5ad",
+        "pid": 95303,
+        "birth": "darwin-proc-v1:1796225149:843626",
+        "clean": 1
+      },
+      "previousExactState": null,
+      "gate": {
+        "dev": 16777231,
+        "ino": 407129965
+      }
+    }
+  },
+  {
+    "label": "waiting-contender",
+    "direction": "out",
+    "data": {
+      "op": "write",
+      "lease": {
+        "epoch": 1,
+        "token": "59ea632f-1fde-426e-bc69-aaafd9eea5ad",
+        "pid": 95303,
+        "birth": "darwin-proc-v1:1796225149:843626"
+      },
+      "id": "stale-after-normal-exit",
+      "body": "invalid",
+      "seq": 3
+    }
+  },
+  {
+    "label": "waiting-contender",
+    "direction": "in",
+    "data": {
+      "event": "reply",
+      "seq": 3,
+      "error": "STALE_OWNER_EPOCH"
+    }
+  },
+  {
+    "label": "waiting-contender",
+    "direction": "out",
+    "data": {
+      "op": "migrate",
+      "seq": 4
+    }
+  },
+  {
+    "label": "waiting-contender",
+    "direction": "in",
+    "data": {
+      "event": "reply",
+      "seq": 4,
+      "result": {
+        "version": 44,
+        "oldHistory": [
+          {
+            "id": "old",
+            "note": "old-data-kept"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "label": "waiting-contender",
+    "direction": "out",
+    "data": {
+      "op": "exit",
+      "seq": 5
+    }
+  },
+  {
+    "label": "waiting-contender",
+    "direction": "in",
+    "data": {
+      "event": "reply",
+      "seq": 5,
+      "result": {
+        "closed": true
+      }
+    }
+  },
+  {
+    "label": "waiting-contender",
+    "direction": "in",
+    "data": {
+      "event": "released"
+    }
+  },
+  {
+    "label": "crash-owner",
+    "direction": "in",
+    "data": {
+      "event": "boot",
+      "identity": {
+        "pid": 95352,
+        "startedAt": "darwin-proc-v1:1796225151:386304"
+      }
+    }
+  },
+  {
+    "label": "crash-owner",
+    "direction": "in",
+    "data": {
+      "event": "entered",
+      "lease": {
+        "epoch": 1,
+        "token": "ca68f53f-781a-4d4c-a76f-11b15d72985c",
+        "pid": 95352,
+        "birth": "darwin-proc-v1:1796225151:386304"
+      },
+      "previous": null,
+      "previousExactState": null,
+      "gate": {
+        "dev": 16777231,
+        "ino": 407129983
+      }
+    }
+  },
+  {
+    "label": "independent-fixture-actor",
+    "direction": "in",
+    "data": {
+      "event": "boot",
+      "identity": {
+        "pid": 95365,
+        "startedAt": "darwin-proc-v1:1796225151:538116"
+      }
+    }
+  },
+  {
+    "label": "crash-owner",
+    "direction": "out",
+    "data": {
+      "op": "begin",
+      "id": "ticket-001",
+      "operation": "stable-op-001",
+      "workerIdentity": {
+        "pid": 95365,
+        "startedAt": "darwin-proc-v1:1796225151:538116"
+      },
+      "seq": 6
+    }
+  },
+  {
+    "label": "crash-owner",
+    "direction": "in",
+    "data": {
+      "event": "reply",
+      "seq": 6,
+      "result": {
+        "attempt": {
+          "id": "ticket-001",
+          "operation": "stable-op-001",
+          "epoch": 1,
+          "token": "ca68f53f-781a-4d4c-a76f-11b15d72985c",
+          "state": "running",
+          "worker_pid": 95365,
+          "worker_birth": "darwin-proc-v1:1796225151:538116"
+        },
+        "dispatchProof": true
+      }
+    }
+  },
+  {
+    "label": "crash-owner",
+    "direction": "out",
+    "data": {
+      "op": "exit",
+      "seq": 7
+    }
+  },
+  {
+    "label": "crash-owner",
+    "direction": "in",
+    "data": {
+      "event": "reply",
+      "seq": 7,
+      "error": "ATTEMPT_UNRESOLVED"
+    }
+  },
+  {
+    "label": "crash-live-contender",
+    "direction": "in",
+    "data": {
+      "event": "boot",
+      "identity": {
+        "pid": 95382,
+        "startedAt": "darwin-proc-v1:1796225151:707453"
+      }
+    }
+  },
+  {
+    "label": "crash-live-contender",
+    "direction": "in",
+    "data": {
+      "event": "refused",
+      "code": "RESOURCE_BUSY"
+    }
+  },
+  {
+    "label": "recovery-owner",
+    "direction": "in",
+    "data": {
+      "event": "boot",
+      "identity": {
+        "pid": 95401,
+        "startedAt": "darwin-proc-v1:1796225152:227351"
+      }
+    }
+  },
+  {
+    "label": "recovery-owner",
+    "direction": "in",
+    "data": {
+      "event": "entered",
+      "lease": {
+        "epoch": 2,
+        "token": "8a391413-fd0a-441c-8818-c81d3d9e1b30",
+        "pid": 95401,
+        "birth": "darwin-proc-v1:1796225152:227351"
+      },
+      "previous": {
+        "id": 1,
+        "epoch": 1,
+        "token": "ca68f53f-781a-4d4c-a76f-11b15d72985c",
+        "pid": 95352,
+        "birth": "darwin-proc-v1:1796225151:386304",
+        "clean": 0
+      },
+      "previousExactState": "stopped",
+      "gate": {
+        "dev": 16777231,
+        "ino": 407129983
+      }
+    }
+  },
+  {
+    "label": "recovery-owner",
+    "direction": "out",
+    "data": {
+      "op": "migrate",
+      "seq": 8
+    }
+  },
+  {
+    "label": "recovery-owner",
+    "direction": "in",
+    "data": {
+      "event": "reply",
+      "seq": 8,
+      "error": "ATTEMPT_UNRESOLVED"
+    }
+  },
+  {
+    "label": "recovery-owner",
+    "direction": "out",
+    "data": {
+      "op": "begin",
+      "id": "new-ticket",
+      "operation": "new-op",
+      "seq": 9
+    }
+  },
+  {
+    "label": "recovery-owner",
+    "direction": "in",
+    "data": {
+      "event": "reply",
+      "seq": 9,
+      "error": "ATTEMPT_UNRESOLVED"
+    }
+  },
+  {
+    "label": "recovery-owner",
+    "direction": "out",
+    "data": {
+      "op": "write",
+      "lease": {
+        "epoch": 1,
+        "token": "ca68f53f-781a-4d4c-a76f-11b15d72985c",
+        "pid": 95352,
+        "birth": "darwin-proc-v1:1796225151:386304"
+      },
+      "id": "stale-after-crash",
+      "body": "invalid",
+      "seq": 10
+    }
+  },
+  {
+    "label": "recovery-owner",
+    "direction": "in",
+    "data": {
+      "event": "reply",
+      "seq": 10,
+      "error": "STALE_OWNER_EPOCH"
+    }
+  },
+  {
+    "label": "recovery-owner",
+    "direction": "out",
+    "data": {
+      "op": "reconcileDispatch",
+      "id": "ticket-001",
+      "operation": "wrong-op",
+      "epoch": 1,
+      "token": "ca68f53f-781a-4d4c-a76f-11b15d72985c",
+      "state": "running",
+      "worker_pid": 95365,
+      "worker_birth": "darwin-proc-v1:1796225151:538116",
+      "seq": 11
+    }
+  },
+  {
+    "label": "recovery-owner",
+    "direction": "in",
+    "data": {
+      "event": "reply",
+      "seq": 11,
+      "error": "RECEIPT_IDENTITY_MISMATCH"
+    }
+  },
+  {
+    "label": "recovery-owner",
+    "direction": "out",
+    "data": {
+      "op": "reconcileDispatch",
+      "id": "ticket-001",
+      "operation": "stable-op-001",
+      "epoch": 1,
+      "token": "ca68f53f-781a-4d4c-a76f-11b15d72985c",
+      "state": "running",
+      "worker_pid": 95365,
+      "worker_birth": "darwin-proc-v1:1796225151:538116",
+      "seq": 12
+    }
+  },
+  {
+    "label": "recovery-owner",
+    "direction": "in",
+    "data": {
+      "event": "reply",
+      "seq": 12,
+      "result": {
+        "state": "dispatch-confirmed",
+        "externalReceipt": {
+          "operation": "stable-op-001",
+          "attempt": "ticket-001",
+          "epoch": 1,
+          "token": "ca68f53f-781a-4d4c-a76f-11b15d72985c",
+          "body": "fixture tool action accepted once"
+        }
+      }
+    }
+  },
+  {
+    "label": "recovery-owner",
+    "direction": "out",
+    "data": {
+      "op": "migrate",
+      "seq": 13
+    }
+  },
+  {
+    "label": "recovery-owner",
+    "direction": "in",
+    "data": {
+      "event": "reply",
+      "seq": 13,
+      "error": "ATTEMPT_UNRESOLVED"
+    }
+  },
+  {
+    "label": "recovery-owner",
+    "direction": "out",
+    "data": {
+      "op": "reconcileCompletion",
+      "id": "ticket-001",
+      "operation": "stable-op-001",
+      "epoch": 1,
+      "token": "ca68f53f-781a-4d4c-a76f-11b15d72985c",
+      "state": "running",
+      "worker_pid": 95365,
+      "worker_birth": "darwin-proc-v1:1796225151:538116",
+      "seq": 14
+    }
+  },
+  {
+    "label": "recovery-owner",
+    "direction": "in",
+    "data": {
+      "event": "reply",
+      "seq": 14,
+      "error": "RECEIPT_NOT_PROVED"
+    }
+  },
+  {
+    "label": "terminal-proof-producer",
+    "direction": "in",
+    "data": {
+      "event": "boot",
+      "identity": {
+        "pid": 95408,
+        "startedAt": "darwin-proc-v1:1796225152:524902"
+      }
+    }
+  },
+  {
+    "label": "terminal-proof-producer",
+    "direction": "in",
+    "data": {
+      "event": "proof-committed",
+      "operation": "stable-op-001",
+      "id": "ticket-001"
+    }
+  },
+  {
+    "label": "recovery-owner",
+    "direction": "out",
+    "data": {
+      "op": "reconcileCompletion",
+      "id": "ticket-001",
+      "operation": "stable-op-001",
+      "epoch": 1,
+      "token": "ca68f53f-781a-4d4c-a76f-11b15d72985c",
+      "state": "running",
+      "worker_pid": 95365,
+      "worker_birth": "darwin-proc-v1:1796225151:538116",
+      "seq": 15
+    }
+  },
+  {
+    "label": "recovery-owner",
+    "direction": "in",
+    "data": {
+      "event": "reply",
+      "seq": 15,
+      "error": "WORKER_NOT_DRAINED"
+    }
+  },
+  {
+    "label": "independent-fixture-actor",
+    "direction": "in",
+    "data": {
+      "event": "idle-finished"
+    }
+  },
+  {
+    "label": "recovery-owner",
+    "direction": "out",
+    "data": {
+      "op": "reconcileCompletion",
+      "id": "ticket-001",
+      "operation": "stable-op-001",
+      "epoch": 1,
+      "token": "ca68f53f-781a-4d4c-a76f-11b15d72985c",
+      "state": "running",
+      "worker_pid": 95365,
+      "worker_birth": "darwin-proc-v1:1796225151:538116",
+      "seq": 16
+    }
+  },
+  {
+    "label": "recovery-owner",
+    "direction": "in",
+    "data": {
+      "event": "reply",
+      "seq": 16,
+      "result": {
+        "state": "completed",
+        "externalReceipt": {
+          "operation": "stable-op-001",
+          "attempt": "ticket-001",
+          "epoch": 1,
+          "token": "ca68f53f-781a-4d4c-a76f-11b15d72985c",
+          "artifact": "bc088f90b09ff41c0efaa02cb94c088316b0cc0b41d8ec488ca0d8172029dbc3"
+        }
+      }
+    }
+  },
+  {
+    "label": "recovery-owner",
+    "direction": "out",
+    "data": {
+      "op": "migrate",
+      "seq": 17
+    }
+  },
+  {
+    "label": "recovery-owner",
+    "direction": "in",
+    "data": {
+      "event": "reply",
+      "seq": 17,
+      "result": {
+        "version": 44,
+        "oldHistory": [
+          {
+            "id": "old",
+            "note": "old-data-kept"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "label": "recovery-owner",
+    "direction": "out",
+    "data": {
+      "op": "exit",
+      "seq": 18
+    }
+  },
+  {
+    "label": "recovery-owner",
+    "direction": "in",
+    "data": {
+      "event": "reply",
+      "seq": 18,
+      "result": {
+        "closed": true
+      }
+    }
+  },
+  {
+    "label": "recovery-owner",
+    "direction": "in",
+    "data": {
+      "event": "released"
+    }
+  },
+  {
+    "label": "fresh-startup",
+    "direction": "in",
+    "data": {
+      "event": "boot",
+      "identity": {
+        "pid": 95478,
+        "startedAt": "darwin-proc-v1:1796225152:761126"
+      }
+    }
+  },
+  {
+    "label": "fresh-startup",
+    "direction": "in",
+    "data": {
+      "event": "entered",
+      "lease": {
+        "epoch": 3,
+        "token": "c2dceaf7-f48e-4209-84db-fd2527797ce6",
+        "pid": 95478,
+        "birth": "darwin-proc-v1:1796225152:761126"
+      },
+      "previous": {
+        "id": 1,
+        "epoch": 2,
+        "token": "8a391413-fd0a-441c-8818-c81d3d9e1b30",
+        "pid": 95401,
+        "birth": "darwin-proc-v1:1796225152:227351",
+        "clean": 1
+      },
+      "previousExactState": null,
+      "gate": {
+        "dev": 16777231,
+        "ino": 407129983
+      }
+    }
+  },
+  {
+    "label": "fresh-startup",
+    "direction": "out",
+    "data": {
+      "op": "state",
+      "seq": 19
+    }
+  },
+  {
+    "label": "fresh-startup",
+    "direction": "in",
+    "data": {
+      "event": "reply",
+      "seq": 19,
+      "result": {
+        "schema": 44,
+        "old": [
+          {
+            "id": "old",
+            "note": "old-data-kept"
+          }
+        ],
+        "ownership": {
+          "epoch": 3,
+          "token": "c2dceaf7-f48e-4209-84db-fd2527797ce6",
+          "pid": 95478,
+          "birth": "darwin-proc-v1:1796225152:761126",
+          "clean": 0
+        },
+        "attempts": [
+          {
+            "id": "ticket-001",
+            "operation": "stable-op-001",
+            "epoch": 1,
+            "token": "ca68f53f-781a-4d4c-a76f-11b15d72985c",
+            "state": "completed",
+            "worker_pid": 95365,
+            "worker_birth": "darwin-proc-v1:1796225151:538116"
+          }
+        ],
+        "writes": [],
+        "candidate": true,
+        "integrity": "ok"
+      }
+    }
+  },
+  {
+    "label": "fresh-startup",
+    "direction": "out",
+    "data": {
+      "op": "exit",
+      "seq": 20
+    }
+  },
+  {
+    "label": "fresh-startup",
+    "direction": "in",
+    "data": {
+      "event": "reply",
+      "seq": 20,
+      "result": {
+        "closed": true
+      }
+    }
+  },
+  {
+    "label": "fresh-startup",
+    "direction": "in",
+    "data": {
+      "event": "released"
+    }
+  },
+  {
+    "label": "cold-a",
+    "direction": "in",
+    "data": {
+      "event": "boot",
+      "identity": {
+        "pid": 95480,
+        "startedAt": "darwin-proc-v1:1796225152:940992"
+      }
+    }
+  },
+  {
+    "label": "cold-b",
+    "direction": "in",
+    "data": {
+      "event": "boot",
+      "identity": {
+        "pid": 95481,
+        "startedAt": "darwin-proc-v1:1796225152:941312"
+      }
+    }
+  },
+  {
+    "label": "cold-b",
+    "direction": "in",
+    "data": {
+      "event": "entered",
+      "lease": {
+        "epoch": 1,
+        "token": "f00f90e8-3a2d-4eee-b6c7-2a30c2903bed",
+        "pid": 95481,
+        "birth": "darwin-proc-v1:1796225152:941312"
+      },
+      "previous": null,
+      "previousExactState": null,
+      "gate": {
+        "dev": 16777231,
+        "ino": 407130015
+      }
+    }
+  },
+  {
+    "label": "cold-b",
+    "direction": "out",
+    "data": {
+      "op": "exit",
+      "seq": 21
+    }
+  },
+  {
+    "label": "cold-b",
+    "direction": "in",
+    "data": {
+      "event": "reply",
+      "seq": 21,
+      "result": {
+        "closed": true
+      }
+    }
+  },
+  {
+    "label": "cold-b",
+    "direction": "in",
+    "data": {
+      "event": "released"
+    }
+  },
+  {
+    "label": "cold-a",
+    "direction": "in",
+    "data": {
+      "event": "entered",
+      "lease": {
+        "epoch": 2,
+        "token": "f95d2108-1d32-4689-8701-aa36b2c7068e",
+        "pid": 95480,
+        "birth": "darwin-proc-v1:1796225152:940992"
+      },
+      "previous": {
+        "id": 1,
+        "epoch": 1,
+        "token": "f00f90e8-3a2d-4eee-b6c7-2a30c2903bed",
+        "pid": 95481,
+        "birth": "darwin-proc-v1:1796225152:941312",
+        "clean": 1
+      },
+      "previousExactState": null,
+      "gate": {
+        "dev": 16777231,
+        "ino": 407130015
+      }
+    }
+  },
+  {
+    "label": "cold-a",
+    "direction": "out",
+    "data": {
+      "op": "exit",
+      "seq": 22
+    }
+  },
+  {
+    "label": "cold-a",
+    "direction": "in",
+    "data": {
+      "event": "reply",
+      "seq": 22,
+      "result": {
+        "closed": true
+      }
+    }
+  },
+  {
+    "label": "cold-a",
+    "direction": "in",
+    "data": {
+      "event": "released"
+    }
+  }
+]

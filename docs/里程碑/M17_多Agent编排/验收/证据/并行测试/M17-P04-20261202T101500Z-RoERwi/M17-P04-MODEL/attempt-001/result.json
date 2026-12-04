@@ -1,0 +1,180 @@
+{
+  "schema": "m17-p04-model-validation-v1",
+  "scope": "M17 P0.4 合成领域模型，原型层",
+  "root": "/private/tmp/m17-p04.RoERwi/model",
+  "executedAtUtc": "2026-12-02T10:15:00Z–2026-12-02T10:17:05Z",
+  "environment": {
+    "os": "Darwin",
+    "osRelease": "25.6.0",
+    "arch": "arm64",
+    "node": "v22.23.1"
+  },
+  "frozenShaManifest": [
+    "850d6178ee0a4476376c8f8eba9931328d308b893f8fe9b57a737f9a381ce96b  src/m17-config.mjs",
+    "152e5efdbb1ea86b1a1e3c44d0d90d95454514c25d4c624a1d087dca1f025a3a  src/m17-fixtures.mjs",
+    "f729d44c3e9de20dfc9320938aba91431b0afb59ea990623e8cc0731cc672b31  src/m17-model.mjs",
+    "796a1fc36e9b6897a9c4a2ac96cb12fcd104cfac7bf17af6c781820ae0562d32  tests/m17-config.test.mjs",
+    "1efeace6ec1e10bc581d1e8eefc2b305010701dbfa9054985f8084850e88fea5  tests/m17-model.test.mjs"
+  ],
+  "shaVerifiedBeforeAndAfter": true,
+  "actualCommands": [
+    {
+      "cmd": "shasum -a 256 -c SHA256.txt; node -v; uname -sm; time node --test tests/*.mjs",
+      "exitCode": 0,
+      "durationMs": 112.196,
+      "wallSeconds": 0.139,
+      "result": "通过 17/17"
+    },
+    {
+      "cmd": "{ date -u +\"%FT%TZ\"; node --test additional.test.mjs; } 2>&1 | tee additional.log",
+      "pipelineExitCode": 0,
+      "durationMs": 63.277792,
+      "result": "Node TAP 实际 3 通过/3 失败；tee 管道退出码不能替代测试失败。"
+    }
+  ],
+  "baseline": {
+    "passed": 17,
+    "failed": 0,
+    "cases": [
+      {
+        "mapped": "R03/R12",
+        "criterion": "官方定义仅引用角色，启动冻结技能三层与实际资源",
+        "status": "passed"
+      },
+      {
+        "mapped": "R03/A03/A17",
+        "criterion": "多候选、唯一默认、一成员多角色；显式节点>本次角色>默认",
+        "status": "passed"
+      },
+      {
+        "mapped": "R07/A17",
+        "criterion": "严格跨模型不得启动降级；独立会话定义允许同模型",
+        "status": "passed"
+      },
+      {
+        "mapped": "R07/A17",
+        "criterion": "即使允许同模型会话，要求不同成员的评审槽位也不得同成员",
+        "status": "passed"
+      },
+      {
+        "mapped": "R06/R12/A03",
+        "criterion": "严格只读或缺 Skill 阻塞；提示只读不宣称强只读",
+        "status": "passed"
+      },
+      {
+        "mapped": "R02/A02",
+        "criterion": "明确起止、循环/悬空拒绝、删除不隐式根",
+        "status": "passed"
+      },
+      {
+        "mapped": "R03/R17/A03/A17",
+        "criterion": "自定义团队/角色/模板和不可变运行配置",
+        "status": "passed"
+      },
+      {
+        "mapped": "R18/A19",
+        "criterion": "清单二次预检成员、完整性、依赖、限额、显式 Ticket 绑定",
+        "status": "passed"
+      },
+      {
+        "mapped": "R05/A05",
+        "criterion": "定义与配置冻结，仅明确就绪节点运行",
+        "status": "passed"
+      },
+      {
+        "mapped": "R18/A19",
+        "criterion": "清单未确认不展开；重复或过期确认幂等拒绝",
+        "status": "passed"
+      },
+      {
+        "mapped": "R18/R19/A19/A20",
+        "criterion": "单/多 Ticket 同一模型；集成等全部必要结果",
+        "status": "passed"
+      },
+      {
+        "mapped": "R05/R06/A05",
+        "criterion": "运行中的共享资源串行和 Worker 容量",
+        "status": "passed"
+      },
+      {
+        "mapped": "R07/R08/A06/A07/A21",
+        "criterion": "宿主关卡认当前证据且不能由 Worker 回执直接通过",
+        "status": "passed"
+      },
+      {
+        "mapped": "R08/R19/A06/A20/A21",
+        "criterion": "局部返工使依赖 Ticket、集成与证据过期，保留未受影响成果",
+        "status": "passed"
+      },
+      {
+        "mapped": "R08/R09/A07",
+        "criterion": "同输入临时失败有界重试；业务失败与未知不自动重试",
+        "status": "passed"
+      },
+      {
+        "mapped": "R18/R19/A20",
+        "criterion": "上游规格变化使已冻结计划失效并重新确认",
+        "status": "passed"
+      },
+      {
+        "mapped": "R05/R09/A05",
+        "criterion": "暂停停止新派发，备注不改计划，合成停止收尾",
+        "status": "passed"
+      }
+    ]
+  },
+  "supplementary": {
+    "passed": 3,
+    "failed": 3,
+    "driver": "additional.test.mjs",
+    "log": "additional.log",
+    "cases": [
+      {
+        "id": "SUP01",
+        "mapped": "R05/R09/R19/A05/A20",
+        "criterion": "未知共享串行写尝试在核实原收据前不得释放冲突资源",
+        "status": "failed",
+        "actual": "A unknown 后 B 实际 running，预期 queued",
+        "source": "m17-model.mjs activeWorkers/canStart/recordOutcome"
+      },
+      {
+        "id": "SUP02",
+        "mapped": "R05/R09/A05",
+        "criterion": "满额时未知尝试占用配额至原收据核实",
+        "status": "failed",
+        "actual": "maxWorkers=1，A unknown 后 B 实际 running，预期 queued",
+        "source": "m17-model.mjs activeWorkers/canStart/recordOutcome"
+      },
+      {
+        "id": "SUP03",
+        "mapped": "R08/R09/A07/A21",
+        "criterion": "同节点的新尝试已 running 时拒绝旧尝试回执",
+        "status": "passed"
+      },
+      {
+        "id": "SUP04",
+        "mapped": "R03/R18/A03/A19",
+        "criterion": "清单调整后过期确认及失效显式成员都不得展开",
+        "status": "passed"
+      },
+      {
+        "id": "SUP05",
+        "mapped": "R03/A03/A17",
+        "criterion": "角色默认已移除但该角色所需所有节点均显式选择有效候选时，应按优先级满足解析",
+        "status": "failed",
+        "actual": "build 明确选择 member-developer-glm 已正确解析；仍出现未绑定角色：研发工程师",
+        "note": "现 resolveConfig 注释亦说可由显式节点选择满足无效默认；若需求另定必须每角色持有默认，则需要澄清此判据。",
+        "source": "m17-config.mjs resolveConfig"
+      },
+      {
+        "id": "SUP06",
+        "mapped": "R07/R08/A06/A17",
+        "criterion": "不同声明模型但相同评审 Session 的凭据不通过宿主检查",
+        "status": "passed"
+      }
+    ]
+  },
+  "remaining": "仅静态合成模型；不计正式用例整条通过。E01/E05 资源、身份、Skill 隔离及真实 API/IPC/恢复、实际 Git 集成尚未执行；未验证 UI 或真实执行器。",
+  "failureBoundary": "SUP01/SUP02 为同一根因两条复核失败，SUP05 为另一项待协调者确认的独立优先级问题；未修改任何冻结源码或项目代码。",
+  "cleanup": "cleanup.json"
+}

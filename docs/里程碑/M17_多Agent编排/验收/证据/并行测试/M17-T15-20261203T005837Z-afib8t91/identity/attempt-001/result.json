@@ -1,0 +1,96 @@
+{
+  "scope": "R12 current authorized configured identities only, official metadata + actual per-call response; no self-report or physical attestation inferred",
+  "probeRetries": 0,
+  "redirectsFollowed": 0,
+  "calls": [
+    {
+      "route": "rjmodel",
+      "label": "catalogue",
+      "method": "GET",
+      "origin": "https://rjmodel.rjupc.com",
+      "path": "/v1/models",
+      "modelRequested": null,
+      "requestBodySHA256": null,
+      "credentialEnvNameOnly": "RJMODEL_API_KEY",
+      "credentialPresent": true,
+      "proxyUsed": false,
+      "redirectFollowing": false,
+      "issuedAtUTC": "2026-12-03T01:01:31.691205+00:00",
+      "state": "transport-blocked-before-request",
+      "credentialValuePersisted": false,
+      "errorType": "SSLCertVerificationError",
+      "safeError": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1006)",
+      "elapsedMs": 507
+    },
+    {
+      "route": "deepseek",
+      "label": "catalogue",
+      "method": "GET",
+      "origin": "https://api.deepseek.com",
+      "path": "/models",
+      "modelRequested": null,
+      "requestBodySHA256": null,
+      "credentialEnvNameOnly": "DEEPSEEK_API_KEY",
+      "credentialPresent": true,
+      "proxyUsed": false,
+      "redirectFollowing": false,
+      "issuedAtUTC": "2026-12-03T01:01:32.200761+00:00",
+      "state": "transport-blocked-before-request",
+      "credentialValuePersisted": false,
+      "errorType": "SSLCertVerificationError",
+      "safeError": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1006)",
+      "elapsedMs": 116
+    }
+  ],
+  "routes": {
+    "rjmodel": {
+      "catalogue": {
+        "route": "rjmodel",
+        "label": "catalogue",
+        "method": "GET",
+        "origin": "https://rjmodel.rjupc.com",
+        "path": "/v1/models",
+        "modelRequested": null,
+        "requestBodySHA256": null,
+        "credentialEnvNameOnly": "RJMODEL_API_KEY",
+        "credentialPresent": true,
+        "proxyUsed": false,
+        "redirectFollowing": false,
+        "issuedAtUTC": "2026-12-03T01:01:31.691205+00:00",
+        "state": "transport-blocked-before-request",
+        "credentialValuePersisted": false,
+        "errorType": "SSLCertVerificationError",
+        "safeError": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1006)",
+        "elapsedMs": 507
+      },
+      "completion": null,
+      "reason": "catalogue transport/auth/response not confirmed; no completion"
+    },
+    "deepseek": {
+      "catalogue": {
+        "route": "deepseek",
+        "label": "catalogue",
+        "method": "GET",
+        "origin": "https://api.deepseek.com",
+        "path": "/models",
+        "modelRequested": null,
+        "requestBodySHA256": null,
+        "credentialEnvNameOnly": "DEEPSEEK_API_KEY",
+        "credentialPresent": true,
+        "proxyUsed": false,
+        "redirectFollowing": false,
+        "issuedAtUTC": "2026-12-03T01:01:32.200761+00:00",
+        "state": "transport-blocked-before-request",
+        "credentialValuePersisted": false,
+        "errorType": "SSLCertVerificationError",
+        "safeError": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1006)",
+        "elapsedMs": 116
+      },
+      "completion": null,
+      "reason": "catalogue transport/auth/response not confirmed; no completion"
+    }
+  },
+  "modelCompletionRequestsIssued": 0,
+  "formalPassed": 0,
+  "terminalStatus": "observed"
+}

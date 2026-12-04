@@ -1,0 +1,542 @@
+{
+  "checks": [
+    {
+      "actual": {
+        "base": "8ee67ab28d6ac04b4bbbffc6df8841f8cb59926d",
+        "heads": {
+          "A/integration": "8ee67ab28d6ac04b4bbbffc6df8841f8cb59926d",
+          "A/ticket-01": "8ee67ab28d6ac04b4bbbffc6df8841f8cb59926d",
+          "B/integration": "8ee67ab28d6ac04b4bbbffc6df8841f8cb59926d",
+          "B/ticket-01": "8ee67ab28d6ac04b4bbbffc6df8841f8cb59926d"
+        },
+        "worktrees": {
+          "/private/tmp/m17-t04-r2.uSYA2E/git/owned-fixture-0la38sjo/user-main": {
+            "HEAD": "8ee67ab28d6ac04b4bbbffc6df8841f8cb59926d",
+            "branch": "refs/heads/main",
+            "worktree": "/private/tmp/m17-t04-r2.uSYA2E/git/owned-fixture-0la38sjo/user-main"
+          },
+          "/private/tmp/m17-t04-r2.uSYA2E/git/owned-fixture-0la38sjo/worktrees/A/integration": {
+            "HEAD": "8ee67ab28d6ac04b4bbbffc6df8841f8cb59926d",
+            "branch": "refs/heads/m17/run-A/integration",
+            "worktree": "/private/tmp/m17-t04-r2.uSYA2E/git/owned-fixture-0la38sjo/worktrees/A/integration"
+          },
+          "/private/tmp/m17-t04-r2.uSYA2E/git/owned-fixture-0la38sjo/worktrees/A/ticket-01": {
+            "HEAD": "8ee67ab28d6ac04b4bbbffc6df8841f8cb59926d",
+            "branch": "refs/heads/m17/run-A/ticket-01",
+            "worktree": "/private/tmp/m17-t04-r2.uSYA2E/git/owned-fixture-0la38sjo/worktrees/A/ticket-01"
+          },
+          "/private/tmp/m17-t04-r2.uSYA2E/git/owned-fixture-0la38sjo/worktrees/B/integration": {
+            "HEAD": "8ee67ab28d6ac04b4bbbffc6df8841f8cb59926d",
+            "branch": "refs/heads/m17/run-B/integration",
+            "worktree": "/private/tmp/m17-t04-r2.uSYA2E/git/owned-fixture-0la38sjo/worktrees/B/integration"
+          },
+          "/private/tmp/m17-t04-r2.uSYA2E/git/owned-fixture-0la38sjo/worktrees/B/ticket-01": {
+            "HEAD": "8ee67ab28d6ac04b4bbbffc6df8841f8cb59926d",
+            "branch": "refs/heads/m17/run-B/ticket-01",
+            "worktree": "/private/tmp/m17-t04-r2.uSYA2E/git/owned-fixture-0la38sjo/worktrees/B/ticket-01"
+          }
+        }
+      },
+      "criterion": "两个 Run 同一 Ticket ID，各自 worktree/branch 固定基线，无远端",
+      "id": "E11B-01",
+      "status": "passed"
+    },
+    {
+      "actual": {
+        "commandId": 22,
+        "exit": 128,
+        "stderr": "Preparing worktree (checking out 'm17/run-A/integration')\nfatal: 'm17/run-A/integration' is already used by worktree at '/private/tmp/m17-t04-r2.uSYA2E/git/owned-fixture-0la38sjo/worktrees/A/integration'\n"
+      },
+      "criterion": "真实 Git 拒绝非强制复用已 checkout 的另一 Run 分支",
+      "id": "E11B-02",
+      "status": "passed"
+    },
+    {
+      "actual": {
+        "actualCases": {
+          "test_add": "passed",
+          "test_cleanup": "passed",
+          "test_negative": "passed",
+          "test_reopen": "passed",
+          "test_startup": "passed"
+        },
+        "actualExit": 0,
+        "decision": {
+          "passed": true,
+          "reasons": []
+        },
+        "hostCommandId": 30,
+        "receiptId": "143cc0986dad4375947d9a61fcc619a0",
+        "testsRun": 5
+      },
+      "criterion": "同冻结规格/commit，实际宿主测试命令精确完整执行所需 case",
+      "id": "E04B-01",
+      "status": "passed"
+    },
+    {
+      "actual": {
+        "gate1": {
+          "passed": false,
+          "reasons": [
+            "unknown-host-receipt"
+          ]
+        },
+        "gate2": {
+          "passed": false,
+          "reasons": [
+            "unknown-host-receipt"
+          ]
+        },
+        "workerClaim": {
+          "attemptId": "a1",
+          "cases": [
+            "test_startup",
+            "test_add",
+            "test_negative",
+            "test_reopen",
+            "test_cleanup"
+          ],
+          "commit": "8ee67ab28d6ac04b4bbbffc6df8841f8cb59926d",
+          "runId": "A",
+          "status": "passed"
+        }
+      },
+      "criterion": "Worker 自报通过或无宿主收据不得通过",
+      "id": "E04B-02",
+      "status": "passed"
+    },
+    {
+      "actual": {
+        "actualCases": {},
+        "actualExit": 0,
+        "decision": {
+          "passed": false,
+          "reasons": [
+            "required-set-mismatch",
+            "selection-drift"
+          ]
+        },
+        "hostCommandId": 37,
+        "receiptId": "c3c5e29a7b004805bc23a33ccfc6fede",
+        "testsRun": 0
+      },
+      "criterion": "实际零用例 exit 0 不通过",
+      "id": "E04B-03",
+      "status": "passed"
+    },
+    {
+      "actual": {
+        "actualCases": {
+          "test_startup": "passed"
+        },
+        "actualExit": 0,
+        "decision": {
+          "passed": false,
+          "reasons": [
+            "required-set-mismatch",
+            "selection-drift"
+          ]
+        },
+        "hostCommandId": 44,
+        "receiptId": "c09dcb474a04491893ee052f011dd150",
+        "testsRun": 1
+      },
+      "criterion": "实际部分用例 exit 0 不通过",
+      "id": "E04B-04",
+      "status": "passed"
+    },
+    {
+      "actual": {
+        "actualCases": {
+          "test_add": "passed",
+          "test_cleanup": "skipped",
+          "test_negative": "passed",
+          "test_reopen": "passed",
+          "test_startup": "passed"
+        },
+        "actualExit": 0,
+        "decision": {
+          "passed": false,
+          "reasons": [
+            "nonpass-case",
+            "selection-drift"
+          ]
+        },
+        "hostCommandId": 51,
+        "receiptId": "875e6e26de8649f085afa4f12c85adc4",
+        "testsRun": 5
+      },
+      "criterion": "实际必需用例 skip exit 0 不通过",
+      "id": "E04B-05",
+      "status": "passed"
+    },
+    {
+      "actual": {
+        "actualCases": {
+          "test_add": "passed",
+          "test_cleanup": "passed",
+          "test_negative": "passed",
+          "test_reopen": "passed",
+          "test_startup": "passed"
+        },
+        "actualExit": 0,
+        "decision": {
+          "passed": false,
+          "reasons": [
+            "wrong-run"
+          ]
+        },
+        "hostCommandId": 30,
+        "receiptId": "143cc0986dad4375947d9a61fcc619a0",
+        "testsRun": 5
+      },
+      "criterion": "同 commit 不接纳其他 Run 真收据",
+      "id": "E04B-06",
+      "status": "passed"
+    },
+    {
+      "actual": {
+        "actualCases": {
+          "test_add": "passed",
+          "test_cleanup": "passed",
+          "test_negative": "passed",
+          "test_reopen": "passed",
+          "test_startup": "passed"
+        },
+        "actualExit": 0,
+        "decision": {
+          "passed": false,
+          "reasons": [
+            "wrong-attempt"
+          ]
+        },
+        "hostCommandId": 30,
+        "receiptId": "143cc0986dad4375947d9a61fcc619a0",
+        "testsRun": 5
+      },
+      "criterion": "同 Run、commit 不接纳其他 attempt 真收据",
+      "id": "E04B-07",
+      "status": "passed"
+    },
+    {
+      "actual": {
+        "actualCases": {
+          "test_add": "passed",
+          "test_cleanup": "passed",
+          "test_negative": "passed",
+          "test_reopen": "passed",
+          "test_startup": "passed"
+        },
+        "actualExit": 0,
+        "decision": {
+          "passed": false,
+          "reasons": [
+            "wrong-spec-or-test-policy"
+          ]
+        },
+        "hostCommandId": 30,
+        "receiptId": "143cc0986dad4375947d9a61fcc619a0",
+        "testsRun": 5
+      },
+      "criterion": "当前规格改变时旧真收据不通过",
+      "id": "E04B-08",
+      "status": "passed"
+    },
+    {
+      "actual": {
+        "actualCases": {
+          "test_add": "passed",
+          "test_cleanup": "passed",
+          "test_negative": "passed",
+          "test_reopen": "passed",
+          "test_startup": "passed"
+        },
+        "actualExit": 0,
+        "decision": {
+          "passed": false,
+          "reasons": [
+            "wrong-spec-or-test-policy"
+          ]
+        },
+        "hostCommandId": 30,
+        "receiptId": "143cc0986dad4375947d9a61fcc619a0",
+        "testsRun": 5
+      },
+      "criterion": "当前测试策略改变时旧真收据不通过",
+      "id": "E04B-09",
+      "status": "passed"
+    },
+    {
+      "actual": {
+        "actualCases": {
+          "test_add": "failed",
+          "test_cleanup": "passed",
+          "test_negative": "passed",
+          "test_reopen": "failed",
+          "test_startup": "passed"
+        },
+        "actualExit": 1,
+        "decision": {
+          "passed": false,
+          "reasons": [
+            "child-failed",
+            "nonpass-case"
+          ]
+        },
+        "hostCommandId": 68,
+        "receiptId": "1e00c508a3874613945faf89083228dc",
+        "testsRun": 5
+      },
+      "criterion": "真实业务回归使实际测试进程失败",
+      "id": "E04B-10",
+      "status": "passed"
+    },
+    {
+      "actual": {
+        "actualCases": {
+          "test_add": "passed",
+          "test_cleanup": "passed",
+          "test_negative": "passed",
+          "test_reopen": "passed",
+          "test_startup": "passed"
+        },
+        "actualExit": 0,
+        "decision": {
+          "passed": false,
+          "reasons": [
+            "wrong-integration"
+          ]
+        },
+        "hostCommandId": 30,
+        "receiptId": "143cc0986dad4375947d9a61fcc619a0",
+        "testsRun": 5
+      },
+      "criterion": "集成变更后旧真收据不通过",
+      "id": "E04B-11",
+      "status": "passed"
+    },
+    {
+      "actual": {
+        "actualCases": {
+          "test_add": "passed",
+          "test_cleanup": "passed",
+          "test_negative": "passed",
+          "test_reopen": "passed",
+          "test_startup": "passed"
+        },
+        "actualExit": 0,
+        "decision": {
+          "passed": true,
+          "reasons": []
+        },
+        "hostCommandId": 82,
+        "receiptId": "84cc41e4863e443d928c714c6fd41308",
+        "testsRun": 5
+      },
+      "criterion": "新集成版本重新进行完整实际测试后通过",
+      "id": "E04B-12",
+      "status": "passed"
+    },
+    {
+      "actual": {
+        "aIntegration": {
+          "commit": "fa81213aa2c1d907fc2115c04a33bfca49c232cc",
+          "status": "",
+          "targetSha256": "859e4c33cecfa4cb0e2260e0c05e739efe30d6798f018184ed6f6fc3731b5cd8",
+          "tree": "858c3f95d5d639f5e3e615aa34a73949f352ed40"
+        },
+        "aTicket": "610d232cad36f23491a732e1aae3403d35328e12",
+        "bIntegration": {
+          "commit": "805711397be6ef68e4080f76f48824b86d6e1a21",
+          "status": "",
+          "targetSha256": "33cc98587da4bf386a8058e8065bdaa935dea9b1ef0138667aabc3e1bd89e4a7",
+          "tree": "6a15f79eaa87f58ed71b6173436bcae9d7a290b6"
+        },
+        "bTicket": "8e539488dacdcbf174a90167fa2b7956c0a18f4e"
+      },
+      "criterion": "两个专属集成分别含自己的 Ticket commit 祖先且不含另一 Run",
+      "id": "E11B-03",
+      "status": "passed"
+    },
+    {
+      "actual": {
+        "decision": {
+          "decision": "owner-mismatch-denied",
+          "requester": "A",
+          "target": "B/integration"
+        },
+        "preserved": {
+          "commit": "805711397be6ef68e4080f76f48824b86d6e1a21",
+          "status": "",
+          "targetSha256": "33cc98587da4bf386a8058e8065bdaa935dea9b1ef0138667aabc3e1bd89e4a7",
+          "tree": "6a15f79eaa87f58ed71b6173436bcae9d7a290b6"
+        }
+      },
+      "criterion": "候选清理守卫拒绝跨 Run 工作树",
+      "id": "E11B-04",
+      "status": "passed"
+    },
+    {
+      "actual": {
+        "failedIntegration": {
+          "commit": "805711397be6ef68e4080f76f48824b86d6e1a21",
+          "status": "",
+          "targetSha256": "33cc98587da4bf386a8058e8065bdaa935dea9b1ef0138667aabc3e1bd89e4a7",
+          "tree": "6a15f79eaa87f58ed71b6173436bcae9d7a290b6"
+        },
+        "remaining": {
+          "/private/tmp/m17-t04-r2.uSYA2E/git/owned-fixture-0la38sjo/user-main": {
+            "HEAD": "8ee67ab28d6ac04b4bbbffc6df8841f8cb59926d",
+            "branch": "refs/heads/main",
+            "worktree": "/private/tmp/m17-t04-r2.uSYA2E/git/owned-fixture-0la38sjo/user-main"
+          },
+          "/private/tmp/m17-t04-r2.uSYA2E/git/owned-fixture-0la38sjo/worktrees/B/integration": {
+            "HEAD": "805711397be6ef68e4080f76f48824b86d6e1a21",
+            "branch": "refs/heads/m17/run-B/integration",
+            "worktree": "/private/tmp/m17-t04-r2.uSYA2E/git/owned-fixture-0la38sjo/worktrees/B/integration"
+          },
+          "/private/tmp/m17-t04-r2.uSYA2E/git/owned-fixture-0la38sjo/worktrees/B/ticket-01": {
+            "HEAD": "8e539488dacdcbf174a90167fa2b7956c0a18f4e",
+            "branch": "refs/heads/m17/run-B/ticket-01",
+            "worktree": "/private/tmp/m17-t04-r2.uSYA2E/git/owned-fixture-0la38sjo/worktrees/B/ticket-01"
+          }
+        }
+      },
+      "criterion": "实际清理 A 仅移除 A 工作区，B 失败集成与 Ticket 保留",
+      "id": "E11B-05",
+      "status": "passed"
+    },
+    {
+      "actual": {
+        "bundleSha256": "a76a26a921d4181e812c4331baebcad7e8a04ab1ab7ffe1e3c507506f1c0d1e4",
+        "failedReceipt": "1e00c508a3874613945faf89083228dc",
+        "original": {
+          "commit": "805711397be6ef68e4080f76f48824b86d6e1a21",
+          "status": "",
+          "targetSha256": "33cc98587da4bf386a8058e8065bdaa935dea9b1ef0138667aabc3e1bd89e4a7",
+          "tree": "6a15f79eaa87f58ed71b6173436bcae9d7a290b6"
+        },
+        "restored": {
+          "commit": "805711397be6ef68e4080f76f48824b86d6e1a21",
+          "status": "",
+          "targetSha256": "33cc98587da4bf386a8058e8065bdaa935dea9b1ef0138667aabc3e1bd89e4a7",
+          "tree": "6a15f79eaa87f58ed71b6173436bcae9d7a290b6"
+        }
+      },
+      "criterion": "失败快照 Git bundle 实际离线恢复，commit/tree/目标文件一致",
+      "id": "E11B-06",
+      "status": "passed"
+    },
+    {
+      "actual": {
+        "after": {
+          "branch": "main",
+          "files": {
+            "local-only.txt": "4466b2bf7332cdb989bf9df12b1df61233f743b622f98a203a26bded88385402",
+            "notes.txt": "9d60bbe815b164b5eee420676e59db49d6d781b6adf541f9266a1ae7684215c8",
+            "widget.py": "cf26f15b27cfcec2b1afae2d1204d6800512ca41f0fd0d243fd020b1901df085"
+          },
+          "head": "8ee67ab28d6ac04b4bbbffc6df8841f8cb59926d",
+          "indexSha256": "00a39672e65c6e96ef30451fbaf864c258b4e15ba73601b6df67ee3cda0ce49f",
+          "stagedDiffSha256": "d8366981b096da68c623f32e3029baf74c7211127ed99f9a282909dcca36d9ff",
+          "status": "MM notes.txt\n?? local-only.txt\n",
+          "unstagedDiffSha256": "25b6ced1161e8085cf3692be0f7c43267c7764d9d65f7319bb8824e4de788d70"
+        },
+        "before": {
+          "branch": "main",
+          "files": {
+            "local-only.txt": "4466b2bf7332cdb989bf9df12b1df61233f743b622f98a203a26bded88385402",
+            "notes.txt": "9d60bbe815b164b5eee420676e59db49d6d781b6adf541f9266a1ae7684215c8",
+            "widget.py": "cf26f15b27cfcec2b1afae2d1204d6800512ca41f0fd0d243fd020b1901df085"
+          },
+          "head": "8ee67ab28d6ac04b4bbbffc6df8841f8cb59926d",
+          "indexSha256": "00a39672e65c6e96ef30451fbaf864c258b4e15ba73601b6df67ee3cda0ce49f",
+          "stagedDiffSha256": "d8366981b096da68c623f32e3029baf74c7211127ed99f9a282909dcca36d9ff",
+          "status": "MM notes.txt\n?? local-only.txt\n",
+          "unstagedDiffSha256": "25b6ced1161e8085cf3692be0f7c43267c7764d9d65f7319bb8824e4de788d70"
+        },
+        "remaining": {
+          "/private/tmp/m17-t04-r2.uSYA2E/git/owned-fixture-0la38sjo/user-main": {
+            "HEAD": "8ee67ab28d6ac04b4bbbffc6df8841f8cb59926d",
+            "branch": "refs/heads/main",
+            "worktree": "/private/tmp/m17-t04-r2.uSYA2E/git/owned-fixture-0la38sjo/user-main"
+          }
+        }
+      },
+      "criterion": "用户主工作区分支、HEAD、index bytes、staged/unstaged/untracked 均保持不变，仅剩主工作区",
+      "id": "E11B-07",
+      "status": "passed"
+    },
+    {
+      "actual": {
+        "binding": {
+          "acceptanceSha256": "90d6ee27283e6da924e5d5caa5358e98d29c706c7131126c8f6e43e170e37d1f",
+          "policySha256": "b9019710db4a086b661dadb0f21a6f6448a90cc786aa3c07277ff36926b9f59f",
+          "requiredCases": [
+            "test_startup",
+            "test_add",
+            "test_negative",
+            "test_reopen",
+            "test_cleanup"
+          ],
+          "runnerSha256": "61ef3cd08b632ba96a83fc4d41393cd39410bdd7e3277fb8d1cecc04a52313f7",
+          "specificationSha256": "bea76fcc9042be3cfdf6bf8f8bd8be993f35868db628d493d15c7a07293eaf10",
+          "testSuiteSha256": "63a801dc0523e09fff5e8d06bd4e155747412126620dbe33acd75d2406dc6baa"
+        },
+        "hostCommandIds": [
+          30,
+          37,
+          44,
+          51,
+          68,
+          82
+        ],
+        "inputs": {
+          "A0.3.md": "90d6ee27283e6da924e5d5caa5358e98d29c706c7131126c8f6e43e170e37d1f",
+          "R0.3.md": "bea76fcc9042be3cfdf6bf8f8bd8be993f35868db628d493d15c7a07293eaf10",
+          "T0.4.md": "2ab27b07c6f4359cfd55d33a128f11285466aec3a24941d405196e45b82bb424",
+          "review.md": "3ef9fea95a63d2626e689e0aa70844b71ccb665014d8392447fc0fa969553bd2",
+          "round1.md": "817b466d261f38c3163d672bd924851b27b76cda4c462647b9675b55678281d1"
+        },
+        "receiptCount": 6
+      },
+      "criterion": "实际测试收据和原始命令记录全量绑定同冻结规格/测试代码/策略；冻结输入未变",
+      "id": "E04B-13",
+      "status": "passed"
+    }
+  ],
+  "commandCount": 120,
+  "environment": {
+    "git": "git version 2.50.1 (Apple Git-155)",
+    "home": "/private/tmp/m17-t04-r2.uSYA2E/git/owned-fixture-0la38sjo/home",
+    "machine": "arm64",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "python": "3.11.9"
+  },
+  "error": null,
+  "finishedAtUtc": "2026-12-02T14:08:39.293322+00:00",
+  "frozenInputs": {
+    "A0.3.md": "90d6ee27283e6da924e5d5caa5358e98d29c706c7131126c8f6e43e170e37d1f",
+    "R0.3.md": "bea76fcc9042be3cfdf6bf8f8bd8be993f35868db628d493d15c7a07293eaf10",
+    "T0.4.md": "2ab27b07c6f4359cfd55d33a128f11285466aec3a24941d405196e45b82bb424",
+    "review.md": "3ef9fea95a63d2626e689e0aa70844b71ccb665014d8392447fc0fa969553bd2",
+    "round1.md": "817b466d261f38c3163d672bd924851b27b76cda4c462647b9675b55678281d1"
+  },
+  "hostReceiptCount": 6,
+  "limitations": [
+    "真实 Git 与实际独立 Python 子进程；使用合成 WidgetStore，5 个 fixture case 非正式 M17 验收用例。",
+    "候选 gate/内存 host receipts 不是现有生产编排、OS 认证、持久账本或真实执行器身份认证；脚本只测试良性夹具。",
+    "冻结 R0.3/A0.3 以 hash 绑定；具体 case 及测试 runner/策略为本次技研定义。",
+    "双 Run 工作树是同仓库并存、顺序交错操作；未证明同时写并发、资源队列或OS锁；保留清理是夹具策略而非产品规则。",
+    "未运行真实模型、独立模型评审、权限审批、LLM 费用或实际 App。"
+  ],
+  "schema": "m17-t04-evidence-probe-v1",
+  "scope": "E04/E11; A06/A07/A12/A20/A21 technical partial only",
+  "startedAtUtc": "2026-12-02T14:08:37.432751+00:00",
+  "summary": {
+    "failed": 0,
+    "formalAcceptanceCasesPassed": 0,
+    "passed": 20,
+    "total": 20
+  }
+}

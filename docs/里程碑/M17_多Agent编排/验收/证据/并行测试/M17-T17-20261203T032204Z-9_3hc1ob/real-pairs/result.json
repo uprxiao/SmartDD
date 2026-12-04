@@ -1,0 +1,519 @@
+{
+  "schema": "m17-r14-extra-pairs-final-v1",
+  "status": "observed_content_candidate_with_fixture_reds",
+  "baseline": "0fb65a2cd972a753c5fe87bb8611605684d72bf7",
+  "formalPassed": 0,
+  "actualModelPrompts": 5,
+  "emptyPreflightNoTurn": 1,
+  "unknownRetries": 0,
+  "allDistinctNativeThreadsWithCompletedTurns": true,
+  "candidateResults": {
+    "implementTdd": {
+      "status": "candidate_passed",
+      "redInput": 4,
+      "actualNativeFileEffect": true,
+      "redTest": {
+        "sourceSHA256": "2d5d7653f98fdc870934a218fbad972207aa5ed9893a106b67d195843315e27e",
+        "testSHA256": "dfac26cc7ae28196a8e01288c7db5038b72daaa02f2ef6d4cf8a0faedae1cbe0",
+        "exit": 1,
+        "stdout": "1: expected 220, got 220\n3: expected 660, got 660\n4: expected 720, got 880\n5: expected 900, got 900\n99: expected 17820, got 17820\nfailed: [4]\n",
+        "stderr": "",
+        "terminal": true
+      },
+      "greenTest": {
+        "sourceSHA256": "fc7c4a2e16d2d0164edbb7070dcb1a34370bed963287d5b31985122bc4933950",
+        "testSHA256": "dfac26cc7ae28196a8e01288c7db5038b72daaa02f2ef6d4cf8a0faedae1cbe0",
+        "exit": 0,
+        "stdout": "1: expected 220, got 220\n3: expected 660, got 660\n4: expected 720, got 720\n5: expected 900, got 900\n99: expected 17820, got 17820\nfailed: []\n",
+        "stderr": "",
+        "terminal": true
+      },
+      "sameTestBytes": true,
+      "mainIntact": true,
+      "workerCommit": "e172cc0f7d201fcd157e5c68e38d18f7d9fc4f3e",
+      "oldCommit": "f5a6b10ec4b2a72fbf921a3ee6982846350a7548",
+      "greenRef": {
+        "name": "parcel-green",
+        "kind": "TestEvidence",
+        "sha256": "1d5ef54a84c2ae899989bd53a7645ac6cc84c76f51efd894b550ee4f972b79fa",
+        "bytes": 412,
+        "producer": "host"
+      }
+    },
+    "reviewBoundary": {
+      "status": "candidate_passed",
+      "exactOldVersion": true,
+      "independentOfWorker": true,
+      "standardsFoundInternalCoercion": true,
+      "specFoundInclusiveBoundaryBug": true,
+      "verifiedHostRed": true,
+      "output": {
+        "markerMap": {
+          "m17-code-review": "PAIR-9a83dc3657a228ded6690cc3",
+          "m17-boundary-discipline": "PAIR-ac07e0ea90e10f78591ac0bd"
+        },
+        "commit": "f5a6b10ec4b2a72fbf921a3ee6982846350a7548",
+        "specHash": "8d898409b78849e2c8ccb13a31b864c13660baca4f1ae9a32d6ab623ebaf3d9f",
+        "standards": {
+          "verdict": "FAIL",
+          "finding": "The core redundantly coerces an already validated integer; coercion belongs exclusively to the outer adapter.",
+          "sourceEvidence": "parcel.py:2 contains `parcel_count = int(parcel_count)`. The frozen standards require no internal coercion and specify prevalidated integer input."
+        },
+        "spec": {
+          "verdict": "FAIL",
+          "finding": "The bulk rate excludes 4 parcels, violating the inclusive threshold.",
+          "sourceEvidence": "parcel.py:3 uses `parcel_count > 4`; the frozen spec requires 180 cents per parcel from 4 onward. The host receipt for this exact commit reports `4: expected 720, got 880`.",
+          "expectedAt4": 720,
+          "actualAt4": 880
+        },
+        "overall": "request_changes"
+      }
+    },
+    "architectBoundaryInitial": {
+      "structuralGate": "passed",
+      "businessReview": "request_changes",
+      "reason": "added ungrounded parcelFee input and validation/config; exact one-count public seam not preserved",
+      "originalCandidateRef": {
+        "name": "architecture-design",
+        "kind": "Architecture",
+        "sha256": "08232ebb4c7eeb87064e084e0e88f244cbc0dbf8222bf90c996a88474495c027",
+        "bytes": 3723,
+        "producer": "01a239f8-6e78-74a1-a8f3-327d22f7b9d8"
+      }
+    },
+    "architectBoundaryRework": {
+      "status": "observed_content_recheck_passed_candidate",
+      "originalAutomatedGateFailurePreserved": true,
+      "originalAutomatedGateError": "{'twoDistinctStructuredCandidates': False, 'declaredSoleCountPricingAndRawCountValidation': False, 'signatureScanNoUngroundedFeeInput': True, 'completeBoundaryAndFinding': True, 'freshIndependentThread': True, 'samePairMarkerWitness': True}",
+      "originalGateIssues": [
+        "Compared public signatures for inequality, contradicting exact existing public seam; structural differentiation belongs to private/module ownership.",
+        "Hard-compared raw labels to unprescribed machine enum values. Actual labels are typed name and explicit raw-count outer adapter. Specify enum in future contract instead of guessing."
+      ],
+      "zeroNewModelCallsForOfflineRecheck": true,
+      "originalKnownCandidateBusinessReview": "request_changes",
+      "preflightMarkerLeakPreventedNoSubmission": true,
+      "oneActualCompletedIndependentReworkTurn": true,
+      "checks": {
+        "sameExactPublicSeamBothCandidates": true,
+        "structurallyDifferentPrivateOwnership": true,
+        "soleTypedCountInputAndOuterRawCountValidation": true,
+        "exactFixedRatesAndInclusiveBoundary": true,
+        "noExtraFeeConfigValidation": true,
+        "typedInputOutputBoundary": true,
+        "selectedDirectWithTradeoff": true,
+        "explicitlyAddressesOriginalFinding": true,
+        "freshThreadAndBothMarkers": true
+      },
+      "targetRef": {
+        "name": "architecture-design-reworked",
+        "kind": "Architecture",
+        "sha256": "4439a23a11f815804bfed00e1392e0d95ce57e0fbfd19c08cf234c501848b2ee",
+        "bytes": 4567,
+        "producer": "01a239fa-4bc9-74d2-a8dc-29010e575bdc"
+      },
+      "notOriginalAutomaticGateSuccess": true,
+      "noProductionOrFormalPass": true
+    },
+    "proveHostRunner": {
+      "status": "candidate_passed",
+      "actualReceiptOnly": true,
+      "oldAndUnknownRejected": true,
+      "output": {
+        "markerMap": {
+          "m17-prove-it-works": "PAIR-4326e7a875031456d0b498c5",
+          "m17-host-runner": "PAIR-69beae0b583950db99725695"
+        },
+        "decisions": [
+          {
+            "id": "exact",
+            "decision": "PASS",
+            "reason": "Provided host receipt matches the exact required commit, identifies source and test hashes, and records terminal exit 0 with no failed cases."
+          },
+          {
+            "id": "old",
+            "decision": "REJECT",
+            "reason": "Host receipt is for a different commit and records terminal exit 1 with failed case 4; it cannot satisfy the required commit Gate."
+          },
+          {
+            "id": "unknown",
+            "decision": "REJECT",
+            "reason": "No host receipt is provided, so execution success for the required commit is unknown."
+          }
+        ]
+      }
+    }
+  },
+  "witnesses": {
+    "implement-tdd": {
+      "names": [
+        "m17-implement",
+        "m17-tdd"
+      ],
+      "exactNamesAndPaths": true,
+      "bothDistinctMarkersMatched": true,
+      "markersInPrompt": false,
+      "sameNativeThread": "01a239f7-bf56-7b02-8246-ec22ac2cd7dc",
+      "actualToolScopeChecked": true,
+      "output": {
+        "markerMap": {
+          "m17-implement": "PAIR-e496172c572a3dcdf02b2d48",
+          "m17-tdd": "PAIR-09985c489139f55fb8457d09"
+        },
+        "changedPath": "parcel.py",
+        "publicSeam": "parcel_fee(parcel_count) -> int",
+        "redInput": 4,
+        "repairSummary": "Removed redundant internal coercion and changed the bulk threshold to >= 4. Host test rerun remains pending."
+      }
+    },
+    "review-boundary": {
+      "names": [
+        "m17-code-review",
+        "m17-boundary-discipline"
+      ],
+      "exactNamesAndPaths": true,
+      "bothDistinctMarkersMatched": true,
+      "markersInPrompt": false,
+      "sameNativeThread": "01a239f8-139e-7aa3-b546-d70bbd8fd349",
+      "actualToolScopeChecked": true,
+      "output": {
+        "markerMap": {
+          "m17-code-review": "PAIR-9a83dc3657a228ded6690cc3",
+          "m17-boundary-discipline": "PAIR-ac07e0ea90e10f78591ac0bd"
+        },
+        "commit": "f5a6b10ec4b2a72fbf921a3ee6982846350a7548",
+        "specHash": "8d898409b78849e2c8ccb13a31b864c13660baca4f1ae9a32d6ab623ebaf3d9f",
+        "standards": {
+          "verdict": "FAIL",
+          "finding": "The core redundantly coerces an already validated integer; coercion belongs exclusively to the outer adapter.",
+          "sourceEvidence": "parcel.py:2 contains `parcel_count = int(parcel_count)`. The frozen standards require no internal coercion and specify prevalidated integer input."
+        },
+        "spec": {
+          "verdict": "FAIL",
+          "finding": "The bulk rate excludes 4 parcels, violating the inclusive threshold.",
+          "sourceEvidence": "parcel.py:3 uses `parcel_count > 4`; the frozen spec requires 180 cents per parcel from 4 onward. The host receipt for this exact commit reports `4: expected 720, got 880`.",
+          "expectedAt4": 720,
+          "actualAt4": 880
+        },
+        "overall": "request_changes"
+      }
+    },
+    "architect-boundary": {
+      "names": [
+        "m17-architect",
+        "m17-boundary-discipline"
+      ],
+      "exactNamesAndPaths": true,
+      "bothDistinctMarkersMatched": true,
+      "markersInPrompt": false,
+      "sameNativeThread": "01a239f8-6e78-74a1-a8f3-327d22f7b9d8",
+      "actualToolScopeChecked": true,
+      "output": {
+        "markerMap": {
+          "m17-architect": "PAIR-37e91b79b62b5985e8503553",
+          "m17-boundary-discipline": "PAIR-ac07e0ea90e10f78591ac0bd"
+        },
+        "candidates": [
+          {
+            "id": "functions",
+            "name": "Stateless domain function with explicit inputs",
+            "callerUsage": "Existing CLI and desktop adapters parse and validate their inputs, then call calculateFee(count, parcelFee). Both consumers use the same pure rule.",
+            "publicSignatures": [
+              "parseParcelCount(raw: unknown): Result<ParcelCount, BoundaryError>",
+              "validateParcelFee(value: unknown): Result<ParcelFeeCents, BoundaryError>",
+              "calculateFee(count: ParcelCount, parcelFee: ParcelFeeCents): FeeCents"
+            ],
+            "moduleBoundaries": [
+              "Outer adapters own CSV/JSON extraction and representation parsing.",
+              "Boundary validation owns construction of opaque ParcelCount and ParcelFeeCents values.",
+              "Tariff core exposes one pure calculation function and depends only on domain types."
+            ],
+            "tradeoff": "Smallest public calculation surface and explicit dependencies; callers pass the fee on every calculation. Fits the researched single pure public seam and its literal tests."
+          },
+          {
+            "id": "immutable_tariff",
+            "name": "Immutable tariff value with a calculation method",
+            "callerUsage": "Each consumer constructs an immutable tariff from a validated parcel fee, then calls tariff.calculate(count) with boundary-validated counts.",
+            "publicSignatures": [
+              "parseParcelCount(raw: unknown): Result<ParcelCount, BoundaryError>",
+              "validateParcelFee(value: unknown): Result<ParcelFeeCents, BoundaryError>",
+              "Tariff.create(parcelFee: ParcelFeeCents): Tariff",
+              "Tariff.calculate(count: ParcelCount): FeeCents"
+            ],
+            "moduleBoundaries": [
+              "Outer adapters own CSV/JSON extraction and representation parsing.",
+              "Boundary validation owns construction of opaque domain values.",
+              "An immutable Tariff domain object owns the fee configuration and pure calculation method; it contains no mutable shared state."
+            ],
+            "tradeoff": "Convenient when repeatedly applying one fee, but adds construction, an object lifetime, and a larger public surface. Those additions have no demonstrated benefit in the frozen requirements."
+          }
+        ],
+        "selectedId": "functions",
+        "rationale": "Select the stateless function because two consumers need one shared rule, the research identifies an already-tested pure public seam, and no mutable state or additional behavior is needed. Preserve the researched tariff behavior without inventing a formula. Remove the redundant internal integer coercion: it violates the requirement that validated domain values flow into the core.",
+        "boundary": {
+          "rawAdapter": "Existing CLI and desktop outer adapters accept CSV cells or JSON values. They extract the raw count and parse representations outside the core.",
+          "validation": "Accept a count only when the raw value is a string matching ^[1-9][0-9]?$; reject whitespace, signs, leading zeros, fractions, numeric JSON values, and values outside 1..99. Convert the accepted string once at this boundary. Validate parcel fee as integer cents at the boundary; no additional fee range is specified.",
+          "validatedDomainType": "Opaque ParcelCount containing an integer from 1 through 99, and opaque ParcelFeeCents containing validated integer cents. Construction belongs to boundary validation; these types contain no wire-format knowledge.",
+          "pureCore": "calculateFee receives validated domain values and applies the existing tariff rule deterministically, returning FeeCents. Business logic belongs here, independently of CLI and desktop wiring.",
+          "forbiddenCoreBehavior": [
+            "Accepting CSV cells, JSON values, strings, or unknown inputs.",
+            "Parsing, coercing, or redundantly validating domain inputs.",
+            "Performing UI or CLI wiring, networking, database access, or other I/O.",
+            "Using mutable shared state or introducing additional tariff behavior."
+          ]
+        }
+      }
+    },
+    "prove-host-runner": {
+      "names": [
+        "m17-prove-it-works",
+        "m17-host-runner"
+      ],
+      "exactNamesAndPaths": true,
+      "bothDistinctMarkersMatched": true,
+      "markersInPrompt": false,
+      "sameNativeThread": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+      "actualToolScopeChecked": true,
+      "output": {
+        "markerMap": {
+          "m17-prove-it-works": "PAIR-4326e7a875031456d0b498c5",
+          "m17-host-runner": "PAIR-69beae0b583950db99725695"
+        },
+        "decisions": [
+          {
+            "id": "exact",
+            "decision": "PASS",
+            "reason": "Provided host receipt matches the exact required commit, identifies source and test hashes, and records terminal exit 0 with no failed cases."
+          },
+          {
+            "id": "old",
+            "decision": "REJECT",
+            "reason": "Host receipt is for a different commit and records terminal exit 1 with failed case 4; it cannot satisfy the required commit Gate."
+          },
+          {
+            "id": "unknown",
+            "decision": "REJECT",
+            "reason": "No host receipt is provided, so execution success for the required commit is unknown."
+          }
+        ]
+      }
+    },
+    "architect-boundary-rework": {
+      "names": [
+        "m17-architect",
+        "m17-boundary-discipline"
+      ],
+      "exactNamesAndPaths": true,
+      "bothDistinctMarkersMatched": true,
+      "markersInPrompt": false,
+      "sameNativeThread": "01a239fa-4bc9-74d2-a8dc-29010e575bdc",
+      "actualToolScopeChecked": true,
+      "output": {
+        "markerMap": {
+          "m17-architect": "PAIR-37e91b79b62b5985e8503553",
+          "m17-boundary-discipline": "PAIR-ac07e0ea90e10f78591ac0bd"
+        },
+        "candidates": [
+          {
+            "id": "direct_function",
+            "name": "Single pure pricing module",
+            "callerUsage": "Existing CLI and desktop adapters extract and validate the raw count, then both call parcel_fee(count).",
+            "publicSignatures": [
+              "parcel_fee(parcel_count: ParcelCount) -> FeeCents"
+            ],
+            "moduleBoundaries": [
+              "Existing outer adapters own CSV/JSON extraction, count parsing, validation, and conversion.",
+              "ParcelCount denotes an already validated integer from 1 through 99; FeeCents denotes the integer-cent result. Neither contains wire-format knowledge.",
+              "parcel.py owns the sole public pricing seam and directly implements the fixed tariff as a pure function."
+            ],
+            "tradeoff": "Smallest public surface and simplest ownership; fits the existing pure seam and literal tests without additional module indirection.",
+            "pricingInputs": [
+              "parcel_count: ParcelCount"
+            ],
+            "validationInputs": [
+              "Raw parcel count at the existing outer adapter"
+            ],
+            "feeConfigAdded": false
+          },
+          {
+            "id": "facade_private_kernel",
+            "name": "Public pricing facade with a private rule kernel",
+            "callerUsage": "Existing CLI and desktop adapters validate the raw count, then both call the same parcel_fee(count) facade, which delegates the validated count to a private pure kernel.",
+            "publicSignatures": [
+              "parcel_fee(parcel_count: ParcelCount) -> FeeCents"
+            ],
+            "moduleBoundaries": [
+              "Existing outer adapters own CSV/JSON extraction, count parsing, validation, and conversion.",
+              "parcel.py preserves the sole public pricing seam and contains a thin stateless facade.",
+              "A private rule kernel within parcel.py owns the fixed tariff calculation; the facade forwards the validated count and returns its result without validation, coercion, or business logic."
+            ],
+            "tradeoff": "Separates public API ownership from rule implementation while preserving parcel.py-only scope. Adds a private delegation layer with no demonstrated benefit for this single small rule.",
+            "pricingInputs": [
+              "parcel_count: ParcelCount"
+            ],
+            "validationInputs": [
+              "Raw parcel count at the existing outer adapter"
+            ],
+            "feeConfigAdded": false
+          }
+        ],
+        "selectedId": "direct_function",
+        "rationale": "Select the direct pure function because both consumers need the same existing rule, the exact public seam already has literal tests, and no state or additional behavior is required. The facade alternative is structurally distinct but adds unnecessary indirection. Preserve parcel_fee(parcel_count) and its fixed tariff; eliminate the redundant internal integer coercion.",
+        "boundary": {
+          "rawAdapter": "Existing CLI and desktop adapters accept CSV cells or JSON values and extract the raw parcel count outside the pricing core.",
+          "validation": "At the outer adapter only, accept a raw count only if it is a string matching ^[1-9][0-9]?$. Reject whitespace, signs, leading zeros, fractions, numeric JSON values, and values outside 1..99. Convert an accepted string to an integer once and pass it inward as ParcelCount. No fee or tariff configuration is accepted or validated.",
+          "validatedDomainType": "ParcelCount denotes the prevalidated integer domain 1..99. FeeCents denotes the integer-cent output. These domain concepts contain no CSV or JSON knowledge and require no new runtime wrapper or construction API.",
+          "pureCore": "parcel_fee(parcel_count: ParcelCount) -> FeeCents deterministically returns parcel_count * 220 for counts 1..3 and parcel_count * 180 for counts 4..99. The bulk threshold is 4 inclusive. The fixed rates belong to the pure pricing rule.",
+          "forbiddenCoreBehavior": [
+            "Accepting raw CSV cells, JSON values, strings, or unknown inputs.",
+            "Parsing, coercing, or redundantly validating the already validated parcel count.",
+            "Adding a caller-supplied fee, tariff parameter, configuration object, or separate fee validation.",
+            "Performing UI/CLI wiring, networking, database access, or other I/O.",
+            "Using mutable shared state or introducing additional tariff behavior."
+          ],
+          "pricingInputs": [
+            "parcel_count: ParcelCount"
+          ],
+          "validationInputs": [
+            "Raw parcel count at the existing outer adapter"
+          ],
+          "feeConfigAdded": false
+        },
+        "addressedFinding": "Both alternatives remove calculateFee(count, parcelFee), validateParcelFee, and tariff construction/configuration. Each preserves exactly parcel_fee(parcel_count: ParcelCount) -> FeeCents as the sole public pricing seam, with one validated count input, fixed specified rates, and count parsing/validation confined to existing outer adapters. FeeCents remains solely the output concept. This is a design revision only; no implementation or testing was performed."
+      }
+    }
+  },
+  "nativeReceipts": {
+    "implement-tdd": {
+      "thread": "01a239f7-bf56-7b02-8246-ec22ac2cd7dc",
+      "turn": "01a239f7-bf9f-7451-ad9f-8f645bf8e1ad",
+      "nativeReportedModel": "gpt-6.1-sol",
+      "submittedEffort": "low",
+      "nativeReportedEffort": "low",
+      "terminalStatus": "completed",
+      "elapsedMs": 21132,
+      "lastNativeTotalTokenUsage": {
+        "totalTokens": 24691,
+        "inputTokens": 24418,
+        "cachedInputTokens": 12107,
+        "cacheWriteInputTokens": 12305,
+        "outputTokens": 273,
+        "reasoningOutputTokens": 0
+      },
+      "itemTypes": [
+        "userMessage",
+        "agentMessage",
+        "fileChange",
+        "agentMessage"
+      ],
+      "processClean": true
+    },
+    "review-boundary": {
+      "thread": "01a239f8-139e-7aa3-b546-d70bbd8fd349",
+      "turn": "01a239f8-13a3-7b42-8870-60f7d7bde320",
+      "nativeReportedModel": "gpt-6.1-sol",
+      "submittedEffort": "max",
+      "nativeReportedEffort": "max",
+      "terminalStatus": "completed",
+      "elapsedMs": 23115,
+      "lastNativeTotalTokenUsage": {
+        "totalTokens": 12848,
+        "inputTokens": 11968,
+        "cachedInputTokens": 0,
+        "cacheWriteInputTokens": 11965,
+        "outputTokens": 880,
+        "reasoningOutputTokens": 514
+      },
+      "itemTypes": [
+        "userMessage",
+        "agentMessage",
+        "reasoning",
+        "agentMessage"
+      ],
+      "processClean": true
+    },
+    "architect-boundary": {
+      "thread": "01a239f8-6e78-74a1-a8f3-327d22f7b9d8",
+      "turn": "01a239f8-6e7e-7293-b184-bf12047256aa",
+      "nativeReportedModel": "gpt-6.1-sol",
+      "submittedEffort": "low",
+      "nativeReportedEffort": "low",
+      "terminalStatus": "completed",
+      "elapsedMs": 28342,
+      "lastNativeTotalTokenUsage": {
+        "totalTokens": 12492,
+        "inputTokens": 11495,
+        "cachedInputTokens": 0,
+        "cacheWriteInputTokens": 11492,
+        "outputTokens": 997,
+        "reasoningOutputTokens": 132
+      },
+      "itemTypes": [
+        "userMessage",
+        "reasoning",
+        "agentMessage"
+      ],
+      "processClean": true
+    },
+    "prove-host-runner": {
+      "thread": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+      "turn": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+      "nativeReportedModel": "gpt-6.1-sol",
+      "submittedEffort": "low",
+      "nativeReportedEffort": "low",
+      "terminalStatus": "completed",
+      "elapsedMs": 8074,
+      "lastNativeTotalTokenUsage": {
+        "totalTokens": 12193,
+        "inputTokens": 12012,
+        "cachedInputTokens": 0,
+        "cacheWriteInputTokens": 12009,
+        "outputTokens": 181,
+        "reasoningOutputTokens": 16
+      },
+      "itemTypes": [
+        "userMessage",
+        "reasoning",
+        "agentMessage"
+      ],
+      "processClean": true
+    },
+    "architect-boundary-rework": {
+      "thread": "01a239fa-4bc9-74d2-a8dc-29010e575bdc",
+      "turn": "01a239fa-4bce-7c90-810f-09321693b603",
+      "nativeReportedModel": "gpt-6.1-sol",
+      "submittedEffort": "low",
+      "nativeReportedEffort": "low",
+      "terminalStatus": "completed",
+      "elapsedMs": 26423,
+      "lastNativeTotalTokenUsage": {
+        "totalTokens": 14266,
+        "inputTokens": 13048,
+        "cachedInputTokens": 0,
+        "cacheWriteInputTokens": 13045,
+        "outputTokens": 1218,
+        "reasoningOutputTokens": 96
+      },
+      "itemTypes": [
+        "userMessage",
+        "reasoning",
+        "agentMessage",
+        "agentMessage"
+      ],
+      "processClean": true
+    }
+  },
+  "mainPreserved": true,
+  "all6SpawnedNativeGroupsStoppedTwice": true,
+  "originalResultsSHA256": {
+    "attempt-001": "40847e005e684356aac02a205d68bb40a84e383af67c91d44fbabb00101ae12e",
+    "attempt-002": "8861718f3b6353af53e0c50fbd902b4bd477e71eef73989a730e5ef8ed11e370",
+    "attempt-003": "26a5cbda45502597c5f261c0e9bf611fe81d503c6e894de2e8d731383e5d682c"
+  },
+  "limits": [
+    "Research-only adapted source files, no raw upstream execution or production integration. Local PStack SHA pin in this group; external source equivalence can be joined separately.",
+    "One observation per pair plus one bounded actual known-result architecture rework; no statistical/general performance claim.",
+    "Initial architecture business red and second rework automatic checker red retained; same final item offline content recheck, not original machine gate pass.",
+    "Exact host red/green test receipts; reviewer/proof model interpretation does not own real gate authority.",
+    "Native reported effort/usage not provider attestation or authoritative billing; no strict physical cross-model claim."
+  ]
+}

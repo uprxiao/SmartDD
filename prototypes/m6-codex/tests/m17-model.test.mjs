@@ -1,0 +1,282 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {templates,newRun,advance,getReady,allNodes,findNode,activeWorkers,confirmDecision,recordOutcome,currentAttempt,confirmPlan,planCheck,patchPlan,choosePlanShape,inspectGate,rework,reworkTargets,retry,reconcileUnknown,runStatus,demoRuns,addNote,togglePause,stopRun} from '../src/m17-model.mjs';
+import {blankNode,defaultTeam,inventories} from '../src/m17-fixtures.mjs';
+import {resolveConfig} from '../src/m17-config.mjs';
+
+const draft=()=>demoRuns().find(r=>r.id==='demo-01');
+const live=()=>demoRuns().find(r=>r.id==='demo-02');
+const pass=(run,id,outcome='pass')=>recordOutcome(run,id,currentAttempt(findNode(run,id))?.id,outcome);
+const ticket=(r,id)=>r.tickets.find(t=>t.ticketId===id);
+const finish=(run,until=()=>false)=>{
+  for(let i=0;i<40&&!until(run);i++){
+    const workers=activeWorkers(run);
+    if(!workers.length)break;
+    run=pass(run,workers[0].id);
+  }
+  return run;
+};
+
+test('frozen workflow and configuration; only declared ready nodes run',()=>{
+  const t=structuredClone(templates[0]);
+  let r=advance(newRun(t,'goal','demo'));
+  t.nodes[0].name='changed';
+  assert.equal(r.nodes[0].name,'澄清与领域建模');
+  assert.equal(r.nodes[0].state,'running');
+  assert.deepEqual(activeWorkers(r).map(n=>n.id),['clarify']);
+  assert.equal(confirmDecision(r,'align',true),r);
+  r=pass(r,'clarify');
+  assert.equal(findNode(r,'align').state,'waiting');
+  assert.equal(activeWorkers(r).length,0);
+  assert.equal(getReady(r).length,0);
+  r=confirmDecision(r,'align',true);
+  assert.deepEqual(activeWorkers(r).map(n=>n.id),['research']);
+});
+test('plan waits, validates before confirm, and a repeated/stale receipt never expands twice',()=>{
+  const r=draft();
+  assert.equal(r.plan.state,'draft');
+  assert.equal(r.tickets.length,0);
+  assert.ok(activeWorkers(r).every(n=>!n.parentGroupId));
+  const invalid=patchPlan(r,r.plan.tickets.map(t=>t.id==='T1'?{...t,deps:['T3']}:t));
+  assert.ok(planCheck(invalid).errors.some(e=>e.includes('循环')));
+  assert.equal(confirmPlan(invalid,invalid.plan.revision),invalid);
+  assert.equal(confirmPlan(invalid,r.plan.revision),invalid);
+  const ok=confirmPlan(r,r.plan.revision,true);
+  assert.equal(ok.tickets.length,3);
+  assert.equal(ok.plan.state,'confirmed');
+  assert.equal(confirmPlan(ok,r.plan.revision,true),ok);
+  assert.equal(patchPlan(ok,[]),ok);
+  assert.equal(ok.planHistory.length,1);
+});
+test('same engine runs one Ticket and multiple Tickets; integrate waits for all required results',()=>{
+  let single=choosePlanShape(draft(),'single');
+  single=confirmPlan(single,single.plan.revision,true);
+  assert.equal(single.tickets.length,1);
+  single=finish(single);
+  assert.equal(runStatus(single),'已完成（合成）');
+  let multi=live();
+  assert.deepEqual(multi.tickets.map(t=>t.state),['running','running','pending']);
+  assert.equal(findNode(multi,'integrate').state,'pending');
+  const startIds=activeWorkers(multi).map(n=>n.id);
+  assert.equal(startIds.length,3);
+  multi=pass(multi,ticket(multi,'T1').id);
+  assert.equal(ticket(multi,'T3').state,'pending');
+  multi=pass(multi,ticket(multi,'T2').id);
+  const next=ticket(multi,'T3');
+  assert.equal(next.state,'running');
+  assert.ok(currentAttempt(next).inputRefs.includes(ticket(multi,'T1').result.artifactVersion));
+  assert.ok(currentAttempt(next).inputRefs.includes(ticket(multi,'T2').result.artifactVersion));
+  multi=pass(multi,next.id);
+  assert.equal(findNode(multi,'build').state,'passed');
+  assert.equal(findNode(multi,'integrate').state,'pending');
+  multi=pass(multi,'test-plan');
+  assert.equal(findNode(multi,'integrate').state,'running');
+  assert.ok(ticket(multi,'T1').result.artifactVersion);
+  assert.ok(currentAttempt(findNode(multi,'integrate')).inputRefs.includes(ticket(multi,'T1').result.artifactVersion));
+  assert.ok(currentAttempt(findNode(multi,'integrate')).workspace.endsWith('/ integration'));
+});
+test('shared-resource serialization and worker slots are respected',()=>{
+  const draftRun=draft();
+  let r={...draftRun,limits:{...draftRun.limits,maxWorkers:1}};
+  r=confirmPlan(r,r.plan.revision,true);
+  assert.equal(activeWorkers(r).length,1);
+  assert.equal(ticket(r,'T1').state,'queued');
+  r=pass(r,'test-plan');
+  assert.deepEqual(activeWorkers(r).map(n=>n.name),['后端接口']);
+  r=finish(r,n=>!!n.integrationVersion);
+  assert.ok(r.integrationVersion);
+  const capped=draft();
+  let m=confirmPlan(capped,capped.plan.revision,true);
+  m=finish(m,n=>!!n.integrationVersion);
+  assert.equal(findNode(m,'standards').state,'running');
+  assert.equal(findNode(m,'spec-review').state,'queued');
+  m=pass(m,'standards');
+  assert.equal(findNode(m,'spec-review').state,'running');
+});
+test('host quality depends on actual current evidence and cannot be settled by a Worker result',()=>{
+  let r=finish(live(),r=>!!r.integrationVersion);
+  assert.equal(findNode(r,'quality').state,'pending');
+  assert.equal(recordOutcome(r,'quality',undefined,'pass'),r);
+  r=pass(r,'verify');
+  r=pass(r,'standards');
+  assert.equal(findNode(r,'quality').state,'pending');
+  assert.equal(findNode(r,'spec-review').state,'running');
+  const old=structuredClone(r);
+  findNode(old,'standards').result.targetVersion='old';
+  let bad=pass(old,'spec-review');
+  assert.equal(findNode(bad,'quality').state,'failed');
+  assert.ok(inspectGate(bad,findNode(bad,'quality')).some(e=>e.includes('当前集成版本')));
+  r=pass(r,'spec-review');
+  assert.equal(findNode(r,'quality').state,'passed');
+  const sameSession=structuredClone(r);
+  findNode(sameSession,'spec-review').result.sessionId=findNode(sameSession,'standards').result.sessionId;
+  assert.ok(inspectGate(sameSession,findNode(sameSession,'quality')).some(e=>e.includes('独立评审会话')));
+  assert.equal(findNode(r,'deliver').state,'running');
+  for(const id of ['verify','standards','spec-review'])assert.equal(findNode(r,id).result.targetVersion,r.integrationVersion);
+  r=pass(r,'deliver');
+  assert.equal(runStatus(r),'已完成（合成）');
+});
+test('local rework invalidates dependent Ticket, integration and evidence; unrelated results survive',()=>{
+  let r=finish(live(),r=>!!r.integrationVersion);
+  const previousIntegration=r.integrationVersion,unchanged=ticket(r,'T2').result.artifactVersion;
+  r=pass(r,'verify');
+  r=pass(r,'standards','fail');
+  const failedId='standards',t1=ticket(r,'T1').id;
+  assert.ok(reworkTargets(r,failedId).some(t=>t.id===t1));
+  const oldAttempt=currentAttempt(ticket(r,'T3')).id;
+  r=rework(r,failedId,t1);
+  assert.equal(ticket(r,'T2').result.artifactVersion,unchanged);
+  assert.equal(ticket(r,'T1').state,'running');
+  assert.equal(ticket(r,'T3').state,'stale');
+  assert.equal(findNode(r,'verify').state,'stale');
+  assert.equal(findNode(r,'verify').attempts[0].stale,true);
+  assert.equal(r.integrationVersion,null);
+  assert.equal(recordOutcome(r,ticket(r,'T3').id,oldAttempt,'pass'),r);
+  r=finish(r);
+  assert.equal(runStatus(r),'已完成（合成）');
+  assert.notEqual(r.integrationVersion,previousIntegration);
+  assert.equal(ticket(r,'T2').attempts.length,1);
+  assert.equal(ticket(r,'T1').attempts.length,2);
+  assert.equal(findNode(r,'verify').attempts.length,2);
+});
+test('temporary failure retries same input within limit; business failure and unknown cannot retry',()=>{
+  let r=live(),id=ticket(r,'T1').id;
+  const input=currentAttempt(findNode(r,id)).inputRefs;
+  r=pass(r,id,'temporary');
+  const previous=currentAttempt(findNode(r,id)).id;
+  r=retry(r,id);
+  assert.deepEqual(currentAttempt(findNode(r,id)).inputRefs,input);
+  assert.equal(recordOutcome(r,id,previous,'pass'),r);
+  r=pass(r,id,'temporary');
+  assert.equal(retry(r,id),r);
+  assert.equal(runStatus(r),'超限 · 待处理');
+  let u=live();const uid=ticket(u,'T1').id,a=currentAttempt(findNode(u,uid)).id;
+  u=pass(u,uid,'unknown');
+  assert.equal(runStatus(u),'结果未知 · 待核实');
+  assert.equal(retry(u,uid),u);
+  assert.equal(recordOutcome(u,uid,a,'pass'),u);
+  u=reconcileUnknown(u,uid,a,'pass');
+  assert.equal(findNode(u,uid).attempts.length,1);
+  assert.equal(findNode(u,uid).state,'passed');
+  const bad=pass(live(),id,'missing');
+  assert.equal(retry(bad,id),bad);
+  assert.equal(findNode(bad,'integrate').state,'pending');
+});
+test('unknown attempt retains shared resource and worker budget until original receipt is reconciled',()=>{
+  for(const workspace of ['shared','worktree']){
+    const t={id:'ordinary',name:'普通功能',rev:'test',starts:['a','b'],ends:['a','b'],nodes:[
+      blankNode('a',{name:'更新列表说明',workspace}),blankNode('b',{name:'整理报表',workspace})
+    ]};
+    let r=advance(newRun(t,'goal','demo',undefined,{limits:{maxWorkers:workspace==='shared'?4:1}}));
+    assert.equal(findNode(r,'a').state,'running');
+    assert.equal(findNode(r,'b').state,'queued');
+    const id=currentAttempt(findNode(r,'a')).id;
+    r=pass(r,'a','unknown');
+    assert.equal(findNode(r,'b').state,'queued');
+    const stopped=stopRun(r);
+    assert.equal(runStatus(stopped),'停止待核实 · 结果未知');
+    const reconciledStop=reconcileUnknown(stopped,'a',id,'pass');
+    assert.equal(runStatus(reconciledStop),'已停止');
+    assert.equal(findNode(reconciledStop,'b').state,'stopped');
+    r=reconcileUnknown(r,'a',id,'pass');
+    assert.equal(findNode(r,'a').attempts.length,1);
+    assert.equal(findNode(r,'b').state,'running');
+  }
+});
+test('changing upstream specification invalidates frozen plan and requires a new confirmation',()=>{
+  let r=finish(live(),r=>!!r.integrationVersion);
+  r=pass(r,'verify','fail');
+  assert.ok(reworkTargets(r,'verify').some(n=>n.id==='spec'));
+  const oldRev=r.plan.revision;
+  r=rework(r,'verify','spec');
+  assert.equal(r.plan,null);
+  assert.equal(r.archivedTickets.length,3);
+  r=pass(r,'spec');
+  r=pass(r,'ticket-plan');
+  assert.equal(r.plan.state,'draft');
+  assert.ok(r.plan.revision>oldRev);
+  assert.equal(r.tickets.length,0);
+});
+test('pause stops dispatch, note does not mutate plan, stop closes synthetic active workers',()=>{
+  let r=live();
+  const plan=structuredClone(r.plan);
+  r=addNote(r,'补充说明');
+  assert.deepEqual(r.plan,plan);
+  r=togglePause(r);
+  assert.equal(runStatus(r),'已暂停');
+  r=pass(r,ticket(r,'T1').id);
+  r=pass(r,ticket(r,'T2').id);
+  assert.equal(ticket(r,'T3').state,'pending');
+  r=togglePause(r);
+  assert.equal(ticket(r,'T3').state,'running');
+  const stopped=stopRun(r);
+  assert.equal(runStatus(stopped),'已停止');
+  assert.equal(activeWorkers(stopped).length,0);
+  assert.equal(pass(stopped,ticket(stopped,'T3').id),stopped);
+});
+
+test('quality uses actual review evidence grade, not the preflight selection or display label',()=>{
+  let r=finish(live(),r=>!!r.integrationVersion);
+  r=pass(r,'verify');r=pass(r,'standards');
+  const reviewed=r.tickets[0].result,review=findNode(r,'standards').result;
+  reviewed.identity='same-fixture';reviewed.efforts=['low','max'];reviewed.effort='max';
+  review.identity='same-fixture';review.efforts=['low','max'];review.effort='low';
+  const bad=pass(r,'spec-review');
+  assert.equal(findNode(bad,'quality').state,'failed');
+  assert.ok(findNode(bad,'quality').result.errors.some(x=>x.includes('推理等级低于研发')));
+  review.effort='max';
+  const ok=pass(r,'spec-review');
+  assert.equal(findNode(ok,'quality').state,'passed');
+});
+
+test('required stage output type, current attempt and lineage gate downstream dispatch',()=>{
+  let r=advance(newRun(templates[0],'goal','demo'));
+  r=pass(r,'clarify');
+  let invalid=structuredClone(r);
+  // Before user decision: simulated corrupt or stale handoff cannot launch research.
+  findNode(invalid,'clarify').result.artifactType='wrong';
+  assert.equal(confirmDecision(invalid,'align',true),invalid);
+  assert.equal(findNode(invalid,'research').state,'pending');
+  assert.equal(activeWorkers(invalid).length,0);
+  r=confirmDecision(r,'align',true);
+  assert.equal(findNode(r,'research').state,'running');
+  assert.deepEqual(currentAttempt(findNode(r,'research')).inputArtifactRefs.map(x=>x.artifactType),['确认需求']);
+  assert.equal(r.events.find(e=>e.nodeId==='align'&&e.kind==='passed').handoff.version,findNode(r,'align').result.artifactVersion);
+  assert.equal(r.events.find(e=>e.nodeId==='research'&&e.kind==='start').consumed[0].artifactType,'确认需求');
+  const stale=structuredClone(r);
+  findNode(stale,'clarify').result.artifactVersion='changed';
+  const rejected=pass(stale,'research');
+  assert.equal(findNode(rejected,'research').state,'failed');
+  assert.equal(findNode(rejected,'research').failureKind,'missing');
+  assert.equal(findNode(rejected,'design').state,'pending');
+});
+test('the same run freezes the two methods and optional selection per worker and the specification handoff is split',()=>{
+  const r=live();
+  const spec=findNode(r,'spec'),plan=findNode(r,'ticket-plan');
+  assert.equal(spec.result.artifactType,'冻结规格');
+  assert.equal(plan.result.inputArtifactRefs[0].version,spec.result.artifactVersion);
+  const t=ticket(r,'T1'),a=currentAttempt(t);
+  assert.equal(a.skillPlan.primary,'implement');
+  assert.deepEqual(a.skillPlan.companions,['tdd']);
+  assert.equal(a.inputArtifactRefs[0].artifactType,'候选Ticket计划');
+  assert.equal(a.inputArtifactRefs[1].artifactType,'冻结规格');
+  assert.equal(a.planReceipt,r.plan.receipt);
+  assert.equal(currentAttempt(ticket(r,'T2')).skillPlan.primary,'implement');
+});
+
+test('missing verification entry is prepared as an authorized candidate before any verification can run',()=>{
+  const config=resolveConfig(templates[0],defaultTeam(),inventories.full.profiles,{projectVerification:'missing'}).configuration;
+  let r=advance(newRun(templates[0],'goal','demo',config));
+  r=pass(r,'clarify');r=confirmDecision(r,'align',true);
+  for(const id of ['research','design','design-review','spec','ticket-plan'])r=pass(r,id);
+  assert.equal(r.projectVerification.state,'missing');
+  assert.equal(findNode(r,'verify').state,'pending');
+  assert.equal(currentAttempt(findNode(r,'test-plan')).skillPlan.selectedOptional[0].skill,'create-verification-skill');
+  r=pass(r,'test-plan','missing');
+  assert.equal(r.projectVerification.state,'missing');
+  assert.equal(findNode(r,'verify').state,'pending');
+  r=rework(r,'test-plan','test-plan');r=pass(r,'test-plan');
+  assert.equal(r.projectVerification.state,'ready');
+  r=confirmPlan(r,r.plan.revision,true);r=finish(r);
+  assert.equal(runStatus(r),'已完成（合成）');
+});

@@ -1,0 +1,21 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/m17-t08-r6.aZbpoK/writer/source[39m
+
+[90mstdout[2m | research/writer.probe.test.ts[2m > [22m[2mW01 business admission: two leases before workflow, late business FIFO, unrelated root, idempotent release
+[22m[39m{"id":"W01","outcome":"passed","firstRelease":{"busy":true,"shared":[{"owner_id":"343d11e2-60a9-43b6-ac29-d97c70eecdd2","state":"held","run_id":null}],"workflow":"queued","late":false},"finalShared":[{"owner_id":"343d11e2-60a9-43b6-ac29-d97c70eecdd2","state":"released","run_id":null}],"lateQueue":"released","otherBusinessAdmitted":true,"lateAcquiredAfterWorkflow":true}
+
+[90mstdout[2m | research/writer.probe.test.ts[2m > [22m[2mW02 recovered unbound business owner preserves uncertainty after simulated restart
+[22m[39m{"id":"W02","outcome":"observed-before-assert","priorOwner":{"state":"held","run_id":null},"reassigned":false,"workflowState":"queued","workflowStarted":false,"unrelatedAdmission":true}
+
+[90mstdout[2m | research/writer.probe.test.ts[2m > [22m[2mW03 manual terminal service: existing legitimate task shell has a separate lifecycle, no candidate ownership receipt
+[22m[39m{"id":"W03","outcome":"unsupported-manual-terminal-lifecycle","manualPid":44281,"manualLive":true,"fixtureFileVerified":true,"manualOwnerCount":0,"workflowState":"active"}
+
+ [32m✓[39m research/writer.probe.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 952[2mms[22m[39m
+   [33m[2m✓[22m[39m W01 business admission: two leases before workflow, late business FIFO, unrelated root, idempotent release [33m 338[2mms[22m[39m
+   [33m[2m✓[22m[39m W02 recovered unbound business owner preserves uncertainty after simulated restart [33m 453[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m   Start at [22m 23:50:11
+[2m   Duration [22m 1.41s[2m (transform 268ms, setup 0ms, import 372ms, tests 952ms, environment 0ms)[22m
+

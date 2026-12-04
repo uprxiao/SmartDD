@@ -1,0 +1,196 @@
+{
+  "scope": "actual offline native directory/manifest collision observations plus candidate disk-content guard",
+  "checks": [
+    {
+      "id": "F01",
+      "status": "passed",
+      "facts": {
+        "native": [
+          {
+            "name": "m17-collision",
+            "description": "Harmless fixture only",
+            "path": "/private/tmp/m17-t07-r5.vJAG3H/instance/m17-conflict-tp49csi0/a/m17-collision/SKILL.md",
+            "scope": "user",
+            "enabled": true,
+            "pluginId": null
+          },
+          {
+            "name": "m17-collision",
+            "description": "Harmless fixture only",
+            "path": "/private/tmp/m17-t07-r5.vJAG3H/instance/m17-conflict-tp49csi0/b/m17-collision/SKILL.md",
+            "scope": "user",
+            "enabled": true,
+            "pluginId": null
+          }
+        ],
+        "nativeVisibleCount": 2,
+        "sourceHashes": [
+          "28e6bdb2b8e18d1f805f4f47c97a580c1e5fb8454a0dca6ea273705bd2a36815",
+          "105186a4b0a03aa4a9982e4e38adda53ad45915c7456f5302cf725153210de8c"
+        ],
+        "candidate": "effective-skill-name-collision"
+      },
+      "boundary": "native catalog plus candidate conflict guard; no thread/model"
+    },
+    {
+      "id": "F02",
+      "status": "passed",
+      "facts": {
+        "native": [
+          {
+            "name": "m17-required",
+            "description": "Harmless fixture only",
+            "path": "/private/tmp/m17-t07-r5.vJAG3H/instance/m17-conflict-tp49csi0/project/.agents/skills/m17-required/SKILL.md",
+            "scope": "repo",
+            "enabled": true,
+            "pluginId": null
+          },
+          {
+            "name": "m17-required",
+            "description": "Harmless fixture only",
+            "path": "/private/tmp/m17-t07-r5.vJAG3H/instance/m17-conflict-tp49csi0/step/m17-required/SKILL.md",
+            "scope": "user",
+            "enabled": true,
+            "pluginId": null
+          }
+        ],
+        "mandatoryPath": "/private/tmp/m17-t07-r5.vJAG3H/instance/m17-conflict-tp49csi0/project/.agents/skills/m17-required/SKILL.md",
+        "mandatoryHash": "1a35c881849c3412f0bd8b4e69bc50834a0f33de4e6170ed7f63991103139d75",
+        "nodeHash": "25a051fe79e10c90d3a318305ea1b5679e7a9297fb7e0bd2e0de2dc779cc579f",
+        "candidate": "effective-skill-name-collision"
+      },
+      "boundary": "candidate refuses collision; native directory not assumed to choose project requirement"
+    },
+    {
+      "id": "F03",
+      "status": "passed",
+      "facts": {
+        "sourceNewHash": "8b30f8dd257477658cb2ae32c848f99c5afce39fd99b9458e402a530a4eacdea",
+        "frozenOriginalHash": "81ec543359f6591c1a1e82ca9e22d4e9357bca8ed509b5636b8aefc8c05ad584",
+        "native": [
+          {
+            "name": "m17-frozen",
+            "description": "Harmless fixture only",
+            "path": "/private/tmp/m17-t07-r5.vJAG3H/instance/m17-conflict-tp49csi0/private-frozen/m17-frozen/SKILL.md",
+            "scope": "user",
+            "enabled": true,
+            "pluginId": null
+          }
+        ]
+      },
+      "boundary": "native discovery bound to private snapshot; no actual model consumption"
+    },
+    {
+      "id": "F04",
+      "status": "passed",
+      "facts": {
+        "nativeAfterMutation": [
+          {
+            "name": "m17-frozen",
+            "description": "Harmless fixture only",
+            "path": "/private/tmp/m17-t07-r5.vJAG3H/instance/m17-conflict-tp49csi0/private-frozen/m17-frozen/SKILL.md",
+            "scope": "user",
+            "enabled": true,
+            "pluginId": null
+          }
+        ],
+        "expectedHash": "81ec543359f6591c1a1e82ca9e22d4e9357bca8ed509b5636b8aefc8c05ad584",
+        "actualHash": "7ba8466e022ada15caba12a1b4358fd50f6cd2c5e1fc3673a68c9e281dbaa3f6",
+        "candidate": "missing-or-mutated-frozen-skill"
+      },
+      "boundary": "exact disk content guard independent of native metadata"
+    },
+    {
+      "id": "F05",
+      "status": "passed",
+      "facts": {
+        "nativeAfterRemoval": [
+          {
+            "name": "m17-frozen",
+            "description": "Harmless fixture only",
+            "path": "/private/tmp/m17-t07-r5.vJAG3H/instance/m17-conflict-tp49csi0/private-frozen/m17-frozen/SKILL.md",
+            "scope": "user",
+            "enabled": true,
+            "pluginId": null
+          }
+        ],
+        "fileExists": false,
+        "candidate": "missing-or-mutated-frozen-skill"
+      },
+      "boundary": "no thread start after invalid frozen skill"
+    },
+    {
+      "id": "F06",
+      "status": "passed",
+      "facts": {
+        "nativeExit": 0,
+        "nativePlugins": [
+          {
+            "id": "m17-same@inline",
+            "version": "1.0.0",
+            "scope": "session",
+            "enabled": true,
+            "installPath": "/private/tmp/m17-t07-r5.vJAG3H/instance/m17-conflict-tp49csi0/claude-a"
+          },
+          {
+            "id": "m17-same@inline",
+            "version": "1.0.0",
+            "scope": "session",
+            "enabled": true,
+            "installPath": "/private/tmp/m17-t07-r5.vJAG3H/instance/m17-conflict-tp49csi0/claude-b"
+          }
+        ],
+        "sourceHashes": [
+          "87da8022e201f3eeabc98ff3da80b8a958a7d13e997cf954c3025ca23761be65",
+          "611d5719c02d9a8ac9908f73c54ec4e06994449bfd651332d96f9fe1cf171c58"
+        ],
+        "candidate": "effective-skill-name-collision"
+      },
+      "boundary": "same plugin/effective skill identity conflict; no model"
+    },
+    {
+      "id": "F07",
+      "status": "passed",
+      "facts": {
+        "nativePlugins": [
+          {
+            "id": "m17-one@inline",
+            "version": "1.0.0",
+            "scope": "session",
+            "enabled": true,
+            "installPath": "/private/tmp/m17-t07-r5.vJAG3H/instance/m17-conflict-tp49csi0/claude-c"
+          },
+          {
+            "id": "m17-two@inline",
+            "version": "1.0.0",
+            "scope": "session",
+            "enabled": true,
+            "installPath": "/private/tmp/m17-t07-r5.vJAG3H/instance/m17-conflict-tp49csi0/claude-d"
+          }
+        ],
+        "provides": [
+          {
+            "exit": 0,
+            "provides": [
+              "m17-one:m17-proof"
+            ]
+          },
+          {
+            "exit": 0,
+            "provides": [
+              "m17-two:m17-proof"
+            ]
+          }
+        ],
+        "candidate": true
+      },
+      "boundary": "actual namespaces disambiguate native Skill name; mandatory project precedence still a product policy"
+    }
+  ],
+  "error": null,
+  "baseProbeSHA256": "11e9b58c2c8cd5efe299b28090a66907e2f18daa8ebe81e7dc224fb1b1a27505",
+  "limitations": [
+    "No actual model Skill execution or OS tool policy; native listing can obscure conflicts, candidate checks source files before start.",
+    "No selected official template/license approval inferred."
+  ]
+}

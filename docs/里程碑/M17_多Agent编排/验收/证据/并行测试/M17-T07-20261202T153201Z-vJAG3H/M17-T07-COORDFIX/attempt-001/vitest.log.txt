@@ -1,0 +1,91 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/m17-t07-r5.vJAG3H/coordfix/snapshot[39m
+
+[90mstdout[2m | research/coordfix.probe.test.ts[2m > [22m[2mF01 strict candidate blocks an ordinary host writer while actual M14 serial child owns the root
+[22m[39m{"id":"F01","outcome":"observed-before-assert","ordinaryTurn":"started","ordinaryQueue":null,"childLease":"active","driverDispatched":true}
+
+[90mstdout[2m | research/coordfix.probe.test.ts[2m > [22m[2mF03 strict startup preserves durable nondelegated queue and resumes same accepted turn once
+[22m[39m{"id":"F03","outcome":"observed-before-assert","before":"queued","after":"canceled","turnStatus":"accepted"}
+
+[90mstdout[2m | research/coordfix.probe.test.ts[2m > [22m[2mF04 failed resolveLaunch is released only by exact live no-start proof, waiter proceeds and receipt is unchanged
+[22m[39m{"id":"F04","outcome":"observed-before-assert","failedTurn":"failed","queue":null,"runRows":0,"instances":0}
+
+[90mstdout[2m | research/coordfix.probe.test.ts[2m > [22m[2mF05 unresolved active/no-run claim on restart blocks own and overlapping writers, preserves unknown without redispatch
+[22m[39m{"id":"F05","outcome":"observed-before-assert","ownerQueue":"active","ownerRun":"f78e05a6-0d76-47e1-b142-fb945b10b892","ownerTurn":"started","waiterQueue":null,"waiterStarted":true,"ownerStarted":true,"otherStarted":true}
+
+ [31m❯[39m research/coordfix.probe.test.ts [2m([22m[2m8 tests[22m[2m | [22m[31m4 failed[39m[2m | [22m[33m4 skipped[39m[2m)[22m[33m 1751[2mms[22m[39m
+[31m   [31m×[31m F01 strict candidate blocks an ordinary host writer while actual M14 serial child owns the root[39m[33m 1262[2mms[22m[39m
+   [2m[90m↓[39m[22m F02 strict unified admission coordinates actual M14 and M16 contracts, FIFO, unknown drainage, alias and independent root
+[31m   [31m×[31m F03 strict startup preserves durable nondelegated queue and resumes same accepted turn once[39m[32m 86[2mms[22m[39m
+[31m   [31m×[31m F04 failed resolveLaunch is released only by exact live no-start proof, waiter proceeds and receipt is unchanged[39m[32m 186[2mms[22m[39m
+[31m   [31m×[31m F05 unresolved active/no-run claim on restart blocks own and overlapping writers, preserves unknown without redispatch[39m[32m 215[2mms[22m[39m
+   [2m[90m↓[39m[22m F06 stopped during exact pre-run launch does not start a process and safely hands off
+   [2m[90m↓[39m[22m F07 post-fork failure cannot use no-start release, exact actual run retained until separate drain receipt
+   [2m[90m↓[39m[22m F08 active standalone owner cancellation retains exact slot until drain proof and does not interrupt another root
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m research/coordfix.probe.test.ts[2m > [22mF01 strict candidate blocks an ordinary host writer while actual M14 serial child owns the root
+[31m[1mAssertionError[22m: expected undefined to be 'queued' // Object.is equality[39m
+
+[32m- Expected:[39m
+"queued"
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m research/coordfix.probe.test.ts:[2m81:37[22m[39m
+
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m research/coordfix.probe.test.ts[2m > [22mF03 strict startup preserves durable nondelegated queue and resumes same accepted turn once
+[31m[1mAssertionError[22m: expected 'canceled' to be 'queued' // Object.is equality[39m
+
+Expected: [32m"[7mqueu[27med"[39m
+Received: [31m"[7mcancel[27med"[39m
+
+[36m [2m❯[22m research/coordfix.probe.test.ts:[2m125:89[22m[39m
+    [90m123|[39m   const f=fixture('startup-reconcile',{policy:'strict',restartQueued:t…
+    [90m124|[39m   fact('F03','observed-before-assert',{before:r.reopened.state,after:f…
+    [90m125|[39m   expect(r.reopened.state).toBe('queued');expect(f.co.queue.get(r.row.…
+    [90m   |[39m                                                                                         [31m^[39m
+    [90m126|[39m   const repeated=f.host(r.taskId,'durable candidate turn','restart-sta…
+    [90m127|[39m   const driver=await f.started(r.turnId);expect(f.active(r.taskId)?.qu…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m research/coordfix.probe.test.ts[2m > [22mF04 failed resolveLaunch is released only by exact live no-start proof, waiter proceeds and receipt is unchanged
+[31m[1mAssertionError[22m: expected undefined to be 'released' // Object.is equality[39m
+
+[32m- Expected:[39m
+"released"
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m research/coordfix.probe.test.ts:[2m137:20[22m[39m
+
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m research/coordfix.probe.test.ts[2m > [22mF05 unresolved active/no-run claim on restart blocks own and overlapping writers, preserves unknown without redispatch
+[31m[1mAssertionError[22m: expected 'f78e05a6-0d76-47e1-b142-fb945b10b892' to be null[39m
+
+[32m- Expected:[39m
+null
+
+[31m+ Received:[39m
+"f78e05a6-0d76-47e1-b142-fb945b10b892"
+
+[36m [2m❯[22m research/coordfix.probe.test.ts:[2m150:87[22m[39m
+
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[33m4 skipped[39m[90m (8)[39m
+[2m   Start at [22m 23:35:29
+[2m   Duration [22m 2.15s[2m (transform 240ms, setup 0ms, import 316ms, tests 1.75s, environment 0ms)[22m
+

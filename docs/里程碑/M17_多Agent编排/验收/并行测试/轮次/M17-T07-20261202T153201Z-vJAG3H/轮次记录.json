@@ -1,0 +1,87 @@
+{
+  "runId": "M17-T07-20261202T153201Z-vJAG3H",
+  "updatedAt": "2026-12-02T15:44:45.798857+00:00",
+  "state": "archived_resources_released",
+  "scope": "R0.3/T0.7/A0.6 第五轮前置技研；候选实现仅私有源快照/夹具；不改生产/原型；额外模型待明确授权",
+  "baseline": {
+    "branch": "feature/0.1.8",
+    "head": "0fb65a2cd972a753c5fe87bb8611605684d72bf7",
+    "frozen_inputs": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T07-20261202T153201Z-vJAG3H/input/SHA256.txt",
+    "production_diff": "none"
+  },
+  "private_root": "/private/tmp/m17-t07-r5.vJAG3H",
+  "groups": [
+    {
+      "id": "M17-T07-INSTANCE",
+      "owner": "协调者",
+      "layer": "实际隔离 Electron App 单实例/生命周期原语",
+      "cases": [
+        "E01",
+        "E03",
+        "E09",
+        "A23",
+        "A28",
+        "E05",
+        "E10",
+        "A11",
+        "A27"
+      ],
+      "resources": "真实本地 Electron minimal no-window child, private userData/HOME",
+      "state": "released",
+      "private_path": "/private/tmp/m17-t07-r5.vJAG3H/instance",
+      "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T07-20261202T153201Z-vJAG3H/M17-T07-INSTANCE",
+      "manifest_sha256": "d0cdc0ec5339d84c1d5bef5a3ca76874bc0e7a3a1a9b04eb016ad273a88b001e",
+      "finalAttempt": "attempt-003 / skill-attempt-002 / source-audit-attempt-002 / pack-attempt-004",
+      "repeatability": "repeatability.json"
+    },
+    {
+      "id": "M17-T07-COORDFIX",
+      "owner": "独立统一队列修复验证者",
+      "layer": "私有源快照实验补丁/真实既有宿主服务和候选统一准入",
+      "cases": [
+        "E01",
+        "E03",
+        "E08",
+        "A05",
+        "A08",
+        "A15",
+        "A23",
+        "A26"
+      ],
+      "resources": "私有冻结生产源码和依赖、磁盘 SQLite、轻量 Electron-as-Node",
+      "state": "released",
+      "private_path": "/private/tmp/m17-t07-r5.vJAG3H/coordfix",
+      "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T07-20261202T153201Z-vJAG3H/M17-T07-COORDFIX",
+      "manifest_sha256": "d2f530ba249fcab998a7a3f4448212bdbc26c5f2a8aa3e77fa98b6a17472823f",
+      "finalAttempt": "attempt-007 + attempt-008 original regression",
+      "cleanup": "group README and attempts",
+      "alternatives": "strict global serial vs conditional preserve old behavior; unresolved D04 decision"
+    },
+    {
+      "id": "M17-T07-CONFIG",
+      "owner": "独立配置契约验证者",
+      "layer": "真实旧 schema / 候选 Workflow/Team/Member 配置、修订与启动快照",
+      "cases": [
+        "E09",
+        "E10",
+        "A03",
+        "A16",
+        "A18",
+        "A27",
+        "A28"
+      ],
+      "resources": "私有 SQLite, no model/credentials",
+      "state": "released",
+      "private_path": "/private/tmp/m17-t07-r5.vJAG3H/config",
+      "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T07-20261202T153201Z-vJAG3H/M17-T07-CONFIG",
+      "manifest_sha256": "ec4bf134593550e591850dbd892a2583ca494d7e91b86740989584caf4e749c4",
+      "finalAttempt": "attempt-005",
+      "repeatability": "repeatability.json",
+      "cleanup": "group-cleanup.json"
+    }
+  ],
+  "evidence_manifest": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T07-20261202T153201Z-vJAG3H/manifest.json",
+  "evidence_manifest_sha256": "3927ee71ef5de6478998be22f4c09d2f09f9797b2d20bc56f338f52a7caeb609",
+  "accounting": "25 coordinator observations (9 native Electron,7 native Skill collision,4 source audit,5 native candidate pack); 15 actual SQLite candidate config; 13 private coordination candidate; strict incompatibility 8 intact M14 tests red, conditional targeted old regression 86 pass/1 skip; no formal cases",
+  "next": "D04 resource policy choose conditional preserving M14 vs strict global serialize; extra real model budget; actual AGY and real same-spec E07, final production integration and formal implementation authorization still open."
+}

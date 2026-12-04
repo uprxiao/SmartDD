@@ -1,0 +1,174 @@
+--- a/src/main/core/agent/agent-task-service.ts
++++ b/src/main/core/agent/agent-task-service.ts
+@@ -679,7 +679,7 @@
+   /** While idle, resume only an existing, compatible Codex thread. The foreground owns all input and handoff. */
+   private prewarm(taskId: string, launch: ResolvedLaunch) {
+     const task = this.d.store.task(taskId);
+-    if (this.prewarmingClosed || !task || task.archived_at || task.parent_task_id || this.archiving.has(taskId)
++    if (this.coordination?.allowUncoordinatedPrewarm?.()===false || this.prewarmingClosed || !task || task.archived_at || task.parent_task_id || this.archiving.has(taskId)
+         || this.paused.has(taskId) || this.openingRuns.has(taskId) || this.prewarmingRuns.has(taskId)
+         || this.d.store.queuedTurns(taskId).length || this.d.store.pendingRequests(taskId).length
+         || this.d.runs.runForTask(taskId) || this.d.runs.closingForTask(taskId)
+@@ -756,6 +756,7 @@
+   private async openOrReuseRun(taskId: string, prewarmedRunId?: string) {
+     const seq = this.stopSeq.get(taskId) ?? 0;
+     const startCancelled = () => (this.stopSeq.get(taskId) ?? 0) !== seq;
++    try {
+     if (this.coordination && !await this.coordination.beforeDispatch(taskId)) throw new DriverError('STATE', '正在等待工作目录写入资格，请稍后再执行命令');
+     if (startCancelled()) throw new DriverError('STATE', '启动已停止');
+     const existing = this.d.runs.runForTask(taskId);
+@@ -782,6 +783,7 @@
+     if (run?.runId !== opened.runId) throw new DriverError('EXITED', '会话就绪前执行器已退出');
+     this.coordination?.opened(taskId, run);
+     return run;
++    } catch(error) { this.coordination?.abandonUnstarted?.(taskId); throw error; }
+   }
+ 
+   private runInput(taskId: string, cwd: string, selection: AgentSelection, launch: ResolvedLaunch, startCancelled: () => boolean): OpenRunInput {
+@@ -1048,6 +1050,7 @@
+       this.d.store.addHostItem(taskId, next.turn_id, 'error', { code: e instanceof DriverError ? e.code : 'OPEN_FAILED', message });
+       this.paused.add(taskId);
+     } finally {
++      this.coordination?.abandonUnstarted?.(taskId);
+       if (this.preparingTurns.delete(taskId) && this.d.store.turn(next.turn_id)?.status === 'accepted') {
+         this.d.store.tx(emit => emit(taskId, 'turn.queued', { turnId: next.turn_id }));
+       }
+--- a/src/main/core/agent/delegation-service.ts
++++ b/src/main/core/agent/delegation-service.ts
+@@ -42,7 +42,7 @@
+       while (true) {
+         if (signal.aborted || this.closed || this.stopped(taskId)) throw new DriverError('REJECTED', '业务操作已取消');
+         this.selection(taskId);
+-        if (!this.blocked(taskId) && !this.d.runs.closingForTask(taskId) && this.admitWrite(taskId)) {
++        if (!this.blocked(taskId) && !this.d.runs.closingForTask(taskId) && this.admitWrite(taskId,"business")) {
+           admitted = true;
+           break;
+         }
+@@ -68,7 +68,7 @@
+       else {
+         this.businessLeases.delete(taskId);
+         const q = this.queue.forTask(taskId);
+-        if (q?.state === 'active' && !this.d.runs.runForTask(taskId) && !this.d.runs.closingForTask(taskId) && !this.draining.has(taskId)) {
++        if (q?.state === 'active' && !this.d.runs.runForTask(taskId) && !this.d.runs.closingForTask(taskId) && !this.draining.has(taskId) && (!this.d.admissionPolicy || !this.candidateLiveUnbound.has(taskId) && !this.candidateRecoveredUnbound.has(taskId))) {
+           this.queue.release(q.queue_id, { nativeExited: true, descendantsDrained: true, businessDrained: true, admissionFrozen: true });
+         }
+       }
+@@ -76,6 +76,8 @@
+     };
+   }
+   private readonly draining = new Map<string, string>();
++  private readonly candidateLiveUnbound = new Map<string,string>();
++  private readonly candidateRecoveredUnbound = new Set<string>();
+   private readonly preparing = new Set<string>();
+   private readonly prepareAbort = new Map<string, AbortController>();
+   private readonly finishing = new Map<string, Promise<void>>();
+@@ -87,7 +89,7 @@
+   private scheduled = false; private working = false; private again = false; private closed = false;
+   private readonly timer: ReturnType<typeof setInterval>;
+   private readonly disposeListeners: (() => void)[] = [];
+-  constructor(private readonly d: { store: AgentStore; runs: AgentRunService; tasks: AgentTaskService; git: GitWorkspaces; roots(taskId: string): string[]; profile(id: string): DelegationProfile; profiles(): DelegationProfile[]; project(id: string | null): { id: string; name: string }; drained?(runId: string): Promise<boolean>; maxChildren?: number }) {
++  constructor(private readonly d: { store: AgentStore; runs: AgentRunService; tasks: AgentTaskService; git: GitWorkspaces; roots(taskId: string): string[]; profile(id: string): DelegationProfile; profiles(): DelegationProfile[]; project(id: string | null): { id: string; name: string }; drained?(runId: string): Promise<boolean>; maxChildren?: number; admissionPolicy?: "strict" | "conditional" }) {
+     this.queue = new DirectoryQueue(d.store); d.tasks.attachCoordination(this);
+     this.disposeListeners.push(d.runs.onLive(({ taskId, runId, event }) => {
+       if (event.type === 'node.state') this.schedule();
+@@ -120,16 +122,19 @@
+           void this.resumeWaitingGoal(e.taskId);
+         }
+       }
+-      if (e.type === 'run.preparing') { const q = this.queue.forTask(e.taskId), id = (e.payload as { runId: string }).runId; if (q?.state === 'active') this.queue.bind(q.queue_id, id); }
++      if (e.type === 'run.preparing') { const q = this.queue.forTask(e.taskId), id = (e.payload as { runId: string }).runId; if (q?.state === 'active') {this.queue.bind(q.queue_id, id);this.candidateLiveUnbound.delete(e.taskId);} }
+     }));
+     // Unknown active rows after a crash remain occupied until their exact process/business proof is available.
+     for (const q of d.store.sqlite.prepare("SELECT * FROM agent_directory_queue WHERE state='active'").all() as { task_id: string; run_id: string | null }[]) if (q.run_id) {
+       this.draining.set(q.task_id, q.run_id);
+       d.runs.hold(q.task_id, true);
++    } else if(this.d.admissionPolicy) {
++      this.candidateRecoveredUnbound.add(q.task_id);
++      d.runs.hold(q.task_id,true);
+     }
+     // Builds before this correction could leave independent tasks parked in the directory FIFO.
+     for (const q of d.store.sqlite.prepare("SELECT task_id FROM agent_directory_queue WHERE state='queued'").all() as { task_id: string }[]) {
+-      if (!this.usesWriteQueue(q.task_id)) this.queue.cancel(q.task_id);
++      if (!this.d.admissionPolicy && !this.usesWriteQueue(q.task_id)) this.queue.cancel(q.task_id);
+     }
+     this.timer = setInterval(() => this.schedule(), 1000); this.timer.unref();
+   }
+@@ -142,6 +147,7 @@
+   }
+   private usesWriteQueue(taskId: string) {
+     const child = this.parentOf(taskId);
++    if(this.d.admissionPolicy==="strict") return child ? child.access==="write" : !this.d.store.isScheduleOptimizationTask(taskId);
+     if (child) return this.serialWriter(child);
+     return this.rows(taskId).some(row => this.serialWriter(row) && ['queued', 'running', 'queued_for_parent'].includes(row.delivery_state));
+   }
+@@ -154,7 +160,7 @@
+         && (this.draining.has(row.parent_task_id) || !!this.d.runs.runForTask(row.parent_task_id) || !!this.d.runs.closingForTask(row.parent_task_id));
+     });
+   }
+-  private admitWrite(taskId: string) {
++  private admitWrite(taskId: string, purpose:"turn"|"business"="turn") {
+     const task = this.selection(taskId).task;
+     const root = directoryIdentity(task.cwd, this.d.roots(taskId));
+     const existing = this.queue.forTask(taskId);
+@@ -163,15 +169,24 @@
+       return true;
+     }
+     const q = this.queue.enter(taskId, root.identity);
+-    if (q.state === 'active') return true;
+-    return !this.parentStillWriting(taskId, q.directory_identity) && this.queue.acquire(q.queue_id);
++    if(this.candidateRecoveredUnbound.has(taskId))return false;
++    const acquired=q.state==='active' || !this.parentStillWriting(taskId,q.directory_identity)&&this.queue.acquire(q.queue_id);
++    if(acquired&&this.d.admissionPolicy&&purpose==='turn'&&this.queue.get(q.queue_id)?.run_id===null)this.candidateLiveUnbound.set(taskId,q.queue_id);
++    return acquired;
+   }
+   private attempt(d: DelegationRow) { return this.d.store.sqlite.prepare('SELECT * FROM agent_delegation_attempts WHERE delegation_id=? ORDER BY ordinal DESC LIMIT 1').get(d.delegation_id) as Attempt; }
+   private selection(taskId: string) { const t = this.d.store.task(taskId); if (!t || t.archived_at) throw new DriverError('REJECTED', '任务不存在或已归档'); return { task: t, selection: JSON.parse(t.selection_json) as AgentSelection }; }
+   private stopped(taskId: string) { const e = this.d.store.sqlite.prepare("SELECT event_type FROM agent_events WHERE task_id=? AND event_type IN ('task.user_stopped','task.user_continued') ORDER BY seq DESC LIMIT 1").get(taskId) as { event_type: string } | undefined; return e?.event_type === 'task.user_stopped'; }
+   userContinued(taskId: string) { this.d.store.tx(emit => emit(taskId, 'task.user_continued', {})); this.schedule(); }
+   readOnly(taskId: string) { return this.parentOf(taskId)?.access === 'read'; }
+-  blocked(taskId: string) { return this.draining.has(taskId) || this.preparing.has(taskId); }
++  blocked(taskId: string) { return this.draining.has(taskId) || this.preparing.has(taskId) || this.candidateRecoveredUnbound.has(taskId); }
++  allowUncoordinatedPrewarm() { return !this.d.admissionPolicy; }
++  abandonUnstarted(taskId:string) {
++    if(!this.d.admissionPolicy||this.candidateRecoveredUnbound.has(taskId))return;
++    const id=this.candidateLiveUnbound.get(taskId);
++    if(!id||this.businessBusy(taskId)||this.businessWaiters.has(taskId)||this.d.runs.runForTask(taskId)||this.d.runs.closingForTask(taskId))return;
++    if(this.queue.releaseUnstarted(id)){this.candidateLiveUnbound.delete(taskId);this.schedule();}
++  }
+   private competitor(taskId: string) { return this.queue.hasQueuedCompetitor(taskId); }
+   private unverifiedMerges(taskId: string) { return this.rows(taskId).some(r=>{if(r.delivery_state!=='delivered')return false;const a=this.attempt(r);return !!a.commit_range&&JSON.parse(a.commit_range).commits?.length>0&&!(a.merge_check_json&&JSON.parse(a.merge_check_json).pass);}); }
+   private pendingMerge(row: DelegationRow) {
+--- a/src/main/core/agent/task-coordination.ts
++++ b/src/main/core/agent/task-coordination.ts
+@@ -2,6 +2,10 @@
+ export interface TaskCoordination {
+   beforeDispatch(taskId: string): Promise<boolean>;
+   opened(taskId: string, run: RunHandle): void;
++  /** Candidate: exact admission in current live host did not reach a native run. */
++  abandonUnstarted?(taskId: string): void;
++  /** Candidate: background prewarm is unsafe until it has the same admission lifecycle. */
++  allowUncoordinatedPrewarm?(): boolean;
+   settleClosedRun(taskId: string, runId: string): Promise<void>;
+   assertTargetCurrent(taskId: string): void;
+   blocked(taskId: string): boolean;
+--- a/src/main/core/agent/directory-queue.ts
++++ b/src/main/core/agent/directory-queue.ts
+@@ -59,5 +59,18 @@
+     if (!Object.values(proof).every(v => v === true)) throw new DriverError('STATE', '退出、后代或业务仍未排空，保留目录占用');
+     return this.store.tx(emit => { const r = this.get(id); if (!r || r.state !== 'active') return false; this.store.sqlite.prepare("UPDATE agent_directory_queue SET state='released',ended_at=? WHERE queue_id=?").run(new Date().toISOString(), id); emit(r.task_id, 'directory.released', { queueId: id, proof }); return true; });
+   }
++  /** Candidate only, caller must hold current-host admission token; never use for a recovered unbound row. */
++  releaseUnstarted(id: string) {
++    return this.store.tx(emit => {
++      const q=this.get(id);if(!q||q.state!=='active'||q.run_id!==null)return false;
++      const acquired=this.store.sqlite.prepare("SELECT seq FROM agent_events WHERE task_id=? AND event_type='directory.acquired' AND json_extract(payload,'$.queueId')=? ORDER BY seq DESC LIMIT 1").get(q.task_id,id) as {seq:number}|undefined;
++      if(!acquired)return false;
++      if(this.store.sqlite.prepare("SELECT 1 FROM agent_events WHERE task_id=? AND seq>? AND event_type IN ('run.preparing','run.active','turn.dispatching','turn.started') LIMIT 1").get(q.task_id,acquired.seq))return false;
++      if(this.store.sqlite.prepare("SELECT 1 FROM capability_runs WHERE task_id=? AND state NOT IN ('stopped','failed') LIMIT 1").get(q.task_id))return false;
++      if(this.store.sqlite.prepare("SELECT 1 FROM agent_turns WHERE task_id=? AND status IN ('dispatching','started','unknown') LIMIT 1").get(q.task_id))return false;
++      if(!this.store.sqlite.prepare("UPDATE agent_directory_queue SET state='released',ended_at=? WHERE queue_id=? AND state='active' AND run_id IS NULL").run(new Date().toISOString(),id).changes)return false;
++      emit(q.task_id,'directory.unstartedReleased',{queueId:id,acquiredSeq:acquired.seq});return true;
++    });
++  }
+   cancel(taskId: string) { this.store.tx(emit => { const changed = this.store.sqlite.prepare("UPDATE agent_directory_queue SET state='canceled',ended_at=? WHERE task_id=? AND state='queued'").run(new Date().toISOString(), taskId); if(changed.changes)emit(taskId, 'directory.canceled', {}); }); }
+ }

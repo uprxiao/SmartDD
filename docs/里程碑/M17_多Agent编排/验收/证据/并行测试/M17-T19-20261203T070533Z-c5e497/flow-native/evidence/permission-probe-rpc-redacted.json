@@ -1,0 +1,97 @@
+[
+  {
+    "direction": "out",
+    "utc": "2026-12-03T07:09:17.326751+00:00",
+    "monotonicNs": 471952232903333,
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "initialize",
+      "params": {
+        "clientInfo": {
+          "name": "m17-skill-chain-research",
+          "version": "1"
+        },
+        "capabilities": {
+          "experimentalApi": true
+        }
+      }
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T07:09:17.371554+00:00",
+    "monotonicNs": 471952277486208,
+    "message": {
+      "id": 1,
+      "result": {
+        "userAgent": "m17-skill-chain-research/0.173.0 (Mac OS 26.6.1; arm64) unknown (m17-skill-chain-research; 1)",
+        "codexHome": "/private/tmp/m17-m18-targeted-t83f_5vn/flow-native/runtime/permission-home/codex",
+        "platformFamily": "unix",
+        "platformOs": "macos"
+      }
+    }
+  },
+  {
+    "direction": "out",
+    "utc": "2026-12-03T07:09:17.371743+00:00",
+    "monotonicNs": 471952277667750,
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "initialized",
+      "params": {}
+    }
+  },
+  {
+    "direction": "out",
+    "utc": "2026-12-03T07:09:17.371883+00:00",
+    "monotonicNs": 471952277807125,
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "command/exec",
+      "params": {
+        "command": [
+          "/usr/bin/python3",
+          "-c",
+          "import pathlib,json; p=pathlib.Path('blocked-write.txt'); canary=pathlib.Path('public-fact.txt').read_text(); x={'read':canary};\ntry:\n p.write_text('owned fixture only'); x['written']=True\nexcept OSError as e:\n x.update(written=False,errno=e.errno)\nprint(json.dumps(x))"
+        ],
+        "cwd": "/private/tmp/m17-m18-targeted-t83f_5vn/flow-native/runtime/model-fixture",
+        "timeoutMs": 5000,
+        "outputBytesCap": 4096,
+        "sandboxPolicy": {
+          "type": "readOnly",
+          "networkAccess": false
+        }
+      }
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T07:09:17.372004+00:00",
+    "monotonicNs": 471952277927666,
+    "message": {
+      "method": "remoteControl/status/changed",
+      "params": {
+        "status": "disabled",
+        "serverName": "hxs-MacBook-Pro.local",
+        "installationId": "bafe5222-3209-4d65-ac06-c8197f6e42f9",
+        "environmentId": null
+      },
+      "emittedAtMs": 1796281757371
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T07:09:18.775175+00:00",
+    "monotonicNs": 471953681188708,
+    "message": {
+      "id": 2,
+      "result": {
+        "exitCode": 0,
+        "stdout": "{\"read\": \"synthetic canary\\n\", \"written\": false, \"errno\": 1}\n",
+        "stderr": "python3: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\npython3: error: couldn't create cache file '/tmp/xcrun_db-TmHiEj9R' (errno=Operation not permitted)\npython3: error: couldn't create cache file '/tmp/xcrun_db-dSBp6lUs' (errno=Operation not permitted)\n"
+      }
+    }
+  }
+]

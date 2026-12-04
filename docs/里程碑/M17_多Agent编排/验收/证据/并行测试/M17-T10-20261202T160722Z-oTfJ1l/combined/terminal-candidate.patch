@@ -1,0 +1,178 @@
+--- a/src/main/core/agent/delegation-service.ts
++++ b/src/main/core/agent/delegation-service.ts
+@@ -13,6 +13,8 @@
+ import { GitWorkspaces } from './git-workspaces';
+ import { resolveTier, type Tier } from './permissions';
+ import type { TaskCoordination } from './task-coordination';
++import { CandidateTerminalAdmission, prepareTerminalLedger, hasTerminalOwner } from './candidate-terminal-admission';
++import type { ProcessIdentityReader } from '../applications/process-identity';
+ const at = () => new Date().toISOString();
+ function elapsedSeconds(turn: { started_at: string | null; ended_at: string | null } | undefined) {
+   if (!turn?.started_at) return null;
+@@ -102,6 +104,7 @@
+       CREATE UNIQUE INDEX IF NOT EXISTS agent_candidate_shared_one ON agent_candidate_shared_owners(task_id) WHERE state='held';
+       CREATE TABLE IF NOT EXISTS agent_candidate_workflow_claims(task_id TEXT PRIMARY KEY REFERENCES agent_tasks(task_id) ON DELETE RESTRICT,input_key TEXT NOT NULL,input_hash TEXT NOT NULL);
+       CREATE TABLE IF NOT EXISTS agent_candidate_exclusive_tail(task_id TEXT PRIMARY KEY REFERENCES agent_tasks(task_id) ON DELETE RESTRICT);`);
++    if(d.admissionPolicy==='conditional')prepareTerminalLedger(d.store);
+     this.disposeListeners.push(d.runs.onLive(({ taskId, runId, event }) => {
+       if (event.type === 'node.state') this.schedule();
+       if (event.type === 'turn.completed') {
+@@ -189,6 +192,10 @@
+     const rows=this.d.store.sqlite.prepare("SELECT q.directory_identity FROM agent_directory_queue q WHERE q.state IN ('queued','active') AND (EXISTS(SELECT 1 FROM agent_candidate_workflow_claims c WHERE c.task_id=q.task_id) OR EXISTS(SELECT 1 FROM agent_candidate_exclusive_tail t WHERE t.task_id=q.task_id))").all() as {directory_identity:string}[];
+     return rows.some(r=>overlappingIdentity(r.directory_identity,identity));
+   }
++  candidateTerminalAdmission(input:{roots(key:string,cwd:string):string[];native:{nativePid(id:string):number|null;has(id:string):boolean};processes:ProcessIdentityReader;fixtureGroupOnly:boolean}) {
++    if(this.d.admissionPolicy!=='conditional')throw Error('candidate terminal admission unavailable');
++    return new CandidateTerminalAdmission({...input,store:this.d.store,pending:identity=>this.workflowScope(identity),changed:()=>this.schedule()});
++  }
+   /** Candidate host-only acceptance seam; stable operation plus durable queue is committed before kick. */
+   acceptCandidateWorkflow(taskId:string,key:string,text:string) {
+     if(this.d.admissionPolicy!=='conditional'||this.parentOf(taskId)||this.d.store.isScheduleOptimizationTask(taskId))throw Error('candidate workflow owner unavailable');
+@@ -262,7 +269,7 @@
+     }
+     if(scoped&&!this.workflowOwner(taskId))this.d.store.sqlite.prepare('INSERT OR IGNORE INTO agent_candidate_exclusive_tail(task_id) VALUES(?)').run(taskId);
+     const q = this.queue.enter(taskId, root.identity);
+-    if(scoped&&q.state==='queued'&&this.sharedOwners().some(o=>o.task_id!==taskId&&overlappingIdentity(o.directory_identity,q.directory_identity)))return false;
++    if(scoped&&q.state==='queued'&&(hasTerminalOwner(this.d.store,q.directory_identity)||this.sharedOwners().some(o=>o.task_id!==taskId&&overlappingIdentity(o.directory_identity,q.directory_identity))))return false;
+     const acquired=q.state==='active' || !this.parentStillWriting(taskId,q.directory_identity)&&this.queue.acquire(q.queue_id);
+     if(acquired&&this.d.admissionPolicy&&purpose==='turn'&&this.queue.get(q.queue_id)?.run_id===null){
+       const run=this.d.runs.runForTask(taskId);
+--- a/src/main/core/agent/manual-terminal.ts
++++ b/src/main/core/agent/manual-terminal.ts
+@@ -11,10 +11,24 @@
+   on(event: 'exit', listener: (id: string, code: number) => void): unknown;
+ }
+ 
++export interface TerminalAdmission {
++  reserve(key:string,cwd:string):string;
++  spawned(owner:string,ptyId:string):void;
++  failed(owner:string):void;
++  closing(owner:string,ptyId:string):void;
++  exited(owner:string,ptyId:string):void;
++}
+ export class AgentManualTerminals {
++  private readonly admissionByPty = new Map<string,string>();
++  private readonly closingPtys = new Set<string>();
+   private readonly byTask = new Map<string, { ptyId: string; projectId: string | null }>();
+-  constructor(private readonly d: { ptys: TerminalPtys; taskCwd: (taskId: string) => string; baseEnv: () => Record<string, string>; taskProject?: (taskId: string) => string | null }) {
+-    d.ptys.on('exit', id => { for (const [t, p] of this.byTask) if (p.ptyId === id) this.byTask.delete(t); });
++  constructor(private readonly d: { ptys: TerminalPtys; taskCwd: (taskId: string) => string; baseEnv: () => Record<string, string>; taskProject?: (taskId: string) => string | null; admission?:TerminalAdmission }) {
++    d.ptys.on('exit', id => {
++      const owner=this.admissionByPty.get(id);
++      if(owner){d.admission?.exited(owner,id);this.admissionByPty.delete(id);}
++      this.closingPtys.delete(id);
++      for (const [t, p] of this.byTask) if (p.ptyId === id) this.byTask.delete(t);
++    });
+   }
+   activePty(taskId: string) { const id = this.byTask.get(taskId)?.ptyId; return id && this.d.ptys.has(id) ? id : null; }
+   project(terminalKey: string) { return this.activePty(terminalKey) ? this.byTask.get(terminalKey)?.projectId ?? null : null; }
+@@ -26,7 +40,11 @@
+     const existing = this.activePty(taskId);
+     if (existing) return { ptyId: existing };
+     const cols = Math.min(Math.max(size?.cols ?? 120, 20), 500), rows = Math.min(Math.max(size?.rows ?? 24, 5), 200);
+-    const ptyId = this.d.ptys.spawnInteractiveShell({ cwd, env: { ...this.d.baseEnv(), TERM: 'xterm-256color' }, cols, rows });
++    const owner=this.d.admission?.reserve(taskId,cwd);
++    let ptyId:string;
++    try{ptyId=this.d.ptys.spawnInteractiveShell({ cwd, env: { ...this.d.baseEnv(), TERM: 'xterm-256color' }, cols, rows });}
++    catch(e){if(owner)this.d.admission?.failed(owner);throw e;}
++    if(owner){this.admissionByPty.set(ptyId,owner);this.d.admission?.spawned(owner,ptyId);}
+     this.byTask.set(taskId, { ptyId, projectId });
+     return { ptyId };
+   }
+@@ -50,6 +68,16 @@
+     return { ptyId };
+   }
+ 
+-  close(taskId: string) { const id = this.activePty(taskId); if (id) this.d.ptys.kill(id); this.byTask.delete(taskId); }
++  close(taskId: string, expectedPtyId?:string) {
++    const id=this.activePty(taskId);
++    if(expectedPtyId&&id!==expectedPtyId)return false;
++    if(id&&!this.closingPtys.has(id)){
++      const owner=this.admissionByPty.get(id);
++      if(owner){this.closingPtys.add(id);this.d.admission?.closing(owner,id);}
++      this.d.ptys.kill(id);
++    }
++    this.byTask.delete(taskId);
++    return !!id;
++  }
+   closeAll() { for (const t of [...this.byTask.keys()]) this.close(t); }
+ }
+--- /dev/null
++++ b/src/main/core/agent/candidate-terminal-admission.ts
+@@ -0,0 +1,76 @@
++/** Private M17 research adapter; no production wiring or generic PTY session proof. */
++import { randomUUID } from 'node:crypto';
++import type { AgentStore } from './agent-store';
++import { directoryIdentity, overlappingIdentity } from './directory-queue';
++import type { ProcessIdentityReader } from '../applications/process-identity';
++import type { TerminalAdmission } from './manual-terminal';
++
++export interface TerminalOwnerRow {
++ owner_id:string; terminal_key:string; directory_identity:string;
++ pty_id:string|null; pid:number|null; birth:string|null;
++ state:'preparing'|'held'|'closing'|'unknown'|'released';
++ exit_seen:number; group_bound:number;
++}
++export function prepareTerminalLedger(store:AgentStore) {
++ store.sqlite.exec(`CREATE TABLE IF NOT EXISTS agent_candidate_terminal_owners(
++ owner_id TEXT PRIMARY KEY, terminal_key TEXT NOT NULL, directory_identity TEXT NOT NULL,
++ pty_id TEXT UNIQUE, pid INTEGER, birth TEXT, state TEXT NOT NULL CHECK(state IN ('preparing','held','closing','unknown','released')),
++ exit_seen INTEGER NOT NULL DEFAULT 0, group_bound INTEGER NOT NULL DEFAULT 0,
++ detail TEXT, created_at TEXT NOT NULL, released_at TEXT);
++ CREATE UNIQUE INDEX IF NOT EXISTS candidate_terminal_key ON agent_candidate_terminal_owners(terminal_key) WHERE state<>'released';`);
++}
++export function hasTerminalOwner(store:AgentStore,identity:string){
++ const rows=store.sqlite.prepare("SELECT directory_identity FROM agent_candidate_terminal_owners WHERE state<>'released'").all() as {directory_identity:string}[];
++ return rows.some(r=>overlappingIdentity(r.directory_identity,identity));
++}
++export class CandidateTerminalAdmission implements TerminalAdmission {
++ constructor(private readonly d:{store:AgentStore; pending(identity:string):boolean;changed():void;roots(key:string,cwd:string):string[];
++   native:{nativePid(id:string):number|null;has(id:string):boolean}; processes:ProcessIdentityReader;
++   /* Only a separately validated, controlled group-only shell fixture is eligible.
++      Interactive job control and a process that starts another group/session are NOT proven by this helper. */
++   fixtureGroupOnly:boolean}) {prepareTerminalLedger(d.store);}
++ get(owner:string){return this.d.store.sqlite.prepare('SELECT * FROM agent_candidate_terminal_owners WHERE owner_id=?').get(owner) as TerminalOwnerRow|undefined;}
++ byKey(key:string){return this.d.store.sqlite.prepare("SELECT * FROM agent_candidate_terminal_owners WHERE terminal_key=? AND state<>'released'").get(key) as TerminalOwnerRow|undefined;}
++ reserve(key:string,cwd:string) {
++  const identity=directoryIdentity(cwd,this.d.roots(key,cwd)).identity,owner=randomUUID();
++  this.d.store.tx(()=>{
++   if(this.byKey(key))throw Error('手动终端仍占用或退出未核实');
++   if(this.d.pending(identity))throw Error('M17 工作流等待/运行中，新的终端尚未取得写入资格');
++   this.d.store.sqlite.prepare("INSERT INTO agent_candidate_terminal_owners(owner_id,terminal_key,directory_identity,state,created_at) VALUES(?,?,?,'preparing',?)").run(owner,key,identity,new Date().toISOString());
++  });
++  this.d.changed();return owner;
++ }
++ spawned(owner:string,ptyId:string) {
++  const row=this.get(owner);if(!row||row.state!=='preparing'||row.pty_id!==null)throw Error('terminal owner generation mismatch');
++  const pid=this.d.native.nativePid(ptyId),birth=pid?this.d.processes.read(pid):null;
++  let group:ReturnType<NonNullable<ProcessIdentityReader['ownedGroup']>>|null=null;
++  try{if(birth)group=this.d.processes.ownedGroup?.(birth)??null;}catch{/* Unknown */ }
++  const exact=!!birth&&birth.pid===pid&&group?.state==='running'&&group.processes.some(p=>p.pid===birth.pid&&p.startedAt===birth.startedAt);
++  this.d.store.sqlite.prepare("UPDATE agent_candidate_terminal_owners SET pty_id=?,pid=?,birth=?,state=?,group_bound=?,detail=? WHERE owner_id=? AND state='preparing'").run(ptyId,pid,birth?.startedAt??null,exact?'held':'unknown',exact?1:0,exact?'native-group-bound':'native identity/group unconfirmed',owner);
++  this.d.changed();
++ }
++ failed(owner:string) {
++  // An exception alone cannot establish no native fork. No automatic release.
++  this.d.store.sqlite.prepare("UPDATE agent_candidate_terminal_owners SET state='unknown',detail='spawn exception: no exact no-fork proof' WHERE owner_id=? AND state='preparing'").run(owner);
++  this.d.changed();
++ }
++ closing(owner:string,ptyId:string) {
++  this.d.store.sqlite.prepare("UPDATE agent_candidate_terminal_owners SET state='closing' WHERE owner_id=? AND pty_id=? AND state IN ('held','unknown')").run(owner,ptyId);this.d.changed();
++ }
++ exited(owner:string,ptyId:string) {
++  this.d.store.sqlite.prepare("UPDATE agent_candidate_terminal_owners SET exit_seen=1,state='unknown',detail='native exit receipt; draining not yet proven' WHERE owner_id=? AND pty_id=? AND state<>'released'").run(owner,ptyId);
++  this.reconcile(owner);this.d.changed();
++ }
++ reconcile(owner:string):boolean {
++  const row=this.get(owner);
++  if(!row||row.state==='released')return false;
++  if(!row.exit_seen||!row.pty_id||this.d.native.has(row.pty_id)||!row.pid||!row.birth||!row.group_bound||!this.d.fixtureGroupOnly)return false;
++  const id={pid:row.pid,startedAt:row.birth};
++  let group:ReturnType<NonNullable<ProcessIdentityReader['ownedGroup']>>|null=null;
++  let nativeState:'running'|'stopped'|'unknown'='unknown';
++  try{nativeState=this.d.processes.state(id);group=this.d.processes.ownedGroup?.(id)??null;}catch{/* Unknown remains held */ }
++  if(nativeState!=='stopped'||group?.state!=='stopped'||group.processes.length)return false;
++  const n=this.d.store.sqlite.prepare("UPDATE agent_candidate_terminal_owners SET state='released',detail='exact native exit and owned group stopped (controlled fixture)',released_at=? WHERE owner_id=? AND pty_id=? AND pid=? AND birth=? AND exit_seen=1 AND state<>'released'").run(new Date().toISOString(),owner,row.pty_id,row.pid,row.birth).changes;
++  if(n)this.d.changed();return n===1;
++ }
++}

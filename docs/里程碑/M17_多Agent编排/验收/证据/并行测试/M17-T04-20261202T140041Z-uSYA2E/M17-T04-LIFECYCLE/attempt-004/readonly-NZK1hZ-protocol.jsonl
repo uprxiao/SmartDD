@@ -1,0 +1,16 @@
+{"direction":"in","id":1,"method":"initialize","params":{"clientInfo":{"name":"willyou","version":"1"},"capabilities":{"experimentalApi":true}}}
+{"direction":"out","id":1,"result":{"userAgent":"M17-offline-fixture"}}
+{"direction":"in","method":"initialized"}
+{"direction":"in","id":2,"method":"thread/start","params":{"cwd":"/private/tmp/m17-t04-r2.uSYA2E/host/tmp4/readonly-NZK1hZ","approvalPolicy":"never","approvalsReviewer":"user","sandbox":"read-only"}}
+{"direction":"out","id":2,"result":{"thread":{"id":"local-thread-74229"},"model":"fixture-model"}}
+{"direction":"in","id":3,"method":"skills/list","params":{"cwds":["/private/tmp/m17-t04-r2.uSYA2E/host/tmp4/readonly-NZK1hZ"]}}
+{"direction":"out","id":3,"result":{"data":[]}}
+{"direction":"in","id":4,"method":"model/list","params":{"limit":200}}
+{"direction":"out","id":4,"result":{"data":[{"id":"fixture-model","model":"fixture-model","displayName":"Offline fixture","isDefault":true}]}}
+{"direction":"in","id":5,"method":"turn/start","params":{"threadId":"local-thread-74229","cwd":"/private/tmp/m17-t04-r2.uSYA2E/host/tmp4/readonly-NZK1hZ","input":[{"type":"text","text":"offline request","text_elements":[]}],"clientUserMessageId":"workflow-readonly","approvalPolicy":"never","approvalsReviewer":"user","sandboxPolicy":{"type":"readOnly","networkAccess":false}}}
+{"direction":"out","id":5,"result":{"turn":{"id":"local-turn-1"}}}
+{"direction":"out","method":"turn/started","params":{"threadId":"local-thread-74229","turn":{"id":"local-turn-1"}}}
+{"direction":"out","id":701,"method":"item/commandExecution/requestApproval","params":{"threadId":"local-thread-74229","turnId":"local-turn-1","command":"echo offline-fixture","reason":"offline test approval; never executed"}}
+{"direction":"in","id":701,"error":{"code":-32001,"message":"Read-only role: write/escalation denied; request wy_request_write and end this turn to enter the write queue."}}
+{"direction":"fixture","event":"approval-result","decision":null,"error":{"code":-32001,"message":"Read-only role: write/escalation denied; request wy_request_write and end this turn to enter the write queue."}}
+{"direction":"out","method":"turn/completed","params":{"threadId":"local-thread-74229","turn":{"id":"local-turn-1","status":"completed"}}}

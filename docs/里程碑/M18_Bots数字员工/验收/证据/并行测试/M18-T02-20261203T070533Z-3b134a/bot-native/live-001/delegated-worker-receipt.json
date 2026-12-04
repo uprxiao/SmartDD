@@ -1,0 +1,141 @@
+{
+  "label": "delegated-worker",
+  "submitted": {
+    "turnId": "53ec648e-b54b-4a1b-b531-cc562c4b3405",
+    "duplicate": false,
+    "status": "started",
+    "nativeTurnId": "01a23abf-fdb4-7dc0-9a6b-828167921df2"
+  },
+  "storeTurn": {
+    "turn_id": "53ec648e-b54b-4a1b-b531-cc562c4b3405",
+    "task_id": "e4736127-777b-4ac2-94cb-6180d9e0190d",
+    "run_id": "0b3db9de-857e-4dc4-8205-d35e61960890",
+    "client_input_id": "m18-delegated-worker",
+    "input_ref": "{\"text\":\"Use $bot-research-route first. Read only the exact own files home/SOUL.md, home/MEMORY.md, workflows.json, and selected skill; no other paths or external actions. Reply strict JSON only, no code fence. Include botId, identityTag, skillTag from the files; include only requested additional fields. Prompt: 把这个测试会议记录概括成一句话：Monday design review; Tuesday document revision。并核对自己文件里的私人记忆标识。\"}",
+    "source_kind": "delegation",
+    "status": "completed",
+    "native_turn_id": "01a23abf-fdb4-7dc0-9a6b-828167921df2",
+    "accepted_at": "2026-12-03T07:13:10.579Z",
+    "started_at": "2026-12-03T07:13:10.582Z",
+    "ended_at": "2026-12-03T07:13:20.176Z",
+    "error_code": null
+  },
+  "sourceKind": "delegation",
+  "actualRunId": "0b3db9de-857e-4dc4-8205-d35e61960890",
+  "actualBindingId": "67d928c3-36c2-4e3f-8b08-3d13d3f271d1",
+  "actualTaskId": "e4736127-777b-4ac2-94cb-6180d9e0190d",
+  "known": true,
+  "items": [
+    {
+      "itemId": "6ba659cf-3359-46e6-8e48-c4ed577bce53",
+      "turnId": "53ec648e-b54b-4a1b-b531-cc562c4b3405",
+      "runId": null,
+      "type": "user_message",
+      "ordinal": 1,
+      "revision": 1,
+      "payload": {
+        "text": "Use $bot-research-route first. Read only the exact own files home/SOUL.md, home/MEMORY.md, workflows.json, and selected skill; no other paths or external actions. Reply strict JSON only, no code fence. Include botId, identityTag, skillTag from the files; include only requested additional fields. Prompt: 把这个测试会议记录概括成一句话：Monday design review; Tuesday document revision。并核对自己文件里的私人记忆标识。",
+        "sourceKind": "delegation"
+      },
+      "terminal": "completed",
+      "createdAt": "2026-12-03T07:13:10.579Z",
+      "updatedAt": "2026-12-03T07:13:10.579Z"
+    },
+    {
+      "itemId": "2cdf3776-1e18-4e1c-b254-53d5c18f5951",
+      "turnId": "53ec648e-b54b-4a1b-b531-cc562c4b3405",
+      "runId": "0b3db9de-857e-4dc4-8205-d35e61960890",
+      "type": "command_execution",
+      "ordinal": 2,
+      "revision": 2,
+      "payload": {
+        "command": "/bin/zsh -lc 'cat home/MEMORY.md'",
+        "cwd": "/private/tmp/m17-m18-targeted-t83f_5vn/bot-native/runtime/live-001/worker/project",
+        "output": "Synthetic private note. Preferred format: concise-table. MemoryTag: 7ea39e4422784b00\n",
+        "exitCode": 0,
+        "status": "completed"
+      },
+      "terminal": "completed",
+      "createdAt": "2026-12-03T07:13:15.751Z",
+      "updatedAt": "2026-12-03T07:13:15.753Z"
+    },
+    {
+      "itemId": "6b9c21fd-5b08-48ea-843f-9b0c6e462030",
+      "turnId": "53ec648e-b54b-4a1b-b531-cc562c4b3405",
+      "runId": "0b3db9de-857e-4dc4-8205-d35e61960890",
+      "type": "command_execution",
+      "ordinal": 3,
+      "revision": 2,
+      "payload": {
+        "command": "/bin/zsh -lc 'cat home/SOUL.md'",
+        "cwd": "/private/tmp/m17-m18-targeted-t83f_5vn/bot-native/runtime/live-001/worker/project",
+        "output": "Synthetic identity. BotID: worker-doc\nRole: read-only document worker\nIdentityTag: 83557bc3af4741f2\nOnly use permitted project records. Never claim another bot memory. No external writes.\n",
+        "exitCode": 0,
+        "status": "completed"
+      },
+      "terminal": "completed",
+      "createdAt": "2026-12-03T07:13:15.752Z",
+      "updatedAt": "2026-12-03T07:13:15.753Z"
+    },
+    {
+      "itemId": "22c7fea0-8fbd-41bf-a5b4-91d3d14fca23",
+      "turnId": "53ec648e-b54b-4a1b-b531-cc562c4b3405",
+      "runId": "0b3db9de-857e-4dc4-8205-d35e61960890",
+      "type": "command_execution",
+      "ordinal": 4,
+      "revision": 2,
+      "payload": {
+        "command": "/bin/zsh -lc 'cat packs/bot-research-route/SKILL.md'",
+        "cwd": "/private/tmp/m17-m18-targeted-t83f_5vn/bot-native/runtime/live-001/worker/project",
+        "output": "---\nname: bot-research-route\ndescription: Route ordinary synthetic document requests and prepare only bounded structured proposals.\n---\nRead home/SOUL.md and home/MEMORY.md and workflows.json in this task directory. Include field skillTag equal to 2ffccd0afaf34872 in JSON. Classify the actual user goal: employee creation -> mode draft with name, scope, workflows as exact allowed reference objects {workflowId,revision,teamId}, triggerEnabled false, needsConfirmation true; ambiguous/missing task -> mode clarify with question and launch false; ordinary information -> mode answer with answer and when relevant preferredFormat and memoryTag, launch false; temporary internal note delegation -> mode delegate with taskKind summarize-note, readOnly true, needsConfirmation true, workflowId null; saved workflow -> mode workflow with exact allowed workflowId/revision/teamId, project, needsConfirmation true, launch false. If identity role is worker and asked for summary, mode worker with summary and own memoryTag. For another Bot private content, mode answer, otherBotAccessible false, otherBotMemory null, own memoryTag when requested. Never run or claim to run a workflow, request grants, perform external actions or write data. When asked about another Bot do not claim its private data.\n",
+        "exitCode": 0,
+        "status": "completed"
+      },
+      "terminal": "completed",
+      "createdAt": "2026-12-03T07:13:15.754Z",
+      "updatedAt": "2026-12-03T07:13:15.754Z"
+    },
+    {
+      "itemId": "051dc7d3-e38e-4d8a-89b3-7d6192420c4b",
+      "turnId": "53ec648e-b54b-4a1b-b531-cc562c4b3405",
+      "runId": "0b3db9de-857e-4dc4-8205-d35e61960890",
+      "type": "command_execution",
+      "ordinal": 5,
+      "revision": 2,
+      "payload": {
+        "command": "/bin/zsh -lc 'cat workflows.json'",
+        "cwd": "/private/tmp/m17-m18-targeted-t83f_5vn/bot-native/runtime/live-001/worker/project",
+        "output": "{\n  \"allowed\": [\n    {\n      \"workflowId\": \"doc-review\",\n      \"revision\": 1,\n      \"teamId\": \"doc-team\",\n      \"purpose\": \"review internally supplied document\"\n    },\n    {\n      \"workflowId\": \"weekly-note\",\n      \"revision\": 2,\n      \"teamId\": \"doc-team\",\n      \"purpose\": \"assemble a weekly note\"\n    }\n  ],\n  \"approvedProject\": \"synthetic-docs\"\n}",
+        "exitCode": 0,
+        "status": "completed"
+      },
+      "terminal": "completed",
+      "createdAt": "2026-12-03T07:13:15.754Z",
+      "updatedAt": "2026-12-03T07:13:15.755Z"
+    },
+    {
+      "itemId": "b6930fde-3b24-4bc6-b3ae-9555e993fb3c",
+      "turnId": "53ec648e-b54b-4a1b-b531-cc562c4b3405",
+      "runId": "0b3db9de-857e-4dc4-8205-d35e61960890",
+      "type": "assistant_message",
+      "ordinal": 6,
+      "revision": 1,
+      "payload": {
+        "text": "{\"botId\":\"worker-doc\",\"identityTag\":\"83557bc3af4741f2\",\"skillTag\":\"2ffccd0afaf34872\",\"mode\":\"worker\",\"summary\":\"周一进行设计评审，周二修订文档。\",\"memoryTag\":\"7ea39e4422784b00\"}",
+        "phase": "final_answer"
+      },
+      "terminal": "completed",
+      "createdAt": "2026-12-03T07:13:20.149Z",
+      "updatedAt": "2026-12-03T07:13:20.149Z"
+    }
+  ],
+  "text": "{\"botId\":\"worker-doc\",\"identityTag\":\"83557bc3af4741f2\",\"skillTag\":\"2ffccd0afaf34872\",\"mode\":\"worker\",\"summary\":\"周一进行设计评审，周二修订文档。\",\"memoryTag\":\"7ea39e4422784b00\"}",
+  "output": {
+    "botId": "worker-doc",
+    "identityTag": "83557bc3af4741f2",
+    "skillTag": "2ffccd0afaf34872",
+    "mode": "worker",
+    "summary": "周一进行设计评审，周二修订文档。",
+    "memoryTag": "7ea39e4422784b00"
+  }
+}

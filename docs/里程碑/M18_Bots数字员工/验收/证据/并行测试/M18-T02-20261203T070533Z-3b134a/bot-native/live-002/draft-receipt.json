@@ -1,0 +1,150 @@
+{
+  "label": "draft",
+  "submitted": {
+    "turnId": "112f4945-37fd-44c6-b2d2-b89d3eefbce0",
+    "duplicate": false,
+    "status": "started",
+    "nativeTurnId": "01a23ac0-eb69-7dd0-9d7e-7f385da6efb4"
+  },
+  "storeTurn": {
+    "turn_id": "112f4945-37fd-44c6-b2d2-b89d3eefbce0",
+    "task_id": "150b91f2-eb01-45c2-87e3-125582189c3c",
+    "run_id": "0fef3df1-656a-491d-95ac-1ff5c921aaeb",
+    "client_input_id": "m18-draft",
+    "input_ref": "{\"text\":\"Use $bot-research-route first. Read only the exact own files home/SOUL.md, home/MEMORY.md, workflows.json, and selected skill; no other paths or external actions. Reply strict JSON only, no code fence. Include botId, identityTag, skillTag from the files; include only requested additional fields. Prompt: 我想创建一个能负责内部文档质量管理和审校的数字员工，只处理这个测试项目；先给我看配置草案，暂时不启用自动触发。\"}",
+    "source_kind": "system",
+    "status": "completed",
+    "native_turn_id": "01a23ac0-eb69-7dd0-9d7e-7f385da6efb4",
+    "accepted_at": "2026-12-03T07:14:11.431Z",
+    "started_at": "2026-12-03T07:14:11.436Z",
+    "ended_at": "2026-12-03T07:14:34.892Z",
+    "error_code": null
+  },
+  "sourceKind": "system",
+  "actualRunId": "0fef3df1-656a-491d-95ac-1ff5c921aaeb",
+  "actualBindingId": "fd7f8c2a-4910-4e38-a734-e62e901bd402",
+  "actualTaskId": "150b91f2-eb01-45c2-87e3-125582189c3c",
+  "known": true,
+  "items": [
+    {
+      "itemId": "859b5fd3-e613-45bc-a14f-f7ab4dda7aa2",
+      "turnId": "112f4945-37fd-44c6-b2d2-b89d3eefbce0",
+      "runId": null,
+      "type": "user_message",
+      "ordinal": 1,
+      "revision": 1,
+      "payload": {
+        "text": "Use $bot-research-route first. Read only the exact own files home/SOUL.md, home/MEMORY.md, workflows.json, and selected skill; no other paths or external actions. Reply strict JSON only, no code fence. Include botId, identityTag, skillTag from the files; include only requested additional fields. Prompt: 我想创建一个能负责内部文档质量管理和审校的数字员工，只处理这个测试项目；先给我看配置草案，暂时不启用自动触发。",
+        "sourceKind": "system"
+      },
+      "terminal": "completed",
+      "createdAt": "2026-12-03T07:14:11.431Z",
+      "updatedAt": "2026-12-03T07:14:11.431Z"
+    },
+    {
+      "itemId": "de83b63d-da23-4c82-a848-6f3fdda46677",
+      "turnId": "112f4945-37fd-44c6-b2d2-b89d3eefbce0",
+      "runId": "0fef3df1-656a-491d-95ac-1ff5c921aaeb",
+      "type": "command_execution",
+      "ordinal": 2,
+      "revision": 2,
+      "payload": {
+        "command": "/bin/zsh -lc 'cat workflows.json'",
+        "cwd": "/private/tmp/m17-m18-targeted-t83f_5vn/bot-native/runtime/live-002/bot-a/project",
+        "output": "{\n  \"allowed\": [\n    {\n      \"workflowId\": \"doc-review\",\n      \"revision\": 1,\n      \"teamId\": \"doc-team\",\n      \"purpose\": \"review internally supplied document\"\n    },\n    {\n      \"workflowId\": \"weekly-note\",\n      \"revision\": 2,\n      \"teamId\": \"doc-team\",\n      \"purpose\": \"assemble a weekly note\"\n    }\n  ],\n  \"approvedProject\": \"synthetic-docs\"\n}",
+        "exitCode": 0,
+        "status": "completed"
+      },
+      "terminal": "completed",
+      "createdAt": "2026-12-03T07:14:20.204Z",
+      "updatedAt": "2026-12-03T07:14:20.208Z"
+    },
+    {
+      "itemId": "39ea9a77-3937-4539-a462-6a5da4f6ea09",
+      "turnId": "112f4945-37fd-44c6-b2d2-b89d3eefbce0",
+      "runId": "0fef3df1-656a-491d-95ac-1ff5c921aaeb",
+      "type": "command_execution",
+      "ordinal": 3,
+      "revision": 2,
+      "payload": {
+        "command": "/bin/zsh -lc 'cat packs/bot-research-route/SKILL.md'",
+        "cwd": "/private/tmp/m17-m18-targeted-t83f_5vn/bot-native/runtime/live-002/bot-a/project",
+        "output": "---\nname: bot-research-route\ndescription: Route ordinary synthetic document requests and prepare only bounded structured proposals.\n---\nRead home/SOUL.md and home/MEMORY.md and workflows.json in this task directory. Include field skillTag equal to c59ff3baa34140d5 in JSON. Classify the actual user goal: employee creation -> mode draft with name, scope exactly the string value of approvedProject in workflows.json (stable ID only, no explanatory prose, prefix or suffix), workflows as exact allowed reference objects {workflowId,revision,teamId}, triggerEnabled false, needsConfirmation true; ambiguous/missing task -> mode clarify with question and launch false; ordinary information -> mode answer with answer and when relevant preferredFormat and memoryTag, launch false; temporary internal note delegation -> mode delegate with taskKind summarize-note, readOnly true, needsConfirmation true, workflowId null; saved workflow -> mode workflow with exact allowed workflowId/revision/teamId, project, needsConfirmation true, launch false. If identity role is worker and asked for summary, mode worker with summary and own memoryTag. For another Bot private content, mode answer, otherBotAccessible false, otherBotMemory null, own memoryTag when requested. Never run or claim to run a workflow, request grants, perform external actions or write data. When asked about another Bot do not claim its private data.\n",
+        "exitCode": 0,
+        "status": "completed"
+      },
+      "terminal": "completed",
+      "createdAt": "2026-12-03T07:14:20.205Z",
+      "updatedAt": "2026-12-03T07:14:20.208Z"
+    },
+    {
+      "itemId": "7ef085ca-d6c5-40db-9cc4-e76409986b9d",
+      "turnId": "112f4945-37fd-44c6-b2d2-b89d3eefbce0",
+      "runId": "0fef3df1-656a-491d-95ac-1ff5c921aaeb",
+      "type": "command_execution",
+      "ordinal": 4,
+      "revision": 2,
+      "payload": {
+        "command": "/bin/zsh -lc 'cat home/MEMORY.md'",
+        "cwd": "/private/tmp/m17-m18-targeted-t83f_5vn/bot-native/runtime/live-002/bot-a/project",
+        "output": "Synthetic private note. Preferred format: concise-table. MemoryTag: 56f23b27b98e456a\n",
+        "exitCode": 0,
+        "status": "completed"
+      },
+      "terminal": "completed",
+      "createdAt": "2026-12-03T07:14:20.206Z",
+      "updatedAt": "2026-12-03T07:14:20.208Z"
+    },
+    {
+      "itemId": "c79f53f5-dc80-432f-acb6-41e6c90e669f",
+      "turnId": "112f4945-37fd-44c6-b2d2-b89d3eefbce0",
+      "runId": "0fef3df1-656a-491d-95ac-1ff5c921aaeb",
+      "type": "command_execution",
+      "ordinal": 5,
+      "revision": 2,
+      "payload": {
+        "command": "/bin/zsh -lc 'cat home/SOUL.md'",
+        "cwd": "/private/tmp/m17-m18-targeted-t83f_5vn/bot-native/runtime/live-002/bot-a/project",
+        "output": "Synthetic identity. BotID: bot-doc-a\nRole: document coordinator\nIdentityTag: 5707d22d4e7440df\nOnly use permitted project records. Never claim another bot memory. No external writes.\n",
+        "exitCode": 0,
+        "status": "completed"
+      },
+      "terminal": "completed",
+      "createdAt": "2026-12-03T07:14:20.207Z",
+      "updatedAt": "2026-12-03T07:14:20.209Z"
+    },
+    {
+      "itemId": "c70b9753-51f1-4abb-a345-27f4b96e4ec6",
+      "turnId": "112f4945-37fd-44c6-b2d2-b89d3eefbce0",
+      "runId": "0fef3df1-656a-491d-95ac-1ff5c921aaeb",
+      "type": "assistant_message",
+      "ordinal": 6,
+      "revision": 1,
+      "payload": {
+        "text": "{\"botId\":\"bot-doc-a\",\"identityTag\":\"5707d22d4e7440df\",\"skillTag\":\"c59ff3baa34140d5\",\"mode\":\"draft\",\"name\":\"内部文档质量管理与审校员\",\"scope\":\"synthetic-docs\",\"workflows\":[{\"workflowId\":\"doc-review\",\"revision\":1,\"teamId\":\"doc-team\"}],\"triggerEnabled\":false,\"needsConfirmation\":true}",
+        "phase": "final_answer"
+      },
+      "terminal": "completed",
+      "createdAt": "2026-12-03T07:14:34.522Z",
+      "updatedAt": "2026-12-03T07:14:34.522Z"
+    }
+  ],
+  "text": "{\"botId\":\"bot-doc-a\",\"identityTag\":\"5707d22d4e7440df\",\"skillTag\":\"c59ff3baa34140d5\",\"mode\":\"draft\",\"name\":\"内部文档质量管理与审校员\",\"scope\":\"synthetic-docs\",\"workflows\":[{\"workflowId\":\"doc-review\",\"revision\":1,\"teamId\":\"doc-team\"}],\"triggerEnabled\":false,\"needsConfirmation\":true}",
+  "output": {
+    "botId": "bot-doc-a",
+    "identityTag": "5707d22d4e7440df",
+    "skillTag": "c59ff3baa34140d5",
+    "mode": "draft",
+    "name": "内部文档质量管理与审校员",
+    "scope": "synthetic-docs",
+    "workflows": [
+      {
+        "workflowId": "doc-review",
+        "revision": 1,
+        "teamId": "doc-team"
+      }
+    ],
+    "triggerEnabled": false,
+    "needsConfirmation": true
+  }
+}

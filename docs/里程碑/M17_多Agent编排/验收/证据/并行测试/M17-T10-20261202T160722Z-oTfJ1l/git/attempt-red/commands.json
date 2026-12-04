@@ -1,0 +1,423 @@
+[
+  {
+    "kind": "fixture-cli-read/setup",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a",
+    "args": [
+      "init",
+      "-b",
+      "main"
+    ],
+    "stdout": "Initialized empty Git repository in /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a/.git/\n",
+    "stderr": "",
+    "code": 0
+  },
+  {
+    "kind": "fixture-cli-read/setup",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a",
+    "args": [
+      "config",
+      "user.name",
+      "M17 fixture"
+    ],
+    "stdout": "",
+    "stderr": "",
+    "code": 0
+  },
+  {
+    "kind": "fixture-cli-read/setup",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a",
+    "args": [
+      "config",
+      "user.email",
+      "fixture@invalid"
+    ],
+    "stdout": "",
+    "stderr": "",
+    "code": 0
+  },
+  {
+    "kind": "fixture-cli-read/setup",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a",
+    "args": [
+      "add",
+      "seed.txt"
+    ],
+    "stdout": "",
+    "stderr": "",
+    "code": 0
+  },
+  {
+    "kind": "fixture-cli-read/setup",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a",
+    "args": [
+      "commit",
+      "-m",
+      "fixture base"
+    ],
+    "stdout": "[main (root-commit) cd32d41] fixture base\n 1 file changed, 1 insertion(+)\n create mode 100644 seed.txt\n",
+    "stderr": "",
+    "code": 0
+  },
+  {
+    "kind": "fixture-cli-read/setup",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a",
+    "args": [
+      "rev-parse",
+      "HEAD"
+    ],
+    "stdout": "cd32d4164d77704c72085b9778f5f320dd16feb6\n",
+    "stderr": "",
+    "code": 0
+  },
+  {
+    "kind": "fixture-cli-read/setup",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a",
+    "args": [
+      "status",
+      "--porcelain"
+    ],
+    "stdout": "?? dirty.txt\n",
+    "stderr": "",
+    "code": 0
+  },
+  {
+    "kind": "fixture-cli-read/setup",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a",
+    "args": [
+      "rev-parse",
+      "--path-format=absolute",
+      "--git-common-dir"
+    ],
+    "stdout": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a/.git\n",
+    "stderr": "",
+    "code": 0
+  },
+  {
+    "kind": "fixture-cli-read/setup",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a",
+    "args": [
+      "worktree",
+      "list",
+      "--porcelain"
+    ],
+    "stdout": "worktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a\nHEAD cd32d4164d77704c72085b9778f5f320dd16feb6\nbranch refs/heads/main\n\n",
+    "stderr": "",
+    "code": 0
+  },
+  {
+    "kind": "fixture-cli-read/setup",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a",
+    "args": [
+      "show-ref",
+      "--heads"
+    ],
+    "stdout": "cd32d4164d77704c72085b9778f5f320dd16feb6 refs/heads/main\n",
+    "stderr": "",
+    "code": 0
+  },
+  {
+    "kind": "production-command",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a",
+    "cmd": "git",
+    "args": [
+      "rev-parse",
+      "--show-toplevel"
+    ],
+    "taskId": null,
+    "result": {
+      "stdout": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a\n",
+      "stderr": "",
+      "code": 0
+    },
+    "mutation": false
+  },
+  {
+    "kind": "production-command",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a",
+    "cmd": "git",
+    "args": [
+      "rev-parse",
+      "--abbrev-ref",
+      "HEAD"
+    ],
+    "taskId": null,
+    "result": {
+      "stdout": "main\n",
+      "stderr": "",
+      "code": 0
+    },
+    "mutation": false
+  },
+  {
+    "kind": "production-command",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a",
+    "cmd": "git",
+    "args": [
+      "show-ref",
+      "--verify",
+      "--quiet",
+      "refs/heads/main_willyou_seed"
+    ],
+    "taskId": null,
+    "result": {
+      "stdout": "",
+      "stderr": "",
+      "code": 1
+    },
+    "mutation": false
+  },
+  {
+    "kind": "production-command",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a",
+    "cmd": "git",
+    "args": [
+      "check-ref-format",
+      "--branch",
+      "main_willyou_seed"
+    ],
+    "taskId": null,
+    "result": {
+      "stdout": "main_willyou_seed\n",
+      "stderr": "",
+      "code": 0
+    },
+    "mutation": false
+  },
+  {
+    "kind": "production-command",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a",
+    "cmd": "git",
+    "args": [
+      "worktree",
+      "add",
+      "-b",
+      "main_willyou_seed",
+      "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/.willyou/worktrees/fixture-fixtur/main_willyou_seed",
+      "cd32d4164d77704c72085b9778f5f320dd16feb6"
+    ],
+    "taskId": "9eb22aa2-429c-4a47-8153-8773b727d6d7",
+    "result": {
+      "stdout": "HEAD is now at cd32d41 fixture base\n",
+      "stderr": "Preparing worktree (new branch 'main_willyou_seed')\n",
+      "code": 0
+    },
+    "mutation": true
+  },
+  {
+    "kind": "fixture-cli-read/setup",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/.willyou/worktrees/fixture-fixtur/main_willyou_seed",
+    "args": [
+      "rev-parse",
+      "HEAD"
+    ],
+    "stdout": "cd32d4164d77704c72085b9778f5f320dd16feb6\n",
+    "stderr": "",
+    "code": 0
+  },
+  {
+    "kind": "fixture-cli-read/setup",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/.willyou/worktrees/fixture-fixtur/main_willyou_seed",
+    "args": [
+      "branch",
+      "--show-current"
+    ],
+    "stdout": "main_willyou_seed\n",
+    "stderr": "",
+    "code": 0
+  },
+  {
+    "kind": "fixture-cli-read/setup",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/.willyou/worktrees/fixture-fixtur/main_willyou_seed",
+    "args": [
+      "rev-parse",
+      "--path-format=absolute",
+      "--git-common-dir"
+    ],
+    "stdout": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a/.git\n",
+    "stderr": "",
+    "code": 0
+  },
+  {
+    "kind": "fixture-cli-read/setup",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a",
+    "args": [
+      "rev-parse",
+      "--path-format=absolute",
+      "--git-common-dir"
+    ],
+    "stdout": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a/.git\n",
+    "stderr": "",
+    "code": 0
+  },
+  {
+    "kind": "fixture-cli-read/setup",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a",
+    "args": [
+      "worktree",
+      "list",
+      "--porcelain"
+    ],
+    "stdout": "worktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a\nHEAD cd32d4164d77704c72085b9778f5f320dd16feb6\nbranch refs/heads/main\n\nworktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/.willyou/worktrees/fixture-fixtur/main_willyou_seed\nHEAD cd32d4164d77704c72085b9778f5f320dd16feb6\nbranch refs/heads/main_willyou_seed\n\n",
+    "stderr": "",
+    "code": 0
+  },
+  {
+    "kind": "fixture-cli-read/setup",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a",
+    "args": [
+      "show-ref",
+      "--heads"
+    ],
+    "stdout": "cd32d4164d77704c72085b9778f5f320dd16feb6 refs/heads/main\ncd32d4164d77704c72085b9778f5f320dd16feb6 refs/heads/main_willyou_seed\n",
+    "stderr": "",
+    "code": 0
+  },
+  {
+    "kind": "production-command",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a",
+    "cmd": "git",
+    "args": [
+      "rev-parse",
+      "--show-toplevel"
+    ],
+    "taskId": null,
+    "result": {
+      "stdout": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a\n",
+      "stderr": "",
+      "code": 0
+    },
+    "mutation": false
+  },
+  {
+    "kind": "production-command",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a",
+    "cmd": "git",
+    "args": [
+      "rev-parse",
+      "--abbrev-ref",
+      "HEAD"
+    ],
+    "taskId": null,
+    "result": {
+      "stdout": "main\n",
+      "stderr": "",
+      "code": 0
+    },
+    "mutation": false
+  },
+  {
+    "kind": "production-command",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a",
+    "cmd": "git",
+    "args": [
+      "show-ref",
+      "--verify",
+      "--quiet",
+      "refs/heads/main_willyou_legacy-metadata-after-m17"
+    ],
+    "taskId": null,
+    "result": {
+      "stdout": "",
+      "stderr": "",
+      "code": 1
+    },
+    "mutation": false
+  },
+  {
+    "kind": "production-command",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a",
+    "cmd": "git",
+    "args": [
+      "check-ref-format",
+      "--branch",
+      "main_willyou_legacy-metadata-after-m17"
+    ],
+    "taskId": null,
+    "result": {
+      "stdout": "main_willyou_legacy-metadata-after-m17\n",
+      "stderr": "",
+      "code": 0
+    },
+    "mutation": false
+  },
+  {
+    "kind": "production-command",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a",
+    "cmd": "git",
+    "args": [
+      "worktree",
+      "add",
+      "-b",
+      "main_willyou_legacy-metadata-after-m17",
+      "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/.willyou/worktrees/fixture-fixtur/main_willyou_legacy-metadata-after-m17",
+      "cd32d4164d77704c72085b9778f5f320dd16feb6"
+    ],
+    "taskId": "4f7afded-3d6c-4317-b310-de9a353d6f64",
+    "result": {
+      "stdout": "HEAD is now at cd32d41 fixture base\n",
+      "stderr": "Preparing worktree (new branch 'main_willyou_legacy-metadata-after-m17')\n",
+      "code": 0
+    },
+    "mutation": true
+  },
+  {
+    "kind": "fixture-cli-read/setup",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/.willyou/worktrees/fixture-fixtur/main_willyou_legacy-metadata-after-m17",
+    "args": [
+      "rev-parse",
+      "HEAD"
+    ],
+    "stdout": "cd32d4164d77704c72085b9778f5f320dd16feb6\n",
+    "stderr": "",
+    "code": 0
+  },
+  {
+    "kind": "fixture-cli-read/setup",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/.willyou/worktrees/fixture-fixtur/main_willyou_legacy-metadata-after-m17",
+    "args": [
+      "branch",
+      "--show-current"
+    ],
+    "stdout": "main_willyou_legacy-metadata-after-m17\n",
+    "stderr": "",
+    "code": 0
+  },
+  {
+    "kind": "fixture-cli-read/setup",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a",
+    "args": [
+      "worktree",
+      "list",
+      "--porcelain"
+    ],
+    "stdout": "worktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a\nHEAD cd32d4164d77704c72085b9778f5f320dd16feb6\nbranch refs/heads/main\n\nworktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/.willyou/worktrees/fixture-fixtur/main_willyou_legacy-metadata-after-m17\nHEAD cd32d4164d77704c72085b9778f5f320dd16feb6\nbranch refs/heads/main_willyou_legacy-metadata-after-m17\n\nworktree /private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/.willyou/worktrees/fixture-fixtur/main_willyou_seed\nHEAD cd32d4164d77704c72085b9778f5f320dd16feb6\nbranch refs/heads/main_willyou_seed\n\n",
+    "stderr": "",
+    "code": 0
+  },
+  {
+    "kind": "fixture-cli-read/setup",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a",
+    "args": [
+      "worktree",
+      "remove",
+      "--force",
+      "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/.willyou/worktrees/fixture-fixtur/main_willyou_legacy-metadata-after-m17"
+    ],
+    "stdout": "",
+    "stderr": "",
+    "code": 0
+  },
+  {
+    "kind": "fixture-cli-read/setup",
+    "cwd": "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/repo-a",
+    "args": [
+      "worktree",
+      "remove",
+      "--force",
+      "/private/tmp/m17-t10-r8.oTfJ1l/git/tmp/r8-old-red-E4tbqv/.willyou/worktrees/fixture-fixtur/main_willyou_seed"
+    ],
+    "stdout": "",
+    "stderr": "",
+    "code": 0
+  }
+]

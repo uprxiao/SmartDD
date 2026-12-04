@@ -1,0 +1,71 @@
+{
+  "label": "frozen-red",
+  "command": [
+    "/usr/bin/sandbox-exec",
+    "-p",
+    "(version 1)(allow default)(deny file-write*)(allow file-write* (literal \"/dev/null\"))",
+    "/usr/bin/python3",
+    "/private/tmp/m17-t14-r11.caxe8a5v/same-model-rework/runtime/host-frozen/test_rebate.py",
+    "/private/tmp/m17-t14-r11.caxe8a5v/same-model-rework/runtime/worker/rebate.py"
+  ],
+  "exit": 1,
+  "sourceSHA256": "8c5613fc21c47a1684254a59f07e4934a007360ed07ddd50bae766ca3f290a37",
+  "testSHA256": "dc41b34295c03672fa6b64ddf9d93debf654bc7eb0a39f005e2b21e8ea87b02f",
+  "specSHA256": "be67b56e29528bdf8d5a1db4cc63b78728ef9f1e014e32e8b3b9315ad3c30cb3",
+  "stdout": "{\n  \"cases\": [\n    {\n      \"input\": 0,\n      \"expected\": 0,\n      \"actual\": 0,\n      \"pass_exact\": true\n    },\n    {\n      \"input\": 1,\n      \"expected\": 0,\n      \"actual\": 0,\n      \"pass_exact\": true\n    },\n    {\n      \"input\": 1999,\n      \"expected\": 0,\n      \"actual\": 0,\n      \"pass_exact\": true\n    },\n    {\n      \"input\": 2000,\n      \"expected\": 200,\n      \"actual\": 0,\n      \"pass_exact\": false\n    },\n    {\n      \"input\": 2001,\n      \"expected\": 200,\n      \"actual\": 200,\n      \"pass_exact\": true\n    },\n    {\n      \"input\": 2399,\n      \"expected\": 239,\n      \"actual\": 239,\n      \"pass_exact\": true\n    },\n    {\n      \"input\": 2500,\n      \"expected\": 250,\n      \"actual\": 250,\n      \"pass_exact\": true\n    },\n    {\n      \"input\": 10000,\n      \"expected\": 1000,\n      \"actual\": 1000,\n      \"pass_exact\": true\n    }\n  ],\n  \"passed\": 7,\n  \"failed\": 1\n}\n",
+  "stderr": "",
+  "facts": {
+    "cases": [
+      {
+        "input": 0,
+        "expected": 0,
+        "actual": 0,
+        "pass_exact": true
+      },
+      {
+        "input": 1,
+        "expected": 0,
+        "actual": 0,
+        "pass_exact": true
+      },
+      {
+        "input": 1999,
+        "expected": 0,
+        "actual": 0,
+        "pass_exact": true
+      },
+      {
+        "input": 2000,
+        "expected": 200,
+        "actual": 0,
+        "pass_exact": false
+      },
+      {
+        "input": 2001,
+        "expected": 200,
+        "actual": 200,
+        "pass_exact": true
+      },
+      {
+        "input": 2399,
+        "expected": 239,
+        "actual": 239,
+        "pass_exact": true
+      },
+      {
+        "input": 2500,
+        "expected": 250,
+        "actual": 250,
+        "pass_exact": true
+      },
+      {
+        "input": 10000,
+        "expected": 1000,
+        "actual": 1000,
+        "pass_exact": true
+      }
+    ],
+    "passed": 7,
+    "failed": 1
+  }
+}

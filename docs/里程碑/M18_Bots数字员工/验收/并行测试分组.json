@@ -1,0 +1,179 @@
+{
+  "scope": "M18开发前T/P/U，不计正式A0.1通过",
+  "date": "2026-12-03",
+  "technicalRounds": [
+    {
+      "runId": "M18-T01-20261203T045357Z-ext",
+      "scope": "D07 M18 详细需求/技研/验证/原型/用例；前置候选",
+      "groups": [
+        {
+          "id": "M18-T01-CONTRACT",
+          "owner": "独立Bot合同验证者",
+          "layer": "T",
+          "cases": [
+            "B-A05",
+            "B-A06",
+            "B-A07",
+            "B-A09",
+            "B-A12",
+            "B-A13",
+            "B-A17",
+            "B-A19"
+          ],
+          "private_path": "/private/tmp/m17-m18-extension-20261203/bot-contract",
+          "state": "released",
+          "evidence": "docs/里程碑/M18_Bots数字员工/验收/证据/并行测试/M18-T01-20261203T045357Z-ext/bot-contract",
+          "manifest_sha256": "ea6502eae243c85e6d6eb2cd0a20bce81acb18e3a1c7e04abc9828b45b648b5e",
+          "finalAttempt": "SQLite20/20×2、Home7/7×2，全新27/27",
+          "cleanup": "round-cleanup.json"
+        },
+        {
+          "id": "M17-T18-PROTOTYPE",
+          "owner": "协调者",
+          "layer": "P/U",
+          "cases": [
+            "R20",
+            "A33",
+            "A34",
+            "A35",
+            "B-A01",
+            "B-A05",
+            "B-A08",
+            "B-A10",
+            "B-A12"
+          ],
+          "private_path": "/private/tmp/m17-m18-extension-20261203/prototype",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T18-20261203T045357Z-ext/prototype",
+          "manifest_sha256": "1af0401b4cac15a5c3548a9d74516208311bf8eff198e1552560ca8f5a8b1bf6",
+          "finalAttempt": "34/34、403/403、四实际浏览器、43截图、Vite成功",
+          "cleanup": "round-cleanup.json"
+        }
+      ],
+      "state": "archived_resources_released"
+    },
+    {
+      "runId": "M18-T02-20261203T070533Z-3b134a",
+      "scope": "针对性技研：复用最新共用启动契约、真实Bot协调/身份/记忆及权限边界",
+      "groups": [
+        {
+          "id": "M17-T19-LAUNCH",
+          "owner": "独立测试执行者1",
+          "layer": "T（真实SQLite、真实多进程；候选，非正式宿主）",
+          "cases": [
+            "A03",
+            "A04",
+            "A10",
+            "A35",
+            "B-A06",
+            "B-A09",
+            "B-A10",
+            "B-A13"
+          ],
+          "private_path": "/private/tmp/m17-m18-targeted-t83f_5vn/launch",
+          "state": "released",
+          "resources": "独立临时DB、进程和可控时钟；无模型",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T19-20261203T070533Z-c5e497/launch",
+          "manifest_sha256": "b3d263183b1c60415d0da4df09061f1b6d5ae8a4bec987ba4fdb4e154dfc6889",
+          "finalAttempt": "26/26×2、独立重放26/26×2;真实多进程SQLite竞争；候选"
+        },
+        {
+          "id": "M18-T02-BOT",
+          "owner": "协调者",
+          "layer": "T（实际模型/现有底座候选）",
+          "cases": [
+            "B-A03",
+            "B-A04",
+            "B-A08",
+            "B-A11",
+            "B-A16"
+          ],
+          "private_path": "/private/tmp/m17-m18-targeted-t83f_5vn/bot-native",
+          "state": "released",
+          "resources": "待 FLOW 原生模型资源释放，独立当前模型测试",
+          "evidence": "docs/里程碑/M18_Bots数字员工/验收/证据/并行测试/M18-T02-20261203T070533Z-3b134a/bot-native",
+          "manifest_sha256": "e1b5fd6761173403fb14f88a1992bdf9d5555840d40044d5b9ec3163a104b847",
+          "finalAttempt": "8真实完成回合13/14观察（草案schema初红），针对修正1真实回合3/3；实际M14任务关联、三路径及Home读取"
+        },
+        {
+          "id": "M18-T02-HOME",
+          "owner": "独立测试执行者1（待LAUNCH释放后）",
+          "layer": "T（真实隔离文件/身份/上下文准备）",
+          "cases": [
+            "B-A07",
+            "B-A11",
+            "B-A12",
+            "B-A14"
+          ],
+          "private_path": "/private/tmp/m17-m18-targeted-t83f_5vn/bot-home",
+          "state": "released",
+          "resources": "待 LAUNCH；私有文件、配置及必要的真实模型上下文测试串行",
+          "evidence": "docs/里程碑/M18_Bots数字员工/验收/证据/并行测试/M18-T02-20261203T070533Z-3b134a/bot-home",
+          "manifest_sha256": "dd65edb2dddac961edc077299d74dc5177eaca8b4da70d3d3c59233505d5b403",
+          "finalAttempt": "16/16×2，独立重放16/16×2；真实DB/文件、双OS进程与四个退出断点候选"
+        },
+        {
+          "id": "M18-T02-BRIDGE",
+          "owner": "协调者",
+          "layer": "T（实际模型产出→同一SQLite候选准备/接受）",
+          "cases": [
+            "B-A09",
+            "B-A13",
+            "B-A16"
+          ],
+          "private_path": "/private/tmp/m17-m18-targeted-t83f_5vn/coordinator",
+          "state": "released",
+          "evidence": "docs/里程碑/M18_Bots数字员工/验收/证据/并行测试/M18-T02-20261203T070533Z-3b134a/bridge",
+          "manifest_sha256": "00867f5940fb92174a3458b3892c518d8319edc9fa8ae961238ad4d3b799269b",
+          "finalAttempt": "真实Bot建议验证后，候选prepare等待、合成确认、重复accept唯一Run/收据；无真实派发"
+        }
+      ],
+      "state": "archived_resources_released"
+    }
+  ],
+  "formalGroups": [
+    {
+      "id": "M18-I-DATA",
+      "layer": "I",
+      "cases": [
+        "B-A04",
+        "B-A06",
+        "B-A07",
+        "B-A09",
+        "B-A11",
+        "B-A13",
+        "B-A14",
+        "B-A17",
+        "B-A19"
+      ],
+      "state": "planned"
+    },
+    {
+      "id": "M18-P-E-UI",
+      "layer": "P/E",
+      "cases": [
+        "B-A01",
+        "B-A02",
+        "B-A03",
+        "B-A04",
+        "B-A05",
+        "B-A06",
+        "B-A08",
+        "B-A09",
+        "B-A10",
+        "B-A12",
+        "B-A18"
+      ],
+      "state": "planned"
+    },
+    {
+      "id": "M18-E-S",
+      "layer": "E/S",
+      "cases": [
+        "B-A15",
+        "B-A16"
+      ],
+      "state": "planned"
+    }
+  ]
+}

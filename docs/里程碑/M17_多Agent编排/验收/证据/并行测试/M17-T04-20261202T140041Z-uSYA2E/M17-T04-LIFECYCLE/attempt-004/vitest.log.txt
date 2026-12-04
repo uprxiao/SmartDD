@@ -1,0 +1,51 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/Users/liubu/hx/4.uprxiao/SmartDD[39m
+
+[90mstdout[2m | docs/里程碑/M17_多Agent编排/技研/实验/e01-native-lifecycle.probe.test.ts[2m > [22m[2mE01-R2-01 real host/driver/OS peer binds pending approval, rejects foreign/stale/duplicate and drains actual process
+[22m[39mM17 fact {"id":"E01-R2-01","task":"bf59f94a-4ed5-4b7d-b2e5-daa856421f8e","turn":"61edfe8a-6ac6-42ad-94de-bdf12a6bed41","runId":"8b305f7a-5d47-4818-98f0-777e274c5798","identity":{"pid":74220,"startedAt":"darwin-proc-v1:1796220230:158058"},"receipt":"61edfe8a-6ac6-42ad-94de-bdf12a6bed41","request":"cc2531ed-d06b-4b21-ad6a-78be13d378f3","origin":{"taskId":"bf59f94a-4ed5-4b7d-b2e5-daa856421f8e","bindingId":"a2edd16b-7765-45a1-93aa-8d43f5058947","runId":"8b305f7a-5d47-4818-98f0-777e274c5798","generation":1,"turnId":"61edfe8a-6ac6-42ad-94de-bdf12a6bed41","nativeRequest":"701"},"duplicateDispatch":true,"staleAndForeignRejected":true,"actualReplies":["decline","accept"],"afterClose":{"state":"stopped","processes":[]}}
+
+[90mstdout[2m | docs/里程碑/M17_多Agent编排/技研/实验/e01-native-lifecycle.probe.test.ts[2m > [22m[2mE01-R2-01 real host/driver/OS peer binds pending approval, rejects foreign/stale/duplicate and drains actual process
+[22m[39mM17 cleanup {"root":"/private/tmp/m17-t04-r2.uSYA2E/host/tmp4/approval-YBhDlV","pids":[74220],"exits":[{"code":0,"signal":null}],"allStopped":true}
+
+ [32m✓[39m docs/里程碑/M17_多Agent编排/技研/实验/e01-native-lifecycle.probe.test.ts[2m > [22mE01-R2-01 real host/driver/OS peer binds pending approval, rejects foreign/stale/duplicate and drains actual process[32m 157[2mms[22m[39m
+[90mstdout[2m | docs/里程碑/M17_多Agent编排/技研/实验/e01-native-lifecycle.probe.test.ts[2m > [22m[2mE01-R2-02 real protocol strict read-only setting refuses approval request before it reaches host pending state
+[22m[39mM17 fact {"id":"E01-R2-02","runId":"b8439510-d7cb-4ee9-8ef2-7a24a1c3252f","identity":{"pid":74229,"startedAt":"darwin-proc-v1:1796220230:495317"},"sandbox":"read-only","policy":"never","reply":{"direction":"fixture","event":"approval-result","decision":null,"error":{"code":-32001,"message":"Read-only role: write/escalation denied; request wy_request_write and end this turn to enter the write queue."}},"pending":0,"actualSandbox":"not proven by offline peer"}
+
+[90mstdout[2m | docs/里程碑/M17_多Agent编排/技研/实验/e01-native-lifecycle.probe.test.ts[2m > [22m[2mE01-R2-02 real protocol strict read-only setting refuses approval request before it reaches host pending state
+[22m[39mM17 cleanup {"root":"/private/tmp/m17-t04-r2.uSYA2E/host/tmp4/readonly-NZK1hZ","pids":[74229],"exits":[{"code":0,"signal":null}],"allStopped":true}
+
+ [32m✓[39m docs/里程碑/M17_多Agent编排/技研/实验/e01-native-lifecycle.probe.test.ts[2m > [22mE01-R2-02 real protocol strict read-only setting refuses approval request before it reaches host pending state[33m 313[2mms[22m[39m
+[90mstdout[2m | docs/里程碑/M17_多Agent编排/技研/实验/e01-native-lifecycle.probe.test.ts[2m > [22m[2mE03-R2-03 actual peer lost while pending, retires authorization and no duplicate turn; unrelated task remains untouched
+[22m[39mM17 fact {"id":"E03-R2-03","runId":"d47cf526-e075-44ca-9d91-6b8a3b6c6377","identity":{"pid":74236,"startedAt":"darwin-proc-v1:1796220230:627062"},"signal":"SIGKILL","turnStatus":"failed","requestStatus":"retired","duplicate":true,"childCount":1,"unrelatedTurns":0,"group":{"state":"stopped","processes":[]}}
+
+[90mstdout[2m | docs/里程碑/M17_多Agent编排/技研/实验/e01-native-lifecycle.probe.test.ts[2m > [22m[2mE03-R2-03 actual peer lost while pending, retires authorization and no duplicate turn; unrelated task remains untouched
+[22m[39mM17 cleanup {"root":"/private/tmp/m17-t04-r2.uSYA2E/host/tmp4/disconnect-DX0Jy5","pids":[74236],"exits":[{"code":null,"signal":"SIGKILL"}],"allStopped":true}
+
+ [32m✓[39m docs/里程碑/M17_多Agent编排/技研/实验/e01-native-lifecycle.probe.test.ts[2m > [22mE03-R2-03 actual peer lost while pending, retires authorization and no duplicate turn; unrelated task remains untouched[32m 235[2mms[22m[39m
+[90mstdout[2m | docs/里程碑/M17_多Agent编排/技研/实验/e01-native-lifecycle.probe.test.ts[2m > [22m[2mE04-R2-04 actual owned command captures true exit and drains descendants; cancellation is not success
+[22m[39mM17 fact {"id":"E04-R2-04","ok":{"stdout":"fixture-test-pass\n","stderr":"","code":0},"fail":{"stdout":"","stderr":"fixture-test-fail\n","code":7},"cancel":{"stdout":"","stderr":"\n宿主命令超时或输出超限","code":-1}}
+
+[90mstdout[2m | docs/里程碑/M17_多Agent编排/技研/实验/e01-native-lifecycle.probe.test.ts[2m > [22m[2mE04-R2-04 actual owned command captures true exit and drains descendants; cancellation is not success
+[22m[39mM17 cleanup {"root":"/private/tmp/m17-t04-r2.uSYA2E/host/tmp4/owned-command-UyqgXr","pids":[],"exits":[],"allStopped":true}
+
+ [32m✓[39m docs/里程碑/M17_多Agent编排/技研/实验/e01-native-lifecycle.probe.test.ts[2m > [22mE04-R2-04 actual owned command captures true exit and drains descendants; cancellation is not success[33m 1965[2mms[22m[39m
+[90mstdout[2m | docs/里程碑/M17_多Agent编排/技研/实验/e01-native-lifecycle.probe.test.ts[2m > [22m[2mE04-R2-05 owned host job does not report success until an observed descendant is stopped
+[22m[39mM17 fact {"id":"E04-R2-05","descendant":{"pid":74383,"startedAt":"darwin-proc-v1:1796220232:900749"},"before":"running","after":"stopped","result":{"stdout":"host-test-complete\n","stderr":"","code":0}}
+
+[90mstdout[2m | docs/里程碑/M17_多Agent编排/技研/实验/e01-native-lifecycle.probe.test.ts[2m > [22m[2mE04-R2-05 owned host job does not report success until an observed descendant is stopped
+[22m[39mM17 cleanup {"root":"/private/tmp/m17-t04-r2.uSYA2E/host/tmp4/owned-descendant-H4nrsi","pids":[],"exits":[],"allStopped":true}
+
+ [32m✓[39m docs/里程碑/M17_多Agent编排/技研/实验/e01-native-lifecycle.probe.test.ts[2m > [22mE04-R2-05 owned host job does not report success until an observed descendant is stopped[32m 275[2mms[22m[39m
+[90mstdout[2m | docs/里程碑/M17_多Agent编排/技研/实验/e01-native-lifecycle.probe.test.ts[2m > [22m[2mE03-R2-06 current orphan recovery primitive presupposes exclusive host identity; another connection cannot itself prove host exit
+[22m[39mM17 fact {"id":"E03-R2-06","runId":"d877fae3-1c4e-43e1-84ec-facc8862cb14","identity":{"pid":74394,"startedAt":"darwin-proc-v1:1796220233:100415"},"otherConnectionMark":"orphaned","turn":"unknown","childAtRecovery":"running","meaning":"owner gate must precede recoverOrphanRuns; not an actual second App"}
+
+[90mstdout[2m | docs/里程碑/M17_多Agent编排/技研/实验/e01-native-lifecycle.probe.test.ts[2m > [22m[2mE03-R2-06 current orphan recovery primitive presupposes exclusive host identity; another connection cannot itself prove host exit
+[22m[39mM17 cleanup {"root":"/private/tmp/m17-t04-r2.uSYA2E/host/tmp4/recovery-boundary-YVbZth","pids":[74394],"exits":[{"code":0,"signal":null}],"allStopped":true}
+
+ [32m✓[39m docs/里程碑/M17_多Agent编排/技研/实验/e01-native-lifecycle.probe.test.ts[2m > [22mE03-R2-06 current orphan recovery primitive presupposes exclusive host identity; another connection cannot itself prove host exit[32m 126[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 22:03:49
+[2m   Duration [22m 3.38s[2m (transform 175ms, setup 0ms, import 230ms, tests 3.07s, environment 0ms)[22m
+

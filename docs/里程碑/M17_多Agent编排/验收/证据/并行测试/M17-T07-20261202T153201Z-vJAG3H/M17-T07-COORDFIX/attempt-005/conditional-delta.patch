@@ -1,0 +1,212 @@
+--- a/src/main/core/agent/delegation-service.ts
++++ b/src/main/core/agent/delegation-service.ts
+@@ -28,6 +28,7 @@
+ const readRequestManagedAsWrite = (target: { requestedAccess: string; actualAccess: string }) => target.requestedAccess === 'read' && target.actualAccess === 'write';
+ interface Target { profile: DelegationProfile; model?: string; tier: Tier; parentTier?: Tier; tierNotice?: string; requestedAccess: string; actualAccess: 'read' | 'write'; strategy: 'git' | 'serial'; baseCommit?: string; uncommittedFiles?: number; repoRoot?: string; parentBranch?: string; parentCwd: string; title: string; directoryIdentity: string; startHead?: string; resultItemId?: string; mergeFailures?: number }
+ export interface DelegationRow { delegation_id: string; parent_task_id: string; child_task_id: string; parent_run_id: string; target_json: string; access: 'read' | 'write'; request_key: string; result_revision: number; delivery_state: 'queued' | 'running' | 'delivered' | 'queued_for_parent' | 'canceled' | 'failed' }
++interface CandidateSharedOwner { owner_id:string;task_id:string;directory_identity:string;run_id:string|null;state:"held"|"released" }
+ interface Attempt { attempt_id: string; delegation_id: string; ordinal: number; kind: string; input_ref: string; child_turn_id: string | null; commit_range: string | null; notified_at: string | null; merge_check_json: string | null }
+ /** Public delegation and UI use the same persistent command service. A caller's identity is always host-derived. */
+ export class DelegationService implements TaskCoordination, AgentHostTools {
+@@ -72,12 +73,14 @@
+           this.queue.release(q.queue_id, { nativeExited: true, descendantsDrained: true, businessDrained: true, admissionFrozen: true });
+         }
+       }
++      if(!this.d.tasks.isDispatching(taskId))this.abandonSharedUnstarted(taskId);
+       this.schedule();
+     };
+   }
+   private readonly draining = new Map<string, string>();
+   private readonly candidateLiveUnbound = new Map<string,string>();
+   private readonly candidateRecoveredUnbound = new Set<string>();
++  private readonly candidateSharedLive = new Map<string,string>();
+   private readonly preparing = new Set<string>();
+   private readonly prepareAbort = new Map<string, AbortController>();
+   private readonly finishing = new Map<string, Promise<void>>();
+@@ -91,6 +94,14 @@
+   private readonly disposeListeners: (() => void)[] = [];
+   constructor(private readonly d: { store: AgentStore; runs: AgentRunService; tasks: AgentTaskService; git: GitWorkspaces; roots(taskId: string): string[]; profile(id: string): DelegationProfile; profiles(): DelegationProfile[]; project(id: string | null): { id: string; name: string }; drained?(runId: string): Promise<boolean>; maxChildren?: number; admissionPolicy?: "strict" | "conditional" }) {
+     this.queue = new DirectoryQueue(d.store); d.tasks.attachCoordination(this);
++    // Experimental isolated candidate DDL only. Production migration / version gate remain separate.
++    if(d.admissionPolicy==='conditional')d.store.sqlite.exec(`CREATE TABLE IF NOT EXISTS agent_candidate_shared_owners(
++      owner_id TEXT PRIMARY KEY, task_id TEXT NOT NULL REFERENCES agent_tasks(task_id) ON DELETE RESTRICT,
++      directory_identity TEXT NOT NULL, run_id TEXT REFERENCES capability_runs(run_id) ON DELETE RESTRICT,
++      state TEXT NOT NULL CHECK(state IN ('held','released')), created_at TEXT NOT NULL, ended_at TEXT);
++      CREATE UNIQUE INDEX IF NOT EXISTS agent_candidate_shared_one ON agent_candidate_shared_owners(task_id) WHERE state='held';
++      CREATE TABLE IF NOT EXISTS agent_candidate_workflow_claims(task_id TEXT PRIMARY KEY REFERENCES agent_tasks(task_id) ON DELETE RESTRICT,input_key TEXT NOT NULL,input_hash TEXT NOT NULL);
++      CREATE TABLE IF NOT EXISTS agent_candidate_exclusive_tail(task_id TEXT PRIMARY KEY REFERENCES agent_tasks(task_id) ON DELETE RESTRICT);`);
+     this.disposeListeners.push(d.runs.onLive(({ taskId, runId, event }) => {
+       if (event.type === 'node.state') this.schedule();
+       if (event.type === 'turn.completed') {
+@@ -104,7 +115,7 @@
+       if (e.type.startsWith('request.')) { const parent = this.parentOf(e.taskId); if (parent) d.store.tx(emit => emit(parent.parent_task_id, 'delegation.requestChanged', { childTaskId: e.taskId })); }
+       if (e.type === 'run.ended') {
+         const q = this.queue.forTask(e.taskId), runId = (e.payload as { runId: string }).runId;
+-        if (q?.state === 'active' && q.run_id === runId || this.waitingChildren(e.taskId) || this.parentOf(e.taskId)?.delivery_state === 'running') {
++        if (q?.state === 'active' && q.run_id === runId || this.sharedOwner(e.taskId)?.run_id===runId || this.waitingChildren(e.taskId) || this.parentOf(e.taskId)?.delivery_state === 'running') {
+           this.draining.set(e.taskId, runId);
+           d.runs.hold(e.taskId, true);
+         }
+@@ -122,7 +133,12 @@
+           void this.resumeWaitingGoal(e.taskId);
+         }
+       }
+-      if (e.type === 'run.preparing') { const q = this.queue.forTask(e.taskId), id = (e.payload as { runId: string }).runId; if (q?.state === 'active') {this.queue.bind(q.queue_id, id);this.candidateLiveUnbound.delete(e.taskId);} }
++      if (e.type === 'run.preparing') { const q = this.queue.forTask(e.taskId), id = (e.payload as { runId: string }).runId; if (q?.state === 'active') {this.queue.bind(q.queue_id, id);this.candidateLiveUnbound.delete(e.taskId);}
++        const shared=this.sharedOwner(e.taskId);if(shared){
++          if(shared.run_id&&shared.run_id!==id)throw Error('candidate shared run mismatch');
++          this.d.store.sqlite.prepare("UPDATE agent_candidate_shared_owners SET run_id=? WHERE owner_id=? AND state='held' AND run_id IS NULL").run(id,shared.owner_id);
++          this.candidateSharedLive.delete(e.taskId);
++        } }
+     }));
+     // Unknown active rows after a crash remain occupied until their exact process/business proof is available.
+     for (const q of d.store.sqlite.prepare("SELECT * FROM agent_directory_queue WHERE state='active'").all() as { task_id: string; run_id: string | null }[]) if (q.run_id) {
+@@ -132,6 +148,11 @@
+       this.candidateRecoveredUnbound.add(q.task_id);
+       d.runs.hold(q.task_id,true);
+     }
++    if(d.admissionPolicy==='conditional')for(const owner of this.sharedOwners()) {
++      if(owner.run_id)this.draining.set(owner.task_id,owner.run_id);
++      else this.candidateRecoveredUnbound.add(owner.task_id);
++      d.runs.hold(owner.task_id,true);
++    }
+     // Builds before this correction could leave independent tasks parked in the directory FIFO.
+     for (const q of d.store.sqlite.prepare("SELECT task_id FROM agent_directory_queue WHERE state='queued'").all() as { task_id: string }[]) {
+       if (!this.d.admissionPolicy && !this.usesWriteQueue(q.task_id)) this.queue.cancel(q.task_id);
+@@ -160,18 +181,94 @@
+         && (this.draining.has(row.parent_task_id) || !!this.d.runs.runForTask(row.parent_task_id) || !!this.d.runs.closingForTask(row.parent_task_id));
+     });
+   }
++  private sharedOwners():CandidateSharedOwner[] {return this.d.admissionPolicy==='conditional'?this.d.store.sqlite.prepare("SELECT * FROM agent_candidate_shared_owners WHERE state='held'").all() as CandidateSharedOwner[]:[];}
++  private sharedOwner(taskId:string) {return this.sharedOwners().find(r=>r.task_id===taskId);}
++  private workflowOwner(taskId:string) {return this.d.admissionPolicy==='conditional'&&!!this.d.store.sqlite.prepare('SELECT 1 FROM agent_candidate_workflow_claims WHERE task_id=?').get(taskId);}
++  private workflowScope(identity:string) {
++    if(this.d.admissionPolicy!=='conditional')return false;
++    const rows=this.d.store.sqlite.prepare("SELECT q.directory_identity FROM agent_directory_queue q WHERE q.state IN ('queued','active') AND (EXISTS(SELECT 1 FROM agent_candidate_workflow_claims c WHERE c.task_id=q.task_id) OR EXISTS(SELECT 1 FROM agent_candidate_exclusive_tail t WHERE t.task_id=q.task_id))").all() as {directory_identity:string}[];
++    return rows.some(r=>overlappingIdentity(r.directory_identity,identity));
++  }
++  /** Candidate host-only acceptance seam; stable operation plus durable queue is committed before kick. */
++  acceptCandidateWorkflow(taskId:string,key:string,text:string) {
++    if(this.d.admissionPolicy!=='conditional'||this.parentOf(taskId)||this.d.store.isScheduleOptimizationTask(taskId))throw Error('candidate workflow owner unavailable');
++    const root=directoryIdentity(this.selection(taskId).task.cwd,this.d.roots(taskId));
++    return this.d.store.tx(()=>{
++      const existing=this.d.store.sqlite.prepare('SELECT input_key,input_hash FROM agent_candidate_workflow_claims WHERE task_id=?').get(taskId) as {input_key:string;input_hash:string}|undefined;
++      if(existing){
++        if(existing.input_key!==key||existing.input_hash!==sha256(text)||!this.d.store.turnByClientInput(taskId,key))throw Error('candidate workflow receipt mismatch');
++        return this.d.tasks.enqueueHost(taskId,key,text,'system',true);
++      }
++      if(this.sharedOwner(taskId)||this.queue.forTask(taskId)||this.d.runs.runForTask(taskId)||this.d.runs.closingForTask(taskId))throw Error('candidate workflow task not fresh');
++      this.d.store.sqlite.prepare('INSERT INTO agent_candidate_workflow_claims(task_id,input_key,input_hash) VALUES(?,?,?)').run(taskId,key,sha256(text));
++      this.queue.enter(taskId,root.identity);
++      return this.d.tasks.enqueueHost(taskId,key,text,'system',true);
++    });
++  }
++  private registerShared(taskId:string,identity:string) {
++    const previous=this.sharedOwner(taskId);
++    if(previous){
++      if(previous.directory_identity!==identity)throw Error('candidate shared root changed');
++      return true;
++    }
++    const id=randomUUID(),run=this.d.runs.runForTask(taskId)??this.d.runs.closingForTask(taskId);
++    this.d.store.tx(emit=>{
++      this.d.store.sqlite.prepare("INSERT INTO agent_candidate_shared_owners(owner_id,task_id,directory_identity,run_id,state,created_at) VALUES(?,?,?,?,'held',?)").run(id,taskId,identity,run?.runId??null,at());
++      emit(taskId,'candidate.sharedAcquired',{ownerId:id});
++    });
++    if(!run)this.candidateSharedLive.set(taskId,id);
++    return true;
++  }
++  private abandonSharedUnstarted(taskId:string) {
++    if(this.d.admissionPolicy!=='conditional'||this.candidateRecoveredUnbound.has(taskId)||this.businessBusy(taskId)||this.businessWaiters.has(taskId)||this.d.runs.runForTask(taskId)||this.d.runs.closingForTask(taskId))return;
++    const id=this.candidateSharedLive.get(taskId);if(!id)return;
++    const released=this.d.store.tx(emit=>{
++      const o=this.sharedOwner(taskId);if(!o||o.owner_id!==id||o.run_id!==null)return false;
++      const acquired=this.d.store.sqlite.prepare("SELECT seq FROM agent_events WHERE task_id=? AND event_type='candidate.sharedAcquired' AND json_extract(payload,'$.ownerId')=? ORDER BY seq DESC LIMIT 1").get(taskId,id) as {seq:number}|undefined;
++      if(!acquired||this.d.store.sqlite.prepare("SELECT 1 FROM agent_events WHERE task_id=? AND seq>? AND event_type IN ('run.preparing','run.active','turn.dispatching','turn.started') LIMIT 1").get(taskId,acquired.seq)||this.d.store.sqlite.prepare("SELECT 1 FROM capability_runs WHERE task_id=? AND state NOT IN ('stopped','failed') LIMIT 1").get(taskId)||this.d.store.sqlite.prepare("SELECT 1 FROM agent_turns WHERE task_id=? AND status IN ('dispatching','started','unknown') LIMIT 1").get(taskId))return false;
++      this.d.store.sqlite.prepare("UPDATE agent_candidate_shared_owners SET state='released',ended_at=? WHERE owner_id=? AND state='held' AND run_id IS NULL").run(at(),id);
++      emit(taskId,'candidate.sharedUnstartedReleased',{ownerId:id,acquiredSeq:acquired.seq});return true;
++    });
++    if(released){this.candidateSharedLive.delete(taskId);this.schedule();}
++  }
++  private releaseSharedDrained(taskId:string,runId:string) {
++    const owner=this.sharedOwner(taskId);if(!owner||owner.run_id!==runId)return;
++    this.d.store.tx(emit=>{
++      if(this.d.store.sqlite.prepare("UPDATE agent_candidate_shared_owners SET state='released',ended_at=? WHERE owner_id=? AND state='held' AND run_id=?").run(at(),owner.owner_id,runId).changes)emit(taskId,'candidate.sharedDrained',{ownerId:owner.owner_id,runId});
++    });
++    this.candidateSharedLive.delete(taskId);
++  }
+   private admitWrite(taskId: string, purpose:"turn"|"business"="turn") {
+     const task = this.selection(taskId).task;
+     const root = directoryIdentity(task.cwd, this.d.roots(taskId));
+     const existing = this.queue.forTask(taskId);
+-    if (!this.usesWriteQueue(taskId) && existing?.state !== 'active') {
++    const conditional=this.d.admissionPolicy==='conditional';
++    const child=this.parentOf(taskId);
++    // Preserve legacy independent same-root concurrency outside an explicit workflow claim.
++    const writer=child?child.access==='write':!this.d.store.isScheduleOptimizationTask(taskId);
++    const scoped=conditional&&writer&&(this.workflowOwner(taskId)||this.workflowScope(root.identity));
++    const shared=this.sharedOwner(taskId);
++    if(this.candidateRecoveredUnbound.has(taskId))return false;
++    if(scoped&&shared){
++      // A prior accepted pre-run current-host admission may finish its initial
++      // startup. Do not treat a pending native binding as absence of ownership.
++      if(!shared.run_id&&this.candidateSharedLive.get(taskId)===shared.owner_id&&purpose==='turn'&&this.d.tasks.isDispatching(taskId))return true;
++      if(shared.run_id&&this.d.store.goal(taskId)?.status!=='active'){this.draining.set(taskId,shared.run_id);this.d.runs.hold(taskId,true);}
++      this.schedule();return false;
++    }
++    if (!scoped && !this.usesWriteQueue(taskId) && existing?.state !== 'active') {
+       if (existing) this.queue.cancel(taskId);
+-      return true;
+-    }
++      return conditional&&writer?this.registerShared(taskId,root.identity):true;
++    }
++    if(scoped&&!this.workflowOwner(taskId))this.d.store.sqlite.prepare('INSERT OR IGNORE INTO agent_candidate_exclusive_tail(task_id) VALUES(?)').run(taskId);
+     const q = this.queue.enter(taskId, root.identity);
+-    if(this.candidateRecoveredUnbound.has(taskId))return false;
++    if(scoped&&q.state==='queued'&&this.sharedOwners().some(o=>o.task_id!==taskId&&overlappingIdentity(o.directory_identity,q.directory_identity))){this.schedule();return false;}
+     const acquired=q.state==='active' || !this.parentStillWriting(taskId,q.directory_identity)&&this.queue.acquire(q.queue_id);
+-    if(acquired&&this.d.admissionPolicy&&purpose==='turn'&&this.queue.get(q.queue_id)?.run_id===null)this.candidateLiveUnbound.set(taskId,q.queue_id);
++    if(acquired&&this.d.admissionPolicy&&purpose==='turn'&&this.queue.get(q.queue_id)?.run_id===null){
++      const run=this.d.runs.runForTask(taskId);
++      if(run)this.queue.bind(q.queue_id,run.runId);
++      else this.candidateLiveUnbound.set(taskId,q.queue_id);
++    }
+     return acquired;
+   }
+   private attempt(d: DelegationRow) { return this.d.store.sqlite.prepare('SELECT * FROM agent_delegation_attempts WHERE delegation_id=? ORDER BY ordinal DESC LIMIT 1').get(d.delegation_id) as Attempt; }
+@@ -182,12 +279,13 @@
+   blocked(taskId: string) { return this.draining.has(taskId) || this.preparing.has(taskId) || this.candidateRecoveredUnbound.has(taskId); }
+   allowUncoordinatedPrewarm() { return !this.d.admissionPolicy; }
+   abandonUnstarted(taskId:string) {
++    this.abandonSharedUnstarted(taskId);
+     if(!this.d.admissionPolicy||this.candidateRecoveredUnbound.has(taskId))return;
+     const id=this.candidateLiveUnbound.get(taskId);
+     if(!id||this.businessBusy(taskId)||this.businessWaiters.has(taskId)||this.d.runs.runForTask(taskId)||this.d.runs.closingForTask(taskId))return;
+     if(this.queue.releaseUnstarted(id)){this.candidateLiveUnbound.delete(taskId);this.schedule();}
+   }
+-  private competitor(taskId: string) { return this.queue.hasQueuedCompetitor(taskId); }
++  private competitor(taskId: string) { const shared=this.sharedOwner(taskId);return this.queue.hasQueuedCompetitor(taskId)||!!shared&&this.workflowScope(shared.directory_identity); }
+   private unverifiedMerges(taskId: string) { return this.rows(taskId).some(r=>{if(r.delivery_state!=='delivered')return false;const a=this.attempt(r);return !!a.commit_range&&JSON.parse(a.commit_range).commits?.length>0&&!(a.merge_check_json&&JSON.parse(a.merge_check_json).pass);}); }
+   private pendingMerge(row: DelegationRow) {
+     if (row.delivery_state !== 'delivered') return false;
+@@ -456,6 +554,13 @@
+           this.d.runs.hold(q.task_id, true);
+         }
+       }
++      for(const shared of this.sharedOwners()) {
++        if(!shared.run_id||!this.workflowScope(shared.directory_identity))continue;
++        const run=this.d.runs.active(shared.run_id);
++        if(!this.d.tasks.isDispatching(shared.task_id)&&(!run||!this.d.runs.busy(run.runId))&&this.d.store.goal(shared.task_id)?.status!=='active') {
++          this.draining.set(shared.task_id,shared.run_id);this.d.runs.hold(shared.task_id,true);
++        }
++      }
+       for (const [taskId, runId] of this.draining) void this.drain(taskId, runId).catch(e=>this.warnOnce(taskId, `drain-error:${runId}`, `收口尚未完成，保留目录占用：${(e as Error).message}`));
+       for (const row of this.rows()) {
+         if (row.delivery_state === 'queued') {
+@@ -565,6 +670,7 @@
+     const upgrade = child && child.access === 'read' && (JSON.parse(child.target_json) as Target).requestedAccess === 'write' && !this.stopped(taskId);
+     if (child && !upgrade) await this.finishChild(child);
+     else await this.verifyMerges(taskId);
++    this.releaseSharedDrained(taskId,runId);
+     const q = this.queue.forTask(taskId); if (q?.state === 'active') this.queue.release(q.queue_id, { nativeExited: true, descendantsDrained: true, businessDrained: true, admissionFrozen: true });
+     if (child && upgrade) {
+       const target = JSON.parse(child.target_json) as Target;

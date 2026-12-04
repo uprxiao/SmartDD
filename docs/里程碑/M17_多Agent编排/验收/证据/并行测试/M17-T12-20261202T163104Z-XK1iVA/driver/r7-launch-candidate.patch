@@ -1,0 +1,126 @@
+--- a/src/main/core/agent/agent-task-service.ts
++++ b/src/main/core/agent/agent-task-service.ts
+@@ -465,17 +465,22 @@
+     this.switching.add(taskId);
+     const seq = this.stopSeq.get(taskId) ?? 0;
+     this.d.store.tx(emit => emit(taskId, 'selection.switching', { switching: true }));
++    let speculative=false;
+     try {
+       if (this.prewarmingRuns.has(taskId)) await this.cancelPrewarm(taskId);
+       const run = this.d.runs.runForTask(taskId);
+       if (run) await this.d.runs.close(run.runId);
+       await this.d.runs.closingForTask(taskId)?.ended;
++      if(run)await this.coordination?.settleClosedRun(taskId,run.runId);
+       if ((this.stopSeq.get(taskId) ?? 0) !== seq || this.prewarmingClosed) return;
+       const { task, selection } = this.selection(taskId);
+       // Existing Codex threads can resume while idle. A new session starts with the first input.
+       if (selection.driverId !== 'codex-app-server' || this.d.store.queuedTurns(taskId).length) return;
++      if(this.coordination?.allowUncoordinatedPrewarm?.()===false)return;
++      if(this.coordination?.tryBeginSpeculative){if(!this.coordination.tryBeginSpeculative(taskId))return;speculative=true;}
+       const launch = await this.d.resolveLaunch({ taskId, profileId: selection.profileId, cwd: task.cwd, runId: randomUUID(), carryExtensions: selection.carryExtensions });
+       launch.assertCurrent?.();
++      if(this.coordination?.speculativeCurrent?.(taskId)===false)return;
+       const current = this.selection(taskId).selection;
+       if ((this.stopSeq.get(taskId) ?? 0) === seq && current.profileId === selection.profileId
+           && current.carryExtensions === selection.carryExtensions && current.driverId === launch.driverId) this.prewarm(taskId, launch);
+@@ -486,6 +491,7 @@
+         });
+       }
+     } finally {
++      if(speculative&&!this.prewarmingRuns.has(taskId))this.coordination?.finishSpeculative?.(taskId);
+       this.switching.delete(taskId);
+       if (!this.prewarmingClosed) {
+         this.d.store.tx(emit => emit(taskId, 'selection.switching', { switching: false }));
+@@ -697,7 +703,7 @@
+         code: error instanceof DriverError ? error.code : 'OPEN_FAILED',
+       }));
+       return undefined;
+-    });
++    }).finally(()=>this.coordination?.finishSpeculative?.(taskId));
+     const warm: PrewarmingRun = { controller, opening };
+     this.prewarmingRuns.set(taskId, warm);
+     void opening.then(run => {
+--- a/src/main/core/agent/delegation-service.ts
++++ b/src/main/core/agent/delegation-service.ts
+@@ -81,6 +81,7 @@
+   private readonly candidateLiveUnbound = new Map<string,string>();
+   private readonly candidateRecoveredUnbound = new Set<string>();
+   private readonly candidateSharedLive = new Map<string,string>();
++  private readonly candidateSpeculative = new Set<string>();
+   private readonly preparing = new Set<string>();
+   private readonly prepareAbort = new Map<string, AbortController>();
+   private readonly finishing = new Map<string, Promise<void>>();
+@@ -220,7 +221,7 @@
+     return true;
+   }
+   private abandonSharedUnstarted(taskId:string) {
+-    if(this.d.admissionPolicy!=='conditional'||this.candidateRecoveredUnbound.has(taskId)||this.businessBusy(taskId)||this.businessWaiters.has(taskId)||this.d.runs.runForTask(taskId)||this.d.runs.closingForTask(taskId))return;
++    if(this.d.admissionPolicy!=='conditional'||this.candidateRecoveredUnbound.has(taskId)||this.candidateSpeculative.has(taskId)||this.businessBusy(taskId)||this.businessWaiters.has(taskId)||this.d.runs.runForTask(taskId)||this.d.runs.closingForTask(taskId))return;
+     const id=this.candidateSharedLive.get(taskId);if(!id)return;
+     const released=this.d.store.tx(emit=>{
+       const o=this.sharedOwner(taskId);if(!o||o.owner_id!==id||o.run_id!==null)return false;
+@@ -277,7 +278,27 @@
+   userContinued(taskId: string) { this.d.store.tx(emit => emit(taskId, 'task.user_continued', {})); this.schedule(); }
+   readOnly(taskId: string) { return this.parentOf(taskId)?.access === 'read'; }
+   blocked(taskId: string) { return this.draining.has(taskId) || this.preparing.has(taskId) || this.candidateRecoveredUnbound.has(taskId); }
+-  allowUncoordinatedPrewarm() { return !this.d.admissionPolicy; }
++  allowUncoordinatedPrewarm() { return !this.d.admissionPolicy || this.d.admissionPolicy==='conditional'; }
++  // Non-queued speculative admission. A selection change never creates a FIFO claim.
++  tryBeginSpeculative(taskId:string) {
++    if(!this.d.admissionPolicy)return true;
++    if(this.d.admissionPolicy!=='conditional'||this.closed||this.stopped(taskId)||this.blocked(taskId)||this.workflowOwner(taskId)||this.sharedOwner(taskId)||this.queue.forTask(taskId)||this.businessBusy(taskId)||this.businessWaiters.has(taskId)||this.d.runs.runForTask(taskId)||this.d.runs.closingForTask(taskId))return false;
++    const identity=directoryIdentity(this.selection(taskId).task.cwd,this.d.roots(taskId)).identity;
++    if(this.workflowScope(identity)||this.usesWriteQueue(taskId)||this.parentOf(taskId)||this.d.store.isScheduleOptimizationTask(taskId))return false;
++    if(!this.registerShared(taskId,identity))return false;
++    this.candidateSpeculative.add(taskId);
++    return true;
++  }
++  speculativeCurrent(taskId:string) {
++    if(!this.d.admissionPolicy)return true;
++    const o=this.sharedOwner(taskId);
++    return !!o&&this.candidateSpeculative.has(taskId)&&!this.workflowScope(o.directory_identity);
++  }
++  finishSpeculative(taskId:string) {
++    if(!this.candidateSpeculative.delete(taskId))return;
++    this.abandonSharedUnstarted(taskId);
++    this.schedule();
++  }
+   abandonUnstarted(taskId:string) {
+     this.abandonSharedUnstarted(taskId);
+     if(!this.d.admissionPolicy||this.candidateRecoveredUnbound.has(taskId))return;
+@@ -557,7 +578,7 @@
+       for(const shared of this.sharedOwners()) {
+         if(!shared.run_id||!this.workflowScope(shared.directory_identity))continue;
+         const run=this.d.runs.active(shared.run_id);
+-        if(!this.d.tasks.isDispatching(shared.task_id)&&(!run||!this.d.runs.busy(run.runId))&&this.d.store.goal(shared.task_id)?.status!=='active') {
++        if(!this.candidateSpeculative.has(shared.task_id)&&!this.d.tasks.isDispatching(shared.task_id)&&(!run||!this.d.runs.busy(run.runId))&&this.d.store.goal(shared.task_id)?.status!=='active') {
+           this.draining.set(shared.task_id,shared.run_id);this.d.runs.hold(shared.task_id,true);
+         }
+       }
+@@ -654,12 +675,12 @@
+   private async finishDrainingRun(taskId: string, runId: string) {
+     const run = this.d.runs.active(runId);
+     // A slot is already bound during native setup, before the driver has a turn ID.
+-    if (this.d.tasks.isDispatching(taskId)) return;
++    if (this.candidateSpeculative.has(taskId)||this.d.tasks.isDispatching(taskId)) return;
+     // A user stop still waits for the original run to acknowledge interruption or be force-stopped.
+     if (this.d.runs.busy(runId) || this.d.runs.nativeBusy(runId)) return;
+     if (run?.driverId === 'codex-app-server' && this.stopped(taskId) && this.d.store.goal(taskId)?.status === 'active') await this.d.runs.goal(runId, { kind: 'pause' });
+     this.d.runs.hold(taskId, true); await this.pauseWaitingGoal(taskId, runId);
+-    if (this.d.tasks.isDispatching(taskId) || this.d.runs.busy(runId) || this.d.runs.nativeBusy(runId) || this.d.runs.closingForTask(taskId)) return;
++    if (this.candidateSpeculative.has(taskId)||this.d.tasks.isDispatching(taskId) || this.d.runs.busy(runId) || this.d.runs.nativeBusy(runId) || this.d.runs.closingForTask(taskId)) return;
+     if (this.d.store.pendingRequests(taskId).some(r => r.class === 'native' && r.status === 'pending' && r.origin.runId === runId) && !this.stopped(taskId)) return;
+     if (run) await this.d.runs.close(runId);
+     if (this.d.runs.closingForTask(taskId)) return;
+--- a/src/main/core/agent/task-coordination.ts
++++ b/src/main/core/agent/task-coordination.ts
+@@ -6,6 +6,9 @@
+   abandonUnstarted?(taskId: string): void;
+   /** Candidate: background prewarm is unsafe until it has the same admission lifecycle. */
+   allowUncoordinatedPrewarm?(): boolean;
++  tryBeginSpeculative?(taskId:string): boolean;
++  speculativeCurrent?(taskId:string): boolean;
++  finishSpeculative?(taskId:string): void;
+   settleClosedRun(taskId: string, runId: string): Promise<void>;
+   assertTargetCurrent(taskId: string): void;
+   blocked(taskId: string): boolean;

@@ -1,0 +1,665 @@
+[
+  {
+    "label": "legacy-binding-fresh-planning",
+    "launch": {
+      "path": "/usr/bin/sandbox-exec",
+      "argv": [
+        "-p",
+        "(version 1)(allow default)(deny network*)",
+        "/Users/liubu/.local/lib/node_modules/@openai/codex/node_modules/@openai/codex-darwin-arm64/vendor/aarch64-apple-darwin/bin/codex",
+        "app-server",
+        "-c",
+        "analytics.enabled=false",
+        "-c",
+        "features.hooks=false",
+        "-c",
+        "features.plugins=false",
+        "-c",
+        "features.remote_plugin=false"
+      ],
+      "cwd": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/project",
+      "envNames": [
+        "ALL_PROXY",
+        "CODEX_HOME",
+        "CODEX_INTERNAL_ORIGINATOR_OVERRIDE",
+        "HOME",
+        "HTTPS_PROXY",
+        "HTTP_PROXY",
+        "LOGNAME",
+        "NO_PROXY",
+        "PATH",
+        "SHELL",
+        "TERM",
+        "TMPDIR",
+        "USER",
+        "XDG_CACHE_HOME",
+        "XDG_CONFIG_HOME"
+      ],
+      "policy": "(version 1)(allow default)(deny network*)",
+      "pid": 14027
+    },
+    "out": [
+      {
+        "message": {
+          "id": 1,
+          "method": "initialize",
+          "params": {
+            "clientInfo": {
+              "name": "willyou",
+              "version": "1"
+            },
+            "capabilities": {
+              "experimentalApi": true
+            }
+          }
+        },
+        "rawSHA256": "b0eae635d5ad9be60a2ca118153eb47348ea79f813f6037931e6aae7e2f47dc8"
+      },
+      {
+        "message": {
+          "method": "initialized"
+        },
+        "rawSHA256": "aba8c91241d7fab24e31ec3a6740ba9d9b3dd12695edbc8f14b78eaf23c9ba55"
+      },
+      {
+        "message": {
+          "id": 2,
+          "method": "skills/extraRoots/set",
+          "params": {
+            "extraRoots": [
+              "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/roles/planning/grill-with-docs",
+              "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/roles/planning/research",
+              "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/roles/planning/codebase-design",
+              "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/roles/planning/to-spec",
+              "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/roles/planning/to-tickets",
+              "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/roles/planning/m17-project-rule"
+            ]
+          }
+        },
+        "rawSHA256": "c8e011b06af745b93bbab7eef4499c8aadf6d8abb36ffeae6ef217c306f2dac6"
+      },
+      {
+        "message": {
+          "id": 3,
+          "method": "skills/list",
+          "params": {
+            "cwds": [
+              "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/project"
+            ]
+          }
+        },
+        "rawSHA256": "aa8218bdff16f129f20648683259ce17249abbead7c795278f099b6484646e0d"
+      },
+      {
+        "message": {
+          "id": 4,
+          "method": "thread/start",
+          "params": {
+            "cwd": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/project",
+            "approvalPolicy": "never",
+            "approvalsReviewer": "user",
+            "sandbox": "read-only"
+          }
+        },
+        "rawSHA256": "6d3b2f7c81f2a5a049258d8eeda27069dce69e80a4e0bd784aedbad0110d1679"
+      },
+      {
+        "message": {
+          "id": 5,
+          "method": "skills/list",
+          "params": {
+            "cwds": [
+              "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/project"
+            ]
+          }
+        },
+        "rawSHA256": "612770a11b7ee33e4ddf3605a2a96f98b4be21d03d9ffaa750568c92a2b6079d"
+      },
+      {
+        "message": {
+          "id": 6,
+          "method": "thread/read",
+          "params": {
+            "threadId": "01a2379d-0fe3-7df2-9bed-666ce02fce68",
+            "includeTurns": false
+          }
+        },
+        "rawSHA256": "26814d2e9949e404d92024f858fc6b4874cf7d22028d7f5378758c1dbb88150c"
+      }
+    ],
+    "in": [
+      {
+        "method": "initialize",
+        "id": 1,
+        "rawSHA256": "c45bca9a27f7f5ee6397ad8d5f23f634db9a5ae9228cee47a030382600e7fbd7",
+        "result": {
+          "userAgent": "willyou/0.171.0 (Mac OS 26.6.1; arm64) dumb (willyou; 1)",
+          "codexHome": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/legacy-binding/codex",
+          "platformFamily": "unix",
+          "platformOs": "macos"
+        }
+      },
+      {
+        "method": "remoteControl/status/changed",
+        "id": null,
+        "rawSHA256": "597297cab15c03dcb662c39e280ef2cfa22255466975d2b4712b580c1816dc73",
+        "notification": true
+      },
+      {
+        "method": "skills/changed",
+        "id": null,
+        "rawSHA256": "ff6a554556e6271ccebe266faf92a8b5d98c2efd19be0359362e88f9363e4d17",
+        "notification": true
+      },
+      {
+        "method": "skills/extraRoots/set",
+        "id": 2,
+        "rawSHA256": "65fc7eded6b6f5d58d4454a7fa079aa2662df218b13975c1b211527ac8df6e40",
+        "result": {}
+      },
+      {
+        "method": "skills/list",
+        "id": 3,
+        "rawSHA256": "67bb39b54acd67f72f57cf61cf14f14d92c1e15aa10020e3b505ec871b932e70",
+        "result": {
+          "data": [
+            {
+              "cwd": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/project",
+              "skills": [
+                {
+                  "name": "m17-unrelated-local",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/project/.agents/skills/m17-unrelated-local/SKILL.md",
+                  "scope": "repo",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "codebase-design",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/roles/planning/codebase-design/SKILL.md",
+                  "scope": "user",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "grill-with-docs",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/roles/planning/grill-with-docs/SKILL.md",
+                  "scope": "user",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "m17-project-rule",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/roles/planning/m17-project-rule/SKILL.md",
+                  "scope": "user",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "research",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/roles/planning/research/SKILL.md",
+                  "scope": "user",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "to-spec",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/roles/planning/to-spec/SKILL.md",
+                  "scope": "user",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "to-tickets",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/roles/planning/to-tickets/SKILL.md",
+                  "scope": "user",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "create-statusline",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/legacy-binding/codex/skills/.system/create-statusline/SKILL.md",
+                  "scope": "system",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "imagegen",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/legacy-binding/codex/skills/.system/imagegen/SKILL.md",
+                  "scope": "system",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "openai-docs",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/legacy-binding/codex/skills/.system/openai-docs/SKILL.md",
+                  "scope": "system",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "review-agent",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/legacy-binding/codex/skills/.system/review-agent/SKILL.md",
+                  "scope": "system",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "skill-creator",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/legacy-binding/codex/skills/.system/skill-creator/SKILL.md",
+                  "scope": "system",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "skill-installer",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/legacy-binding/codex/skills/.system/skill-installer/SKILL.md",
+                  "scope": "system",
+                  "enabled": true,
+                  "pluginId": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "method": "thread/start",
+        "id": 4,
+        "rawSHA256": "4a9955c660be7cdc95d1cd24b95754c345b4e4df0959d33f8485f92da7173283",
+        "result": {
+          "thread": {
+            "id": "01a2379d-0fe3-7df2-9bed-666ce02fce68",
+            "sessionId": "01a2379d-0fe3-7df2-9bed-666ce02fce68",
+            "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/legacy-binding/codex/sessions/2026/12/03/rollout-2026-12-03T00-36-09-01a2379d-0fe3-7df2-9bed-666ce02fce68.jsonl",
+            "cwd": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/project",
+            "ephemeral": false,
+            "turns": [],
+            "status": {
+              "type": "idle"
+            },
+            "model": "gpt-6.2-sol",
+            "modelProvider": "openai",
+            "cliVersion": "0.171.0"
+          },
+          "sandbox": {
+            "type": "readOnly",
+            "networkAccess": false
+          },
+          "approvalPolicy": "never",
+          "reportedDefault": "gpt-6.2-sol"
+        }
+      },
+      {
+        "method": "thread/started",
+        "id": null,
+        "rawSHA256": "4cb352db29dbcfd1a6eab33580b3d863ec5f803394ea6f40c3523f31319b7f8d",
+        "notification": true
+      },
+      {
+        "method": "skills/list",
+        "id": 5,
+        "rawSHA256": "9559094b85cf0d4a401674c010eccbe23cd4821b25faba8b872b77718ea8d316",
+        "result": {
+          "data": [
+            {
+              "cwd": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/project",
+              "skills": [
+                {
+                  "name": "m17-unrelated-local",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/project/.agents/skills/m17-unrelated-local/SKILL.md",
+                  "scope": "repo",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "codebase-design",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/roles/planning/codebase-design/SKILL.md",
+                  "scope": "user",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "grill-with-docs",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/roles/planning/grill-with-docs/SKILL.md",
+                  "scope": "user",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "m17-project-rule",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/roles/planning/m17-project-rule/SKILL.md",
+                  "scope": "user",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "research",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/roles/planning/research/SKILL.md",
+                  "scope": "user",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "to-spec",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/roles/planning/to-spec/SKILL.md",
+                  "scope": "user",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "to-tickets",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/roles/planning/to-tickets/SKILL.md",
+                  "scope": "user",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "create-statusline",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/legacy-binding/codex/skills/.system/create-statusline/SKILL.md",
+                  "scope": "system",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "imagegen",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/legacy-binding/codex/skills/.system/imagegen/SKILL.md",
+                  "scope": "system",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "openai-docs",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/legacy-binding/codex/skills/.system/openai-docs/SKILL.md",
+                  "scope": "system",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "review-agent",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/legacy-binding/codex/skills/.system/review-agent/SKILL.md",
+                  "scope": "system",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "skill-creator",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/legacy-binding/codex/skills/.system/skill-creator/SKILL.md",
+                  "scope": "system",
+                  "enabled": true,
+                  "pluginId": null
+                },
+                {
+                  "name": "skill-installer",
+                  "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/legacy-binding/codex/skills/.system/skill-installer/SKILL.md",
+                  "scope": "system",
+                  "enabled": true,
+                  "pluginId": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "method": "thread/read",
+        "id": 6,
+        "rawSHA256": "45bb0987d96ec28a7a5936d2cd3695b967de58fafa07dacf4f17cfe40496809e",
+        "result": {
+          "thread": {
+            "id": "01a2379d-0fe3-7df2-9bed-666ce02fce68",
+            "sessionId": "01a2379d-0fe3-7df2-9bed-666ce02fce68",
+            "path": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/legacy-binding/codex/sessions/2026/12/03/rollout-2026-12-03T00-36-09-01a2379d-0fe3-7df2-9bed-666ce02fce68.jsonl",
+            "cwd": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/project",
+            "ephemeral": false,
+            "turns": [],
+            "status": {
+              "type": "idle"
+            },
+            "model": "gpt-6.2-sol",
+            "modelProvider": "openai",
+            "cliVersion": "0.171.0"
+          },
+          "sandbox": null,
+          "approvalPolicy": null,
+          "reportedDefault": null
+        }
+      }
+    ],
+    "denied": [],
+    "stderr": [
+      "\u001b[2m2026-12-02T16:36:09.922950Z\u001b[0m \u001b[31mERROR\u001b[0m \u001b[2mcodex_api::endpoint::responses_websocket\u001b[0m\u001b[2m:\u001b[0m failed to connect to Responses WebSocket \u001b[3mstage\u001b[0m\u001b[2m=\u001b[0mUnknown\n"
+    ],
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "close": {
+      "code": 0,
+      "signal": null
+    }
+  },
+  {
+    "label": "legacy-binding-restore-identical",
+    "launch": {
+      "path": "/usr/bin/sandbox-exec",
+      "argv": [
+        "-p",
+        "(version 1)(allow default)(deny network*)",
+        "/Users/liubu/.local/lib/node_modules/@openai/codex/node_modules/@openai/codex-darwin-arm64/vendor/aarch64-apple-darwin/bin/codex",
+        "app-server",
+        "-c",
+        "analytics.enabled=false",
+        "-c",
+        "features.hooks=false",
+        "-c",
+        "features.plugins=false",
+        "-c",
+        "features.remote_plugin=false"
+      ],
+      "cwd": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/project",
+      "envNames": [
+        "ALL_PROXY",
+        "CODEX_HOME",
+        "CODEX_INTERNAL_ORIGINATOR_OVERRIDE",
+        "HOME",
+        "HTTPS_PROXY",
+        "HTTP_PROXY",
+        "LOGNAME",
+        "NO_PROXY",
+        "PATH",
+        "SHELL",
+        "TERM",
+        "TMPDIR",
+        "USER",
+        "XDG_CACHE_HOME",
+        "XDG_CONFIG_HOME"
+      ],
+      "policy": "(version 1)(allow default)(deny network*)",
+      "pid": 14052
+    },
+    "out": [
+      {
+        "message": {
+          "id": 1,
+          "method": "initialize",
+          "params": {
+            "clientInfo": {
+              "name": "willyou",
+              "version": "1"
+            },
+            "capabilities": {
+              "experimentalApi": true
+            }
+          }
+        },
+        "rawSHA256": "b0eae635d5ad9be60a2ca118153eb47348ea79f813f6037931e6aae7e2f47dc8"
+      },
+      {
+        "message": {
+          "method": "initialized"
+        },
+        "rawSHA256": "aba8c91241d7fab24e31ec3a6740ba9d9b3dd12695edbc8f14b78eaf23c9ba55"
+      },
+      {
+        "message": {
+          "id": 2,
+          "method": "thread/goal/get",
+          "params": {
+            "threadId": "01a2379d-0fe3-7df2-9bed-666ce02fce68"
+          }
+        },
+        "rawSHA256": "bdf0ba178d321c39c19979d128886821dbac7050116d4cb9204a36445ba634c9"
+      }
+    ],
+    "in": [
+      {
+        "method": "initialize",
+        "id": 1,
+        "rawSHA256": "c45bca9a27f7f5ee6397ad8d5f23f634db9a5ae9228cee47a030382600e7fbd7",
+        "result": {
+          "userAgent": "willyou/0.171.0 (Mac OS 26.6.1; arm64) dumb (willyou; 1)",
+          "codexHome": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/legacy-binding/codex",
+          "platformFamily": "unix",
+          "platformOs": "macos"
+        }
+      },
+      {
+        "method": "remoteControl/status/changed",
+        "id": null,
+        "rawSHA256": "967ffb1f4f6faf71103bee5631cfb2b42937e310f5ca8de1a0ead708e578f011",
+        "notification": true
+      },
+      {
+        "method": "thread/goal/get",
+        "id": 2,
+        "rawSHA256": "bdc50de09254e9e3933b2cf9fc9c855089c0e91fb44b92b1922663825a50fac6",
+        "error": {
+          "code": -32600,
+          "message": "thread not found: 01a2379d-0fe3-7df2-9bed-666ce02fce68"
+        }
+      }
+    ],
+    "denied": [],
+    "stderr": [],
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "close": {
+      "code": 0,
+      "signal": null
+    }
+  },
+  {
+    "label": "legacy-binding-changed-roots-same-compat",
+    "launch": {
+      "path": "/usr/bin/sandbox-exec",
+      "argv": [
+        "-p",
+        "(version 1)(allow default)(deny network*)",
+        "/Users/liubu/.local/lib/node_modules/@openai/codex/node_modules/@openai/codex-darwin-arm64/vendor/aarch64-apple-darwin/bin/codex",
+        "app-server",
+        "-c",
+        "analytics.enabled=false",
+        "-c",
+        "features.hooks=false",
+        "-c",
+        "features.plugins=false",
+        "-c",
+        "features.remote_plugin=false"
+      ],
+      "cwd": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/project",
+      "envNames": [
+        "ALL_PROXY",
+        "CODEX_HOME",
+        "CODEX_INTERNAL_ORIGINATOR_OVERRIDE",
+        "HOME",
+        "HTTPS_PROXY",
+        "HTTP_PROXY",
+        "LOGNAME",
+        "NO_PROXY",
+        "PATH",
+        "SHELL",
+        "TERM",
+        "TMPDIR",
+        "USER",
+        "XDG_CACHE_HOME",
+        "XDG_CONFIG_HOME"
+      ],
+      "policy": "(version 1)(allow default)(deny network*)",
+      "pid": 14058
+    },
+    "out": [
+      {
+        "message": {
+          "id": 1,
+          "method": "initialize",
+          "params": {
+            "clientInfo": {
+              "name": "willyou",
+              "version": "1"
+            },
+            "capabilities": {
+              "experimentalApi": true
+            }
+          }
+        },
+        "rawSHA256": "b0eae635d5ad9be60a2ca118153eb47348ea79f813f6037931e6aae7e2f47dc8"
+      },
+      {
+        "message": {
+          "method": "initialized"
+        },
+        "rawSHA256": "aba8c91241d7fab24e31ec3a6740ba9d9b3dd12695edbc8f14b78eaf23c9ba55"
+      },
+      {
+        "message": {
+          "id": 2,
+          "method": "thread/goal/get",
+          "params": {
+            "threadId": "01a2379d-0fe3-7df2-9bed-666ce02fce68"
+          }
+        },
+        "rawSHA256": "bdf0ba178d321c39c19979d128886821dbac7050116d4cb9204a36445ba634c9"
+      }
+    ],
+    "in": [
+      {
+        "method": "initialize",
+        "id": 1,
+        "rawSHA256": "c45bca9a27f7f5ee6397ad8d5f23f634db9a5ae9228cee47a030382600e7fbd7",
+        "result": {
+          "userAgent": "willyou/0.171.0 (Mac OS 26.6.1; arm64) dumb (willyou; 1)",
+          "codexHome": "/private/tmp/m17-t12-r10.XK1iVA/driver/attempt-002/runtime/legacy-binding/codex",
+          "platformFamily": "unix",
+          "platformOs": "macos"
+        }
+      },
+      {
+        "method": "remoteControl/status/changed",
+        "id": null,
+        "rawSHA256": "339ecfdc2db2e771963e88669b55df27cc58f927ee5663955b7f9c2eb95a2819",
+        "notification": true
+      },
+      {
+        "method": "thread/goal/get",
+        "id": 2,
+        "rawSHA256": "bdc50de09254e9e3933b2cf9fc9c855089c0e91fb44b92b1922663825a50fac6",
+        "error": {
+          "code": -32600,
+          "message": "thread not found: 01a2379d-0fe3-7df2-9bed-666ce02fce68"
+        }
+      }
+    ],
+    "denied": [],
+    "stderr": [],
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "close": {
+      "code": 0,
+      "signal": null
+    }
+  }
+]

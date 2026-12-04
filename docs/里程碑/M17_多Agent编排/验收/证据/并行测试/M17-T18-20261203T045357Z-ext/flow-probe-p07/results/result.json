@@ -1,0 +1,509 @@
+{
+  "schema": 1,
+  "scope": "P0.7 frozen synthetic API rechecks of P0.6 limitations and new data-only examples; no real host/native model/permission or production test",
+  "assertionsMatched": 18,
+  "unexpectedFailures": 0,
+  "capabilities": 6,
+  "negativeRejectionCases": 3,
+  "confirmedLimitations": 2,
+  "repairedCases": 5,
+  "newExampleCases": 2,
+  "cases": [
+    {
+      "id": "EXT-01",
+      "title": "无动态组、无集成的只读普通代码质量评审闭环",
+      "classification": "capability",
+      "assertions": "matched",
+      "observed": {
+        "status": "已完成（合成）",
+        "parallelReviewSessions": [
+          "synthetic-session:review-01/review-maintainability/a1",
+          "synthetic-session:review-01/review-behavior/a1"
+        ],
+        "reviewedVersion": "review-01/snapshot/a1/artifact",
+        "output": "代码质量评审报告",
+        "noIntegration": true,
+        "noDynamicGroup": true,
+        "qualityDecision": "passed"
+      }
+    },
+    {
+      "id": "EXT-02",
+      "title": "评审独立性、硬只读、缺配置和条件方法负向预检",
+      "classification": "negative-rejection",
+      "assertions": "matched",
+      "observed": [
+        {
+          "name": "相同成员绑定两槽",
+          "errors": [
+            "宿主汇核独立评审：评审槽位成员不满足独立性要求"
+          ]
+        },
+        {
+          "name": "同模型不可降低严格跨模型",
+          "errors": [
+            "维护性评审：严格跨模型评审不满足（存在同一模型），不得在启动时降低要求",
+            "普通业务一致性评审：严格跨模型评审不满足（存在同一模型），不得在启动时降低要求",
+            "宿主汇核独立评审：严格跨模型评审不满足（存在同一模型），不得在启动时降低要求"
+          ]
+        },
+        {
+          "name": "同模型低档",
+          "errors": [
+            "普通业务一致性评审：同模型评审推理等级低于研发（高 → 低）"
+          ]
+        },
+        {
+          "name": "指定配置无硬只读能力",
+          "errors": [
+            "维护性评审：指定配置无法证明强制只读"
+          ]
+        },
+        {
+          "name": "已选模型缺失",
+          "errors": [
+            "梳理给定版本和普通业务契约：指定成员或本机模型不可用（不自动替换）",
+            "梳理给定版本和普通业务契约：指定配置无法证明强制只读",
+            "维护性评审：指定成员或本机模型不可用（不自动替换）",
+            "维护性评审：指定配置无法证明强制只读",
+            "普通业务一致性评审：指定成员或本机模型不可用（不自动替换）",
+            "普通业务一致性评审：指定配置无法证明强制只读",
+            "汇总只读评审意见：指定成员或本机模型不可用（不自动替换）",
+            "汇总只读评审意见：指定配置无法证明强制只读",
+            "维护性评审：评审或研发成员未绑定",
+            "普通业务一致性评审：评审或研发成员未绑定",
+            "宿主汇核独立评审：评审槽位成员不满足独立性要求"
+          ]
+        },
+        {
+          "name": "越出节点条件选项",
+          "errors": [
+            "普通业务一致性评审：条件 Skill 未声明或缺少选择依据"
+          ]
+        },
+        {
+          "name": "条件方法无选择依据",
+          "errors": [
+            "普通业务一致性评审：条件 Skill 未声明或缺少选择依据"
+          ]
+        },
+        {
+          "name": "团队无默认且无显式覆盖",
+          "errors": [
+            "未绑定角色：评审报告编写",
+            "汇总只读评审意见：指定成员或本机模型不可用（不自动替换）",
+            "汇总只读评审意见：指定配置无法证明强制只读"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EXT-03",
+      "title": "非研发文档流程：两个起点、合并确认、并行双复核及类型化交付",
+      "classification": "capability",
+      "assertions": "matched",
+      "observed": {
+        "status": "已完成（合成）",
+        "startNodes": [
+          "brief",
+          "sources"
+        ],
+        "writeVersion": "content-01/write/a1/artifact",
+        "reviewVersions": [
+          "content-01/write/a1/artifact",
+          "content-01/write/a1/artifact"
+        ],
+        "output": "已复核简报",
+        "noCodeIntegration": true
+      }
+    },
+    {
+      "id": "EXT-04",
+      "title": "非研发评审失败后的局部返工、旧证据过期和同次旧回执拒绝",
+      "classification": "capability",
+      "assertions": "matched",
+      "observed": {
+        "kept": {
+          "brief": "rework-01/brief/a1/artifact",
+          "sources": "rework-01/sources/a1/artifact",
+          "outline": "rework-01/outline/a1/artifact",
+          "approve": "rework-01/approve/decision-1"
+        },
+        "oldVersion": "rework-01/write/a1/artifact",
+        "newVersion": "rework-01/write/a2/artifact",
+        "writerAttempts": 2,
+        "reviewAttempts": 2,
+        "oldReceiptsRejected": true,
+        "delivery": "已完成（合成）"
+      }
+    },
+    {
+      "id": "EXT-05",
+      "title": "非研发未知回执、暂停和恢复沿原 attempt 不重复派发",
+      "classification": "capability",
+      "assertions": "matched",
+      "observed": {
+        "originalAttempt": "unknown-01/brief/a1",
+        "resumedOutline": "unknown-01/outline/a1",
+        "otherAttempt": "unknown-other/brief/a1",
+        "otherUnaffected": true
+      }
+    },
+    {
+      "id": "EXT-06",
+      "title": "配置与定义修订冻结，两个不同 Run 不共享可变团队、产物或会话",
+      "classification": "capability",
+      "assertions": "matched",
+      "observed": {
+        "oldRevision": "v1",
+        "newRevision": "v2",
+        "oldBinding": "content-brief",
+        "newBinding": "新的编辑成员名称",
+        "distinctSessions": [
+          "synthetic-session:freeze-01/brief/a1",
+          "synthetic-session:freeze-02/brief/a1"
+        ],
+        "oldRunArtifact": "freeze-01/brief/a1/artifact",
+        "newRunStillRunning": true
+      }
+    },
+    {
+      "id": "EXT-07",
+      "title": "类型/版本污染不能推动后继：过期输入结果拒绝",
+      "classification": "negative-rejection",
+      "assertions": "matched",
+      "observed": {
+        "wrongTypeBlocked": true,
+        "wrongVersionBlocked": true,
+        "afterDispatchDriftRejected": true
+      }
+    },
+    {
+      "id": "EXT-08",
+      "title": "非法图拒绝：环、自依赖、悬空、重复、未声明起止、丢角色、两个动态组",
+      "classification": "negative-rejection",
+      "assertions": "matched",
+      "observed": [
+        {
+          "name": "环",
+          "errors": [
+            "整理简报与复核报告：叶节点必须显式声明完成边界",
+            "流程存在循环依赖，不能保存或确认",
+            "流程存在不可达节点"
+          ]
+        },
+        {
+          "name": "自依赖",
+          "errors": [
+            "梳理读者问题：依赖无效或悬空",
+            "流程存在循环依赖，不能保存或确认",
+            "流程存在不可达节点"
+          ]
+        },
+        {
+          "name": "悬空",
+          "errors": [
+            "梳理读者问题：依赖无效或悬空",
+            "流程存在不可达节点"
+          ]
+        },
+        {
+          "name": "重复节点",
+          "errors": [
+            "流程标识重复或缺失"
+          ]
+        },
+        {
+          "name": "未明确起点",
+          "errors": [
+            "整理给定资料：无前置节点必须显式声明为起点，起点不能有前置",
+            "流程存在不可达节点"
+          ]
+        },
+        {
+          "name": "未明确结束",
+          "errors": [
+            "拟提纲：叶节点必须显式声明完成边界",
+            "整理简报与复核报告：叶节点必须显式声明完成边界",
+            "流程存在无法到达完成边界的节点"
+          ]
+        },
+        {
+          "name": "缺失角色",
+          "errors": [
+            "梳理读者问题：缺少角色"
+          ]
+        },
+        {
+          "name": "错评审槽位",
+          "errors": [
+            "核实当前稿件的复核记录：评审槽位必须是明确前置评审节点"
+          ]
+        },
+        {
+          "name": "证据目标非明确前置",
+          "errors": [
+            "抽查文中事实：证据目标生产节点必须是明确前置"
+          ]
+        },
+        {
+          "name": "不含集成但要求集成证据",
+          "errors": [
+            "抽查文中事实：缺少前置集成版本"
+          ]
+        },
+        {
+          "name": "两个任务组超出首期",
+          "errors": [
+            "首期每个工作流最多一个动态任务组（演示边界）"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EXT-09",
+      "title": "新非研发分工通过 patchPlan 数据定义；二次预检、确认、多分支依赖及组汇合",
+      "classification": "capability-with-manual-plan-replacement",
+      "assertions": "matched",
+      "observed": {
+        "originalDraftReplaced": [
+          "卡片制作组 · 任务 1"
+        ],
+        "approvedTickets": [
+          "开放时间卡片",
+          "借阅规则卡片",
+          "卡片目录"
+        ],
+        "confirmedPlan": "cards-01/plan-r3",
+        "ticketDependencyReferences": [
+          {
+            "producerId": "card-brief",
+            "artifactType": "问题规范",
+            "version": "cards-01/card-brief/a1/artifact",
+            "ready": true
+          },
+          {
+            "producerId": "cards/r3/a",
+            "artifactType": "卡片成果",
+            "version": "cards-01/cards/r3/a/a1/artifact",
+            "ready": true
+          },
+          {
+            "producerId": "cards/r3/b",
+            "artifactType": "卡片成果",
+            "version": "cards-01/cards/r3/b/a1/artifact",
+            "ready": true
+          }
+        ],
+        "final": "已完成（合成）"
+      }
+    },
+    {
+      "id": "EXT-10",
+      "title": "回归修正：普通组使用节点通用后备或显式自定义领域示例",
+      "classification": "repair-recheck",
+      "assertions": "matched",
+      "observed": {
+        "genericFallback": [
+          "卡片制作组 · 任务 1"
+        ],
+        "definitionMulti": [
+          "开放时间卡片",
+          "借阅规则卡片",
+          "卡片目录"
+        ],
+        "officialMulti": [
+          "后端接口",
+          "前端页面",
+          "前后端联调"
+        ],
+        "boundary": "仅数据示例/后备，不是真实动态规划模型或领域自动生成；前置真实规划回执仍待正式验收。"
+      }
+    },
+    {
+      "id": "EXT-11",
+      "title": "回归修正：组级已选条件方法传入每个 Ticket 和 Attempt",
+      "classification": "repair-recheck",
+      "assertions": "matched",
+      "observed": {
+        "groupChoice": [
+          {
+            "skill": "why",
+            "reason": "说明卡片依据"
+          }
+        ],
+        "ticketPlanSelections": [
+          {
+            "id": "a",
+            "optional": [
+              {
+                "skill": "why",
+                "reason": "说明卡片依据"
+              }
+            ],
+            "selected": [
+              "project-rules",
+              "technical-writing",
+              "why"
+            ]
+          },
+          {
+            "id": "b",
+            "optional": [
+              {
+                "skill": "why",
+                "reason": "说明卡片依据"
+              }
+            ],
+            "selected": [
+              "project-rules",
+              "technical-writing",
+              "why"
+            ]
+          },
+          {
+            "id": "c",
+            "optional": [
+              {
+                "skill": "why",
+                "reason": "说明卡片依据"
+              }
+            ],
+            "selected": [
+              "project-rules",
+              "technical-writing",
+              "why"
+            ]
+          }
+        ],
+        "attemptSkillPlans": [
+          {
+            "id": "cards/r2/a",
+            "selected": [
+              "project-rules",
+              "technical-writing",
+              "why"
+            ]
+          },
+          {
+            "id": "cards/r2/b",
+            "selected": [
+              "project-rules",
+              "technical-writing",
+              "why"
+            ]
+          },
+          {
+            "id": "cards/r2/c",
+            "selected": [
+              "project-rules",
+              "technical-writing",
+              "why"
+            ]
+          }
+        ],
+        "boundary": "SkillPlan 合成引用继承，不是真实 native loader 证据。"
+      }
+    },
+    {
+      "id": "EXT-12",
+      "title": "全新 Skill 不能由真实 Registry 动态注入当前合成 API；必要缺失明确拒绝",
+      "classification": "limitation-confirmed",
+      "assertions": "matched",
+      "observed": {
+        "requiredMissingRejected": [
+          "撰写图书馆知识简报：缺少合成 Skill 目录中的 newsletter-draft-local"
+        ],
+        "declaringRoleDoesNotInstall": [
+          "撰写图书馆知识简报：缺少合成 Skill 目录中的 newsletter-draft-local"
+        ],
+        "syntheticMemoryMembershipOnly": true,
+        "realRegistryOrNativeSkillTest": false
+      }
+    },
+    {
+      "id": "EXT-13",
+      "title": "回归修正：未知节点种类预检明确拒绝",
+      "classification": "repair-recheck",
+      "assertions": "matched",
+      "observed": {
+        "validatorErrors": [
+          "不支持的新类型：未知节点类型"
+        ],
+        "runConstructorRejected": true
+      }
+    },
+    {
+      "id": "EXT-14",
+      "title": "回归修正：低层 newRun 拒绝已标记预检错误的合成配置",
+      "classification": "repair-recheck",
+      "assertions": "matched",
+      "observed": {
+        "preflightErrors": [
+          "梳理读者问题：缺少合成 Skill 目录中的 missing-required-method",
+          "核实当前稿件的复核记录：评审槽位成员不满足独立性要求"
+        ],
+        "runConstructorRejected": true,
+        "defaultResolutionRejected": true,
+        "boundary": "上层仍须走统一可信宿主启动/授权/预检事务；这是合成构造器对合法 resolveConfig 输出的防错，不是生产权限边界。"
+      }
+    },
+    {
+      "id": "EXT-15",
+      "title": "回归修正：非集成关卡识别错目标版本",
+      "classification": "repair-recheck",
+      "assertions": "matched",
+      "observed": {
+        "expectedTarget": "repair-target/snapshot/a1/artifact",
+        "alteredTarget": "wrong-version",
+        "gateInspectionErrors": [
+          "维护性评审：评审不属于当前输入版本"
+        ],
+        "boundary": "直接篡改合成状态输入负例；生产审计、外部证据权限和真实认证仍待。"
+      }
+    },
+    {
+      "id": "EXT-16",
+      "title": "已冻结配置 API 不会真实定位任意项目 Skill/实际产物，类型标签可缺省（契约界限）",
+      "classification": "limitation-confirmed",
+      "assertions": "matched",
+      "observed": {
+        "typedArtifactEnforcedWhenDeclared": true,
+        "omittedTypeAllowedByValidator": true,
+        "omittedTypeAtHandoff": "",
+        "boundary": "合成原型允许通用/无声明类型；正式可复用的业务交接需要显式输入输出类型和数据 schema，尤其跨团队/医护等场景不由任意字符串等同。"
+      }
+    },
+    {
+      "id": "EXT-17",
+      "title": "P0.7 实际新增示例定义：普通代码质量评审",
+      "classification": "new-example-capability",
+      "assertions": "matched",
+      "observed": {
+        "warnings": [
+          "冻结评审范围：未经宿主证明强制只读，仍须不修改目标文件，不增加授权",
+          "交付质量意见：未经宿主证明强制只读，仍须不修改目标文件，不增加授权"
+        ],
+        "final": "已完成（合成）",
+        "output": "质量报告"
+      }
+    },
+    {
+      "id": "EXT-18",
+      "title": "P0.7 实际新增示例定义：非研发项目文档交付、新团队和角色",
+      "classification": "new-example-capability",
+      "assertions": "matched",
+      "observed": {
+        "team": "文档交付团队（扩展示例）",
+        "roles": [
+          "doc-author"
+        ],
+        "warnings": [
+          "交付文档：未经宿主证明强制只读，仍须不修改目标文件，不增加授权"
+        ],
+        "final": "已完成（合成）",
+        "output": "文档交付"
+      }
+    }
+  ]
+}

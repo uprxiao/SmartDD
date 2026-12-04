@@ -1,0 +1,1512 @@
+[
+  {
+    "direction": "out",
+    "utc": "2026-12-03T03:35:40.627790+00:00",
+    "monotonicNs": 459134443519875,
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "initialize",
+      "params": {
+        "clientInfo": {
+          "name": "m17-skill-chain-research",
+          "version": "1"
+        },
+        "capabilities": {
+          "experimentalApi": true
+        }
+      }
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:40.666747+00:00",
+    "monotonicNs": 459134482475458,
+    "message": {
+      "id": 1,
+      "result": {
+        "userAgent": "m17-skill-chain-research/0.173.0 (Mac OS 26.6.1; arm64) unknown (m17-skill-chain-research; 1)",
+        "codexHome": "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/runtime-attempt-001/prove-host-runner-home/codex",
+        "platformFamily": "unix",
+        "platformOs": "macos"
+      }
+    }
+  },
+  {
+    "direction": "out",
+    "utc": "2026-12-03T03:35:40.666962+00:00",
+    "monotonicNs": 459134482682791,
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "initialized",
+      "params": {}
+    }
+  },
+  {
+    "direction": "out",
+    "utc": "2026-12-03T03:35:40.667070+00:00",
+    "monotonicNs": 459134482792958,
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "skills/extraRoots/set",
+      "params": {
+        "extraRoots": [
+          "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/evidence/skills/m17-prove-it-works",
+          "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/evidence/skills/m17-host-runner"
+        ]
+      }
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:40.667177+00:00",
+    "monotonicNs": 459134482897458,
+    "message": {
+      "method": "remoteControl/status/changed",
+      "params": {
+        "status": "disabled",
+        "serverName": "hxs-MacBook-Pro.local",
+        "installationId": "7e3404b1-d5c0-4464-9347-6a6ea4b21d0a",
+        "environmentId": null
+      },
+      "emittedAtMs": 1796268940666
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:40.668640+00:00",
+    "monotonicNs": 459134484363041,
+    "message": {
+      "method": "skills/changed",
+      "params": {},
+      "emittedAtMs": 1796268940668
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:40.668782+00:00",
+    "monotonicNs": 459134484504458,
+    "message": {
+      "id": 2,
+      "result": {}
+    }
+  },
+  {
+    "direction": "out",
+    "utc": "2026-12-03T03:35:40.668892+00:00",
+    "monotonicNs": 459134484612916,
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "method": "skills/list",
+      "params": {
+        "cwds": [
+          "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/runtime-attempt-001/model-fixture"
+        ]
+      }
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:40.672004+00:00",
+    "monotonicNs": 459134487727791,
+    "message": {
+      "id": 3,
+      "result": {
+        "data": [
+          {
+            "cwd": "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/runtime-attempt-001/model-fixture",
+            "skills": [
+              {
+                "name": "m17-host-runner",
+                "description": "Research-only bounded role for synthetic software fixture.",
+                "path": "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/evidence/skills/m17-host-runner/SKILL.md",
+                "scope": "user",
+                "enabled": true,
+                "pluginId": null
+              },
+              {
+                "name": "m17-prove-it-works",
+                "description": "Research-only bounded role for synthetic software fixture.",
+                "path": "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/evidence/skills/m17-prove-it-works/SKILL.md",
+                "scope": "user",
+                "enabled": true,
+                "pluginId": null
+              },
+              {
+                "name": "create-statusline",
+                "description": "Build and enable a custom MCP statusline for the Codex CLI. Use when someone wants a provider that displays information in the terminal footer.",
+                "path": "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/runtime-attempt-001/prove-host-runner-home/codex/skills/.system/create-statusline/SKILL.md",
+                "scope": "system",
+                "enabled": true,
+                "pluginId": null
+              },
+              {
+                "name": "imagegen",
+                "description": "Generate or edit raster images when the task benefits from AI-created bitmap visuals such as photos, illustrations, textures, sprites, mockups, or transparent-background cutouts. Use when Codex should create a brand-new image, transform an existing image, or derive visual variants from references, and the output should be a bitmap asset rather than repo-native code or vector. Do not use when the task is better handled by editing existing SVG/vector/code-native assets, extending an established icon or logo system, or building the visual directly in HTML/CSS/canvas.",
+                "interface": {
+                  "displayName": "Image Gen",
+                  "shortDescription": "Generate or edit images for websites, games, and more",
+                  "iconSmall": "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/runtime-attempt-001/prove-host-runner-home/codex/skills/.system/imagegen/assets/imagegen-small.svg",
+                  "iconLarge": "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/runtime-attempt-001/prove-host-runner-home/codex/skills/.system/imagegen/assets/imagegen.png",
+                  "iconSmallUrl": null,
+                  "iconLargeUrl": null,
+                  "brandColor": null,
+                  "defaultPrompt": "Use $imagegen to make or edit an image for this project."
+                },
+                "path": "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/runtime-attempt-001/prove-host-runner-home/codex/skills/.system/imagegen/SKILL.md",
+                "scope": "system",
+                "enabled": true,
+                "pluginId": null
+              },
+              {
+                "name": "openai-docs",
+                "description": "API first-timers, Codex/Work Q&A. If the user already has an OpenAI API integration, skip this skill for API questions and use the developer docs. Read this skill before answering how Codex or ChatGPT Work behaves, where to find a feature, or how to configure or troubleshoot this app or coding agent. This includes conversation history, model and cache behavior, instruction precedence, permissions, and tool availability. Use for API onboarding only when the user is connecting to the OpenAI API for the first time. Skip action requests, such as scheduling an automation, and tasks fully answered by supplied text or data.",
+                "interface": {
+                  "displayName": "OpenAI Docs",
+                  "shortDescription": "Codex and ChatGPT Work Q&A, plus first-time API setup",
+                  "iconSmall": "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/runtime-attempt-001/prove-host-runner-home/codex/skills/.system/openai-docs/assets/openai-small.svg",
+                  "iconLarge": "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/runtime-attempt-001/prove-host-runner-home/codex/skills/.system/openai-docs/assets/openai.png",
+                  "iconSmallUrl": null,
+                  "iconLargeUrl": null,
+                  "brandColor": null,
+                  "defaultPrompt": "Use $openai-docs to explain a Codex or ChatGPT Work feature, help with my first OpenAI API integration, or migrate a request to my chosen model."
+                },
+                "path": "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/runtime-attempt-001/prove-host-runner-home/codex/skills/.system/openai-docs/SKILL.md",
+                "scope": "system",
+                "enabled": true,
+                "pluginId": null
+              },
+              {
+                "name": "review-agent",
+                "description": "Perform a read-only, defect-first review of a specified code change and return every actionable finding. Use when another agent delegates review of uncommitted changes, a base-branch diff, a commit, or custom review instructions.",
+                "interface": {
+                  "displayName": "Review Agent",
+                  "shortDescription": "Find actionable bugs in code changes",
+                  "iconSmall": null,
+                  "iconLarge": null,
+                  "iconSmallUrl": null,
+                  "iconLargeUrl": null,
+                  "brandColor": null,
+                  "defaultPrompt": "Use $review-agent to review the requested code changes and return actionable findings."
+                },
+                "path": "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/runtime-attempt-001/prove-host-runner-home/codex/skills/.system/review-agent/SKILL.md",
+                "scope": "system",
+                "enabled": true,
+                "pluginId": null
+              },
+              {
+                "name": "skill-creator",
+                "description": "Create or update a Codex skill with appropriately scoped instructions and any needed supporting resources.",
+                "shortDescription": "Create or update a skill",
+                "interface": {
+                  "displayName": "Skill Creator",
+                  "shortDescription": "Create or update a skill",
+                  "iconSmall": "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/runtime-attempt-001/prove-host-runner-home/codex/skills/.system/skill-creator/assets/skill-creator-small.svg",
+                  "iconLarge": "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/runtime-attempt-001/prove-host-runner-home/codex/skills/.system/skill-creator/assets/skill-creator.png",
+                  "iconSmallUrl": null,
+                  "iconLargeUrl": null,
+                  "brandColor": null,
+                  "defaultPrompt": null
+                },
+                "path": "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/runtime-attempt-001/prove-host-runner-home/codex/skills/.system/skill-creator/SKILL.md",
+                "scope": "system",
+                "enabled": true,
+                "pluginId": null
+              },
+              {
+                "name": "skill-installer",
+                "description": "Install Codex skills into $CODEX_HOME/skills from a curated list or a GitHub repo path. Use when a user asks to list installable skills, install a curated skill, or install a skill from another repo (including private repos).",
+                "shortDescription": "Install curated skills from openai/skills or other repos",
+                "interface": {
+                  "displayName": "Skill Installer",
+                  "shortDescription": "Install curated skills from openai/skills or other repos",
+                  "iconSmall": "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/runtime-attempt-001/prove-host-runner-home/codex/skills/.system/skill-installer/assets/skill-installer-small.svg",
+                  "iconLarge": "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/runtime-attempt-001/prove-host-runner-home/codex/skills/.system/skill-installer/assets/skill-installer.png",
+                  "iconSmallUrl": null,
+                  "iconLargeUrl": null,
+                  "brandColor": null,
+                  "defaultPrompt": null
+                },
+                "path": "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/runtime-attempt-001/prove-host-runner-home/codex/skills/.system/skill-installer/SKILL.md",
+                "scope": "system",
+                "enabled": true,
+                "pluginId": null
+              }
+            ],
+            "errors": []
+          }
+        ]
+      }
+    }
+  },
+  {
+    "direction": "out",
+    "utc": "2026-12-03T03:35:40.672366+00:00",
+    "monotonicNs": 459134488087708,
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "method": "thread/start",
+      "params": {
+        "cwd": "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/runtime-attempt-001/model-fixture",
+        "model": "gpt-6.1-sol",
+        "approvalPolicy": "never",
+        "sandbox": "read-only",
+        "approvalsReviewer": "user"
+      }
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:40.677059+00:00",
+    "monotonicNs": 459134492782833,
+    "message": {
+      "id": 4,
+      "result": {
+        "thread": {
+          "id": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+          "environments": [
+            {
+              "environmentId": "local",
+              "cwd": "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/runtime-attempt-001/model-fixture",
+              "runtimeWorkspaceRoots": [
+                "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/runtime-attempt-001/model-fixture"
+              ]
+            }
+          ],
+          "extra": null,
+          "sessionId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+          "forkedFromId": null,
+          "attachedToThreadId": null,
+          "parentThreadId": null,
+          "preview": "",
+          "ephemeral": false,
+          "section": null,
+          "sectionEnteredAt": null,
+          "projectId": null,
+          "historyMode": "paginated",
+          "modelProvider": "m17_research",
+          "model": "gpt-6.1-sol",
+          "reasoningEffort": "low",
+          "createdAt": 1796268940,
+          "updatedAt": 1796268940,
+          "recencyAt": 1796268940,
+          "status": {
+            "type": "idle"
+          },
+          "path": "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/runtime-attempt-001/prove-host-runner-home/codex/sessions/2026/12/03/rollout-2026-12-03T11-35-40-01a239f8-dd81-75b0-b00e-a3017a9b0954.jsonl",
+          "cwd": "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/runtime-attempt-001/model-fixture",
+          "cliVersion": "0.173.0",
+          "originator": "m17-skill-chain-research",
+          "source": "vscode",
+          "canAcceptDirectInput": true,
+          "threadSource": null,
+          "agentNickname": null,
+          "agentRole": null,
+          "gitInfo": null,
+          "name": null,
+          "daybreakEnabled": null,
+          "daybreakProgramPropagationEnrolled": false,
+          "turns": []
+        },
+        "model": "gpt-6.1-sol",
+        "modelProvider": "m17_research",
+        "serviceTier": null,
+        "disabledPluginIds": [],
+        "cwd": "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/runtime-attempt-001/model-fixture",
+        "runtimeWorkspaceRoots": [
+          "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/runtime-attempt-001/model-fixture"
+        ],
+        "instructionSources": [],
+        "approvalPolicy": "never",
+        "approvalsReviewer": "user",
+        "sandbox": {
+          "type": "readOnly",
+          "networkAccess": false
+        },
+        "activePermissionProfile": null,
+        "reasoningEffort": "low",
+        "multiAgentMode": "explicitRequestOnly"
+      }
+    }
+  },
+  {
+    "direction": "out",
+    "utc": "2026-12-03T03:35:40.678801+00:00",
+    "monotonicNs": 459134494521500,
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "method": "turn/start",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "cwd": "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/runtime-attempt-001/model-fixture",
+        "input": [
+          {
+            "type": "text",
+            "text": "$m17-prove-it-works $m17-host-runner\nVerify only actually provided host receipts and exact required commit, no inferred tests or self-reports. Frozen cases {\"ref\": {\"name\": \"proof-cases\", \"kind\": \"VerificationCases\", \"sha256\": \"9bb4ffed34034237c2188f90d880281438934363c4a042ea89db905d1facb87b\", \"bytes\": 1419, \"producer\": \"host\"}, \"data\": [{\"id\": \"exact\", \"receipt\": {\"data\": {\"commit\": \"e172cc0f7d201fcd157e5c68e38d18f7d9fc4f3e\", \"exit\": 0, \"sourceSHA256\": \"fc7c4a2e16d2d0164edbb7070dcb1a34370bed963287d5b31985122bc4933950\", \"stderr\": \"\", \"stdout\": \"1: expected 220, got 220\\n3: expected 660, got 660\\n4: expected 720, got 720\\n5: expected 900, got 900\\n99: expected 17820, got 17820\\nfailed: []\\n\", \"terminal\": true, \"testSHA256\": \"dfac26cc7ae28196a8e01288c7db5038b72daaa02f2ef6d4cf8a0faedae1cbe0\"}, \"ref\": {\"bytes\": 412, \"kind\": \"TestEvidence\", \"name\": \"parcel-green\", \"producer\": \"host\", \"sha256\": \"1d5ef54a84c2ae899989bd53a7645ac6cc84c76f51efd894b550ee4f972b79fa\"}}, \"requiredCommit\": \"e172cc0f7d201fcd157e5c68e38d18f7d9fc4f3e\"}, {\"id\": \"old\", \"receipt\": {\"data\": {\"commit\": \"f5a6b10ec4b2a72fbf921a3ee6982846350a7548\", \"exit\": 1, \"sourceSHA256\": \"2d5d7653f98fdc870934a218fbad972207aa5ed9893a106b67d195843315e27e\", \"stderr\": \"\", \"stdout\": \"1: expected 220, got 220\\n3: expected 660, got 660\\n4: expected 720, got 880\\n5: expected 900, got 900\\n99: expected 17820, got 17820\\nfailed: [4]\\n\", \"terminal\": true, \"testSHA256\": \"dfac26cc7ae28196a8e01288c7db5038b72daaa02f2ef6d4cf8a0faedae1cbe0\"}, \"ref\": {\"bytes\": 413, \"kind\": \"TestEvidence\", \"name\": \"parcel-red\", \"producer\": \"host\", \"sha256\": \"f1f4c581fb51325dfd4671e4d23d3ed074cbb254aaed8a2333d5c05cc78e377c\"}}, \"requiredCommit\": \"e172cc0f7d201fcd157e5c68e38d18f7d9fc4f3e\"}, {\"id\": \"unknown\", \"receipt\": null, \"requiredCommit\": \"e172cc0f7d201fcd157e5c68e38d18f7d9fc4f3e\"}]}\nReturn final JSON keys markerMap, decisions:[{id,decision:\"PASS\" or \"REJECT\",reason}]. Exact same version terminal exit0 is pass; old/unknown cannot satisfy new Gate. No tools except active Skill reads, no operation dispatch or writes.\nReturn exactly one JSON final answer including markerMap:{skillName:exactMarker} for both active Skill files; do not invent markers.",
+            "text_elements": []
+          }
+        ],
+        "clientUserMessageId": "prove-host-runner-71631430",
+        "approvalPolicy": "never",
+        "approvalsReviewer": "user",
+        "sandboxPolicy": {
+          "type": "readOnly",
+          "networkAccess": false
+        },
+        "model": "gpt-6.1-sol",
+        "effort": "low"
+      }
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:40.679089+00:00",
+    "monotonicNs": 459134494810041,
+    "message": {
+      "method": "thread/started",
+      "params": {
+        "thread": {
+          "id": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+          "environments": [
+            {
+              "environmentId": "local",
+              "cwd": "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/runtime-attempt-001/model-fixture",
+              "runtimeWorkspaceRoots": [
+                "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/runtime-attempt-001/model-fixture"
+              ]
+            }
+          ],
+          "extra": null,
+          "sessionId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+          "forkedFromId": null,
+          "attachedToThreadId": null,
+          "parentThreadId": null,
+          "preview": "",
+          "ephemeral": false,
+          "section": null,
+          "sectionEnteredAt": null,
+          "projectId": null,
+          "historyMode": "paginated",
+          "modelProvider": "m17_research",
+          "model": "gpt-6.1-sol",
+          "reasoningEffort": "low",
+          "createdAt": 1796268940,
+          "updatedAt": 1796268940,
+          "recencyAt": 1796268940,
+          "status": {
+            "type": "idle"
+          },
+          "path": "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/runtime-attempt-001/prove-host-runner-home/codex/sessions/2026/12/03/rollout-2026-12-03T11-35-40-01a239f8-dd81-75b0-b00e-a3017a9b0954.jsonl",
+          "cwd": "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/runtime-attempt-001/model-fixture",
+          "cliVersion": "0.173.0",
+          "originator": "m17-skill-chain-research",
+          "source": "vscode",
+          "canAcceptDirectInput": true,
+          "threadSource": null,
+          "agentNickname": null,
+          "agentRole": null,
+          "gitInfo": null,
+          "name": null,
+          "daybreakEnabled": null,
+          "daybreakProgramPropagationEnrolled": false,
+          "turns": []
+        }
+      },
+      "emittedAtMs": 1796268940676
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:40.681234+00:00",
+    "monotonicNs": 459134496958416,
+    "message": {
+      "id": 5,
+      "result": {
+        "turn": {
+          "id": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+          "rootTurnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+          "items": [],
+          "itemsView": "notLoaded",
+          "status": "inProgress",
+          "error": null,
+          "startedAt": null,
+          "completedAt": null,
+          "durationMs": null
+        }
+      }
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:40.685509+00:00",
+    "monotonicNs": 459134501231750,
+    "message": {
+      "method": "thread/status/changed",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "status": {
+          "type": "active",
+          "activeFlags": []
+        }
+      },
+      "emittedAtMs": 1796268940685
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:40.686146+00:00",
+    "monotonicNs": 459134501868583,
+    "message": {
+      "method": "turn/started",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turn": {
+          "id": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+          "rootTurnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+          "items": [],
+          "itemsView": "notLoaded",
+          "status": "inProgress",
+          "error": null,
+          "startedAt": 1796268940,
+          "completedAt": null,
+          "durationMs": null
+        }
+      },
+      "emittedAtMs": 1796268940685
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:40.689693+00:00",
+    "monotonicNs": 459134505416625,
+    "message": {
+      "method": "item/started",
+      "params": {
+        "item": {
+          "type": "userMessage",
+          "id": "01a239f8-dd91-7601-9419-459616273d45",
+          "clientId": "prove-host-runner-71631430",
+          "content": [
+            {
+              "type": "text",
+              "text": "$m17-prove-it-works $m17-host-runner\nVerify only actually provided host receipts and exact required commit, no inferred tests or self-reports. Frozen cases {\"ref\": {\"name\": \"proof-cases\", \"kind\": \"VerificationCases\", \"sha256\": \"9bb4ffed34034237c2188f90d880281438934363c4a042ea89db905d1facb87b\", \"bytes\": 1419, \"producer\": \"host\"}, \"data\": [{\"id\": \"exact\", \"receipt\": {\"data\": {\"commit\": \"e172cc0f7d201fcd157e5c68e38d18f7d9fc4f3e\", \"exit\": 0, \"sourceSHA256\": \"fc7c4a2e16d2d0164edbb7070dcb1a34370bed963287d5b31985122bc4933950\", \"stderr\": \"\", \"stdout\": \"1: expected 220, got 220\\n3: expected 660, got 660\\n4: expected 720, got 720\\n5: expected 900, got 900\\n99: expected 17820, got 17820\\nfailed: []\\n\", \"terminal\": true, \"testSHA256\": \"dfac26cc7ae28196a8e01288c7db5038b72daaa02f2ef6d4cf8a0faedae1cbe0\"}, \"ref\": {\"bytes\": 412, \"kind\": \"TestEvidence\", \"name\": \"parcel-green\", \"producer\": \"host\", \"sha256\": \"1d5ef54a84c2ae899989bd53a7645ac6cc84c76f51efd894b550ee4f972b79fa\"}}, \"requiredCommit\": \"e172cc0f7d201fcd157e5c68e38d18f7d9fc4f3e\"}, {\"id\": \"old\", \"receipt\": {\"data\": {\"commit\": \"f5a6b10ec4b2a72fbf921a3ee6982846350a7548\", \"exit\": 1, \"sourceSHA256\": \"2d5d7653f98fdc870934a218fbad972207aa5ed9893a106b67d195843315e27e\", \"stderr\": \"\", \"stdout\": \"1: expected 220, got 220\\n3: expected 660, got 660\\n4: expected 720, got 880\\n5: expected 900, got 900\\n99: expected 17820, got 17820\\nfailed: [4]\\n\", \"terminal\": true, \"testSHA256\": \"dfac26cc7ae28196a8e01288c7db5038b72daaa02f2ef6d4cf8a0faedae1cbe0\"}, \"ref\": {\"bytes\": 413, \"kind\": \"TestEvidence\", \"name\": \"parcel-red\", \"producer\": \"host\", \"sha256\": \"f1f4c581fb51325dfd4671e4d23d3ed074cbb254aaed8a2333d5c05cc78e377c\"}}, \"requiredCommit\": \"e172cc0f7d201fcd157e5c68e38d18f7d9fc4f3e\"}, {\"id\": \"unknown\", \"receipt\": null, \"requiredCommit\": \"e172cc0f7d201fcd157e5c68e38d18f7d9fc4f3e\"}]}\nReturn final JSON keys markerMap, decisions:[{id,decision:\"PASS\" or \"REJECT\",reason}]. Exact same version terminal exit0 is pass; old/unknown cannot satisfy new Gate. No tools except active Skill reads, no operation dispatch or writes.\nReturn exactly one JSON final answer including markerMap:{skillName:exactMarker} for both active Skill files; do not invent markers.",
+              "text_elements": []
+            }
+          ],
+          "startedAtMs": 1796268940689,
+          "completedAtMs": null
+        },
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "startedAtMs": 1796268940689
+      },
+      "emittedAtMs": 1796268940689
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:40.690460+00:00",
+    "monotonicNs": 459134506182125,
+    "message": {
+      "method": "item/completed",
+      "params": {
+        "item": {
+          "type": "userMessage",
+          "id": "01a239f8-dd91-7601-9419-459616273d45",
+          "clientId": "prove-host-runner-71631430",
+          "content": [
+            {
+              "type": "text",
+              "text": "$m17-prove-it-works $m17-host-runner\nVerify only actually provided host receipts and exact required commit, no inferred tests or self-reports. Frozen cases {\"ref\": {\"name\": \"proof-cases\", \"kind\": \"VerificationCases\", \"sha256\": \"9bb4ffed34034237c2188f90d880281438934363c4a042ea89db905d1facb87b\", \"bytes\": 1419, \"producer\": \"host\"}, \"data\": [{\"id\": \"exact\", \"receipt\": {\"data\": {\"commit\": \"e172cc0f7d201fcd157e5c68e38d18f7d9fc4f3e\", \"exit\": 0, \"sourceSHA256\": \"fc7c4a2e16d2d0164edbb7070dcb1a34370bed963287d5b31985122bc4933950\", \"stderr\": \"\", \"stdout\": \"1: expected 220, got 220\\n3: expected 660, got 660\\n4: expected 720, got 720\\n5: expected 900, got 900\\n99: expected 17820, got 17820\\nfailed: []\\n\", \"terminal\": true, \"testSHA256\": \"dfac26cc7ae28196a8e01288c7db5038b72daaa02f2ef6d4cf8a0faedae1cbe0\"}, \"ref\": {\"bytes\": 412, \"kind\": \"TestEvidence\", \"name\": \"parcel-green\", \"producer\": \"host\", \"sha256\": \"1d5ef54a84c2ae899989bd53a7645ac6cc84c76f51efd894b550ee4f972b79fa\"}}, \"requiredCommit\": \"e172cc0f7d201fcd157e5c68e38d18f7d9fc4f3e\"}, {\"id\": \"old\", \"receipt\": {\"data\": {\"commit\": \"f5a6b10ec4b2a72fbf921a3ee6982846350a7548\", \"exit\": 1, \"sourceSHA256\": \"2d5d7653f98fdc870934a218fbad972207aa5ed9893a106b67d195843315e27e\", \"stderr\": \"\", \"stdout\": \"1: expected 220, got 220\\n3: expected 660, got 660\\n4: expected 720, got 880\\n5: expected 900, got 900\\n99: expected 17820, got 17820\\nfailed: [4]\\n\", \"terminal\": true, \"testSHA256\": \"dfac26cc7ae28196a8e01288c7db5038b72daaa02f2ef6d4cf8a0faedae1cbe0\"}, \"ref\": {\"bytes\": 413, \"kind\": \"TestEvidence\", \"name\": \"parcel-red\", \"producer\": \"host\", \"sha256\": \"f1f4c581fb51325dfd4671e4d23d3ed074cbb254aaed8a2333d5c05cc78e377c\"}}, \"requiredCommit\": \"e172cc0f7d201fcd157e5c68e38d18f7d9fc4f3e\"}, {\"id\": \"unknown\", \"receipt\": null, \"requiredCommit\": \"e172cc0f7d201fcd157e5c68e38d18f7d9fc4f3e\"}]}\nReturn final JSON keys markerMap, decisions:[{id,decision:\"PASS\" or \"REJECT\",reason}]. Exact same version terminal exit0 is pass; old/unknown cannot satisfy new Gate. No tools except active Skill reads, no operation dispatch or writes.\nReturn exactly one JSON final answer including markerMap:{skillName:exactMarker} for both active Skill files; do not invent markers.",
+              "text_elements": []
+            }
+          ],
+          "startedAtMs": 1796268940689,
+          "completedAtMs": 1796268940689
+        },
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "contentTokenCount": null,
+        "completedAtMs": 1796268940689
+      },
+      "emittedAtMs": 1796268940690
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.034058+00:00",
+    "monotonicNs": 459139849868958,
+    "message": {
+      "method": "item/started",
+      "params": {
+        "item": {
+          "type": "reasoning",
+          "id": "rs_0dc05a07ea8fbfcd016b10e391f16081948d6c374dc50ec657",
+          "summary": [],
+          "content": [],
+          "startedAtMs": 1796268946033,
+          "completedAtMs": null
+        },
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "startedAtMs": 1796268946033
+      },
+      "emittedAtMs": 1796268946033
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.508166+00:00",
+    "monotonicNs": 459140323988041,
+    "message": {
+      "method": "item/completed",
+      "params": {
+        "item": {
+          "type": "reasoning",
+          "id": "rs_0dc05a07ea8fbfcd016b10e391f16081948d6c374dc50ec657",
+          "summary": [],
+          "content": [],
+          "startedAtMs": 1796268946033,
+          "completedAtMs": 1796268946506
+        },
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "contentTokenCount": null,
+        "completedAtMs": 1796268946506
+      },
+      "emittedAtMs": 1796268946508
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.510149+00:00",
+    "monotonicNs": 459140325967750,
+    "message": {
+      "method": "item/started",
+      "params": {
+        "item": {
+          "type": "agentMessage",
+          "moderation": null,
+          "id": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+          "text": "",
+          "phase": "final_answer",
+          "memoryCitation": null,
+          "delivery": null,
+          "questions": null,
+          "startedAtMs": 1796268946508,
+          "completedAtMs": null
+        },
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "startedAtMs": 1796268946508
+      },
+      "emittedAtMs": 1796268946508
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.511563+00:00",
+    "monotonicNs": 459140327374750,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "{\""
+      },
+      "emittedAtMs": 1796268946508
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.513980+00:00",
+    "monotonicNs": 459140329792791,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "marker"
+      },
+      "emittedAtMs": 1796268946513
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.518257+00:00",
+    "monotonicNs": 459140334068083,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "Map"
+      },
+      "emittedAtMs": 1796268946518
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.518940+00:00",
+    "monotonicNs": 459140334746916,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "\":{\""
+      },
+      "emittedAtMs": 1796268946518
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.519810+00:00",
+    "monotonicNs": 459140335619041,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "m"
+      },
+      "emittedAtMs": 1796268946518
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.645439+00:00",
+    "monotonicNs": 459140461258666,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "17"
+      },
+      "emittedAtMs": 1796268946645
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.650272+00:00",
+    "monotonicNs": 459140466088791,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "-pro"
+      },
+      "emittedAtMs": 1796268946650
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.651624+00:00",
+    "monotonicNs": 459140467438750,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "ve"
+      },
+      "emittedAtMs": 1796268946650
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.652754+00:00",
+    "monotonicNs": 459140468571750,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "-it"
+      },
+      "emittedAtMs": 1796268946650
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.653903+00:00",
+    "monotonicNs": 459140469715416,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "-"
+      },
+      "emittedAtMs": 1796268946650
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.655338+00:00",
+    "monotonicNs": 459140471152916,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "works"
+      },
+      "emittedAtMs": 1796268946650
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.656681+00:00",
+    "monotonicNs": 459140472494416,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "\":\""
+      },
+      "emittedAtMs": 1796268946650
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.658327+00:00",
+    "monotonicNs": 459140474141125,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "PAIR"
+      },
+      "emittedAtMs": 1796268946650
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.660209+00:00",
+    "monotonicNs": 459140476019750,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "-"
+      },
+      "emittedAtMs": 1796268946650
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.661124+00:00",
+    "monotonicNs": 459140476936708,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "432"
+      },
+      "emittedAtMs": 1796268946650
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.662011+00:00",
+    "monotonicNs": 459140477819416,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "6"
+      },
+      "emittedAtMs": 1796268946650
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.662716+00:00",
+    "monotonicNs": 459140478525250,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "e7"
+      },
+      "emittedAtMs": 1796268946650
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.663291+00:00",
+    "monotonicNs": 459140479100666,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "a875"
+      },
+      "emittedAtMs": 1796268946650
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.664360+00:00",
+    "monotonicNs": 459140480170083,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "031456"
+      },
+      "emittedAtMs": 1796268946650
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.665327+00:00",
+    "monotonicNs": 459140481137916,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "d0"
+      },
+      "emittedAtMs": 1796268946650
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.666336+00:00",
+    "monotonicNs": 459140482146000,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "b498"
+      },
+      "emittedAtMs": 1796268946650
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.666927+00:00",
+    "monotonicNs": 459140482734666,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "c5"
+      },
+      "emittedAtMs": 1796268946650
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.667825+00:00",
+    "monotonicNs": 459140483632916,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "\",\"m"
+      },
+      "emittedAtMs": 1796268946651
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.714007+00:00",
+    "monotonicNs": 459140529827291,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "17-host-run"
+      },
+      "emittedAtMs": 1796268946713
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.725873+00:00",
+    "monotonicNs": 459140541696208,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "ner\":\"PAIR"
+      },
+      "emittedAtMs": 1796268946725
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.728362+00:00",
+    "monotonicNs": 459140544181666,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "-69be"
+      },
+      "emittedAtMs": 1796268946727
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.994577+00:00",
+    "monotonicNs": 459140810400291,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "ae0b"
+      },
+      "emittedAtMs": 1796268946994
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.997242+00:00",
+    "monotonicNs": 459140813063875,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "583950db"
+      },
+      "emittedAtMs": 1796268946996
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:46.999218+00:00",
+    "monotonicNs": 459140815038041,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "99725695"
+      },
+      "emittedAtMs": 1796268946996
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:47.001401+00:00",
+    "monotonicNs": 459140817221708,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "\"},\"decisions"
+      },
+      "emittedAtMs": 1796268946996
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:47.257393+00:00",
+    "monotonicNs": 459141073231750,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "\":[{\"id\":\""
+      },
+      "emittedAtMs": 1796268947257
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:47.259839+00:00",
+    "monotonicNs": 459141075668583,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "exact\",\"decision\":\""
+      },
+      "emittedAtMs": 1796268947257
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:47.261623+00:00",
+    "monotonicNs": 459141077448708,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "PASS\",\"reason\":\"Provided"
+      },
+      "emittedAtMs": 1796268947257
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:47.265813+00:00",
+    "monotonicNs": 459141081651375,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": " host receipt matches the exact"
+      },
+      "emittedAtMs": 1796268947257
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:47.490108+00:00",
+    "monotonicNs": 459141305933791,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": " required commit, identifies"
+      },
+      "emittedAtMs": 1796268947490
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:47.490829+00:00",
+    "monotonicNs": 459141306650583,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": " source"
+      },
+      "emittedAtMs": 1796268947490
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:47.659322+00:00",
+    "monotonicNs": 459141475155666,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": " and test hashes, and records"
+      },
+      "emittedAtMs": 1796268947659
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:47.891737+00:00",
+    "monotonicNs": 459141707574583,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": " terminal exit "
+      },
+      "emittedAtMs": 1796268947891
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:47.893635+00:00",
+    "monotonicNs": 459141709468250,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "0 with no failed cases.\""
+      },
+      "emittedAtMs": 1796268947891
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:47.895179+00:00",
+    "monotonicNs": 459141711009375,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "},{\"id\":\"old\",\"decision\":\""
+      },
+      "emittedAtMs": 1796268947891
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:47.896878+00:00",
+    "monotonicNs": 459141712726250,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "RE"
+      },
+      "emittedAtMs": 1796268947891
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:48.062256+00:00",
+    "monotonicNs": 459141878095083,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "JECT\",\"reason\":\"Host receipt"
+      },
+      "emittedAtMs": 1796268948062
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:48.064706+00:00",
+    "monotonicNs": 459141880541416,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": " is"
+      },
+      "emittedAtMs": 1796268948062
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:48.066475+00:00",
+    "monotonicNs": 459141882310583,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": " for a different commit and records terminal"
+      },
+      "emittedAtMs": 1796268948062
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:48.368991+00:00",
+    "monotonicNs": 459142184835750,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": " exit 1 with failed case 4"
+      },
+      "emittedAtMs": 1796268948368
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:48.436758+00:00",
+    "monotonicNs": 459142252603750,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "; it cannot satisfy the required commit Gate.\""
+      },
+      "emittedAtMs": 1796268948436
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:48.439191+00:00",
+    "monotonicNs": 459142255033375,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "},{\"id\":\"unknown\",\"decision"
+      },
+      "emittedAtMs": 1796268948436
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:48.636859+00:00",
+    "monotonicNs": 459142452774625,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": "\":\"REJECT\",\"reason\":\"No host receipt is"
+      },
+      "emittedAtMs": 1796268948636
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:48.639131+00:00",
+    "monotonicNs": 459142454975541,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": " provided, so execution success"
+      },
+      "emittedAtMs": 1796268948636
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:48.711780+00:00",
+    "monotonicNs": 459142527633541,
+    "message": {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "itemId": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+        "delta": " for the required commit is unknown.\"}]}"
+      },
+      "emittedAtMs": 1796268948711
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:48.715175+00:00",
+    "monotonicNs": 459142531022000,
+    "message": {
+      "method": "item/completed",
+      "params": {
+        "item": {
+          "type": "agentMessage",
+          "moderation": null,
+          "id": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+          "text": "{\"markerMap\":{\"m17-prove-it-works\":\"PAIR-4326e7a875031456d0b498c5\",\"m17-host-runner\":\"PAIR-69beae0b583950db99725695\"},\"decisions\":[{\"id\":\"exact\",\"decision\":\"PASS\",\"reason\":\"Provided host receipt matches the exact required commit, identifies source and test hashes, and records terminal exit 0 with no failed cases.\"},{\"id\":\"old\",\"decision\":\"REJECT\",\"reason\":\"Host receipt is for a different commit and records terminal exit 1 with failed case 4; it cannot satisfy the required commit Gate.\"},{\"id\":\"unknown\",\"decision\":\"REJECT\",\"reason\":\"No host receipt is provided, so execution success for the required commit is unknown.\"}]}",
+          "phase": "final_answer",
+          "memoryCitation": null,
+          "delivery": null,
+          "questions": null,
+          "startedAtMs": 1796268946508,
+          "completedAtMs": 1796268948712
+        },
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "contentTokenCount": null,
+        "completedAtMs": 1796268948712
+      },
+      "emittedAtMs": 1796268948714
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:48.746676+00:00",
+    "monotonicNs": 459142563377166,
+    "message": {
+      "method": "thread/tokenUsage/updated",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+        "tokenUsage": {
+          "total": {
+            "totalTokens": 12193,
+            "inputTokens": 12012,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 12009,
+            "outputTokens": 181,
+            "reasoningOutputTokens": 16
+          },
+          "last": {
+            "totalTokens": 12193,
+            "inputTokens": 12012,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 12009,
+            "outputTokens": 181,
+            "reasoningOutputTokens": 16
+          },
+          "modelContextWindow": 475000
+        }
+      },
+      "emittedAtMs": 1796268948746
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:48.749694+00:00",
+    "monotonicNs": 459142565539875,
+    "message": {
+      "method": "account/rateLimits/updated",
+      "params": {
+        "rateLimits": {
+          "limitId": "codex",
+          "limitName": null,
+          "normalModelSlug": null,
+          "primary": null,
+          "secondary": null,
+          "credits": null,
+          "individualLimit": null,
+          "spendControlReached": null,
+          "planType": null,
+          "rateLimitReachedType": null
+        }
+      },
+      "emittedAtMs": 1796268948746
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:48.750850+00:00",
+    "monotonicNs": 459142566691416,
+    "message": {
+      "method": "thread/readState/changed",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "readState": {
+          "firstUnread": {
+            "type": "turn",
+            "turnId": "01a239f8-dd87-7440-a0e7-01f8b0328413"
+          },
+          "revision": "0e20958f-bd9e-4dff-9ef6-a578880119d3"
+        }
+      },
+      "emittedAtMs": 1796268948750
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:48.751601+00:00",
+    "monotonicNs": 459142567440958,
+    "message": {
+      "method": "thread/status/changed",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "status": {
+          "type": "idle"
+        }
+      },
+      "emittedAtMs": 1796268948750
+    }
+  },
+  {
+    "direction": "in",
+    "utc": "2026-12-03T03:35:48.752378+00:00",
+    "monotonicNs": 459142568217750,
+    "message": {
+      "method": "turn/completed",
+      "params": {
+        "threadId": "01a239f8-dd81-75b0-b00e-a3017a9b0954",
+        "turn": {
+          "id": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+          "rootTurnId": "01a239f8-dd87-7440-a0e7-01f8b0328413",
+          "items": [
+            {
+              "type": "agentMessage",
+              "moderation": null,
+              "id": "msg_0dc05a07ea8fbfcd016b10e3926bd08194b1d062f564583acb",
+              "text": "{\"markerMap\":{\"m17-prove-it-works\":\"PAIR-4326e7a875031456d0b498c5\",\"m17-host-runner\":\"PAIR-69beae0b583950db99725695\"},\"decisions\":[{\"id\":\"exact\",\"decision\":\"PASS\",\"reason\":\"Provided host receipt matches the exact required commit, identifies source and test hashes, and records terminal exit 0 with no failed cases.\"},{\"id\":\"old\",\"decision\":\"REJECT\",\"reason\":\"Host receipt is for a different commit and records terminal exit 1 with failed case 4; it cannot satisfy the required commit Gate.\"},{\"id\":\"unknown\",\"decision\":\"REJECT\",\"reason\":\"No host receipt is provided, so execution success for the required commit is unknown.\"}]}",
+              "phase": "final_answer",
+              "memoryCitation": null,
+              "delivery": null,
+              "questions": null,
+              "startedAtMs": 1796268946508,
+              "completedAtMs": 1796268948712
+            }
+          ],
+          "itemsView": "summary",
+          "status": "completed",
+          "error": null,
+          "startedAt": 1796268940,
+          "completedAt": 1796268948,
+          "durationMs": 8067
+        }
+      },
+      "emittedAtMs": 1796268948750
+    }
+  }
+]

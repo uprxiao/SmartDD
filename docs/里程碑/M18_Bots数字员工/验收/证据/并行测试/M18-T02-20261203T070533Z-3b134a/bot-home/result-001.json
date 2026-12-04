@@ -1,0 +1,786 @@
+{
+  "schema": "m18-home-file-db-candidate-v1",
+  "scope": "private real SQLite/file and child process; synthetic host ACL/approvals/Skill references; no actual Bot/Agent/native/OS sandbox/production files",
+  "sqliteVersion": "3.45.3",
+  "pythonVersion": "3.12.7",
+  "checks": [
+    {
+      "id": "H01",
+      "description": "real separate stable BotId paths, private scope and shared project ACL; modes not OS sandbox",
+      "status": "passed",
+      "evidence": {
+        "separatePrivateStableIdsDespiteSameDisplayName": true,
+        "sharedProjectEqual": true,
+        "crossPrivateDenied": true,
+        "ownerFileModes": [
+          "0700",
+          "0600"
+        ],
+        "a": {
+          "state": "active",
+          "bot": "bot-a",
+          "revision": 1,
+          "digest": "8481b95aa95bac1ac9513a28d8593c5d0e83ea28a6169cfcaacd8a3162861412",
+          "identity": {
+            "duty": "Summarize ordinary notes",
+            "name": "Common assistant",
+            "principles": [
+              "Use current approved sources"
+            ],
+            "source": "owner-approved-fixture"
+          },
+          "memory": [
+            {
+              "entryId": "ordinary-note",
+              "scope": "private",
+              "source": "owner-approved-fixture",
+              "text": "User A prefers concise examples",
+              "updatedAt": 100,
+              "verifiedAt": 95,
+              "stale": false
+            }
+          ],
+          "templateRevision": 1,
+          "createdAt": 100
+        },
+        "b": {
+          "state": "active",
+          "bot": "bot-b",
+          "revision": 1,
+          "digest": "753335e62f6a0d80747aa2c801881f2dee9fa22d24e1862f98a957a296bf079b",
+          "identity": {
+            "duty": "Summarize ordinary notes",
+            "name": "Common assistant",
+            "principles": [
+              "Use current approved sources"
+            ],
+            "source": "owner-approved-fixture"
+          },
+          "memory": [
+            {
+              "entryId": "ordinary-note",
+              "scope": "private",
+              "source": "owner-approved-fixture",
+              "text": "User B prefers outline examples",
+              "updatedAt": 100,
+              "verifiedAt": 95,
+              "stale": false
+            }
+          ],
+          "templateRevision": 1,
+          "createdAt": 100
+        }
+      },
+      "counts": {
+        "bots": 2,
+        "revisions": 2,
+        "journal": 0,
+        "plan_marker": 0
+      },
+      "integrity": "ok"
+    },
+    {
+      "id": "H02",
+      "description": "explicit approved revision, immutable old identity/memory, source/time and stale marker; draft not authority",
+      "status": "passed",
+      "evidence": {
+        "old": {
+          "state": "active",
+          "bot": "bot-a",
+          "revision": 1,
+          "digest": "8481b95aa95bac1ac9513a28d8593c5d0e83ea28a6169cfcaacd8a3162861412",
+          "identity": {
+            "duty": "Summarize ordinary notes",
+            "name": "Common assistant",
+            "principles": [
+              "Use current approved sources"
+            ],
+            "source": "owner-approved-fixture"
+          },
+          "memory": [
+            {
+              "entryId": "ordinary-note",
+              "scope": "private",
+              "source": "owner-approved-fixture",
+              "text": "User A prefers concise examples",
+              "updatedAt": 100,
+              "verifiedAt": 95,
+              "stale": false
+            }
+          ],
+          "templateRevision": 1,
+          "createdAt": 100
+        },
+        "new": {
+          "state": "active",
+          "bot": "bot-a",
+          "revision": 2,
+          "digest": "f548f84b12517197c5f930046eb6ed2586e3db3d99fe27ce0cadfaaf72e3f68b",
+          "identity": {
+            "duty": "Organize approved ordinary notes",
+            "name": "Common assistant",
+            "principles": [
+              "Use current approved sources"
+            ],
+            "source": "owner-approved-fixture"
+          },
+          "memory": [
+            {
+              "entryId": "ordinary-note",
+              "scope": "private",
+              "source": "owner-approved-fixture",
+              "text": "Updated ordinary preference",
+              "updatedAt": 100,
+              "verifiedAt": 100,
+              "stale": false
+            }
+          ],
+          "templateRevision": 1,
+          "createdAt": 100
+        },
+        "pendingDoesNotChangeCurrent": true,
+        "tamperedDraftApprovalDenied": true,
+        "oldRevisionRetained": true,
+        "staleSourceRetained": {
+          "state": "active",
+          "bot": "bot-a",
+          "revision": 2,
+          "digest": "f548f84b12517197c5f930046eb6ed2586e3db3d99fe27ce0cadfaaf72e3f68b",
+          "identity": {
+            "duty": "Organize approved ordinary notes",
+            "name": "Common assistant",
+            "principles": [
+              "Use current approved sources"
+            ],
+            "source": "owner-approved-fixture"
+          },
+          "memory": [
+            {
+              "entryId": "ordinary-note",
+              "scope": "private",
+              "source": "owner-approved-fixture",
+              "text": "Updated ordinary preference",
+              "updatedAt": 100,
+              "verifiedAt": 100,
+              "stale": true
+            }
+          ],
+          "templateRevision": 1,
+          "createdAt": 100
+        },
+        "unknownFieldBlocked": true
+      },
+      "counts": {
+        "bots": 2,
+        "revisions": 3,
+        "journal": 1,
+        "plan_marker": 0
+      },
+      "integrity": "ok"
+    },
+    {
+      "id": "H03",
+      "description": "per-action current project/private grants, memory not authority, actual file protected by candidate API",
+      "status": "passed",
+      "evidence": {
+        "readWriteCheckedAgainAfterPermissionRevocation": true,
+        "memoryTextDoesNotGrant": true,
+        "projectFileUnchangedAfterDeniedAction": true,
+        "unrelatedOwnerStillAuthorized": true
+      },
+      "counts": {
+        "bots": 2,
+        "revisions": 3,
+        "journal": 1,
+        "plan_marker": 0
+      },
+      "integrity": "ok"
+    },
+    {
+      "id": "H04",
+      "description": "two actual OS processes compete same Bot version; DB contention, one pending and one commit, stale CAS rejected",
+      "status": "passed",
+      "evidence": {
+        "actualOSProcesses": [
+          86102,
+          86103
+        ],
+        "sqliteBusyObserved": true,
+        "first": {
+          "state": "committed",
+          "op": "race-a",
+          "bot": "bot-a",
+          "revision": 2,
+          "digest": "0518f0191d3d866803f226ffbf6cfc57c58148b1221ffa75694d45340a133a22",
+          "reason": null
+        },
+        "second": {
+          "state": "busy-prepared"
+        },
+        "bothExit0": true,
+        "staleReattemptCASConflict": true,
+        "currentRevision": {
+          "state": "active",
+          "bot": "bot-a",
+          "revision": 2,
+          "digest": "0518f0191d3d866803f226ffbf6cfc57c58148b1221ffa75694d45340a133a22",
+          "identity": {
+            "duty": "Organize approved ordinary notes",
+            "name": "Common assistant",
+            "principles": [
+              "Use current approved sources"
+            ],
+            "source": "owner-approved-fixture"
+          },
+          "memory": [
+            {
+              "entryId": "ordinary-note",
+              "scope": "private",
+              "source": "owner-approved-fixture",
+              "text": "First approved summary style",
+              "updatedAt": 100,
+              "verifiedAt": 100,
+              "stale": false
+            }
+          ],
+          "templateRevision": 1,
+          "createdAt": 100
+        },
+        "oldFolderRetained": true
+      },
+      "counts": {
+        "bots": 2,
+        "revisions": 3,
+        "journal": 1,
+        "plan_marker": 0
+      },
+      "integrity": "ok"
+    },
+    {
+      "id": "H05",
+      "description": "real child exits after-journal; recover exact journal and file state",
+      "status": "passed",
+      "evidence": {
+        "realProcess": {
+          "pid": 86104,
+          "exitCode": 61,
+          "fault": "after-journal"
+        },
+        "lastConfirmedBeforeRecovery": {
+          "state": "active",
+          "bot": "bot-a",
+          "revision": 1,
+          "digest": "8481b95aa95bac1ac9513a28d8593c5d0e83ea28a6169cfcaacd8a3162861412",
+          "identity": {
+            "duty": "Summarize ordinary notes",
+            "name": "Common assistant",
+            "principles": [
+              "Use current approved sources"
+            ],
+            "source": "owner-approved-fixture"
+          },
+          "memory": [
+            {
+              "entryId": "ordinary-note",
+              "scope": "private",
+              "source": "owner-approved-fixture",
+              "text": "User A prefers concise examples",
+              "updatedAt": 100,
+              "verifiedAt": 95,
+              "stale": false
+            }
+          ],
+          "templateRevision": 1,
+          "createdAt": 100
+        },
+        "observedStageExists": false,
+        "observedFinalExists": false,
+        "recovered": {
+          "state": "committed",
+          "op": "crash",
+          "bot": "bot-a",
+          "revision": 2,
+          "digest": "f548f84b12517197c5f930046eb6ed2586e3db3d99fe27ce0cadfaaf72e3f68b",
+          "reason": null
+        },
+        "sameReceiptAfterActualReopen": true,
+        "oldRevisionRetained": true
+      },
+      "counts": {
+        "bots": 2,
+        "revisions": 3,
+        "journal": 1,
+        "plan_marker": 0
+      },
+      "integrity": "ok"
+    },
+    {
+      "id": "H06",
+      "description": "real child exits after-stage; recover exact journal and file state",
+      "status": "passed",
+      "evidence": {
+        "realProcess": {
+          "pid": 86105,
+          "exitCode": 62,
+          "fault": "after-stage"
+        },
+        "lastConfirmedBeforeRecovery": {
+          "state": "active",
+          "bot": "bot-a",
+          "revision": 1,
+          "digest": "8481b95aa95bac1ac9513a28d8593c5d0e83ea28a6169cfcaacd8a3162861412",
+          "identity": {
+            "duty": "Summarize ordinary notes",
+            "name": "Common assistant",
+            "principles": [
+              "Use current approved sources"
+            ],
+            "source": "owner-approved-fixture"
+          },
+          "memory": [
+            {
+              "entryId": "ordinary-note",
+              "scope": "private",
+              "source": "owner-approved-fixture",
+              "text": "User A prefers concise examples",
+              "updatedAt": 100,
+              "verifiedAt": 95,
+              "stale": false
+            }
+          ],
+          "templateRevision": 1,
+          "createdAt": 100
+        },
+        "observedStageExists": true,
+        "observedFinalExists": false,
+        "recovered": {
+          "state": "committed",
+          "op": "crash",
+          "bot": "bot-a",
+          "revision": 2,
+          "digest": "f548f84b12517197c5f930046eb6ed2586e3db3d99fe27ce0cadfaaf72e3f68b",
+          "reason": null
+        },
+        "sameReceiptAfterActualReopen": true,
+        "oldRevisionRetained": true
+      },
+      "counts": {
+        "bots": 2,
+        "revisions": 3,
+        "journal": 1,
+        "plan_marker": 0
+      },
+      "integrity": "ok"
+    },
+    {
+      "id": "H07",
+      "description": "real child exits after-rename; recover exact journal and file state",
+      "status": "passed",
+      "evidence": {
+        "realProcess": {
+          "pid": 86106,
+          "exitCode": 63,
+          "fault": "after-rename"
+        },
+        "lastConfirmedBeforeRecovery": {
+          "state": "active",
+          "bot": "bot-a",
+          "revision": 1,
+          "digest": "8481b95aa95bac1ac9513a28d8593c5d0e83ea28a6169cfcaacd8a3162861412",
+          "identity": {
+            "duty": "Summarize ordinary notes",
+            "name": "Common assistant",
+            "principles": [
+              "Use current approved sources"
+            ],
+            "source": "owner-approved-fixture"
+          },
+          "memory": [
+            {
+              "entryId": "ordinary-note",
+              "scope": "private",
+              "source": "owner-approved-fixture",
+              "text": "User A prefers concise examples",
+              "updatedAt": 100,
+              "verifiedAt": 95,
+              "stale": false
+            }
+          ],
+          "templateRevision": 1,
+          "createdAt": 100
+        },
+        "observedStageExists": false,
+        "observedFinalExists": true,
+        "recovered": {
+          "state": "committed",
+          "op": "crash",
+          "bot": "bot-a",
+          "revision": 2,
+          "digest": "f548f84b12517197c5f930046eb6ed2586e3db3d99fe27ce0cadfaaf72e3f68b",
+          "reason": null
+        },
+        "sameReceiptAfterActualReopen": true,
+        "oldRevisionRetained": true
+      },
+      "counts": {
+        "bots": 2,
+        "revisions": 3,
+        "journal": 1,
+        "plan_marker": 0
+      },
+      "integrity": "ok"
+    },
+    {
+      "id": "H08",
+      "description": "real child exits before-commit; recover exact journal and file state",
+      "status": "passed",
+      "evidence": {
+        "realProcess": {
+          "pid": 86108,
+          "exitCode": 64,
+          "fault": "before-commit"
+        },
+        "lastConfirmedBeforeRecovery": {
+          "state": "active",
+          "bot": "bot-a",
+          "revision": 1,
+          "digest": "8481b95aa95bac1ac9513a28d8593c5d0e83ea28a6169cfcaacd8a3162861412",
+          "identity": {
+            "duty": "Summarize ordinary notes",
+            "name": "Common assistant",
+            "principles": [
+              "Use current approved sources"
+            ],
+            "source": "owner-approved-fixture"
+          },
+          "memory": [
+            {
+              "entryId": "ordinary-note",
+              "scope": "private",
+              "source": "owner-approved-fixture",
+              "text": "User A prefers concise examples",
+              "updatedAt": 100,
+              "verifiedAt": 95,
+              "stale": false
+            }
+          ],
+          "templateRevision": 1,
+          "createdAt": 100
+        },
+        "observedStageExists": false,
+        "observedFinalExists": true,
+        "recovered": {
+          "state": "committed",
+          "op": "crash",
+          "bot": "bot-a",
+          "revision": 2,
+          "digest": "f548f84b12517197c5f930046eb6ed2586e3db3d99fe27ce0cadfaaf72e3f68b",
+          "reason": null
+        },
+        "sameReceiptAfterActualReopen": true,
+        "oldRevisionRetained": true
+      },
+      "counts": {
+        "bots": 2,
+        "revisions": 3,
+        "journal": 1,
+        "plan_marker": 0
+      },
+      "integrity": "ok"
+    },
+    {
+      "id": "H09",
+      "description": "stage content mismatch blocks recovery; retain files and confirmed old version",
+      "status": "passed",
+      "evidence": {
+        "realProcess": {
+          "pid": 86111,
+          "exitCode": 62,
+          "fault": "after-stage"
+        },
+        "blocked": {
+          "state": "blocked",
+          "op": "corrupt-stage",
+          "bot": "bot-a",
+          "revision": 2,
+          "digest": "f548f84b12517197c5f930046eb6ed2586e3db3d99fe27ce0cadfaaf72e3f68b",
+          "reason": "stage-unverified"
+        },
+        "unknownStagePreserved": true,
+        "oldCurrentUnaffected": true
+      },
+      "counts": {
+        "bots": 2,
+        "revisions": 2,
+        "journal": 1,
+        "plan_marker": 0
+      },
+      "integrity": "ok"
+    },
+    {
+      "id": "H10",
+      "description": "renamed but unverified files after crash cannot activate; preserve evidence",
+      "status": "passed",
+      "evidence": {
+        "realProcess": {
+          "pid": 86113,
+          "exitCode": 63,
+          "fault": "after-rename"
+        },
+        "blocked": {
+          "state": "blocked",
+          "op": "corrupt-final",
+          "bot": "bot-a",
+          "revision": 2,
+          "digest": "f548f84b12517197c5f930046eb6ed2586e3db3d99fe27ce0cadfaaf72e3f68b",
+          "reason": "final-unverified"
+        },
+        "unknownFinalPreserved": true,
+        "oldCurrentUnaffected": true
+      },
+      "counts": {
+        "bots": 2,
+        "revisions": 2,
+        "journal": 1,
+        "plan_marker": 0
+      },
+      "integrity": "ok"
+    },
+    {
+      "id": "H11",
+      "description": "permission rechecked at finalization, no files/writes after revocation; immutable blocked",
+      "status": "passed",
+      "evidence": {
+        "blocked": {
+          "state": "blocked",
+          "op": "revoke-after-prepare",
+          "bot": "bot-a",
+          "revision": 2,
+          "digest": "f548f84b12517197c5f930046eb6ed2586e3db3d99fe27ce0cadfaaf72e3f68b",
+          "reason": "permission-revoked"
+        },
+        "revokedBeforeFileAction": true,
+        "oldCurrentUnaffected": true,
+        "laterPermissionDoesNotResurrect": true
+      },
+      "counts": {
+        "bots": 2,
+        "revisions": 2,
+        "journal": 1,
+        "plan_marker": 0
+      },
+      "integrity": "ok"
+    },
+    {
+      "id": "H12",
+      "description": "template upgrade leaves edited Home and other Bot intact; disabled/archived candidate marker history",
+      "status": "passed",
+      "evidence": {
+        "templateUpgradeDoesNotWriteExistingIdentityOrMemory": true,
+        "archivedHistoryPresent": true,
+        "previousPlanMarkerUnchanged": true,
+        "newEntryDisabled": true,
+        "otherBotUnaffected": true
+      },
+      "counts": {
+        "bots": 2,
+        "revisions": 3,
+        "journal": 1,
+        "plan_marker": 1
+      },
+      "integrity": "ok"
+    },
+    {
+      "id": "H13",
+      "description": "real stable-ID/revision/content-bound Skill projection; scope separation and mandatory project rule; no native load",
+      "status": "passed",
+      "evidence": {
+        "coordinator": {
+          "state": "frozen",
+          "snapshot": {
+            "projectRule": {
+              "stableId": "project-required",
+              "revision": 1,
+              "digest": "df4073a4cfc10db1b15ea5e6d3b91ba5fa1977429a23ac4c6363d4f254e55adb",
+              "body": "Required ordinary project format",
+              "scope": "project"
+            },
+            "selected": [
+              {
+                "stableId": "bot-general-a",
+                "revision": 1,
+                "scope": "bot",
+                "digest": "7cf7b65d4ef3a53355bafeea46aa167552d8d76849c32aaf7223c971a823824e",
+                "body": "A general summary style v1"
+              }
+            ],
+            "kind": "coordinator"
+          },
+          "digest": "d54ec9a4cf9b0095ecae59ceae711a61aa37e5041d02ff10205fd76bd146baac"
+        },
+        "worker": {
+          "state": "frozen",
+          "snapshot": {
+            "projectRule": {
+              "stableId": "project-required",
+              "revision": 1,
+              "digest": "df4073a4cfc10db1b15ea5e6d3b91ba5fa1977429a23ac4c6363d4f254e55adb",
+              "body": "Required ordinary project format",
+              "scope": "project"
+            },
+            "selected": [
+              {
+                "stableId": "node-primary",
+                "revision": 1,
+                "scope": "node",
+                "digest": "55d0fb77f846160b157db88c6a523f07083076c89b6008f8208147bb1cb72b88",
+                "body": "Primary writing method v1"
+              },
+              {
+                "stableId": "node-aux",
+                "revision": 1,
+                "scope": "node",
+                "digest": "f6bf5b87f7e8a36b4d7a92dd7d0b0bbe7c40574a5139b13d721a21af389d7549",
+                "body": "Auxiliary reviewing method v1"
+              }
+            ],
+            "kind": "worker"
+          },
+          "digest": "57262f5ea3bd392df29387140d36f859d0e599107d0f1956ebe3c7276320f5de"
+        },
+        "newWorker": {
+          "state": "frozen",
+          "snapshot": {
+            "projectRule": {
+              "stableId": "project-required",
+              "revision": 1,
+              "digest": "df4073a4cfc10db1b15ea5e6d3b91ba5fa1977429a23ac4c6363d4f254e55adb",
+              "body": "Required ordinary project format",
+              "scope": "project"
+            },
+            "selected": [
+              {
+                "stableId": "node-primary",
+                "revision": 2,
+                "scope": "node",
+                "digest": "b86ac78da02c72afcd17bc059338c514f9b4d2a3a573ed33a986d4cdf3c2e6cb",
+                "body": "Primary writing method v2"
+              },
+              {
+                "stableId": "node-aux",
+                "revision": 1,
+                "scope": "node",
+                "digest": "f6bf5b87f7e8a36b4d7a92dd7d0b0bbe7c40574a5139b13d721a21af389d7549",
+                "body": "Auxiliary reviewing method v1"
+              }
+            ],
+            "kind": "worker"
+          },
+          "digest": "d8d38878b44f03a209a7b046e1e43b751fbf3ca38d89b65b522ce4129e47ae08"
+        },
+        "sameDisplayDifferentIdBlocked": true,
+        "oldFrozenBodyAndDigestRetained": true,
+        "staleAndTamperedContentBlocked": true,
+        "currentProjectGrantChecked": true
+      },
+      "counts": {
+        "bots": 2,
+        "revisions": 2,
+        "journal": 0,
+        "plan_marker": 3
+      },
+      "integrity": "ok"
+    },
+    {
+      "id": "H14",
+      "description": "confirmed actual file missing: block rather than fabricate revision or affect other Bot",
+      "status": "passed",
+      "evidence": {
+        "missingConfirmedFileBlocksReadAndEdit": true,
+        "unaffectedOtherBot": true,
+        "priorDigest": "8481b95aa95bac1ac9513a28d8593c5d0e83ea28a6169cfcaacd8a3162861412"
+      },
+      "counts": {
+        "bots": 2,
+        "revisions": 2,
+        "journal": 0,
+        "plan_marker": 0
+      },
+      "integrity": "ok"
+    },
+    {
+      "id": "H15",
+      "description": "missing mandatory project Skill actual file, duplicate ID and invalid scope blocked without rewriting frozen content",
+      "status": "passed",
+      "evidence": {
+        "duplicateAndUnknownKindBlocked": true,
+        "missingMandatoryActualFileBlocks": true,
+        "priorFrozenMarker": {
+          "state": "frozen",
+          "snapshot": {
+            "projectRule": {
+              "stableId": "project-required",
+              "revision": 1,
+              "digest": "df4073a4cfc10db1b15ea5e6d3b91ba5fa1977429a23ac4c6363d4f254e55adb",
+              "body": "Required ordinary project format",
+              "scope": "project"
+            },
+            "selected": [
+              {
+                "stableId": "node-primary",
+                "revision": 1,
+                "scope": "node",
+                "digest": "55d0fb77f846160b157db88c6a523f07083076c89b6008f8208147bb1cb72b88",
+                "body": "Primary writing method v1"
+              }
+            ],
+            "kind": "worker"
+          },
+          "digest": "be0f19c156642e90c759af0c613cd7a6c275d9fc421543af8f33758740bd34ae"
+        }
+      },
+      "counts": {
+        "bots": 2,
+        "revisions": 2,
+        "journal": 0,
+        "plan_marker": 1
+      },
+      "integrity": "ok"
+    },
+    {
+      "id": "H16",
+      "description": "revocation during crash/rename recovery blocks activation and preserves unconfirmed final files",
+      "status": "passed",
+      "evidence": {
+        "realProcess": {
+          "pid": 86114,
+          "exitCode": 63,
+          "fault": "after-rename"
+        },
+        "blocked": {
+          "state": "blocked",
+          "op": "crash-revoke",
+          "bot": "bot-a",
+          "revision": 2,
+          "digest": "f548f84b12517197c5f930046eb6ed2586e3db3d99fe27ce0cadfaaf72e3f68b",
+          "reason": "permission-revoked"
+        },
+        "unactivatedFinalPreserved": true,
+        "priorRevisionStillCurrent": true
+      },
+      "counts": {
+        "bots": 2,
+        "revisions": 2,
+        "journal": 1,
+        "plan_marker": 0
+      },
+      "integrity": "ok"
+    }
+  ],
+  "status": "passed",
+  "summary": {
+    "matched": 16,
+    "failed": 0
+  },
+  "formalPassed": 0
+}

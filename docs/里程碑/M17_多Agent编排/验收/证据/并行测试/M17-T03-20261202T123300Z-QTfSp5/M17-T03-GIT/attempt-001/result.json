@@ -1,0 +1,340 @@
+{
+  "schema": "m17-e11-git-probe-v1",
+  "scope": "R19/E11; supplements E02/E04 via actual local Git versions only",
+  "startedAtUtc": "2026-12-02T12:36:10.051212+00:00",
+  "commandEntry": "python3 experiment_e11.py --out <new-evidence-dir> --input <frozen-input-dir>",
+  "environment": {
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.11.9",
+    "git": "git version 2.50.1 (Apple Git-155)"
+  },
+  "frozenInputs": {
+    "技术方案.md": "48789f62f34ab0c7bbf6e5bbbca7eb6d8bcffd9e735d975c5af64bbc06e06f52",
+    "需求.md": "bea76fcc9042be3cfdf6bf8f8bd8be993f35868db628d493d15c7a07293eaf10"
+  },
+  "fixture": {
+    "root": "/private/tmp/m17-t03-tech.QTfSp5/git/attempt-001/owned-fixture-xyvq4v5a",
+    "main": "/private/tmp/m17-t03-tech.QTfSp5/git/attempt-001/owned-fixture-xyvq4v5a/user-main",
+    "isolatedHome": "/private/tmp/m17-t03-tech.QTfSp5/git/attempt-001/owned-fixture-xyvq4v5a/isolated-home",
+    "noExternalNetwork": true
+  },
+  "checks": [
+    {
+      "id": "E11-01",
+      "criterion": "冻结源提交与后续主分支推进分离；主仓库没有远端",
+      "status": "passed",
+      "actual": {
+        "frozenSource": "e995103c4776cf600216fbd85e503dfca7851143",
+        "advancedMain": "e6113be24f8aa8c526c8928d83e526a5d9973828",
+        "remotes": ""
+      }
+    },
+    {
+      "id": "E11-02",
+      "criterion": "专属集成 worktree 与两独立执行 worktree 固定在同一冻结基线",
+      "status": "passed",
+      "actual": {
+        "heads": {
+          "workflow-integration": "e995103c4776cf600216fbd85e503dfca7851143",
+          "ticket-1": "e995103c4776cf600216fbd85e503dfca7851143",
+          "ticket-2": "e995103c4776cf600216fbd85e503dfca7851143"
+        },
+        "branches": {
+          "workflow-integration": "m17/integration",
+          "ticket-1": "m17/t1",
+          "ticket-2": "m17/t2"
+        },
+        "paths": {
+          "workflow-integration": "/private/tmp/m17-t03-tech.QTfSp5/git/attempt-001/owned-fixture-xyvq4v5a/workflow-integration",
+          "ticket-1": "/private/tmp/m17-t03-tech.QTfSp5/git/attempt-001/owned-fixture-xyvq4v5a/ticket-1",
+          "ticket-2": "/private/tmp/m17-t03-tech.QTfSp5/git/attempt-001/owned-fixture-xyvq4v5a/ticket-2"
+        },
+        "userPrivateFilesPresent": false
+      }
+    },
+    {
+      "id": "E11-03",
+      "criterion": "两独立成果真实提交且内容互不污染",
+      "status": "passed",
+      "actual": {
+        "ticket1": {
+          "root": "/private/tmp/m17-t03-tech.QTfSp5/git/attempt-001/owned-fixture-xyvq4v5a/ticket-1",
+          "commit": "942057c9eb3c0da34033132545372ec17ccf1418",
+          "startedMonotonicNs": 405164548681625,
+          "endedMonotonicNs": 405164593773000
+        },
+        "ticket2": {
+          "root": "/private/tmp/m17-t03-tech.QTfSp5/git/attempt-001/owned-fixture-xyvq4v5a/ticket-2",
+          "commit": "cd7614067026d9f679d56fa431b6a9dac4131a8c",
+          "startedMonotonicNs": 405164548647875,
+          "endedMonotonicNs": 405164593907958
+        },
+        "editCommitIntervalsOverlap": true,
+        "parents": {
+          "942057c9eb3c0da34033132545372ec17ccf1418": [
+            "e995103c4776cf600216fbd85e503dfca7851143"
+          ],
+          "cd7614067026d9f679d56fa431b6a9dac4131a8c": [
+            "e995103c4776cf600216fbd85e503dfca7851143"
+          ]
+        },
+        "contentIsolationVerified": true
+      }
+    },
+    {
+      "id": "E11-04",
+      "criterion": "前置任务虽各有提交，旧基线/只含第一份成果时依赖准入拒绝",
+      "status": "passed",
+      "actual": {
+        "oldVersion": {
+          "claimedVersion": "e995103c4776cf600216fbd85e503dfca7851143",
+          "requiredCommitShas": [
+            "942057c9eb3c0da34033132545372ec17ccf1418",
+            "cd7614067026d9f679d56fa431b6a9dac4131a8c"
+          ],
+          "missingCommitShas": [
+            "942057c9eb3c0da34033132545372ec17ccf1418",
+            "cd7614067026d9f679d56fa431b6a9dac4131a8c"
+          ],
+          "allowed": false
+        },
+        "partialVersion": {
+          "claimedVersion": "1b230f554016dcc18561095b1b288eec8990e8fe",
+          "requiredCommitShas": [
+            "942057c9eb3c0da34033132545372ec17ccf1418",
+            "cd7614067026d9f679d56fa431b6a9dac4131a8c"
+          ],
+          "missingCommitShas": [
+            "cd7614067026d9f679d56fa431b6a9dac4131a8c"
+          ],
+          "allowed": false
+        },
+        "ticket3CreatedBeforeAdmission": false
+      }
+    },
+    {
+      "id": "E11-05",
+      "criterion": "依赖执行 worktree 从已同时包含两项前置成果的精确集成提交创建",
+      "status": "passed",
+      "actual": {
+        "admission": {
+          "claimedVersion": "692266ced954ced692662b1100f74a16b0533d5c",
+          "requiredCommitShas": [
+            "942057c9eb3c0da34033132545372ec17ccf1418",
+            "cd7614067026d9f679d56fa431b6a9dac4131a8c"
+          ],
+          "missingCommitShas": [],
+          "allowed": true
+        },
+        "worktreeHead": "692266ced954ced692662b1100f74a16b0533d5c",
+        "actualInputFileSha256": {
+          "api.txt": "0e30c0d20e077509de0ea485aa36fd93ecb9236d2519a709f94d0d944ec90db7",
+          "ui.txt": "2917e5a0d4072b2e8c851bfb2131c76b6315a8f915d80d2a4c80dd839d69c0ea"
+        }
+      }
+    },
+    {
+      "id": "E11-06",
+      "criterion": "依赖成果及两前置成果合入专属集成版本；版本可精确引用且可验证",
+      "status": "passed",
+      "actual": {
+        "integration": {
+          "head": "5ee9c03d7942a89e24a616bcfbbfd3721bbe04d5",
+          "missingCommitShas": [],
+          "mergeInProgress": false,
+          "unmerged": "",
+          "status": "",
+          "allowed": true
+        },
+        "evidence": {
+          "kind": "actual-local-artifact-check",
+          "targetCommitSha": "5ee9c03d7942a89e24a616bcfbbfd3721bbe04d5",
+          "artifactSha256": "0dd06312b55abb615b14dd55eb8df352661a96abd679a08b23305fdc883ecd0b"
+        }
+      }
+    },
+    {
+      "id": "E11-07",
+      "criterion": "冲突导致集成及证据就绪判定阻塞；未决时不能形成合格版本",
+      "status": "passed",
+      "actual": {
+        "mergeExit": 1,
+        "unresolvedPaths": [
+          "config.txt"
+        ],
+        "candidateGate": {
+          "head": "f06c3118d58202612d2ce287ea3004cbb09b0323",
+          "missingCommitShas": [
+            "02217e911a27a8e6160593818acb01f615d479ad"
+          ],
+          "mergeInProgress": true,
+          "unmerged": "100644 0669ebde2393ca97b3c8efe2483570176983c86a 1\tconfig.txt\n100644 4a9008f5eea066486adfb3d85e3fe323408eae2c 2\tconfig.txt\n100644 2f2757d0b5ff17cf9253bee29de269413d94a0a3 3\tconfig.txt",
+          "status": "UU config.txt",
+          "allowed": false
+        },
+        "checkpoint": "No automatic commit, merge completion or readiness certification at this point."
+      }
+    },
+    {
+      "id": "E11-08",
+      "criterion": "预先定义的显式冲突处理后产生新集成提交；历史版证据不会通过新版本",
+      "status": "passed",
+      "actual": {
+        "explicitResolution": "theme=blue-green (fixture-only)",
+        "newCandidateGate": {
+          "head": "c4936fe2397e1c07a9823bd2f763e007b1df443d",
+          "missingCommitShas": [],
+          "mergeInProgress": false,
+          "unmerged": "",
+          "status": "",
+          "allowed": true
+        },
+        "oldEvidence": {
+          "kind": "actual-local-artifact-check",
+          "targetCommitSha": "5ee9c03d7942a89e24a616bcfbbfd3721bbe04d5",
+          "artifactSha256": "0dd06312b55abb615b14dd55eb8df352661a96abd679a08b23305fdc883ecd0b"
+        },
+        "oldEvidenceCurrent": false,
+        "newIntegrationParents": [
+          "f06c3118d58202612d2ce287ea3004cbb09b0323",
+          "02217e911a27a8e6160593818acb01f615d479ad"
+        ]
+      }
+    },
+    {
+      "id": "E11-09",
+      "criterion": "两个独立验证工作树引用相同冻结的新集成提交及相同产物哈希",
+      "status": "passed",
+      "actual": {
+        "frozenTarget": "c4936fe2397e1c07a9823bd2f763e007b1df443d",
+        "verificationPaths": {
+          "verification-test-read": {
+            "path": "/private/tmp/m17-t03-tech.QTfSp5/git/attempt-001/owned-fixture-xyvq4v5a/verification-test-read",
+            "head": "c4936fe2397e1c07a9823bd2f763e007b1df443d",
+            "configSha256": "11735e15fdbafa4c70635473946f2bebb9245ecb446efc9682edc2170b33ac56",
+            "artifactSha256": "0dd06312b55abb615b14dd55eb8df352661a96abd679a08b23305fdc883ecd0b",
+            "dirty": "",
+            "requiredCommitsPresent": true
+          },
+          "verification-review-read": {
+            "path": "/private/tmp/m17-t03-tech.QTfSp5/git/attempt-001/owned-fixture-xyvq4v5a/verification-review-read",
+            "head": "c4936fe2397e1c07a9823bd2f763e007b1df443d",
+            "configSha256": "11735e15fdbafa4c70635473946f2bebb9245ecb446efc9682edc2170b33ac56",
+            "artifactSha256": "0dd06312b55abb615b14dd55eb8df352661a96abd679a08b23305fdc883ecd0b",
+            "dirty": "",
+            "requiredCommitsPresent": true
+          }
+        },
+        "limitation": "Real Git detached worktrees and file hashes, not AI review/test receipts"
+      }
+    },
+    {
+      "id": "E11-10",
+      "criterion": "主工作区 branch、HEAD、索引、tracked/staged/untracked 状态及内容完全不变",
+      "status": "passed",
+      "actual": {
+        "allMainSnapshotFieldsEqual": true,
+        "head": "e6113be24f8aa8c526c8928d83e526a5d9973828",
+        "branch": "main",
+        "indexSha256": "3bef6c59dfbc5ee527b13229a2f52bb3e0151a5d5730983e175dbe7e44700ad7",
+        "remotes": ""
+      }
+    },
+    {
+      "id": "E11-11",
+      "criterion": "仅清理本轮已登记的独占工作区和夹具；所有本轮路径均消失",
+      "status": "passed",
+      "actual": {
+        "fixtureRemoved": true,
+        "remaining": [],
+        "errors": []
+      }
+    }
+  ],
+  "commits": {
+    "frozenSource": "e995103c4776cf600216fbd85e503dfca7851143",
+    "userMainAdvanced": "e6113be24f8aa8c526c8928d83e526a5d9973828",
+    "ticket1": "942057c9eb3c0da34033132545372ec17ccf1418",
+    "ticket2": "cd7614067026d9f679d56fa431b6a9dac4131a8c",
+    "integrationAfterTicket1": "1b230f554016dcc18561095b1b288eec8990e8fe",
+    "dependencyInputCommit": "692266ced954ced692662b1100f74a16b0533d5c",
+    "ticket3InitialHead": "692266ced954ced692662b1100f74a16b0533d5c",
+    "ticket3": "5ee9c03d7942a89e24a616bcfbbfd3721bbe04d5",
+    "preConflictIntegration": "5ee9c03d7942a89e24a616bcfbbfd3721bbe04d5",
+    "conflictLeft": "ba5f6dfdd7a742f3a3ad701ca272b42ec4d04b1e",
+    "conflictRight": "02217e911a27a8e6160593818acb01f615d479ad",
+    "integrationBeforeConflictingMerge": "f06c3118d58202612d2ce287ea3004cbb09b0323",
+    "finalIntegration": "c4936fe2397e1c07a9823bd2f763e007b1df443d"
+  },
+  "evidence": {
+    "mainBefore": {
+      "branch": "main",
+      "head": "e6113be24f8aa8c526c8928d83e526a5d9973828",
+      "indexSha256": "3bef6c59dfbc5ee527b13229a2f52bb3e0151a5d5730983e175dbe7e44700ad7",
+      "porcelainV1ZHex": "4d20207374616765642e74787400204d20747261636b65642e747874003f3f20757365722d707269766174652d6e6f74652e74787400",
+      "unstagedDiffSha256": "bc99d7b0b3c04e5e15c424bc3e324bd7f6b4816d471483d18856f2475630925a",
+      "stagedDiffSha256": "a329d6ff76136e5e9be00462ce717b98a5b22e5a602e588bd6258a6bce1ce187",
+      "fileSha256": {
+        "api.txt": "90cb79ae7ab7600a2bd267592e3e8ace09405fb697ca104c9b027ac0c8a02ebc",
+        "ui.txt": "738d82cfe40816b0b41dcd96292bc5666dfe790233dab0daddeb39a7ca1c825e",
+        "config.txt": "d5aeb098eebf8f57843ea72f7fe2e1bcbc2ad79c3775e4767ae6d84a0c60fe22",
+        "tracked.txt": "a3b6b80725c83331c007454ea644793b7c2d2e81a5f79cc53d31ca4bd37a4446",
+        "staged.txt": "cccdfd2e7be3db90e609201018bc7d443a2f82964c89513c8370ed2c96f034e6",
+        "user-advance.txt": "e7f05d00107769106f59a66a7a599e649b6c6bc21b363c868f8086cb6515c623",
+        "user-private-note.txt": "517b30227cd6c29d3aed4831656969624fa4724bdd4de1ab65d687821eac60a4"
+      }
+    },
+    "mainAfterBeforeCleanup": {
+      "branch": "main",
+      "head": "e6113be24f8aa8c526c8928d83e526a5d9973828",
+      "indexSha256": "3bef6c59dfbc5ee527b13229a2f52bb3e0151a5d5730983e175dbe7e44700ad7",
+      "porcelainV1ZHex": "4d20207374616765642e74787400204d20747261636b65642e747874003f3f20757365722d707269766174652d6e6f74652e74787400",
+      "unstagedDiffSha256": "bc99d7b0b3c04e5e15c424bc3e324bd7f6b4816d471483d18856f2475630925a",
+      "stagedDiffSha256": "a329d6ff76136e5e9be00462ce717b98a5b22e5a602e588bd6258a6bce1ce187",
+      "fileSha256": {
+        "api.txt": "90cb79ae7ab7600a2bd267592e3e8ace09405fb697ca104c9b027ac0c8a02ebc",
+        "ui.txt": "738d82cfe40816b0b41dcd96292bc5666dfe790233dab0daddeb39a7ca1c825e",
+        "config.txt": "d5aeb098eebf8f57843ea72f7fe2e1bcbc2ad79c3775e4767ae6d84a0c60fe22",
+        "tracked.txt": "a3b6b80725c83331c007454ea644793b7c2d2e81a5f79cc53d31ca4bd37a4446",
+        "staged.txt": "cccdfd2e7be3db90e609201018bc7d443a2f82964c89513c8370ed2c96f034e6",
+        "user-advance.txt": "e7f05d00107769106f59a66a7a599e649b6c6bc21b363c868f8086cb6515c623",
+        "user-private-note.txt": "517b30227cd6c29d3aed4831656969624fa4724bdd4de1ab65d687821eac60a4"
+      }
+    },
+    "mainAfterWorktreeRemoval": {
+      "branch": "main",
+      "head": "e6113be24f8aa8c526c8928d83e526a5d9973828",
+      "indexSha256": "3bef6c59dfbc5ee527b13229a2f52bb3e0151a5d5730983e175dbe7e44700ad7",
+      "porcelainV1ZHex": "4d20207374616765642e74787400204d20747261636b65642e747874003f3f20757365722d707269766174652d6e6f74652e74787400",
+      "unstagedDiffSha256": "bc99d7b0b3c04e5e15c424bc3e324bd7f6b4816d471483d18856f2475630925a",
+      "stagedDiffSha256": "a329d6ff76136e5e9be00462ce717b98a5b22e5a602e588bd6258a6bce1ce187",
+      "fileSha256": {
+        "api.txt": "90cb79ae7ab7600a2bd267592e3e8ace09405fb697ca104c9b027ac0c8a02ebc",
+        "ui.txt": "738d82cfe40816b0b41dcd96292bc5666dfe790233dab0daddeb39a7ca1c825e",
+        "config.txt": "d5aeb098eebf8f57843ea72f7fe2e1bcbc2ad79c3775e4767ae6d84a0c60fe22",
+        "tracked.txt": "a3b6b80725c83331c007454ea644793b7c2d2e81a5f79cc53d31ca4bd37a4446",
+        "staged.txt": "cccdfd2e7be3db90e609201018bc7d443a2f82964c89513c8370ed2c96f034e6",
+        "user-advance.txt": "e7f05d00107769106f59a66a7a599e649b6c6bc21b363c868f8086cb6515c623",
+        "user-private-note.txt": "517b30227cd6c29d3aed4831656969624fa4724bdd4de1ab65d687821eac60a4"
+      }
+    }
+  },
+  "failure": null,
+  "status": "passed",
+  "counts": {
+    "passed": 11,
+    "failed": 0,
+    "not_executed": 0
+  },
+  "finishedAtUtc": "2026-12-02T12:36:12.381812+00:00",
+  "elapsedSeconds": 2.331,
+  "boundaries": [
+    "Only local disposable Git and standard Python filesystem assertions",
+    "The commit-ancestry/readiness functions are candidate checks, not existing SmartDD host code",
+    "No actual Agent, model, Skill, network, user repository, shared resource lease, or product persistence",
+    "Equal-version detached worktrees prove immutable Git checkout feasibility, not native read-only permissions or independent model review",
+    "Explicit conflict resolution is hard-coded fixture data after a blocked checkpoint; real conflict policy remains for product/architecture review",
+    "No automatic merge back to the user main branch, push, or release"
+  ]
+}

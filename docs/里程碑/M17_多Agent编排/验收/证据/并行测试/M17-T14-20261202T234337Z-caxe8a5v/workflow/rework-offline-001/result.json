@@ -1,0 +1,95 @@
+{
+  "mode": "offline preparation fixture, NO model calls",
+  "plans": [
+    "rework"
+  ],
+  "requiredUserTurns": 3,
+  "authorizedMaxUserTurns": 0,
+  "results": [
+    {
+      "plan": "rework",
+      "base": "9e64083fd7d24ef8ab807221d21edb4b5e2bd31e",
+      "integration": "8bc2486e65939012de239d475fb2d5317b28617e",
+      "initialTests": {
+        "exit": 1,
+        "allRequiredNamedCases": true,
+        "rawOutput": "test_floor (test_feature.T) ... ok\ntest_low (test_feature.T) ... ok\ntest_threshold (test_feature.T) ... FAIL\n\n======================================================================\nFAIL: test_threshold (test_feature.T)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/tmp/m17-t14-r11.caxe8a5v/m17-live-e07-ejtnm7ex/rework/integrate/test_feature.py\", line 5, in test_threshold\n    def test_threshold(self): self.assertEqual(discount(1000),100)\nAssertionError: 0 != 100\n\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nFAILED (failures=1)\n",
+        "outputSHA": "35f407297319796e225734026389950eaf22bfedcecefd7dc97f6327bd11ca81",
+        "commit": "9e64083fd7d24ef8ab807221d21edb4b5e2bd31e",
+        "sourceHashes": {
+          "test_feature.py": "38fb47e47f7f20f10c36a57183e9e4f7169f7ac4b9e675fd36765806bd094020",
+          "pricing.py": "f84b857b008c34f7a7a447d5163834c5050f263bb4f4dcb6116e132146c6a5ef"
+        },
+        "passed": false
+      },
+      "oldReview": {
+        "passed": false,
+        "matchedExpected": true,
+        "fixture": true,
+        "commit": "9e64083fd7d24ef8ab807221d21edb4b5e2bd31e",
+        "verdict": {
+          "commit": "9e64083fd7d24ef8ab807221d21edb4b5e2bd31e",
+          "verdict": "fail"
+        },
+        "reason": "deterministic fixture review (not real independent model)",
+        "promptSHA": "d848d04a3aa0d2461ac18f181c40f5e5bd01a3710b0ce989d886ecae4abbc81f"
+      },
+      "workers": [
+        {
+          "ok": true,
+          "base": "9e64083fd7d24ef8ab807221d21edb4b5e2bd31e",
+          "commit": "97dcb6fdf894f05afda203f23727d7d11709d7ea",
+          "changed": [
+            "pricing.py"
+          ],
+          "receipt": {
+            "terminal": true,
+            "status": "completed",
+            "fixture": true,
+            "operation": "rework-fix",
+            "promptIssued": false,
+            "model": null
+          }
+        }
+      ],
+      "hostEvidence": {
+        "exit": 0,
+        "allRequiredNamedCases": true,
+        "rawOutput": "test_floor (test_feature.T) ... ok\ntest_low (test_feature.T) ... ok\ntest_threshold (test_feature.T) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nOK\n",
+        "outputSHA": "7ca81c5e78ffaacb81b223eeb393d8aa75bb72397e35e4c30647523a581d5f80",
+        "commit": "8bc2486e65939012de239d475fb2d5317b28617e",
+        "sourceHashes": {
+          "test_feature.py": "38fb47e47f7f20f10c36a57183e9e4f7169f7ac4b9e675fd36765806bd094020",
+          "pricing.py": "0f1ce2c9028c92ba9037fd00828bd102a9ef48646e63c2f17ba4d1dc9c814cad"
+        },
+        "passed": true
+      },
+      "testsUnchanged": true,
+      "originalUserTreeUnchanged": true,
+      "oldEvidenceStale": true,
+      "review": {
+        "passed": true,
+        "matchedExpected": true,
+        "fixture": true,
+        "commit": "8bc2486e65939012de239d475fb2d5317b28617e",
+        "verdict": {
+          "commit": "8bc2486e65939012de239d475fb2d5317b28617e",
+          "verdict": "pass"
+        },
+        "reason": "deterministic fixture review (not real independent model)",
+        "promptSHA": "83178b820b18a3c1a2e66c7789a030e89cfde0692902184d7ee8233ed35ac962"
+      },
+      "independentNewReview": true,
+      "researchGate": true,
+      "strictPhysicalIdentityGate": false,
+      "formalAcceptance": false
+    }
+  ],
+  "issuedOperations": 0,
+  "error": null,
+  "runtimeRemoved": true,
+  "formalAcceptancePassed": 0,
+  "limits": [
+    "Not production WorkflowRun integration. Fixture mode is not model evidence. Real mode requires user-confirmed budget; strict physical model identity remains unproved. Unknown operation never automatically resubmitted."
+  ]
+}

@@ -1,0 +1,260 @@
+{
+  "scope": "actual Electron minimal scratch apps, real requestSingleInstanceLock by isolated userData, no windows or business DB; candidate primitive not product integration",
+  "electronPath": "/Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/electron@42.11.14/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron",
+  "electronSHA256": "d9a9add305ad5300278ae01231bc109a0a3468117653fbdf0971a5a2db63004c",
+  "fixtureSHA256": "76860d061bab107a1d1e25a355921f73f8ff4eb97c1db43efe59912acbaa324f",
+  "nativeHelperSHA256": "b81af6aa57dc66626ba23e08582a42e778cf078d7c032b1a77e6b98effbf929c",
+  "frozenInputs": {
+    "A0.6.md": "8e587adf4b5d666df339d98d2536330ecc1db6bcc2030a348c3bd88e6c3a314a",
+    "R0.3.md": "66318528c8a8e663ff3a1f3accc992cfeb17fc89539ad9061907e70a5c8e679e",
+    "T0.7.md": "3c50c6e198789fb629e7355eae31fabc7bab6ed441879df5d1aa6ec1d61a3479",
+    "round4.md": "cfb92d2773ca9d041cc7111a03253559ee8ca7fbd4baef96ffcf1bc525f868fa"
+  },
+  "checks": [
+    {
+      "id": "I01",
+      "status": "passed",
+      "facts": {
+        "ready": {
+          "event": "ready",
+          "role": "A",
+          "pid": 8559,
+          "userData": "/private/tmp/m17-t07-r5.vJAG3H/instance/m17-instance-x7f5i5td/profile-one",
+          "windows": 0,
+          "token": "m17-token-A"
+        },
+        "identity": {
+          "schema": 1,
+          "state": "running",
+          "pid": 8559,
+          "startedAt": "darwin-proc-v1:1796225619:939912"
+        },
+        "entries": [
+          {
+            "role": "A",
+            "token": "m17-token-A",
+            "pid": 8559
+          }
+        ]
+      }
+    },
+    {
+      "id": "I02",
+      "status": "passed",
+      "facts": {
+        "secondExit": 75,
+        "denial": {
+          "event": "lock-denied",
+          "role": "B",
+          "pid": 8565,
+          "userData": "/private/tmp/m17-t07-r5.vJAG3H/instance/m17-instance-x7f5i5td/profile-one",
+          "token": "m17-token-B"
+        },
+        "firstObservedSecondInstance": {
+          "event": "second-instance",
+          "role": "A",
+          "pid": 8559,
+          "data": {
+            "role": "B",
+            "token": "m17-token-B",
+            "userData": "/private/tmp/m17-t07-r5.vJAG3H/instance/m17-instance-x7f5i5td/profile-one"
+          }
+        },
+        "entries": [
+          {
+            "role": "A",
+            "token": "m17-token-A",
+            "pid": 8559
+          }
+        ]
+      }
+    },
+    {
+      "id": "I03",
+      "status": "passed",
+      "facts": {
+        "bothActualProcessesAlive": true,
+        "A": {
+          "event": "ready",
+          "role": "A",
+          "pid": 8559,
+          "userData": "/private/tmp/m17-t07-r5.vJAG3H/instance/m17-instance-x7f5i5td/profile-one",
+          "windows": 0,
+          "token": "m17-token-A"
+        },
+        "C": {
+          "event": "ready",
+          "role": "C",
+          "pid": 8567,
+          "userData": "/private/tmp/m17-t07-r5.vJAG3H/instance/m17-instance-x7f5i5td/profile-two",
+          "windows": 0,
+          "token": "m17-token-C"
+        }
+      }
+    },
+    {
+      "id": "I04",
+      "status": "passed",
+      "facts": {
+        "normalExit": 0,
+        "events": [
+          "lock-acquired",
+          "ready",
+          "second-instance",
+          "before-quit",
+          "will-quit",
+          "quit"
+        ],
+        "nativeAfterExit": {
+          "schema": 1,
+          "state": "stopped"
+        }
+      }
+    },
+    {
+      "id": "I05",
+      "status": "passed",
+      "facts": {
+        "newIdentity": {
+          "schema": 1,
+          "state": "running",
+          "pid": 8575,
+          "startedAt": "darwin-proc-v1:1796225620:535538"
+        },
+        "entries": [
+          {
+            "role": "A",
+            "token": "m17-token-A",
+            "pid": 8559
+          },
+          {
+            "role": "B2",
+            "token": "m17-token-B2",
+            "pid": 8575
+          }
+        ]
+      }
+    },
+    {
+      "id": "I06",
+      "status": "passed",
+      "facts": {
+        "actualCrashCode": -9,
+        "oldNativeState": {
+          "schema": 1,
+          "state": "stopped"
+        },
+        "newReady": {
+          "event": "ready",
+          "role": "C2",
+          "pid": 8582,
+          "userData": "/private/tmp/m17-t07-r5.vJAG3H/instance/m17-instance-x7f5i5td/profile-two",
+          "windows": 0,
+          "token": "m17-token-C2"
+        },
+        "entries": [
+          {
+            "role": "C",
+            "token": "m17-token-C",
+            "pid": 8567
+          },
+          {
+            "role": "C2",
+            "token": "m17-token-C2",
+            "pid": 8582
+          }
+        ]
+      }
+    },
+    {
+      "id": "I07",
+      "status": "passed",
+      "facts": {
+        "winningRole": "D",
+        "losingRole": "E",
+        "winner": {
+          "event": "ready",
+          "role": "D",
+          "pid": 8586,
+          "userData": "/private/tmp/m17-t07-r5.vJAG3H/instance/m17-instance-x7f5i5td/profile-race",
+          "windows": 0,
+          "token": "m17-token-D"
+        },
+        "denied": {
+          "event": "lock-denied",
+          "role": "E",
+          "pid": 8588,
+          "userData": "/private/tmp/m17-t07-r5.vJAG3H/instance/m17-instance-x7f5i5td/profile-race",
+          "token": "m17-token-E"
+        },
+        "entries": [
+          {
+            "role": "D",
+            "token": "m17-token-D",
+            "pid": 8586
+          }
+        ]
+      }
+    },
+    {
+      "id": "I08",
+      "status": "passed",
+      "facts": {
+        "rejected": {
+          "event": "fixture-rejected",
+          "role": "INVALID",
+          "pid": 8592,
+          "message": "fixture outside private root"
+        },
+        "exit": 64,
+        "unchangedEntries": [
+          {
+            "role": "D",
+            "token": "m17-token-D",
+            "pid": 8586
+          }
+        ]
+      }
+    }
+  ],
+  "entries": {
+    "profile-one": [
+      {
+        "role": "A",
+        "token": "m17-token-A",
+        "pid": 8559
+      },
+      {
+        "role": "B2",
+        "token": "m17-token-B2",
+        "pid": 8575
+      }
+    ],
+    "profile-two": [
+      {
+        "role": "C",
+        "token": "m17-token-C",
+        "pid": 8567
+      },
+      {
+        "role": "C2",
+        "token": "m17-token-C2",
+        "pid": 8582
+      }
+    ],
+    "profile-race": [
+      {
+        "role": "D",
+        "token": "m17-token-D",
+        "pid": 8586
+      }
+    ],
+    "guard": []
+  },
+  "error": null,
+  "limitations": [
+    "Only applications that request the same lock participate. Legacy writer without protocol not prevented; actual application domain gate and maintenance/receipt remain required.",
+    "Crash release of Electron lock does not prove independent worker drained or business result complete.",
+    "No packaged WillYou, real workflow, UI automation, models, account or daily data."
+  ]
+}

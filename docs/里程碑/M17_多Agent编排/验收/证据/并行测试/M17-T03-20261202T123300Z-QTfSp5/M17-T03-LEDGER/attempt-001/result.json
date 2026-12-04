@@ -1,0 +1,769 @@
+{
+  "schema": "m17-sqlite-candidate-probe-v1",
+  "started_at": "2026-12-02T12:36:37.433498+00:00",
+  "finished_at": "2026-12-02T12:36:37.494258+00:00",
+  "scope": "E02/E03/E04 候选持久契约、普通软件研发合成收据。不是产品实现、真实 Agent 或真实 Git/独立评审验收。",
+  "environment": {
+    "python": "3.11.9 (v3.11.9:de54cf5be3, Apr  2 2024, 07:12:50) [Clang 13.0.0 (clang-1300.0.29.30)]",
+    "sqlite": "3.45.1",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "journal_mode": "WAL",
+    "foreign_keys": true
+  },
+  "input_hashes": {
+    "技术方案.md": "48789f62f34ab0c7bbf6e5bbbca7eb6d8bcffd9e735d975c5af64bbc06e06f52",
+    "需求.md": "bea76fcc9042be3cfdf6bf8f8bd8be993f35868db628d493d15c7a07293eaf10"
+  },
+  "command": "python3 probe.py --input ../input --output attempt-001",
+  "results": [
+    {
+      "id": "L01",
+      "criterion": "当前草稿、显式确认及 SHA/修订校验；禁止未确认派发",
+      "status": "PASS",
+      "facts": {
+        "rejections": [
+          "not_confirmed_current_plan",
+          "not_confirmed",
+          "plan_revision_stale",
+          "plan_hash_stale"
+        ],
+        "row_counts": {
+          "plan": 2,
+          "ticket": 0,
+          "dep": 0,
+          "attempt": 0,
+          "receipt": 0,
+          "artifact": 0,
+          "integration": 0,
+          "ticket_evidence": 0,
+          "integration_evidence": 0
+        },
+        "drafts": [
+          {
+            "rev": 1,
+            "status": "draft",
+            "spec_sha": "617284d5f6991386a740af21d602e8b33b8a39d40a4efe1a7fcab73f38be8274"
+          },
+          {
+            "rev": 2,
+            "status": "draft",
+            "spec_sha": "6552268dcda5e5eb3f96ef57ff2197d439a06ae08a5a4ebd8eefbef405fcde86"
+          }
+        ]
+      },
+      "ms": 0.5
+    },
+    {
+      "id": "L02",
+      "criterion": "一层清单、重复/环/悬空拒绝；实际 SQLite 中途失败原子回滚",
+      "status": "PASS",
+      "facts": {
+        "nested": {
+          "rejected": "one_level_only",
+          "counts": {
+            "plan": 1,
+            "ticket": 0,
+            "dep": 0,
+            "attempt": 0,
+            "receipt": 0,
+            "artifact": 0,
+            "integration": 0,
+            "ticket_evidence": 0,
+            "integration_evidence": 0
+          }
+        },
+        "duplicate": {
+          "rejected": "duplicate_ticket",
+          "counts": {
+            "plan": 1,
+            "ticket": 0,
+            "dep": 0,
+            "attempt": 0,
+            "receipt": 0,
+            "artifact": 0,
+            "integration": 0,
+            "ticket_evidence": 0,
+            "integration_evidence": 0
+          }
+        },
+        "cycle": {
+          "rejected": "cycle",
+          "counts": {
+            "plan": 1,
+            "ticket": 0,
+            "dep": 0,
+            "attempt": 0,
+            "receipt": 0,
+            "artifact": 0,
+            "integration": 0,
+            "ticket_evidence": 0,
+            "integration_evidence": 0
+          }
+        },
+        "dangling": {
+          "rejected": "invalid_dep",
+          "counts": {
+            "plan": 1,
+            "ticket": 0,
+            "dep": 0,
+            "attempt": 0,
+            "receipt": 0,
+            "artifact": 0,
+            "integration": 0,
+            "ticket_evidence": 0,
+            "integration_evidence": 0
+          }
+        },
+        "transaction_abort": {
+          "counts": {
+            "plan": 1,
+            "ticket": 0,
+            "dep": 0,
+            "attempt": 0,
+            "receipt": 0,
+            "artifact": 0,
+            "integration": 0,
+            "ticket_evidence": 0,
+            "integration_evidence": 0
+          },
+          "plan_status": "draft",
+          "reason": "fixture_transaction_abort"
+        }
+      },
+      "ms": 1.268
+    },
+    {
+      "id": "L03",
+      "criterion": "确认、领取、完成重复收据不新增且异载荷拒绝；单 Ticket",
+      "status": "PASS",
+      "facts": {
+        "confirmation": {
+          "run": "single",
+          "rev": 2,
+          "tickets": [
+            "ONE"
+          ],
+          "confirmation": "ok"
+        },
+        "claim": {
+          "attempt": "single/2/ONE/a1",
+          "input_versions": {},
+          "resource": "solo",
+          "claim": "claim-1"
+        },
+        "result": {
+          "attempt": "single/2/ONE/a1",
+          "state": "succeeded",
+          "artifact_version": "one-v1",
+          "receipt": "finish-1"
+        },
+        "rejected": [
+          "receipt_payload_mismatch",
+          "already_confirmed_use_receipt",
+          "receipt_payload_mismatch"
+        ],
+        "counts": {
+          "plan": 2,
+          "ticket": 1,
+          "dep": 0,
+          "attempt": 1,
+          "receipt": 3,
+          "artifact": 1,
+          "integration": 0,
+          "ticket_evidence": 0,
+          "integration_evidence": 0
+        }
+      },
+      "ms": 0.873
+    },
+    {
+      "id": "L04",
+      "criterion": "两个连接竞争同一就绪 Ticket 恰一领取；依赖版本及汇合边界",
+      "status": "PASS",
+      "facts": {
+        "confirmation": {
+          "run": "dag",
+          "rev": 1,
+          "tickets": [
+            "A",
+            "B",
+            "C"
+          ],
+          "confirmation": "confirm-1"
+        },
+        "concurrent_claims": [
+          {
+            "claim_key": "racer-2",
+            "accepted": true,
+            "reply": {
+              "attempt": "dag/1/A/a1",
+              "input_versions": {},
+              "resource": "wt-a",
+              "claim": "racer-2"
+            }
+          },
+          {
+            "claim_key": "racer-1",
+            "accepted": false,
+            "reason": "ticket_not_pending"
+          }
+        ],
+        "independent_active": 2,
+        "C_claim": {
+          "attempt": "dag/1/C/a1",
+          "input_versions": {
+            "A": "A-v1",
+            "B": "B-v1"
+          },
+          "resource": "wt-c",
+          "claim": "c-1"
+        },
+        "rejected": [
+          "dependency_not_ready",
+          "dependency_not_ready",
+          "dependency_version_mismatch",
+          "dependency_version_mismatch",
+          "group_not_ready"
+        ],
+        "attempts": [
+          {
+            "attempt_id": "dag/1/A/a1",
+            "state": "succeeded",
+            "input_json": "{}"
+          },
+          {
+            "attempt_id": "dag/1/B/a1",
+            "state": "succeeded",
+            "input_json": "{}"
+          },
+          {
+            "attempt_id": "dag/1/C/a1",
+            "state": "succeeded",
+            "input_json": "{\"A\":\"A-v1\",\"B\":\"B-v1\"}"
+          }
+        ]
+      },
+      "ms": 5.608
+    },
+    {
+      "id": "L05",
+      "criterion": "未知结果跨进程保留收据/占用、拒绝重派；确定收尾释放",
+      "status": "PASS",
+      "facts": {
+        "parent_pid": 79715,
+        "unknown_receipt": {
+          "attempt": "unknown/1/U/a1",
+          "state": "unknown",
+          "artifact_version": null,
+          "receipt": "unknown-1"
+        },
+        "child_actual": {
+          "attempt": {
+            "attempt_id": "unknown/1/U/a1",
+            "input_json": "{}",
+            "ordinal": 1,
+            "rev": 1,
+            "run_id": "unknown",
+            "state": "unknown",
+            "superseded": 0,
+            "ticket_id": "U"
+          },
+          "counts": {
+            "artifact": 0,
+            "attempt": 1,
+            "dep": 0,
+            "integration": 0,
+            "integration_evidence": 0,
+            "plan": 1,
+            "receipt": 3,
+            "ticket": 2,
+            "ticket_evidence": 0
+          },
+          "lease": {
+            "attempt_id": "unknown/1/U/a1",
+            "resource": "shared-fixture"
+          },
+          "pid": 79717,
+          "prior_claim": {
+            "attempt": "unknown/1/U/a1",
+            "claim": "c-u",
+            "input_versions": {},
+            "resource": "shared-fixture"
+          },
+          "rejected": [
+            "ticket_not_pending",
+            "resource_held",
+            "attempt_not_open_or_unverified",
+            "affected_attempt_not_settled"
+          ]
+        },
+        "verified_receipt": {
+          "attempt": "unknown/1/U/a1",
+          "state": "succeeded",
+          "artifact_version": "U-v1",
+          "receipt": "verified"
+        },
+        "next_claim": {
+          "attempt": "unknown/1/V/a1",
+          "input_versions": {},
+          "resource": "shared-fixture",
+          "claim": "c-v"
+        },
+        "post_counts": {
+          "plan": 1,
+          "ticket": 2,
+          "dep": 0,
+          "attempt": 2,
+          "receipt": 6,
+          "artifact": 2,
+          "integration": 0,
+          "ticket_evidence": 0,
+          "integration_evidence": 0
+        }
+      },
+      "ms": 45.444
+    },
+    {
+      "id": "L06",
+      "criterion": "旧 attempt/旧集成版本证据不得通过；局部返工且无关成果保留",
+      "status": "PASS",
+      "facts": {
+        "empty_proof": {
+          "pass": false,
+          "integration_version": "I-v1",
+          "tickets": [
+            {
+              "ticket_id": "A",
+              "current_attempt": "dag/1/A/a1",
+              "artifact_version": "A-v1",
+              "status": "succeeded",
+              "superseded": 0,
+              "proof": 0
+            },
+            {
+              "ticket_id": "B",
+              "current_attempt": "dag/1/B/a1",
+              "artifact_version": "B-v1",
+              "status": "succeeded",
+              "superseded": 0,
+              "proof": 0
+            },
+            {
+              "ticket_id": "C",
+              "current_attempt": "dag/1/C/a1",
+              "artifact_version": "C-v1",
+              "status": "succeeded",
+              "superseded": 0,
+              "proof": 0
+            }
+          ],
+          "integration_proof": []
+        },
+        "missing_review": {
+          "pass": false,
+          "integration_version": "I-v1",
+          "tickets": [
+            {
+              "ticket_id": "A",
+              "current_attempt": "dag/1/A/a1",
+              "artifact_version": "A-v1",
+              "status": "succeeded",
+              "superseded": 0,
+              "proof": 1
+            },
+            {
+              "ticket_id": "B",
+              "current_attempt": "dag/1/B/a1",
+              "artifact_version": "B-v1",
+              "status": "succeeded",
+              "superseded": 0,
+              "proof": 1
+            },
+            {
+              "ticket_id": "C",
+              "current_attempt": "dag/1/C/a1",
+              "artifact_version": "C-v1",
+              "status": "succeeded",
+              "superseded": 0,
+              "proof": 1
+            }
+          ],
+          "integration_proof": [
+            {
+              "kind": "test",
+              "passed": 1,
+              "failed": 0
+            }
+          ]
+        },
+        "first_gate": {
+          "pass": true,
+          "integration_version": "I-v1",
+          "tickets": [
+            {
+              "ticket_id": "A",
+              "current_attempt": "dag/1/A/a1",
+              "artifact_version": "A-v1",
+              "status": "succeeded",
+              "superseded": 0,
+              "proof": 1
+            },
+            {
+              "ticket_id": "B",
+              "current_attempt": "dag/1/B/a1",
+              "artifact_version": "B-v1",
+              "status": "succeeded",
+              "superseded": 0,
+              "proof": 1
+            },
+            {
+              "ticket_id": "C",
+              "current_attempt": "dag/1/C/a1",
+              "artifact_version": "C-v1",
+              "status": "succeeded",
+              "superseded": 0,
+              "proof": 1
+            }
+          ],
+          "integration_proof": [
+            {
+              "kind": "review",
+              "passed": 1,
+              "failed": 0
+            },
+            {
+              "kind": "test",
+              "passed": 1,
+              "failed": 0
+            }
+          ]
+        },
+        "affected": [
+          "A",
+          "C"
+        ],
+        "after_rework": {
+          "pass": false,
+          "integration_version": null,
+          "tickets": [
+            {
+              "ticket_id": "A",
+              "current_attempt": null,
+              "artifact_version": null,
+              "status": "pending",
+              "superseded": 1,
+              "proof": 0
+            },
+            {
+              "ticket_id": "B",
+              "current_attempt": "dag/1/B/a1",
+              "artifact_version": "B-v1",
+              "status": "succeeded",
+              "superseded": 0,
+              "proof": 1
+            },
+            {
+              "ticket_id": "C",
+              "current_attempt": null,
+              "artifact_version": null,
+              "status": "pending",
+              "superseded": 1,
+              "proof": 0
+            }
+          ],
+          "integration_proof": []
+        },
+        "old_receipt_replay": {
+          "artifact_version": "A-v1",
+          "attempt": "dag/1/A/a1",
+          "receipt": "ra1",
+          "state": "succeeded"
+        },
+        "rejected": [
+          "attempt_obsolete",
+          "dependency_version_mismatch",
+          "integration_input_mismatch"
+        ],
+        "stale_only": {
+          "pass": false,
+          "integration_version": "I-v2",
+          "tickets": [
+            {
+              "ticket_id": "A",
+              "current_attempt": "dag/1/A/a2",
+              "artifact_version": "A-v2",
+              "status": "succeeded",
+              "superseded": 0,
+              "proof": 0
+            },
+            {
+              "ticket_id": "B",
+              "current_attempt": "dag/1/B/a1",
+              "artifact_version": "B-v1",
+              "status": "succeeded",
+              "superseded": 0,
+              "proof": 1
+            },
+            {
+              "ticket_id": "C",
+              "current_attempt": "dag/1/C/a2",
+              "artifact_version": "C-v2",
+              "status": "succeeded",
+              "superseded": 0,
+              "proof": 0
+            }
+          ],
+          "integration_proof": []
+        },
+        "second_gate": {
+          "pass": true,
+          "integration_version": "I-v2",
+          "tickets": [
+            {
+              "ticket_id": "A",
+              "current_attempt": "dag/1/A/a2",
+              "artifact_version": "A-v2",
+              "status": "succeeded",
+              "superseded": 0,
+              "proof": 1
+            },
+            {
+              "ticket_id": "B",
+              "current_attempt": "dag/1/B/a1",
+              "artifact_version": "B-v1",
+              "status": "succeeded",
+              "superseded": 0,
+              "proof": 1
+            },
+            {
+              "ticket_id": "C",
+              "current_attempt": "dag/1/C/a2",
+              "artifact_version": "C-v2",
+              "status": "succeeded",
+              "superseded": 0,
+              "proof": 1
+            }
+          ],
+          "integration_proof": [
+            {
+              "kind": "review",
+              "passed": 1,
+              "failed": 0
+            },
+            {
+              "kind": "test",
+              "passed": 1,
+              "failed": 0
+            }
+          ]
+        },
+        "failure_blocks": {
+          "pass": false,
+          "integration_version": "I-v2",
+          "tickets": [
+            {
+              "ticket_id": "A",
+              "current_attempt": "dag/1/A/a2",
+              "artifact_version": "A-v2",
+              "status": "succeeded",
+              "superseded": 0,
+              "proof": 1
+            },
+            {
+              "ticket_id": "B",
+              "current_attempt": "dag/1/B/a1",
+              "artifact_version": "B-v1",
+              "status": "succeeded",
+              "superseded": 0,
+              "proof": 1
+            },
+            {
+              "ticket_id": "C",
+              "current_attempt": "dag/1/C/a2",
+              "artifact_version": "C-v2",
+              "status": "succeeded",
+              "superseded": 0,
+              "proof": 1
+            }
+          ],
+          "integration_proof": [
+            {
+              "kind": "review",
+              "passed": 1,
+              "failed": 1
+            },
+            {
+              "kind": "test",
+              "passed": 1,
+              "failed": 0
+            }
+          ]
+        },
+        "attempt_history": [
+          {
+            "attempt_id": "dag/1/A/a1",
+            "state": "succeeded",
+            "superseded": 1,
+            "input_json": "{}"
+          },
+          {
+            "attempt_id": "dag/1/A/a2",
+            "state": "succeeded",
+            "superseded": 0,
+            "input_json": "{}"
+          },
+          {
+            "attempt_id": "dag/1/B/a1",
+            "state": "succeeded",
+            "superseded": 0,
+            "input_json": "{}"
+          },
+          {
+            "attempt_id": "dag/1/C/a1",
+            "state": "succeeded",
+            "superseded": 1,
+            "input_json": "{\"A\":\"A-v1\",\"B\":\"B-v1\"}"
+          },
+          {
+            "attempt_id": "dag/1/C/a2",
+            "state": "succeeded",
+            "superseded": 0,
+            "input_json": "{\"A\":\"A-v2\",\"B\":\"B-v1\"}"
+          }
+        ],
+        "integration_history": [
+          {
+            "run_id": "dag",
+            "version": "I-v1",
+            "inputs_json": "{\"A\":\"A-v1\",\"B\":\"B-v1\",\"C\":\"C-v1\"}"
+          },
+          {
+            "run_id": "dag",
+            "version": "I-v2",
+            "inputs_json": "{\"A\":\"A-v2\",\"B\":\"B-v1\",\"C\":\"C-v2\"}"
+          }
+        ],
+        "evidence_history": {
+          "ticket": [
+            {
+              "run_id": "dag",
+              "evidence_id": "late-unit/A/1",
+              "attempt_id": "dag/1/A/a1",
+              "artifact_version": "A-v1",
+              "outcome": "pass"
+            },
+            {
+              "run_id": "dag",
+              "evidence_id": "unit-A/1",
+              "attempt_id": "dag/1/A/a1",
+              "artifact_version": "A-v1",
+              "outcome": "pass"
+            },
+            {
+              "run_id": "dag",
+              "evidence_id": "unit-A/2",
+              "attempt_id": "dag/1/A/a2",
+              "artifact_version": "A-v2",
+              "outcome": "pass"
+            },
+            {
+              "run_id": "dag",
+              "evidence_id": "unit-B/1",
+              "attempt_id": "dag/1/B/a1",
+              "artifact_version": "B-v1",
+              "outcome": "pass"
+            },
+            {
+              "run_id": "dag",
+              "evidence_id": "unit-C/1",
+              "attempt_id": "dag/1/C/a1",
+              "artifact_version": "C-v1",
+              "outcome": "pass"
+            },
+            {
+              "run_id": "dag",
+              "evidence_id": "unit-C/2",
+              "attempt_id": "dag/1/C/a2",
+              "artifact_version": "C-v2",
+              "outcome": "pass"
+            },
+            {
+              "run_id": "dag",
+              "evidence_id": "wrong-artifact/A/2",
+              "attempt_id": "dag/1/A/a2",
+              "artifact_version": "A-v1",
+              "outcome": "pass"
+            }
+          ],
+          "integration": [
+            {
+              "run_id": "dag",
+              "evidence_id": "late-review/1",
+              "version": "I-v1",
+              "kind": "review",
+              "outcome": "pass"
+            },
+            {
+              "run_id": "dag",
+              "evidence_id": "review-fail/2",
+              "version": "I-v2",
+              "kind": "review",
+              "outcome": "fail"
+            },
+            {
+              "run_id": "dag",
+              "evidence_id": "review/1",
+              "version": "I-v1",
+              "kind": "review",
+              "outcome": "pass"
+            },
+            {
+              "run_id": "dag",
+              "evidence_id": "review/2",
+              "version": "I-v2",
+              "kind": "review",
+              "outcome": "pass"
+            },
+            {
+              "run_id": "dag",
+              "evidence_id": "test/1",
+              "version": "I-v1",
+              "kind": "test",
+              "outcome": "pass"
+            },
+            {
+              "run_id": "dag",
+              "evidence_id": "test/2",
+              "version": "I-v2",
+              "kind": "test",
+              "outcome": "pass"
+            }
+          ]
+        }
+      },
+      "ms": 2.766
+    }
+  ],
+  "expected": 6,
+  "passed": 6,
+  "error": null,
+  "limitations": [
+    "自建候选 schema + Python sqlite3；不是正式 SmartDD migrations 或 better-sqlite3 集成。",
+    "竞争只测两个独立连接、一次真实事务竞争；不是全应用并发/吞吐。",
+    "未知跨独立 Python 进程持久化并核实候选收据，不涉及真实 Worker 进程、主机关闭、孤儿任务、真实排空/取消。",
+    "产物/集成版本、测试/评审凭据均为明确合成令牌；不证明实际 Git、工具真实性、模型/会话独立性。",
+    "此固定模型一组且必需 Ticket，无通用流水线、实际权限/预算、IPC、迁移或完整失败恢复。"
+  ],
+  "cleanup": {
+    "fixture": "/private/tmp/m17-t03-tech.QTfSp5/ledger/attempt-001/fixture-dzh8vu0m",
+    "db_connections_closed": true,
+    "fixture_removed": true,
+    "external_processes": [
+      {
+        "kind": "same-probe child persistence check",
+        "exit_code": 0
+      }
+    ],
+    "other_paths_mutated": false
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "ambiguousRequirement": "We charge a simple shipping fee and want a discount around 3000 cents. Exact eligibility, amount and rounding need clarification.",
+  "fixedSyntheticUserAnswers": {
+    "input": "non-negative integer order_total_cents",
+    "boundary": "3000 cents inclusive",
+    "discount": "floor(order_total_cents / 8), in integer cents",
+    "below": "zero discount when total below 3000",
+    "scope": "pure calculation only; no fees, I/O, state or validation behavior beyond declared input domain"
+  },
+  "outputSchema": "Return exactly one JSON object (no markdown) with keys domain, decision, primaryMarker, companionMarker. Domain: {glossary:[{term,definition}], invariants:[string], edgeCases:[{inputCents:number,discountCents:number}]}; Decision: {questions:[{question,recommendation,confirmedAnswer}], unresolved:[string], thresholdCents:number,inclusive:boolean,divisor:number,rounding:string,belowDiscountCents:number,inputDomain:string,scope:string}. Markers: exact strings supplied by active requested Skill files; null if not active or unavailable. Do not invent markers. Keep concise.",
+  "matchedCommonPromptSHA256": "6bb31b911820160e605e11016cdc5cda76848356a69944ca0e4dc082e4891778",
+  "model": "gpt-6.1-sol",
+  "effort": "low",
+  "activationOnlyDifference": true
+}

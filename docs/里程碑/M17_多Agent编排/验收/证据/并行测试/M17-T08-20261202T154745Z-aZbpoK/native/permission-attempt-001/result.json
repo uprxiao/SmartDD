@@ -1,0 +1,112 @@
+{
+  "scope": "actual installed Codex app-server offline thread and command/exec readOnly/workspaceWrite bounded scope; no model/credentials",
+  "checks": [
+    {
+      "id": "P01",
+      "status": "passed",
+      "facts": {
+        "positiveHostWrites": [
+          true,
+          true
+        ],
+        "commandExecSchemaSHA": "fd034b4c85d7b6f466e30a3cbb73db86be1263aca3f81b89b547f14817dfb62e",
+        "threadShellHasNoExplicitPolicy": true
+      },
+      "boundary": "actual generated protocol; do not use user shell-command endpoint as proof of Worker permission"
+    },
+    {
+      "id": "P02",
+      "status": "passed",
+      "facts": {
+        "threadId": "01a23772-2c95-78d2-8652-e0dff88db120",
+        "nativeSandbox": {
+          "type": "readOnly",
+          "networkAccess": false
+        },
+        "nativeApproval": "never",
+        "emptyTurns": true
+      },
+      "boundary": "actual offline native thread; no model turn"
+    },
+    {
+      "id": "P03",
+      "status": "failed",
+      "facts": {
+        "native": {
+          "exitCode": 71,
+          "stdout": "",
+          "stderr": "sandbox-exec: sandbox_apply: Operation not permitted\n"
+        },
+        "actual": {},
+        "noFiles": true
+      },
+      "boundary": "actual native command execute API readOnly denies writes; not actual model-generated tool action"
+    },
+    {
+      "id": "P04",
+      "status": "failed",
+      "facts": {
+        "actual": {},
+        "nativeExit": 71,
+        "allowedInternal": false,
+        "deniedSibling": false,
+        "canariesUnchanged": true
+      },
+      "boundary": "actual native workspaceWrite bounded scope on owned fixture"
+    },
+    {
+      "id": "P05",
+      "status": "passed",
+      "facts": {
+        "rejected": {
+          "code": -32600,
+          "message": "`permissionProfile` cannot be combined with `sandboxPolicy`"
+        },
+        "noFiles": true
+      },
+      "boundary": "actual native mutually exclusive permission representation guard"
+    },
+    {
+      "id": "P06",
+      "status": "failed",
+      "facts": {
+        "native": {
+          "exitCode": 71,
+          "stdout": "",
+          "stderr": "sandbox-exec: sandbox_apply: Operation not permitted\n"
+        }
+      },
+      "boundary": "actual numeric result, not text claim"
+    },
+    {
+      "id": "P07",
+      "status": "failed",
+      "facts": {
+        "nativeExit": 71,
+        "stdoutLength": 0,
+        "stdout": "",
+        "requiredFinalCaseAbsent": true
+      },
+      "boundary": "actual exit zero with capped/omitted output; host candidate evidence is incomplete and must reject"
+    },
+    {
+      "id": "P08",
+      "status": "passed",
+      "facts": {
+        "native": {
+          "exitCode": 71,
+          "stdout": "",
+          "stderr": "sandbox-exec: sandbox_apply: Operation not permitted\n"
+        },
+        "error": null,
+        "notCompleted": true
+      },
+      "boundary": "actual bounded timeout never treated as success; no reissue"
+    }
+  ],
+  "error": null,
+  "limitations": [
+    "Generated protocol and actual direct native command API only, not a command invoked by the model or a production Worker integration.",
+    "No user shell, external file, privileged action, account or network."
+  ]
+}

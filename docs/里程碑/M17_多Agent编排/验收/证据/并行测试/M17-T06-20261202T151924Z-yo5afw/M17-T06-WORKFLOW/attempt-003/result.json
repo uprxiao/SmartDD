@@ -1,0 +1,930 @@
+{
+  "schema": "m17-e07-workflow-candidate-r4-v1",
+  "scope": "research candidate, no real model, user decision, packaged App, or production WorkflowEngine",
+  "frozen_inputs": {
+    "A0.5.md": "4925f40c61edef402ec1eba55922267524ee03ce79475b3cb48ecda7b6c1fcde",
+    "R0.3.md": "b552532ccbbba317126f93bd4487461ad3590ab6e86efad226b55e98b691e718",
+    "T0.6.md": "20834fa15e789f6cb1309e7323eaa2a8ef97afff0b62f5267dfb27cd1fd9014e",
+    "round3.md": "05d2410436bdde406e44376901def556eaede0b76db23283f1be9fc21282e960"
+  },
+  "runtime_environment": {
+    "python": "3.11.9 (v3.11.9:de54cf5be3, Apr  2 2024, 07:12:50) [Clang 13.0.0 (clang-1300.0.29.30)]",
+    "os": "macOS-26.6.1-arm64-arm-64bit",
+    "sqlite": "3.45.1",
+    "git": "git version 2.50.1 (Apple Git-155)"
+  },
+  "started_ns": 1796225145674714000,
+  "finished_ns": 1796225150059053000,
+  "phases": [
+    {
+      "phase": "prepare",
+      "pid": 94890,
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout_sha": "37b928379f86d85b6cd71717b9e82f9873d13f11dff3449c1156b88e44f48276",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "phase": "initial",
+      "pid": 94913,
+      "expected_exit": 74,
+      "actual_exit": 74,
+      "stdout_sha": "4c7cffb0d85d15382aeff78ca4f0c48190c9d7ff2a1e6f1a740e25ac332c3a47",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "phase": "resume",
+      "pid": 95017,
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout_sha": "b1797dd1c5c18c375859ad1b4257a1bb4b01b7c5cd529c70e9b4a09c9027de36",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "phase": "conflict",
+      "pid": 95088,
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout_sha": "b616d0c47347f7fa36ea2425e95f4da3b5c689893b42d80c7a11778962cce009",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "phase": "rework",
+      "pid": 95135,
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout_sha": "e53a993650f207634abba9140215d390c0bc5dab57e21a74d0f939f00f2db648",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "checks": [
+    {
+      "id": "W01",
+      "status": "passed-observation",
+      "facts": {
+        "attempts_before_confirm": 0,
+        "baseline": "478878d0499329f8808f3d661d530bbe3368adb8",
+        "invalid_plans_rejected": [
+          [
+            "duplicate",
+            "empty/duplicate/excess plan"
+          ],
+          [
+            "dangling",
+            "dangling/self/duplicate dependency"
+          ],
+          [
+            "cycle",
+            "dependency cycle"
+          ],
+          [
+            "missing-member",
+            "preflight invalid member/permission/workspace"
+          ],
+          [
+            "outside-scope",
+            "outside ticket scope"
+          ],
+          [
+            "incomplete",
+            "incomplete ticket"
+          ]
+        ],
+        "preflight_unconfirmed": "plan unconfirmed or run not dispatchable",
+        "tickets_before_confirm": 0
+      },
+      "limitations": "candidate static definition and simulated decision only; no actual user"
+    },
+    {
+      "id": "W02",
+      "status": "passed-observation",
+      "facts": {
+        "changed_replay_denied": "decision replay mismatch",
+        "confirmed_runs": 4,
+        "decision_count": 4,
+        "frozen_ticket_count": 7,
+        "immutable_plan_hashes": [
+          {
+            "id": "conflict",
+            "plan_hash": "aca38e091660a41b9e473c0a5c111ff62e00dcc3134679793250b8a71f2f5427"
+          },
+          {
+            "id": "multi",
+            "plan_hash": "6349b498639e007a8ffd943a82c0f5c7126fefd0d554ecf3649d65c3a519f5d8"
+          },
+          {
+            "id": "single",
+            "plan_hash": "366dd13fa0fa26ed988657dd2ec1b6371b86405bf46f8aac544d2c170a770e18"
+          },
+          {
+            "id": "unknown",
+            "plan_hash": "92d0d2a895aa95d7c6a346e15897e35ec1b2cfd153b3bb9e9c1b96295b6f9454"
+          }
+        ]
+      },
+      "limitations": "fixture plan limit, not finalized production constraints"
+    },
+    {
+      "id": "W03",
+      "status": "passed-observation",
+      "facts": {
+        "formal": "blocked-formal-model-identity",
+        "gate": {
+          "current_sha": "4f495794f72c427850bebc59ea6988b6248ff571",
+          "eligible_slots": [
+            "engineering",
+            "requirements",
+            "test"
+          ],
+          "excluded": [],
+          "formal_status": "blocked-unproved-model-independence",
+          "passing_slots": [
+            "engineering",
+            "requirements",
+            "test"
+          ],
+          "reasons": [],
+          "status": "passed-candidate",
+          "version": 1
+        },
+        "integration": "4f495794f72c427850bebc59ea6988b6248ff571",
+        "no_evidence_gate": "rejected-candidate",
+        "premature_delivery": "gate rejects candidate delivery",
+        "premature_integration": "group incomplete",
+        "single_attempt": {
+          "base": "478878d0499329f8808f3d661d530bbe3368adb8",
+          "commit": "d4d1db0a30111403905ef5181344e63cb2894232",
+          "exit": 0,
+          "op": "single:S:a1",
+          "paths": [
+            "formatting.py"
+          ],
+          "pid": 94918,
+          "plan_hash": "366dd13fa0fa26ed988657dd2ec1b6371b86405bf46f8aac544d2c170a770e18",
+          "revision": 1,
+          "run": "single",
+          "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha": "7860b30e06f992ced60c1dda9db0b49fdb779701c53e5d2cf363704bb7024d26",
+          "worker_self_report_is_not_evidence": true,
+          "worktree": "/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/single-S-a1"
+        },
+        "test_review_evidence": {
+          "engineering": {
+            "complete": true,
+            "executed": [
+              "compile_and_scope"
+            ],
+            "exit": 0,
+            "failures": [],
+            "id": "single:v1:engineering",
+            "pid": 94955,
+            "success": true,
+            "version": "4f495794f72c427850bebc59ea6988b6248ff571"
+          },
+          "requirements": {
+            "complete": true,
+            "executed": [
+              "requirement-contract"
+            ],
+            "exit": 0,
+            "failures": [],
+            "id": "single:v1:requirements",
+            "pid": 94963,
+            "success": true,
+            "version": "4f495794f72c427850bebc59ea6988b6248ff571"
+          },
+          "test": {
+            "complete": true,
+            "executed": [
+              "normalize_words",
+              "normalize_blank"
+            ],
+            "exit": 0,
+            "failures": [],
+            "id": "single:v1:test",
+            "pid": 94948,
+            "success": true,
+            "version": "4f495794f72c427850bebc59ea6988b6248ff571"
+          }
+        }
+      },
+      "limitations": "deterministic offline Worker and distinct host fixture review processes; no actual independent models"
+    },
+    {
+      "id": "W04",
+      "status": "passed-observation",
+      "facts": {
+        "a_artifact": "f69dc08f38b620ab5e9a71d08dfb0d2246bcbb39",
+        "a_durable_receipt_only": true,
+        "b_artifact": "aee261460ec387b444604898d4c29e1bdb8cbbc3",
+        "dependency_blocked": "dependency not accepted",
+        "resource_guard": "resource cap",
+        "simultaneous": {
+          "base": "478878d0499329f8808f3d661d530bbe3368adb8",
+          "pids": [
+            94983,
+            94984
+          ],
+          "ready": [
+            {
+              "op": "multi:A:a1",
+              "pid": 94983,
+              "ready_ns": 1796225146770863000
+            },
+            {
+              "op": "multi:B:a1",
+              "pid": 94984,
+              "ready_ns": 1796225146770863000
+            }
+          ],
+          "release_time": 1796225146792119000,
+          "while_ready_both_alive": true,
+          "worktrees": [
+            "/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/multi-A-a1",
+            "/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/multi-B-a1"
+          ]
+        }
+      },
+      "limitations": "actual parallel subprocess starts in distinct worktrees, but fixed code not LLM workers"
+    },
+    {
+      "id": "W05",
+      "status": "passed-observation",
+      "facts": {
+        "A_accepted_commit": "f69dc08f38b620ab5e9a71d08dfb0d2246bcbb39",
+        "before_after_attempt_count": 4,
+        "changed_key_rejected": "receipt replay mismatch",
+        "durable_receipt": "1d4d65d0c613c5e2570a81d516140d7d1427548475b42ad6e4375d1cd28f64f1",
+        "new_host_pid": 95017,
+        "old_host_pid": 94913,
+        "same_key_replay": "duplicate",
+        "same_operation": "multi:A:a1",
+        "second_settle": "duplicate",
+        "unknown_integration_blocked": "group incomplete",
+        "unknown_op": "unknown:U:a1",
+        "unknown_resource_retained": true,
+        "unknown_retry_blocked": "plan unconfirmed or run not dispatchable"
+      },
+      "limitations": "actual SQLite reopen after process exit; unknown was deliberate loss fixture, not production OS recovery"
+    },
+    {
+      "id": "W06",
+      "status": "passed-observation",
+      "facts": {
+        "accepted_A": "f69dc08f38b620ab5e9a71d08dfb0d2246bcbb39",
+        "aggregate_contains_each": true,
+        "dependent_base": "f69dc08f38b620ab5e9a71d08dfb0d2246bcbb39",
+        "dependent_worker_commit": "941293f1a19452a502cd4a1aac8fb40f11b615e7",
+        "integration_v1": "63f7d3b6929763c4db15642162d2b3408ef04df4",
+        "recorded_deps": {
+          "A": "f69dc08f38b620ab5e9a71d08dfb0d2246bcbb39"
+        }
+      },
+      "limitations": "actual Git parent and ancestor verified; one dependency only, not arbitrary DAG"
+    },
+    {
+      "id": "W07",
+      "status": "passed-observation",
+      "facts": {
+        "delivery_blocked": "gate rejects candidate delivery",
+        "evidence": {
+          "engineering": {
+            "complete": true,
+            "executed": [
+              "compile_and_scope"
+            ],
+            "exit": 0,
+            "failures": [],
+            "id": "multi:v1:engineering",
+            "pid": 95071,
+            "success": true,
+            "version": "63f7d3b6929763c4db15642162d2b3408ef04df4"
+          },
+          "requirements": {
+            "complete": true,
+            "executed": [
+              "requirement-contract"
+            ],
+            "exit": 1,
+            "failures": [
+              {
+                "test": "requirement-contract",
+                "trace": "Traceback (most recent call last):\n  File \"/private/tmp/m17-t06-r4.yo5afw/workflow/attempt-003/workflow_probe.py\", line 608, in testfn\n    if want!=got:raise AssertionError(f'expected {want!r}, got {got!r}')\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: expected 90, got 91\n"
+              }
+            ],
+            "id": "multi:v1:requirements",
+            "pid": 95080,
+            "success": false,
+            "version": "63f7d3b6929763c4db15642162d2b3408ef04df4"
+          },
+          "test": {
+            "complete": true,
+            "executed": [
+              "loyal_rate",
+              "guest_rate",
+              "tax_5_percent",
+              "loyal_summary",
+              "guest_summary"
+            ],
+            "exit": 1,
+            "failures": [
+              {
+                "test": "loyal_rate",
+                "trace": "Traceback (most recent call last):\n  File \"/private/tmp/m17-t06-r4.yo5afw/workflow/attempt-003/workflow_probe.py\", line 608, in testfn\n    if want!=got:raise AssertionError(f'expected {want!r}, got {got!r}')\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: expected 10, got 9\n"
+              },
+              {
+                "test": "loyal_summary",
+                "trace": "Traceback (most recent call last):\n  File \"/private/tmp/m17-t06-r4.yo5afw/workflow/attempt-003/workflow_probe.py\", line 608, in testfn\n    if want!=got:raise AssertionError(f'expected {want!r}, got {got!r}')\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: expected 90, got 91\n"
+              }
+            ],
+            "id": "multi:v1:test",
+            "pid": 95060,
+            "success": false,
+            "version": "63f7d3b6929763c4db15642162d2b3408ef04df4"
+          }
+        },
+        "failed_integration": "63f7d3b6929763c4db15642162d2b3408ef04df4",
+        "gate": {
+          "current_sha": "63f7d3b6929763c4db15642162d2b3408ef04df4",
+          "eligible_slots": [
+            "engineering",
+            "requirements",
+            "test"
+          ],
+          "excluded": [],
+          "formal_status": "blocked-unproved-model-independence",
+          "passing_slots": [
+            "engineering"
+          ],
+          "reasons": [
+            "test missing/failed",
+            "requirements missing/failed"
+          ],
+          "status": "rejected-candidate",
+          "version": 1
+        },
+        "target": "A",
+        "upstream_chain": [
+          "A",
+          "C"
+        ]
+      },
+      "limitations": "host captured real unittest and fixture review failure; actual independent model slot not satisfied"
+    },
+    {
+      "id": "W08",
+      "status": "passed-observation",
+      "facts": {
+        "A2": "cd3b568e4db66ec484d57c3a24b8dbead27ce655",
+        "B_preserved": "aee261460ec387b444604898d4c29e1bdb8cbbc3",
+        "C2": "12dd6436b15e476f23b4c6903146ab1a90509569",
+        "C2_base": "cd3b568e4db66ec484d57c3a24b8dbead27ce655",
+        "affected": [
+          "A",
+          "C"
+        ],
+        "attempts_total": 5,
+        "dependence_blocked_until_new_A": "dependency not accepted",
+        "new_version": "b9f3bf938f72c349ee04cca9d7f087b30aeb3c22",
+        "next_rework_denied": "rework exhausted",
+        "obsolete_evidence": [
+          {
+            "id": "multi:v1:test",
+            "sha": "63f7d3b6929763c4db15642162d2b3408ef04df4",
+            "valid": 0
+          },
+          {
+            "id": "multi:v1:engineering",
+            "sha": "63f7d3b6929763c4db15642162d2b3408ef04df4",
+            "valid": 0
+          },
+          {
+            "id": "multi:v1:requirements",
+            "sha": "63f7d3b6929763c4db15642162d2b3408ef04df4",
+            "valid": 0
+          }
+        ],
+        "old_receipt_replay": "duplicate",
+        "old_version": "63f7d3b6929763c4db15642162d2b3408ef04df4",
+        "unrelated_target_denial": "target unrelated to failure"
+      },
+      "limitations": "one rework cap is research fixture, not user-approved D04 policy"
+    },
+    {
+      "id": "W09",
+      "status": "passed-observation",
+      "facts": {
+        "actual_current_evidence": {
+          "engineering": {
+            "complete": true,
+            "executed": [
+              "compile_and_scope"
+            ],
+            "exit": 0,
+            "failures": [],
+            "id": "multi:v2:engineering",
+            "pid": 95216,
+            "success": true,
+            "version": "b9f3bf938f72c349ee04cca9d7f087b30aeb3c22"
+          },
+          "requirements": {
+            "complete": true,
+            "executed": [
+              "requirement-contract"
+            ],
+            "exit": 0,
+            "failures": [],
+            "id": "multi:v2:requirements",
+            "pid": 95224,
+            "success": true,
+            "version": "b9f3bf938f72c349ee04cca9d7f087b30aeb3c22"
+          },
+          "test": {
+            "complete": true,
+            "executed": [
+              "loyal_rate",
+              "guest_rate",
+              "tax_5_percent",
+              "loyal_summary",
+              "guest_summary"
+            ],
+            "exit": 0,
+            "failures": [],
+            "id": "multi:v2:test",
+            "pid": 95208,
+            "success": true,
+            "version": "b9f3bf938f72c349ee04cca9d7f087b30aeb3c22"
+          }
+        },
+        "candidate_gate": {
+          "current_sha": "b9f3bf938f72c349ee04cca9d7f087b30aeb3c22",
+          "eligible_slots": [
+            "engineering",
+            "requirements",
+            "test"
+          ],
+          "excluded": [
+            {
+              "id": "multi:v2:untrusted",
+              "reason": "untrusted origin or wrong target"
+            },
+            {
+              "id": "multi:v2:claim-host",
+              "reason": "no exact original host command receipt/hash"
+            },
+            {
+              "id": "multi:v2:wrong-version",
+              "reason": "untrusted origin or wrong target"
+            }
+          ],
+          "formal_status": "blocked-unproved-model-independence",
+          "passing_slots": [
+            "engineering",
+            "requirements",
+            "test"
+          ],
+          "reasons": [],
+          "status": "passed-candidate",
+          "version": 2
+        },
+        "formal_gate": "blocked-formal-model-identity",
+        "old_evidence_gate_before_retest": {
+          "current_sha": "b9f3bf938f72c349ee04cca9d7f087b30aeb3c22",
+          "eligible_slots": [],
+          "excluded": [],
+          "formal_status": "blocked-unproved-model-independence",
+          "passing_slots": [],
+          "reasons": [
+            "test missing/failed",
+            "engineering missing/failed",
+            "requirements missing/failed"
+          ],
+          "status": "rejected-candidate",
+          "version": 2
+        },
+        "result_counts": {
+          "multi": 5,
+          "single": 2
+        },
+        "worker_text_gate": {
+          "current_sha": "b9f3bf938f72c349ee04cca9d7f087b30aeb3c22",
+          "eligible_slots": [],
+          "excluded": [
+            {
+              "id": "multi:v2:untrusted",
+              "reason": "untrusted origin or wrong target"
+            },
+            {
+              "id": "multi:v2:claim-host",
+              "reason": "no exact original host command receipt/hash"
+            },
+            {
+              "id": "multi:v2:wrong-version",
+              "reason": "untrusted origin or wrong target"
+            }
+          ],
+          "formal_status": "blocked-unproved-model-independence",
+          "passing_slots": [],
+          "reasons": [
+            "test missing/failed",
+            "engineering missing/failed",
+            "requirements missing/failed"
+          ],
+          "status": "rejected-candidate",
+          "version": 2
+        }
+      },
+      "limitations": "actual tests on frozen same-target version; independent fixture processes, no verified model identities"
+    },
+    {
+      "id": "W10",
+      "status": "passed-observation",
+      "facts": {
+        "branches": [
+          "m17-fixture/conflict/X/a1",
+          "m17-fixture/conflict/Y/a1",
+          "m17-fixture/conflict/integration/v1",
+          "m17-fixture/multi/A/a1",
+          "m17-fixture/multi/A/a2",
+          "m17-fixture/multi/B/a1",
+          "m17-fixture/multi/C/a1",
+          "m17-fixture/multi/C/a2",
+          "m17-fixture/multi/integration/v1",
+          "m17-fixture/multi/integration/v2",
+          "m17-fixture/single/S/a1",
+          "m17-fixture/single/integration/v1",
+          "m17-fixture/unknown/U/a1",
+          "user-main"
+        ],
+        "complete_paths": [
+          {
+            "name": "alignment",
+            "ordinal": 1,
+            "run": "conflict"
+          },
+          {
+            "name": "research",
+            "ordinal": 2,
+            "run": "conflict"
+          },
+          {
+            "name": "architecture",
+            "ordinal": 3,
+            "run": "conflict"
+          },
+          {
+            "name": "design-review",
+            "ordinal": 4,
+            "run": "conflict"
+          },
+          {
+            "name": "spec-breakdown",
+            "ordinal": 5,
+            "run": "conflict"
+          },
+          {
+            "name": "preflight-confirm",
+            "ordinal": 6,
+            "run": "conflict"
+          },
+          {
+            "name": "alignment",
+            "ordinal": 1,
+            "run": "multi"
+          },
+          {
+            "name": "research",
+            "ordinal": 2,
+            "run": "multi"
+          },
+          {
+            "name": "architecture",
+            "ordinal": 3,
+            "run": "multi"
+          },
+          {
+            "name": "design-review",
+            "ordinal": 4,
+            "run": "multi"
+          },
+          {
+            "name": "spec-breakdown",
+            "ordinal": 5,
+            "run": "multi"
+          },
+          {
+            "name": "preflight-confirm",
+            "ordinal": 6,
+            "run": "multi"
+          },
+          {
+            "name": "development-group",
+            "ordinal": 7,
+            "run": "multi"
+          },
+          {
+            "name": "integration",
+            "ordinal": 8,
+            "run": "multi"
+          },
+          {
+            "name": "independent-test",
+            "ordinal": 9,
+            "run": "multi"
+          },
+          {
+            "name": "engineering-review",
+            "ordinal": 10,
+            "run": "multi"
+          },
+          {
+            "name": "requirement-review",
+            "ordinal": 11,
+            "run": "multi"
+          },
+          {
+            "name": "quality-gate",
+            "ordinal": 12,
+            "run": "multi"
+          },
+          {
+            "name": "delivery-retrospective",
+            "ordinal": 13,
+            "run": "multi"
+          },
+          {
+            "name": "alignment",
+            "ordinal": 1,
+            "run": "single"
+          },
+          {
+            "name": "research",
+            "ordinal": 2,
+            "run": "single"
+          },
+          {
+            "name": "architecture",
+            "ordinal": 3,
+            "run": "single"
+          },
+          {
+            "name": "design-review",
+            "ordinal": 4,
+            "run": "single"
+          },
+          {
+            "name": "spec-breakdown",
+            "ordinal": 5,
+            "run": "single"
+          },
+          {
+            "name": "preflight-confirm",
+            "ordinal": 6,
+            "run": "single"
+          },
+          {
+            "name": "development-group",
+            "ordinal": 7,
+            "run": "single"
+          },
+          {
+            "name": "integration",
+            "ordinal": 8,
+            "run": "single"
+          },
+          {
+            "name": "independent-test",
+            "ordinal": 9,
+            "run": "single"
+          },
+          {
+            "name": "engineering-review",
+            "ordinal": 10,
+            "run": "single"
+          },
+          {
+            "name": "requirement-review",
+            "ordinal": 11,
+            "run": "single"
+          },
+          {
+            "name": "quality-gate",
+            "ordinal": 12,
+            "run": "single"
+          },
+          {
+            "name": "delivery-retrospective",
+            "ordinal": 13,
+            "run": "single"
+          },
+          {
+            "name": "alignment",
+            "ordinal": 1,
+            "run": "unknown"
+          },
+          {
+            "name": "research",
+            "ordinal": 2,
+            "run": "unknown"
+          },
+          {
+            "name": "architecture",
+            "ordinal": 3,
+            "run": "unknown"
+          },
+          {
+            "name": "design-review",
+            "ordinal": 4,
+            "run": "unknown"
+          },
+          {
+            "name": "spec-breakdown",
+            "ordinal": 5,
+            "run": "unknown"
+          },
+          {
+            "name": "preflight-confirm",
+            "ordinal": 6,
+            "run": "unknown"
+          }
+        ],
+        "no_publish": true,
+        "remote": "",
+        "run_states": [
+          {
+            "id": "conflict",
+            "state": "integration-conflict"
+          },
+          {
+            "id": "multi",
+            "state": "delivered-candidate-only"
+          },
+          {
+            "id": "single",
+            "state": "delivered-candidate-only"
+          },
+          {
+            "id": "unknown",
+            "state": "unknown"
+          }
+        ],
+        "user_snapshot_after": {
+          "branch": "user-main",
+          "head": "478878d0499329f8808f3d661d530bbe3368adb8",
+          "index_sha": "b1808dc98642628bc6fc6b5922f8a88d0e574d3e5fde7ef4d5128190916e66e7",
+          "staged": "diff --git a/user-notes.txt b/user-notes.txt\nindex d4da37b..77cc561 100644\n--- a/user-notes.txt\n+++ b/user-notes.txt\n@@ -1 +1,2 @@\n original committed user notes\n+user staged change",
+          "status": "MM user-notes.txt\n?? user-untracked.txt",
+          "tracked_sha": "a3b89cd744412454ec70e54f53651b82dc8bb44156a47d80c40ff55b248fc348",
+          "unstaged": "diff --git a/user-notes.txt b/user-notes.txt\nindex 77cc561..45bc868 100644\n--- a/user-notes.txt\n+++ b/user-notes.txt\n@@ -1,2 +1,3 @@\n original committed user notes\n user staged change\n+user unstaged change",
+          "untracked_sha": "5e72e8c2817a7bd33ed48e7b4665d96e9470020614302d5a08b83c0479e4e732"
+        },
+        "user_snapshot_before": {
+          "branch": "user-main",
+          "head": "478878d0499329f8808f3d661d530bbe3368adb8",
+          "index_sha": "b1808dc98642628bc6fc6b5922f8a88d0e574d3e5fde7ef4d5128190916e66e7",
+          "staged": "diff --git a/user-notes.txt b/user-notes.txt\nindex d4da37b..77cc561 100644\n--- a/user-notes.txt\n+++ b/user-notes.txt\n@@ -1 +1,2 @@\n original committed user notes\n+user staged change",
+          "status": "MM user-notes.txt\n?? user-untracked.txt",
+          "tracked_sha": "a3b89cd744412454ec70e54f53651b82dc8bb44156a47d80c40ff55b248fc348",
+          "unstaged": "diff --git a/user-notes.txt b/user-notes.txt\nindex 77cc561..45bc868 100644\n--- a/user-notes.txt\n+++ b/user-notes.txt\n@@ -1,2 +1,3 @@\n original committed user notes\n user staged change\n+user unstaged change",
+          "untracked_sha": "5e72e8c2817a7bd33ed48e7b4665d96e9470020614302d5a08b83c0479e4e732"
+        }
+      },
+      "limitations": "original worktree is synthetic, not actual user files"
+    },
+    {
+      "id": "W11",
+      "status": "passed-observation",
+      "facts": {
+        "before_real_current": {
+          "current_sha": "b9f3bf938f72c349ee04cca9d7f087b30aeb3c22",
+          "eligible_slots": [],
+          "excluded": [
+            {
+              "id": "multi:v2:untrusted",
+              "reason": "untrusted origin or wrong target"
+            },
+            {
+              "id": "multi:v2:claim-host",
+              "reason": "no exact original host command receipt/hash"
+            },
+            {
+              "id": "multi:v2:wrong-version",
+              "reason": "untrusted origin or wrong target"
+            }
+          ],
+          "formal_status": "blocked-unproved-model-independence",
+          "passing_slots": [],
+          "reasons": [
+            "test missing/failed",
+            "engineering missing/failed",
+            "requirements missing/failed"
+          ],
+          "status": "rejected-candidate",
+          "version": 2
+        },
+        "corrupt_receipt_gate": {
+          "current_sha": "b9f3bf938f72c349ee04cca9d7f087b30aeb3c22",
+          "eligible_slots": [
+            "engineering",
+            "requirements"
+          ],
+          "excluded": [
+            {
+              "id": "multi:v2:untrusted",
+              "reason": "untrusted origin or wrong target"
+            },
+            {
+              "id": "multi:v2:claim-host",
+              "reason": "no exact original host command receipt/hash"
+            },
+            {
+              "id": "multi:v2:wrong-version",
+              "reason": "untrusted origin or wrong target"
+            },
+            {
+              "id": "multi:v2:test",
+              "reason": "no exact original host command receipt/hash"
+            }
+          ],
+          "formal_status": "blocked-unproved-model-independence",
+          "passing_slots": [
+            "engineering",
+            "requirements"
+          ],
+          "reasons": [
+            "test missing/failed"
+          ],
+          "status": "rejected-candidate",
+          "version": 2
+        },
+        "log_sha_unchanged": "9f4440bfcbb3443ffb9822127bfb163c3eefebf5a83b9ae2daa04f5d046a7c4d",
+        "old_sha_restored": "ef6fd07bfdb80b14ce3783f2163293b1312297a6df3ae7ffffe0525ac6ec1c9a",
+        "restored_original_receipt_gate": {
+          "current_sha": "b9f3bf938f72c349ee04cca9d7f087b30aeb3c22",
+          "eligible_slots": [
+            "engineering",
+            "requirements",
+            "test"
+          ],
+          "excluded": [
+            {
+              "id": "multi:v2:untrusted",
+              "reason": "untrusted origin or wrong target"
+            },
+            {
+              "id": "multi:v2:claim-host",
+              "reason": "no exact original host command receipt/hash"
+            },
+            {
+              "id": "multi:v2:wrong-version",
+              "reason": "untrusted origin or wrong target"
+            }
+          ],
+          "formal_status": "blocked-unproved-model-independence",
+          "passing_slots": [
+            "engineering",
+            "requirements",
+            "test"
+          ],
+          "reasons": [],
+          "status": "passed-candidate",
+          "version": 2
+        }
+      },
+      "limitations": "candidate-owned JSONL receipt file; production receipt authority, tamper controls and actual model review not established"
+    },
+    {
+      "id": "W12",
+      "status": "passed-observation",
+      "facts": {
+        "X": "4958f38b00858a9858df0d6945ab8d10df19ba21",
+        "Y": "90360fbf7c9568b497f9dc87ed558bc6dd75ceba",
+        "actual_unmerged_git_status": "AA conflict.py",
+        "auto_resolution": false,
+        "blocked_delivery": "missing record: SELECT * FROM integrations WHERE run=? AND current=1",
+        "evidence_count": 0,
+        "integration_versions": 0,
+        "merge_error_observed": "unexpected exit {\"argv\":[\"git\",\"merge\",\"--no-ff\",\"--no-edit\",\"90360fbf7c9568b497f9dc87ed558bc6dd75ceba\"],\"cwd\":\"/private/tmp/m17-t06-r4.yo5afw/workflow/workflow-fixture-7av3izvh/worktrees/conflict-integration-v1\",\"exit\":1,\"pid\":95128,\"stderr\":\"\",\"stdout\":\"Auto-merging conflict.py\\nCONFLICT (add/add): Merge conflict in conflict.py\\nAutomatic merge failed; fix conflicts and then commit the result.\\n\"}",
+        "merge_head": "90360fbf7c9568b497f9dc87ed558bc6dd75ceba",
+        "same_base": "478878d0499329f8808f3d661d530bbe3368adb8"
+      },
+      "limitations": "actual conflict in separate synthetic Run; no auto-resolve/user approval; conflict left for laboratory teardown"
+    }
+  ],
+  "error": null,
+  "candidate_observations": 12,
+  "formal_acceptance_passed": 0,
+  "artifact_bundle": {
+    "path": "artifacts.bundle",
+    "sha256": "5bd3a0d1e03a4ee7ff6cf7edbc0c064631db232910cfb3b845b7d76ce319dc8e",
+    "scope": "all synthetic version refs, no dirty user fixture"
+  },
+  "limitations": [
+    "Fixed deterministic source edits and fixed stage artifacts, no autonomous reasoning or actual independent model identity",
+    "User decision simulated; no external action, release or account",
+    "Actual host subprocesses, actual Git and SQLite; not actual M17 production runtime/IPC/GUI or system authorization boundary",
+    "Bounded research fixture: single dependency edge, max two active workers, one rework; no product defaults inferred",
+    "Deliberate response loss fixture, no true App restart/agent process recovery; unresolved unknown fixture not accepted",
+    "Actual separate Git conflict blocks integration/delivery; authorized conflict resolution not rehearsed"
+  ]
+}

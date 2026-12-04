@@ -1,0 +1,200 @@
+{
+  "mode": "offline preparation fixture, NO model calls",
+  "plans": [
+    "single",
+    "multi"
+  ],
+  "requiredUserTurns": 6,
+  "authorizedMaxUserTurns": 0,
+  "results": [
+    {
+      "plan": "single",
+      "base": "38c0612e62b3b8606d0e0c92663b5a5053ac9235",
+      "initialTests": {
+        "exit": 1,
+        "allRequiredNamedCases": true,
+        "rawOutput": "test_floor (test_feature.T) ... FAIL\ntest_low (test_feature.T) ... ok\ntest_threshold (test_feature.T) ... FAIL\n\n======================================================================\nFAIL: test_floor (test_feature.T)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/tmp/m17-t14-r11.caxe8a5v/m17-live-e07-0zluww1d/single/integrate/test_feature.py\", line 6, in test_floor\n    def test_floor(self): self.assertEqual(discount(1009),100)\nAssertionError: 0 != 100\n\n======================================================================\nFAIL: test_threshold (test_feature.T)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/tmp/m17-t14-r11.caxe8a5v/m17-live-e07-0zluww1d/single/integrate/test_feature.py\", line 5, in test_threshold\n    def test_threshold(self): self.assertEqual(discount(1000),100)\nAssertionError: 0 != 100\n\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nFAILED (failures=2)\n",
+        "outputSHA": "d27d529e98d435113795cc5b50c8a807853fcd87da4c23d2935a628c48623dae",
+        "commit": "38c0612e62b3b8606d0e0c92663b5a5053ac9235",
+        "sourceHashes": {
+          "test_feature.py": "38fb47e47f7f20f10c36a57183e9e4f7169f7ac4b9e675fd36765806bd094020",
+          "pricing.py": "0828984a4b0b5bc8ab0e6977a2dbea6afcc1bc929f672bd46a916d52ea8543aa"
+        },
+        "passed": false
+      },
+      "intervals": [
+        {
+          "issued": null,
+          "ended": null,
+          "settled": null
+        }
+      ],
+      "actualIndependentTurnOverlap": false,
+      "dependentWorkerHasBothExactParentCommits": false,
+      "workers": [
+        {
+          "ok": true,
+          "base": "38c0612e62b3b8606d0e0c92663b5a5053ac9235",
+          "commit": "f99e6d54228b18acf772ea5887c27c27d43d0cbe",
+          "changed": [
+            "pricing.py"
+          ],
+          "receipt": {
+            "terminal": true,
+            "status": "completed",
+            "fixture": true,
+            "operation": "single-A",
+            "promptIssued": false,
+            "model": null
+          }
+        }
+      ],
+      "integration": "00d9b42b83283e3e70f17415bc814dea3f566af0",
+      "hostEvidence": {
+        "exit": 0,
+        "allRequiredNamedCases": true,
+        "rawOutput": "test_floor (test_feature.T) ... ok\ntest_low (test_feature.T) ... ok\ntest_threshold (test_feature.T) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nOK\n",
+        "outputSHA": "7ca81c5e78ffaacb81b223eeb393d8aa75bb72397e35e4c30647523a581d5f80",
+        "commit": "00d9b42b83283e3e70f17415bc814dea3f566af0",
+        "sourceHashes": {
+          "test_feature.py": "38fb47e47f7f20f10c36a57183e9e4f7169f7ac4b9e675fd36765806bd094020",
+          "pricing.py": "0f1ce2c9028c92ba9037fd00828bd102a9ef48646e63c2f17ba4d1dc9c814cad"
+        },
+        "passed": true
+      },
+      "originalUserTreeUnchanged": true,
+      "testsUnchanged": true,
+      "review": {
+        "passed": true,
+        "fixture": true,
+        "commit": "00d9b42b83283e3e70f17415bc814dea3f566af0",
+        "reason": "deterministic fixture review (not real independent model)",
+        "promptSHA": "0b1fa12b4c1fe8fe2402f92d4679db251b294522146cbf2537fc0e48d70f06dd"
+      },
+      "researchGate": true,
+      "strictPhysicalIdentityGate": false,
+      "formalAcceptance": false
+    },
+    {
+      "plan": "multi",
+      "base": "2d9bd61f76d3806d6948da99267e6d0433fcf672",
+      "initialTests": {
+        "exit": 1,
+        "allRequiredNamedCases": true,
+        "rawOutput": "test_label (test_feature.T) ... FAIL\ntest_low (test_feature.T) ... ok\ntest_summary (test_feature.T) ... FAIL\ntest_threshold (test_feature.T) ... FAIL\n\n======================================================================\nFAIL: test_label (test_feature.T)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/tmp/m17-t14-r11.caxe8a5v/m17-live-e07-0zluww1d/multi/integrate/test_feature.py\", line 8, in test_label\n    def test_label(self): self.assertEqual(label(1234),\"1234 cents\")\nAssertionError: 'TODO' != '1234 cents'\n- TODO\n+ 1234 cents\n\n\n======================================================================\nFAIL: test_summary (test_feature.T)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/tmp/m17-t14-r11.caxe8a5v/m17-live-e07-0zluww1d/multi/integrate/test_feature.py\", line 9, in test_summary\n    def test_summary(self): self.assertEqual(summary(1000),\"900 cents\")\nAssertionError: 'TODO' != '900 cents'\n- TODO\n+ 900 cents\n\n\n======================================================================\nFAIL: test_threshold (test_feature.T)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/tmp/m17-t14-r11.caxe8a5v/m17-live-e07-0zluww1d/multi/integrate/test_feature.py\", line 7, in test_threshold\n    def test_threshold(self): self.assertEqual(discount(1000),100)\nAssertionError: 0 != 100\n\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nFAILED (failures=3)\n",
+        "outputSHA": "844662ee9dd307e11db49b8d2486f233195bfd52176177e3837f819333b48cc1",
+        "commit": "2d9bd61f76d3806d6948da99267e6d0433fcf672",
+        "sourceHashes": {
+          "test_feature.py": "f994b9bc6bc38ffe12ff13280a971977c4bb40e1b94b27cb55d16b98b68d3533",
+          "formatting.py": "561303e1ec3c746863147233fb1a71adbdf0f388821e179216852a11eac5e9ff",
+          "summary.py": "e56c39f5268313e6c235a551d903f89c12a3e5cda3738cb8d32fe3ae8ca8abe4",
+          "pricing.py": "0828984a4b0b5bc8ab0e6977a2dbea6afcc1bc929f672bd46a916d52ea8543aa"
+        },
+        "passed": false
+      },
+      "intervals": [
+        {
+          "issued": null,
+          "ended": null,
+          "settled": null
+        },
+        {
+          "issued": null,
+          "ended": null,
+          "settled": null
+        },
+        {
+          "issued": null,
+          "ended": null,
+          "settled": null
+        }
+      ],
+      "actualIndependentTurnOverlap": false,
+      "dependentWorkerHasBothExactParentCommits": true,
+      "workers": [
+        {
+          "ok": true,
+          "base": "2d9bd61f76d3806d6948da99267e6d0433fcf672",
+          "commit": "eb823f9e6844fd32655a21df7d2f21895b187666",
+          "changed": [
+            "pricing.py"
+          ],
+          "receipt": {
+            "terminal": true,
+            "status": "completed",
+            "fixture": true,
+            "operation": "multi-A",
+            "promptIssued": false,
+            "model": null
+          }
+        },
+        {
+          "ok": true,
+          "base": "2d9bd61f76d3806d6948da99267e6d0433fcf672",
+          "commit": "821680f574c8ae19c4d1bae76eb911ec38b82c64",
+          "changed": [
+            "formatting.py"
+          ],
+          "receipt": {
+            "terminal": true,
+            "status": "completed",
+            "fixture": true,
+            "operation": "multi-B",
+            "promptIssued": false,
+            "model": null
+          }
+        },
+        {
+          "ok": true,
+          "base": "1ca813b2ce98e20a1ba0f8ceb2bbe84b600dad39",
+          "commit": "30fcf57fc79e5d9de8eea96e61f3afcd1db81f90",
+          "changed": [
+            "summary.py"
+          ],
+          "receipt": {
+            "terminal": true,
+            "status": "completed",
+            "fixture": true,
+            "operation": "multi-C",
+            "promptIssued": false,
+            "model": null
+          }
+        }
+      ],
+      "integration": "757c7e6795f685686c9291ad42328c5826c0efb5",
+      "hostEvidence": {
+        "exit": 0,
+        "allRequiredNamedCases": true,
+        "rawOutput": "test_label (test_feature.T) ... ok\ntest_low (test_feature.T) ... ok\ntest_summary (test_feature.T) ... ok\ntest_threshold (test_feature.T) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.000s\n\nOK\n",
+        "outputSHA": "0d7eb478aec37e2d70630215556bf1a8b2d30ad060d2e48c241eeff8526d085d",
+        "commit": "757c7e6795f685686c9291ad42328c5826c0efb5",
+        "sourceHashes": {
+          "test_feature.py": "f994b9bc6bc38ffe12ff13280a971977c4bb40e1b94b27cb55d16b98b68d3533",
+          "formatting.py": "ca397d174b354a3839c8ea2dfc8d26727ef2d414bb1133db1008804adc95b6ef",
+          "summary.py": "eafd13a56ffd2e35bb33aeb55982c28a91585425dd63e771232073a06873f6ec",
+          "pricing.py": "0f1ce2c9028c92ba9037fd00828bd102a9ef48646e63c2f17ba4d1dc9c814cad"
+        },
+        "passed": true
+      },
+      "originalUserTreeUnchanged": true,
+      "testsUnchanged": true,
+      "review": {
+        "passed": true,
+        "fixture": true,
+        "commit": "757c7e6795f685686c9291ad42328c5826c0efb5",
+        "reason": "deterministic fixture review (not real independent model)",
+        "promptSHA": "a8a1149289d08701888dda21232bd85d99a5f158d7e414e6510c03a782b188e3"
+      },
+      "researchGate": true,
+      "strictPhysicalIdentityGate": false,
+      "formalAcceptance": false
+    }
+  ],
+  "issuedOperations": 0,
+  "error": null,
+  "runtimeRemoved": true,
+  "formalAcceptancePassed": 0,
+  "limits": [
+    "Not production WorkflowRun integration. Fixture mode is not model evidence. Real mode requires user-confirmed budget; strict physical model identity remains unproved. Unknown operation never automatically resubmitted."
+  ]
+}

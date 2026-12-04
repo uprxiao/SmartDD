@@ -1,0 +1,596 @@
+{
+  "id": "cards-01",
+  "template": "data-only-content-group",
+  "revision": "v1",
+  "source": "用户手工",
+  "status": "已完成（合成）",
+  "team": "知识简报编辑团队",
+  "states": {
+    "card-brief": "passed",
+    "cards": "passed",
+    "card-deliver": "passed"
+  },
+  "integrationVersion": null,
+  "plan": {
+    "groupId": "cards",
+    "revision": 3,
+    "state": "confirmed",
+    "shape": "multi",
+    "tickets": [
+      {
+        "id": "a",
+        "name": "开放时间卡片",
+        "instructions": "根据给定资料制作开放时间卡片",
+        "acceptance": "一张可审查卡片",
+        "deps": [],
+        "memberId": "content-writer",
+        "roleId": "content-writer",
+        "binding": {
+          "memberId": "content-writer",
+          "name": "content-writer",
+          "roleId": "content-writer",
+          "roleName": "文档撰写",
+          "memberSkills": "",
+          "roleSkills": "technical-writing",
+          "profileId": "codex-demo",
+          "profile": "Codex Provider · 演示账号",
+          "profileRevision": "demo-1",
+          "trustedRead": true,
+          "modelId": "gpt-demo-v1",
+          "model": "GPT（示例）",
+          "identity": "demo-gpt",
+          "effort": "high",
+          "efforts": [
+            "low",
+            "medium",
+            "high",
+            "max"
+          ]
+        },
+        "resources": {
+          "strategy": "worktree",
+          "label": "独立 Worktree",
+          "reason": "使用冻结输入版本，合成独立工作副本"
+        },
+        "skills": {
+          "role": [
+            "technical-writing"
+          ],
+          "node": [
+            "technical-writing"
+          ],
+          "project": [
+            "project-rules"
+          ],
+          "primary": "technical-writing",
+          "companions": [],
+          "optional": [
+            "why"
+          ],
+          "selectedOptional": [],
+          "unknownOptions": [],
+          "selected": [
+            "project-rules",
+            "technical-writing"
+          ],
+          "missing": []
+        },
+        "errors": []
+      },
+      {
+        "id": "b",
+        "name": "借阅规则卡片",
+        "instructions": "根据给定资料制作借阅规则卡片",
+        "acceptance": "一张可审查卡片",
+        "deps": [],
+        "memberId": "content-writer",
+        "roleId": "content-writer",
+        "binding": {
+          "memberId": "content-writer",
+          "name": "content-writer",
+          "roleId": "content-writer",
+          "roleName": "文档撰写",
+          "memberSkills": "",
+          "roleSkills": "technical-writing",
+          "profileId": "codex-demo",
+          "profile": "Codex Provider · 演示账号",
+          "profileRevision": "demo-1",
+          "trustedRead": true,
+          "modelId": "gpt-demo-v1",
+          "model": "GPT（示例）",
+          "identity": "demo-gpt",
+          "effort": "high",
+          "efforts": [
+            "low",
+            "medium",
+            "high",
+            "max"
+          ]
+        },
+        "resources": {
+          "strategy": "worktree",
+          "label": "独立 Worktree",
+          "reason": "使用冻结输入版本，合成独立工作副本"
+        },
+        "skills": {
+          "role": [
+            "technical-writing"
+          ],
+          "node": [
+            "technical-writing"
+          ],
+          "project": [
+            "project-rules"
+          ],
+          "primary": "technical-writing",
+          "companions": [],
+          "optional": [
+            "why"
+          ],
+          "selectedOptional": [],
+          "unknownOptions": [],
+          "selected": [
+            "project-rules",
+            "technical-writing"
+          ],
+          "missing": []
+        },
+        "errors": []
+      },
+      {
+        "id": "c",
+        "name": "卡片目录",
+        "instructions": "使用前两张卡片的冻结成果制作目录",
+        "acceptance": "目录引用两个当前卡片版本",
+        "deps": [
+          "a",
+          "b"
+        ],
+        "memberId": "content-writer",
+        "roleId": "content-writer",
+        "binding": {
+          "memberId": "content-writer",
+          "name": "content-writer",
+          "roleId": "content-writer",
+          "roleName": "文档撰写",
+          "memberSkills": "",
+          "roleSkills": "technical-writing",
+          "profileId": "codex-demo",
+          "profile": "Codex Provider · 演示账号",
+          "profileRevision": "demo-1",
+          "trustedRead": true,
+          "modelId": "gpt-demo-v1",
+          "model": "GPT（示例）",
+          "identity": "demo-gpt",
+          "effort": "high",
+          "efforts": [
+            "low",
+            "medium",
+            "high",
+            "max"
+          ]
+        },
+        "resources": {
+          "strategy": "worktree",
+          "label": "独立 Worktree",
+          "reason": "使用冻结输入版本，合成独立工作副本"
+        },
+        "skills": {
+          "role": [
+            "technical-writing"
+          ],
+          "node": [
+            "technical-writing"
+          ],
+          "project": [
+            "project-rules"
+          ],
+          "primary": "technical-writing",
+          "companions": [],
+          "optional": [
+            "why"
+          ],
+          "selectedOptional": [],
+          "unknownOptions": [],
+          "selected": [
+            "project-rules",
+            "technical-writing"
+          ],
+          "missing": []
+        },
+        "errors": []
+      }
+    ],
+    "receipt": "cards-01/plan-r3",
+    "approvedWarnings": []
+  },
+  "events": [
+    {
+      "kind": "launch",
+      "nodeId": null,
+      "text": "标准工作流已冻结；仅合成运行，宿主按依赖推进。"
+    },
+    {
+      "kind": "start",
+      "nodeId": "card-brief",
+      "text": "已分派合成 Worker；已冻结本次输入和成员。",
+      "attemptId": "cards-01/card-brief/a1"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "card-brief",
+      "text": "已登记合成产物与凭据。",
+      "handoff": {
+        "type": "问题规范",
+        "version": "cards-01/card-brief/a1/artifact"
+      },
+      "attemptId": "cards-01/card-brief/a1"
+    },
+    {
+      "kind": "question",
+      "nodeId": "cards",
+      "text": "已提出任务清单，等待二次预检与一次确认；尚未派发研发 Ticket。"
+    },
+    {
+      "kind": "plan",
+      "nodeId": "cards",
+      "text": "任务清单 R3 已确认并封存：3 项；宿主按依赖和资源派发。",
+      "receipt": "cards-01/plan-r3"
+    },
+    {
+      "kind": "start",
+      "nodeId": "cards/r3/a",
+      "text": "已分派合成 Worker；已冻结本次输入和成员。",
+      "consumed": [
+        {
+          "producerId": "card-brief",
+          "artifactType": "问题规范",
+          "version": "cards-01/card-brief/a1/artifact",
+          "ready": true
+        }
+      ],
+      "attemptId": "cards-01/cards/r3/a/a1"
+    },
+    {
+      "kind": "start",
+      "nodeId": "cards/r3/b",
+      "text": "已分派合成 Worker；已冻结本次输入和成员。",
+      "consumed": [
+        {
+          "producerId": "card-brief",
+          "artifactType": "问题规范",
+          "version": "cards-01/card-brief/a1/artifact",
+          "ready": true
+        }
+      ],
+      "attemptId": "cards-01/cards/r3/b/a1"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "cards/r3/b",
+      "text": "已登记合成产物与凭据。",
+      "handoff": {
+        "type": "卡片成果",
+        "version": "cards-01/cards/r3/b/a1/artifact"
+      },
+      "attemptId": "cards-01/cards/r3/b/a1"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "cards/r3/a",
+      "text": "已登记合成产物与凭据。",
+      "handoff": {
+        "type": "卡片成果",
+        "version": "cards-01/cards/r3/a/a1/artifact"
+      },
+      "attemptId": "cards-01/cards/r3/a/a1"
+    },
+    {
+      "kind": "start",
+      "nodeId": "cards/r3/c",
+      "text": "已分派合成 Worker；已冻结本次输入和成员。",
+      "consumed": [
+        {
+          "producerId": "card-brief",
+          "artifactType": "问题规范",
+          "version": "cards-01/card-brief/a1/artifact",
+          "ready": true
+        },
+        {
+          "producerId": "cards/r3/a",
+          "artifactType": "卡片成果",
+          "version": "cards-01/cards/r3/a/a1/artifact",
+          "ready": true
+        },
+        {
+          "producerId": "cards/r3/b",
+          "artifactType": "卡片成果",
+          "version": "cards-01/cards/r3/b/a1/artifact",
+          "ready": true
+        }
+      ],
+      "attemptId": "cards-01/cards/r3/c/a1"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "cards/r3/c",
+      "text": "已登记合成产物与凭据。",
+      "handoff": {
+        "type": "卡片成果",
+        "version": "cards-01/cards/r3/c/a1/artifact"
+      },
+      "attemptId": "cards-01/cards/r3/c/a1"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "cards",
+      "text": "任务组所有当前成果已齐备，宿主允许进入后续集成。",
+      "handoff": {
+        "type": "卡片制作组成果",
+        "version": "cards-01/plan-r3/group-v1"
+      }
+    },
+    {
+      "kind": "start",
+      "nodeId": "card-deliver",
+      "text": "已分派合成 Worker；已冻结本次输入和成员。",
+      "consumed": [
+        {
+          "producerId": "cards",
+          "artifactType": "卡片制作组成果",
+          "version": "cards-01/plan-r3/group-v1",
+          "ready": true
+        }
+      ],
+      "attemptId": "cards-01/card-deliver/a1"
+    },
+    {
+      "kind": "passed",
+      "nodeId": "card-deliver",
+      "text": "已登记合成产物与凭据。",
+      "handoff": {
+        "type": "成套问答卡片",
+        "version": "cards-01/card-deliver/a1/artifact"
+      },
+      "attemptId": "cards-01/card-deliver/a1"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "card-brief",
+      "type": "问题规范",
+      "version": "cards-01/card-brief/a1/artifact",
+      "inputArtifactRefs": [],
+      "target": "demo-base-v1",
+      "attempts": [
+        {
+          "id": "cards-01/card-brief/a1",
+          "session": "synthetic-session:cards-01/card-brief/a1",
+          "status": "passed",
+          "stale": false,
+          "member": "content-brief",
+          "skillPlan": {
+            "role": [
+              "docs"
+            ],
+            "node": [
+              "docs"
+            ],
+            "project": [
+              "project-rules"
+            ],
+            "primary": "docs",
+            "companions": [],
+            "optional": [],
+            "selectedOptional": [],
+            "unknownOptions": [],
+            "selected": [
+              "project-rules",
+              "docs"
+            ],
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "cards",
+      "type": "卡片制作组成果",
+      "version": "cards-01/plan-r3/group-v1",
+      "inputArtifactRefs": [
+        {
+          "producerId": "card-brief",
+          "artifactType": "问题规范",
+          "version": "cards-01/card-brief/a1/artifact",
+          "ready": true
+        }
+      ],
+      "target": null,
+      "attempts": [
+        {
+          "id": "cards-01/plan-r3/group-v1",
+          "session": null,
+          "status": "passed",
+          "stale": false,
+          "member": null,
+          "skillPlan": null
+        }
+      ]
+    },
+    {
+      "id": "card-deliver",
+      "type": "成套问答卡片",
+      "version": "cards-01/card-deliver/a1/artifact",
+      "inputArtifactRefs": [
+        {
+          "producerId": "cards",
+          "artifactType": "卡片制作组成果",
+          "version": "cards-01/plan-r3/group-v1",
+          "ready": true
+        }
+      ],
+      "target": "cards-01/cards/r3/c/a1/artifact",
+      "attempts": [
+        {
+          "id": "cards-01/card-deliver/a1",
+          "session": "synthetic-session:cards-01/card-deliver/a1",
+          "status": "passed",
+          "stale": false,
+          "member": "content-delivery",
+          "skillPlan": {
+            "role": [
+              "docs"
+            ],
+            "node": [
+              "docs"
+            ],
+            "project": [
+              "project-rules"
+            ],
+            "primary": "docs",
+            "companions": [],
+            "optional": [],
+            "selectedOptional": [],
+            "unknownOptions": [],
+            "selected": [
+              "project-rules",
+              "docs"
+            ],
+            "missing": []
+          }
+        }
+      ]
+    }
+  ],
+  "tickets": [
+    {
+      "id": "cards/r3/a",
+      "name": "开放时间卡片",
+      "state": "passed",
+      "version": "cards-01/cards/r3/a/a1/artifact",
+      "type": "卡片成果",
+      "inputArtifactRefs": [
+        {
+          "producerId": "card-brief",
+          "artifactType": "问题规范",
+          "version": "cards-01/card-brief/a1/artifact",
+          "ready": true
+        }
+      ],
+      "planReceipt": "cards-01/plan-r3",
+      "skillPlan": {
+        "role": [
+          "technical-writing"
+        ],
+        "node": [
+          "technical-writing"
+        ],
+        "project": [
+          "project-rules"
+        ],
+        "primary": "technical-writing",
+        "companions": [],
+        "optional": [
+          "why"
+        ],
+        "selectedOptional": [],
+        "unknownOptions": [],
+        "selected": [
+          "project-rules",
+          "technical-writing"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "cards/r3/b",
+      "name": "借阅规则卡片",
+      "state": "passed",
+      "version": "cards-01/cards/r3/b/a1/artifact",
+      "type": "卡片成果",
+      "inputArtifactRefs": [
+        {
+          "producerId": "card-brief",
+          "artifactType": "问题规范",
+          "version": "cards-01/card-brief/a1/artifact",
+          "ready": true
+        }
+      ],
+      "planReceipt": "cards-01/plan-r3",
+      "skillPlan": {
+        "role": [
+          "technical-writing"
+        ],
+        "node": [
+          "technical-writing"
+        ],
+        "project": [
+          "project-rules"
+        ],
+        "primary": "technical-writing",
+        "companions": [],
+        "optional": [
+          "why"
+        ],
+        "selectedOptional": [],
+        "unknownOptions": [],
+        "selected": [
+          "project-rules",
+          "technical-writing"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "cards/r3/c",
+      "name": "卡片目录",
+      "state": "passed",
+      "version": "cards-01/cards/r3/c/a1/artifact",
+      "type": "卡片成果",
+      "inputArtifactRefs": [
+        {
+          "producerId": "card-brief",
+          "artifactType": "问题规范",
+          "version": "cards-01/card-brief/a1/artifact",
+          "ready": true
+        },
+        {
+          "producerId": "cards/r3/a",
+          "artifactType": "卡片成果",
+          "version": "cards-01/cards/r3/a/a1/artifact",
+          "ready": true
+        },
+        {
+          "producerId": "cards/r3/b",
+          "artifactType": "卡片成果",
+          "version": "cards-01/cards/r3/b/a1/artifact",
+          "ready": true
+        }
+      ],
+      "planReceipt": "cards-01/plan-r3",
+      "skillPlan": {
+        "role": [
+          "technical-writing"
+        ],
+        "node": [
+          "technical-writing"
+        ],
+        "project": [
+          "project-rules"
+        ],
+        "primary": "technical-writing",
+        "companions": [],
+        "optional": [
+          "why"
+        ],
+        "selectedOptional": [],
+        "unknownOptions": [],
+        "selected": [
+          "project-rules",
+          "technical-writing"
+        ],
+        "missing": []
+      }
+    }
+  ]
+}

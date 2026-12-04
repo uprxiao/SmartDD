@@ -1,0 +1,760 @@
+[
+  {
+    "sqliteName": "prelaunch-release.sqlite",
+    "sha256": "4a643770c68d83e08f14b32f87dcacfdce28f484516913dea18ac754d7ad8f25",
+    "integrity": [
+      {
+        "integrity_check": "ok"
+      }
+    ],
+    "foreignKeyViolations": [],
+    "tables": {
+      "agent_directory_queue": [],
+      "agent_turns": [
+        {
+          "turn_id": "3feceb99-5e44-4ff7-8e82-1cbf73c524e5",
+          "task_id": "0a5c613e-beab-4f95-b639-0eba7e11523e",
+          "run_id": null,
+          "client_input_id": "launch-fails-key",
+          "input_ref": "{\"text\":\"fixture rejects launch\"}",
+          "source_kind": "system",
+          "status": "failed",
+          "native_turn_id": null,
+          "accepted_at": "2026-12-02T15:35:31.264Z",
+          "started_at": null,
+          "ended_at": "2026-12-02T15:35:31.265Z",
+          "error_code": "OPEN_FAILED"
+        }
+      ],
+      "schedule_workbench_runs": [],
+      "scheduled_turn_origins": [],
+      "capability_runs": [],
+      "agent_events": [
+        {
+          "task_id": "0a5c613e-beab-4f95-b639-0eba7e11523e",
+          "seq": 2,
+          "event_type": "turn.accepted",
+          "payload": "{\"turnId\":\"3feceb99-5e44-4ff7-8e82-1cbf73c524e5\",\"clientInputId\":\"launch-fails-key\",\"sourceKind\":\"system\"}",
+          "created_at": "2026-12-02T15:35:31.264Z"
+        },
+        {
+          "task_id": "0a5c613e-beab-4f95-b639-0eba7e11523e",
+          "seq": 4,
+          "event_type": "turn.ended",
+          "payload": "{\"turnId\":\"3feceb99-5e44-4ff7-8e82-1cbf73c524e5\",\"status\":\"failed\",\"errorCode\":\"OPEN_FAILED\"}",
+          "created_at": "2026-12-02T15:35:31.265Z"
+        }
+      ]
+    }
+  },
+  {
+    "sqliteName": "startup-reconcile.sqlite",
+    "sha256": "6062ea5b3800ada23e9c78c622597a0defb11c7cbd9be413c098fcca21e49597",
+    "integrity": [
+      {
+        "integrity_check": "ok"
+      }
+    ],
+    "foreignKeyViolations": [],
+    "tables": {
+      "agent_directory_queue": [
+        {
+          "queue_id": "7bac6a20-2c26-45f1-953f-99777b85d993",
+          "directory_identity": "/private/tmp/m17-t07-r5.vJAG3H/coordfix/tmp/startup-reconcile-NVTRbe/root:16777231:407201000",
+          "task_id": "37666cbb-1198-43ae-bc63-ad4d0918760b",
+          "run_id": null,
+          "kind": "write",
+          "state": "canceled",
+          "accepted_order": 1,
+          "created_at": "2026-12-02T15:35:31.177Z",
+          "ended_at": "2026-12-02T15:35:31.178Z"
+        }
+      ],
+      "agent_turns": [
+        {
+          "turn_id": "598b8293-0817-4a04-97c7-a28663843074",
+          "task_id": "37666cbb-1198-43ae-bc63-ad4d0918760b",
+          "run_id": null,
+          "client_input_id": "restart-stable-key",
+          "input_ref": "{\"text\":\"durable candidate turn\"}",
+          "source_kind": "system",
+          "status": "canceled",
+          "native_turn_id": null,
+          "accepted_at": "2026-12-02T15:35:31.176Z",
+          "started_at": null,
+          "ended_at": "2026-12-02T15:35:31.180Z",
+          "error_code": "USER_CANCELED"
+        }
+      ],
+      "schedule_workbench_runs": [],
+      "scheduled_turn_origins": [],
+      "capability_runs": [],
+      "agent_events": [
+        {
+          "task_id": "37666cbb-1198-43ae-bc63-ad4d0918760b",
+          "seq": 2,
+          "event_type": "turn.accepted",
+          "payload": "{\"turnId\":\"598b8293-0817-4a04-97c7-a28663843074\",\"clientInputId\":\"restart-stable-key\",\"sourceKind\":\"system\"}",
+          "created_at": "2026-12-02T15:35:31.176Z"
+        },
+        {
+          "task_id": "37666cbb-1198-43ae-bc63-ad4d0918760b",
+          "seq": 4,
+          "event_type": "directory.queued",
+          "payload": "{\"queueId\":\"7bac6a20-2c26-45f1-953f-99777b85d993\",\"order\":1}",
+          "created_at": "2026-12-02T15:35:31.177Z"
+        },
+        {
+          "task_id": "37666cbb-1198-43ae-bc63-ad4d0918760b",
+          "seq": 5,
+          "event_type": "directory.canceled",
+          "payload": "{}",
+          "created_at": "2026-12-02T15:35:31.178Z"
+        },
+        {
+          "task_id": "37666cbb-1198-43ae-bc63-ad4d0918760b",
+          "seq": 6,
+          "event_type": "turn.ended",
+          "payload": "{\"turnId\":\"598b8293-0817-4a04-97c7-a28663843074\",\"status\":\"canceled\",\"errorCode\":\"USER_CANCELED\"}",
+          "created_at": "2026-12-02T15:35:31.180Z"
+        }
+      ]
+    }
+  },
+  {
+    "sqliteName": "startup-unknown.sqlite",
+    "sha256": "aa35e0796e3c75d35bfde5763a614bdace56cfd7b2c825ba31ad0e3f629bbbde",
+    "integrity": [
+      {
+        "integrity_check": "ok"
+      }
+    ],
+    "foreignKeyViolations": [],
+    "tables": {
+      "agent_directory_queue": [
+        {
+          "queue_id": "2c99c05c-5dfb-49fe-ae1a-24b2291f7fea",
+          "directory_identity": "/private/tmp/m17-t07-r5.vJAG3H/coordfix/tmp/startup-unknown-ZN4QYF/root:16777231:407201030",
+          "task_id": "47058102-c1c2-4d4d-9316-f933e18a456e",
+          "run_id": "f78e05a6-0d76-47e1-b142-fb945b10b892",
+          "kind": "write",
+          "state": "active",
+          "accepted_order": 1,
+          "created_at": "2026-12-02T15:35:31.459Z",
+          "ended_at": null
+        }
+      ],
+      "agent_turns": [
+        {
+          "turn_id": "3aae3dd2-a514-4018-9cad-884bf126008b",
+          "task_id": "47058102-c1c2-4d4d-9316-f933e18a456e",
+          "run_id": "f78e05a6-0d76-47e1-b142-fb945b10b892",
+          "client_input_id": "restart-stable-key",
+          "input_ref": "{\"text\":\"durable candidate turn\"}",
+          "source_kind": "system",
+          "status": "unknown",
+          "native_turn_id": "turn-1",
+          "accepted_at": "2026-12-02T15:35:31.458Z",
+          "started_at": "2026-12-02T15:35:31.476Z",
+          "ended_at": "2026-12-02T15:35:31.584Z",
+          "error_code": "RUN_ENDED"
+        },
+        {
+          "turn_id": "e02ab5f8-1efa-49bb-bd28-53575f08f8e1",
+          "task_id": "35343438-76d0-4446-9c72-75d5b0c6af11",
+          "run_id": "6c662889-4d80-411f-82d6-20f1c6567109",
+          "client_input_id": "wait-unknown-key",
+          "input_ref": "{\"text\":\"waiting\"}",
+          "source_kind": "system",
+          "status": "unknown",
+          "native_turn_id": "turn-1",
+          "accepted_at": "2026-12-02T15:35:31.462Z",
+          "started_at": "2026-12-02T15:35:31.477Z",
+          "ended_at": "2026-12-02T15:35:31.584Z",
+          "error_code": "RUN_ENDED"
+        },
+        {
+          "turn_id": "2a558bed-ff53-4a99-bcad-44c6e088a943",
+          "task_id": "b542746a-d3b9-4d87-9aed-1ebc8df34fb1",
+          "run_id": "d8cf1983-063e-4689-b0d8-5b971d9c3b0c",
+          "client_input_id": "other-unknown-key",
+          "input_ref": "{\"text\":\"safe\"}",
+          "source_kind": "system",
+          "status": "unknown",
+          "native_turn_id": "turn-1",
+          "accepted_at": "2026-12-02T15:35:31.462Z",
+          "started_at": "2026-12-02T15:35:31.478Z",
+          "ended_at": "2026-12-02T15:35:31.585Z",
+          "error_code": "RUN_ENDED"
+        }
+      ],
+      "schedule_workbench_runs": [],
+      "scheduled_turn_origins": [],
+      "capability_runs": [
+        {
+          "run_id": "f78e05a6-0d76-47e1-b142-fb945b10b892",
+          "task_id": "47058102-c1c2-4d4d-9316-f933e18a456e",
+          "pid": 1200004,
+          "process_started_at": "fixture-birth",
+          "state": "stopped",
+          "started_at": "2026-12-02T15:35:31.467Z",
+          "ended_at": "2026-12-02T15:35:31.584Z",
+          "error_code": null,
+          "owner_instance_id": "fixture-startup-unknown"
+        },
+        {
+          "run_id": "6c662889-4d80-411f-82d6-20f1c6567109",
+          "task_id": "35343438-76d0-4446-9c72-75d5b0c6af11",
+          "pid": 1200005,
+          "process_started_at": "fixture-birth",
+          "state": "stopped",
+          "started_at": "2026-12-02T15:35:31.469Z",
+          "ended_at": "2026-12-02T15:35:31.584Z",
+          "error_code": null,
+          "owner_instance_id": "fixture-startup-unknown"
+        },
+        {
+          "run_id": "d8cf1983-063e-4689-b0d8-5b971d9c3b0c",
+          "task_id": "b542746a-d3b9-4d87-9aed-1ebc8df34fb1",
+          "pid": 1200006,
+          "process_started_at": "fixture-birth",
+          "state": "stopped",
+          "started_at": "2026-12-02T15:35:31.470Z",
+          "ended_at": "2026-12-02T15:35:31.585Z",
+          "error_code": null,
+          "owner_instance_id": "fixture-startup-unknown"
+        }
+      ],
+      "agent_events": [
+        {
+          "task_id": "35343438-76d0-4446-9c72-75d5b0c6af11",
+          "seq": 2,
+          "event_type": "turn.accepted",
+          "payload": "{\"turnId\":\"e02ab5f8-1efa-49bb-bd28-53575f08f8e1\",\"clientInputId\":\"wait-unknown-key\",\"sourceKind\":\"system\"}",
+          "created_at": "2026-12-02T15:35:31.462Z"
+        },
+        {
+          "task_id": "35343438-76d0-4446-9c72-75d5b0c6af11",
+          "seq": 4,
+          "event_type": "run.preparing",
+          "payload": "{\"runId\":\"6c662889-4d80-411f-82d6-20f1c6567109\",\"bindingId\":\"3345ce10-9b58-4e4d-93db-79a70e9655b2\",\"generation\":1,\"driverId\":\"codex-app-server\"}",
+          "created_at": "2026-12-02T15:35:31.469Z"
+        },
+        {
+          "task_id": "35343438-76d0-4446-9c72-75d5b0c6af11",
+          "seq": 5,
+          "event_type": "run.active",
+          "payload": "{\"runId\":\"6c662889-4d80-411f-82d6-20f1c6567109\",\"pid\":1200005,\"processStartedAt\":\"fixture-birth\"}",
+          "created_at": "2026-12-02T15:35:31.472Z"
+        },
+        {
+          "task_id": "35343438-76d0-4446-9c72-75d5b0c6af11",
+          "seq": 7,
+          "event_type": "run.session_ready",
+          "payload": "{\"runId\":\"6c662889-4d80-411f-82d6-20f1c6567109\",\"bindingId\":\"3345ce10-9b58-4e4d-93db-79a70e9655b2\",\"resumed\":false,\"background\":false}",
+          "created_at": "2026-12-02T15:35:31.474Z"
+        },
+        {
+          "task_id": "35343438-76d0-4446-9c72-75d5b0c6af11",
+          "seq": 8,
+          "event_type": "turn.dispatching",
+          "payload": "{\"turnId\":\"e02ab5f8-1efa-49bb-bd28-53575f08f8e1\",\"runId\":\"6c662889-4d80-411f-82d6-20f1c6567109\"}",
+          "created_at": "2026-12-02T15:35:31.477Z"
+        },
+        {
+          "task_id": "35343438-76d0-4446-9c72-75d5b0c6af11",
+          "seq": 9,
+          "event_type": "turn.started",
+          "payload": "{\"turnId\":\"e02ab5f8-1efa-49bb-bd28-53575f08f8e1\",\"nativeTurnId\":\"turn-1\"}",
+          "created_at": "2026-12-02T15:35:31.477Z"
+        },
+        {
+          "task_id": "35343438-76d0-4446-9c72-75d5b0c6af11",
+          "seq": 10,
+          "event_type": "run.close_requested",
+          "payload": "{\"runId\":\"6c662889-4d80-411f-82d6-20f1c6567109\"}",
+          "created_at": "2026-12-02T15:35:31.582Z"
+        },
+        {
+          "task_id": "35343438-76d0-4446-9c72-75d5b0c6af11",
+          "seq": 11,
+          "event_type": "turn.ended",
+          "payload": "{\"turnId\":\"e02ab5f8-1efa-49bb-bd28-53575f08f8e1\",\"status\":\"unknown\"}",
+          "created_at": "2026-12-02T15:35:31.585Z"
+        },
+        {
+          "task_id": "35343438-76d0-4446-9c72-75d5b0c6af11",
+          "seq": 12,
+          "event_type": "run.ended",
+          "payload": "{\"runId\":\"6c662889-4d80-411f-82d6-20f1c6567109\",\"state\":\"stopped\",\"errorCode\":null,\"retiredRequests\":0}",
+          "created_at": "2026-12-02T15:35:31.585Z"
+        },
+        {
+          "task_id": "47058102-c1c2-4d4d-9316-f933e18a456e",
+          "seq": 2,
+          "event_type": "turn.accepted",
+          "payload": "{\"turnId\":\"3aae3dd2-a514-4018-9cad-884bf126008b\",\"clientInputId\":\"restart-stable-key\",\"sourceKind\":\"system\"}",
+          "created_at": "2026-12-02T15:35:31.458Z"
+        },
+        {
+          "task_id": "47058102-c1c2-4d4d-9316-f933e18a456e",
+          "seq": 4,
+          "event_type": "directory.queued",
+          "payload": "{\"queueId\":\"2c99c05c-5dfb-49fe-ae1a-24b2291f7fea\",\"order\":1}",
+          "created_at": "2026-12-02T15:35:31.459Z"
+        },
+        {
+          "task_id": "47058102-c1c2-4d4d-9316-f933e18a456e",
+          "seq": 5,
+          "event_type": "directory.acquired",
+          "payload": "{\"queueId\":\"2c99c05c-5dfb-49fe-ae1a-24b2291f7fea\"}",
+          "created_at": "2026-12-02T15:35:31.459Z"
+        },
+        {
+          "task_id": "47058102-c1c2-4d4d-9316-f933e18a456e",
+          "seq": 6,
+          "event_type": "run.preparing",
+          "payload": "{\"runId\":\"f78e05a6-0d76-47e1-b142-fb945b10b892\",\"bindingId\":\"2ee0fa84-d839-4ac5-aca8-d7d2810f2a69\",\"generation\":1,\"driverId\":\"codex-app-server\"}",
+          "created_at": "2026-12-02T15:35:31.467Z"
+        },
+        {
+          "task_id": "47058102-c1c2-4d4d-9316-f933e18a456e",
+          "seq": 7,
+          "event_type": "run.active",
+          "payload": "{\"runId\":\"f78e05a6-0d76-47e1-b142-fb945b10b892\",\"pid\":1200004,\"processStartedAt\":\"fixture-birth\"}",
+          "created_at": "2026-12-02T15:35:31.472Z"
+        },
+        {
+          "task_id": "47058102-c1c2-4d4d-9316-f933e18a456e",
+          "seq": 9,
+          "event_type": "run.session_ready",
+          "payload": "{\"runId\":\"f78e05a6-0d76-47e1-b142-fb945b10b892\",\"bindingId\":\"2ee0fa84-d839-4ac5-aca8-d7d2810f2a69\",\"resumed\":false,\"background\":false}",
+          "created_at": "2026-12-02T15:35:31.473Z"
+        },
+        {
+          "task_id": "47058102-c1c2-4d4d-9316-f933e18a456e",
+          "seq": 10,
+          "event_type": "turn.dispatching",
+          "payload": "{\"turnId\":\"3aae3dd2-a514-4018-9cad-884bf126008b\",\"runId\":\"f78e05a6-0d76-47e1-b142-fb945b10b892\"}",
+          "created_at": "2026-12-02T15:35:31.476Z"
+        },
+        {
+          "task_id": "47058102-c1c2-4d4d-9316-f933e18a456e",
+          "seq": 11,
+          "event_type": "turn.started",
+          "payload": "{\"turnId\":\"3aae3dd2-a514-4018-9cad-884bf126008b\",\"nativeTurnId\":\"turn-1\"}",
+          "created_at": "2026-12-02T15:35:31.476Z"
+        },
+        {
+          "task_id": "47058102-c1c2-4d4d-9316-f933e18a456e",
+          "seq": 12,
+          "event_type": "run.close_requested",
+          "payload": "{\"runId\":\"f78e05a6-0d76-47e1-b142-fb945b10b892\"}",
+          "created_at": "2026-12-02T15:35:31.582Z"
+        },
+        {
+          "task_id": "47058102-c1c2-4d4d-9316-f933e18a456e",
+          "seq": 13,
+          "event_type": "turn.ended",
+          "payload": "{\"turnId\":\"3aae3dd2-a514-4018-9cad-884bf126008b\",\"status\":\"unknown\"}",
+          "created_at": "2026-12-02T15:35:31.584Z"
+        },
+        {
+          "task_id": "47058102-c1c2-4d4d-9316-f933e18a456e",
+          "seq": 14,
+          "event_type": "run.ended",
+          "payload": "{\"runId\":\"f78e05a6-0d76-47e1-b142-fb945b10b892\",\"state\":\"stopped\",\"errorCode\":null,\"retiredRequests\":0}",
+          "created_at": "2026-12-02T15:35:31.584Z"
+        },
+        {
+          "task_id": "b542746a-d3b9-4d87-9aed-1ebc8df34fb1",
+          "seq": 2,
+          "event_type": "turn.accepted",
+          "payload": "{\"turnId\":\"2a558bed-ff53-4a99-bcad-44c6e088a943\",\"clientInputId\":\"other-unknown-key\",\"sourceKind\":\"system\"}",
+          "created_at": "2026-12-02T15:35:31.463Z"
+        },
+        {
+          "task_id": "b542746a-d3b9-4d87-9aed-1ebc8df34fb1",
+          "seq": 4,
+          "event_type": "run.preparing",
+          "payload": "{\"runId\":\"d8cf1983-063e-4689-b0d8-5b971d9c3b0c\",\"bindingId\":\"8a49b61f-de86-4d57-948c-f58426335904\",\"generation\":1,\"driverId\":\"codex-app-server\"}",
+          "created_at": "2026-12-02T15:35:31.470Z"
+        },
+        {
+          "task_id": "b542746a-d3b9-4d87-9aed-1ebc8df34fb1",
+          "seq": 5,
+          "event_type": "run.active",
+          "payload": "{\"runId\":\"d8cf1983-063e-4689-b0d8-5b971d9c3b0c\",\"pid\":1200006,\"processStartedAt\":\"fixture-birth\"}",
+          "created_at": "2026-12-02T15:35:31.473Z"
+        },
+        {
+          "task_id": "b542746a-d3b9-4d87-9aed-1ebc8df34fb1",
+          "seq": 7,
+          "event_type": "run.session_ready",
+          "payload": "{\"runId\":\"d8cf1983-063e-4689-b0d8-5b971d9c3b0c\",\"bindingId\":\"8a49b61f-de86-4d57-948c-f58426335904\",\"resumed\":false,\"background\":false}",
+          "created_at": "2026-12-02T15:35:31.475Z"
+        },
+        {
+          "task_id": "b542746a-d3b9-4d87-9aed-1ebc8df34fb1",
+          "seq": 8,
+          "event_type": "turn.dispatching",
+          "payload": "{\"turnId\":\"2a558bed-ff53-4a99-bcad-44c6e088a943\",\"runId\":\"d8cf1983-063e-4689-b0d8-5b971d9c3b0c\"}",
+          "created_at": "2026-12-02T15:35:31.478Z"
+        },
+        {
+          "task_id": "b542746a-d3b9-4d87-9aed-1ebc8df34fb1",
+          "seq": 9,
+          "event_type": "turn.started",
+          "payload": "{\"turnId\":\"2a558bed-ff53-4a99-bcad-44c6e088a943\",\"nativeTurnId\":\"turn-1\"}",
+          "created_at": "2026-12-02T15:35:31.478Z"
+        },
+        {
+          "task_id": "b542746a-d3b9-4d87-9aed-1ebc8df34fb1",
+          "seq": 10,
+          "event_type": "run.close_requested",
+          "payload": "{\"runId\":\"d8cf1983-063e-4689-b0d8-5b971d9c3b0c\"}",
+          "created_at": "2026-12-02T15:35:31.583Z"
+        },
+        {
+          "task_id": "b542746a-d3b9-4d87-9aed-1ebc8df34fb1",
+          "seq": 11,
+          "event_type": "turn.ended",
+          "payload": "{\"turnId\":\"2a558bed-ff53-4a99-bcad-44c6e088a943\",\"status\":\"unknown\"}",
+          "created_at": "2026-12-02T15:35:31.585Z"
+        },
+        {
+          "task_id": "b542746a-d3b9-4d87-9aed-1ebc8df34fb1",
+          "seq": 12,
+          "event_type": "run.ended",
+          "payload": "{\"runId\":\"d8cf1983-063e-4689-b0d8-5b971d9c3b0c\",\"state\":\"stopped\",\"errorCode\":null,\"retiredRequests\":0}",
+          "created_at": "2026-12-02T15:35:31.585Z"
+        }
+      ]
+    }
+  },
+  {
+    "sqliteName": "strict-fifo.sqlite",
+    "sha256": "ea2dcebdc90778ab3ccfbb7328a565cbb7c967e7e7b17ec1daead95911538693",
+    "integrity": [
+      {
+        "integrity_check": "ok"
+      }
+    ],
+    "foreignKeyViolations": [],
+    "tables": {
+      "agent_directory_queue": [
+        {
+          "queue_id": "ddd5e9ab-5014-40aa-877d-8d8e4aa84cfd",
+          "directory_identity": "/private/tmp/m17-t07-r5.vJAG3H/coordfix/tmp/strict-fifo-mpCYaJ/root:16777231:407200931",
+          "task_id": "0563c4cb-d3fe-4053-bc9d-bd5fb55b06b9",
+          "run_id": "45799914-5f04-411e-add3-f2f991964b51",
+          "kind": "write",
+          "state": "active",
+          "accepted_order": 1,
+          "created_at": "2026-12-02T15:35:29.943Z",
+          "ended_at": null
+        }
+      ],
+      "agent_turns": [
+        {
+          "turn_id": "9435aa35-a01c-4a8c-928b-2b22cceecd6c",
+          "task_id": "6350e285-460a-47ee-9c47-e8a498a3f76d",
+          "run_id": "5d8c8795-e3ed-4423-b12d-81a72cd22e6c",
+          "client_input_id": "fb0bc101-d64e-4196-ac7e-1bf86a5a7811",
+          "input_ref": "{\"text\":\"legacy parent\"}",
+          "source_kind": "user",
+          "status": "completed",
+          "native_turn_id": "turn-1",
+          "accepted_at": "2026-12-02T15:35:29.925Z",
+          "started_at": "2026-12-02T15:35:29.940Z",
+          "ended_at": "2026-12-02T15:35:29.945Z",
+          "error_code": null
+        },
+        {
+          "turn_id": "f5b1ce88-5402-4fc5-b812-2799da1e543b",
+          "task_id": "0563c4cb-d3fe-4053-bc9d-bd5fb55b06b9",
+          "run_id": "45799914-5f04-411e-add3-f2f991964b51",
+          "client_input_id": "delegate-bfbda2ab-48ac-4405-b1d7-09e33f29cd13",
+          "input_ref": "{\"text\":\"宿主委派（来源 delegation，不是新的真人授权）。你是写入子任务，可以直接修改授权目录内的文件。你是子任务，不能再派子任务。仅使用当前授权目录，不修改 .git。 改动留在共用目录，宿主不提交。\\n\\noffline fixture\"}",
+          "source_kind": "delegation",
+          "status": "unknown",
+          "native_turn_id": "turn-1",
+          "accepted_at": "2026-12-02T15:35:29.943Z",
+          "started_at": "2026-12-02T15:35:30.936Z",
+          "ended_at": "2026-12-02T15:35:31.097Z",
+          "error_code": "RUN_ENDED"
+        },
+        {
+          "turn_id": "1051fe32-ba41-4fba-a21f-416739d987a3",
+          "task_id": "68981de8-c355-402a-9f39-02b56aa305bd",
+          "run_id": "a3df0576-7eb4-47fd-9021-469b13cfef23",
+          "client_input_id": "workflow-input-001",
+          "input_ref": "{\"text\":\"offline workflow-like input\"}",
+          "source_kind": "system",
+          "status": "unknown",
+          "native_turn_id": "turn-1",
+          "accepted_at": "2026-12-02T15:35:30.938Z",
+          "started_at": "2026-12-02T15:35:30.946Z",
+          "ended_at": "2026-12-02T15:35:31.098Z",
+          "error_code": "RUN_ENDED"
+        }
+      ],
+      "schedule_workbench_runs": [],
+      "scheduled_turn_origins": [],
+      "capability_runs": [
+        {
+          "run_id": "5d8c8795-e3ed-4423-b12d-81a72cd22e6c",
+          "task_id": "6350e285-460a-47ee-9c47-e8a498a3f76d",
+          "pid": 1200001,
+          "process_started_at": "fixture-birth",
+          "state": "stopped",
+          "started_at": "2026-12-02T15:35:29.936Z",
+          "ended_at": "2026-12-02T15:35:29.947Z",
+          "error_code": null,
+          "owner_instance_id": "fixture-strict-fifo"
+        },
+        {
+          "run_id": "45799914-5f04-411e-add3-f2f991964b51",
+          "task_id": "0563c4cb-d3fe-4053-bc9d-bd5fb55b06b9",
+          "pid": 1200002,
+          "process_started_at": "fixture-birth",
+          "state": "stopped",
+          "started_at": "2026-12-02T15:35:30.929Z",
+          "ended_at": "2026-12-02T15:35:31.097Z",
+          "error_code": null,
+          "owner_instance_id": "fixture-strict-fifo"
+        },
+        {
+          "run_id": "a3df0576-7eb4-47fd-9021-469b13cfef23",
+          "task_id": "68981de8-c355-402a-9f39-02b56aa305bd",
+          "pid": 1200003,
+          "process_started_at": "fixture-birth",
+          "state": "stopped",
+          "started_at": "2026-12-02T15:35:30.942Z",
+          "ended_at": "2026-12-02T15:35:31.098Z",
+          "error_code": null,
+          "owner_instance_id": "fixture-strict-fifo"
+        }
+      ],
+      "agent_events": [
+        {
+          "task_id": "0563c4cb-d3fe-4053-bc9d-bd5fb55b06b9",
+          "seq": 2,
+          "event_type": "turn.accepted",
+          "payload": "{\"turnId\":\"f5b1ce88-5402-4fc5-b812-2799da1e543b\",\"clientInputId\":\"delegate-bfbda2ab-48ac-4405-b1d7-09e33f29cd13\",\"sourceKind\":\"delegation\"}",
+          "created_at": "2026-12-02T15:35:29.943Z"
+        },
+        {
+          "task_id": "0563c4cb-d3fe-4053-bc9d-bd5fb55b06b9",
+          "seq": 4,
+          "event_type": "directory.queued",
+          "payload": "{\"queueId\":\"ddd5e9ab-5014-40aa-877d-8d8e4aa84cfd\",\"order\":1}",
+          "created_at": "2026-12-02T15:35:29.943Z"
+        },
+        {
+          "task_id": "0563c4cb-d3fe-4053-bc9d-bd5fb55b06b9",
+          "seq": 6,
+          "event_type": "directory.acquired",
+          "payload": "{\"queueId\":\"ddd5e9ab-5014-40aa-877d-8d8e4aa84cfd\"}",
+          "created_at": "2026-12-02T15:35:30.924Z"
+        },
+        {
+          "task_id": "0563c4cb-d3fe-4053-bc9d-bd5fb55b06b9",
+          "seq": 8,
+          "event_type": "run.preparing",
+          "payload": "{\"runId\":\"45799914-5f04-411e-add3-f2f991964b51\",\"bindingId\":\"fb14b78c-563c-4dc2-b120-96eec1f487a2\",\"generation\":1,\"driverId\":\"codex-app-server\"}",
+          "created_at": "2026-12-02T15:35:30.929Z"
+        },
+        {
+          "task_id": "0563c4cb-d3fe-4053-bc9d-bd5fb55b06b9",
+          "seq": 9,
+          "event_type": "run.active",
+          "payload": "{\"runId\":\"45799914-5f04-411e-add3-f2f991964b51\",\"pid\":1200002,\"processStartedAt\":\"fixture-birth\"}",
+          "created_at": "2026-12-02T15:35:30.931Z"
+        },
+        {
+          "task_id": "0563c4cb-d3fe-4053-bc9d-bd5fb55b06b9",
+          "seq": 11,
+          "event_type": "run.session_ready",
+          "payload": "{\"runId\":\"45799914-5f04-411e-add3-f2f991964b51\",\"bindingId\":\"fb14b78c-563c-4dc2-b120-96eec1f487a2\",\"resumed\":false,\"background\":false}",
+          "created_at": "2026-12-02T15:35:30.933Z"
+        },
+        {
+          "task_id": "0563c4cb-d3fe-4053-bc9d-bd5fb55b06b9",
+          "seq": 12,
+          "event_type": "run.history_injected",
+          "payload": "{\"runId\":\"45799914-5f04-411e-add3-f2f991964b51\",\"elapsedMs\":0}",
+          "created_at": "2026-12-02T15:35:30.934Z"
+        },
+        {
+          "task_id": "0563c4cb-d3fe-4053-bc9d-bd5fb55b06b9",
+          "seq": 13,
+          "event_type": "turn.dispatching",
+          "payload": "{\"turnId\":\"f5b1ce88-5402-4fc5-b812-2799da1e543b\",\"runId\":\"45799914-5f04-411e-add3-f2f991964b51\"}",
+          "created_at": "2026-12-02T15:35:30.935Z"
+        },
+        {
+          "task_id": "0563c4cb-d3fe-4053-bc9d-bd5fb55b06b9",
+          "seq": 14,
+          "event_type": "turn.started",
+          "payload": "{\"turnId\":\"f5b1ce88-5402-4fc5-b812-2799da1e543b\",\"nativeTurnId\":\"turn-1\"}",
+          "created_at": "2026-12-02T15:35:30.936Z"
+        },
+        {
+          "task_id": "0563c4cb-d3fe-4053-bc9d-bd5fb55b06b9",
+          "seq": 15,
+          "event_type": "run.close_requested",
+          "payload": "{\"runId\":\"45799914-5f04-411e-add3-f2f991964b51\"}",
+          "created_at": "2026-12-02T15:35:31.096Z"
+        },
+        {
+          "task_id": "0563c4cb-d3fe-4053-bc9d-bd5fb55b06b9",
+          "seq": 16,
+          "event_type": "turn.ended",
+          "payload": "{\"turnId\":\"f5b1ce88-5402-4fc5-b812-2799da1e543b\",\"status\":\"unknown\"}",
+          "created_at": "2026-12-02T15:35:31.098Z"
+        },
+        {
+          "task_id": "0563c4cb-d3fe-4053-bc9d-bd5fb55b06b9",
+          "seq": 17,
+          "event_type": "run.ended",
+          "payload": "{\"runId\":\"45799914-5f04-411e-add3-f2f991964b51\",\"state\":\"stopped\",\"errorCode\":null,\"retiredRequests\":0}",
+          "created_at": "2026-12-02T15:35:31.098Z"
+        },
+        {
+          "task_id": "6350e285-460a-47ee-9c47-e8a498a3f76d",
+          "seq": 3,
+          "event_type": "turn.accepted",
+          "payload": "{\"turnId\":\"9435aa35-a01c-4a8c-928b-2b22cceecd6c\",\"clientInputId\":\"fb0bc101-d64e-4196-ac7e-1bf86a5a7811\",\"sourceKind\":\"user\"}",
+          "created_at": "2026-12-02T15:35:29.932Z"
+        },
+        {
+          "task_id": "6350e285-460a-47ee-9c47-e8a498a3f76d",
+          "seq": 6,
+          "event_type": "turn.preparing",
+          "payload": "{\"turnId\":\"9435aa35-a01c-4a8c-928b-2b22cceecd6c\"}",
+          "created_at": "2026-12-02T15:35:29.934Z"
+        },
+        {
+          "task_id": "6350e285-460a-47ee-9c47-e8a498a3f76d",
+          "seq": 7,
+          "event_type": "run.preparing",
+          "payload": "{\"runId\":\"5d8c8795-e3ed-4423-b12d-81a72cd22e6c\",\"bindingId\":\"eec7e4d4-03f0-4e51-b1b6-9eaffc0a9db4\",\"generation\":1,\"driverId\":\"codex-app-server\"}",
+          "created_at": "2026-12-02T15:35:29.936Z"
+        },
+        {
+          "task_id": "6350e285-460a-47ee-9c47-e8a498a3f76d",
+          "seq": 8,
+          "event_type": "run.active",
+          "payload": "{\"runId\":\"5d8c8795-e3ed-4423-b12d-81a72cd22e6c\",\"pid\":1200001,\"processStartedAt\":\"fixture-birth\"}",
+          "created_at": "2026-12-02T15:35:29.938Z"
+        },
+        {
+          "task_id": "6350e285-460a-47ee-9c47-e8a498a3f76d",
+          "seq": 10,
+          "event_type": "run.session_ready",
+          "payload": "{\"runId\":\"5d8c8795-e3ed-4423-b12d-81a72cd22e6c\",\"bindingId\":\"eec7e4d4-03f0-4e51-b1b6-9eaffc0a9db4\",\"resumed\":false,\"background\":false}",
+          "created_at": "2026-12-02T15:35:29.939Z"
+        },
+        {
+          "task_id": "6350e285-460a-47ee-9c47-e8a498a3f76d",
+          "seq": 11,
+          "event_type": "turn.dispatching",
+          "payload": "{\"turnId\":\"9435aa35-a01c-4a8c-928b-2b22cceecd6c\",\"runId\":\"5d8c8795-e3ed-4423-b12d-81a72cd22e6c\"}",
+          "created_at": "2026-12-02T15:35:29.940Z"
+        },
+        {
+          "task_id": "6350e285-460a-47ee-9c47-e8a498a3f76d",
+          "seq": 12,
+          "event_type": "turn.started",
+          "payload": "{\"turnId\":\"9435aa35-a01c-4a8c-928b-2b22cceecd6c\",\"nativeTurnId\":\"turn-1\"}",
+          "created_at": "2026-12-02T15:35:29.940Z"
+        },
+        {
+          "task_id": "6350e285-460a-47ee-9c47-e8a498a3f76d",
+          "seq": 16,
+          "event_type": "turn.ended",
+          "payload": "{\"turnId\":\"9435aa35-a01c-4a8c-928b-2b22cceecd6c\",\"status\":\"completed\",\"errorCode\":null}",
+          "created_at": "2026-12-02T15:35:29.945Z"
+        },
+        {
+          "task_id": "6350e285-460a-47ee-9c47-e8a498a3f76d",
+          "seq": 17,
+          "event_type": "run.close_requested",
+          "payload": "{\"runId\":\"5d8c8795-e3ed-4423-b12d-81a72cd22e6c\"}",
+          "created_at": "2026-12-02T15:35:29.946Z"
+        },
+        {
+          "task_id": "6350e285-460a-47ee-9c47-e8a498a3f76d",
+          "seq": 18,
+          "event_type": "run.ended",
+          "payload": "{\"runId\":\"5d8c8795-e3ed-4423-b12d-81a72cd22e6c\",\"state\":\"stopped\",\"errorCode\":null,\"retiredRequests\":0}",
+          "created_at": "2026-12-02T15:35:29.947Z"
+        },
+        {
+          "task_id": "68981de8-c355-402a-9f39-02b56aa305bd",
+          "seq": 2,
+          "event_type": "turn.accepted",
+          "payload": "{\"turnId\":\"1051fe32-ba41-4fba-a21f-416739d987a3\",\"clientInputId\":\"workflow-input-001\",\"sourceKind\":\"system\"}",
+          "created_at": "2026-12-02T15:35:30.939Z"
+        },
+        {
+          "task_id": "68981de8-c355-402a-9f39-02b56aa305bd",
+          "seq": 4,
+          "event_type": "run.preparing",
+          "payload": "{\"runId\":\"a3df0576-7eb4-47fd-9021-469b13cfef23\",\"bindingId\":\"e1cb612b-472f-42f3-b102-1e68b37429cb\",\"generation\":1,\"driverId\":\"codex-app-server\"}",
+          "created_at": "2026-12-02T15:35:30.942Z"
+        },
+        {
+          "task_id": "68981de8-c355-402a-9f39-02b56aa305bd",
+          "seq": 5,
+          "event_type": "run.active",
+          "payload": "{\"runId\":\"a3df0576-7eb4-47fd-9021-469b13cfef23\",\"pid\":1200003,\"processStartedAt\":\"fixture-birth\"}",
+          "created_at": "2026-12-02T15:35:30.944Z"
+        },
+        {
+          "task_id": "68981de8-c355-402a-9f39-02b56aa305bd",
+          "seq": 7,
+          "event_type": "run.session_ready",
+          "payload": "{\"runId\":\"a3df0576-7eb4-47fd-9021-469b13cfef23\",\"bindingId\":\"e1cb612b-472f-42f3-b102-1e68b37429cb\",\"resumed\":false,\"background\":false}",
+          "created_at": "2026-12-02T15:35:30.945Z"
+        },
+        {
+          "task_id": "68981de8-c355-402a-9f39-02b56aa305bd",
+          "seq": 8,
+          "event_type": "turn.dispatching",
+          "payload": "{\"turnId\":\"1051fe32-ba41-4fba-a21f-416739d987a3\",\"runId\":\"a3df0576-7eb4-47fd-9021-469b13cfef23\"}",
+          "created_at": "2026-12-02T15:35:30.946Z"
+        },
+        {
+          "task_id": "68981de8-c355-402a-9f39-02b56aa305bd",
+          "seq": 9,
+          "event_type": "turn.started",
+          "payload": "{\"turnId\":\"1051fe32-ba41-4fba-a21f-416739d987a3\",\"nativeTurnId\":\"turn-1\"}",
+          "created_at": "2026-12-02T15:35:30.947Z"
+        },
+        {
+          "task_id": "68981de8-c355-402a-9f39-02b56aa305bd",
+          "seq": 10,
+          "event_type": "run.close_requested",
+          "payload": "{\"runId\":\"a3df0576-7eb4-47fd-9021-469b13cfef23\"}",
+          "created_at": "2026-12-02T15:35:31.097Z"
+        },
+        {
+          "task_id": "68981de8-c355-402a-9f39-02b56aa305bd",
+          "seq": 11,
+          "event_type": "turn.ended",
+          "payload": "{\"turnId\":\"1051fe32-ba41-4fba-a21f-416739d987a3\",\"status\":\"unknown\"}",
+          "created_at": "2026-12-02T15:35:31.098Z"
+        },
+        {
+          "task_id": "68981de8-c355-402a-9f39-02b56aa305bd",
+          "seq": 12,
+          "event_type": "run.ended",
+          "payload": "{\"runId\":\"a3df0576-7eb4-47fd-9021-469b13cfef23\",\"state\":\"stopped\",\"errorCode\":null,\"retiredRequests\":0}",
+          "created_at": "2026-12-02T15:35:31.098Z"
+        }
+      ]
+    }
+  }
+]

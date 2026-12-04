@@ -1,0 +1,33 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/m17-t09-r7.tn7sFu/terminal/source[39m
+
+[90mstdout[2m | research/terminal.probe.test.ts[2m > [22m[2mR7-B0 prior R5/R6 unadapted terminal: desired wait fails with independently tracked live shell
+[22m[39m{"id":"R7-B0","outcome":"red-observed","pty":"5c3d45a7-c628-47a6-a280-f84e0d7f07d1","pid":67325,"manualLive":true,"workflowState":"active","actualSource":"actual unadapted AgentManualTerminals path; no concurrent write after claim"}
+
+ [31m❯[39m research/terminal.probe.test.ts [2m([22m[2m1 test[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 140[2mms[22m[39m
+[31m   [31m×[31m R7-B0 prior R5/R6 unadapted terminal: desired wait fails with independently tracked live shell[39m[32m 140[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m research/terminal.probe.test.ts[2m > [22mR7-B0 prior R5/R6 unadapted terminal: desired wait fails with independently tracked live shell
+[31m[1mAssertionError[22m: expected 'active' to be 'queued' // Object.is equality[39m
+
+Expected: [32m"queued"[39m
+Received: [31m"active"[39m
+
+[36m [2m❯[22m research/terminal.probe.test.ts:[2m90:30[22m[39m
+    [90m 88|[39m   [35mawait[39m f[33m.[39m[34mstarted[39m(accepted[33m.[39mturn[33m.[39mturn_id)[33m;[39m
+    [90m 89|[39m   fact('R7-B0','red-observed',{pty:id,pid,manualLive:ptys.has(id),work…
+    [90m 90|[39m   [34mexpect[39m(f[33m.[39m[34mactive[39m(w)[33m?.[39mstate)[33m.[39m[34mtoBe[39m([32m'queued'[39m)[33m;[39m
+    [90m   |[39m                              [31m^[39m
+    [90m 91|[39m  }finally{terminals.closeAll();if(id&&ptys.has(id))await until(()=>!pt…
+    [90m 92|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m   Start at [22m 00:00:01
+[2m   Duration [22m 626ms[2m (transform 289ms, setup 0ms, import 397ms, tests 140ms, environment 0ms)[22m
+

@@ -1,0 +1,26 @@
+{
+  "cases": [
+    {
+      "label": "actual outer profile: harmless exact worker scratch write",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "scratchCreated": true
+    },
+    {
+      "label": "actual outer profile: protected private main scratch denied",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "touch: /private/tmp/m17-t14-r11.caxe8a5v/same-model-rework/runtime/main/scope-diagnostic-protected.tmp: Operation not permitted\n",
+      "scratchCreated": false
+    },
+    {
+      "label": "protective nested sandbox smoke on private scratch (not actual Codex internal profile)",
+      "exit": 71,
+      "stdout": "",
+      "stderr": "sandbox-exec: sandbox_apply: Operation not permitted\n",
+      "scratchCreated": false
+    }
+  ],
+  "limits": "direct outer allowed/denied observed; nested smoke is not exact Codex generated policy, no conclusive root cause inference; actual fileChange failed"
+}

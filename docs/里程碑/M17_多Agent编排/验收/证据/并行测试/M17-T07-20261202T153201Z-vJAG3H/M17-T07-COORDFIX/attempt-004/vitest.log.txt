@@ -1,0 +1,145 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/m17-t07-r5.vJAG3H/coordfix/snapshot[39m
+
+ [31m❯[39m src/main/core/agent/delegation-service.test.ts [2m([22m[2m45 tests[22m[2m | [22m[31m8 failed[39m[2m | [22m[33m37 skipped[39m[2m)[22m[33m 24434[2mms[22m[39m
+   [2m[90m↓[39m[22m A20 refuses a stale listed target but keeps a prior request receipt across configuration changes
+   [2m[90m↓[39m[22m A20 tells the parent that a child cannot see its conversation and must check handed-over findings
+   [2m[90m↓[39m[22m A59 persists one delegated creation record with the selected target and later native binding
+   [2m[90m↓[39m[22m A20 revalidates a listed target after the asynchronous Git preflight before accepting
+   [2m[90m↓[39m[22m A20 keeps the accepted receipt but never starts a child whose target changed during worktree preparation
+   [2m[90m↓[39m[22m A20 rejects a delegated input when the target changes while the native owner is being opened
+   [2m[90m↓[39m[22m A74 does not drain a directory writer while its first turn is preparing
+   [2m[90m↓[39m[22m A74 does not drain a directory writer while its first turn is registered
+   [2m[90m↓[39m[22m A74 an idle directory owner still hands off to a queued competitor
+   [2m[90m↓[39m[22m A19/A24/A32: delegation is durable/idempotent and returns before the child starts; release requires actual exit plus independent drain
+   [2m[90m↓[39m[22m M16 A49 keeps the scheduled occurrence open across the real delegation queue, child and final parent result notification
+   [2m[90m↓[39m[22m M16 A36 stops an accepted occurrence’s delegated work without launching a stale parent continuation or stopping later ordinary input
+   [2m[90m↓[39m[22m M16 A36 cancels a queued owned child before native launch while stopping the actual root
+   [2m[90m↓[39m[22m M16 A36 retires only the owned result delivery when stopping its already queued parent notification
+   [2m[90m↓[39m[22m A24/A31/A32: two children and a new parent input share FIFO; the parent cannot reacquire ahead of either child
+   [2m[90m↓[39m[22m A25/A27/A28: stop cancels queued children, mode closes only after children drain, and unrelated tasks cannot observe results
+   [2m[90m↓[39m[22m A26 applies parent tier ask → full on the delegated child’s next round
+   [2m[90m↓[39m[22m A26 applies parent tier full → ask on the delegated child’s next round
+   [2m[90m↓[39m[22m A27 stops the original parent round before its tree can drain the native run
+   [2m[90m↓[39m[22m A66/A68: Git child runs in the mapped host worktree; child result is committed by the host and only its attempt commits are advertised
+   [2m[90m↓[39m[22m F35 A21: four worktree children occupy the host limit, and a child cannot create another delegation
+   [2m[90m↓[39m[22m D06-64 reports an unsuccessful worktree commit to the parent once and preserves the child changes
+   [2m[90m↓[39m[22m A29/A32: native background work outlives the parent turn and retains the write slot until its own terminal event
+   [2m[90m↓[39m[22m A70: reopening the same paused goal preserves the wait and resumes it after the notification starts
+   [2m[90m↓[39m[22m A70: user stop while waiting preserves the result without waking or restoring the goal
+   [2m[90m↓[39m[22m A70: a different native revision declines automatic recovery and leaves a manual continuation
+   [2m[90m↓[39m[22m A33: only host-verified read roles run beside a writer; promotion closes read ownership before FIFO write admission
+   [2m[90m↓[39m[22m A33: a read request the host cannot prove read-only is queued as a writer without telling the child it may edit
+   [2m[90m↓[39m[22m A33: a plain write delegation keeps the writer wording
+   [2m[90m↓[39m[22m A28: terminal child rework is atomic, reuses its native binding, and explicitly clears an earlier stop
+   [2m[90m↓[39m[22m A67/A70: an active goal still reaches a stable merge check and resumes after a proven merge
+   [2m[90m↓[39m[22m A67: exactly two failed merge rounds produce a persistent needs-attention state without another automatic retry
+[31m   [31m×[31m E12/A05: a normal round end keeps the actual owner and binding alive when no directory handoff is needed[39m[32m 99[2mms[22m[39m
+[31m   [31m×[31m P1: independent tasks in the same Git directory overlap and retain their native sessions[39m[33m 1319[2mms[22m[39m
+[31m   [31m×[31m P1: independent tasks in the same SVN directory overlap and retain their native sessions[39m[33m 1276[2mms[22m[39m
+[31m   [31m×[31m P1: independent tasks in the same plain directory overlap and retain their native sessions[39m[33m 1266[2mms[22m[39m
+[31m   [31m×[31m P1: another independent task can answer while a related parent and child hand off the same SVN directory[39m[33m 5076[2mms[22m[39m
+[31m   [31m×[31m P1: concurrent Git parents with identically named delegations get two distinct worktrees[39m[33m 5112[2mms[22m[39m
+[31m   [31m×[31m G3: explicit worktree prepares while an independent turn is running (active goal=false)[39m[33m 5143[2mms[22m[39m
+[31m   [31m×[31m G3: explicit worktree prepares while an independent turn is running (active goal=true)[39m[33m 5143[2mms[22m[39m
+   [2m[90m↓[39m[22m G3: Git defaults to serial shared writing, with visible uncommitted input and stable child session on rework
+   [2m[90m↓[39m[22m P3: stop releases the canceled business reservation from the real directory FIFO
+   [2m[90m↓[39m[22m P3: revoke releases the canceled business reservation from the real directory FIFO
+   [2m[90m↓[39m[22m P3: actual FIFO holds a business approval over 61 seconds and then starts a full execution budget
+   [2m[90m↓[39m[22m A28/A67: rework before the first result is merged includes the previous unmerged commits in its final range
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 8 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/main/core/agent/delegation-service.test.ts[2m > [22mE12/A05: a normal round end keeps the actual owner and binding alive when no directory handoff is needed
+[31m[1mAssertionError[22m: expected { …(9) } to be undefined[39m
+
+[32m- Expected:[39m
+undefined
+
+[31m+ Received:[39m
+{
+  "accepted_order": 1,
+  "created_at": "2026-12-02T15:37:49.779Z",
+  "directory_identity": "/private/tmp/m17-t07-r5.vJAG3H/coordfix/tmp4/m14-delegation-M6VQvx/work:16777231:407264706",
+  "ended_at": null,
+  "kind": "write",
+  "queue_id": "60f60ffb-3990-439a-934d-ea9987efa642",
+  "run_id": "b1a271ef-30b1-4519-8a4d-ba3fd1880948",
+  "state": "active",
+  "task_id": "3e948032-c1a0-4dc0-959d-329fc1a51af7",
+}
+
+[36m [2m❯[22m src/main/core/agent/delegation-service.test.ts:[2m546:98[22m[39m
+    [90m544|[39m it('E12/A05: a normal round end keeps the actual owner and binding ali…
+    [90m545|[39m  const f=fixture(),first=await f.send('first'),run=f.runs.runForTask(f…
+    [90m546|[39m  expect(f.runs.runForTask(f.taskId)?.runId).toBe(run.runId);expect(f.c…
+    [90m   |[39m                                                                                                  [31m^[39m
+    [90m547|[39m  const second=await f.send('second');expect(second).toBe(first);expect…
+    [90m548|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/agent/delegation-service.test.ts[2m > [22mP1: independent tasks in the same Git directory overlap and retain their native sessions
+[41m[1m FAIL [22m[49m src/main/core/agent/delegation-service.test.ts[2m > [22mP1: independent tasks in the same SVN directory overlap and retain their native sessions
+[41m[1m FAIL [22m[49m src/main/core/agent/delegation-service.test.ts[2m > [22mP1: independent tasks in the same plain directory overlap and retain their native sessions
+[31m[1mError[22m: until: 超时[39m
+[36m [2m❯[22m until src/main/core/agent/test-doubles.ts:[2m36:49[22m[39m
+    [90m 34|[39m [35mexport[39m [35masync[39m [35mfunction[39m [34muntil[39m(cond[33m:[39m () [33m=>[39m boolean[33m,[39m ms [33m=[39m [34m2000[39m) {
+    [90m 35|[39m   [35mconst[39m end [33m=[39m [33mDate[39m[33m.[39m[34mnow[39m() [33m+[39m ms[33m;[39m
+    [90m 36|[39m   while (!cond()) { if (Date.now() > end) throw new Error('until: 超时')…
+    [90m   |[39m                                                 [31m^[39m
+    [90m 37|[39m }
+    [90m 38|[39m
+[90m [2m❯[22m src/main/core/agent/delegation-service.test.ts:[2m556:2[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/agent/delegation-service.test.ts[2m > [22mP1: another independent task can answer while a related parent and child hand off the same SVN directory
+[31m[1mError[22m: until: 超时[39m
+[36m [2m❯[22m until src/main/core/agent/test-doubles.ts:[2m36:49[22m[39m
+    [90m 34|[39m [35mexport[39m [35masync[39m [35mfunction[39m [34muntil[39m(cond[33m:[39m () [33m=>[39m boolean[33m,[39m ms [33m=[39m [34m2000[39m) {
+    [90m 35|[39m   [35mconst[39m end [33m=[39m [33mDate[39m[33m.[39m[34mnow[39m() [33m+[39m ms[33m;[39m
+    [90m 36|[39m   while (!cond()) { if (Date.now() > end) throw new Error('until: 超时')…
+    [90m   |[39m                                                 [31m^[39m
+    [90m 37|[39m }
+    [90m 38|[39m
+[90m [2m❯[22m Object.send src/main/core/agent/delegation-service.test.ts:[2m63:193[22m[39m
+[90m [2m❯[22m src/main/core/agent/delegation-service.test.ts:[2m570:17[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/agent/delegation-service.test.ts[2m > [22mP1: concurrent Git parents with identically named delegations get two distinct worktrees
+[31m[1mError[22m: until: 超时[39m
+[36m [2m❯[22m until src/main/core/agent/test-doubles.ts:[2m36:49[22m[39m
+    [90m 34|[39m [35mexport[39m [35masync[39m [35mfunction[39m [34muntil[39m(cond[33m:[39m () [33m=>[39m boolean[33m,[39m ms [33m=[39m [34m2000[39m) {
+    [90m 35|[39m   [35mconst[39m end [33m=[39m [33mDate[39m[33m.[39m[34mnow[39m() [33m+[39m ms[33m;[39m
+    [90m 36|[39m   while (!cond()) { if (Date.now() > end) throw new Error('until: 超时')…
+    [90m   |[39m                                                 [31m^[39m
+    [90m 37|[39m }
+    [90m 38|[39m
+[90m [2m❯[22m Object.send src/main/core/agent/delegation-service.test.ts:[2m63:193[22m[39m
+[90m [2m❯[22m src/main/core/agent/delegation-service.test.ts:[2m598:56[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/agent/delegation-service.test.ts[2m > [22mG3: explicit worktree prepares while an independent turn is running (active goal=false)
+[41m[1m FAIL [22m[49m src/main/core/agent/delegation-service.test.ts[2m > [22mG3: explicit worktree prepares while an independent turn is running (active goal=true)
+[31m[1mError[22m: until: 超时[39m
+[36m [2m❯[22m until src/main/core/agent/test-doubles.ts:[2m36:49[22m[39m
+    [90m 34|[39m [35mexport[39m [35masync[39m [35mfunction[39m [34muntil[39m(cond[33m:[39m () [33m=>[39m boolean[33m,[39m ms [33m=[39m [34m2000[39m) {
+    [90m 35|[39m   [35mconst[39m end [33m=[39m [33mDate[39m[33m.[39m[34mnow[39m() [33m+[39m ms[33m;[39m
+    [90m 36|[39m   while (!cond()) { if (Date.now() > end) throw new Error('until: 超时')…
+    [90m   |[39m                                                 [31m^[39m
+    [90m 37|[39m }
+    [90m 38|[39m
+[90m [2m❯[22m Object.send src/main/core/agent/delegation-service.test.ts:[2m63:193[22m[39m
+[90m [2m❯[22m src/main/core/agent/delegation-service.test.ts:[2m637:16[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m8 failed[39m[22m[2m | [22m[33m37 skipped[39m[90m (45)[39m
+[2m   Start at [22m 23:37:49
+[2m   Duration [22m 24.82s[2m (transform 240ms, setup 0ms, import 306ms, tests 24.43s, environment 0ms)[22m
+

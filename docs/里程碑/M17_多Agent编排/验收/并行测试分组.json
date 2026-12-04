@@ -1,0 +1,1306 @@
+{
+  "scope": "M17 开发前 P/U/T 分组索引（含 P0.4 历史、P0.7/B0.2 共享验证）；不计正式真实 App 验收",
+  "date": "2026-12-03",
+  "groups": [
+    {
+      "id": "M17-P04-MODEL",
+      "layer": "U（合成领域）",
+      "cases": [
+        "A03",
+        "A05",
+        "A06",
+        "A07",
+        "A17",
+        "A19",
+        "A20",
+        "A21"
+      ],
+      "owner": "独立模型执行者",
+      "inputs": "两次私有冻结根 SHA256",
+      "resources": "纯 Node，隔离，无 UI/模型/外部服务",
+      "state": "released"
+    },
+    {
+      "id": "M17-P04-UI",
+      "layer": "P",
+      "cases": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A09",
+        "A12",
+        "A14",
+        "A16",
+        "A17",
+        "A18",
+        "A19",
+        "A20",
+        "A21"
+      ],
+      "owner": "协调者",
+      "inputs": "P0.4 共享原型与 Playwright 驱动",
+      "resources": "headless Chrome 逐组串行，同一 Vite",
+      "state": "released"
+    },
+    {
+      "id": "M17-P04-REG",
+      "layer": "P/构建",
+      "cases": [
+        "A15（仅原型模型回归）"
+      ],
+      "owner": "协调者",
+      "resources": "Node 共享原型回归与单次最终构建",
+      "state": "released"
+    },
+    {
+      "id": "M17-T18-PROTOTYPE",
+      "layer": "P/U",
+      "roundRef": "M17-T18-20261203T045357Z-ext",
+      "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T18-20261203T045357Z-ext/prototype",
+      "manifest_sha256": "1af0401b4cac15a5c3548a9d74516208311bf8eff198e1552560ca8f5a8b1bf6",
+      "state": "released",
+      "note": "导航索引；分工、用例及结果以 technicalRounds 内同 ID 的原始组记录为准。34/34 为共享 403/403 中的 M17+M18 子集，不另计。"
+    }
+  ],
+  "technicalRounds": [
+    {
+      "runId": "M17-T03-20261202T123300Z-QTfSp5",
+      "scope": "开发前技研，不计入完整用例通过",
+      "groups": [
+        {
+          "id": "M17-T03-HOST-SKILLS",
+          "layer": "技研/组件/原生目录",
+          "cases": [
+            "E01",
+            "E05",
+            "E08",
+            "E10（部分：既有配置）",
+            "A03/A08/A11/A15/A17（部分依据）"
+          ],
+          "owner": "协调者",
+          "resources": "独立 HOME、SQLite、单 runner；2 个私有 Codex 目录进程",
+          "state": "released"
+        },
+        {
+          "id": "M17-T03-LEDGER",
+          "layer": "技研/SQLite 候选",
+          "cases": [
+            "E02",
+            "E03",
+            "E04",
+            "A04/A05/A06/A07/A08/A19/A21（部分依据）"
+          ],
+          "owner": "独立账本实验执行者",
+          "resources": "私有 SQLite WAL 与独立 Python 进程",
+          "state": "released"
+        },
+        {
+          "id": "M17-T03-GIT",
+          "layer": "技研/真实 Git 夹具",
+          "cases": [
+            "E11",
+            "A05/A06/A12/A20（部分依据）"
+          ],
+          "owner": "独立 Git 实验执行者",
+          "resources": "私有无远端仓库，独立 HOME/工作树",
+          "state": "released"
+        }
+      ]
+    },
+    {
+      "runId": "M17-T04-20261202T140041Z-uSYA2E",
+      "scope": "R0.3/T0.4 第二轮开发前技研；非正式实现/验收；不调用外部模型",
+      "groups": [
+        {
+          "id": "M17-T04-LIFECYCLE",
+          "layer": "既有宿主组件/真实本地进程及协议夹具",
+          "cases": [
+            "E01",
+            "E03",
+            "E10",
+            "A04",
+            "A08",
+            "A15"
+          ],
+          "owner": "协调者",
+          "resources": "独立 HOME/SQLite/单 runner；无模型",
+          "state": "released",
+          "private_path": "/private/tmp/m17-t04-r2.uSYA2E/host",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T04-20261202T140041Z-uSYA2E/M17-T04-LIFECYCLE",
+          "finalAttempt": "attempt-004",
+          "manifest_sha256": "2de86b5a277f1b861278d84ed976ecc19becdadebdf816944d169e0643a7d644",
+          "cleanup": "private process exit receipt verified; no shared system/window or external model; raw fixture evidence retained in archive"
+        },
+        {
+          "id": "M17-T04-CONTRACT",
+          "layer": "候选真 SQLite、独立进程",
+          "cases": [
+            "E02",
+            "E03",
+            "E04",
+            "E09",
+            "E10",
+            "A04",
+            "A07",
+            "A08",
+            "A16",
+            "A19",
+            "A21"
+          ],
+          "owner": "独立契约执行者",
+          "resources": "独立 SQLite、轻量 Python",
+          "state": "released",
+          "private_path": "/private/tmp/m17-t04-r2.uSYA2E/ledger",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T04-20261202T140041Z-uSYA2E/M17-T04-CONTRACT",
+          "finalAttempt": "attempt-002",
+          "manifest_sha256": "18538e2c3b8612cf0849c34e7063851ae6761f5f8ce5f785807c520d61cd6bf9",
+          "cleanup": "private process exit receipt verified; no shared system/window or external model; raw fixture evidence retained in archive",
+          "replayAttempt": "attempt-003",
+          "replay_manifest_sha256": "0f0eab8c023bcced1ad3b9e71308f715f22d8c841068c4446b6620afc1dc8858"
+        },
+        {
+          "id": "M17-T04-EVIDENCE",
+          "layer": "真实本地 Git/真实测试进程与候选证据判据",
+          "cases": [
+            "E04",
+            "E11",
+            "A06",
+            "A07",
+            "A12",
+            "A20",
+            "A21"
+          ],
+          "owner": "独立证据执行者",
+          "resources": "独立无远端 Git，轻量测试进程",
+          "state": "released",
+          "private_path": "/private/tmp/m17-t04-r2.uSYA2E/git",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T04-20261202T140041Z-uSYA2E/M17-T04-EVIDENCE",
+          "finalAttempt": "attempt-001",
+          "manifest_sha256": "6d550fce4ddf22bce2ebbe801eaf9219c144ad4c57ff1d5eb4f52b343e2a9512",
+          "cleanup": "private process exit receipt verified; no shared system/window or external model; raw fixture evidence retained in archive",
+          "replayAttempt": "attempt-002",
+          "replay_manifest_sha256": "52b1a6bdbd695be53cc8e6e798fddcd3f1962986d3b1a07b209c77ca1d464418"
+        }
+      ],
+      "state": "archived_resources_released"
+    },
+    {
+      "runId": "M17-T05-20261202T141336Z-vLEsko",
+      "scope": "R0.3/T0.5/A0.4 第三轮前置技研，不修改生产/原型；真实模型待账号预算授权",
+      "groups": [
+        {
+          "id": "M17-T05-EXECUTORS",
+          "owner": "协调者",
+          "layer": "真实原生执行器目录/配置/协议，模型授权另核",
+          "cases": [
+            "E05",
+            "E10",
+            "A11",
+            "A17",
+            "A27"
+          ],
+          "resources": "私有 HOME 与各执行器独立配置、边界探针",
+          "state": "released",
+          "private_path": "/private/tmp/m17-t05-r3.vLEsko/executor",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T05-20261202T141336Z-vLEsko/M17-T05-EXECUTORS",
+          "finalAttempt": "attempt-004",
+          "manifest_sha256": "563d53e4a2fa1221852292e9749c4a718121a4312d00e9a48d10a219411d7cb1",
+          "cleanup": "attempt-004/cleanup.json"
+        },
+        {
+          "id": "M17-T05-COORDINATION",
+          "owner": "独立共享协调执行者",
+          "layer": "实际既有宿主协调、候选适配/真实底座",
+          "cases": [
+            "E01",
+            "E03",
+            "E08",
+            "A05",
+            "A08",
+            "A15",
+            "A23",
+            "A26"
+          ],
+          "resources": "独立源码快照/SQLite/cache/轻量 Node runtime",
+          "state": "released",
+          "private_path": "/private/tmp/m17-t05-r3.vLEsko/coordination",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T05-20261202T141336Z-vLEsko/M17-T05-COORDINATION",
+          "finalAttempt": "attempt-004",
+          "manifest_sha256": "c7c7836d5e8f8491cfc87409de86f31f698ed5503936bfe4803d943e4b2d2592",
+          "replay": "attempt-003 and attempt-004",
+          "cleanup": "group-cleanup.json"
+        },
+        {
+          "id": "M17-T05-MIGRATION",
+          "owner": "独立迁移执行者",
+          "layer": "实际生产 schema 基线与候选迁移/兼容",
+          "cases": [
+            "E09",
+            "E08",
+            "A16",
+            "A18",
+            "A28"
+          ],
+          "resources": "独立 SQLite、Python 或轻量 Node",
+          "state": "released",
+          "private_path": "/private/tmp/m17-t05-r3.vLEsko/migration",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T05-20261202T141336Z-vLEsko/M17-T05-MIGRATION",
+          "finalAttempt": "attempt-002",
+          "manifest_sha256": "4e25404761578941aed8a61dbb59058dc443b1ee8b222db997618f9ff8501a1c",
+          "cleanup": "attempt-002/cleanup.json"
+        }
+      ],
+      "state": "archived_resources_released"
+    },
+    {
+      "runId": "M17-T06-20261202T151924Z-yo5afw",
+      "scope": "R0.3/T0.6/A0.5 第四轮前置技研；目标全验证。无生产改动；仅测试账号及短请求，实际可用性如实登记",
+      "groups": [
+        {
+          "id": "M17-T06-LIVE",
+          "owner": "协调者",
+          "layer": "真实执行器候选模型验证（仅明确测试配置；缺资质则保留）",
+          "cases": [
+            "E05",
+            "E10",
+            "A11",
+            "A17",
+            "A27"
+          ],
+          "resources": "私有 HOME/测试项目/允许的测试 API 配置，无日常凭据",
+          "state": "released",
+          "private_path": "/private/tmp/m17-t06-r4.yo5afw/live",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T06-20261202T151924Z-yo5afw/M17-T06-LIVE",
+          "manifest_sha256": "ef921e50000ad32f66f8479ec0fb52afaa2dc9425ecd2cb2e2238665083cf13e",
+          "finalAttempt": "native-receipt-summary.json",
+          "cleanup": "native-receipt-summary.json/processCleanup"
+        },
+        {
+          "id": "M17-T06-WORKFLOW",
+          "owner": "独立闭环执行者",
+          "layer": "E07候选研究级闭环/真实 Git、实际测试及持久编排",
+          "cases": [
+            "E01",
+            "E02",
+            "E03",
+            "E04",
+            "E07",
+            "E11",
+            "A05",
+            "A06",
+            "A12",
+            "A19",
+            "A20",
+            "A21"
+          ],
+          "resources": "独立轻量 Node/Python、Git、SQLite、实际本地测试；无模型",
+          "state": "released",
+          "private_path": "/private/tmp/m17-t06-r4.yo5afw/workflow",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T06-20261202T151924Z-yo5afw/M17-T06-WORKFLOW",
+          "manifest_sha256": "e22545a9e3d8741b21e63fbee4d4dc35b03d57cf68fb1bd4a873049198d11509",
+          "finalAttempt": "attempt-005",
+          "cleanup": "group-cleanup.json",
+          "repeatability": "repeatability.json"
+        },
+        {
+          "id": "M17-T06-GATE",
+          "owner": "独立所有权验证执行者",
+          "layer": "真实多进程独占维护门候选、读取/恢复及迁移前置",
+          "cases": [
+            "E01",
+            "E03",
+            "E08",
+            "E09",
+            "A23",
+            "A26",
+            "A28"
+          ],
+          "resources": "独立 SQLite 临时根、多本机进程，无 GUI及外部网络",
+          "state": "released",
+          "private_path": "/private/tmp/m17-t06-r4.yo5afw/gate",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T06-20261202T151924Z-yo5afw/M17-T06-GATE",
+          "manifest_sha256": "f06d6fd2ba8f0f34192647e59761cb72911b786f4c7542a176dc3609afdecf78",
+          "finalAttempt": "attempt-005",
+          "cleanup": "group-cleanup.json",
+          "repeatability": "repeatability.json"
+        }
+      ],
+      "state": "archived_resources_released"
+    },
+    {
+      "runId": "M17-T07-20261202T153201Z-vJAG3H",
+      "scope": "R0.3/T0.7/A0.6 第五轮前置技研；候选实现仅私有源快照/夹具；不改生产/原型；额外模型待明确授权",
+      "groups": [
+        {
+          "id": "M17-T07-INSTANCE",
+          "owner": "协调者",
+          "layer": "实际隔离 Electron App 单实例/生命周期原语",
+          "cases": [
+            "E01",
+            "E03",
+            "E09",
+            "A23",
+            "A28",
+            "E05",
+            "E10",
+            "A11",
+            "A27"
+          ],
+          "resources": "真实本地 Electron minimal no-window child, private userData/HOME",
+          "state": "released",
+          "private_path": "/private/tmp/m17-t07-r5.vJAG3H/instance",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T07-20261202T153201Z-vJAG3H/M17-T07-INSTANCE",
+          "manifest_sha256": "d0cdc0ec5339d84c1d5bef5a3ca76874bc0e7a3a1a9b04eb016ad273a88b001e",
+          "finalAttempt": "attempt-003 / skill-attempt-002 / source-audit-attempt-002 / pack-attempt-004",
+          "repeatability": "repeatability.json"
+        },
+        {
+          "id": "M17-T07-COORDFIX",
+          "owner": "独立统一队列修复验证者",
+          "layer": "私有源快照实验补丁/真实既有宿主服务和候选统一准入",
+          "cases": [
+            "E01",
+            "E03",
+            "E08",
+            "A05",
+            "A08",
+            "A15",
+            "A23",
+            "A26"
+          ],
+          "resources": "私有冻结生产源码和依赖、磁盘 SQLite、轻量 Electron-as-Node",
+          "state": "released",
+          "private_path": "/private/tmp/m17-t07-r5.vJAG3H/coordfix",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T07-20261202T153201Z-vJAG3H/M17-T07-COORDFIX",
+          "manifest_sha256": "d2f530ba249fcab998a7a3f4448212bdbc26c5f2a8aa3e77fa98b6a17472823f",
+          "finalAttempt": "attempt-007 + attempt-008 original regression",
+          "cleanup": "group README and attempts",
+          "alternatives": "strict global serial vs conditional preserve old behavior; unresolved D04 decision"
+        },
+        {
+          "id": "M17-T07-CONFIG",
+          "owner": "独立配置契约验证者",
+          "layer": "真实旧 schema / 候选 Workflow/Team/Member 配置、修订与启动快照",
+          "cases": [
+            "E09",
+            "E10",
+            "A03",
+            "A16",
+            "A18",
+            "A27",
+            "A28"
+          ],
+          "resources": "私有 SQLite, no model/credentials",
+          "state": "released",
+          "private_path": "/private/tmp/m17-t07-r5.vJAG3H/config",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T07-20261202T153201Z-vJAG3H/M17-T07-CONFIG",
+          "manifest_sha256": "ec4bf134593550e591850dbd892a2583ca494d7e91b86740989584caf4e749c4",
+          "finalAttempt": "attempt-005",
+          "repeatability": "repeatability.json",
+          "cleanup": "group-cleanup.json"
+        }
+      ],
+      "state": "archived_resources_released"
+    },
+    {
+      "runId": "M17-T08-20261202T154745Z-aZbpoK",
+      "scope": "R0.3/T0.8/A0.7 第六轮前置技研；私有候选集成、实际 local 原生；无正式开发授权、无额外真实模型消费",
+      "groups": [
+        {
+          "id": "M17-T08-NATIVE",
+          "owner": "协调者",
+          "layer": "真实 native 权限/本地真实模型闭环执行前准备",
+          "cases": [
+            "E05",
+            "E07",
+            "E10",
+            "A11",
+            "A12",
+            "A22",
+            "A27"
+          ],
+          "resources": "私有 HOME/模型未授权不调用；native app-server",
+          "state": "released",
+          "private_path": "/private/tmp/m17-t08-r6.aZbpoK/native",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T08-20261202T154745Z-aZbpoK/native",
+          "manifest_sha256": "82a54dc9410f90c725b44548b6cd855a362eb7330feaeafc2142e364d4d884d7",
+          "finalAttempt": "permission-002/003 + E07 prep-002/003 (fixture, no prompts)",
+          "cleanup": "round-cleanup.json"
+        },
+        {
+          "id": "M17-T08-INTEGRATED",
+          "owner": "独立跨域集成验证者",
+          "layer": "私有真实宿主组件/候选 workflow+config+资源+Git/真实测试",
+          "cases": [
+            "E01",
+            "E02",
+            "E03",
+            "E04",
+            "E07",
+            "E09",
+            "E11",
+            "A05",
+            "A12",
+            "A19",
+            "A20",
+            "A21"
+          ],
+          "resources": "独立私有源码/SQLite/Git/轻量 Electron-as-Node",
+          "state": "released",
+          "private_path": "/private/tmp/m17-t08-r6.aZbpoK/integrated",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T08-20261202T154745Z-aZbpoK/integrated",
+          "manifest_sha256": "f32ce7fad87a62aa770e548ed6927e375b27e47cd8cb177d0ea6b42f5c462fd2",
+          "finalAttempt": "attempt-002/003 same source",
+          "cleanup": "round-cleanup.json"
+        },
+        {
+          "id": "M17-T08-WRITER",
+          "owner": "独立资源入口验证者",
+          "layer": "真实候选 shared writer 入口与相容/回归、未覆盖边界",
+          "cases": [
+            "E01",
+            "E03",
+            "E08",
+            "A05",
+            "A08",
+            "A15",
+            "A23",
+            "A26"
+          ],
+          "resources": "私有冻结源码与依赖，SQLite/runtime，不执行外部动作",
+          "state": "released",
+          "private_path": "/private/tmp/m17-t08-r6.aZbpoK/writer",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T08-20261202T154745Z-aZbpoK/writer",
+          "manifest_sha256": "12bf07f0bf05ed26483b990827f4edaf0c73a2f030fb7961f679f3c3a25d6cac",
+          "finalAttempt": "attempt-004 + attempt-003 original regression",
+          "cleanup": "round-cleanup.json"
+        }
+      ],
+      "state": "archived_resources_released"
+    },
+    {
+      "runId": "M17-T09-20261202T155746Z-tn7sFu",
+      "scope": "R0.3/T0.9/A0.8 第七轮开发前私有候选：受宿主控制的合法写入口生命周期；未选择 D04，未授权额外模型调用或正式开发",
+      "groups": [
+        {
+          "id": "M17-T09-TERMINAL",
+          "owner": "独立终端生命周期验证者",
+          "layer": "隔离真实 PTY、持久 owner、候选准入与排空",
+          "cases": [
+            "E01",
+            "E03",
+            "E08",
+            "A15",
+            "A23",
+            "A26"
+          ],
+          "private_path": "/private/tmp/m17-t09-r7.tn7sFu/terminal",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T09-20261202T155746Z-tn7sFu/terminal",
+          "manifest_sha256": "95d550edfcc04da4af32f4da617706be79548633c4c55d99cd88a7c3970cf6d6",
+          "finalAttempt": "attempt-003/004 + 005 regression",
+          "cleanup": "round-cleanup.json"
+        },
+        {
+          "id": "M17-T09-GIT",
+          "owner": "独立 Git/定时资源验证者",
+          "layer": "实际 Git 与 M14/M16 prepare/cleanup、共享 Git 资源身份、候选生命周期",
+          "cases": [
+            "E01",
+            "E03",
+            "E08",
+            "E11",
+            "A15",
+            "A20",
+            "A26"
+          ],
+          "private_path": "/private/tmp/m17-t09-r7.tn7sFu/git",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T09-20261202T155746Z-tn7sFu/git",
+          "manifest_sha256": "27757fed94afc51584bb5fa28e5ab008529ec0c09d57953daa310d9ade3b1299",
+          "finalAttempt": "attempt-002/003 + regression",
+          "cleanup": "round-cleanup.json"
+        },
+        {
+          "id": "M17-T09-LAUNCH",
+          "owner": "协调者",
+          "layer": "预热/launch 投射与 owner 生命周期、原有行为兼容",
+          "cases": [
+            "E01",
+            "E03",
+            "E05",
+            "E08",
+            "A15",
+            "A26",
+            "A27"
+          ],
+          "private_path": "/private/tmp/m17-t09-r7.tn7sFu/launch",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T09-20261202T155746Z-tn7sFu/launch",
+          "manifest_sha256": "645949aec103fdbbabdeec6e2f6c69b8d133927e4ed4bfa0106f2bf7900c154a",
+          "finalAttempt": "attempt-005/007 same source, 006 R5 red, 004 regression",
+          "cleanup": "round-cleanup.json"
+        }
+      ],
+      "state": "archived_resources_released"
+    },
+    {
+      "runId": "M17-T10-20261202T160722Z-oTfJ1l",
+      "scope": "R0.3/T0.10/A0.9 第八轮前置技研；候选跨入口联合/真 Git/实际 native 终端本机证据；不改变 D04、不正式开发、无额外真实模型",
+      "groups": [
+        {
+          "id": "M17-T10-TERMINAL",
+          "owner": "终端生命周期验证者",
+          "layer": "实际普通 PTY 和内核身份/Session 原语、候选证据边界",
+          "cases": [
+            "E01",
+            "E03",
+            "E08",
+            "A15",
+            "A23",
+            "A26"
+          ],
+          "private_path": "/private/tmp/m17-t10-r8.oTfJ1l/terminal",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T10-20261202T160722Z-oTfJ1l/terminal",
+          "manifest_sha256": "3c76d0b42342343e93f91c253d0f0ff130b68d1787c1486c31963e03a3c18d18",
+          "finalAttempt": "attempt-002/003, 004/005 comparison/regression",
+          "cleanup": "round-cleanup.json"
+        },
+        {
+          "id": "M17-T10-GIT",
+          "owner": "Git 生命周期验证者",
+          "layer": "真实 Git 双向元数据准入、实际回执及恢复、旧入口兼容",
+          "cases": [
+            "E01",
+            "E03",
+            "E08",
+            "E11",
+            "A15",
+            "A20",
+            "A26"
+          ],
+          "private_path": "/private/tmp/m17-t10-r8.oTfJ1l/git",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T10-20261202T160722Z-oTfJ1l/git",
+          "manifest_sha256": "9ff8658905dda1b426ddd1d5084175daf62c9a43e211e469e355ce8aca345ac9",
+          "finalAttempt": "attempt-003/004 + attempt-regression",
+          "cleanup": "round-cleanup.json"
+        },
+        {
+          "id": "M17-T10-COMBINED",
+          "owner": "协调者",
+          "layer": "合并私有候选与实际 registry 管理动作的资源/持久化合同",
+          "cases": [
+            "E01",
+            "E03",
+            "E05",
+            "E08",
+            "E11",
+            "A15",
+            "A26",
+            "A27"
+          ],
+          "private_path": "/private/tmp/m17-t10-r8.oTfJ1l/combined",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T10-20261202T160722Z-oTfJ1l/combined",
+          "manifest_sha256": "1b893ce4f02dd88b2bb4551362a5e0eca936697467898dac4ffff57a56687420",
+          "finalAttempt": "attempt-009/010; 001–003 merged source, 004/006 raw red/negative",
+          "cleanup": "round-cleanup.json"
+        }
+      ],
+      "state": "archived_resources_released"
+    },
+    {
+      "runId": "M17-T11-20261202T161938Z-cEjQck",
+      "scope": "R0.3/T0.11/A0.10 第九轮前置技研；官方研发 Skill 候选依赖/原生加载、合并候选定向组件回归；无生产开发、D04未选、无额外真实模型",
+      "groups": [
+        {
+          "id": "M17-T11-REGRESSION",
+          "owner": "合并候选回归验证者",
+          "layer": "实际冻结私有合并源码，相关既有组件/调度、候选兼容",
+          "cases": [
+            "E01",
+            "E03",
+            "E08",
+            "A15",
+            "A23",
+            "A26",
+            "A28"
+          ],
+          "private_path": "/private/tmp/m17-t11-r9.cEjQck/regression",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T11-20261202T161938Z-cEjQck/regression",
+          "manifest_sha256": "c60ffc981ef7578b8f8c485748399dd77bc8da2dbb71b072ade278f9f9bcf2dd",
+          "finalAttempt": "attempt-001..007",
+          "cleanup": "round-cleanup.json"
+        },
+        {
+          "id": "M17-T11-SKILL-AUDIT",
+          "owner": "独立官方 Skill 候选审查者",
+          "layer": "实际源版本、许可/NOTICE、全依赖与动作边界、职责适配",
+          "cases": [
+            "E05",
+            "E09",
+            "E10",
+            "A11",
+            "A18",
+            "A27"
+          ],
+          "private_path": "/private/tmp/m17-t11-r9.cEjQck/skill-audit",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T11-20261202T161938Z-cEjQck/skill-audit",
+          "manifest_sha256": "abef1ce04219f8b17e28b4681efc1929f194fff2bb322ebcdef5fd0c21f39c32",
+          "finalAttempt": "attempt-002/003 exact result",
+          "cleanup": "round-cleanup.json"
+        },
+        {
+          "id": "M17-T11-NATIVE",
+          "owner": "协调者",
+          "layer": "实际原生 role/node 冻结包发现、版本/冲突/权限边界",
+          "cases": [
+            "E05",
+            "E10",
+            "A11",
+            "A27"
+          ],
+          "private_path": "/private/tmp/m17-t11-r9.cEjQck/native",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T11-20261202T161938Z-cEjQck/native",
+          "manifest_sha256": "896624e6d19f27de0988803ba6c0826b680bbf2c6fccba7a77ae2448c4700b88",
+          "finalAttempt": "attempt-001/002; identity 001/002; disposition 003/004",
+          "cleanup": "round-cleanup.json"
+        }
+      ],
+      "state": "archived_resources_released"
+    },
+    {
+      "runId": "M17-T12-20261202T163104Z-XK1iVA",
+      "scope": "R0.3/T0.12/A0.11 第十轮前置技研：真正现有宿主/native driver 空会话、公开源码固定版本核验、全轮事实审计。无生产/外部写操作/额外模型",
+      "groups": [
+        {
+          "id": "M17-T12-NATIVE-HOST",
+          "owner": "独立真实宿主驱动验证者",
+          "layer": "现有 AgentRunService+实际 Codex native driver，空会话/冻结技能/账户无认证",
+          "cases": [
+            "E01",
+            "E03",
+            "E05",
+            "E10",
+            "A11",
+            "A23",
+            "A27"
+          ],
+          "private_path": "/private/tmp/m17-t12-r10.XK1iVA/driver",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T12-20261202T163104Z-XK1iVA/driver",
+          "manifest_sha256": "356d021beeb7cbba5e33dd0f8d52ee2f58f4f8576b6714640a7295d04858faa4",
+          "finalAttempt": "attempt-003/004; native empty restore rejected",
+          "cleanup": "round-cleanup.json"
+        },
+        {
+          "id": "M17-T12-PROVENANCE",
+          "owner": "独立公开来源核对者",
+          "layer": "公开上游只读来源/固定commit/实际文件与许可文本；无账户",
+          "cases": [
+            "E05",
+            "R12",
+            "A11",
+            "A27"
+          ],
+          "private_path": "/private/tmp/m17-t12-r10.XK1iVA/provenance",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T12-20261202T163104Z-XK1iVA/provenance",
+          "manifest_sha256": "b92b9abdbe6e21694c91da0131f5abe94804d1212113ff6d4039b7de54ef3cdc",
+          "finalAttempt": "attempt-001 dual timeout; verify-001/002 local",
+          "cleanup": "round-cleanup.json"
+        },
+        {
+          "id": "M17-T12-AUDIT",
+          "owner": "协调者",
+          "layer": "全轮证据完整性、逐需求追踪、实际剩余与评审进入条件",
+          "cases": [
+            "E01",
+            "E02",
+            "E03",
+            "E04",
+            "E05",
+            "E06",
+            "E07",
+            "E08",
+            "E09",
+            "E10",
+            "E11"
+          ],
+          "private_path": "/private/tmp/m17-t12-r10.XK1iVA/audit",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T12-20261202T163104Z-XK1iVA/audit",
+          "manifest_sha256": "832b2bdfb319e186d0b55158006e75048c60fbd762131369f9cce98a1ff900e3",
+          "finalAttempt": "audit 004/005; ledger 001/002; prototype replay 001/002",
+          "cleanup": "round-cleanup.json"
+        }
+      ],
+      "state": "archived_resources_released"
+    },
+    {
+      "runId": "M17-T14-20261202T234337Z-caxe8a5v",
+      "scope": "R0.4/T0.14/A0.13 第十一轮真实模型技研：单/多依赖 Ticket，实际独立评审和同模型档位/续接，AGY新的明确隔离操作。用户已授权已配置模型，无固定回合数；不操作日常任务或生产。",
+      "groups": [
+        {
+          "id": "M17-T14-WORKFLOW",
+          "owner": "协调者",
+          "layer": "隔离真实 native worker、Git、宿主测试、独立模型评审",
+          "cases": [
+            "E01",
+            "E04",
+            "E07",
+            "E11",
+            "A05",
+            "A12",
+            "A20",
+            "A24"
+          ],
+          "private_path": "/private/tmp/m17-t14-r11.caxe8a5v/workflow",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T14-20261202T234337Z-caxe8a5v/workflow",
+          "manifest_sha256": "9b89b7b46a637f172ea26080345490d23e17eb08f76076e61b25696b5952c14c",
+          "finalAttempt": "offline-preflight/real-001; rework-offline/rework-real-001 (Claude diagnostic unknown)",
+          "cleanup": "round-cleanup.json"
+        },
+        {
+          "id": "M17-T14-REASONING",
+          "owner": "独立真实模型档位与续接验证者",
+          "layer": "真实模型目录/档位、独立会话、实际持久历史续接与回执",
+          "cases": [
+            "E03",
+            "E05",
+            "E10",
+            "A17",
+            "A27"
+          ],
+          "private_path": "/private/tmp/m17-t14-r11.caxe8a5v/reasoning",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T14-20261202T234337Z-caxe8a5v/reasoning",
+          "manifest_sha256": "c2612f1d1d3700e63952a5bb2ee438dba52902dd589b2c4c7cbbee0e7923d085",
+          "finalAttempt": "attempt-001/002; three completed turns",
+          "cleanup": "round-cleanup.json"
+        },
+        {
+          "id": "M17-T14-AGY",
+          "owner": "独立 AGY 真模型验证者",
+          "layer": "已配置路由的实际新隔离 ACP session、终态和可证身份/能力",
+          "cases": [
+            "E05",
+            "E10",
+            "A27"
+          ],
+          "private_path": "/private/tmp/m17-t14-r11.caxe8a5v/agy",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T14-20261202T234337Z-caxe8a5v/agy",
+          "manifest_sha256": "8fa23753861b132159e89b42666f9188afe50385ac8b41a613ad93fe07046307",
+          "finalAttempt": "attempt-001 terminal; attempt-002 unknown",
+          "cleanup": "round-cleanup.json"
+        },
+        {
+          "id": "M17-T14-PROTOTYPE",
+          "owner": "协调者（串行原型改动、自动化）",
+          "layer": "P0.5 合成等级/独立评审/依赖与资源判据 UI/U（非生产）",
+          "cases": [
+            "A03",
+            "A05",
+            "A06",
+            "A14",
+            "A17",
+            "A26"
+          ],
+          "private_path": "/private/tmp/m17-t14-r11.caxe8a5v/prototype-ui",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T14-20261202T234337Z-caxe8a5v/prototype",
+          "manifest_sha256": "31cf8e053bacc88df5f75028408208fc9f55bf4f017710e99f8f59d2df8057d9",
+          "finalAttempt": "red; green-final; config/general 002; regression/build final",
+          "cleanup": "round-cleanup.json"
+        },
+        {
+          "id": "M17-T14-PROVENANCE",
+          "owner": "独立公开来源核对者（AGY 组释放后领取）",
+          "layer": "正规当前公开网络路径、固定 upstream commit/byte/许可对照",
+          "cases": [
+            "E05",
+            "R12",
+            "A11",
+            "A27"
+          ],
+          "private_path": "/private/tmp/m17-t14-r11.caxe8a5v/provenance",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T14-20261202T234337Z-caxe8a5v/provenance",
+          "manifest_sha256": "5c81aa20ea97ae373a720953f06a44464836ae6ad00aba3d6c33df20be41503c",
+          "finalAttempt": "attempt-001 successful; verifier 001/002; offline replay",
+          "cleanup": "round-cleanup.json"
+        },
+        {
+          "id": "M17-T14-SAME-REWORK",
+          "owner": "独立同模型返工验证者（REASONING 组释放后领取）",
+          "layer": "不同合成规格、实际同配置模型的低档 Worker/最高非委派档独立评审、有界返工",
+          "cases": [
+            "E04",
+            "E07",
+            "E10",
+            "A06",
+            "A17",
+            "A24"
+          ],
+          "private_path": "/private/tmp/m17-t14-r11.caxe8a5v/same-model-rework",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T14-20261202T234337Z-caxe8a5v/same-model-rework",
+          "manifest_sha256": "b8be3fb973c9fb4aff234ea8c1cdae9d7bdfc9c98814825dd10b64c5f2775fe7",
+          "finalAttempt": "native direct edit failed; host-mediated exact diff/green/fresh real review; offline exact Git replay",
+          "cleanup": "round-cleanup.json"
+        },
+        {
+          "id": "M17-T14-ADAPTED-SKILL",
+          "owner": "独立来源/role 适配验证者（PROVENANCE 释放后领取）",
+          "layer": "已核实公开源的有限宿主适配、实际 native role Skill 显式调用及内容消费",
+          "cases": [
+            "E05",
+            "E10",
+            "A11",
+            "A27"
+          ],
+          "private_path": "/private/tmp/m17-t14-r11.caxe8a5v/adapted-skill",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T14-20261202T234337Z-caxe8a5v/adapted-skill",
+          "manifest_sha256": "59e74329862fd3bcb501e87b21836e02e260817eb5daee16913e7213f5ff49a1",
+          "finalAttempt": "one actual turn completed; verifier 001/002 exact; offline replay",
+          "cleanup": "round-cleanup.json"
+        },
+        {
+          "id": "M17-T14-USAGE",
+          "owner": "协调者",
+          "layer": "12 真实先前操作回执归一化、SQLite immutable dedupe 及合成冲突；无新模型",
+          "cases": [
+            "E04",
+            "E10",
+            "A25"
+          ],
+          "private_path": "/private/tmp/m17-t14-r11.caxe8a5v/usage",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T14-20261202T234337Z-caxe8a5v/usage",
+          "manifest_sha256": "9cce14bda8fec17e62a54c9c3fc34219e548fcb9b00d7ac187e047a9139dee7a",
+          "finalAttempt": "initial 001/002; final 001/002 exact",
+          "cleanup": "round-cleanup.json"
+        }
+      ],
+      "state": "archived_resources_released"
+    },
+    {
+      "runId": "M17-T15-20261203T005837Z-afib8t91",
+      "scope": "R0.4/T0.15/A0.14 第十二轮：按用户当前明确要求复核严格跨模型 identity authority 与 AGY 正向 Skill。无生产改动、日常数据或旧未知操作重发。",
+      "groups": [
+        {
+          "id": "M17-T15-IDENTITY",
+          "owner": "独立供应方身份验证者",
+          "layer": "实际已配置 provider/原生回执与真实来源、canonical身份可证边界",
+          "cases": [
+            "E10",
+            "R07",
+            "A17",
+            "A27"
+          ],
+          "private_path": "/private/tmp/m17-t15-r12.afib8t91/identity",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T15-20261203T005837Z-afib8t91/identity",
+          "manifest_sha256": "ef5dbf3240a7787925af7fe92af48fd8fa69fb76622fa59ac6793ca1d11e6759",
+          "finalAttempt": "attempt-001 TLS preflight no auth; attempt-002 4 true HTTP200",
+          "cleanup": "round-cleanup.json"
+        },
+        {
+          "id": "M17-T15-AGY-POSITIVE",
+          "owner": "独立 AGY 真 Skill 正向验证者",
+          "layer": "新隔离 session、明确批准的 own private Skill read/消费/真实终态",
+          "cases": [
+            "E05",
+            "E10",
+            "A11",
+            "A27"
+          ],
+          "private_path": "/private/tmp/m17-t15-r12.afib8t91/agy-positive",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T15-20261203T005837Z-afib8t91/agy-positive",
+          "manifest_sha256": "4637b2b96d0438d86f2e513f9fbc1c7cf7c33f070495b6954d6c8dd9d350ce60",
+          "finalAttempt": "Flash new unknown; Pro exact official404 blocked before prompt",
+          "cleanup": "round-cleanup.json"
+        },
+        {
+          "id": "M17-T15-AUDIT",
+          "owner": "协调者",
+          "layer": "真实可核的身份证据等级、当前产品严格预检边界和复核",
+          "cases": [
+            "E05",
+            "E10",
+            "R07",
+            "A17",
+            "A27"
+          ],
+          "private_path": "/private/tmp/m17-t15-r12.afib8t91/audit",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T15-20261203T005837Z-afib8t91/audit",
+          "manifest_sha256": "47c114cb6fa8e2ce8fe02d844f322ec9ec4d13d0db89e30b9044e92ce5280873",
+          "finalAttempt": "first TLS failure; official distinct Google503/503/429; catalog intersection; three offline replays",
+          "cleanup": "round-cleanup.json"
+        }
+      ],
+      "state": "archived_resources_released"
+    },
+    {
+      "runId": "M17-T16-20261203T020456Z-1rrvgqij",
+      "scope": "R0.4/T0.16/A0.15 第十三轮：用户明确授权改用 AGY 其他已配置模型，独立新 session 正向 Skill 读取；不重发历史 unknown，不换供应方或日常数据，不改生产。",
+      "groups": [
+        {
+          "id": "M17-T16-AGY-ALT",
+          "owner": "独立 AGY 替代模型验证者",
+          "layer": "当前实际 native 模型目录及正向确切私有 Skill 读取→完成→marker→terminal",
+          "cases": [
+            "E05",
+            "E10",
+            "A11",
+            "A22",
+            "A27"
+          ],
+          "private_path": "/private/tmp/m17-t16-r13.1rrvgqij/agy-alternatives",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T16-20261203T020456Z-1rrvgqij/agy-alternatives",
+          "manifest_sha256": "134074b4fedd6d8dc90a6f6c73ded0fd1fb00c041e7344721a21c766f60f36f2",
+          "finalAttempt": "attempt-001..004 distinct; Hydrogen actual positive; archive replay",
+          "cleanup": "round-cleanup.json"
+        },
+        {
+          "id": "M17-T16-AUDIT",
+          "owner": "协调者",
+          "layer": "独立 actual ACP 正向链检查及 Hydrogen 官方目录/单独直连 per-call 传输无回执",
+          "cases": [
+            "E05",
+            "E10",
+            "A11",
+            "A22",
+            "A27"
+          ],
+          "private_path": "/private/tmp/m17-t16-r13.1rrvgqij/hydrogen-direct",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T16-20261203T020456Z-1rrvgqij/audit",
+          "manifest_sha256": "8e36d96993be70508489d1a9bb636bf822403b75582ab639f67868a9d53c4ab0",
+          "finalAttempt": "positive raw chain 001/002/003 exact; official direct catalogue200, generation curl35",
+          "cleanup": "round-cleanup.json"
+        }
+      ],
+      "state": "archived_resources_released"
+    },
+    {
+      "runId": "M17-T17-20261203T032204Z-9_3hc1ob",
+      "scope": "R0.4基础＋用户2026-12-03确认内置研发工作流与M18研发经理Bot方向；第十四轮 Skill配置/组合/真实产物交接与流程验证，M17 P0.6、M18规划原型，非正式生产改动。",
+      "groups": [
+        {
+          "id": "M17-T17-SOURCE",
+          "owner": "独立 Skill 来源/合同审查者",
+          "layer": "T",
+          "cases": [
+            "E05",
+            "R12",
+            "R15",
+            "A11",
+            "A29"
+          ],
+          "private_path": "/private/tmp/m17-t17-r14.9_3hc1ob/source-contract",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T17-20261203T032204Z-9_3hc1ob/source-contract",
+          "manifest_sha256": "46ffca606945f1a20c6c0ce6e3ac8c21fbba17dd99e9e6591c2da471c2834447",
+          "finalAttempt": "28全包/514文件、静态12/12×2（原 public 9/13 core 限制保留）",
+          "cleanup": "round-cleanup.json"
+        },
+        {
+          "id": "M17-T17-PUBLIC-SOURCE",
+          "owner": "独立 Skill 来源/合同审查者",
+          "layer": "T",
+          "cases": [
+            "E05",
+            "R12",
+            "A29"
+          ],
+          "private_path": "/private/tmp/m17-t17-r14.9_3hc1ob/source-public-crosscheck",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T17-20261203T032204Z-9_3hc1ob/source-public-crosscheck",
+          "manifest_sha256": "cafc70206638c96fbb64fd279950661b88ac73da5f0580788a1383d8cef1c1bc",
+          "finalAttempt": "actual exact public 14完整包/442路径；联合R11 25/25 runtime candidates",
+          "cleanup": "round-cleanup.json"
+        },
+        {
+          "id": "M17-T17-DIAGNOSING-SOURCE",
+          "owner": "独立 Skill 来源/合同审查者",
+          "layer": "T",
+          "cases": [
+            "E05",
+            "R12",
+            "R15",
+            "A29"
+          ],
+          "private_path": "/private/tmp/m17-t17-r14.9_3hc1ob/source-diagnosing-bugs",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T17-20261203T032204Z-9_3hc1ob/source-diagnosing-bugs",
+          "manifest_sha256": "d524e7bac345b7d9cc76ef6711b78df240c171dc9f870461496f2a07e6d6ee8d",
+          "finalAttempt": "实际公共完整3包内文件+MIT 4/4，37源行；reconciliation 26/26，原 HITL 禁直接执行",
+          "cleanup": "round-cleanup.json"
+        },
+        {
+          "id": "M17-T17-LIVE-CHAIN",
+          "owner": "独立真实组合链验证者",
+          "layer": "T",
+          "cases": [
+            "E05",
+            "E07",
+            "E04",
+            "R12",
+            "R15",
+            "R18",
+            "A11",
+            "A12",
+            "A24",
+            "A29",
+            "A30",
+            "A31"
+          ],
+          "private_path": "/private/tmp/m17-t17-r14.9_3hc1ob/real-chain/evidence",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T17-20261203T032204Z-9_3hc1ob/real-chain",
+          "manifest_sha256": "f8e02a1448eacf7ad377667fdd7fd837c351af5bc7a6c1039831cd9d17eae8d7",
+          "finalAttempt": "5 actual native completed；matched8/8 vs6/8；冻结 refs；红绿7/7独立评审",
+          "cleanup": "round-cleanup.json"
+        },
+        {
+          "id": "M17-T17-ROLE-PAIRS",
+          "owner": "独立真实组合链验证者",
+          "layer": "T",
+          "cases": [
+            "E05",
+            "E07",
+            "E04",
+            "A29",
+            "A30",
+            "A31"
+          ],
+          "private_path": "/private/tmp/m17-t17-r14.9_3hc1ob/real-pairs/evidence",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T17-20261203T032204Z-9_3hc1ob/real-pairs",
+          "manifest_sha256": "0910dd56b87654f3fa5a4bf0dbf8be5d27afd0c60cff812f6aae1fddcf2f0cd3",
+          "finalAttempt": "5 actual native completed；补研发、双轴评审、架构业务红及有界实际返工（原机器红→离线9/9）、runner证据；一个前置拒绝",
+          "cleanup": "round-cleanup.json"
+        },
+        {
+          "id": "M17-T17-CROSS-DRIVER",
+          "owner": "独立 Skill 来源/合同审查者",
+          "layer": "T",
+          "cases": [
+            "E05",
+            "E10",
+            "A11",
+            "A22",
+            "A27",
+            "A29"
+          ],
+          "private_path": "/private/tmp/m17-t17-r14.9_3hc1ob/cross-driver-pairs",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T17-20261203T032204Z-9_3hc1ob/cross-driver-pairs",
+          "manifest_sha256": "458eb98d1086ce4aface0fc002caea1c2cd983d374949f6974a672ba5ea1519d",
+          "finalAttempt": "Claude、AGY 各一真实用户prompt双Skill消费及终态",
+          "cleanup": "round-cleanup.json"
+        },
+        {
+          "id": "M17-T17-PROTOTYPE",
+          "owner": "协调者",
+          "layer": "P/U",
+          "cases": [
+            "R12",
+            "R15",
+            "R17",
+            "R18",
+            "A03",
+            "A11",
+            "A12",
+            "A14",
+            "A19",
+            "A29",
+            "A30",
+            "A31",
+            "A32"
+          ],
+          "private_path": "/private/tmp/m17-t17-r14.9_3hc1ob/prototype",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T17-20261203T032204Z-9_3hc1ob/prototype",
+          "manifest_sha256": "d9e72cae9acb894bacee718b946168469821f84aff2aabb12824753000258319",
+          "finalAttempt": "M17 U28/28，P/U regression397/397，三浏览器脚本，26+7图，Vite build",
+          "cleanup": "round-cleanup.json"
+        }
+      ],
+      "state": "archived_resources_released"
+    },
+    {
+      "runId": "M17-T18-20261203T045357Z-ext",
+      "scope": "D07 M17 R20 扩展专项及共享 P0.7/B0.2；非正式开发",
+      "groups": [
+        {
+          "id": "M17-T18-BASE",
+          "owner": "独立扩展验证者",
+          "layer": "T/U候选",
+          "cases": [
+            "R20",
+            "A33",
+            "A34"
+          ],
+          "private_path": "/private/tmp/m17-m18-extension-20261203/flow-probe",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T18-20261203T045357Z-ext/flow-probe",
+          "manifest_sha256": "11236894f57bab9c7ead9ed06ba7cbb063d10caece7af0cbe8ffbcc6f2857175",
+          "finalAttempt": "P0.6 两轮16匹配（6/3/7）含旧反例",
+          "cleanup": "round-cleanup.json"
+        },
+        {
+          "id": "M17-T18-P07",
+          "owner": "独立扩展验证者",
+          "layer": "T/U候选",
+          "cases": [
+            "R20",
+            "A33",
+            "A34"
+          ],
+          "private_path": "/private/tmp/m17-m18-extension-20261203/flow-probe-p07",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T18-20261203T045357Z-ext/flow-probe-p07",
+          "manifest_sha256": "35ff99a83fb3d25b861607867effcf6d1752d3bce5983569e4bd4a73b0df9e23",
+          "finalAttempt": "18匹配，五项修正及两样例、保留两边界",
+          "cleanup": "round-cleanup.json"
+        },
+        {
+          "id": "M17-T18-FINAL",
+          "owner": "协调者",
+          "layer": "T/U候选",
+          "cases": [
+            "R20",
+            "A33",
+            "A34"
+          ],
+          "private_path": "/private/tmp/m17-m18-extension-20261203/flow-probe-p07-final",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T18-20261203T045357Z-ext/flow-probe-p07-final",
+          "manifest_sha256": "9591ad4581fcef2414d01eb80002386af2bae1f6dfca56fd84ab86b83163022a",
+          "finalAttempt": "最终v5源同脚本18/18",
+          "cleanup": "round-cleanup.json"
+        },
+        {
+          "id": "M17-T18-PROTOTYPE",
+          "owner": "协调者",
+          "layer": "P/U",
+          "cases": [
+            "R20",
+            "A33",
+            "A34",
+            "A35",
+            "B-A01",
+            "B-A05",
+            "B-A08",
+            "B-A10",
+            "B-A12"
+          ],
+          "private_path": "/private/tmp/m17-m18-extension-20261203/prototype",
+          "state": "released",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T18-20261203T045357Z-ext/prototype",
+          "manifest_sha256": "1af0401b4cac15a5c3548a9d74516208311bf8eff198e1552560ca8f5a8b1bf6",
+          "finalAttempt": "34/34、403/403、四实际浏览器、43截图、Vite成功",
+          "cleanup": "round-cleanup.json"
+        }
+      ],
+      "state": "archived_resources_released"
+    },
+    {
+      "runId": "M17-T19-20261203T070533Z-c5e497",
+      "scope": "针对性技研：最新共用启动契约、真实通用编排及权限/Skill边界",
+      "groups": [
+        {
+          "id": "M17-T19-LAUNCH",
+          "owner": "独立测试执行者1",
+          "layer": "T（真实SQLite、真实多进程；候选，非正式宿主）",
+          "cases": [
+            "A03",
+            "A04",
+            "A10",
+            "A35",
+            "B-A06",
+            "B-A09",
+            "B-A10",
+            "B-A13"
+          ],
+          "private_path": "/private/tmp/m17-m18-targeted-t83f_5vn/launch",
+          "state": "released",
+          "resources": "独立临时DB、进程和可控时钟；无模型",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T19-20261203T070533Z-c5e497/launch",
+          "manifest_sha256": "b3d263183b1c60415d0da4df09061f1b6d5ae8a4bec987ba4fdb4e154dfc6889",
+          "finalAttempt": "26/26×2、独立重放26/26×2;真实多进程SQLite竞争；候选"
+        },
+        {
+          "id": "M17-T19-FLOW",
+          "owner": "独立测试执行者2",
+          "layer": "T（实际模型候选；允许普通文档/非研发）",
+          "cases": [
+            "A06",
+            "A11",
+            "A17",
+            "A22",
+            "A27",
+            "A29",
+            "A30",
+            "A33",
+            "A34"
+          ],
+          "private_path": "/private/tmp/m17-m18-targeted-t83f_5vn/flow-native",
+          "state": "released",
+          "resources": "单组独立原生模型；获准测试用途；不使用日常会话",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T19-20261203T070533Z-c5e497/flow-native",
+          "manifest_sha256": "6b5facbd52b83c56fcae8997b684aacbd2f2f1d78049125f7c0df994b7f771af",
+          "finalAttempt": "5实际完成回合，7/7观察；一真实通过流程、一实际双轴负评正确拒绝、实际Registry和native只读证据；原归档错误离线核对"
+        },
+        {
+          "id": "M17-T19-FLOW-POSITIVE",
+          "owner": "独立测试执行者2",
+          "layer": "T（实际模型正向动态组复验）",
+          "cases": [
+            "A06",
+            "A24",
+            "A34"
+          ],
+          "private_path": "/private/tmp/m17-m18-targeted-t83f_5vn/flow-native-positive",
+          "state": "released",
+          "resources": "原生模型资源已释放后串行",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T19-20261203T070533Z-c5e497/flow-native-positive",
+          "manifest_sha256": "b647d52e5514b50ff1ba39906d28bda9690dfc3aba3f3494bb1ee9f0f9cb7a4a",
+          "finalAttempt": "3实际完成回合，8/8候选观察；同配置v2两独立max审校通过；模型只读canary未改文件但未观测工具拒绝"
+        },
+        {
+          "id": "M17-T19-USAGE",
+          "owner": "独立测试执行者1",
+          "layer": "T（真实native回执+SQLite候选计量；迟到/预算夹具）",
+          "cases": [
+            "A25"
+          ],
+          "private_path": "/private/tmp/m17-m18-targeted-t83f_5vn/usage",
+          "state": "released",
+          "resources": "零模型，独立临时DB和只读归档",
+          "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-T19-20261203T070533Z-c5e497/usage",
+          "manifest_sha256": "9775d1257568577e295de9365a8d1f652360b360dda4ab5789d74bd541d25168",
+          "finalAttempt": "9/9×2，独立重放9/9×2；14真实native绑定回执、迟到/冲突/重开/派发额度候选"
+        }
+      ],
+      "state": "archived_resources_released"
+    }
+  ]
+}

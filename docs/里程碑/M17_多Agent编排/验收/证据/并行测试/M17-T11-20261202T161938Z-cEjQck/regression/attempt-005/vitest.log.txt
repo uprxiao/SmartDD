@@ -1,0 +1,39 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/m17-t11-r9.cEjQck/regression/source[39m
+
+ [32m✓[39m src/main/core/agent/delegation-service.test.ts [2m([22m[2m45 tests[22m[2m | [22m[33m1 skipped[39m[2m)[22m[33m 31071[2mms[22m[39m
+   [33m[2m✓[22m[39m A59 persists one delegated creation record with the selected target and later native binding [33m 1049[2mms[22m[39m
+   [33m[2m✓[22m[39m A20 rejects a delegated input when the target changes while the native owner is being opened [33m 1053[2mms[22m[39m
+   [33m[2m✓[22m[39m A74 does not drain a directory writer while its first turn is preparing [33m 1139[2mms[22m[39m
+   [33m[2m✓[22m[39m A74 does not drain a directory writer while its first turn is registered [33m 1155[2mms[22m[39m
+   [33m[2m✓[22m[39m A19/A24/A32: delegation is durable/idempotent and returns before the child starts; release requires actual exit plus independent drain [33m 2054[2mms[22m[39m
+   [33m[2m✓[22m[39m M16 A49 keeps the scheduled occurrence open across the real delegation queue, child and final parent result notification [33m 1065[2mms[22m[39m
+   [33m[2m✓[22m[39m M16 A36 stops an accepted occurrence’s delegated work without launching a stale parent continuation or stopping later ordinary input [33m 1071[2mms[22m[39m
+   [33m[2m✓[22m[39m M16 A36 cancels a queued owned child before native launch while stopping the actual root [33m 1061[2mms[22m[39m
+   [33m[2m✓[22m[39m M16 A36 retires only the owned result delivery when stopping its already queued parent notification [33m 1077[2mms[22m[39m
+   [33m[2m✓[22m[39m A24/A31/A32: two children and a new parent input share FIFO; the parent cannot reacquire ahead of either child [33m 1075[2mms[22m[39m
+   [33m[2m✓[22m[39m A66/A68: Git child runs in the mapped host worktree; child result is committed by the host and only its attempt commits are advertised [33m 434[2mms[22m[39m
+   [33m[2m✓[22m[39m F35 A21: four worktree children occupy the host limit, and a child cannot create another delegation [33m 1056[2mms[22m[39m
+   [33m[2m✓[22m[39m D06-64 reports an unsuccessful worktree commit to the parent once and preserves the child changes [33m 1424[2mms[22m[39m
+   [33m[2m✓[22m[39m A29/A32: native background work outlives the parent turn and retains the write slot until its own terminal event [33m 1046[2mms[22m[39m
+   [33m[2m✓[22m[39m A70: reopening the same paused goal preserves the wait and resumes it after the notification starts [33m 1065[2mms[22m[39m
+   [33m[2m✓[22m[39m A70: user stop while waiting preserves the result without waking or restoring the goal [33m 1165[2mms[22m[39m
+   [33m[2m✓[22m[39m A70: a different native revision declines automatic recovery and leaves a manual continuation [33m 1071[2mms[22m[39m
+   [33m[2m✓[22m[39m A33: only host-verified read roles run beside a writer; promotion closes read ownership before FIFO write admission [33m 1057[2mms[22m[39m
+   [33m[2m✓[22m[39m A33: a read request the host cannot prove read-only is queued as a writer without telling the child it may edit [33m 1068[2mms[22m[39m
+   [33m[2m✓[22m[39m A33: a plain write delegation keeps the writer wording [33m 1058[2mms[22m[39m
+   [33m[2m✓[22m[39m A28: terminal child rework is atomic, reuses its native binding, and explicitly clears an earlier stop [33m 1076[2mms[22m[39m
+   [33m[2m✓[22m[39m A67/A70: an active goal still reaches a stable merge check and resumes after a proven merge [33m 497[2mms[22m[39m
+   [33m[2m✓[22m[39m A67: exactly two failed merge rounds produce a persistent needs-attention state without another automatic retry [33m 708[2mms[22m[39m
+   [33m[2m✓[22m[39m P1: another independent task can answer while a related parent and child hand off the same SVN directory [33m 1060[2mms[22m[39m
+   [33m[2m✓[22m[39m G3: Git defaults to serial shared writing, with visible uncommitted input and stable child session on rework [33m 1082[2mms[22m[39m
+   [33m[2m✓[22m[39m P3: stop releases the canceled business reservation from the real directory FIFO [33m 1066[2mms[22m[39m
+   [33m[2m✓[22m[39m P3: revoke releases the canceled business reservation from the real directory FIFO [33m 1068[2mms[22m[39m
+   [33m[2m✓[22m[39m A28/A67: rework before the first result is merged includes the previous unmerged commits in its final range [33m 537[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m44 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (45)[39m
+[2m   Start at [22m 00:22:32
+[2m   Duration [22m 31.46s[2m (transform 250ms, setup 0ms, import 316ms, tests 31.07s, environment 0ms)[22m
+
+JSON report written to /private/tmp/m17-t11-r9.cEjQck/regression/attempt-005/vitest.json

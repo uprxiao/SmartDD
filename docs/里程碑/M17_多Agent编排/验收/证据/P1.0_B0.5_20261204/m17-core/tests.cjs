@@ -1,0 +1,54 @@
+const {chromium}=require('/Users/liubu/.npm/_npx/0b9ff77863cb6e9f/node_modules/playwright');
+const assert=require('node:assert/strict'),fs=require('fs'),cp=require('child_process');
+const dir='/tmp/d09-m17-review/locked/core',cwd='/Users/liubu/hx/4.uprxiao/SmartDD/prototypes/m6-codex';
+const hash=()=>cp.execSync('shasum -a 256 src/ProjectTeamPreview.jsx src/project-team-model.mjs src/project-group-model.mjs src/project-team.css src/M17OrchestrationPreview.jsx src/M17ConfigurationPanels.jsx src/m17-launch.mjs src/m17-model.mjs src/m17-config.mjs src/m17.css src/M14TaskArea.jsx src/App.jsx',{cwd,encoding:'utf8'});
+const url=(s='m18',theme='dark')=>'http://127.0.0.1:5187/?preview='+s+'&theme='+theme;
+const btn=(p,n)=>p.getByRole('button',{name:n,exact:true});const dialog=p=>p.getByRole('dialog');const snap=(p,n)=>p.screenshot({path:dir+'/'+n+'.png'});const visible=async l=>{await l.waitFor({state:'visible'});assert(await l.isVisible())};
+const member=(p,n)=>p.locator('.pt-activity-card').filter({has:p.getByText(n,{exact:true})});const tabs=(p,n)=>p.locator('.m17-inspector-tabs').getByRole('button',{name:n,exact:true});const detail=p=>p.locator('.m17-worker-detail');const groupSend=async(p,text)=>{await p.getByRole('textbox',{name:'给团队发消息'}).fill(text);await btn(p,'发送给团队').click()};
+const step=p=>btn(p,'推进 1 步').click();const pause=p=>btn(p,'暂停演示').click();
+const groupOpen=async(p,t='dark')=>{await p.goto(url('m18',t));await visible(p.locator('.pt-group'))};
+const fixed=async(p,w)=>{await p.getByRole('combobox',{name:'团队执行方式'}).selectOption('fixed');await p.getByRole('combobox',{name:'选择固定工作流'}).selectOption(w)};
+const teamSettings=async p=>{await btn(p,'管理团队').click();await visible(p.locator('.pt-settings'))};
+const sidebarCount=p=>p.locator('.pt-sidebar .pt-task-row').count();
+const results=[];
+(async()=>{const b=await chromium.launch({headless:true,executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
+const run=async(name,f)=>{const p=await b.newPage({viewport:{width:1440,height:900}});p.setDefaultTimeout(5000);const errors=[];p.on('pageerror',e=>errors.push(e.message));const from=hash();try{await f(p);assert.deepEqual(errors,[]);results.push({name,status:'pass',from,until:hash()});console.log('PASS',name)}catch(e){results.push({name,status:'FAIL',reason:String(e.stack),errors,from,until:hash()});fs.writeFileSync(dir+'/fail-'+name+'.txt',await p.locator('body').innerText());await snap(p,'fail-'+name);console.error('FAIL',name,e.message)}finally{await p.close()}};
+await run('01-dual-review-rework',async p=>{
+ await groupOpen(p);await teamSettings(p);await btn(p,'协作策略').click();
+ const rule=p.locator('.pt-review-rule').filter({has:p.getByText('技术方案',{exact:true})});
+ assert(await rule.getByRole('checkbox').isChecked());assert.equal(await p.getByRole('combobox',{name:'技术方案 评审独立性'}).inputValue(),'different-models');assert.equal(await p.getByRole('combobox',{name:'技术方案 评审角色'}).inputValue(),'spec');await rule.scrollIntoViewIfNeeded();await snap(p,'01-default-dual-review');
+ await btn(p,'返回工作群').click();let n=await sidebarCount(p);await groupSend(p,'跨模块重构任务看板与数据统计');assert.equal(await dialog(p).count(),0,'group start unexpectedly prompts modal');await visible(btn(p,'暂停演示'));await pause(p);assert.equal(await sidebarCount(p),n);
+ await step(p);await visible(btn(p,'确认继续'));await btn(p,'确认继续').click();
+ await visible(member(p,'技术方案'));await member(p,'技术方案').click();await visible(detail(p));let dt=await detail(p).innerText();assert(dt.includes('Claude Opus（示例）'));assert(dt.includes('架构师'));const a1=(await detail(p).locator('.pt-output-line code').first().innerText()).match(/run-[^/]+\/design\/a1/)?.[0];assert(a1);await snap(p,'02-design-a1-opus');
+ await btn(p,'模拟提交完整证据').click();await tabs(p,'成员').click();assert((await member(p,'技术方案 · 独立复审').innerText()).includes('运行中'));await member(p,'技术方案 · 独立复审').click();dt=await detail(p).innerText();assert(dt.includes('GPT（示例）'));assert(dt.includes(a1+'/artifact'));assert(dt.includes('可信只读'));assert(dt.includes('合成会话 · M14 时间线'));await snap(p,'03-review-a1-gpt');
+ await btn(p,'模拟业务未通过').click();await visible(p.getByText(/根据本次反馈返工「技术方案」，旧证据已失效/));assert((await detail(p).innerText()).includes('历史过期'));await snap(p,'04-review-a1-failed');
+ await tabs(p,'证据').click();const evidence=await p.locator('.m17-inspector').innerText();assert(evidence.includes('2 项旧证据已过期'));assert(evidence.includes('技术方案 · 尝试 1'));assert(evidence.includes('技术方案 · 独立复审 · 尝试 1'));assert(evidence.includes('双人质量关卡 · 证据过期'));await snap(p,'05-stale-versions');
+ await tabs(p,'成员').click();assert((await member(p,'技术方案').innerText()).includes('运行中'));await member(p,'技术方案').click();dt=await detail(p).innerText();assert(dt.includes('Claude Opus（示例）'));assert(dt.includes('尝试 2'));const a2=(await detail(p).locator('.pt-output-line code').first().innerText()).match(/run-[^/]+\/design\/a2/)?.[0];assert(a2&&a2!==a1);await snap(p,'06-rework-design-a2');
+ await btn(p,'模拟提交完整证据').click();await tabs(p,'成员').click();await member(p,'技术方案 · 独立复审').click();dt=await detail(p).innerText();assert(dt.includes(a2+'/artifact'));assert(dt.includes('GPT（示例）'));const attempt=p.getByRole('combobox',{name:'执行尝试'}),options=await attempt.locator('option').allTextContents();assert(options.some(x=>x.includes('尝试 1')&&x.includes('历史过期')));assert(options.some(x=>x.includes('尝试 2')&&x.includes('运行中')));await snap(p,'07-review-a2');
+ await attempt.selectOption({label:options.find(x=>x.includes('尝试 1'))});assert((await detail(p).locator('.pt-output').innerText()).includes('合成本次结果未通过'));assert((await detail(p).locator('.pt-output-line code').first().innerText()).endsWith('/dual-review-design/a1'));await snap(p,'08-old-review-visible');await attempt.selectOption({label:options.find(x=>x.includes('尝试 2'))});
+ await btn(p,'模拟提交完整证据').click();await tabs(p,'证据').click();assert((await p.locator('.m17-inspector').innerText()).includes('技术方案 · 双人质量关卡 · 已通过'));assert((await p.locator('.m17-main-run').innerText()).includes('独立复核通过'));await snap(p,'09-review-passed-gate');assert((await p.locator('.m17-main-run').innerText()).includes('计划')||await p.getByText(/并行研发/).count(),'next stage not progressed');
+});
+await run('02-strict-review-preflight-block',async p=>{
+ await groupOpen(p,'light');await teamSettings(p);await btn(p,'协作策略').click();
+ await p.getByRole('combobox',{name:'技术方案 评审角色'}).selectOption('standard');await btn(p,'返回工作群').click();await groupSend(p,'跨模块重构含严格评审阻塞');assert.equal(await dialog(p).count(),0);const t=await p.locator('.pt-main').innerText();console.log('blocked text',t);assert(t.includes('目前不能开始'));assert(t.includes('模型')||t.includes('独立'));assert.equal(await p.locator('.pt-work-card').count(),0);assert(await p.getByRole('button',{name:'查看团队配置'}).count());await snap(p,'10-strict-model-block');
+});
+await run('03-sop-directory-update-add',async p=>{
+ await groupOpen(p,'light');await teamSettings(p);
+ const cap=p.locator('.pt-fold').filter({has:p.getByText(/负责人能力目录/)});await cap.locator('summary').click();assert((await cap.locator('summary').innerText()).includes('R1'));const count=await cap.locator('.pt-memory-entry').count();assert.equal(count,8);await cap.locator('summary').scrollIntoViewIfNeeded();await snap(p,'11-directory-before');
+ await p.locator('.pt-list-row').filter({has:p.getByText('架构师',{exact:true})}).click();await visible(dialog(p));await dialog(p).getByText('职责 SOP.md').click();await dialog(p).getByRole('textbox',{name:'SOP 工作职责'}).fill('D09 核验：输入需求与验收范围；提交设计契约和独立评审记录。');await btn(dialog(p),'保存成员').click();assert((await cap.locator('summary').innerText()).includes('R2'));assert((await cap.innerText()).includes('D09 核验：输入需求'));assert((await cap.innerText()).includes('/SOP.md'));await cap.locator('.pt-memory-entry').filter({hasText:'D09 核验：输入需求'}).scrollIntoViewIfNeeded();await snap(p,'12-directory-sop-updated');
+ await btn(p,'添加成员').click();await visible(dialog(p));await dialog(p).getByRole('button',{name:/文档作者/}).click();assert((await cap.locator('summary').innerText()).includes('R3'));assert.equal(await cap.locator('.pt-memory-entry').count(),9);assert((await cap.innerText()).includes('文档作者'));await cap.locator('.pt-memory-entry').filter({hasText:'文档作者'}).scrollIntoViewIfNeeded();await snap(p,'13-directory-new-member');
+ await btn(p,'返回工作群').click();assert((await p.locator('.pt-group-head').innerText()).includes('9 位数字员工'));assert(await p.locator('.pt-member-row').filter({has:p.getByText('文档作者',{exact:true})}).count());
+});
+await run('04-fixed-group-hints-start',async p=>{
+ await groupOpen(p,'light');const count=await sidebarCount(p);await fixed(p,'feature');await groupSend(p,'固定流程目标：编写需求并实现验证');
+ assert.equal(await dialog(p).count(),0);await visible(btn(p,'知悉提示并开始'));assert.equal(await p.locator('.pt-work-card').count(),0);assert((await p.locator('.pt-main').innerText()).includes('需要你知悉'));await snap(p,'14-fixed-group-warnings');
+ await btn(p,'知悉提示并开始').click();await visible(p.locator('.m17-run-title'));assert.equal(await sidebarCount(p),count);assert((await p.locator('.m17-run-title').innerText()).includes('固定工作流'));await pause(p);await snap(p,'15-fixed-group-started');
+});
+await run('05-fixed-group-clean-direct',async p=>{
+ await p.goto(url('m17','light'));await btn(p,'新建工作流').click();await p.getByRole('textbox',{name:'工作流名称'}).fill('D09 只做交付准备');
+ const add=btn(p,'新增 / 插入');console.log('editor',await p.locator('.pt-main').innerText().then(x=>x.slice(0,1100)));await add.click();
+ await p.getByRole('textbox',{name:'节点名称'}).fill('归纳验收准备');await p.getByRole('textbox',{name:'节点任务指令'}).fill('归纳准备事项');await p.getByRole('textbox',{name:'交接产物类型'}).fill('准备清单');await p.getByRole('textbox',{name:'节点验收要求'}).fill('完整列出事项');await btn(p,'保存工作流').click();assert(await p.locator('.pt-library-list').getByText('D09 只做交付准备',{exact:true}).count());
+ await p.getByRole('button',{name:'进入 WILL 团队工作群'}).click();await teamSettings(p);await btn(p,'协作策略').click();await p.getByRole('checkbox',{name:'D09 只做交付准备',exact:true}).check();await btn(p,'返回工作群').click();
+ const count=await sidebarCount(p);await p.getByRole('combobox',{name:'团队执行方式'}).selectOption('fixed');await p.getByRole('combobox',{name:'选择固定工作流'}).selectOption({label:'D09 只做交付准备 · v1'});await groupSend(p,'生成一份验收准备清单');await visible(p.locator('.m17-run-title'));assert.equal(await dialog(p).count(),0);assert.equal(await sidebarCount(p),count);assert.equal(await p.locator('.pt-work-card').count(),1);await pause(p);await snap(p,'16-fixed-group-clean-direct');
+});
+await b.close();fs.writeFileSync(dir+'/results.json',JSON.stringify(results,null,2));console.log(JSON.stringify(results.map(x=>({name:x.name,status:x.status,reason:x.reason,sameHash:x.from===x.until})),null,2));process.exit(results.some(x=>x.status==='FAIL')?1:0)})().catch(e=>{console.error(e);process.exit(1)});
