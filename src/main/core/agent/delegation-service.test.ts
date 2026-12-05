@@ -64,6 +64,202 @@ function fixture(command?: typeof runWorkspaceCommand) {
   const delegate = (requestKey: string = randomUUID(), id = taskId, workspaceMode?: 'worktree') => co.delegate(runs.runForTask(id)!.runId, { requestKey, profileId: 'child', profileRevision: revision, title: 'child', instructions: 'child work', workspaceMode });
   return { root, db, store, runs, tasks, git, co, taskId, instances, send, delegate, setRead: (value: boolean) => { trustedRead = value; }, setRevision: (s: string) => { revision = s; }, setDrained: (b: boolean) => { drained = b; } };
 }
+
+// A switched parent owns portable history from an earlier binding; use the same
+// native context receipt as the reported failure (not a mocked handoff budget).
+async function contextPressureParent(f: ReturnType<typeof fixture>) {
+  const first = await f.send('EARLIER-BINDING-QUESTION');
+  first.finish('EARLIER-BINDING-ANSWER');
+  await until(() => f.tasks.status(f.taskId) === 'completed');
+  const previousBinding = f.runs.runForTask(f.taskId)!.bindingId;
+  const changed = await f.tasks.switchProfile(f.taskId, 'child', f.tasks.snapshot(f.taskId).selectionRevision);
+  expect(changed.ok).toBe(true);
+  await until(() => !f.tasks.snapshot(f.taskId).switching, 5000);
+  const parent = await f.send('PARENT-DELEGATION-QUESTION');
+  const oldBinding = f.runs.runForTask(f.taskId)!.bindingId;
+  expect(oldBinding).not.toBe(previousBinding);
+  parent.events.emit({ type: 'native', name: 'thread/tokenUsage/updated',
+    payload: { threadId: parent.nativeId, tokenUsage: { last: { totalTokens: 357_298 }, modelContextWindow: 475_000 } } });
+  expect(f.db.prepare("SELECT json_extract(payload,'$.usedTokens') FROM agent_events WHERE task_id=? AND event_type='binding.context_usage' ORDER BY seq DESC LIMIT 1").pluck().get(f.taskId)).toBe(357_298);
+  return { parent, oldBinding };
+}
+
+const portableResets = (f: ReturnType<typeof fixture>) => f.db.prepare(
+  "SELECT COUNT(*) FROM agent_events WHERE task_id=? AND event_type='binding.portable_reset'").pluck().get(f.taskId);
+const nativeInputCount = (f: ReturnType<typeof fixture>, id: string) =>
+  f.instances.flatMap(instance => instance.turns).filter(turn => turn.clientInputId === id).length;
+function nativeInstanceForTurn(f: ReturnType<typeof fixture>, turnId: string) {
+  const clientInputId = f.store.turn(turnId)?.client_input_id;
+  const instance = f.instances.find(value => value.turns.some(input => input.clientInputId === clientInputId));
+  if (!instance) throw new Error('native input not found: ' + turnId);
+  return instance;
+}
+
+it('portable context recovery: completed child receipts keep FIFO and the directory slot until old native exit and proven drain', async () => {
+  const f = fixture(), { parent, oldBinding } = await contextPressureParent(f);
+  const children = [await f.delegate('portable-result-first'), await f.delegate('portable-result-second')];
+  parent.finish();
+  await until(() => !!f.runs.runForTask(children[0].childTaskId)?.turnId, 5000);
+  // User-stopped main task accumulates completed results, without stopping its children.
+  await f.tasks.stop(f.taskId);
+  for (const [index, child] of children.entries()) {
+    await until(() => !!f.runs.runForTask(child.childTaskId)?.turnId, 5000);
+    nativeInstanceForTurn(f, f.runs.runForTask(child.childTaskId)!.turnId!).finish('COMPLETED-CHILD-' + index);
+    await until(() => f.co.observe(f.taskId, child.childTaskId)[0]?.state === 'queued_for_parent'
+      && !f.runs.runForTask(child.childTaskId) && !f.runs.closingForTask(child.childTaskId)
+      && !f.co.blocked(child.childTaskId), 5000);
+  }
+  const notifications = f.store.queuedTurns(f.taskId);
+  expect(notifications.map(row => row.source_kind)).toEqual(['notification', 'notification']);
+  expect(f.co.hasUnfinishedChildren(f.taskId)).toBe(true);
+  expect(f.runs.runForTask(f.taskId)).toBeUndefined();
+
+  // The first continuation must resume the old binding to read its usage,
+  // then retire it without releasing its directory slot before exit+drain proof.
+  let retiring: Instance | undefined, retiringRunId: string | undefined;
+  const open = f.runs.open.bind(f.runs);
+  vi.spyOn(f.runs, 'open').mockImplementation(async options => {
+    const handle = await open(options);
+    if (options.taskId === f.taskId && handle.bindingId === oldBinding) {
+      retiring = f.instances.find(instance => instance !== parent && instance.nativeId === parent.nativeId);
+      expect(retiring).toBeDefined();
+      retiring!.delayedExit = true;
+      retiringRunId = handle.runId;
+    }
+    return handle;
+  });
+  f.setDrained(false);
+  const user = await f.tasks.submit(f.taskId, { text: 'CONTINUE-AFTER-CHILDREN', clientInputId: randomUUID(),
+    expectedSelectionRevision: f.tasks.snapshot(f.taskId).selectionRevision });
+  const all = [...notifications.map(row => row.turn_id), user.turnId];
+  await until(() => portableResets(f) === 1 || f.store.turn(all[0])?.status === 'failed', 5000);
+  // Old behavior fails the first notification here with REJECTED, despite both child runs being closed.
+  expect(f.store.turn(all[0])?.status).toBe('accepted');
+  expect(portableResets(f)).toBe(1);
+  await until(() => !!f.runs.closingForTask(f.taskId), 5000);
+  expect(retiringRunId).toBeDefined();
+  expect(f.co.queue.forTask(f.taskId)).toMatchObject({ state: 'active', run_id: retiringRunId });
+  expect(f.instances).toHaveLength(5);
+  for (const id of all) expect(nativeInputCount(f, f.store.turn(id)!.client_input_id)).toBe(0);
+
+  retiring!.exit();
+  await until(() => f.store.run(retiringRunId!)?.state === 'stopped', 5000);
+  await tick(50);
+  expect(f.co.queue.forTask(f.taskId)).toMatchObject({ state: 'active', run_id: retiringRunId });
+  expect(f.instances).toHaveLength(5);
+  expect(f.store.queuedTurns(f.taskId).map(row => row.turn_id)).toEqual(all);
+
+  f.setDrained(true);
+  let replacementBinding: string | undefined;
+  for (const id of all) {
+    await until(() => f.store.turn(id)?.status === 'started', 5000);
+    const run = f.runs.runForTask(f.taskId)!;
+    expect(run.bindingId).not.toBe(oldBinding);
+    replacementBinding ??= run.bindingId;
+    expect(run.bindingId).toBe(replacementBinding);
+    expect(nativeInputCount(f, f.store.turn(id)!.client_input_id)).toBe(1);
+    const instance = nativeInstanceForTurn(f, id);
+    expect(instance.nativeId).not.toBe(parent.nativeId);
+    if (id === all[0]) expect(instance.history.join('\n')).toContain('EARLIER-BINDING-ANSWER');
+    instance.finish('PARENT-RECEIVED-' + id);
+    await until(() => f.store.turn(id)?.status === 'completed');
+  }
+  expect(portableResets(f)).toBe(1);
+  expect(f.co.view(f.taskId).children.map(child => child.state)).toEqual(['delivered', 'delivered']);
+  expect(f.store.queuedTurns(f.taskId)).toEqual([]);
+  for (const row of notifications) expect(f.store.turn(row.turn_id)?.source_kind).toBe('notification');
+  for (const child of children) {
+    expect(f.db.prepare('SELECT COUNT(*) FROM capability_runs WHERE task_id=?').pluck().get(child.childTaskId)).toBe(1);
+  }
+}, 20_000);
+
+it('portable context recovery: a live child blocks replacement until its result is persisted and execution drains', async () => {
+  const f = fixture(), { parent, oldBinding } = await contextPressureParent(f);
+  f.setRead(true);
+  const reader = (requestKey: string) => f.co.delegate(f.runs.runForTask(f.taskId)!.runId, {
+    requestKey, profileId: 'child', profileRevision: 'r1', title: 'reader',
+    instructions: 'read-only review', access: 'read' });
+  const done = await reader('portable-complete-reader'), live = await reader('portable-live-reader');
+  await until(() => [done, live].every(child => !!f.runs.runForTask(child.childTaskId)?.turnId), 5000);
+  parent.finish();
+  await until(() => !f.runs.runForTask(f.taskId) && !f.runs.closingForTask(f.taskId) && !f.co.blocked(f.taskId), 5000);
+  await f.tasks.stop(f.taskId);
+  nativeInstanceForTurn(f, f.runs.runForTask(done.childTaskId)!.turnId!).finish('DONE-READER-RESULT');
+  await until(() => f.co.observe(f.taskId, done.childTaskId)[0]?.state === 'queued_for_parent' && !f.co.blocked(done.childTaskId), 5000);
+  const notification = f.store.queuedTurns(f.taskId)[0];
+  expect(notification.source_kind).toBe('notification');
+  expect(f.runs.runForTask(live.childTaskId)?.turnId).toBeTruthy();
+  const user = await f.tasks.submit(f.taskId, { text: 'CONTINUE-WAITING-READER', clientInputId: randomUUID(),
+    expectedSelectionRevision: f.tasks.snapshot(f.taskId).selectionRevision });
+  await until(() => !!f.runs.runForTask(f.taskId) && !f.tasks.isDispatching(f.taskId), 5000);
+  expect(f.runs.runForTask(f.taskId)?.bindingId).toBe(oldBinding);
+  expect(portableResets(f)).toBe(0);
+  expect(f.store.turn(notification.turn_id)?.status).toBe('accepted');
+  expect(f.store.turn(user.turnId)?.status).toBe('accepted');
+  expect(nativeInputCount(f, notification.client_input_id)).toBe(0);
+  expect(nativeInputCount(f, f.store.turn(user.turnId)!.client_input_id)).toBe(0);
+
+  nativeInstanceForTurn(f, f.runs.runForTask(live.childTaskId)!.turnId!).finish('LIVE-READER-RESULT');
+  await until(() => f.store.turn(notification.turn_id)?.status === 'started', 5000);
+  expect(portableResets(f)).toBe(1);
+  expect(f.runs.runForTask(f.taskId)?.bindingId).not.toBe(oldBinding);
+  expect(nativeInputCount(f, notification.client_input_id)).toBe(1);
+  expect(f.co.observe(f.taskId, live.childTaskId)[0]?.state).toBe('queued_for_parent');
+  nativeInstanceForTurn(f, notification.turn_id).finish('RECEIVED-READER-RESULT');
+  await until(() => f.store.turn(user.turnId)?.status === 'started', 5000);
+  expect(nativeInputCount(f, f.store.turn(user.turnId)!.client_input_id)).toBe(1);
+  nativeInstanceForTurn(f, user.turnId).finish('RECEIVED-USER');
+  await until(() => f.co.observe(f.taskId, live.childTaskId)[0]?.state === 'delivered', 5000);
+  const last = f.store.turns(f.taskId).find(turn => turn.status === 'started');
+  expect(last?.source_kind).toBe('notification');
+  nativeInstanceForTurn(f, last!.turn_id).finish('RECEIVED-LIVE-RESULT');
+  await until(() => f.store.turn(last!.turn_id)?.status === 'completed');
+  expect(portableResets(f)).toBe(1);
+}, 20_000);
+it.each(['native approval', 'host business'] as const)('portable context recovery: %s must settle before the native binding is replaced', async kind => {
+  const f = fixture(), parent = await f.send('REQUEST-GUARD-FIRST');
+  const run = f.runs.runForTask(f.taskId)!;
+  parent.finish('REQUEST-GUARD-HISTORY');
+  await until(() => f.tasks.status(f.taskId) === 'completed');
+  expect(await f.send('REQUEST-GUARD-CONTEXT-FAILURE')).toBe(parent);
+  parent.events.emit({ type: 'turn.completed', nativeTurnId: 'turn-2', status: 'failed', error: 'Prompt is too long' });
+  await until(() => f.tasks.status(f.taskId) === 'failed');
+  expect(f.runs.runForTask(f.taskId)?.runId).toBe(run.runId);
+  let requestId: string;
+  if (kind === 'native approval') {
+    parent.events.emit({ type: 'request', requestKey: 'recovery-approval', kind: 'command_approval',
+      payload: { method: 'item/commandExecution/requestApproval', params: { command: 'git status' } } });
+    requestId = f.store.pendingRequests(f.taskId)[0].requestId;
+  } else {
+    const requests = new HostBusinessRequests({ store: f.store, run: id => f.runs.runForTask(id),
+      hasOwner: id => !!f.runs.runForTask(id) || !!f.runs.closingForTask(id), notify: () => {} });
+    f.tasks.attachBusiness(requests);
+    requests.register('fixture', { validate: async () => {}, execute: async () => ({ ok: true }) });
+    cleanups.unshift(() => requests.close());
+    requestId = requests.create({ ...run, taskId: f.taskId }, { operationId: randomUUID(), kind: 'fixture',
+      title: 'Pending review', review: { frozen: true }, data: {} }).requestId;
+  }
+  const input = await f.tasks.submit(f.taskId, { text: 'REQUEST-GUARD-CONTINUE', clientInputId: randomUUID(),
+    expectedSelectionRevision: f.tasks.snapshot(f.taskId).selectionRevision });
+  await until(() => f.tasks.snapshot(f.taskId).portableRecovery?.phase === 'waiting' && !f.tasks.isDispatching(f.taskId), 5000);
+  expect(f.tasks.snapshot(f.taskId).portableRecovery?.reasons.join(' ')).toContain('仍有待处理或正在响应的请求');
+  expect(f.store.request(requestId)?.status).toBe('pending');
+  expect(f.runs.runForTask(f.taskId)?.bindingId).toBe(run.bindingId);
+  expect(portableResets(f)).toBe(0);
+  expect(f.instances).toHaveLength(1);
+  expect(f.store.turn(input.turnId)).toMatchObject({ status: 'accepted', native_turn_id: null });
+  expect(nativeInputCount(f, f.store.turn(input.turnId)!.client_input_id)).toBe(0);
+  if (kind === 'native approval') parent.events.emit({ type: 'request.resolved', requestKey: 'recovery-approval' });
+  else expect(await f.tasks.respond(f.taskId, requestId, f.store.request(requestId)!.revision, { choice: 'cancel' })).toMatchObject({ state: 'retired' });
+  await until(() => f.store.turn(input.turnId)?.status === 'started', 5000);
+  expect(f.store.request(requestId)?.status).toBe('retired');
+  expect(portableResets(f)).toBe(1);
+  expect(f.runs.runForTask(f.taskId)?.bindingId).not.toBe(run.bindingId);
+  expect(nativeInputCount(f, f.store.turn(input.turnId)!.client_input_id)).toBe(1);
+  nativeInstanceForTurn(f, input.turnId).finish('after review');
+  await until(() => f.store.turn(input.turnId)?.status === 'completed');
+}, 20_000);
+
 it('A20 refuses a stale listed target but keeps a prior request receipt across configuration changes', async () => {
   const f = fixture();
   await f.send('start');
@@ -567,9 +763,12 @@ async function gitChildFixture(goal=false) {
 }
 it('A67/A70: an active goal still reaches a stable merge check and resumes after a proven merge',async()=>{
  const f=await gitChildFixture(true),range=f.co.observe(f.taskId,f.child.childTaskId)[0].commitRange;
+ expect(f.co.observe(f.taskId,f.child.childTaskId)[0].state).toBe('delivered');
+ expect(f.co.portableResetBlockers(f.taskId)).toContain('子任务工作副本尚未确认合并');
  await f.git('cherry-pick','-x',...range.commits);f.instances[2].finish('merged');
  await until(()=>f.instances.length===4&&f.store.goal(f.taskId)?.status==='active',6000);
  expect(f.co.observe(f.taskId,f.child.childTaskId)[0].mergeCheck.pass).toBe(true);expect(f.co.view(f.taskId).needsHandling).toBe(false);
+ expect(f.co.portableResetBlockers(f.taskId)).not.toContain('子任务工作副本尚未确认合并');
  await f.runs.goal(f.runs.runForTask(f.taskId)!.runId,{kind:'clear'});f.instances[3].finish('continued');
 },20_000);
 it('A67: exactly two failed merge rounds produce a persistent needs-attention state without another automatic retry',async()=>{

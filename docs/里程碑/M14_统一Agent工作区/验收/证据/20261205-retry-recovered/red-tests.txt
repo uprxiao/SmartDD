@@ -1,0 +1,20 @@
+stderr | src/renderer/features/agent-tasks/agent-task-view.test.tsx > updates compaction in place and hides recovered retry without losing the conversation
+   × updates compaction in place and hides recovered retry without losing the conversation 1195ms
+   × explains a long model wait only while retrying, hides recovery, and displays another retry 1030ms
+ FAIL  src/renderer/features/agent-tasks/agent-task-view.test.tsx > updates compaction in place and hides recovered retry without losing the conversation
+AssertionError: expected <div role="status"></div> to be null
+                    模型请求已恢复
+- Expected:
++ Received:
+  模型请求已恢复
+    380|   await waitFor(() => expect(screen.queryByText(/模型请求已恢复|正在重试/)).toBeN…
+ FAIL  src/renderer/features/agent-tasks/agent-task-view.test.tsx > explains a long model wait only while retrying, hides recovery, and displays another retry
+AssertionError: expected <div role="status"></div> to be null
+                    模型请求已恢复
+- Expected:
++ Received:
+  模型请求已恢复
+    402|   await waitFor(() => expect(screen.queryByText(/模型请求已恢复|正在重试|6 分钟未收到模…
+ Test Files  1 failed (1)
+      Tests  2 failed | 129 skipped (131)
+   Duration  4.76s (transform 823ms, setup 0ms, import 1.82s, tests 2.23s, environment 600ms)

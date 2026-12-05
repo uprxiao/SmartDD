@@ -1,0 +1,40 @@
+
+> smartdd@0.1.7 test /Users/liubu/hx/4.uprxiao/SmartDD-bugfix
+> node scripts/run-tests.mjs src/main/core/agent/delegation-service.test.ts -t 'must settle before|A67/A70:'
+
+[1205/224521.524143:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /Users/liubu/hx/4.uprxiao/SmartDD-bugfix
+
+[1205/224521.687860:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ ❯ src/main/core/agent/delegation-service.test.ts (51 tests | 1 failed | 48 skipped) 627ms
+   × portable context recovery: native approval must settle before the native binding is replaced 70ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/agent/delegation-service.test.ts > portable context recovery: native approval must settle before the native binding is replaced
+AssertionError: expected undefined to be 'pending' // Object.is equality
+
+- Expected:
+"pending"
+
++ Received:
+undefined
+
+ ❯ src/main/core/agent/delegation-service.test.ts:246:46
+    244|   await until(() => f.tasks.snapshot(f.taskId).portableRecovery?.phase…
+    245|   expect(f.tasks.snapshot(f.taskId).portableRecovery?.reasons.join(' '…
+    246|   expect(f.store.request(requestId)?.status).toBe('pending');
+       |                                              ^
+    247|   expect(f.runs.runForTask(f.taskId)?.bindingId).toBe(run.bindingId);
+    248|   expect(portableResets(f)).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed | 48 skipped (51)
+   Start at  22:45:21
+   Duration  987ms (transform 230ms, setup 0ms, import 290ms, tests 627ms, environment 0ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

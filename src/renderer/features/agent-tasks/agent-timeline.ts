@@ -52,6 +52,9 @@ const isMcpStartup = (p: TimelineItem['payload']) => p?.code === 'mcpStartup'
 
 export function runDiagnostics(items: TimelineItem[]): TimelineItem[] {
   return items.filter(({type, payload}) => {
+    // Successful reconnects are diagnostic facts, not live chat activity.
+    if (type === 'error' && payload?.retry?.status === 'completed' && !payload?.limited) return true;
+    if (type === 'error' && payload?.recoveredBeforeDispatch === true) return true;
     if (type !== 'system_notice') return false;
     if (isMcpStartup(payload) || isConfigNotice(payload?.code) || payload?.code === 'warning'
       || payload?.code === 'businessCapabilitiesUnverified') return true;

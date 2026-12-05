@@ -17,6 +17,8 @@ export const EVENT_PAYLOAD_LIMIT = 32 * 1024;
 /** 历史正文与输入原文的上限（复核 CR06）：输入在接受前按文字预算校验，这里只防异常大对象。 */
 export const BODY_LIMIT = 1024 * 1024;
 export const INPUT_TEXT_LIMIT = 256 * 1024;
+// Only this historical pre-dispatch rejection is eligible for B17 compatibility recovery.
+export const LEGACY_PORTABLE_RECOVERY_REJECTION = '原生会话需要安全恢复，但仍有未收口工作或本轮命令不允许替换会话；请先完成或停止相关工作。';
 /** 草稿存储上限：256 KiB 文字在最坏 JSON 转义（6 倍）下加 20 个附件元数据仍放得下。 */
 export const DRAFT_STORE_LIMIT = 2 * 1024 * 1024;
 const now = () => new Date().toISOString();
@@ -543,6 +545,60 @@ export class AgentStore {
         this.settleTurnItems(emit, { taskId: turn.task_id, turnId }, true);
         emit(turn.task_id, 'turn.ended', { turnId, status, errorCode });
       }
+    });
+  }
+
+  /** Legacy B17 result notifications were rejected before native dispatch. Prove the original attempt and receipt, rather than replaying failed inputs generally. */
+  recoverableResultNotifications(taskId: string) {
+    const candidates = this.sqlite.prepare(`SELECT t.turn_id,t.input_ref,t.ended_at,a.attempt_id,d.delegation_id,d.child_task_id,e.native_key,e.payload_ref
+      FROM agent_turns t JOIN agent_delegation_attempts a ON t.client_input_id='result-'||a.attempt_id
+      JOIN agent_delegations d ON d.delegation_id=a.delegation_id AND d.parent_task_id=t.task_id
+      JOIN agent_turns child ON child.turn_id=a.child_turn_id AND child.task_id=d.child_task_id
+      JOIN agent_items e ON e.task_id=t.task_id AND e.turn_id=t.turn_id AND e.type='error'
+      WHERE t.task_id=? AND t.source_kind='notification' AND t.status='failed' AND t.error_code='REJECTED'
+        AND t.run_id IS NULL AND t.native_turn_id IS NULL AND t.started_at IS NULL AND t.ended_at IS NOT NULL
+        AND a.notified_at IS NOT NULL AND child.status IN ('completed','failed','unknown','interrupted','canceled')
+        AND json_extract(e.payload_ref,'$.code')='REJECTED' AND json_extract(e.payload_ref,'$.message')=?
+        AND NOT EXISTS (SELECT 1 FROM scheduled_turn_origins o WHERE o.turn_id=t.turn_id OR o.turn_id=child.turn_id)
+        AND EXISTS (SELECT 1 FROM agent_events v WHERE v.task_id=t.task_id AND v.event_type='turn.ended'
+          AND json_extract(v.payload,'$.turnId')=t.turn_id AND json_extract(v.payload,'$.status')='failed' AND json_extract(v.payload,'$.errorCode')='REJECTED')
+        AND EXISTS (SELECT 1 FROM agent_events v WHERE v.task_id=t.task_id AND v.event_type='task.error'
+          AND json_extract(v.payload,'$.turnId')=t.turn_id AND json_extract(v.payload,'$.message')=?)
+        AND NOT EXISTS (SELECT 1 FROM agent_events v WHERE v.task_id=t.task_id AND v.event_type IN ('turn.dispatching','turn.started','turn.steered')
+          AND json_extract(v.payload,'$.turnId')=t.turn_id)
+      ORDER BY t.accepted_at,t.rowid`).all(taskId,LEGACY_PORTABLE_RECOVERY_REJECTION,LEGACY_PORTABLE_RECOVERY_REJECTION) as {
+        turn_id:string;input_ref:string;ended_at:string;attempt_id:string;delegation_id:string;child_task_id:string;native_key:string;payload_ref:string
+      }[];
+    return candidates.filter(row => {
+      try {
+        const text = JSON.parse(row.input_ref).text;
+        const resultId = typeof text === 'string' && /^宿主子任务结果通知（来源 child_result，不是新的真人授权）。结果引用 ([^；\s]+)；/.exec(text)?.[1];
+        if (!resultId || this.itemById(taskId,resultId)?.type !== 'notification') return false;
+        const body = this.readItemBody(taskId,resultId);
+        const result = body && JSON.parse(body.text);
+        return result?.sourceKind === 'child_result' && result.attemptId === row.attempt_id
+          && result.delegationId === row.delegation_id && result.childTaskId === row.child_task_id
+          && ['completed','failed'].includes(result.status);
+      } catch { return false; }
+    });
+  }
+
+  recoverUndispatchedResultNotifications(taskId: string) {
+    return this.tx(emit => {
+      let restored=0;
+      for (const row of this.recoverableResultNotifications(taskId)) {
+        const changed=this.sqlite.prepare(`UPDATE agent_turns SET status='accepted',ended_at=NULL,error_code=NULL
+          WHERE task_id=? AND turn_id=? AND source_kind='notification' AND status='failed' AND error_code='REJECTED'
+          AND run_id IS NULL AND native_turn_id IS NULL AND started_at IS NULL AND ended_at=?`).run(taskId,row.turn_id,row.ended_at).changes;
+        if (!changed) continue;
+        emit(taskId,'turn.requeued_after_handoff_recovery',{turnId:row.turn_id,attemptId:row.attempt_id,previousEndedAt:row.ended_at,previousErrorCode:'REJECTED'});
+        // Keep the original diagnostic payload and event history, but do not present the obsolete failure as a current chat error.
+        this.upsertItem({taskId,turnId:row.turn_id,runId:null,nativeKey:row.native_key,type:'error',
+          payload:{...JSON.parse(row.payload_ref),recoveredBeforeDispatch:true},terminalState:'completed'});
+        restored++;
+      }
+      if (restored) this.addHostItem(taskId,null,'system_notice',{code:'portableResultRecovery',detail:`已恢复 ${restored} 条此前未发送的子任务结果通知，按原顺序继续交接。`});
+      return restored;
     });
   }
 

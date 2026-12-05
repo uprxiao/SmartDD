@@ -184,6 +184,38 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
   needsAttention(taskId: string) { return this.rows(taskId).some(r => { const a=this.attempt(r);return ((JSON.parse(r.target_json) as Target).mergeFailures ?? 0) >= 2 && !!a.merge_check_json && !JSON.parse(a.merge_check_json).pass; }); }
   waitingChildren(taskId: string) { return this.rows(taskId).some(r => ['queued', 'running', 'queued_for_parent'].includes(r.delivery_state) || this.pendingMerge(r)); }
   hasUnfinishedChildren(taskId: string) { return this.waitingChildren(taskId) || this.rows(taskId).some(r => this.blocked(r.child_task_id)); }
+  /** Pending delivery is not live work: only relax this guard for a durably completed, fully drained result. */
+  portableResetBlockers(taskId: string) {
+    const reasons = new Set<string>();
+    if (this.blocked(taskId) || this.businessBusy(taskId)) reasons.add('主任务仍在收口或处理业务');
+    if (this.unverifiedMerges(taskId)) reasons.add('子任务工作副本尚未确认合并');
+    for (const row of this.rows(taskId)) {
+      const child = row.child_task_id;
+      if (['queued','running'].includes(row.delivery_state)) reasons.add('子任务仍在调度或执行');
+      const a = this.attempt(row);
+      if (this.blocked(child) || this.finishing.has(child) || this.resultFinishing.has(a.attempt_id)
+        || this.businessBusy(child) || this.d.runs.runForTask(child) || this.d.runs.closingForTask(child)
+        || this.queue.forTask(child) || this.d.store.pendingRequests(child).length || this.d.store.queuedTurns(child).length
+        || this.d.store.sqlite.prepare("SELECT 1 FROM capability_runs WHERE task_id=? AND state IN ('preparing','active','stopping','orphaned') LIMIT 1").get(child))
+        reasons.add('子任务进程、请求或目录资格尚未收口');
+      if (row.delivery_state !== 'queued_for_parent') continue;
+      const target = JSON.parse(row.target_json) as Target;
+      const turn = a.child_turn_id && this.d.store.turn(a.child_turn_id);
+      const following = JSON.parse(a.input_ref) as {followUps?:string[]};
+      const uncertain = !turn || turn.status !== 'completed' || (following.followUps??[]).some(id=>this.d.store.turn(id)?.status!=='completed');
+      let confirmed = false;
+      if (target.resultItemId) try {
+        const item = this.d.store.itemById(taskId,target.resultItemId);
+        const body = item?.type==='notification' && this.d.store.readItemBody(taskId,target.resultItemId);
+        const result = body && JSON.parse(body.text);
+        confirmed = result?.sourceKind==='child_result' && result.attemptId===a.attempt_id
+          && result.delegationId===row.delegation_id && result.childTaskId===child && result.status==='completed';
+      } catch { /* Missing or damaged results must not weaken the guard. */ }
+      if (uncertain || !a.notified_at || !confirmed)
+        reasons.add('子任务完成结果或退出尚未确认');
+    }
+    return [...reasons];
+  }
   async userStopped(taskId: string, subtree: boolean) {
     this.d.store.tx(emit => emit(taskId, 'task.user_stopped', { subtree }));
     const goal = this.d.store.goal(taskId); if (goal?.status === 'paused' && goal.pausedReason === 'waiting_children') this.d.store.upsertGoal({ taskId, bindingId: goal.bindingId, objective: goal.objective, status: 'paused', pausedReason: 'user' });

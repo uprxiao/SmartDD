@@ -14,10 +14,11 @@ import { BrowserCheckpointCard } from '@renderer/features/browser/checkpoint-car
 // M14 新任务区（阶段 2：单 Agent）。时间线、工作折叠、请求面板（输入框位置）、输入框（档位／模型／排队／停止）。
 // 视觉以共享原型 prototypes/m6-codex/?preview=m14 为准，逐项对齐在原型评审基线上继续。
 import MarkdownIt, { type Token } from 'markdown-it';
-import { Archive, MoreHorizontal, Plug, PanelBottom, PanelRight, Brain, ChevronRight, CircleAlert, CircleStop, Clock3, Copy, FilePenLine, FileSearch, GitBranch, Globe, Image as ImageIcon, Info, List, Loader2, Network, SquareTerminal, Target, ThumbsUp, Trash2, TriangleAlert, WifiOff, Wrench, X } from 'lucide-react';
+import { Archive, MoreHorizontal, Plug, PanelBottom, PanelRight, Brain, ChevronRight, CircleAlert, CircleStop, Clock3, Copy, FilePenLine, FileSearch, GitBranch, Globe, Image as ImageIcon, Info, List, Loader2, Network, Pencil, SquareTerminal, Target, ThumbsUp, Trash2, TriangleAlert, WifiOff, Wrench, X } from 'lucide-react';
 import { AgentTerminalDrawer } from './agent-terminal';
 import { AgentCommandDetails } from './agent-command-details';
 import { NativeChildTimeline } from './native-child-timeline';
+import { NativeProcessPane } from './native-process-pane';
 import { AgentModelPicker } from './agent-model-picker';
 import { ComposerPrimaryAction, ComposerStopIcon, QueuedSendIcon } from './composer-primary-action';
 import { ANTIGRAVITY_FULL_ACCESS_WARNING, FULL_ACCESS_NOTE, FULL_ACCESS_WARNING } from '@renderer/features/agents/full-access-confirm';
@@ -240,8 +241,24 @@ async function readRange(read: (offset: number, revision?: number) => Promise<Ra
 }
 /** 读取指定修订的条目全文；条目已推进到其他修订时服务端拒绝，不返回别的修订的内容。 */
 const TaskScope = createContext('');
-type TimelineActions = { unsent(turnId: string | null): boolean; retry(turnId: string): void; restore(turnId: string): void; continuation(itemId:string): (() => void) | undefined; busy: boolean };
+type TimelineActions = { unsent(turnId: string | null): boolean; retry(turnId: string): void; restore(turnId: string): void; editMessage(text: string): void; continuation(itemId:string): (() => void) | undefined; busy: boolean };
 const TimelineActionScope = createContext<TimelineActions | null>(null);
+
+function UserMessageEditor({ initial, hasDraft, blocked, onApply, onClose }: {
+  initial: string; hasDraft: boolean; blocked: boolean; onApply(text: string): void; onClose(): void;
+}) {
+  const [value, setValue] = useState(initial);
+  return <AgentDialog title="编辑消息" wide onClose={onClose}
+    sub="编辑后填回当前输入框，不会改写历史消息或自动发送。"
+    footer={<><button type="button" className="m10-button" onClick={onClose}>取消</button>
+      <button type="button" className="m10-button primary" disabled={blocked || !value.trim()} onClick={() => onApply(value)}>{hasDraft ? '替换输入框' : '填入输入框'}</button></>}>
+    {hasDraft && <p className="agent-message-edit-note">输入框已有草稿，确认将替换其中的文字。</p>}
+    <textarea className="agent-message-edit-input" aria-label="消息内容" value={value} autoFocus rows={8}
+      onChange={event => setValue(event.target.value)} />
+    <p className="agent-message-edit-note">只填入文字；原消息的附件不会重新加入，当前输入框已有的附件保持不变。</p>
+    {blocked && <p className="agent-message-edit-note" role="status">请先完成当前草稿保存或发送操作。</p>}
+  </AgentDialog>;
+}
 
 /**
  * 截断条目的全文（复核 FR04）。缓存按条目＋修订有效（复核 SR05）：修订推进后旧全文作废，已展开的自动按新修订重取；
@@ -362,6 +379,7 @@ function ItemRow({ item, finalReply, completedAt, turnStatus }: {
   const actions = useContext(TimelineActionScope);
   const [showMessage, setShowMessage] = useState(false);
   const [savingPlan, setSavingPlan] = useState(false);
+  const [userMessageBusy, setUserMessageBusy] = useState(false);
   const { payload: p, truncated, load } = useFullPayload(item);
   // 复制／下载计划先取得全文；读不到就提示失败，不输出残缺内容（复核 FR04）。
   // 正文不完整（超过保存上限）或读不到计划字段时提示失败，不复制／下载空的或残缺的内容（复核 T02）。
@@ -387,6 +405,24 @@ function ItemRow({ item, finalReply, completedAt, turnStatus }: {
   switch (item.type) {
     case 'user_message': {
       const message = String(p.text ?? '');
+      const stamp = new Date(item.createdAt);
+      const hasTime = !Number.isNaN(stamp.getTime());
+      const hasText = !!message || truncated;
+      const messageAction = async (kind: 'copy' | 'edit') => {
+        setUserMessageBusy(true);
+        try {
+          const value = truncated ? await load() : p;
+          if (!value) return;
+          if (isIncomplete(value)) { toast.error('历史只保留了开头部分，无法复制或编辑完整消息'); return; }
+          if (typeof value.text !== 'string' || !value.text.trim()) return;
+          if (kind === 'edit') actions?.editMessage(value.text);
+          else {
+            await navigator.clipboard.writeText(value.text);
+            toast.success('已复制消息');
+          }
+        } catch (e) { toast.error(`复制失败：${rpcErrorMessage(e)}`); }
+        finally { setUserMessageBusy(false); }
+      };
       const fold = !truncated && !isIncomplete(p) && (message.length > 600 || message.split('\n', 9).length > 8);
       const preview = message.slice(0, 600).split('\n').slice(0, 8).join('\n').replace(/[\uD800-\uDBFF]$/, '');
       const body = <div className="agent-user-message">
@@ -394,7 +430,7 @@ function ItemRow({ item, finalReply, completedAt, turnStatus }: {
         {fold && <button type="button" className="agent-inline-action agent-fold" aria-expanded={showMessage} onClick={() => setShowMessage(!showMessage)}>{showMessage ? '收起全文' : '显示全文'}</button>}
         <Completeness truncated={truncated} payload={p} onExpand={() => { setShowMessage(true); void load(); }}/>
       </div>;
-      return <div data-history-row={item.itemId} className="agent-user"><div className="agent-user-bubble">
+      return <div data-history-row={item.itemId} className="agent-user"><div className="agent-user-card"><div className="agent-user-bubble">
         {Array.isArray(p.attachments) && p.attachments.length > 0
           ? <MessageWithAttachments attachments={p.attachments} taskId={useTaskId} turnId={item.turnId}>{body}</MessageWithAttachments>
           : body}
@@ -402,7 +438,11 @@ function ItemRow({ item, finalReply, completedAt, turnStatus }: {
           <button type="button" disabled={actions.busy} onClick={() => actions.retry(item.turnId!)}>重试</button>
           <button type="button" disabled={actions.busy} onClick={() => actions.restore(item.turnId!)}>放回输入框</button>
         </div>}
-      </div></div>;
+      </div>{(hasText || hasTime) && <div className="agent-user-actions" role="group" aria-label="消息操作">
+        {hasTime && <time dateTime={stamp.toISOString()} title={stamp.toLocaleString()}>{stamp.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', hourCycle: 'h23' })}</time>}
+        {hasText && <button type="button" className="agent-head-btn" title="复制消息" aria-label="复制消息" disabled={userMessageBusy} onClick={() => void messageAction('copy')}><Copy size={14} aria-hidden /></button>}
+        {hasText && !archived && actions && <button type="button" className="agent-head-btn" title="编辑消息" aria-label="编辑消息" disabled={userMessageBusy} onClick={() => void messageAction('edit')}><Pencil size={14} aria-hidden /></button>}
+      </div>}</div></div>;
     }
     case 'assistant_message': {
       const text = String(p.text ?? '');
@@ -1051,6 +1091,7 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
   const [relations, setRelations] = useState<Relations | null>(null);
   const [parentRelations, setParentRelations] = useState<Relations | null>(null);
   const [nativeProcess, setNativeProcess] = useState<TimelineItem | null>(null);
+  const nativeProcessWidth = useRef<number | null>(null);
   const [childRequests, setChildRequests] = useState<TimelineRequest[]>([]);
   const [childRequestsMore, setChildRequestsMore] = useState(0);
   const loadRelations = useCallback(() => {
@@ -1064,6 +1105,7 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
   useEffect(()=>{let alive=true;const load=()=>void rpc.agentTasks.plugins?.(taskId)?.then(v=>{if(alive)setPlugins(v);}).catch(()=>{});load();const off=events.on(applicationsChangedEvent,load);return()=>{alive=false;off();};},[taskId]);
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [text, setText] = useState('');
+  const [editingUserMessage, setEditingUserMessage] = useState<string | null>(null);
   const [goalMode, setGoalMode] = useState(false);
   const goalModeRef = useRef(false);
   const restoreGoalMode = useCallback((active: boolean) => {
@@ -1785,6 +1827,7 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
   const lastLimit = [...snap.items].reverse().find(i => i.type === 'error' && i.payload?.limited);
   const timelineActions: TimelineActions = {
     busy: !!action,
+    editMessage: value => setEditingUserMessage(value),
     unsent: turnId => {
       const t = turnId && turnById.get(turnId);
       return !!t && t.source_kind === 'user' && t.status === 'failed' && !t.native_turn_id && !t.started_at && (!t.run_id || t.error_code === 'REJECTED');
@@ -1839,15 +1882,17 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
   const canContinue = !working && !composerStopping && !snap.switching && !snap.selection.pendingSwitch
     && !snap.preparingTurnId && !requests.length && !snap.requestsTotal && !snap.run?.busy;
   const nextQueued = snap.queued[0];
-  const resumeQueue = canContinue && snap.status === 'stopped' && nextQueued?.editable ? nextQueued : null;
+  const resumeQueue = canContinue && snap.status === 'stopped' ? nextQueued ?? null : null;
+  const resumeLegacyResults = canContinue && ['stopped','failed'].includes(snap.status) && !nextQueued && !!snap.recoverableResultCount;
+  const resumeQueuedWork = !!resumeQueue || resumeLegacyResults;
   const resumeGoal = canContinue && snap.selection.driverId === 'codex-app-server' && snap.run?.goal !== false
     && snap.goal?.status === 'paused' && snap.goal.pausedReason !== 'waiting_children';
   const composerAction = composerStopping || (working && !hasDraftContent) ? 'stop'
     : hasDraftContent ? working && !blocking && !backgroundOnly ? 'queue' : 'send'
-    : resumeQueue || resumeGoal ? 'resume' : 'send';
+    : resumeQueuedWork || resumeGoal ? 'resume' : 'send';
   const stopLabel = backgroundOnly ? '停止后台工作' : '停止本轮';
   const composerLabel = composerAction === 'stop' ? composerStopping ? '正在停止…' : stopLabel
-    : composerAction === 'resume' ? resumeQueue ? '继续排队消息' : '继续目标'
+    : composerAction === 'resume' ? resumeQueuedWork ? '继续排队消息' : '继续目标'
     : composerAction === 'queue' ? '加入队列' : '发送';
   const canEscapeStop = working && !composerStopping && !requests.length && !snap.requestsTotal
     && !confirmFull && !diagnosticsOpen;
@@ -1937,6 +1982,11 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
           {canForceStop && ' · 可能内存不足，强制停止会结束它的进程'}
         </div>
         {canForceStop && <button type="button" className="agent-force-stop" onClick={() => void rpc.agentTasks.forceStop(taskId, stopping.runId, stopping.requestedAt).catch(e => toast.error(rpcErrorMessage(e)))}>强制停止</button>}
+      </div>}
+      {!archived && snap.portableRecovery && <div className="agent-offline-notice" role="status">
+        <Loader2 size={15} className="spin" aria-hidden />
+        {snap.portableRecovery.phase==='closing' ? '正在安全恢复会话' : '等待安全恢复会话'}
+        {snap.portableRecovery.reasons.length > 0 && <span> · {snap.portableRecovery.reasons.join('；')}</span>}
       </div>}
       {!archived && snap.queuedTotal > 0 && <div className="agent-queue" aria-label="排队消息">
         {snap.queued.map(q => q.sourceKind && q.sourceKind !== 'user' ? <div key={q.turnId} className="agent-queue-entry agent-queue-host" role="status">
@@ -2033,8 +2083,10 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
               onClick={e => {
                 if (composerAction === 'stop') { void stop(); return; }
                 if (composerAction !== 'resume' || e.detail > 1 || resumeBlockedUntil.current > Date.now()) return;
-                void actOnInput('composer-resume', () => resumeQueue
-                  ? rpc.agentTasks.sendQueued(taskId, resumeQueue.turnId, resumeQueue.version, snap.selectionRevision)
+                void actOnInput('composer-resume', () => resumeQueuedWork
+                  ? resumeQueue?.editable
+                    ? rpc.agentTasks.sendQueued(taskId, resumeQueue.turnId, resumeQueue.version, snap.selectionRevision)
+                    : rpc.agentTasks.resumeQueued(taskId, snap.selectionRevision, resumeQueue?.turnId??null, resumeQueue?.version??null)
                   : rpc.agentTasks.goal(taskId, { kind: 'resume' }));
               }} />
           </div>
@@ -2050,6 +2102,20 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
         {hasOlder && <button type="button" className="m10-button" disabled={loadingOlder} onClick={()=>void loadOlder()}>加载更早的诊断记录</button>}
       </div>
     </AgentDialog>}
+    {!archived && editingUserMessage !== null && <UserMessageEditor initial={editingUserMessage} hasDraft={text.length > 0}
+      blocked={sending || resolvingDraft || draftConflict !== null}
+      onClose={() => setEditingUserMessage(null)}
+      onApply={value => {
+        if (sendingRef.current || conflictRevision.current !== null || resolvingDraft || !value.trim()) return;
+        setText(value);
+        saveDraft(value);
+        setTrigger(null);
+        setEditingUserMessage(null);
+        requestAnimationFrame(() => {
+          textarea.current?.focus();
+          textarea.current?.setSelectionRange(value.length, value.length);
+        });
+      }} />}
     {!archived && draftConflict !== null && confirmOtherDraft && <AgentDialog title="用另一份草稿？" onClose={() => { if (!resolvingDraft) setConfirmOtherDraft(false); }} footer={<>
       <button type="button" className="m10-button" disabled={resolvingDraft} onClick={() => setConfirmOtherDraft(false)}>取消</button>
       <button type="button" className="m10-button primary" disabled={resolvingDraft} onClick={() => void resolveDraft(true)}>确认替换</button>
@@ -2062,10 +2128,11 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
       <div className="m13-note">{FULL_ACCESS_NOTE}</div>
     </AgentDialog>}
     </div>
-    {(showLineage || activeProcess) && <aside className="agent-task-aux">
-      {showLineage && family && <AgentLineage parentId={parentId} title={family.taskTitle} parentArchived={relations?.parentTaskId ? relations.parentArchived : archived}
-        currentId={taskId} value={family} close={()=>{lineage.setLineage(false);}} reload={loadRelations} readOnly={archived} />}
-      {activeProcess && <NativeProcess key={activeProcess.itemId} item={activeProcess} onClose={()=>setNativeProcess(current=>current?.itemId===activeProcess.itemId?null:current)} />}
+    {activeProcess ? <NativeProcessPane preference={nativeProcessWidth}>
+      <NativeProcess key={activeProcess.itemId} item={activeProcess} onClose={()=>setNativeProcess(current=>current?.itemId===activeProcess.itemId?null:current)} />
+    </NativeProcessPane> : showLineage && family && <aside className="agent-task-aux">
+      <AgentLineage parentId={parentId} title={family.taskTitle} parentArchived={relations?.parentTaskId ? relations.parentArchived : archived}
+        currentId={taskId} value={family} close={()=>{lineage.setLineage(false);}} reload={loadRelations} readOnly={archived} />
     </aside>}
   </NativeProcessScope.Provider></section></TaskScope.Provider></RunInTerminal.Provider></ArchivedScope.Provider></RelationsScope.Provider>;
 });

@@ -96,6 +96,7 @@ export function createAgentTaskController(w: AgentWorkspace | undefined, require
       readUserInput: (e, taskId: string, turnId: string, offset: number, version: string | null) => run(e, w => w.tasks.readUserInput(taskId,turnId,offset,version)),
       editQueued: (e, taskId: string, turnId: string, version: string, text: string) => run(e, w => w.tasks.editQueued(taskId,turnId,version,text)),
       sendQueued: (e, taskId: string, turnId: string, version: string, revision: number) => run(e, w => w.tasks.sendQueued(taskId,turnId,version,revision,e)),
+      resumeQueued: (e, taskId:string, revision:number, headTurnId:string|null, headVersion:string|null) => run(e, w=>w.tasks.resumeQueued(taskId,revision,headTurnId,headVersion,e)),
       retryFailedInput: (e, taskId: string, turnId: string, revision: number) => run(e, w => w.tasks.retryFailedInput(taskId,turnId,revision,e)),
       cancelQueued: (e, taskId: string, turnId: string) => run(e, w => w.tasks.cancelQueued(taskId, turnId)),
       respond: (e, taskId: string, requestId: string, revision: number, result: unknown) => run(e, w => w.tasks.respond(taskId, requestId, revision, result,e)),

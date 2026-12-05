@@ -746,12 +746,64 @@ it.each(['native busy','active goal','paused goal'] as const)('BUG handoff servi
   if(guard==='native busy')a.events.emit({type:'node.state',nodeId:'fixture-live-child',state:'running',nativeTask:{kind:'subagent',background:true}});
   await handoffNativeFailure(s,a,'Prompt is too long');
   if(guard!=='native busy')s.store.upsertGoal({taskId:s.taskId,bindingId,objective:'GUARDED-GOAL',status:guard==='active goal'?'active':'paused'});
-  const failed=await handoffFailedSubmit(s,'GUARDED-UNSAFE-CONTINUE');
-  expect(s.store.turn(failed)?.native_turn_id).toBeNull();expect(s.instances).toHaveLength(1);expect(a.turns).toHaveLength(2);
+  const waiting=await s.service.submit(s.taskId,{clientInputId:randomUUID(),text:'GUARDED-UNSAFE-CONTINUE',expectedSelectionRevision:s.service.snapshot(s.taskId).selectionRevision});
+  await until(()=>s.service.snapshot(s.taskId).portableRecovery?.phase==='waiting'&&!s.service.isDispatching(s.taskId));
+  expect(s.store.turn(waiting.turnId)).toMatchObject({status:'accepted',native_turn_id:null});
+  expect(s.instances).toHaveLength(1);expect(a.turns).toHaveLength(2);
   expect(handoffResetCount(s)).toBe(0);expect(s.runs.runForTask(s.taskId)?.bindingId).toBe(bindingId);
-  expect(s.store.items(s.taskId).map(i=>JSON.stringify(i.payload)).join('\n')).toContain('仍有未收口工作');
-  if(guard==='native busy')expect(s.runs.nativeBusy(s.runs.runForTask(s.taskId)!.runId)).toBe(true);
-  else expect(s.store.goal(s.taskId)).toMatchObject({bindingId,objective:'GUARDED-GOAL',status:guard==='active goal'?'active':'paused'});
+  expect(s.service.snapshot(s.taskId).portableRecovery?.reasons.join(' ')).toContain(guard==='native busy'?'原生工作':'原生目标');
+  if(guard==='native busy'){
+    expect(s.runs.nativeBusy(s.runs.runForTask(s.taskId)!.runId)).toBe(true);
+    a.events.emit({type:'node.state',nodeId:'fixture-live-child',state:'completed',nativeTask:{kind:'subagent',background:true}});
+  }else{
+    expect(s.store.goal(s.taskId)).toMatchObject({bindingId,objective:'GUARDED-GOAL',status:guard==='active goal'?'active':'paused'});
+    s.store.upsertGoal({taskId:s.taskId,bindingId,objective:null,status:'cleared'});
+  }
+  await until(()=>s.instances.length===2&&s.instances[1].turns.length===1);
+  expect(s.instances[1].turns[0].text).toBe('GUARDED-UNSAFE-CONTINUE');
+  expect(s.store.turn(waiting.turnId)?.status).toBe('started');expect(handoffResetCount(s)).toBe(1);
+  expect(s.service.snapshot(s.taskId).portableRecovery).toBeNull();
+});
+
+it('B17 stop during portable reset keeps the original input queued until the next explicit continuation',async()=>{
+  const s=setup();const a=await s.send('STOP-RECOVERY-FIRST');a.finish('STOP-RECOVERY-HISTORY');
+  await until(()=>s.service.status(s.taskId)==='completed');await s.send('STOP-RECOVERY-FAILURE');
+  await handoffNativeFailure(s,a,'Prompt is too long');a.delayedExit=true;
+  const receipt=await s.service.submit(s.taskId,{clientInputId:randomUUID(),text:'STOP-RECOVERY-CONTINUE',expectedSelectionRevision:s.service.snapshot(s.taskId).selectionRevision});
+  await until(()=>!!s.runs.closingForTask(s.taskId)&&!s.service.isDispatching(s.taskId));
+  expect(s.service.snapshot(s.taskId).portableRecovery?.phase).toBe('closing');
+  expect(s.store.turn(receipt.turnId)?.status).toBe('accepted');
+  await s.service.stop(s.taskId);
+  a.events.emit({type:'exit',code:0,signal:null});await until(()=>!s.runs.closingForTask(s.taskId));
+  await new Promise(r=>setTimeout(r,10));
+  expect(s.instances).toHaveLength(1);expect(s.service.status(s.taskId)).toBe('stopped');expect(s.store.turn(receipt.turnId)?.native_turn_id).toBeNull();
+  const snap=s.service.snapshot(s.taskId);
+  const head=snap.queued[0];
+  await s.service.resumeQueued(s.taskId,snap.selectionRevision,head.turnId,head.version,{} as never);
+  await until(()=>s.instances.length===2&&s.instances[1].turns.length===1);
+  expect(s.instances[1].turns[0].text).toBe('STOP-RECOVERY-CONTINUE');
+  expect(handoffResetCount(s)).toBe(1);
+  expect(s.instances[1].opened.resumeNativeId).toBeUndefined();
+});
+
+it('B17 bounds portable recovery to one retirement for a queued input even if the replacement has no space',async()=>{
+  let reportFull=false;
+  const s=setup(undefined,undefined,instance=>{
+    instance.contextUsage=async()=>reportFull?{usedTokens:95_000,windowTokens:100_000}:undefined;
+  });
+  const old=await s.send('RESET-LIMIT-FIRST');old.finish('RESET-LIMIT-HISTORY');
+  await until(()=>s.service.status(s.taskId)==='completed');await s.send('RESET-LIMIT-FAILURE');
+  await handoffNativeFailure(s,old,'Prompt is too long');reportFull=true;
+  const receipt=await s.service.submit(s.taskId,{clientInputId:randomUUID(),text:'RESET-LIMIT-CONTINUE',expectedSelectionRevision:s.service.snapshot(s.taskId).selectionRevision});
+  await until(()=>!!s.service.snapshot(s.taskId).portableRecovery?.reasons.some(r=>r.includes('新会话仍需恢复'))&&!s.service.isDispatching(s.taskId));
+  expect(s.instances).toHaveLength(2);expect(s.instances[1].turns).toHaveLength(0);
+  expect(s.store.turn(receipt.turnId)).toMatchObject({status:'accepted',native_turn_id:null});
+  expect(handoffResetCount(s)).toBe(1);
+  reportFull=false;
+  s.store.tx(emit=>emit(s.taskId,'directory.released',{}));
+  await until(()=>s.store.turn(receipt.turnId)?.status==='started');
+  expect(s.instances).toHaveLength(2);expect(s.instances[1].turns.map(t=>t.text)).toEqual(['RESET-LIMIT-CONTINUE']);
+  expect(handoffResetCount(s)).toBe(1);
 });
 
 it.each([false,true])('BUG handoff service: 95k/100k occupied native context preflights capacity before sending (oversized current=%s)',async oversized=>{

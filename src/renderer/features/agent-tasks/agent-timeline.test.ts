@@ -59,6 +59,26 @@ it('deduplicates the same diagnostic in one run while retaining separate MCP fai
   ]).map(record => record.ordinal)).toEqual([2, 3, 5, 7]);
 });
 
+it('keeps recovered retries in diagnostics only, while preserving active, failed and interrupted records in chat', () => {
+  const retry = (ordinal: number, status: string) => item({ ordinal, type: 'error', terminal: status === 'running' ? null : status, payload: { retry: { status } } });
+  const records = [item({ ordinal: 1, type: 'user_message' }), retry(2, 'completed'), retry(3, 'failed'),
+    retry(4, 'interrupted'), retry(5, 'running'), { ...retry(6, 'completed'), payload: { retry: { status: 'completed' }, limited: { kind: 'rate' } } }];
+  expect(visibleRunDiagnostics(records).map(record => record.ordinal)).toEqual([2]);
+  expect(buildTimeline(records, [turn('started', '2026-11-17T00:00:00Z', null)])[0].rows
+    .flatMap(row => row.kind === 'item' ? [row.item.ordinal] : [])).toEqual([1, 3, 4, 5, 6]);
+});
+
+it('B17 hides the obsolete pre-dispatch rejection only after the exact recovered marker is stored', () => {
+  const records = [
+    item({ ordinal: 1, type: 'user_message', payload: { sourceKind: 'notification', text: 'child result' } }),
+    item({ ordinal: 2, type: 'error', payload: { code: 'REJECTED', recoveredBeforeDispatch: true, message: 'old failure' } }),
+    item({ ordinal: 3, type: 'error', payload: { code: 'REJECTED', message: 'unrecovered failure' } }),
+    item({ ordinal: 4, type: 'assistant_message', payload: { text: 'result received' } }),
+  ];
+  expect(visibleRunDiagnostics(records).map(record => record.ordinal)).toEqual([2]);
+  expect(buildTimeline(records,[turn('completed')])[0].rows.flatMap(row=>row.kind==='item'?[row.item.ordinal]:[])).toEqual([1,3,4]);
+});
+
 it('A59 keeps incomplete captures out of chat and anchors real changes after the final reply', () => {
   const rows = buildTimeline([
     item({ ordinal: 1, type: 'user_message' }),

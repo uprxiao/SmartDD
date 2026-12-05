@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { Profiler } from 'react';
 import type { AgentLiveFrame } from '@shared/events';
 
-const mocks = vi.hoisted(() => ({ snapshot: vi.fn(), managedSkills: vi.fn(), history: vi.fn(), events: vi.fn(), historyItems: vi.fn(), profiles: vi.fn(), submit: vi.fn(), saveDraft: vi.fn(), holdDraftAttachments: vi.fn(), on: vi.fn(), archive:vi.fn(), unarchive:vi.fn(), discardAttachment:vi.fn(), prepareAttachment: vi.fn(), itemBody: vi.fn(), draftBody: vi.fn(), businessReview: vi.fn(), requestBody: vi.fn(), respond: vi.fn(), readUserInput: vi.fn(), editQueued: vi.fn(), sendQueued: vi.fn(), cancelQueued: vi.fn(), retryFailedInput: vi.fn(), stop: vi.fn(), forceStop: vi.fn(), setReplyLiked: vi.fn(), branchFromReply: vi.fn(), saveProjectPlan: vi.fn(), command: vi.fn(), goal: vi.fn(), toast: vi.fn() }));
+const mocks = vi.hoisted(() => ({ snapshot: vi.fn(), managedSkills: vi.fn(), history: vi.fn(), events: vi.fn(), historyItems: vi.fn(), profiles: vi.fn(), submit: vi.fn(), saveDraft: vi.fn(), holdDraftAttachments: vi.fn(), on: vi.fn(), archive:vi.fn(), unarchive:vi.fn(), discardAttachment:vi.fn(), prepareAttachment: vi.fn(), itemBody: vi.fn(), draftBody: vi.fn(), businessReview: vi.fn(), requestBody: vi.fn(), respond: vi.fn(), readUserInput: vi.fn(), editQueued: vi.fn(), sendQueued: vi.fn(), resumeQueued: vi.fn(), cancelQueued: vi.fn(), retryFailedInput: vi.fn(), stop: vi.fn(), forceStop: vi.fn(), setReplyLiked: vi.fn(), branchFromReply: vi.fn(), saveProjectPlan: vi.fn(), command: vi.fn(), goal: vi.fn(), toast: vi.fn() }));
 const imageRead = vi.hoisted(() => vi.fn());
 const commandPreview = vi.hoisted(() => vi.fn());
 const diagrams = vi.hoisted(() => ({ messageDiagram: vi.fn(), cancelDiagram: vi.fn() }));
@@ -356,7 +356,7 @@ it.each(['claude-sdk', 'codex-app-server', 'antigravity-acp'])('shows local offl
   }
 });
 
-it('updates compaction and retry in place while keeping the same process record', async () => {
+it('updates compaction in place and hides recovered retry without losing the conversation', async () => {
   const turnId = 'active-turn';
   const compaction = { ...item('compaction', { status: 'running' }), turnId, itemId: 'compact', ordinal: 2, terminal: null };
   const retry = { ...item('error', { retry: { status: 'running', attempt: 1, maxAttempts: 4 }, message: 'Service unavailable' }),
@@ -377,12 +377,13 @@ it('updates compaction and retry in place while keeping the same process record'
   ] });
   await act(async () => publish({ taskId: 'task', seq: 2 }));
   expect(await screen.findByText('上下文已压缩')).toBe(compactLine);
-  expect(screen.getByText(/模型请求已恢复/)).toBe(retryLine);
+  await waitFor(() => expect(screen.queryByText(/模型请求已恢复|正在重试/)).toBeNull());
+  expect(retryLine.isConnected).toBe(false);
   expect(screen.getByText('已经开始检查')).toBeTruthy();
   expect(screen.queryByText(/正在重试/)).toBeNull();
 });
 
-it('explains how long the model returned nothing before a retry, and keeps it after recovery', async () => {
+it('explains a long model wait only while retrying, hides recovery, and displays another retry', async () => {
   const turnId = 'silent-turn';
   const turns = [{ turn_id: turnId, status: 'started', accepted_at: '2026-12-01T08:25:55Z', started_at: '2026-12-01T08:25:55Z', ended_at: null }];
   const busy = { status: 'working', run: { runId: 'active', busy: true }, turns };
@@ -398,8 +399,17 @@ it('explains how long the model returned nothing before a retry, and keeps it af
   state = snapshot({ ...busy, seq: 2, items: [{ ...retry, revision: 2, terminal: 'completed',
     payload: { ...retry.payload, retry: { ...retry.payload.retry, status: 'completed' } } }] });
   await act(async () => publish({ taskId: 'task', seq: 2 }));
-  expect(await screen.findByText(/模型请求已恢复/)).toBe(line);
-  expect(line.textContent).toMatch(/此前 6 分钟未收到模型数据/);
+  await waitFor(() => expect(screen.queryByText(/模型请求已恢复|正在重试|6 分钟未收到模型数据/)).toBeNull());
+  expect(line.isConnected).toBe(false);
+  state = snapshot({ ...busy, seq: 3, items: [...state.items, { ...retry, itemId: 'retry-again', ordinal: 3,
+    payload: { ...retry.payload, retry: { status: 'running', attempt: 2, maxAttempts: 5 } } }] });
+  await act(async () => publish({ taskId: 'task', seq: 3 }));
+  expect(await screen.findByText(/正在重试.*2\/5/)).toBeTruthy();
+  expect(screen.queryByText(/模型请求已恢复/)).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: '更多' }));
+  fireEvent.click(screen.getByRole('button', { name: '运行诊断' }));
+  const diagnostics = within(await screen.findByRole('dialog', { name: '运行诊断' }));
+  expect(diagnostics.getByText(/模型请求已恢复.*此前 6 分钟未收到模型数据/)).toBeTruthy();
 });
 
 it('marks a native first-byte timeout and the HTTP status of a retry', async () => {
@@ -507,6 +517,34 @@ it('resumes the first held queue entry on click and switches to sending when a d
   expect(mocks.submit).not.toHaveBeenCalled();
   fireEvent.change(input, { target: { value: '新的草稿' } });
   expect(screen.getByRole('button', { name: '发送' })).toBe(resume);
+});
+
+it('BUGFIX exposes explicit continuation for a held notification head without making it an editable human message', async () => {
+  const first = {turnId:'notice', version:'nv', text:'宿主子任务结果通知', sourceKind:'notification', editable:false, attachmentCount:0};
+  const second = {turnId:'later', version:'uv', text:'后来排队的用户消息', sourceKind:'user', editable:true, attachmentCount:0};
+  mocks.snapshot.mockResolvedValue(snapshot({ status:'stopped', queuedTotal:2, queued:[first,second] }));
+  mocks.resumeQueued.mockResolvedValue({status:'queued'});
+  render(<AgentTaskView taskId="task" />);
+  const resume = await screen.findByRole('button', {name:'继续排队消息'});
+  expect((resume as HTMLButtonElement).disabled).toBe(false);
+  fireEvent.click(resume, {detail:2});
+  expect(mocks.resumeQueued).not.toHaveBeenCalled();
+  fireEvent.click(resume);
+  await waitFor(() => expect(mocks.resumeQueued).toHaveBeenCalledExactlyOnceWith('task',1,'notice','nv'));
+  expect(mocks.submit).not.toHaveBeenCalled();
+  expect(mocks.sendQueued).not.toHaveBeenCalled();
+});
+
+it('BUGFIX exposes explicit continuation when the only recoverable entries are previously rejected result notifications', async () => {
+  mocks.snapshot.mockResolvedValue(snapshot({ status:'stopped', queuedTotal:0, queued:[], recoverableResultCount:2 }));
+  mocks.resumeQueued.mockResolvedValue({status:'queued'});
+  render(<AgentTaskView taskId="task" />);
+  const resume = await screen.findByRole('button', {name:'继续排队消息'});
+  expect((resume as HTMLButtonElement).disabled).toBe(false);
+  fireEvent.click(resume);
+  await waitFor(() => expect(mocks.resumeQueued).toHaveBeenCalledExactlyOnceWith('task',1,null,null));
+  expect(mocks.submit).not.toHaveBeenCalled();
+  expect(mocks.sendQueued).not.toHaveBeenCalled();
 });
 
 it('offers continuation for a supported paused goal through the existing goal operation', async () => {
@@ -977,6 +1015,90 @@ it('FR04：截断的用户消息可展开全文', async () => {
   render(<AgentTaskView taskId="task" />);
   fireEvent.click(await screen.findByRole('button', { name: /展开全文/ }));
   expect(await screen.findByText(/_USER_TAIL/)).toBeTruthy();
+});
+
+it('B15: user message shows sent time, copies exact text and edits into the composer without changing history or submitting', async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+  const body = '原始问题\n第二行  ';
+  const sentAt = '2026-12-05T02:05:00.000Z';
+  mocks.snapshot.mockResolvedValue(snapshot({ items: [{ ...item('user_message', { text: body }), createdAt: sentAt, updatedAt: '2026-12-05T03:00:00.000Z' }] }));
+  render(<AgentTaskView taskId="task" />);
+  const actions = await screen.findByRole('group', { name: '消息操作' });
+  expect(actions.querySelector('time')?.dateTime).toBe(sentAt);
+  fireEvent.click(within(actions).getByRole('button', { name: '复制消息' }));
+  await waitFor(() => expect(writeText).toHaveBeenCalledWith(body));
+  const composer = screen.getByPlaceholderText('随心输入');
+  fireEvent.click(within(actions).getByRole('button', { name: '编辑消息' }));
+  const dialog = await screen.findByRole('dialog', { name: '编辑消息' });
+  const editor = within(dialog).getByRole('textbox', { name: '消息内容' });
+  expect(editor).toHaveProperty('value', body);
+  fireEvent.change(editor, { target: { value: '编辑后的问题' } });
+  fireEvent.click(within(dialog).getByRole('button', { name: '填入输入框' }));
+  expect(composer).toHaveProperty('value', '编辑后的问题');
+  expect(screen.queryByRole('dialog', { name: '编辑消息' })).toBeNull();
+  expect(screen.getByText(/原始问题/)).toBeTruthy();
+  expect(mocks.submit).not.toHaveBeenCalled();
+  await waitFor(() => expect(mocks.saveDraft).toHaveBeenCalledWith('task', expect.objectContaining({ text: '编辑后的问题' }), expect.any(Number)));
+  fireEvent.click(within(actions).getByRole('button', { name: '编辑消息' }));
+  const again=await screen.findByRole('dialog', { name: '编辑消息' });
+  expect(within(again).getByText(/已有草稿/)).toBeTruthy();
+  fireEvent.change(within(again).getByRole('textbox', { name: '消息内容' }), { target: { value: '不应生效' } });
+  fireEvent.click(within(again).getByRole('button', { name:'取消' }));
+  expect(composer).toHaveProperty('value', '编辑后的问题');
+});
+
+it('B15: copy and edit use the full persisted user message instead of a truncated preview', async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+  const body = 'START_' + 'x'.repeat(30 * 1024) + '_END';
+  mocks.itemBody.mockImplementation(serveInTwo({ text: body }));
+  mocks.snapshot.mockResolvedValue(snapshot({ items: [item('user_message', { text: body.slice(0,2000), truncated: true })] }));
+  render(<AgentTaskView taskId="task" />);
+  fireEvent.click(await screen.findByRole('button', { name: '复制消息' }));
+  await waitFor(() => expect(writeText).toHaveBeenCalledWith(body));
+  fireEvent.click(screen.getByRole('button', { name: '编辑消息' }));
+  expect(await screen.findByRole('textbox', { name:'消息内容' })).toHaveProperty('value',body);
+  expect(mocks.submit).not.toHaveBeenCalled();
+});
+
+it('B15: an incomplete stored message cannot be copied or edited as if complete', async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+  mocks.snapshot.mockResolvedValue(snapshot({ items: [item('user_message', { text:'残缺前缀', storedTruncated:true })] }));
+  render(<AgentTaskView taskId="task" />);
+  fireEvent.click(await screen.findByRole('button', { name:'复制消息' }));
+  fireEvent.click(screen.getByRole('button', { name:'编辑消息' }));
+  await waitFor(() => expect(mocks.toast).toHaveBeenCalledWith(expect.stringContaining('历史只保留了开头部分')));
+  expect(writeText).not.toHaveBeenCalled();
+  expect(screen.queryByRole('dialog',{name:'编辑消息'})).toBeNull();
+});
+
+it('B15: replacing an existing draft preserves its attachments, not historical attachments', async () => {
+  const kept = { id:'draft-note', name:'draft.txt', kind:'path', relativePath:'draft.txt', mime:'text/plain', size:4, image:false };
+  const historical = { id:'old-note', name:'old.txt', kind:'path', relativePath:'old.txt', mime:'text/plain', size:4, image:false };
+  mocks.snapshot.mockResolvedValue(snapshot({
+    draft:{revision:1,draft:{text:'未发送草稿',attachments:[kept]}},
+    items:[item('user_message',{text:'历史消息',attachments:[historical]})],
+  }));
+  render(<AgentTaskView taskId="task" />);
+  const input=await screen.findByPlaceholderText('随心输入');
+  expect(input).toHaveProperty('value','未发送草稿');
+  fireEvent.click(screen.getByRole('button',{name:'编辑消息'}));
+  const editor=await screen.findByRole('dialog',{name:'编辑消息'});
+  expect(within(editor).getByText(/已有草稿/)).toBeTruthy();
+  fireEvent.change(within(editor).getByRole('textbox',{name:'消息内容'}),{target:{value:'替换草稿'}});
+  fireEvent.click(within(editor).getByRole('button',{name:'替换输入框'}));
+  expect(input).toHaveProperty('value','替换草稿');
+  await waitFor(()=>expect(mocks.saveDraft).toHaveBeenCalledWith('task',expect.objectContaining({text:'替换草稿',attachments:[kept]}),expect.any(Number)));
+  expect(mocks.submit).not.toHaveBeenCalled();
+});
+
+it('B15: archived history permits copying but not editing into a disabled composer', async () => {
+  mocks.snapshot.mockResolvedValue({...snapshot({items:[item('user_message',{text:'已归档的问题'})]}),archivedAt:'2026-12-05T00:00:00Z'});
+  render(<AgentTaskView taskId="task" />);
+  expect(await screen.findByRole('button',{name:'复制消息'})).toBeTruthy();
+  expect(screen.queryByRole('button',{name:'编辑消息'})).toBeNull();
 });
 
 it('A18 stops requesting pieces of a history item after leaving its task', async () => {
@@ -1471,6 +1593,40 @@ it('M14 A29/A74: the native child process drawer and family card open independen
     expect(family.getAttribute('aria-expanded')).toBe('false');
   } finally {
     delete api.relations;
+    delete api.nativeHistory;
+  }
+});
+
+it('B14: opens the native child process with a keyboard-resizable pane and retains width on reopen', async () => {
+  const turn = fixtureTurn('native-resize', 'completed');
+  mocks.snapshot.mockResolvedValue(snapshot({
+    items:[fixtureItem(turn.turn_id, 1, 'subagent', { name:'Agent', input:{description:'Review docs'}, status:'completed' })],
+    turns:[turn],
+  }));
+  const api = mocks as typeof mocks & {nativeHistory?: ReturnType<typeof vi.fn>};
+  api.nativeHistory = vi.fn().mockResolvedValue({items:[],states:['completed'],total:0});
+  const original = Object.getOwnPropertyDescriptor(Element.prototype, 'clientWidth')!.get!;
+  const parentWidth = vi.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(function(this: Element) {
+    return this.classList.contains('agent-task-layout') ? 1000 : original.call(this);
+  });
+  try {
+    render(<AgentTaskView taskId="task" />);
+    fireEvent.click(await screen.findByRole('button',{name:/用时/}));
+    fireEvent.click(await screen.findByText('子 Agent Review docs'));
+    fireEvent.click(screen.getByRole('button',{name:'查看过程'}));
+    const handle = screen.getByRole('separator',{name:'调整子 Agent 过程面板宽度'});
+    expect(handle.getAttribute('aria-valuenow')).toBe('336');
+    fireEvent.keyDown(handle,{key:'ArrowLeft'});
+    expect(handle.getAttribute('aria-valuenow')).toBe('346');
+    fireEvent.keyDown(handle,{key:'ArrowRight'});
+    expect(handle.getAttribute('aria-valuenow')).toBe('336');
+    fireEvent.keyDown(handle,{key:'ArrowLeft'});
+    fireEvent.click(screen.getByRole('button',{name:'关闭过程'}));
+    expect(screen.queryByRole('separator',{name:'调整子 Agent 过程面板宽度'})).toBeNull();
+    fireEvent.click(screen.getByRole('button',{name:'查看过程'}));
+    expect(screen.getByRole('separator',{name:'调整子 Agent 过程面板宽度'}).getAttribute('aria-valuenow')).toBe('346');
+  } finally {
+    parentWidth.mockRestore();
     delete api.nativeHistory;
   }
 });

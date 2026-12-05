@@ -57,6 +57,7 @@ export class HandoffService {
       LEFT JOIN capability_runs ir ON ir.run_id=i.run_id
       LEFT JOIN capability_runs tr ON tr.run_id=t.run_id
       WHERE i.task_id=? AND i.type IN (${portableSql})
+      AND NOT (i.type='error' AND COALESCE(json_extract(i.payload_ref,'$.recoveredBeforeDispatch'),0)=1)
       AND (? IS NULL OR i.turn_id IS NULL OR i.turn_id<>?)
       AND (t.turn_id IS NULL OR t.status NOT IN ('accepted','dispatching','started'))
       AND (t.turn_id IS NULL OR t.status<>'canceled' OR t.native_turn_id IS NOT NULL)
