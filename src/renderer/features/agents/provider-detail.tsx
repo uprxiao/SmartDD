@@ -7,9 +7,9 @@ import type { ProviderCatalogModel } from '@shared/provider-model-metadata';
 import { AgentDialog, Pill } from './ui';
 import { ProviderIcon, ToolIcon } from './icons';
 import { agentLabels, providerFits } from './agent-editor';
-import { contextLabel, protocolLabels, modelCheckDescription, configuredModelCheckKinds, untestedModelChecks } from './provider-catalog';
+import { protocolLabels, modelCheckDescription, configuredModelCheckKinds, untestedModelChecks } from './provider-catalog';
 import { ProviderModelCandidates, type ModelCatalogFilters } from './provider-model-picker';
-import { ProviderAvailabilityCell, ProviderAvailabilityLegend, ProviderAvailabilityTable, RecommendedModelMark } from './provider-availability';
+import { ProviderAvailabilityCell, ProviderAvailabilityLegend, ProviderAvailabilityTable, ProviderContextCell, RecommendedModelMark } from './provider-availability';
 
 export function ProviderDetail({provider:p,configs,onClose,onRefresh,onNewAgent,renderAgentEditor}:{
   provider:ProviderView;configs:RunConfigView[];onClose:()=>void;onRefresh:()=>Promise<void>;
@@ -25,6 +25,7 @@ export function ProviderDetail({provider:p,configs,onClose,onRefresh,onNewAgent,
   const [draft,setDraft]=useState<{base:string[];picked:string[];revision:number} | null>(null);
   const [blockedModel,setBlockedModel]=useState<string|null>(null);
   const [editingAgent,setEditingAgent]=useState<string|null>(null);
+  const [editingContext,setEditingContext]=useState<string|null>(null);
   const refs=configs.filter(c=>c.providerId===p.id),supported=codeAgentKindSchema.options.filter(k=>providerFits(p,k));
   const references=(id:string)=>refs.filter(config=>config.models.includes(id)||config.defaultModel===id);
   const savedIds=p.models.map(model=>model.id);
@@ -49,6 +50,7 @@ export function ProviderDetail({provider:p,configs,onClose,onRefresh,onNewAgent,
 
   const toggle=(id:string,checked:boolean)=>{
     setError('');
+    if(!checked&&editingContext===id)setEditingContext(null);
     if (!checked&&savedSet.has(id)&&references(id).length) {setBlockedModel(id);return;}
     setBlockedModel(null);
     setDraft(old=>{
@@ -60,7 +62,7 @@ export function ProviderDetail({provider:p,configs,onClose,onRefresh,onNewAgent,
   };
   const possible=configuredModelCheckKinds(p);
   const columns=codeAgentKindSchema.options.filter(kind=>kind!=='antigravity'||p.endpoints.gemini);
-  const showContext=p.models.some(model=>model.contextWindow!=null);
+
   const manualModels=p.models.length>0&&p.models.every(m=>m.catalogSource==='manual');
   const input=(changes:Partial<ProviderInput>={}):ProviderInput=>({name:p.name,preset:p.preset,endpoints:p.endpoints,authType:p.authType,...changes});
   const perform=async(label:string,fn:()=>Promise<unknown>)=>{if(busy)return;setBusy(label);setError('');try{await fn();await onRefresh();}catch(e){setError(rpcErrorMessage(e));}finally{setBusy(null);}};
@@ -78,6 +80,14 @@ export function ProviderDetail({provider:p,configs,onClose,onRefresh,onNewAgent,
       setError('部分待接入模型已不在目录中，请重新选择。');
     }
   });
+  const saveContext=async(modelId:string,value:number|null,expected:number|null)=>{
+    if(busy)throw new Error('请等待当前操作完成');
+    setBusy('context:'+modelId);setError('');
+    try{await rpc.agents.setProviderModelContextWindow(p.id,modelId,value,p.identityRevision,expected);setEditingContext(null);
+      try{await onRefresh();}catch(e){setError('上下文已保存，刷新显示失败：'+rpcErrorMessage(e));}
+    }catch(e){throw new Error(rpcErrorMessage(e));}
+    finally{setBusy(null);}
+  };
   const saveModels=()=>perform('models',async()=>{
     if(!draft)return;
     try{await rpc.agents.saveProviderModels(p.id,draft.base,draft.picked,draft.revision);}
@@ -96,7 +106,7 @@ export function ProviderDetail({provider:p,configs,onClose,onRefresh,onNewAgent,
     <button className="m10-button primary" disabled={Boolean(busy)} onClick={()=>void saveModels()}>{busy==='models'?'正在保存…':'保存模型'}</button>
   </>:<><button className="m10-button secondary m13-danger-text m13-foot-left" disabled={Boolean(busy)} onClick={()=>setDeleting(true)}>删除</button><button className="m10-button primary" disabled={Boolean(busy)} onClick={onClose}>完成</button></>}>
     <div className="m13-right-head"><ProviderIcon catalog={p.preset} name={p.name} size={44}/><div><b>{p.name}</b><small>{supported.length?`可用于 ${supported.map(k=>agentLabels[k]).join('、')}`:'在下方测试模型以确认所需协议'}</small></div></div>
-    <div className="m10-tabs m13-ptabs" role="tablist">{(['overview','agents'] as const).map(id=><button key={id} role="tab" aria-selected={tab===id} onClick={()=>setTab(id)}>{id==='overview'?'概览':'智能体'}{id==='agents'&&<span className="m13-count">{refs.length}</span>}</button>)}</div>
+    <div className="m10-tabs m13-ptabs" role="tablist">{(['overview','agents'] as const).map(id=><button key={id} role="tab" aria-selected={tab===id} onClick={()=>{setTab(id);setEditingContext(null);}}>{id==='overview'?'概览':'智能体'}{id==='agents'&&<span className="m13-count">{refs.length}</span>}</button>)}</div>
     {tab==='overview'&&<>
       {!p.hasKey&&<div className="m13-alert warn"><Info size={16}/><div><strong>需要填写 Key</strong><p>填写后才能启动任务和测试模型。</p></div></div>}
       <dl className="m13-info compact"><dt>适用工具</dt><dd className="m13-fit-line">{columns.map(k=><span className={'m13-toolchip'+(supported.includes(k)?'':' off')} key={k} title={supported.includes(k)?'':'所需协议缺失或尚未通过模型验证'}><ToolIcon tool={k} size={14}/>{agentLabels[k]}{supported.includes(k)?'✓':'—'}</span>)}</dd>
@@ -105,8 +115,8 @@ export function ProviderDetail({provider:p,configs,onClose,onRefresh,onNewAgent,
         <dt>模型目录</dt><dd>{currentCatalog?`已获取 ${currentCatalog.length} 个模型`:manualModels?'手填模型 · 启动前检查服务可达性':p.refreshedAt?`${new Date(p.refreshedAt).toLocaleString()} 刷新`:'尚未刷新'}<button className="m13-link" disabled={Boolean(busy)||!p.hasKey} onClick={()=>void refreshModels()}>{busy==='refresh'?'刷新中…':'刷新模型'}</button></dd>
       </dl>
       <div className="m13-model-tabs" role="tablist" aria-label="模型接入范围">
-        <button type="button" role="tab" aria-selected={modelTab==='selected'} onClick={()=>setModelTab('selected')}>已选 {p.models.length}</button>
-        <button type="button" role="tab" aria-selected={modelTab==='unselected'} onClick={()=>setModelTab('unselected')}>未选{currentCatalog?` ${candidates.length}`:''}</button>
+        <button type="button" role="tab" aria-selected={modelTab==='selected'} onClick={()=>{setModelTab('selected');setEditingContext(null);}}>已选 {p.models.length}</button>
+        <button type="button" role="tab" aria-selected={modelTab==='unselected'} onClick={()=>{setModelTab('unselected');setEditingContext(null);}}>未选{currentCatalog?` ${candidates.length}`:''}</button>
       </div>
       {modelTab==='unselected'?<ProviderModelCandidates models={candidates} picked={picked} filters={filters} onFilters={setFilters} onToggle={toggle} busy={Boolean(busy)} loaded={currentCatalog!==null}/>:<>
       {!!blockedRefs.length&&<div className="m13-alert warn m13-model-blocked" role="alert"><Info size={16}/><div>
@@ -116,7 +126,7 @@ export function ProviderDetail({provider:p,configs,onClose,onRefresh,onNewAgent,
           <button className="m13-link" aria-label={`编辑智能体 ${config.name}`} onClick={()=>setEditingAgent(config.id)}>编辑智能体</button>}</div>)}
       </div></div>}
       <h3 className="m13-sub m13-sub-row">模型在各工具中的可用性{untested.length>0&&<button className="m13-link" disabled={Boolean(busy)||!p.hasKey} onClick={()=>void perform('batch',async()=>{for(const pair of untested)await rpc.agents.checkProviderModel(p.id,pair.kind,pair.model);})}>测试全部未测试（{untested.length}）</button>}</h3>
-      <ProviderAvailabilityTable showContext={showContext}
+      <ProviderAvailabilityTable showContext={true}
         tools={columns.map(kind=>({kind,label:<><ToolIcon tool={kind} size={14}/>{agentLabels[kind]}</>}))}>
         {p.models.map(model=>{
           const selected=picked.has(model.id);
@@ -131,7 +141,10 @@ export function ProviderDetail({provider:p,configs,onClose,onRefresh,onNewAgent,
                 {model.offline&&<Pill tone="warn">已下线</Pill>}
               </> : <Pill tone="warn">待移除</Pill>}
             </span></td>
-            {showContext&&<td>{model.contextWindow!=null ? contextLabel(model.contextWindow) : null}</td>}
+            <ProviderContextCell model={model} editing={editingContext===model.id}
+              disabled={Boolean(busy)||!selected||Boolean(editingContext&&editingContext!==model.id)}
+              onEdit={()=>setEditingContext(model.id)} onCancel={()=>setEditingContext(null)}
+              onSave={(value,expected)=>saveContext(model.id,value,expected)}/>
             {columns.map(kind=>{
               if(!possible.includes(kind))return <ProviderAvailabilityCell key={kind} tool={kind} state="unsupported"/>;
               const state=busy===model.id+':'+kind ? 'testing' : model.availability[kind]??'untested';

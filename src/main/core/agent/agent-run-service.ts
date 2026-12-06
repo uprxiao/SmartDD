@@ -39,6 +39,7 @@ export interface OpenRunInput {
   /** 配置档案的默认模型（托管供应商为档案默认，订阅登录为空＝执行器默认）；“恢复默认”用它，不用最初的显式选择（复核 NR05）。 */
   defaultModel?: string;
   modelsWithoutImageInput?: ReadonlySet<string>;
+  contextWindows?: Readonly<Record<string, number | null>>;
   assertCurrent?(): void;
   startCancelled?(): boolean;
   startupSignal?: AbortSignal;
@@ -53,6 +54,7 @@ type QueuedTurnInput={historyReceipt?:(state:'accepted'|'unknown'|'unsent')=>voi
 export interface RunHandle {
   hostBusinessInstructions?: string;
   hostBusinessInstructionsInstalled?: boolean;
+  contextWindows?: Readonly<Record<string, number | null>>;
   nativeSelection?: { model: string; effort: string };
 }
 interface ActiveRun extends RunHandle { assertCurrent?(): void; openError?: string; catalog?: { commands: string[]; skills: { name: string; description?: string }[] }; instance: DriverInstance; projector: TimelineProjector; turnId: string | null; closing: boolean; ended: Promise<void>; markEnded(): void }
@@ -130,7 +132,7 @@ export class AgentRunService {
     let markEnded!: () => void;
     const ended = new Promise<void>(r => { markEnded = r; });
     // The pure-text schedule optimizer has a separate, ephemeral preview contract.
-    const run: ActiveRun = { runId, taskId: input.taskId, bindingId, generation, driverId: input.driverId, tier: tier.tier, version: input.executable.version, capabilities, model: input.model, defaultModel: input.defaultModel, modelsWithoutImageInput: input.modelsWithoutImageInput, appliedTier: tier.tier, sentModel: !!(resumeNativeId && input.model && input.driverId === 'codex-app-server'), resumed: !!resumeNativeId, readOnly: input.readOnly === true, textOnly:input.textOnly===true, ...(tier.downgraded ? { tierNotice: tier.reason } : {}), instance, projector: new TimelineProjector(input.driverId, Date.now, !input.textOnly), turnId: null, closing: false, ended, markEnded };
+    const run: ActiveRun = { runId, taskId: input.taskId, bindingId, generation, driverId: input.driverId, tier: tier.tier, version: input.executable.version, capabilities, model: input.model, defaultModel: input.defaultModel, modelsWithoutImageInput: input.modelsWithoutImageInput, contextWindows: input.contextWindows ? {...input.contextWindows} : undefined, appliedTier: tier.tier, sentModel: !!(resumeNativeId && input.model && input.driverId === 'codex-app-server'), resumed: !!resumeNativeId, readOnly: input.readOnly === true, textOnly:input.textOnly===true, ...(tier.downgraded ? { tierNotice: tier.reason } : {}), instance, projector: new TimelineProjector(input.driverId, Date.now, !input.textOnly), turnId: null, closing: false, ended, markEnded };
     this.runs.set(runId, run);
     run.opening = true;
     if (mode === 'resume-only') run.prewarmNativeId = resumeNativeId;

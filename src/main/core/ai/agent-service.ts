@@ -11,10 +11,11 @@ import { aiProfiles, aiProviders, aiRunConfigs, aiTools, appSecrets } from '../.
 import type { SecretsStore } from '../../secrets';
 import { verifiedPresetProtocol } from './provider-presets';
 import { publicLocalMagpie } from '@shared/ai-provider-presets';
+import { normalizeLegacyModelContext } from '@shared/provider-context-window';
 
 type ProviderRow = typeof aiProviders.$inferSelect;
 type ConfigRow = typeof aiRunConfigs.$inferSelect;
-const modelsOf = (row: ProviderRow) => z.array(providerModelSchema).parse(JSON.parse(row.models));
+const modelsOf = (row: ProviderRow) => z.array(providerModelSchema).parse(JSON.parse(row.models)).map(model => normalizeLegacyModelContext(model, row.preset));
 const endpointsOf = (row: ProviderRow) => providerEndpointsSchema.parse(JSON.parse(row.endpoints));
 const recommendedSchema = z.object({ claude: z.string().optional(), codex: z.string().optional(), antigravity: z.string().optional() });
 

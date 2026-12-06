@@ -36,6 +36,7 @@ export interface ResolvedLaunch {
   nativeProjectSkillRoots?: string[];
   capabilities?: Record<CapabilityName, CapabilityResult>;
   modelsWithoutImageInput?: ReadonlySet<string>;
+  contextWindows?: Readonly<Record<string, number | null>>;
   assertCurrent?(): void;
   integrate?(context: RunIntegrationContext): Promise<RunIntegration | undefined>;
 }
@@ -828,14 +829,14 @@ export class AgentTaskService {
       launch.assertCurrent?.();
     };
     const optimization=this.d.store.isScheduleOptimizationTask(taskId);
-    return { taskId, driverId: launch.driverId, modelCache: launch.modelCache, hostBusinessInstructions: !optimization&&this.business ? HOST_BUSINESS_INSTRUCTIONS : undefined, profileId: selection.profileId, executable: launch.executable, cwd, env: launch.env, stateRoot: launch.stateRoot, compatibility: launch.compatibility, tier: selection.tier as Tier, model: selection.model ?? launch.model, defaultModel: launch.model, extraArgs: launch.extraArgs, settingSources: launch.settingSources, nativeProjectSkillRoots:optimization?undefined:launch.nativeProjectSkillRoots, capabilities: launch.capabilities, modelsWithoutImageInput: launch.modelsWithoutImageInput, assertCurrent, startCancelled, integrate: optimization?undefined:launch.integrate, stopWhenWaiting: optimization?undefined:() => this.coordination?.waitingChildren(taskId) ?? false, readOnly: optimization||this.coordination?.readOnly?.(taskId), textOnly:optimization };
+    return { taskId, driverId: launch.driverId, modelCache: launch.modelCache, hostBusinessInstructions: !optimization&&this.business ? HOST_BUSINESS_INSTRUCTIONS : undefined, profileId: selection.profileId, executable: launch.executable, cwd, env: launch.env, stateRoot: launch.stateRoot, compatibility: launch.compatibility, tier: selection.tier as Tier, model: selection.model ?? launch.model, defaultModel: launch.model, extraArgs: launch.extraArgs, settingSources: launch.settingSources, nativeProjectSkillRoots:optimization?undefined:launch.nativeProjectSkillRoots, capabilities: launch.capabilities, modelsWithoutImageInput: launch.modelsWithoutImageInput, contextWindows: launch.contextWindows ?? this.d.profileModelSettings?.(selection.profileId)?.contextWindows, assertCurrent, startCancelled, integrate: optimization?undefined:launch.integrate, stopWhenWaiting: optimization?undefined:() => this.coordination?.waitingChildren(taskId) ?? false, readOnly: optimization||this.coordination?.readOnly?.(taskId), textOnly:optimization };
   }
 
   private async handoffPlan(taskId:string,run:NonNullable<ReturnType<AgentRunService['runForTask']>>,turnId:string|null,text:string,hostContext:string,imageCount:number,model:string|undefined,allowReset:()=>boolean,canWait=false) {
     const hasHistory=this.handoffs.hasHistory(taskId,run.bindingId,turnId);
     const reason=this.handoffs.recoveryReason(taskId,run.bindingId);
     if(!hasHistory&&!reason) return {run,budget:0};
-    const known=this.d.profileModelSettings?.(this.selection(taskId).selection.profileId)?.contextWindows?.[model??''];
+    const known=run.contextWindows?.[model??run.appliedModel??run.defaultModel??''];
     const usage=await this.d.runs.handoffContextUsage(run.runId);
     const nativeWindow=usage?.model && model && usage.model!==model ? undefined : usage?.windowTokens;
     const window=known && nativeWindow ? Math.min(known,nativeWindow) : known ?? nativeWindow;
@@ -1494,6 +1495,10 @@ export class AgentTaskService {
     const pending = this.d.store.pendingRequests(taskId, true);
     const preparingTurnId = this.paused.has(taskId) ? null : this.preparingTurns.get(taskId) ?? null;
     const queuedAll = this.d.store.queuedTurns(taskId).filter(row => row.turn_id !== preparingTurnId);
+    // Presentation is independent of the bounded FIFO preview (whose first entry still controls continuation).
+    const queuedUsers = queuedAll.filter(row => row.source_kind === 'user');
+    const queuedChildResultCount = queuedAll.filter(row => row.source_kind === 'notification' && row.client_input_id.startsWith('result-')).length;
+    const queuedOtherHostCount = queuedAll.length - queuedUsers.length - queuedChildResultCount;
     const allTurns = this.d.store.turnsWithNativeWait(taskId);
     const taskStatus=this.status(taskId);
     const recoverableResultCount = ['stopped','failed'].includes(taskStatus)?this.d.store.recoverableResultNotifications(taskId).length:0;
@@ -1512,7 +1517,9 @@ export class AgentTaskService {
         draft: draftForSnapshot(draft, level),
         ...requestsForSnapshot(pending, level),
         queued: queuedAll.slice(0, [10, 10, 5, 3][level]).map(q => queuedPreview(q, [1000, 1000, 400, 200][level])),
-        queuedTotal: queuedAll.length, preparingTurnId, recoverableResultCount, portableRecovery: this.portableRecovery.get(taskId)??null,
+        queuedTotal: queuedAll.length, queuedChildResultCount, queuedOtherHostCount, queuedUserTotal: queuedUsers.length,
+        queuedUsers: queuedUsers.slice(0, [10, 10, 5, 3][level]).map(q => queuedPreview(q, [1000, 1000, 400, 200][level])),
+        preparingTurnId, recoverableResultCount, portableRecovery: this.portableRecovery.get(taskId)??null,
         ...(backgroundWork.length ? { backgroundWork } : {}),
         run: run ? { runId: run.runId, generation: run.generation, driverId: run.driverId, tier: run.turnTier ?? run.appliedTier ?? run.tier, tierChanging: !!run.tierChange, defaultModel: run.defaultModel, models: run.models?.slice(0, [60,60,30,5][level]), busy: this.d.runs.busy(run.runId), steer: !this.d.runs.stopProgress(taskId) && this.steerable(run), goal: this.d.runs.goalAvailable(run.runId), catalog: catalogForSnapshot(catalog, level) } : null,
         goal: goal ? boundGoal(goal) : goal, goalPending: pendingGoal ? { ...pendingGoal, queued: this.d.store.turn(pendingGoal.turnId)?.status === 'accepted' } : null, goalUnknown: this.goalUnknown.get(taskId) ?? null,

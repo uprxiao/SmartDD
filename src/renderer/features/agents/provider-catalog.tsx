@@ -1,3 +1,4 @@
+import { effectiveContextWindow, formatContextWindow } from '@shared/provider-context-window';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Check, Eye, EyeOff, Info, Plus, RefreshCw, Search, TriangleAlert } from 'lucide-react';
 import { agentProtocol, codeAgentKindSchema, type CodeAgentKind, type ProviderInput, type ProviderModel, type ProviderView } from '@shared/ai-agents';
@@ -33,7 +34,7 @@ export function untestedModelChecks(provider: ProviderView, kinds: readonly Code
 export const protocolLabels={responses:'OpenAI Responses',anthropic:'Anthropic',openai:'OpenAI 兼容',gemini:'Gemini 原生'};
 type Protocol=keyof typeof protocolLabels;
 const protocols=Object.keys(protocolLabels) as Protocol[];
-export const contextLabel=(tokens:number|null)=>tokens===null?'—':tokens>=1048576?`${Math.round(tokens/1048576)}M`:tokens>=1000?`${Math.round(tokens/1000)}K`:String(tokens);
+export const contextLabel=(tokens:number|null)=>tokens===null?'—':formatContextWindow(tokens);
 const blankModel=(id:string):ProviderModel=>({id,name:id,catalogSource:'manual',contextWindow:null,offline:false,availability:{claude:'untested',codex:'untested'}});
 const pairing=(tools:CodeAgentKind[])=>tools.length?`可用于 ${tools.map(t=>agentLabels[t]).join('、')}`:'需确认兼容协议';
 
@@ -101,7 +102,7 @@ export function ProviderCatalogDialog({providers,forTool,onClose,onConnected,onN
         const window=context?Number(context):null,levels=efforts.split(/[,，\s]+/).filter(Boolean);
         if(window!==null&&(!Number.isSafeInteger(window)||window<=0))throw Error('上下文窗口必须是正整数');
         if(reasoning&&!levels.includes(reasoning))throw Error('默认推理档位必须在支持档位中');
-        models=models.map(m=>({...m,contextWindow:window??m.contextWindow,codex:{reasoningLevels:levels,defaultReasoning:reasoning||null,inputModalities:m.codex?.inputModalities??['text'],supportVerbosity:m.codex?.supportVerbosity??false}}));
+        models=models.map(m=>({...m,...(window!==null?{contextWindowOverride:window}:{}),codex:{reasoningLevels:levels,defaultReasoning:reasoning||null,inputModalities:m.codex?.inputModalities??['text'],supportVerbosity:m.codex?.supportVerbosity??false}}));
       }
       setBusy('connect');const p=transferValue(await rpc.providerSetup.connect(input(models)));await onConnected();setKey('');setDone(p);setStep('done');
     }catch(e){setError(rpcErrorMessage(e));}finally{setBusy(null);}
@@ -173,7 +174,7 @@ export function ProviderCatalogDialog({providers,forTool,onClose,onConnected,onN
       <div className={'m13-table matrix done-models'+(configured.length===3?' three-tools':'')} role="table" aria-label="模型">
         <div role="row" className="m13-th"><span>模型</span><span>上下文</span>{configured.map(kind => <span key={kind} className="m13-th-tool"><ToolIcon tool={kind} size={14}/>{agentLabels[kind]}</span>)}</div>
         {done.models.map(model => <div role="row" key={model.id} data-model={model.id}>
-          <span className="m13-cell-name">{model.name}</span><span>{contextLabel(model.contextWindow)}</span>
+          <span className="m13-cell-name">{model.name}</span><span>{formatContextWindow(effectiveContextWindow(model))}</span>
           {configured.map(kind => {
             const status = model.availability[kind];
             const checking = testing?.model === model.id && testing.kind === kind;

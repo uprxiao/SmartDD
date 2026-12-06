@@ -1,3 +1,4 @@
+import { effectiveContextWindow } from '@shared/provider-context-window';
 import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -49,7 +50,7 @@ it('roundtrips models, selected order, default, protocol endpoints and recommend
  const original=state(), pv=inspect(p);expect(pv.preview?.providers[0].needsKey).toBe(true);expect(state()).toBe(original);
  const result=transfer.commit(1,pv.token);const imported=agents.providers()[0], c=agents.configs()[0];
  expect(result.providerIds).toEqual([imported.id]);expect(imported.id).not.toBe('p1');expect(c.id).not.toBe('a1');expect(c.providerId).toBe(imported.id);expect(c.toolId).toBe('recipient-codex');expect(c.models).toEqual(['b','a']);expect(c.defaultModel).toBe('a');
- expect(imported.endpoints).toEqual(p.providers[0].endpoints);expect(imported.recommended).toEqual(p.providers[0].recommended);expect(imported.models.map(m=>[m.id,m.name,m.contextWindow])).toEqual(p.providers[0].models.map(m=>[m.id,m.name,m.contextWindow]));
+ expect(imported.endpoints).toEqual(p.providers[0].endpoints);expect(imported.recommended).toEqual(p.providers[0].recommended);expect(imported.models.map(m=>[m.id,m.name,effectiveContextWindow(m)])).toEqual(p.providers[0].models.map(m=>[m.id,m.name,effectiveContextWindow(m)]));expect(imported.models[0].contextWindowOverride).toBe(128000);
  expect(imported.models.every(m=>m.availability.codex==='untested'&&m.availability.claude==='untested'&&!m.checks)).toBe(true);expect(imported.hasKey).toBe(false);
  expect(imported.models[0].catalogSource).toBe('manual');
 });
@@ -176,4 +177,19 @@ it('disposal during async unlock invalidates pending result and never imports',a
 });
 it.each(['duplicate-key','unsupported-version','dangling-ref','plaintext-key'] as const)('rejects %s before writes and never tries any network',which=>{
  let raw=bytes(payload());if(which==='duplicate-key')raw=Buffer.from('{"format":"willyou.agents","format":"willyou.agents"}');if(which==='unsupported-version')raw=bytes({...payload(),version:2});if(which==='dangling-ref'){const p=payload();(p.agents[0] as any).provider='absent';raw=bytes(p);}if(which==='plaintext-key')raw=bytes(payload({credentials:{p1:{key:KEY}}}));const before=state();expect(()=>transfer.inspect(1,raw)).toThrow();expect(state()).toBe(before);
+});
+
+it('B21 model context override, including an explicit reset, roundtrips without credentials or network',async()=>{
+  const {p,c}=seed('Context');
+  let saved=await providers.setProviderModelContextWindow(p.id,'a',1000000,p.identityRevision,p.models[0].contextWindowOverride??null);
+  saved=await providers.setProviderModelContextWindow(p.id,'b',256000,p.identityRevision,saved.models[1].contextWindowOverride??null);
+  saved=await providers.setProviderModelContextWindow(p.id,'b',null,p.identityRevision,256000);
+  const raw=await transfer.exportBytes({providerIds:[p.id],agentIds:[c.id]});
+  const out=JSON.parse(raw.toString());
+  expect(out.providers[0].models.map((m:unknown)=>(m as {contextWindowOverride?:number|null}).contextWindowOverride)).toEqual([1000000,null]);
+  expect(raw.toString()).not.toContain(KEY);expect(decrypts).toBe(0);
+  const pv=transfer.inspect(1,raw),imported=transfer.commit(1,pv.token);
+  expect(imported.providerIds[0]).not.toBe(p.id);
+  expect(agents.providers().find(m=>m.id===imported.providerIds[0])?.models.map(m=>m.contextWindowOverride)).toEqual([1000000,null]);
+  expect(agents.providers().find(m=>m.id===p.id)?.models.map(m=>m.contextWindowOverride)).toEqual([1000000,null]);
 });

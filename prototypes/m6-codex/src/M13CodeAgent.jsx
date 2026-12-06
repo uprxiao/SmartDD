@@ -8,14 +8,16 @@ import { AgentIcon, ProviderIcon, ToolIcon } from './m13-icons.jsx';
 import { Dialog, Menu, Pill } from './m13-ui.jsx';
 import { clearLiveKey, getLiveKey, isLive, liveClaudeTest, liveModels, liveProbe, setLiveKey } from './m13-live.mjs';
 import { ProviderModelPicker } from '../../../src/renderer/features/agents/provider-model-picker';
-import { ProviderAvailabilityCell, ProviderAvailabilityLegend, ProviderAvailabilityTable, RecommendedModelMark } from '../../../src/renderer/features/agents/provider-availability';
+import { ProviderAvailabilityCell, ProviderAvailabilityLegend, ProviderAvailabilityTable, ProviderContextCell, RecommendedModelMark } from '../../../src/renderer/features/agents/provider-availability';
 import { providerModelMetadata } from '@shared/provider-model-metadata';
+import { effectiveContextWindow, formatContextWindow, parseContextWindowInput } from '@shared/provider-context-window';
 
 const TOOL_IDS = Object.keys(AGENTS);
 const providerKind = p => p.type === 'custom' ? '自定义' : '目录';
 const availTone = s => s === 'ok' ? 'ok' : s === 'bad' ? 'warn' : 'muted';
 const availabilityStates = { ok: 'available', bad: 'unavailable', untested: 'untested', testing: 'testing' };
-const knownContext = model => model.ctx && model.ctx !== '—' ? model.ctx : null;
+const contextModel = model => ({...model, contextWindow: model.contextWindow ?? (model.ctx && model.ctx !== '—' ? parseContextWindowInput(model.ctx) : null)});
+const knownContext = model => formatContextWindow(effectiveContextWindow(contextModel(model)));
 const modelName = (p, id) => p?.models?.find(m => m.id === id)?.name || id;
 const withDetail = (p, modelId, r) => ({ ...p, models: p.models.map(m => m.id === modelId ? { ...m, detail: r.result === 'bad' ? r.detail : undefined, lastTest: r.detail } : m) });
 const recOf = (p, t) => typeof p?.recommended === 'object' ? p.recommended?.[t] : p?.recommended;
@@ -238,7 +240,7 @@ export function CatalogDialog({ store, scene, onClose, onConnect, onOpenProvider
         const window=context?Number(context):null,levels=efforts.split(/[,，\s]+/).filter(Boolean);
         if(window!==null&&(!Number.isSafeInteger(window)||window<=0)){setErr('上下文窗口必须是正整数');setBusy(false);return;}
         if(reasoning&&!levels.includes(reasoning)){setErr('默认推理档位必须在支持档位中');setBusy(false);return;}
-        p={...p,models:p.models.map(m=>({...m,...(window?{ctx:String(window)}:{}),reasoningLevels:levels,defaultReasoning:reasoning||null}))};
+        p={...p,models:p.models.map(m=>({...m,...(window?{contextWindowOverride:window}:{}),reasoningLevels:levels,defaultReasoning:reasoning||null}))};
       }
       const tests = autoTest(p, demo === 'model-fail' ? 'tools-fail' : 'ok');
       p = applyTest(p, tests);
@@ -306,7 +308,7 @@ export function CatalogDialog({ store, scene, onClose, onConnect, onOpenProvider
           </button>}
         </h3>
         <div className="m13-table matrix done-models" role="table" aria-label="模型"><div role="row" className="m13-th"><span>模型</span><span>上下文</span>{ts2.map(t => <span key={t} className="m13-th-tool"><ToolIcon tool={t} size={14} />{AGENTS[t]}</span>)}</div>
-          {done.provider.models.map(m => <div role="row" key={m.id} data-model={m.id}><span className="m13-cell-name">{m.name}{recOf(done.provider, ts2[0]) === m.id && <Pill tone="info">推荐</Pill>}</span><span>{m.ctx}</span>{ts2.map(t => { const a = availOf(m, t); return <span key={t} className="m13-cell" title={m.lastTest || ''}><Pill tone={availTone(a)}>{AVAIL_LABEL[a]}</Pill>{(a === 'untested' || a === 'bad') && <button type="button" className="m13-link" onClick={() => testCompletedModels([[m, t]])}>{live ? '查看详情' : a === 'bad' ? '重测（合成）' : '测试（合成）'}</button>}</span>; })}</div>)}</div>
+          {done.provider.models.map(m => <div role="row" key={m.id} data-model={m.id}><span className="m13-cell-name">{m.name}{recOf(done.provider, ts2[0]) === m.id && <Pill tone="info">推荐</Pill>}</span><span>{knownContext(m)}</span>{ts2.map(t => { const a = availOf(m, t); return <span key={t} className="m13-cell" title={m.lastTest || ''}><Pill tone={availTone(a)}>{AVAIL_LABEL[a]}</Pill>{(a === 'untested' || a === 'bad') && <button type="button" className="m13-link" onClick={() => testCompletedModels([[m, t]])}>{live ? '查看详情' : a === 'bad' ? '重测（合成）' : '测试（合成）'}</button>}</span>; })}</div>)}</div>
         {!ts2.length && <div className="m13-alert warn"><Info size={16} /><div><p>这个供应商只提供 OpenAI 兼容协议，两个 Code Agent 都不能直接使用。可以把它接入 Magpie，再在这里添加 Magpie。</p></div></div>}
         <p className="m13-hint">接入时每种适用协议只测试一个推荐模型。「未测试」表示已加入目录，尚未验证实际调用。</p></>; })()}
     </div>}
@@ -339,7 +341,7 @@ export function ProviderDialog({ provider: p, store, scene, onClose, notify, onR
     setRefreshing(true); setTimeout(() => { setRefreshing(false); const extra = p.catalog === 'deepseek' && !p.models.some(m => m.id === 'deepseek-v4-lite') ? [{ id: 'deepseek-v4-lite', name: 'DeepSeek V4 Lite', ctx: '64K', avail: {} }] : []; patch(x => ({ ...x, refreshed: '刚刚', models: [...x.models, ...extra] })); notify(extra.length ? `模型列表已刷新：新增 ${extra.map(e => e.name).join('、')}（未测试）` : '模型列表已刷新：没有变化'); }, 700); };
   const isDefaultOf = (m, t) => refs.some(r => r.tool === t && r.model === m.id);
   const recs = typeof p.recommended === 'object' ? Object.values(p.recommended || {}) : [p.recommended];
-  const showContext = p.models.some(knownContext);
+  const [editingContext,setEditingContext]=useState(null);
   const def = refs.find(r => r.default);
   if (confirmDel) return <Dialog title={`删除 ${p.name}？`} sub="供应商与它的 Key 会一并删除" onClose={() => setConfirmDel(false)} footer={<><button className="m10-button secondary" onClick={() => setConfirmDel(false)}>取消</button><button className="m10-button primary m13-danger-btn" onClick={onRemove}>删除</button></>}>
     {refs.length ? <><p className="m13-desc">使用它的 {refs.length} 个智能体会一起删除：</p><ul className="m13-gen-list">{refs.map(r => <li key={r.id}><ToolIcon tool={r.tool} size={16} /><b>{r.name}</b>{r.default && <Pill tone="ok"><Star size={11} />默认</Pill>}</li>)}</ul>
@@ -358,14 +360,16 @@ export function ProviderDialog({ provider: p, store, scene, onClose, notify, onR
       <dt>Key</dt><dd>{keyEdit === null ? <><code>{p.key || '未填写'}</code><button className="m13-link" onClick={() => setKeyEdit('')}>{p.key ? '更换' : '填写'}</button></> : <span className="m13-inline-edit"><input type="password" aria-label="新的 Key" value={keyEdit} onChange={e => setKeyEdit(e.target.value)} placeholder="加密保存，只在启动时注入" /><button className="m10-button secondary m13-row-btn" disabled={!keyEdit.trim()} onClick={() => { if (live) setLiveKey(p.id, keyEdit.trim()); patch(x => applyProviderKey(x, keyEdit)); setKeyEdit(null); notify('Key 已更新（原型只保留脱敏后四位）'); }}>保存</button>{!p.needKey && <button className="m13-link" onClick={() => setKeyEdit(null)}>取消</button>}</span>}</dd>
       <dt>模型目录</dt><dd>{p.models.length>0&&p.models.every(m=>m.catalogSource==='manual')?'手填模型 · 启动前检查服务可达性':`${p.refreshed} 刷新 · 每次启动任务前自动比对`}<button className="m13-link" disabled={refreshing || down} onClick={refresh}>{refreshing ? '刷新中…' : '刷新模型'}</button></dd></dl>
     <h3 className="m13-sub m13-sub-row">模型在各工具中的可用性{untested.length > 0 && <button className="m13-link" disabled={down || p.needKey} onClick={() => untested.forEach(([m, t]) => test(m, t))}>测试全部未测试（{untested.length}）</button>}</h3>
-    <ProviderAvailabilityTable showContext={showContext}
+    <ProviderAvailabilityTable showContext={true}
       tools={TOOL_IDS.map(kind => ({ kind, label: <><ToolIcon tool={kind} size={14} />{AGENTS[kind]}</> }))}>
       {p.models.map(model => <tr key={model.id} data-model={model.id}>
         <td><span className="m13-availability-model">
           <span className="m13-availability-name" title={model.name}>{model.name}</span>
           {recs.includes(model.id) && <RecommendedModelMark/>}
         </span></td>
-        {showContext && <td>{knownContext(model)}</td>}
+        <ProviderContextCell model={contextModel(model)} editing={editingContext===model.id} disabled={refreshing||Boolean(editingContext&&editingContext!==model.id)}
+          onEdit={()=>setEditingContext(model.id)} onCancel={()=>setEditingContext(null)}
+          onSave={async value=>{patch(x=>({...x,models:x.models.map(m=>m.id===model.id?{...m,contextWindowOverride:value}:m)}));setEditingContext(null);notify('上下文配置已保存（原型）');}}/>
         {TOOL_IDS.map(kind => {
           if (!ts.includes(kind)) return <ProviderAvailabilityCell key={kind} tool={kind} state="unsupported" detail={compatible(kind,p).reason}/>;
           const state = availabilityStates[availOf(model, kind)];

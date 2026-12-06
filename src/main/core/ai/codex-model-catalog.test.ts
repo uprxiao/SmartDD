@@ -27,3 +27,9 @@ it('publishes the same reasoning fallback before and after Codex loads its catal
   const unknownDefault = { ...withMedium, id: 'b', codex: { ...withMedium.codex, reasoningLevels: ['high'] } };
   expect(buildCodexModelCatalog([withMedium, unknownDefault], ['a', 'b']).models.map(item => item.default_reasoning_level)).toEqual(['medium', null]);
 });
+
+it('uses the manual context override for both native window fields without changing the effective percentage',()=>{
+  const configured={...model('a'),contextWindow:256000,contextWindowOverride:1000000};
+  expect(buildCodexModelCatalog([configured],['a']).models[0]).toMatchObject({context_window:1000000,max_context_window:1000000,effective_context_window_percent:95});
+  expect(buildCodexModelCatalog([{...configured,contextWindowOverride:null}],['a']).models[0].context_window).toBe(256000);
+});

@@ -754,6 +754,103 @@ it('A28: terminal child rework is atomic, reuses its native binding, and explici
   f.instances[2].finish(); await until(() => f.instances.length === 4, 5000);
   expect(f.instances[3].nativeId).toBe(child.nativeId); expect(receipt).toHaveProperty('attemptId'); expect(f.instances[3].turns[0].text).toContain('fix again');
 });
+
+it('B20: a continued writer enters FIFO at acceptance, ahead of a later new child, without starting before its parent drains', async () => {
+  const f = fixture(), p = await f.send('first round'), original = await f.delegate();
+  p.finish(); await until(() => f.instances.length === 2, 5000);
+  const firstChild = f.instances[1];
+  firstChild.finish('first result'); await until(() => f.instances.length === 3 && !!f.instances[2].turns.length, 5000);
+  const parent = f.instances[2], parentRun = f.runs.runForTask(f.taskId)!;
+  const rework = await f.co.send(parentRun.runId, original.childTaskId, 'b20-rework-first', 'continue original');
+  if (!('attemptId' in rework)) throw Error('expected rework receipt');
+  expect(await f.co.send(parentRun.runId, original.childTaskId, 'b20-rework-first', 'continue original')).toMatchObject({ attemptId: rework.attemptId, duplicate: true });
+  const next = await f.delegate('b20-new-second');
+  const firstQueue = f.co.queue.forTask(original.childTaskId), secondQueue = f.co.queue.forTask(next.childTaskId);
+  expect(firstQueue?.state).toBe('queued');
+  expect(firstQueue!.accepted_order).toBeLessThan(secondQueue!.accepted_order);
+  expect(f.co.view(f.taskId).writeQueue?.entries.map(e => e.taskId)).toEqual([f.taskId, original.childTaskId, next.childTaskId]);
+  expect(f.runs.runForTask(original.childTaskId)).toBeUndefined();
+  expect(f.runs.runForTask(next.childTaskId)).toBeUndefined();
+  parent.finish();
+  await until(() => !!f.runs.runForTask(original.childTaskId)?.turnId, 5000);
+  expect(f.runs.runForTask(next.childTaskId)).toBeUndefined();
+  expect(f.co.observe(f.taskId, next.childTaskId)[0].state).toBe('queued');
+  const continued = f.runs.runForTask(original.childTaskId)!.instance as Instance;
+  expect(continued.nativeId).toBe(firstChild.nativeId);
+  expect(continued.turns[0].text).toContain('continue original');
+  continued.finish('second result');
+  await until(() => !!f.runs.runForTask(next.childTaskId)?.turnId, 5000);
+  expect(f.runs.runForTask(original.childTaskId)).toBeUndefined();
+});
+
+it('B20: canceling a waiting continuation releases its position; a new continuation joins the tail', async () => {
+  const f = fixture(), p = await f.send('first round'), original = await f.delegate();
+  p.finish(); await until(() => !!f.runs.runForTask(original.childTaskId)?.turnId, 5000);
+  (f.runs.runForTask(original.childTaskId)!.instance as Instance).finish();
+  await until(() => !!f.runs.runForTask(f.taskId)?.turnId, 5000);
+  const parentRun = f.runs.runForTask(f.taskId)!;
+  const a = await f.co.send(parentRun.runId, original.childTaskId, 'b20-cancel-first', 'first continuation');
+  if (!('attemptId' in a)) throw Error('expected rework receipt');
+  const canceledTurnId = f.db.prepare('SELECT child_turn_id FROM agent_delegation_attempts WHERE attempt_id=?').pluck().get(a.attemptId) as string;
+  const oldClaim = f.co.queue.forTask(original.childTaskId)!;
+  const next = await f.delegate('b20-next-queued');
+  await f.co.cancel(f.taskId, original.childTaskId);
+  expect(f.co.queue.get(oldClaim.queue_id)?.state).toBe('canceled');
+  expect(f.store.turn(canceledTurnId)?.status).toBe('canceled');
+  expect(f.co.queue.forTask(original.childTaskId)).toBeUndefined();
+  expect(await f.co.send(parentRun.runId, original.childTaskId, 'b20-cancel-first', 'first continuation')).toMatchObject({ attemptId: a.attemptId, duplicate: true });
+  expect(f.co.queue.forTask(original.childTaskId)).toBeUndefined();
+  await f.co.send(parentRun.runId, original.childTaskId, 'b20-retry-after-cancel', 'new continuation');
+  expect(f.co.queue.forTask(original.childTaskId)!.accepted_order).toBeGreaterThan(f.co.queue.forTask(next.childTaskId)!.accepted_order);
+  (parentRun.instance as Instance).finish();
+  await until(() => !!f.runs.runForTask(next.childTaskId)?.turnId, 5000);
+  expect(f.runs.runForTask(original.childTaskId)).toBeUndefined();
+  (f.runs.runForTask(next.childTaskId)!.instance as Instance).finish();
+  await until(() => !!f.runs.runForTask(original.childTaskId)?.turnId, 5000);
+  expect((f.runs.runForTask(original.childTaskId)!.instance as Instance).turns[0].text).toContain('new continuation');
+  expect(nativeInputCount(f, f.store.turn(canceledTurnId)!.client_input_id)).toBe(0);
+});
+
+it('B20: five older children continued in reverse order do not exhaust capacity before the FIFO head can execute', async () => {
+  const f = fixture(), p = await f.send('initial round');
+  const children: Awaited<ReturnType<typeof f.delegate>>[] = [];
+  for (let i = 0; i < 5; i++) children.push(await f.delegate());
+  p.finish();
+  for (const child of children) {
+    await until(() => !!f.runs.runForTask(child.childTaskId)?.turnId, 5000);
+    (f.runs.runForTask(child.childTaskId)!.instance as Instance).finish('initial result');
+  }
+  await until(() => !!f.runs.runForTask(f.taskId)?.turnId, 5000);
+  const parentRun = f.runs.runForTask(f.taskId)!;
+  const reverse = [...children].reverse();
+  for (const child of reverse) await f.co.send(parentRun.runId, child.childTaskId, randomUUID(), 'continue in receipt order');
+  expect(f.co.view(f.taskId).writeQueue?.entries.filter(e => e.state === 'queued').map(e => e.taskId)).toEqual(reverse.map(c => c.childTaskId));
+  (parentRun.instance as Instance).finish();
+  for (const child of reverse) {
+    await until(() => !!f.runs.runForTask(child.childTaskId)?.turnId, 5000);
+    expect(children.filter(c => !!f.runs.runForTask(c.childTaskId)).map(c => c.childTaskId)).toEqual([child.childTaskId]);
+    (f.runs.runForTask(child.childTaskId)!.instance as Instance).finish('continued result');
+  }
+  await until(() => reverse.every(c => f.co.observe(f.taskId, c.childTaskId)[0].resultRevision === 2), 5000);
+}, 30_000);
+
+it('B20: directory waiters do not take the available execution slots of an independently ready worktree', async () => {
+  const f = await gitWithHeldInstall(), p = await f.send('independent and shared children');
+  const shared: Awaited<ReturnType<typeof f.delegate>>[] = [];
+  for (let i = 0; i < 4; i++) shared.push(await f.delegate());
+  const isolated = await f.delegate(undefined, undefined, 'worktree');
+  await until(f.installStarted, 5000);
+  p.finish();
+  await until(() => !!f.runs.runForTask(shared[0].childTaskId)?.turnId, 5000);
+  expect(f.co.view(f.taskId).counts).toMatchObject({ running: 1, queued: 4 });
+  f.releaseInstall();
+  await until(() => !!f.runs.runForTask(isolated.childTaskId)?.turnId, 5000);
+  expect(f.runs.runForTask(shared[0].childTaskId)?.turnId).toBeTruthy();
+  expect(f.co.view(f.taskId).counts).toMatchObject({ running: 2, queued: 3 });
+  for (const child of shared.slice(1)) expect(f.runs.runForTask(child.childTaskId)).toBeUndefined();
+  expect(f.git.workspace(isolated.childTaskId)?.path).not.toBe(f.root);
+  expect(f.co.queue.forTask(isolated.childTaskId)).toBeUndefined();
+}, 20_000);
 async function gitChildFixture(goal=false) {
  const f=fixture(),git=async(...args:string[])=>{const r=await runWorkspaceCommand(f.root,'git',args);if(r.code)throw Error(r.stderr);return r.stdout.trim();};
  await git('init','-q','-b','main');await git('config','user.name','Fixture');await git('config','user.email','fixture@example.invalid');writeFileSync(join(f.root,'base.txt'),'base');await git('add','-A');await git('commit','-qm','base');

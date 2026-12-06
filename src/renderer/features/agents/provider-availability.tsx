@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
-import { CircleCheck, CircleX, LoaderCircle, RotateCw, Star } from 'lucide-react';
-import type { CodeAgentKind } from '@shared/ai-agents';
+import { useRef, useState, type ReactNode } from 'react';
+import { Check, CircleCheck, CircleX, LoaderCircle, Pencil, RotateCw, Star, X } from 'lucide-react';
+import type { CodeAgentKind, ProviderModel } from '@shared/ai-agents';
+import { contextWindowInput, contextWindowSourceLabel, effectiveContextWindow, formatContextWindow, parseContextWindowInput } from '@shared/provider-context-window';
 import './provider-availability.css';
 
 type Availability = 'available' | 'unavailable' | 'untested' | 'unsupported' | 'testing';
@@ -28,6 +29,48 @@ export function ProviderAvailabilityTable({ tools, showContext, children }: {
       <tbody>{children}</tbody>
     </table>
   </div>;
+}
+
+export function ProviderContextCell({ model, editing, disabled, onEdit, onCancel, onSave }: {
+  model: Pick<ProviderModel, 'name' | 'contextWindow' | 'contextWindowSource' | 'contextWindowOverride'>;
+  editing: boolean; disabled?: boolean; onEdit(): void; onCancel(): void;
+  onSave(value: number | null, expected: number | null): Promise<void>;
+}) {
+  const tokens = effectiveContextWindow(model);
+  const [draft, setDraft] = useState(() => contextWindowInput(tokens));
+  const [error, setError] = useState('');
+  const expected = useRef<number | null>(model.contextWindowOverride ?? null);
+  const saving = useRef(false);
+  const source = contextWindowSourceLabel(model);
+  const tip = `${tokens.toLocaleString('en-US')} Tokens · ${source}；供应商 Codex 启动使用此配置，其他执行器以原生机制为准`;
+  const save = async (restore = false) => {
+    if (disabled || saving.current) return;
+    const value = restore ? null : parseContextWindowInput(draft);
+    if (!restore && value === null) { setError('请输入有效容量，如 128、128K、1M'); return; }
+    setError(''); saving.current = true;
+    try { await onSave(value, expected.current); }
+    catch (e) { setError(e instanceof Error ? e.message : '保存失败，请重试'); }
+    finally { saving.current = false; }
+  };
+  return <td className="m13-context-cell" title={!editing ? tip : undefined} data-context-source={source}>
+    {editing ? <div className="m13-context-editor" onKeyDown={event => {
+      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); if (!disabled && !saving.current) onCancel(); }
+      if (event.key === 'Enter' && event.target instanceof HTMLInputElement && !event.nativeEvent.isComposing) { event.preventDefault(); event.stopPropagation(); void save(); }
+    }}>
+      <input autoFocus type="text" spellCheck={false} aria-label="上下文窗口（Tokens）" aria-invalid={!!error}
+        title="无单位按 K；支持 128K、1M、1048576T" placeholder="128K / 1M" value={draft} disabled={disabled}
+        onChange={event => { setDraft(event.target.value); setError(''); }}/>
+      <div className="m13-context-actions">
+        <button type="button" className="m13-context-icon" aria-label="保存上下文窗口" title="保存" disabled={disabled} onClick={()=>void save()}><Check size={14}/></button>
+        <button type="button" className="m13-context-icon" aria-label="取消编辑上下文窗口" title="取消" disabled={disabled} onClick={onCancel}><X size={14}/></button>
+        {model.contextWindowOverride != null&&<button type="button" className="m13-context-icon" aria-label="恢复自动值" title="恢复自动值" disabled={disabled} onClick={()=>void save(true)}><RotateCw size={14}/></button>}
+      </div>
+      {error&&<span className="m13-context-error" role="alert">{error}</span>}
+    </div> : <button type="button" className="m13-context-value" aria-label={`编辑 ${model.name} 的上下文窗口`} title={tip} disabled={disabled}
+      onClick={()=>{expected.current=model.contextWindowOverride??null;setDraft(contextWindowInput(tokens));setError('');onEdit();}}>
+      <span>{formatContextWindow(tokens)}</span><Pencil size={12} aria-hidden="true"/>
+    </button>}
+  </td>;
 }
 
 export function ProviderAvailabilityCell({ tool, state, detail, isDefault, retry, disabled }: {

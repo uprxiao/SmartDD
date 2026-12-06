@@ -1840,6 +1840,29 @@ it('keeps a long native tool result associated with its call without loading the
 
 describe('S1/S2 排队输入与确认未发送的重试', () => {
   const sender = {} as import('../applications/execution-context').ApplicationUiSender;
+  it('B18 counts all waiting child results and exposes user queue previews beyond the FIFO preview cap', async () => {
+    const f=setup(), {svc,store}=f;
+    const {taskId}=svc.create({projectId:null,dirId:null,cwd:'/w',title:'host queue display',profileId:'cx',tier:'ask'});
+    await svc.stop(taskId);
+    const host=Array.from({length:12},(_,i)=>store.acceptTurn({taskId,clientInputId:'result-'+randomUUID(),sourceKind:'notification',text:'宿主子任务结果通知（来源 child_result，不是新的真人授权）。结果引用 '+i}).turn);
+    const other=store.acceptTurn({taskId,clientInputId:'business-result-'+randomUUID(),sourceKind:'notification',text:'宿主业务结果'}).turn;
+    const users=Array.from({length:2},(_,i)=>store.acceptTurn({taskId,clientInputId:randomUUID(),sourceKind:'user',text:'user '+i}).turn);
+    const snap=svc.snapshot(taskId);
+    expect(snap.queuedTotal).toBe(15);
+    expect(snap.queued[0].turnId).toBe(host[0].turn_id);
+    expect(snap.queued.map(q=>q.turnId)).not.toContain(users[0].turn_id);
+    expect(snap.queuedChildResultCount).toBe(12);
+    expect(snap.queuedOtherHostCount).toBe(1);
+    expect(snap.queuedUserTotal).toBe(2);
+    expect(snap.queuedUsers.map(q=>q.turnId)).toEqual(users.map(t=>t.turn_id));
+    store.endTurn(host[0].turn_id,'completed',null);
+    expect(svc.snapshot(taskId).queuedChildResultCount).toBe(11);
+    for(const t of host.slice(1))store.endTurn(t.turn_id,'completed',null);
+    store.endTurn(other.turn_id,'completed',null);
+    expect(svc.snapshot(taskId)).toMatchObject({queuedChildResultCount:0,queuedOtherHostCount:0,queuedUserTotal:2});
+    expect(svc.snapshot(taskId).queued[0].turnId).toBe(users[0].turn_id);
+  });
+
   it('edits the same input and preserves frozen attachment bytes into one verified steer', async () => {
     const root = realpathSync(mkdtempSync(join(tmpdir(), 'm14-queue-edit-'))), cwd = join(root, 'w'), ud = join(root, 'ud');
     mkdirSync(cwd); mkdirSync(ud);

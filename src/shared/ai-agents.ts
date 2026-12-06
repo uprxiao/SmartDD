@@ -26,11 +26,16 @@ export const providerEndpointsSchema = z.object({
   gemini: endpoint.optional(),
 }).strict().refine((value) => Object.keys(value).length > 0, '至少填写一个服务地址');
 
+export const contextWindowValueSchema = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
+
 export const providerModelSchema = z.object({
   id: z.string().trim().min(1).max(256),
   name: z.string().trim().min(1).max(256),
   catalogSource: z.literal('manual').optional(),
-  contextWindow: z.number().int().positive().nullable().default(null),
+  contextWindow: contextWindowValueSchema.nullable().default(null),
+  contextWindowSource: z.enum(['catalog','input-limit','preset','legacy']).optional(),
+  // Local override is independent of the directory. Explicit null restores automatic mode.
+  contextWindowOverride: contextWindowValueSchema.nullable().optional(),
   offline: z.boolean().default(false),
   availability: z.object({
     claude: modelAvailabilitySchema.default('untested'),

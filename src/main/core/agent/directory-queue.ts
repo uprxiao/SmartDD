@@ -38,11 +38,19 @@ export class DirectoryQueue {
     return (this.store.sqlite.prepare("SELECT * FROM agent_directory_queue WHERE kind='write' AND state IN ('queued','active') ORDER BY rowid").all() as QueueRow[])
       .filter(row => [...identities].some(identity => overlappingIdentity(identity, row.directory_identity)));
   }
+  /** A read-only admission preview. Recheck inside acquire before changing ownership. */
+  canAcquire(id: string): boolean {
+    const row = this.get(id);
+    if (!row || !['queued', 'active'].includes(row.state)) return false;
+    if (row.state === 'active' || row.kind === 'read') return true;
+    const serial = (this.store.sqlite.prepare('SELECT rowid AS n FROM agent_directory_queue WHERE queue_id=?').get(id) as {n:number}).n;
+    return !(this.store.sqlite.prepare("SELECT rowid AS serial,* FROM agent_directory_queue WHERE kind='write' AND state IN ('active','queued') AND queue_id<>?").all(id) as (QueueRow&{serial:number})[]).some(other=>overlappingIdentity(row.directory_identity,other.directory_identity)&&(other.state==='active'||other.serial<serial));
+  }
   acquire(id: string): boolean {
     return this.store.tx(emit => {
-      const row = this.get(id); if (!row || !['queued', 'active'].includes(row.state)) return false; if (row.state === 'active') return true;
-      const serial=(this.store.sqlite.prepare('SELECT rowid AS n FROM agent_directory_queue WHERE queue_id=?').get(id) as {n:number}).n;
-      if (row.kind === 'write' && (this.store.sqlite.prepare("SELECT rowid AS serial,* FROM agent_directory_queue WHERE kind='write' AND state IN ('active','queued') AND queue_id<>?").all(id) as (QueueRow&{serial:number})[]).some(other=>overlappingIdentity(row.directory_identity,other.directory_identity)&&(other.state==='active'||other.serial<serial))) return false;
+      if (!this.canAcquire(id)) return false;
+      const row = this.get(id)!;
+      if (row.state === 'active') return true;
       this.store.sqlite.prepare("UPDATE agent_directory_queue SET state='active' WHERE queue_id=? AND state='queued'").run(id); emit(row.task_id, 'directory.acquired', { queueId: id }); return true;
     });
   }

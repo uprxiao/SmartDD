@@ -1,0 +1,56 @@
+
+> smartdd@0.1.7 test /Users/liubu/hx/4.uprxiao/SmartDD-bugfix
+> node scripts/run-tests.mjs src/main/core/agent/agent-task-service.test.ts src/renderer/features/agent-tasks/agent-task-view.test.tsx -t 'B18 '
+
+[1205/232800.258826:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /Users/liubu/hx/4.uprxiao/SmartDD-bugfix
+
+[1205/232800.642810:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+[1205/232800.642832:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ ❯ src/main/core/agent/agent-task-service.test.ts (134 tests | 1 failed | 133 skipped) 36ms
+     × B18 counts all waiting child results and exposes user queue previews beyond the FIFO preview cap 35ms
+stderr | src/renderer/features/agent-tasks/agent-task-view.test.tsx > B18 aggregates waiting child results in the left timeline, retains real user messages and removes the status at zero
+react-i18next:: useTranslation: You will need to pass in an i18next instance by using initReactI18next or by passing it via props or context. In monorepo setups, make sure there is only one instance of react-i18next. { code: 'NO_I18NEXT_INSTANCE' }
+
+ ❯ src/renderer/features/agent-tasks/agent-task-view.test.tsx (133 tests | 1 failed | 132 skipped) 1021ms
+   × B18 aggregates waiting child results in the left timeline, retains real user messages and removes the status at zero 1021ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/agent/agent-task-service.test.ts > S1/S2 排队输入与确认未发送的重试 > B18 counts all waiting child results and exposes user queue previews beyond the FIFO preview cap
+AssertionError: expected undefined to be 12 // Object.is equality
+
+- Expected:
+12
+
++ Received:
+undefined
+
+ ❯ src/main/core/agent/agent-task-service.test.ts:1854:41
+    1852|     expect(snap.queued[0].turnId).toBe(host[0].turn_id);
+    1853|     expect(snap.queued.map(q=>q.turnId)).not.toContain(users[0].turn_i…
+    1854|     expect(snap.queuedChildResultCount).toBe(12);
+       |                                         ^
+    1855|     expect(snap.queuedOtherHostCount).toBe(1);
+    1856|     expect(snap.queuedUserTotal).toBe(2);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/renderer/features/agent-tasks/agent-task-view.test.tsx > B18 aggregates waiting child results in the left timeline, retains real user messages and removes the status at zero
+TestingLibraryElementError: Unable to find an element with the text: 12 条子任务结果待交接. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+ FAIL  src/main/core/agent/agent-task-service.test.ts > S1/S2 排队输入与确认未发送的重试 > B18 counts all waiting child results and exposes user queue previews beyond the FIFO preview cap
+AssertionError: expected undefined to be 12 // Object.is equality
+ FAIL  src/renderer/features/agent-tasks/agent-task-view.test.tsx > B18 aggregates waiting child results in the left timeline, retains real user messages and removes the status at zero
+TestingLibraryElementError: Unable to find an element with the text: 12 条子任务结果待交接. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+ Test Files  2 failed (2)
+      Tests  2 failed | 265 skipped (267)
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 265 skipped (267)
+   Start at  23:28:00
+   Duration  2.46s (transform 648ms, setup 0ms, import 1.29s, tests 1.06s, environment 387ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

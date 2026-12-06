@@ -222,8 +222,11 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
     this.queue.cancel(taskId); this.prepareAbort.get(taskId)?.abort();
     const run = this.d.runs.runForTask(taskId); if (run) this.draining.set(taskId, run.runId);
     const parent = this.parentOf(taskId);
-    if (parent && ['queued', 'running'].includes(parent.delivery_state)) {
-      this.update(parent, 'canceled');
+    // cancel()/subtree stop may have persisted 'canceled' before invoking stop.
+    // Still retire its accepted inputs; otherwise a future continuation can
+    // accidentally dispatch the old canceled input first.
+    if (parent && ['queued', 'running', 'canceled'].includes(parent.delivery_state)) {
+      if (parent.delivery_state !== 'canceled') this.update(parent, 'canceled');
       for (const t of this.d.store.queuedTurns(taskId)) this.d.tasks.cancelQueued(taskId, t.turn_id);
       if (!run && !this.d.runs.closingForTask(taskId) && !this.preparing.has(taskId)) await this.finishChild({ ...parent, delivery_state: 'canceled' });
     }
@@ -330,6 +333,8 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
       const accepted = this.d.store.acceptTurn({ taskId: childTaskId, clientInputId: `delegate-${id}`, text: this.childInput(text, target, 'rework'), sourceKind: 'delegation' });
       this.d.store.inheritScheduledOrigin(accepted.turn,this.d.runs.runForTask(row.parent_task_id)?.turnId);
       this.d.store.sqlite.prepare('UPDATE agent_delegation_attempts SET child_turn_id=? WHERE attempt_id=?').run(accepted.turn.turn_id, id);
+      // A continuation is a new write request, not an insertion at dispatch time.
+      if (this.serialWriter(row)) this.queue.enter(childTaskId, target.directoryIdentity);
       this.userContinued(childTaskId);
     });
     this.schedule(); return { ...this.receipt({ ...row, delivery_state: 'queued' }), attemptId: id };
@@ -679,8 +684,15 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
     const workspace = target.strategy === 'git' ? this.d.git.workspace(row.child_task_id) : undefined;
     if (target.strategy === 'git' && workspace?.state !== 'ready') return;
     if (this.serialWriter(row) && (parentRun || this.d.runs.closingForTask(row.parent_task_id) || this.blocked(row.parent_task_id))) return;
-    const running = this.rows().filter(r => r.delivery_state === 'running').length; if (running >= (this.d.maxChildren ?? 4)) return;
     const current = this.parentOf(row.child_task_id)!; if (current.delivery_state !== 'queued') return;
+    // Directory waiters must not consume execution slots or be advertised as running.
+    // Only the eligible FIFO head can advance; beforeDispatch still acquires the
+    // actual slot and verifies root identity, parent boundary and access.
+    if (this.serialWriter(current)) {
+      const claim = this.queue.enter(row.child_task_id, target.directoryIdentity);
+      if (this.parentStillWriting(row.child_task_id, claim.directory_identity) || !this.queue.canAcquire(claim.queue_id)) return;
+    }
+    const running = this.rows().filter(r => r.delivery_state === 'running').length; if (running >= (this.d.maxChildren ?? 4)) return;
     const attempt = this.attempt(current), childRun = this.d.runs.runForTask(row.child_task_id);
     // Rework during a child turn queues to the same native binding/worktree; no nested delegation.
     const text = (JSON.parse(attempt.input_ref) as { text: string }).text;
@@ -807,7 +819,7 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
       ['wy_send', '给自己派出的子任务再次发消息，沿用原会话和工作目录。', { childTaskId: { type: 'string' }, requestKey: { type: 'string' }, text: { type: 'string' } }],
     ];
     if (this.readOnly(context.run.taskId)) definitions.push(['wy_request_write', '只读任务申请进入写入队列，必须结束本轮；不会在本轮放宽权限。', {}]);
-    if (!this.parentOf(context.run.taskId)) definitions.push(['wy_delegate', '异步委派。新委派先用 wy_targets，将所选目标的 profileId 与 revision 分别填入 profileId 和 profileRevision；重试已接受的委派沿用 requestKey。缺省 shared：共用目录、写入串行、保留未提交改动且宿主不提交；只有明确要求独立工作副本时选 worktree，从 HEAD 建立并行副本，未提交改动不会带入，要带改动请先提交。可信只读在共用目录并行。不要用循环等子任务。子任务看不到你的对话和你读过的文件，只能看到 instructions；引用其他子任务的结论时贴出要点，并要求子任务先对照源码核对，以代码为准。', { requestKey: { type: 'string' }, profileId: { type: 'string' }, profileRevision: { type: 'string', description: 'wy_targets 返回的目标 revision，新委派必填。' }, title: { type: 'string' }, instructions: { type: 'string', description: '自包含的任务说明：目标、范围（路径／分支）、已知结论、不能做的事和交付格式。' }, model: { type: 'string' }, access: { type: 'string', enum: ['read', 'write'] }, workspaceMode: { type: 'string', enum: ['shared', 'worktree'] } }]);
+    if (!this.parentOf(context.run.taskId)) definitions.push(['wy_delegate', '异步委派。新委派先用 wy_targets，将所选目标的 profileId 与 revision 分别填入 profileId 和 profileRevision；重试已接受的委派沿用 requestKey。缺省 shared：共用目录、写入串行、保留未提交改动且宿主不提交。独立且无前置依赖的工作可明确选 worktree，从 HEAD 建立并行副本；先核对输入均在该提交中，未提交改动不会带入，要带改动请先提交，不能静默丢弃输入或改变工作区。可信只读在共用目录并行；确有依赖或共享写冲突才等待。不要用循环等子任务。子任务看不到你的对话和你读过的文件，只能看到 instructions；引用其他子任务的结论时贴出要点，并要求子任务先对照源码核对，以代码为准。', { requestKey: { type: 'string' }, profileId: { type: 'string' }, profileRevision: { type: 'string', description: 'wy_targets 返回的目标 revision，新委派必填。' }, title: { type: 'string' }, instructions: { type: 'string', description: '自包含的任务说明：目标、范围（路径／分支）、已知结论、不能做的事和交付格式。' }, model: { type: 'string' }, access: { type: 'string', enum: ['read', 'write'] }, workspaceMode: { type: 'string', enum: ['shared', 'worktree'] } }]);
     return definitions.map(([name, description, properties]) => ({ name, description, contractMajor: 1, inputSchema: { type: 'object', properties, additionalProperties: false }, outputSchema: { type: 'object' }, annotations: { readOnlyHint: name === 'wy_targets' || name === 'wy_observe' || name === 'wy_history', destructiveHint: false, idempotentHint: true, openWorldHint: false } }));
   }
   async call(context: RunContext, name: string, args: Record<string, unknown>, signal: AbortSignal) {

@@ -412,6 +412,32 @@ it('explains a long model wait only while retrying, hides recovery, and displays
   expect(diagnostics.getByText(/模型请求已恢复.*此前 6 分钟未收到模型数据/)).toBeTruthy();
 });
 
+it('B19 removes repeated directory handoff rows from chat while keeping their named expandable details and meaningful recovery notices',async()=>{
+  const t=fixtureTurn('turn','completed');
+  const first={...fixtureItem('turn',2,'system_notice',{code:'directoryHandoff',sourceKind:'system',detail:'上一次写入者修改的文件：fixture.txt'}),turnId:null,runId:null};
+  const second={...first,itemId:'other-handoff',ordinal:3,payload:{...first.payload,detail:'上一次写入者修改的文件：other.txt'}};
+  const recovery=fixtureItem('turn',4,'system_notice',{code:'portableContextRecovery',detail:'保留聊天历史'});
+  const restored={...fixtureItem('turn',5,'system_notice',{code:'portableResultRecovery',detail:'恢复 2 条原通知'}),turnId:null};
+  const warning=fixtureItem('turn',6,'system_notice',{code:'guardianWarning',detail:'需要处理的真实警告'});
+  const reply=fixtureItem('turn',7,'assistant_message',{text:'正常答复'});
+  mocks.snapshot.mockResolvedValue(snapshot({status:'completed',turns:[t],items:[first,second,recovery,restored,warning,reply]}));
+  const {container}=render(<AgentTaskView taskId="task" />);
+  expect(await screen.findByText('正常答复')).toBeTruthy();
+  expect(container.querySelector('.agent-timeline [data-history-row="fixture-2"]')).toBeNull();
+  expect(container.querySelector('.agent-timeline [data-history-row="other-handoff"]')).toBeNull();
+  expect(screen.getByText('原生会话安全恢复')).toBeTruthy();
+  expect(screen.getByText('已恢复待交接子任务结果')).toBeTruthy();
+  expect(screen.getByText('自动审核提示')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button',{name:'更多'}));
+  fireEvent.click(screen.getByRole('button',{name:'运行诊断'}));
+  const dialog=within(await screen.findByRole('dialog',{name:'运行诊断'}));
+  const summaries=dialog.getAllByText('目录交接');
+  expect(summaries).toHaveLength(2);
+  expect(summaries[0].closest('details')?.querySelector('pre')?.textContent).toContain('fixture.txt');
+  expect(summaries[1].closest('details')?.querySelector('pre')?.textContent).toContain('other.txt');
+  expect(dialog.queryByText('自动审核提示')).toBeNull();
+});
+
 it('marks a native first-byte timeout and the HTTP status of a retry', async () => {
   const turnId = 'no-response-turn';
   mocks.snapshot.mockResolvedValue(snapshot({ status: 'working', run: { runId: 'active', busy: true },
@@ -829,15 +855,30 @@ it('A59 shows the recorded target and model in one creation card and keeps old d
   expect(screen.getByRole('button', { name: '宿主子任务 · Old child' })).toBeTruthy();
 });
 
-it('queue shows host notifications as a status line, not their internal wording', async () => {
+it('B18 aggregates waiting child results in the left timeline, retains real user messages and removes the status at zero', async () => {
   const host = { turnId: 'host', text: '宿主子任务结果通知（来源 child_result，不是新的真人授权）。结果引用 r1', acceptedAt: '2026-11-19T00:00:00Z', editable: false, sourceKind: 'notification', version: 'v', attachmentCount: 0 };
   const user = { turnId: 'mine', text: 'My queued message', acceptedAt: '2026-11-19T00:00:01Z', editable: true, sourceKind: 'user', version: 'v2', attachmentCount: 0 };
-  mocks.snapshot.mockResolvedValue(snapshot({ queued: [host, user], queuedTotal: 2 }));
-  render(<AgentTaskView taskId="task" />);
-  expect(await screen.findByText('子任务结果已送达，主任务稍后继续')).toBeTruthy();
-  expect(screen.queryByText(/宿主子任务结果通知/)).toBeNull();
-  expect(screen.getByText('My queued message')).toBeTruthy();
+  const queue = [host, ...Array.from({length:9},(_,i)=>({...host,turnId:'host-'+i}))];
+  const state = snapshot({ status:'stopped', queued: queue, queuedTotal:14, queuedChildResultCount:12, queuedOtherHostCount:1, queuedUserTotal:1, queuedUsers:[user] });
+  const publish = publishTaskUpdates(state);
+  const {container} = render(<AgentTaskView taskId="task" />);
+  const status = await screen.findByText('12 条子任务结果待交接');
+  expect(status.closest('.agent-timeline')).toBeTruthy();
+  expect(status.closest('.agent-queue')).toBeNull();
+  expect(screen.getByText('1 条宿主内部消息待处理').closest('.agent-timeline')).toBeTruthy();
+  expect(screen.queryByText(/宿主子任务结果通知|子任务结果已送达/)).toBeNull();
+  const userQueue=container.querySelector('.agent-queue')!;
+  expect(within(userQueue as HTMLElement).getByText('My queued message')).toBeTruthy();
+  expect(within(userQueue as HTMLElement).queryByText(/另有/)).toBeNull();
   expect(screen.getAllByTitle('删除排队消息')).toHaveLength(1);
+  const send=within(userQueue as HTMLElement).getByRole('button',{name:'立即发送'});
+  expect((send as HTMLButtonElement).disabled).toBe(true);
+  await publish({...state,seq:2,queuedChildResultCount:11,queuedTotal:13});
+  expect(await screen.findByText('11 条子任务结果待交接')).toBeTruthy();
+  await publish({...state,seq:3,queued:[user],queuedTotal:1,queuedChildResultCount:0,queuedOtherHostCount:0});
+  await waitFor(()=>expect(screen.queryByText(/子任务结果待交接|宿主内部消息待处理/)).toBeNull());
+  expect(screen.getByText('My queued message')).toBeTruthy();
+  expect((within(userQueue as HTMLElement).getByRole('button',{name:'立即发送'}) as HTMLButtonElement).disabled).toBe(false);
 });
 
 it('child result card shows a Chinese status and the result text', async () => {

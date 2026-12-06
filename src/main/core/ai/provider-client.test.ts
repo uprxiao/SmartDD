@@ -209,3 +209,14 @@ describe('Model availability requires complete streaming tool evidence', () => {
     expect((await verifyProviderModel(target, 'codex', 'm', { fetch: async () => streamed(codexStream()), maxBytes: 20 })).message).toBe('服务响应超过大小限制');
   });
 });
+
+it('reads explicit total capacity or the protocol-specific input limit, never output limits',async()=>{
+  const anthropic=await fetchProviderModels({...target,endpoints:{anthropic:'https://synthetic.invalid'}},{fetch:async()=>json({data:[
+    {id:'a',context_window:0,context_length:200000,max_input_tokens:100000,max_tokens:8000},
+    {id:'b',max_input_tokens:350000,max_tokens:32000},
+    {id:'c',max_tokens:16384},
+  ]})});
+  expect(anthropic.map(m=>m.contextWindow)).toEqual([200000,350000,null]);
+  const gemini=await fetchProviderModels({...target,endpoints:{gemini:'https://synthetic.invalid'}},{fetch:async()=>json({models:[{name:'models/g',inputTokenLimit:1000000,outputTokenLimit:32000},{name:'models/h',outputTokenLimit:1000}]})});
+  expect(gemini.map(m=>m.contextWindow)).toEqual([1000000,null]);
+});

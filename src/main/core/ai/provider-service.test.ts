@@ -292,3 +292,153 @@ it('redacts credentials in successful display metadata and rejects credential-be
   expect(service.modelCatalog(p.id)).toEqual(catalog);
   expect(sqlite.prepare('SELECT models FROM ai_providers').get()).not.toEqual(expect.objectContaining({ models: expect.stringContaining('PUBLIC_PROVIDER_TEST') }));
 });
+
+it('preserves a model context override through successful refresh, offlining and restoration, without modifying other models',async()=>{
+  let rows:unknown[]=[{id:'a',context_window:256000},{id:'b',context_length:512000}];
+  const service=new ProviderService(db,secrets,agents,{fetch:async()=>json({data:rows})});
+  const p=service.save(input({preset:'ultracloud'})); const id=p.id;
+  const original=service.runtimeConnection(id);
+  const edited=service.setProviderModelContextWindow(id,'a',1000000,p.identityRevision,null);
+  expect(edited.models[0]).toMatchObject({id:'a',contextWindowOverride:1000000,contextWindow:null});
+  expect(edited.models[1]).toEqual(p.models[1]);
+  expect(edited.identityRevision).toBe(p.identityRevision);
+  expect(()=>original.assertCurrent()).not.toThrow();
+  expect((await service.refresh(id)).models[0]).toMatchObject({contextWindow:256000,contextWindowOverride:1000000});
+  rows=[{id:'b'}]; expect((await service.refresh(id)).models[0]).toMatchObject({offline:true,contextWindowOverride:1000000});
+  rows=[{id:'a'},{id:'b'}]; expect((await service.refresh(id)).models[0]).toMatchObject({offline:false,contextWindow:null,contextWindowOverride:1000000});
+  const reset=service.setProviderModelContextWindow(id,'a',null,p.identityRevision,1000000);
+  expect(reset.models[0]).toMatchObject({contextWindow:null,contextWindowOverride:null});
+  expect(JSON.parse((sqlite.prepare('SELECT models FROM ai_providers WHERE id=?').get(id) as {models:string}).models)[0].contextWindowOverride).toBeNull();
+});
+
+it('rejects invalid and stale context edits and a late refresh cannot overwrite a committed override',async()=>{
+  const entered=deferred<void>(),wait=deferred<Response>();
+  const service=new ProviderService(db,secrets,agents,{fetch:async()=>{entered.resolve();return wait.promise;}},()=>1000);
+  const p=service.save(input({preset:'ultracloud'}));
+  const pending=service.refresh(p.id);await entered.promise;
+  for(const invalid of [0,-1,1.2,Number.MAX_SAFE_INTEGER+1])
+    expect(()=>service.setProviderModelContextWindow(p.id,'a',invalid,p.identityRevision,null)).toThrow();
+  expect(()=>service.setProviderModelContextWindow(p.id,'missing',128000,p.identityRevision,null)).toThrow();
+  service.setProviderModelContextWindow(p.id,'a',1000000,p.identityRevision,null);
+  expect(()=>service.setProviderModelContextWindow(p.id,'a',256000,p.identityRevision,null)).toThrow();
+  wait.resolve(json({data:[{id:'a',context_window:256000},{id:'b'}]}));
+  await expect(pending).rejects.toThrow('已变更');
+  expect(agents.providers()[0].models[0].contextWindowOverride).toBe(1000000);
+});
+
+/** B21 context capacity: these tests use only in-memory SQLite and synthetic network. */
+function setContext(service:ProviderService,p:ReturnType<ProviderService['save']>,modelId:string,value:number|null) {
+  const model = p.models.find(m=>m.id===modelId)!;
+  return service.setProviderModelContextWindow(p.id,modelId,value,p.identityRevision,model.contextWindowOverride??null);
+}
+it('B21 keeps per-model context edits across ordinary refresh, check, reset, offline/re-online, restarted service and equal model IDs',async()=>{
+  let rows:object[]=[{id:'a',context_window:200000},{id:'b',context_window:260000}];
+  const fetch=vi.fn(async (_url?:unknown,init?:RequestInit)=>init?.method==='POST'?stream('codex'):json({data:rows}));
+  const service=new ProviderService(db,secrets,agents,{fetch});
+  let p=service.save(input({name:'Synthetic A',models:[
+    {id:'a',name:'A',contextWindow:110000,contextWindowOverride:null},
+    {id:'b',name:'B',contextWindow:110001,contextWindowOverride:null},
+  ]}));
+  const q=service.save(input({name:'Synthetic B',models:[{id:'a',name:'A',contextWindow:111000,contextWindowOverride:null}]}));
+  const connection=service.runtimeConnection(p.id,'codex');
+  p=await setContext(service,p,'a',1000000);
+  expect(p.identityRevision).toBe(1);
+  expect(p.models[0]).toMatchObject({contextWindow:110000,contextWindowOverride:1000000});
+  expect(p.models[1]).toMatchObject({contextWindow:110001,contextWindowOverride:null});
+  expect(agents.providers().find(x=>x.id===q.id)?.models[0]).toMatchObject({contextWindow:111000,contextWindowOverride:null});
+  expect(connection.assertCurrent).not.toThrow();
+  expect(fetch).not.toHaveBeenCalled();
+  // Read persisted model metadata from a separately constructed service, not a renderer cache.
+  const restartedAgents=new AgentService(db,secrets,()=>999);
+  const restarted=new ProviderService(db,secrets,restartedAgents,{fetch});
+  p=restartedAgents.providers().find(x=>x.id===p.id)!;
+  expect(p.models[0].contextWindowOverride).toBe(1000000);
+  p=await restarted.refresh(p.id);
+  expect(p.models.map(m=>[m.id,m.contextWindow,m.contextWindowOverride])).toEqual([['a',200000,1000000],['b',260000,null]]);
+  p=await restarted.check(p.id,'codex','a');
+  expect(p.models[0]).toMatchObject({contextWindowOverride:1000000,checks:{codex:{status:'available'}}});
+  rows=[{id:'b'}];
+  p=await restarted.refresh(p.id);
+  expect(p.models.find(m=>m.id==='a')).toMatchObject({offline:true,contextWindowOverride:1000000});
+  rows=[{id:'a',context_window:240000},{id:'b',context_window:280000}];
+  p=await restarted.refresh(p.id);
+  expect(p.models.find(m=>m.id==='a')).toMatchObject({offline:false,contextWindow:240000,contextWindowOverride:1000000});
+  p=await setContext(restarted,p,'a',null);
+  expect(p.models[0]).toMatchObject({contextWindow:240000,contextWindowOverride:null});
+  rows=[{id:'a',context_window:400000},{id:'b'}];
+  p=await restarted.refresh(p.id);
+  expect(p.models[0]).toMatchObject({contextWindow:400000,contextWindowOverride:null});
+  expect(p.models[1]).toMatchObject({contextWindow:null,contextWindowOverride:null});
+  const raw=sqlite.prepare('SELECT models FROM ai_providers WHERE id=?').get(p.id) as {models:string};
+  expect(JSON.parse(raw.models)[0]).toMatchObject({contextWindow:400000,contextWindowOverride:null});
+});
+
+it.each(['refresh','check'] as const)('B21 late %s cannot undo a context edit even at a frozen clock or invalidate an existing runtime connection',async(action)=>{
+  const wait=deferred<Response>(),entered=deferred<void>();
+  const service=new ProviderService(db,secrets,agents,{fetch:async()=>{entered.resolve();return wait.promise;}},()=>1000);
+  let p=service.save(input({models:[{id:'a',name:'A',contextWindow:200000,contextWindowOverride:null}]}));
+  const connection=service.runtimeConnection(p.id,'codex');
+  const pending=action==='refresh'?service.refresh(p.id):service.check(p.id,'codex','a');
+  await entered.promise;
+  p=await setContext(service,p,'a',1000000);
+  expect(connection.assertCurrent).not.toThrow();
+  wait.resolve(action==='refresh'?json({data:[{id:'a',context_window:256000}]}):stream('codex'));
+  // Either atomic merge or fail-closed stale response is allowed; losing the local override is never allowed.
+  const settled=await Promise.allSettled([pending]);
+  if(settled[0].status==='rejected')expect(String(settled[0].reason)).toContain('已变更');
+  const current=agents.providers().find(x=>x.id===p.id)!;
+  expect(current.models[0].contextWindowOverride).toBe(1000000);
+  expect(connection.assertCurrent).not.toThrow();
+});
+
+it('B21 preserves historical manually configured value and does not resurrect it after explicit reset', async()=>{
+  const service=new ProviderService(db,secrets,agents,{fetch:async()=>json({data:[{id:'a',context_window:220000},{id:'b',context_window:330000}]})});
+  const p0=service.save(input({models:[{id:'a',name:'A'},{id:'b',name:'B'}]}));
+  // Simulate old database row before override was introduced, not new-schema save normalization.
+  const raw=p0.models.map(m=>({...m,contextWindow:m.id==='a'?524288:131072,...(m.id==='a'?{catalogSource:'manual'}:{})}));
+  for(const model of raw){delete (model as {contextWindowOverride?:number|null}).contextWindowOverride;delete (model as {contextWindowSource?:string}).contextWindowSource;}
+  sqlite.prepare('UPDATE ai_providers SET models=? WHERE id=?').run(JSON.stringify(raw),p0.id);
+  let p=agents.providers().find(x=>x.id===p0.id)!;
+  expect(p.models[0]).toMatchObject({contextWindow:null,contextWindowOverride:524288,contextWindowSource:'legacy'});
+  p=await service.refresh(p.id);
+  expect(p.models[0]).toMatchObject({contextWindowOverride:524288,contextWindow:220000});
+  p=await setContext(service,p,'a',null);
+  p=await service.refresh(p.id);
+  expect(p.models[0]).toMatchObject({contextWindowOverride:null,contextWindow:220000});
+});
+
+it('B21 context save validates IDs, stale edit, and illegal quantities transactionally without network',async()=>{
+  const fetch=vi.fn(async()=>{throw Error('NETWORK_FORBIDDEN')});
+  const service=new ProviderService(db,secrets,agents,{fetch});
+  const p=service.save(input({models:[{id:'a',name:'A',contextWindow:200000,contextWindowOverride:null}]}));
+  const raw=()=>sqlite.prepare('SELECT * FROM ai_providers WHERE id=?').get(p.id);
+  let before=raw();
+  for(const [model,value,revision,expected] of [
+    ['missing',1000000,p.identityRevision,null],
+    ['a',1000000,p.identityRevision+1,null],
+    ['a',0,p.identityRevision,null],['a',-10,p.identityRevision,null],
+    ['a',1.5,p.identityRevision,null],['a',Number.NaN,p.identityRevision,null],
+    ['a',Number.MAX_SAFE_INTEGER+1,p.identityRevision,null],
+  ] as const) {
+    await expect(Promise.resolve().then(()=>service.setProviderModelContextWindow(p.id,model,value,revision,expected))).rejects.toThrow();
+    expect(raw()).toEqual(before);
+  }
+  await setContext(service,p,'a',1000000);before=raw();
+  await expect(Promise.resolve().then(()=>service.setProviderModelContextWindow(p.id,'a',2000000,p.identityRevision,null))).rejects.toThrow();
+  expect(raw()).toEqual(before);expect(fetch).not.toHaveBeenCalled();
+});
+
+it('B21 preserves a manual value on failed refresh and removes it only with deliberate model removal',async()=>{
+  let fail=false;
+  const service=new ProviderService(db,secrets,agents,{fetch:async()=>fail?json({},503):json({data:[{id:'a',context_window:256000},{id:'b'}]})});
+  const p=service.save(input({preset:'ultracloud'}));
+  service.setProviderModelContextWindow(p.id,'a',1000000,p.identityRevision,null);
+  fail=true;
+  await expect(service.refresh(p.id)).rejects.toThrow();
+  expect(agents.providers()[0].models[0].contextWindowOverride).toBe(1000000);
+  fail=false;await service.refresh(p.id);
+  expect(service.saveModelSelection(p.id,['a','b'],['b'],p.identityRevision).models.map(x=>x.id)).toEqual(['b']);
+  const readded=service.saveModelSelection(p.id,['b'],['b','a'],p.identityRevision).models.find(x=>x.id==='a');
+  expect(readded).toMatchObject({contextWindow:256000,contextWindowSource:'catalog'});
+  expect(readded?.contextWindowOverride).toBeUndefined();
+});

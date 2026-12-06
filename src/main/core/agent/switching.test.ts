@@ -870,3 +870,46 @@ it('B07 preserves the authoritative omission total through a legacy long-history
   expect(preview.omissions.length).toBeLessThanOrEqual(20);
   expect(JSON.parse(s.store.readItemBody(s.taskId,itemId)!.text).omissions).toHaveLength(334);
 });
+
+/**
+ * B21 frozen windows test, requires the launch/run map named contextWindows
+ * (adjust private test fixture property only if final implementation uses a different name).
+ */
+it('B21 uses the opening Provider window for an old run and the new window only on a new run',async()=>{
+  let configured=20_000;
+  const s=setup(async i=>({
+    driverId:'codex-app-server',executable:{path:'/synthetic',version:'0.169.0'},env:{},
+    stateRoot:'/state/a',compatibility:{account:i.profileId},settingSources:['project'],extraArgs:[],
+    model:'native-default',contextWindows:{'native-default':configured},
+  }),undefined,instance=>{instance.contextUsage=async()=>({usedTokens:0,model:'native-default'});});
+  const a=await s.send('WINDOW-SNAPSHOT-FIRST');
+  const oldRun=s.runs.runForTask(s.taskId)!.runId;
+  a.finish('OLD-RUN-FIRST-DONE');
+  await until(()=>s.service.status(s.taskId)==='completed');
+  configured=1_000_000;
+  // Put independently completed external items on the task. New history must be measured
+  // against the old RUN's real/frozen window, not against the live Provider setting.
+  const sourceBinding=handoffTarget(s,s.taskId,'external-source');
+  const sourceRun=randomUUID();
+  s.store.insertRun({runId:sourceRun,taskId:s.taskId,projectId:null,driverId:'codex-app-server',bindingId:sourceBinding,generation:1,
+    owner:{instanceId:'test',pid:process.pid,startedAt:null},launchPlanHash:'c'.repeat(64)});
+  s.store.finishRun(sourceRun,s.taskId,'stopped',null);
+  const write=(key:string,text:string)=>s.store.upsertItem({taskId:s.taskId,turnId:null,runId:sourceRun,
+    nativeKey:'capacity-external:'+key,type:'assistant_message',payload:{text},terminalState:'completed'});
+  write('large-old','OLD-LARGE-EXTERNAL:'+ 'x'.repeat(13_000));write('small-old','OLD-SMALL-EXTERNAL');
+  expect(await s.send('WINDOW-SNAPSHOT-OLD-RUN')).toBe(a);
+  expect(s.runs.runForTask(s.taskId)!.runId).toBe(oldRun);
+  expect(a.history.join('\n')).toContain('OLD-SMALL-EXTERNAL');
+  expect(a.history.join('\n')).not.toContain('OLD-LARGE-EXTERNAL');
+  a.finish('OLD-RUN-FINISHED');
+  await until(()=>s.service.status(s.taskId)==='completed');
+  await s.runs.close(oldRun);
+  await until(()=>!s.runs.closingForTask(s.taskId));
+  write('large-new','NEW-LARGE-EXTERNAL:'+ 'y'.repeat(13_000));write('small-new','NEW-SMALL-EXTERNAL');
+  const b=await s.send('WINDOW-SNAPSHOT-NEW-RUN');
+  expect(b).not.toBe(a);
+  expect(b.history.join('\n')).toContain('NEW-LARGE-EXTERNAL');
+  expect(b.history.join('\n')).toContain('NEW-SMALL-EXTERNAL');
+  // Previously accepted omission is not backfilled when a later run has more capacity.
+  expect(b.history.join('\n')).not.toContain('OLD-LARGE-EXTERNAL');
+});

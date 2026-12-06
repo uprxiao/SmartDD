@@ -1,3 +1,4 @@
+import { directoryContextWindow } from '@shared/provider-context-window';
 import { randomUUID } from 'node:crypto';
 import { verifiedPresetProtocol } from '@shared/ai-provider-presets';
 import { CODEX_CATALOG_VERSION } from './codex-model-catalog';
@@ -210,7 +211,7 @@ function readClaudeEfforts(row: Record<string, unknown>): ProviderModel['claude'
   return { reasoningLevels, defaultReasoning: reportedDefault.success && reasoningLevels.includes(reportedDefault.data) ? reportedDefault.data : null };
 }
 
-function decodeProviderModels(body:unknown,key:string,fromAnthropic:boolean):ProviderCatalogModel[]{
+function decodeProviderModels(body:unknown,key:string,protocol:string):ProviderCatalogModel[]{
   const rows = (body as { data?: unknown; models?: unknown })?.data ?? (body as { models?: unknown })?.models;
   if (!Array.isArray(rows)) throw new ProviderRequestError('模型列表格式无法识别');
   const found = new Map<string, ProviderCatalogModel>();
@@ -220,7 +221,7 @@ function decodeProviderModels(body:unknown,key:string,fromAnthropic:boolean):Pro
       (typeof row.name === 'string' && row.name.startsWith('models/') ? row.name.slice(7) : undefined);
     if (typeof id !== 'string' || !id.trim() || id.trim() !== id || id.length > 256 || id.startsWith('-') || /[\x00-\x1f\x7f]/.test(id)) continue;
     if (containsCredential(id, key)) throw new ProviderRequestError('模型目录包含认证值，已拒绝保存');
-    const context = row.context_window ?? row.context_length;
+    const context = directoryContextWindow(row, protocol);
     const rawName = row.display_name ?? row.displayName ?? row.name ?? id;
     const name = typeof rawName === 'string' && rawName.trim() ? redact(rawName.trim(), key).slice(0, 256) : id;
     const effort = row.effort as { supported_levels?: unknown; default_level?: unknown } | undefined;
@@ -230,9 +231,9 @@ function decodeProviderModels(body:unknown,key:string,fromAnthropic:boolean):Pro
     const defaultReasoning = row.default_reasoning_level ?? effort?.default_level;
     const inputModalities = Array.isArray(row.input_modalities) ? row.input_modalities.filter((value): value is 'text' | 'image' | 'audio' => ['text', 'image', 'audio'].includes(String(value))) : [];
     const metadata = providerModelMetadata(row, id);
-    const claude = fromAnthropic ? readClaudeEfforts(row) : undefined;
+    const claude = protocol === 'anthropic' ? readClaudeEfforts(row) : undefined;
     found.set(id, { id, name, ...metadata,
-      contextWindow: typeof context === 'number' && Number.isSafeInteger(context) && context > 0 ? context : null,
+      ...context,
       offline: false, availability: { claude: 'untested', codex: 'untested' },
       ...(claude ? { claude } : {}),
       codex: { reasoningLevels, defaultReasoning: typeof defaultReasoning === 'string' && reasoningLevels.includes(defaultReasoning) ? defaultReasoning : null,
@@ -259,12 +260,12 @@ async function fetchMagpieModels(target:ProviderTarget,options:ProviderClientOpt
     if(response.status<200||response.status>=300)throw responseError(response.status,response.text,scoped.key);
     if(response.leftOut!==null&&response.leftOut!=='0')throw new ProviderRequestError('Magpie 模型目录被截断，请升级网关或减少模型后重试');
     let body:unknown;try{body=JSON.parse(response.text);}catch{throw new ProviderRequestError('模型列表 JSON 无效');}
-    indexes.set(kind,decodeProviderModels(body,scoped.key,kind==='claude'));
+    indexes.set(kind,decodeProviderModels(body,scoped.key,kind==='claude'?'anthropic':'responses'));
   }
   const merged=new Map<string,ProviderCatalogModel>();
   for(const [kind,models]of indexes)for(const model of models){
     const existing=merged.get(model.id);
-    if(existing){existing.availability[kind]='untested';if(kind==='codex'){existing.codex=model.codex;existing.contextWindow=model.contextWindow??existing.contextWindow;}else existing.claude=model.claude;}
+    if(existing){existing.availability[kind]='untested';if(kind==='codex'){existing.codex=model.codex;if(model.contextWindow!=null){existing.contextWindow=model.contextWindow;existing.contextWindowSource=model.contextWindowSource;}}else existing.claude=model.claude;}
     else merged.set(model.id,{...model,availability:{claude:kind==='claude'?'untested':'unavailable',codex:kind==='codex'?'untested':'unavailable'}});
   }
   if(merged.size>4096)throw new ProviderRequestError('模型数量超过本次目录预算');
@@ -293,8 +294,7 @@ export async function fetchProviderModels(target: ProviderTarget, options: Provi
       if (response.status === 404) { last = responseError(404, response.text, target.key); continue; }
       if (response.status < 200 || response.status >= 300) throw responseError(response.status, response.text, target.key);
       let body: unknown; try { body = JSON.parse(response.text); } catch { throw new ProviderRequestError('模型列表 JSON 无效'); }
-      const fromAnthropic=protocol==='anthropic';
-      const found=new Map(decodeProviderModels(body,target.key,fromAnthropic).map(model=>[model.id,model])),cursors=new Set<string>();
+      const found=new Map(decodeProviderModels(body,target.key,protocol).map(model=>[model.id,model])),cursors=new Set<string>();
       let page=1;
       while((body as {has_more?:unknown})?.has_more===true){
         const cursor=(body as {last_id?:unknown}).last_id;
@@ -303,7 +303,7 @@ export async function fetchProviderModels(target: ProviderTarget, options: Provi
         const result=await request(target,next.toString(),{headers},options);
         if(result.status<200||result.status>=300)throw responseError(result.status,result.text,target.key);
         try{body=JSON.parse(result.text);}catch{throw new ProviderRequestError('模型列表 JSON 无效');}
-        for(const model of decodeProviderModels(body,target.key,fromAnthropic))found.set(model.id,model);
+        for(const model of decodeProviderModels(body,target.key,protocol))found.set(model.id,model);
         if(found.size>4096)throw new ProviderRequestError('模型数量超过本次目录预算');
       }
       return [...found.values()];

@@ -79,6 +79,22 @@ it('B17 hides the obsolete pre-dispatch rejection only after the exact recovered
   expect(buildTimeline(records,[turn('completed')])[0].rows.flatMap(row=>row.kind==='item'?[row.item.ordinal]:[])).toEqual([1,3,4]);
 });
 
+it('B19 classifies only directory handoff notices as diagnostics, retaining recovery and actionable notices', () => {
+  const records = [
+    item({ordinal:1,type:'user_message'}),
+    item({ordinal:2,type:'system_notice',turnId:null,payload:{code:'directoryHandoff',sourceKind:'system',detail:'previous writer files'}}),
+    item({ordinal:3,type:'system_notice',turnId:null,payload:{code:'directoryHandoff',sourceKind:'system',detail:'another handoff'}}),
+    item({ordinal:4,type:'system_notice',payload:{code:'guardianWarning',detail:'approval required'}}),
+    item({ordinal:5,type:'system_notice',payload:{code:'portableContextRecovery',detail:'context recovery'}}),
+    item({ordinal:6,type:'system_notice',payload:{code:'portableResultRecovery',detail:'result recovery'}}),
+    item({ordinal:7,type:'system_notice',payload:{code:'unexpected',detail:'unknown fact'}}),
+    item({ordinal:8,type:'error',payload:{code:'REJECTED',message:'real failure'}}),
+    item({ordinal:9,type:'system_notice',payload:{code:'directoryHandoff',severity:'error',detail:'unusual directory failure'}}),
+  ];
+  expect(visibleRunDiagnostics(records).map(record=>record.ordinal)).toEqual([2,3]);
+  expect(buildTimeline(records,[turn('completed')]).flatMap(group=>group.rows.flatMap(row=>row.kind==='item'?[row.item.ordinal]:[]))).toEqual([1,4,5,6,7,8,9]);
+});
+
 it('A59 keeps incomplete captures out of chat and anchors real changes after the final reply', () => {
   const rows = buildTimeline([
     item({ ordinal: 1, type: 'user_message' }),

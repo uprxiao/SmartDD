@@ -1,5 +1,6 @@
 import type { ProviderModel } from '@shared/ai-agents';
 import { resolveModelEffort } from '@shared/agent-model-choice';
+import { effectiveContextWindow } from '@shared/provider-context-window';
 
 /**
  * ModelInfo wire fields are pinned to the verified native client, not copied model prompts.
@@ -21,7 +22,7 @@ export function buildCodexModelCatalog(models: ProviderModel[], selected: string
       if (!model || model.offline || model.availability.codex === 'unavailable') throw new Error(`模型已不可用：${id}`);
       const levels = model.codex?.reasoningLevels ?? [];
       const reasoning = model.codex?.defaultReasoning;
-      const contextWindow = model.contextWindow ?? 128000;
+      const contextWindow = effectiveContextWindow(model);
       return {
         slug: model.id, display_name: model.name, description: 'Model from the selected WillYou provider',
         base_instructions: CODEX_CATALOG_BASE_INSTRUCTIONS,

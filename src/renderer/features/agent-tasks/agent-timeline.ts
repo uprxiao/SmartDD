@@ -56,6 +56,8 @@ export function runDiagnostics(items: TimelineItem[]): TimelineItem[] {
     if (type === 'error' && payload?.retry?.status === 'completed' && !payload?.limited) return true;
     if (type === 'error' && payload?.recoveredBeforeDispatch === true) return true;
     if (type !== 'system_notice') return false;
+    // Routine directory admission context is useful for diagnosis, not a chat event.
+    if (payload?.code === 'directoryHandoff' && payload?.severity !== 'warning' && payload?.severity !== 'error') return true;
     if (isMcpStartup(payload) || isConfigNotice(payload?.code) || payload?.code === 'warning'
       || payload?.code === 'businessCapabilitiesUnverified') return true;
     return payload?.diagnosticOnly ?? (payload?.severity === 'info' && /^钩子 · /.test(payload.title ?? ''));

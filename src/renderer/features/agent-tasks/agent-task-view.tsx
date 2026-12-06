@@ -52,13 +52,7 @@ import './agent-tasks.css';
 
 type Snapshot = Awaited<ReturnType<typeof rpc.agentTasks.snapshot>>;
 type Profile = Awaited<ReturnType<typeof rpc.agentTasks.profiles>>[number];
-const NOTICE_LABEL: Record<string, string> = { configWarning: '配置提示', warning: '提示', deprecationNotice: '弃用提示', guardianWarning: '自动审核提示', settingSkipped: '所选推理强度未应用' };
-/** Host inputs are written for the Agent; the queue shows a short status instead of their wording. */
-function hostQueueLabel(q: { sourceKind?: string; text: string }) {
-  if (q.sourceKind === 'notification') return q.text.startsWith('宿主子任务结果通知') ? '子任务结果已送达，主任务稍后继续' : '宿主通知已送达，任务稍后继续';
-  if (q.sourceKind === 'delegation') return '主任务派来的指令，待开始';
-  return '宿主提示，待处理';
-}
+const NOTICE_LABEL: Record<string, string> = { configWarning: '配置提示', warning: '提示', deprecationNotice: '弃用提示', guardianWarning: '自动审核提示', settingSkipped: '所选推理强度未应用', directoryHandoff: '目录交接', portableContextRecovery: '原生会话安全恢复', portableResultRecovery: '已恢复待交接子任务结果' };
 const RESULT_STATUS: Record<string, string> = { completed: '已完成', finished: '已完成', canceled: '已取消', failed: '失败', unknown: '结果未知' };
 const STATUS_LABEL: Record<string, string> = { idle: '', working: '工作中', waiting: '等待你处理', needs_attention: '需要你处理', completed: '已完成', stopped: '已停止', failed: '失败', limited: '受限' };
 const LIMIT_LABEL: Record<string, string> = { usage: '额度已用完', rate: '请求过于频繁，已被限流', context: '上下文已达上限', output: '输出长度到上限' };
@@ -1882,6 +1876,11 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
   const canContinue = !working && !composerStopping && !snap.switching && !snap.selection.pendingSwitch
     && !snap.preparingTurnId && !requests.length && !snap.requestsTotal && !snap.run?.busy;
   const nextQueued = snap.queued[0];
+  // Keep the authoritative FIFO head for continuation; display the independently bounded user queue.
+  const queuedUsers = snap.queuedUsers ?? snap.queued.filter(q => !q.sourceKind || q.sourceKind === 'user');
+  const queuedUserTotal = snap.queuedUserTotal ?? queuedUsers.length;
+  const queuedChildResultCount = snap.queuedChildResultCount ?? snap.queued.filter(q => q.sourceKind === 'notification' && q.text.startsWith('宿主子任务结果通知')).length;
+  const queuedOtherHostCount = snap.queuedOtherHostCount ?? Math.max(0, snap.queued.length - queuedUsers.length - queuedChildResultCount);
   const resumeQueue = canContinue && snap.status === 'stopped' ? nextQueued ?? null : null;
   const resumeLegacyResults = canContinue && ['stopped','failed'].includes(snap.status) && !nextQueued && !!snap.recoverableResultCount;
   const resumeQueuedWork = !!resumeQueue || resumeLegacyResults;
@@ -1963,6 +1962,8 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
         {backgroundWork.filter(item => item.type === 'command_execution' || !byItemId.has(item.itemId)).map(item =>
           <WorkItem key={item.itemId} it={byItemId.get(item.itemId) ?? item} now={now}/>)}
       </section>}
+      {!archived && queuedChildResultCount > 0 && <div className="agent-starting-phase" role="status"><Clock3 size={14} aria-hidden/><span>{queuedChildResultCount} 条子任务结果待交接</span></div>}
+      {!archived && queuedOtherHostCount > 0 && <div className="agent-starting-phase" role="status"><Clock3 size={14} aria-hidden/><span>{queuedOtherHostCount} 条宿主内部消息待处理</span></div>}
       {!archived && snap.goal && <GoalRow goal={snap.goal} driverId={snap.selection.driverId} working={goalWorking} liveSeconds={goalLiveSeconds} pending={!!snap.goalPending} onOp={op => void goalOp(op)} />}
       {!archived && snap.goalPending && <div className="agent-goal pending" data-testid="agent-goal-pending"><Target size={14} /><div className="agent-goal-body"><b>{snap.goalPending.kind === 'set' ? snap.goalPending.objective : '清除目标'}</b><small>{snap.goalPending.queued ? '目标命令排队中' : '已发给执行器，等待确认'}</small></div></div>}
       {!archived && !snap.goalPending && snap.goalUnknown && <div className="agent-goal" data-testid="agent-goal-unknown"><Target size={14} /><div className="agent-goal-body"><b>{snap.goalUnknown.kind === 'set' ? snap.goalUnknown.objective : '清除目标'}</b><small>状态未知 · 执行器的回复无法识别</small></div><div className="agent-goal-actions"><button type="button" onClick={() => void goalOp('clear')}>清除</button></div></div>}
@@ -1988,10 +1989,8 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
         {snap.portableRecovery.phase==='closing' ? '正在安全恢复会话' : '等待安全恢复会话'}
         {snap.portableRecovery.reasons.length > 0 && <span> · {snap.portableRecovery.reasons.join('；')}</span>}
       </div>}
-      {!archived && snap.queuedTotal > 0 && <div className="agent-queue" aria-label="排队消息">
-        {snap.queued.map(q => q.sourceKind && q.sourceKind !== 'user' ? <div key={q.turnId} className="agent-queue-entry agent-queue-host" role="status">
-          <div className="agent-queue-row"><Clock3 size={14}/><span className="agent-queue-text">{hostQueueLabel(q)}</span></div>
-        </div> : <div key={q.turnId} className="agent-queue-entry">
+      {!archived && queuedUserTotal > 0 && <div className="agent-queue" aria-label="排队消息">
+        {queuedUsers.map(q => <div key={q.turnId} className="agent-queue-entry">
           <div className="agent-queue-row"><Clock3 size={14}/><span className="agent-queue-text" title={q.text}>{q.text || '附件消息'}{q.attachmentCount > 0 && <small> · {q.attachmentCount} 个附件</small>}</span>
             {q.acceptedAt && <time dateTime={q.acceptedAt}>{new Date(q.acceptedAt).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</time>}
             {q.editable && <div className="agent-queue-actions">
@@ -2005,7 +2004,7 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
             </div>}
           </div>
         </div>)}
-        {snap.queuedTotal > snap.queued.length && <small>另有 {snap.queuedTotal - snap.queued.length} 条排队</small>}
+        {queuedUserTotal > queuedUsers.length && <small>另有 {queuedUserTotal - queuedUsers.length} 条排队</small>}
       </div>}
       {!archived && relations?.needsHandling && <div className="agent-limit-card agent-merge-banner" role="alert"><TriangleAlert size={16}/><div><b>需要你处理</b><small>子任务提交连续两轮未能核实合入，请核对分支与冲突。</small></div>
         <button type="button" className="agent-inline-action" disabled={!!action || !!requests.length || !!stopping} onClick={() => void actOnInput('merge', async () => {

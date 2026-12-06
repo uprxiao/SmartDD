@@ -14,9 +14,9 @@ import { SettingsView } from '@renderer/views/settings-view';
 import { toast } from 'sonner';
 const api=vi.hoisted(()=>{
  const fn=()=>vi.fn<(...args:any[])=>Promise<any>>();
- return {query:{data:{configs:[] as RunConfigView[],providers:[] as ProviderView[],tools:[] as CodeAgentTool[]},isPending:false,error:null as Error|null},refresh:fn(),save:fn(),saveProvider:fn(),check:fn(),refreshModels:fn(),modelCatalog:fn(),saveModels:fn(),deleteProvider:fn(),setDefault:fn(),visible:fn(),reorder:fn(),remove:fn(),detect:fn(),models:fn(),probe:fn(),connect:fn(),cancel:fn(),getLegacy:fn(),updateLegacy:fn(),nav:{settingsSection:'aiProfiles',openSettings:vi.fn(),openApplications:vi.fn(),agentProviderRequest:null as {id:string;seq:number}|null,consumeAgentProviderRequest:vi.fn()}};
+ return {query:{data:{configs:[] as RunConfigView[],providers:[] as ProviderView[],tools:[] as CodeAgentTool[]},isPending:false,error:null as Error|null},refresh:fn(),save:fn(),saveProvider:fn(),setContext:fn(),check:fn(),refreshModels:fn(),modelCatalog:fn(),saveModels:fn(),deleteProvider:fn(),setDefault:fn(),visible:fn(),reorder:fn(),remove:fn(),detect:fn(),models:fn(),probe:fn(),connect:fn(),cancel:fn(),getLegacy:fn(),updateLegacy:fn(),nav:{settingsSection:'aiProfiles',openSettings:vi.fn(),openApplications:vi.fn(),agentProviderRequest:null as {id:string;seq:number}|null,consumeAgentProviderRequest:vi.fn()}};
 });
-vi.mock('@renderer/lib/ipc',()=>({rpc:{tasks:{codexGlobalNotices:async()=>[]},agents:{save:api.save,saveProvider:api.saveProvider,checkProviderModel:api.check,refreshProviderModels:api.refreshModels,providerModelCatalog:api.modelCatalog,saveProviderModels:api.saveModels,deleteProvider:api.deleteProvider,setDefault:api.setDefault,homeVisible:api.visible,reorder:api.reorder,delete:api.remove,refreshTools:api.detect,updateLegacy:api.updateLegacy},providerSetup:{models:api.models,probe:api.probe,connect:api.connect,cancel:api.cancel},aiProfiles:{get:api.getLegacy}},events:{on:()=>()=>{}}}));
+vi.mock('@renderer/lib/ipc',()=>({rpc:{tasks:{codexGlobalNotices:async()=>[]},agents:{save:api.save,saveProvider:api.saveProvider,setProviderModelContextWindow:api.setContext,checkProviderModel:api.check,refreshProviderModels:api.refreshModels,providerModelCatalog:api.modelCatalog,saveProviderModels:api.saveModels,deleteProvider:api.deleteProvider,setDefault:api.setDefault,homeVisible:api.visible,reorder:api.reorder,delete:api.remove,refreshTools:api.detect,updateLegacy:api.updateLegacy},providerSetup:{models:api.models,probe:api.probe,connect:api.connect,cancel:api.cancel},aiProfiles:{get:api.getLegacy}},events:{on:()=>()=>{}}}));
 vi.mock('@renderer/lib/hooks/useAgents',()=>({useAgents:()=>api.query,useRefreshAgents:()=>api.refresh}));
 vi.mock('sonner',()=>({toast:{success:vi.fn(),error:vi.fn()}}));
 // Unrelated Settings branches are outside this test; the AI branch and its labels are real.
@@ -30,7 +30,7 @@ vi.mock('react-i18next',async()=>{const {zhCN}=await import('@renderer/lib/i18n/
 const clients:QueryClient[]=[];
 function mountQuery(node:React.ReactNode){const c=new QueryClient({defaultOptions:{queries:{retry:false,gcTime:Infinity}}});clients.push(c);return render(<QueryClientProvider client={c}>{node}</QueryClientProvider>);}
 
-beforeEach(()=>{vi.clearAllMocks();for(const fn of [api.refresh,api.save,api.saveProvider,api.check,api.saveModels,api.deleteProvider,api.setDefault,api.visible,api.reorder,api.remove,api.detect,api.cancel,api.updateLegacy])fn.mockResolvedValue(undefined);api.refreshModels.mockResolvedValue({...provider(),catalog:[model('a'),model('b')]});api.modelCatalog.mockResolvedValue(null);api.models.mockResolvedValue({ok:true,value:{models:[model('a'),model('b')],recommended:{claude:'a',codex:'a'},note:null}});api.probe.mockResolvedValue({ok:true,value:{state:'candidate',message:'候选协议'}});api.connect.mockResolvedValue({ok:true,value:provider()});api.query.data={configs:[],providers:[],tools:[tool('claude'),tool('codex')]};api.query.isPending=false;api.query.error=null;api.nav.settingsSection='aiProfiles';});
+beforeEach(()=>{vi.clearAllMocks();for(const fn of [api.refresh,api.save,api.saveProvider,api.setContext,api.check,api.saveModels,api.deleteProvider,api.setDefault,api.visible,api.reorder,api.remove,api.detect,api.cancel,api.updateLegacy])fn.mockResolvedValue(undefined);api.refreshModels.mockResolvedValue({...provider(),catalog:[model('a'),model('b')]});api.modelCatalog.mockResolvedValue(null);api.models.mockResolvedValue({ok:true,value:{models:[model('a'),model('b')],recommended:{claude:'a',codex:'a'},note:null}});api.probe.mockResolvedValue({ok:true,value:{state:'candidate',message:'候选协议'}});api.connect.mockResolvedValue({ok:true,value:provider()});api.query.data={configs:[],providers:[],tools:[tool('claude'),tool('codex')]};api.query.isPending=false;api.query.error=null;api.nav.settingsSection='aiProfiles';});
 afterEach(()=>{cleanup();clients.splice(0).forEach(c=>c.clear());});
 function model(id:string){return {id,name:'Model '+id.toUpperCase(),contextWindow:128000,offline:false,availability:{claude:'available' as const,codex:'available' as const}};}
 function provider(changes:Partial<ProviderView>={}):ProviderView{return {id:'p',name:'Private Provider',preset:null,endpoints:{responses:'https://provider.example.invalid/v1',anthropic:'https://provider.example.invalid/anthropic'},authType:'bearer',hasKey:true,identityRevision:1,models:[model('a'),model('b')],recommended:{claude:'a',codex:'b'},refreshedAt:1,...changes};}
@@ -63,7 +63,7 @@ it('keeps unknown model checks blank and shows actions only for failing checks',
    recommended:{claude:'a',codex:'a'},
  }),[config()]);
  const table=screen.getByRole('table',{name:'模型可用性'});
- expect(within(table).getAllByRole('columnheader').map(header=>header.textContent)).toEqual(['模型','Claude Code','Codex']);
+ expect(within(table).getAllByRole('columnheader').map(header=>header.textContent)).toEqual(['模型','上下文','Claude Code','Codex']);
  const tested=within(table).getByRole('checkbox',{name:longName}).closest('tr')!;
  expect(within(tested).getByText(longName).closest('label')?.title).toContain(longName);
  expect(within(tested).getByRole('img',{name:'推荐'})).toBeTruthy();
@@ -82,7 +82,8 @@ it('keeps context values visible when at least one selected model has a known si
  detail(provider({models:[model('a'),{...model('b'),contextWindow:null}]}));
  const table=within(screen.getByRole('table',{name:'模型可用性'}));
  expect(table.getByRole('columnheader',{name:'上下文'})).toBeTruthy();
- expect(table.getByRole('cell',{name:'128K'})).toBeTruthy();
+ expect(table.getAllByRole('button',{name:/编辑 .* 的上下文窗口/})).toHaveLength(2);
+ expect(table.getAllByText('128K')).toHaveLength(2);
  expect(table.queryByText('—')).toBeNull();
 });
 const footer=()=>document.querySelector('.m13-dialog-foot') as HTMLElement;
@@ -436,4 +437,67 @@ it('explains manual model startup checks and keeps an explicit directory refresh
  expect(screen.getByText('手填模型 · 启动前检查服务可达性')).toBeTruthy();
  expect(screen.queryByText(/每次启动任务前自动比对/)).toBeNull();
  expect(screen.getByRole('button',{name:'刷新模型'})).toBeTruthy();
+});
+
+it('edits a context window in the table, validates and saves the exact token value without changing selection',async()=>{
+ const p=provider({models:[{...model('a'),contextWindow:null},{...model('b'),contextWindow:1048576}]});
+ api.setContext.mockResolvedValue({...p,models:[{...p.models[0],contextWindowOverride:1000000},p.models[1]]});
+ const {props}=detail(p);
+ fireEvent.click(screen.getByRole('button',{name:'编辑 Model A 的上下文窗口'}));
+ const input=screen.getByRole('textbox',{name:'上下文窗口（Tokens）'});
+ fireEvent.change(input,{target:{value:'bad'}});
+ fireEvent.keyDown(input,{key:'Enter'});
+ expect(api.setContext).not.toHaveBeenCalled();
+ fireEvent.change(input,{target:{value:'1M'}});
+ fireEvent.keyDown(input,{key:'Enter'});
+ await waitFor(()=>expect(api.setContext).toHaveBeenCalledWith('p','a',1000000,1,null));
+ await waitFor(()=>expect(props.onRefresh).toHaveBeenCalled());
+ expect(api.saveModels).not.toHaveBeenCalled();
+ expect(screen.getByRole('checkbox',{name:'Model A'})).toHaveProperty('checked',true);
+});
+
+it('preserves exact existing capacity on edit, Escape only cancels the row and manual restore is independent',async()=>{
+ const p=provider({models:[{...model('a'),contextWindow:1048576,contextWindowSource:'preset',contextWindowOverride:null},{...model('b'),contextWindow:256000,contextWindowOverride:1000000}]});
+ const {props}=detail(p);
+ const a=screen.getByRole('button',{name:'编辑 Model A 的上下文窗口'});
+ expect(a.title).toContain('1,048,576 Tokens');
+ fireEvent.click(a);
+ const input=screen.getByRole('textbox',{name:'上下文窗口（Tokens）'});
+ expect(input).toHaveProperty('value','1048576T');
+ fireEvent.change(input,{target:{value:'2M'}});
+ fireEvent.keyDown(input,{key:'Escape'});
+ expect(screen.queryByRole('textbox',{name:'上下文窗口（Tokens）'})).toBeNull();
+ expect(props.onClose).not.toHaveBeenCalled();
+ expect(api.setContext).not.toHaveBeenCalled();
+ fireEvent.click(screen.getByRole('button',{name:'编辑 Model B 的上下文窗口'}));
+ api.setContext.mockResolvedValue(p);
+ fireEvent.click(screen.getByRole('button',{name:'恢复自动值'}));
+ await waitFor(()=>expect(api.setContext).toHaveBeenCalledWith('p','b',null,1,1000000));
+});
+
+it('keeps the inline input and selection when the persisted capacity cannot be saved',async()=>{
+ const {props}=detail(provider({models:[{...model('a'),contextWindow:null}]}));
+ api.setContext.mockRejectedValueOnce(new Error('配置已变更'));
+ fireEvent.click(screen.getByRole('button',{name:'编辑 Model A 的上下文窗口'}));
+ const input=screen.getByRole('textbox',{name:'上下文窗口（Tokens）'});
+ fireEvent.change(input,{target:{value:'2M'}});
+ fireEvent.keyDown(input,{key:'Enter'});
+ await waitFor(()=>expect(screen.getByRole('alert')).toBeTruthy());
+ expect(input).toHaveProperty('value','2M');
+ expect(props.onRefresh).not.toHaveBeenCalled();
+ expect(screen.getByRole('checkbox',{name:'Model A'})).toHaveProperty('checked',true);
+ fireEvent.click(screen.getByRole('button',{name:'取消编辑上下文窗口'}));
+ expect(screen.getByRole('button',{name:'编辑 Model A 的上下文窗口'}).textContent).toBe('128K');
+});
+
+it('shows the default 128K on the completion page of adding a provider when the returned model has no capacity',async()=>{
+ const m={...model('a'),contextWindow:null};
+ api.connect.mockResolvedValue({ok:true,value:provider({models:[m]})});
+ catalog();custom();
+ fireEvent.change(screen.getByLabelText('模型'),{target:{value:'a'}});
+ fireEvent.click(screen.getByRole('button',{name:'接入'}));
+ await waitFor(()=>expect(screen.getByRole('heading',{name:'已添加'})).toBeTruthy());
+ const table=screen.getByRole('table',{name:'模型'});
+ expect(within(table).getByText('上下文')).toBeTruthy();
+ expect(within(table).getByText('128K')).toBeTruthy();
 });

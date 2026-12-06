@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { modelForStorage, type ProviderCatalogModel } from '@shared/provider-model-metadata';
-import { agentProtocol, codeAgentKindSchema, providerInputSchema, providerModelSchema, type CodeAgentKind, type ProviderInput, type ProviderModel, type ProviderView } from '@shared/ai-agents';
+import { agentProtocol, codeAgentKindSchema, contextWindowValueSchema, providerInputSchema, providerModelSchema, type CodeAgentKind, type ProviderInput, type ProviderModel, type ProviderView } from '@shared/ai-agents';
 import type { AppDb } from '../../db/client';
 import { aiProviders, appSecrets } from '../../db/schema';
 import type { SecretsStore } from '../../secrets';
@@ -11,6 +11,7 @@ import { fetchProviderModels, probeProviderProtocol, providerTargetForTool, Prov
 import { publicLocalMagpie, verifiedPresetProtocol } from '@shared/ai-provider-presets';
 import { modelHubEndpoints, recommendedProviderModel } from '@shared/provider-catalog';
 import { presetModelMetadata } from './provider-metadata';
+import { normalizeLegacyModelContext } from '@shared/provider-context-window';
 
 type ProviderRow = typeof aiProviders.$inferSelect;
 
@@ -18,6 +19,7 @@ type ProviderRow = typeof aiProviders.$inferSelect;
 export class ProviderService {
   private readonly queues = new Map<string, Promise<unknown>>();
   private readonly mutations = new Map<string, number>();
+  private readonly contextMutations = new Map<string, number>();
   private readonly catalogs = new Map<string, { generation: string; models: ProviderCatalogModel[] }>();
   constructor(private readonly db: AppDb, private readonly secrets: SecretsStore, private readonly agents: AgentService,
     private readonly client: ProviderClientOptions = {}, private readonly now = () => Date.now()) {}
@@ -27,10 +29,15 @@ export class ProviderService {
     const previous = id ? this.agents.providers().find((row) => row.id === id) : undefined;
     const oldModels = new Map(previous?.models.map((model) => [model.id, model]));
     // Availability and error history can only come from saved main-process checks.
-    const models = (input.models === undefined && previous ? previous.models : data.models).map((model) => ({ ...model,
+    const models = (input.models === undefined && previous ? previous.models : data.models).map((raw) => {
+      const old = oldModels.get(raw.id);
+      const model = old
+        ? { ...raw, contextWindow: old.contextWindow, contextWindowSource: old.contextWindowSource, contextWindowOverride: old.contextWindowOverride }
+        : normalizeLegacyModelContext(raw, data.preset);
+      return { ...model,
       availability: oldModels.get(model.id)?.availability ?? { claude: 'untested' as const, codex: 'untested' as const },
       checks: oldModels.get(model.id)?.checks,
-    }));
+    }; });
     const recommended = input.recommended === undefined && previous ? previous.recommended : data.recommended;
     const saved = this.agents.saveProvider({ ...data, models, recommended }, id);
     this.mutations.set(saved.id, (this.mutations.get(saved.id) ?? 0) + 1);
@@ -66,7 +73,7 @@ export class ProviderService {
     let models:ProviderModel[]=presetModelMetadata(data.preset,data.endpoints,data.models.map(m=>({...m,availability:{claude:'untested',codex:'untested'},checks:undefined})));
     if(publicLocalMagpie(data.preset,data.endpoints)){
       const current=await fetchProviderModels(target,options);check();
-      models=data.models.map(selected=>{const model=current.find(m=>m.id===selected.id&&!m.offline);if(!model)throw new ProviderRequestError('选中的模型已下线，请重新获取模型');return modelForStorage(model);});
+      models=data.models.map(selected=>{const model=current.find(m=>m.id===selected.id&&!m.offline);if(!model)throw new ProviderRequestError('选中的模型已下线，请重新获取模型');return {...modelForStorage(model),...(selected.contextWindowOverride!==undefined?{contextWindowOverride:selected.contextWindowOverride}:{})};});
     }
     const endpoints={...data.endpoints},recommended:Partial<Record<CodeAgentKind,string>>={};
     const successful:CodeAgentKind[]=[],failures:string[]=[];
@@ -144,6 +151,30 @@ export class ProviderService {
     return this.agents.saveProvider({ name, preset, endpoints, authType, models, recommended }, id);
   }
 
+  /** Capacity is model metadata, not a provider authentication change. No Key or
+   * network work is needed; an older async directory/check snapshot must not win. */
+  setProviderModelContextWindow(id: string, modelId: string, override: number | null,
+    identityRevision: number, expectedOverride: number | null): ProviderView {
+    const value = contextWindowValueSchema.nullable().parse(override);
+    const expected = contextWindowValueSchema.nullable().parse(expectedOverride);
+    providerModelSchema.shape.id.parse(modelId);
+    const result = this.db.transaction(() => {
+      const row = this.row(id);
+      if (row.identityRevision !== identityRevision) throw new Error('供应商已变更，请重新打开详情');
+      const models = this.models(row);
+      const model = models.find(item => item.id === modelId);
+      if (!model) throw new Error('模型不存在，请重新打开详情');
+      if ((model.contextWindowOverride ?? null) !== expected) throw new Error('上下文配置已变更，请重新打开详情');
+      if (model.contextWindowOverride === value) return false;
+      model.contextWindowOverride = value;
+      if (model.contextWindow == null && model.contextWindowSource === 'legacy') delete model.contextWindowSource;
+      this.db.update(aiProviders).set({ models: JSON.stringify(models), updatedAt: this.now() }).where(eq(aiProviders.id, id)).run();
+      return true;
+    });
+    if (result) this.contextMutations.set(id, (this.contextMutations.get(id) ?? 0) + 1);
+    return this.view(id);
+  }
+
   refresh(id: string, signal?: AbortSignal): Promise<ProviderView & { catalog: ProviderCatalogModel[] }> {
     return this.serial(id, async () => {
       if(signal?.aborted)throw new Error('请求已取消');
@@ -167,7 +198,7 @@ export class ProviderService {
           if(magpie&&model.availability[kind]==='unavailable'){availability[kind]='unavailable';delete checks[kind];}
           else availability[kind]=magpie&&previous.availability[kind]==='unavailable'&&!previous.checks?.[kind]?'untested':previous.availability[kind]??model.availability[kind]??'untested';
         }
-        return {...model,availability,antigravity:previous?.antigravity,...(Object.keys(checks).length?{checks}:{checks:undefined})};
+        return {...model,...(previous.contextWindowOverride!==undefined?{contextWindowOverride:previous.contextWindowOverride}:{}),availability,antigravity:previous?.antigravity,...(Object.keys(checks).length?{checks}:{checks:undefined})};
       });
       this.db.update(aiProviders).set({ models: JSON.stringify(models), refreshedAt: this.now(), updatedAt: this.now() }).where(eq(aiProviders.id, id)).run();
       this.catalogs.set(id, { generation: this.generation(captured.row), models: received });
@@ -241,11 +272,11 @@ export class ProviderService {
     if (!row) throw new Error('供应商不存在');
     return row;
   }
-  private models(row: ProviderRow) { return z.array(providerModelSchema).parse(JSON.parse(row.models)); }
+  private models(row: ProviderRow) { return z.array(providerModelSchema).parse(JSON.parse(row.models)).map(model => normalizeLegacyModelContext(model, row.preset)); }
   private view(id: string): ProviderView { return this.agents.providers().find((row) => row.id === id)!; }
   private fingerprint(row: ProviderRow): string {
     const cipher = row.secretRef ? this.db.select().from(appSecrets).where(eq(appSecrets.key, row.secretRef)).get()?.secret : null;
-    return createHash('sha256').update(JSON.stringify([row, cipher, this.mutations.get(row.id) ?? 0])).digest('hex');
+    return createHash('sha256').update(JSON.stringify([row, cipher, this.mutations.get(row.id) ?? 0, this.contextMutations.get(row.id) ?? 0])).digest('hex');
   }
   private generation(row: ProviderRow): string {
     const cipher = row.secretRef ? this.db.select().from(appSecrets).where(eq(appSecrets.key, row.secretRef)).get()?.secret : null;
