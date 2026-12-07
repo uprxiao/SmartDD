@@ -862,7 +862,9 @@ export class AgentTaskService {
       ...(this.business?.busy(taskId)?['宿主业务尚未收口']:[]),
       ...(this.coordination?.portableResetBlockers?.(taskId)??(this.coordination?.hasUnfinishedChildren(taskId)?['子任务仍未收口']:[])),
       ...(this.coordination?.blocked(taskId)?['任务仍在排空']:[]),
-      ...(goal?.status==='active'||goal?.status==='paused'?['原生目标仍处于活动或暂停状态']:[]),
+      ...(goal?.status==='active'||goal?.status==='paused'?[run.driverId==='codex-app-server'
+        ? '原生目标仍处于活动或暂停状态，无法安全迁移到新会话。若确认结束当前目标，请在目标卡片选择「清除」；排队输入与子任务结果会保留，但旧目标不会自动恢复'
+        : '原生目标仍处于活动或暂停状态，无法安全迁移到新会话；请先处理当前目标，排队输入与子任务结果会保留']:[]),
     ];
     if(reasons.length) {
       if (!canWait || !turnId) throw new DriverError('REJECTED',LEGACY_PORTABLE_RECOVERY_REJECTION);

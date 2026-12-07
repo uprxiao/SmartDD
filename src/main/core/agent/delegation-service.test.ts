@@ -13,6 +13,7 @@ import { DelegationService } from './delegation-service';
 import { GitWorkspaces, runWorkspaceCommand } from './git-workspaces';
 import { directoryIdentity } from './directory-queue';
 import { HostBusinessRequests } from './host-business-requests';
+import { HandoffService } from './handoff';
 import { Emitter, type AgentDriver, type DriverInstance, type DriverOpenOptions, type TurnInput } from './driver';
 import type { DriverId } from './capabilities';
 import { until, tick } from './test-doubles';
@@ -67,17 +68,24 @@ function fixture(command?: typeof runWorkspaceCommand) {
 
 // A switched parent owns portable history from an earlier binding; use the same
 // native context receipt as the reported failure (not a mocked handoff budget).
-async function contextPressureParent(f: ReturnType<typeof fixture>) {
+async function contextPressureParent(f: ReturnType<typeof fixture>, genuineLateHistory = false) {
   const first = await f.send('EARLIER-BINDING-QUESTION');
   first.finish('EARLIER-BINDING-ANSWER');
   await until(() => f.tasks.status(f.taskId) === 'completed');
-  const previousBinding = f.runs.runForTask(f.taskId)!.bindingId;
+  const previousRun = f.runs.runForTask(f.taskId)!;
+  const previousBinding = previousRun.bindingId;
   const changed = await f.tasks.switchProfile(f.taskId, 'child', f.tasks.snapshot(f.taskId).selectionRevision);
   expect(changed.ok).toBe(true);
   await until(() => !f.tasks.snapshot(f.taskId).switching, 5000);
   const parent = await f.send('PARENT-DELEGATION-QUESTION');
   const oldBinding = f.runs.runForTask(f.taskId)!.bindingId;
   expect(oldBinding).not.toBe(previousBinding);
+  if (genuineLateHistory) {
+    // A persisted historical item from the former binding that arrived after its initial transfer.
+    // Unlike a future child-result card, it actually requires another history handoff.
+    f.store.upsertItem({ taskId: f.taskId, turnId: null, runId: previousRun.runId, nativeKey: 'genuine-late-history',
+      type: 'assistant_message', payload: { text: 'LATE-HISTORY-FROM-FORMER-BINDING' }, terminalState: 'completed' });
+  }
   parent.events.emit({ type: 'native', name: 'thread/tokenUsage/updated',
     payload: { threadId: parent.nativeId, tokenUsage: { last: { totalTokens: 357_298 }, modelContextWindow: 475_000 } } });
   expect(f.db.prepare("SELECT json_extract(payload,'$.usedTokens') FROM agent_events WHERE task_id=? AND event_type='binding.context_usage' ORDER BY seq DESC LIMIT 1").pluck().get(f.taskId)).toBe(357_298);
@@ -95,8 +103,128 @@ function nativeInstanceForTurn(f: ReturnType<typeof fixture>, turnId: string) {
   return instance;
 }
 
-it('portable context recovery: completed child receipts keep FIFO and the directory slot until old native exit and proven drain', async () => {
+it.each([false, true])('D41: child result references do not cause portable reset at low handoff budget (user stopped=%s)', async stopped => {
   const f = fixture(), { parent, oldBinding } = await contextPressureParent(f);
+  const objective = 'D41 finish delegated work';
+  await f.tasks.goal(f.taskId, { kind: 'set', objective });
+  const children = [await f.delegate('D41-first'), ...(stopped ? [await f.delegate('D41-second')] : [])];
+  parent.finish();
+  await until(() => !!f.runs.runForTask(children[0].childTaskId)?.turnId, 5000);
+  expect(f.store.goal(f.taskId)).toMatchObject({ objective, status: 'paused', pausedReason: 'waiting_children', bindingId: oldBinding });
+  if (stopped) await f.tasks.stop(f.taskId);
+  for (const child of children) {
+    await until(() => !!f.runs.runForTask(child.childTaskId)?.turnId, 5000);
+    nativeInstanceForTurn(f, f.runs.runForTask(child.childTaskId)!.turnId!).finish('D41-RESULT-' + child.childTaskId);
+    await until(() => f.store.turns(f.taskId).some(row => row.client_input_id.startsWith('result-') &&
+      f.store.turns(f.taskId).filter(t => t.client_input_id.startsWith('result-')).length === children.indexOf(child) + 1), 5000);
+  }
+  const notifications = f.store.turns(f.taskId).filter(row => row.source_kind === 'notification');
+  const cards = f.store.items(f.taskId).filter(row => row.type === 'notification' && row.payload?.sourceKind === 'child_result');
+  expect(notifications).toHaveLength(children.length);
+  expect(cards).toHaveLength(children.length);
+  const handoffs = new HandoffService(f.store);
+  // The timeline card deliberately has no turn_id. The result reference nevertheless has a durable notification turn.
+  expect(cards.every(card => card.turnId === null)).toBe(true);
+  expect(handoffs.hasHistory(f.taskId, oldBinding, notifications[0].turn_id)).toBe(false);
+  expect(handoffs.prepare(f.taskId, oldBinding, notifications[0].turn_id, 16000)).toBeNull();
+  let userTurnId: string | undefined;
+  if (stopped) {
+    expect(f.store.goal(f.taskId)).toMatchObject({ status: 'paused', pausedReason: 'user' });
+    userTurnId = (await f.tasks.submit(f.taskId, { text: 'D41 manual continuation', clientInputId: randomUUID(),
+      expectedSelectionRevision: f.tasks.snapshot(f.taskId).selectionRevision })).turnId;
+  }
+  for (const row of notifications) {
+    await until(() => f.store.turn(row.turn_id)?.status === 'started', 5000);
+    expect(f.runs.runForTask(f.taskId)?.bindingId).toBe(oldBinding);
+    expect(nativeInputCount(f, row.client_input_id)).toBe(1);
+    expect(nativeInstanceForTurn(f, row.turn_id).nativeId).toBe(parent.nativeId);
+    expect(handoffs.hasHistory(f.taskId, oldBinding, row.turn_id)).toBe(false);
+    if (!stopped) await until(() => f.store.goal(f.taskId)?.status === 'active');
+    nativeInstanceForTurn(f, row.turn_id).finish('D41 received ' + row.turn_id);
+    await until(() => f.store.turn(row.turn_id)?.status === 'completed');
+    expect(handoffs.hasHistory(f.taskId, oldBinding, null)).toBe(false);
+  }
+  if (userTurnId) {
+    await until(() => f.store.turn(userTurnId!)?.status === 'started', 5000);
+    nativeInstanceForTurn(f, userTurnId).finish('D41 received user');
+    await until(() => f.store.turn(userTurnId!)?.status === 'completed');
+    expect(f.store.goal(f.taskId)).toMatchObject({ status: 'paused', pausedReason: 'user' });
+  }
+  expect(portableResets(f)).toBe(0);
+  expect(f.tasks.snapshot(f.taskId).portableRecovery).toBeNull();
+  expect(f.co.view(f.taskId).children.map(row => row.state)).toEqual(children.map(() => 'delivered'));
+  expect(f.store.queuedTurns(f.taskId)).toEqual([]);
+  expect(f.store.items(f.taskId).filter(row => row.type === 'notification').map(row => row.itemId)).toEqual(cards.map(row => row.itemId));
+  const newBinding = f.store.createBinding({ task_id: f.taskId, driver_id: 'codex-app-server', profile_id: 'external',
+    continuation_hash: 'e'.repeat(64), state_root: '/fixture/external', cwd_identity: '/work' });
+  const transferred = handoffs.prepare(f.taskId, newBinding, null, 16000)!;
+  // Results delivered to the old native session remain actual history for a different session.
+  for (const card of cards) expect(transferred.covered).toContainEqual({ itemId: card.itemId, revision: card.revision });
+}, 20_000);
+
+it.each(['unknown', 'canceled'] as const)('D41: exact reference excludes only the right card and respects terminal receipt %s', async terminal => {
+  const f = fixture(), { parent, oldBinding } = await contextPressureParent(f);
+  const r = await f.delegate('D41-exact-reference');
+  const runId = f.runs.runForTask(f.taskId)!.runId;
+  parent.finish();
+  await until(() => !!f.runs.runForTask(r.childTaskId)?.turnId, 5000);
+  await f.tasks.stop(f.taskId);
+  nativeInstanceForTurn(f, f.runs.runForTask(r.childTaskId)!.turnId!).finish('D41-RESULT');
+  await until(() => f.co.observe(f.taskId, r.childTaskId)[0]?.state === 'queued_for_parent', 5000);
+  const pending = f.store.queuedTurns(f.taskId)[0];
+  const card = f.store.items(f.taskId).find(item => item.type === 'notification' && item.payload?.sourceKind === 'child_result')!;
+  const duplicate = f.store.addHostItem(f.taskId, null, 'notification', card.payload);
+  const general = f.store.addHostItem(f.taskId, null, 'notification', { sourceKind: 'system', text: 'ordinary notice' });
+  const handoffs = new HandoffService(f.store);
+  const portableIds = () => {
+    const receipt = handoffs.prepare(f.taskId, oldBinding, null, 16000)!;
+    return [...receipt.covered, ...receipt.omissions].map(item => item.itemId);
+  };
+  expect(portableIds()).toEqual(expect.arrayContaining([duplicate,general]));
+  expect(portableIds()).not.toContain(card.itemId);
+  // A dispatching notification is still in flight and cannot be replayed as history.
+  f.store.dispatchTurn(pending.turn_id, runId);
+  expect(portableIds()).not.toContain(card.itemId);
+  // Unknown delivery without native receipt stays historical; cancellation before native start stays excluded.
+  f.store.endTurn(pending.turn_id, terminal);
+  expect(portableIds().includes(card.itemId)).toBe(terminal === 'unknown');
+  expect(f.store.itemById(f.taskId, card.itemId)).toBeDefined();
+}, 10_000);
+
+it('D41: real history still blocks unsafe goal migration and explicit native goal clear unlocks the original queued result', async () => {
+  const f = fixture(), { parent, oldBinding } = await contextPressureParent(f);
+  await f.tasks.goal(f.taskId, { kind: 'set', objective: 'D41 real history' });
+  const history = f.store.addHostItem(f.taskId, null, 'notification', { sourceKind: 'system', text: 'Genuine new historical notice' });
+  const child = await f.delegate('D41-real-history');
+  parent.finish();
+  await until(() => !!f.runs.runForTask(child.childTaskId)?.turnId, 5000);
+  nativeInstanceForTurn(f, f.runs.runForTask(child.childTaskId)!.turnId!).finish('D41 REAL RESULT');
+  await until(() => f.tasks.snapshot(f.taskId).portableRecovery?.phase === 'waiting' && !f.tasks.isDispatching(f.taskId), 5000);
+  const pending = f.store.queuedTurns(f.taskId)[0];
+  const card = f.store.items(f.taskId).find(item => item.type === 'notification' && item.payload?.sourceKind === 'child_result')!;
+  expect(f.tasks.snapshot(f.taskId).portableRecovery?.reasons.join(' ')).toContain('目标卡片选择「清除」');
+  expect(f.store.goal(f.taskId)).toMatchObject({ status: 'paused', pausedReason: 'waiting_children', bindingId: oldBinding });
+  expect(f.store.turn(pending.turn_id)?.status).toBe('accepted');
+  expect(nativeInputCount(f, pending.client_input_id)).toBe(0);
+  expect(portableResets(f)).toBe(0);
+  await f.tasks.goal(f.taskId, { kind: 'clear' });
+  await until(() => f.store.turn(pending.turn_id)?.status === 'started', 5000);
+  expect(f.store.goal(f.taskId)).toBeNull();
+  expect(portableResets(f)).toBe(1);
+  expect(f.runs.runForTask(f.taskId)?.bindingId).not.toBe(oldBinding);
+  expect(nativeInputCount(f, pending.client_input_id)).toBe(1);
+  const instance = nativeInstanceForTurn(f, pending.turn_id);
+  expect(instance.history.join('\n')).toContain(history);
+  expect(instance.history.join('\n')).not.toContain(card.itemId);
+  expect(f.tasks.snapshot(f.taskId).portableRecovery).toBeNull();
+  instance.finish('D41 received after clear');
+  await until(() => f.store.turn(pending.turn_id)?.status === 'completed');
+  expect(f.co.observe(f.taskId, child.childTaskId)[0].state).toBe('delivered');
+  expect(f.store.goal(f.taskId)).toBeNull();
+}, 15_000);
+
+it('portable context recovery: completed child receipts keep FIFO and the directory slot until old native exit and proven drain', async () => {
+  const f = fixture(), { parent, oldBinding } = await contextPressureParent(f, true);
   const children = [await f.delegate('portable-result-first'), await f.delegate('portable-result-second')];
   parent.finish();
   await until(() => !!f.runs.runForTask(children[0].childTaskId)?.turnId, 5000);
@@ -174,7 +302,7 @@ it('portable context recovery: completed child receipts keep FIFO and the direct
 }, 20_000);
 
 it('portable context recovery: a live child blocks replacement until its result is persisted and execution drains', async () => {
-  const f = fixture(), { parent, oldBinding } = await contextPressureParent(f);
+  const f = fixture(), { parent, oldBinding } = await contextPressureParent(f, true);
   f.setRead(true);
   const reader = (requestKey: string) => f.co.delegate(f.runs.runForTask(f.taskId)!.runId, {
     requestKey, profileId: 'child', profileRevision: 'r1', title: 'reader',

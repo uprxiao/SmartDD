@@ -548,6 +548,46 @@ export class AgentStore {
     });
   }
 
+  /** Resolve the immutable notification input back to the exact durable child-result card.
+   * The card intentionally has no turn_id. Do not infer ownership from its title or the
+   * delegation's latest result pointer, which can change in a later attempt. */
+  private resultNotificationReference(taskId: string, row: { input_ref: string; attempt_id: string; delegation_id: string; child_task_id: string }, candidates?: ReadonlySet<string>) {
+    try {
+      const text = JSON.parse(row.input_ref).text;
+      const resultId = typeof text === 'string' && /^宿主子任务结果通知（来源 child_result，不是新的真人授权）。结果引用 ([^；\s]+)；/.exec(text)?.[1];
+      if (!resultId || (candidates && !candidates.has(resultId)) || this.itemById(taskId,resultId)?.type !== 'notification') return undefined;
+      const body = this.readItemBody(taskId,resultId);
+      const result = body && JSON.parse(body.text);
+      if (result?.sourceKind === 'child_result' && result.attemptId === row.attempt_id
+        && result.delegationId === row.delegation_id && result.childTaskId === row.child_task_id
+        && ['completed','failed','canceled'].includes(result.status)) return { itemId: resultId, status: result.status as string };
+    } catch { /* Unproven reference: never silently exclude it from history. */ }
+    return undefined;
+  }
+
+  /** Paired child-result cards obey the same portable-history boundaries as their notification turns. */
+  nonPortableResultItems(taskId: string, bindingId: string, turnId: string | null, candidates: ReadonlySet<string>) {
+    if (!candidates.size) return new Set<string>();
+    const rows = this.sqlite.prepare(`SELECT t.input_ref,a.attempt_id,d.delegation_id,d.child_task_id
+      FROM agent_turns t JOIN agent_delegation_attempts a ON a.attempt_id=substr(t.client_input_id,8) AND substr(t.client_input_id,1,7)='result-'
+      JOIN agent_delegations d ON d.delegation_id=a.delegation_id AND d.parent_task_id=t.task_id
+      JOIN agent_turns child ON child.turn_id=a.child_turn_id AND child.task_id=d.child_task_id
+      LEFT JOIN capability_runs r ON r.run_id=t.run_id AND r.task_id=t.task_id
+      WHERE t.task_id=? AND t.source_kind='notification' AND a.notified_at IS NOT NULL
+        AND child.status IN ('completed','failed','unknown','interrupted','canceled')
+        AND (t.turn_id=? OR t.status IN ('accepted','dispatching','started')
+          OR (t.status='canceled' AND t.native_turn_id IS NULL)
+          OR (r.binding_id=? AND t.native_turn_id IS NOT NULL))`).all(taskId,turnId,bindingId) as {
+        input_ref:string;attempt_id:string;delegation_id:string;child_task_id:string
+      }[];
+    const excluded = new Set<string>();
+    for (const row of rows) {
+      const ref = this.resultNotificationReference(taskId,row,candidates);
+      if (ref) excluded.add(ref.itemId);
+    }
+    return excluded;
+  }
+
   /** Legacy B17 result notifications were rejected before native dispatch. Prove the original attempt and receipt, rather than replaying failed inputs generally. */
   recoverableResultNotifications(taskId: string) {
     const candidates = this.sqlite.prepare(`SELECT t.turn_id,t.input_ref,t.ended_at,a.attempt_id,d.delegation_id,d.child_task_id,e.native_key,e.payload_ref
@@ -570,16 +610,8 @@ export class AgentStore {
         turn_id:string;input_ref:string;ended_at:string;attempt_id:string;delegation_id:string;child_task_id:string;native_key:string;payload_ref:string
       }[];
     return candidates.filter(row => {
-      try {
-        const text = JSON.parse(row.input_ref).text;
-        const resultId = typeof text === 'string' && /^宿主子任务结果通知（来源 child_result，不是新的真人授权）。结果引用 ([^；\s]+)；/.exec(text)?.[1];
-        if (!resultId || this.itemById(taskId,resultId)?.type !== 'notification') return false;
-        const body = this.readItemBody(taskId,resultId);
-        const result = body && JSON.parse(body.text);
-        return result?.sourceKind === 'child_result' && result.attemptId === row.attempt_id
-          && result.delegationId === row.delegation_id && result.childTaskId === row.child_task_id
-          && ['completed','failed'].includes(result.status);
-      } catch { return false; }
+      const ref = this.resultNotificationReference(taskId,row);
+      return !!ref && ref.status !== 'canceled';
     });
   }
 
