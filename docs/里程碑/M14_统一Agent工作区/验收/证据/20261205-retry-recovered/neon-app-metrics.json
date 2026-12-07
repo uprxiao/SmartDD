@@ -1,0 +1,177 @@
+{
+  "scope": "A: packaged App; fresh private HOME/userData, UI sends one synthetic Gemini request; credential-substitution measurement bridge forwards only Gemini generation requests to the configured Model Hub endpoint; synthetic safeStorage only.",
+  "asar": "9e8145f29ce91467471e26c39efb9ec296971cc9491b55cdb9a806b4ecf6c637",
+  "status": "passed",
+  "turnResult": "completed",
+  "providerRequests": [
+    {
+      "stage": "local.setup_probe",
+      "at": 1796449035563,
+      "part": "call"
+    },
+    {
+      "stage": "local.setup_probe",
+      "at": 1796449035567,
+      "part": "result"
+    },
+    {
+      "stage": "ui.before_send",
+      "at": 1796449036062
+    },
+    {
+      "stage": "ui.user_message_visible",
+      "at": 1796449036177
+    },
+    {
+      "stage": "bridge.request",
+      "at": 1796449037560,
+      "id": "f1fad901",
+      "model": "gemini-3.1-flash-lite-preview",
+      "bytes": 1839
+    },
+    {
+      "stage": "bridge.request",
+      "at": 1796449037563,
+      "id": "cc048b96",
+      "model": "gemini-4-neon",
+      "bytes": 116665,
+      "thinking": "HIGH",
+      "maxOutput": 65536
+    },
+    {
+      "stage": "bridge.error",
+      "at": 1796449042570,
+      "id": "f1fad901",
+      "code": "ECONNRESET"
+    },
+    {
+      "stage": "bridge.error",
+      "at": 1796449042571,
+      "id": "cc048b96",
+      "code": "ECONNRESET"
+    },
+    {
+      "stage": "bridge.request",
+      "at": 1796449043577,
+      "id": "5cdabe47",
+      "model": "gemini-3.1-flash-lite-preview",
+      "bytes": 1839
+    },
+    {
+      "stage": "bridge.request",
+      "at": 1796449046583,
+      "id": "819655ba",
+      "model": "gemini-4-neon",
+      "bytes": 116665,
+      "thinking": "HIGH",
+      "maxOutput": 65536
+    },
+    {
+      "stage": "bridge.error",
+      "at": 1796449048585,
+      "id": "5cdabe47",
+      "code": "ECONNRESET"
+    },
+    {
+      "stage": "bridge.request",
+      "at": 1796449050181,
+      "id": "8ad2cebb",
+      "model": "gemini-3.1-flash-lite-preview",
+      "bytes": 1839
+    },
+    {
+      "stage": "bridge.error",
+      "at": 1796449051589,
+      "id": "819655ba",
+      "code": "ECONNRESET"
+    },
+    {
+      "stage": "bridge.error",
+      "at": 1796449055189,
+      "id": "8ad2cebb",
+      "code": "ECONNRESET"
+    },
+    {
+      "stage": "bridge.request",
+      "at": 1796449058498,
+      "id": "27c2ae20",
+      "model": "gemini-4-neon",
+      "bytes": 116665,
+      "thinking": "HIGH",
+      "maxOutput": 65536
+    },
+    {
+      "stage": "bridge.error",
+      "at": 1796449063504,
+      "id": "27c2ae20",
+      "code": "ECONNRESET"
+    },
+    {
+      "stage": "bridge.request",
+      "at": 1796449073897,
+      "id": "f37ef01c",
+      "model": "gemini-4-neon",
+      "bytes": 116665,
+      "thinking": "HIGH",
+      "maxOutput": 65536
+    },
+    {
+      "stage": "bridge.error",
+      "at": 1796449078905,
+      "id": "f37ef01c",
+      "code": "ECONNRESET"
+    },
+    {
+      "stage": "bridge.request",
+      "at": 1796449106657,
+      "id": "a661ca6a",
+      "model": "gemini-4-neon",
+      "bytes": 116665,
+      "thinking": "HIGH",
+      "maxOutput": 65536
+    },
+    {
+      "stage": "bridge.sent",
+      "at": 1796449108031,
+      "id": "a661ca6a"
+    },
+    {
+      "stage": "bridge.headers",
+      "at": 1796449115954,
+      "id": "a661ca6a",
+      "status": 200
+    },
+    {
+      "stage": "bridge.first_body",
+      "at": 1796449115955,
+      "id": "a661ca6a"
+    },
+    {
+      "stage": "bridge.end",
+      "at": 1796449116113,
+      "id": "a661ca6a",
+      "bytes": 2165
+    },
+    {
+      "stage": "app.assistant_checkpoint",
+      "at": 1796449116143
+    },
+    {
+      "stage": "ui.reply_completed",
+      "at": 1796449116143
+    }
+  ],
+  "exits": [
+    {
+      "pid": 86652,
+      "code": 0,
+      "signal": null
+    }
+  ],
+  "checks": [
+    {
+      "label": "actual UI reply verified",
+      "passed": true
+    }
+  ]
+}

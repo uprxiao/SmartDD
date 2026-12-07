@@ -1,7 +1,7 @@
 // M13 原型模型单测：安装校验、能力纳管、运行配置兼容与说明、探测与全局模型提醒（只读）。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loginName, CAPABILITIES, CONNECTION_TYPES, INSTALL_CANDIDATES, PLUGINS, PROVIDERS, autoName, compatible, countBy, filterCapabilities, globalModelNotice, manageAll, pluginSkillCaps, probe, rebuildTiers, runNotes, tiersValid, unmanage, manage, validateConnection, validateInstall } from '../src/m13-model.mjs';
+import { loginName, CAPABILITIES, CONNECTION_TYPES, INSTALL_CANDIDATES, PLUGINS, PROVIDERS, autoName, compatible, countBy, filterCapabilities, globalModelNotice, reconcileModels, manageAll, pluginSkillCaps, probe, rebuildTiers, runNotes, tiersValid, unmanage, manage, validateConnection, validateInstall } from '../src/m13-model.mjs';
 
 const cand = file => INSTALL_CANDIDATES.find(c => c.file === file);
 test('安装校验：新装、升级、宿主接口不兼容、原生模块、结构异常、同版本', () => {
@@ -308,4 +308,12 @@ test('P0.17 权限快照的启动参数（补验 E）', () => {
   assert.equal(permissionSnapshot('full', 'claude').args, '--permission-mode bypassPermissions');
   assert.deepEqual(permissionSnapshot('auto', 'claude'), { id: 'ask', name: '请求批准', args: '--permission-mode default' });
   assert.deepEqual(permissionSnapshot('custom', 'codex'), { id: 'ask', name: '请求批准', args: '-s workspace-write -a on-request -c approvals_reviewer="user"' });
+});
+
+
+test('B21 容量手动覆盖与自动目录更新分别维护',()=>{
+ const old=[{id:'a',name:'A',ctx:'128K',contextWindowOverride:1000000},{id:'b',name:'B',ctx:'128K',contextWindowOverride:null}];
+ const x=reconcileModels(old,[{id:'a',name:'A',ctx:'256K'},{id:'b',name:'B',ctx:'—'}]);
+ assert.equal(x.models[0].ctx,'256K');assert.equal(x.models[0].contextWindowOverride,1000000);
+ assert.equal(x.models[1].ctx,'—');assert.equal(x.models[1].contextWindowOverride,null);
 });

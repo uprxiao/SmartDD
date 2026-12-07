@@ -1,0 +1,66 @@
+
+> smartdd@0.1.7 test /Users/liubu/hx/4.uprxiao/SmartDD-bugfix
+> node scripts/run-tests.mjs src/main/core/agent/agent-task-service.test.ts src/renderer/features/agent-tasks/agent-task-view.test.tsx -t 'BUGFIX legacy notifications|BUGFIX exposes explicit continuation|resumes the first held queue'
+
+[1205/223515.144696:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /Users/liubu/hx/4.uprxiao/SmartDD-bugfix
+
+[1205/223515.285278:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+[1205/223515.285363:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ ❯ src/main/core/agent/agent-task-service.test.ts (133 tests | 3 failed | 130 skipped) 85ms
+     × BUGFIX legacy notifications: explicit queue continuation restores the original proven-unsent result receipts before newer user input 38ms
+     × BUGFIX legacy notifications: host queue continuation refuses stale head, preserves original FIFO and does not synthesize human authorization 21ms
+     × BUGFIX legacy notifications: only exact never-dispatched result failures can recover, including an otherwise empty queue 26ms
+ ❯ src/renderer/features/agent-tasks/agent-task-view.test.tsx (133 tests | 2 failed | 130 skipped) 2101ms
+   × BUGFIX exposes explicit continuation for a held notification head without making it an editable human message 1007ms
+   × BUGFIX exposes explicit continuation when the only recoverable entries are previously rejected result notifications 1005ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/agent/agent-task-service.test.ts > S1/S2 排队输入与确认未发送的重试 > BUGFIX legacy notifications: explicit queue continuation restores the original proven-unsent result receipts before newer user input
+AssertionError: expected { …(6) } to match object { …(2) }
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "clientInputId": "result-0e5b0431-ca31-4c75-b753-d228ae1918c2",
+-   "text": StringContaining "宿主子任务结果通知（来源 child_result，不是新的真人授权）。结果引用 b75ec7dd-bff3-47dc-9ef2-7bd96abd890e；子任务 completed result awaiting delivery / cc6415d5-80a9-47dd-b45b-e4fb8052e788，attempt 1 状态 completed。正文通过 wy_observe 领取；此通知不含新授权。",
++   "clientInputId": "client-input-6",
++   "text": "newer user input",
+  }
+
+ ❯ src/main/core/agent/agent-task-service.test.ts:1943:33
+    1941|       await svc.sendQueued(taskId, head.turnId, head.version, 1, sende…
+    1942|       await until(() => insts[0]?.turns.length === 1);
+    1943|       expect(insts[0].turns[0]).toMatchObject({ clientInputId: first.c…
+       |                                 ^
+    1944|       expect(store.turn(first.turnId)?.status).toBe('started');
+    1945|       expect(store.turn(second.turnId)?.status).toBe('accepted');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/main/core/agent/agent-task-service.test.ts > S1/S2 排队输入与确认未发送的重试 > BUGFIX legacy notifications: host queue continuation refuses stale head, preserves original FIFO and does not synthesize human authorization
+TypeError: svc.resumeQueued is not a function
+ ❯ src/main/core/agent/agent-task-service.test.ts:1979:24
+ FAIL  src/main/core/agent/agent-task-service.test.ts > S1/S2 排队输入与确认未发送的重试 > BUGFIX legacy notifications: explicit queue continuation restores the original proven-unsent result receipts before newer user input
+AssertionError: expected { …(6) } to match object { …(2) }
+ FAIL  src/main/core/agent/agent-task-service.test.ts > S1/S2 排队输入与确认未发送的重试 > BUGFIX legacy notifications: host queue continuation refuses stale head, preserves original FIFO and does not synthesize human authorization
+TypeError: svc.resumeQueued is not a function
+ FAIL  src/main/core/agent/agent-task-service.test.ts > S1/S2 排队输入与确认未发送的重试 > BUGFIX legacy notifications: only exact never-dispatched result failures can recover, including an otherwise empty queue
+TypeError: svc.resumeQueued is not a function
+ FAIL  src/renderer/features/agent-tasks/agent-task-view.test.tsx > BUGFIX exposes explicit continuation for a held notification head without making it an editable human message
+TestingLibraryElementError: Unable to find role="button" and name "继续排队消息"
+ FAIL  src/renderer/features/agent-tasks/agent-task-view.test.tsx > BUGFIX exposes explicit continuation when the only recoverable entries are previously rejected result notifications
+TestingLibraryElementError: Unable to find role="button" and name "继续排队消息"
+ Test Files  2 failed (2)
+      Tests  5 failed | 1 passed | 260 skipped (266)
+
+ Test Files  2 failed (2)
+      Tests  5 failed | 1 passed | 260 skipped (266)
+   Start at  22:35:15
+   Duration  3.23s (transform 679ms, setup 0ms, import 1.17s, tests 2.19s, environment 216ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

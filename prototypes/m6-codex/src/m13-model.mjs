@@ -170,7 +170,7 @@ export const AVAIL_LABEL = { ok: '可用', bad: '不可用', untested: '未测�
 export const availOf = (model, tool) => model?.avail?.[tool] || 'untested';
 export const PROVIDERS = [
   { id: 'deepseek', name: 'DeepSeek', type: 'preset', preset: 'deepseek', catalog: 'deepseek', url: 'https://api.deepseek.com/', endpoints: { responses: 'https://api.deepseek.com/', anthropic: 'https://api.deepseek.com/anthropic' }, protocols: ['responses', 'anthropic'], key: 'sk-•••• 3f9a', refreshed: '今天 09:12', recommended: 'deepseek-v4-pro',
-    models: [{ id: 'deepseek-v4-pro', name: 'DeepSeek V4 Pro', ctx: '128K', avail: { claude: 'ok', codex: 'ok' } }, { id: 'deepseek-v4-flash', name: 'DeepSeek V4 Flash', ctx: '128K', avail: { claude: 'ok', codex: 'untested' } }, { id: 'deepseek-legacy-chat', name: 'deepseek-legacy-chat', ctx: '64K', avail: { claude: 'bad', codex: 'bad' }, detail: '能列出，但调用被服务端拒绝' }] },
+    models: [{ id: 'deepseek-v4-pro', name: 'DeepSeek V4 Pro', ctx: '1048576T', avail: { claude: 'ok', codex: 'ok' } }, { id: 'deepseek-v4-flash', name: 'DeepSeek V4 Flash', ctx: '1048576T', avail: { claude: 'ok', codex: 'untested' } }, { id: 'deepseek-legacy-chat', name: 'deepseek-legacy-chat', ctx: '64K', avail: { claude: 'bad', codex: 'bad' }, detail: '能列出，但调用被服务端拒绝' }] },
   { id: 'magpie', name: 'Magpie', type: 'preset', preset: 'magpie', catalog: 'magpie', url: 'http://127.0.0.1:3425/v1', endpoints: { responses: 'http://127.0.0.1:3425/v1', anthropic: 'http://127.0.0.1:3425' }, protocols: ['responses', 'anthropic'], key: 'magpie-codex', refreshed: '今天 08:40', recommended: { codex: 'gpt-5.5', claude: 'claude-sonnet-5-5' },
     models: [{ id: 'gpt-5.5', name: 'gpt-5.5', ctx: '256K', avail: { codex: 'ok', claude: 'untested' } }, { id: 'claude-sonnet-5-5', name: 'claude-sonnet-5-5', ctx: '200K', avail: { claude: 'ok', codex: 'bad' }, detail: 'Codex 调用时工具调用格式不兼容' }] },
 ];
@@ -333,7 +333,7 @@ export function runNotes(rc, provider) {
   return n;
 }
 export const PRESETS = {
-  deepseek: { name: 'DeepSeek', url: 'https://api.deepseek.com/', protocols: ['responses', 'anthropic'], keyLabel: 'DeepSeek Key', models: [{ id: 'deepseek-v4-pro', name: 'DeepSeek V4 Pro', ctx: '128K' }, { id: 'deepseek-v4-flash', name: 'DeepSeek V4 Flash', ctx: '128K' }] },
+  deepseek: { name: 'DeepSeek', url: 'https://api.deepseek.com/', protocols: ['responses', 'anthropic'], keyLabel: 'DeepSeek Key', models: [{ id: 'deepseek-v4-pro', name: 'DeepSeek V4 Pro', ctx: '1048576T' }, { id: 'deepseek-v4-flash', name: 'DeepSeek V4 Flash', ctx: '1048576T' }] },
   magpie: { name: 'Magpie（本机网关）', url: 'http://127.0.0.1:3425/v1', protocols: ['responses', 'anthropic'], keyLabel: '令牌', defaultKey: 'magpie-codex', models: [{ id: 'gpt-5.5', name: 'gpt-5.5', ctx: '256K' }, { id: 'claude-sonnet-5-5', name: 'claude-sonnet-5-5', ctx: '200K' }] },
 };
 /** 自定义地址探测（合成）：只给出候选协议，最终以一次最小调用确认。 */
@@ -439,7 +439,7 @@ export function importPreview(file, { providers, configs }) {
     skipped: file.runConfigs.filter(c => c.source === 'login').length,
     runConfigs: file.runConfigs.filter(c => c.source !== 'login').map(c => ({ ...c, finalName: unique(c.name, cn) })) };
 }
-export const SAMPLE_IMPORT = { format: 'willyou-ai-config/v1', exportedAt: '2026-11-10T08:00:00Z', includesKeys: false, providers: [{ id: 'deepseek', name: 'DeepSeek', type: 'preset', preset: 'deepseek', url: 'https://api.deepseek.com/', protocols: ['responses', 'anthropic'], models: [{ id: 'deepseek-v4-pro', name: 'DeepSeek V4 Pro', ctx: '128K' }], key: null }, { id: 'acme', name: '同事的 Acme 服务', type: 'custom', url: 'https://api.acme.example/v1', protocols: ['responses'], models: [{ id: 'acme-coder-large', name: 'acme-coder-large', ctx: '128K' }], key: null }], runConfigs: [{ id: 'x1', name: 'Codex · DeepSeek', tool: 'codex', provider: 'deepseek', model: 'deepseek-v4-pro' }, { id: 'x2', name: 'Codex · Acme', tool: 'codex', provider: 'acme', model: 'acme-coder-large' }] };
+export const SAMPLE_IMPORT = { format: 'willyou-ai-config/v1', exportedAt: '2026-11-10T08:00:00Z', includesKeys: false, providers: [{ id: 'deepseek', name: 'DeepSeek', type: 'preset', preset: 'deepseek', url: 'https://api.deepseek.com/', protocols: ['responses', 'anthropic'], models: [{ id: 'deepseek-v4-pro', name: 'DeepSeek V4 Pro', ctx: '1048576T' }], key: null }, { id: 'acme', name: '同事的 Acme 服务', type: 'custom', url: 'https://api.acme.example/v1', protocols: ['responses'], models: [{ id: 'acme-coder-large', name: 'acme-coder-large', ctx: '128K' }], key: null }], runConfigs: [{ id: 'x1', name: 'Codex · DeepSeek', tool: 'codex', provider: 'deepseek', model: 'deepseek-v4-pro' }, { id: 'x2', name: 'Codex · Acme', tool: 'codex', provider: 'acme', model: 'acme-coder-large' }] };
 
 // ---------- 本机工具自定义路径（审核 P11） ----------
 export function checkToolPath(path) {
@@ -461,7 +461,7 @@ export const CATALOG = [
   { id: 'openai', group: 'vendor', name: 'OpenAI', desc: '官方 API', endpoints: { responses: 'https://api.openai.com/v1' }, keyLabel: 'OpenAI API Key', verified: true, recommended: 'gpt-5.5',
     models: [{ id: 'gpt-5.5', name: 'gpt-5.5', ctx: '256K' }, { id: 'gpt-5.5-mini', name: 'gpt-5.5-mini', ctx: '256K' }] },
   { id: 'deepseek', group: 'vendor', name: 'DeepSeek', desc: '官方 API', endpoints: { responses: 'https://api.deepseek.com/', anthropic: 'https://api.deepseek.com/anthropic' }, keyLabel: 'DeepSeek API Key', verified: true, recommended: 'deepseek-v4-pro',
-    models: [{ id: 'deepseek-v4-pro', name: 'DeepSeek V4 Pro', ctx: '128K' }, { id: 'deepseek-v4-flash', name: 'DeepSeek V4 Flash', ctx: '128K' }] },
+    models: [{ id: 'deepseek-v4-pro', name: 'DeepSeek V4 Pro', ctx: '1048576T' }, { id: 'deepseek-v4-flash', name: 'DeepSeek V4 Flash', ctx: '1048576T' }] },
   { id: 'glm', group: 'vendor', name: 'GLM（智谱）', desc: '智谱开放平台', endpoints: { anthropic: 'https://open.bigmodel.cn/api/anthropic', openai: 'https://open.bigmodel.cn/api/paas/v4' }, keyLabel: '智谱 API Key', verified: false, recommended: 'glm-5',
     models: [{ id: 'glm-5', name: 'GLM-5', ctx: '128K' }, { id: 'glm-5-air', name: 'GLM-5-Air', ctx: '128K' }] },
   // SMG（SmartModelGate）：用户 2026-11-11 提供的内网网关；原型中真实接入（live，见 m13-live.mjs）。公开的 /openapi.json 只有 /v1/messages、/v1/chat/completions、/v1/models 等，没有 Responses；Codex 0.166 已不支持 chat 接口，所以只适用 Claude Code（补验 D）。
@@ -623,8 +623,8 @@ export function mailDraftState(draft, plugin, defaults, bindings) {
 }
 /** 模型目录对账：新列表里没有的旧模型标“已下线”（保留以便提示改选），新出现的标未测试。 */
 export function reconcileModels(oldModels, fresh) {
-  const ids = new Set(fresh.map(m => m.id)), have = new Set(oldModels.map(m => m.id));
-  const models = [...oldModels.map(m => ids.has(m.id) ? { ...m, offline: false } : { ...m, offline: true }), ...fresh.filter(m => !have.has(m.id)).map(m => ({ ...m, avail: {} }))];
+  const incoming = new Map(fresh.map(m => [m.id,m])), ids = new Set(incoming.keys()), have = new Set(oldModels.map(m => m.id));
+  const models = [...oldModels.map(m => ids.has(m.id) ? { ...m, ctx: incoming.get(m.id).ctx ?? '—', contextWindow: incoming.get(m.id).contextWindow, offline: false } : { ...m, offline: true }), ...fresh.filter(m => !have.has(m.id)).map(m => ({ ...m, avail: {} }))];
   return { models, added: fresh.filter(m => !have.has(m.id)), removed: oldModels.filter(m => !ids.has(m.id) && !m.offline) };
 }
 

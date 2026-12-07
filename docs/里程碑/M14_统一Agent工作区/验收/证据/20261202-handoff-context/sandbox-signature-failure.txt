@@ -1,0 +1,33 @@
+{"output": "/Users/liubu/hx/4.uprxiao/SmartDD-bugfix/out/native/office", "files": 313, "bytes": 177668298, "jre": "Temurin 21.0.12.1+1", "poi": "Apache POI 5.5.1"}
+LibreOffice official DMG verified: LibreOffice_26.2.4.2_MacOS_aarch64.dmg
+/Users/liubu/hx/4.uprxiao/SmartDD-bugfix/out/native/libreoffice/LibreOffice.app: invalid signature (code or signature have been modified)
+In architecture: arm64
+
+Traceback (most recent call last):
+  File "/Users/liubu/hx/4.uprxiao/SmartDD-bugfix/scripts/files/prepare-libreoffice.py", line 220, in <module>
+    prepare(parser.parse_args())
+  File "/Users/liubu/hx/4.uprxiao/SmartDD-bugfix/scripts/files/prepare-libreoffice.py", line 161, in prepare
+    validate_generated_bundle(output, args.arch, args.node_executable)
+  File "/Users/liubu/hx/4.uprxiao/SmartDD-bugfix/scripts/files/prepare-libreoffice.py", line 105, in validate_generated_bundle
+    return validate_bundle(directory / 'LibreOffice.app', arch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/liubu/hx/4.uprxiao/SmartDD-bugfix/scripts/files/prepare-libreoffice.py", line 80, in validate_bundle
+    subprocess.run(['/usr/bin/codesign', '--verify', '--deep', '--strict', '-R', '=anchor apple generic and identifier \"org.libreoffice.script\" and certificate leaf[subject.OU] = \"7P5S3ZLCN7\"', str(app)], check=True, capture_output=True, timeout=60)
+  File "/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/usr/bin/codesign', '--verify', '--deep', '--strict', '-R', '=anchor apple generic and identifier "org.libreoffice.script" and certificate leaf[subject.OU] = "7P5S3ZLCN7"', '/Users/liubu/hx/4.uprxiao/SmartDD-bugfix/out/native/libreoffice/LibreOffice.app']' returned non-zero exit status 1.
+out/main/chunks/app-icon-DeEYHTMt.png             1,015.88 kB
+out/main/chunks/_commonjsHelpers-DHfMLFPC.js          0.21 kB
+    at async PluginDriver.hookParallel (file:///Users/liubu/hx/4.uprxiao/SmartDD-bugfix/node_modules/.pnpm/rollup@4.64.6/node_modules/rollup/dist/es/shared/node-entry.js:23519:9)
+    at async file:///Users/liubu/hx/4.uprxiao/SmartDD-bugfix/node_modules/.pnpm/rollup@4.64.6/node_modules/rollup/dist/es/shared/node-entry.js:24605:13
+file:///Users/liubu/hx/4.uprxiao/SmartDD-bugfix/scripts/release/common.mjs:17
+  if (result.status !== 0) throw new Error(`${command} exited with ${result.status ?? result.signal}`);
+                                 ^
+
+Error: /Users/liubu/.hermes/node/bin/node exited with 1
+    at run (file:///Users/liubu/hx/4.uprxiao/SmartDD-bugfix/scripts/release/common.mjs:17:34)
+    at runBin (file:///Users/liubu/hx/4.uprxiao/SmartDD-bugfix/scripts/release/common.mjs:24:10)
+    at file:///Users/liubu/hx/4.uprxiao/SmartDD-bugfix/scripts/release/build.mjs:51:1
+
+Node.js v22.23.1
+ ELIFECYCLE  Command failed with exit code 1.

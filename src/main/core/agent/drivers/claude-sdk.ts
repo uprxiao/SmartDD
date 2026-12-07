@@ -21,6 +21,7 @@ export interface SdkQuery extends AsyncIterable<any> {
   setModel?(model?: string): Promise<void>;
   supportedModels?(): Promise<{ value: string; resolvedModel?: string; displayName: string; supportsEffort?: boolean; supportedEffortLevels?: string[] }[]>;
   accountInfo?(): Promise<AccountInfo>;
+  getContextUsage?(opts: { detail: 'summary' }): Promise<{ totalTokens: number; rawMaxTokens: number; model: string }>;
   mcpServerStatus?(): Promise<McpServerStatus[]>;
   applyFlagSettings?(settings: { effortLevel: string | null }): Promise<void>;
   close?(): void;
@@ -144,6 +145,20 @@ export class ClaudeSdkInstance implements DriverInstance {
 
   async modelCatalog(): Promise<DriverModel[]> {
     return this.query ? readClaudeModels(this.query, AbortSignal.timeout(5000)) : [];
+  }
+  async contextUsage() {
+    if (!this.query?.getContextUsage || this.activeTurn || this.historyPending) return undefined;
+    // Summary uses native local estimates, not a separate model request.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const usage = await Promise.race([this.query.getContextUsage({detail:'summary'}),
+        new Promise<undefined>(resolve => { timer=setTimeout(()=>resolve(undefined), 2000); })]);
+      if (usage && Number.isFinite(usage.totalTokens) && usage.totalTokens>=0
+        && Number.isFinite(usage.rawMaxTokens) && usage.rawMaxTokens>0)
+        return {usedTokens:usage.totalTokens,windowTokens:usage.rawMaxTokens,model:usage.model};
+    } catch { /* Older/unsupported CLI: the host uses saved history estimates. */ }
+    finally { if(timer) clearTimeout(timer); }
+    return undefined;
   }
   async injectHistory(text: string) {
     if (!this.input || this.activeTurn || this.ended || this.exited) throw new DriverError('STATE', '历史交接需要空闲会话');
@@ -386,6 +401,9 @@ export class ClaudeSdkInstance implements DriverInstance {
       && (m.subtype === 'compact_boundary' || m.subtype === 'api_retry'
         || m.subtype === 'status' && (m.status === 'compacting' || m.compact_result)))
       this.markStarted();
+    // A message_start can be the very first model event. Establish the active
+    // turn before projecting its native block identity, not after that frame.
+    if (m?.type === 'stream_event' && !m.parent_tool_use_id && this.activeTurn && !this.historyPending) this.markStarted();
     this.emitter.emit({ type: 'native', name: m?.type === 'system' ? `system/${m.subtype}` : String(m?.type ?? 'unknown'),
       payload: m, ...(this.activeTurn?.interrupted ? { turnInterrupted: true } : {}) });
     if (m?.type === 'tool_progress') return;
@@ -405,7 +423,7 @@ export class ClaudeSdkInstance implements DriverInstance {
     if (this.historyPending && m?.type === 'result') {
       const pending = this.historyPending;
       if (m.user_message_uuid === pending.id || m.user_message_uuids?.includes(pending.id)) {
-        if (m.is_error || m.subtype !== 'success') pending.reject(new DriverError('REJECTED', '原生未接受历史追加')); else pending.resolve();
+        if (m.is_error || m.subtype !== 'success') { pending.reject(new DriverError('PROTOCOL', '原生历史追加未成功，无法确认是否已经保存')); this.emitter.emit({type:'unusable',reason:'原生历史追加结果未确认'}); } else pending.resolve();
       }
       return; // shouldQuery=false has a zero-turn result; it cannot end the next real turn.
     }
@@ -437,7 +455,8 @@ export class ClaudeSdkInstance implements DriverInstance {
         else if (active) this.emitter.emit({ type: 'goal', objective: active[1].trim(), status: 'active' });
         else if (/^(Goal cleared|No goal set)/.test(text)) this.emitter.emit({ type: 'goal', objective: null, status: 'cleared' });
       }
-      this.emitter.emit({ type: 'item.completed', nativeItemId: String(m.uuid ?? randomUUID()), itemType: 'assistant', payload: { ...m.message, parentToolUseId: parent } });
+      this.emitter.emit({ type: 'item.completed', nativeItemId: String(m.uuid ?? randomUUID()), itemType: 'assistant', payload: { ...m.message, parentToolUseId: parent },
+        ...(this.activeTurn && !parent ? { nativeTurnId: this.activeTurn.nativeTurnId } : {}) });
     } else if (m?.type === 'result') {
       const t = this.activeTurn;
       if (!t) return;

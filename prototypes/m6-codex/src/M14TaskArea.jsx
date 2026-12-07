@@ -1,9 +1,10 @@
 // M14 统一任务区（原型 P0.5）。时间线的行规则移植自 T3 fe59fa44d0（MessagesTimeline.logic.ts、work-log/presentation.ts），
 // 行样式对照 TimelineWorkGroupRows／TimelineWorkEntryRow／TimelineUserMessageRow／ChangedFilesTree／QueuedRunsControl；
 // 模型选择器对照 ModelPickerContent／ModelPickerSidebar／TraitsPicker。输入框外壳、左侧栏、右侧文件／浏览器沿用 WillYou。全部为合成数据。
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { GitBranch, GitMerge, ThumbsUp } from 'lucide-react';
-import { AlertCircle, AlertTriangle, ArrowRightLeft, ArrowUp, Bell, Brain, Check, CheckCircle2, ChevronDown, ChevronRight, CircleDashed, Copy, FileDiff, FilePlus2, FileText, Globe, Hourglass, ListChecks, LoaderCircle, Pencil, Plus, Search, Settings, ShieldAlert, Square, SquareTerminal, Star, Wrench, X, Zap, Layers, ArrowUpLeft, Network, Lock, PlugZap, RefreshCw, WifiOff, Minimize2, Paperclip, Target, Gauge } from 'lucide-react';
+import { AlertCircle, AlertTriangle, ArrowRightLeft, ArrowUp, Bell, Brain, Check, CheckCircle2, ChevronDown, ChevronRight, CircleDashed, Copy, FileDiff, FilePlus2, FileText, Globe, Hourglass, Image as ImageIcon, ListChecks, LoaderCircle, Pencil, Plus, Search, Settings, ShieldAlert, Square, SquareTerminal, Star, Wrench, X, Zap, Layers, ArrowUpLeft, Network, Lock, PlugZap, RefreshCw, WifiOff, Maximize2, Minimize2, Paperclip, Target, Gauge } from 'lucide-react';
 import { AgentIcon, PermIcon, ProviderIcon } from './m13-icons.jsx';
 import { VoiceButton } from './VoicePreview';
 import { FILE_DRAG_TYPE, resolveFileDrag } from './file-drag-model.mjs';
@@ -11,8 +12,11 @@ import { RequestPanel, buildRequests } from './M14Requests.jsx';
 import { GoalComposerMode, GoalRow, slashBlocked } from './M14Extras';
 import { AttachmentChips, Banner, BackgroundWork, BusinessApprovalRow, CodeBlock, ComposerChips, CompactionRow, LinkMenu, MentionMenu, NativeDrawer, NativeSubagentRow, addFilesToChips, pasteToChips, PlanCard, SysNoteRow, TodoRow, mentionItems, mentionTrigger } from './M14Extras.jsx';
 import { AGENTS, PERMISSIONS, SCENARIOS, TEAM_CHILDREN, clock, deriveRows, entryLabel, formatDuration, inlineSegments, routeLink, statusLine, thoughtHeading, goalLock, goalStatus } from './m14-model.mjs';
+import { renderThemedMermaid } from './file-markdown-mermaid.mjs';
+import { diagramViewBox } from '../../../src/shared/diagram-view-model.mjs';
+import { DiagramViewport, DiagramZoomControls, useDiagramView } from '../../../src/shared/diagram-viewport.tsx';
 
-const ICON = { thought: Brain, read: FileText, edit: Pencil, command: SquareTerminal, search: Search, web: Globe, tool: Wrench, mixed: Layers };
+const ICON = { thought: Brain, read: FileText, image_view: ImageIcon, edit: Pencil, command: SquareTerminal, search: Search, web: Globe, tool: Wrench, mixed: Layers };
 
 // ---------- 正文 ----------
 const UICtx = { taskId: 'demo', mailBase: null, toast: () => {}, runInTerminal: () => {}, linkMenu: () => {}, openDiff: () => {}, mail: null, openNative: () => {} }; // 由 M14TaskArea 每次渲染时赋值，供深层消息组件使用
@@ -28,14 +32,71 @@ function Inline({ text, onLink, readOnly = false }) {
     return <span key={i} role="link" tabIndex={0} className={'m14-link' + (s.code ? ' is-code' : '') + (r.ok ? '' : ' blocked')} data-tip={r.ok ? r.label + ' · ⌘ 点击用系统打开' : r.reason} onClick={e => onLink(s.href, e.metaKey || e.ctrlKey)} onContextMenu={e => { e.preventDefault(); UICtx.linkMenu({ x: Math.min(e.clientX, innerWidth - 220), y: Math.min(e.clientY, innerHeight - 180), href: s.href, route: r }); }} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); onLink(s.href, e.metaKey || e.ctrlKey); } }}>{s.code ? <code>{s.v}</code> : s.v}</span>;
   });
 }
+let chatDiagramId = 0;
+function PrototypeDiagramDialog({ children, onClose, trigger, view }) {
+  const ref = useRef(null), close = useRef(null);
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    dialog.showModal(); close.current?.focus();
+    return () => { dialog.close(); if (trigger.current?.isConnected) trigger.current.focus({ preventScroll: true }); };
+  }, []);
+  return createPortal(<dialog ref={ref} className="m14-diagram-fullscreen" aria-label="Mermaid 图表全屏预览" onCancel={event => { event.preventDefault(); onClose(); }}>
+    <header className="diagram-fullscreen-header"><b>Mermaid 图表全屏预览</b><div><DiagramZoomControls view={view}/>
+      <button ref={close} className="diagram-icon" type="button" aria-label="关闭全屏预览" title="关闭（Esc）" onClick={onClose}><X size={18}/></button>
+    </div></header>{children}
+  </dialog>, document.body);
+}
+function ChatDiagram({ source }) {
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'light');
+  const [state, setState] = useState(null), [show, setShow] = useState(false), [fullscreenSource, setFullscreenSource] = useState(null);
+  const trigger = useRef(null);
+  useEffect(() => {
+    const observer = new MutationObserver(() => setTheme(document.documentElement.dataset.theme || 'light'));
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    let cancelled = false, url;
+    const id = 'm14-diagram-' + ++chatDiagramId;
+    setState(null);
+    renderThemedMermaid({ id, source, theme, cancelled: () => cancelled }).then(svg => {
+      if (!cancelled && svg) {
+        url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+        const size = diagramViewBox(new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement.getAttribute('viewBox'));
+        setState({ url, size, source, theme });
+      }
+    }).catch(error => { if (!cancelled) setState({ error: String(error.message), source, theme }); });
+    return () => { cancelled = true; if (url) URL.revokeObjectURL(url); };
+  }, [source, theme]);
+  const current = state?.source === source && state.theme === theme ? state : null;
+  const inline = useDiagramView(current?.size, 'width', source);
+  const full = useDiagramView(current?.size, 'window', source);
+  useEffect(() => setFullscreenSource(previous => previous === source ? previous : null), [source]);
+  const onSize = size => setState(value => value && value.url === current?.url && !value.size ? { ...value, size } : value);
+  const onError = () => setState(value => value && value.url === current?.url ? { source, theme, error: '无法显示图表图片' } : value);
+  const preview = view => current?.url ? <DiagramViewport view={view} src={current.url} onSize={onSize} onError={onError}/> : null;
+  return <><figure className="m14-mermaid"><header><span>Mermaid</span><div>
+    <DiagramZoomControls view={inline}/>
+    <button ref={trigger} type="button" className="diagram-icon" aria-label="全屏查看图表" title="全屏查看图表" disabled={!current?.url || !current.size} onClick={() => { full.reset(); setFullscreenSource(source); }}><Maximize2 size={14}/></button>
+    {!current?.error && <button className="m14-mermaid-source-button" onClick={() => setShow(!show)}>{show ? '隐藏图表源码' : '显示图表源码'}</button>}
+    <button className="m14-mermaid-source-button" onClick={() => UICtx.toast('已复制图表源码 · 合成')}>复制图表源码</button>
+  </div></header>
+    {preview(inline)}
+    {!current?.url && <p>{current?.error ? '图表渲染失败：' + current.error : '正在渲染图表…'}</p>}
+    {(show || current?.error) && <pre className="m14-output">{source}</pre>}
+  </figure>{fullscreenSource === source && <PrototypeDiagramDialog onClose={() => setFullscreenSource(null)} trigger={trigger} view={full}>
+    {preview(full)}{!current?.url && <div className="diagram-fullscreen-status">{current?.error ? '图表渲染失败：' + current.error : '正在渲染图表…'}</div>}
+  </PrototypeDiagramDialog>}</>;
+}
 function Markdown({ lines, onLink, streaming, readOnly = false }) {
   const out = []; let list = [], code = null;
   const flush = () => { if (list.length) { out.push(<ul key={'l' + out.length}>{list}</ul>); list = []; } };
   lines.forEach((l, i) => {
-    if (code) { if (l.startsWith('```')) { out.push(readOnly ? <pre className="m14-output" key={'c' + i}>{code.body.join('\n')}</pre> : <CodeBlock key={'c' + i} lang={code.lang} code={code.body.join('\n')} onToast={UICtx.toast} onRunInTerminal={UICtx.runInTerminal} />); code = null; } else code.body.push(l); return; }
+    if (code) { if (code.lang === 'mermaid' ? /^`{3,}[ \t]*$/.test(l) : l.startsWith('```')) { out.push(code.lang === 'mermaid' && code.body.join('\n').trim() ? <ChatDiagram key={'c' + i} source={code.body.join('\n') + '\n'} /> : readOnly ? <pre className="m14-output" key={'c' + i}>{code.body.join('\n')}</pre> : <CodeBlock key={'c' + i} lang={code.lang} code={code.body.join('\n')} onToast={UICtx.toast} onRunInTerminal={UICtx.runInTerminal} />); code = null; } else code.body.push(l); return; }
     if (l.startsWith('```')) { flush(); code = { lang: l.slice(3).trim(), body: [] }; return; }
     if (l.startsWith('- ')) list.push(<li key={i}><Inline text={l.slice(2)} onLink={onLink} readOnly={readOnly} />{streaming && i === lines.length - 1 && <span className="m14-caret" />}</li>); else { flush(); out.push(<p key={i}><Inline text={l} onLink={onLink} readOnly={readOnly} />{streaming && i === lines.length - 1 && <span className="m14-caret" />}</p>); } });
   flush();
+  if (code) out.push(<pre className="m14-output" key="open-fence">{code.body.join('\n')}</pre>);
   return <div className="m14-md">{out}</div>;
 }
 
@@ -84,12 +145,13 @@ function EntryBody({ e }) {
   if (e.kind === 'thought') return <div className="m14-log-body thought"><Markdown lines={e.text.split('\n')} onLink={() => {}} /></div>;
   if (e.kind === 'command') return <div className="m14-log-body"><pre className="m14-output"><span className="m14-prompt">$ {e.cmd}</span>{'\n'}{e.output ?? '（等待输出）'}{e.exit != null && `\n\n退出码 ${e.exit}`}</pre></div>;
   if (e.kind === 'read' && e.output) return <div className="m14-log-body"><pre className="m14-output">{e.output}</pre></div>;
+  if (e.kind === 'image_view') return <div className="m14-log-body"><pre className="m14-output">{e.path || '原生条目未提供图片路径。'}</pre></div>;
   if (e.kind === 'edit') return <div className="m14-log-body muted">{e.path}：<i className="add">+{e.add}</i> <i className="del">−{e.del}</i>，完整差异见本轮改动</div>;
   return null;
 }
 function WorkEntry({ e, onToggle, open, compactCommand = false, live = false }) {
   const Icon = ICON[e.kind] || Wrench;
-  const canOpen = e.kind === 'thought' || e.kind === 'command' || e.kind === 'edit' || (e.kind === 'read' && e.output);
+  const canOpen = e.kind === 'thought' || e.kind === 'command' || e.kind === 'edit' || e.kind === 'image_view' || (e.kind === 'read' && e.output);
   const label = compactCommand ? live ? '正在运行 1 条命令' : e.exit != null && e.exit !== 0 ? '1 条命令运行失败' : '运行了 1 条命令'
     : e.kind === 'thought' && open ? '思考' : entryLabel(e);
   const detail = e.kind === 'edit' ? <><i className="add">+{e.add}</i> <i className="del">−{e.del}</i></> : e.kind === 'command' && e.exit != null && e.exit !== 0 ? <span className="del">退出码 {e.exit}</span> : null;
@@ -129,9 +191,9 @@ function SwitchDivider({ sw }) {
   return <div className="m14-switch">
     <div className="m14-divider"><span /><button aria-expanded={open} onClick={() => setOpen(!open)}><ArrowRightLeft size={12} />此处切换到 {sw.to}<ChevronDown size={12} className={'m14-chev-d' + (open ? ' open' : '')} /></button><span /></div>
     {open && <div className="m14-handoff">
-      <div><b>交接方式</b>{sw.mode === 'full' ? '新会话，交付全部可用摘要' : '恢复原会话，只补切走后的新增内容'}</div>
-      <div><b>来自</b>{sw.from}</div><div><b>已覆盖</b>{sw.covered}</div><div><b>未包含</b>{sw.omitted}</div>
-      <p>原消息保留不变；交接内容只作为上下文，不产生新的真人授权。</p>
+      <div><b>交接方式</b>{sw.mode === 'full' ? '新会话，按预算选择关键历史原文' : '恢复原会话，只补尚未评估的新增历史'}</div>
+      <div><b>来自</b>{sw.from}</div><div><b>已送达</b>{sw.covered}</div><div><b>未交接</b>{sw.omitted}</div>
+      <p>原消息保留不变；预算遗漏不随续聊回填，需要时按需读取。交接内容不产生新的真人授权。</p>
     </div>}
   </div>;
 }
@@ -322,7 +384,10 @@ export function ModelPicker({ agent, model, effort, onPick, onClose, onToast, ru
       </div>
       <div className="m14-picker-traits">
         <div className="m14-traits-head"><span>推理强度</span><small>{a.models.find(m => m.id === (preview?.model ?? a.models[0].id))?.name}</small></div>
-        {efforts.length ? efforts.map(x => <button type="button" key={x} className={(preview?.effort ?? defaultEffort) === x ? 'on' : ''} onClick={() => pick(previewModel.id, x)}>{x}{x === defaultEffort && <small>默认</small>}{(preview?.effort ?? defaultEffort) === x && <Check size={13} />}</button>)
+        {efforts.length ? <>
+          {a.id === 'cc-hub' && !defaultEffort && <button type="button" className={preview?.effort == null ? 'on' : ''} onClick={() => pick(previewModel.id, null)}>默认{preview?.effort == null && <Check size={13} />}</button>}
+          {efforts.map(x => <button type="button" key={x} className={(preview?.effort ?? defaultEffort) === x ? 'on' : ''} onClick={() => pick(previewModel.id, x)}>{x}{x === defaultEffort && <small>默认</small>}{(preview?.effort ?? defaultEffort) === x && <Check size={13} />}</button>)}
+        </>
           : <p className="m14-traits-none">{a.provider ? '由供应商决定' : '该执行器未公布推理强度选项'}</p>}
       </div>
     </div>

@@ -5,6 +5,7 @@ import type { AgentActivityError, AgentActivityStatus, AgentActivityUpdate, Agen
 import type { DriverEvent, TurnStatus } from './driver';
 import type { DriverId } from './capabilities';
 import { claudeBackgroundLaunch } from './claude-background';
+import { AssistantStream, ClaudeTextStream } from './assistant-stream';
 
 export type ItemType =
   | 'assistant_message' | 'reasoning' | 'proposed_plan' | 'todo_list' | 'command_execution' | 'file_change'
@@ -83,6 +84,8 @@ function publishClaudeThinking(block: ClaudeThinkingBlock): ItemUpsert[] {
 }
 
 export class TimelineProjector {
+  private readonly assistantStream = new AssistantStream();
+  private readonly claudeText = new ClaudeTextStream(this.assistantStream);
   private readonly claudeTools = new Map<string, ClaudeTool>();
   private readonly earlyClaudeTasks = new Map<string, NodeState>();
   private readonly claudeThinkingMessages = new Map<string, ClaudeThinkingMessage>();
@@ -104,22 +107,35 @@ export class TimelineProjector {
   private modelDataAt?: number;
 
   private readonly acpTools = new Map<string, Record<string, unknown>>();
-  constructor(private readonly driverId: DriverId, private readonly now: () => number = Date.now) {}
+  constructor(private readonly driverId: DriverId, private readonly now: () => number = Date.now,
+    private readonly captureAssistantDrafts = true) {}
 
   project(e: DriverEvent): ItemUpsert[] {
+    let previous: ItemUpsert[] = [];
     if (e.type === 'turn.started' && this.activityTurnId !== e.nativeTurnId) {
+      previous = this.assistantStream.settle();
+      this.claudeText.reset();
       this.resetActivity();
       this.activityTurnId = e.nativeTurnId;
       this.modelDataAt = this.now();
     }
     if (e.type === 'activity') return this.projectActivity(e.nativeTurnId, e.activity);
+    // Claude's SDK per-event UUID is not an assistant item identity. Use the
+    // raw content-block frames below; the other adapters expose stable keys.
+    if (e.type === 'message.delta' && this.driverId !== 'claude-sdk')
+      return this.captureAssistantDrafts && this.activityTurnId && (!e.nativeTurnId || e.nativeTurnId === this.activityTurnId)
+        ? this.assistantStream.append(e.nativeItemId, e.text) : [];
     const items = this.driverId === 'claude-sdk' ? this.claude(e)
       : this.driverId === 'antigravity-acp' ? this.acp(e) : this.codex(e);
-    if (e.type === 'turn.completed' && e.nativeTurnId === this.activityTurnId)
-      return [...items, ...this.finishActivity(e.status, e.error)];
-    if (e.type === 'exit' || e.type === 'unusable')
-      return [...items, ...this.finishActivity('unknown')];
-    return items;
+    if (e.type === 'turn.completed' && e.nativeTurnId === this.activityTurnId) {
+      this.claudeText.reset();
+      return [...items, ...this.assistantStream.settle(), ...this.finishActivity(e.status, e.error)];
+    }
+    if (e.type === 'exit' || e.type === 'unusable') {
+      this.claudeText.reset();
+      return [...items, ...this.assistantStream.settle(), ...this.finishActivity('unknown')];
+    }
+    return [...previous, ...items];
   }
 
   private resetActivity() {
@@ -170,7 +186,10 @@ export class TimelineProjector {
     if (event.type !== 'item.completed') return [];
     const payload = event.payload as Record<string, unknown>;
     const key = event.nativeItemId;
-    if (event.itemType === 'agentMessage') return [{ key, type: 'assistant_message', payload, terminal: 'completed' }];
+    if (event.itemType === 'agentMessage') {
+      const item = { key, type: 'assistant_message' as const, payload, terminal: 'completed' as const };
+      return [!event.nativeTurnId || event.nativeTurnId === this.activityTurnId ? this.assistantStream.complete(item) : item];
+    }
     if (event.itemType === 'reasoning') return [{ key, type: 'reasoning', payload, terminal: 'completed' }];
     if (event.itemType === 'acpError') return [{ key, type: 'error', payload, terminal: 'failed' }];
     if (event.itemType === 'acpEffortFallback' && typeof payload.detail === 'string') {
@@ -336,6 +355,7 @@ export class TimelineProjector {
       if (!frame?.parent_tool_use_id && frame?.event?.type === 'content_block_delta'
         && frame.event.delta?.type === 'text_delta' && frame.event.delta.text)
         items.push(...this.projectActivity(this.activityTurnId, { kind: 'retry', status: 'completed' }));
+      if (this.captureAssistantDrafts && this.activityTurnId) items.push(...this.claudeText.frame(frame));
       return items;
     }
     if (e.type === 'turn.completed' || e.type === 'exit' || e.type === 'unusable') {
@@ -375,7 +395,11 @@ export class TimelineProjector {
       if (msg.content?.some(block => block?.type === 'thinking')) thinking?.snapshots.add(e.nativeItemId);
       (msg.content ?? []).forEach((block: any, idx: number) => {
         const key = `${e.nativeItemId}:${idx}`;
-        if (block?.type === 'text' && block.text) out.push({ key, type: 'assistant_message', payload: { text: block.text, model: msg.model ?? null }, terminal: 'completed' });
+        if (block?.type === 'text' && typeof block.text === 'string') {
+          const textKey = this.claudeText.key(msg.id, e.nativeItemId, idx, msg.content?.length ?? 0, block.text);
+          if (block.text || this.assistantStream.text(textKey))
+            out.push(this.assistantStream.complete({ key: textKey, type: 'assistant_message', payload: { text: block.text, model: msg.model ?? null }, terminal: 'completed' }));
+        }
         else if (block?.type === 'thinking' && !repeated) {
           const streamed = thinking?.pendingSnapshots.shift();
           if (streamed) {
@@ -509,6 +533,8 @@ export class TimelineProjector {
         return this.projectActivity(turnId, { kind: 'compaction', id: item.id, status });
       }
       if (e.name === 'item/started') {
+        if (item?.type === 'agentMessage' && typeof item.id === 'string' && this.activityTurnId && turnId === this.activityTurnId)
+          this.assistantStream.prepare(item.id, { phase: item.phase ?? null });
         const mapped = this.codexItem(item, false);
         return mapped ? [mapped] : [];
       }
@@ -522,7 +548,7 @@ export class TimelineProjector {
     }
     if (e.type === 'item.completed') {
       const mapped = this.codexItem(e.payload as any, true);
-      return mapped ? [mapped] : [];
+      return mapped ? [mapped.type === 'assistant_message' && e.itemType === 'agentMessage' && (!e.nativeTurnId || e.nativeTurnId === this.activityTurnId) ? this.assistantStream.complete(mapped) : mapped] : [];
     }
     if (e.type === 'native' && e.name === 'turn/plan/updated') {
       const plan = (e.payload as any)?.plan;
@@ -618,6 +644,8 @@ export class TimelineProjector {
         return { key, type: 'tool_call', payload: { name: `${item.server ? item.server + '/' : ''}${item.tool ?? item.name ?? ''}`, input: item.arguments ?? null, output: item.result ?? item.error ?? null, status }, terminal };
       case 'fileSearch':
         return { key, type: 'file_search', payload: { input: { pattern: text(item.query), path: item.scope ?? null }, output: text(item.results).slice(0, 16_000), status }, terminal };
+      case 'imageView':
+        return { key, type: 'file_search', payload: { nativeType: 'imageView', name: 'ViewImage', input: { file_path: typeof item.path === 'string' ? item.path : null }, status }, terminal };
       case 'webSearch':
         return { key, type: 'web_search', payload: { query: text(item.query), status }, terminal };
       case 'collabAgentToolCall':

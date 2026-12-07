@@ -4,8 +4,10 @@ import { panelsFor } from './workspace-panels-store';
 import { rpc } from '@renderer/lib/ipc';
 import { toast } from 'sonner';
 import { rpcErrorMessage } from '@shared/ipc/rpc';
-import { formatDuration } from './agent-timeline';
+import { formatDuration, type TurnGroup } from './agent-timeline';
 export type Relations = Awaited<ReturnType<typeof rpc.agentTasks.relations>>;
+type ChildSummaryValue = Pick<Relations, 'children' | 'childrenTotal' | 'counts'>;
+export type AnchoredChildSummary = { value: ChildSummaryValue; anchorItemId?: string };
 const state: Record<string, string> = { queued: '排队中', running: '工作中', delivered: '已完成', queued_for_parent: '已完成 · 等主任务领取', canceled: '已停止', failed: '失败' };
 export function workspaceModeLabel(mode?: 'worktree' | 'shared' | null, access?: string, branch?: string | null) {
   if (mode==='worktree') return `工作副本 · ${branch ?? '准备中'}`;
@@ -44,7 +46,49 @@ function mergeState(child: Relations['children'][number]) {
   return null;
 }
 
-export function AgentChildSummary({taskId, value, readOnly, reload}: {taskId:string; value:Relations; readOnly:boolean; reload():void}) {
+/** The right-hand lineage is task-wide. Inline cards instead belong to
+ * persisted creation/causal turn anchors, not the most recent visible turn. */
+export function anchoredChildSummaries(groups: TurnGroup[], relations: Relations | null) {
+  const result = new Map<string, AnchoredChildSummary>();
+  if (!relations?.children.length) return result;
+  const byTurn = new Map<string, TurnGroup>(), byItem = new Map<string, TurnGroup>();
+  const legacy = new Map<string, { group: TurnGroup; itemId: string }>();
+  for (const group of groups) {
+    if (group.turnId) byTurn.set(group.turnId, group);
+    for (const row of group.rows) if (row.kind === 'item') {
+      byItem.set(row.item.itemId, group);
+      if (row.item.turnId) byTurn.set(row.item.turnId, group);
+      if (['subtask', 'thread_created'].includes(row.item.type) && row.item.payload?.childTaskId)
+        legacy.set(row.item.payload.childTaskId, { group, itemId: row.item.itemId });
+    }
+  }
+  for (const child of relations.children) {
+    const fallback = legacy.get(child.childTaskId);
+    const itemId = child.creationItemId ?? fallback?.itemId;
+    // If a proven origin is outside the loaded history, wait for that page.
+    // Showing it at the creation notification or the newest turn would drift.
+    const group = child.originTurnId ? byTurn.get(child.originTurnId)
+      : itemId ? byItem.get(itemId) : fallback?.group;
+    if (!group) continue;
+    let summary = result.get(group.key);
+    if (!summary) {
+      summary = { value: { children: [], childrenTotal: 0, counts: { running: 0, waiting: 0, queued: 0, completed: 0, pending: 0 } } };
+      result.set(group.key, summary);
+    }
+    if (!summary.anchorItemId && itemId && byItem.get(itemId) === group) summary.anchorItemId = itemId;
+    const { value } = summary;
+    value.children.push(child);
+    value.childrenTotal++;
+    if (child.waitingUser) value.counts.waiting++;
+    else if (child.state === 'running') value.counts.running++;
+    else if (child.state === 'queued') value.counts.queued++;
+    else if (child.state === 'delivered' || child.state === 'queued_for_parent') value.counts.completed++;
+    if (['queued', 'running', 'queued_for_parent'].includes(child.state) || child.pendingMerge) value.counts.pending++;
+  }
+  return result;
+}
+
+export function AgentChildSummary({taskId, value, readOnly, reload}: {taskId:string; value:ChildSummaryValue; readOnly:boolean; reload():void}) {
   const {running, waiting, queued, completed, pending} = value.counts;
   const merged = value.children.filter(child => child.workspaceMode === 'worktree' && child.merged).length;
   return <div className="agent-child-summary">

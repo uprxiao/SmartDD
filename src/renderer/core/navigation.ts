@@ -14,7 +14,19 @@ export type SettingsSectionId = 'general' | 'appearance' | 'terminal' | 'aiProfi
 
 interface HomeLaunchAttempt { key: string; taskId: string; inputId: string }
 
-class NavigationStore {
+const SIDEBAR_EXPANSION = 'willyou-sidebar-expansion-v1';
+function readSidebarExpansion(): { collapsedProjectIds: string[]; standaloneOpen: boolean; archivedOpen: boolean } {
+  try {
+    const value = JSON.parse(localStorage.getItem(SIDEBAR_EXPANSION) ?? 'null');
+    return {
+      collapsedProjectIds: Array.isArray(value?.collapsedProjectIds) ? value.collapsedProjectIds.filter((id: unknown) => typeof id === 'string' && id.length > 0) : [],
+      standaloneOpen: value?.standaloneOpen !== false,
+      archivedOpen: value?.archivedOpen === true,
+    };
+  } catch { return { collapsedProjectIds: [], standaloneOpen: true, archivedOpen: false }; }
+}
+
+export class NavigationStore {
   currentViewId: ViewId = 'home';
   applicationPage: ApplicationPage = 'catalog';
   activityFilter:ApplicationActivityQuery={};
@@ -41,15 +53,25 @@ class NavigationStore {
   searchOpen = false;
   private savedFilePanelOpen = typeof localStorage !== 'undefined' && localStorage.getItem('willyou-file-panel-open') === 'true';
   private homeFilePanelOpen = false;
+  /** The first-send transition inherits the visible draft, not the last task's saved preference. */
+  private launchedTaskFilePanelOpen: boolean | null = null;
   get filePanelOpen(): boolean {
-    return this.currentViewId === 'home' ? this.homeFilePanelOpen : this.savedFilePanelOpen;
+    if (this.currentViewId === 'home') return this.homeFilePanelOpen;
+    if (this.currentViewId === 'agentTask' && this.launchedTaskFilePanelOpen !== null) return this.launchedTaskFilePanelOpen;
+    return this.savedFilePanelOpen;
   }
   filePanelWidthPreference = readFilePanelWidthPreference(typeof localStorage === 'undefined' ? null : localStorage.getItem('willyou-file-panel-width'));
   directoryPanelWidthPreference = readFilePanelWidthPreference(typeof localStorage === 'undefined' ? null : localStorage.getItem('willyou-directory-panel-width'), true);
   sidebarWidth = typeof localStorage === 'undefined' ? 240 : Math.max(240, Math.min(420, Number(localStorage.getItem('smartdd-sidebar-width')) || 240));
-  collapsedSidebarProjects = new Set<string>();
+  collapsedSidebarProjects: Set<string>;
+  sidebarStandaloneOpen: boolean;
+  sidebarArchivedOpen: boolean;
 
   constructor() {
+    const expansion = readSidebarExpansion();
+    this.collapsedSidebarProjects = new Set(expansion.collapsedProjectIds);
+    this.sidebarStandaloneOpen = expansion.standaloneOpen;
+    this.sidebarArchivedOpen = expansion.archivedOpen;
     makeAutoObservable(this);
   }
 
@@ -61,6 +83,15 @@ class NavigationStore {
   toggleSidebarProject(projectId: string): void {
     if (this.collapsedSidebarProjects.has(projectId)) this.collapsedSidebarProjects.delete(projectId);
     else this.collapsedSidebarProjects.add(projectId);
+    this.persistSidebarExpansion();
+  }
+
+  toggleSidebarStandalone(): void { this.sidebarStandaloneOpen = !this.sidebarStandaloneOpen; this.persistSidebarExpansion(); }
+  toggleSidebarArchived(): void { this.sidebarArchivedOpen = !this.sidebarArchivedOpen; this.persistSidebarExpansion(); }
+  private persistSidebarExpansion(): void {
+    try { localStorage.setItem(SIDEBAR_EXPANSION, JSON.stringify({
+      collapsedProjectIds: [...this.collapsedSidebarProjects], standaloneOpen: this.sidebarStandaloneOpen, archivedOpen: this.sidebarArchivedOpen,
+    })); } catch { /* private or unavailable storage */ }
   }
 
   navigate(viewId: ViewId): void {
@@ -87,10 +118,18 @@ class NavigationStore {
   }
 
   openAgentTask(id: string, readOnly = false, focus?:{turnId:string;requestId?:string}): void {
+    if (this.currentViewId !== 'agentTask' || this.currentAgentTaskId !== id) this.launchedTaskFilePanelOpen = null;
     this.scheduledTaskFocus=focus?{taskId:id,...focus}:null;
     this.agentTaskReadOnly = readOnly;
     this.currentAgentTaskId = id;
     this.currentViewId = 'agentTask';
+  }
+
+  openLaunchedAgentTask(id: string): void {
+    const fromHome = this.currentViewId === 'home';
+    const open = this.homeFilePanelOpen;
+    this.openAgentTask(id);
+    if (fromHome) this.launchedTaskFilePanelOpen = open;
   }
 
   clearScheduledTaskFocus(taskId:string,turnId:string){if(this.scheduledTaskFocus?.taskId===taskId&&this.scheduledTaskFocus.turnId===turnId)this.scheduledTaskFocus=null;}
@@ -107,7 +146,9 @@ class NavigationStore {
       this.homeFilePanelOpen = !this.homeFilePanelOpen;
       return;
     }
-    this.savedFilePanelOpen = !this.savedFilePanelOpen;
+    const open = !this.filePanelOpen;
+    this.launchedTaskFilePanelOpen = null;
+    this.savedFilePanelOpen = open;
     if (typeof localStorage !== 'undefined') localStorage.setItem('willyou-file-panel-open', String(this.savedFilePanelOpen));
   }
   setFilePanelWidth(width: number, available: number, directoryOnly = false): void {
@@ -154,7 +195,7 @@ class NavigationStore {
   closeProject(id: string): void {
     this.homeInputDrafts.delete(id);
     this.homeLaunchAttempts.delete(id);
-    this.collapsedSidebarProjects.delete(id);
+    if (this.collapsedSidebarProjects.delete(id)) this.persistSidebarExpansion();
     if (this.homePreset?.projectId === id) this.homePreset = null;
     if (this.currentProjectId !== id) return;
     this.currentProjectId = null;

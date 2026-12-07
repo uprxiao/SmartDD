@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as AGENTS_MODULE from '../src/m14-model.mjs';
 import { classifyToken, routeLink, inlineSegments, unionSeconds, formatDuration, SCENARIOS, deriveRows, summarizeGroup, entryLabel, thoughtHeading, AGENTS } from '../src/m14-model.mjs';
+import { diagramViewBox, diagramSize, fitDiagramZoom, stepDiagramZoom, clampDiagramZoom, scaledDiagramSize, diagramZoomBounds, diagramZoomLabel } from '../../../src/shared/diagram-view-model.mjs';
 
 test('D2：只有文件名不做链接，含路径或 file:// 才是链接', () => {
   assert.equal(classifyToken('notes.txt'), null);
@@ -35,6 +36,28 @@ test('每个演示状态都有轮次，且没有回退操作', () => {
 });
 const kinds = (t, ui) => deriveRows(t, ui).map(r => r.kind);
 const turn = id => SCENARIOS.find(s => s.id === id).turns[0];
+test('BUGFIX Model Hub Claude effort：四个已验证型号显示五档，未声明默认与未知型号仍不猜测', () => {
+  const hub = AGENTS.find(a => a.id === 'cc-hub');
+  for (const id of ['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-haiku-5-5', 'claude-fable-5-2']) {
+    const model = hub.models.find(m => m.id === id);
+    assert.deepEqual(model.efforts, ['低', '中等', '高', '更高', '最高']);
+    assert.equal(model.defaultEffort, undefined);
+  }
+  assert.deepEqual(hub.models.find(m => m.id === 'declared-claude-effort').efforts, ['低', '中等', '高']);
+  assert.deepEqual(hub.models.find(m => m.id === 'unknown-claude-effort').efforts ?? hub.efforts, []);
+});
+test('BUGFIX imageView：原型区分查看图片与读取普通文件，展开工作过程保留两张图的路径', () => {
+  const imageTurn = turn('image-views');
+  const images = imageTurn.entries.filter(e => e.kind === 'image_view');
+  assert.equal(images.length, 2);
+  assert.equal(summarizeGroup(images), '查看了 2 张图片');
+  assert.equal(summarizeGroup([...images, { kind: 'read', path: 'README.md' }]), '查看了 2 张图片，读取了 1 个文件');
+  assert.equal(entryLabel(images[0]), '查看了图片 ' + images[0].path);
+  assert.equal(entryLabel(images[0], true), '正在查看图片 ' + images[0].path);
+  const group = deriveRows(imageTurn, { expandedTurns: new Set([imageTurn.id]) }).find(r => r.kind === 'work-toggle');
+  assert.equal(group.summary, '查看了 2 张图片');
+  assert.deepEqual(group.entries, images);
+});
 test('T3 规则：正常结束整轮折叠，只露最终回答和改动；展开后按时间顺序', () => {
   assert.deepEqual(kinds(turn('done')), ['turn-fold', 'final', 'changes']);
   const open = kinds(turn('done'), { expandedTurns: new Set(['t1']) });
@@ -148,6 +171,38 @@ test('P0.10：协作的运行中与完成阶段，所有子任务都带自己的
   for (const id of ['team', 'team-done']) { const sc = SCENARIOS.find(s => s.id === id); assert.ok(sc.children.length === 3); assert.ok(sc.children.every(c => c.turns?.length), id); }
   assert.ok(!SCENARIOS.some(s => s.id === 'multi' || s.id === 'multi-done'));
   assert.ok(SCENARIOS.find(s => s.id === 'team-done').children.every(c => c.state === 'done'));
+});
+test('2026-12-02: 子任务卡归原轮；流程图合成场景保留后续未闭合的源码', () => {
+  const team = SCENARIOS.find(s => s.id === 'team-done');
+  assert.equal(team.turns[0].entries.filter(e => e.kind === 'subagents').length, 1);
+  assert.ok(team.turns.slice(1).every(t => !t.entries.some(e => e.kind === 'subagents')));
+  const diagram = SCENARIOS.find(s => s.id === 'chat-diagram');
+  assert.ok(deriveRows(diagram.turns[0]).find(r => r.kind === 'final').lines.includes('```'));
+  const live = deriveRows(diagram.turns[1]).find(r => r.kind === 'final');
+  assert.ok(live.streaming && live.lines.includes('```mermaid') && !live.lines.includes('```'));
+});
+test('2026-12-02: 长图适应宽度和适应窗口不同；缩放可达大图细节且边界安全', () => {
+  const size = diagramViewBox('-10, -10, 1200, 2400');
+  assert.deepEqual(size, { width: 1200, height: 2400 });
+  assert.equal(diagramViewBox('0 0 0 500'), undefined);
+  assert.equal(diagramViewBox('0 0 Infinity 500'), undefined);
+  assert.equal(diagramViewBox('0 0 100'), undefined);
+  assert.equal(diagramSize(0, 150), undefined);
+  assert.equal(fitDiagramZoom(size, {width:600,height:400}, 'width'), .5);
+  const fit = fitDiagramZoom(size, {width:900,height:600}, 'window');
+  assert.equal(fit, .25);
+  assert.deepEqual(scaledDiagramSize(size, fit), {width:300,height:600});
+  assert.equal(stepDiagramZoom(fit, 1, size, fit), .33);
+  assert.equal(stepDiagramZoom(.33, -1, size, fit), fit);
+  assert.equal(clampDiagramZoom(99, size, fit), 5);
+  const enormous = {width:9000,height:9000000}, tiny = fitDiagramZoom(enormous, {width:800,height:600}, 'window');
+  assert.ok(tiny > 0 && tiny < .001);
+  assert.ok(stepDiagramZoom(tiny, 1, enormous, tiny) < tiny * 1.3);
+  const {min,max} = diagramZoomBounds(enormous, tiny);
+  assert.equal(stepDiagramZoom(max, 1, enormous, tiny), max);
+  assert.equal(stepDiagramZoom(min, -1, enormous, tiny), min);
+  assert.ok(scaledDiagramSize(enormous, max).height <= 524288);
+  assert.notEqual(diagramZoomLabel(tiny), '0%');
 });
 test('P0.13：SVN 项目写入子任务排队、不建工作副本', () => {
   const sc = SCENARIOS.find(s => s.id === 'team-svn');

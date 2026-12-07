@@ -300,6 +300,17 @@ body { font-size:14px; font-weight:430; -webkit-font-smoothing:antialiased; }
 }
 .reference-task-label { display: block; width: 100%; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: clip; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent); }
 .reference-task-title:hover { color: var(--text); }
+.sidebar-activity { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; flex: none; color: var(--sidebar-foreground); }
+.sidebar-activity-running { color: var(--muted); }
+.sidebar-activity-running svg { animation: sidebar-activity-spin .85s linear infinite; }
+.sidebar-activity-dot { width: 7px; height: 7px; background: currentColor; border-radius: 50%; }
+@keyframes sidebar-activity-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .sidebar-activity-running svg { animation: none; } }
+.sidebar-project-activity { position: absolute; right: 8px; pointer-events: none; }
+.reference-project-row:is(:hover,:focus-within) .sidebar-project-activity,
+.reference-project-row:has([data-popup-open]) .sidebar-project-activity { right: 62px; }
+.reference-project-row:has(.sidebar-project-activity):is(:hover,:focus-within) .reference-project-toggle,
+.reference-project-row:has(.sidebar-project-activity):has([data-popup-open]) .reference-project-toggle { padding-right: 22px; }
 .task-state-tail { color: var(--muted); font-size: 10px; white-space: nowrap; }
 .task-state-tail.running { width: 7px; height: 7px; border-radius: 50%; background: #3385ff; margin-right: 6px; }
 .task-more { display: none; }
@@ -336,7 +347,7 @@ body { font-size:14px; font-weight:430; -webkit-font-smoothing:antialiased; }
 .composer-settings { margin-left: auto; color: var(--muted); width: 24px; height: 24px; display: grid; place-items: center; }
 .reference-composer { position: relative; margin-top: -8px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 11px; min-height: 99px; }
 :root.ydark .reference-composer { background: #363636; border-color: #414141; }
-.reference-composer textarea { display: block; width: 100%; min-height: 42px; height: 42px; max-height: 140px; resize: none; background: transparent; border: 0; padding: 0; font-size: 14px; line-height: 22px; }
+.reference-composer textarea { display: block; width: 100%; min-height: 42px; height: 42px; max-height: 140px; resize: none; background: transparent; border: 0; padding: 0; font-size: 14px; font-weight: 400; line-height: 22px; }
 .reference-composer textarea::placeholder { color: #8d8d8d; }
 .reference-composer-toolbar { display: flex; align-items: center; gap: 16px; height: 32px; }
 .reference-home-picker .composer-add { width: 22px; height: 26px; justify-content: center; }

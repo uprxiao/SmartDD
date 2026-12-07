@@ -1,0 +1,10 @@
+export type DiagramSize = { width: number; height: number };
+export type DiagramFit = 'width' | 'window';
+export function diagramSize(width: number, height: number): DiagramSize | undefined;
+export function diagramViewBox(value: string | null): DiagramSize | undefined;
+export function fitDiagramZoom(size: DiagramSize, area: DiagramSize, mode: DiagramFit): number;
+export function diagramZoomBounds(size: DiagramSize, fit: number): { min: number; max: number };
+export function clampDiagramZoom(value: number, size: DiagramSize, fit: number): number;
+export function stepDiagramZoom(value: number, direction: -1 | 1, size: DiagramSize, fit: number): number;
+export function diagramZoomLabel(scale: number): string;
+export function scaledDiagramSize(size: DiagramSize, zoom: number): DiagramSize;

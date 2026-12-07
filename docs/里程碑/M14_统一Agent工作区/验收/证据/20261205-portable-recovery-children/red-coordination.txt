@@ -1,0 +1,54 @@
+
+> smartdd@0.1.7 test /Users/liubu/hx/4.uprxiao/SmartDD-bugfix
+> node scripts/run-tests.mjs src/main/core/agent/delegation-service.test.ts -t 'portable context recovery:'
+
+[1205/223609.826154:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /Users/liubu/hx/4.uprxiao/SmartDD-bugfix
+
+[1205/223609.960835:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ ❯ src/main/core/agent/delegation-service.test.ts (49 tests | 2 failed | 47 skipped) 1160ms
+   × portable context recovery: completed child receipts keep FIFO and the directory slot until old native exit and proven drain 1074ms
+   × portable context recovery: a live child blocks replacement until its result is persisted and execution drains 86ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/agent/delegation-service.test.ts > portable context recovery: completed child receipts keep FIFO and the directory slot until old native exit and proven drain
+AssertionError: expected 'failed' to be 'accepted' // Object.is equality
+
+Expected: "accepted"
+Received: "failed"
+
+ ❯ src/main/core/agent/delegation-service.test.ts:137:40
+    135|   await until(() => portableResets(f) === 1 || f.store.turn(all[0])?.s…
+    136|   // Old behavior fails the first notification here with REJECTED, des…
+    137|   expect(f.store.turn(all[0])?.status).toBe('accepted');
+       |                                        ^
+    138|   expect(portableResets(f)).toBe(1);
+    139|   await until(() => !!f.runs.closingForTask(f.taskId), 5000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/main/core/agent/delegation-service.test.ts > portable context recovery: a live child blocks replacement until its result is persisted and execution drains
+AssertionError: expected 'failed' to be 'accepted' // Object.is equality
+
+Expected: "accepted"
+Received: "failed"
+
+ ❯ src/main/core/agent/delegation-service.test.ts:197:54
+    195|   expect(f.runs.runForTask(f.taskId)?.bindingId).toBe(oldBinding);
+    196|   expect(portableResets(f)).toBe(0);
+    197|   expect(f.store.turn(notification.turn_id)?.status).toBe('accepted');
+       |                                                      ^
+    198|   expect(f.store.turn(user.turnId)?.status).toBe('accepted');
+    199|   expect(nativeInputCount(f, notification.client_input_id)).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 47 skipped (49)
+   Start at  22:36:09
+   Duration  1.54s (transform 239ms, setup 0ms, import 305ms, tests 1.16s, environment 0ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

@@ -17,6 +17,8 @@ export const EVENT_PAYLOAD_LIMIT = 32 * 1024;
 /** 历史正文与输入原文的上限（复核 CR06）：输入在接受前按文字预算校验，这里只防异常大对象。 */
 export const BODY_LIMIT = 1024 * 1024;
 export const INPUT_TEXT_LIMIT = 256 * 1024;
+// Only this historical pre-dispatch rejection is eligible for B17 compatibility recovery.
+export const LEGACY_PORTABLE_RECOVERY_REJECTION = '原生会话需要安全恢复，但仍有未收口工作或本轮命令不允许替换会话；请先完成或停止相关工作。';
 /** 草稿存储上限：256 KiB 文字在最坏 JSON 转义（6 倍）下加 20 个附件元数据仍放得下。 */
 export const DRAFT_STORE_LIMIT = 2 * 1024 * 1024;
 const now = () => new Date().toISOString();
@@ -82,7 +84,7 @@ export interface RequestRow { request_id: string; task_id: string; class: 'nativ
 export interface StoredEvent { taskId: string; seq: number; type: string; itemId: string | null; payload: unknown }
 export type EventListener = (event: StoredEvent) => void;
 type EmitEvent = (taskId: string, type: string, payload: unknown, itemId?: string | null, revision?: number | null) => void;
-const TURN_TOOL_TYPES = ['command_execution', 'file_change', 'file_search', 'web_search', 'tool_call', 'proposed_plan'];
+const TURN_SETTLED_TYPES = ['command_execution', 'file_change', 'file_search', 'web_search', 'tool_call', 'proposed_plan', 'assistant_message'];
 type TimelineRow = { item_id: string; turn_id: string | null; run_id: string | null; type: string; ordinal: number; revision: number; payload_ref: string; terminal_state: string | null; created_at: string; updated_at: string; liked: 0 | 1 };
 
 export const BRANCH_HISTORY_KEY = 'branch-history:';
@@ -330,13 +332,13 @@ export class AgentStore {
     const row = this.sqlite.prepare('SELECT COALESCE(MAX(revision),0)+1 AS revision FROM agent_capability_sessions WHERE binding_id=?').get(bindingId) as { revision: number };
     this.sqlite.prepare('INSERT INTO agent_capability_sessions(capability_session_id,binding_id,revision,content_hash,snapshot_json,created_at) VALUES(?,?,?,?,?,?)').run(randomUUID(), bindingId, row.revision, sha256(text), text, now());
   }
-  recordTransfer(t: { id: string; taskId: string; bindingId: string; turnId: string | null; kind: 'full' | 'incremental'; text: string; covered: { itemId: string; revision: number }[]; omissions: { itemId: string; reason: string }[] }) {
+  recordTransfer(t: { id: string; taskId: string; bindingId: string; turnId: string | null; kind: 'full' | 'incremental'; text: string; covered: { itemId: string; revision: number }[]; omissions: { itemId: string; revision?: number; reason: string }[] }) {
     return this.itemTx((written, _replaced, emit) => {
       this.sqlite.prepare('INSERT INTO agent_transfers(transfer_id,task_id,target_binding_id,kind,through_seq,covered_ids_json,omissions_json,payload_hash,delivery_state,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)')
         .run(t.id, t.taskId, t.bindingId, t.kind, this.watermark(t.taskId), JSON.stringify(t.covered), JSON.stringify(t.omissions), sha256(t.text), 'pending', now());
       const itemId = randomUUID();
       const { ordinal } = this.sqlite.prepare('SELECT COALESCE(MAX(ordinal),0)+1 AS ordinal FROM agent_items WHERE task_id=?').get(t.taskId) as { ordinal: number };
-      const payload = { transferId: t.id, inputTurnId: t.turnId, text: t.text, covered: t.covered, omissions: t.omissions, kind: t.kind, sourceKind: 'history' };
+      const payload = { transferId: t.id, inputTurnId: t.turnId, text: t.text, covered: t.covered, omissions: t.omissions, omittedCount: t.omissions.length, receiptVersion: 2, kind: t.kind, sourceKind: 'history' };
       this.sqlite.prepare("INSERT INTO agent_items(item_id,task_id,turn_id,type,ordinal,revision,native_key,payload_ref,terminal_state,created_at,updated_at) VALUES(?,?,?,'handoff',?,1,?,?,'completed',?,?)")
         .run(itemId, t.taskId, t.turnId, ordinal, `transfer:${t.id}`, this.itemBody(t.taskId, itemId, 1, payload, written), now(), now());
       emit(t.taskId, 'item.created', { type: 'handoff', ordinal, payload }, itemId, 1);
@@ -406,7 +408,7 @@ export class AgentStore {
       for (const t of open) {
         // 已开始但没有原生终态：状态未知，不自动重发。
         this.sqlite.prepare("UPDATE agent_turns SET status='unknown',ended_at=?,error_code='RUN_ENDED' WHERE turn_id=?").run(now(), t.turn_id);
-        this.settleTurnTools(emit, { taskId, turnId: t.turn_id });
+        this.settleTurnItems(emit, { taskId, turnId: t.turn_id });
         emit(taskId, 'turn.ended', { turnId: t.turn_id, status: 'unknown' });
       }
       this.settleBackgroundTools(emit, runId);
@@ -540,23 +542,77 @@ export class AgentStore {
         // Native subagents can outlive their parent turn. An exact scheduled
         // origin is provenance, not proof the child's own request has ended.
         this.sqlite.prepare("UPDATE agent_requests SET status='retired',updated_at=? WHERE class='native' AND status='pending' AND json_extract(origin_json,'$.turnId')=? AND json_extract(origin_json,'$.nodeId') IS NULL").run(now(), turnId);
-        this.settleTurnTools(emit, { taskId: turn.task_id, turnId }, true);
+        this.settleTurnItems(emit, { taskId: turn.task_id, turnId }, true);
         emit(turn.task_id, 'turn.ended', { turnId, status, errorCode });
       }
     });
   }
 
+  /** Legacy B17 result notifications were rejected before native dispatch. Prove the original attempt and receipt, rather than replaying failed inputs generally. */
+  recoverableResultNotifications(taskId: string) {
+    const candidates = this.sqlite.prepare(`SELECT t.turn_id,t.input_ref,t.ended_at,a.attempt_id,d.delegation_id,d.child_task_id,e.native_key,e.payload_ref
+      FROM agent_turns t JOIN agent_delegation_attempts a ON t.client_input_id='result-'||a.attempt_id
+      JOIN agent_delegations d ON d.delegation_id=a.delegation_id AND d.parent_task_id=t.task_id
+      JOIN agent_turns child ON child.turn_id=a.child_turn_id AND child.task_id=d.child_task_id
+      JOIN agent_items e ON e.task_id=t.task_id AND e.turn_id=t.turn_id AND e.type='error'
+      WHERE t.task_id=? AND t.source_kind='notification' AND t.status='failed' AND t.error_code='REJECTED'
+        AND t.run_id IS NULL AND t.native_turn_id IS NULL AND t.started_at IS NULL AND t.ended_at IS NOT NULL
+        AND a.notified_at IS NOT NULL AND child.status IN ('completed','failed','unknown','interrupted','canceled')
+        AND json_extract(e.payload_ref,'$.code')='REJECTED' AND json_extract(e.payload_ref,'$.message')=?
+        AND NOT EXISTS (SELECT 1 FROM scheduled_turn_origins o WHERE o.turn_id=t.turn_id OR o.turn_id=child.turn_id)
+        AND EXISTS (SELECT 1 FROM agent_events v WHERE v.task_id=t.task_id AND v.event_type='turn.ended'
+          AND json_extract(v.payload,'$.turnId')=t.turn_id AND json_extract(v.payload,'$.status')='failed' AND json_extract(v.payload,'$.errorCode')='REJECTED')
+        AND EXISTS (SELECT 1 FROM agent_events v WHERE v.task_id=t.task_id AND v.event_type='task.error'
+          AND json_extract(v.payload,'$.turnId')=t.turn_id AND json_extract(v.payload,'$.message')=?)
+        AND NOT EXISTS (SELECT 1 FROM agent_events v WHERE v.task_id=t.task_id AND v.event_type IN ('turn.dispatching','turn.started','turn.steered')
+          AND json_extract(v.payload,'$.turnId')=t.turn_id)
+      ORDER BY t.accepted_at,t.rowid`).all(taskId,LEGACY_PORTABLE_RECOVERY_REJECTION,LEGACY_PORTABLE_RECOVERY_REJECTION) as {
+        turn_id:string;input_ref:string;ended_at:string;attempt_id:string;delegation_id:string;child_task_id:string;native_key:string;payload_ref:string
+      }[];
+    return candidates.filter(row => {
+      try {
+        const text = JSON.parse(row.input_ref).text;
+        const resultId = typeof text === 'string' && /^宿主子任务结果通知（来源 child_result，不是新的真人授权）。结果引用 ([^；\s]+)；/.exec(text)?.[1];
+        if (!resultId || this.itemById(taskId,resultId)?.type !== 'notification') return false;
+        const body = this.readItemBody(taskId,resultId);
+        const result = body && JSON.parse(body.text);
+        return result?.sourceKind === 'child_result' && result.attemptId === row.attempt_id
+          && result.delegationId === row.delegation_id && result.childTaskId === row.child_task_id
+          && ['completed','failed'].includes(result.status);
+      } catch { return false; }
+    });
+  }
+
+  recoverUndispatchedResultNotifications(taskId: string) {
+    return this.tx(emit => {
+      let restored=0;
+      for (const row of this.recoverableResultNotifications(taskId)) {
+        const changed=this.sqlite.prepare(`UPDATE agent_turns SET status='accepted',ended_at=NULL,error_code=NULL
+          WHERE task_id=? AND turn_id=? AND source_kind='notification' AND status='failed' AND error_code='REJECTED'
+          AND run_id IS NULL AND native_turn_id IS NULL AND started_at IS NULL AND ended_at=?`).run(taskId,row.turn_id,row.ended_at).changes;
+        if (!changed) continue;
+        emit(taskId,'turn.requeued_after_handoff_recovery',{turnId:row.turn_id,attemptId:row.attempt_id,previousEndedAt:row.ended_at,previousErrorCode:'REJECTED'});
+        // Keep the original diagnostic payload and event history, but do not present the obsolete failure as a current chat error.
+        this.upsertItem({taskId,turnId:row.turn_id,runId:null,nativeKey:row.native_key,type:'error',
+          payload:{...JSON.parse(row.payload_ref),recoveredBeforeDispatch:true},terminalState:'completed'});
+        restored++;
+      }
+      if (restored) this.addHostItem(taskId,null,'system_notice',{code:'portableResultRecovery',detail:`已恢复 ${restored} 条此前未发送的子任务结果通知，按原顺序继续交接。`});
+      return restored;
+    });
+  }
+
   /** Preserve the last native payload and its body revision, including any artifact. */
-  private settleTurnTools(emit: EmitEvent, turn?: { taskId: string; turnId: string }, keepBackground = false) {
+  private settleTurnItems(emit: EmitEvent, turn?: { taskId: string; turnId: string }, keepBackground = false) {
     const scope = turn
       ? 'task_id=? AND turn_id=?'
       : "turn_id IN (SELECT turn_id FROM agent_turns WHERE status IN ('completed','failed','interrupted','unknown','canceled'))";
     const rows = this.sqlite.prepare(`UPDATE agent_items SET terminal_state='unconfirmed',updated_at=?
       WHERE terminal_state IS NULL AND node_id IS NULL AND ${scope}
-        AND type IN (${TURN_TOOL_TYPES.map(() => '?').join(',')})
+        AND type IN (${TURN_SETTLED_TYPES.map(() => '?').join(',')})
         ${keepBackground ? "AND (type <> 'command_execution' OR json_extract(payload_ref,'$.background') IS NOT 1)" : ''}
       RETURNING task_id,item_id,type,revision`)
-      .all(now(), ...(turn ? [turn.taskId, turn.turnId] : []), ...TURN_TOOL_TYPES) as
+      .all(now(), ...(turn ? [turn.taskId, turn.turnId] : []), ...TURN_SETTLED_TYPES) as
       { task_id: string; item_id: string; type: string; revision: number }[];
     for (const row of rows) emit(row.task_id, 'item.updated', { type: row.type, terminal: 'unconfirmed' }, row.item_id, row.revision);
   }
@@ -571,23 +627,28 @@ export class AgentStore {
 
   /** 规范条目：ordinal 稳定；原生键包含 binding/run/generation，同一原生条目重复到达只升修订。 */
   upsertItem(i: { taskId: string; turnId: string | null; runId: string | null; nativeKey: string; nodeId?: string; type: string; payload: unknown; terminalState?: string | null }): string {
+    // Checkpoints overwrite the authoritative item body. Event subscribers only
+    // need the committed identity/revision; duplicating the entire growing
+    // string into the event log every 100ms would amplify storage and IPC.
+    const eventData = i.type === 'assistant_message' && !i.terminalState && (i.payload as { streamPartial?: boolean } | null)?.streamPartial === true
+      ? { type: i.type, streamCheckpoint: true } : { type: i.type, payload: i.payload };
     return this.itemTx((written, replaced, emit) => {
       const existing = this.sqlite.prepare('SELECT item_id,revision,payload_ref,terminal_state FROM agent_items WHERE task_id=? AND native_key=?').get(i.taskId, i.nativeKey) as { item_id: string; revision: number; payload_ref: string; terminal_state: string | null } | undefined;
       if (existing) {
         const confirmedInBackground = existing.terminal_state === 'unconfirmed' && i.type === 'command_execution'
           && (i.payload as { background?: boolean } | null)?.background === true;
-        if (existing.terminal_state && !i.terminalState && TURN_TOOL_TYPES.includes(i.type) && !confirmedInBackground) return existing.item_id;
+        if (existing.terminal_state && !i.terminalState && TURN_SETTLED_TYPES.includes(i.type) && !confirmedInBackground) return existing.item_id;
         const revision = existing.revision + 1;
         const old = AgentStore.artifactOf(existing.payload_ref); if (old) replaced.push(old.file);
         this.sqlite.prepare('UPDATE agent_items SET payload_ref=?,revision=?,terminal_state=?,updated_at=? WHERE item_id=?').run(this.itemBody(i.taskId, existing.item_id, revision, i.payload, written), revision, i.terminalState ?? null, now(), existing.item_id);
-        emit(i.taskId, 'item.updated', { type: i.type, payload: i.payload }, existing.item_id, revision);
+        emit(i.taskId, 'item.updated', eventData, existing.item_id, revision);
         return existing.item_id;
       }
       const itemId = randomUUID();
       const { ordinal } = this.sqlite.prepare('SELECT COALESCE(MAX(ordinal),0)+1 AS ordinal FROM agent_items WHERE task_id=?').get(i.taskId) as { ordinal: number };
       this.sqlite.prepare('INSERT INTO agent_items(item_id,task_id,turn_id,run_id,node_id,type,ordinal,revision,native_key,payload_ref,terminal_state,created_at,updated_at) VALUES(?,?,?,?,?,?,?,1,?,?,?,?,?)')
         .run(itemId, i.taskId, i.turnId, i.runId, i.nodeId ?? null, i.type, ordinal, i.nativeKey, this.itemBody(i.taskId, itemId, 1, i.payload, written), i.terminalState ?? null, now(), now());
-      emit(i.taskId, 'item.created', { type: i.type, ordinal, payload: i.payload }, itemId, 1);
+      emit(i.taskId, 'item.created', { ...eventData, ordinal }, itemId, 1);
       return itemId;
     });
   }
@@ -786,10 +847,18 @@ export class AgentStore {
     });
   }
   /** 最近的条目（renderer 每任务上限 2000 条，技术方案 §3.1）；beforeOrdinal 分页读更早的。 */
+  private timelineWithHandoffCount(taskId:string,row:TimelineRow) {
+    const item=timelineItem(row);
+    if(item.type==='handoff'&&typeof item.payload?.transferId==='string') {
+      const transfer=this.sqlite.prepare("SELECT json_array_length(omissions_json) AS count FROM agent_transfers WHERE task_id=? AND transfer_id=?").get(taskId,item.payload.transferId) as {count:number}|undefined;
+      if(transfer)item.payload.omittedCount=transfer.count;
+    }
+    return item;
+  }
   items(taskId: string, opts: { limit?: number; beforeOrdinal?: number } = {}) {
     const limit = Math.min(opts.limit ?? 2000, 2000);
     return (this.sqlite.prepare(`SELECT * FROM (SELECT item_id,turn_id,run_id,type,ordinal,revision,payload_ref,terminal_state,created_at,updated_at,liked FROM agent_items WHERE task_id=? AND type NOT IN ('subagent_message','subagent_status') AND ordinal<? ORDER BY ordinal DESC LIMIT ?) ORDER BY ordinal`).all(taskId, opts.beforeOrdinal ?? Number.MAX_SAFE_INTEGER, limit) as TimelineRow[])
-      .map(timelineItem);
+      .map(row=>this.timelineWithHandoffCount(taskId,row));
   }
   /** The status projection uses exactly the same 200 visible-item boundary as items().
    * Filter by turn/type after applying the limit, without decoding unrelated bodies. */
@@ -808,7 +877,7 @@ export class AgentStore {
     const rows = this.sqlite.prepare(`SELECT item_id,turn_id,run_id,type,ordinal,revision,payload_ref,terminal_state,created_at,updated_at,liked
       FROM agent_items WHERE task_id=? AND type NOT IN ('subagent_message','subagent_status') AND ordinal<?
       ORDER BY ordinal DESC LIMIT ?`).iterate(taskId, opts.beforeOrdinal ?? Number.MAX_SAFE_INTEGER, limit) as Iterable<TimelineRow>;
-    for (const row of rows) yield timelineItem(row);
+    for (const row of rows) yield this.timelineWithHandoffCount(taskId,row);
   }
   /** Query the occurrence first, then page the timeline. A reused task may
    * contain thousands of unrelated later items; they must not hide old runs. */
@@ -840,7 +909,7 @@ export class AgentStore {
     const rows = this.sqlite.prepare(`SELECT item_id,turn_id,run_id,type,ordinal,revision,payload_ref,terminal_state,created_at,updated_at,liked
       FROM agent_items WHERE task_id=? AND type NOT IN ('subagent_message','subagent_status') AND item_id IN (${params}) ORDER BY ordinal`)
       .all(taskId, ...itemIds) as TimelineRow[];
-    return rows.map(timelineItem);
+    return rows.map(row=>this.timelineWithHandoffCount(taskId,row));
   }
   pendingRequests(taskId: string, present = false) {
     return (this.sqlite.prepare("SELECT request_id,class,kind,revision,payload_ref,origin_json,status,created_at FROM agent_requests WHERE task_id=? AND status IN ('pending','approved_pending_bind') ORDER BY created_at,rowid").all(taskId) as Record<string, any>[])
@@ -881,8 +950,9 @@ export class AgentStore {
         this.settleBackgroundTools(emit, r.run_id);
         emit(r.task_id, 'run.ended', { runId: r.run_id, state: 'orphaned', errorCode: 'HOST_RESTARTED' });
       }
-      // Repair historical turns that ended before the host settled their foreground tools.
-      this.settleTurnTools(emit);
+      // Repair historical turns whose foreground tools or assistant drafts
+      // did not receive their native terminal event before the host stopped.
+      this.settleTurnItems(emit);
       return rows.map(r => ({ runId: r.run_id, taskId: r.task_id, pid: r.pid, processStartedAt: r.process_started_at }));
     });
   }

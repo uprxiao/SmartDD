@@ -117,3 +117,22 @@
   color: var(--muted);
   font-size: 12px;
 }
+
+/* The existing model table keeps capacity editing inside a single row. */
+.has-context .m13-availability-model-col { width: 39%; }
+.m13-availability-context-col { width: 108px; }
+.m13-context-value, .m13-context-icon {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  border: 0; border-radius: 5px; color: inherit; background: transparent; cursor: pointer;
+  padding: 3px 4px; min-height: 24px; font: inherit;
+}
+.m13-context-value { max-width: 100%; }
+.m13-context-value > span { overflow: hidden; text-overflow: ellipsis; }
+.m13-context-value > svg { flex: none; color: var(--muted); }
+.m13-context-value:enabled:hover, .m13-context-icon:enabled:hover { background: var(--hover); }
+.m13-context-value:disabled, .m13-context-icon:disabled { opacity: .45; cursor: default; }
+.m13-context-editor { display: flex; flex-direction: column; align-items: start; gap: 2px; white-space: normal; }
+.m13-context-editor input { width: 100%; box-sizing: border-box; min-width: 0; border: 1px solid var(--border); border-radius: 5px; color: inherit; background: transparent; padding: 4px; font: inherit; }
+.m13-context-editor input[aria-invalid="true"] { border-color: var(--model-unavailable-color); }
+.m13-context-actions { display: flex; gap: 2px; }
+.m13-context-error { color: var(--model-unavailable-color); font-size: 11px; overflow-wrap: anywhere; }

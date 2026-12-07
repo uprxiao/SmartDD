@@ -7,6 +7,7 @@ import { evaluateCapabilities, type CapabilityName, type CapabilityResult, type 
 import type { AgentDriver, DriverEvent, DriverExecutable, DriverInstance, DriverModel, DriverModelCache } from './driver';
 import { DriverError } from './driver';
 import { AgentStore, sha256 } from './agent-store';
+import type { HandoffUsage } from './handoff';
 import { resolveTier, type Tier } from './permissions';
 import { TimelineProjector, type ItemUpsert } from './timeline';
 import type { ProcessIdentityReader } from '../applications/process-identity';
@@ -38,6 +39,7 @@ export interface OpenRunInput {
   /** 配置档案的默认模型（托管供应商为档案默认，订阅登录为空＝执行器默认）；“恢复默认”用它，不用最初的显式选择（复核 NR05）。 */
   defaultModel?: string;
   modelsWithoutImageInput?: ReadonlySet<string>;
+  contextWindows?: Readonly<Record<string, number | null>>;
   assertCurrent?(): void;
   startCancelled?(): boolean;
   startupSignal?: AbortSignal;
@@ -48,10 +50,11 @@ export interface OpenRunInput {
 }
 export interface RunHandle { runId: string; taskId: string; bindingId: string; generation: number; driverId: DriverId; tier: Tier; tierNotice?: string; version: string; capabilities: Record<CapabilityName, CapabilityResult>; model?: string; defaultModel?: string; models?: DriverModel[]; modelsWithoutImageInput?: ReadonlySet<string>; /** 线程上一次生效的档位（打开或最近一轮）。 */ appliedTier?: Tier; appliedModel?: string; appliedEffort?: string; /** 本运行已发过显式模型。 */ sentModel?: boolean; /** 恢复的原生会话（可能带着旧的模型覆盖）。 */ resumed?: boolean }
 export type LiveListener = (e: { taskId: string; runId: string; event: DriverEvent }) => void;
-type QueuedTurnInput={clientInputId:string;text:string;images?:{path:string;mime:string}[];tier?:Tier;model?:string;effort?:string;context?:string;goal?:GoalInput};
+type QueuedTurnInput={historyReceipt?:(state:'accepted'|'unknown'|'unsent')=>void;clientInputId:string;text:string;images?:{path:string;mime:string}[];tier?:Tier;model?:string;effort?:string;context?:string;goal?:GoalInput};
 export interface RunHandle {
   hostBusinessInstructions?: string;
   hostBusinessInstructionsInstalled?: boolean;
+  contextWindows?: Readonly<Record<string, number | null>>;
   nativeSelection?: { model: string; effort: string };
 }
 interface ActiveRun extends RunHandle { assertCurrent?(): void; openError?: string; catalog?: { commands: string[]; skills: { name: string; description?: string }[] }; instance: DriverInstance; projector: TimelineProjector; turnId: string | null; closing: boolean; ended: Promise<void>; markEnded(): void }
@@ -74,7 +77,10 @@ interface ActiveRun {
   claudeHookTurns?: Map<string, string | null>;
   modelCatalog?: Promise<DriverModel[] | undefined>;
   firstModelCatalog?: Promise<DriverModel[] | undefined>;
+  assistantWrites?: Map<string, { turnId: string; itemKey: string; pending?: ItemUpsert }>;
+  assistantTimer?: ReturnType<typeof setTimeout>;
 }
+const ASSISTANT_CHECKPOINT_MS = 100;
 export class AgentRunService {
   private readonly runs = new Map<string, ActiveRun>();
   private readonly previousRecovery = new Map<string, Promise<void>>();
@@ -86,7 +92,8 @@ export class AgentRunService {
   hold(taskId: string, on: boolean) { if (on) this.held.add(taskId); else this.held.delete(taskId); }
   constructor(private readonly deps: { store: AgentStore; drivers: ReadonlyMap<DriverId, AgentDriver>; processes: ProcessIdentityReader; host: HostIdentity }) {}
 
-  /** 流式增量等短期事件只推给在线订阅者，不写历史（历史正文与短期事件分开保留）。 */
+  /** Raw engine events are still available to telemetry and command previews;
+   * chat text is projected separately into recoverable cumulative checkpoints. */
   onLive(listener: LiveListener) { this.live.add(listener); return () => { this.live.delete(listener); }; }
 
   active(runId: string) { return this.runs.get(runId); }
@@ -108,7 +115,8 @@ export class AgentRunService {
 
     const cwdIdentity = canonicalPath(input.cwd), stateIdentity = canonicalPath(input.stateRoot);
     const continuationHash = sha256(JSON.stringify({ driver: input.driverId, profile: input.profileId, stateRoot: stateIdentity, cwd: cwdIdentity, compatibility: input.compatibility, ...(input.readOnly ? { readOnly: true } : {}), ...(input.textOnly ? { textOnly: true } : {}) }));
-    const existing = store.findBinding(input.taskId, input.driverId, continuationHash);
+    let existing = store.findBinding(input.taskId, input.driverId, continuationHash);
+    if (existing && store.sqlite.prepare("SELECT 1 FROM agent_events WHERE task_id=? AND event_type='binding.portable_reset' AND json_extract(payload,'$.bindingId')=? LIMIT 1").get(input.taskId,existing.binding_id)) existing=undefined;
     const capabilities = input.capabilities ?? evaluateCapabilities(input.driverId, input.executable.version).capabilities;
     const resumeNativeId = existing?.native_confirmed_at ? existing.native_id ?? undefined : undefined;
     if (mode === 'resume-only' && (!resumeNativeId || capabilities.resume.state !== 'enabled')) return;
@@ -123,7 +131,8 @@ export class AgentRunService {
     const instance = driver.create();
     let markEnded!: () => void;
     const ended = new Promise<void>(r => { markEnded = r; });
-    const run: ActiveRun = { runId, taskId: input.taskId, bindingId, generation, driverId: input.driverId, tier: tier.tier, version: input.executable.version, capabilities, model: input.model, defaultModel: input.defaultModel, modelsWithoutImageInput: input.modelsWithoutImageInput, appliedTier: tier.tier, sentModel: !!(resumeNativeId && input.model && input.driverId === 'codex-app-server'), resumed: !!resumeNativeId, readOnly: input.readOnly === true, textOnly:input.textOnly===true, ...(tier.downgraded ? { tierNotice: tier.reason } : {}), instance, projector: new TimelineProjector(input.driverId), turnId: null, closing: false, ended, markEnded };
+    // The pure-text schedule optimizer has a separate, ephemeral preview contract.
+    const run: ActiveRun = { runId, taskId: input.taskId, bindingId, generation, driverId: input.driverId, tier: tier.tier, version: input.executable.version, capabilities, model: input.model, defaultModel: input.defaultModel, modelsWithoutImageInput: input.modelsWithoutImageInput, contextWindows: input.contextWindows ? {...input.contextWindows} : undefined, appliedTier: tier.tier, sentModel: !!(resumeNativeId && input.model && input.driverId === 'codex-app-server'), resumed: !!resumeNativeId, readOnly: input.readOnly === true, textOnly:input.textOnly===true, ...(tier.downgraded ? { tierNotice: tier.reason } : {}), instance, projector: new TimelineProjector(input.driverId, Date.now, !input.textOnly), turnId: null, closing: false, ended, markEnded };
     this.runs.set(runId, run);
     run.opening = true;
     if (mode === 'resume-only') run.prewarmNativeId = resumeNativeId;
@@ -241,6 +250,69 @@ export class AgentRunService {
     });
   }
 
+  private writeProjected(run: ActiveRun, item: ItemUpsert, turnId: string | null) {
+    const key = item.type === 'assistant_message' && turnId ? `assistant:${turnId}:${item.key}` : item.key;
+    this.deps.store.upsertItem({ taskId: run.taskId, turnId, runId: run.runId,
+      nativeKey: `${run.bindingId}:${run.generation}:${key}`, type: item.type, payload: item.payload, terminalState: item.terminal ?? null });
+  }
+
+  private flushAssistantWrites(run: ActiveRun) {
+    clearTimeout(run.assistantTimer);
+    run.assistantTimer = undefined;
+    if (this.runs.get(run.runId) !== run) return;
+    for (const entry of run.assistantWrites?.values() ?? []) {
+      const pending = entry.pending;
+      if (!pending) continue;
+      try {
+        this.writeProjected(run, pending, entry.turnId);
+        entry.pending = undefined;
+      } catch (error) {
+        // Keep the cumulative draft for the next update/finalization. A timer
+        // must not surface an unhandled main-process exception.
+        for (const listener of this.live) try { listener({ taskId: run.taskId, runId: run.runId,
+          event: { type: 'diagnostic', message: `流式正文保存失败：${(error as Error).message}` } }); } catch { /* subscriber owns failure */ }
+      }
+    }
+  }
+
+  private projectItem(run: ActiveRun, event: DriverEvent, item: ItemUpsert) {
+    if (item.type !== 'assistant_message') { this.writeProjected(run, item, run.turnId); return; }
+    let turnId = run.turnId;
+    if (event.type === 'item.completed' && event.nativeTurnId) {
+      const owner = this.deps.store.turnByNative(run.runId, event.nativeTurnId);
+      if (!owner) return; // never attach an unowned native reply to a newer turn
+      turnId = owner.turn_id;
+    }
+    const writes = run.assistantWrites ??= new Map();
+    if (item.terminal === 'unconfirmed' && item.payload.streamPartial) {
+      // A terminal event can arrive during a turn handoff. The captured
+      // checkpoint identity, not the currently selected turn, owns its text.
+      const previous = [...writes.values()].find(entry => entry.itemKey === item.key);
+      if (previous) turnId = previous.turnId;
+    }
+    if (!turnId) return; // a foreground text item needs its recorded turn
+    const slot = JSON.stringify([turnId, item.key]);
+    const entry = writes.get(slot);
+    if (!item.terminal && item.payload.streamPartial) {
+      if (!entry) {
+        // Establish the timeline position synchronously before tools or other
+        // messages get an ordinal, then coalesce cumulative revisions.
+        this.writeProjected(run, item, turnId);
+        writes.set(slot, { turnId, itemKey: item.key });
+      } else {
+        entry.pending = item;
+        if (!run.assistantTimer) {
+          run.assistantTimer = setTimeout(() => this.flushAssistantWrites(run), ASSISTANT_CHECKPOINT_MS);
+          run.assistantTimer.unref();
+        }
+      }
+      return;
+    }
+    this.writeProjected(run, item, turnId);
+    writes.delete(slot);
+    if (!writes.size) { clearTimeout(run.assistantTimer); run.assistantTimer = undefined; }
+  }
+
   private projectLifecycleNotice(run: ActiveRun, event: NativeNotice, discardUnresolved = false) {
     const { store } = this.deps;
     const payload = event.payload as {threadId?: string; turnId?: string; session_id?: string; parent_tool_use_id?: string} | null;
@@ -352,6 +424,14 @@ export class AgentRunService {
         if(kind){try{this.handleScheduledQuestion(run,e,owner,kind);}catch(error){void run.instance.interrupt().catch(()=>{});throw error;}return;}
       }
       for (const l of [...this.live]) { try { l({ taskId: run.taskId, runId: run.runId, event: e }); } catch { /* 订阅者自身负责 */ } }
+      if (e.type === 'native' && run.driverId==='codex-app-server' && e.name==='thread/tokenUsage/updated') {
+        const p=e.payload as {threadId?:string;tokenUsage?:{last?:{totalTokens?:number};modelContextWindow?:number}};
+        const binding=store.binding(run.bindingId), used=p?.tokenUsage?.last?.totalTokens, window=p?.tokenUsage?.modelContextWindow;
+        if(binding?.native_confirmed_at && p?.threadId===binding.native_id && typeof used==='number'&&Number.isFinite(used)&&used>=0) {
+          store.tx(emit=>emit(run.taskId,'binding.context_usage',{bindingId:run.bindingId,nativeId:binding.native_id,usedTokens:used,windowTokens:typeof window==='number'&&window>0?window:undefined, model:run.appliedModel??run.model}));
+        }
+        return;
+      }
       if (e.type === 'native' && LIFECYCLE_NOTICES.has(e.name)) {
         if (!this.projectLifecycleNotice(run, e)) {
           const pending = run.pendingNotices ??= [];
@@ -363,7 +443,7 @@ export class AgentRunService {
       // Partial Claude blocks belong only to the turn that dispatched the query.
       if (run.driverId === 'claude-sdk' && !run.turnId && e.type === 'native' && e.name === 'stream_event') return;
       for (const item of run.projector.project(e)) {
-        store.upsertItem({ taskId: run.taskId, turnId: run.turnId, runId: run.runId, nativeKey: `${run.bindingId}:${run.generation}:${item.key}`, type: item.type, payload: item.payload, terminalState: item.terminal ?? null });
+        this.projectItem(run, e, item);
         if (item.type === 'subagent' && item.payload.nativeNodeIds && run.instance.nativeChildHistory) for (const nodeId of item.payload.nativeNodeIds as string[]) this.captureNode(run, nodeId);
       }
       switch (e.type) {
@@ -536,7 +616,16 @@ export class AgentRunService {
     if (run.turnId) throw new DriverError('STATE', '上一轮尚未结束');
     const { store } = this.deps;
     this.assertIdleRunCurrent(run);
-    if (input.context) await this.injectHistory(runId, input.context);
+    if (input.context) {
+      input.historyReceipt?.('unknown'); // write-ahead: crash/timeout cannot imply unsent
+      try {
+        await this.injectHistory(runId, input.context);
+        if(run.driverId!=='antigravity-acp') input.historyReceipt?.('accepted');
+      } catch(e) {
+        if(e instanceof DriverError && ['STATE','REJECTED','UNSUPPORTED'].includes(e.code)) input.historyReceipt?.('unsent');
+        throw e;
+      }
+    }
     if (this.runs.get(runId) !== run || run.closing || this.held.has(run.taskId)) throw new DriverError('STATE', '已停止或会话已退出，输入保留在排队');
     if (input.context) this.assertIdleRunCurrent(run);
     if(beforeNative){
@@ -559,6 +648,7 @@ export class AgentRunService {
       const { nativeTurnId } = await run.instance.startTurn({ clientInputId: input.clientInputId, text, images: input.images, tier: tier.tier, model: input.model, effort: input.effort, ...(input.goal ? { goal: input.goal } : {}) });
       run.appliedTier = tier.tier; run.appliedModel = input.model; run.appliedEffort = input.effort; if (input.model) run.sentModel = true;
       store.startTurn(turnId, nativeTurnId);
+      input.historyReceipt?.('accepted');
       return { nativeTurnId };
     } catch (e) {
       if (run.turnId === turnId) {
@@ -567,7 +657,7 @@ export class AgentRunService {
       }
       // STATE：驱动在写出前拒绝（如原生仍有回合在跑），输入未发出，放回排队；REJECTED：协议明确拒绝记失败；其余记未知。
       if (e instanceof DriverError && e.code === 'STATE') store.requeueTurn(turnId);
-      else store.endTurn(turnId, e instanceof DriverError && e.code === 'REJECTED' ? 'failed' : 'unknown', e instanceof DriverError ? e.code : 'START_FAILED');
+      else { this.flushAssistantWrites(run); store.endTurn(turnId, e instanceof DriverError && e.code === 'REJECTED' ? 'failed' : 'unknown', e instanceof DriverError ? e.code : 'START_FAILED'); }
       throw e;
     }
   }
@@ -630,6 +720,14 @@ export class AgentRunService {
     if (!run) throw new DriverError('STATE', '运行不存在');
     if (!run.instance.command) throw new DriverError('UNSUPPORTED', '该执行器不支持此命令');
     await this.startNativeWork(run, () => run.instance.command!(name));
+  }
+  async handoffContextUsage(runId:string):Promise<HandoffUsage|undefined> {
+    const run=this.runs.get(runId); if(!run||run.closing||run.turnId) return;
+    const binding=this.deps.store.binding(run.bindingId);
+    if(!binding?.native_confirmed_at) return;
+    if(run.instance.contextUsage) return run.instance.contextUsage();
+    const row=this.deps.store.sqlite.prepare("SELECT payload FROM agent_events WHERE task_id=? AND event_type='binding.context_usage' AND json_extract(payload,'$.bindingId')=? AND json_extract(payload,'$.nativeId')=? ORDER BY seq DESC LIMIT 1").get(run.taskId,run.bindingId,binding.native_id) as {payload:string}|undefined;
+    if(row) return JSON.parse(row.payload) as HandoffUsage;
   }
   async injectHistory(runId: string, text: string) {
     const run = this.runs.get(runId);

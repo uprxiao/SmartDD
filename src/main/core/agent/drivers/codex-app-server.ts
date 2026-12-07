@@ -382,7 +382,7 @@ export class CodexAppServerInstance implements DriverInstance {
         // A delayed preview must not reopen a finished item or appear in a later turn.
         if (turn && p.turnId === turn.nativeTurnId && typeof p.itemId === 'string' && typeof p.delta === 'string'
           && !turn.finalizedMessages.has(p.itemId)) {
-          this.emitter.emit({ type: 'message.delta', nativeItemId: p.itemId, text: p.delta });
+          this.emitter.emit({ type: 'message.delta', nativeItemId: p.itemId, text: p.delta, nativeTurnId: turn.nativeTurnId });
         }
         break;
       }
@@ -391,7 +391,8 @@ export class CodexAppServerInstance implements DriverInstance {
         if (!item || typeof item.id !== 'string') break;
         const turn = this.activeTurn;
         if (turn && p.turnId === turn.nativeTurnId && item.type === 'agentMessage') turn.finalizedMessages.add(item.id);
-        this.emitter.emit({ type: 'item.completed', nativeItemId: item.id, itemType: String(item.type ?? 'unknown'), payload: item });
+        this.emitter.emit({ type: 'item.completed', nativeItemId: item.id, itemType: String(item.type ?? 'unknown'), payload: item,
+          ...(item.type === 'agentMessage' && typeof p.turnId === 'string' ? { nativeTurnId: p.turnId } : {}) });
         break;
       }
       case 'serverRequest/resolved': {

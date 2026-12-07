@@ -8,11 +8,12 @@ import { BRIDGE_LIMITS, boundedJson, bridgeCallSchema, bridgeRequestSchema, type
 import { digest } from './manifest';
 import type { CapabilityRunRegistry, OwnedCapabilityRun, OwnedRunProcess } from './run-registry';
 import type { ApplicationToolService } from './tool-service';
+import { AGENT_HOST_OPERATIONS } from './agent-host-tools';
 // Host-only extension: the immutable M13 MCP runtime already relays discovered names.
 // Keep its shipped bytes and pins unchanged; authenticated admissions know wy_*.
 const brokerRequestSchema = z.discriminatedUnion('method', [
   bridgeRequestSchema.options[0], bridgeRequestSchema.options[1], bridgeRequestSchema.options[2],
-  bridgeRequestSchema.options[3].extend({ call: bridgeCallSchema.extend({ operation: z.string().regex(/^(?:smartdd_[a-z0-9_]+_v[1-9][0-9]*|wy_(?:targets|delegate|observe|send|cancel|request_write))$/).max(128) }) }),
+  bridgeRequestSchema.options[3].extend({ call: bridgeCallSchema.extend({ operation: z.union([bridgeCallSchema.shape.operation, z.enum(AGENT_HOST_OPERATIONS)]) }) }),
   bridgeRequestSchema.options[4],
 ]);
 interface Ticket { runId: string;bridge: OwnedRunProcess;path: string;dev: number;ino: number;expiresAt: number;authorize?:()=>void;claiming?:boolean;expiry?:ReturnType<typeof setTimeout> }

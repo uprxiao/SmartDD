@@ -9,7 +9,7 @@ export function presetModelMetadata<T extends ProviderModel>(preset:string|null,
   if(preset!=='deepseek'||!verifiedPresetProtocol(preset,endpoints,'codex'))return models;
   return models.map(m=>{
     if(!['deepseek-flash','deepseek-v4-pro'].includes(m.id))return m;
-    return {...m,contextWindow:m.contextWindow??1048576,codex:{reasoningLevels:['low','high','max'],defaultReasoning:'high',
+    return {...m,contextWindow:m.contextWindow??1048576,...(m.contextWindow==null?{contextWindowSource:'preset' as const}:{}),codex:{reasoningLevels:['low','high','max'],defaultReasoning:'high',
       ...(m.codex??{}),...(m.codex?.reasoningLevels.length?{}:{reasoningLevels:['low','high','max'],defaultReasoning:'high'}),
       // These two official preset declarations must not be overwritten by the
       // generic decoder's missing-field defaults (text-only / false).

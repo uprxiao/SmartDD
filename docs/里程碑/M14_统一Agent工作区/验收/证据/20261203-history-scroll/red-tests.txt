@@ -1,0 +1,48 @@
+
+> smartdd@0.1.7 test /Users/liubu/hx/4.uprxiao/SmartDD-bugfix
+> node scripts/run-tests.mjs src/renderer/features/agent-tasks/agent-task-view.test.tsx -t BUGFIX-B09
+
+[1203/100750.155197:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /Users/liubu/hx/4.uprxiao/SmartDD-bugfix
+
+[1203/100750.561383:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+stderr | src/renderer/features/agent-tasks/agent-task-view.test.tsx > BUGFIX-B09 loads history only on upward scroll, without a manual button, and continues through each cursor
+react-i18next:: useTranslation: You will need to pass in an i18next instance by using initReactI18next or by passing it via props or context. In monorepo setups, make sure there is only one instance of react-i18next. { code: 'NO_I18NEXT_INSTANCE' }
+
+ ❯ src/renderer/features/agent-tasks/agent-task-view.test.tsx (120 tests | 1 failed | 119 skipped) 94ms
+   × BUGFIX-B09 loads history only on upward scroll, without a manual button, and continues through each cursor 94ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/renderer/features/agent-tasks/agent-task-view.test.tsx > BUGFIX-B09 loads history only on upward scroll, without a manual button, and continues through each cursor
+AssertionError: expected <button type="button" …(1)></button> to be null
+
+- Expected:
+null
+
++ Received:
+<button
+  class="agent-older"
+  type="button"
+>
+  加载更早的记录
+</button>
+
+ ❯ src/renderer/features/agent-tasks/agent-task-view.test.tsx:1030:61
+    1028|   render(<AgentTaskView taskId="task" />);
+    1029|   await screen.findByText('History 30');
+    1030|   expect(screen.queryByRole('button', { name: '加载更早的记录' })).toBeNull();
+       |                                                             ^
+    1031|   expect(mocks.history).not.toHaveBeenCalled();
+    1032|   const el = scrollHistory();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 119 skipped (120)
+   Start at  10:07:50
+   Duration  1.83s (transform 539ms, setup 0ms, import 1.24s, tests 94ms, environment 407ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildTimeline, runDiagnostics, visibleRunDiagnostics, retainOlderTimeline, requestForm, requestOptions, requestTitle, workLabel, type TimelineItem } from './agent-timeline';
+import { buildTimeline, runDiagnostics, visibleRunDiagnostics, retainOlderTimeline, requestForm, requestOptions, requestTitle, summarizeTools, workSegments, workLabel, type TimelineItem } from './agent-timeline';
 
 // M14-A52 统一时间线与工作折叠、A60 终态尾注、A11 请求选项（界面逻辑层）。
 const item = (o: Partial<TimelineItem> & { type: string; ordinal: number }): TimelineItem => ({ itemId: `i${o.ordinal}`, turnId: 't1', revision: 1, payload: {}, terminal: 'completed', createdAt: '', updatedAt: '', ...o });
@@ -59,6 +59,42 @@ it('deduplicates the same diagnostic in one run while retaining separate MCP fai
   ]).map(record => record.ordinal)).toEqual([2, 3, 5, 7]);
 });
 
+it('keeps recovered retries in diagnostics only, while preserving active, failed and interrupted records in chat', () => {
+  const retry = (ordinal: number, status: string) => item({ ordinal, type: 'error', terminal: status === 'running' ? null : status, payload: { retry: { status } } });
+  const records = [item({ ordinal: 1, type: 'user_message' }), retry(2, 'completed'), retry(3, 'failed'),
+    retry(4, 'interrupted'), retry(5, 'running'), { ...retry(6, 'completed'), payload: { retry: { status: 'completed' }, limited: { kind: 'rate' } } }];
+  expect(visibleRunDiagnostics(records).map(record => record.ordinal)).toEqual([2]);
+  expect(buildTimeline(records, [turn('started', '2026-11-17T00:00:00Z', null)])[0].rows
+    .flatMap(row => row.kind === 'item' ? [row.item.ordinal] : [])).toEqual([1, 3, 4, 5, 6]);
+});
+
+it('B17 hides the obsolete pre-dispatch rejection only after the exact recovered marker is stored', () => {
+  const records = [
+    item({ ordinal: 1, type: 'user_message', payload: { sourceKind: 'notification', text: 'child result' } }),
+    item({ ordinal: 2, type: 'error', payload: { code: 'REJECTED', recoveredBeforeDispatch: true, message: 'old failure' } }),
+    item({ ordinal: 3, type: 'error', payload: { code: 'REJECTED', message: 'unrecovered failure' } }),
+    item({ ordinal: 4, type: 'assistant_message', payload: { text: 'result received' } }),
+  ];
+  expect(visibleRunDiagnostics(records).map(record => record.ordinal)).toEqual([2]);
+  expect(buildTimeline(records,[turn('completed')])[0].rows.flatMap(row=>row.kind==='item'?[row.item.ordinal]:[])).toEqual([1,3,4]);
+});
+
+it('B19 classifies only directory handoff notices as diagnostics, retaining recovery and actionable notices', () => {
+  const records = [
+    item({ordinal:1,type:'user_message'}),
+    item({ordinal:2,type:'system_notice',turnId:null,payload:{code:'directoryHandoff',sourceKind:'system',detail:'previous writer files'}}),
+    item({ordinal:3,type:'system_notice',turnId:null,payload:{code:'directoryHandoff',sourceKind:'system',detail:'another handoff'}}),
+    item({ordinal:4,type:'system_notice',payload:{code:'guardianWarning',detail:'approval required'}}),
+    item({ordinal:5,type:'system_notice',payload:{code:'portableContextRecovery',detail:'context recovery'}}),
+    item({ordinal:6,type:'system_notice',payload:{code:'portableResultRecovery',detail:'result recovery'}}),
+    item({ordinal:7,type:'system_notice',payload:{code:'unexpected',detail:'unknown fact'}}),
+    item({ordinal:8,type:'error',payload:{code:'REJECTED',message:'real failure'}}),
+    item({ordinal:9,type:'system_notice',payload:{code:'directoryHandoff',severity:'error',detail:'unusual directory failure'}}),
+  ];
+  expect(visibleRunDiagnostics(records).map(record=>record.ordinal)).toEqual([2,3]);
+  expect(buildTimeline(records,[turn('completed')]).flatMap(group=>group.rows.flatMap(row=>row.kind==='item'?[row.item.ordinal]:[]))).toEqual([1,4,5,6,7,8,9]);
+});
+
 it('A59 keeps incomplete captures out of chat and anchors real changes after the final reply', () => {
   const rows = buildTimeline([
     item({ ordinal: 1, type: 'user_message' }),
@@ -82,29 +118,24 @@ it('A59 keeps incomplete captures out of chat and anchors real changes after the
   ]);
 });
 
-describe('A45 历史显示预算', () => {
-  it('保留当前快照和刚请求的较早记录，不重复计入快照条目', () => {
+describe('B09 按需加载的历史连续性', () => {
+  it('超过原 2000 条限制时仍保留全部已加载记录，与当前快照去重', () => {
     const items = Array.from({ length: 2110 }, (_, i) => item({ type: 'assistant_message', ordinal: i + 1 }));
     const current = { items: items.slice(-110), turns: [turn('completed')] };
     const result = retainOlderTimeline({ items, turns: [turn('started')] }, current);
-    expect(result.clipped).toBe(true);
-    expect(result.items.map(row => row.ordinal)).toEqual(items.slice(0, 1890).map(row => row.ordinal));
+    expect(result.items.map(row => row.ordinal)).toEqual(items.slice(0, -110).map(row => row.ordinal));
     expect(result.turns).toEqual([]);
   });
 
-  it('按 UTF-8 序列化字节累计条目和回合信息，达到大小上限时继续保持最早载入的页', () => {
+  it('超过原 8 MiB 限制后依然保留完整的已加载预览及所属回合，不形成中间缺口', () => {
     const payload = { text: '甲😀'.repeat(1600) };
     const items = Array.from({ length: 1000 }, (_, i) => item({ type: 'assistant_message', ordinal: i + 1, payload, turnId: `t${i}` }));
     const turns = items.map(row => ({ ...turn('completed'), turn_id: row.turnId! }));
     const current = { items: items.slice(-10), turns: turns.slice(-10) };
     const result = retainOlderTimeline({ items, turns }, current);
-    expect(result.clipped).toBe(true);
-    expect(result.items[0]?.ordinal).toBe(1);
-    expect(result.turns).toHaveLength(result.items.length);
-    const size = (extraItems: TimelineItem[] = [], extraTurns: typeof turns = []) => new TextEncoder().encode(JSON.stringify({ items: [...result.items, ...extraItems, ...current.items], turns: [...result.turns, ...extraTurns, ...current.turns] })).byteLength;
-    expect(size()).toBeLessThanOrEqual(8 * 1024 * 1024);
-    const next = result.items.length;
-    expect(size([items[next]], [turns[next]])).toBeGreaterThan(8 * 1024 * 1024);
+    expect(result.items.map(row => row.ordinal)).toEqual(items.slice(0, -10).map(row => row.ordinal));
+    expect(result.turns).toEqual(turns.slice(0, -10));
+    expect(new TextEncoder().encode(JSON.stringify(result)).byteLength).toBeGreaterThan(8 * 1024 * 1024);
   });
 });
 
@@ -174,6 +205,25 @@ describe('时间线分组', () => {
     expect(workLabel(item({ type: 'command_execution', ordinal: 1, payload: { command: 'ls', status: 'running' } }))).toBe('正在运行 ls');
     expect(workLabel(item({ type: 'file_change', ordinal: 1, payload: { input: { file_path: 'a.ts' }, status: 'failed' } }))).toBe('未能修改 a.ts');
     expect(workLabel(item({ type: 'tool_call', ordinal: 1, payload: { name: 'mcp/x', status: 'completed' } }))).toBe('调用了 mcp/x');
+  });
+  it('BUGFIX imageView: 图片查看与普通文件读取分别汇总，保留原始路径和运行／失败状态', () => {
+    const image = (ordinal: number, status = 'completed', terminal: TimelineItem['terminal'] = 'completed', path: string | null = `/fixture/图 ${ordinal}.png`) => item({
+      ordinal, type: 'file_search', terminal, payload: { nativeType: 'imageView', name: 'ViewImage', input: { file_path: path }, status },
+    });
+    const first = image(1), second = image(2);
+    const read = item({ ordinal: 3, type: 'file_search', payload: { name: 'Read', input: { file_path: '/fixture/a.txt' }, status: 'completed' } });
+    const running = image(4, 'running', null), failed = image(5, 'failed', 'failed'), declined = image(6, 'declined', 'failed');
+    const uncertain = image(7, 'running', 'unconfirmed'), absent = image(8, 'completed', 'completed', null);
+    expect(summarizeTools([first, second])).toBe('查看了 2 张图片');
+    expect(summarizeTools([first, second, read])).toBe('查看了 2 张图片，读取了 1 个文件');
+    expect(workSegments([first, second, read, running, failed, declined, uncertain])).toEqual([
+      { kind: 'tools', items: [first, second, read] }, ...[running, failed, declined, uncertain].map(item => ({ kind: 'single', item })),
+    ]);
+    expect([first, running, failed, declined, uncertain, absent].map(it => workLabel(it))).toEqual([
+      '查看了图片 /fixture/图 1.png', '正在查看图片 /fixture/图 4.png', '查看图片失败 /fixture/图 5.png',
+      '已拒绝查看图片 /fixture/图 6.png', '未收到工具结果 · /fixture/图 7.png', '查看了图片',
+    ]);
+    expect(workLabel(read)).toBe('查看了 /fixture/a.txt');
   });
 });
 

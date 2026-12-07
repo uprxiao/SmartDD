@@ -1,0 +1,789 @@
+{
+  "root": "/private/tmp/willyou-b20-app-ISC0LK/app-run-FgSMyy",
+  "home": "/private/tmp/willyou-b20-app-ISC0LK/app-run-FgSMyy/home",
+  "data": "/private/tmp/willyou-b20-app-ISC0LK/app-run-FgSMyy/data",
+  "cwd": "/private/tmp/willyou-b20-app-ISC0LK/app-run-FgSMyy/project",
+  "executable": "/Users/liubu/hx/4.uprxiao/SmartDD-bugfix/release/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+  "asar": "cdce8ca5605864e3ad0b72dcafa500ee34ae767b00f47dd1b33614204a12323d",
+  "driverHash": "b4ad519a449306ebdefa823f292c1a68e7a6e131982a7f977a1dabb69160918f",
+  "scope": "A: actual packaged App, UI, actual authenticated native delegation of four shared writers and a Git worktree; isolated path-guarded dependency hold via pnpm wrapper then actual offline frozen install; deterministic loopback, no online calls, no DB mutations by fixture.",
+  "checks": [
+    {
+      "label": "private Git source clean",
+      "passed": true,
+      "actual": ""
+    },
+    {
+      "label": "exactly first shared native started before dependency release",
+      "passed": true,
+      "actual": [
+        "shared1"
+      ]
+    },
+    {
+      "label": "before release counts",
+      "passed": true,
+      "actual": [
+        [
+          "B20 共享写入 1",
+          "running"
+        ],
+        [
+          "B20 共享写入 2",
+          "queued"
+        ],
+        [
+          "B20 共享写入 3",
+          "queued"
+        ],
+        [
+          "B20 共享写入 4",
+          "queued"
+        ],
+        [
+          "B20 独立工作副本",
+          "queued"
+        ]
+      ]
+    },
+    {
+      "label": "isolated worktree prepared at private physical path",
+      "passed": true,
+      "actual": true
+    },
+    {
+      "label": "four actual writer queue entries, only first active",
+      "passed": true,
+      "actual": [
+        [
+          "B20 共享写入 1",
+          "正在写入"
+        ],
+        [
+          "B20 共享写入 2",
+          "排队中"
+        ],
+        [
+          "B20 共享写入 3",
+          "排队中"
+        ],
+        [
+          "B20 共享写入 4",
+          "排队中"
+        ]
+      ]
+    },
+    {
+      "label": "actual no-dependency frozen pnpm returned 0",
+      "passed": true,
+      "actual": 0
+    },
+    {
+      "label": "native dependency preparation does not mutate frozen canonical lock",
+      "passed": true,
+      "actual": true
+    },
+    {
+      "label": "independent child runs despite three waiting writers",
+      "passed": true,
+      "actual": [
+        "shared1",
+        "isolated"
+      ]
+    },
+    {
+      "label": "running are shared1 and isolated only",
+      "passed": true,
+      "actual": [
+        [
+          "B20 共享写入 1",
+          "running"
+        ],
+        [
+          "B20 共享写入 2",
+          "queued"
+        ],
+        [
+          "B20 共享写入 3",
+          "queued"
+        ],
+        [
+          "B20 共享写入 4",
+          "queued"
+        ],
+        [
+          "B20 独立工作副本",
+          "running"
+        ]
+      ]
+    },
+    {
+      "label": "directory writer queue remains unchanged for independent worktree",
+      "passed": true,
+      "actual": [
+        [
+          "ac809f5f-fd35-42f8-a08c-b566fd760f5a",
+          "active"
+        ],
+        [
+          "d83b700e-3cf6-4ba8-96fd-e1576af34874",
+          "queued"
+        ],
+        [
+          "0e03905b-3746-4d10-a08e-3aa48f55dc6b",
+          "queued"
+        ],
+        [
+          "aace9497-7b8e-44ef-82cd-77d80bc1d42f",
+          "queued"
+        ]
+      ]
+    },
+    {
+      "label": "actual Git source unchanged during independent worktree activity",
+      "passed": true,
+      "actual": "027ce501a2162f63d8c02aa6da56ea84d5d51943"
+    },
+    {
+      "label": "actual Git source tree clean after dependency gate",
+      "passed": true,
+      "actual": ""
+    }
+  ],
+  "actions": [
+    {
+      "type": "click",
+      "selector": "[data-testid=\"sidebar-agent-task\"][data-task-id=\"0acabbf5-1dd9-477f-8ae0-abb5f56f6d90\"]",
+      "label": null,
+      "point": {
+        "x": 184,
+        "y": 272
+      }
+    },
+    {
+      "type": "click",
+      "selector": "[data-testid=\"agent-delegation-toggle\"]",
+      "label": null,
+      "point": {
+        "x": 378.58984375,
+        "y": 61
+      }
+    },
+    {
+      "type": "click",
+      "selector": ".agent-composer textarea",
+      "label": null,
+      "point": {
+        "x": 864,
+        "y": 786
+      }
+    },
+    {
+      "type": "click",
+      "selector": ".agent-composer button[aria-label=\"发送\"]",
+      "label": null,
+      "point": {
+        "x": 1219,
+        "y": 853
+      }
+    },
+    {
+      "type": "click",
+      "selector": ".agent-lineage-toggle",
+      "label": null,
+      "point": {
+        "x": 1188.30859375,
+        "y": 21
+      }
+    }
+  ],
+  "exits": [],
+  "rendererErrors": [],
+  "screenshots": [
+    "/private/tmp/willyou-b20-app-ISC0LK/app-run-FgSMyy/capacity-before-dependency-release.png",
+    "/private/tmp/willyou-b20-app-ISC0LK/app-run-FgSMyy/capacity-independent-running.png",
+    "/private/tmp/willyou-b20-app-ISC0LK/app-run-FgSMyy/capacity-failure.png"
+  ],
+  "providerRequests": [
+    {
+      "kind": "claude",
+      "model": "b20-parent-fixture",
+      "at": "2026-12-06T02:42:09.444Z",
+      "parentStage": 0
+    },
+    {
+      "kind": "claude",
+      "model": "b20-parent-fixture",
+      "at": "2026-12-06T02:42:09.593Z",
+      "parentStage": 1
+    },
+    {
+      "kind": "claude",
+      "model": "b20-parent-fixture",
+      "at": "2026-12-06T02:42:09.718Z",
+      "parentStage": 2
+    },
+    {
+      "kind": "claude",
+      "model": "b20-parent-fixture",
+      "at": "2026-12-06T02:42:09.890Z",
+      "parentStage": 3
+    },
+    {
+      "kind": "claude",
+      "model": "b20-parent-fixture",
+      "at": "2026-12-06T02:42:10.205Z",
+      "parentStage": 4
+    },
+    {
+      "kind": "claude",
+      "model": "b20-parent-fixture",
+      "at": "2026-12-06T02:42:10.319Z",
+      "parentStage": 5
+    },
+    {
+      "kind": "claude",
+      "model": "b20-parent-fixture",
+      "at": "2026-12-06T02:42:10.493Z",
+      "parentStage": 6
+    },
+    {
+      "kind": "codex",
+      "model": "b20-child-fixture",
+      "at": "2026-12-06T02:42:13.206Z",
+      "tag": "shared1"
+    },
+    {
+      "kind": "codex",
+      "model": "b20-child-fixture",
+      "at": "2026-12-06T02:42:14.589Z",
+      "tag": "isolated"
+    },
+    {
+      "kind": "codex",
+      "model": "b20-child-fixture",
+      "at": "2026-12-06T02:42:15.910Z",
+      "tag": "shared2"
+    },
+    {
+      "kind": "codex",
+      "model": "b20-child-fixture",
+      "at": "2026-12-06T02:42:17.310Z",
+      "tag": "shared3"
+    },
+    {
+      "kind": "claude",
+      "model": "b20-parent-fixture",
+      "at": "2026-12-06T02:42:17.612Z",
+      "parentStage": 7
+    },
+    {
+      "kind": "codex",
+      "model": "b20-child-fixture",
+      "at": "2026-12-06T02:42:18.289Z",
+      "tag": "shared4"
+    },
+    {
+      "kind": "claude",
+      "model": "b20-parent-fixture",
+      "at": "2026-12-06T02:42:19.470Z",
+      "parentStage": 8
+    },
+    {
+      "kind": "claude",
+      "model": "b20-parent-fixture",
+      "at": "2026-12-06T02:42:20.711Z",
+      "parentStage": 9
+    },
+    {
+      "kind": "claude",
+      "model": "b20-parent-fixture",
+      "at": "2026-12-06T02:42:22.035Z",
+      "parentStage": 10
+    },
+    {
+      "kind": "claude",
+      "model": "b20-parent-fixture",
+      "at": "2026-12-06T02:42:23.463Z",
+      "parentStage": 11
+    },
+    {
+      "kind": "claude",
+      "model": "b20-parent-fixture",
+      "at": "2026-12-06T02:42:24.599Z",
+      "parentStage": 12
+    },
+    {
+      "kind": "claude",
+      "model": "b20-parent-fixture",
+      "at": "2026-12-06T02:42:25.199Z",
+      "parentStage": 13
+    },
+    {
+      "kind": "claude",
+      "model": "b20-parent-fixture",
+      "at": "2026-12-06T02:42:26.391Z",
+      "parentStage": 14
+    },
+    {
+      "kind": "claude",
+      "model": "b20-parent-fixture",
+      "at": "2026-12-06T02:42:28.625Z",
+      "parentStage": 15
+    },
+    {
+      "kind": "claude",
+      "model": "b20-parent-fixture",
+      "at": "2026-12-06T02:42:33.619Z",
+      "parentStage": 16
+    },
+    {
+      "kind": "claude",
+      "model": "b20-parent-fixture",
+      "at": "2026-12-06T02:42:43.526Z",
+      "parentStage": 17
+    }
+  ],
+  "receipts": {
+    "shared1": {
+      "delegationId": "24778a4f-e5cc-4857-a6e9-987bcb2b73a8",
+      "childTaskId": "ac809f5f-fd35-42f8-a08c-b566fd760f5a",
+      "state": "queued",
+      "resultRevision": 0,
+      "asynchronous": true,
+      "workspaceMode": "shared",
+      "message": "已持久接受；不要在 shell 循环等待。 当前回合结束并交出写入资格后，子任务在共用目录运行；宿主不提交。"
+    },
+    "shared2": {
+      "delegationId": "f6629c5c-20f8-4af6-8850-170c38ae2d21",
+      "childTaskId": "d83b700e-3cf6-4ba8-96fd-e1576af34874",
+      "state": "queued",
+      "resultRevision": 0,
+      "asynchronous": true,
+      "workspaceMode": "shared",
+      "message": "已持久接受；不要在 shell 循环等待。 当前回合结束并交出写入资格后，子任务在共用目录运行；宿主不提交。"
+    },
+    "shared3": {
+      "delegationId": "f7329fe1-47c6-420f-9515-8e3df17fbb89",
+      "childTaskId": "0e03905b-3746-4d10-a08e-3aa48f55dc6b",
+      "state": "queued",
+      "resultRevision": 0,
+      "asynchronous": true,
+      "workspaceMode": "shared",
+      "message": "已持久接受；不要在 shell 循环等待。 当前回合结束并交出写入资格后，子任务在共用目录运行；宿主不提交。"
+    },
+    "shared4": {
+      "delegationId": "eb4408f8-2a67-4548-a072-f0d5d26c5f41",
+      "childTaskId": "aace9497-7b8e-44ef-82cd-77d80bc1d42f",
+      "state": "queued",
+      "resultRevision": 0,
+      "asynchronous": true,
+      "workspaceMode": "shared",
+      "message": "已持久接受；不要在 shell 循环等待。 当前回合结束并交出写入资格后，子任务在共用目录运行；宿主不提交。"
+    },
+    "isolated": {
+      "delegationId": "9634accc-4752-46a6-bba2-3b2a29b5bd3d",
+      "childTaskId": "aad8a6c0-c1ff-47bd-be5a-fd0f29fa0393",
+      "state": "queued",
+      "resultRevision": 0,
+      "asynchronous": true,
+      "workspaceMode": "worktree",
+      "baseCommit": "027ce501a2162f63d8c02aa6da56ea84d5d51943",
+      "uncommittedFiles": 0,
+      "message": "已持久接受；不要在 shell 循环等待。 工作副本基于 027ce501a2162f63d8c02aa6da56ea84d5d51943；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。"
+    }
+  },
+  "relations": [
+    {
+      "label": "before-dependency-release",
+      "value": {
+        "taskTitle": "B20 主任务 · 五子任务容量",
+        "taskElapsedSeconds": 1,
+        "workspaceMode": null,
+        "parentArchived": false,
+        "enabled": true,
+        "mode": "multi",
+        "parentTaskId": null,
+        "writeQueue": {
+          "total": 4,
+          "activeCount": 1,
+          "entries": [
+            {
+              "taskId": "ac809f5f-fd35-42f8-a08c-b566fd760f5a",
+              "state": "active",
+              "title": "B20 共享写入 1"
+            },
+            {
+              "taskId": "d83b700e-3cf6-4ba8-96fd-e1576af34874",
+              "state": "queued",
+              "title": "B20 共享写入 2"
+            },
+            {
+              "taskId": "0e03905b-3746-4d10-a08e-3aa48f55dc6b",
+              "state": "queued",
+              "title": "B20 共享写入 3"
+            },
+            {
+              "taskId": "aace9497-7b8e-44ef-82cd-77d80bc1d42f",
+              "state": "queued",
+              "title": "B20 共享写入 4"
+            }
+          ]
+        },
+        "counts": {
+          "running": 1,
+          "waiting": 0,
+          "queued": 4,
+          "completed": 0,
+          "pending": 5
+        },
+        "workspace": null,
+        "children": [
+          {
+            "delegationId": "24778a4f-e5cc-4857-a6e9-987bcb2b73a8",
+            "childTaskId": "ac809f5f-fd35-42f8-a08c-b566fd760f5a",
+            "state": "running",
+            "resultRevision": 0,
+            "title": "B20 共享写入 1",
+            "profileName": "B20 Codex fixture",
+            "attempts": 1,
+            "needsHandling": false,
+            "workspace": null,
+            "workspaceMode": "shared",
+            "access": "write",
+            "archived": false,
+            "waitingUser": false,
+            "elapsedSeconds": 0,
+            "merged": false,
+            "pendingMerge": false,
+            "creationItemId": "77f72959-7b95-4e88-9e23-42776a04cadc",
+            "originTurnId": "677b1b1e-60d0-41eb-b55d-1e2fa45afdfb"
+          },
+          {
+            "delegationId": "f6629c5c-20f8-4af6-8850-170c38ae2d21",
+            "childTaskId": "d83b700e-3cf6-4ba8-96fd-e1576af34874",
+            "state": "queued",
+            "resultRevision": 0,
+            "title": "B20 共享写入 2",
+            "profileName": "B20 Codex fixture",
+            "attempts": 1,
+            "needsHandling": false,
+            "workspace": null,
+            "workspaceMode": "shared",
+            "access": "write",
+            "archived": false,
+            "waitingUser": false,
+            "elapsedSeconds": null,
+            "merged": false,
+            "pendingMerge": false,
+            "creationItemId": "8c1ea768-1b4f-4600-96d3-a93ac8541988",
+            "originTurnId": "677b1b1e-60d0-41eb-b55d-1e2fa45afdfb"
+          },
+          {
+            "delegationId": "f7329fe1-47c6-420f-9515-8e3df17fbb89",
+            "childTaskId": "0e03905b-3746-4d10-a08e-3aa48f55dc6b",
+            "state": "queued",
+            "resultRevision": 0,
+            "title": "B20 共享写入 3",
+            "profileName": "B20 Codex fixture",
+            "attempts": 1,
+            "needsHandling": false,
+            "workspace": null,
+            "workspaceMode": "shared",
+            "access": "write",
+            "archived": false,
+            "waitingUser": false,
+            "elapsedSeconds": null,
+            "merged": false,
+            "pendingMerge": false,
+            "creationItemId": "7129cf81-521d-49ed-b6eb-bb6d002e64b1",
+            "originTurnId": "677b1b1e-60d0-41eb-b55d-1e2fa45afdfb"
+          },
+          {
+            "delegationId": "eb4408f8-2a67-4548-a072-f0d5d26c5f41",
+            "childTaskId": "aace9497-7b8e-44ef-82cd-77d80bc1d42f",
+            "state": "queued",
+            "resultRevision": 0,
+            "title": "B20 共享写入 4",
+            "profileName": "B20 Codex fixture",
+            "attempts": 1,
+            "needsHandling": false,
+            "workspace": null,
+            "workspaceMode": "shared",
+            "access": "write",
+            "archived": false,
+            "waitingUser": false,
+            "elapsedSeconds": null,
+            "merged": false,
+            "pendingMerge": false,
+            "creationItemId": "e40626e2-97ae-46be-87f3-a275972ff89c",
+            "originTurnId": "677b1b1e-60d0-41eb-b55d-1e2fa45afdfb"
+          },
+          {
+            "delegationId": "9634accc-4752-46a6-bba2-3b2a29b5bd3d",
+            "childTaskId": "aad8a6c0-c1ff-47bd-be5a-fd0f29fa0393",
+            "state": "queued",
+            "resultRevision": 0,
+            "title": "B20 独立工作副本",
+            "profileName": "B20 Codex fixture",
+            "attempts": 1,
+            "needsHandling": false,
+            "workspace": {
+              "path": "/private/tmp/willyou-b20-app-ISC0LK/app-run-FgSMyy/home/.willyou/worktrees/b20-git-853d59/main_willyou_b20",
+              "branch": "main_willyou_b20",
+              "baseCommit": "027ce501a2162f63d8c02aa6da56ea84d5d51943",
+              "state": "preparing"
+            },
+            "workspaceMode": "worktree",
+            "access": "write",
+            "archived": false,
+            "waitingUser": false,
+            "elapsedSeconds": null,
+            "merged": false,
+            "pendingMerge": false,
+            "creationItemId": "8bf525d3-b06e-4637-9c99-aeb63e51c792",
+            "originTurnId": "677b1b1e-60d0-41eb-b55d-1e2fa45afdfb"
+          }
+        ],
+        "childrenTotal": 5,
+        "needsHandling": false
+      }
+    },
+    {
+      "label": "parallel-active",
+      "value": {
+        "taskTitle": "B20 主任务 · 五子任务容量",
+        "taskElapsedSeconds": 1,
+        "workspaceMode": null,
+        "parentArchived": false,
+        "enabled": true,
+        "mode": "multi",
+        "parentTaskId": null,
+        "writeQueue": {
+          "total": 4,
+          "activeCount": 1,
+          "entries": [
+            {
+              "taskId": "ac809f5f-fd35-42f8-a08c-b566fd760f5a",
+              "state": "active",
+              "title": "B20 共享写入 1"
+            },
+            {
+              "taskId": "d83b700e-3cf6-4ba8-96fd-e1576af34874",
+              "state": "queued",
+              "title": "B20 共享写入 2"
+            },
+            {
+              "taskId": "0e03905b-3746-4d10-a08e-3aa48f55dc6b",
+              "state": "queued",
+              "title": "B20 共享写入 3"
+            },
+            {
+              "taskId": "aace9497-7b8e-44ef-82cd-77d80bc1d42f",
+              "state": "queued",
+              "title": "B20 共享写入 4"
+            }
+          ]
+        },
+        "counts": {
+          "running": 2,
+          "waiting": 0,
+          "queued": 3,
+          "completed": 0,
+          "pending": 5
+        },
+        "workspace": null,
+        "children": [
+          {
+            "delegationId": "24778a4f-e5cc-4857-a6e9-987bcb2b73a8",
+            "childTaskId": "ac809f5f-fd35-42f8-a08c-b566fd760f5a",
+            "state": "running",
+            "resultRevision": 0,
+            "title": "B20 共享写入 1",
+            "profileName": "B20 Codex fixture",
+            "attempts": 1,
+            "needsHandling": false,
+            "workspace": null,
+            "workspaceMode": "shared",
+            "access": "write",
+            "archived": false,
+            "waitingUser": false,
+            "elapsedSeconds": 1,
+            "merged": false,
+            "pendingMerge": false,
+            "creationItemId": "77f72959-7b95-4e88-9e23-42776a04cadc",
+            "originTurnId": "677b1b1e-60d0-41eb-b55d-1e2fa45afdfb"
+          },
+          {
+            "delegationId": "f6629c5c-20f8-4af6-8850-170c38ae2d21",
+            "childTaskId": "d83b700e-3cf6-4ba8-96fd-e1576af34874",
+            "state": "queued",
+            "resultRevision": 0,
+            "title": "B20 共享写入 2",
+            "profileName": "B20 Codex fixture",
+            "attempts": 1,
+            "needsHandling": false,
+            "workspace": null,
+            "workspaceMode": "shared",
+            "access": "write",
+            "archived": false,
+            "waitingUser": false,
+            "elapsedSeconds": null,
+            "merged": false,
+            "pendingMerge": false,
+            "creationItemId": "8c1ea768-1b4f-4600-96d3-a93ac8541988",
+            "originTurnId": "677b1b1e-60d0-41eb-b55d-1e2fa45afdfb"
+          },
+          {
+            "delegationId": "f7329fe1-47c6-420f-9515-8e3df17fbb89",
+            "childTaskId": "0e03905b-3746-4d10-a08e-3aa48f55dc6b",
+            "state": "queued",
+            "resultRevision": 0,
+            "title": "B20 共享写入 3",
+            "profileName": "B20 Codex fixture",
+            "attempts": 1,
+            "needsHandling": false,
+            "workspace": null,
+            "workspaceMode": "shared",
+            "access": "write",
+            "archived": false,
+            "waitingUser": false,
+            "elapsedSeconds": null,
+            "merged": false,
+            "pendingMerge": false,
+            "creationItemId": "7129cf81-521d-49ed-b6eb-bb6d002e64b1",
+            "originTurnId": "677b1b1e-60d0-41eb-b55d-1e2fa45afdfb"
+          },
+          {
+            "delegationId": "eb4408f8-2a67-4548-a072-f0d5d26c5f41",
+            "childTaskId": "aace9497-7b8e-44ef-82cd-77d80bc1d42f",
+            "state": "queued",
+            "resultRevision": 0,
+            "title": "B20 共享写入 4",
+            "profileName": "B20 Codex fixture",
+            "attempts": 1,
+            "needsHandling": false,
+            "workspace": null,
+            "workspaceMode": "shared",
+            "access": "write",
+            "archived": false,
+            "waitingUser": false,
+            "elapsedSeconds": null,
+            "merged": false,
+            "pendingMerge": false,
+            "creationItemId": "e40626e2-97ae-46be-87f3-a275972ff89c",
+            "originTurnId": "677b1b1e-60d0-41eb-b55d-1e2fa45afdfb"
+          },
+          {
+            "delegationId": "9634accc-4752-46a6-bba2-3b2a29b5bd3d",
+            "childTaskId": "aad8a6c0-c1ff-47bd-be5a-fd0f29fa0393",
+            "state": "running",
+            "resultRevision": 0,
+            "title": "B20 独立工作副本",
+            "profileName": "B20 Codex fixture",
+            "attempts": 1,
+            "needsHandling": false,
+            "workspace": {
+              "path": "/private/tmp/willyou-b20-app-ISC0LK/app-run-FgSMyy/home/.willyou/worktrees/b20-git-853d59/main_willyou_b20",
+              "branch": "main_willyou_b20",
+              "baseCommit": "027ce501a2162f63d8c02aa6da56ea84d5d51943",
+              "state": "ready"
+            },
+            "workspaceMode": "worktree",
+            "access": "write",
+            "archived": false,
+            "waitingUser": false,
+            "elapsedSeconds": 0,
+            "merged": false,
+            "pendingMerge": false,
+            "creationItemId": "8bf525d3-b06e-4637-9c99-aeb63e51c792",
+            "originTurnId": "677b1b1e-60d0-41eb-b55d-1e2fa45afdfb"
+          }
+        ],
+        "childrenTotal": 5,
+        "needsHandling": false
+      }
+    }
+  ],
+  "mainHead": "027ce501a2162f63d8c02aa6da56ea84d5d51943",
+  "identities": [
+    {
+      "pid": 40855,
+      "exe": "/Users/liubu/hx/4.uprxiao/SmartDD-bugfix/release/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+      "home": "/private/tmp/willyou-b20-app-ISC0LK/app-run-FgSMyy/home",
+      "cliHome": "/private/tmp/willyou-b20-app-ISC0LK/app-run-FgSMyy/home",
+      "data": "/private/tmp/willyou-b20-app-ISC0LK/app-run-FgSMyy/data",
+      "packaged": true
+    }
+  ],
+  "window": {
+    "bounds": {
+      "x": 36,
+      "y": 57,
+      "width": 1440,
+      "height": 900
+    },
+    "displayId": 1,
+    "displays": [
+      {
+        "id": 1,
+        "workArea": {
+          "x": 0,
+          "y": 33,
+          "width": 1512,
+          "height": 949
+        }
+      }
+    ]
+  },
+  "nativeTools": [
+    {
+      "kind": "codex",
+      "version": "0.173.0",
+      "path": "/Users/liubu/.local/bin/codex"
+    },
+    {
+      "kind": "claude",
+      "version": "2.1.334",
+      "path": "/Users/liubu/.local/bin/claude"
+    }
+  ],
+  "fixture": {
+    "task": "0acabbf5-1dd9-477f-8ae0-abb5f56f6d90",
+    "title": "B20 主任务 · 五子任务容量"
+  },
+  "dependencyStarted": {
+    "cwd": "/private/tmp/willyou-b20-app-ISC0LK/app-run-FgSMyy/home/.willyou/worktrees/b20-git-853d59/main_willyou_b20",
+    "args": [
+      "install",
+      "--frozen-lockfile"
+    ],
+    "pid": 43393,
+    "at": "2026-12-06T02:42:10.876Z"
+  },
+  "dependencyResult": {
+    "cwd": "/private/tmp/willyou-b20-app-ISC0LK/app-run-FgSMyy/home/.willyou/worktrees/b20-git-853d59/main_willyou_b20",
+    "status": 0,
+    "lockUnchanged": true,
+    "error": "",
+    "signal": null,
+    "at": "2026-12-06T02:42:13.736Z"
+  },
+  "failure": {
+    "step": "complete workers, preserve shared FIFO and deliver all five",
+    "error": "AssertionError [ERR_ASSERTION]: unexpected parent request 12\n    at parentResponse (file:///private/tmp/willyou-b20-app-ISC0LK/cap-driver.mjs:68:2)\n    at Server.<anonymous> (file:///private/tmp/willyou-b20-app-ISC0LK/cap-driver.mjs:77:57)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)",
+    "stack": "Error: AssertionError [ERR_ASSERTION]: unexpected parent request 12\n    at parentResponse (file:///private/tmp/willyou-b20-app-ISC0LK/cap-driver.mjs:68:2)\n    at Server.<anonymous> (file:///private/tmp/willyou-b20-app-ISC0LK/cap-driver.mjs:77:57)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at wait (file:///private/tmp/willyou-b20-app-ISC0LK/cap-driver.mjs:88:109)\n    at async file:///private/tmp/willyou-b20-app-ISC0LK/cap-driver.mjs:207:13"
+  },
+  "dom": "B20 并行 Git 独立验收\n/\nB20 主任务 · 五子任务容量\n工作中\n任务关系 · 5\n插件 2\nWillYou\n新建任务\n⌘N\n任务历史\n1\n项目\nB20 并行 Git 独立验收\nB20 主任务 · 五子任务容量\nB20 独立工作副本\nB20 共享写入 4\nB20 共享写入 3\nB20 共享写入 2\nB20 共享写入 1\n允许新委派\n停止任务树\nB20_CAP_START\n10:42\n用时 1 秒\n宿主子任务 · B20 共享写入 1\nB20 Codex fixture · b20-child-fixture · 共用目录 · 写入队列\n5 个子任务\n5 完成\n合并核对通过 · 1 项\nB\nB20 共享写入 1\nB20 Codex fixture · 共用目录 · 写入队列\n已完成\n2 秒\nB\nB20 共享写入 2\nB20 Codex fixture · 共用目录 · 写入队列\n已完成\n0 秒\nB\nB20 共享写入 3\nB20 Codex fixture · 共用目录 · 写入队列\n已完成\n0 秒\nB\nB20 共享写入 4\nB20 Codex fixture · 共用目录 · 写入队列\n已完成\n0 秒\nB\nB20 独立工作副本\nB20 Codex fixture · 工作副本 · main_willyou_b20\n合并核对通过\n0 秒\n宿主子任务 · B20 共享写入 2\nB20 Codex fixture · b20-child-fixture · 共用目录 · 写入队列\n宿主子任务 · B20 共享写入 3\nB20 Codex fixture · b20-child-fixture · 共用目录 · 写入队列\n宿主子任务 · B20 共享写入 4\nB20 Codex fixture · b20-child-fixture · 共用目录 · 写入队列\n宿主子任务 · B20 独立工作副本\nB20 Codex fixture · b20-child-fixture · 工作副本 · main_willyou_b20\n\nB20_CAP_PARENT_WAIT\n\n10:42\nB20 共享写入 1 · 已完成查看子任务\n来源：子任务结果\nB20_CHILD_RESULT_shared1\n宿主子任务结果通知（来源 child_result，不是新的真人授权）。结果引用 627bab48-2af9-4e22-a262-b7298df8452e；子任务 B20 共享写入 1 / ac809f5f-fd35-42f8-a08c-b566fd760f5a，attempt 1 状态 completed。正文通过 wy_observe 领取；此通知不含新授权。\n10:42\n用时 0 秒\n\nB20_CAP_PARENT_DELIVERY_8\n\n10:42\nB20 独立工作副本 · 已完成查看子任务\n来源：子任务结果\nB20_CHILD_RESULT_isolated\n宿主子任务结果通知（来源 child_result，不是新的真人授权）。结果引用 f31b363a-654e-4041-a6ee-841db8aaad43；子任务 B20 独立工作副本 / aad8a6c0-c1ff-47bd-be5a-fd0f29fa0393，attempt 1 状态 completed。正文通过 wy_observe 领取；此通知不含新授权。\n10:42\n用时 0 秒\n\nB20_CAP_PARENT_DELIVERY_9\n\n10:42\nB20 共享写入 2 · 已完成查看子任务\n来源：子任务结果\nB20_CHILD_RESULT_shared2\n宿主子任务结果通知（来源 child_result，不是新的真人授权）。结果引用 5f991cdd-d874-42ca-ab2a-55dbfb2fe28b；子任务 B20 共享写入 2 / d83b700e-3cf6-4ba8-96fd-e1576af34874，attempt 1 状态 completed。正文通过 wy_observe 领取；此通知不含新授权。\n10:42\n用时 0 秒\n\nB20_CAP_PARENT_DELIVERY_10\n\n10:42\nB20 共享写入 3 · 已完成查看子任务\n来源：子任务结果\nB20_CHILD_RESULT_shared3\n宿主子任务结果通知（来源 child_result，不是新的真人授权）。结果引用 e9fbfa7a-a8a7-40e8-ac9a-845caea4a089；子任务 B20 共享写入 3 / 0e03905b-3746-4d10-a08e-3aa48f55dc6b，attempt 1 状态 completed。正文通过 wy_observe 领取；此通知不含新授权。\n10:42\n用时 0 秒\n\nB20_CAP_PARENT_DELIVERY_11\n\n10:42\nB20 共享写入 4 · 已完成查看子任务\n来源：子任务结果\nB20_CHILD_RESULT_shared4\n宿主子任务结果通知（来源 child_result，不是新的真人授权）。结果引用 236b5090-91f8-4a3b-a42f-d3ebdb3fceab；子任务 B20 共享写入 4 / aace9497-7b8e-44ef-82cd-77d80bc1d42f，attempt 1 状态 completed。正文通过 wy_observe 领取；此通知不含新授权。\n10:42\n工作中 5 秒\n模型请求异常，正在重试 · 1/10 · 593 毫秒后重试 · HTTP 500\n请求批准\nB20 Claude fixture · b20-parent-fixture\n任务关系 · 5\n主任务 · B20 主任务 · 五子任务容量\n0 秒\nB20 共享写入 1\nB20 Codex fixture\n共用目录 · 写入队列\n已完成\n2 秒\nB20 共享写入 2\nB20 Codex fixture\n共用目录 · 写入队列\n已完成\n0 秒\nB20 共享写入 3\nB20 Codex fixture\n共用目录 · 写入队列\n已完成\n0 秒\nB20 共享写入 4\nB20 Codex fixture\n共用目录 · 写入队列\n已完成\n0 秒\nB20 独立工作副本\nB20 Codex fixture\n工作副本 · main_willyou_b20\n已完成\n0 秒\n目录写入队列\nB20 主任务 · 五子任务容量\n正在写入\nGit 工作副本\nmain_willyou_b20\n合并核对通过",
+  "cleanupError": "Error: Isolated App did not finish its normal exit",
+  "status": "failed",
+  "errors": [
+    "AssertionError [ERR_ASSERTION]: unexpected parent request 12\n    at parentResponse (file:///private/tmp/willyou-b20-app-ISC0LK/cap-driver.mjs:68:2)\n    at Server.<anonymous> (file:///private/tmp/willyou-b20-app-ISC0LK/cap-driver.mjs:77:57)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)",
+    "AssertionError [ERR_ASSERTION]: unexpected parent request 13\n    at parentResponse (file:///private/tmp/willyou-b20-app-ISC0LK/cap-driver.mjs:68:2)\n    at Server.<anonymous> (file:///private/tmp/willyou-b20-app-ISC0LK/cap-driver.mjs:77:57)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)",
+    "AssertionError [ERR_ASSERTION]: unexpected parent request 14\n    at parentResponse (file:///private/tmp/willyou-b20-app-ISC0LK/cap-driver.mjs:68:2)\n    at Server.<anonymous> (file:///private/tmp/willyou-b20-app-ISC0LK/cap-driver.mjs:77:57)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)",
+    "AssertionError [ERR_ASSERTION]: unexpected parent request 15\n    at parentResponse (file:///private/tmp/willyou-b20-app-ISC0LK/cap-driver.mjs:68:2)\n    at Server.<anonymous> (file:///private/tmp/willyou-b20-app-ISC0LK/cap-driver.mjs:77:57)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)",
+    "AssertionError [ERR_ASSERTION]: unexpected parent request 16\n    at parentResponse (file:///private/tmp/willyou-b20-app-ISC0LK/cap-driver.mjs:68:2)\n    at Server.<anonymous> (file:///private/tmp/willyou-b20-app-ISC0LK/cap-driver.mjs:77:57)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)",
+    "AssertionError [ERR_ASSERTION]: unexpected parent request 17\n    at parentResponse (file:///private/tmp/willyou-b20-app-ISC0LK/cap-driver.mjs:68:2)\n    at Server.<anonymous> (file:///private/tmp/willyou-b20-app-ISC0LK/cap-driver.mjs:77:57)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"
+  ],
+  "finishedAt": "2026-12-06T02:42:44.743Z"
+}

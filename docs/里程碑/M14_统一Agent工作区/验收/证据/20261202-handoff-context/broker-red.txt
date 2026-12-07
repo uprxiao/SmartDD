@@ -1,0 +1,50 @@
+
+> smartdd@0.1.7 test /Users/liubu/hx/4.uprxiao/SmartDD-bugfix
+> node scripts/run-tests.mjs src/main/core/applications/__tests__/private-broker.test.ts -t 'B07 admits'
+
+
+ RUN  v4.1.11 /Users/liubu/hx/4.uprxiao/SmartDD-bugfix
+
+ ❯ src/main/core/applications/__tests__/private-broker.test.ts (34 tests | 1 failed | 33 skipped) 764ms
+     × B07 admits the advertised task history tool through the authenticated host-only broker without opening arbitrary wy_ operations 763ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/applications/__tests__/private-broker.test.ts > private Unix broker credentials, one-use files and request boundaries > B07 admits the advertised task history tool through the authenticated host-only broker without opening arbitrary wy_ operations
+AssertionError: expected { schema: 1, …(4) } to match object { status: 'ok', value: { …(3) } }
+(12 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "status": "ok",
+-   "value": {
+-     "arguments": {
+-       "itemId": "44ea39ff-8f98-464c-9639-31dd040b81b6",
+-       "offset": 0,
+-       "revision": 2,
+-     },
+-     "operation": "wy_history",
+-     "runId": "04627ebb-e727-4181-9ba0-4d226cbd9b09",
+-   },
++   "status": "error",
+  }
+
+ ❯ src/main/core/applications/__tests__/private-broker.test.ts:165:46
+    163|     try {
+    164|       const request={schema:1,method:'tools/call',token,call:{operatio…
+    165|       expect(await connection.send(request)).toMatchObject({status:'ok…
+       |                                              ^
+    166|       expect(dispatch).toHaveBeenCalledTimes(1);
+    167|       expect(await connection.send({...request,call:{...request.call,o…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 33 skipped (34)
+   Start at  17:53:39
+   Duration  1.30s (transform 298ms, setup 0ms, import 455ms, tests 764ms, environment 0ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

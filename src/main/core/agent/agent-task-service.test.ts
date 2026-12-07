@@ -185,6 +185,40 @@ it('sends the first Claude turn with the selected DeepSeek level and keeps each 
   expect(insts.at(-1)?.opened?.resumeNativeId).toBe('n1');
 });
 
+it('BUGFIX Model Hub Claude effort: dispatches the selected documented levels, remembers each model and does not apply unknown levels after switching', async () => {
+  const opus = 'claude-opus-5-5', sonnet = 'claude-sonnet-5-5', haiku = 'claude-haiku-5-5', fable = 'claude-fable-5-2', unknown = 'unverified-model';
+  const models = [opus, sonnet, haiku, fable, unknown];
+  const provider = {
+    id: 'provider', name: 'Model Hub', preset: 'ultracloud', endpoints: modelHubEndpoints,
+    identityRevision: 1, authType: 'bearer' as const, hasKey: true, recommended: {}, refreshedAt: null,
+    models: models.map(id => ({ id, name: id, contextWindow: null, offline: false, availability: { claude: 'available' as const, codex: 'unavailable' as const } })),
+  };
+  const { svc, store, runs, insts } = setup({
+    launchModel: opus,
+    modelCatalog: async () => models.map(id => ({ id, name: id, efforts: ['medium'] })),
+    profileModelSettings: () => ({ defaultModel: opus, providerBacked: true, options: providerModelOptions(provider, { kind: 'claude', models }) }),
+  });
+  const { taskId } = svc.create({ projectId: null, dirId: null, cwd: '/w', title: 'Model Hub Claude strength', profileId: 'cc', tier: 'ask', model: opus, effort: 'high' });
+  const revision = () => svc.snapshot(taskId).selectionRevision;
+  const choices = [
+    { model: opus, expected: 'high' }, { model: sonnet, effort: 'xhigh', expected: 'xhigh' },
+    { model: haiku, effort: 'medium', expected: 'medium' }, { model: fable, effort: 'max', expected: 'max' },
+    { model: unknown, effort: 'medium', expected: undefined }, { model: opus, expected: 'high' },
+    { model: opus, effort: null, expected: undefined },
+  ];
+  for (const [index, choice] of choices.entries()) {
+    if (index) expect((await svc.switchProfile(taskId, 'cc', revision(), choice.model, choice.effort)).ok).toBe(true);
+    const { turnId } = await svc.submit(taskId, { clientInputId: id(1930 + index), text: 'check effort', expectedSelectionRevision: revision() });
+    await until(() => store.turn(turnId)?.status === 'started' && !svc.isDispatching(taskId));
+    const instance = insts.at(-1)!;
+    expect(instance.turns.at(-1)).toMatchObject({ model: choice.model, effort: choice.expected });
+    instance.finish();
+    await until(() => store.turn(turnId)?.status === 'completed');
+    if (index === 4) await runs.close(runs.runForTask(taskId)!.runId);
+  }
+  expect(insts.at(-1)?.opened?.resumeNativeId).toBe('n1');
+});
+
 it('uses Model Hub medium on both turns and after resuming a binding with legacy none', async () => {
   const model = 'gpt-6.1-sol';
   const provider = {
@@ -1026,6 +1060,8 @@ describe('容量与分页（技术方案 §3.1）', () => {
     const turns = vi.spyOn(store, 'turns');
     try {
       expect(new Map(svc.list().map(task => [task.taskId, task.status]))).toEqual(expected);
+      expect(svc.list().find(t=>t.taskId===completed)?.completionTurnId).toBe(completed+'-1');
+      expect(svc.list().find(t=>t.taskId===failed)?.completionTurnId).toBeNull();
       expect(turns).not.toHaveBeenCalled();
       const snap = svc.snapshot(completed);
       expect(snap.status).toBe('completed');
@@ -1804,6 +1840,29 @@ it('keeps a long native tool result associated with its call without loading the
 
 describe('S1/S2 排队输入与确认未发送的重试', () => {
   const sender = {} as import('../applications/execution-context').ApplicationUiSender;
+  it('B18 counts all waiting child results and exposes user queue previews beyond the FIFO preview cap', async () => {
+    const f=setup(), {svc,store}=f;
+    const {taskId}=svc.create({projectId:null,dirId:null,cwd:'/w',title:'host queue display',profileId:'cx',tier:'ask'});
+    await svc.stop(taskId);
+    const host=Array.from({length:12},(_,i)=>store.acceptTurn({taskId,clientInputId:'result-'+randomUUID(),sourceKind:'notification',text:'宿主子任务结果通知（来源 child_result，不是新的真人授权）。结果引用 '+i}).turn);
+    const other=store.acceptTurn({taskId,clientInputId:'business-result-'+randomUUID(),sourceKind:'notification',text:'宿主业务结果'}).turn;
+    const users=Array.from({length:2},(_,i)=>store.acceptTurn({taskId,clientInputId:randomUUID(),sourceKind:'user',text:'user '+i}).turn);
+    const snap=svc.snapshot(taskId);
+    expect(snap.queuedTotal).toBe(15);
+    expect(snap.queued[0].turnId).toBe(host[0].turn_id);
+    expect(snap.queued.map(q=>q.turnId)).not.toContain(users[0].turn_id);
+    expect(snap.queuedChildResultCount).toBe(12);
+    expect(snap.queuedOtherHostCount).toBe(1);
+    expect(snap.queuedUserTotal).toBe(2);
+    expect(snap.queuedUsers.map(q=>q.turnId)).toEqual(users.map(t=>t.turn_id));
+    store.endTurn(host[0].turn_id,'completed',null);
+    expect(svc.snapshot(taskId).queuedChildResultCount).toBe(11);
+    for(const t of host.slice(1))store.endTurn(t.turn_id,'completed',null);
+    store.endTurn(other.turn_id,'completed',null);
+    expect(svc.snapshot(taskId)).toMatchObject({queuedChildResultCount:0,queuedOtherHostCount:0,queuedUserTotal:2});
+    expect(svc.snapshot(taskId).queued[0].turnId).toBe(users[0].turn_id);
+  });
+
   it('edits the same input and preserves frozen attachment bytes into one verified steer', async () => {
     const root = realpathSync(mkdtempSync(join(tmpdir(), 'm14-queue-edit-'))), cwd = join(root, 'w'), ud = join(root, 'ud');
     mkdirSync(cwd); mkdirSync(ud);
@@ -1851,6 +1910,156 @@ describe('S1/S2 排队输入与确认未发送的重试', () => {
     await svc.sendQueued(taskId,first,a.version,1,sender);
     await until(() => insts[0]?.turns.length === 1);
     expect(insts[0].turns[0].text).toBe('first');
+  });
+
+  const legacyRecoveryError = '原生会话需要安全恢复，但仍有未收口工作或本轮命令不允许替换会话；请先完成或停止相关工作。';
+
+  function legacyResult(f: ReturnType<typeof setup>, taskId: string, name: string, opts: {
+    resultStatus?: 'completed' | 'failed'; status?: 'failed' | 'unknown' | 'canceled';
+    code?: string; message?: string; dispatchEvidence?: boolean; badResultRef?: boolean;
+  } = {}) {
+    const { store, db, svc } = f;
+    const resultStatus = opts.resultStatus ?? 'completed';
+    const childTaskId = store.createTask({ projectId: null, dirId: null, cwd: '/w', title: name,
+      parentTaskId: taskId, selection: svc.snapshot(taskId).selection });
+    const delegationId = randomUUID(), attemptId = randomUUID();
+    const childTurn = store.acceptTurn({ taskId: childTaskId, clientInputId: 'delegate-' + attemptId, text: name, sourceKind: 'delegation' }).turn;
+    store.endTurn(childTurn.turn_id, resultStatus, resultStatus === 'failed' ? 'CHILD_FAILED' : null);
+    const resultItemId = store.addHostItem(taskId, null, 'notification', {
+      sourceKind: 'child_result', delegationId, childTaskId, attemptId, status: resultStatus, summary: name,
+      sourceItemIds: [], commits: null, title: name,
+    });
+    const at = new Date().toISOString();
+    db.prepare(`INSERT INTO agent_delegations(delegation_id,parent_task_id,child_task_id,target_json,access,request_key,result_revision,delivery_state,created_at,updated_at)
+      VALUES(?,?,?,?,?,?,1,?,?,?)`).run(delegationId, taskId, childTaskId, JSON.stringify({ title: name, resultItemId }), 'read', 'request-' + attemptId,
+        resultStatus === 'completed' ? 'queued_for_parent' : 'failed', at, at);
+    db.prepare(`INSERT INTO agent_delegation_attempts(attempt_id,delegation_id,ordinal,kind,input_ref,child_turn_id,notified_at,created_at)
+      VALUES(?,?,1,'initial',?,?,?,?)`).run(attemptId, delegationId, JSON.stringify({ text: name }), childTurn.turn_id, at, at);
+    const text = `宿主子任务结果通知（来源 child_result，不是新的真人授权）。结果引用 ${opts.badResultRef ? randomUUID() : resultItemId}；子任务 ${name} / ${childTaskId}，attempt 1 状态 ${resultStatus}。正文通过 wy_observe 领取；此通知不含新授权。`;
+    const turn = store.acceptTurn({ taskId, clientInputId: 'result-' + attemptId, text, sourceKind: 'notification' }).turn;
+    if (opts.dispatchEvidence) store.tx(emit => emit(taskId, 'turn.dispatching', { turnId: turn.turn_id, runId: 'previously-dispatched' }));
+    const code = opts.code ?? 'REJECTED', message = opts.message ?? legacyRecoveryError;
+    store.endTurn(turn.turn_id, opts.status ?? 'failed', code);
+    store.tx(emit => emit(taskId, 'task.error', { turnId: turn.turn_id, message }));
+    store.addHostItem(taskId, turn.turn_id, 'error', { code, message });
+    return { turnId: turn.turn_id, clientInputId: turn.client_input_id, text, resultItemId, delegationId, receipt: store.inputForTurn(turn.turn_id)! };
+  }
+
+  it('BUGFIX legacy notifications: explicit queue continuation restores the original proven-unsent result receipts before newer user input', async () => {
+    const f = setup(), { svc, store, insts, runs, db } = f;
+    const { taskId } = svc.create({ projectId: null, dirId: null, cwd: '/w', profileId: 'cx', tier: 'ask', title: 'legacy deadlock' });
+    await svc.stop(taskId);
+    const first = legacyResult(f, taskId, 'completed result awaiting delivery');
+    const second = legacyResult(f, taskId, 'failed child still needs its result delivered', { resultStatus: 'failed' });
+    const user = store.acceptTurn({ taskId, clientInputId: id(6), text: 'newer user input', sourceKind: 'user' }).turn;
+    const head = svc.snapshot(taskId).queued[0];
+    expect(head.turnId).toBe(user.turn_id);
+    await Promise.resolve();
+    expect(insts).toHaveLength(0);
+    expect(store.turn(first.turnId)?.status).toBe('failed');
+    expect(store.turn(second.turnId)?.status).toBe('failed');
+    try {
+      await expect(svc.sendQueued(taskId, head.turnId, 'stale-version', 1, sender)).rejects.toThrow();
+      expect(store.turn(first.turnId)?.status).toBe('failed');
+      await svc.sendQueued(taskId, head.turnId, head.version, 1, sender);
+      await until(() => insts[0]?.turns.length === 1);
+      expect(insts[0].turns[0]).toMatchObject({ clientInputId: first.clientInputId, text: expect.stringContaining(first.text) });
+      expect(store.turn(first.turnId)?.status).toBe('started');
+      expect(store.turn(second.turnId)?.status).toBe('accepted');
+      expect(store.turn(user.turn_id)?.status).toBe('accepted');
+      insts[0].finish();
+      await until(() => insts[0]?.turns.length === 2);
+      expect(insts[0].turns[1]).toMatchObject({ clientInputId: second.clientInputId, text: expect.stringContaining(second.text) });
+      insts[0].finish();
+      await until(() => insts[0]?.turns.length === 3);
+      expect(insts[0].turns[2]).toMatchObject({ clientInputId: id(6), text: 'newer user input' });
+      insts[0].finish();
+      await until(() => store.turn(user.turn_id)?.status === 'completed');
+      for (const entry of [first, second]) {
+        const restored = store.inputForTurn(entry.turnId)!;
+        expect(restored).toMatchObject({ turn_id: entry.receipt.turn_id, input_ref: entry.receipt.input_ref,
+          client_input_id: entry.receipt.client_input_id, source_kind: 'notification', accepted_at: entry.receipt.accepted_at, status: 'completed' });
+        expect(db.prepare("SELECT count(*) AS n FROM agent_turns WHERE task_id=? AND client_input_id=?").get(taskId, entry.clientInputId)).toEqual({ n: 1 });
+        expect(db.prepare("SELECT count(*) AS n FROM agent_events WHERE task_id=? AND event_type='task.error' AND json_extract(payload,'$.turnId')=?").get(taskId, entry.turnId)).toEqual({ n: 1 });
+      }
+      expect(db.prepare('SELECT delivery_state FROM agent_delegations WHERE delegation_id=?').get(second.delegationId)).toEqual({ delivery_state: 'failed' });
+      expect(JSON.parse(store.readItemBody(taskId, second.resultItemId)!.text)).toMatchObject({ status: 'failed', sourceKind: 'child_result' });
+    } finally {
+      await runs.closeAll();
+    }
+  });
+
+  it('BUGFIX legacy notifications: host queue continuation refuses stale head, preserves original FIFO and does not synthesize human authorization', async () => {
+    const f = setup(), { svc, store, insts, runs } = f;
+    const { taskId } = svc.create({ projectId: null, dirId: null, cwd: '/w', profileId: 'cx', tier: 'ask', title: 'host queue' });
+    await svc.stop(taskId);
+    const previous = legacyResult(f, taskId, 'previous never-sent result');
+    const host = store.acceptTurn({ taskId, clientInputId: 'next-child-notification-fixture', text: 'next pending notification', sourceKind: 'notification' }).turn;
+    const user = store.acceptTurn({ taskId, clientInputId: id(7), text: 'later user', sourceKind: 'user' }).turn;
+    const [first, second] = svc.snapshot(taskId).queued;
+    expect(first).toMatchObject({ turnId: host.turn_id, editable: false });
+    try {
+      await expect(svc.resumeQueued(taskId, 1, second.turnId, second.version, sender)).rejects.toThrow();
+      expect(store.turn(previous.turnId)?.status).toBe('failed');
+      await svc.resumeQueued(taskId, 1, first.turnId, first.version, sender);
+      await until(() => insts[0]?.turns.length === 1);
+      expect(insts[0].turns[0].clientInputId).toBe(previous.clientInputId);
+      await expect(svc.resumeQueued(taskId, 1, first.turnId, first.version, sender)).rejects.toThrow();
+      insts[0].finish();
+      await until(() => insts[0]?.turns.length === 2);
+      expect(insts[0].turns[1].clientInputId).toBe(host.client_input_id);
+      expect(store.turn(host.turn_id)?.source_kind).toBe('notification');
+      insts[0].finish();
+      await until(() => insts[0]?.turns.length === 3);
+      expect(insts[0].turns[2].clientInputId).toBe(user.client_input_id);
+      insts[0].finish();
+      await until(() => store.turn(user.turn_id)?.status === 'completed');
+    } finally {
+      await runs.closeAll();
+    }
+  });
+
+  it('BUGFIX legacy notifications: only exact never-dispatched result failures can recover, including an otherwise empty queue', async () => {
+    const f = setup(), { svc, store, insts, runs } = f;
+    const { taskId } = svc.create({ projectId: null, dirId: null, cwd: '/w', profileId: 'cx', tier: 'ask', title: 'legacy filtering' });
+    await svc.stop(taskId);
+    const eligible = legacyResult(f, taskId, 'recover this receipt');
+    const wrongCode = legacyResult(f, taskId, 'wrong error code', { code: 'OPEN_FAILED' });
+    const wrongMessage = legacyResult(f, taskId, 'wrong error message', { message: '其他拒绝' });
+    const unknown = legacyResult(f, taskId, 'unknown delivery', { status: 'unknown' });
+    const canceled = legacyResult(f, taskId, 'explicitly canceled', { status: 'canceled' });
+    const dispatched = legacyResult(f, taskId, 'prior dispatch evidence', { dispatchEvidence: true });
+    const unrelated = legacyResult(f, taskId, 'unverified child result reference', { badResultRef: true });
+    const scheduled = legacyResult(f, taskId, 'canceled schedule result');
+    const scheduledChild = legacyResult(f, taskId, 'result with scheduled child origin');
+    const { db } = f, now = Date.now(), plan = randomUUID(), occurrence = randomUUID();
+    db.prepare("INSERT INTO schedule_plans(id,revision,schedule,config,grace,enabled,zone,created_at,updated_at) VALUES(?,1,'{}','{}',60,0,'UTC',?,?)").run(plan,now,now);
+    db.prepare("INSERT INTO schedule_occurrences(id,plan_id,revision,occurrence_key,trigger,due,claimed_at,status,task_id,input_id,snapshot) VALUES(?,?,1,'legacy','manual',?,?,'canceled',?,?,'{}')").run(occurrence,plan,now,now,taskId,randomUUID());
+    const child = db.prepare('SELECT child_turn_id FROM agent_delegation_attempts WHERE delegation_id=?').get(scheduledChild.delegationId) as {child_turn_id:string};
+    const insertOrigin=db.prepare('INSERT INTO scheduled_turn_origins(turn_id,occurrence_id,task_id,input_id,root_turn_id) VALUES(?,?,?,?,?)');
+    insertOrigin.run(scheduled.turnId,occurrence,taskId,scheduled.clientInputId,scheduled.turnId);
+    const childTurn=store.turn(child.child_turn_id)!;
+    insertOrigin.run(childTurn.turn_id,occurrence,childTurn.task_id,childTurn.client_input_id,scheduled.turnId);
+    expect(svc.snapshot(taskId).queued).toHaveLength(0);
+    try {
+      await svc.resumeQueued(taskId, 1, null, null, sender);
+      await until(() => insts[0]?.turns.length === 1);
+      expect(insts[0].turns[0].clientInputId).toBe(eligible.clientInputId);
+      insts[0].finish();
+      await until(() => store.turn(eligible.turnId)?.status === 'completed');
+      expect(store.turn(wrongCode.turnId)?.status).toBe('failed');
+      expect(store.turn(wrongMessage.turnId)?.status).toBe('failed');
+      expect(store.turn(unknown.turnId)?.status).toBe('unknown');
+      expect(store.turn(canceled.turnId)?.status).toBe('canceled');
+      expect(store.turn(dispatched.turnId)?.status).toBe('failed');
+      expect(store.turn(unrelated.turnId)?.status).toBe('failed');
+      expect(store.turn(scheduled.turnId)?.status).toBe('failed');
+      expect(store.turn(scheduledChild.turnId)?.status).toBe('failed');
+      expect(insts[0].turns).toHaveLength(1);
+      expect(svc.snapshot(taskId).queued).toHaveLength(0);
+    } finally {
+      await runs.closeAll();
+    }
   });
 
   it('retries a known unsent input once and rejects retry of unknown delivery', async () => {

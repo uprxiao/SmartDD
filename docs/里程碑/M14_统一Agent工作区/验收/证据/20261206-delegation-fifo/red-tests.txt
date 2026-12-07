@@ -1,0 +1,91 @@
+
+> smartdd@0.1.7 test /Users/liubu/hx/4.uprxiao/SmartDD-bugfix
+> node scripts/run-tests.mjs src/main/core/agent/delegation-service.test.ts -t B20:
+
+[1206/103101.235254:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /Users/liubu/hx/4.uprxiao/SmartDD-bugfix
+
+[1206/103101.664400:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ ❯ src/main/core/agent/delegation-service.test.ts (54 tests | 3 failed | 51 skipped) 1438ms
+   × B20: a continued writer enters FIFO at acceptance, ahead of a later new child, without starting before its parent drains 1069ms
+   × B20: five older children continued in reverse order do not exhaust capacity before the FIFO head can execute 99ms
+   × B20: directory waiters do not take the available execution slots of an independently ready worktree 269ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/agent/delegation-service.test.ts > B20: a continued writer enters FIFO at acceptance, ahead of a later new child, without starting before its parent drains
+AssertionError: expected undefined to be 'queued' // Object.is equality
+
+- Expected:
+"queued"
+
++ Received:
+undefined
+
+ ❯ src/main/core/agent/delegation-service.test.ts:768:29
+    766|   const next = await f.delegate('b20-new-second');
+    767|   const firstQueue = f.co.queue.forTask(original.childTaskId), secondQ…
+    768|   expect(firstQueue?.state).toBe('queued');
+       |                             ^
+    769|   expect(firstQueue!.accepted_order).toBeLessThan(secondQueue!.accepte…
+    770|   expect(f.co.view(f.taskId).writeQueue?.entries.map(e => e.taskId)).t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/main/core/agent/delegation-service.test.ts > B20: five older children continued in reverse order do not exhaust capacity before the FIFO head can execute
+AssertionError: expected [] to deeply equal [ …(5) ]
+
+- Expected
++ Received
+
+- [
+-   "40d60a29-392b-4a16-aa06-c0cc5b3139d3",
+-   "6b72739a-38b0-42b6-9e29-20df86fb2001",
+-   "25019d7b-e56c-4b73-b618-6b9096651b33",
+-   "90182545-80a2-4093-b8e3-07fba95ddfe2",
+-   "0cf60e88-c509-45bb-9d5a-9480abc57efb",
+- ]
++ []
+
+ ❯ src/main/core/agent/delegation-service.test.ts:798:104
+    796|   const reverse = [...children].reverse();
+    797|   for (const child of reverse) await f.co.send(parentRun.runId, child.…
+    798|   expect(f.co.view(f.taskId).writeQueue?.entries.filter(e => e.state =…
+       |                                                                                                        ^
+    799|   (parentRun.instance as Instance).finish();
+    800|   for (const child of reverse) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/main/core/agent/delegation-service.test.ts > B20: directory waiters do not take the available execution slots of an independently ready worktree
+AssertionError: expected { running: 4, waiting: +0, …(3) } to match object { running: 1, queued: 4 }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "queued": 4,
+-   "running": 1,
++   "queued": 1,
++   "running": 4,
+  }
+
+ ❯ src/main/core/agent/delegation-service.test.ts:816:38
+    814|   p.finish();
+    815|   await until(() => !!f.runs.runForTask(shared[0].childTaskId)?.turnId…
+    816|   expect(f.co.view(f.taskId).counts).toMatchObject({ running: 1, queue…
+       |                                      ^
+    817|   f.releaseInstall();
+    818|   await until(() => !!f.runs.runForTask(isolated.childTaskId)?.turnId,…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 51 skipped (54)
+   Start at  10:31:01
+   Duration  1.94s (transform 307ms, setup 0ms, import 403ms, tests 1.44s, environment 0ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

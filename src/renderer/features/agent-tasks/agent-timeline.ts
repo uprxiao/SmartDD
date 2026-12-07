@@ -6,42 +6,21 @@ export interface TurnInfo { turn_id: string; status: string; accepted_at: string
 export interface TimelineRequest { requestId: string; kind: string; revision: number; payload: any; origin: { turnId?: string | null; nodeId?: string }; status: string; ownerTaskId?: string; ownerName?: string; driverId?: string; targetTaskTitle?: string }
 
 interface TimelineSlice { items: TimelineItem[]; turns: TurnInfo[] }
-const TIMELINE_ITEMS = 2000;
-const TIMELINE_BYTES = 8 * 1024 * 1024;
-const utf8 = new TextEncoder();
-const rowSizes = new WeakMap<object, number>();
-
-function rowBytes(row: object) {
-  const cached = rowSizes.get(row);
-  if (cached !== undefined) return cached;
-  const bytes = utf8.encode(JSON.stringify(row)).byteLength + 1;
-  rowSizes.set(row, bytes);
-  return bytes;
-}
-
-/** Keep the most recently requested older page and the live snapshot within a joint budget. */
+/** Keep every explicitly loaded older preview, without duplicating the live snapshot. */
 export function retainOlderTimeline(older: TimelineSlice, current: TimelineSlice) {
-  if (!older.items.length) return { items: [], turns: [], clipped: false };
   const items: TimelineItem[] = [];
   const turns: TurnInfo[] = [];
   const itemIds = new Set(current.items.map(item => item.itemId));
   const turnIds = new Set(current.turns.map(turn => turn.turn_id));
   const olderTurns = new Map(older.turns.map(turn => [turn.turn_id, turn]));
-  let bytes = '{"items":[],"turns":[]}'.length;
-  for (const row of [...current.items, ...current.turns]) bytes += rowBytes(row);
   for (const item of older.items) {
     if (itemIds.has(item.itemId)) continue;
-    const turn = item.turnId && !turnIds.has(item.turnId) ? olderTurns.get(item.turnId) : undefined;
-    bytes += rowBytes(item);
-    if (turn) bytes += rowBytes(turn);
-    if (items.length + current.items.length >= TIMELINE_ITEMS || bytes > TIMELINE_BYTES) {
-      return { items, turns, clipped: true };
-    }
     itemIds.add(item.itemId);
     items.push(item);
+    const turn = item.turnId && !turnIds.has(item.turnId) ? olderTurns.get(item.turnId) : undefined;
     if (turn) { turnIds.add(turn.turn_id); turns.push(turn); }
   }
-  return { items, turns, clipped: false };
+  return { items, turns };
 }
 
 const VISIBLE = new Set(['user_message', 'assistant_message', 'proposed_plan', 'error', 'todo_list', 'compaction', 'system_notice']);
@@ -73,7 +52,12 @@ const isMcpStartup = (p: TimelineItem['payload']) => p?.code === 'mcpStartup'
 
 export function runDiagnostics(items: TimelineItem[]): TimelineItem[] {
   return items.filter(({type, payload}) => {
+    // Successful reconnects are diagnostic facts, not live chat activity.
+    if (type === 'error' && payload?.retry?.status === 'completed' && !payload?.limited) return true;
+    if (type === 'error' && payload?.recoveredBeforeDispatch === true) return true;
     if (type !== 'system_notice') return false;
+    // Routine directory admission context is useful for diagnosis, not a chat event.
+    if (payload?.code === 'directoryHandoff' && payload?.severity !== 'warning' && payload?.severity !== 'error') return true;
     if (isMcpStartup(payload) || isConfigNotice(payload?.code) || payload?.code === 'warning'
       || payload?.code === 'businessCapabilitiesUnverified') return true;
     return payload?.diagnosticOnly ?? (payload?.severity === 'info' && /^钩子 · /.test(payload.title ?? ''));
@@ -153,14 +137,14 @@ export function buildTimeline(items: TimelineItem[], turns: TurnInfo[], now = Da
       if (it.type === 'files_changed') { changes.push({ kind: 'item', item: it }); continue; }
       if (WORK.has(it.type)) { work.push(it); continue; }
       // 过程正文随回合展开，但会隔开工具分组；最终回答独立显示。
-      if (it.type === 'assistant_message' && it.payload?.phase === 'commentary') { work.push(it); continue; }
+      if (it.type === 'assistant_message' && it.payload?.phase === 'commentary' && it.terminal !== 'unconfirmed') { work.push(it); continue; }
       flush(false);
       if (VISIBLE.has(it.type) || !WORK.has(it.type)) rows.push({ kind: 'item', item: it });
     }
     flush(true);
-    const lastReply = rows.findLastIndex(row => row.kind === 'item' && row.item.type === 'assistant_message' && row.item.terminal === 'completed');
+    const lastReply = rows.findLastIndex(row => row.kind === 'item' && row.item.type === 'assistant_message');
     const reply = rows[lastReply];
-    if (reply?.kind === 'item' && turn?.status === 'completed') {
+    if (reply?.kind === 'item' && reply.item.terminal === 'completed' && turn?.status === 'completed') {
       reply.finalReply = true;
       // Some executors report buffered reasoning after the reply.
       const trailing = rows.slice(lastReply + 1);
@@ -185,6 +169,7 @@ export function buildTimeline(items: TimelineItem[], turns: TurnInfo[], now = Da
 
 const toolSummaryLabels: Record<string, (n: number) => string> = {
   read: n => `读取了 ${n} 个文件`,
+  image_view: n => `查看了 ${n} 张图片`,
   file_search: n => `搜索了 ${n} 次文件`,
   command_execution: n => `运行了 ${n} 条命令`,
   file_change: n => `修改了 ${n} 次文件`,
@@ -213,7 +198,8 @@ export function workSegments(items: readonly TimelineItem[]) {
 export function summarizeTools(items: readonly TimelineItem[]) {
   const counts = new Map<string, number>();
   for (const item of items) {
-    const action = item.type === 'file_search' && (item.payload?.input?.file_path || item.payload?.name === 'Read') ? 'read' : item.type;
+    const action = item.type === 'file_search' && item.payload?.nativeType === 'imageView' ? 'image_view'
+      : item.type === 'file_search' && (item.payload?.input?.file_path || item.payload?.name === 'Read') ? 'read' : item.type;
     counts.set(action, (counts.get(action) ?? 0) + 1);
   }
   return [...counts].map(([action, count]) => toolSummaryLabels[action](count)).join('，');
@@ -238,7 +224,14 @@ export function workLabel(it: TimelineItem, summarizeCommand = false): string {
       const paths: string[] = p.changes?.map((c: any) => c.path) ?? (p.input?.file_path ? [p.input.file_path] : []);
       return toolLabel(p.status === 'running' ? '正在修改' : p.status === 'declined' ? '已拒绝修改' : p.status === 'failed' ? '未能修改' : '修改了', paths.join('、'));
     }
-    case 'file_search': return toolLabel(p.status === 'running' ? '正在查看' : '查看了', p.input?.file_path ?? p.input?.pattern ?? p.input?.path ?? '');
+    case 'file_search': {
+      if (p.nativeType === 'imageView') {
+        const action = p.status === 'running' ? '正在查看图片' : p.status === 'declined' ? '已拒绝查看图片'
+          : p.status === 'failed' ? '查看图片失败' : '查看了图片';
+        return toolLabel(action, p.input?.file_path ?? '');
+      }
+      return toolLabel(p.status === 'running' ? '正在查看' : '查看了', p.input?.file_path ?? p.input?.pattern ?? p.input?.path ?? '');
+    }
     case 'web_search': return toolLabel('搜索', p.query ?? p.input?.query ?? p.input?.url ?? '');
     case 'reasoning': return '思考';
     case 'subagent': return `子 Agent ${p.input?.description ?? p.tool ?? ''}`.trim();

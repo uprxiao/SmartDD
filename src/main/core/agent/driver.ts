@@ -86,9 +86,9 @@ export type DriverEvent =
   | { type: 'steer.accepted'; clientInputId: string; nativeTurnId: string }
   /** 执行器公布的命令与 Skill（输入框 /命令、$Skill 只列这些）。 */
   | { type: 'catalog'; commands: string[]; skills: { name: string; description?: string }[] }
-  | { type: 'message.delta'; nativeItemId: string; text: string }
+  | { type: 'message.delta'; nativeItemId: string; text: string; nativeTurnId?: string }
   | { type: 'command.output'; nativeItemId: string; preview: AgentCommandPreview }
-  | { type: 'item.completed'; nativeItemId: string; itemType: string; payload: unknown }
+  | { type: 'item.completed'; nativeItemId: string; itemType: string; payload: unknown; nativeTurnId?: string }
   | { type: 'request'; requestKey: string; kind: DriverRequestKind; payload: unknown; nodeId?: string }
   | { type: 'node.message'; nodeId: string; key: string; payload: unknown }
   | { type: 'node.state'; nodeId: string; state: 'running' | 'completed' | 'failed' | 'interrupted'; nativeRunId?: string; replacesNodeId?: string;
@@ -117,6 +117,8 @@ export interface DriverInstance {
   modelCatalog?(onFallback?: (models: DriverModel[]) => void): Promise<DriverModel[]>;
   /** 只追加模型可见历史，不触发新回合；不改变真人输入的命令文本。 */
   injectHistory?(text: string): Promise<void>;
+  /** Latest current native context (not cumulative billing usage). */
+  contextUsage?(): Promise<import('./handoff').HandoffUsage | undefined>;
   open(options: DriverOpenOptions): Promise<{
     nativeId: string;
     confirmed: boolean;

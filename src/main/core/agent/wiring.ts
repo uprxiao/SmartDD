@@ -1,3 +1,4 @@
+import { effectiveContextWindow, knownContextWindow } from '@shared/provider-context-window';
 import {scheduledWorkspaceForTask} from '../schedules/workspace-authority';
 import {taskApplicationScope} from './task-application-scope';
 import { realpathSync, statSync } from 'node:fs';
@@ -164,9 +165,11 @@ export function createAgentWorkspace(d: AgentWorkspaceDeps) {
     const modelsWithoutImageInput = kind === 'codex' && provider
       ? new Set(provider.models.filter(model => model.codex && !model.codex.inputModalities.includes('image')).map(model => model.id))
       : undefined;
+    const contextWindows = provider ? Object.fromEntries(provider.models.map(model => [model.id,
+      kind === 'codex' ? effectiveContextWindow(model) : knownContextWindow(model)])) : {};
     const scope = kind === 'codex' && c.source === 'login' ? subscriptionCatalogScope(profileId, launch, tool, cwd) : undefined;
     const bindAccount = (account: string) => catalogAccountId(account, probe.realpath!, probe.version);
-    return { driverId: launch.driverId, executable: { path: probe.realpath, version: probe.version }, env, stateRoot: launch.stateRoot, compatibility: launch.compatibility, model: launch.model, extraArgs: launch.extraArgs, settingSources: launch.settingSources, nativeProjectSkillRoots:launch.nativeProjectSkillRoots, capabilities: probe.capabilities, modelsWithoutImageInput, assertCurrent,
+    return { driverId: launch.driverId, executable: { path: probe.realpath, version: probe.version }, env, stateRoot: launch.stateRoot, compatibility: launch.compatibility, model: launch.model, extraArgs: launch.extraArgs, settingSources: launch.settingSources, nativeProjectSkillRoots:launch.nativeProjectSkillRoots, capabilities: probe.capabilities, modelsWithoutImageInput, contextWindows, assertCurrent,
       modelCache: scope && {
         read: account => modelCatalogs.modelsForRun(scope.key, bindAccount(account), () => {
           void readSubscriptionCatalog(c, tool, cwd).catch(() => {});
@@ -292,7 +295,7 @@ export function createAgentWorkspace(d: AgentWorkspaceDeps) {
       const profile = d.agents.configs().find(c => c.id === id);
       if (!profile) return { options: [] };
       const provider = profile.providerId ? d.agents.providers().find(p => p.id === profile.providerId) : undefined;
-      return { defaultModel: profile.defaultModel, providerBacked: profile.source === 'provider', options: providerModelOptions(provider, profile) };
+      return { defaultModel: profile.defaultModel, providerBacked: profile.source === 'provider', options: providerModelOptions(provider, profile), contextWindows: Object.fromEntries((provider?.models??[]).map(m=>[m.id,profile.kind==='codex'?effectiveContextWindow(m):knownContextWindow(m)])) };
     },
     userData: d.userData,
     capabilityRegistry: d.capabilityRegistry,

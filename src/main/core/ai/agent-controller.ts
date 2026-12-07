@@ -16,6 +16,7 @@ export function createAgentController(service: AgentService, tools: AgentToolSer
       deleteProvider: (id: string) => { const deleted=providers.delete(id);onTasksChanged?.();onConfigurationChanged?.();return deleted; },
       refreshProviderModels: (id: string) => providers.refresh(id),
       providerModelCatalog: (id: string) => providers.modelCatalog(id),
+      setProviderModelContextWindow:(id:string,modelId:string,value:number|null,revision:number,expected:number|null)=>{const result=providers.setProviderModelContextWindow(id,modelId,value,revision,expected);onConfigurationChanged?.();return result;},
       saveProviderModels:(id:string,expected:string[],selected:string[],revision:number)=>{const result=providers.saveModelSelection(id,expected,selected,revision);onConfigurationChanged?.();return result;},
       probeProvider: (id: string, kind: CodeAgentKind) => providers.probe(id, kind),
       checkProviderModel: (id: string, kind: CodeAgentKind, model: string) => providers.check(id, kind, model),

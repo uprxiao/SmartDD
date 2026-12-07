@@ -1,0 +1,40 @@
+
+> smartdd@0.1.7 test /Users/liubu/hx/4.uprxiao/SmartDD-bugfix
+> node scripts/run-tests.mjs src/renderer/features/agent-tasks/agent-task-view.test.tsx -t BUGFIX-B10
+
+[1203/102640.322806:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /Users/liubu/hx/4.uprxiao/SmartDD-bugfix
+
+[1203/102640.761451:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+stderr | src/renderer/features/agent-tasks/agent-task-view.test.tsx > BUGFIX-B10 keeps the pasted image mounted and its URL stable during typing, attachment preparation and draft saves
+react-i18next:: useTranslation: You will need to pass in an i18next instance by using initReactI18next or by passing it via props or context. In monorepo setups, make sure there is only one instance of react-i18next. { code: 'NO_I18NEXT_INSTANCE' }
+
+ ❯ src/renderer/features/agent-tasks/agent-task-view.test.tsx (124 tests | 1 failed | 123 skipped) 115ms
+   × BUGFIX-B10 keeps the pasted image mounted and its URL stable during typing, attachment preparation and draft saves 114ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/renderer/features/agent-tasks/agent-task-view.test.tsx > BUGFIX-B10 keeps the pasted image mounted and its URL stable during typing, attachment preparation and draft saves
+AssertionError: expected 'blob:http://localhost/draft-image-2' to be 'blob:http://localhost/draft-image-1' // Object.is equality
+
+Expected: "blob:http://localhost/draft-image-1"
+Received: "blob:http://localhost/draft-image-2"
+
+ ❯ src/renderer/features/agent-tasks/agent-task-view.test.tsx:2116:39
+    2114|   await waitFor(() => expect(container.querySelector('.agent-image-chi…
+    2115|   expect(screen.getByRole('img', {name:file.name})).toBe(picture);
+    2116|   expect(picture.getAttribute('src')).toBe(src);
+       |                                       ^
+    2117|   fireEvent.change(input, {target:{value:'你好，继续输入'}});
+    2118|   await waitFor(() => expect(mocks.saveDraft).toHaveBeenCalledWith('ta…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 123 skipped (124)
+   Start at  10:26:40
+   Duration  1.89s (transform 532ms, setup 0ms, import 1.23s, tests 115ms, environment 442ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

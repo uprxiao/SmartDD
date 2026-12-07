@@ -1,0 +1,100 @@
+
+> smartdd@0.1.7 test /Users/liubu/hx/4.uprxiao/SmartDD-bugfix
+> node scripts/run-tests.mjs src/renderer/views/home-application-prompt.test.tsx -t B08
+
+[1203/091056.824794:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /Users/liubu/hx/4.uprxiao/SmartDD-bugfix
+
+[1203/091057.211878:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ ❯ src/renderer/views/home-application-prompt.test.tsx (31 tests | 4 failed | 27 skipped) 198ms
+     × keeps a collapsed draft collapsed on Enter despite an open previous task and preserves the previous preference 63ms
+     × keeps a manually opened home panel open on send and lets the user close it 17ms
+     × uses the latest home visibility when acknowledgement arrives and allows explicit open/close 67ms
+     × keeps a collapsed home panel collapsed when starting a goal 50ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/renderer/views/home-application-prompt.test.tsx > B08 keeps the right panel state during the first home send > keeps a collapsed draft collapsed on Enter despite an open previous task and preserves the previous preference
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/renderer/views/home-application-prompt.test.tsx:269:38
+    267|     await waitFor(() => expect(navigation.currentAgentTaskId).toBe('b0…
+    268|     expect(navigation.currentViewId).toBe('agentTask');
+    269|     expect(navigation.filePanelOpen).toBe(false);
+       |                                      ^
+    270|     expect(localStorage.getItem('willyou-file-panel-open')).toBe(persi…
+    271|     // Selecting an existing task is not equivalent to the first-send …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/renderer/views/home-application-prompt.test.tsx > B08 keeps the right panel state during the first home send > keeps a manually opened home panel open on send and lets the user close it
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/renderer/views/home-application-prompt.test.tsx:282:38
+    280|     fireEvent.click(screen.getByTestId('home-launch'));
+    281|     await waitFor(() => expect(navigation.currentAgentTaskId).toBe('b0…
+    282|     expect(navigation.filePanelOpen).toBe(true);
+       |                                      ^
+    283|     act(() => navigation.toggleFilePanel());
+    284|     expect(navigation.filePanelOpen).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/renderer/views/home-application-prompt.test.tsx > B08 keeps the right panel state during the first home send > uses the latest home visibility when acknowledgement arrives and allows explicit open/close
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/renderer/views/home-application-prompt.test.tsx:299:38
+    297|     await act(async()=>acknowledge({turnId:'b08-first'}));
+    298|     await waitFor(() => expect(navigation.currentAgentTaskId).toBe('b0…
+    299|     expect(navigation.filePanelOpen).toBe(false);
+       |                                      ^
+    300|     act(() => navigation.toggleFilePanel());
+    301|     expect(navigation.filePanelOpen).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/renderer/views/home-application-prompt.test.tsx > B08 keeps the right panel state during the first home send > keeps a collapsed home panel collapsed when starting a goal
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/renderer/views/home-application-prompt.test.tsx:317:38
+    315|     expect(agent.goal).toHaveBeenCalledTimes(1);
+    316|     expect(agent.submit).not.toHaveBeenCalled();
+    317|     expect(navigation.filePanelOpen).toBe(false);
+       |                                      ^
+    318|   });
+    319| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 27 skipped (31)
+   Start at  09:10:57
+   Duration  1.53s (transform 250ms, setup 0ms, import 875ms, tests 198ms, environment 376ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

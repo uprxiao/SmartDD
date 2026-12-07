@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { observable, runInAction } from 'mobx';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { navigation } from '@renderer/core/navigation';
+import { navigation, NavigationStore } from '@renderer/core/navigation';
 import { LeftSidebar } from './left-sidebar';
 import { SidebarProjects } from './sidebar-projects';
 
@@ -13,6 +14,8 @@ const m = vi.hoisted(() => ({
   refresh: vi.fn(),
   projects: vi.fn(),
   tasksFor: vi.fn(),
+  isUnread: vi.fn(),
+  markTaskViewed: vi.fn(),
   project: { id: 'p1', name: 'AIS', archivedAt: null as string | null },
   detail: { id: 'p1', name: 'AIS', archivedAt: null, dirs: [{ id: 'd1', path: '/private/ais', isDefault: true }], databases: [], servers: [] },
 }));
@@ -23,7 +26,7 @@ vi.mock('@renderer/lib/hooks/useProjects', () => ({
   useRefreshProjects: () => m.refresh,
 }));
 vi.mock('@renderer/lib/ipc', () => ({ rpc: { projects: { setArchived: m.setArchived, delete: m.remove, deletePreview:m.preview } }, events: { on: () => () => undefined } }));
-vi.mock('@renderer/core/agent-tasks-store', () => ({ agentTasksStore: { tasks: [], ordinary: [], of: m.tasksFor, refresh: m.refresh } }));
+vi.mock('@renderer/core/agent-tasks-store', () => ({ agentTasksStore: { tasks: [], ordinary: [], of: m.tasksFor, refresh: m.refresh, isUnread: m.isUnread, markTaskViewed: m.markTaskViewed } }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 beforeEach(() => {
@@ -34,6 +37,9 @@ beforeEach(() => {
   m.refresh.mockResolvedValue(undefined);
   m.projects.mockReturnValue([m.project]);
   m.tasksFor.mockReset().mockReturnValue([]);
+  m.isUnread.mockReset().mockReturnValue(false);
+  if(!navigation.sidebarStandaloneOpen) navigation.toggleSidebarStandalone();
+  if(navigation.sidebarArchivedOpen) navigation.toggleSidebarArchived();
 });
 afterEach(() => {
   cleanup();
@@ -152,4 +158,59 @@ it('G1 names the blocker without offering destructive confirmation', async () =>
   expect(screen.getByText('写入任务')).toBeTruthy();
   expect(screen.queryByRole('button',{name:'删除项目'})).toBeNull();
   expect(m.remove).not.toHaveBeenCalled();
+});
+
+
+it('B11 saves each project expansion choice instead of relying on renderer memory',()=>{
+  m.projects.mockReturnValue([m.project,{id:'p2',name:'Other',archivedAt:null}]);
+  render(<SidebarProjects/>);
+  const toggle=within(screen.getByText('AIS').closest('[data-testid="sidebar-project"]') as HTMLElement).getByTestId('sidebar-project-toggle');
+  fireEvent.click(toggle);
+  expect(JSON.parse(localStorage.getItem('willyou-sidebar-expansion-v1')??'{}').collapsedProjectIds).toEqual(['p1']);
+  expect(new NavigationStore().collapsedSidebarProjects.has('p1')).toBe(true);
+  expect(new NavigationStore().collapsedSidebarProjects.has('p2')).toBe(false);
+  fireEvent.click(toggle);
+  expect(JSON.parse(localStorage.getItem('willyou-sidebar-expansion-v1')??'{}').collapsedProjectIds).toEqual([]);
+  expect(new NavigationStore().collapsedSidebarProjects.size).toBe(0);
+});
+
+it('B11 shows running and unread chat markers, preserves special statuses, and aggregates for a collapsed project',()=>{
+  const rows=observable([
+    {taskId:'run',projectId:'p1',title:'Working',status:'working'},
+    {taskId:'unread',projectId:'p1',title:'Unread',status:'completed'},
+    {taskId:'read',projectId:'p1',title:'Read',status:'completed'},
+    {taskId:'failed',projectId:'p1',title:'Failed',status:'failed'},
+  ]);
+  m.tasksFor.mockImplementation((id:string|null)=>id==='p1'?rows:[]);
+  m.isUnread.mockImplementation((task:{taskId:string})=>task.taskId==='unread');
+  render(<SidebarProjects/>);
+  // Markers are observed in each real task row, not the project aggregate when open.
+  const actual=(id:string)=>screen.getAllByTestId('sidebar-agent-task').find(node=>node.getAttribute('data-task-id')===id)!.closest('.agent-sidebar-row') as HTMLElement;
+  expect(within(actual('run')).getByLabelText('正在执行')).toBeTruthy();
+  expect(within(actual('unread')).getByLabelText('已完成，未查看')).toBeTruthy();
+  expect(within(actual('read')).queryByTestId('sidebar-task-activity')).toBeNull();
+  expect(within(actual('failed')).getByText('失败')).toBeTruthy();
+  fireEvent.click(screen.getByTestId('sidebar-project-toggle'));
+  expect(within(screen.getByTestId('sidebar-project')).getByLabelText('项目有任务正在执行')).toBeTruthy();
+  act(()=>runInAction(()=>{rows[0].status='completed';}));
+  expect(within(screen.getByTestId('sidebar-project')).getByLabelText('项目有已完成未查看的任务')).toBeTruthy();
+  fireEvent.click(screen.getByTestId('sidebar-project-toggle'));
+  fireEvent.click(screen.getByRole('button',{name:'Unread'}));
+  expect(m.markTaskViewed).toHaveBeenCalledWith('unread');
+  expect(navigation.currentAgentTaskId).toBe('unread');
+});
+
+
+it('B11 restores standalone and archived group settings and safely ignores corrupt saved data',()=>{
+  const ns=new NavigationStore();
+  ns.toggleSidebarStandalone();ns.toggleSidebarArchived();
+  const restored=new NavigationStore();
+  expect(restored.sidebarStandaloneOpen).toBe(false);
+  expect(restored.sidebarArchivedOpen).toBe(true);
+  localStorage.setItem('willyou-sidebar-expansion-v1','{broken');
+  const fallback=new NavigationStore();
+  expect(fallback.collapsedSidebarProjects.size).toBe(0);
+  expect(fallback.sidebarStandaloneOpen).toBe(true);
+  expect(fallback.sidebarArchivedOpen).toBe(false);
+  localStorage.removeItem('willyou-sidebar-expansion-v1');
 });

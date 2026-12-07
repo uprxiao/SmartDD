@@ -1,0 +1,103 @@
+
+> smartdd@0.1.7 test /Users/liubu/hx/4.uprxiao/SmartDD-bugfix
+> node scripts/run-tests.mjs src/renderer/features/agent-tasks/agent-timeline.test.ts src/renderer/features/agent-tasks/agent-task-view.test.tsx -t 'B19 '
+
+[1205/234607.091743:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /Users/liubu/hx/4.uprxiao/SmartDD-bugfix
+
+[1205/234607.509661:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+[1205/234607.509745:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ ❯ src/renderer/features/agent-tasks/agent-timeline.test.ts (25 tests | 1 failed | 24 skipped) 4ms
+   × B19 classifies only directory handoff notices as diagnostics, retaining recovery and actionable notices 3ms
+stderr | src/renderer/features/agent-tasks/agent-task-view.test.tsx > B19 removes repeated directory handoff rows from chat while keeping their named expandable details and meaningful recovery notices
+react-i18next:: useTranslation: You will need to pass in an i18next instance by using initReactI18next or by passing it via props or context. In monorepo setups, make sure there is only one instance of react-i18next. { code: 'NO_I18NEXT_INSTANCE' }
+
+ ❯ src/renderer/features/agent-tasks/agent-task-view.test.tsx (134 tests | 1 failed | 133 skipped) 68ms
+   × B19 removes repeated directory handoff rows from chat while keeping their named expandable details and meaningful recovery notices 67ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/renderer/features/agent-tasks/agent-task-view.test.tsx > B19 removes repeated directory handoff rows from chat while keeping their named expandable details and meaningful recovery notices
+AssertionError: expected <details …(2)>…(2)</details> to be null
+
+- Expected:
+null
+
++ Received:
+<details
+  class="agent-notice agent-system-notice info"
+  data-history-row="fixture-2"
+>
+  <summary>
+    <svg
+      aria-hidden="true"
+      class="lucide lucide-info"
+      fill="none"
+      height="15"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      stroke-width="2"
+      viewBox="0 0 24 24"
+      width="15"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <circle
+        cx="12"
+        cy="12"
+        r="10"
+      />
+      <path
+        d="M12 16v-4"
+      />
+      <path
+        d="M12 8h.01"
+      />
+    </svg>
+    提示
+  </summary>
+  <pre>
+    上一次写入者修改的文件：fixture.txt
+  </pre>
+</details>
+
+ ❯ src/renderer/features/agent-tasks/agent-task-view.test.tsx:426:85
+    424|   const {container}=render(<AgentTaskView taskId="task" />);
+    425|   expect(await screen.findByText('正常答复')).toBeTruthy();
+    426|   expect(container.querySelector('.agent-timeline [data-history-row="f…
+       |                                                                                     ^
+    427|   expect(container.querySelector('.agent-timeline [data-history-row="o…
+    428|   expect(screen.getByText('原生会话安全恢复')).toBeTruthy();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/renderer/features/agent-tasks/agent-timeline.test.ts > B19 classifies only directory handoff notices as diagnostics, retaining recovery and actionable notices
+AssertionError: expected [] to deeply equal [ 2, 3 ]
+
+- Expected
++ Received
+
+- [
+-   2,
+-   3,
+- ]
++ []
+
+ ❯ src/renderer/features/agent-tasks/agent-timeline.test.ts:93:70
+     91|     item({ordinal:8,type:'error',payload:{code:'REJECTED',message:'rea…
+     92|   ];
+     93|   expect(visibleRunDiagnostics(records).map(record=>record.ordinal)).t…
+       |                                                                      ^
+     94|   expect(buildTimeline(records,[turn('completed')]).flatMap(group=>gro…
+     95| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 157 skipped (159)
+   Start at  23:46:07
+   Duration  1.77s (transform 497ms, setup 0ms, import 1.18s, tests 72ms, environment 469ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

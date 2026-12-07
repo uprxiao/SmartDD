@@ -35,3 +35,22 @@ it('A31: adding an outer registered root cannot open a second writer over an exi
  const db=new Database(':memory:');runBundledMigrations(db);const store=new AgentStore(db),q=new DirectoryQueue(store),task=()=>store.createTask({projectId:null,dirId:null,cwd:'/fixture',title:'root',selection:{driverId:'codex-app-server',profileId:'p',tier:'ask'}});
  try{const inner=q.enter(task(),'/physical/inner:1:2');expect(q.acquire(inner.queue_id)).toBe(true);const outer=q.enter(task(),'/physical:1:1'),later=q.enter(task(),'/physical/inner:1:2');expect(q.acquire(outer.queue_id)).toBe(false);expect(q.acquire(later.queue_id)).toBe(false);expect(q.hasQueuedCompetitor(inner.task_id)).toBe(true);q.release(inner.queue_id,{nativeExited:true,descendantsDrained:true,businessDrained:true,admissionFrozen:true});expect(q.acquire(later.queue_id)).toBe(false);expect(q.acquire(outer.queue_id)).toBe(true);}finally{db.close();}
 });
+it('B20: admission preview is non-mutating, blocks overlapping waiters, and does not block disjoint roots', () => {
+  const db = new Database(':memory:'); runBundledMigrations(db); const store = new AgentStore(db), q = new DirectoryQueue(store);
+  const task = () => store.createTask({ projectId: null, dirId: null, cwd: '/fixture', title: 'root', selection: { driverId: 'codex-app-server', profileId: 'p', tier: 'ask' } });
+  try {
+    const a = q.enter(task(), '/physical/room:1:2'), later = q.enter(task(), '/physical/room/sub:1:3'), independent = q.enter(task(), '/physical/other:1:4');
+    expect(q.canAcquire(a.queue_id)).toBe(true);
+    expect(q.canAcquire(later.queue_id)).toBe(false);
+    expect(q.canAcquire(independent.queue_id)).toBe(true);
+    expect(q.get(a.queue_id)?.state).toBe('queued');
+    expect(q.get(independent.queue_id)?.state).toBe('queued');
+    expect(q.acquire(a.queue_id)).toBe(true);
+    expect(q.acquire(independent.queue_id)).toBe(true);
+    expect(q.canAcquire(later.queue_id)).toBe(false);
+    q.release(a.queue_id, { nativeExited: true, descendantsDrained: true, businessDrained: true, admissionFrozen: true });
+    expect(q.canAcquire(later.queue_id)).toBe(true);
+    expect(q.acquire(later.queue_id)).toBe(true);
+    expect(q.get(independent.queue_id)?.state).toBe('active');
+  } finally { db.close(); }
+});

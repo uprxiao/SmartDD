@@ -9,6 +9,7 @@ export interface TaskCoordination {
   userContinued(taskId: string): void;
   userStopped(taskId: string, subtree: boolean): Promise<void>;
   hasUnfinishedChildren(taskId: string): boolean;
+  portableResetBlockers?(taskId: string): string[];
   needsAttention?(taskId: string): boolean;
   readOnly?(taskId: string): boolean;
   dispatchContext?(taskId: string): string | undefined;

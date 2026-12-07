@@ -280,11 +280,22 @@ export class FileService {
     };
   }
   async diagram(owner: string, ref: FileRef, raw: FileDiagramRequest): Promise<string> {
-    const input = fileDiagramSchema.parse(raw), { record, lease } = this.requireDocument(owner, ref), key = `${owner}/${input.id}`;
+    const input = fileDiagramSchema.parse(raw), { record, lease } = this.requireDocument(owner, ref);
+    const result = await this.renderDiagram(owner, input, [record.abort.signal, lease.abort.signal]);
+    this.requireDocument(owner, ref);
+    return result;
+  }
+  /** Chat replies already contain the plain Mermaid source. They do not
+   * acquire a file lease or grant the renderer access to any other resource. */
+  messageDiagram(owner: string, raw: FileDiagramRequest): Promise<string> {
+    return this.renderDiagram(owner, fileDiagramSchema.parse(raw), []);
+  }
+  private async renderDiagram(owner: string, input: FileDiagramRequest, signals: AbortSignal[]): Promise<string> {
+    const key = `${owner}/${input.id}`;
     if (!this.diagramRenderer) throw new FileError('UNSUPPORTED', '图表渲染器不可用');
     if (this.diagrams.has(key)) throw new FileError('IDEMPOTENCY', '图表请求编号已使用');
     const abort = new AbortController(); this.diagrams.set(key, abort);
-    try { const result = await this.diagramRenderer.render(input.source, input.theme, AbortSignal.any([record.abort.signal, lease.abort.signal, abort.signal])); this.requireDocument(owner, ref); return result; }
+    try { return await this.diagramRenderer.render(input.source, input.theme, AbortSignal.any([...signals, abort.signal])); }
     finally { this.diagrams.delete(key); }
   }
   cancelDiagram(owner: string, id: string): void { this.diagrams.get(`${owner}/${id}`)?.abort(); }
@@ -465,6 +476,7 @@ export class FileService {
   }
   closeDocument(owner: string, input: FileRef): void { this.requireIssuedDocument(owner, input).record.abort.abort(); this.documents.delete(input.id); }
   closeOwner(owner: string): void {
+    for (const [id, abort] of this.diagrams) if (id.startsWith(owner + '/')) abort.abort();
     this.languages.closeOwner(owner);
     this.viewers.closeOwner(owner);
     this.office.closeOwner(owner);

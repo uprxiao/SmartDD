@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fetchProviderModels, probeProviderProtocol, verifyProviderModel, type ProviderTarget } from './provider-client';
+import { modelHubEndpoints } from '@shared/provider-catalog';
 
 const target: ProviderTarget = { endpoints: { anthropic: 'https://synthetic.invalid/anthropic', responses: 'https://synthetic.invalid/v1' }, key: 'PUBLIC_TEST_PROVIDER_KEY', authType: 'bearer' };
 const event = (type: string, value: Record<string, unknown>) => `event: ${type}\ndata: ${JSON.stringify({ type, ...value })}\n\n`;
@@ -56,6 +57,21 @@ it('SMG upstream errors retry once and preserve the final error without exposing
 });
 
 describe('Provider model list', () => {
+  it('BUGFIX Model Hub Claude effort: recognizes explicit unsupported/empty effort metadata on its Anthropic directory regardless of endpoint insertion order', async () => {
+    const data = [
+      { id: 'claude-opus-5-5', capabilities: { effort: { supported: false } } },
+      { id: 'claude-haiku-5-5', capabilities: { effort: { supported: true, low: { supported: false } } } },
+      { id: 'claude-sonnet-5-5', capabilities: { effort: { supported: true, high: { supported: true }, default_level: 'high' } } },
+      { id: 'claude-fable-5-2' },
+    ];
+    const fetch = vi.fn(async () => json({ data }));
+    const catalog = await fetchProviderModels({ ...target, preset: 'ultracloud', endpoints: { responses: modelHubEndpoints.responses, anthropic: modelHubEndpoints.anthropic } }, { fetch });
+    expect(catalog.map(m => m.claude)).toEqual([
+      { reasoningLevels: [], defaultReasoning: null }, { reasoningLevels: [], defaultReasoning: null },
+      { reasoningLevels: ['high'], defaultReasoning: 'high' }, undefined,
+    ]);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
   it('reads reasoning levels declared by the Anthropic catalog without reusing Responses levels', async () => {
     const data = [
       { id: 'documented', capabilities: { effort: { supported: true, low: { supported: true }, medium: { supported: false }, high: { supported: true }, default_level: 'high' } }, supported_reasoning_levels: ['ultra'] },
@@ -192,4 +208,15 @@ describe('Model availability requires complete streaming tool evidence', () => {
     expect(cancel).toHaveBeenCalled();
     expect((await verifyProviderModel(target, 'codex', 'm', { fetch: async () => streamed(codexStream()), maxBytes: 20 })).message).toBe('服务响应超过大小限制');
   });
+});
+
+it('reads explicit total capacity or the protocol-specific input limit, never output limits',async()=>{
+  const anthropic=await fetchProviderModels({...target,endpoints:{anthropic:'https://synthetic.invalid'}},{fetch:async()=>json({data:[
+    {id:'a',context_window:0,context_length:200000,max_input_tokens:100000,max_tokens:8000},
+    {id:'b',max_input_tokens:350000,max_tokens:32000},
+    {id:'c',max_tokens:16384},
+  ]})});
+  expect(anthropic.map(m=>m.contextWindow)).toEqual([200000,350000,null]);
+  const gemini=await fetchProviderModels({...target,endpoints:{gemini:'https://synthetic.invalid'}},{fetch:async()=>json({models:[{name:'models/g',inputTokenLimit:1000000,outputTokenLimit:32000},{name:'models/h',outputTokenLimit:1000}]})});
+  expect(gemini.map(m=>m.contextWindow)).toEqual([1000000,null]);
 });

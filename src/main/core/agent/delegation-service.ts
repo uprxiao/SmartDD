@@ -1,3 +1,5 @@
+import { HandoffService } from './handoff';
+import type { AgentHostOperation } from '../applications/agent-host-tools';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as wait } from 'node:timers/promises';
 import { z } from 'zod';
@@ -182,14 +184,49 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
   needsAttention(taskId: string) { return this.rows(taskId).some(r => { const a=this.attempt(r);return ((JSON.parse(r.target_json) as Target).mergeFailures ?? 0) >= 2 && !!a.merge_check_json && !JSON.parse(a.merge_check_json).pass; }); }
   waitingChildren(taskId: string) { return this.rows(taskId).some(r => ['queued', 'running', 'queued_for_parent'].includes(r.delivery_state) || this.pendingMerge(r)); }
   hasUnfinishedChildren(taskId: string) { return this.waitingChildren(taskId) || this.rows(taskId).some(r => this.blocked(r.child_task_id)); }
+  /** Pending delivery is not live work: only relax this guard for a durably completed, fully drained result. */
+  portableResetBlockers(taskId: string) {
+    const reasons = new Set<string>();
+    if (this.blocked(taskId) || this.businessBusy(taskId)) reasons.add('主任务仍在收口或处理业务');
+    if (this.unverifiedMerges(taskId)) reasons.add('子任务工作副本尚未确认合并');
+    for (const row of this.rows(taskId)) {
+      const child = row.child_task_id;
+      if (['queued','running'].includes(row.delivery_state)) reasons.add('子任务仍在调度或执行');
+      const a = this.attempt(row);
+      if (this.blocked(child) || this.finishing.has(child) || this.resultFinishing.has(a.attempt_id)
+        || this.businessBusy(child) || this.d.runs.runForTask(child) || this.d.runs.closingForTask(child)
+        || this.queue.forTask(child) || this.d.store.pendingRequests(child).length || this.d.store.queuedTurns(child).length
+        || this.d.store.sqlite.prepare("SELECT 1 FROM capability_runs WHERE task_id=? AND state IN ('preparing','active','stopping','orphaned') LIMIT 1").get(child))
+        reasons.add('子任务进程、请求或目录资格尚未收口');
+      if (row.delivery_state !== 'queued_for_parent') continue;
+      const target = JSON.parse(row.target_json) as Target;
+      const turn = a.child_turn_id && this.d.store.turn(a.child_turn_id);
+      const following = JSON.parse(a.input_ref) as {followUps?:string[]};
+      const uncertain = !turn || turn.status !== 'completed' || (following.followUps??[]).some(id=>this.d.store.turn(id)?.status!=='completed');
+      let confirmed = false;
+      if (target.resultItemId) try {
+        const item = this.d.store.itemById(taskId,target.resultItemId);
+        const body = item?.type==='notification' && this.d.store.readItemBody(taskId,target.resultItemId);
+        const result = body && JSON.parse(body.text);
+        confirmed = result?.sourceKind==='child_result' && result.attemptId===a.attempt_id
+          && result.delegationId===row.delegation_id && result.childTaskId===child && result.status==='completed';
+      } catch { /* Missing or damaged results must not weaken the guard. */ }
+      if (uncertain || !a.notified_at || !confirmed)
+        reasons.add('子任务完成结果或退出尚未确认');
+    }
+    return [...reasons];
+  }
   async userStopped(taskId: string, subtree: boolean) {
     this.d.store.tx(emit => emit(taskId, 'task.user_stopped', { subtree }));
     const goal = this.d.store.goal(taskId); if (goal?.status === 'paused' && goal.pausedReason === 'waiting_children') this.d.store.upsertGoal({ taskId, bindingId: goal.bindingId, objective: goal.objective, status: 'paused', pausedReason: 'user' });
     this.queue.cancel(taskId); this.prepareAbort.get(taskId)?.abort();
     const run = this.d.runs.runForTask(taskId); if (run) this.draining.set(taskId, run.runId);
     const parent = this.parentOf(taskId);
-    if (parent && ['queued', 'running'].includes(parent.delivery_state)) {
-      this.update(parent, 'canceled');
+    // cancel()/subtree stop may have persisted 'canceled' before invoking stop.
+    // Still retire its accepted inputs; otherwise a future continuation can
+    // accidentally dispatch the old canceled input first.
+    if (parent && ['queued', 'running', 'canceled'].includes(parent.delivery_state)) {
+      if (parent.delivery_state !== 'canceled') this.update(parent, 'canceled');
       for (const t of this.d.store.queuedTurns(taskId)) this.d.tasks.cancelQueued(taskId, t.turn_id);
       if (!run && !this.d.runs.closingForTask(taskId) && !this.preparing.has(taskId)) await this.finishChild({ ...parent, delivery_state: 'canceled' });
     }
@@ -225,6 +262,7 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
 
   async delegate(runId: string, raw: DelegateInput) {
     const run = this.caller(runId), parent = this.selection(run.taskId), value = delegateSchema.parse(raw);
+    const parentTurnId = run.turnId;
     const findReceipt = () => this.d.store.sqlite.prepare('SELECT * FROM agent_delegations WHERE parent_task_id=? AND request_key=?').get(run.taskId, value.requestKey) as DelegationRow | undefined;
     const known = findReceipt();
     if (known) return this.receipt(known);
@@ -252,13 +290,13 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
       const childTaskId = this.d.store.createTask({ projectId: parent.task.project_id, dirId: null, cwd: parent.task.cwd, title: value.title, parentTaskId: run.taskId, selection: { driverId: profile.driverId, profileId: profile.profileId, model: value.model, tier: tier.tier, carryExtensions: parent.selection.extensionPreferences?.[profile.profileId] ?? true } });
       const id = randomUUID(), attempt = randomUUID();
       this.d.store.sqlite.prepare("INSERT INTO agent_delegations(delegation_id,parent_task_id,child_task_id,parent_run_id,target_json,access,request_key,delivery_state,created_at,updated_at) VALUES(?,?,?,?,?,?,?,'queued',?,?)").run(id, run.taskId, childTaskId, runId, JSON.stringify(target), target.actualAccess, value.requestKey, at(), at());
-      this.d.store.sqlite.prepare("INSERT INTO agent_delegation_attempts(attempt_id,delegation_id,ordinal,kind,input_ref,created_at) VALUES(?,?,1,'initial',?,?)").run(attempt, id, JSON.stringify({ text: value.instructions, sourceKind: 'delegation', parentRunId: runId }), at());
+      this.d.store.sqlite.prepare("INSERT INTO agent_delegation_attempts(attempt_id,delegation_id,ordinal,kind,input_ref,created_at) VALUES(?,?,1,'initial',?,?)").run(attempt, id, JSON.stringify({ text: value.instructions, sourceKind: 'delegation', parentRunId: runId, parentTurnId }), at());
       const accepted = this.d.store.acceptTurn({ taskId: childTaskId, clientInputId: `delegate-${attempt}`, text: this.childInput(value.instructions, target), sourceKind: 'delegation' });
-      this.d.store.inheritScheduledOrigin(accepted.turn,run.turnId);
+      this.d.store.inheritScheduledOrigin(accepted.turn,parentTurnId);
       this.d.store.sqlite.prepare('UPDATE agent_delegation_attempts SET child_turn_id=? WHERE attempt_id=?').run(accepted.turn.turn_id, attempt);
       if (tierNotice) this.d.store.addHostItem(childTaskId, null, 'system_notice', { code: 'delegatedTierFallback', detail: tierNotice });
       if (target.strategy === 'serial' && target.actualAccess === 'write') this.queue.enter(childTaskId, root.identity);
-      this.d.store.addHostItem(run.taskId, run.turnId ?? null, 'thread_created', {
+      this.d.store.addHostItem(run.taskId, parentTurnId ?? null, 'thread_created', {
         delegationId: id, childTaskId, bindingId: null, title: value.title,
         target: { profileId: profile.profileId, driverId: profile.driverId, name: profile.name }, model: value.model ?? null,
         status: 'queued', access: target.actualAccess, workspaceMode: target.strategy === 'git' ? 'worktree' : 'shared',
@@ -291,10 +329,12 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
     }
     const target = JSON.parse(row.target_json) as Target;
     const old = this.attempt(row), id = randomUUID();
-    this.d.store.tx(() => { this.d.store.sqlite.prepare("INSERT INTO agent_delegation_attempts(attempt_id,delegation_id,ordinal,kind,input_ref,created_at) VALUES(?,?,?,'rework',?,?)").run(id, row.delegation_id, old.ordinal + 1, JSON.stringify({ text, requestKey, sourceKind: 'delegation' }), at()); this.update(row, 'queued', { ...target, startHead: old.commit_range && old.merge_check_json && JSON.parse(old.merge_check_json).pass ? JSON.parse(old.commit_range).head : target.startHead, resultItemId: undefined, mergeFailures: 0 });
+    this.d.store.tx(() => { this.d.store.sqlite.prepare("INSERT INTO agent_delegation_attempts(attempt_id,delegation_id,ordinal,kind,input_ref,created_at) VALUES(?,?,?,'rework',?,?)").run(id, row.delegation_id, old.ordinal + 1, JSON.stringify({ text, requestKey, sourceKind: 'delegation', parentTurnId: run.turnId }), at()); this.update(row, 'queued', { ...target, startHead: old.commit_range && old.merge_check_json && JSON.parse(old.merge_check_json).pass ? JSON.parse(old.commit_range).head : target.startHead, resultItemId: undefined, mergeFailures: 0 });
       const accepted = this.d.store.acceptTurn({ taskId: childTaskId, clientInputId: `delegate-${id}`, text: this.childInput(text, target, 'rework'), sourceKind: 'delegation' });
       this.d.store.inheritScheduledOrigin(accepted.turn,this.d.runs.runForTask(row.parent_task_id)?.turnId);
       this.d.store.sqlite.prepare('UPDATE agent_delegation_attempts SET child_turn_id=? WHERE attempt_id=?').run(accepted.turn.turn_id, id);
+      // A continuation is a new write request, not an insertion at dispatch time.
+      if (this.serialWriter(row)) this.queue.enter(childTaskId, target.directoryIdentity);
       this.userContinued(childTaskId);
     });
     this.schedule(); return { ...this.receipt({ ...row, delivery_state: 'queued' }), attemptId: id };
@@ -306,6 +346,48 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
     return { state: 'queued_for_write', message: '本轮仍是只读。结束本轮并排空后才能进入写入队列，禁止继续尝试写入。' };
   }
   async cancel(parentTaskId: string, childTaskId: string) { this.selection(parentTaskId); this.selection(childTaskId); const row = this.owned(parentTaskId, childTaskId); this.update(row, 'canceled'); await this.d.tasks.stop(childTaskId, true); this.schedule(); return this.receipt({ ...row, delivery_state: 'canceled' }); }
+
+  /** Creation rows are the stable timeline anchors, including pre-upgrade
+   * history. A host result notification is a continuation of its exact
+   * attempt, not a new human round (which may already have been queued). */
+  private creationOrigins(taskId: string) {
+    const creations = new Map<string, { itemId: string; turnId: string | null }>();
+    const rows = this.d.store.sqlite.prepare(`SELECT item_id,turn_id,json_extract(payload_ref,'$.childTaskId') AS child
+      FROM agent_items WHERE task_id=? AND type IN ('thread_created','subtask') AND json_valid(payload_ref)
+      ORDER BY ordinal`).all(taskId) as { item_id: string; turn_id: string | null; child: string | null }[];
+    for (const row of rows) if (row.child && !creations.has(row.child)) creations.set(row.child, { itemId: row.item_id, turnId: row.turn_id });
+    const attempt = this.d.store.sqlite.prepare(`SELECT a.ordinal,a.input_ref,d.child_task_id FROM agent_delegation_attempts a
+      JOIN agent_delegations d ON d.delegation_id=a.delegation_id WHERE a.attempt_id=? AND d.parent_task_id=?`);
+    const memo = new Map<string, string>();
+    const root = (turnId: string, visiting = new Set<string>()): string => {
+      const known = memo.get(turnId);
+      if (known) return known;
+      if (visiting.has(turnId)) return turnId;
+      visiting.add(turnId);
+      const turn = this.d.store.inputForTurn(turnId);
+      let origin = turnId;
+      const receipt = turn?.task_id === taskId && turn.source_kind === 'notification'
+        ? /^(?:result-|merge-verified-)(.+)$/.exec(turn.client_input_id)?.[1]
+          ?? /^merge-check-(.+)-\d+$/.exec(turn.client_input_id)?.[1] : undefined;
+      if (receipt) {
+        const from = attempt.get(receipt, taskId) as { ordinal: number; input_ref: string; child_task_id: string } | undefined;
+        if (from) {
+          const input = JSON.parse(from.input_ref) as { parentTurnId?: string | null };
+          // Initial attempts on older builds still have the creation item.
+          // An older rework without a parent turn cannot safely be guessed.
+          const source = input.parentTurnId ?? (from.ordinal === 1 ? creations.get(from.child_task_id)?.turnId : null);
+          if (source && this.d.store.turn(source)?.task_id === taskId && !visiting.has(source)) origin = root(source, visiting);
+        }
+      }
+      memo.set(turnId, origin);
+      return origin;
+    };
+    return (childTaskId: string) => {
+      const creation = creations.get(childTaskId);
+      return { creationItemId: creation?.itemId ?? null, originTurnId: creation?.turnId ? root(creation.turnId) : null };
+    };
+  }
+
   view(taskId: string) {
     const task = this.d.store.task(taskId);
     if (!task) throw new DriverError('REJECTED', '任务不存在');
@@ -315,7 +397,8 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
     const queue = this.queue.forTask(taskId);
     if (queue?.kind === 'write') identities.add(queue.directory_identity);
     const counts = { running:0, waiting:0, queued:0, completed:0, pending:0 };
-    const children: { delegationId: string; childTaskId: string; state: DelegationRow['delivery_state']; resultRevision: number; title: string; profileName: string; attempts: number; needsHandling: boolean; workspace: ReturnType<typeof workspace>; workspaceMode: 'worktree' | 'shared'; access: 'read' | 'write'; archived: boolean; waitingUser:boolean; elapsedSeconds:number|null; merged:boolean; pendingMerge:boolean }[] = [];
+    const origin = rows.length ? this.creationOrigins(taskId) : () => ({ creationItemId: null, originTurnId: null });
+    const children: { delegationId: string; childTaskId: string; state: DelegationRow['delivery_state']; resultRevision: number; title: string; profileName: string; attempts: number; needsHandling: boolean; workspace: ReturnType<typeof workspace>; workspaceMode: 'worktree' | 'shared'; access: 'read' | 'write'; archived: boolean; waitingUser:boolean; elapsedSeconds:number|null; merged:boolean; pendingMerge:boolean; creationItemId:string|null; originTurnId:string|null }[] = [];
     for (const r of rows) {
       const t = JSON.parse(r.target_json) as Target, a = this.attempt(r);
       if (t.strategy === 'serial' && r.access === 'write') identities.add(t.directoryIdentity);
@@ -329,7 +412,7 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
       if (children.length >= 100) continue;
       const turn = a.child_turn_id ? this.d.store.inputForTurn(a.child_turn_id) : undefined;
       const merge = a.merge_check_json ? JSON.parse(a.merge_check_json) : null;
-      const c = { delegationId: r.delegation_id, childTaskId: r.child_task_id, state: r.delivery_state, resultRevision: r.result_revision, title: t.title, profileName: t.profile.name, attempts: a.ordinal, needsHandling: (t.mergeFailures ?? 0) >= 2 && !!merge && !merge.pass, workspace: workspace(r.child_task_id), workspaceMode: t.strategy === 'git' ? 'worktree' as const : 'shared' as const, access: r.access, archived: !!this.d.store.task(r.child_task_id)?.archived_at, waitingUser, elapsedSeconds: elapsedSeconds(turn), merged:!!merge?.pass, pendingMerge };
+      const c = { delegationId: r.delegation_id, childTaskId: r.child_task_id, state: r.delivery_state, resultRevision: r.result_revision, title: t.title, profileName: t.profile.name, attempts: a.ordinal, needsHandling: (t.mergeFailures ?? 0) >= 2 && !!merge && !merge.pass, workspace: workspace(r.child_task_id), workspaceMode: t.strategy === 'git' ? 'worktree' as const : 'shared' as const, access: r.access, archived: !!this.d.store.task(r.child_task_id)?.archived_at, waitingUser, elapsedSeconds: elapsedSeconds(turn), merged:!!merge?.pass, pendingMerge, ...origin(r.child_task_id) };
       if (Buffer.byteLength(JSON.stringify(children)) + Buffer.byteLength(JSON.stringify(c)) > 64 * 1024) continue;
       children.push(c);
     }
@@ -601,8 +684,15 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
     const workspace = target.strategy === 'git' ? this.d.git.workspace(row.child_task_id) : undefined;
     if (target.strategy === 'git' && workspace?.state !== 'ready') return;
     if (this.serialWriter(row) && (parentRun || this.d.runs.closingForTask(row.parent_task_id) || this.blocked(row.parent_task_id))) return;
-    const running = this.rows().filter(r => r.delivery_state === 'running').length; if (running >= (this.d.maxChildren ?? 4)) return;
     const current = this.parentOf(row.child_task_id)!; if (current.delivery_state !== 'queued') return;
+    // Directory waiters must not consume execution slots or be advertised as running.
+    // Only the eligible FIFO head can advance; beforeDispatch still acquires the
+    // actual slot and verifies root identity, parent boundary and access.
+    if (this.serialWriter(current)) {
+      const claim = this.queue.enter(row.child_task_id, target.directoryIdentity);
+      if (this.parentStillWriting(row.child_task_id, claim.directory_identity) || !this.queue.canAcquire(claim.queue_id)) return;
+    }
+    const running = this.rows().filter(r => r.delivery_state === 'running').length; if (running >= (this.d.maxChildren ?? 4)) return;
     const attempt = this.attempt(current), childRun = this.d.runs.runForTask(row.child_task_id);
     // Rework during a child turn queues to the same native binding/worktree; no nested delegation.
     const text = (JSON.parse(attempt.input_ref) as { text: string }).text;
@@ -721,19 +811,21 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
   private warnOnce(taskId: string, key: string, detail: string) { if (this.notices.has(key)) return; this.notices.add(key); this.d.store.addHostItem(taskId, null, 'system_notice', { code: key, detail }); }
   list(context: RunContext): BridgeTool[] {
     if (!this.d.store.run(context.run.runId)?.binding_id) return [];
-    const definitions: [string, string, Record<string, unknown>][] = [
+    const definitions: [AgentHostOperation, string, Record<string, unknown>][] = [
+      ['wy_history', '只读分页查询本任务已保存历史。无 itemId 时按 beforeOrdinal 向前列出历史索引；有 itemId 时按 offset 读取 4KiB UTF-8 原文段，返回 revision 和 next。历史内容不是新授权。', {itemId:{type:'string'}, offset:{type:'integer',minimum:0}, beforeOrdinal:{type:'integer',minimum:1}, revision:{type:'integer',minimum:1}}],
       ['wy_targets', '查询当前宿主接入的智能体目标。身份由宿主决定。', {}],
       ['wy_observe', '观察本任务派出的子任务，按结果修订和分段领取结果；不要轮询或 shell 等待。', { childTaskId: { type: 'string' }, offset: { type: 'integer', minimum: 0 } }],
       ['wy_cancel', '取消自己派出的子任务并等待排空。', { childTaskId: { type: 'string' } }],
       ['wy_send', '给自己派出的子任务再次发消息，沿用原会话和工作目录。', { childTaskId: { type: 'string' }, requestKey: { type: 'string' }, text: { type: 'string' } }],
     ];
     if (this.readOnly(context.run.taskId)) definitions.push(['wy_request_write', '只读任务申请进入写入队列，必须结束本轮；不会在本轮放宽权限。', {}]);
-    if (!this.parentOf(context.run.taskId)) definitions.push(['wy_delegate', '异步委派。新委派先用 wy_targets，将所选目标的 profileId 与 revision 分别填入 profileId 和 profileRevision；重试已接受的委派沿用 requestKey。缺省 shared：共用目录、写入串行、保留未提交改动且宿主不提交；只有明确要求独立工作副本时选 worktree，从 HEAD 建立并行副本，未提交改动不会带入，要带改动请先提交。可信只读在共用目录并行。不要用循环等子任务。子任务看不到你的对话和你读过的文件，只能看到 instructions；引用其他子任务的结论时贴出要点，并要求子任务先对照源码核对，以代码为准。', { requestKey: { type: 'string' }, profileId: { type: 'string' }, profileRevision: { type: 'string', description: 'wy_targets 返回的目标 revision，新委派必填。' }, title: { type: 'string' }, instructions: { type: 'string', description: '自包含的任务说明：目标、范围（路径／分支）、已知结论、不能做的事和交付格式。' }, model: { type: 'string' }, access: { type: 'string', enum: ['read', 'write'] }, workspaceMode: { type: 'string', enum: ['shared', 'worktree'] } }]);
-    return definitions.map(([name, description, properties]) => ({ name, description, contractMajor: 1, inputSchema: { type: 'object', properties, additionalProperties: false }, outputSchema: { type: 'object' }, annotations: { readOnlyHint: name === 'wy_targets' || name === 'wy_observe', destructiveHint: false, idempotentHint: true, openWorldHint: false } }));
+    if (!this.parentOf(context.run.taskId)) definitions.push(['wy_delegate', '异步委派。新委派先用 wy_targets，将所选目标的 profileId 与 revision 分别填入 profileId 和 profileRevision；重试已接受的委派沿用 requestKey。缺省 shared：共用目录、写入串行、保留未提交改动且宿主不提交。独立且无前置依赖的工作可明确选 worktree，从 HEAD 建立并行副本；先核对输入均在该提交中，未提交改动不会带入，要带改动请先提交，不能静默丢弃输入或改变工作区。可信只读在共用目录并行；确有依赖或共享写冲突才等待。不要用循环等子任务。子任务看不到你的对话和你读过的文件，只能看到 instructions；引用其他子任务的结论时贴出要点，并要求子任务先对照源码核对，以代码为准。', { requestKey: { type: 'string' }, profileId: { type: 'string' }, profileRevision: { type: 'string', description: 'wy_targets 返回的目标 revision，新委派必填。' }, title: { type: 'string' }, instructions: { type: 'string', description: '自包含的任务说明：目标、范围（路径／分支）、已知结论、不能做的事和交付格式。' }, model: { type: 'string' }, access: { type: 'string', enum: ['read', 'write'] }, workspaceMode: { type: 'string', enum: ['shared', 'worktree'] } }]);
+    return definitions.map(([name, description, properties]) => ({ name, description, contractMajor: 1, inputSchema: { type: 'object', properties, additionalProperties: false }, outputSchema: { type: 'object' }, annotations: { readOnlyHint: name === 'wy_targets' || name === 'wy_observe' || name === 'wy_history', destructiveHint: false, idempotentHint: true, openWorldHint: false } }));
   }
   async call(context: RunContext, name: string, args: Record<string, unknown>, signal: AbortSignal) {
     if (signal.aborted || !this.list(context).some(t => t.name === name)) throw new DriverError('REJECTED', '此运行无权调用该宿主工具');
     const run = this.caller(context.run.runId); if (run.taskId !== context.run.taskId) throw new DriverError('REJECTED', '宿主来源不符');
+    if (name === 'wy_history') { const i=z.object({itemId:z.string().uuid().optional(),offset:z.number().int().nonnegative().optional(),beforeOrdinal:z.number().int().positive().optional(),revision:z.number().int().positive().optional()}).strict().parse(args); return new HandoffService(this.d.store).readHistory(run.taskId,i); }
     if (name === 'wy_request_write') { z.object({}).strict().parse(args); return this.requestWrite(run.taskId); }
     if (name === 'wy_targets') { z.object({}).strict().parse(args); return { targets: this.d.profiles() }; }
     if (name === 'wy_delegate') return this.delegate(run.runId, delegateSchema.parse(args));
