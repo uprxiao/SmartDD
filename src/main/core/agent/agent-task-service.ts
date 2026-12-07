@@ -955,7 +955,10 @@ export class AgentTaskService {
     if (selection.driverId !== 'codex-app-server' && (op.kind === 'pause' || op.kind === 'resume')) {
       throw new DriverError('UNSUPPORTED', '此执行器的目标不能暂停或继续，只能清除');
     }
+    const assertResumeReady = () => { if (op.kind === 'resume' && this.d.store.goal(taskId)?.pausedReason === 'waiting_children' && this.coordination?.hasUnfinishedChildren(taskId)) throw new DriverError('STATE', '子任务仍在执行或结果待交接'); };
+    assertResumeReady();
     const run = await this.ensureRun(taskId);
+    assertResumeReady();
     if (this.selection(taskId).revision !== revision) throw new DriverError('REJECTED', '模型或权限已变化，请确认后再发送');
     this.requireCapability(run, 'goal', '目标');
     if (!this.d.runs.goalAvailable(run.runId)) throw new DriverError('UNSUPPORTED', '执行器没有公布目标命令');
@@ -1037,7 +1040,10 @@ export class AgentTaskService {
       this.gateTier(run, selection.tier as Tier);
       // 异步打开期间用户按了停止：输入保留在排队，不派发（复核 CR03）。
       if (stoppedSince()) return;
-      const frozen = JSON.parse(next.input_ref) as { text: string; attachments?: Attachment[]; goal?: QueuedGoal };
+      this.coordination?.prepareQueuedHostInput?.(taskId, next.turn_id);
+      const currentInput = this.d.store.inputForTurn(next.turn_id);
+      if (currentInput?.status !== 'accepted') return;
+      const frozen = JSON.parse(currentInput.input_ref) as { text: string; attachments?: Attachment[]; goal?: QueuedGoal };
       if (frozen.goal) {
         if (run.bindingId !== frozen.goal.bindingId) throw new DriverError('REJECTED', '目标所属会话已变化，请重新设置目标');
         if (!this.d.runs.goalAvailable(run.runId)) throw new DriverError('UNSUPPORTED', '执行器没有公布目标命令');
@@ -1445,7 +1451,6 @@ export class AgentTaskService {
     if (this.coordination?.hasUnfinishedChildren(taskId) && !this.paused.has(taskId)) return 'working';
     if (this.stoppedByUser.has(taskId) && !turns.has_running) return 'stopped';
     if (turns.has_active) return this.paused.has(taskId) && !turns.has_running ? 'stopped' : 'working';
-    if (this.coordination?.needsAttention?.(taskId)) return 'needs_attention';
     if (turns.turn_id === null) return 'idle';
     if ((turns.status === 'failed' || turns.status === 'completed') && this.d.store.hasRecentLimitedError(taskId, turns.turn_id)) return 'limited';
     return turns.status === 'completed' ? 'completed' : turns.status === 'interrupted' ? 'stopped' : turns.status === 'failed' || turns.status === 'unknown' ? 'failed' : 'idle';

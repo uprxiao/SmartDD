@@ -96,7 +96,7 @@ const portableResets = (f: ReturnType<typeof fixture>) => f.db.prepare(
   "SELECT COUNT(*) FROM agent_events WHERE task_id=? AND event_type='binding.portable_reset'").pluck().get(f.taskId);
 const nativeInputCount = (f: ReturnType<typeof fixture>, id: string) =>
   f.instances.flatMap(instance => instance.turns).filter(turn => turn.clientInputId === id).length;
-function nativeInstanceForTurn(f: ReturnType<typeof fixture>, turnId: string) {
+function nativeInstanceForTurn(f: Pick<ReturnType<typeof fixture>,'store'|'instances'>, turnId: string) {
   const clientInputId = f.store.turn(turnId)?.client_input_id;
   const instance = f.instances.find(value => value.turns.some(input => input.clientInputId === clientInputId));
   if (!instance) throw new Error('native input not found: ' + turnId);
@@ -979,33 +979,163 @@ it('B20: directory waiters do not take the available execution slots of an indep
   expect(f.git.workspace(isolated.childTaskId)?.path).not.toBe(f.root);
   expect(f.co.queue.forTask(isolated.childTaskId)).toBeUndefined();
 }, 20_000);
-async function gitChildFixture(goal=false) {
+async function gitChildFixture(goal=false, stopped=false, changes=true, successful=true) {
  const f=fixture(),git=async(...args:string[])=>{const r=await runWorkspaceCommand(f.root,'git',args);if(r.code)throw Error(r.stderr);return r.stdout.trim();};
  await git('init','-q','-b','main');await git('config','user.name','Fixture');await git('config','user.email','fixture@example.invalid');writeFileSync(join(f.root,'base.txt'),'base');await git('add','-A');await git('commit','-qm','base');
  const parent=await f.send('start');if(goal)await f.tasks.goal(f.taskId,{kind:'set',objective:'merge and continue'});const child=await f.delegate(undefined,undefined,'worktree');parent.finish();await until(()=>f.instances.length===2,6000);
- writeFileSync(join(f.instances[1].options.cwd,'result.txt'),'child change');f.instances[1].finish('child done');await until(()=>f.instances.length===3,6000);
+ if(stopped) await f.tasks.stop(f.taskId);
+ if(changes) writeFileSync(join(f.instances[1].options.cwd,'result.txt'),'child change');
+ if(successful) f.instances[1].finish('child done');
+ else f.instances[1].events.emit({type:'turn.completed',nativeTurnId:'turn-1',status:'failed',error:'isolated fixture failure'});
+ if(stopped) await until(()=>f.co.observe(f.taskId,child.childTaskId)[0]?.state==='queued_for_parent',6000);
+ else await until(()=>f.instances.length===3,6000);
  return {...f,git,child};
 }
-it('A67/A70: an active goal still reaches a stable merge check and resumes after a proven merge',async()=>{
- const f=await gitChildFixture(true),range=f.co.observe(f.taskId,f.child.childTaskId)[0].commitRange;
- expect(f.co.observe(f.taskId,f.child.childTaskId)[0].state).toBe('delivered');
- expect(f.co.portableResetBlockers(f.taskId)).toContain('子任务工作副本尚未确认合并');
- await f.git('cherry-pick','-x',...range.commits);f.instances[2].finish('merged');
- await until(()=>f.instances.length===4&&f.store.goal(f.taskId)?.status==='active',6000);
- expect(f.co.observe(f.taskId,f.child.childTaskId)[0].mergeCheck.pass).toBe(true);expect(f.co.view(f.taskId).needsHandling).toBe(false);
+it('A67/A70: a saved but unmerged result completes delivery and resumes an active goal without forced Git integration',async()=>{
+ const f=await gitChildFixture(true),result=f.co.observe(f.taskId,f.child.childTaskId)[0],range=result.commitRange;
+ expect(result.state).toBe('delivered');
+ expect(range.commits).toHaveLength(1);
+ expect(await f.git('rev-parse','HEAD')).toBe(range.base);
+ expect(await f.git('status','--porcelain')).toBe('');
+ expect(f.instances[2].turns[0].text).toContain('不要求合并');
+ expect(f.instances[2].turns[0].text).not.toContain('cherry-pick -x');
+ await until(()=>f.store.goal(f.taskId)?.status==='active',6000);
+ f.instances[2].finish('retained for review');
+ await until(()=>!f.co.blocked(f.taskId),6000);
+ await tick(80);
+ expect(f.co.view(f.taskId).counts.pending).toBe(0);
+ expect(f.co.view(f.taskId).children[0].gitState).toBe('saved');
  expect(f.co.portableResetBlockers(f.taskId)).not.toContain('子任务工作副本尚未确认合并');
- await f.runs.goal(f.runs.runForTask(f.taskId)!.runId,{kind:'clear'});f.instances[3].finish('continued');
+ expect(f.co.waitingChildren(f.taskId)).toBe(false);
+ expect(f.store.goal(f.taskId)?.status).toBe('active');
+ expect(f.instances).toHaveLength(3);
+ expect(f.db.prepare("SELECT COUNT(*) FROM agent_turns WHERE client_input_id LIKE 'merge-%'").pluck().get()).toBe(0);
+ await f.runs.goal(f.runs.runForTask(f.taskId)!.runId,{kind:'clear'});
 },20_000);
-it('A67: exactly two failed merge rounds produce a persistent needs-attention state without another automatic retry',async()=>{
- const f=await gitChildFixture();f.instances[2].finish('not merged');await until(()=>f.instances.length===4,6000);f.instances[3].finish('still not merged');
- await until(()=>f.co.view(f.taskId).needsHandling,6000);await tick(40);
- expect(f.instances).toHaveLength(4);expect(f.tasks.snapshot(f.taskId).status).toBe('needs_attention');expect(f.co.view(f.taskId).children[0].needsHandling).toBe(true);
- const range=f.co.observe(f.taskId,f.child.childTaskId)[0].commitRange;
- const retry=await f.send('Please retry the merge');
+it('A67: explicit read-only check observes both unmerged and integrated states without submitting any turns or blocking completion',async()=>{
+ const f=await gitChildFixture(),result=f.co.observe(f.taskId,f.child.childTaskId)[0],range=result.commitRange;
+ const args={childTaskId:f.child.childTaskId,attemptId:result.attemptId};
+ const run=f.runs.runForTask(f.taskId)!;
+ const signal=new AbortController().signal;
+ const context={run:{runId:run.runId,taskId:f.taskId},signal} as RunContext;
+ const before=f.db.prepare('SELECT count(*) FROM agent_turns').pluck().get();
+ expect(f.co.list(context).find(t=>t.name==='wy_check_merge')?.annotations?.readOnlyHint).toBe(true);
+ await expect(f.co.checkChildMerge('unknown',args.childTaskId,args.attemptId)).rejects.toThrow();
+ await expect(f.co.checkChildMerge(f.taskId,args.childTaskId,'wrong-attempt')).rejects.toThrow();
+ const [first,repeat]=await Promise.all([f.co.call(context,'wy_check_merge',args,signal), f.co.checkChildMerge(f.taskId,args.childTaskId,args.attemptId)]);
+ expect(first).toMatchObject({attemptId:result.attemptId,check:{pass:false,missingCommits:range.commits}});
+ expect(repeat).toEqual(first);
+ expect(await f.git('rev-parse','HEAD')).toBe(range.base);
+ expect(f.co.view(f.taskId).children[0].gitState).toBe('check_unconfirmed');
+ f.instances[2].finish('not merged');
+ await until(()=>f.tasks.snapshot(f.taskId).status==='completed',6000);
+ expect(f.co.view(f.taskId).counts.pending).toBe(0);
  await f.git('cherry-pick','-x',...range.commits);
- retry.finish('now merged');
- await until(()=>f.co.view(f.taskId).children[0].merged,6000);
- expect(f.co.view(f.taskId).needsHandling).toBe(false);
+ expect(await f.co.checkChildMerge(f.taskId,args.childTaskId,args.attemptId)).toMatchObject({check:{pass:true}});
+ expect(f.co.view(f.taskId).children[0].gitState).toBe('verified');
+ expect(f.db.prepare('SELECT count(*) FROM agent_turns').pluck().get()).toBe(before);
+ expect(f.tasks.snapshot(f.taskId).status).toBe('completed');
+ expect(await f.git('status','--porcelain')).toBe('');
+},20_000);
+it('A67: a no-change worktree completes normally without a fabricated merge receipt',async()=>{
+ const f=await gitChildFixture(false,false,false),result=f.co.observe(f.taskId,f.child.childTaskId)[0];
+ expect(result.state).toBe('delivered');
+ expect(result.commitRange.commits).toEqual([]);
+ expect(f.co.view(f.taskId).children[0].gitState).toBe('no_changes');
+ await expect(f.co.checkChildMerge(f.taskId,f.child.childTaskId,result.attemptId)).rejects.toThrow('没有需要核对的提交');
+ expect(f.co.view(f.taskId).counts.pending).toBe(0);
+ f.instances[2].finish('review finished');
+ await until(()=>f.tasks.snapshot(f.taskId).status==='completed');
+ expect(f.co.observe(f.taskId,f.child.childTaskId)[0].mergeCheck).toBeNull();
+},20_000);
+it('A67: a failed worktree with partial changes retains evidence but does not become a success or require integration',async()=>{
+ const f=await gitChildFixture(false,false,true,false),result=f.co.observe(f.taskId,f.child.childTaskId)[0];
+ expect(result.state).toBe('failed');
+ expect(result.commitRange.commits).toHaveLength(1);
+ expect(f.instances[2].turns[0].text).toContain('不代表任务成功');
+ expect(f.instances[2].turns[0].text).not.toContain('cherry-pick -x');
+ expect(f.co.view(f.taskId).children[0].gitState).toBe('saved');
+ expect(await f.co.checkChildMerge(f.taskId,f.child.childTaskId,result.attemptId)).toMatchObject({check:{pass:false}});
+ expect(f.co.observe(f.taskId,f.child.childTaskId)[0].state).toBe('failed');
+ f.instances[2].finish('failure evidence received');
+ await until(()=>f.tasks.snapshot(f.taskId).status==='completed',6000);
+ expect(f.co.view(f.taskId).counts.pending).toBe(0);
+ expect(await f.git('rev-parse','HEAD')).toBe(result.commitRange.base);
+},20_000);
+it('A67: rework after explicit integration keeps cumulative saved evidence and old-attempt checks cannot change the latest result',async()=>{
+ const f=await gitChildFixture(),first=f.co.observe(f.taskId,f.child.childTaskId)[0];
+ await f.git('cherry-pick','-x',...first.commitRange.commits);
+ expect(await f.co.checkChildMerge(f.taskId,f.child.childTaskId,first.attemptId)).toMatchObject({check:{pass:true}});
+ await f.co.send(f.runs.runForTask(f.taskId)!.runId,f.child.childTaskId,'rework-after-check','another change');
+ await until(()=>f.instances.length===4,6000);
+ writeFileSync(join(f.instances[3].options.cwd,'second.txt'),'second change');
+ f.instances[3].finish('second saved');
+ await until(()=>f.co.observe(f.taskId,f.child.childTaskId)[0].resultRevision===2,6000);
+ const latest=f.co.observe(f.taskId,f.child.childTaskId)[0];
+ expect(latest.commitRange.commits).toHaveLength(2);
+ expect(latest.commitRange.commits[0]).toBe(first.commitRange.commits[0]);
+ expect(latest.gitState).toBe('saved');
+ expect(await f.co.checkChildMerge(f.taskId,f.child.childTaskId,first.attemptId)).toMatchObject({check:{pass:true}});
+ expect(f.co.observe(f.taskId,f.child.childTaskId)[0].gitState).toBe('saved');
+ expect(await f.co.checkChildMerge(f.taskId,f.child.childTaskId,latest.attemptId)).toMatchObject({check:{pass:false,missingCommits:[latest.commitRange.commits[1]]}});
+ f.instances[2].finish('retain second saved branch');
+},20_000);
+it('A67: legacy queued worktree notifications are neutralized at dispatch using the exact durable attempt, not user text',async()=>{
+ const f=await gitChildFixture(true,true),result=f.co.observe(f.taskId,f.child.childTaskId)[0],range=result.commitRange;
+ const queued=f.store.queuedTurns(f.taskId)[0],message=f.store.items(f.taskId).find(i=>i.turnId===queued.turn_id&&i.type==='user_message')!;
+ const original=JSON.parse(queued.input_ref).text.split('\n独立工作副本提交')[0]+
+   `\n在原主分支 main 合并：先提交当前改动，再按顺序 git cherry-pick -x ${range.commits.join(' ')}；逐文件解决冲突，保留双方意图。不要 reset --hard、checkout -- .、clean -fd 或强制推送。`;
+ // Simulate a prior version's frozen host input and timeline; retain all actual identities.
+ f.db.prepare('UPDATE agent_turns SET input_ref=? WHERE turn_id=?').run(JSON.stringify({text:original}),queued.turn_id);
+ f.db.prepare('UPDATE agent_items SET payload_ref=? WHERE item_id=?').run(JSON.stringify({text:original,sourceKind:'notification'}),message.itemId);
+ const checkText='宿主合并核对失败：'+JSON.stringify({pass:false,conflictMarkers:'legacy fixture '.repeat(3000)})+'。请重新核对并合并子任务提交；这是状态通知，不是新的真人授权。';
+ const oldCheck=f.store.acceptTurn({taskId:f.taskId,clientInputId:'merge-check-'+result.attemptId+'-1',sourceKind:'notification',text:checkText}).turn;
+ const verifiedText='宿主：子任务提交已经核实合入，等待原因已解除；可以继续原目标。这是状态通知，不是新的真人授权。';
+ const oldVerified=f.store.acceptTurn({taskId:f.taskId,clientInputId:'merge-verified-'+result.attemptId,sourceKind:'notification',text:verifiedText}).turn;
+ const user=f.store.acceptTurn({taskId:f.taskId,clientInputId:'merge-check-'+result.attemptId+'-user',sourceKind:'user',text:checkText}).turn;
+ expect(f.store.neutralizeLegacyWorktreeNotification(f.taskId,user.turn_id)).toBe(false);
+ expect(f.store.neutralizeLegacyWorktreeNotification('foreign',queued.turn_id)).toBe(false);
+ const resume=await f.tasks.submit(f.taskId,{text:'continue observation only',clientInputId:randomUUID(),expectedSelectionRevision:f.tasks.snapshot(f.taskId).selectionRevision});
+ for(const id of [queued.turn_id,oldCheck.turn_id,oldVerified.turn_id,user.turn_id,resume.turnId]) {
+   await until(()=>f.store.turn(id)?.status==='started',6000);
+   const instance=nativeInstanceForTurn(f,id), actual=instance.turns.find(i=>i.clientInputId===f.store.turn(id)?.client_input_id)!;
+   if(id===queued.turn_id){expect(actual.text).toContain('不要求合并');expect(actual.text).not.toContain('cherry-pick -x');}
+   if(id===oldCheck.turn_id){expect(actual.text).toContain('历史状态通知');expect(actual.text).not.toContain('请重新核对并合并');}
+   if(id===oldVerified.turn_id){expect(actual.text).toContain('不代表当前分支状态');expect(actual.text).not.toContain('可以继续原目标');}
+   if(id===user.turn_id)expect(actual.text).toBe(checkText);
+   expect(f.store.neutralizeLegacyWorktreeNotification(f.taskId,id)).toBe(false);
+   instance.finish('received');await until(()=>f.store.turn(id)?.status==='completed');
+ }
+ expect(f.store.turn(queued.turn_id)?.client_input_id).toBe(queued.client_input_id);
+ expect(f.store.inputForTurn(queued.turn_id)?.accepted_at).toBe(queued.accepted_at);
+ expect(f.store.itemById(f.taskId,message.itemId)?.revision).toBe(message.revision+1);
+ expect(JSON.parse(f.store.inputForTurn(queued.turn_id)!.input_ref).legacyWorktreeOriginal.text).toBe(original);
+ expect(JSON.parse(f.store.inputForTurn(oldCheck.turn_id)!.input_ref).legacyWorktreeOriginal.text).toBe(checkText);
+ expect(JSON.parse(f.store.inputForTurn(oldVerified.turn_id)!.input_ref).legacyWorktreeOriginal.text).toBe(verifiedText);
+ expect(JSON.parse(f.store.inputForTurn(user.turn_id)!.input_ref).legacyWorktreeOriginal).toBeUndefined();
+ expect(f.db.prepare("SELECT COUNT(*) FROM agent_events WHERE event_type='turn.host_worktree_policy_updated'").pluck().get()).toBe(3);
+ expect(f.store.goal(f.taskId)).toMatchObject({status:'paused',pausedReason:'user'});
+ expect(f.co.view(f.taskId).counts.pending).toBe(0);
+ expect(await f.git('rev-parse','HEAD')).toBe(range.base);
+},25_000);
+it('A70: a real pending delivery remains blocked for manual goal resume',async()=>{
+ const f=await gitChildFixture(true,true),g=f.store.goal(f.taskId)!;
+ f.store.upsertGoal({taskId:f.taskId,bindingId:g.bindingId,objective:g.objective,status:'paused',pausedReason:'waiting_children'});
+ await expect(f.tasks.goal(f.taskId,{kind:'resume'})).rejects.toThrow('子任务仍在执行或结果待交接');
+},20_000);
+it('A70: historical merge-only wait without an unfinished child is explicitly resumable',async()=>{
+ const f=await gitChildFixture(true);
+ await until(()=>f.store.goal(f.taskId)?.status==='active',6000);
+ f.instances[2].finish('received');
+ await until(()=>!f.co.blocked(f.taskId),6000);
+ await f.tasks.goal(f.taskId,{kind:'pause'});
+ const g=f.store.goal(f.taskId)!;
+ f.store.upsertGoal({taskId:f.taskId,bindingId:g.bindingId,objective:g.objective,status:'paused',pausedReason:'waiting_children'});
+ expect(f.co.waitingChildren(f.taskId)).toBe(false);
+ await f.tasks.goal(f.taskId,{kind:'resume'});
+ await until(()=>f.store.goal(f.taskId)?.status==='active',6000);
+ expect(f.co.view(f.taskId).children[0].gitState).toBe('saved');
+ await f.tasks.goal(f.taskId,{kind:'clear'});
 },20_000);
 it('E12/A05: a normal round end keeps the actual owner and binding alive when no directory handoff is needed',async()=>{
  const f=fixture(),first=await f.send('first'),run=f.runs.runForTask(f.taskId)!;first.finish();await tick(40);

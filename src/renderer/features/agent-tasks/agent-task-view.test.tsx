@@ -21,7 +21,7 @@ vi.mock('sonner', () => ({ toast: { warning: mocks.toast, error: mocks.toast, me
 import {agentComposerTargets} from './composer-target';
 import { AgentTaskView, ScheduledReply } from './agent-task-view';
 import { navigation } from '@renderer/core/navigation';
-import { AgentChildSummary, type Relations } from './agent-relations';
+import { AgentChildSummary, AgentLineage, type Relations } from './agent-relations';
 import { panelsFor } from './workspace-panels-store';
 
 function render(element: React.ReactElement) {
@@ -356,6 +356,50 @@ it.each(['claude-sdk', 'codex-app-server', 'antigravity-acp'])('shows local offl
   }
 });
 
+it('D41 displays an independently delivered result before the later native round and keeps compaction at its real position on completion', async () => {
+  const turnId = 'active-d41';
+  const at = (time: string) => `2026-12-07T05:${time}Z`;
+  const record = (id: string, ordinal: number, type: string, time: string, payload: any, owner: string | null = turnId) =>
+    ({ ...item(type,payload), itemId:id, ordinal, turnId:owner, createdAt:at(time), updatedAt:at(time) });
+  const accepted = record('queued-input',24998,'user_message','09:35.210',{text:'Host result continuation',sourceKind:'notification'});
+  const earlier = record('result-before',25052,'notification','11:14.707',{sourceKind:'child_result',title:'D04 早先的子任务结果',status:'completed',summary:'D04 receipt'},null);
+  const command = record('command',25064,'command_execution','11:23.687',{command:'fixture command',status:'completed'});
+  const compact = {...record('compact-position',25097,'compaction','12:22.171',{status:'running'}),terminal:null};
+  const active = {status:'working',run:{runId:'run',busy:true},turns:[{turn_id:turnId,source_kind:'notification',status:'started',accepted_at:at('09:35.210'),started_at:at('11:14.877'),ended_at:null}]};
+  const publish = publishTaskUpdates(snapshot({...active,items:[accepted,earlier,command,compact]}));
+  render(<AgentTaskView taskId="task" />);
+  const receipt = await screen.findByText('D04 receipt');
+  const divider = await screen.findByText('正在压缩上下文…');
+  expect(receipt.compareDocumentPosition(divider) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  await publish(snapshot({...active,seq:2,items:[accepted,earlier,command,{...compact,revision:2,terminal:'completed',payload:{status:'completed'}}]}));
+  const ended = await screen.findByText('上下文已压缩');
+  expect(ended).toBe(divider);
+  expect(receipt.compareDocumentPosition(ended) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
+it('D41 keeps a child receipt visible within a turn without pretending that the native model began producing output', async () => {
+  const turnId = 'waiting-d41';
+  const at = (time: string) => `2026-12-07T05:${time}Z`;
+  const user = {...item('user_message',{text:'等待模型'}),itemId:'wait-user',turnId,ordinal:1,createdAt:at('10:00.000')};
+  const result = {...item('notification',{sourceKind:'child_result',title:'异步子任务',status:'completed',summary:'异步结果正文'}),
+    itemId:'mid-result',turnId:null,ordinal:2,createdAt:at('10:04.000')};
+  const active = {status:'working',run:{runId:'run',busy:true},turns:[{turn_id:turnId,status:'started',accepted_at:at('10:00.000'),started_at:at('10:00.000'),ended_at:null}]};
+  const publish = publishTaskUpdates(snapshot({...active,items:[user,result]}));
+  const {container} = render(<AgentTaskView taskId="task" />);
+  const receipt = await screen.findByText('异步结果正文');
+  expect(screen.getByText('思考中……')).toBeTruthy();
+  expect(receipt.closest('.agent-turn')?.getAttribute('data-turn-id')).toBe(turnId);
+  const command = {...fixtureItem(turnId,3,'command_execution',{command:'fixture command',status:'completed'}),createdAt:at('10:05.000')};
+  const compact = {...fixtureItem(turnId,4,'compaction',{status:'running'},null),createdAt:at('10:06.000')};
+  await publish(snapshot({...active,seq:2,items:[user,result,command,compact]}));
+  const heading = await screen.findByRole('button',{name:/工作中/});
+  expect(container.querySelectorAll('[data-turn-id="waiting-d41"]')).toHaveLength(1);
+  expect(receipt.compareDocumentPosition(screen.getByText('正在压缩上下文…')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  fireEvent.click(heading);
+  expect(screen.getByText('异步结果正文')).toBe(receipt);
+  expect(screen.getByText('正在压缩上下文…')).toBeTruthy();
+});
+
 it('updates compaction in place and hides recovered retry without losing the conversation', async () => {
   const turnId = 'active-turn';
   const compaction = { ...item('compaction', { status: 'running' }), turnId, itemId: 'compact', ordinal: 2, terminal: null };
@@ -581,6 +625,34 @@ it('offers continuation for a supported paused goal through the existing goal op
   fireEvent.click(await screen.findByRole('button', { name: '继续目标' }));
   await waitFor(() => expect(mocks.goal).toHaveBeenCalledWith('task', { kind: 'resume' }));
   expect(mocks.submit).not.toHaveBeenCalled();
+});
+
+it('does not offer a waiting Goal continuation until relations are known and real child work is finished', async () => {
+  const api = mocks as typeof mocks & { relations?: ReturnType<typeof vi.fn> };
+  const pending = { taskTitle: 't', children: [], childrenTotal: 1,
+    counts: { running: 0, waiting: 0, queued: 0, completed: 1, pending: 1 } };
+  let releaseRelations!: (value: typeof pending) => void;
+  api.relations = vi.fn(() => new Promise(resolve => { releaseRelations = resolve; }));
+  const state = snapshot({ status: 'stopped', run: { goal: true, busy: false },
+    goal: { status: 'paused', objective: '检查保存成果', pausedReason: 'waiting_children' } });
+  const publish = publishTaskUpdates(state);
+  mocks.goal.mockResolvedValue({ ok: true });
+  try {
+    render(<AgentTaskView taskId="task" />);
+    const goal = await screen.findByTestId('agent-goal');
+    expect(within(goal).queryByRole('button', { name: '继续' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '继续目标' })).toBeNull();
+    await act(async () => releaseRelations(pending));
+    expect(within(goal).queryByRole('button', { name: '继续' })).toBeNull();
+    api.relations.mockResolvedValue({ ...pending, needsHandling: true, counts: { ...pending.counts, pending: 0 } });
+    await publish({ ...state, seq: 2 });
+    await waitFor(() => expect(within(goal).getByRole('button', { name: '继续' })).toBeTruthy());
+    expect(screen.getByRole('button', { name: '继续目标' })).toBeTruthy();
+    expect(screen.queryByText('让 Agent 再试')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '继续目标' }));
+    await waitFor(() => expect(mocks.goal).toHaveBeenCalledWith('task', { kind: 'resume' }));
+    expect(mocks.submit).not.toHaveBeenCalled();
+  } finally { delete api.relations; }
 });
 
 it('keeps a stopped conversation without a resumable action ready for the next draft', async () => {
@@ -1585,21 +1657,60 @@ it('M14 A38: publishes an editable reference destination only after reading the 
   expect(mocks.submit).not.toHaveBeenCalled();
 });
 
-it('A67 keeps successful merge verification visible when the child list is collapsed', () => {
+it('A67 keeps saved outcomes and optional merge verification visible when the child list is collapsed', () => {
   const value = {
-    childrenTotal: 2, counts: { running: 0, waiting: 0, queued: 0, completed: 2, pending: 1 },
+    childrenTotal: 2, counts: { running: 0, waiting: 0, queued: 0, completed: 2, pending: 0 },
     children: [
-      { childTaskId: 'merged', title: '已合并子任务', profileName: 'Codex', workspaceMode: 'worktree', access: 'write', state: 'delivered', merged: true, pendingMerge: false, elapsedSeconds: null, attempts: 1 },
-      { childTaskId: 'pending', title: '待合并子任务', profileName: 'Claude', workspaceMode: 'worktree', access: 'write', state: 'delivered', merged: false, pendingMerge: true, elapsedSeconds: null, attempts: 1 },
+      { childTaskId: 'merged', title: '已合并子任务', profileName: 'Codex', workspaceMode: 'worktree', access: 'write', state: 'delivered', gitState: 'verified', attemptId: 'a1', elapsedSeconds: null, attempts: 1 },
+      { childTaskId: 'saved', title: '独立保存子任务', profileName: 'Claude', workspaceMode: 'worktree', access: 'write', state: 'delivered', gitState: 'saved', attemptId: 'a2', elapsedSeconds: null, attempts: 1 },
     ],
-  } as Relations;
+  } as unknown as Relations;
   const { container } = render(<AgentChildSummary taskId="task" value={value} readOnly={false} reload={vi.fn()} />);
   const details = container.querySelector('details')!;
   const summary = details.querySelector('summary')!;
+  expect(within(summary).getByText('成果已保存 · 2 项')).toBeTruthy();
   expect(within(summary).getByText('合并核对通过 · 1 项')).toBeTruthy();
+  expect(screen.queryByText(/等待.*个子任务/)).toBeNull();
+  expect(screen.queryByText('待合并')).toBeNull();
   fireEvent.click(summary);
   expect(details.open).toBe(false);
+  expect(within(summary).getByText('成果已保存 · 2 项')).toBeTruthy();
   expect(within(summary).getByText('合并核对通过 · 1 项')).toBeTruthy();
+});
+
+it('lineage checks a saved worktree result by its exact attempt without queueing a user message or masking failure', async () => {
+  const api = mocks as typeof mocks & { checkChildMerge?: ReturnType<typeof vi.fn> };
+  let finish!: (result: unknown) => void;
+  api.checkChildMerge = vi.fn(() => new Promise(resolve => { finish = resolve; }));
+  const reload = vi.fn();
+  const child = { childTaskId: 'saved', title: '独立草稿', profileName: 'Codex', workspaceMode: 'worktree', access: 'write',
+    state: 'failed', gitState: 'saved', attemptId: 'attempt-2', elapsedSeconds: null, attempts: 2,
+    workspace: { branch: 'draft-branch', path: '/w/child' } };
+  const value = { children: [child, { ...child, childTaskId: 'empty', title: '无修改', state: 'delivered', gitState: 'no_changes', attemptId: 'attempt-3' }],
+    childrenTotal: 2, counts: { running: 0, waiting: 0, queued: 0, completed: 1, pending: 0 } } as unknown as Relations;
+  try {
+    const renderLineage = (relations: Relations, readOnly = false) => <AgentLineage parentId="task" title="主任务" parentArchived={false}
+      currentId="task" value={relations} close={vi.fn()} reload={reload} readOnly={readOnly} />;
+    const { rerender } = render(renderLineage(value));
+    expect(screen.getByText('失败')).toBeTruthy();
+    expect(screen.getByText('成果已保存')).toBeTruthy();
+    expect(screen.getByText('无改动')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '核对合入 无修改' })).toBeNull();
+    const check = screen.getByRole('button', { name: '核对合入 独立草稿' });
+    fireEvent.click(check); fireEvent.click(check);
+    expect(api.checkChildMerge).toHaveBeenCalledTimes(1);
+    expect(api.checkChildMerge).toHaveBeenCalledWith('task', 'saved', 'attempt-2');
+    expect(check).toHaveProperty('disabled', true);
+    await act(async () => finish({ pass: false }));
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+    expect(mocks.submit).not.toHaveBeenCalled();
+    const checked = { ...value, children: [{ ...child, gitState: 'check_unconfirmed' }, value.children[1]] } as unknown as Relations;
+    rerender(renderLineage(checked));
+    expect(screen.getByText('合并核对未确认')).toBeTruthy();
+    expect(screen.getByText('失败')).toBeTruthy();
+    rerender(renderLineage(checked, true));
+    expect(screen.queryByRole('button', { name: '核对合入 独立草稿' })).toBeNull();
+  } finally { delete api.checkChildMerge; }
 });
 
 it('M14 A29/A74: the native child process drawer and family card open independently and Escape closes the drawer', async () => {

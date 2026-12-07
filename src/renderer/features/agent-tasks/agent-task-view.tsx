@@ -46,7 +46,7 @@ import { agentTaskEvent, agentToolsChangedEvent, applicationsChangedEvent, windo
 import { rpcErrorMessage } from '@shared/ipc/rpc';
 import { events, rpc } from '@renderer/lib/ipc';
 import { useProject } from '@renderer/lib/hooks/useProjects';
-import { buildTimeline, visibleRunDiagnostics, retainOlderTimeline, formatDuration, requestForm, requestOptions, requestTitle, workLabel, workSegments, summarizeTools, type RequestForm, type TurnGroup, type TurnInfo, type TimelineItem, type TimelineRequest } from './agent-timeline';
+import { buildTimeline, independentChildResult, visibleRunDiagnostics, retainOlderTimeline, formatDuration, requestForm, requestOptions, requestTitle, workLabel, workSegments, summarizeTools, type RequestForm, type TurnGroup, type TurnInfo, type TimelineItem, type TimelineRequest } from './agent-timeline';
 import { AgentMermaid, closedMermaid, type MarkdownDiagramEnv } from './agent-mermaid';
 import './agent-tasks.css';
 
@@ -755,7 +755,7 @@ function WorkContents({ items, now }: { items: TimelineItem[]; now: number }) {
 }
 
 const countsAsActivity = (row: TurnGroup['rows'][number]) => row.kind !== 'item'
-  || !['user_message', 'system_notice', 'files_changed', 'handoff'].includes(row.item.type);
+  || (!independentChildResult(row.item) && !['user_message', 'system_notice', 'files_changed', 'handoff'].includes(row.item.type));
 
 function TurnRows({ group, stopping, showActivity, liveChildIds, now, childrenCard, childAnchor, coveredChildren }: {
   group: TurnGroup; stopping: boolean; showActivity: boolean; liveChildIds: ReadonlySet<string>; now: number; childrenCard?: ReactNode; childAnchor?: string; coveredChildren?: ReadonlySet<string>;
@@ -1052,18 +1052,18 @@ function RequestPanel({ requests, more = 0,focusRequestId, driverId, visiblePlan
 
 const GOAL_STATUS: Record<string, string> = { active: '进行中', paused: '已暂停', complete: '已完成' };
 /** 目标条目（照 T3 goal 条目）：目标、状态、时长与轮次，不显示 token；Codex 可暂停和继续，Claude 和 Gemini 提供清除。 */
-function GoalRow({ goal, driverId, working, liveSeconds, pending, onOp }: {
-  goal: NonNullable<Snapshot['goal']>; driverId: string; working: boolean; liveSeconds: number; pending: boolean; onOp: (op: 'pause' | 'resume' | 'clear') => void;
+function GoalRow({ goal, driverId, working, liveSeconds, pending, canResumeWaiting, onOp }: {
+  goal: NonNullable<Snapshot['goal']>; driverId: string; working: boolean; liveSeconds: number; pending: boolean; canResumeWaiting: boolean; onOp: (op: 'pause' | 'resume' | 'clear') => void;
 }) {
   const [expanded, setExpanded] = useState(false);
-  const reason = goal.status === 'paused' ? (goal.pausedReason === 'waiting_children' ? '等子任务，已自动暂停' : goal.pausedReason === 'limit' ? '额度受限，已暂停' : '已暂停') : goal.status === 'active' && !working ? '已设定' : GOAL_STATUS[goal.status] ?? goal.status;
+  const reason = goal.status === 'paused' ? (goal.pausedReason === 'waiting_children' ? canResumeWaiting ? '子任务等待已解除，已暂停' : '等子任务，已自动暂停' : goal.pausedReason === 'limit' ? '额度受限，已暂停' : '已暂停') : goal.status === 'active' && !working ? '已设定' : GOAL_STATUS[goal.status] ?? goal.status;
   return <div className="agent-goal" data-testid="agent-goal">
     <Target size={14} /><div className="agent-goal-body">
       <button type="button" className="agent-goal-objective" title={goal.objective} aria-label="查看完整目标" onClick={() => setExpanded(true)}>{goal.objective}</button>
       <small>{reason} · {formatDuration((goal.timeUsedSeconds ?? 0) + liveSeconds)} · {goal.turns} 轮</small></div>
     <div className="agent-goal-actions">
       {driverId === 'codex-app-server' && goal.status === 'active' && <button type="button" disabled={pending} onClick={() => onOp('pause')}>暂停</button>}
-      {driverId === 'codex-app-server' && goal.status === 'paused' && goal.pausedReason !== 'waiting_children' && <button type="button" disabled={pending} onClick={() => onOp('resume')}>继续</button>}
+      {driverId === 'codex-app-server' && goal.status === 'paused' && (goal.pausedReason !== 'waiting_children' || canResumeWaiting) && <button type="button" disabled={pending} onClick={() => onOp('resume')}>继续</button>}
       <button type="button" disabled={pending} onClick={() => onOp('clear')}>清除</button>
     </div>
     {expanded && <AgentDialog title="目标全文" onClose={() => setExpanded(false)} footer={<button className="button secondary" onClick={() => setExpanded(false)}>关闭</button>}>
@@ -1884,8 +1884,9 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
   const resumeQueue = canContinue && snap.status === 'stopped' ? nextQueued ?? null : null;
   const resumeLegacyResults = canContinue && ['stopped','failed'].includes(snap.status) && !nextQueued && !!snap.recoverableResultCount;
   const resumeQueuedWork = !!resumeQueue || resumeLegacyResults;
+  const canResumeWaiting = relations?.counts.pending === 0;
   const resumeGoal = canContinue && snap.selection.driverId === 'codex-app-server' && snap.run?.goal !== false
-    && snap.goal?.status === 'paused' && snap.goal.pausedReason !== 'waiting_children';
+    && snap.goal?.status === 'paused' && (snap.goal.pausedReason !== 'waiting_children' || canResumeWaiting);
   const composerAction = composerStopping || (working && !hasDraftContent) ? 'stop'
     : hasDraftContent ? working && !blocking && !backgroundOnly ? 'queue' : 'send'
     : resumeQueuedWork || resumeGoal ? 'resume' : 'send';
@@ -1964,7 +1965,7 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
       </section>}
       {!archived && queuedChildResultCount > 0 && <div className="agent-starting-phase" role="status"><Clock3 size={14} aria-hidden/><span>{queuedChildResultCount} 条子任务结果待交接</span></div>}
       {!archived && queuedOtherHostCount > 0 && <div className="agent-starting-phase" role="status"><Clock3 size={14} aria-hidden/><span>{queuedOtherHostCount} 条宿主内部消息待处理</span></div>}
-      {!archived && snap.goal && <GoalRow goal={snap.goal} driverId={snap.selection.driverId} working={goalWorking} liveSeconds={goalLiveSeconds} pending={!!snap.goalPending} onOp={op => void goalOp(op)} />}
+      {!archived && snap.goal && <GoalRow goal={snap.goal} driverId={snap.selection.driverId} working={goalWorking} liveSeconds={goalLiveSeconds} pending={!!snap.goalPending} canResumeWaiting={canResumeWaiting} onOp={op => void goalOp(op)} />}
       {!archived && snap.goalPending && <div className="agent-goal pending" data-testid="agent-goal-pending"><Target size={14} /><div className="agent-goal-body"><b>{snap.goalPending.kind === 'set' ? snap.goalPending.objective : '清除目标'}</b><small>{snap.goalPending.queued ? '目标命令排队中' : '已发给执行器，等待确认'}</small></div></div>}
       {!archived && !snap.goalPending && snap.goalUnknown && <div className="agent-goal" data-testid="agent-goal-unknown"><Target size={14} /><div className="agent-goal-body"><b>{snap.goalUnknown.kind === 'set' ? snap.goalUnknown.objective : '清除目标'}</b><small>状态未知 · 执行器的回复无法识别</small></div><div className="agent-goal-actions"><button type="button" onClick={() => void goalOp('clear')}>清除</button></div></div>}
       {snap.selection.pendingSwitch && <div className="agent-limited">本轮和已有排队输入结束后切换到 {profiles.find(p => p.profileId === snap.selection.pendingSwitch?.profileId)?.name ?? snap.selection.pendingSwitch.profileId}</div>}
@@ -2005,16 +2006,6 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
           </div>
         </div>)}
         {queuedUserTotal > queuedUsers.length && <small>另有 {queuedUserTotal - queuedUsers.length} 条排队</small>}
-      </div>}
-      {!archived && relations?.needsHandling && <div className="agent-limit-card agent-merge-banner" role="alert"><TriangleAlert size={16}/><div><b>需要你处理</b><small>子任务提交连续两轮未能核实合入，请核对分支与冲突。</small></div>
-        <button type="button" className="agent-inline-action" disabled={!!action || !!requests.length || !!stopping} onClick={() => void actOnInput('merge', async () => {
-          const key = 'merge:' + (relations.children.filter(child => child.needsHandling).map(child => child.delegationId + ':' + child.attempts).join(',') || 'pending');
-          const clientInputId = actionInputs.current.get(key) ?? newClientInputId();
-          actionInputs.current.set(key, clientInputId);
-          await rpc.agentTasks.submit(taskId, { clientInputId, text: '请核对当前分支与子任务的提交并重试合并。遇到冲突或需要批准时，请说明情况。', expectedSelectionRevision: snap.selectionRevision });
-          actionInputs.current.delete(key);
-        })}>让 Agent 再试</button>
-        <button type="button" className="agent-inline-action" onClick={() => setTerminalOpen(true)}>打开终端</button>
       </div>}
       {archived ? <div className="agent-composer agent-archive-composer"><textarea rows={3} disabled aria-label="已归档任务输入" placeholder="恢复后可以继续此会话" /></div> : <>
         <TaskOfflineNotice />

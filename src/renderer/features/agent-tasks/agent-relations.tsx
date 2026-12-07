@@ -1,4 +1,5 @@
 import { CircleStop, GitBranch, ListOrdered, Users, X } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { navigation } from '@renderer/core/navigation';
 import { panelsFor } from './workspace-panels-store';
 import { rpc } from '@renderer/lib/ipc';
@@ -36,15 +37,25 @@ export function AgentRelations({ taskId, value, reload, readOnly = false }: { ta
 }
 
 function childState(child: Relations['children'][number]) {
-  return child.archived ? '已归档' : child.needsHandling ? '需要你处理' : child.waitingUser ? '待你批准' : state[child.state] ?? child.state;
+  return child.archived ? '已归档' : child.waitingUser ? '待你批准' : state[child.state] ?? child.state;
 }
 
-function mergeState(child: Relations['children'][number]) {
+function gitState(child: Relations['children'][number]) {
   if (child.workspaceMode !== 'worktree') return null;
-  if (child.merged) return '合并核对通过';
-  if (child.pendingMerge) return '待合并';
+  if (child.gitState === 'saved') return '成果已保存';
+  if (child.gitState === 'verified') return '合并核对通过';
+  if (child.gitState === 'check_unconfirmed') return '合并核对未确认';
+  if (child.gitState === 'no_changes') return '无改动';
   return null;
 }
+
+function mergeReceiptTitle(child: Relations['children'][number]) {
+  if (child.gitState !== 'verified' && child.gitState !== 'check_unconfirmed') return undefined;
+  return `上次只读核对（非实时状态）${child.mergeCheckedAt ? ' · '+new Date(child.mergeCheckedAt).toLocaleString() : ''}${child.mergeCheckedHead ? ' · 父分支提交 '+child.mergeCheckedHead : ''}`;
+}
+
+const hasSavedRange = (child: Relations['children'][number]) =>
+  child.workspaceMode === 'worktree' && ['saved', 'verified', 'check_unconfirmed'].includes(child.gitState);
 
 /** The right-hand lineage is task-wide. Inline cards instead belong to
  * persisted creation/causal turn anchors, not the most recent visible turn. */
@@ -83,14 +94,15 @@ export function anchoredChildSummaries(groups: TurnGroup[], relations: Relations
     else if (child.state === 'running') value.counts.running++;
     else if (child.state === 'queued') value.counts.queued++;
     else if (child.state === 'delivered' || child.state === 'queued_for_parent') value.counts.completed++;
-    if (['queued', 'running', 'queued_for_parent'].includes(child.state) || child.pendingMerge) value.counts.pending++;
+    if (['queued', 'running', 'queued_for_parent'].includes(child.state)) value.counts.pending++;
   }
   return result;
 }
 
 export function AgentChildSummary({taskId, value, readOnly, reload}: {taskId:string; value:ChildSummaryValue; readOnly:boolean; reload():void}) {
   const {running, waiting, queued, completed, pending} = value.counts;
-  const merged = value.children.filter(child => child.workspaceMode === 'worktree' && child.merged).length;
+  const saved = value.children.filter(hasSavedRange).length;
+  const verified = value.children.filter(child => child.workspaceMode === 'worktree' && child.gitState === 'verified').length;
   return <div className="agent-child-summary">
     <details open>
       <summary><Users size={15}/><b>{value.childrenTotal} 个子任务</b>
@@ -98,13 +110,14 @@ export function AgentChildSummary({taskId, value, readOnly, reload}: {taskId:str
         {waiting > 0 && <span className="waiting">{waiting} 待你处理</span>}
         {queued > 0 && <span>{queued} 排队</span>}
         {completed > 0 && <span className="delivered">{completed} 完成</span>}
-        {merged > 0 && <span className="delivered">合并核对通过 · {merged} 项</span>}
+        {saved > 0 && <span>成果已保存 · {saved} 项</span>}
+        {verified > 0 && <span className="delivered">合并核对通过 · {verified} 项</span>}
       </summary>
       <div className="agent-summary-children">
         {value.children.map(child => <button type="button" key={child.childTaskId} className="agent-child-open" onClick={() => openRelatedTask(taskId, child.childTaskId, child.archived)}>
           <span className="agent-child-avatar" aria-hidden>{child.profileName.slice(0, 1)}</span>
           <span className="agent-child-title">{child.title}<small>{child.profileName} · {workspaceModeLabel(child.workspaceMode, child.access, child.workspace?.branch)}{child.attempts > 1 ? ` · 第 ${child.attempts} 次` : ''}</small></span>
-          <span className={`agent-child-state ${child.waitingUser ? 'waiting' : child.state}`}>{mergeState(child) ?? childState(child)}{child.elapsedSeconds !== null && <small>{formatDuration(child.elapsedSeconds)}</small>}</span>
+          <span className={`agent-child-state ${child.waitingUser ? 'waiting' : child.state}`}>{childState(child)}{gitState(child) && <small title={mergeReceiptTitle(child)}>{gitState(child)}</small>}{child.elapsedSeconds !== null && <small>{formatDuration(child.elapsedSeconds)}</small>}</span>
         </button>)}
         {value.childrenTotal > value.children.length && <small>另有 {value.childrenTotal - value.children.length} 个子任务</small>}
       </div>
@@ -117,6 +130,23 @@ export function AgentLineage({ parentId, title, parentArchived, currentId, value
   parentId: string; title: string; parentArchived: boolean; currentId: string; value: Relations;
   close(): void; reload(): void; readOnly: boolean;
 }) {
+  const checkingRef = useRef(new Set<string>());
+  const [checking, setChecking] = useState<ReadonlySet<string>>(new Set());
+  const checkKey = (c: Relations['children'][number]) => JSON.stringify([parentId, c.childTaskId, c.attemptId]);
+  const checkChild = async (c: Relations['children'][number]) => {
+    const key = checkKey(c);
+    if (checkingRef.current.has(key)) return;
+    checkingRef.current.add(key);
+    setChecking(new Set(checkingRef.current));
+    try {
+      await rpc.agentTasks.checkChildMerge(parentId, c.childTaskId, c.attemptId);
+      reload();
+    } catch (e) { toast.error(rpcErrorMessage(e)); }
+    finally {
+      checkingRef.current.delete(key);
+      setChecking(new Set(checkingRef.current));
+    }
+  };
   return <section className="agent-lineage" aria-label="任务关系">
     <header><b>任务关系 · {value.childrenTotal}</b><button type="button" aria-label="收起任务关系" onClick={close}><X size={14}/></button></header>
     <div className="agent-child-list">
@@ -144,7 +174,14 @@ export function AgentLineage({ parentId, title, parentArchived, currentId, value
       {value.writeQueue.total > value.writeQueue.entries.length && <small>另有 {value.writeQueue.total - value.writeQueue.entries.length} 个任务</small>}
     </div>}
     {value.children.some(c => c.workspaceMode === 'worktree') && <div className="agent-lineage-section"><b><GitBranch size={14}/>Git 工作副本</b>
-      {value.children.filter(c => c.workspaceMode === 'worktree').map(c => <div key={c.childTaskId}><span title={c.workspace?.path}>{c.workspace?.branch ?? c.title}</span><small>{mergeState(c) ?? (c.workspace ? childState(c) : '准备中')}</small></div>)}
+      {value.children.filter(c => c.workspaceMode === 'worktree').map(c => <div key={c.childTaskId} className="agent-worktree-outcome">
+        <span title={c.workspace?.path}>{c.workspace?.branch ?? c.title}</span>
+        <small title={mergeReceiptTitle(c)}>{gitState(c) ?? (c.workspace ? childState(c) : '准备中')}</small>
+        {!readOnly && !parentArchived && hasSavedRange(c) && c.attemptId && !['queued', 'running'].includes(c.state) &&
+          <button type="button" className="agent-inline-action" title="只读核对提交是否已合入，不执行合并"
+            aria-label={`核对合入 ${c.title}`} disabled={checking.has(checkKey(c))}
+            onClick={() => void checkChild(c)}>{checking.has(checkKey(c)) ? '核对中…' : '核对合入'}</button>}
+      </div>)}
     </div>}
   </section>;
 }

@@ -565,6 +565,66 @@ export class AgentStore {
     return undefined;
   }
 
+  /** Rewrite only an undispatched, identity-proven legacy host notification.
+   * Keep its acceptance identity/order and an audit of the replaced host text.
+   * A genuine user message or uncertain dispatch must never be changed. */
+  neutralizeLegacyWorktreeNotification(taskId: string, turnId: string) {
+    return this.itemTx((written, replaced, emit) => {
+      const turn = this.inputForTurn(turnId);
+      if (!turn || turn.task_id !== taskId || turn.source_kind !== 'notification' || turn.status !== 'accepted'
+        || turn.run_id || turn.native_turn_id || turn.started_at || turn.ended_at) return false;
+      const input = JSON.parse(turn.input_ref);
+      if (typeof input.text !== 'string' || input.attachments?.length || input.goal) return false;
+      const resultId = /^result-(.+)$/.exec(turn.client_input_id)?.[1];
+      const legacyCheck = /^merge-check-(.+)-1$/.exec(turn.client_input_id)?.[1];
+      const legacyVerified = /^merge-verified-(.+)$/.exec(turn.client_input_id)?.[1];
+      if (!resultId && !legacyCheck && !legacyVerified) return false;
+      const row = this.sqlite.prepare(`SELECT a.attempt_id,a.delegation_id,a.commit_range,d.child_task_id,d.target_json
+        FROM agent_delegation_attempts a JOIN agent_delegations d ON d.delegation_id=a.delegation_id
+        JOIN agent_turns c ON c.turn_id=a.child_turn_id AND c.task_id=d.child_task_id
+        WHERE a.attempt_id=? AND d.parent_task_id=? AND a.notified_at IS NOT NULL
+          AND c.status IN ('completed','failed','unknown','interrupted','canceled')`).get(resultId ?? legacyCheck ?? legacyVerified,taskId) as
+        {attempt_id:string;delegation_id:string;commit_range:string|null;child_task_id:string;target_json:string}|undefined;
+      if (!row?.commit_range) return false;
+      const target = JSON.parse(row.target_json), range = JSON.parse(row.commit_range);
+      if (target.strategy !== 'git' || !range.commits?.length || !target.parentBranch) return false;
+      let text: string;
+      if (resultId) {
+        const ref = this.resultNotificationReference(taskId,{...row,input_ref:turn.input_ref});
+        if (ref?.status !== 'completed') return false;
+        const suffix = `\n在原主分支 ${target.parentBranch} 合并：先提交当前改动，再按顺序 git cherry-pick -x ${range.commits.join(' ')}；逐文件解决冲突，保留双方意图。不要 reset --hard、checkout -- .、clean -fd 或强制推送。`;
+        if (!input.text.endsWith(suffix)) return false;
+        text = input.text.slice(0,-suffix.length) + `\n独立工作副本提交已保存（分支 ${range.branch}，HEAD ${range.head}）。成果交接不要求合并；主 Agent 按任务目标和已有授权决定是否整合，wy_check_merge 仅供只读核对。`;
+      } else {
+        const oldResult = this.sqlite.prepare("SELECT input_ref FROM agent_turns WHERE task_id=? AND client_input_id=? AND source_kind='notification'").get(taskId,'result-'+row.attempt_id) as {input_ref:string}|undefined;
+        if (!oldResult || !this.resultNotificationReference(taskId,{...row,...oldResult})) return false;
+        if (legacyVerified) {
+          if (input.text !== '宿主：子任务提交已经核实合入，等待原因已解除；可以继续原目标。这是状态通知，不是新的真人授权。') return false;
+        } else {
+          const old = /^宿主合并核对失败：(\{[\s\S]*\})。请重新核对并合并子任务提交；这是状态通知，不是新的真人授权。$/.exec(input.text);
+          if (!old) return false;
+          try { if (JSON.parse(old[1]).pass !== false) return false; } catch { return false; }
+        }
+        text = '宿主历史状态通知：此前子任务提交'+(legacyVerified?'核实合入':'未核实合入')+'（attempt '+row.attempt_id+'），不代表当前分支状态。成果交接不要求合并；此历史通知不构成真人授权，不要求重试。如需了解当前合入状态，可调用 wy_check_merge 只读核对。';
+      }
+      const message = this.sqlite.prepare("SELECT item_id,revision,payload_ref FROM agent_items WHERE task_id=? AND native_key=? AND type='user_message'").get(taskId,'input:'+turnId) as {item_id:string;revision:number;payload_ref:string}|undefined;
+      if (!message) return false;
+      const body = this.readItemBody(taskId,message.item_id);
+      if (!body) return false;
+      const payload = JSON.parse(body.text);
+      if (payload.text !== input.text || payload.sourceKind !== 'notification') return false;
+      const revision = message.revision+1;
+      const oldArtifact = AgentStore.artifactOf(message.payload_ref);
+      if (oldArtifact) replaced.push(oldArtifact.file);
+      this.sqlite.prepare('UPDATE agent_turns SET input_ref=? WHERE turn_id=?').run(JSON.stringify({...input,text,legacyWorktreeOriginal:{text:input.text,inputHash:sha256(turn.input_ref)}}),turnId);
+      this.sqlite.prepare('UPDATE agent_items SET payload_ref=?,revision=?,updated_at=? WHERE item_id=?')
+        .run(this.itemBody(taskId,message.item_id,revision,{...payload,text},written),revision,now(),message.item_id);
+      emit(taskId,'turn.host_worktree_policy_updated',{turnId,attemptId:row.attempt_id,originalHash:sha256(turn.input_ref),originalBytes:Buffer.byteLength(input.text)});
+      emit(taskId,'item.updated',{type:'user_message'},message.item_id,revision);
+      return true;
+    });
+  }
+
   /** Paired child-result cards obey the same portable-history boundaries as their notification turns. */
   nonPortableResultItems(taskId: string, bindingId: string, turnId: string | null, candidates: ReadonlySet<string>) {
     if (!candidates.size) return new Set<string>();

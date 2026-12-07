@@ -1,0 +1,127 @@
+{
+  "root": "/private/tmp/willyou-timeline-app-C7DJwA",
+  "exe": "/Users/liubu/hx/4.uprxiao/SmartDD-bugfix/release/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+  "sha": "cba807d3355836188f5165bfd7d2da38329936877d96f8e6b07b4bd708f7ce0e",
+  "started": "2026-12-07T06:15:04.421Z",
+  "layers": [
+    "A: real packaged UI/rendering from private synthetic persisted data; no simulated DOM",
+    "B: real packaged UI and main-process events with synthetic native Codex JSONL, normal private MCP and real child-result path; no model account"
+  ],
+  "cases": [
+    {
+      "id": "A",
+      "passed": true,
+      "checks": [
+        "D04 card before queued native turn and compression",
+        "native command before compression",
+        "completed compaction marker visible"
+      ],
+      "order": {
+        "a": {
+          "following": true,
+          "a": 114,
+          "b": 334.34375,
+          "textA": "D04 早先的子任务结果 · 已完成\n来源：子任务结果\nD04 receipt · independently delivered at 13:11:14.707",
+          "textB": "上下文已压缩"
+        },
+        "b": {
+          "following": true,
+          "a": 114,
+          "b": 219.09375,
+          "textA": "D04 早先的子任务结果 · 已完成\n来源：子任务结果\nD04 receipt · independently delivered at 13:11:14.707",
+          "textB": "已入队的子任务结果通知模拟\n13:09"
+        },
+        "c": {
+          "following": true,
+          "a": 339.34375,
+          "b": 378.84375,
+          "textA": "运行了 1 条命令",
+          "textB": "上下文已压缩"
+        }
+      }
+    },
+    {
+      "id": "B",
+      "passed": true,
+      "checks": [
+        "independent card retained in active turn and collapsed summary",
+        "earlier accepted input starts after D04 receipt",
+        "running compression and D04 card visible while collapsed",
+        "completed compression status updates same DOM node in same relative order"
+      ],
+      "backendNodeId": 860,
+      "runningOrder": {
+        "following": true,
+        "a": 240.53125,
+        "b": 643.375,
+        "textA": "D04 independent result · 已完成查看子任务\n来源：子任务结果\nD41-CHILD-RESULT-2",
+        "textB": "正在压缩上下文…"
+      },
+      "terminalOrder": {
+        "following": true,
+        "a": 285.03125,
+        "b": 643.375,
+        "textA": "D04 independent result · 已完成查看子任务\n来源：子任务结果\nD41-CHILD-RESULT-2",
+        "textB": "上下文已压缩"
+      },
+      "actual": {
+        "accepted": "2026-12-07T06:15:17.488Z",
+        "card": "2026-12-07T06:15:17.767Z",
+        "started": "2026-12-07T06:15:18.638Z",
+        "compaction": "2026-12-07T06:15:19.125Z"
+      }
+    }
+  ],
+  "processes": [
+    {
+      "pid": 23010,
+      "exe": "/Users/liubu/hx/4.uprxiao/SmartDD-bugfix/release/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+      "home": "/private/tmp/willyou-timeline-app-C7DJwA/home",
+      "userData": "/private/tmp/willyou-timeline-app-C7DJwA/data",
+      "exit": {
+        "pid": 23010,
+        "code": 0,
+        "signal": null
+      },
+      "rendererErrors": []
+    },
+    {
+      "pid": 23189,
+      "exe": "/Users/liubu/hx/4.uprxiao/SmartDD-bugfix/release/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+      "home": "/private/tmp/willyou-timeline-app-C7DJwA/home",
+      "userData": "/private/tmp/willyou-timeline-app-C7DJwA/data",
+      "exit": {
+        "pid": 23189,
+        "code": 0,
+        "signal": null
+      },
+      "rendererErrors": []
+    }
+  ],
+  "checks": [],
+  "fixtures": {
+    "project": "4436aaaf-3d03-4f9d-b61d-819aef318c19",
+    "exact": "27bf5736-9bb5-44d3-b417-c9f7964b9a6f",
+    "live": "4998b6df-d7d1-469b-916f-2baee1f14afb"
+  },
+  "synthetic": {
+    "task": "27bf5736-9bb5-44d3-b417-c9f7964b9a6f",
+    "turn": "41169cae-a5e1-44b0-87ee-c89fa9168776",
+    "queued": "d584a295-9ec0-40ce-a742-94b7992e853f",
+    "card": "cfd8d15f-f744-4eb0-9a4e-a7bc79afc8d9",
+    "cmd": "98972de1-5d9d-495c-a424-7eb6a32f8637",
+    "compact": "369f6bb6-8690-4b53-b008-8c45b0b48a21",
+    "times": {
+      "accepted": "2026-12-07T05:09:35.210Z",
+      "card": "2026-12-07T05:11:14.707Z",
+      "start": "2026-12-07T05:11:14.877Z",
+      "cmd": "2026-12-07T05:11:23.687Z",
+      "compact": "2026-12-07T05:12:22.171Z",
+      "terminal": "2026-12-07T05:12:30.000Z",
+      "end": "2026-12-07T05:13:00.000Z"
+    },
+    "provenance": "explicit synthetic prior persisted timeline, inserted after normal private App exit; no daily database copied"
+  },
+  "passed": true,
+  "finished": "2026-12-07T06:15:22.129Z"
+}
