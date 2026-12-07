@@ -139,6 +139,7 @@ export interface DriverInstance {
   steer?(input: TurnInput): Promise<void>;
   /** 目标：Codex 用 thread/goal/*；不支持暂停的执行器对 pause/resume 抛 UNSUPPORTED。 */
   goal?(op: { kind: 'set'; objective: string } | { kind: 'pause' } | { kind: 'resume' } | { kind: 'clear' }): Promise<void>;
+  configureFutureModel?(model: string, effort?: string): Promise<void>;
   goalState?(): Promise<{ objective: string; status: string; createdAt: number; updatedAt: number } | null>;
   nativeChildHistory?(nodeId: string): Promise<{ key: string; payload: unknown }[]>;
   commandPreview?(nativeItemId: string): AgentCommandPreview | undefined;

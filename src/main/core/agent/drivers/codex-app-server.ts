@@ -461,6 +461,17 @@ export class CodexAppServerInstance implements DriverInstance {
     else await this.rpc.call('review/start', { threadId: this.threadId, target: { type: 'uncommittedChanges' } });
   }
 
+  async configureFutureModel(model: string, effort?: string) {
+    if (!this.rpc || !this.threadId) throw new DriverError('STATE', '会话尚未打开');
+    try {
+      await this.rpc.call('thread/settings/update', { threadId: this.threadId, model,
+        ...(effort ? { effort } : { collaborationMode: { mode: 'default', settings: { model, reasoning_effort: null, developer_instructions: null } } }) });
+      this.hasTurnEffort = !!effort;
+    } catch (error) {
+      if (error instanceof DriverError && error.nativeCode === -32601) throw new DriverError('UNSUPPORTED', '此版本不支持更新目标后续模型配置；请先发送普通回合应用新配置。');
+      throw error;
+    }
+  }
   async goal(op: { kind: 'set'; objective: string } | { kind: 'pause' } | { kind: 'resume' } | { kind: 'clear' }) {
     if (!this.rpc || !this.threadId) throw new DriverError('STATE', '会话尚未打开');
     if (op.kind === 'clear') { await this.rpc.call('thread/goal/clear', { threadId: this.threadId, origin: 'user' }); return; }

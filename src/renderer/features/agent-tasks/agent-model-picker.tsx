@@ -25,7 +25,7 @@ export function modelCatalogQuery(scope: AgentModelScope | undefined, profileId:
     },
   });
 }
-const effortLabels = new Map([['low', '低'], ['medium', '中等'], ['high', '高'], ['xhigh', '更高'], ['max', '最高']]);
+const effortLabels = new Map([['low', '低'], ['medium', '中等'], ['high', '高'], ['xhigh', '更高'], ['max', '最高'], ['ultra', 'Ultra']]);
 const effortLabel = (value: string) => effortLabels.get(value) ?? value;
 const modelLabel = (value: string) => value === CODEX_LOGIN_MODEL ? 'GPT-6.2-Sol' : value;
 const toolLabel = (kind: string) => kind === 'codex' ? 'Codex' : kind === 'claude' ? 'Claude Code' : kind === 'antigravity' ? 'Antigravity' : kind;
@@ -46,7 +46,7 @@ interface Props {
   profileChoices?: Record<string, AgentModelChoice>;
   modelEfforts?: Record<string, string>;
   pendingSwitch?: AgentModelChoice & { profileId: string };
-  defaultPending?: boolean; defaultNotice?: string;
+  defaultPending?: boolean; defaultNotice?: string; modelChoicePending?: boolean;
   triggerRef?: Ref<HTMLButtonElement>;
   /** The portal belongs to an already-open modal rather than the normal composer. */
   modalOverlay?: boolean;
@@ -93,7 +93,7 @@ export function AgentModelPicker(p: Props) {
   const catalog = useQuery({ ...options, enabled: open && canProbe });
   const selectedCatalog = useQuery({
     ...modelCatalogQuery(p.scope, p.profileId),
-    enabled: p.scope?.kind === 'task' && selected?.claudeSubscription === true && selected.available && !p.nativeModels?.length,
+    enabled: p.scope?.kind === 'task' && !!selected?.available && (selected.claudeSubscription === true || selected.kind === 'codex' && selected.source === 'login') && !p.nativeModels?.length,
   });
   const status = canProbe ? (catalog.isError ? 'unavailable' : catalog.data?.status ?? 'loading') : undefined;
   const rows = canProbe ? catalog.data?.models : undefined;
@@ -161,17 +161,19 @@ export function AgentModelPicker(p: Props) {
     return () => { document.removeEventListener('mousedown', outside); document.removeEventListener('keydown', key); };
   }, [open, models, target, saving]); // a current model list is required for the keyboard shortcuts
   const triggerModel = p.model || p.defaultModel || selected?.defaultModel || undefined;
-  const triggerModels = selected?.claudeSubscription
-    ? p.nativeModels?.length ? p.nativeModels : selectedCatalog.data?.models
+  const triggerModels = selected?.claudeSubscription || selected?.kind === 'codex' && selected.source === 'login'
+    ? selectedCatalog.data?.models?.length ? selectedCatalog.data.models : p.nativeModels
     : selected?.kind === 'antigravity' ? selectedCatalog.data?.models ?? p.nativeModels : p.nativeModels;
   const triggerOption = modelOption(selected, triggerModels ?? [], triggerModel);
   const claudeLoginLabel = selected?.kind === 'claude' && selected.source === 'login' ? triggerOption?.name : undefined;
   const label = p.defaultPending ? '正在读取模型' : p.model
     ? claudeLoginLabel ?? p.nativeModels?.find(m => m.id === p.model)?.name ?? modelLabel(p.model)
     : selected?.source === 'provider' && triggerModel ? modelLabel(triggerModel) : '执行器默认';
-  const triggerEffort = resolveModelEffort(triggerOption, p.modelEfforts ? p.modelEfforts[modelEffortKey(p.profileId, triggerModel)] : p.effort, selected?.kind === 'codex');
+  const triggerPreferred = p.modelEfforts ? p.modelEfforts[modelEffortKey(p.profileId, triggerModel)] : p.effort;
+  const triggerEffort = p.modelChoicePending && triggerPreferred ? triggerPreferred : resolveModelEffort(triggerOption, triggerPreferred, selected?.kind === 'codex');
   const caption = [selected?.name ?? p.profileId, label];
   if (triggerEffort) caption.push(effortLabel(triggerEffort));
+  if (p.modelChoicePending) caption.push('待生效');
   return <div className="agent-model-picker" ref={root}>
     <button type="button" disabled={p.disabled} ref={p.triggerRef} className="agent-model-pill" title={caption.join(' · ')} aria-label="选择智能体与模型" aria-haspopup="dialog" aria-expanded={open} onClick={() => { setRail(p.profileId); setQuery(''); setChoice(undefined); setOpen(v => !v); }}>
       <AgentIcon tool={selected?.kind ?? 'codex'} provider={selected?.provider} size={p.scope?.kind === 'task' ? 16 : 18} />

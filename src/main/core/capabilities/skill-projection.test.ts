@@ -114,3 +114,38 @@ it('supports a real worktree exclude location and warns about non-Git project vi
   expect(projection.prepare({...input,cwd:worktree}).configured).toEqual([id]);const exclude=git(worktree,'rev-parse','--git-path','info/exclude');expect(readFileSync(exclude,'utf8')).toContain('/.agents/skills/local');registry.setManaged(id,false);expect(readFileSync(exclude,'utf8')).not.toContain('WillYou managed');
   const plain=join(root,'plain');file(join(plain,'.claude/skills/plain/SKILL.md'),'---\nname: plain\ndescription: nonGit\n---\n');contexts=[{...contexts[0],cwd:plain,projectRoot:plain}];registry.scan();registry.adoptAll();const result=projection.prepare({...input,cwd:plain});expect(result.configured).toHaveLength(1);expect(result.issues[0].reason).toContain('不是 Git');
 });
+
+it('reuses each native collection tree and keeps package-relative references for isolated target sessions',()=>{
+  const claudeRoot=join(root,'native-claude-bundle'),codexRoot=join(root,'home/.codex/skills/native-codex-bundle');
+  file(join(root,'home/.claude/plugins/installed_plugins.json'),JSON.stringify({version:2,plugins:{'bundle@local':[{installPath:claudeRoot,version:'1',scope:'user'}]}}));
+  for(const [base,variant] of [[claudeRoot,'Claude'],[codexRoot,'Codex']]){
+    file(join(base,'plugin.json'),JSON.stringify({name:'collection',version:'1'}));
+    file(join(base,'docs/shared.md'),variant);
+    for(const name of ['one','two'])file(join(base,'skills',name,'SKILL.md'),`---\nname: ${name}\ndescription: collection fixture\n---\nRead ../../docs/shared.md`);
+  }
+  contexts.push({...contexts[0],runner:'codex',stateRoot:join(root,'home/.codex')});
+  const rows=registry.scan().items,claude=rows.find(x=>x.runner==='claude')!.collection!,codex=rows.find(x=>x.runner==='codex')!.collection!;
+  registry.adoptCollection(claude.groupId,{claude:claude.sourceId,codex:codex.sourceId,antigravity:codex.sourceId});
+  const native=projection.prepare({...input,nativeLogin:true});
+  expect(native.references).toHaveLength(2);expect(native.issues).toEqual([]);
+  expect(native.references.every(x=>x.path.startsWith(codexRoot))).toBe(true);expect(existsSync(join(root,'home/.agents/skills/one'))).toBe(false);
+  const c=projection.prepare({...input,runner:'claude',nativeLogin:true,nativeUserSkills:true,stateRoot:join(root,'home/.claude')});
+  expect(c.references.every(x=>x.path.startsWith(claudeRoot))).toBe(true);expect(c.args).toEqual([]);
+  const ag=projection.prepare({...input,runner:'antigravity',stateRoot:join(root,'agy-private'),runRoot:join(root,'runs/agy')});
+  expect(ag.references).toHaveLength(2);expect(ag.issues).toEqual([]);
+  expect(readFileSync(join(dirname(ag.references[0].path),'../../docs/shared.md'),'utf8')).toBe('Codex');
+  expect(readFileSync(join(claudeRoot,'docs/shared.md'),'utf8')).toBe('Claude');
+  const collisionHome=join(root,'collision-home');
+  const collision=file(join(collisionHome,'.agents/skills/two/SKILL.md'),'USER ORIGINAL');
+  const collisionResult=projection.prepare({...input,home:collisionHome,stateRoot:join(collisionHome,'.codex'),runRoot:join(root,'runs/collision')});
+  expect(collisionResult.references).toEqual([]);expect(collisionResult.issues).not.toEqual([]);expect(existsSync(join(collisionHome,'.agents/skills/one'))).toBe(false);
+  expect(readFileSync(collision,'utf8')).toBe('USER ORIGINAL');
+  const managedHome=join(root,'isolated-codex-home');
+  const managed=projection.prepare({...input,home:managedHome,stateRoot:join(managedHome,'.codex'),runRoot:join(root,'runs/managed')});
+  expect(managed.references).toHaveLength(2);expect(existsSync(join(managedHome,'.agents/skills/one'))).toBe(true);
+  rmSync(join(codexRoot,'skills/two'),{recursive:true});registry.scan();
+  expect(existsSync(join(managedHome,'.agents/skills/one'))).toBe(false);
+  expect(registry.selected(input.cwd,'codex')).toEqual([]);
+  registry.adoptCollection(claude.groupId,{claude:null,codex:null,antigravity:null});
+  expect(registry.selected(input.cwd,'codex')).toEqual([]);expect(existsSync(join(codexRoot,'skills/one/SKILL.md'))).toBe(true);
+});

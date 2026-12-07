@@ -64,6 +64,59 @@ function publishTaskUpdates(initial: ReturnType<typeof snapshot>) {
   return async (next: typeof state) => { state = next; await act(async () => publish({ taskId: 'task', seq: state.seq })); };
 }
 
+it('B24: renders the exact historical Chinese strong labels, table and list while copying the literal saved Markdown', async () => {
+  const source = ['## D41-E 当前进展', '', '| 实验项目 | 当前状态 |', '| --- | --- |', '| E-0 | 21/21 通过 |', '', '- **功能开发：**独立架构师评审通过后，QA 执行实际测试。', '- **普通 Bug：**研发修复后，QA 直接复测，默认不增加独立代码评审环节。', '- **常规加粗**：正常文字'].join('\n');
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText}});
+  mocks.snapshot.mockResolvedValue(snapshot({items:[fixtureItem('cjk',1,'assistant_message',{text:source})],turns:[fixtureTurn('cjk','completed')],status:'completed'}));
+  const {container}=render(<AgentTaskView taskId="task"/>);
+  await screen.findByRole('heading',{name:'D41-E 当前进展'});
+  expect([...container.querySelectorAll('.agent-md strong')].map(e=>e.textContent)).toEqual(['功能开发：','普通 Bug：','常规加粗']);
+  expect(screen.getByRole('table')).toBeTruthy();
+  expect([...container.querySelectorAll('.agent-md li')].map(e=>e.textContent)).toEqual([
+    '功能开发：独立架构师评审通过后，QA 执行实际测试。',
+    '普通 Bug：研发修复后，QA 直接复测，默认不增加独立代码评审环节。',
+    '常规加粗：正常文字',
+  ]);
+  fireEvent.click(screen.getByRole('button',{name:'复制回复'}));
+  await waitFor(()=>expect(writeText).toHaveBeenCalledWith(source));
+});
+
+it('B24: Chinese strong remains rendered when a later streaming chunk arrives after the closing marker', async()=>{
+  const turn=fixtureTurn('cjk-stream','started');
+  const make=(text:string,seq:number,terminal:null|'completed'=null)=>snapshot({
+    items:[fixtureItem('cjk-stream',1,'assistant_message',{text},terminal,seq)],
+    turns:[terminal?{...turn,status:'completed',ended_at:new Date().toISOString()}:turn],
+    status:terminal?'completed':'working',run:{runId:'run',busy:!terminal},seq,
+  });
+  const update=publishTaskUpdates(make('- **功能开发：**',1));
+  const {container}=render(<AgentTaskView taskId="task"/>);
+  await waitFor(()=>expect(container.querySelector('.agent-md strong')?.textContent).toBe('功能开发：'));
+  await update(make('- **功能开发：**独立',2));
+  await waitFor(()=>expect(container.querySelector('.agent-md li')?.textContent).toBe('功能开发：独立'));
+  expect(container.querySelector('.agent-md strong')?.textContent).toBe('功能开发：');
+  await update(make('- **功能开发：**独立架构师评审通过。\n- **普通 Bug：*',3));
+  await waitFor(()=>expect(container.querySelectorAll('.agent-md li')).toHaveLength(2));
+  expect(container.querySelectorAll('.agent-md strong')).toHaveLength(1);
+  await update(make('- **功能开发：**独立架构师评审通过。\n- **普通 Bug：**研发复测。',4,'completed'));
+  await waitFor(()=>expect([...container.querySelectorAll('.agent-md strong')].map(e=>e.textContent)).toEqual(['功能开发：','普通 Bug：']));
+});
+
+it('B24: compatibility does not reinterpret escaped literal stars or code and leaves links and ordinary strong intact',async()=>{
+  const source='正文：**正常加粗**；**状态：**QA。\n\n'+
+    '\`**标签：**中文\`\n\n'+
+    '\\*\\*标签：\\*\\*中文\n\n'+
+    '[链接](https://example.com/a?x=**tag** "title")\n\n'+
+    '\`\`\`js\nconst label = "**标签：**中文";\n\`\`\`\n';
+  const {container}=render(<ScheduledReply text={source} itemId="cjk" taskId="task" archived={false}/>);
+  const md=container.querySelector('.agent-md')!;
+  expect([...md.querySelectorAll('strong')].map(e=>e.textContent)).toEqual(['正常加粗','状态：']);
+  expect(md.querySelector('p code')?.textContent).toBe('**标签：**中文');
+  expect(md.textContent).toContain('**标签：**中文');
+  expect(md.querySelector('pre code')?.textContent).toBe('const label = "**标签：**中文";\n');
+  expect(md.querySelector('[data-agent-link]')?.getAttribute('data-agent-link')).toBe(encodeURIComponent('https://example.com/a?x=**tag**'));
+});
+
 it('BUGFIX-B01 pins the original subtask summary before unrelated continuations, splits new delegations, and keeps the family panel global', async () => {
   const first = fixtureTurn('original', 'completed'), notification = { ...fixtureTurn('notify', 'completed', 1), source_kind: 'notification' };
   const later = fixtureTurn('later', 'started', 2);
@@ -2689,4 +2742,16 @@ it('B07 displays the true omission count, not the first 20 preview rows', async 
   render(<AgentTaskView taskId="task" />);
   await screen.findByText(/已准备增量交接.*334 项未交接/);
   expect(screen.queryByText(/20 项未交接/)).toBeNull();
+});
+
+it('displays same-profile selection and acknowledgement distinctly from a legacy provider switch', async()=>{
+  mocks.snapshot.mockResolvedValue(snapshot({items:[
+    {...item('provider_switch',{kind:'model_choice',fromModel:'gpt-6.2-sol',fromEffort:'max',toModel:'gpt-6.2-sol',toEffort:'ultra'}),itemId:'choice',ordinal:1},
+    {...item('provider_switch',{kind:'model_choice_ack',toModel:'gpt-6.2-sol',toEffort:'ultra',future:true}),itemId:'ack',ordinal:2},
+    {...item('provider_switch',{toName:'Codex 订阅'}),itemId:'legacy',ordinal:3},
+  ]}));
+  render(<AgentTaskView taskId="task" />);
+  expect(await screen.findByText('已设置 gpt-6.2-sol · 最高 → gpt-6.2-sol · Ultra · 后续回合应用')).toBeTruthy();
+  expect(screen.getByText('gpt-6.2-sol · Ultra · 执行器已接收后续回合配置')).toBeTruthy();
+  expect(screen.getByText('此处切换到 Codex 订阅')).toBeTruthy();
 });

@@ -301,6 +301,7 @@ export class AgentTaskService {
   private readonly blockedByClosing = new Map<string, number>();
   /** 每次停止递增：异步打开运行期间按了停止，返回后不再派发（复核 CR03）。 */
   private readonly stopSeq = new Map<string, number>();
+  private readonly goalModelUpdates = new Map<string,Promise<void>>();
   private readonly goalPending = new Map<string, GoalInput & { turnId: string }>();
   // A /goal turn that ended without a recognised confirmation: the goal state is unknown (A69, D06-66).
   private readonly goalUnknown = new Map<string, { kind: 'set' | 'clear'; objective?: string }>();
@@ -462,7 +463,8 @@ export class AgentTaskService {
       next.carryExtensions = patch.carryExtensions;
       next.extensionPreferences = { ...selection.extensionPreferences, [selection.profileId]: patch.carryExtensions };
     }
-    const result = this.d.store.updateSelection(taskId, next, expectedRevision);
+    const result = this.d.store.updateSelection(taskId, next, expectedRevision, undefined, patch.model !== undefined || patch.effort !== undefined);
+    if (result.ok && result.selection.modelChangeRevision !== selection.modelChangeRevision) this.applyActiveGoalSelection(taskId,result.selection);
     const run = this.d.runs.runForTask(taskId);
     if (result.ok && patch.tier !== undefined && run && !this.dispatching.has(taskId) && !this.switching.has(taskId)) {
       void this.d.runs.changeTurnTier(run.runId, result.selection.tier as Tier);
@@ -480,7 +482,9 @@ export class AgentTaskService {
     if (profileId === before.selection.profileId) {
       const next: Partial<AgentSelection> = { pendingSwitch: undefined };
       if (model !== undefined || effort !== undefined) Object.assign(next, this.applyModelChoice(taskId, before.selection, profileId, model, effort));
-      return this.d.store.updateSelection(taskId, next, expectedRevision);
+      const result=this.d.store.updateSelection(taskId, next, expectedRevision, undefined, model !== undefined || effort !== undefined);
+      if(result.ok&&result.selection.modelChangeRevision!==before.selection.modelChangeRevision)this.applyActiveGoalSelection(taskId,result.selection);
+      return result;
     }
     const driverId = this.d.profileDriver(profileId);
     const goal = this.d.store.goal(taskId);
@@ -930,11 +934,13 @@ export class AgentTaskService {
   }
 
   managedSkills(taskId: string) {
-    return this.managedSkillsForDirectory(this.selection(taskId).task.cwd);
+    const {task,selection}=this.selection(taskId);
+    const runner=selection.driverId==='codex-app-server'?'codex':selection.driverId==='claude-sdk'?'claude':selection.driverId==='antigravity-acp'?'antigravity':undefined;
+    return this.managedSkillsForDirectory(task.cwd,runner);
   }
 
-  managedSkillsForDirectory(cwd?: string) {
-    return (this.d.capabilityRegistry?.selected(cwd) ?? [])
+  managedSkillsForDirectory(cwd?: string, runner?: string) {
+    return (this.d.capabilityRegistry?.selected(cwd,runner) ?? [])
       .filter(item => item.kind === 'skill')
       .map(({ name }) => ({ name }));
   }
@@ -945,11 +951,47 @@ export class AgentTaskService {
     this.goalPending.set(taskId, { ...intent, turnId });
   }
 
+  private applyActiveGoalSelection(taskId:string,selection:AgentSelection) {
+    const run=this.d.runs.runForTask(taskId);
+    if(run?.driverId!=='codex-app-server'||this.d.store.goal(taskId)?.status!=='active')return;
+    void this.prepareGoalSelection(taskId,run.runId).catch(error=>{
+      if(this.d.store.task(taskId)&&this.selection(taskId,true).selection.modelChangeRevision===selection.modelChangeRevision)
+        this.d.store.addHostItem(taskId,null,'system_notice',{severity:'warning',title:'模型配置待生效',detail:(error as Error).message});
+    });
+  }
+
+  async prepareGoalSelection(taskId:string,runId:string) {
+    const previous=this.goalModelUpdates.get(taskId);
+    const next=(previous?.catch(()=>{})??Promise.resolve()).then(()=>this.configureGoalSelection(taskId,runId));
+    this.goalModelUpdates.set(taskId,next);
+    try { await next; } finally { if(this.goalModelUpdates.get(taskId)===next)this.goalModelUpdates.delete(taskId); }
+  }
+
+  private async configureGoalSelection(taskId: string, runId: string) {
+    const { selection, revision } = this.selection(taskId);
+    const run = this.d.runs.runForTask(taskId);
+    if (!run || run.runId !== runId || run.driverId !== 'codex-app-server') return;
+    if (!selection.modelChangeRevision && (selection.initialCodexDefault || !selection.model && !selection.effort)) return;
+    const model = selection.model ?? run.defaultModel ?? await this.d.runs.resolveDefaultModel(runId);
+    if (!model) throw new DriverError('UNSUPPORTED', '无法确定目标模型，请在菜单中明确选择');
+    const preferred = selection.modelEfforts?.[modelEffortKey(selection.profileId, model)] ?? selection.effort;
+    const models = preferred ? await this.d.runs.resolveModelCatalog(runId, model, preferred) : run.models;
+    const info = findAgentModel(models, model) ?? this.d.profileModelSettings?.(selection.profileId)?.options.find(m => m.id === model);
+    const effort = resolveModelEffort(info, preferred, true);
+    if (preferred && effort !== preferred && !(run.nativeSelection?.model === model && run.nativeSelection.effort === preferred)) throw new DriverError('UNSUPPORTED', '目标模型未公布所选推理强度，请确认后继续');
+    const effective = preferred ?? effort;
+    if (this.selection(taskId).revision !== revision) throw new DriverError('STATE', '模型选择已变化，请重新继续');
+    await this.d.runs.configureGoalModel(runId, model, effective);
+    if (this.selection(taskId).revision !== revision) throw new DriverError('STATE', '模型选择已变化，请重新继续');
+    this.d.store.acknowledgeModelChoice(taskId, selection, model, effective, true);
+  }
+
   /** Codex uses its goal RPC. Claude and Gemini use their own slash command in a turn. */
   async goal(taskId: string, op: GoalInput | { kind: 'pause' } | { kind: 'resume' }) {
     if(this.d.store.scheduleWorkbenchTaskKind(taskId))throw new DriverError('REJECTED','独立运行不启动其他回合，请修改草稿后重新运行');
     this.requireStableSelection(taskId);
     const { selection, revision, task } = this.selection(taskId);
+    const goalStopSeq=this.stopSeq.get(taskId)??0;
     if (task.parent_task_id) throw new DriverError('UNSUPPORTED', '子任务不支持设置目标');
     if (op.kind === 'set' && (!op.objective.trim() || op.objective.length > 4000)) throw new DriverError('REJECTED', '目标内容无效');
     if (selection.driverId !== 'codex-app-server' && (op.kind === 'pause' || op.kind === 'resume')) {
@@ -962,6 +1004,11 @@ export class AgentTaskService {
     if (this.selection(taskId).revision !== revision) throw new DriverError('REJECTED', '模型或权限已变化，请确认后再发送');
     this.requireCapability(run, 'goal', '目标');
     if (!this.d.runs.goalAvailable(run.runId)) throw new DriverError('UNSUPPORTED', '执行器没有公布目标命令');
+    if (selection.driverId === 'codex-app-server' && (op.kind === 'resume' || op.kind === 'set')) {
+      await this.prepareGoalSelection(taskId, run.runId);
+      assertResumeReady();
+      if (this.selection(taskId).revision !== revision || (this.stopSeq.get(taskId)??0)!==goalStopSeq) throw new DriverError('STATE', '模型、权限或停止状态已变化，请确认后再继续');
+    }
     this.d.store.tx(emit => emit(taskId, 'goal.user_action', { kind: op.kind }));
     if (op.kind !== 'pause') this.coordination?.userContinued(taskId);
     if (run.driverId !== 'codex-app-server' && (op.kind === 'set' || op.kind === 'clear')) {
@@ -1064,7 +1111,7 @@ export class AgentTaskService {
         && native?.model === selectedModel && native?.effort === selection.effort;
       let models = run.models;
       const readsNativeEffort = run.driverId === 'codex-app-server' || (run.driverId === 'claude-sdk' && !modelSettings?.providerBacked);
-      if (readsNativeEffort && selection.effort && !models && !matchesNativeSelection && !providerOptions.some(item => item.id === selectedModel)) {
+      if (readsNativeEffort && selection.effort && (!models || !findAgentModel(models,selectedModel)?.efforts.includes(selection.effort)) && !matchesNativeSelection && !providerOptions.some(item => item.id === selectedModel)) {
         models = await this.d.runs.resolveModelCatalog(run.runId, selectedModel, selection.effort);
         if (stoppedSince()) return;
       }
@@ -1128,6 +1175,7 @@ export class AgentTaskService {
         if(transfer&&transferState==='pending')this.handoffs.delivered(transfer.id,'unsent');
         return;
       }
+      this.d.store.acknowledgeModelChoice(taskId, selection, model, effort, false);
       this.d.store.recordScheduledDispatch(next.turn_id,model,effort,selection.tier);
       const savedTier = this.selection(taskId, true).selection.tier as Tier;
       if (!stoppedSince() && savedTier !== selection.tier) void this.d.runs.changeTurnTier(run.runId, savedTier);

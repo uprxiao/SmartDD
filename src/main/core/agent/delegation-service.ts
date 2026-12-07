@@ -771,7 +771,11 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
     const id = randomUUID(); this.d.store.sqlite.prepare("INSERT INTO agent_intents(intent_id,task_id,action,target_ref,state,result_json,created_at,updated_at) VALUES(?,?,'goal_resume',?,'intended',?,?,?)").run(id, taskId, run.bindingId, JSON.stringify(evidence), at(), at()); expectedIntent = id;
     try {
       if (!matches()) throw new Error('目标恢复预检已过期');
-      if (run.driverId === 'codex-app-server') await this.d.runs.goal(run.runId, { kind: 'resume' });
+      if (run.driverId === 'codex-app-server') {
+        await this.d.tasks.prepareGoalSelection(taskId, run.runId);
+        if (!matches()) throw new Error('目标恢复预检已过期');
+        await this.d.runs.goal(run.runId, { kind: 'resume' });
+      }
       if (!matches()) { if (this.stopped(taskId) && run.driverId === 'codex-app-server') await this.d.runs.goal(run.runId, { kind: 'pause' }).catch(() => {}); this.d.store.sqlite.prepare("UPDATE agent_intents SET state='abandoned',updated_at=? WHERE intent_id=?").run(at(), id); return; }
       const current = this.d.store.goal(taskId)!; this.d.store.tx(() => { this.d.store.upsertGoal({ taskId, bindingId: current.bindingId, objective: current.objective, status: 'active' }); this.d.store.sqlite.prepare("UPDATE agent_intents SET state='done',updated_at=? WHERE intent_id=?").run(at(), id); });
     } catch (e) { this.d.store.sqlite.prepare("UPDATE agent_intents SET state='needs_review',updated_at=? WHERE intent_id=?").run(at(), id); decline(); this.warnOnce(taskId, `goal-resume:${run.runId}`, `子任务结果已送达，但目标未恢复：${(e as Error).message}`); }

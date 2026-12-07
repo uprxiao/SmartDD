@@ -1,0 +1,264 @@
+{
+  "root": "/private/tmp/willyou-cjk-markdown-app-381Bbs",
+  "exe": "/Users/liubu/hx/4.uprxiao/SmartDD-bugfix/release/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+  "sha": "1a762a183d1a7aa785cfe40f8994d0f3610ca9dfa498c6ed84fdac5b66923063",
+  "started": "2026-12-07T07:58:48.040Z",
+  "layer": "real packaged Electron renderer and main process via isolated synthetic native Codex JSONL; no daily DB, user credentials or model API",
+  "cases": [
+    {
+      "id": "A1",
+      "passed": true,
+      "checks": [
+        "Unclosed bold marker stays literal while actual native streaming is incomplete"
+      ],
+      "view": {
+        "text": "中文 Markdown 实包验收\n**功能开发：",
+        "strong": [],
+        "italic": [],
+        "list": [
+          {
+            "text": "**功能开发：",
+            "strong": []
+          }
+        ],
+        "inlineCodes": [],
+        "fenced": [],
+        "table": [],
+        "link": [],
+        "copyVisible": false,
+        "streaming": true,
+        "html": "<h1>中文 Markdown 实包验收</h1>\n<ul>\n<li>**功能开发：</li>\n</ul>\n"
+      }
+    },
+    {
+      "id": "A2",
+      "passed": true,
+      "checks": [
+        "Actual streamed screenshot grammar renders strong in both list rows",
+        "English bold and italic, table bold, links, escaped stars, code span and fenced code unchanged"
+      ],
+      "view": {
+        "text": "中文 Markdown 实包验收\n功能开发：独立架构师评审通过后，QA 执行实际测试。\n普通 Bug：研发修复后，QA 直接复测，默认不增加独立代码评审环节。\nEnglish standard and italic.\n**字面：**应保留\n**代码：**保留\n普通链接\n阶段\t状态\n表格：已确认\t普通内容\n**围栏：**保留\n\n\nSTREAM-FIXTURE-END",
+        "strong": [
+          "功能开发：",
+          "普通 Bug：",
+          "English standard",
+          "表格："
+        ],
+        "italic": [
+          "italic"
+        ],
+        "list": [
+          {
+            "text": "功能开发：独立架构师评审通过后，QA 执行实际测试。",
+            "strong": [
+              "功能开发："
+            ]
+          },
+          {
+            "text": "普通 Bug：研发修复后，QA 直接复测，默认不增加独立代码评审环节。",
+            "strong": [
+              "普通 Bug："
+            ]
+          },
+          {
+            "text": "English standard and italic.",
+            "strong": [
+              "English standard"
+            ]
+          },
+          {
+            "text": "**字面：**应保留",
+            "strong": []
+          },
+          {
+            "text": "**代码：**保留",
+            "strong": []
+          },
+          {
+            "text": "普通链接",
+            "strong": []
+          }
+        ],
+        "inlineCodes": [
+          {
+            "text": "**代码：**保留",
+            "childElements": 0
+          }
+        ],
+        "fenced": [
+          "**围栏：**保留\n"
+        ],
+        "table": [
+          [
+            {
+              "text": "阶段",
+              "strong": []
+            },
+            {
+              "text": "状态",
+              "strong": []
+            }
+          ],
+          [
+            {
+              "text": "表格：已确认",
+              "strong": [
+                "表格："
+              ]
+            },
+            {
+              "text": "普通内容",
+              "strong": []
+            }
+          ]
+        ],
+        "link": [
+          {
+            "text": "普通链接",
+            "target": "https://example.invalid/path?q=**%E6%B5%8B%E8%AF%95%EF%BC%9A**%E5%8E%9F%E6%96%87"
+          }
+        ],
+        "copyVisible": false,
+        "streaming": true,
+        "html": "<h1>中文 Markdown 实包验收</h1>\n<ul>\n<li><strong>功能开发：</strong>独立架构师评审通过后，QA 执行实际测试。</li>\n<li><strong>普通 Bug：</strong>研发修复后，QA 直接复测，默认不增加独立代码评审环节。</li>\n<li><strong>English standard</strong> and <em>italic</em>.</li>\n<li>**字面：**应保留</li>\n<li><code>**代码：**保留</code></li>\n<li><a href=\"#\" data-agent-link=\"https%3A%2F%2Fexample.invalid%2Fpath%3Fq%3D**%25E6%25B5%258B%25E8%25AF%2595%25EF%25BC%259A**%25E5%258E%259F%25E6%2596%2587\">普通链接</a></li>\n</ul>\n<div class=\"agent-table-scroll\" role=\"region\" aria-label=\"回复表格\" tabindex=\"0\"><table><thead>\n<tr>\n<th>阶段</th>\n<th>状态</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>表格：</strong>已确认</td>\n<td>普通内容</td>\n</tr>\n</tbody>\n</table></div><div class=\"agent-code\"><pre><code>**围栏：**保留\n</code></pre></div><p>STREAM-FIXTURE-END</p>\n"
+      }
+    },
+    {
+      "id": "A3",
+      "passed": true,
+      "checks": [
+        "Completed UI and copy button visible",
+        "Persisted snapshot raw source exact, single turn"
+      ],
+      "itemId": "e77e1901-6883-45d2-9fec-337ba313a36a",
+      "sourceSHA256": "70f8042992ac6c570ddc06d183c944654efb7f032fca5a9508a8cb91681de4ed",
+      "view": {
+        "text": "中文 Markdown 实包验收\n功能开发：独立架构师评审通过后，QA 执行实际测试。\n普通 Bug：研发修复后，QA 直接复测，默认不增加独立代码评审环节。\nEnglish standard and italic.\n**字面：**应保留\n**代码：**保留\n普通链接\n阶段\t状态\n表格：已确认\t普通内容\n**围栏：**保留\n\n\nSTREAM-FIXTURE-END\n\n历史验收原文完成。",
+        "strong": [
+          "功能开发：",
+          "普通 Bug：",
+          "English standard",
+          "表格："
+        ],
+        "italic": [
+          "italic"
+        ],
+        "list": [
+          {
+            "text": "功能开发：独立架构师评审通过后，QA 执行实际测试。",
+            "strong": [
+              "功能开发："
+            ]
+          },
+          {
+            "text": "普通 Bug：研发修复后，QA 直接复测，默认不增加独立代码评审环节。",
+            "strong": [
+              "普通 Bug："
+            ]
+          },
+          {
+            "text": "English standard and italic.",
+            "strong": [
+              "English standard"
+            ]
+          },
+          {
+            "text": "**字面：**应保留",
+            "strong": []
+          },
+          {
+            "text": "**代码：**保留",
+            "strong": []
+          },
+          {
+            "text": "普通链接",
+            "strong": []
+          }
+        ],
+        "inlineCodes": [
+          {
+            "text": "**代码：**保留",
+            "childElements": 0
+          }
+        ],
+        "fenced": [
+          "**围栏：**保留\n"
+        ],
+        "table": [
+          [
+            {
+              "text": "阶段",
+              "strong": []
+            },
+            {
+              "text": "状态",
+              "strong": []
+            }
+          ],
+          [
+            {
+              "text": "表格：已确认",
+              "strong": [
+                "表格："
+              ]
+            },
+            {
+              "text": "普通内容",
+              "strong": []
+            }
+          ]
+        ],
+        "link": [
+          {
+            "text": "普通链接",
+            "target": "https://example.invalid/path?q=**%E6%B5%8B%E8%AF%95%EF%BC%9A**%E5%8E%9F%E6%96%87"
+          }
+        ],
+        "copyVisible": true,
+        "streaming": false,
+        "html": "<h1>中文 Markdown 实包验收</h1>\n<ul>\n<li><strong>功能开发：</strong>独立架构师评审通过后，QA 执行实际测试。</li>\n<li><strong>普通 Bug：</strong>研发修复后，QA 直接复测，默认不增加独立代码评审环节。</li>\n<li><strong>English standard</strong> and <em>italic</em>.</li>\n<li>**字面：**应保留</li>\n<li><code>**代码：**保留</code></li>\n<li><a href=\"#\" data-agent-link=\"https%3A%2F%2Fexample.invalid%2Fpath%3Fq%3D**%25E6%25B5%258B%25E8%25AF%2595%25EF%25BC%259A**%25E5%258E%259F%25E6%2596%2587\">普通链接</a></li>\n</ul>\n<div class=\"agent-table-scroll\" role=\"region\" aria-label=\"回复表格\" tabindex=\"0\"><table><thead>\n<tr>\n<th>阶段</th>\n<th>状态</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>表格：</strong>已确认</td>\n<td>普通内容</td>\n</tr>\n</tbody>\n</table></div><div class=\"agent-code\"><pre><code>**围栏：**保留\n</code></pre></div><p>STREAM-FIXTURE-END</p>\n<p>历史验收原文完成。</p>\n"
+      }
+    }
+  ],
+  "processes": [
+    {
+      "pid": 75413,
+      "exe": "/Users/liubu/hx/4.uprxiao/SmartDD-bugfix/release/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+      "home": "/private/tmp/willyou-cjk-markdown-app-381Bbs/home",
+      "userData": "/private/tmp/willyou-cjk-markdown-app-381Bbs/data",
+      "exit": {
+        "pid": 75413,
+        "code": 0,
+        "signal": null
+      },
+      "rendererErrors": []
+    },
+    {
+      "pid": 75707,
+      "exe": "/Users/liubu/hx/4.uprxiao/SmartDD-bugfix/release/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+      "home": "/private/tmp/willyou-cjk-markdown-app-381Bbs/home",
+      "userData": "/private/tmp/willyou-cjk-markdown-app-381Bbs/data",
+      "exit": {
+        "pid": 75707,
+        "code": 0,
+        "signal": null
+      },
+      "rendererErrors": []
+    }
+  ],
+  "checks": [],
+  "sourceFidelity": "Original Markdown verified from snapshot and closed isolated SQLite. No system-global clipboard mutation; component tests cover actual copy button handler.",
+  "fixtures": {
+    "project": "c210a9e9-b55e-4c20-a7b2-6ab1d98e014b",
+    "task": "8a482b43-b458-41e1-b0f2-a8104e181c4d"
+  },
+  "dbBeforeRestart": {
+    "length": 316,
+    "sha256": "70f8042992ac6c570ddc06d183c944654efb7f032fca5a9508a8cb91681de4ed",
+    "text": "# 中文 Markdown 实包验收\n\n- **功能开发：**独立架构师评审通过后，QA 执行实际测试。\n- **普通 Bug：**研发修复后，QA 直接复测，默认不增加独立代码评审环节。\n- **English standard** and *italic*.\n- \\*\\*字面：\\*\\*应保留\n- `**代码：**保留`\n- [普通链接](https://example.invalid/path?q=**测试：**原文)\n\n| 阶段 | 状态 |\n| --- | --- |\n| **表格：**已确认 | 普通内容 |\n\n```text\n**围栏：**保留\n```\n\nSTREAM-FIXTURE-END\n\n历史验收原文完成。"
+  },
+  "error": "Error: timeout task rendered\n    at until (file:///private/tmp/willyou-cjk-markdown-driver-1lPjBv/accept.mjs:25:279)\n    at async openTask (file:///private/tmp/willyou-cjk-markdown-driver-1lPjBv/accept.mjs:51:3)\n    at async file:///private/tmp/willyou-cjk-markdown-driver-1lPjBv/accept.mjs:108:18",
+  "body": "WillYou\n新建任务\n⌘N\n任务历史\n项目\nMarkdown isolated acceptance\nCJK Markdown bold acceptance\n你想让我们在 Markdown isolated acceptance 中构建什么？\nMarkdown isolated acceptance\n此计算机\n请求批准\nMarkdown private profile · cjk-fixture",
+  "finished": "2026-12-07T07:59:27.995Z"
+}

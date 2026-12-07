@@ -68,6 +68,7 @@ const LIFECYCLE_NOTICES = new Set([
   'system/hook_started', 'system/hook_progress', 'system/hook_response',
 ]);
 interface ActiveRun {
+  futureModelChoice?: { model: string; effort?: string };
   turnTier?: Tier;
   tierChange?: Promise<void>;
   prewarmNativeId?: string;
@@ -473,6 +474,7 @@ export class AgentRunService {
         case 'turn.started':
           if (run.turnId) store.startTurn(run.turnId, e.nativeTurnId);
           else if (!e.clientInputId) {
+            if (run.futureModelChoice) { run.appliedModel=run.futureModelChoice.model; run.appliedEffort=run.futureModelChoice.effort; run.futureModelChoice=undefined; }
             run.turnId = store.acceptAutoTurn(run.taskId, run.runId, e.nativeTurnId);
             if (this.held.has(run.taskId)) void run.instance.interrupt().catch(() => {});
           }
@@ -646,7 +648,7 @@ export class AgentRunService {
         ? `用户选用了这些 WillYou 技能。请先读取对应的 SKILL.md，再按说明处理请求。\n${skills.map(skill => `${skill.name} ${JSON.stringify(skill.path)}`).join('\n')}\n\n${input.text}`
         : input.text;
       const { nativeTurnId } = await run.instance.startTurn({ clientInputId: input.clientInputId, text, images: input.images, tier: tier.tier, model: input.model, effort: input.effort, ...(input.goal ? { goal: input.goal } : {}) });
-      run.appliedTier = tier.tier; run.appliedModel = input.model; run.appliedEffort = input.effort; if (input.model) run.sentModel = true;
+      run.futureModelChoice = undefined; run.appliedTier = tier.tier; run.appliedModel = input.model; run.appliedEffort = input.effort; if (input.model) run.sentModel = true;
       store.startTurn(turnId, nativeTurnId);
       input.historyReceipt?.('accepted');
       return { nativeTurnId };
@@ -744,6 +746,16 @@ export class AgentRunService {
       && (run.driverId !== 'antigravity-acp' || run.catalog?.commands.includes('goal') === true);
   }
 
+  async configureGoalModel(runId: string, model: string, effort?: string) {
+    const run = this.runs.get(runId);
+    if (!run || run.closing) throw new DriverError('STATE', '运行已变化');
+    const current = run.futureModelChoice ?? (run.appliedModel ? {model:run.appliedModel,effort:run.appliedEffort} : run.nativeSelection);
+    if (current?.model === model && current.effort === effort) return;
+    if (!run.instance.configureFutureModel) throw new DriverError('UNSUPPORTED', '执行器不支持更新目标后续模型配置');
+    await run.instance.configureFutureModel(model, effort);
+    if (this.runs.get(runId) !== run || run.closing) throw new DriverError('STATE', '运行已变化');
+    run.futureModelChoice = {model,effort}; run.sentModel = true;
+  }
   async goal(runId: string, op: Parameters<NonNullable<DriverInstance['goal']>>[0]) {
     const run = this.runs.get(runId);
     if (!run) throw new DriverError('STATE', '运行不存在');
@@ -774,7 +786,17 @@ export class AgentRunService {
   }
   async resolveModelCatalog(runId: string, model: string | undefined, effort: string) {
     const run = this.runs.get(runId);
-    if (run?.models) return run.models;
+    if (run?.models) {
+      if (run.models.some(item=>item.id===model&&item.efforts.includes(effort)) || !run.instance.modelCatalog) return run.models;
+      try {
+        const models=await run.instance.modelCatalog();
+        if (this.runs.get(runId)===run&&!run.closing&&models.length) {
+          run.models=models.slice(0,200).map(m=>({...m,id:m.id.slice(0,256),name:m.name.slice(0,160),efforts:m.efforts.slice(0,12).map(e=>e.slice(0,24))}));
+          this.deps.store.tx(emit=>emit(run.taskId,'run.models',{runId}));
+        }
+      } catch { /* Retain last confirmed directory on refresh failure. */ }
+      return run.models;
+    }
     const first = await run?.firstModelCatalog;
     if (first?.some(item => item.id === model && item.efforts.includes(effort))) return first;
     return run?.modelCatalog;

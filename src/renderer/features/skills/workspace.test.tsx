@@ -5,14 +5,14 @@ import { afterEach,beforeEach,expect,it,vi } from 'vitest';
 import type { CapabilityRegistryView,ManagedCapabilityView } from '@shared/managed-capabilities';
 import {toast} from 'sonner';
 import { SkillsWorkspace } from './workspace';
-const m=vi.hoisted(()=>({impact:vi.fn(async()=>({ok:true,value:{runningCount:0,globalDisabled:false,checkedAt:'fixed'}})),state:null as CapabilityRegistryView|null,list:vi.fn(),scan:vi.fn(),adopt:vi.fn(),manage:vi.fn(),enabled:vi.fn(),auto:vi.fn(),approve:vi.fn(),builtin:vi.fn(),builtinEnabled:vi.fn()}));
-vi.mock('@renderer/lib/ipc',()=>({rpc:{applications:{sessionChangeImpact:m.impact},capabilities:{managedList:m.list,scanManaged:m.scan,adoptAll:m.adopt,setManaged:m.manage,setManagedEnabled:m.enabled,setAutoManage:m.auto,setAutoApprove:m.approve,builtinSettings:m.builtin,setBuiltinEnabled:m.builtinEnabled}}}));
+const m=vi.hoisted(()=>({impact:vi.fn(async()=>({ok:true,value:{runningCount:0,globalDisabled:false,checkedAt:'fixed'}})),state:null as CapabilityRegistryView|null,list:vi.fn(),scan:vi.fn(),adopt:vi.fn(),adoptSelected:vi.fn(),adoptCollection:vi.fn(),manage:vi.fn(),enabled:vi.fn(),auto:vi.fn(),approve:vi.fn(),builtin:vi.fn(),builtinEnabled:vi.fn()}));
+vi.mock('@renderer/lib/ipc',()=>({rpc:{applications:{sessionChangeImpact:m.impact},capabilities:{managedList:m.list,scanManaged:m.scan,adoptAll:m.adopt,adoptSelected:m.adoptSelected,adoptCollection:m.adoptCollection,setManaged:m.manage,setManagedEnabled:m.enabled,setAutoManage:m.auto,setAutoApprove:m.approve,builtinSettings:m.builtin,setBuiltinEnabled:m.builtinEnabled}}}));
 vi.mock('sonner',()=>({toast:{success:vi.fn(),info:vi.fn()}}));
 const clients:QueryClient[]=[];
 const item=(patch:Partial<ManagedCapabilityView>={}):ManagedCapabilityView=>({id:'source',kind:'skill',name:'public-echo',runner:'claude',sourcePath:'/synthetic/.claude/skills/public-echo/SKILL.md',sourceScope:'user',projectRoot:null,sourceLabel:'user',version:null,managed:false,enabled:true,autoApprove:false,present:true,status:'new',issues:[],loaded:'unverified',...patch});
 function mount(){const c=new QueryClient({defaultOptions:{queries:{retry:false,gcTime:Infinity}}});clients.push(c);return render(<QueryClientProvider client={c}><SkillsWorkspace/></QueryClientProvider>);}
 const skillAgents = [{ runner: "claude", label: "Claude Code" }, { runner: "codex", label: "Codex" }, { runner: "antigravity", label: "Antigravity" }];
-beforeEach(()=>{vi.clearAllMocks();m.state={skillAgents,items:[item()],autoManage:false,newCount:1};m.list.mockImplementation(async()=>m.state);m.scan.mockImplementation(async()=>m.state);m.builtin.mockResolvedValue({skills:[],mcpEnabled:true});m.adopt.mockImplementation(async()=>m.state);for(const fn of [m.manage,m.enabled,m.auto,m.approve,m.builtinEnabled])fn.mockResolvedValue(undefined);});
+beforeEach(()=>{vi.clearAllMocks();m.state={skillAgents,items:[item()],autoManage:false,newCount:1};m.list.mockImplementation(async()=>m.state);m.scan.mockImplementation(async()=>m.state);m.builtin.mockResolvedValue({skills:[],mcpEnabled:true});m.adopt.mockImplementation(async()=>m.state);m.adoptSelected.mockImplementation(async()=>m.state);m.adoptCollection.mockImplementation(async()=>m.state);for(const fn of [m.manage,m.enabled,m.auto,m.approve,m.builtinEnabled])fn.mockResolvedValue(undefined);});
 afterEach(()=>{cleanup();clients.splice(0).forEach(c=>c.clear());});
 it('explains Codex Provider native plugin limits while keeping Skill and MCP adoption available',async()=>{
  mount();await screen.findByRole('button',{name:/public-echo/});
@@ -87,4 +87,32 @@ it('reports only newly adopted names returned by the host and leaves conflicts o
  mount();fireEvent.click(await screen.findByRole('button',{name:'一键纳管'}));
  await waitFor(()=>expect(toast.success).toHaveBeenCalledWith('已纳管：public-echo；新建或恢复的会话即可使用'));
  expect(m.manage).not.toHaveBeenCalled();
+});
+
+it('groups packages and defaults to each installed executor source without selecting unverified targets', async()=>{
+  const collection=(sourceId:string,fingerprint:string)=>({groupId:'bundle',sourceId,name:'pstack',version:'1',root:'/fixture/pstack/'+sourceId,fingerprint});
+  m.state={skillAgents,autoManage:false,newCount:1,items:[
+    item({id:'a',name:'architect',status:'conflict',collection:collection('claude-source','one')}),
+    item({id:'b',name:'architect',runner:'codex',status:'conflict',collection:collection('codex-source','two')}),
+    item({id:'c',name:'arena',status:'conflict',collection:collection('claude-source','same')}),
+    item({id:'d',name:'arena',runner:'codex',status:'conflict',collection:collection('codex-source','same')}),
+    item({id:'other',name:'unrelated'})
+  ]};mount();
+  expect(await screen.findByText('pstack · 2 个 Skill')).toBeTruthy();
+  fireEvent.change(screen.getByRole('searchbox'),{target:{value:'pstack'}});
+  expect(screen.queryByRole('button',{name:'一键纳管'})).toBeNull();
+  fireEvent.click(screen.getByRole('button',{name:'纳管集合'}));
+  expect((screen.getByRole('combobox',{name:'Claude Code 集合来源'}) as HTMLSelectElement).value).toBe('claude-source');
+  expect((screen.getByRole('combobox',{name:'Codex 集合来源'}) as HTMLSelectElement).value).toBe('codex-source');
+  expect((screen.getByRole('combobox',{name:'Antigravity 集合来源'}) as HTMLSelectElement).value).toBe('');
+  fireEvent.click(screen.getByRole('button',{name:'确认纳管'}));
+  await waitFor(()=>expect(m.adoptCollection).toHaveBeenCalledWith('bundle',{claude:'claude-source',codex:'codex-source',antigravity:null}));
+  expect(m.adopt).not.toHaveBeenCalled();
+});
+it('scoped adoption submits only displayed independent new items',async()=>{
+  m.state={skillAgents,autoManage:false,newCount:2,items:[item({id:'a',name:'needle'}),item({id:'b',name:'other'})]};mount();
+  await screen.findByRole('button',{name:/needle/});
+  fireEvent.change(screen.getByRole('searchbox'),{target:{value:'needle'}});
+  fireEvent.click(screen.getByRole('button',{name:'纳管筛选结果'}));
+  await waitFor(()=>expect(m.adoptSelected).toHaveBeenCalledWith(['a']));expect(m.adopt).not.toHaveBeenCalled();
 });

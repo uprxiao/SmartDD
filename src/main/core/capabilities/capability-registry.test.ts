@@ -176,3 +176,46 @@ it('deduplicates rejected shared declarations without merging independent inline
  contexts.push({...contexts[0],configurationId:'inline-a',args:['--mcp-config',JSON.stringify({mcpServers:{inline:{command:'/public/Other.app/Contents/MacOS/helper'}}})]},{...contexts[0],configurationId:'inline-b',args:['--mcp-config',JSON.stringify({mcpServers:{inline:{command:'/public/Other.app/Contents/MacOS/helper'}}})]});
  expect(svc.scan().items.filter(x=>x.name==='inline')).toHaveLength(2);
 });
+
+it('adopts complete discovered collections per executor without adopting unrelated items', () => {
+  const claudeRoot = join(root, 'package-claude'), codexRoot = join(root, 'home/.codex/skills/package-codex');
+  file(join(root, 'home/.claude/plugins/installed_plugins.json'), JSON.stringify({version:2,plugins:{'bundle@local':[{installPath:claudeRoot,version:'1.0',scope:'user'}]}}));
+  for (const [base, variant] of [[claudeRoot,'Claude'],[codexRoot,'Codex']]) {
+    file(join(base,'plugin.json'), JSON.stringify({name:'bundle',version:'1.0'}));
+    for (const name of ['alpha','beta']) file(join(base,'skills',name,'SKILL.md'), `---\nname: ${name}\ndescription: bundle fixture\n---\n${name === 'beta' ? variant : 'same'}`);
+  }
+  skill('claude','unrelated');
+  const rows = svc.scan().items.filter(x=>x.collection?.name==='bundle');
+  expect(rows).toHaveLength(4);
+  const claude = rows.find(x=>x.runner==='claude')!.collection!, codex = rows.find(x=>x.runner==='codex')!.collection!;
+  expect(claude.groupId).toBe(codex.groupId);
+  expect(rows.filter(x=>x.name==='alpha').map(x=>x.collection!.fingerprint)[0]).toBe(rows.filter(x=>x.name==='alpha')[1].collection!.fingerprint);
+  expect(new Set(rows.filter(x=>x.name==='beta').map(x=>x.collection!.fingerprint)).size).toBe(2);
+  svc.adoptCollection(claude.groupId,{claude:claude.sourceId,codex:codex.sourceId,antigravity:null});
+  const fresh = new CapabilityRegistryService(db,()=>contexts); fresh.scan();
+  expect(fresh.selected(join(root,'project'),'claude').map(x=>x.runner)).toEqual(['claude','claude']);
+  expect(fresh.selected(join(root,'project'),'codex').map(x=>x.runner)).toEqual(['codex','codex']);
+  expect(fresh.selected(join(root,'project'),'antigravity')).toEqual([]);
+  expect(fresh.list().items.find(x=>x.name==='unrelated')?.managed).toBe(false);
+  expect(()=>fresh.adoptCollection(claude.groupId,{codex:claude.sourceId})).toThrow();
+  expect(fresh.selected(join(root,'project'),'codex')).toHaveLength(2);
+  expect(readFileSync(join(codexRoot,'skills/beta/SKILL.md'),'utf8')).toContain('Codex');
+  file(join(codexRoot,'skills/gamma/SKILL.md'),'---\nname: gamma\ndescription: new bundle member\n---\n');
+  fresh.scan();fresh.adoptAll();expect(fresh.list().items.find(x=>x.name==='gamma')?.managed).toBe(false);
+  rmSync(join(codexRoot,'skills/beta'),{recursive:true});fresh.scan();expect(fresh.selected(join(root,'project'),'codex').filter(x=>x.collection)).toEqual([]);
+  fresh.adoptCollection(claude.groupId,{claude:claude.sourceId,codex:codex.sourceId,antigravity:null});
+  expect(fresh.selected(join(root,'project'),'codex').filter(x=>x.collection).map(x=>x.name).sort()).toEqual(['alpha','gamma']);
+  fresh.adoptCollection(claude.groupId,{claude:null,codex:null,antigravity:null});
+  expect(fresh.selected(join(root,'project'),'codex').filter(x=>x.collection)).toEqual([]);
+  expect(readFileSync(join(claudeRoot,'skills/alpha/SKILL.md'),'utf8')).toContain('same');
+});
+
+it('keeps a project-installed Claude collection inside its source project',()=>{
+  const base=join(root,'project-native-bundle'),project=join(root,'project');
+  file(join(root,'home/.claude/plugins/installed_plugins.json'),JSON.stringify({version:2,plugins:{'project-bundle@local':[{installPath:base,projectPath:project,version:'1',scope:'project'}]}}));
+  file(join(base,'plugin.json'),JSON.stringify({name:'project-bundle',version:'1'}));
+  for(const name of ['alpha','beta'])file(join(base,'skills',name,'SKILL.md'),`---\nname: ${name}\ndescription: only project\n---\n`);
+  const rows=svc.scan().items.filter(x=>x.collection?.name==='project-bundle');expect(rows).toHaveLength(2);expect(rows.every(x=>x.projectRoot===project&&x.sourceScope==='project')).toBe(true);
+  const c=rows[0].collection!;svc.adoptCollection(c.groupId,{claude:c.sourceId,codex:null,antigravity:null});
+  expect(svc.selected(project,'claude')).toHaveLength(2);expect(svc.selected(join(root,'other'),'claude')).toEqual([]);
+});

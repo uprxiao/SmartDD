@@ -14,6 +14,7 @@ import { BrowserCheckpointCard } from '@renderer/features/browser/checkpoint-car
 // M14 新任务区（阶段 2：单 Agent）。时间线、工作折叠、请求面板（输入框位置）、输入框（档位／模型／排队／停止）。
 // 视觉以共享原型 prototypes/m6-codex/?preview=m14 为准，逐项对齐在原型评审基线上继续。
 import MarkdownIt, { type Token } from 'markdown-it';
+import { installAgentCjkStrong } from './agent-markdown-cjk';
 import { Archive, MoreHorizontal, Plug, PanelBottom, PanelRight, Brain, ChevronRight, CircleAlert, CircleStop, Clock3, Copy, FilePenLine, FileSearch, GitBranch, Globe, Image as ImageIcon, Info, List, Loader2, Network, Pencil, SquareTerminal, Target, ThumbsUp, Trash2, TriangleAlert, WifiOff, Wrench, X } from 'lucide-react';
 import { AgentTerminalDrawer } from './agent-terminal';
 import { AgentCommandDetails } from './agent-command-details';
@@ -125,7 +126,7 @@ async function readHistoryItems(taskId: string, itemIds: string[], active: () =>
 }
 
 // 消息里的链接在阶段 5 按 T3 规则接入路由；此前只显示为文字，不打开任何地址。
-const md = new MarkdownIt({ html: false, linkify: true, breaks: false });
+const md = new MarkdownIt({ html: false, linkify: true, breaks: false }).use(installAgentCjkStrong);
 const validateMarkdownLink = md.validateLink.bind(md);
 // File links are routed through the host's task-root checks; the link never navigates the renderer.
 md.validateLink = url => validateMarkdownLink(url) || (/^file:\/\/(?:localhost)?\/(?![/\\])/i.test(url) && markdownDestinationHostPath(url) !== null);
@@ -536,7 +537,10 @@ function ItemRow({ item, finalReply, completedAt, turnStatus }: {
         <span>{status === 'running' && <Loader2 size={13} className="spin" aria-hidden />}{COMPACTION_LABEL[status]}</span>
       </div>;
     }
-    case 'provider_switch': return <div data-history-row={item.itemId} className="agent-divider">此处切换到 {p.toName ?? p.to}{more}</div>;
+    case 'provider_switch': {
+      const describe = (model?: string, effort?: string) => [model || '执行器默认', effort === 'max' ? '最高' : effort === 'ultra' ? 'Ultra' : effort].filter(Boolean).join(' · ');
+      return <div data-history-row={item.itemId} className="agent-divider">{p.kind === 'model_choice_ack' ? `${describe(p.toModel, p.toEffort)} · ${p.future ? '执行器已接收后续回合配置' : '新回合已接收配置'}` : p.kind === 'model_choice' ? `已设置 ${describe(p.fromModel, p.fromEffort)} → ${describe(p.toModel, p.toEffort)} · 后续回合应用` : `此处切换到 ${p.toName ?? p.to}`}{more}</div>;
+    }
     case 'handoff': return <details data-history-row={item.itemId} className="agent-notice"><summary>{p.kind === 'full' ? '已准备全量交接' : '已准备增量交接'}{(p.omittedCount ?? p.omissions?.length) ? ` · ${p.omittedCount ?? p.omissions.length} 项未交接` : ''}</summary><pre>{p.text}</pre>{p.omissions?.map((x: any) => <div key={x.itemId}>{x.itemId}：{x.reason}</div>)}{more}</details>;
     case 'omission_notice': return <div data-history-row={item.itemId} className="agent-limited">{p.detail}{more}</div>;
     case 'system_notice': {
@@ -2049,7 +2053,7 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
               }}/>
             {goalMode && <ComposerGoalMode onExit={() => changeGoalMode(false)} disabled={sending} />}
             <span className="push" />
-            <AgentModelPicker triggerRef={modelSelect} profiles={profiles} profileId={snap.selection.profileId} model={snap.selection.model} effort={snap.selection.effort} defaultModel={snap.run?.defaultModel} nativeModels={snap.run?.models} scope={{kind:'task',taskId}} locked={!!snap.goal && snap.goal.status !== 'complete'} busy={working} extensions={snap.selection.extensionPreferences} carryExtensions={snap.selection.carryExtensions} profileChoices={snap.selection.profileChoices} modelEfforts={snap.selection.modelEfforts} pendingSwitch={snap.selection.pendingSwitch}
+            <AgentModelPicker triggerRef={modelSelect} profiles={profiles} profileId={snap.selection.profileId} model={snap.selection.model} effort={snap.selection.effort} defaultModel={snap.run?.defaultModel} nativeModels={snap.run?.models} scope={{kind:'task',taskId}} locked={!!snap.goal && snap.goal.status !== 'complete'} busy={working} extensions={snap.selection.extensionPreferences} carryExtensions={snap.selection.carryExtensions} profileChoices={snap.selection.profileChoices} modelEfforts={snap.selection.modelEfforts} pendingSwitch={snap.selection.pendingSwitch} modelChoicePending={!!snap.selection.modelChangeRevision && snap.selection.modelChangeRevision !== snap.selection.modelChangeAcknowledgedRevision}
               onPick={async (id, model, effort) => {
                 const scope = timelineScope.current;
                 try {

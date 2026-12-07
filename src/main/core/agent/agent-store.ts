@@ -76,7 +76,7 @@ export function itemJson(value: unknown): string {
   return shortenedJson(value, { storedTruncated: true, bytes, sha256: sha256(text) }) ?? boundedJson(value, BODY_LIMIT);
 }
 
-export interface AgentSelection { driverId: DriverId; profileId: string; model?: string; effort?: string; modelEfforts?: Record<string, string>; initialCodexDefault?: boolean; tier: string; carryExtensions?: boolean; extensionPreferences?: Record<string, boolean>; profileChoices?: Record<string, AgentModelChoice>; pendingSwitch?: AgentModelChoice & { profileId: string } }
+export interface AgentSelection { driverId: DriverId; profileId: string; model?: string; effort?: string; modelEfforts?: Record<string, string>; initialCodexDefault?: boolean; modelChangeRevision?: number; modelChangeAcknowledgedRevision?: number; tier: string; carryExtensions?: boolean; extensionPreferences?: Record<string, boolean>; profileChoices?: Record<string, AgentModelChoice>; pendingSwitch?: AgentModelChoice & { profileId: string } }
 export interface CreateTaskInput { taskId?: string; projectId: string | null; dirId: string | null; cwd: string; title: string; selection: AgentSelection; parentTaskId?: string; scheduleOrigin?:{planId:string;occurrenceId:string} }
 export interface BindingRow { binding_id: string; task_id: string; driver_id: string; profile_id: string; continuation_hash: string; state_root: string; cwd_identity: string; native_id: string | null; native_confirmed_at: string | null }
 export interface TurnRow { turn_id: string; task_id: string; run_id: string | null; client_input_id: string; status: string; native_turn_id: string | null; source_kind: 'user' | 'delegation' | 'notification' | 'system' }
@@ -802,16 +802,22 @@ export class AgentStore {
       return { ok: true as const, revision };
     })();
   }
-  updateSelection(taskId: string, patch: Partial<AgentSelection>, expectedRevision: number, labels?: { from: string; to: string }): { ok: true; revision: number; selection: AgentSelection } | { ok: false; revision: number; selection: AgentSelection } {
+  updateSelection(taskId: string, patch: Partial<AgentSelection>, expectedRevision: number, labels?: { from: string; to: string }, recordModelChange = false): { ok: true; revision: number; selection: AgentSelection } | { ok: false; revision: number; selection: AgentSelection } {
     return this.itemTx((written, _replaced, emit) => {
       const row = this.sqlite.prepare('SELECT selection_json,selection_revision FROM agent_tasks WHERE task_id=?').get(taskId) as { selection_json: string; selection_revision: number } | undefined;
       if (!row) throw new Error('任务不存在');
       const current = JSON.parse(row.selection_json) as AgentSelection;
       if (row.selection_revision !== expectedRevision) return { ok: false as const, revision: row.selection_revision, selection: current };
       const selection = { ...current, ...patch }, revision = row.selection_revision + 1;
+      const profileChanged = current.profileId !== selection.profileId;
+      const modelChanged = recordModelChange && (current.model !== selection.model || current.effort !== selection.effort);
+      if (profileChanged) { delete selection.modelChangeRevision; delete selection.modelChangeAcknowledgedRevision; }
+      else if (modelChanged) selection.modelChangeRevision = revision;
       this.sqlite.prepare('UPDATE agent_tasks SET selection_json=?,selection_revision=?,updated_at=? WHERE task_id=?').run(JSON.stringify(selection), revision, now(), taskId);
-      if (current.profileId !== selection.profileId) {
-        const itemId = randomUUID(), payload = { from: current.profileId, to: selection.profileId, fromName: labels?.from ?? current.profileId, toName: labels?.to ?? selection.profileId, driverId: selection.driverId };
+      if (profileChanged || modelChanged) {
+        const itemId = randomUUID(), payload = profileChanged
+          ? { from: current.profileId, to: selection.profileId, fromName: labels?.from ?? current.profileId, toName: labels?.to ?? selection.profileId, driverId: selection.driverId }
+          : { kind: 'model_choice', fromModel: current.model, fromEffort: current.effort, toModel: selection.model, toEffort: selection.effort, driverId: selection.driverId };
         const { ordinal } = this.sqlite.prepare('SELECT COALESCE(MAX(ordinal),0)+1 AS ordinal FROM agent_items WHERE task_id=?').get(taskId) as { ordinal: number };
         this.sqlite.prepare("INSERT INTO agent_items(item_id,task_id,type,ordinal,revision,native_key,payload_ref,terminal_state,created_at,updated_at) VALUES(?,?,'provider_switch',?,1,?,?,'completed',?,?)")
           .run(itemId, taskId, ordinal, `switch:${revision}`, this.itemBody(taskId, itemId, 1, payload, written), now(), now());
@@ -819,6 +825,23 @@ export class AgentStore {
       }
       emit(taskId, 'selection.changed', { selection, revision });
       return { ok: true as const, revision, selection };
+    });
+  }
+  acknowledgeModelChoice(taskId: string, requested: AgentSelection, model: string | undefined, effort: string | undefined, future: boolean) {
+    if (!requested.modelChangeRevision || (requested.model && model !== requested.model) || (requested.effort && effort !== requested.effort)) return;
+    this.itemTx((written, _replaced, emit) => {
+      const row = this.sqlite.prepare('SELECT selection_json,selection_revision FROM agent_tasks WHERE task_id=?').get(taskId) as { selection_json: string; selection_revision: number } | undefined;
+      if (!row) return;
+      const selection = JSON.parse(row.selection_json) as AgentSelection;
+      if (selection.profileId !== requested.profileId || selection.modelChangeRevision !== requested.modelChangeRevision || selection.modelChangeAcknowledgedRevision === requested.modelChangeRevision) return;
+      selection.modelChangeAcknowledgedRevision = requested.modelChangeRevision;
+      this.sqlite.prepare('UPDATE agent_tasks SET selection_json=?,updated_at=? WHERE task_id=?').run(JSON.stringify(selection), now(), taskId);
+      const itemId = randomUUID(), payload = { kind: 'model_choice_ack', toModel: model, toEffort: effort, future };
+      const { ordinal } = this.sqlite.prepare('SELECT COALESCE(MAX(ordinal),0)+1 AS ordinal FROM agent_items WHERE task_id=?').get(taskId) as { ordinal: number };
+      this.sqlite.prepare("INSERT INTO agent_items(item_id,task_id,type,ordinal,revision,native_key,payload_ref,terminal_state,created_at,updated_at) VALUES(?,?,'provider_switch',?,1,?,?,'completed',?,?)")
+        .run(itemId, taskId, ordinal, `model-ack:${requested.modelChangeRevision}`, this.itemBody(taskId, itemId, 1, payload, written), now(), now());
+      emit(taskId, 'item.created', { type: 'provider_switch', ordinal, payload }, itemId, 1);
+      emit(taskId, 'selection.changed', { selection, revision: row.selection_revision });
     });
   }
   taskFamily(taskId: string) {

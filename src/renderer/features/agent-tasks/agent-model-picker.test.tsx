@@ -309,3 +309,13 @@ it('shows the bound provider with the executor and offers only the selected mode
   expect(screen.queryByRole('button', { name: 'none' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'ultra' })).toBeNull();
 });
+
+it('keeps the saved Codex Ultra selection visible while waiting without a native run', async () => {
+  const config = { ...profiles[0], name: 'Codex 订阅', codexSubscription: true };
+  catalog.mockResolvedValue({ status: 'ready', models: [{ id: 'm1', name: 'm1', efforts: ['max', 'ultra'] }] });
+  render(<AgentModelPicker profiles={[config]} profileId="a" model="m1" effort="ultra" scope={{ kind: 'task', taskId: 'waiting' }} onPick={() => {}} onExtensions={() => {}} />);
+  await waitFor(() => expect(screen.getByRole('button', { name: '选择智能体与模型' }).textContent).toContain('Ultra'));
+  open(); expect((await screen.findByRole('button', { name: 'Ultra' })).getAttribute('aria-pressed')).toBe('true');
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect(screen.getByRole('button', { name: '选择智能体与模型' }).textContent).toContain('Ultra');
+});

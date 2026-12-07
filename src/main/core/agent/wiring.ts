@@ -199,7 +199,7 @@ export function createAgentWorkspace(d: AgentWorkspaceDeps) {
         const skillsAllowed = role?.access !== 'read' && probe.capabilities.skills.state === 'enabled'
           && (extensionsAllowed || skillAdapterForRun?.isolatedHome);
         const skills = skillsAllowed ? d.skillProjection?.prepare({
-          runner: kind, home: actual.env.HOME ?? home, stateRoot: actual.stateRoot, cwd, runRoot, globalOnly:standalone, nativeLogin: c.source === 'login',
+          runner: kind, home: actual.env.HOME ?? home, stateRoot: actual.stateRoot, cwd, runRoot, globalOnly:standalone, nativeLogin: c.source === 'login', nativeUserSkills: actual.settingSources?.includes('user'), nativeArgs:actual.extraArgs,
         }) : undefined;
         const skillPlugin = skills?.args[0] === '--plugin-dir' ? skills.args[1] : undefined;
         if (skills?.issues.length) store.addHostItem(taskId, null, 'system_notice', {
@@ -302,8 +302,8 @@ export function createAgentWorkspace(d: AgentWorkspaceDeps) {
   });
   const homeSkillCatalog = (projectId: string | null, dirId: string | null, profileId: string | null, carryExtensions: boolean) => {
     const cwd = projectId && dirId ? registeredProjectCwd(d.sqlite, projectId, dirId) : undefined;
-    const managed = tasks.managedSkillsForDirectory(cwd);
     const profile = profileId ? config(profileId) : undefined;
+    const managed = tasks.managedSkillsForDirectory(cwd,profile?.kind);
     if (!profile?.available || profile.loggedOut) return { managed: [], native: [] };
     const adapter = skillAdapter(profile.kind);
     if (!adapter) return { managed: [], native: [] };
