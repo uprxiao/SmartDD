@@ -83,6 +83,30 @@ export function BrowserWorkspace({ state, onChange, projectName = '示例项目'
     return () => clearInterval(timer);
   }, [state.agent]);
 
+  const downloads = state.downloads ?? [];
+  const [downloadsOpen, setDownloadsOpen] = useState(false), [downloadsHover, setDownloadsHover] = useState(false);
+  function dismissDownloads(event) {
+    if (!downloadsOpen || event.key !== 'Escape' || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.target.closest?.('[role="dialog"]')) return;
+    event.preventDefault();
+    setDownloadsOpen(false);
+  }
+  // R0.8: downloads live behind a toolbar button; a new download pops the list open, and it folds away 6 s after the last change unless hovered.
+  useEffect(() => {
+    if (!downloadsOpen || downloadsHover) return undefined;
+    const timer = setTimeout(() => setDownloadsOpen(false), 6000);
+    return () => clearTimeout(timer);
+  }, [downloadsOpen, downloadsHover, downloads]);
+  useEffect(() => {
+    if (!downloadsOpen) return undefined;
+    const outside = event => { if (!event.target.closest?.('.bw-downloads, .bw-dl-anchor')) setDownloadsOpen(false); };
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('keydown', dismissDownloads);
+    return () => {
+      document.removeEventListener('pointerdown', outside, true);
+      document.removeEventListener('keydown', dismissDownloads);
+    };
+  }, [downloadsOpen]);
+
   if (!tab) return <div className="bw-root"><div className="fw-empty"><Globe size={22} /><p>这个任务还没有打开网页。</p></div></div>;
 
   const loading = loadingTab === tab.id;
@@ -90,7 +114,6 @@ export function BrowserWorkspace({ state, onChange, projectName = '示例项目'
   const profileId = store.profiles.some(item => item.id === tab.profile) ? tab.profile : 'project';
   const profileLabel = store.profiles.find(item => item.id === profileId)?.label ?? '项目登录态';
   const page = tab.invalid ? null : resolvePage(url, { offline, startedServers, certAllowed: store.certExceptions[profileId] ?? [], authed });
-  const downloads = state.downloads ?? [];
   const grants = state.grants ?? [];
 
   function startLoad() {
@@ -152,28 +175,6 @@ export function BrowserWorkspace({ state, onChange, projectName = '示例项目'
   function resume() { onChange(current => resumeAgent(current)); setStatus('已恢复，Agent 可以继续操作'); }
   function endDemoRun() { clearTimeout(commandTimer.current); onChange(current => ({ ...endRun(current), grants: [] })); setStatus('演示：运行已结束，暂停状态、活动标记与跨任务授权已清除'); }
 
-  const [downloadsOpen, setDownloadsOpen] = useState(false), [downloadsHover, setDownloadsHover] = useState(false);
-  function dismissDownloads(event) {
-    if (!downloadsOpen || event.key !== 'Escape' || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.target.closest?.('[role="dialog"]')) return;
-    event.preventDefault();
-    setDownloadsOpen(false);
-  }
-  // R0.8: downloads live behind a toolbar button; a new download pops the list open, and it folds away 6 s after the last change unless hovered.
-  useEffect(() => {
-    if (!downloadsOpen || downloadsHover) return undefined;
-    const timer = setTimeout(() => setDownloadsOpen(false), 6000);
-    return () => clearTimeout(timer);
-  }, [downloadsOpen, downloadsHover, downloads]);
-  useEffect(() => {
-    if (!downloadsOpen) return undefined;
-    const outside = event => { if (!event.target.closest?.('.bw-downloads, .bw-dl-anchor')) setDownloadsOpen(false); };
-    document.addEventListener('pointerdown', outside, true);
-    document.addEventListener('keydown', dismissDownloads);
-    return () => {
-      document.removeEventListener('pointerdown', outside, true);
-      document.removeEventListener('keydown', dismissDownloads);
-    };
-  }, [downloadsOpen]);
   function startDownload(name, fail = false) {
     setDownloadsOpen(true);
     const id = 'dl-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);

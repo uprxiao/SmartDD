@@ -2,7 +2,7 @@
 import {baseRoles,blankNode,defaultTeam,templates,inventories,fixtureSkills} from './m17-fixtures.mjs';
 import {extensionExamples} from './m17-extension-fixtures.mjs';
 import {validateWorkflow,resolveConfig} from './m17-config.mjs';
-import {newRun,advance,allNodes,groupNode,planCheck,confirmPlan,reworkTargets,rework,retry} from './m17-model.mjs';
+import {newRun,advance,allNodes,groupNode,planCheck,confirmPlan,reworkTargets,rework,retry,reviewExecutionFault,currentAttempt} from './m17-model.mjs';
 import {launchKey,launchSignature,prepareLaunch,resolveLaunch} from './m17-launch.mjs';
 const cp=x=>structuredClone(x);
 export const projectFixtures=[{id:'will',name:'WILL',path:'/workspace/WILL'},{id:'ais',name:'AIS',path:'/workspace/AIS'},{id:'demo-content',name:'内容项目',path:'/workspace/content-demo'}];
@@ -48,7 +48,7 @@ export function teamTemplates(){
  {id:'tt-docs',name:'AI 文档团队（扩展示例）',revision:1,description:'非研发文档编写与独立审校。',definitionIds:['def-member-lead','def-doc','def-member-spec'],managerDef:'def-member-lead',policy:policyFromWorkflow(extensionExamples().workflows[1]),flowIds:['sample-docs'],gates:[]}];
 }
 export function templateFromTeam(team,id,name=team.name+'（副本）'){
- const memberConfigs=team.members.map((m,i)=>({slot:'slot-'+i,definitionId:m.definitionId,name:m.name,roleIds:cp(m.roleIds),profileId:m.profileId,modelId:m.modelId,effort:m.effort,skills:m.skills.split(' · ').filter(Boolean),avatar:cp(m.avatar),description:m.description,soul:m.soul,sop:m.sop}));
+ const memberConfigs=team.members.map((m,i)=>({slot:'slot-'+i,definitionId:m.definitionId,name:m.name,roleIds:cp(m.roleIds),profileId:m.profileId,modelId:m.modelId,effort:m.effort,skills:m.skills.split(' · ').filter(Boolean),avatar:cp(m.avatar),description:m.description,soul:m.soul,sop:m.sop,workflow:m.workflow,review:m.review}));
  const slotFor=id=>memberConfigs[team.members.findIndex(m=>m.id===id)]?.slot;
  return {id,name,revision:1,description:'复制配置，不复制实例、工作及私人记忆。',definitionIds:[...new Set(team.members.map(m=>m.definitionId))],managerDef:team.members.find(m=>m.id===team.managerId)?.definitionId??'',managerSlot:slotFor(team.managerId),memberConfigs,defaultSlots:Object.fromEntries(Object.entries(team.defaults).map(([r,id])=>[r,slotFor(id)])),defaultDefinitionIds:Object.fromEntries(Object.entries(team.defaults).map(([r,id])=>[r,team.members.find(m=>m.id===id)?.definitionId])),policy:cp(team.policy),flowIds:cp(team.flowIds),gates:team.gates.map(g=>({...(g.memberId?{memberSlot:slotFor(g.memberId)}:{roleId:g.roleId}),artifactType:g.artifactType,enabled:g.enabled}))};
 }
@@ -104,6 +104,50 @@ export function withHumanGates(definition,team,overrides={}){
  }
  d.humanGates=extra;return d;
 }
+export function materializeProjectBotPlan(definition,team,overrides={}){
+ const d=cp(definition), selections=cp(overrides), errors=[];
+ selections.nodes=selections.nodes??{}; selections.roles=selections.roles??{};
+ // The demo expands a complex development phase into concrete jobs before attaching each owner's mandatory review.
+ const group=d.nodes.find(n=>n.kind==='group');
+ if(group){
+  const devs=team.members.filter(m=>m.roleIds.includes(group.roleId)),first=team.defaults[group.roleId],second=devs.find(m=>m.id!==first)?.id??first;
+  const jobs=[['slice-a','看板数据接口与状态',group.deps,first],['slice-b','看板交互与筛选',group.deps,second],['slice-c','汇合接口与页面',['slice-a','slice-b'],first]].map(([id,name,deps,memberId])=>({...group,id,name,kind:'work',deps,outputArtifact:name+'实现成果',instructions:'实施独立工作范围：'+name+'，提供自测结果及交接说明。',phaseId:'development',...(memberId?{selectedMemberId:memberId}:{})}));
+  for(const j of jobs)if(j.selectedMemberId)selections.nodes[j.id]=j.selectedMemberId;
+  d.nodes=d.nodes.flatMap(n=>n.id===group.id?jobs:[{...n,deps:n.deps.flatMap(x=>x===group.id?jobs.map(j=>j.id):[x])}]);
+ }
+ for(const r of d.nodes.filter(n=>n.kind==='review'))r.projectReview=true;
+ for(const gate of d.nodes.filter(n=>n.kind==='quality'))if(gate.gate?.reviewIds?.length)gate.gate={...gate.gate,policy:'independent-sessions'};
+ for(const p of [...d.nodes]){
+  if(!['work','integrate','delivery'].includes(p.kind))continue;
+  const ownerId=selections.nodes[p.id]??selections.roles[p.roleId]??team.defaults[p.roleId],owner=team.members.find(m=>m.id===ownerId);
+  if(!owner?.review?.enabled)continue;
+  const reviewer=team.members.find(m=>m.id===owner.review.reviewerId&&m.id!==ownerId);
+  if(!reviewer){errors.push(owner.name+'：已启用成果复审，请选择同团队的另一位有效 Bot');continue}
+  const rid='dual-review-'+p.id,cid='dual-check-'+p.id;
+  const review=n(rid,p.name+' · 独立复审',reviewer.roleIds[0],[p.id],{kind:'review',targetProducerId:p.id,dualProducerId:p.id,projectReview:true,configuredReviewerId:reviewer.id,access:'read',strictRead:true,workspace:'shared',skills:'code-review',outputArtifact:p.outputArtifact+'复审记录',instructions:'核对当前产物版本和原任务验收条件；给出通过或具体问题清单，返回原执行者。',acceptance:'只确认本次产物版本；问题未闭合不得通过'});
+  const check=n(cid,p.name+' · 复审确认',null,[p.id,rid],{kind:'quality',projectReview:true,gate:{policy:'independent-sessions',reviewIds:[rid],testIds:[]},outputArtifact:'复审确认记录',acceptance:'指定评审 Bot 的当前版本结论通过；无未关闭问题'});
+  selections.nodes[rid]=reviewer.id;
+  d.nodes=d.nodes.map(x=>x.deps.includes(p.id)?{...x,deps:[...new Set([...x.deps,cid])]}:x);
+  d.nodes.splice(d.nodes.findIndex(x=>x.id===p.id)+1,0,review,check);
+ }
+ // A's configured review already fulfills the independent review of the same simple-work artifact.
+ const direct=d.nodes.find(n=>n.id==='dual-review-work');
+ if(direct&&d.nodes.some(n=>n.id==='review')){
+  d.nodes=d.nodes.filter(n=>n.id!=='review').map(n=>({...n,deps:[...new Set(n.deps.flatMap(x=>x==='review'?[direct.id,'dual-check-work']:[x]))],...(n.gate?{gate:{...n.gate,reviewIds:(n.gate.reviewIds??[]).map(x=>x==='review'?direct.id:x)}}:{})}));
+ }
+ // Unconfigured necessary final review is arranged by the lead from the actual project roster.
+ for(const r of d.nodes.filter(n=>n.kind==='review'&&!n.configuredReviewerId)){
+  const producerIds=r.target==='integration'?d.nodes.filter(n=>n.kind==='integrate').map(n=>n.id):r.deps;
+  const owners=new Set(producerIds.map(id=>{const n=d.nodes.find(x=>x.id===id);return n&&(selections.nodes[id]??team.defaults[n.roleId])}));
+  const eligible=team.members.filter(m=>!owners.has(m.id)&&m.roleIds.some(id=>['spec','standard','tester'].includes(id)));
+  const reviewer=eligible.find(m=>m.id===team.defaults[r.roleId])??eligible[0];
+  if(reviewer){r.roleId=reviewer.roleIds[0];selections.nodes[r.id]=reviewer.id}
+ }
+ d.starts=d.nodes.filter(n=>!n.deps.length).map(n=>n.id);
+ d.ends=d.nodes.filter(n=>!d.nodes.some(x=>x.deps.includes(n.id))).map(n=>n.id);
+ d.botFirstV11=true;
+ return {definition:d,overrides:selections,errors};
+}
 export function launchCandidate({team,project,mode,goal,workflow,complexity,overrides={},catalog=roleCatalog,inventory=profiles}){
  if(!goal?.trim()||!project||!team||mode==='fixed'&&!workflow)return {errors:['需要填写目标并选择项目团队'],warnings:[]};
  if(team.active===false)return {errors:['项目团队已暂停接收新工作'],warnings:[]};
@@ -111,11 +155,13 @@ export function launchCandidate({team,project,mode,goal,workflow,complexity,over
  // A solo path is allowed only for explicit synthetic non-modifying goals, never as a shortcut to skip code review.
  if(complexity==='solo-change'&&(!team.policy.allowSoloChange||!isTinyPresentationChange(goal)))return {errors:['只有团队明确启用且符合低风险展示/文案小改动规则，才可用单人修改路径'],warnings:[]};
  if(complexity==='solo'&&syntheticComplexity(goal)!=='solo')return {errors:['仅明确非修改型工作允许单人路径；修改任务必须保留必要评审'],warnings:[]};
- const definition=withHumanGates(mode==='fixed'?workflow:adaptiveDefinition(team.policy,goal,complexity),team,overrides);
+ let definition=withHumanGates(mode==='fixed'?workflow:adaptiveDefinition(team.policy,goal,complexity),team,overrides);
+ let reviewErrors=[];if(team.botFirstV11){const x=materializeProjectBotPlan(definition,team,overrides);definition=x.definition;overrides=x.overrides;reviewErrors=x.errors;}
+ if(team.botFirst){definition.nodes=definition.nodes.map(n=>{const member=team.members.find(m=>m.id===(overrides.nodes?.[n.id]??overrides.roles?.[n.roleId]??team.defaults[n.roleId]));if(!member)return n;const mounted=(member.skills??'').split(' · ').filter(Boolean);return {...n,skills:(n.skills??'').split(' · ').filter(s=>mounted.includes(s)).join(' · '),optionalSkills:''};});}
  const resolved=resolveConfig(definition,team,inventory,overrides,catalog);
  const input={definition,goal,project:project.id,origin:{teamId:team.id,projectId:project.id,mode,teamRevision:team.revision,managerId:team.managerId},overrides};
  const signature=launchSignature(input,team,inventory,catalog);
- return {...resolved,definition,input,signature};
+ return {...resolved,errors:[...resolved.errors,...reviewErrors],definition,input,signature};
 }
 export function prepareCandidate(records,candidate,team,project,requestId,now){
  if(candidate.errors.length)throw new Error('预检阻塞');
@@ -137,6 +183,14 @@ export function applyTeamAutomation(input,currentProfiles=profiles){
  if(run.definition.adaptive.autoRework){
   for(const n of allNodes(run).filter(n=>n.state==='failed')){
    if(n.kind==='decision'||n.kind==='quality')continue;
+   if(reviewExecutionFault(run,n)){
+    // All four distinct current-version failures remain; only the affected work stops automatic rework.
+    const attemptId=currentAttempt(n)?.id;
+    if(!run.events.some(e=>e.kind==='review-exhausted'&&e.nodeId===n.id&&e.attemptId===attemptId)){
+     run=cp(run);run.events.push({at:Date.now(),kind:'review-exhausted',nodeId:n.id,attemptId,text:'执行故障：首次评审及三次返工复审均未通过。负责人汇总问题和版本后反馈给你；不再自动返工，不跳过必要评审。'});
+    }
+    continue;
+   }
    if(n.failureKind==='temporary'&&n.retries<run.limits.maxRetries){run=retry(run,n.id);continue}
    const targets=reworkTargets(run,n.id).filter(t=>t.reworks<run.limits.maxRework);
    const explicit=n.targetProducerId??(n.target==='integration'?run.nodes.find(x=>x.kind==='integrate')?.id:null);

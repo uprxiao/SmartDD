@@ -20,6 +20,17 @@ const artifactOf=n=>n?.result?.artifactVersion;
 const bindingOf=(run,node)=>node.parentGroupId?node.execution:run.configuration.nodeBindings[node.id];
 export const executionFor=bindingOf;
 export const currentAttempt=n=>n?.attempts.at(-1);
+export function consecutiveReviewFailures(node){
+ if(node?.kind!=='review')return 0;
+ let count=0;
+ for(const a of [...node.attempts].reverse()){
+  if(a.reviewDecision==='PASS')break;
+  if(a.reviewDecision==='FAIL')count++;
+ }
+ return count;
+}
+export const reviewExecutionFault=(run,node)=>Boolean(run.definition.botFirstV11&&node?.state==='failed'&&node.failureKind==='business'&&consecutiveReviewFailures(node)>=run.limits.maxRework+1);
+
 export const dispatchedCount=run=>new Set([...allNodes(run),...run.archivedTickets].flatMap(n=>n.attempts.filter(a=>a.sessionId).map(a=>a.id))).size;
 export const dispatchLimitReached=run=>Number.isInteger(run.limits.maxDispatches)&&dispatchedCount(run)>=run.limits.maxDispatches;
 export const runFacts=run=>{
@@ -143,7 +154,7 @@ export function inspectGate(run,node){
       const producers=findNode(run,pid)?.kind==='group'?run.tickets.filter(t=>t.parentGroupId===pid):[findNode(run,pid)];
       for(const producer of producers){
         if(producer?.result?.sessionId&&producer.result.sessionId===result?.sessionId)errors.push(review.name+'：实施会话不能充当独立评审');
-        const pair=compareReviewPair(result,producer?.result,gate.policy==='different-models');
+        const pair=compareReviewPair(result,producer?.result,gate.policy==='different-models',review.projectReview===true);
         if(pair.error)errors.push(review.name+'：'+pair.error);
       }
     }
@@ -239,7 +250,7 @@ function finishWorker(run,node,outcome){
   }
   if(outcome==='pass'&&node.kind==='review'&&node.target!=='integration'){
     const producers=reviewedProducerIds(run.definition.nodes,node).map(id=>findNode(run,id)?.result);
-    if(producers.some(x=>x?.sessionId===a.sessionId||compareReviewPair(a,x).error))outcome='missing';
+    if(producers.some(x=>x?.sessionId===a.sessionId||compareReviewPair(a,x,false,node.projectReview===true).error))outcome='missing';
   }
   if(outcome==='pass'&&(!dependenciesPassed(run,node)||(node.parentGroupId&&a.planReceipt!==run.plan?.receipt)||JSON.stringify(inputArtifactRefs(run,node))!==JSON.stringify(a.inputArtifactRefs)))outcome='missing';
   if(outcome==='pass'&&node.verificationPrep&&run.projectVerification?.state!=='ready'){
@@ -263,6 +274,7 @@ function finishWorker(run,node,outcome){
     attemptId:a.id,memberId:a.memberId,model:a.model,identity:a.identity,modelId:a.modelId,profileId:a.profileId,effort:a.effort,efforts:[...a.efforts],sessionId:a.sessionId};
   if(node.kind==='review'&&!ok)node.result.feedback={targetVersion:a.targetVersion,reason:outcome==='fail'?'合成评审意见：当前版本的验收边界或证据说明不充分，请补充后复审。':outcome==='missing'?'合成证据不足：补充可核验评审记录。':'合成临时失败：同输入可按策略重试。'};
   a.status=node.state;a.result=structuredClone(node.result);
+  if(run.definition.botFirstV11&&node.kind==='review')a.reviewDecision=outcome==='fail'?'FAIL':outcome==='pass'?'PASS':null;
   event(run,ok?'passed':'failed',node,ok?'已登记合成产物与凭据。':outcome==='temporary'?'合成临时失败：输入未变，可有界重试。':outcome==='missing'?'合成结果缺少必要证据，不计通过。':'合成业务检查未通过：需要针对成果返工。',{attemptId:a.id,feedback:node.result.feedback});
 }
 export function recordOutcome(input,id,attemptId,outcome){
@@ -374,6 +386,7 @@ export function runStatus(run){
   if(run.paused)return '已暂停';
   const nodes=allNodes(run);
   if(nodes.some(n=>n.state==='unknown'))return '结果未知 · 待核实';
+  if(nodes.some(n=>reviewExecutionFault(run,n)))return '执行故障 · 连续四轮审核未通过';
   if(nodes.some(n=>n.state==='failed'&&(n.failureKind==='temporary'?n.retries>=run.limits.maxRetries:reworkTargets(run,n.id).length>0&&reworkTargets(run,n.id).every(t=>t.reworks>=run.limits.maxRework))))return '超限 · 待处理';
   if(nodes.some(n=>n.state==='failed'))return '待返工 / 处理';
   if(run.nodes.every(passed))return '已完成（合成）';

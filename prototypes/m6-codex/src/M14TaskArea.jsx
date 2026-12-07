@@ -484,10 +484,10 @@ function Composer({ scenario, sel, setSel, bound, permission, setPermission, ful
   </div>;
 }
 
-function TerminalDrawer({ onClose, pending = [] }) {
+export function TerminalDrawer({ onClose, pending = [], projectLabel }) {
   return <div className="m14-term" aria-label="手动终端">
-    <div className="m14-term-tabs"><button className="on"><SquareTerminal size={13} />zsh</button><button aria-label="新建终端" title="新建终端"><Plus size={13} /></button><span className="m14-term-note">手动终端 · 与 Agent 运行分离，停止 Agent 不会关闭它</span><button aria-label="关闭终端" title="关闭终端（⌃`）" onClick={onClose}><X size={14} /></button></div>
-    <pre className="m14-term-body">{'liubu@mac SmartDD % git status --short\n M scripts/build.mjs\n?? tests/release/arch.test.mjs\nliubu@mac SmartDD % '}{pending.length > 0 && <span className="m14-term-pending" title="已送入，未执行">{pending.at(-1)}</span>}<span className="m14-caret" />{pending.length > 0 && <span className="m14-term-hint">{'\n'}↑ 已送入输入行，未执行 · 按回车执行或修改后再执行</span>}</pre>
+    <div className="m14-term-tabs"><button className="on"><SquareTerminal size={13} />zsh</button><button aria-label="新建终端" title="新建终端"><Plus size={13} /></button><span className="m14-term-note">{projectLabel ? `项目手动终端 · ${projectLabel} · 合成预览，与 Bot 执行分离` : "手动终端 · 与 Agent 运行分离，停止 Agent 不会关闭它"}</span><button aria-label="关闭终端" title="关闭终端（⌃`）" onClick={onClose}><X size={14} /></button></div>
+    <pre className="m14-term-body">{projectLabel ? `合成预览 · 未启动真实终端\n项目：${projectLabel}\nproject % ` : 'liubu@mac SmartDD % git status --short\n M scripts/build.mjs\n?? tests/release/arch.test.mjs\nliubu@mac SmartDD % '}{pending.length > 0 && <span className="m14-term-pending" title="已送入，未执行">{pending.at(-1)}</span>}<span className="m14-caret" />{pending.length > 0 && <span className="m14-term-hint">{'\n'}↑ 已送入输入行，未执行 · 按回车执行或修改后再执行</span>}</pre>
   </div>;
 }
 

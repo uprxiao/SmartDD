@@ -299,7 +299,9 @@ function LocalFileWorkspace({
   embedded = false,
   workspaceHeader,
   // M14 (optional): synthetic saved text per relative path for this root (a child worktree shows its own unmerged content). Omitted keeps M9 behaviour.
-  savedSeed
+  savedSeed,
+  // Optional synthetic artifact tree for the Bot group; existing M14/M9 callers unchanged.
+  fixtureFiles = []
 }) {
   const webTip=useTreePathTooltip(JSON.stringify([task.id,webActiveId,webTabs.map(tab=>[tab.id,tab.title,tab.url])]));
   const officeResources=useRef(new Map());
@@ -406,10 +408,10 @@ function LocalFileWorkspace({
   function finishFileDrag() { endFileDrag(); dragged.current = null; }
   function defaultFilesForRoot(id=state.root) {
     const defaults=rootScenario==='nested'&&id==='extra'?FILES.filter(f=>f.path.startsWith('docs/')).map(f=>({...f,path:f.path.slice(5)})):FILES;
-    return treeDataset==='empty'?[]:[...defaults, ...(treeDataset==='large'?LARGE_FILES:[])];
+    return treeDataset==='empty'?[]:[...defaults, ...fixtureFiles, ...(treeDataset==='large'?LARGE_FILES:[])];
   }
   function filesForRoot(id=state.root) { return treeDataset==='empty'?[]:prototypeDirectoryFiles(state,id,defaultFilesForRoot(id)); }
-  const activeFiles = useMemo(()=>filesForRoot(),[rootScenario,state.root,state.syntheticFiles,state.removedPaths,treeDataset]);
+  const activeFiles = useMemo(()=>filesForRoot(),[rootScenario,state.root,state.syntheticFiles,state.removedPaths,treeDataset,fixtureFiles]);
   const treeSourceKey = scope + ':' + state.root + ':' + treeDataset;
   function getFile(id,path) {return filesForRoot(id).find(f=>f.path===path);}
   function setQuery(value) {const next=typeof value==='function'?value(query):value;if(next.trim())setTreeReveal(null);setQueryLocal(next);set(s=>updateRootView(s,{query:next,...(next.trim()&&next!==query?{searchScrollTop:0}:{})}));}
@@ -638,6 +640,7 @@ function LocalFileWorkspace({
   }
   useEffect(() => { if (!openRequest?.path) return; if (openRequest.directory) { const parts = openRequest.path.split('/'); set(st => ({ ...st, expanded: [...new Set([...st.expanded, ...parts.map((_, i) => parts.slice(0, i + 1).join('/'))])] })); setQuery(''); setTreeReveal({ id: crypto.randomUUID(), root: state.root, path: openRequest.path, directory: true }); } else open(openRequest.path, true, state.root, { line: openRequest.line, column: openRequest.column }); }, [openRequest?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   function save(key = state.active, override = false) {
+    if(fixtureFiles.some(f=>f.path===state.tabs.find(t=>fileKey(t.root,t.path)===key)?.path)){note('成果版本快照 · 只读');return false;}
     if (state.tabs.find(t => fileKey(t.root, t.path) === key)?.navigationView === 'review') { note('行范围只读预览'); return false; }
     if (state.tabs.find(t => fileKey(t.root, t.path) === key)?.attachment) { note('本机附件为只读，可通过来源下载或另存副本。'); return false; }
     if (fileScenario(state,key) === 'input-interrupted') { note('输入已中断，请返回编辑器继续输入或撤销后再保存'); return false; }
@@ -679,6 +682,7 @@ function LocalFileWorkspace({
     return () => clearTimeout(id);
   }, [text, auto, scenario, state.active, scope, composing]);
   function edit(value, record = true) {
+    if(fixtureFiles.some(f=>f.path===current?.path))return;
     if (current?.attachment || current?.navigationView === 'review') return;
     if (value === text) return;
     if (record) {
@@ -1098,7 +1102,7 @@ function LocalFileWorkspace({
               'root-missing': '重新连接或更新项目目录后重试。'
             }[effective]}</p><button className="fw-pill" onClick={effective==='missing'?retryCurrentFile:()=>setScenario('ready')}><RotateCcw size={15} />重试</button><button onClick={() => setMenu({
             type: 'external'
-          })}>使用外部应用打开</button></div> : rich ? <FileArtifactPreview path={current.path} onInsertContext={sendToTerminal} onAddComments={addPdfRefs} key={rich + state.active} kind={rich} readOnly onDownload={resource => download(current.path,current.root,resource)} onResourceRead={resource=>registerOfficeResource(current.root,current.path,resource)} /> : /\.(?:csv|tsv)$/i.test(current.path) && mode !== 'source' ? <FileArtifactPreview path={current.path} kind={current.path.split('.').at(-1).toLowerCase()} initialValue={text} readOnly /> : file.kind === 'svg' && mode !== 'source' ? <div className="fw-image fw-ordinary-image fw-svg-image"><img draggable onDragStart={e => dragFile(e, current.root, current.path)} onDragEnd={finishFileDrag} src={'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(text)} alt="SVG 文件预览" /></div> : file.kind === 'html' && mode !== 'source' ? <FileHtmlPreview text={text} /> : file.kind === 'large' && current?.navigationView === 'review' ? <FileReviewTextExample text={text} /> : scenario === 'conflict' && isText(file) ? <FileConflictSource key={identity} ref={editor} filename={current.path} text={text} diskText={state.fileStates?.[state.active]?.diskText} onEdit={edit} onSelect={(start,end)=>setSelection(captureSelection({scope,identity,revision,text,start,end}))} onComposition={value=>{compose.current=value;setComposing(value);}} /> : file.kind === 'markdown' && mode !== 'source' ? <FileMarkdown resolveImageSource={path=>{const f=path&&getFile(current.root,path);return f?.kind==='image'?f.text:f?.kind==='svg'?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(f.text):undefined;}} imageMenuScope={imageMenuScope} imageContext={imageContext} imageGalleryRouting={imageGalleryRouting} key={identity + ':' + (state.reloads?.[state.active] || 0)} text={text} readingSelection={reading?.selection} retainView onReadingSelection={rememberReadingSelection} findQuery={finding?find:''} path={current.path} overlay={imageOverlay} readOnly={!!current?.attachment || scenario === 'conflict'} onEdit={edit} onSelect={(start,end) => setSelection(captureSelection({scope, identity, revision, text, start, end}))} onOpenFile={async(path,{readOnlyImage=false,...location}={}) => {
+          })}>使用外部应用打开</button></div> : rich ? <FileArtifactPreview path={current.path} onInsertContext={sendToTerminal} onAddComments={addPdfRefs} key={rich + state.active} kind={rich} readOnly onDownload={resource => download(current.path,current.root,resource)} onResourceRead={resource=>registerOfficeResource(current.root,current.path,resource)} /> : /\.(?:csv|tsv)$/i.test(current.path) && mode !== 'source' ? <FileArtifactPreview path={current.path} kind={current.path.split('.').at(-1).toLowerCase()} initialValue={text} readOnly /> : file.kind === 'svg' && mode !== 'source' ? <div className="fw-image fw-ordinary-image fw-svg-image"><img draggable onDragStart={e => dragFile(e, current.root, current.path)} onDragEnd={finishFileDrag} src={'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(text)} alt="SVG 文件预览" /></div> : file.kind === 'html' && mode !== 'source' ? <FileHtmlPreview text={text} /> : file.kind === 'large' && current?.navigationView === 'review' ? <FileReviewTextExample text={text} /> : scenario === 'conflict' && isText(file) ? <FileConflictSource key={identity} ref={editor} filename={current.path} text={text} diskText={state.fileStates?.[state.active]?.diskText} onEdit={edit} onSelect={(start,end)=>setSelection(captureSelection({scope,identity,revision,text,start,end}))} onComposition={value=>{compose.current=value;setComposing(value);}} /> : file.kind === 'markdown' && mode !== 'source' ? <FileMarkdown resolveImageSource={path=>{const f=path&&getFile(current.root,path);return f?.kind==='image'?f.text:f?.kind==='svg'?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(f.text):undefined;}} imageMenuScope={imageMenuScope} imageContext={imageContext} imageGalleryRouting={imageGalleryRouting} key={identity + ':' + (state.reloads?.[state.active] || 0)} text={text} readingSelection={reading?.selection} retainView onReadingSelection={rememberReadingSelection} findQuery={finding?find:''} path={current.path} overlay={imageOverlay} readOnly={fixtureFiles.some(f=>f.path===current?.path)||!!current?.attachment || scenario === 'conflict'} onEdit={edit} onSelect={(start,end) => setSelection(captureSelection({scope, identity, revision, text, start, end}))} onOpenFile={async(path,{readOnlyImage=false,...location}={}) => {
             const target=readOnlyImage&&resolveImageOpen?await resolveImageOpen(path):path;
             if(!target)return null;
             const resolved=getFile(current.root,target)?target:target.startsWith('assets/')?'resources/app-icon.png':null;
@@ -1110,7 +1114,7 @@ function LocalFileWorkspace({
               set(s=>{const opened=openFile(s,rootId,resolved,true);return{...opened,tabs:opened.tabs.map(t=>t.root===rootId&&t.path===resolved?{...t,attachment}:t),mode:{...opened.mode,[fileKey(rootId,resolved)]:'render'}};});
             }else open(resolved,true,current.root,location);
             return true;
-          }} onImageReference={prepareImageInput} onImageAction={note} onComposition={value => { compose.current=value; setComposing(value); }} /> : (['code', 'html', 'svg', 'large', 'markdown'].includes(file.kind) || file.kind === 'tex' && mode === 'source') ? <div className="fw-editor"><div className="fw-line-numbers" aria-hidden="true">{text.split('\n').map((_, i) => <div key={i}>{i + 1}</div>)}</div>{blame && <FilePrototypeBlame text={text} identity={identity} repositoryWebUrl={repositoryWebUrl} commitId={repositoryCommitId} onOpenLink={onRepositoryLink ?? (href=>note("外部链接（原型演示）："+href))} />}<FileCodeTextarea key={identity} findMatches={finding?findResults.matches:[]} findCurrent={currentFind} filename={current.path} ref={editor} aria-label="文件编辑器" spellCheck={false} value={text} readOnly={!!current?.attachment || current?.navigationView === 'review' || file.kind === 'large'} onChange={e => edit(e.target.value)} style={{
+          }} onImageReference={prepareImageInput} onImageAction={note} onComposition={value => { compose.current=value; setComposing(value); }} /> : (['code', 'html', 'svg', 'large', 'markdown'].includes(file.kind) || file.kind === 'tex' && mode === 'source') ? <div className="fw-editor"><div className="fw-line-numbers" aria-hidden="true">{text.split('\n').map((_, i) => <div key={i}>{i + 1}</div>)}</div>{blame && <FilePrototypeBlame text={text} identity={identity} repositoryWebUrl={repositoryWebUrl} commitId={repositoryCommitId} onOpenLink={onRepositoryLink ?? (href=>note("外部链接（原型演示）："+href))} />}<FileCodeTextarea key={identity} findMatches={finding?findResults.matches:[]} findCurrent={currentFind} filename={current.path} ref={editor} aria-label="文件编辑器" spellCheck={false} value={text} readOnly={fixtureFiles.some(f=>f.path===current?.path)||!!current?.attachment || current?.navigationView === 'review' || file.kind === 'large'} onChange={e => edit(e.target.value)} style={{
             whiteSpace: wrap ? 'pre-wrap' : 'pre'
         }} onContextMenu={e => {
             e.preventDefault();

@@ -117,8 +117,9 @@ export function resolveConfig(template,team,profiles,overrides={},catalog=baseRo
 }
 
 // Fictional effort order is supplied by each model fixture, never inferred from unlike labels.
-export function compareReviewPair(review,producer,strict=false){
+export function compareReviewPair(review,producer,strict=false,projectReview=false){
   if(!review||!producer)return {state:'missing',error:'评审或研发成员未绑定'};
+  if(projectReview)return review.memberId&&producer.memberId&&review.memberId!==producer.memberId?{state:'independent-bot',error:null}:{state:'same',error:'独立复审必须由另一位 Bot 执行'};
   const known=!!review.identity&&!!producer.identity;
   if(known&&review.identity!==producer.identity)return {state:'different',error:null};
   const same=known&&review.identity===producer.identity||!!review.profileId&&review.profileId===producer.profileId&&review.modelId===producer.modelId;
@@ -145,7 +146,7 @@ export function reviewContracts(template,configuration,groupSelections={}){
       const selections=groupSelections[id]??[configuration.nodeBindings[id]?.binding];
       for(const producer of selections){
         if(review.dualProducerId===id&&binding?.memberId&&binding.memberId===producer?.memberId)errors.push(review.name+'：双人闭环要求不同 Bot 实例');
-        const pair=compareReviewPair(binding,producer,strict);pairsByReview[review.id].push(pair);
+        const pair=compareReviewPair(binding,producer,strict,review.projectReview===true);pairsByReview[review.id].push(pair);
         if(pair.error)errors.push(review.name+'：'+pair.error);
       }
     }
