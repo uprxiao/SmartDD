@@ -65,7 +65,12 @@ export class HandoffService {
       AND (tr.binding_id IS NULL OR tr.binding_id<>? OR t.native_turn_id IS NULL)
       ORDER BY i.ordinal DESC`).all(taskId, turnId, turnId, bindingId, bindingId) as Source[])
       .filter(s => !evaluated.has(versionKey(s.item_id, s.revision)));
-    return { candidates, accepted };
+    // The host timeline card and its queued input have separate storage identities.
+    // Follow the proven notification reference so pending results cannot masquerade as
+    // old history, consume handoff budget or be injected before their FIFO delivery.
+    const resultCards = new Set(candidates.filter(s => s.type === 'notification' && s.turn_id === null).map(s => s.item_id));
+    const excluded = this.store.nonPortableResultItems(taskId,bindingId,turnId,resultCards);
+    return { candidates: candidates.filter(s => !excluded.has(s.item_id)), accepted };
   }
 
   hasHistory(taskId: string, bindingId: string, turnId: string | null) {

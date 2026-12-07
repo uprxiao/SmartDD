@@ -27,7 +27,7 @@ export const runWorkspaceCommand: Command = (cwd, command, args, timeoutMs = 120
 const at = () => new Date().toISOString();
 const inside = (root: string, path: string) => { const r = relative(root, path); return !r || (!isAbsolute(r) && r !== '..' && !r.startsWith('../')); };
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'task';
-export interface MergeCheck { pass: boolean; missingCommits: string[]; inProgress: string[]; conflictMarkers: string; branchOk: boolean; error?: string }
+export interface MergeCheck { pass: boolean; missingCommits: string[]; inProgress: string[]; conflictMarkers: string; branchOk: boolean; checkedHead?: string; checkedAt?: string; error?: string }
 export class GitWorkspaces {
   private readonly preparingByRoot = new Map<string, Promise<void>>();
   constructor(private readonly d: { store: AgentStore; home: string; command?: Command; dependencyTimeoutMs?: number; recoverySafe?(taskId: string): Promise<boolean> }) {}
@@ -170,20 +170,41 @@ export class GitWorkspaces {
     const head = await this.commit(childTaskId, w, attemptId, `willyou: ${title.slice(0, 120)}（子任务提交）`);
     const base = startHead ?? w.base_commit!;
     const commits = (await this.git(w.path, 'rev-list', '--reverse', `${base}..${head}`)).split('\n').filter(Boolean);
-    const range = { branch: w.branch!, base, head, commits, files: (await this.git(w.path, 'diff', '--name-only', base, head)).split('\n').filter(Boolean), summary: await this.git(w.path, 'diff', '--stat', base, head) };
+    const range = { branch: w.branch!, base, head, commits, files: await this.changedPaths(w.path, base, head), summary: await this.git(w.path, 'diff', '--stat', base, head) };
     this.d.store.sqlite.prepare('UPDATE agent_delegation_attempts SET commit_range=? WHERE attempt_id=?').run(JSON.stringify(range), attemptId);
     return range;
   }
-  async checkMerge(cwd: string, range: { branch: string; base: string; commits: string[]; files: string[] }, expectedBranch: string): Promise<MergeCheck> {
-    const result: MergeCheck = { pass: false, missingCommits: [...range.commits], inProgress: [], conflictMarkers: '', branchOk: false };
+  private async changedPaths(cwd: string, base: string, head: string) {
+    const paths = await this.call(cwd, ['diff', '--name-only', '--no-renames', '-z', base, head, '--']);
+    if (paths.code !== 0) throw new DriverError('STATE', '无法读取提交范围中的文件');
+    return paths.stdout.split('\0').filter(Boolean);
+  }
+  async checkMerge(cwd: string, range: { branch: string; base: string; head?: string; commits: string[]; files: string[] }, expectedBranch: string, expectedRoot?: string): Promise<MergeCheck> {
+    const result: MergeCheck = { pass: false, missingCommits: [...range.commits], inProgress: [], conflictMarkers: '', branchOk: false, checkedAt: at() };
     try {
-      const cherry = await this.git(cwd, 'cherry', 'HEAD', range.branch), equivalent = new Set(cherry.split('\n').filter(s => s.startsWith('- ')).map(s => s.slice(2)));
-      const picked = new Set([...(await this.git(cwd, 'log', '--format=%B', `${range.base}..HEAD`)).matchAll(/\(cherry picked from commit ([a-f0-9]{40,64})\)/g)].map(m => m[1]));
+      const head = range.head ?? range.commits.at(-1);
+      const isCommit = (id: string) => /^[a-f0-9]{40,64}$/.test(id);
+      if (!head || !range.commits.length || ![head, range.base, ...range.commits].every(isCommit)) throw new Error('提交范围不完整或无有效提交');
+      const root = realpathSync(await this.git(cwd, 'rev-parse', '--show-toplevel'));
+      if (expectedRoot && root !== expectedRoot) throw new Error('原父分支所在仓库已变化');
+      cwd = root;
+      const parentHead = await this.git(cwd, 'rev-parse', 'HEAD');
+      const parentBranch = await this.git(cwd, 'rev-parse', '--abbrev-ref', 'HEAD');
+      result.checkedHead = parentHead;
+      // Use the saved commit, not a mutable branch tip, for patch equivalence.
+      const cherry = await this.git(cwd, 'cherry', parentHead, head), equivalent = new Set(cherry.split('\n').filter(s => s.startsWith('- ')).map(s => s.slice(2)));
+      const picked = new Set([...(await this.git(cwd, 'log', '--format=%B', `${range.base}..${parentHead}`)).matchAll(/\(cherry picked from commit ([a-f0-9]{40,64})\)/g)].map(m => m[1]));
       result.missingCommits = [];
-      for (const h of range.commits) if ((await this.call(cwd, ['merge-base', '--is-ancestor', h, 'HEAD'])).code !== 0 && !equivalent.has(h) && !picked.has(h)) result.missingCommits.push(h);
+      for (const h of range.commits) if ((await this.call(cwd, ['merge-base', '--is-ancestor', h, parentHead])).code !== 0 && !equivalent.has(h) && !picked.has(h)) result.missingCommits.push(h);
       for (const name of ['CHERRY_PICK_HEAD', 'MERGE_HEAD', 'REBASE_HEAD', 'rebase-merge', 'rebase-apply']) { const p = await this.git(cwd, 'rev-parse', '--git-path', name); if (!p) throw new Error(`状态 ${name} 无法解析`); if (existsSync(isAbsolute(p) ? p : join(cwd, p))) result.inProgress.push(name); }
-      if (range.files.length) { const markers = await this.call(cwd, ['grep', '-nE', '^(<<<<<<<|>>>>>>>)( |$)', '--', ...range.files]); if (markers.code !== 0 && markers.code !== 1) throw new Error('冲突标记核对失败'); result.conflictMarkers = markers.stdout; }
-      result.branchOk = await this.git(cwd, 'rev-parse', '--abbrev-ref', 'HEAD') === expectedBranch;
+      if (await this.git(cwd, 'ls-files', '-u')) result.inProgress.push('unmerged-index');
+      // Re-derive literal names from immutable commits, including legacy receipts
+      // whose paths were Git's quoted display strings.
+      const files = await this.changedPaths(cwd, range.base, head);
+      if (files.length) { const markers = await this.call(cwd, ['--literal-pathspecs', 'grep', '-nE', '^(<<<<<<<|>>>>>>>)( |$)', '--', ...files]); if (markers.code !== 0 && markers.code !== 1) throw new Error('冲突标记核对失败'); result.conflictMarkers = markers.stdout; }
+      const currentBranch = await this.git(cwd, 'rev-parse', '--abbrev-ref', 'HEAD');
+      result.branchOk = currentBranch === expectedBranch && parentBranch === expectedBranch;
+      if (await this.git(cwd, 'rev-parse', 'HEAD') !== parentHead || currentBranch !== parentBranch) throw new Error('核对过程中父分支已变化，请重新核对');
       result.pass = !result.missingCommits.length && !result.inProgress.length && !result.conflictMarkers && result.branchOk;
     } catch (e) { result.error = (e as Error).message; }
     return result;

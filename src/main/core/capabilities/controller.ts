@@ -1,3 +1,4 @@
+import type { SkillCollectionChoices } from '@shared/managed-capabilities';
 import { createRPCController } from '@shared/ipc/rpc';
 import type { AiProfileService } from '../ai/ai-profile-service';
 import type { CapabilityService } from './capability-service';
@@ -9,6 +10,8 @@ export function createCapabilityController(svc: CapabilityService, profiles: AiP
     managedList:()=>managed().list(),
     scanManaged:()=>managed().scan(),
     adoptAll:()=>managed().adoptAll(),
+    adoptSelected:(ids:string[])=>managed().adoptSelected(ids),
+    adoptCollection:(id:string,choices:SkillCollectionChoices)=>managed().adoptCollection(id,choices),
     setManaged:(id:string,value:boolean)=>managed().setManaged(id,value),
     setManagedEnabled:(id:string,value:boolean)=>managed().setEnabled(id,value),
     setAutoApprove:(id:string,value:boolean)=>managed().setAutoApprove(id,value),

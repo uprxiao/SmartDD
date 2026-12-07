@@ -4,7 +4,7 @@ import { blob, foreignKey, index, integer, primaryKey, sqliteTable, text, unique
 export const capabilityRegistry = sqliteTable('capability_registry', {
   id: text('id').primaryKey(), kind: text('kind').notNull(), name: text('name').notNull(), runner: text('runner').notNull(),
   sourcePath: text('source_path').notNull(), sourceScope: text('source_scope').notNull(), projectRoot: text('project_root'),
-  sourceLabel: text('source_label').notNull(), version: text('version'), validity: text('validity').notNull(), issues: text('issues').notNull(),
+  sourceLabel: text('source_label').notNull(), version: text('version'), collectionJson: text('collection_json'), skillTargets: text('skill_targets'), validity: text('validity').notNull(), issues: text('issues').notNull(),
   managed: integer('managed', {mode:'boolean'}).notNull().default(false), enabled: integer('enabled', {mode:'boolean'}).notNull().default(true),
   autoApprove: integer('auto_approve', {mode:'boolean'}).notNull().default(false), present: integer('present', {mode:'boolean'}).notNull().default(true),
   discoveredAt: integer('discovered_at').notNull(), scannedAt: integer('scanned_at').notNull(),

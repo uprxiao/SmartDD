@@ -1,0 +1,10 @@
+ts	phase	decision	why	evidence	result
+2026-12-07T17:32:37+08:00	O15	复现订阅档位和同配置反馈	先测用户可见值及时间线，不用保存状态代替实际应用	o15-before.log	2 个回归失败
+2026-12-07T17:35:23+08:00	O16	复现两套同名集合无法纳管	完整来源映射，不平铺混用两套适配包	o16-before.log	集合测试失败
+2026-12-07T17:42:05+08:00	迁移	调整旧测试的完整迁移清单，增加 0042 至 0043 真实旧行与重放断言	新增列不能重置旧纳管状态	../../../src/main/db/migrations.test.ts	原清单缺少新迁移，已复验
+2026-12-07T17:44:54+08:00	修复	用配置接收记录及完整源目标绑定解决根因	区分待生效与运行确认；保护同名原件及 scope	../../../src/main/core/agent/agent-task-service.ts; ../../../src/main/core/capabilities/capability-registry.ts	核心回归通过
+2026-12-07T17:48:34+08:00	安全与恢复	补充预存旧选择、活动 Goal、缺失集合成员撤链接与项目范围检查	不启动新回合、不静默扩张纳管	../../../src/main/core/capabilities/skill-projection.test.ts	专项通过
+2026-12-07T17:50:03+08:00	打包	保留原始资源签名验证并在允许环境重新打包	默认沙箱不能验证供应商签名；只读核验通过	package-sha256.txt; native-smoke.json	候选生成成功
+2026-12-07T17:50:58+08:00	回归	一次联合范围测试	不重复计数前面多次回归	related-regression.log; migration-mail-regression.log	775 通过 1 跳过，另 2 指定迁移子例通过
+2026-12-07T17:52:30+08:00	O16 App	串行独立真实页面验收	避免并行启动竞争，检验真实点击和重启持久化	o16-app/result.json	VERIFIED
+2026-12-07T17:53:00+08:00	O15 App	相同包串行配置与Goal验收	确认实际协议回执和前后状态	o15-app/result.json; native-goal-probe.json	4/4通过

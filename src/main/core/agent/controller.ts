@@ -35,6 +35,7 @@ export function createAgentTaskController(w: AgentWorkspace | undefined, require
       relations: (e, taskId: string) => run(e, w => w.delegations.view(taskId)),
       treeRequests: (e, taskId: string) => run(e, w => w.delegations.treeRequests(taskId)),
       setMode: (e, taskId: string, enabled: boolean) => run(e, w => w.delegations.setMode(taskId, enabled)),
+      checkChildMerge: (e, taskId: string, childTaskId: string, attemptId: string) => run(e, w => w.delegations.checkChildMerge(taskId, childTaskId, attemptId)),
       cancelChild: (e, taskId: string, childTaskId: string) => run(e, w => w.delegations.cancel(taskId, childTaskId)),
       list: e => run(e, w => w.tasks.list()),
       modelCatalog: (e, scope: AgentModelScope, profileId: string, mode?: CatalogReadMode) => run(e, w => w.modelCatalog(scope, profileId, mode)),

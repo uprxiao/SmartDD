@@ -913,3 +913,21 @@ it('B21 uses the opening Provider window for an old run and the new window only 
   // Previously accepted omission is not backfilled when a later run has more capacity.
   expect(b.history.join('\n')).not.toContain('OLD-LARGE-EXTERNAL');
 });
+
+it('records an explicit same-profile model effort change once, not repeated selections', async () => {
+  const s = setup(); const revision = () => s.service.snapshot(s.taskId).selectionRevision;
+  await s.service.switchProfile(s.taskId, 'a', revision(), 'm1', 'high');
+  await s.service.switchProfile(s.taskId, 'a', revision(), 'm1', 'high');
+  const notices = s.store.items(s.taskId).filter(i => i.type === 'provider_switch' && i.payload.kind === 'model_choice');
+  expect(notices).toHaveLength(1);
+  expect(notices[0].payload).toMatchObject({ toModel: 'm1', toEffort: 'high' });
+});
+
+it('records one accepted configuration acknowledgement for repeated ordinary dispatches',async()=>{
+  const s=setup(),a=await s.send('first');a.finish('done');await until(()=>!!s.service.snapshot(s.taskId).run?.models?.length);
+  await s.service.switchProfile(s.taskId,'a',s.service.snapshot(s.taskId).selectionRevision,'native-default','high');
+  const b=await s.send('second');expect(b.turns.at(-1)?.effort).toBe('high');b.finish('done');
+  const c=await s.send('third');expect(c.turns.at(-1)?.effort).toBe('high');
+  const acknowledgements=s.store.items(s.taskId).filter(i=>i.type==='provider_switch'&&i.payload.kind==='model_choice_ack');
+  expect(acknowledgements).toHaveLength(1);expect(acknowledgements[0].payload).toMatchObject({toModel:'native-default',toEffort:'high',future:false});
+});

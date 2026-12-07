@@ -60,6 +60,38 @@ it('A67: a resolved -x pick proves provenance while unfinished linked-worktree c
   writeFileSync(join(linked, 'a.txt'), '<<<<<<< HEAD\nmain\n>>>>>>> child\n'); expect((await f.service.checkMerge(linked, range, 'linked')).pass).toBe(false);
   expect((await f.service.checkMerge(linked, range, 'wrong')).branchOk).toBe(false);
 });
+it('A67: read-only verification uses saved commit identity and literal unicode/glob paths even when the branch later moved',async()=>{
+ const f=await fixture(), base=await f.g('rev-parse','HEAD'),name='中文 [literal] 文件.txt';
+ await f.g('checkout','-qb','child');writeFileSync(join(f.root,name),'child\n');await f.g('add','-A');await f.g('commit','-qm','child');
+ const h=await f.g('rev-parse','HEAD');
+ await f.g('checkout','-q','main');await f.g('cherry-pick',h);
+ const range={branch:'child',base,head:h,commits:[h],files:['legacy quoted path']};
+ await f.g('branch','-D','child');
+ const before=await f.g('rev-parse','HEAD');
+ expect(await f.service.checkMerge(f.root,range,'main',f.root)).toMatchObject({pass:true,checkedHead:before});
+ writeFileSync(join(f.root,name),'<<<<<<< HEAD\nchild\n>>>>>>> conflict\n');
+ expect(await f.service.checkMerge(f.root,range,'main',f.root)).toMatchObject({pass:false,conflictMarkers:expect.stringContaining('<<<<<<< HEAD')});
+ expect(await f.g('rev-parse','HEAD')).toBe(before);
+ expect(readFileSync(join(f.root,name),'utf8')).toContain('>>>>>>> conflict');
+ expect(await f.service.checkMerge(f.root,range,'main',f.home)).toMatchObject({pass:false,error:expect.stringContaining('仓库已变化')});
+});
+it('A67: a moving parent HEAD invalidates verification of the earlier snapshot',async()=>{
+ const f=await fixture(),base=await f.g('rev-parse','HEAD');
+ await f.g('checkout','-qb','child');writeFileSync(join(f.root,'child.txt'),'child\n');await f.g('add','-A');await f.g('commit','-qm','child');
+ const h=await f.g('rev-parse','HEAD');await f.g('checkout','-q','main');await f.g('cherry-pick',h);
+ const start=await f.g('rev-parse','HEAD');
+ let moved=false;
+ const service=new GitWorkspaces({store:f.store,home:f.home,command:async(cwd,command,args,timeout,options)=>{
+  if(!moved&&args[0]==='cherry'){
+   moved=true;writeFileSync(join(f.root,'fixture-parent-change.txt'),'separate parent operation\n');
+   await f.g('add','fixture-parent-change.txt');await f.g('commit','-qm','separate fixture operation');
+  }
+  return runWorkspaceCommand(cwd,command,args,timeout,options);
+ }});
+ expect(await service.checkMerge(f.root,{branch:'child',base,head:h,commits:[h],files:['child.txt']},'main',f.root)).toMatchObject({pass:false,checkedHead:start,error:expect.stringContaining('父分支已变化')});
+ expect(moved).toBe(true);expect(await f.g('rev-parse','HEAD')).not.toBe(start);
+ expect(await f.g('status','--porcelain')).toBe('');
+});
 it('A66: dependency selection honors mapped cwd then repository root; failed install is recorded and does not hide the worktree', async () => {
   const f = await fixture(); mkdirSync(join(f.root, 'packages/web'), { recursive: true }); writeFileSync(join(f.root, 'packages/web/package-lock.json'), '{}'); writeFileSync(join(f.root, 'pnpm-lock.yaml'), 'lockfileVersion: 9');
   await f.g('add','-A');await f.g('commit','-qm','dependency fixture');

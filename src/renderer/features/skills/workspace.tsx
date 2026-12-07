@@ -2,11 +2,11 @@ import type {SessionChangeQuery} from '@shared/session-change-impact';
 import {readSessionChangeImpact,sessionChangeMessage} from '../applications/session-change';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Blocks, ChevronRight, Info, RefreshCw, Search, Server, Sparkles } from 'lucide-react';
+import { Blocks, ChevronDown, ChevronRight, Info, RefreshCw, Search, Server, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { rpc } from '@renderer/lib/ipc';
 import { rpcErrorMessage } from '@shared/ipc/rpc';
-import type { CapabilityRegistryView, ManagedCapabilityView } from '@shared/managed-capabilities';
+import type { CapabilityRegistryView, ManagedCapabilityView, SkillCollectionChoices } from '@shared/managed-capabilities';
 import { AgentDialog, AgentSwitch, Pill } from '../agents/ui';
 import '../agents/style.css';
 
@@ -18,6 +18,7 @@ export function SkillsWorkspace(){
   const client=useQueryClient(),query=useQuery({queryKey:['managed-capabilities'],queryFn:()=>rpc.capabilities.managedList(),refetchInterval:5000});
   const builtin=useQuery({queryKey:['managed-builtins'],queryFn:()=>rpc.capabilities.builtinSettings()});
   const [kind,setKind]=useState<'skill'|'mcp'>('skill'),[filter,setFilter]=useState('all'),[search,setSearch]=useState(''),[selected,setSelected]=useState<string|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  const [expanded,setExpanded]=useState<Set<string>>(new Set()),[collectionId,setCollectionId]=useState<string|null>(null),[choices,setChoices]=useState<SkillCollectionChoices>({});
   const busyRef=useRef(false);
   const act=async<T,>(fn:()=>Promise<T>,message?:string,effect?:{query:SessionChangeQuery|null;kind:'cap-on'|'cap-off';format?:(body:string,result:T)=>string})=>{
     if(busyRef.current)return;busyRef.current=true;setBusy(true);setError('');
@@ -33,8 +34,34 @@ export function SkillsWorkspace(){
     : item.sourceScope === 'plugin' ? item.sourceLabel : `用户级 · ${runnerLabel(item.runner)}`;
   const sameKind=items.filter(x=>x.kind===kind),attention=(x:ManagedCapabilityView)=>['conflict','invalid','missing'].includes(x.status);
   const count={all:sameKind.length,new:sameKind.filter(x=>x.status==='new').length,managed:sameKind.filter(x=>x.managed).length,attention:sameKind.filter(attention).length};
-  const shown=sameKind.filter(x=>(filter==='all'||filter==='new'&&x.status==='new'||filter==='managed'&&x.managed||filter==='attention'&&attention(x))&&`${x.name} ${x.sourcePath} ${x.sourceLabel}`.toLowerCase().includes(search.toLowerCase()));
+  const shown=sameKind.filter(x=>(filter==='all'||filter==='new'&&x.status==='new'||filter==='managed'&&x.managed||filter==='attention'&&attention(x))&&`${x.name} ${x.sourcePath} ${x.sourceLabel} ${x.collection?.name??''}`.toLowerCase().includes(search.toLowerCase()));
+  const groups=new Map<string,ManagedCapabilityView[]>();
+  for(const x of items)if(x.kind==='skill'&&x.collection){const id=x.collection.groupId;groups.set(id,[...(groups.get(id)??[]),x]);}
+  const groupFor=(x:ManagedCapabilityView)=>x.collection&&groups.get(x.collection.groupId)!.length>1?x.collection.groupId:null;
+  const visibleGroups=[...new Set(shown.map(groupFor).filter((id):id is string=>!!id))];
+  const collectionRows=collectionId?groups.get(collectionId)??[]:[];
+  const sources=[...new Map(collectionRows.filter(x=>x.present).map(x=>[x.collection!.sourceId,x])).values()];
+  const startCollection=(id:string)=>{
+    const members=groups.get(id)??[];
+    const next:SkillCollectionChoices={};
+    for(const {runner} of skillAgents){
+      const chosen=members.find(x=>x.skillTargets?.includes(runner));
+      const native=[...new Set(members.filter(x=>x.runner===runner&&x.present).map(x=>x.collection!.sourceId))];
+      next[runner]=chosen?.collection?.sourceId??(!members.some(x=>x.skillTargets!==undefined)&&native.length===1?native[0]:null);
+    }
+    setError('');setChoices(next);setCollectionId(id);
+  };
+  function collectionCounts(rows:ManagedCapabilityView[]){
+    const byName=new Map<string,ManagedCapabilityView[]>();for(const row of rows)if(row.present)byName.set(row.name,[...(byName.get(row.name)??[]),row]);
+    let equal=0,different=0,unknown=0;
+    for(const members of byName.values())if(members.length>1){const fingerprints=members.map(x=>x.collection?.fingerprint);if(fingerprints.some(x=>!x))unknown++;else if(new Set(fingerprints).size===1)equal++;else different++;}
+    return {count:byName.size,equal,different,unknown};
+  }
+  const scoped=search.trim()!==''||filter!=='all';
+  const newItems=(scoped?shown:items).filter(x=>x.status==='new'&&x.bulkEligible!==false&&!x.skillTargets&&(!scoped||!groupFor(x)));
   const item=query.data?.items.find(x=>x.id===selected);
+
+  const renderRow=(x:ManagedCapabilityView)=><button key={x.id} className="m13-cap" onClick={()=>x.status==='plugin'?toast.info('此能力随所属插件安装、更新和卸载，请在插件详情中管理'):setSelected(x.id)}><span className="m13-cap-icon">{x.kind==='skill'?<Sparkles size={16}/>:<Server size={16}/>}</span><span className="m13-cap-main"><b>{x.name}</b><small>{x.sourcePath}</small><small className="m13-cap-scope">{sourceLabel(x)}</small></span><span className="m13-cap-targets">{targets.map(({ runner, label })=><span className="m13-target muted" key={runner}><b>{label}</b>{x.sourceScope==='plugin'?'随插件管理':runner in (x.targetIssues ?? {})?'需处理':x.runner===runner?'来源':(x.skillTargets?x.skillTargets.includes(runner)&&x.enabled:x.managed)?'会话启动时配置':'待纳管'}</span>)}</span><Pill tone={attention(x)?'warn':x.managed?'ok':'muted'}>{labels[x.status]}</Pill><ChevronRight size={15} className="m13-chev"/></button>;
   return <>
     <header className="m10-page-head"><div><h1>技能</h1><p>WillYou 会发现已接入执行器中的技能。纳管后可在支持的执行器中使用，项目技能只在来源项目可用。</p></div>
       <div className="m10-head-actions"><button className="m10-button secondary" disabled={busy} onClick={()=>void act(()=>rpc.capabilities.scanManaged(),'扫描完成；未启动任何 MCP 或脚本')}><RefreshCw size={14} className={busy?'m13-spin':''}/>{busy?'正在扫描…':'重新扫描'}</button></div>
@@ -46,7 +73,8 @@ export function SkillsWorkspace(){
     </div></section>
     <h2 className="m10-section-title m13-ext-title">从 CLI 发现</h2>
     <div className="m13-alert info"><Info size={16}/><div><strong>第三方 Provider 下 Codex 原生插件不可用</strong><p>插件自带的 Skill／MCP 可在这里发现并纳管；新建或重启会话后生效。</p></div></div>
-    {!!query.data?.newCount&&<div className="m13-discover"><Sparkles size={18}/><div><strong>发现 {query.data.newCount} 个新项</strong><p>纳管后可在支持的执行器中使用。同名冲突等需要处理的项会跳过。</p></div><button className="m10-button primary" disabled={busy} onClick={()=>void act(()=>rpc.capabilities.adoptAll(),'已纳管无冲突项',{query:items.some(x=>x.status==='new')?{kind:'capability',ids:items.filter(x=>x.status==='new').map(x=>x.id),management:true}:null,kind:'cap-on',format:(body,result:CapabilityRegistryView)=>{const ids=new Set(items.filter(x=>x.status==='new').map(x=>x.id)),names=result.items.filter(x=>ids.has(x.id)&&x.managed).map(x=>x.name);return names.length?'已纳管：'+names.join('、')+'；'+body:'没有可纳管的新项';}})}>一键纳管</button></div>}
+    {!!newItems.length&&<div className="m13-discover"><Sparkles size={18}/><div><strong>发现 {newItems.length} 个{scoped?'筛选范围内的':'新'}项</strong><p>纳管后可在支持的执行器中使用。同名冲突等需要处理的项会跳过。</p></div><button className="m10-button primary" disabled={busy} onClick={()=>void act(()=>scoped?rpc.capabilities.adoptSelected(newItems.map(x=>x.id)):rpc.capabilities.adoptAll(),'已纳管无冲突项',{query:{kind:'capability',ids:newItems.map(x=>x.id),management:true},kind:'cap-on',format:(body,result:CapabilityRegistryView)=>{const ids=new Set(newItems.map(x=>x.id)),names=result.items.filter(x=>ids.has(x.id)&&x.managed).map(x=>x.name);return names.length?'已纳管：'+names.join('、')+'；'+body:'没有可纳管的新项';}})}>{scoped?'纳管筛选结果':'一键纳管'}</button></div>}
+
     <div className="m13-toolbar"><div className="m10-tabs" role="tablist">{(['skill','mcp'] as const).map(v=><button key={v} role="tab" aria-selected={kind===v} onClick={()=>setKind(v)}>{v==='skill'?'Skill':'MCP'}<span className="m13-count">{items.filter(x=>x.kind===v).length}</span></button>)}</div><label className="m13-switch-row"><span>以后自动纳管</span><AgentSwitch on={query.data?.autoManage??false} label="以后自动纳管" disabled={busy||!query.data} onChange={()=>void act(()=>rpc.capabilities.setAutoManage(!query.data!.autoManage))}/></label></div>
     <div className="m13-filter-bar" role="group" aria-label="筛选从 CLI 发现的技能">
       <div className="m13-filters">{(['all','new','managed','attention'] as const).map(v=><button key={v} aria-pressed={filter===v} onClick={()=>setFilter(v)}>{{all:'全部',new:'新发现',managed:'已纳管',attention:'需处理'}[v]}<span>{count[v]}</span></button>)}</div>
@@ -55,16 +83,28 @@ export function SkillsWorkspace(){
         <input type="search" aria-label="搜索 Skill 或 MCP" placeholder="搜索 Skill 或 MCP" value={search} onChange={e=>setSearch(e.target.value)}/>
       </label>
     </div>
-    <div className="m13-cap-list">{shown.map(x=><button key={x.id} className="m13-cap" onClick={()=>x.status==='plugin'?toast.info('此能力随所属插件安装、更新和卸载，请在插件详情中管理'):setSelected(x.id)}><span className="m13-cap-icon">{x.kind==='skill'?<Sparkles size={16}/>:<Server size={16}/>}</span><span className="m13-cap-main"><b>{x.name}</b><small>{x.sourcePath}</small><small className="m13-cap-scope">{sourceLabel(x)}</small></span><span className="m13-cap-targets">{targets.map(({ runner, label })=><span className="m13-target muted" key={runner}><b>{label}</b>{x.sourceScope==='plugin'?'随插件管理':runner in (x.targetIssues ?? {})?'需处理':x.runner===runner?'来源':x.managed?'会话启动时配置':'待纳管'}</span>)}</span><Pill tone={attention(x)?'warn':x.managed?'ok':'muted'}>{labels[x.status]}</Pill><ChevronRight size={15} className="m13-chev"/></button>)}{!shown.length&&<div className="m13-empty"><Blocks size={20}/><h3>{filter==='attention'?'没有需要处理的项':'没有匹配的项'}</h3><p>可以在这里重新扫描各执行器的安装位置。</p></div>}</div>
+    <div className="m13-cap-list">{visibleGroups.map(id=>{
+      const rows=groups.get(id)!,counts=collectionCounts(rows),first=rows[0].collection!,extended=expanded.has(id),sourceCount=new Set(rows.filter(x=>x.present).map(x=>x.collection?.sourceId)).size;
+      const needsAttention=rows.some(x=>x.status==='conflict'||x.managed&&attention(x)||x.present&&!x.managed&&rows.some(y=>y.collection?.sourceId===x.collection?.sourceId&&y.managed&&y.skillTargets?.length));
+      return <section className="m13-skill-collection" key={id}><div className="m13-cap static"><button type="button" className="m10-icon" aria-label={`${extended?'折叠':'展开'} ${first.name}`} aria-expanded={extended} onClick={()=>setExpanded(previous=>{const next=new Set(previous);if(next.has(id))next.delete(id);else next.add(id);return next;})}>{extended?<ChevronDown size={16}/>:<ChevronRight size={16}/>}</button><span className="m13-cap-main"><b>{first.name} · {counts.count} 个 Skill</b><small>{sourceCount} 个来源 · 内容一致 {counts.equal} · 有差异 {counts.different}{counts.unknown?` · 未核验 ${counts.unknown}`:''}</small></span><Pill tone={needsAttention?'warn':'muted'}>{needsAttention?'需处理':rows.some(x=>x.managed)?'已纳管':'未纳管'}</Pill><button className="m10-button secondary" disabled={busy} onClick={()=>startCollection(id)}>{rows.some(x=>x.managed)?'管理集合':'纳管集合'}</button></div>{extended&&<div className="m13-collection-members">{shown.filter(x=>groupFor(x)===id).map(renderRow)}</div>}</section>;
+    })}{shown.filter(x=>!groupFor(x)).map(renderRow)}{!shown.length&&<div className="m13-empty"><Blocks size={20}/><h3>{filter==='attention'?'没有需要处理的项':'没有匹配的项'}</h3><p>可以在这里重新扫描各执行器的安装位置。</p></div>}</div>
     <p className="m13-footnote"><Info size={14}/>在来源执行器安装技能或配置 MCP。取消纳管会撤掉 WillYou 添加的配置，原文件保留。</p>
-    {item&&<AgentDialog title={item.name} sub={`${item.kind==='skill'?'Skill':'MCP'} · ${labels[item.status]}`} wide onClose={()=>setSelected(null)} footer={<><button className="m10-button secondary" onClick={()=>setSelected(null)}>关闭</button>{item.status==='new'&&<button className="m10-button primary" disabled={busy} onClick={()=>void act(()=>rpc.capabilities.setManaged(item.id,true),item.name+' 已纳管',{query:{kind:'capability',ids:[item.id],management:true},kind:'cap-on'})}>纳管</button>}{item.managed&&<button className="m10-button secondary" disabled={busy} onClick={()=>void act(()=>rpc.capabilities.setManaged(item.id,false),'已取消纳管',{query:{kind:'capability',ids:[item.id],management:true},kind:'cap-off',format:body=>'已取消纳管 '+item.name+'：'+body+'；来源原件未改动'})}>取消纳管</button>}</>}>
+    {collectionId&&collectionRows.length>0&&<AgentDialog title={collectionRows[0].collection!.name} sub="集合纳管 · 为各执行器选择完整来源" wide onClose={()=>setCollectionId(null)} footer={<><button className="m10-button secondary" onClick={()=>setCollectionId(null)}>关闭</button><button className="m10-button primary" disabled={busy} onClick={()=>void act(async()=>{const result=await rpc.capabilities.adoptCollection(collectionId,choices);setCollectionId(null);return result;},'集合纳管设置已保存',{query:{kind:'capability',ids:collectionRows.map(x=>x.id),management:true},kind:'cap-on'})}>确认纳管</button></>}>
+      {error&&<div className="m13-alert danger" role="alert">{error}</div>}
+      <div className="m13-alert info">原件与目录结构保留。按完整来源为各执行器配置，不混合不同来源的文件。新建或恢复会话后核验加载。</div>
+      <p>{collectionCounts(collectionRows).count} 个 Skill · 内容一致 {collectionCounts(collectionRows).equal} · 有差异 {collectionCounts(collectionRows).different} · 未核验 {collectionCounts(collectionRows).unknown}</p>
+      {skillAgents.map(({runner,label})=><label className="m13-collection-choice" key={runner}><b>{label}</b><select aria-label={`${label} 集合来源`} value={choices[runner]??''} onChange={e=>setChoices(old=>({...old,[runner]:e.target.value||null}))}><option value="">不纳管到此执行器</option>{sources.map(source=><option key={source.collection!.sourceId} value={source.collection!.sourceId}>{runnerLabel(source.runner)} · {source.collection!.version??'版本未知'} · {collectionRows.filter(x=>x.collection?.sourceId===source.collection!.sourceId&&x.present).length} 个 Skill</option>)}</select></label>)}
+      <div className="m13-collection-sources">{sources.map(source=><div key={source.collection!.sourceId}><b>{runnerLabel(source.runner)} · {source.collection!.version??'版本未知'}</b><code>{source.collection!.root}</code></div>)}</div>
+      <p className="m13-hint">其他执行器的兼容性及实际加载尚未核验。存在其他同名原件时不会覆盖。</p>
+    </AgentDialog>}
+    {item&&<AgentDialog title={item.name} sub={`${item.kind==='skill'?'Skill':'MCP'} · ${labels[item.status]}`} wide onClose={()=>setSelected(null)} footer={<><button className="m10-button secondary" onClick={()=>setSelected(null)}>关闭</button>{item.status==='new'&&!groupFor(item)&&<button className="m10-button primary" disabled={busy} onClick={()=>void act(()=>rpc.capabilities.setManaged(item.id,true),item.name+' 已纳管',{query:{kind:'capability',ids:[item.id],management:true},kind:'cap-on'})}>纳管</button>}{item.managed&&!item.skillTargets&&<button className="m10-button secondary" disabled={busy} onClick={()=>void act(()=>rpc.capabilities.setManaged(item.id,false),'已取消纳管',{query:{kind:'capability',ids:[item.id],management:true},kind:'cap-off',format:body=>'已取消纳管 '+item.name+'：'+body+'；来源原件未改动'})}>取消纳管</button>}</>}>
       {error&&<div className="m13-alert danger" role="alert">{error}</div>}
       <dl className="m13-info compact"><dt>来源</dt><dd>{sourceLabel(item)}<code>{item.sourcePath}</code></dd><dt>会话加载</dt><dd>尚未核验；配置成功、会话加载与调用成功分别判断。</dd></dl>
       {item.issues.length>0&&<div className="m13-alert warn">{item.issues.map(s=><p key={s}>{issueLabels[s]??s}</p>)}</div>}
       {item.targetIssues&&Object.entries(item.targetIssues).map(([runner,reason])=><div className="m13-alert warn" key={runner}><b>{runnerLabel(runner)}</b><p>{reason}</p></div>)}
-      {item.status==='conflict'&&<div className="m13-alert warn">同名来源冲突；保留所有原件，不覆盖、不自动改名。</div>}
+      {item.status==='conflict'&&<div className="m13-alert warn">同名来源冲突；保留所有原件，不覆盖、不自动改名。</div>}{groupFor(item)&&<p className="m13-hint">此 Skill 属于集合，请在集合中管理完整来源。</p>}
       {item.projectRoot&&<p className="m13-hint">项目级能力只在该项目的任务中生效，不会扩成全局。Codex 项目链接的 Git 排除只影响显示，不提供隔离。</p>}
-      {item.managed&&<label className="m13-switch-row"><span>已启用</span><AgentSwitch on={item.enabled} label="启用技能" disabled={busy} onChange={()=>void act(()=>rpc.capabilities.setManagedEnabled(item.id,!item.enabled),item.name+(item.enabled?' 已停用':' 已启用'),{query:{kind:'capability',ids:[item.id],management:false},kind:item.enabled?'cap-off':'cap-on'})}/></label>}
+      {item.managed&&!item.skillTargets&&<label className="m13-switch-row"><span>已启用</span><AgentSwitch on={item.enabled} label="启用技能" disabled={busy} onChange={()=>void act(()=>rpc.capabilities.setManagedEnabled(item.id,!item.enabled),item.name+(item.enabled?' 已停用':' 已启用'),{query:{kind:'capability',ids:[item.id],management:false},kind:item.enabled?'cap-off':'cap-on'})}/></label>}
       {item.kind==='mcp'&&item.managed&&<><h3 className="m13-sub">工具审批</h3><div className="m13-radios" role="radiogroup">{[false,true].map(value=><label className={'m13-radio'+(item.autoApprove===value?' selected':'')} key={String(value)}><input type="radio" name="mcp-approval" checked={item.autoApprove===value} disabled={busy} onChange={()=>void act(()=>rpc.capabilities.setAutoApprove(item.id,value))}/><span><b>{value?'自动批准':'沿用来源设置'}</b><small>{value?'该 MCP 的工具调用不再询问；来源中禁用的工具仍然禁用。':'来源未设置时，每次调用在终端询问。'}</small></span></label>)}</div></>}
     </AgentDialog>}
   </>;

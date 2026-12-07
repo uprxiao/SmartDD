@@ -76,7 +76,7 @@ export function itemJson(value: unknown): string {
   return shortenedJson(value, { storedTruncated: true, bytes, sha256: sha256(text) }) ?? boundedJson(value, BODY_LIMIT);
 }
 
-export interface AgentSelection { driverId: DriverId; profileId: string; model?: string; effort?: string; modelEfforts?: Record<string, string>; initialCodexDefault?: boolean; tier: string; carryExtensions?: boolean; extensionPreferences?: Record<string, boolean>; profileChoices?: Record<string, AgentModelChoice>; pendingSwitch?: AgentModelChoice & { profileId: string } }
+export interface AgentSelection { driverId: DriverId; profileId: string; model?: string; effort?: string; modelEfforts?: Record<string, string>; initialCodexDefault?: boolean; modelChangeRevision?: number; modelChangeAcknowledgedRevision?: number; tier: string; carryExtensions?: boolean; extensionPreferences?: Record<string, boolean>; profileChoices?: Record<string, AgentModelChoice>; pendingSwitch?: AgentModelChoice & { profileId: string } }
 export interface CreateTaskInput { taskId?: string; projectId: string | null; dirId: string | null; cwd: string; title: string; selection: AgentSelection; parentTaskId?: string; scheduleOrigin?:{planId:string;occurrenceId:string} }
 export interface BindingRow { binding_id: string; task_id: string; driver_id: string; profile_id: string; continuation_hash: string; state_root: string; cwd_identity: string; native_id: string | null; native_confirmed_at: string | null }
 export interface TurnRow { turn_id: string; task_id: string; run_id: string | null; client_input_id: string; status: string; native_turn_id: string | null; source_kind: 'user' | 'delegation' | 'notification' | 'system' }
@@ -548,6 +548,106 @@ export class AgentStore {
     });
   }
 
+  /** Resolve the immutable notification input back to the exact durable child-result card.
+   * The card intentionally has no turn_id. Do not infer ownership from its title or the
+   * delegation's latest result pointer, which can change in a later attempt. */
+  private resultNotificationReference(taskId: string, row: { input_ref: string; attempt_id: string; delegation_id: string; child_task_id: string }, candidates?: ReadonlySet<string>) {
+    try {
+      const text = JSON.parse(row.input_ref).text;
+      const resultId = typeof text === 'string' && /^宿主子任务结果通知（来源 child_result，不是新的真人授权）。结果引用 ([^；\s]+)；/.exec(text)?.[1];
+      if (!resultId || (candidates && !candidates.has(resultId)) || this.itemById(taskId,resultId)?.type !== 'notification') return undefined;
+      const body = this.readItemBody(taskId,resultId);
+      const result = body && JSON.parse(body.text);
+      if (result?.sourceKind === 'child_result' && result.attemptId === row.attempt_id
+        && result.delegationId === row.delegation_id && result.childTaskId === row.child_task_id
+        && ['completed','failed','canceled'].includes(result.status)) return { itemId: resultId, status: result.status as string };
+    } catch { /* Unproven reference: never silently exclude it from history. */ }
+    return undefined;
+  }
+
+  /** Rewrite only an undispatched, identity-proven legacy host notification.
+   * Keep its acceptance identity/order and an audit of the replaced host text.
+   * A genuine user message or uncertain dispatch must never be changed. */
+  neutralizeLegacyWorktreeNotification(taskId: string, turnId: string) {
+    return this.itemTx((written, replaced, emit) => {
+      const turn = this.inputForTurn(turnId);
+      if (!turn || turn.task_id !== taskId || turn.source_kind !== 'notification' || turn.status !== 'accepted'
+        || turn.run_id || turn.native_turn_id || turn.started_at || turn.ended_at) return false;
+      const input = JSON.parse(turn.input_ref);
+      if (typeof input.text !== 'string' || input.attachments?.length || input.goal) return false;
+      const resultId = /^result-(.+)$/.exec(turn.client_input_id)?.[1];
+      const legacyCheck = /^merge-check-(.+)-1$/.exec(turn.client_input_id)?.[1];
+      const legacyVerified = /^merge-verified-(.+)$/.exec(turn.client_input_id)?.[1];
+      if (!resultId && !legacyCheck && !legacyVerified) return false;
+      const row = this.sqlite.prepare(`SELECT a.attempt_id,a.delegation_id,a.commit_range,d.child_task_id,d.target_json
+        FROM agent_delegation_attempts a JOIN agent_delegations d ON d.delegation_id=a.delegation_id
+        JOIN agent_turns c ON c.turn_id=a.child_turn_id AND c.task_id=d.child_task_id
+        WHERE a.attempt_id=? AND d.parent_task_id=? AND a.notified_at IS NOT NULL
+          AND c.status IN ('completed','failed','unknown','interrupted','canceled')`).get(resultId ?? legacyCheck ?? legacyVerified,taskId) as
+        {attempt_id:string;delegation_id:string;commit_range:string|null;child_task_id:string;target_json:string}|undefined;
+      if (!row?.commit_range) return false;
+      const target = JSON.parse(row.target_json), range = JSON.parse(row.commit_range);
+      if (target.strategy !== 'git' || !range.commits?.length || !target.parentBranch) return false;
+      let text: string;
+      if (resultId) {
+        const ref = this.resultNotificationReference(taskId,{...row,input_ref:turn.input_ref});
+        if (ref?.status !== 'completed') return false;
+        const suffix = `\n在原主分支 ${target.parentBranch} 合并：先提交当前改动，再按顺序 git cherry-pick -x ${range.commits.join(' ')}；逐文件解决冲突，保留双方意图。不要 reset --hard、checkout -- .、clean -fd 或强制推送。`;
+        if (!input.text.endsWith(suffix)) return false;
+        text = input.text.slice(0,-suffix.length) + `\n独立工作副本提交已保存（分支 ${range.branch}，HEAD ${range.head}）。成果交接不要求合并；主 Agent 按任务目标和已有授权决定是否整合，wy_check_merge 仅供只读核对。`;
+      } else {
+        const oldResult = this.sqlite.prepare("SELECT input_ref FROM agent_turns WHERE task_id=? AND client_input_id=? AND source_kind='notification'").get(taskId,'result-'+row.attempt_id) as {input_ref:string}|undefined;
+        if (!oldResult || !this.resultNotificationReference(taskId,{...row,...oldResult})) return false;
+        if (legacyVerified) {
+          if (input.text !== '宿主：子任务提交已经核实合入，等待原因已解除；可以继续原目标。这是状态通知，不是新的真人授权。') return false;
+        } else {
+          const old = /^宿主合并核对失败：(\{[\s\S]*\})。请重新核对并合并子任务提交；这是状态通知，不是新的真人授权。$/.exec(input.text);
+          if (!old) return false;
+          try { if (JSON.parse(old[1]).pass !== false) return false; } catch { return false; }
+        }
+        text = '宿主历史状态通知：此前子任务提交'+(legacyVerified?'核实合入':'未核实合入')+'（attempt '+row.attempt_id+'），不代表当前分支状态。成果交接不要求合并；此历史通知不构成真人授权，不要求重试。如需了解当前合入状态，可调用 wy_check_merge 只读核对。';
+      }
+      const message = this.sqlite.prepare("SELECT item_id,revision,payload_ref FROM agent_items WHERE task_id=? AND native_key=? AND type='user_message'").get(taskId,'input:'+turnId) as {item_id:string;revision:number;payload_ref:string}|undefined;
+      if (!message) return false;
+      const body = this.readItemBody(taskId,message.item_id);
+      if (!body) return false;
+      const payload = JSON.parse(body.text);
+      if (payload.text !== input.text || payload.sourceKind !== 'notification') return false;
+      const revision = message.revision+1;
+      const oldArtifact = AgentStore.artifactOf(message.payload_ref);
+      if (oldArtifact) replaced.push(oldArtifact.file);
+      this.sqlite.prepare('UPDATE agent_turns SET input_ref=? WHERE turn_id=?').run(JSON.stringify({...input,text,legacyWorktreeOriginal:{text:input.text,inputHash:sha256(turn.input_ref)}}),turnId);
+      this.sqlite.prepare('UPDATE agent_items SET payload_ref=?,revision=?,updated_at=? WHERE item_id=?')
+        .run(this.itemBody(taskId,message.item_id,revision,{...payload,text},written),revision,now(),message.item_id);
+      emit(taskId,'turn.host_worktree_policy_updated',{turnId,attemptId:row.attempt_id,originalHash:sha256(turn.input_ref),originalBytes:Buffer.byteLength(input.text)});
+      emit(taskId,'item.updated',{type:'user_message'},message.item_id,revision);
+      return true;
+    });
+  }
+
+  /** Paired child-result cards obey the same portable-history boundaries as their notification turns. */
+  nonPortableResultItems(taskId: string, bindingId: string, turnId: string | null, candidates: ReadonlySet<string>) {
+    if (!candidates.size) return new Set<string>();
+    const rows = this.sqlite.prepare(`SELECT t.input_ref,a.attempt_id,d.delegation_id,d.child_task_id
+      FROM agent_turns t JOIN agent_delegation_attempts a ON a.attempt_id=substr(t.client_input_id,8) AND substr(t.client_input_id,1,7)='result-'
+      JOIN agent_delegations d ON d.delegation_id=a.delegation_id AND d.parent_task_id=t.task_id
+      JOIN agent_turns child ON child.turn_id=a.child_turn_id AND child.task_id=d.child_task_id
+      LEFT JOIN capability_runs r ON r.run_id=t.run_id AND r.task_id=t.task_id
+      WHERE t.task_id=? AND t.source_kind='notification' AND a.notified_at IS NOT NULL
+        AND child.status IN ('completed','failed','unknown','interrupted','canceled')
+        AND (t.turn_id=? OR t.status IN ('accepted','dispatching','started')
+          OR (t.status='canceled' AND t.native_turn_id IS NULL)
+          OR (r.binding_id=? AND t.native_turn_id IS NOT NULL))`).all(taskId,turnId,bindingId) as {
+        input_ref:string;attempt_id:string;delegation_id:string;child_task_id:string
+      }[];
+    const excluded = new Set<string>();
+    for (const row of rows) {
+      const ref = this.resultNotificationReference(taskId,row,candidates);
+      if (ref) excluded.add(ref.itemId);
+    }
+    return excluded;
+  }
+
   /** Legacy B17 result notifications were rejected before native dispatch. Prove the original attempt and receipt, rather than replaying failed inputs generally. */
   recoverableResultNotifications(taskId: string) {
     const candidates = this.sqlite.prepare(`SELECT t.turn_id,t.input_ref,t.ended_at,a.attempt_id,d.delegation_id,d.child_task_id,e.native_key,e.payload_ref
@@ -570,16 +670,8 @@ export class AgentStore {
         turn_id:string;input_ref:string;ended_at:string;attempt_id:string;delegation_id:string;child_task_id:string;native_key:string;payload_ref:string
       }[];
     return candidates.filter(row => {
-      try {
-        const text = JSON.parse(row.input_ref).text;
-        const resultId = typeof text === 'string' && /^宿主子任务结果通知（来源 child_result，不是新的真人授权）。结果引用 ([^；\s]+)；/.exec(text)?.[1];
-        if (!resultId || this.itemById(taskId,resultId)?.type !== 'notification') return false;
-        const body = this.readItemBody(taskId,resultId);
-        const result = body && JSON.parse(body.text);
-        return result?.sourceKind === 'child_result' && result.attemptId === row.attempt_id
-          && result.delegationId === row.delegation_id && result.childTaskId === row.child_task_id
-          && ['completed','failed'].includes(result.status);
-      } catch { return false; }
+      const ref = this.resultNotificationReference(taskId,row);
+      return !!ref && ref.status !== 'canceled';
     });
   }
 
@@ -710,16 +802,22 @@ export class AgentStore {
       return { ok: true as const, revision };
     })();
   }
-  updateSelection(taskId: string, patch: Partial<AgentSelection>, expectedRevision: number, labels?: { from: string; to: string }): { ok: true; revision: number; selection: AgentSelection } | { ok: false; revision: number; selection: AgentSelection } {
+  updateSelection(taskId: string, patch: Partial<AgentSelection>, expectedRevision: number, labels?: { from: string; to: string }, recordModelChange = false): { ok: true; revision: number; selection: AgentSelection } | { ok: false; revision: number; selection: AgentSelection } {
     return this.itemTx((written, _replaced, emit) => {
       const row = this.sqlite.prepare('SELECT selection_json,selection_revision FROM agent_tasks WHERE task_id=?').get(taskId) as { selection_json: string; selection_revision: number } | undefined;
       if (!row) throw new Error('任务不存在');
       const current = JSON.parse(row.selection_json) as AgentSelection;
       if (row.selection_revision !== expectedRevision) return { ok: false as const, revision: row.selection_revision, selection: current };
       const selection = { ...current, ...patch }, revision = row.selection_revision + 1;
+      const profileChanged = current.profileId !== selection.profileId;
+      const modelChanged = recordModelChange && (current.model !== selection.model || current.effort !== selection.effort);
+      if (profileChanged) { delete selection.modelChangeRevision; delete selection.modelChangeAcknowledgedRevision; }
+      else if (modelChanged) selection.modelChangeRevision = revision;
       this.sqlite.prepare('UPDATE agent_tasks SET selection_json=?,selection_revision=?,updated_at=? WHERE task_id=?').run(JSON.stringify(selection), revision, now(), taskId);
-      if (current.profileId !== selection.profileId) {
-        const itemId = randomUUID(), payload = { from: current.profileId, to: selection.profileId, fromName: labels?.from ?? current.profileId, toName: labels?.to ?? selection.profileId, driverId: selection.driverId };
+      if (profileChanged || modelChanged) {
+        const itemId = randomUUID(), payload = profileChanged
+          ? { from: current.profileId, to: selection.profileId, fromName: labels?.from ?? current.profileId, toName: labels?.to ?? selection.profileId, driverId: selection.driverId }
+          : { kind: 'model_choice', fromModel: current.model, fromEffort: current.effort, toModel: selection.model, toEffort: selection.effort, driverId: selection.driverId };
         const { ordinal } = this.sqlite.prepare('SELECT COALESCE(MAX(ordinal),0)+1 AS ordinal FROM agent_items WHERE task_id=?').get(taskId) as { ordinal: number };
         this.sqlite.prepare("INSERT INTO agent_items(item_id,task_id,type,ordinal,revision,native_key,payload_ref,terminal_state,created_at,updated_at) VALUES(?,?,'provider_switch',?,1,?,?,'completed',?,?)")
           .run(itemId, taskId, ordinal, `switch:${revision}`, this.itemBody(taskId, itemId, 1, payload, written), now(), now());
@@ -727,6 +825,23 @@ export class AgentStore {
       }
       emit(taskId, 'selection.changed', { selection, revision });
       return { ok: true as const, revision, selection };
+    });
+  }
+  acknowledgeModelChoice(taskId: string, requested: AgentSelection, model: string | undefined, effort: string | undefined, future: boolean) {
+    if (!requested.modelChangeRevision || (requested.model && model !== requested.model) || (requested.effort && effort !== requested.effort)) return;
+    this.itemTx((written, _replaced, emit) => {
+      const row = this.sqlite.prepare('SELECT selection_json,selection_revision FROM agent_tasks WHERE task_id=?').get(taskId) as { selection_json: string; selection_revision: number } | undefined;
+      if (!row) return;
+      const selection = JSON.parse(row.selection_json) as AgentSelection;
+      if (selection.profileId !== requested.profileId || selection.modelChangeRevision !== requested.modelChangeRevision || selection.modelChangeAcknowledgedRevision === requested.modelChangeRevision) return;
+      selection.modelChangeAcknowledgedRevision = requested.modelChangeRevision;
+      this.sqlite.prepare('UPDATE agent_tasks SET selection_json=?,updated_at=? WHERE task_id=?').run(JSON.stringify(selection), now(), taskId);
+      const itemId = randomUUID(), payload = { kind: 'model_choice_ack', toModel: model, toEffort: effort, future };
+      const { ordinal } = this.sqlite.prepare('SELECT COALESCE(MAX(ordinal),0)+1 AS ordinal FROM agent_items WHERE task_id=?').get(taskId) as { ordinal: number };
+      this.sqlite.prepare("INSERT INTO agent_items(item_id,task_id,type,ordinal,revision,native_key,payload_ref,terminal_state,created_at,updated_at) VALUES(?,?,'provider_switch',?,1,?,?,'completed',?,?)")
+        .run(itemId, taskId, ordinal, `model-ack:${requested.modelChangeRevision}`, this.itemBody(taskId, itemId, 1, payload, written), now(), now());
+      emit(taskId, 'item.created', { type: 'provider_switch', ordinal, payload }, itemId, 1);
+      emit(taskId, 'selection.changed', { selection, revision: row.selection_revision });
     });
   }
   taskFamily(taskId: string) {

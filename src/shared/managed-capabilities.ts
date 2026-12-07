@@ -1,5 +1,15 @@
 import type { Runner } from './types';
 
+export interface SkillCollectionMember {
+  groupId: string;
+  sourceId: string;
+  name: string;
+  version: string | null;
+  root: string;
+  fingerprint: string | null;
+}
+export type SkillCollectionChoices = Partial<Record<Runner, string | null>>;
+
 /** Public metadata only. MCP commands, URLs, headers and values stay in main. */
 export interface ManagedCapabilityView {
   id: string;
@@ -18,6 +28,9 @@ export interface ManagedCapabilityView {
   status: 'new' | 'managed' | 'conflict' | 'invalid' | 'missing' | 'plugin' | 'host';
   issues: string[];
   loaded: 'unverified';
+  collection?: SkillCollectionMember;
+  skillTargets?: Runner[];
+  bulkEligible?: boolean;
   /** Static, value-free target diagnostics. This never asserts native loading. */
   targetIssues?:Partial<Record<'claude'|'codex',string>>;
 }

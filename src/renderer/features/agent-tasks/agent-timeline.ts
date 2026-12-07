@@ -82,6 +82,17 @@ export function visibleRunDiagnostics(items: TimelineItem[]): TimelineItem[] {
     return true;
   });
 }
+function eventTime(value?: string | null) {
+  const time = value ? Date.parse(value) : NaN;
+  return Number.isFinite(time) ? time : undefined;
+}
+
+/** A child result's card belongs to the task, not to the native turn that
+ * happens to be running. Only its visual placement can follow that turn. */
+export function independentChildResult(item: TimelineItem) {
+  return item.turnId === null && item.type === 'notification' && item.payload?.sourceKind === 'child_result';
+}
+
 export function buildTimeline(items: TimelineItem[], turns: TurnInfo[], now = Date.now()): TurnGroup[] {
   const diagnostics = new Set(runDiagnostics(items));
   const turnMap = new Map(turns.map(t => [t.turn_id, t]));
@@ -95,23 +106,36 @@ export function buildTimeline(items: TimelineItem[], turns: TurnInfo[], now = Da
     nativeOwners.set(nativeKey, owner);
     owners.set(turn.turn_id, owner);
   }
+  const visibleItems = [...items].sort((a, b) => a.ordinal - b.ordinal).filter(it =>
+    !diagnostics.has(it)
+    && !(it.type === 'files_changed' && !(it.payload?.status === 'complete' && it.payload.fileCount > 0))
+    && !(it.type === 'reasoning' && it.terminal === 'completed' && it.payload?.text === ''
+      && !it.payload.truncated && !it.payload.storedTruncated));
+  const ownerId = (it: TimelineItem) => it.turnId ? owners.get(it.turnId)?.turn_id ?? it.turnId : null;
+  const visibleOwners = new Set(visibleItems.map(ownerId));
+  // Only a uniquely proven execution interval may contain independently
+  // delivered host cards. No attribution in the persisted history is changed.
+  const intervals = turns.flatMap(t => {
+    if ((owners.get(t.turn_id)?.turn_id ?? t.turn_id) !== t.turn_id) return [];
+    const start = eventTime(t.started_at);
+    const end = eventTime(t.ended_at) ?? (['started', 'dispatching'].includes(t.status) ? Infinity : undefined);
+    return start !== undefined && end !== undefined && start <= end ? [{ turnId: t.turn_id, start, end }] : [];
+  });
   const byTurn = new Map<string, { turnId: string | null; items: TimelineItem[] }>();
-  for (const it of [...items].sort((a, b) => a.ordinal - b.ordinal)) {
-    if (diagnostics.has(it)) continue;
-    if (it.type === 'files_changed' && !(it.payload?.status === 'complete' && it.payload.fileCount > 0)) continue;
-    if (it.type === 'reasoning' && it.terminal === 'completed' && it.payload?.text === ''
-      && !it.payload.truncated && !it.payload.storedTruncated) continue;
-    const turnId = it.turnId ? owners.get(it.turnId)?.turn_id ?? it.turnId : null;
+  for (const it of visibleItems) {
+    let turnId = ownerId(it);
+    if (independentChildResult(it)) {
+      const time = eventTime(it.createdAt);
+      const matches = time === undefined ? [] : intervals.filter(interval => interval.start <= time && time < interval.end);
+      if (matches.length === 1 && visibleOwners.has(matches[0].turnId)) turnId = matches[0].turnId;
+    }
     const k = turnId ?? `host:${it.itemId}`;
     if (!byTurn.has(k)) byTurn.set(k, { turnId, items: [] });
     byTurn.get(k)!.items.push(it);
   }
-  const order = [...byTurn.keys()];
-  const groups: TurnGroup[] = [];
-  for (const key of order) {
-    const { items: list, turnId } = byTurn.get(key)!;
-    // A queued input is persisted at submission. Its receipt determines where
-    // it enters the native timeline when promoted into an existing turn.
+  // Resolve steers before calculating group anchors as a loaded history page
+  // can begin with a queued steer whose native receipt comes after later work.
+  for (const { items: list, turnId } of byTurn.values()) {
     const receipts = new Map(list.flatMap(it => {
       if (it.type !== 'user_message' || !it.turnId || it.turnId === turnId) return [];
       const received = turnMap.get(it.turnId)?.started_at;
@@ -121,6 +145,24 @@ export function buildTimeline(items: TimelineItem[], turns: TurnInfo[], now = Da
       list.sort((a, b) => (receipts.get(a.itemId) ?? a.createdAt).localeCompare(receipts.get(b.itemId) ?? b.createdAt)
         || a.ordinal - b.ordinal);
     }
+  }
+  // A queued input's ordinal records acceptance, not native execution. Anchor
+  // the turn at its first evidenced display event, using receipt time for
+  // inputs. Keep the original ordinal slots for undated/legacy records.
+  const anchored = [...byTurn].map(([key, group], index) => {
+    const first = group.items[0];
+    const time = eventTime(first.createdAt);
+    const started = first.type === 'user_message' && first.turnId ? eventTime(turnMap.get(first.turnId)?.started_at) : undefined;
+    const anchor = time !== undefined && started !== undefined && started > time ? started : time;
+    return { key, index, anchor };
+  });
+  const timed = anchored.filter(entry => entry.anchor !== undefined)
+    .sort((a, b) => a.anchor! - b.anchor! || a.index - b.index);
+  let timedIndex = 0;
+  const order = anchored.map(entry => entry.anchor === undefined ? entry.key : timed[timedIndex++].key);
+  const groups: TurnGroup[] = [];
+  for (const key of order) {
+    const { items: list, turnId } = byTurn.get(key)!;
     const turn = turnId ? turnMap.get(turnId) : undefined;
     const live = !!turn && ['dispatching', 'started'].includes(turn.status);
     const timing = turnTiming(turn, now);
@@ -146,10 +188,14 @@ export function buildTimeline(items: TimelineItem[], turns: TurnInfo[], now = Da
     const reply = rows[lastReply];
     if (reply?.kind === 'item' && reply.item.terminal === 'completed' && turn?.status === 'completed') {
       reply.finalReply = true;
-      // Some executors report buffered reasoning after the reply.
+      // Some executors report buffered reasoning immediately after the reply.
+      // Do not move later work across independently visible events, including
+      // a child result, retry or compaction separator.
       const trailing = rows.slice(lastReply + 1);
-      rows.splice(lastReply, trailing.length + 1, ...trailing.filter(row => row.kind === 'work'),
-        reply, ...changes, ...trailing.filter(row => row.kind !== 'work'));
+      const boundary = trailing.findIndex(row => row.kind !== 'work');
+      const bufferedCount = boundary < 0 ? trailing.length : boundary;
+      rows.splice(lastReply, trailing.length + 1, ...trailing.slice(0, bufferedCount),
+        reply, ...changes, ...trailing.slice(bufferedCount));
     } else {
       rows.splice(lastReply < 0 ? rows.length : lastReply + 1, 0, ...changes);
     }

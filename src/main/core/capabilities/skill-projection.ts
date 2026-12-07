@@ -8,12 +8,12 @@ import { capabilitySkillPlacements } from '../../db/schema';
 import type { Runner } from '@shared/types';
 import type { CapabilityRegistryService } from './capability-registry';
 import { ManagedSkillLinks } from './managed-skill-links';
-import { projectLayers } from './discovery';
+import { discoverCapabilities, projectLayers } from './discovery';
 import { skillAdapter } from './skill-adapters';
 
 const canonical=(path:string)=>{try{return realpathSync(path);}catch{return resolve(path);}};
 const present=(path:string)=>{try{return lstatSync(path);}catch(e){if((e as NodeJS.ErrnoException).code==='ENOENT')return null;throw e;}};
-export interface SkillProjectionInput {runner:Runner;home:string;stateRoot:string;cwd:string;runRoot:string;nativeLogin:boolean;globalOnly?:boolean}
+export interface SkillProjectionInput {runner:Runner;home:string;stateRoot:string;cwd:string;runRoot:string;nativeLogin:boolean;globalOnly?:boolean;nativeUserSkills?:boolean;nativeArgs?:string[]}
 export interface SkillProjectionResult {
   args: string[];
   configured: string[];
@@ -30,8 +30,38 @@ export class SkillProjectionService {
     const result:SkillProjectionResult={args:[],configured:[],issues:[],privateRoots:[],references:[]};let plugin=false;
     const adapter = skillAdapter(input.runner);
     if (!adapter) return result;
-    for(const item of this.registry.selected(input.cwd).filter(x=>x.kind==='skill'&&(!input.globalOnly||x.sourceScope==='user'))){
+    let native: ReturnType<typeof discoverCapabilities> | undefined;
+    const selected=this.registry.selected(input.cwd,input.runner).filter(x=>x.kind==='skill'&&(!input.globalOnly||x.sourceScope==='user'));
+    const blocked=new Set<string>();
+    for(const item of selected)if(item.collection){
       try{
+        const placement=adapter.placement(input,item.projectRoot),target=join(placement.root,item.name);
+        if(input.nativeLogin&&(input.runner!=='claude'||input.nativeUserSkills!==false)){
+          native??=discoverCapabilities({runner:input.runner,home:input.home,stateRoot:input.stateRoot,cwd:input.cwd,path:'',args:input.nativeArgs});
+          const visible=native.filter(x=>x.kind==='skill'&&x.name===item.name&&x.enabled!==false);
+          if(visible.some(x=>canonical(x.path)!==canonical(item.sourcePath)))throw new Error('目标原生技能目录存在其他同名来源，保留原件');
+          if(visible.some(x=>x.validity!=='invalid'&&canonical(x.path)===canonical(item.sourcePath)))continue;
+        }
+        if(placement.kind==='directory'&&placement.checkNativeRoots){
+          for(const other of [...adapter.userRoots(input),...projectLayers(input.cwd,input.home).flatMap(adapter.projectRoots)]){
+            const candidate=join(other,item.name);if(present(candidate)&&canonical(candidate)!==canonical(dirname(item.sourcePath)))throw new Error('其他 Codex 加载目录存在同名 Skill，保留原件');
+          }
+        }
+        if(placement.kind==='directory'&&placement.projectRoot&&this.tracked(placement.projectRoot,target))throw new Error('目标路径已被 Git 跟踪，保留原件');
+        if(present(target)&&canonical(target)!==canonical(dirname(item.sourcePath)))throw new Error('同名 Skill 目标已存在，保留原件');
+      }catch(error){blocked.add(item.collection.sourceId);result.issues.push({id:item.id,reason:error instanceof Error?error.message:'集合目标待处理'});}
+    }
+    for(const item of selected){
+      if(item.collection&&blocked.has(item.collection.sourceId)){this.revoke(item.id);continue;}
+      try{
+        if (item.collection && input.nativeLogin && (input.runner!=='claude'||input.nativeUserSkills!==false)) {
+          native ??= discoverCapabilities({runner:input.runner,home:input.home,stateRoot:input.stateRoot,cwd:input.cwd,path:'',args:input.nativeArgs});
+          const visible=native.filter(x=>x.kind==='skill'&&x.name===item.name&&x.enabled!==false);
+          if (visible.some(x=>canonical(x.path)!==canonical(item.sourcePath))) throw new Error('目标原生技能目录存在其他同名来源，保留原件');
+          if (visible.some(x=>x.validity!=='invalid'&&canonical(x.path)===canonical(item.sourcePath))) {
+            result.configured.push(item.id);result.references.push({name:item.name,path:item.sourcePath});continue;
+          }
+        }
         const placement = adapter.placement(input, item.projectRoot);
         const { root } = placement;
         if(placement.kind==='claude-plugin'&&input.nativeLogin&&!item.projectRoot&&canonical(dirname(item.sourcePath))===canonical(join(input.stateRoot,'skills',item.name))){
@@ -57,7 +87,7 @@ export class SkillProjectionService {
         if(placement.kind==='claude-plugin')plugin=true;
         if(placement.kind==='private-directory')result.privateRoots.push({ name: item.name, path: linked.target });
         result.configured.push(item.id);
-        result.references.push({ name: item.name, path: join(linked.target, 'SKILL.md') });
+        result.references.push({ name: item.name, path: item.collection ? item.sourcePath : join(linked.target, 'SKILL.md') });
       }catch(error){result.issues.push({id:item.id,reason:error instanceof Error?error.message:'Skill 配置失败'});}
     }
     if(plugin){const root=join(input.runRoot,'willyou-run');mkdirSync(join(root,'.claude-plugin'),{recursive:true,mode:0o700});writeFileSync(join(root,'.claude-plugin/plugin.json'),JSON.stringify({name:'willyou-run',version:'1.0.0'}),{flag:'wx',mode:0o600});result.args.push('--plugin-dir',root);}
@@ -71,7 +101,9 @@ export class SkillProjectionService {
     }
   }
   reconcileSources():void {
-    for(const item of this.registry.list().items)if(!['host','plugin'].includes(item.sourceScope)&&(item.status==='missing'||item.status==='invalid'||!item.managed||!item.enabled))this.revoke(item.id);
+    const rows=this.registry.list().items;
+    const blocked=new Set(rows.filter(x=>x.collection&&x.skillTargets?.length&&(!x.present||!x.enabled||x.status==='invalid'||x.status==='conflict')).map(x=>x.collection!.sourceId));
+    for(const item of rows)if(!['host','plugin'].includes(item.sourceScope)&&(item.status==='missing'||item.status==='invalid'||!item.managed||!item.enabled||item.collection&&blocked.has(item.collection.sourceId)))this.revoke(item.id);
   }
   private git(root:string,args:string[]){return spawnSync('git',['-C',root,...args],{encoding:'utf8',timeout:5000,maxBuffer:128*1024,env:{PATH:process.env.PATH??'/usr/bin:/bin',HOME:root,GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_OPTIONAL_LOCKS:'0'}});}
   private tracked(root:string,path:string):boolean {return this.git(root,['ls-files','--error-unmatch','--',relative(root,path)]).status===0;}

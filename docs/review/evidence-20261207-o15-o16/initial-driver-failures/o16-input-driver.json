@@ -1,0 +1,101 @@
+{
+  "root": "/private/tmp/willyou-o16-app-N5Ow9f",
+  "exe": "/Users/liubu/hx/4.uprxiao/SmartDD-bugfix/release/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+  "packageHash": "3c313d224e23709735cbe2c5ba8a6c5002a637c80e9ff21ee3e2e1e8f30ddba3",
+  "started": "2026-12-07T09:51:35.400Z",
+  "layer": "packaged App CDP input, synthetic local filesystem fixture, no native agent execution",
+  "processes": [
+    {
+      "pid": 64236,
+      "exe": "/Users/liubu/hx/4.uprxiao/SmartDD-bugfix/release/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+      "home": "/private/tmp/willyou-o16-app-N5Ow9f/home",
+      "scoped": "/private/tmp/willyou-o16-app-N5Ow9f/home",
+      "userData": "/private/tmp/willyou-o16-app-N5Ow9f/data",
+      "exit": {
+        "pid": 64236,
+        "code": 0,
+        "signal": null
+      },
+      "rendererErrors": []
+    }
+  ],
+  "cases": [
+    {
+      "name": "search and collection summary",
+      "text": "pstack-o16-fixture · 2 个 Skill\n2 个来源 · 内容一致 1 · 有差异 1\n需处理\n纳管集合"
+    },
+    {
+      "name": "native sources default and unverified target excluded",
+      "selected": [
+        {
+          "label": "Claude Code 集合来源",
+          "value": "05a59dd683ebd66e7c3ea0b8d9055d4cd04b0d793db715436e71c27e8ca8f450",
+          "text": "Claude Code · 1.0 · 2 个 Skill"
+        },
+        {
+          "label": "Codex 集合来源",
+          "value": "695e5e0cdf348231ba97ee8f025955106ad8954091397df0cc2a9e571755cf93",
+          "text": "Codex · 1.0 · 2 个 Skill"
+        },
+        {
+          "label": "Antigravity 集合来源",
+          "value": "",
+          "text": "不纳管到此执行器"
+        }
+      ]
+    },
+    {
+      "name": "managed only collection, existing sources retained",
+      "rows": [
+        {
+          "name": "fixture-alpha",
+          "runner": "claude",
+          "status": "managed",
+          "managed": true,
+          "skillTargets": [
+            "claude"
+          ]
+        },
+        {
+          "name": "fixture-beta",
+          "runner": "claude",
+          "status": "managed",
+          "managed": true,
+          "skillTargets": [
+            "claude"
+          ]
+        },
+        {
+          "name": "fixture-unrelated",
+          "runner": "claude",
+          "status": "new",
+          "managed": false
+        },
+        {
+          "name": "fixture-alpha",
+          "runner": "codex",
+          "status": "managed",
+          "managed": true,
+          "skillTargets": [
+            "codex"
+          ]
+        },
+        {
+          "name": "fixture-beta",
+          "runner": "codex",
+          "status": "managed",
+          "managed": true,
+          "skillTargets": [
+            "codex"
+          ]
+        }
+      ]
+    }
+  ],
+  "loopbackPreflight": "passed",
+  "verdict": "NOT VERIFIED",
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'pstack-o16-fixtfixture-unrelatedure'\n- 'fixture-unrelated'\n\n    at search (file:///private/tmp/willyou-o16-driver-Qde23b/accept.mjs:74:10)\n    at async file:///private/tmp/willyou-o16-driver-Qde23b/accept.mjs:110:3",
+  "dom": "自定义\n插件\n技能\n已安装\n邮件\n浏览器\n禅道\n已停用\nWillYou\n技能\n\nWillYou 会发现已接入执行器中的技能。纳管后可在支持的执行器中使用，项目技能只在来源项目可用。\n\n重新扫描\nWillYou 内置\nsmartdd-project-db-diagnostics\n1.0.1\n项目数据库只读诊断\nSkill · 随 WillYou 安装到 ~/.agents/skills，所有项目可用\n已启用\nsmartdd-remote-password-ssh\n1.0.0\n项目 SSH 排查与日志读取\nSkill · 随 WillYou 安装到 ~/.agents/skills，所有项目可用\n已启用\nWillYou 项目上下文 MCP\n1.0.0\n提供当前项目的资源身份与配置路径，宿主专属，不向其他配置迁移。\nMCP · 每个会话自动提供\n已启用\n从 CLI 发现\n第三方 Provider 下 Codex 原生插件不可用\n\n插件自带的 Skill／MCP 可在这里发现并纳管；新建或重启会话后生效。\n\nSkill\n10\nMCP\n0\n以后自动纳管\n全部\n10\n新发现\n4\n已纳管\n4\n需处理\n0\n没有匹配的项\n\n可以在这里重新扫描各执行器的安装位置。\n\n在来源执行器安装技能或配置 MCP。取消纳管会撤掉 WillYou 添加的配置，原文件保留。\n\n集合纳管设置已保存：新建或恢复的会话即可使用",
+  "logs": "Debugger listening on ws://127.0.0.1:53238/3525af69-84bc-43ff-8019-37ea1ddb7f3c\nFor help, see: https://nodejs.org/learn/getting-started/debugging\n\nDevTools listening on ws://127.0.0.1:53235/devtools/browser/4981e08b-57c8-4831-a3ea-c379cd248509\n(node:64236) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.\n(Use `WillYou --trace-deprecation ...` to show where the warning was created)\nDebugger attached.\n",
+  "finished": "2026-12-07T09:51:42.442Z"
+}

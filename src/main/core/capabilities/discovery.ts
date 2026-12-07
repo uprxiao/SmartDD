@@ -299,11 +299,13 @@ export function discoverCapabilities(c: DiscoveryContext): DiscoveredCapability[
         plugin(p.installPath, /^([A-Za-z0-9_-]{1,128})@[A-Za-z0-9_-]+$/.exec(name)?.[1]);
         const enabled = typeof enabledPlugins[name] === 'boolean' ? enabledPlugins[name] as boolean : null;
         const version = typeof p.version === 'string' ? p.version : null;
+        const start=rows.length;
         scanDir(join(p.installPath, 'skills'), `plugin:${name}`, false, enabled, version);
         scanDir(join(p.installPath, 'commands'), `plugin:${name}`, true, enabled, version);
         const mcpPath = join(p.installPath, '.mcp.json');
         const mcp = options.strictMcp?null:readConfig(mcpPath);
         if (mcp) addMcp(mcp.mcpServers ?? mcp, mcpPath, `plugin:${name}`, enabled);
+        if(typeof p.projectPath==='string')for(const entry of rows.slice(start))entry.projectRoot=p.projectPath;
       }
     }
     for(const s of settings){

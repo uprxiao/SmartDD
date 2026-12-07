@@ -27,6 +27,87 @@ it('keeps a confirmed steer and later work in the same native turn', () => {
   ] });
 });
 
+const ordinals = (groups: ReturnType<typeof buildTimeline>) => groups.flatMap(g => g.rows.flatMap(r => r.kind === 'item' ? [r.item.ordinal] : r.kind === 'work' ? r.items.map(i => i.ordinal) : []));
+const d41At = (time: string) => `2026-12-07T05:${time}Z`;
+const d41Item = (ordinal: number, type: string, createdAt: string, fields: Partial<TimelineItem> = {}) =>
+  item({ ordinal, type, createdAt: d41At(createdAt), updatedAt: d41At(createdAt), ...fields });
+
+it('BUGFIX D41 timeline: a queued input anchors to native start, not the earlier acceptance before a host result', () => {
+  const input = d41Item(24998, 'user_message', '09:35.210', { payload: { sourceKind: 'notification', text: 'queued child receipt' } });
+  const earlierResult = d41Item(25052, 'notification', '11:14.707', { turnId: null, payload: { sourceKind: 'child_result', title: 'D04' } });
+  const command = d41Item(25064, 'command_execution', '11:23.687');
+  const compact = d41Item(25097, 'compaction', '12:22.171', { terminal: null, payload: { status: 'running' } });
+  const active = { ...turn('started', d41At('09:35.210'), null), started_at: d41At('11:14.877'), source_kind: 'notification' };
+  const groups = buildTimeline([input, earlierResult, command, compact], [active], Date.parse(d41At('13:00.000')));
+  expect(ordinals(groups)).toEqual([25052,24998,25064,25097]);
+  expect(groups.map(g=>g.turnId)).toEqual([null,'t1']);
+  expect(groups[1].rows.at(-1)).toMatchObject({ kind: 'item', item: { itemId: compact.itemId, payload: { status: 'running' } } });
+  const completed = { ...compact, terminal: 'completed', revision: 2, updatedAt: d41At('13:34.666'), payload: { status: 'completed' } };
+  expect(ordinals(buildTimeline([input, earlierResult, command, completed], [active]))).toEqual([25052,24998,25064,25097]);
+});
+
+it('BUGFIX D41 timeline: asynchronous child results during a native turn stay between the observed work and compaction', () => {
+  const active = { ...turn('started', d41At('10:00.000'), null), run_id: 'native-run', native_turn_id: 'native-turn' };
+  const result = d41Item(3,'notification','10:04.000',{turnId:null,payload:{sourceKind:'child_result',title:'asynchronous receipt'}});
+  const records = [
+    d41Item(1,'user_message','10:00.000'),
+    d41Item(2,'command_execution','10:01.000'),
+    result,
+    d41Item(4,'error','10:05.000',{terminal:null,payload:{retry:{status:'running'}}}),
+    d41Item(5,'compaction','10:06.000',{terminal:null,payload:{status:'running'}}),
+  ];
+  const groups = buildTimeline(records, [active]);
+  expect(groups).toHaveLength(1);
+  expect(ordinals(groups)).toEqual([1,2,3,4,5]);
+  expect(groups[0].rows.find(r=>r.kind==='item'&&r.item.itemId===result.itemId)).toMatchObject({item:{turnId:null}});
+  const later = d41Item(6,'notification','10:10.000',{turnId:null,payload:{sourceKind:'child_result',title:'later receipt'}});
+  const done = { ...active, status: 'completed', ended_at: d41At('10:09.000') };
+  const closed = buildTimeline([...records,later], [done]);
+  expect(ordinals(closed)).toEqual([1,2,3,4,5,6]);
+  expect(closed.map(g=>g.turnId)).toEqual(['t1',null]);
+});
+
+it('BUGFIX D41 timeline: an independent receipt is a boundary for trailing work after the final reply', () => {
+  const closed = { ...turn('completed', d41At('10:00.000'), d41At('10:09.000')) };
+  const records = [
+    d41Item(1,'user_message','10:00.000'),
+    d41Item(2,'assistant_message','10:02.000',{payload:{text:'final'}}),
+    d41Item(3,'notification','10:03.000',{turnId:null,payload:{sourceKind:'child_result'}}),
+    d41Item(4,'command_execution','10:04.000'),
+    d41Item(5,'compaction','10:05.000',{payload:{status:'completed'}}),
+  ];
+  const groups = buildTimeline(records,[closed]);
+  expect(ordinals(groups)).toEqual([1,2,3,4,5]);
+  expect(groups[0].rows.find(r=>r.kind==='item'&&r.item.ordinal===2)).toMatchObject({finalReply:true});
+});
+
+it('BUGFIX D41 timeline: missing or ambiguous execution intervals never reassign host cards', () => {
+  const a = { ...turn('started',d41At('10:00.000'),null) };
+  const b = { ...a, turn_id:'t2' };
+  const r = d41Item(3,'notification','10:03.000',{turnId:null,payload:{sourceKind:'child_result'}});
+  const rows = [d41Item(1,'user_message','10:00.000'),d41Item(2,'user_message','10:00.000',{turnId:'t2'}),r];
+  const groupOf = (groups: ReturnType<typeof buildTimeline>) => groups.find(g=>g.rows.some(row=>row.kind==='item'&&row.item.itemId===r.itemId));
+  expect(groupOf(buildTimeline(rows,[a,b]))?.turnId).toBeNull();
+  // The other turn's metadata can be present while its rows are outside the loaded page.
+  expect(groupOf(buildTimeline([rows[0],r],[a,b]))?.turnId).toBeNull();
+  expect(groupOf(buildTimeline(rows,[{...a,status:'completed'}]))?.turnId).toBeNull();
+  expect(groupOf(buildTimeline([rows[0],{...r,createdAt:''}],[a]))?.turnId).toBeNull();
+});
+
+it('BUGFIX D41 timeline: a partial page beginning at an accepted steer anchors to its earliest actually displayed work', () => {
+  const original = { ...turn('started',d41At('10:00.000'),null), run_id:'r',native_turn_id:'n' };
+  const steer = { ...original,turn_id:'steer',accepted_at:d41At('10:02.000'),started_at:d41At('10:06.000') };
+  const records = [
+    d41Item(2,'user_message','10:02.000',{turnId:'steer'}),
+    d41Item(3,'command_execution','10:03.000'),
+    d41Item(4,'system_notice','10:04.000',{turnId:null,payload:{code:'standalone'}}),
+    d41Item(5,'compaction','10:07.000'),
+  ];
+  const groups = buildTimeline(records,[original,steer]);
+  expect(groups.map(g=>g.turnId)).toEqual(['t1',null]);
+  expect(groups[0].rows.slice(0,2)).toMatchObject([{items:[{ordinal:3}]},{item:{ordinal:2}}]);
+});
+
 it('A59 retains startup and configuration diagnostics separately from actionable warnings', () => {
   const records = [
     item({ ordinal: 1, type: 'user_message' }),

@@ -634,3 +634,12 @@ it('refuses Codex textOnly before launching the native process or creating a thr
    expect(f.server.calls('turn/start')).toHaveLength(0);
  }finally{await f.inst.close();}
 });
+
+it('configures a subsequent Goal turn via thread settings without an extra turn',async()=>{
+  const {inst,server}=setup((message,s)=>{if(message.method==='thread/settings/update'||message.method==='thread/goal/set'){s.reply(message.id,{});return true;}return false;});
+  await inst.open({executable:exe,cwd:'/w',env:{},tier:'ask'});
+  await inst.configureFutureModel('gpt-6.2-sol','ultra');await inst.goal({kind:'resume'});
+  expect(server.calls('thread/settings/update')[0].params).toEqual({threadId:'thr-1',model:'gpt-6.2-sol',effort:'ultra'});
+  expect(server.received.map(x=>x.method).indexOf('thread/settings/update')).toBeLessThan(server.received.map(x=>x.method).indexOf('thread/goal/set'));
+  expect(server.calls('turn/start')).toHaveLength(0);
+});

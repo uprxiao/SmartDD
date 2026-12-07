@@ -36,6 +36,8 @@ class Inst implements DriverInstance {
   async respond(k: string, r: unknown) { this.responses.push([k, r]); }
   async interrupt() { this.interrupts++; this.finish('interrupted'); }
   steers: TurnInput[] = []; goals: unknown[] = []; steerFails = false;
+  configuredModels: {model:string;effort?:string}[]=[];
+  async configureFutureModel(model:string,effort?:string){this.configuredModels.push({model,effort});}
   async steer(t: TurnInput) { if (this.steerFails) throw new DriverError('REJECTED', 'expectedTurnId 不匹配'); this.steers.push(t); }
   commands: string[] = [];
   async command(n: string) { this.commands.push(n); }
@@ -2604,4 +2606,45 @@ describe('M16 scheduler lifecycle with actual AgentTaskService and fixture drive
       }finally{release();await f.close();}
     }
   });
+});
+
+it('updates the chosen goal model and Ultra before resume without creating a turn', async () => {
+  const {svc,insts,store}=setup({nativeDefault:'gpt-6.2-sol',modelCatalog:async()=>[{id:'gpt-6.2-sol',name:'Sol',efforts:['max','ultra'],defaultEffort:'max'}]});
+  const {taskId}=svc.create({projectId:null,dirId:null,cwd:'/w',title:'goal',profileId:'cx',tier:'ask'});
+  await svc.goal(taskId,{kind:'set',objective:'finish test'});
+  await svc.goal(taskId,{kind:'pause'});
+  await svc.switchProfile(taskId,'cx',svc.snapshot(taskId).selectionRevision,'gpt-6.2-sol','ultra');
+  await svc.goal(taskId,{kind:'resume'});
+  expect(insts[0].configuredModels).toEqual([{model:'gpt-6.2-sol',effort:'ultra'}]);
+  expect(insts[0].goals.at(-1)).toEqual({kind:'resume'});expect(insts[0].turns).toHaveLength(0);
+  expect(store.items(taskId).filter(i=>i.type==='provider_switch'&&i.payload.kind==='model_choice_ack')).toHaveLength(1);
+  await svc.goal(taskId,{kind:'resume'});expect(insts[0].configuredModels).toHaveLength(1);
+});
+it('does not resume an old goal if the execution host refuses changed model settings',async()=>{
+  const {svc,insts}=setup({nativeDefault:'gpt-6.2-sol',modelCatalog:async()=>[{id:'gpt-6.2-sol',name:'Sol',efforts:['max','ultra']}]});
+  const {taskId}=svc.create({projectId:null,dirId:null,cwd:'/w',title:'goal',profileId:'cx',tier:'ask'});
+  await svc.goal(taskId,{kind:'set',objective:'finish test'});await svc.goal(taskId,{kind:'pause'});
+  insts[0].configureFutureModel=async()=>{throw new DriverError('UNSUPPORTED','旧版本');};
+  await svc.switchProfile(taskId,'cx',svc.snapshot(taskId).selectionRevision,'gpt-6.2-sol','ultra');
+  await expect(svc.goal(taskId,{kind:'resume'})).rejects.toThrow('旧版本');
+  expect(insts[0].goals.at(-1)).toEqual({kind:'pause'});expect(insts[0].turns).toHaveLength(0);
+});
+
+it('updates subsequent turns of an active goal without interrupting or restarting that goal',async()=>{
+  const {svc,insts,store}=setup({nativeDefault:'gpt-6.2-sol',modelCatalog:async()=>[{id:'gpt-6.2-sol',name:'Sol',efforts:['max','ultra'],defaultEffort:'max'}]});
+  const {taskId}=svc.create({projectId:null,dirId:null,cwd:'/w',title:'goal',profileId:'cx',tier:'ask'});
+  await svc.goal(taskId,{kind:'set',objective:'finish test'});
+  insts[0].emit({type:'turn.started',nativeTurnId:'active-goal',clientInputId:''});
+  await svc.switchProfile(taskId,'cx',svc.snapshot(taskId).selectionRevision,'gpt-6.2-sol','ultra');
+  await until(()=>insts[0].configuredModels.length===1);
+  expect(insts[0].configuredModels).toEqual([{model:'gpt-6.2-sol',effort:'ultra'}]);
+  expect(insts[0].goals).toEqual([{kind:'set',objective:'finish test'}]);expect(insts[0].interrupts).toBe(0);expect(insts[0].turns).toHaveLength(0);
+  expect(store.goal(taskId)?.status).toBe('active');
+});
+
+it('applies a persisted pre-fix explicit choice when starting its native goal',async()=>{
+ const {svc,insts}=setup({nativeDefault:'gpt-6.2-sol',modelCatalog:async()=>[{id:'gpt-6.2-sol',name:'Sol',efforts:['max','ultra']}]});
+ const {taskId}=svc.create({projectId:null,dirId:null,cwd:'/w',title:'legacy-choice',profileId:'cx',tier:'ask',model:'gpt-6.2-sol',effort:'ultra'});
+ expect(svc.snapshot(taskId).selection.modelChangeRevision).toBeUndefined();
+ await svc.goal(taskId,{kind:'set',objective:'finish test'});expect(insts[0].configuredModels).toEqual([{model:'gpt-6.2-sol',effort:'ultra'}]);expect(insts[0].turns).toHaveLength(0);
 });
