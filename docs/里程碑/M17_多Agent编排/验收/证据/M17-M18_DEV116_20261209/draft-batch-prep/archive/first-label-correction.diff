@@ -1,0 +1,11 @@
+--- archive/driver-first-local-label-red.mjs	2026-12-09 15:01:34
++++ driver.mjs	2026-12-09 15:01:34
+@@ -192,7 +192,7 @@
+  // prompt, plaintext fallback or system approval automation.
+  await guard();assert.equal(relayState().outboundCount,0);
+  const storageExpr="(()=>{const E=process.getBuiltinModule('module').createRequire(process.cwd()+'/package.json')('electron');const S=E.safeStorage;const available=S.isEncryptionAvailable();if(!available)return {available:false,roundtrip:false};const text='DEV116 independent nonsecret safeStorage roundtrip';return {available:true,roundtrip:S.decryptString(S.encryptString(text))===text}})()";new Function('return '+storageExpr);
+- const storage=await app.mainEvaluate(storageExpr,{label:'actual-original-safeStorage-nonsecret-roundtrip',synchronous:true});assert(storage.available===true&&storage.roundtrip===true,'Real OS secure storage unavailable; no fallback');result.realSecureStorage={available:true,nonsecretRoundtrip:true,actualOSHome:true,privateCliAndData:true,noUpstreamCredentialInApp:true};save();
++ const storage=await app.mainEvaluate(storageExpr,{label:'actual-original-safestorage-nonsecret-roundtrip',synchronous:true});assert(storage.available===true&&storage.roundtrip===true,'Real OS secure storage unavailable; no fallback');result.realSecureStorage={available:true,nonsecretRoundtrip:true,actualOSHome:true,privateCliAndData:true,noUpstreamCredentialInApp:true};save();
+  const setupInput={name:providerName,preset:null,endpoints:{anthropic:relay.endpoint},authType:'bearer',key:localSentinel,models:[{id:model,name:model,catalogSource:'manual',availability:{claude:'untested',codex:'untested'},claude:{reasoningLevels:['high'],defaultReasoning:'high'}}],recommended:{claude:model}};
+  provider=await app.evaluate('window.electronAPI.invoke("agents.saveProvider", '+JSON.stringify(setupInput)+')',180000);
+  assert(provider.id&&provider.models[0].availability.claude==='untested');

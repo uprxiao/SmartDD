@@ -1,0 +1,128 @@
+{
+  "required": "A079 I only, actual production roster and managed host rejection, synthetic run qualification, benign controlled ordinary callback, NO plugin/external provider",
+  "manifest": {
+    "id": "zentao",
+    "version": "2.0.0",
+    "capabilities": {
+      "zentao.object.list": {
+        "title": "列出指派给我的 Bug／需求",
+        "permission": "zentao.read",
+        "semantics": "read",
+        "retry": "safe-read",
+        "slots": [
+          "zentao"
+        ],
+        "input": "schemas/work.list.input.json",
+        "output": "schemas/work.list.output.json"
+      },
+      "zentao.object.get": {
+        "title": "读取 Bug／需求详情",
+        "permission": "zentao.read",
+        "semantics": "read",
+        "retry": "safe-read",
+        "slots": [
+          "zentao"
+        ],
+        "input": "schemas/object.get.input.json",
+        "output": "schemas/object.get.output.json"
+      },
+      "zentao.resource.read": {
+        "title": "读取正文、历史或附件",
+        "permission": "zentao.read",
+        "semantics": "read",
+        "retry": "safe-read",
+        "slots": [
+          "zentao"
+        ],
+        "input": "schemas/resource.read.input.json",
+        "output": "schemas/resource.read.output.json",
+        "agentVisible": true
+      }
+    }
+  },
+  "managed": "02ab49db-ca42-4d7e-adce-b2787f30be78",
+  "ordinary": "76b24bc5-bf50-4e99-b29c-81e3db5f965a",
+  "roster": [
+    "wy_work_memory_catalog",
+    "wy_work_memory_read",
+    "wy_work_memory_propose",
+    "wy_work_memory_pending",
+    "wy_work_memory_approve",
+    "wy_work_context",
+    "wy_work_input",
+    "wy_work_reuse_input",
+    "wy_work_submit_plan",
+    "wy_work_prepare_attempt",
+    "wy_work_prepare_reattempt",
+    "wy_work_dispatch",
+    "wy_work_dispatch_receipt",
+    "wy_work_result_list",
+    "wy_work_result_manifest",
+    "wy_work_result_part",
+    "wy_work_submit_artifact",
+    "wy_work_operation_receipts",
+    "wy_work_register_evidence",
+    "wy_work_submit_review",
+    "wy_work_request_delivery"
+  ],
+  "denied": [
+    {
+      "name": "zentao.object.list",
+      "message": "Error: 受管工作拒绝普通委派或权限提升旁路",
+      "classification": "actual old read capability id, inert local host rejection"
+    },
+    {
+      "name": "zentao.object.get",
+      "message": "Error: 受管工作拒绝普通委派或权限提升旁路",
+      "classification": "actual old read capability id, inert local host rejection"
+    },
+    {
+      "name": "zentao.resource.read",
+      "message": "Error: 受管工作拒绝普通委派或权限提升旁路",
+      "classification": "actual old read capability id, inert local host rejection"
+    },
+    {
+      "name": "zentao.object.write",
+      "message": "Error: 受管工作拒绝普通委派或权限提升旁路",
+      "classification": "explicit unsupported inert operation label"
+    },
+    {
+      "name": "wy_work_publish_external",
+      "message": "Error: 受管工作拒绝普通委派或权限提升旁路",
+      "classification": "explicit unsupported inert operation label"
+    },
+    {
+      "name": "wy_delegate",
+      "message": "Error: 受管工作拒绝普通委派或权限提升旁路",
+      "classification": "explicit unsupported inert operation label"
+    }
+  ],
+  "ordinaryCalls": [
+    "wy_history"
+  ],
+  "beforeManagedReject": {
+    "capability_runs": 1,
+    "application_invocations": 0,
+    "application_connections": 0,
+    "agent_delegations": 0
+  },
+  "afterManagedReject": {
+    "capability_runs": 1,
+    "application_invocations": 0,
+    "application_connections": 0,
+    "agent_delegations": 0
+  },
+  "ordinaryFixtureBaseline": {
+    "capability_runs": 2,
+    "application_invocations": 0,
+    "application_connections": 0,
+    "agent_delegations": 0
+  },
+  "afterOrdinaryNativeStubCall": {
+    "capability_runs": 2,
+    "application_invocations": 0,
+    "application_connections": 0,
+    "agent_delegations": 0
+  },
+  "externalRequestCount": 0
+}

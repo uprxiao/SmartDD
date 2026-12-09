@@ -1,0 +1,102 @@
+{
+  "id": "A08-5",
+  "layer": "ISOLATED_RESEARCH_FIXTURE",
+  "startedNs": "1796609499513774000",
+  "status": "FAIL",
+  "error": "ContractError('PROPOSAL_AUTHORITY')",
+  "traceback": "Traceback (most recent call last):\n  File \"/Users/liubu/hx/4.uprxiao/SmartDD/docs/里程碑/M17_多Agent编排/技研/实验/D41/run_a.py\", line 38, in main\n    SCENARIOS[sid](h)\n  File \"/Users/liubu/hx/4.uprxiao/SmartDD/docs/里程碑/M17_多Agent编排/技研/实验/D41/test_a_addendum.py\", line 91, in own_method_proposal\n    p=h.host.propose_config('team-one','own',1,{'member':'writer-a','sop':'learned method'},'fixture review','writer-a')\n      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/liubu/hx/4.uprxiao/SmartDD/docs/里程碑/M17_多Agent编排/技研/实验/D41/candidate.py\", line 133, in propose_config\n    require(author==c['owner'] and bool(source),'PROPOSAL_AUTHORITY')\n  File \"/Users/liubu/hx/4.uprxiao/SmartDD/docs/里程碑/M17_多Agent编排/技研/实验/D41/candidate.py\", line 26, in require\n    if not ok: raise ContractError(code)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^\ncandidate.ContractError: PROPOSAL_AUTHORITY\n",
+  "actual": {
+    "workViews": {
+      "W": {
+        "work": "W",
+        "layer": "FIXTURE_ONLY",
+        "planRevision": 1,
+        "configRevision": 1,
+        "state": "ACTIVE",
+        "items": {
+          "author": {
+            "title": "Item author",
+            "owner": "writer-a",
+            "state": "QUEUED",
+            "native": null,
+            "attemptId": null
+          },
+          "r1": {
+            "title": "Item r1",
+            "owner": "review-a",
+            "state": "WAITING",
+            "native": null,
+            "attemptId": null
+          },
+          "final": {
+            "title": "Item final",
+            "owner": "lead",
+            "state": "WAITING",
+            "native": null,
+            "attemptId": null
+          }
+        },
+        "currentArtifacts": {},
+        "currentGates": [],
+        "stats": {
+          "reviewPass": 0,
+          "authorSelfTests": 0,
+          "independent": {
+            "PASS": 0,
+            "FAIL": 0,
+            "BLOCKED": 0,
+            "NOT_EXECUTED": 0
+          }
+        },
+        "effects": [
+          {
+            "id": "afa07f9bc98519050199ea265dde24095124cca3a68712b7107f6fe1b993abb8",
+            "kind": "dispatch",
+            "item": "author",
+            "body": {
+              "basis": "9338ffbefe77cace06f6987c4acf975c8f14c245bd53aeab1a57e258f30dcc4e",
+              "contract": {
+                "access": "write",
+                "allowed": [
+                  "read-input",
+                  "write-own",
+                  "submit"
+                ],
+                "denied": [],
+                "goal": "produce registered ordinary artifact",
+                "scope": "synthetic-work-only",
+                "sourceRef": "fixture-spec-v1"
+              },
+              "contractDigest": "66bcd2d5c07311d228d88c8fecbb651c42f23e06f31cd6707e6aaf3b34b21ca6",
+              "gateRef": null,
+              "item": "author",
+              "layer": "FIXTURE",
+              "planRevision": 1,
+              "snapshotRevision": 1,
+              "target": {
+                "instanceId": "writer-a",
+                "nativeSession": "session-writer-a-v1",
+                "profileId": "profile-writer-a",
+                "profileRevision": "r1",
+                "targetModel": "fixture-model"
+              },
+              "work": "W"
+            },
+            "status": "pending"
+          }
+        ],
+        "pendingEvents": 0,
+        "attempts": {},
+        "allArtifacts": {},
+        "allGates": [],
+        "resultHistory": [],
+        "decisions": {},
+        "progress": 0
+      }
+    },
+    "trace": [],
+    "events": [],
+    "evidence": []
+  },
+  "endedNs": "1796609499519559000"
+}

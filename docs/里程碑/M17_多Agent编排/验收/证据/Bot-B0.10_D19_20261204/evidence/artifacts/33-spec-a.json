@@ -1,0 +1,69 @@
+{
+  "checks": [
+    {
+      "finding": "静态可见文本去空白、SKU casefold 唯一性、稳定 ID、新增零库存及编辑不改库存；错误码存在上述阻塞。",
+      "rule": "R01–R04"
+    },
+    {
+      "finding": "静态可见服务端整数校验、库存不足检查、BEGIN IMMEDIATE、库存与流水同事务、提交后返回，以及 synchronous=FULL；未执行原子性、并发或重启测试。",
+      "rule": "R05–R09、R11、R22、R23"
+    },
+    {
+      "finding": "DDL 提供流水禁止更新和删除的触发器；时间来自事务内服务端 UTC 时钟，同秒允许。回拨拒绝分支存在异常构造不兼容。",
+      "rule": "R10、R18；SPEC-01"
+    },
+    {
+      "finding": "参数解析要求 --db 和合法端口，HOST 固定为 127.0.0.1；初始化源文本不导入业务数据。实际监听行为不在所提供 A 层源文本中。",
+      "rule": "R21；架构 cli.py、db.py"
+    },
+    {
+      "finding": "独立核对接口兼容性和规格覆盖；未将命名风格、兼容分支或代码重复本身列为阻塞，未引入新业务范围。",
+      "rule": "项目标准与范围"
+    }
+  ],
+  "issues": [
+    {
+      "evidence": "_clock_regressed 调用 ClockRegressionError(\"clock_regressed\", \"系统时钟异常，请稍后重试\", details=...)，但 inventory/errors.py 中该类的构造签名为 (last_occurred_at, now, message=...)，不接受 details。已有流水时间晚于注入时钟时，此分支确定抛 TypeError，而非约定的 ClockRegressionError。",
+      "expected": "时钟回拨时抛 code='clock_regressed' 的 ClockRegressionError，details 包含实际 last_occurred_at 和 now，整次事务回滚。",
+      "id": "SPEC-01",
+      "path": "inventory/movements.py",
+      "repair": "按实际异常类签名传入 last 和 now；保持锁内比较和事务回滚逻辑。",
+      "rule_id": "SPEC-01；架构 mutation_contracts/入库、出库",
+      "severity": "high"
+    },
+    {
+      "evidence": "create_material 返回物料 dict，但 build_ac21_db 将整个 hw dict 传入 stock_in(conn, hw, 10, ...)。parse_id 不接受 dict，因此第一条入库即抛 ValidationError。fast 同样存在此问题，最终返回值也不是合同要求的整数 ID；两次新增还未注入固定时钟。",
+      "expected": "build_ac21_db 使用公开接口和固定时钟成功构造跨日夹具，返回 {'hw': id, 'fast': id}，两个值均为整数。",
+      "id": "SPEC-02",
+      "path": "tests/fixtures_ac21.py",
+      "repair": "从新增返回值提取 ['id']，用于全部出入库调用及最终返回；为新增操作也注入固定时钟。",
+      "rule_id": "架构 file_contracts/tests/fixtures_ac21.py",
+      "severity": "high"
+    },
+    {
+      "evidence": "_dup 返回 DuplicateSkuError(\"duplicate_sku\", ...)，精确合同要求 code='sku_duplicate'。用户提供的宿主初步实测也显示重复 SKU 操作在断言 e.code=='sku_duplicate' 时失败；该记录是宿主证据，并非本次评审执行结果。",
+      "expected": "新增和编辑遇到重复 SKU 时均抛 DuplicateSkuError，code 为 'sku_duplicate'，数据不变。",
+      "id": "SPEC-03",
+      "path": "inventory/materials.py",
+      "repair": "将共用 _dup 的错误码改为 'sku_duplicate'，保留现有唯一性检查及回滚。",
+      "rule_id": "架构 mutation_contracts/新增物料、编辑物料",
+      "severity": "high"
+    },
+    {
+      "evidence": "clean_text 对空 SKU 返回 code='required'，超长 SKU 返回 'too_long'，名称和分类也使用通用码；parse_threshold(-1) 返回 'out_of_range'；parse_positive_int(0) 返回 'out_of_range'，非数字返回 'invalid_integer'。这些均不同于明确约定的字段错误码和 quantity_invalid。",
+      "expected": "物料字段按 sku、name、category、low_threshold 顺序校验，使用合同列出的 sku_required、sku_too_long、name_required、name_too_long、category_required、category_too_long、threshold_invalid；非法入出库数量统一为 quantity_invalid。",
+      "id": "SPEC-04",
+      "path": "inventory/validation.py",
+      "repair": "在校验函数或业务入口统一映射为合同错误码，保留原有拒绝条件和字段校验顺序，避免将 material_id 的校验错误误映射为数量错误。",
+      "rule_id": "架构 mutation_contracts/新增物料、入库、出库；R23",
+      "severity": "high"
+    }
+  ],
+  "limitations": [
+    "本次仅静态审阅用户提供的九份源文本；未执行、编译、修改代码或访问业务文件。",
+    "摘要和 manifest 采用用户给定值，未独立计算；宿主初步实测仅支持其实际报告的失败，不能证明后续检查通过。",
+    "表单防重复提交、预警查询、日期筛选、HTTP 映射及实际本机启动需由对应集成层提供证据，未将 A 层未包含这些实现判为新增阻塞。"
+  ],
+  "target_sha256": "951106cce09521b175f131b9d82e1ce1ce0b71c88a1003e6f65ee936cb697df1",
+  "verdict": "FAIL"
+}

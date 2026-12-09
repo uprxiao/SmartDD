@@ -1,0 +1,111 @@
+{
+  "cleanupVerified": true,
+  "clientEstimateCapUSD": "0.30",
+  "configuredOffering": "claude-opus-5-5",
+  "elapsedSec": 20.197,
+  "exit": 0,
+  "generationCalls": 1,
+  "label": "opus",
+  "nativeAssistantModels": [
+    "claude-opus-5-5"
+  ],
+  "nativeCostEstimateUSD": 0.0686206,
+  "nativeInitModel": "claude-opus-5-5",
+  "nativeResultSubtype": "success",
+  "nativeStructuredOutput": true,
+  "nativeUsage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 7908
+    },
+    "cache_creation_input_tokens": 7908,
+    "cache_read_input_tokens": 8763,
+    "fallback_credit": null,
+    "inference_geo": "",
+    "input_tokens": 2,
+    "iterations": [],
+    "output_tokens": 1366,
+    "output_tokens_details": {
+      "thinking_tokens": 264
+    },
+    "server_tool_use": {
+      "web_fetch_requests": 0,
+      "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+  },
+  "noRetry": true,
+  "parsed": {
+    "cases": {
+      "C1": [
+        "k",
+        "n"
+      ],
+      "C2": [
+        "k",
+        "m"
+      ],
+      "C3": {
+        "error": "INVALID_LIMIT"
+      },
+      "C4": []
+    },
+    "design": {
+      "choice": "pure",
+      "error": "INVALID_LIMIT",
+      "publicInterface": "search(rows: Array<{id: string, label: string, enabled: boolean}>, query: string, limit: number): string[] | {error: \"INVALID_LIMIT\"}. Steps: validate limit (integer, 1..2), filter enabled && label.toLowerCase().includes(query.toLowerCase()), dedup by exact id keeping the first occurrence, slice(0, limit), map to id. Stable ids are returned as given: k, m, n.",
+      "reason": "The fixture is a small, deterministic list. A pure function of (rows, query, limit) has no hidden state, gives the same output for the same input, never mutates rows, and can be tested directly against literal expected arrays. A mutable global cache adds invalidation and ordering risks (stale results when rows change, shared state across calls and tests) and saves nothing measurable at this size."
+    },
+    "method_evidence": [
+      "D15-SUPPORT-a7d58edff61e31ae",
+      "D15-SUPPORT-de4e8059698ff738"
+    ],
+    "rules": [
+      {
+        "description": "A row is eligible only when enabled is true. A row matches when its label contains the query as a case-insensitive substring. An empty query matches every eligible row.",
+        "id": "R01"
+      },
+      {
+        "description": "After the eligibility and match filter, deduplicate by exact id, keeping the first eligible occurrence in original input order. The disabled 'ROAD' (k) is excluded before dedup, so 'Road' (k) is the kept k row.",
+        "id": "R02"
+      },
+      {
+        "description": "limit must be an integer from 1 to 2 inclusive. Any other value returns {\"error\":\"INVALID_LIMIT\"}. Slicing happens only after dedup, the input is not mutated, and a successful result is an array of exact id strings, not row objects.",
+        "id": "R03"
+      }
+    ]
+  },
+  "profile": "CC·MH",
+  "quality": {
+    "businessPass": true,
+    "caseCount": 4,
+    "casePass": {
+      "C1": true,
+      "C2": true,
+      "C3": true,
+      "C4": true
+    },
+    "designObservableFields": true,
+    "rulesMapped": [
+      "R01",
+      "R02",
+      "R03"
+    ]
+  },
+  "rawResultError": false,
+  "sessionId": "573e8efd-af32-4304-bdfb-d49c8941ca46",
+  "sessionMatch": true,
+  "skillsCompleted": [
+    "d18-opus-699e49:d15-to-spec",
+    "d18-opus-699e49:d15-architect"
+  ],
+  "status": "completed",
+  "strictMethodRead": true,
+  "supportReadsCompleted": [
+    "/private/tmp/willyou-d18-supplement-N32p3E/runtime/opus/project/.approved-skill-package/skills/d15-to-spec/CHECKS.md",
+    "/private/tmp/willyou-d18-supplement-N32p3E/runtime/opus/project/.approved-skill-package/skills/d15-architect/CHECKS.md"
+  ],
+  "supportReceiptMatch": true,
+  "unexpectedToolCalls": []
+}

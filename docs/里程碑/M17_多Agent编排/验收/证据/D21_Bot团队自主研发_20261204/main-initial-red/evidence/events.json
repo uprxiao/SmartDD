@@ -1,0 +1,270 @@
+[
+  {
+    "at": "2026-12-04T13:42:38.231Z",
+    "event": "native-start",
+    "index": 1,
+    "taskId": "6cb638de-c311-4da6-a8ff-9ab29f94177e",
+    "runId": "064909ed-3d6d-43ce-a3e8-0fdd877b866c",
+    "member": "lead",
+    "nativeTurnId": "01a2414a-e993-7bd1-a6f2-b7d2e8ceb427",
+    "pid": 80350,
+    "driver": "codex-app-server",
+    "model": "gpt-6.1-sol"
+  },
+  {
+    "at": "2026-12-04T13:43:19.542Z",
+    "event": "accepted",
+    "ticket": "core",
+    "taskId": "53a95f7d-2565-4853-a292-c95a0cd5ace6",
+    "member": "dev-1",
+    "receipt": {
+      "delegationId": "793c709e-f9a3-4f1b-b9b5-5439c1f31d6d",
+      "childTaskId": "53a95f7d-2565-4853-a292-c95a0cd5ace6",
+      "state": "queued",
+      "resultRevision": 0,
+      "asynchronous": true,
+      "workspaceMode": "worktree",
+      "baseCommit": "6b5fc5af2c75d8389dd8871be0d1c31e480f74bb",
+      "uncommittedFiles": 0,
+      "message": "已持久接受；不要在 shell 循环等待。 工作副本基于 6b5fc5af2c75d8389dd8871be0d1c31e480f74bb；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。"
+    },
+    "contract": {
+      "schema": "d21-handoff-v1",
+      "projectId": "d21-private-project",
+      "teamId": "d21-team",
+      "workId": "d21-work",
+      "planRevision": "r1",
+      "owner": "6cb638de-c311-4da6-a8ff-9ab29f94177e",
+      "callerProfileId": "lead",
+      "requestKey": "req-core-002",
+      "profileId": "dev-1",
+      "profileRevision": "d21-r1",
+      "model": "gpt-6.1-sol",
+      "title": "领域规则、SLA 与统计",
+      "access": "write",
+      "workspaceMode": "worktree",
+      "ticket": "core",
+      "goal": "依据 spec.md 实现领域校验、SLA、统计及作者测试。仅 Python3.10+标准库。不得修改规格。",
+      "inputs": [
+        {
+          "ref": "spec.md",
+          "version": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5"
+        }
+      ],
+      "outputs": [
+        "repair/__init__.py",
+        "repair/domain.py",
+        "repair/sla.py",
+        "repair/reports.py",
+        "tests/test_domain.py",
+        "tests/test_sla.py",
+        "tests/test_reports.py"
+      ],
+      "acceptance": [
+        "满足 AC01-03、AC16-21，接口严格符合规格。",
+        "测试覆盖非法类型/边界、全部状态组合、UTC+08工作日时长、17点起算/到期、offset等价和闭单统计口径；python3 -m unittest discover -s tests 通过。",
+        "交接说明时间解析辅助接口，输入不修改，错误统一 RepairError。"
+      ],
+      "reviewer": "rev-1",
+      "dependencies": [],
+      "callerRunId": "064909ed-3d6d-43ce-a3e8-0fdd877b866c",
+      "contractDigest": "3a4ea4916b90b65d586c0196184f2600712f1c6233e601b643d9900ad3a555ea"
+    }
+  },
+  {
+    "at": "2026-12-04T13:43:20.172Z",
+    "event": "ordinary-submitted",
+    "taskId": "e353d974-1d23-4598-9749-ce7b164be4a0",
+    "turnId": "29d9b030-c1a6-4d02-a1ac-606caae5e69f",
+    "source": "system",
+    "memberQuota": false
+  },
+  {
+    "at": "2026-12-04T13:43:20.349Z",
+    "event": "native-start",
+    "index": 2,
+    "taskId": "e353d974-1d23-4598-9749-ce7b164be4a0",
+    "runId": "6bbf7eac-ccb2-45f1-9801-e59d231ce611",
+    "member": "ordinary",
+    "nativeTurnId": "01a2414b-8e1b-7191-9b72-3d89d0ac8412",
+    "pid": 81337,
+    "driver": "codex-app-server",
+    "model": "gpt-6.1-sol"
+  },
+  {
+    "at": "2026-12-04T13:43:20.382Z",
+    "event": "original-m14-notification",
+    "key": "result-dd2e8fd9-0518-4849-9227-5d57b87f1235",
+    "taskId": "6cb638de-c311-4da6-a8ff-9ab29f94177e",
+    "original": "宿主子任务结果通知（来源 child_result，不是新的真人授权）。结果引用 d4b7d1d0-46be-4d8d-8dd1-2f8d14bb7356；子任务 领域规则、SLA 与统计 / 53a95f7d-2565-4853-a292-c95a0cd5ace6，attempt 1 状态 failed。正文通过 wy_observe 领取；此通知不含新授权。"
+  },
+  {
+    "at": "2026-12-04T13:43:24.345Z",
+    "event": "native-terminal",
+    "taskId": "e353d974-1d23-4598-9749-ce7b164be4a0",
+    "runId": "6bbf7eac-ccb2-45f1-9801-e59d231ce611",
+    "member": "ordinary",
+    "nativeTurnId": "01a2414b-8e1b-7191-9b72-3d89d0ac8412",
+    "status": "completed"
+  },
+  {
+    "at": "2026-12-04T13:43:28.738Z",
+    "event": "accepted",
+    "ticket": "storage_service",
+    "taskId": "b48b8a8c-01dd-48c7-b8ee-6da52bcc5daf",
+    "member": "dev-2",
+    "receipt": {
+      "delegationId": "a0f8896c-c21d-4e5e-a910-307d676cc140",
+      "childTaskId": "b48b8a8c-01dd-48c7-b8ee-6da52bcc5daf",
+      "state": "queued",
+      "resultRevision": 0,
+      "asynchronous": true,
+      "workspaceMode": "worktree",
+      "baseCommit": "6b5fc5af2c75d8389dd8871be0d1c31e480f74bb",
+      "uncommittedFiles": 0,
+      "message": "已持久接受；不要在 shell 循环等待。 工作副本基于 6b5fc5af2c75d8389dd8871be0d1c31e480f74bb；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。"
+    },
+    "contract": {
+      "schema": "d21-handoff-v1",
+      "projectId": "d21-private-project",
+      "teamId": "d21-team",
+      "workId": "d21-work",
+      "planRevision": "r1",
+      "owner": "6cb638de-c311-4da6-a8ff-9ab29f94177e",
+      "callerProfileId": "lead",
+      "requestKey": "req-storage-001",
+      "profileId": "dev-2",
+      "profileRevision": "d21-r1",
+      "model": "gpt-6.1-sol",
+      "title": "SQLite 与业务服务",
+      "access": "write",
+      "workspaceMode": "worktree",
+      "ticket": "storage_service",
+      "goal": "根据冻结 spec.md 与已复核 core 源码实现 SQLite Storage 与 RepairService 及作者测试。开始前核对依赖源码，以代码为准。原子合并活跃键、数据库乐观锁、完整持久化、注入时钟UTC规范和严格payload/id校验。",
+      "inputs": [
+        {
+          "ref": "spec.md",
+          "version": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5"
+        },
+        {
+          "ref": "ticket:core",
+          "version": "pending"
+        }
+      ],
+      "outputs": [
+        "repair/storage.py",
+        "repair/service.py",
+        "tests/test_storage.py",
+        "tests/test_service.py"
+      ],
+      "acceptance": [
+        "AC04-15全部满足；Storage与RepairService公开签名和完整返回字段符合规格。",
+        "并发测试使用同秒时钟：同版本两次变更一个成功一个CONFLICT；同键创建一个活跃编号且version/report_count=2，覆盖共享实例及独立Storage实例。",
+        "测试覆盖SQLite重开、非法请求不改变任何字段、旧版本即使目标非法仍CONFLICT、终态后新编号；全部作者测试通过。"
+      ],
+      "reviewer": "rev-1",
+      "dependencies": [
+        "core"
+      ],
+      "callerRunId": "064909ed-3d6d-43ce-a3e8-0fdd877b866c",
+      "contractDigest": "4262f455be13b0a6ef4e624db2b05e058c809aead47d8fbdb02e100b613db4d1"
+    }
+  },
+  {
+    "at": "2026-12-04T13:43:39.228Z",
+    "event": "accepted",
+    "ticket": "http_delivery",
+    "taskId": "caa25b88-fe98-4bbf-82b3-22384e28775d",
+    "member": "dev-1",
+    "receipt": {
+      "delegationId": "cddbafab-e485-439a-8b5e-72672ea123d0",
+      "childTaskId": "caa25b88-fe98-4bbf-82b3-22384e28775d",
+      "state": "queued",
+      "resultRevision": 0,
+      "asynchronous": true,
+      "workspaceMode": "worktree",
+      "baseCommit": "6b5fc5af2c75d8389dd8871be0d1c31e480f74bb",
+      "uncommittedFiles": 0,
+      "message": "已持久接受；不要在 shell 循环等待。 工作副本基于 6b5fc5af2c75d8389dd8871be0d1c31e480f74bb；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。"
+    },
+    "contract": {
+      "schema": "d21-handoff-v1",
+      "projectId": "d21-private-project",
+      "teamId": "d21-team",
+      "workId": "d21-work",
+      "planRevision": "r1",
+      "owner": "6cb638de-c311-4da6-a8ff-9ab29f94177e",
+      "callerProfileId": "lead",
+      "requestKey": "req-http-001",
+      "profileId": "dev-1",
+      "profileRevision": "d21-r1",
+      "model": "gpt-6.1-sol",
+      "title": "HTTP、集成测试与交付文档",
+      "access": "write",
+      "workspaceMode": "worktree",
+      "ticket": "http_delivery",
+      "goal": "根据冻结 spec.md 及已复核 core/storage_service 源码实现本机 HTTP JSON API、作者HTTP集成测试和README运行说明。开始前核对依赖源码，以代码为准。不得import自动启动，仅127.0.0.1，端口0支持。",
+      "inputs": [
+        {
+          "ref": "spec.md",
+          "version": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5"
+        },
+        {
+          "ref": "ticket:core",
+          "version": "pending"
+        },
+        {
+          "ref": "ticket:storage_service",
+          "version": "pending"
+        }
+      ],
+      "outputs": [
+        "repair/http_api.py",
+        "tests/test_http_api.py",
+        "README.md"
+      ],
+      "acceptance": [
+        "AC22-28全部满足，所有响应UTF-8 JSON，201/200/400/404/405/409和Allow头准确，未知路径不写入。",
+        "真实loopback临时端口测试创建合并、完整状态路径及stale版本、list/get/reports、畸形JSON和非法ID、已知路径不支持方法、未知路径、非loopback拒绝、重启读SQLite；无异常追踪泄露。",
+        "README含可直接调用的服务与HTTP启动示例和python3 -m unittest discover -s tests命令；执行全部作者测试通过，交接完整验证结果。"
+      ],
+      "reviewer": "rev-1",
+      "dependencies": [
+        "core",
+        "storage_service"
+      ],
+      "callerRunId": "064909ed-3d6d-43ce-a3e8-0fdd877b866c",
+      "contractDigest": "fa2d47296454ae3eaac0768c94bbe0fde4d33c8b3edd43039a3455c5ea63322e"
+    }
+  },
+  {
+    "at": "2026-12-04T13:43:45.100Z",
+    "event": "native-terminal",
+    "taskId": "6cb638de-c311-4da6-a8ff-9ab29f94177e",
+    "runId": "064909ed-3d6d-43ce-a3e8-0fdd877b866c",
+    "member": "lead",
+    "nativeTurnId": "01a2414a-e993-7bd1-a6f2-b7d2e8ceb427",
+    "status": "completed"
+  },
+  {
+    "at": "2026-12-04T13:43:46.186Z",
+    "event": "native-start",
+    "index": 3,
+    "taskId": "6cb638de-c311-4da6-a8ff-9ab29f94177e",
+    "runId": "3d53564e-c806-4ab9-9d37-55072ab5b30a",
+    "member": "lead",
+    "nativeTurnId": "01a2414b-f306-73f3-9037-29c639a82c02",
+    "pid": 81882,
+    "driver": "codex-app-server",
+    "model": "gpt-6.1-sol"
+  },
+  {
+    "at": "2026-12-04T13:44:07.444Z",
+    "event": "native-terminal",
+    "taskId": "6cb638de-c311-4da6-a8ff-9ab29f94177e",
+    "runId": "3d53564e-c806-4ab9-9d37-55072ab5b30a",
+    "member": "lead",
+    "nativeTurnId": "01a2414b-f306-73f3-9037-29c639a82c02",
+    "status": "completed"
+  }
+]

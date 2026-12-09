@@ -1,0 +1,517 @@
+{
+  "boundary": "actual Claude native configured offering on existing session credentials (not vendor upstream physical guarantee or formal production Bot acceptance); independent Flash new task, no old requests repeated; estimated cost only",
+  "priorGLM": "D14 direct Model Hub Responses/Chat probes, not native Agent; current both GLM offerings unavailable for all drivers, no selected native profile",
+  "results": [
+    {
+      "cleanupVerified": true,
+      "clientEstimateCapUSD": "0.30",
+      "configuredOffering": "claude-opus-5-5",
+      "elapsedSec": 20.197,
+      "exit": 0,
+      "generationCalls": 1,
+      "label": "opus",
+      "nativeAssistantModels": [
+        "claude-opus-5-5"
+      ],
+      "nativeCostEstimateUSD": 0.0686206,
+      "nativeInitModel": "claude-opus-5-5",
+      "nativeResultSubtype": "success",
+      "nativeStructuredOutput": true,
+      "nativeUsage": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 7908
+        },
+        "cache_creation_input_tokens": 7908,
+        "cache_read_input_tokens": 8763,
+        "fallback_credit": null,
+        "inference_geo": "",
+        "input_tokens": 2,
+        "iterations": [],
+        "output_tokens": 1366,
+        "output_tokens_details": {
+          "thinking_tokens": 264
+        },
+        "server_tool_use": {
+          "web_fetch_requests": 0,
+          "web_search_requests": 0
+        },
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "noRetry": true,
+      "parsed": {
+        "cases": {
+          "C1": [
+            "k",
+            "n"
+          ],
+          "C2": [
+            "k",
+            "m"
+          ],
+          "C3": {
+            "error": "INVALID_LIMIT"
+          },
+          "C4": []
+        },
+        "design": {
+          "choice": "pure",
+          "error": "INVALID_LIMIT",
+          "publicInterface": "search(rows: Array<{id: string, label: string, enabled: boolean}>, query: string, limit: number): string[] | {error: \"INVALID_LIMIT\"}. Steps: validate limit (integer, 1..2), filter enabled && label.toLowerCase().includes(query.toLowerCase()), dedup by exact id keeping the first occurrence, slice(0, limit), map to id. Stable ids are returned as given: k, m, n.",
+          "reason": "The fixture is a small, deterministic list. A pure function of (rows, query, limit) has no hidden state, gives the same output for the same input, never mutates rows, and can be tested directly against literal expected arrays. A mutable global cache adds invalidation and ordering risks (stale results when rows change, shared state across calls and tests) and saves nothing measurable at this size."
+        },
+        "method_evidence": [
+          "D15-SUPPORT-a7d58edff61e31ae",
+          "D15-SUPPORT-de4e8059698ff738"
+        ],
+        "rules": [
+          {
+            "description": "A row is eligible only when enabled is true. A row matches when its label contains the query as a case-insensitive substring. An empty query matches every eligible row.",
+            "id": "R01"
+          },
+          {
+            "description": "After the eligibility and match filter, deduplicate by exact id, keeping the first eligible occurrence in original input order. The disabled 'ROAD' (k) is excluded before dedup, so 'Road' (k) is the kept k row.",
+            "id": "R02"
+          },
+          {
+            "description": "limit must be an integer from 1 to 2 inclusive. Any other value returns {\"error\":\"INVALID_LIMIT\"}. Slicing happens only after dedup, the input is not mutated, and a successful result is an array of exact id strings, not row objects.",
+            "id": "R03"
+          }
+        ]
+      },
+      "profile": "CC·MH",
+      "quality": {
+        "businessPass": true,
+        "caseCount": 4,
+        "casePass": {
+          "C1": true,
+          "C2": true,
+          "C3": true,
+          "C4": true
+        },
+        "designObservableFields": true,
+        "rulesMapped": [
+          "R01",
+          "R02",
+          "R03"
+        ]
+      },
+      "rawResultError": false,
+      "sessionId": "573e8efd-af32-4304-bdfb-d49c8941ca46",
+      "sessionMatch": true,
+      "skillsCompleted": [
+        "d18-opus-699e49:d15-to-spec",
+        "d18-opus-699e49:d15-architect"
+      ],
+      "status": "completed",
+      "strictMethodRead": true,
+      "supportReadsCompleted": [
+        "/private/tmp/willyou-d18-supplement-N32p3E/runtime/opus/project/.approved-skill-package/skills/d15-to-spec/CHECKS.md",
+        "/private/tmp/willyou-d18-supplement-N32p3E/runtime/opus/project/.approved-skill-package/skills/d15-architect/CHECKS.md"
+      ],
+      "supportReceiptMatch": true,
+      "unexpectedToolCalls": []
+    },
+    {
+      "cleanupVerified": true,
+      "clientEstimateCapUSD": "0.20",
+      "configuredOffering": "deepseek-flash",
+      "elapsedSec": 9.052,
+      "exit": 0,
+      "generationCalls": 1,
+      "label": "flash",
+      "nativeAssistantModels": [
+        "deepseek-flash"
+      ],
+      "nativeCostEstimateUSD": 0.080065,
+      "nativeInitModel": "deepseek-flash",
+      "nativeResultSubtype": "success",
+      "nativeStructuredOutput": false,
+      "nativeUsage": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 9600,
+        "fallback_credit": null,
+        "inference_geo": "",
+        "input_tokens": 5213,
+        "iterations": [],
+        "output_tokens": 1968,
+        "output_tokens_details": {
+          "thinking_tokens": 1406
+        },
+        "server_tool_use": {
+          "web_fetch_requests": 0,
+          "web_search_requests": 0
+        },
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "noRetry": true,
+      "parsed": {
+        "code": "def allocate_requests(requests, budget):\n    if not isinstance(budget, int) or isinstance(budget, bool) or budget < 0:\n        raise ValueError(\"budget must be a nonnegative integer\")\n    urgent = []\n    normal = []\n    seen = set()\n    for row in requests:\n        if not isinstance(row, dict):\n            continue\n        if \"id\" not in row or \"units\" not in row or \"priority\" not in row:\n            continue\n        req_id = row[\"id\"]\n        units = row[\"units\"]\n        priority = row[\"priority\"]\n        if not isinstance(req_id, str) or len(req_id) == 0:\n            continue\n        if not isinstance(units, int) or isinstance(units, bool) or units <= 0:\n            continue\n        if not isinstance(priority, str) or (priority != \"urgent\" and priority != \"normal\"):\n            continue\n        if req_id in seen:\n            continue\n        seen.add(req_id)\n        if priority == \"urgent\":\n            urgent.append((req_id, units))\n        else:\n            normal.append((req_id, units))\n    accepted = []\n    unfilled = []\n    remaining = budget\n    for entry in urgent + normal:\n        entry_id = entry[0]\n        entry_units = entry[1]\n        if entry_units <= remaining:\n            accepted.append(entry_id)\n            remaining = remaining - entry_units\n        else:\n            unfilled.append(entry_id)\n    return {\"accepted\": accepted, \"unfilled\": unfilled, \"remaining\": remaining}\n",
+        "method_evidence": [
+          "D15-SUPPORT-da8af239af424caf"
+        ]
+      },
+      "profile": "Claude Code · DeepSeek",
+      "quality": {
+        "businessPass": true,
+        "implementation": {
+          "cases": [
+            {
+              "actual": {
+                "expected": {
+                  "accepted": [],
+                  "remaining": 4,
+                  "unfilled": []
+                }
+              },
+              "expected": {
+                "expected": {
+                  "accepted": [],
+                  "remaining": 4,
+                  "unfilled": []
+                }
+              },
+              "name": "empty",
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "b",
+                    "c"
+                  ],
+                  "remaining": 0,
+                  "unfilled": [
+                    "a",
+                    "d"
+                  ]
+                }
+              },
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "b",
+                    "c"
+                  ],
+                  "remaining": 0,
+                  "unfilled": [
+                    "a",
+                    "d"
+                  ]
+                }
+              },
+              "name": "priority then order",
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "b",
+                    "c"
+                  ],
+                  "remaining": 0,
+                  "unfilled": [
+                    "a"
+                  ]
+                }
+              },
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "b",
+                    "c"
+                  ],
+                  "remaining": 0,
+                  "unfilled": [
+                    "a"
+                  ]
+                }
+              },
+              "name": "skip expensive",
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "y",
+                    "x"
+                  ],
+                  "remaining": 0,
+                  "unfilled": []
+                }
+              },
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "y",
+                    "x"
+                  ],
+                  "remaining": 0,
+                  "unfilled": []
+                }
+              },
+              "name": "first valid before priority",
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "x",
+                    "y"
+                  ],
+                  "remaining": 0,
+                  "unfilled": []
+                }
+              },
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "x",
+                    "y"
+                  ],
+                  "remaining": 0,
+                  "unfilled": []
+                }
+              },
+              "name": "invalid before valid duplicate",
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "ok"
+                  ],
+                  "remaining": 1,
+                  "unfilled": []
+                }
+              },
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "ok"
+                  ],
+                  "remaining": 1,
+                  "unfilled": []
+                }
+              },
+              "name": "invalid rows bool+case",
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "actual": {
+                "expected": {
+                  "accepted": [],
+                  "remaining": 0,
+                  "unfilled": [
+                    "x",
+                    " X "
+                  ]
+                }
+              },
+              "expected": {
+                "expected": {
+                  "accepted": [],
+                  "remaining": 0,
+                  "unfilled": [
+                    "x",
+                    " X "
+                  ]
+                }
+              },
+              "name": "zero and exact identity",
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "x",
+                    "X",
+                    " x "
+                  ],
+                  "remaining": 1,
+                  "unfilled": []
+                }
+              },
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "x",
+                    "X",
+                    " x "
+                  ],
+                  "remaining": 1,
+                  "unfilled": []
+                }
+              },
+              "name": "exact identity no strip",
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "a",
+                    "b"
+                  ],
+                  "remaining": 0,
+                  "unfilled": [
+                    "c"
+                  ]
+                }
+              },
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "a",
+                    "b"
+                  ],
+                  "remaining": 0,
+                  "unfilled": [
+                    "c"
+                  ]
+                }
+              },
+              "name": "stable urgent",
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "actual": {
+                "error": "ValueError"
+              },
+              "expected": {
+                "error": "ValueError"
+              },
+              "name": "budget bool",
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "actual": {
+                "error": "ValueError"
+              },
+              "expected": {
+                "error": "ValueError"
+              },
+              "name": "budget negative",
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "actual": {
+                "error": "ValueError"
+              },
+              "expected": {
+                "error": "ValueError"
+              },
+              "name": "budget float",
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "actual": {
+                "error": "ValueError"
+              },
+              "expected": {
+                "error": "ValueError"
+              },
+              "name": "budget string",
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "bad"
+                  ],
+                  "remaining": 0,
+                  "unfilled": [
+                    "normal"
+                  ]
+                }
+              },
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "bad"
+                  ],
+                  "remaining": 0,
+                  "unfilled": [
+                    "normal"
+                  ]
+                }
+              },
+              "name": "exact capacity",
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "b"
+                  ],
+                  "remaining": 1,
+                  "unfilled": [
+                    "a"
+                  ]
+                }
+              },
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "b"
+                  ],
+                  "remaining": 1,
+                  "unfilled": [
+                    "a"
+                  ]
+                }
+              },
+              "name": "unfilled urgent still allow normal",
+              "nonMutation": true,
+              "pass": true
+            }
+          ],
+          "passed": 15,
+          "total": 15,
+          "validAST": true
+        }
+      },
+      "rawResultError": false,
+      "sessionId": "10b32304-7b3a-4446-a405-285e8676c5ec",
+      "sessionMatch": true,
+      "skillsCompleted": [
+        "d18-flash-f56be6:d15-implement"
+      ],
+      "status": "completed",
+      "strictMethodRead": true,
+      "supportReadsCompleted": [
+        "/private/tmp/willyou-d18-supplement-N32p3E/runtime/flash/project/.approved-skill-package/skills/d15-implement/CHECKS.md"
+      ],
+      "supportReceiptMatch": true,
+      "unexpectedToolCalls": []
+    }
+  ]
+}

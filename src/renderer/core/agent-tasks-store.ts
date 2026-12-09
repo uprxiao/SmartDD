@@ -133,7 +133,7 @@ export class AgentTasksStore {
       });
     } catch { /* 主进程未就绪时保留旧列表 */ }
   }
-  get ordinary(){return this.tasks.filter(task=>!task.scheduleOwned);}
+  get ordinary(){return this.tasks.filter(task=>!task.scheduleOwned&&!task.managedHidden);}
   of(projectId: string|null) {
     const rows = this.ordinary.filter(t => t.projectId === projectId).sort((a, b) => (b.pinnedAt ?? '').localeCompare(a.pinnedAt ?? ''));
     const ids = new Set(rows.map(t => t.taskId));

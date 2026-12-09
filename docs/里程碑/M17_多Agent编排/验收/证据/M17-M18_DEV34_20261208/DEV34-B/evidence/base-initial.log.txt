@@ -1,0 +1,198 @@
+[1208/111510.298070:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/willyou-dev34-b-CI2opQ/base[39m
+
+[1208/111510.780930:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+[33m[39m[31mx[39m[33m[39m[31mx[39m[33m[39m[32m·[39m[33m[39m[31mx[39m[33m[39m[31mx[39m[33m[39m[31mx[39m[33m[39m[31mx[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 6 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/dev34-b-exact-attempt.test.ts[2m > [22mDEV34 B — exact current HostTools node and strict contract[2m > [22mcurrent runtime state includes actual node ref and exact contractDigest unambiguously distinct from plan/requirement digest
+[31m[1mAssertionError[22m: expected { …(9) } to match object { ref: { itemId: 'one' }, …(3) }
+(20 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -1,7 +1,6 @@[39m
+[2m  {[22m
+[32m-   "contractDigest": "139400945276ece58257ec6ab625cbd7ceb437ea6a77b0c64608c2f46908490b",[39m
+[2m    "digest": "139400945276ece58257ec6ab625cbd7ceb437ea6a77b0c64608c2f46908490b",[22m
+[2m    "ref": {[22m
+[2m      "itemId": "one",[22m
+[2m    },[22m
+[2m    "state": "pending",[22m
+
+[36m [2m❯[22m src/main/core/bots/dev34-b-exact-attempt.test.ts:[2m361:13[22m[39m
+    [90m359|[39m   const state=runtimeState(await f.readAll(taskId)),n=state.nodes.find…
+    [90m360|[39m   [35mconst[39m expected[33m=[39mf[33m.[39mplans[33m.[39m[34mhostNode[39m(runId[33m,[39m[32m'one'[39m)[33m.[39mnode[33m;[39m
+    [90m361|[39m   expect(n).toMatchObject({ref:expected.contract.ref,contractDigest:ex…
+    [90m   |[39m             [31m^[39m
+    [90m362|[39m   expect(n.contractDigest).not.toBe(p.digest);expect(n.contractDigest)…
+    [90m363|[39m   expect(state.prepareContract).toContain('node');expect(state.prepare…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/dev34-b-exact-attempt.test.ts[2m > [22mDEV34 B — exact current HostTools node and strict contract[2m > [22mwithout current read, with missing required state, or partial requirement pages, exact short prepare is denied before any effect or attempt
+[31m[1mAssertionError[22m: expected undefined to be false // Object.is equality[39m
+
+[32m- Expected:[39m
+false
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m partialInputs src/main/core/bots/dev34-b-exact-attempt.test.ts:[2m344:153[22m[39m
+    [90m342|[39m   [35mif[39m(input[33m.[39mref[33m===[39mskip){
+    [90m343|[39m    found[33m=[39m[35mtrue[39m[33m;[39m
+    [90m344|[39m    if(partial){const first=await f.call(taskId,'wy_work_input',{ref:in…
+    [90m   |[39m                                                                                                                                                         [31m^[39m
+    [90m345|[39m    [35mcontinue[39m[33m;[39m
+    [90m346|[39m   }
+[90m [2m❯[22m src/main/core/bots/dev34-b-exact-attempt.test.ts:[2m378:3[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/dev34-b-exact-attempt.test.ts[2m > [22mDEV34 B — exact current HostTools node and strict contract[2m > [22monly node+instruction from actual full current read reserves exact strict original contract, idempotent key, and one real M14 delegation
+[31m[1mZodError[22m: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "workRunId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "contractDigest"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  }
+][39m
+[36m [2m❯[22m BotAttemptService.reserve src/main/core/bots/attempt-service.ts:[2m278:71[22m[39m
+    [90m276|[39m    * side effect. Repeated same-intent requests recover the original a…
+    [90m277|[39m   [34mreserve[39m(source[33m:[39m[33mBotPlanActor[39m[33m,[39minput[33m:[39munknown){
+    [90m278|[39m     const actor=this.actors.resolve(source),d=botReserveAttemptSchema.…
+    [90m   |[39m                                                                       [31m^[39m
+    [90m279|[39m     [35mconst[39m prior[33m=[39m[35mthis[39m[33m.[39m[34mlatest[39m(d[33m.[39mworkRunId[33m,[39mkey)[33m;[39m
+    [90m280|[39m     [35mif[39m(prior){
+[90m [2m❯[22m src/main/core/bots/host-tools.ts:[2m144:91[22m[39m
+[90m [2m❯[22m ManagedContextController.withEffect src/main/core/agent/managed-context.ts:[2m192:24[22m[39m
+[90m [2m❯[22m effect src/main/core/bots/host-tools.ts:[2m99:54[22m[39m
+[90m [2m❯[22m BotHostTools.call src/main/core/bots/host-tools.ts:[2m144:46[22m[39m
+[90m [2m❯[22m Object.call src/main/core/bots/dev34-b-exact-attempt.test.ts:[2m252:20[22m[39m
+[90m [2m❯[22m src/main/core/bots/dev34-b-exact-attempt.test.ts:[2m412:19[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/dev34-b-exact-attempt.test.ts[2m > [22mDEV34 B — exact current HostTools node and strict contract[2m > [22mlegitimate group ticket exact current ref works; group only or wrong ticket never substitutes a node
+[31m[1mZodError[22m: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "workRunId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "contractDigest"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  }
+][39m
+[36m [2m❯[22m BotAttemptService.reserve src/main/core/bots/attempt-service.ts:[2m278:71[22m[39m
+    [90m276|[39m    * side effect. Repeated same-intent requests recover the original a…
+    [90m277|[39m   [34mreserve[39m(source[33m:[39m[33mBotPlanActor[39m[33m,[39minput[33m:[39munknown){
+    [90m278|[39m     const actor=this.actors.resolve(source),d=botReserveAttemptSchema.…
+    [90m   |[39m                                                                       [31m^[39m
+    [90m279|[39m     [35mconst[39m prior[33m=[39m[35mthis[39m[33m.[39m[34mlatest[39m(d[33m.[39mworkRunId[33m,[39mkey)[33m;[39m
+    [90m280|[39m     [35mif[39m(prior){
+[90m [2m❯[22m src/main/core/bots/host-tools.ts:[2m144:91[22m[39m
+[90m [2m❯[22m ManagedContextController.withEffect src/main/core/agent/managed-context.ts:[2m192:24[22m[39m
+[90m [2m❯[22m effect src/main/core/bots/host-tools.ts:[2m99:54[22m[39m
+[90m [2m❯[22m BotHostTools.call src/main/core/bots/host-tools.ts:[2m144:46[22m[39m
+[90m [2m❯[22m Object.call src/main/core/bots/dev34-b-exact-attempt.test.ts:[2m252:20[22m[39m
+[90m [2m❯[22m src/main/core/bots/dev34-b-exact-attempt.test.ts:[2m438:39[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/dev34-b-exact-attempt.test.ts[2m > [22mDEV34 B — exact current HostTools node and strict contract[2m > [22ma real child terminal updates current runtime-state after the lead read; old complete read cannot authorize a new short attempt until re-read
+[31m[1mZodError[22m: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "workRunId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "contractDigest"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  }
+][39m
+[36m [2m❯[22m BotAttemptService.reserve src/main/core/bots/attempt-service.ts:[2m278:71[22m[39m
+    [90m276|[39m    * side effect. Repeated same-intent requests recover the original a…
+    [90m277|[39m   [34mreserve[39m(source[33m:[39m[33mBotPlanActor[39m[33m,[39minput[33m:[39munknown){
+    [90m278|[39m     const actor=this.actors.resolve(source),d=botReserveAttemptSchema.…
+    [90m   |[39m                                                                       [31m^[39m
+    [90m279|[39m     [35mconst[39m prior[33m=[39m[35mthis[39m[33m.[39m[34mlatest[39m(d[33m.[39mworkRunId[33m,[39mkey)[33m;[39m
+    [90m280|[39m     [35mif[39m(prior){
+[90m [2m❯[22m src/main/core/bots/host-tools.ts:[2m144:91[22m[39m
+[90m [2m❯[22m ManagedContextController.withEffect src/main/core/agent/managed-context.ts:[2m192:24[22m[39m
+[90m [2m❯[22m effect src/main/core/bots/host-tools.ts:[2m99:54[22m[39m
+[90m [2m❯[22m BotHostTools.call src/main/core/bots/host-tools.ts:[2m144:46[22m[39m
+[90m [2m❯[22m Object.call src/main/core/bots/dev34-b-exact-attempt.test.ts:[2m252:20[22m[39m
+[90m [2m❯[22m src/main/core/bots/dev34-b-exact-attempt.test.ts:[2m460:22[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/dev34-b-exact-attempt.test.ts[2m > [22mDEV34 B — exact original reattempt contract through real HostTools[2m > [22monly original formal leader with current full read and exact previous/reason may prepare omitted-field real reattempt; wrong keys/roles stay closed
+[31m[1mZodError[22m: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "workRunId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "contractDigest"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  }
+][39m
+[36m [2m❯[22m BotHostTools.call src/main/core/bots/host-tools.ts:[2m146:60[22m[39m
+    [90m144|[39m       case 'wy_work_prepare_attempt': return effect('prepare-attempt',…
+    [90m145|[39m       [35mcase[39m [32m'wy_work_prepare_reattempt'[39m[33m:[39m {
+    [90m146|[39m         [35mconst[39m {previousId[33m,[39mreason[33m,[39m[33m...[39minput}[33m=[39mreattemptSchema[33m.[39m[34mparse[39m(args)[33m;[39m
+    [90m   |[39m                                                            [31m^[39m
+    [90m147|[39m         return effect('prepare-reattempt',()=>this.d.attempts.reserveR…
+    [90m148|[39m       }
+[90m [2m❯[22m Object.call src/main/core/bots/dev34-b-exact-attempt.test.ts:[2m252:20[22m[39m
+[90m [2m❯[22m src/main/core/bots/dev34-b-exact-attempt.test.ts:[2m497:42[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m6 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (7)[39m
+[2m   Start at [22m 11:15:10
+[2m   Duration [22m 15.30s[2m (transform 1.19s, setup 0ms, import 1.46s, tests 13.72s, environment 0ms)[22m
+
+JSON report written to /private/tmp/willyou-dev34-b-CI2opQ/evidence/base-initial.json

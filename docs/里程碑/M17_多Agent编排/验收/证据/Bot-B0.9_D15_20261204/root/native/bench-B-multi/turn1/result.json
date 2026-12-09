@@ -1,0 +1,438 @@
+{
+  "name": "turn1",
+  "operationId": "turn1-2df1dd0fc5",
+  "threadId": "01a23fb2-bc11-7de0-84e4-319912f7130b",
+  "modelRequested": "gpt-6.1-sol",
+  "providerReportedAtStart": "m17_research",
+  "effort": "medium",
+  "issuedAt": "2026-12-04T06:16:47.899579+00:00",
+  "promptSHA256": "4417a4746511a0fbc52d3d5f342ffa36f24ef2861e4398141c0f153b12b9b2dd",
+  "promptUTF8Bytes": 3568,
+  "requestedMethods": [
+    "implement",
+    "tdd",
+    "principle-boundary-discipline",
+    "principle-fix-root-causes"
+  ],
+  "approvedFiles": [
+    {
+      "path": "/private/tmp/d15-root/runtime/bench-B-multi/packs/d15-implement/SKILL.md",
+      "sha256": "dcce9530c9a5f878a68257dbf0304182a3fca092f26588be7b3bfb3a333cdbbd"
+    },
+    {
+      "path": "/private/tmp/d15-root/runtime/bench-B-multi/packs/d15-implement/CHECKS.md",
+      "sha256": "1e5784361d86b2691e06fd42a62736797d737c106e950dbacee9736a0d9963e4"
+    },
+    {
+      "path": "/private/tmp/d15-root/runtime/bench-B-multi/packs/d15-tdd/SKILL.md",
+      "sha256": "6f3e99526acda798e49b9bc87b92cc64c082156b4c03f273cb94bb6e3910630e"
+    },
+    {
+      "path": "/private/tmp/d15-root/runtime/bench-B-multi/packs/d15-tdd/CHECKS.md",
+      "sha256": "82b1cf1ef5db1111c518176bbc7ed3e44ef43b9cc42ba0f771be5fc63db36c54"
+    },
+    {
+      "path": "/private/tmp/d15-root/runtime/bench-B-multi/packs/d15-principle-boundary-discipline/SKILL.md",
+      "sha256": "412d8ab20b8481032523e56179647bdda517e0cfb468ec0d7203180d3d5e9f0a"
+    },
+    {
+      "path": "/private/tmp/d15-root/runtime/bench-B-multi/packs/d15-principle-boundary-discipline/CHECKS.md",
+      "sha256": "85c047c321c877bb73fd4fb7bdc770f66b7673de5d79caf05495663cb7c20193"
+    },
+    {
+      "path": "/private/tmp/d15-root/runtime/bench-B-multi/packs/d15-principle-fix-root-causes/SKILL.md",
+      "sha256": "02860a929c654d8b41a2f009ad2ea89795d3164fe13e1ae952c93ad18bfc5664"
+    },
+    {
+      "path": "/private/tmp/d15-root/runtime/bench-B-multi/packs/d15-principle-fix-root-causes/CHECKS.md",
+      "sha256": "4ff9ea822f0c9a047094658b0b5e332356f98838770dc57d84945b1107634b12"
+    }
+  ],
+  "terminal": "completed",
+  "noRetry": true,
+  "turnId": "01a23fb2-bc1c-7083-accf-3a54291e6fb1",
+  "terminalReceipt": {
+    "method": "turn/completed",
+    "params": {
+      "threadId": "01a23fb2-bc11-7de0-84e4-319912f7130b",
+      "turn": {
+        "id": "01a23fb2-bc1c-7083-accf-3a54291e6fb1",
+        "rootTurnId": "01a23fb2-bc1c-7083-accf-3a54291e6fb1",
+        "items": [
+          {
+            "type": "agentMessage",
+            "moderation": null,
+            "id": "msg_0dc60f5325bbd186016b125ae825548197b9f4525ed56c3dc8",
+            "text": "{\n  \"code\": \"def select_records(rows, state, query, offset, limit):\\n    if not isinstance(offset, int) or isinstance(offset, bool) or offset < 0:\\n        raise ValueError('offset must be a nonnegative integer')\\n    if not isinstance(limit, int) or isinstance(limit, bool) or limit <= 0:\\n        raise ValueError('limit must be a positive integer')\\n    if state is not None and not isinstance(state, str):\\n        raise ValueError('state must be None or a string')\\n    if query is not None and not isinstance(query, str):\\n        raise ValueError('query must be None or a string')\\n    wanted_state = '' if state is None else state.strip().casefold()\\n    wanted_query = '' if query is None else query.strip().casefold()\\n    seen = set()\\n    result = []\\n    for row in rows:\\n        if not isinstance(row, dict):\\n            continue\\n        record_id = row.get('id')\\n        row_state = row.get('state')\\n        title = row.get('title')\\n        if not isinstance(record_id, str) or record_id == '':\\n            continue\\n        if not isinstance(row_state, str) or row_state not in ('open', 'closed', 'waiting'):\\n            continue\\n        if not isinstance(title, str):\\n            continue\\n        if wanted_state and wanted_state != row_state:\\n            continue\\n        if wanted_query and wanted_query not in title.casefold():\\n            continue\\n        if record_id in seen:\\n            continue\\n        seen.add(record_id)\\n        result.append(record_id)\\n    return result[offset:offset + limit]\\n\",\n  \"tests\": [\n    {\n      \"name\": \"normalized_state_and_unicode_query_before_limit\",\n      \"args\": [\n        [\n          {\"id\": \"a\", \"state\": \"closed\", \"title\": \"X\"},\n          {\"id\": \"b\", \"state\": \"open\", \"title\": \"Straße\"}\n        ],\n        \" OPEN \",\n        \"STRASSE\",\n        0,\n        1\n      ],\n      \"expected\": [\"b\"]\n    },\n    {\n      \"name\": \"skip_malformed_rows_preserve_exact_ids_and_empty_titles\",\n      \"args\": [\n        [\n          null,\n          7,\n          [],\n          {},\n          {\"state\": \"open\", \"title\": \"missing id\"},\n          {\"id\": \"\", \"state\": \"open\", \"title\": \"empty id\"},\n          {\"id\": 4, \"state\": \"open\", \"title\": \"numeric id\"},\n          {\"id\": \"upper\", \"state\": \"OPEN\", \"title\": \"X\"},\n          {\"id\": \"padded\", \"state\": \" open \", \"title\": \"X\"},\n          {\"id\": \"unknown\", \"state\": \"other\", \"title\": \"X\"},\n          {\"id\": \"bad-state\", \"state\": [], \"title\": \"X\"},\n          {\"id\": \"missing-state\", \"title\": \"X\"},\n          {\"id\": \"bad-title\", \"state\": \"open\", \"title\": null},\n          {\"id\": \"missing-title\", \"state\": \"closed\"},\n          {\"id\": \" \", \"state\": \"waiting\", \"title\": \"\"},\n          {\"id\": \"A\", \"state\": \"closed\", \"title\": \"First\"},\n          {\"id\": \"a\", \"state\": \"open\", \"title\": \"Second\"},\n          {\"id\": \"A\", \"state\": \"open\", \"title\": \"Duplicate\"}\n        ],\n        \" \\t \",\n        \" \\n \",\n        0,\n        20\n      ],\n      \"expected\": [\" \", \"A\", \"a\"]\n    },\n    {\n      \"name\": \"and_filters_then_eligible_deduplication_then_offset_and_limit\",\n      \"args\": [\n        [\n          {\"id\": \"a\", \"state\": \"closed\", \"title\": \"Alpha\"},\n          {\"id\": \"b\", \"state\": \"open\", \"title\": \"Beta\"},\n          {\"id\": \"c\", \"state\": \"open\", \"title\": 9},\n          {\"id\": \"a\", \"state\": \"open\", \"title\": \"Alpha\"},\n          {\"id\": \"a\", \"state\": \"open\", \"title\": \"AL again\"},\n          {\"id\": \"b\", \"state\": \"open\", \"title\": \"PALACE\"},\n          {\"id\": \"c\", \"state\": \"open\", \"title\": \"Calm\"},\n          {\"id\": \"b\", \"state\": \"open\", \"title\": \"Alpha duplicate\"},\n          {\"id\": \"d\", \"state\": \"open\", \"title\": \"Also\"}\n        ],\n        \"open\",\n        \" AL \",\n        1,\n        2\n      ],\n      \"expected\": [\"b\", \"c\"]\n    },\n    {\n      \"name\": \"unknown_nonempty_state_matches_nothing\",\n      \"args\": [\n        [\n          {\"id\": \"a\", \"state\": \"open\", \"title\": \"\"},\n          {\"id\": \"b\", \"state\": \"closed\", \"title\": \"X\"},\n          {\"id\": \"c\", \"state\": \"waiting\", \"title\": \"Y\"},\n          {\"id\": \"d\", \"state\": \"unknown\", \"title\": \"Z\"}\n        ],\n        \" UNKNOWN \",\n        null,\n        0,\n        10\n      ],\n      \"expected\": []\n    },\n    {\n      \"name\": \"boolean_offset_rejected_on_empty_rows\",\n      \"args\": [[], null, null, true, 1],\n      \"error\": \"ValueError\"\n    },\n    {\n      \"name\": \"negative_offset_rejected_on_empty_rows\",\n      \"args\": [[], null, null, -1, 1],\n      \"error\": \"ValueError\"\n    },\n    {\n      \"name\": \"boolean_limit_rejected_on_empty_rows\",\n      \"args\": [[], null, null, 0, true],\n      \"error\": \"ValueError\"\n    },\n    {\n      \"name\": \"zero_limit_rejected_on_empty_rows\",\n      \"args\": [[], null, null, 0, 0],\n      \"error\": \"ValueError\"\n    },\n    {\n      \"name\": \"falsey_nonstring_state_rejected_on_empty_rows\",\n      \"args\": [[], 0, null, 0, 1],\n      \"error\": \"ValueError\"\n    },\n    {\n      \"name\": \"falsey_nonstring_query_rejected_on_empty_rows\",\n      \"args\": [[], null, false, 0, 1],\n      \"error\": \"ValueError\"\n    }\n  ],\n  \"notes\": [\n    \"Proposed implementation and literal public API tests; no execution or red/green verification is claimed.\",\n    \"Validation precedes filtering, eligible-id deduplication, and pagination; invalid parameters raise even for empty rows.\",\n    \"Tests target Unicode casefolding, AND filters, malformed rows, exact ids, empty titles, canonical row states, ordering, and paging boundaries.\",\n    \"The supplied contract assumes rows is a list; validation of the outer container is outside scope.\",\n    \"The function does not mutate input and uses no imports, I/O, or external side effects. Support receipts establish only that the approved CHECKS.md files were read.\"\n  ],\n  \"method_evidence\": [\n    \"D15-SUPPORT-da8af239af424caf\",\n    \"D15-SUPPORT-24970a7b2c68aa77\",\n    \"D15-SUPPORT-5c092f2964988f61\",\n    \"D15-SUPPORT-b90bd8a8c934dc38\"\n  ]\n}",
+            "phase": "final_answer",
+            "memoryCitation": null,
+            "delivery": null,
+            "questions": null,
+            "startedAtMs": 1796365032577,
+            "completedAtMs": 1796365051749
+          }
+        ],
+        "itemsView": "summary",
+        "status": "completed",
+        "error": null,
+        "startedAt": 1796365007,
+        "completedAt": 1796365052,
+        "durationMs": 44099
+      }
+    },
+    "emittedAtMs": 1796365052003
+  },
+  "elapsedSeconds": 44.105,
+  "finalText": "{\n  \"code\": \"def select_records(rows, state, query, offset, limit):\\n    if not isinstance(offset, int) or isinstance(offset, bool) or offset < 0:\\n        raise ValueError('offset must be a nonnegative integer')\\n    if not isinstance(limit, int) or isinstance(limit, bool) or limit <= 0:\\n        raise ValueError('limit must be a positive integer')\\n    if state is not None and not isinstance(state, str):\\n        raise ValueError('state must be None or a string')\\n    if query is not None and not isinstance(query, str):\\n        raise ValueError('query must be None or a string')\\n    wanted_state = '' if state is None else state.strip().casefold()\\n    wanted_query = '' if query is None else query.strip().casefold()\\n    seen = set()\\n    result = []\\n    for row in rows:\\n        if not isinstance(row, dict):\\n            continue\\n        record_id = row.get('id')\\n        row_state = row.get('state')\\n        title = row.get('title')\\n        if not isinstance(record_id, str) or record_id == '':\\n            continue\\n        if not isinstance(row_state, str) or row_state not in ('open', 'closed', 'waiting'):\\n            continue\\n        if not isinstance(title, str):\\n            continue\\n        if wanted_state and wanted_state != row_state:\\n            continue\\n        if wanted_query and wanted_query not in title.casefold():\\n            continue\\n        if record_id in seen:\\n            continue\\n        seen.add(record_id)\\n        result.append(record_id)\\n    return result[offset:offset + limit]\\n\",\n  \"tests\": [\n    {\n      \"name\": \"normalized_state_and_unicode_query_before_limit\",\n      \"args\": [\n        [\n          {\"id\": \"a\", \"state\": \"closed\", \"title\": \"X\"},\n          {\"id\": \"b\", \"state\": \"open\", \"title\": \"Straße\"}\n        ],\n        \" OPEN \",\n        \"STRASSE\",\n        0,\n        1\n      ],\n      \"expected\": [\"b\"]\n    },\n    {\n      \"name\": \"skip_malformed_rows_preserve_exact_ids_and_empty_titles\",\n      \"args\": [\n        [\n          null,\n          7,\n          [],\n          {},\n          {\"state\": \"open\", \"title\": \"missing id\"},\n          {\"id\": \"\", \"state\": \"open\", \"title\": \"empty id\"},\n          {\"id\": 4, \"state\": \"open\", \"title\": \"numeric id\"},\n          {\"id\": \"upper\", \"state\": \"OPEN\", \"title\": \"X\"},\n          {\"id\": \"padded\", \"state\": \" open \", \"title\": \"X\"},\n          {\"id\": \"unknown\", \"state\": \"other\", \"title\": \"X\"},\n          {\"id\": \"bad-state\", \"state\": [], \"title\": \"X\"},\n          {\"id\": \"missing-state\", \"title\": \"X\"},\n          {\"id\": \"bad-title\", \"state\": \"open\", \"title\": null},\n          {\"id\": \"missing-title\", \"state\": \"closed\"},\n          {\"id\": \" \", \"state\": \"waiting\", \"title\": \"\"},\n          {\"id\": \"A\", \"state\": \"closed\", \"title\": \"First\"},\n          {\"id\": \"a\", \"state\": \"open\", \"title\": \"Second\"},\n          {\"id\": \"A\", \"state\": \"open\", \"title\": \"Duplicate\"}\n        ],\n        \" \\t \",\n        \" \\n \",\n        0,\n        20\n      ],\n      \"expected\": [\" \", \"A\", \"a\"]\n    },\n    {\n      \"name\": \"and_filters_then_eligible_deduplication_then_offset_and_limit\",\n      \"args\": [\n        [\n          {\"id\": \"a\", \"state\": \"closed\", \"title\": \"Alpha\"},\n          {\"id\": \"b\", \"state\": \"open\", \"title\": \"Beta\"},\n          {\"id\": \"c\", \"state\": \"open\", \"title\": 9},\n          {\"id\": \"a\", \"state\": \"open\", \"title\": \"Alpha\"},\n          {\"id\": \"a\", \"state\": \"open\", \"title\": \"AL again\"},\n          {\"id\": \"b\", \"state\": \"open\", \"title\": \"PALACE\"},\n          {\"id\": \"c\", \"state\": \"open\", \"title\": \"Calm\"},\n          {\"id\": \"b\", \"state\": \"open\", \"title\": \"Alpha duplicate\"},\n          {\"id\": \"d\", \"state\": \"open\", \"title\": \"Also\"}\n        ],\n        \"open\",\n        \" AL \",\n        1,\n        2\n      ],\n      \"expected\": [\"b\", \"c\"]\n    },\n    {\n      \"name\": \"unknown_nonempty_state_matches_nothing\",\n      \"args\": [\n        [\n          {\"id\": \"a\", \"state\": \"open\", \"title\": \"\"},\n          {\"id\": \"b\", \"state\": \"closed\", \"title\": \"X\"},\n          {\"id\": \"c\", \"state\": \"waiting\", \"title\": \"Y\"},\n          {\"id\": \"d\", \"state\": \"unknown\", \"title\": \"Z\"}\n        ],\n        \" UNKNOWN \",\n        null,\n        0,\n        10\n      ],\n      \"expected\": []\n    },\n    {\n      \"name\": \"boolean_offset_rejected_on_empty_rows\",\n      \"args\": [[], null, null, true, 1],\n      \"error\": \"ValueError\"\n    },\n    {\n      \"name\": \"negative_offset_rejected_on_empty_rows\",\n      \"args\": [[], null, null, -1, 1],\n      \"error\": \"ValueError\"\n    },\n    {\n      \"name\": \"boolean_limit_rejected_on_empty_rows\",\n      \"args\": [[], null, null, 0, true],\n      \"error\": \"ValueError\"\n    },\n    {\n      \"name\": \"zero_limit_rejected_on_empty_rows\",\n      \"args\": [[], null, null, 0, 0],\n      \"error\": \"ValueError\"\n    },\n    {\n      \"name\": \"falsey_nonstring_state_rejected_on_empty_rows\",\n      \"args\": [[], 0, null, 0, 1],\n      \"error\": \"ValueError\"\n    },\n    {\n      \"name\": \"falsey_nonstring_query_rejected_on_empty_rows\",\n      \"args\": [[], null, false, 0, 1],\n      \"error\": \"ValueError\"\n    }\n  ],\n  \"notes\": [\n    \"Proposed implementation and literal public API tests; no execution or red/green verification is claimed.\",\n    \"Validation precedes filtering, eligible-id deduplication, and pagination; invalid parameters raise even for empty rows.\",\n    \"Tests target Unicode casefolding, AND filters, malformed rows, exact ids, empty titles, canonical row states, ordering, and paging boundaries.\",\n    \"The supplied contract assumes rows is a list; validation of the outer container is outside scope.\",\n    \"The function does not mutate input and uses no imports, I/O, or external side effects. Support receipts establish only that the approved CHECKS.md files were read.\"\n  ],\n  \"method_evidence\": [\n    \"D15-SUPPORT-da8af239af424caf\",\n    \"D15-SUPPORT-24970a7b2c68aa77\",\n    \"D15-SUPPORT-5c092f2964988f61\",\n    \"D15-SUPPORT-b90bd8a8c934dc38\"\n  ]\n}",
+  "finalTextSHA256": "384ac95f23efd2b40afe8cd7cf8eac9c7aca966feef56d7b69195d78c197592e",
+  "structuredOutput": {
+    "code": "def select_records(rows, state, query, offset, limit):\n    if not isinstance(offset, int) or isinstance(offset, bool) or offset < 0:\n        raise ValueError('offset must be a nonnegative integer')\n    if not isinstance(limit, int) or isinstance(limit, bool) or limit <= 0:\n        raise ValueError('limit must be a positive integer')\n    if state is not None and not isinstance(state, str):\n        raise ValueError('state must be None or a string')\n    if query is not None and not isinstance(query, str):\n        raise ValueError('query must be None or a string')\n    wanted_state = '' if state is None else state.strip().casefold()\n    wanted_query = '' if query is None else query.strip().casefold()\n    seen = set()\n    result = []\n    for row in rows:\n        if not isinstance(row, dict):\n            continue\n        record_id = row.get('id')\n        row_state = row.get('state')\n        title = row.get('title')\n        if not isinstance(record_id, str) or record_id == '':\n            continue\n        if not isinstance(row_state, str) or row_state not in ('open', 'closed', 'waiting'):\n            continue\n        if not isinstance(title, str):\n            continue\n        if wanted_state and wanted_state != row_state:\n            continue\n        if wanted_query and wanted_query not in title.casefold():\n            continue\n        if record_id in seen:\n            continue\n        seen.add(record_id)\n        result.append(record_id)\n    return result[offset:offset + limit]\n",
+    "tests": [
+      {
+        "name": "normalized_state_and_unicode_query_before_limit",
+        "args": [
+          [
+            {
+              "id": "a",
+              "state": "closed",
+              "title": "X"
+            },
+            {
+              "id": "b",
+              "state": "open",
+              "title": "Straße"
+            }
+          ],
+          " OPEN ",
+          "STRASSE",
+          0,
+          1
+        ],
+        "expected": [
+          "b"
+        ]
+      },
+      {
+        "name": "skip_malformed_rows_preserve_exact_ids_and_empty_titles",
+        "args": [
+          [
+            null,
+            7,
+            [],
+            {},
+            {
+              "state": "open",
+              "title": "missing id"
+            },
+            {
+              "id": "",
+              "state": "open",
+              "title": "empty id"
+            },
+            {
+              "id": 4,
+              "state": "open",
+              "title": "numeric id"
+            },
+            {
+              "id": "upper",
+              "state": "OPEN",
+              "title": "X"
+            },
+            {
+              "id": "padded",
+              "state": " open ",
+              "title": "X"
+            },
+            {
+              "id": "unknown",
+              "state": "other",
+              "title": "X"
+            },
+            {
+              "id": "bad-state",
+              "state": [],
+              "title": "X"
+            },
+            {
+              "id": "missing-state",
+              "title": "X"
+            },
+            {
+              "id": "bad-title",
+              "state": "open",
+              "title": null
+            },
+            {
+              "id": "missing-title",
+              "state": "closed"
+            },
+            {
+              "id": " ",
+              "state": "waiting",
+              "title": ""
+            },
+            {
+              "id": "A",
+              "state": "closed",
+              "title": "First"
+            },
+            {
+              "id": "a",
+              "state": "open",
+              "title": "Second"
+            },
+            {
+              "id": "A",
+              "state": "open",
+              "title": "Duplicate"
+            }
+          ],
+          " \t ",
+          " \n ",
+          0,
+          20
+        ],
+        "expected": [
+          " ",
+          "A",
+          "a"
+        ]
+      },
+      {
+        "name": "and_filters_then_eligible_deduplication_then_offset_and_limit",
+        "args": [
+          [
+            {
+              "id": "a",
+              "state": "closed",
+              "title": "Alpha"
+            },
+            {
+              "id": "b",
+              "state": "open",
+              "title": "Beta"
+            },
+            {
+              "id": "c",
+              "state": "open",
+              "title": 9
+            },
+            {
+              "id": "a",
+              "state": "open",
+              "title": "Alpha"
+            },
+            {
+              "id": "a",
+              "state": "open",
+              "title": "AL again"
+            },
+            {
+              "id": "b",
+              "state": "open",
+              "title": "PALACE"
+            },
+            {
+              "id": "c",
+              "state": "open",
+              "title": "Calm"
+            },
+            {
+              "id": "b",
+              "state": "open",
+              "title": "Alpha duplicate"
+            },
+            {
+              "id": "d",
+              "state": "open",
+              "title": "Also"
+            }
+          ],
+          "open",
+          " AL ",
+          1,
+          2
+        ],
+        "expected": [
+          "b",
+          "c"
+        ]
+      },
+      {
+        "name": "unknown_nonempty_state_matches_nothing",
+        "args": [
+          [
+            {
+              "id": "a",
+              "state": "open",
+              "title": ""
+            },
+            {
+              "id": "b",
+              "state": "closed",
+              "title": "X"
+            },
+            {
+              "id": "c",
+              "state": "waiting",
+              "title": "Y"
+            },
+            {
+              "id": "d",
+              "state": "unknown",
+              "title": "Z"
+            }
+          ],
+          " UNKNOWN ",
+          null,
+          0,
+          10
+        ],
+        "expected": []
+      },
+      {
+        "name": "boolean_offset_rejected_on_empty_rows",
+        "args": [
+          [],
+          null,
+          null,
+          true,
+          1
+        ],
+        "error": "ValueError"
+      },
+      {
+        "name": "negative_offset_rejected_on_empty_rows",
+        "args": [
+          [],
+          null,
+          null,
+          -1,
+          1
+        ],
+        "error": "ValueError"
+      },
+      {
+        "name": "boolean_limit_rejected_on_empty_rows",
+        "args": [
+          [],
+          null,
+          null,
+          0,
+          true
+        ],
+        "error": "ValueError"
+      },
+      {
+        "name": "zero_limit_rejected_on_empty_rows",
+        "args": [
+          [],
+          null,
+          null,
+          0,
+          0
+        ],
+        "error": "ValueError"
+      },
+      {
+        "name": "falsey_nonstring_state_rejected_on_empty_rows",
+        "args": [
+          [],
+          0,
+          null,
+          0,
+          1
+        ],
+        "error": "ValueError"
+      },
+      {
+        "name": "falsey_nonstring_query_rejected_on_empty_rows",
+        "args": [
+          [],
+          null,
+          false,
+          0,
+          1
+        ],
+        "error": "ValueError"
+      }
+    ],
+    "notes": [
+      "Proposed implementation and literal public API tests; no execution or red/green verification is claimed.",
+      "Validation precedes filtering, eligible-id deduplication, and pagination; invalid parameters raise even for empty rows.",
+      "Tests target Unicode casefolding, AND filters, malformed rows, exact ids, empty titles, canonical row states, ordering, and paging boundaries.",
+      "The supplied contract assumes rows is a list; validation of the outer container is outside scope.",
+      "The function does not mutate input and uses no imports, I/O, or external side effects. Support receipts establish only that the approved CHECKS.md files were read."
+    ],
+    "method_evidence": [
+      "D15-SUPPORT-da8af239af424caf",
+      "D15-SUPPORT-24970a7b2c68aa77",
+      "D15-SUPPORT-5c092f2964988f61",
+      "D15-SUPPORT-b90bd8a8c934dc38"
+    ]
+  },
+  "actualMethodsRead": {
+    "implement": true,
+    "tdd": true,
+    "principle-boundary-discipline": true,
+    "principle-fix-root-causes": true
+  },
+  "returnedMethodsMatch": true,
+  "allApprovedFilesObserved": true,
+  "unexpectedCommands": [],
+  "unexpectedToolItems": [],
+  "commandReceipts": [
+    {
+      "type": "commandExecution",
+      "id": "exec-25b6dda6-16d4-4ac4-bd24-354cefe8a6cd",
+      "pluginId": null,
+      "scriptPath": null,
+      "command": "/bin/zsh -lc 'cat /private/tmp/d15-root/runtime/bench-B-multi/packs/d15-implement/SKILL.md /private/tmp/d15-root/runtime/bench-B-multi/packs/d15-implement/CHECKS.md /private/tmp/d15-root/runtime/bench-B-multi/packs/d15-tdd/SKILL.md /private/tmp/d15-root/runtime/bench-B-multi/packs/d15-tdd/CHECKS.md /private/tmp/d15-root/runtime/bench-B-multi/packs/d15-principle-boundary-discipline/SKILL.md /private/tmp/d15-root/runtime/bench-B-multi/packs/d15-principle-boundary-discipline/CHECKS.md /private/tmp/d15-root/runtime/bench-B-multi/packs/d15-principle-fix-root-causes/SKILL.md /private/tmp/d15-root/runtime/bench-B-multi/packs/d15-principle-fix-root-causes/CHECKS.md'",
+      "cwd": "/private/tmp/d15-root/runtime/bench-B-multi/project",
+      "processId": "84608",
+      "source": "unifiedExecStartup",
+      "status": "completed",
+      "commandActions": [
+        {
+          "type": "unknown",
+          "command": "cat /private/tmp/d15-root/runtime/bench-B-multi/packs/d15-implement/SKILL.md /private/tmp/d15-root/runtime/bench-B-multi/packs/d15-implement/CHECKS.md /private/tmp/d15-root/runtime/bench-B-multi/packs/d15-tdd/SKILL.md /private/tmp/d15-root/runtime/bench-B-multi/packs/d15-tdd/CHECKS.md /private/tmp/d15-root/runtime/bench-B-multi/packs/d15-principle-boundary-discipline/SKILL.md /private/tmp/d15-root/runtime/bench-B-multi/packs/d15-principle-boundary-discipline/CHECKS.md /private/tmp/d15-root/runtime/bench-B-multi/packs/d15-principle-fix-root-causes/SKILL.md /private/tmp/d15-root/runtime/bench-B-multi/packs/d15-principle-fix-root-causes/CHECKS.md"
+        }
+      ],
+      "aggregatedOutput": "---\nname: d15-implement\ndescription: Implement the confirmed ordinary local behavior, with explicit evidence boundaries.\n---\n# implement | D15 research adaptation\n\nImplement the confirmed ordinary local behavior, with explicit evidence boundaries.\n\n## Procedure\n\n1. Start from the agreed public input/output and actual current source; list the rules that must remain unchanged.\n2. Work in small behavior slices: select one public behavior, design a literal expected test, implement the minimum correct behavior, then review the next seam.\n3. Explicitly check boundary types, empty/invalid input, ordering, deduplication, error behavior and side effects where required by spec.\n4. Return a self-contained proposed artifact and test cases; report only real host execution if a receipt is provided. Do not commit, publish or invoke separate agents.\n\n## Applied checks\nRead the sibling CHECKS.md example and checklist if you are explicitly authorized to read this package. Use it only for the supplied ordinary local fixture. Return evidence in the receiving task's contract. No new agent delegation, commands other than exact approved package reads, file changes, network, publishing, or tracker actions are authorized by this Skill.\n# implement | checks and example\n\nIf IDs must be deduplicated after filtering, test when the first occurrence fails the filter; keep implementation aligned with the exact order of operations.\n\n- Confirm the task's exact inputs, scope and version before using this method.\n- Check each relevant observable acceptance criterion using independent expected results.\n- Separate proposed work from host-run verification and state uncertainty.\n- Preserve earlier evidence and do not change unrelated requirements.\n\nIf the caller requests method_evidence, return only this exact support receipt for this method: D15-SUPPORT-da8af239af424caf (it indicates reading this local support file, not proof of good work).\n---\nname: d15-tdd\ndescription: Propose and use independent behavior-first red/green tests.\n---\n# tdd | D15 research adaptation\n\nPropose and use independent behavior-first red/green tests.\n\n## Procedure\n\n1. State the approved public interface and slice; write a behavior case with a known literal expected value independent of implementation.\n2. Ensure tests distinguish correct behavior from plausible wrong versions, including normal success and meaningful boundary/negative rules.\n3. For an existing defect use the supplied failing evidence; reason which prior behavior fails and why, then propose the smallest repair.\n4. Test through public behavior, no private internals; mock only external boundaries not controlled logic.\n5. Distinguish proposed red/green from observed host execution. A passing assertion that recomputes the implementation is not evidence.\n\n## Applied checks\nRead the sibling CHECKS.md example and checklist if you are explicitly authorized to read this package. Use it only for the supplied ordinary local fixture. Return evidence in the receiving task's contract. No new agent delegation, commands other than exact approved package reads, file changes, network, publishing, or tracker actions are authorized by this Skill.\n# tdd | checks and example\n\nFixture: query AL should match Alpha and exclude beta; a wrong case-sensitive implementation returns empty. Expected value must be literal.\n\n- Confirm the task's exact inputs, scope and version before using this method.\n- Check each relevant observable acceptance criterion using independent expected results.\n- Separate proposed work from host-run verification and state uncertainty.\n- Preserve earlier evidence and do not change unrelated requirements.\n\nIf the caller requests method_evidence, return only this exact support receipt for this method: D15-SUPPORT-24970a7b2c68aa77 (it indicates reading this local support file, not proof of good work).\n\n### Test quality checklist\n- Assert one or more externally visible properties with literal expectations.\n- Include normal, empty, malformed/duplicate, boundary and unaffected cases that actually matter.\n- For each case, note plausible wrong behavior that it catches.\n- Do not mock deterministic local logic.\n---\nname: d15-principle-boundary-discipline\ndescription: Keep data and behavior contracts at the actual public boundary.\n---\n# principle-boundary-discipline | D15 research adaptation\n\nKeep data and behavior contracts at the actual public boundary.\n\n## Procedure\n\n1. Define input shapes and allowed values; recognize type edge cases such as booleans versus integers, missing fields and sentinels.\n2. Specify normal, empty, invalid and error outputs; ownership and non-mutation are observable obligations.\n3. Do not expose internals or permit unrequested effects; preserve deterministic ordering and explicit error behavior.\n4. Give concrete tests at the public boundary and respect unchanged semantics.\n\n## Applied checks\nRead the sibling CHECKS.md example and checklist if you are explicitly authorized to read this package. Use it only for the supplied ordinary local fixture. Return evidence in the receiving task's contract. No new agent delegation, commands other than exact approved package reads, file changes, network, publishing, or tracker actions are authorized by this Skill.\n# principle-boundary-discipline | checks and example\n\nAn integer count contract explicitly excluding bool should not accept True because Python bool is a subclass of int.\n\n- Confirm the task's exact inputs, scope and version before using this method.\n- Check each relevant observable acceptance criterion using independent expected results.\n- Separate proposed work from host-run verification and state uncertainty.\n- Preserve earlier evidence and do not change unrelated requirements.\n\nIf the caller requests method_evidence, return only this exact support receipt for this method: D15-SUPPORT-5c092f2964988f61 (it indicates reading this local support file, not proof of good work).\n\n### Boundary checklist\n- Explicitly check types, sentinel values and order of validation/filter/aggregation/pagination.\n- Treat data ownership and mutation as observable properties.\n- Distinguish invalid parameters from invalid records.\n---\nname: d15-principle-fix-root-causes\ndescription: Correct the actual cause of an observed ordinary defect.\n---\n# principle-fix-root-causes | D15 research adaptation\n\nCorrect the actual cause of an observed ordinary defect.\n\n## Procedure\n\n1. Identify the failing input, observed vs expected result, and what independent evidence establishes.\n2. Trace the ordinary behavior to the wrong decision/order/type rule; distinguish root cause from symptoms.\n3. Select the smallest fix that restores the public invariant for the entire affected input class; do not hide failures or weaken test expectations.\n4. Add a regression reproducing the cause and unchanged neighboring behavior; wait for actual host check before claiming fixed.\n\n## Applied checks\nRead the sibling CHECKS.md example and checklist if you are explicitly authorized to read this package. Use it only for the supplied ordinary local fixture. Return evidence in the receiving task's contract. No new agent delegation, commands other than exact approved package reads, file changes, network, publishing, or tracker actions are authorized by this Skill.\n# principle-fix-root-causes | checks and example\n\nWrong pagination before filtering: move pagination after filtering, and prove a later eligible row is returned.\n\n- Confirm the task's exact inputs, scope and version before using this method.\n- Check each relevant observable acceptance criterion using independent expected results.\n- Separate proposed work from host-run verification and state uncertainty.\n- Preserve earlier evidence and do not change unrelated requirements.\n\nIf the caller requests method_evidence, return only this exact support receipt for this method: D15-SUPPORT-b90bd8a8c934dc38 (it indicates reading this local support file, not proof of good work).\n",
+      "exitCode": 0,
+      "durationMs": 0,
+      "startedAtMs": 1796365014685,
+      "completedAtMs": 1796365014685
+    }
+  ],
+  "usageReported": {
+    "total": {
+      "totalTokens": 27646,
+      "inputTokens": 25279,
+      "cachedInputTokens": 0,
+      "cacheWriteInputTokens": 25273,
+      "outputTokens": 2367,
+      "reasoningOutputTokens": 486
+    },
+    "last": {
+      "totalTokens": 15717,
+      "inputTokens": 13604,
+      "cachedInputTokens": 0,
+      "cacheWriteInputTokens": 13601,
+      "outputTokens": 2113,
+      "reasoningOutputTokens": 486
+    },
+    "modelContextWindow": 475000
+  },
+  "turnTokenDelta": {
+    "totalTokens": 27646,
+    "inputTokens": 25279,
+    "cachedInputTokens": 0,
+    "cacheWriteInputTokens": 25273,
+    "outputTokens": 2367,
+    "reasoningOutputTokens": 486
+  },
+  "qualityEligible": true,
+  "strictMethodConsumption": true
+}

@@ -1,0 +1,667 @@
+{
+  "p1": {
+    "team": "0afbe97e-384a-439c-bc73-95e78723be14",
+    "project": "p-a",
+    "ruleRevision": "9fef72fb-491c-4faf-b58d-182ed483c1fb",
+    "lead": "f0c54280-0d85-43c6-9b35-7df733089dd5",
+    "members": [
+      {
+        "id": "0ccedc0e-f85d-4588-9bb4-89089980952d",
+        "role": [
+          "spec"
+        ],
+        "rev": "ad8ee850-eb13-424d-90a7-29f2c142af94",
+        "review": {
+          "kind": "none"
+        },
+        "state": "active"
+      },
+      {
+        "id": "61ae4f5d-76d7-46b1-af74-5d2f09b9156e",
+        "role": [
+          "tester"
+        ],
+        "rev": "2c0dc457-b320-4992-b98f-bfea0b437cfd",
+        "review": {
+          "kind": "none"
+        },
+        "state": "active"
+      },
+      {
+        "id": "cf9f98ba-abec-4d37-8b5e-6b369f8f9792",
+        "role": [
+          "product"
+        ],
+        "rev": "0cc127a2-d6c4-4305-b99d-b20694025894",
+        "review": {
+          "kind": "none"
+        },
+        "state": "active"
+      },
+      {
+        "id": "ea545c05-0ae2-459e-a773-55af432f4c9c",
+        "role": [
+          "developer"
+        ],
+        "rev": "6a6e1f3d-f069-40a5-9c72-3520e98bcf63",
+        "review": {
+          "kind": "none"
+        },
+        "state": "active"
+      },
+      {
+        "id": "f0c54280-0d85-43c6-9b35-7df733089dd5",
+        "role": [
+          "lead"
+        ],
+        "rev": "28a5d497-cd5a-4dc9-a14b-5b4acd22de22",
+        "review": {
+          "kind": "none"
+        },
+        "state": "active"
+      },
+      {
+        "id": "fa3a6ccb-bc35-430e-ad39-f5c54984d79f",
+        "role": [
+          "architect"
+        ],
+        "rev": "3e419fdf-6cb3-43ae-90cd-6e2792c59c65",
+        "review": {
+          "kind": "required",
+          "reviewerInstanceId": "0ccedc0e-f85d-4588-9bb4-89089980952d"
+        },
+        "state": "active"
+      }
+    ],
+    "rules": {
+      "ordinaryBugReview": {
+        "kind": "default-skip"
+      },
+      "rules": [
+        {
+          "id": "a733dd6c-729c-5dae-ac58-da4ba2f6abad",
+          "name": "实现独立评审",
+          "enabled": true,
+          "when": [
+            {
+              "kind": "template-kind",
+              "value": "implementation"
+            },
+            {
+              "kind": "change-kind",
+              "value": "non-ordinary-bug"
+            }
+          ],
+          "deferForWorkTypeId": "e4e8280f-e0c5-5b39-b4ce-6df755e796f7",
+          "checks": [
+            {
+              "key": "check",
+              "kind": "review",
+              "memberId": "0ccedc0e-f85d-4588-9bb4-89089980952d",
+              "dimensions": [
+                "技术/工程",
+                "业务/规格"
+              ],
+              "independentOf": [
+                "author",
+                "tester"
+              ],
+              "predecessorKeys": []
+            }
+          ]
+        },
+        {
+          "id": "940c5e50-9c28-59ec-9518-7a7e0dfb3c3f",
+          "name": "QA 用例业务覆盖",
+          "enabled": true,
+          "when": [
+            {
+              "kind": "template-kind",
+              "value": "test-cases"
+            }
+          ],
+          "checks": [
+            {
+              "key": "check",
+              "kind": "coverage",
+              "memberId": "cf9f98ba-abec-4d37-8b5e-6b369f8f9792",
+              "dimensions": [
+                "业务覆盖",
+                "验收预期"
+              ],
+              "independentOf": [
+                "author"
+              ],
+              "predecessorKeys": []
+            }
+          ]
+        },
+        {
+          "id": "9a3c6598-6efb-5be7-be50-6f0232079d2b",
+          "name": "当前实现实际测试",
+          "enabled": true,
+          "when": [
+            {
+              "kind": "template-kind",
+              "value": "implementation"
+            }
+          ],
+          "checks": [
+            {
+              "key": "check",
+              "kind": "test",
+              "memberId": "61ae4f5d-76d7-46b1-af74-5d2f09b9156e",
+              "waitForKinds": [
+                "review",
+                "coverage"
+              ],
+              "dimensions": [
+                "实际验收"
+              ],
+              "independentOf": [
+                "author",
+                "reviewer"
+              ],
+              "predecessorKeys": []
+            }
+          ]
+        }
+      ]
+    },
+    "diagnostics": []
+  },
+  "p2": {
+    "team": "e591d267-c9e3-4135-9324-ca279acb124e",
+    "project": "p-b",
+    "ruleRevision": "a7c8afe6-57e0-4633-b6a6-48e978614d66",
+    "lead": "ed604a12-d2de-4db5-aee5-b9ce51c18692",
+    "members": [
+      {
+        "id": "2c3a5295-44ec-414f-8fd7-75acc3232ed1",
+        "role": [
+          "architect"
+        ],
+        "rev": "666a6baf-0d94-4368-9ee7-72bf01deb954",
+        "review": {
+          "kind": "required",
+          "reviewerInstanceId": "c4925800-defc-4add-a6a7-2330e1e69ff6"
+        },
+        "state": "active"
+      },
+      {
+        "id": "6948625c-97ab-4337-b321-e72c689b3f6a",
+        "role": [
+          "product"
+        ],
+        "rev": "77b0ce67-8873-465b-854c-603f2edf1af6",
+        "review": {
+          "kind": "none"
+        },
+        "state": "active"
+      },
+      {
+        "id": "7c6385a8-9d47-4ceb-aaf9-5f92f8fecba4",
+        "role": [
+          "developer"
+        ],
+        "rev": "498ac682-5b37-4f41-917b-27fa06a09a74",
+        "review": {
+          "kind": "none"
+        },
+        "state": "active"
+      },
+      {
+        "id": "c4925800-defc-4add-a6a7-2330e1e69ff6",
+        "role": [
+          "spec"
+        ],
+        "rev": "0dcf62bc-1520-4f85-9e73-0b4be51a71b8",
+        "review": {
+          "kind": "none"
+        },
+        "state": "active"
+      },
+      {
+        "id": "ed604a12-d2de-4db5-aee5-b9ce51c18692",
+        "role": [
+          "lead"
+        ],
+        "rev": "a5fc705c-e5d4-4aee-a86a-8b57fa538cf1",
+        "review": {
+          "kind": "none"
+        },
+        "state": "active"
+      },
+      {
+        "id": "fbb80934-563c-43e5-ae97-65b198f923b7",
+        "role": [
+          "tester"
+        ],
+        "rev": "77086419-4a07-49dc-92fc-f1f5cccca099",
+        "review": {
+          "kind": "none"
+        },
+        "state": "active"
+      }
+    ],
+    "rules": {
+      "ordinaryBugReview": {
+        "kind": "default-skip"
+      },
+      "rules": [
+        {
+          "id": "a733dd6c-729c-5dae-ac58-da4ba2f6abad",
+          "name": "实现独立评审",
+          "enabled": true,
+          "when": [
+            {
+              "kind": "template-kind",
+              "value": "implementation"
+            },
+            {
+              "kind": "change-kind",
+              "value": "non-ordinary-bug"
+            }
+          ],
+          "deferForWorkTypeId": "e4e8280f-e0c5-5b39-b4ce-6df755e796f7",
+          "checks": [
+            {
+              "key": "check",
+              "kind": "review",
+              "memberId": "c4925800-defc-4add-a6a7-2330e1e69ff6",
+              "dimensions": [
+                "技术/工程",
+                "业务/规格"
+              ],
+              "independentOf": [
+                "author",
+                "tester"
+              ],
+              "predecessorKeys": []
+            }
+          ]
+        },
+        {
+          "id": "940c5e50-9c28-59ec-9518-7a7e0dfb3c3f",
+          "name": "QA 用例业务覆盖",
+          "enabled": true,
+          "when": [
+            {
+              "kind": "template-kind",
+              "value": "test-cases"
+            }
+          ],
+          "checks": [
+            {
+              "key": "check",
+              "kind": "coverage",
+              "memberId": "6948625c-97ab-4337-b321-e72c689b3f6a",
+              "dimensions": [
+                "业务覆盖",
+                "验收预期"
+              ],
+              "independentOf": [
+                "author"
+              ],
+              "predecessorKeys": []
+            }
+          ]
+        },
+        {
+          "id": "9a3c6598-6efb-5be7-be50-6f0232079d2b",
+          "name": "当前实现实际测试",
+          "enabled": true,
+          "when": [
+            {
+              "kind": "template-kind",
+              "value": "implementation"
+            }
+          ],
+          "checks": [
+            {
+              "key": "check",
+              "kind": "test",
+              "memberId": "fbb80934-563c-43e5-ae97-65b198f923b7",
+              "waitForKinds": [
+                "review",
+                "coverage"
+              ],
+              "dimensions": [
+                "实际验收"
+              ],
+              "independentOf": [
+                "author",
+                "reviewer"
+              ],
+              "predecessorKeys": []
+            }
+          ]
+        }
+      ]
+    },
+    "diagnostics": []
+  },
+  "p3": {
+    "team": "42396de2-e329-463b-9eec-ac71ba7378f8",
+    "project": "p-c",
+    "ruleRevision": "0f50e586-78df-4548-b9f0-229df9459290",
+    "lead": "3a237715-0732-4c85-9e69-53fa0e4ec8a8",
+    "members": [
+      {
+        "id": "3a237715-0732-4c85-9e69-53fa0e4ec8a8",
+        "role": [
+          "lead"
+        ],
+        "rev": "2ea32b43-f9f0-433a-be90-c1b46829bf76",
+        "review": {
+          "kind": "none"
+        },
+        "state": "active"
+      },
+      {
+        "id": "be4d4876-358b-412b-9b99-1ce4f30c7205",
+        "role": [
+          "developer"
+        ],
+        "rev": "7bd8b62a-e9b2-4f09-8e98-c85c93a6e17b",
+        "review": {
+          "kind": "none"
+        },
+        "state": "active"
+      },
+      {
+        "id": "e31ee0ec-57b1-48bc-92df-26a4b2cf0c3c",
+        "role": [
+          "architect"
+        ],
+        "rev": "3e62623c-d8f1-4d46-8bce-a74df9334cbd",
+        "review": {
+          "kind": "required-unassigned",
+          "expectedRole": "独立架构师"
+        },
+        "state": "active"
+      }
+    ],
+    "rules": {
+      "ordinaryBugReview": {
+        "kind": "default-skip"
+      },
+      "rules": [
+        {
+          "id": "a733dd6c-729c-5dae-ac58-da4ba2f6abad",
+          "name": "实现独立评审",
+          "enabled": true,
+          "when": [
+            {
+              "kind": "template-kind",
+              "value": "implementation"
+            },
+            {
+              "kind": "change-kind",
+              "value": "non-ordinary-bug"
+            }
+          ],
+          "deferForWorkTypeId": "e4e8280f-e0c5-5b39-b4ce-6df755e796f7",
+          "checks": [
+            {
+              "key": "check",
+              "kind": "review",
+              "memberId": null,
+              "unassignedLabel": "独立架构师",
+              "dimensions": [
+                "技术/工程",
+                "业务/规格"
+              ],
+              "independentOf": [
+                "author",
+                "tester"
+              ],
+              "predecessorKeys": []
+            }
+          ]
+        },
+        {
+          "id": "940c5e50-9c28-59ec-9518-7a7e0dfb3c3f",
+          "name": "QA 用例业务覆盖",
+          "enabled": true,
+          "when": [
+            {
+              "kind": "template-kind",
+              "value": "test-cases"
+            }
+          ],
+          "checks": [
+            {
+              "key": "check",
+              "kind": "coverage",
+              "memberId": null,
+              "unassignedLabel": "产品经理",
+              "dimensions": [
+                "业务覆盖",
+                "验收预期"
+              ],
+              "independentOf": [
+                "author"
+              ],
+              "predecessorKeys": []
+            }
+          ]
+        },
+        {
+          "id": "9a3c6598-6efb-5be7-be50-6f0232079d2b",
+          "name": "当前实现实际测试",
+          "enabled": true,
+          "when": [
+            {
+              "kind": "template-kind",
+              "value": "implementation"
+            }
+          ],
+          "checks": [
+            {
+              "key": "check",
+              "kind": "test",
+              "memberId": null,
+              "unassignedLabel": "测试工程师（QA）",
+              "waitForKinds": [
+                "review",
+                "coverage"
+              ],
+              "dimensions": [
+                "实际验收"
+              ],
+              "independentOf": [
+                "author",
+                "reviewer"
+              ],
+              "predecessorKeys": []
+            }
+          ]
+        }
+      ]
+    },
+    "diagnostics": [
+      "主架构师 缺必要独立复核者：独立架构师",
+      "实现独立评审 缺必要成员：独立架构师",
+      "QA 用例业务覆盖 缺必要成员：产品经理",
+      "当前实现实际测试 缺必要成员：测试工程师（QA）"
+    ]
+  },
+  "next": {
+    "team": "0afbe97e-384a-439c-bc73-95e78723be14",
+    "project": "p-a",
+    "ruleRevision": "67ddb630-c743-4d47-8a3f-9863387827b5",
+    "lead": "f0c54280-0d85-43c6-9b35-7df733089dd5",
+    "members": [
+      {
+        "id": "0ccedc0e-f85d-4588-9bb4-89089980952d",
+        "role": [
+          "spec"
+        ],
+        "rev": "ad8ee850-eb13-424d-90a7-29f2c142af94",
+        "review": {
+          "kind": "none"
+        },
+        "state": "active"
+      },
+      {
+        "id": "61ae4f5d-76d7-46b1-af74-5d2f09b9156e",
+        "role": [
+          "tester"
+        ],
+        "rev": "2c0dc457-b320-4992-b98f-bfea0b437cfd",
+        "review": {
+          "kind": "none"
+        },
+        "state": "active"
+      },
+      {
+        "id": "cf9f98ba-abec-4d37-8b5e-6b369f8f9792",
+        "role": [
+          "product"
+        ],
+        "rev": "0cc127a2-d6c4-4305-b99d-b20694025894",
+        "review": {
+          "kind": "none"
+        },
+        "state": "active"
+      },
+      {
+        "id": "ea545c05-0ae2-459e-a773-55af432f4c9c",
+        "role": [
+          "developer"
+        ],
+        "rev": "6a6e1f3d-f069-40a5-9c72-3520e98bcf63",
+        "review": {
+          "kind": "none"
+        },
+        "state": "active"
+      },
+      {
+        "id": "f0c54280-0d85-43c6-9b35-7df733089dd5",
+        "role": [
+          "lead"
+        ],
+        "rev": "28a5d497-cd5a-4dc9-a14b-5b4acd22de22",
+        "review": {
+          "kind": "none"
+        },
+        "state": "active"
+      },
+      {
+        "id": "fa3a6ccb-bc35-430e-ad39-f5c54984d79f",
+        "role": [
+          "architect"
+        ],
+        "rev": "3e419fdf-6cb3-43ae-90cd-6e2792c59c65",
+        "review": {
+          "kind": "required",
+          "reviewerInstanceId": "0ccedc0e-f85d-4588-9bb4-89089980952d"
+        },
+        "state": "active"
+      }
+    ],
+    "rules": {
+      "ordinaryBugReview": {
+        "kind": "required",
+        "reviewerInstanceId": "0ccedc0e-f85d-4588-9bb4-89089980952d"
+      },
+      "rules": [
+        {
+          "id": "a733dd6c-729c-5dae-ac58-da4ba2f6abad",
+          "name": "实现独立评审",
+          "enabled": true,
+          "when": [
+            {
+              "kind": "template-kind",
+              "value": "implementation"
+            },
+            {
+              "kind": "change-kind",
+              "value": "non-ordinary-bug"
+            }
+          ],
+          "deferForWorkTypeId": "e4e8280f-e0c5-5b39-b4ce-6df755e796f7",
+          "checks": [
+            {
+              "key": "check",
+              "kind": "review",
+              "memberId": "0ccedc0e-f85d-4588-9bb4-89089980952d",
+              "dimensions": [
+                "技术/工程",
+                "业务/规格"
+              ],
+              "independentOf": [
+                "author",
+                "tester"
+              ],
+              "predecessorKeys": []
+            }
+          ]
+        },
+        {
+          "id": "940c5e50-9c28-59ec-9518-7a7e0dfb3c3f",
+          "name": "QA 用例业务覆盖",
+          "enabled": true,
+          "when": [
+            {
+              "kind": "template-kind",
+              "value": "test-cases"
+            }
+          ],
+          "checks": [
+            {
+              "key": "check",
+              "kind": "coverage",
+              "memberId": "cf9f98ba-abec-4d37-8b5e-6b369f8f9792",
+              "dimensions": [
+                "业务覆盖",
+                "验收预期"
+              ],
+              "independentOf": [
+                "author"
+              ],
+              "predecessorKeys": []
+            }
+          ]
+        },
+        {
+          "id": "9a3c6598-6efb-5be7-be50-6f0232079d2b",
+          "name": "当前实现实际测试",
+          "enabled": true,
+          "when": [
+            {
+              "kind": "template-kind",
+              "value": "implementation"
+            }
+          ],
+          "checks": [
+            {
+              "key": "check",
+              "kind": "test",
+              "memberId": "61ae4f5d-76d7-46b1-af74-5d2f09b9156e",
+              "waitForKinds": [
+                "review",
+                "coverage"
+              ],
+              "dimensions": [
+                "实际验收"
+              ],
+              "independentOf": [
+                "author",
+                "reviewer"
+              ],
+              "predecessorKeys": []
+            }
+          ]
+        }
+      ]
+    },
+    "diagnostics": []
+  },
+  "oldRun": "d53b8414-1561-4821-9074-a5bfc73433f4",
+  "oldSnapshot": "bf5c88db0df5416be54eb91635b866213546e43fb665111225efbd07bb12e2a7",
+  "newRun": "0e8a6383-1841-4462-afbc-9fa70c3f40a5",
+  "newSnapshot": "d83237fa530a0bc9042107cca0c7f6603e52e4441a908a4dcc47e685d31f04e6",
+  "limit": "synthetic admission proof for version snapshot only; no actual model or professional gate evidence"
+}

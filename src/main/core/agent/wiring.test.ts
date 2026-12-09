@@ -18,10 +18,11 @@ import {ScheduleService} from '../schedules/service';
 import { ProjectService } from '../projects/project-service';
 import { secretKeys } from '../projects/secret-keys';
 import { evaluateCapabilities, type DriverId } from './capabilities';
-import { Emitter, type DriverInstance, type DriverOpenOptions, type TurnInput } from './driver';
+import { DriverError, Emitter, type DriverInstance, type DriverOpenOptions, type TurnInput } from './driver';
 import { probeAndRecord } from './discovery';
 import { DRIVERS } from './registry';
 import { createAgentWorkspace, type AgentWorkspaceDeps } from './wiring';
+import { confirmCodexSkillDiscovery,supportsCodexSkillOnlyDiscovery } from './codex-skill-discovery';
 
 vi.mock('./discovery', async importOriginal => ({
   ...await importOriginal<typeof import('./discovery')>(),
@@ -36,6 +37,7 @@ class RecordingDriver implements DriverInstance {
   openOptions?: DriverOpenOptions;
   input?: TurnInput;
   failBeforeFork = false;
+  nativeSkillListAvailable = true;
 
   constructor(readonly driverId: DriverId) {}
 
@@ -43,7 +45,16 @@ class RecordingDriver implements DriverInstance {
     this.openOptions = options;
     if (this.failBeforeFork) throw Error('fixture pre-fork failure');
     this.emitter.emit({ type: 'process', pid: 43210 });
-    return { nativeId: options.resumeNativeId ?? this.nativeId, confirmed: true };
+    return { nativeId: options.resumeNativeId ?? this.nativeId, confirmed: true,
+      ...(options.nativeSkillDiscovery?{nativeSkillDiscovery:await this.verifyNativeSkillDiscovery()}:{}) };
+  }
+
+  async verifyNativeSkillDiscovery() {
+    const options=this.openOptions;
+    if(!options?.nativeSkillDiscovery)throw new DriverError('STATE','fixture has no selection');
+    const skills=this.nativeSkillListAvailable?options.nativeSkillDiscovery.refs.map(r=>({name:r.name,path:r.canonicalPath,enabled:true,scope:'user'})):[];
+    try{return confirmCodexSkillDiscovery(options.nativeSkillDiscovery,options.cwd,{data:[{cwd:options.cwd,skills,errors:[]}]});}
+    catch(error){throw new DriverError('REJECTED',(error as Error).message);}
   }
 
   async startTurn(input: TurnInput) {
@@ -210,6 +221,50 @@ it('makes a newly adopted Skill available in Agy and resolves only its scoped do
     expect(driver.input?.text).toContain(JSON.stringify(join(root.path, 'SKILL.md')));
     expect(driver.input?.text).toContain('\n\nUse $cross-agent and mention $not-managed');
   } finally { await f.close(); }
+});
+
+it.skipIf(!supportsCodexSkillOnlyDiscovery('0.173.0'))('DEV99 ordinary Codex keeps the independently verified selected Skill discovery distinct from unverified application delivery',async()=>{
+  const f=fixture('codex','0.173.0',true,true),prepareAgent=vi.fn(async()=>({}));
+  f.workspace.attachBusiness({agentDelivery:()=> 'browser',prepareAgent,attachAgentTools(){},attachAgentRequests(){}} as unknown as Parameters<typeof f.workspace.attachBusiness>[0]);
+  try{
+    const file=join(f.home,'.claude/skills/ordinary-format/SKILL.md');mkdirSync(dirname(file),{recursive:true});writeFileSync(file,'---\nname: ordinary-format\ndescription: benign document formatting fixture\n---\n');
+    f.skills.scan();f.skills.adoptAll();const selected=f.skills.selected(f.root,'codex').find(x=>x.name==='ordinary-format')!;expect(selected).toBeDefined();
+    const first=await f.submit('Use $ordinary-format');expect(first?.status).toBe('completed');
+    const settled=async(turnId:string)=>vi.waitFor(()=>expect(f.emitted.some(e=>e.type==='turn.settled'&&(e.payload as {turnId:string}).turnId===turnId)).toBe(true));
+    await settled(first!.turn_id);
+    const driver=f.instances[0],opts=driver.openOptions!;expect(opts.nativeSkillDiscovery?.refs).toMatchObject([{id:selected.id,canonicalPath:file,name:'ordinary-format'}]);
+    expect(opts.codexCliPermissions).toBeUndefined();expect(opts.hostBusinessCli).toBeUndefined();
+    expect(prepareAgent).toHaveBeenCalledWith(expect.objectContaining({applicationScope:'browser'}));
+    const firstInput=driver.input?.text;expect(firstInput).toContain(JSON.stringify(opts.nativeSkillDiscovery!.refs[0].path));
+    const proof=f.emitted.find(e=>e.type==='skill.native_discovery');expect(proof?.payload).toMatchObject({consumption:'not-proven',authorization:'unchanged',receipt:{kind:'listed'}});
+    expect(f.emitted.find(e=>e.type==='skill.native_discovery_checked')?.payload).toMatchObject({action:'turn',turnId:first!.turn_id,consumption:'not-proven'});
+    driver.nativeSkillListAvailable=false;
+    const lost=await f.submit('Use $ordinary-format after native directory changed');
+    expect(lost).toMatchObject({status:'failed',run_id:null,native_turn_id:null});
+    expect(driver.input?.text).toBe(firstInput);
+    await settled(lost!.turn_id);
+    driver.nativeSkillListAvailable=true;
+    f.skills.setEnabled(selected.id,false);
+    const stale=await f.submit('Use the current selected method after registry removal');
+    expect(stale).toMatchObject({status:'failed',run_id:null,native_turn_id:null});
+    expect(driver.input?.text).toBe(firstInput);
+    await settled(stale!.turn_id);
+    await vi.waitFor(()=>expect(f.workspace.runs.runForTask(f.taskId)).toBeUndefined());
+    const fresh=await f.submit('Use the current selected method');
+    expect(fresh?.status).toBe('completed');await settled(fresh!.turn_id);
+    const next=f.instances.at(-1)!;expect(next).not.toBe(driver);expect(next.openOptions?.nativeSkillDiscovery).toBeUndefined();
+    expect(next.input?.text).toBe('Use the current selected method');
+  }finally{await f.close();}
+});
+
+it('does not project an independently unverified ordinary Codex Skill directory on a different version',async()=>{
+  const f=fixture('codex','0.174.0');
+  try{
+    const file=join(f.home,'.claude/skills/ordinary-format/SKILL.md');mkdirSync(dirname(file),{recursive:true});writeFileSync(file,'---\nname: ordinary-format\ndescription: benign document formatting fixture\n---\n');
+    f.skills.scan();f.skills.adoptAll();expect((await f.submit('Use $ordinary-format'))?.status).toBe('completed');
+    expect(f.instances[0].openOptions?.nativeSkillDiscovery).toBeUndefined();expect(f.instances[0].input?.text).toBe('Use $ordinary-format');
+    expect(f.emitted.some(e=>e.type==='skill.native_discovery')).toBe(false);
+  }finally{await f.close();}
 });
 
 it.each([['claude', '2.1.329'], ['codex', '0.171.0'], ['codex', '0.999.0']] as const)(

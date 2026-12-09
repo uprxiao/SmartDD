@@ -6,6 +6,7 @@ import {rangeOf} from './agent-task-service';
 import {sha256} from './agent-store';
 import { AgentStore } from './agent-store';
 import type { DiffJob,TreeRef } from './turn-diff-worker';
+import {workspacePathsOverlap} from './registered-workspace-cleanup';
 interface ChangeRow {ordinal:number;turn_id:string;task_id:string;run_id:string|null;before_ref:string|null;after_ref:string|null;changed_files_json:string;status:string;incomplete_reason:string|null}
 interface DiffPatch {path:string;binary:boolean;patch:string|null;reason?:string;beforeText?:string;afterText?:string;bodyHash?:string}
 export interface ObservedFile {path:string;added:number|null;removed:number|null;binary:boolean}
@@ -13,6 +14,9 @@ const FIRST_PREPARING='首次快照仍在后台准备，本轮前态缺失；任
 /** Canonical changes are observed worktree intervals, never an edit/rollback API. */
 export class TurnDiffs {
  private readonly locks=new Map<string,{writer?:Promise<void>;readers:Set<Promise<void>>}>();
+ private workspaceHold?:(path:string)=>boolean;
+ attachWorkspaceHold(hold:(path:string)=>boolean){this.workspaceHold=hold;}
+ workspaceBusy(path:string){return [...this.locks.keys()].some(root=>workspacePathsOverlap(root,path));}
  private readonly privateBytes=new Map<string,{identity:string;bytes:number}>();
  private readonly removing=new Set<string>();
  private readonly reclaiming=new Set<string>();private readonly jobs=new Map<string,Promise<unknown>>();private readonly readers=new Set<Promise<unknown>>();private readonly cancellations=new Map<string,()=>void>();private readonly progress=new Map<string,{files:number;bytes:number}>();private readonly warm=new Set<string>();private readonly leases=new Map<string,number>();private readonly preparing=new Map<string,Promise<unknown>>();private closed=false;private patchCache?:{key:string;value:DiffPatch;text:string;hash:string};
@@ -66,6 +70,7 @@ export class TurnDiffs {
   this.d.changed(taskId);
  }
  private async locked<T>(root:string,mode:'capture'|'cleanup',perform:()=>Promise<T>):Promise<T>{
+  if(this.workspaceHold?.(root))throw Error('原工作副本清理待核，暂不读取或改变其物理目录');
   const gate=this.locks.get(root)??{readers:new Set<Promise<void>>()};
   this.locks.set(root,gate);
   const preceding=mode==='cleanup'?[gate.writer,...gate.readers]:[gate.writer];
@@ -75,6 +80,7 @@ export class TurnDiffs {
   else gate.readers.add(done);
   try {
    await Promise.all(preceding);
+   if(this.workspaceHold?.(root))throw Error('原工作副本清理待核，暂不改变其物理目录');
    return await perform();
   } finally {
    if(gate.writer===done)gate.writer=undefined;
@@ -268,6 +274,18 @@ export class TurnDiffs {
  }
  async patch(taskId:string,turnId:string,path:string):Promise<DiffPatch>{const data=await this.patchData(taskId,turnId,path);return Buffer.byteLength(data.text)<=240*1024?data.value:{path:data.value.path,binary:data.value.binary,patch:null,bodyHash:data.hash};}
  async patchBody(taskId:string,turnId:string,path:string,hash:string,offset:number){if(!Number.isSafeInteger(offset)||offset<0||!/^([a-f0-9]{64})$/.test(hash))throw Error('差异分段读取参数无效');const data=await this.patchData(taskId,turnId,path);if(data.hash!==hash)throw Error('差异版本已变化，请重新打开');return rangeOf(data.text,offset);}
+ /** Host-derived sealed artifact commits use the same worker, bounds and
+  * patch representation as the original turn diff, but never today's HEAD,
+  * a new capture, or an invented turn row. */
+ private async readHistorical(source:{before:TreeRef;after:TreeRef;versionId:string},action:'changes'|'patch',path?:string){
+  if(this.closed)throw Error('原差异服务已关闭');
+  if(path!==undefined&&(typeof path!=='string'||!path||path.length>16384))throw Error('差异路径无效');
+  const read=this.locked(source.before.cwd,'capture',()=>this.job({action,cwd:source.before.cwd,storage:this.d.storage,turnId:source.versionId,
+    before:source.before,after:source.after,...(path!==undefined?{path}:{}),exactCommit:true}));
+  this.readers.add(read);try{return await read;}finally{this.readers.delete(read);}
+ }
+ async historicalChanges(source:{before:TreeRef;after:TreeRef;versionId:string}):Promise<{files:ObservedFile[]}>{return this.readHistorical(source,'changes');}
+ async historicalPatch(source:{before:TreeRef;after:TreeRef;versionId:string},path:string):Promise<DiffPatch>{return this.readHistorical(source,'patch',path);}
  cancel(taskId:string,turnId:string){
   this.task(taskId,true);
   this.row(taskId,turnId);

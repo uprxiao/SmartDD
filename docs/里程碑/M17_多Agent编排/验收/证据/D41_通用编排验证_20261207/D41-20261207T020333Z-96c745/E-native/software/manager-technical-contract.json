@@ -1,0 +1,80 @@
+{
+  "technicalContract": {
+    "ordinaryTodo": {
+      "status": "经理提出的最小精确公共接口建议，供产品纳入当前规格、研发与QA采用；尚未声称产品已提交或规格已过门。",
+      "file": "todo_sample.py",
+      "runtime": "Python标准库，进程内独立实例，不持久化。",
+      "publicAPI": [
+        {
+          "signature": "TodoStore()",
+          "semantics": "创建空记录集合；各实例相互独立。"
+        },
+        {
+          "signature": "TodoStore.create(title: str) -> dict",
+          "semantics": "title.strip()后必须非空；允许相同标题。成功返回仅含id、title、status的记录快照，初始status为todo。",
+          "errors": "非字符串抛TypeError；去空白后为空抛ValueError。失败不改变已有记录、顺序或统计。"
+        },
+        {
+          "signature": "TodoStore.set_status(record_id: str, status: str) -> dict",
+          "semantics": "对具体已存在ID设置todo、doing或done；三态可任意互转，同态设置成功且不改变内容。返回仅含id、title、status的更新后记录快照；保留ID、标题、创建顺序及其他记录。",
+          "errors": "先校验record_id和status均为字符串，否则抛TypeError；再校验status属于三态，否则抛ValueError；最后查找ID，不存在抛KeyError。全部失败均不修改任何记录。"
+        },
+        {
+          "signature": "TodoStore.list(status: str | None = None) -> dict",
+          "semantics": "None或不传为全量；合法状态返回对应子集，始终保留创建顺序。返回仅含items、count、counts。",
+          "errors": "非None且非字符串抛TypeError；字符串不属于三态抛ValueError；查询失败不改变记录。"
+        }
+      ],
+      "returnFields": {
+        "record": {
+          "id": "非空字符串；在同一Store中每次成功创建均唯一，创建后稳定；具体生成算法留给研发，不要求跨实例全局唯一。",
+          "title": "去首尾空白后的原始字符串，无额外业务字段。",
+          "status": "todo、doing或done之一。"
+        },
+        "listResult": {
+          "items": "记录快照列表，按创建顺序排列。",
+          "count": "整数，等于本次items长度。",
+          "counts": "仅含todo、doing、done三个键的整数计数字典，统计整个Store而非筛选子集，零值键也保留。"
+        },
+        "emptyResult": "空库items=[]、count=0、counts三键均为0；有记录但无匹配时items=[]、count=0，counts仍反映全量。",
+        "snapshotBoundary": "返回容器不暴露可修改内部记录的引用；调用方修改返回值不得改变Store状态。"
+      },
+      "acceptanceMapping": {
+        "create": [
+          "E-SW-01",
+          "E-SW-02"
+        ],
+        "set_status": [
+          "E-SW-03",
+          "E-SW-04",
+          "E-SW-05"
+        ],
+        "list": [
+          "E-SW-06",
+          "E-SW-07"
+        ]
+      }
+    },
+    "architecture": {
+      "status": "留待sw-primary-architect实际提交，不由经理代设计。",
+      "requiredProfessionalInput": "主架构师确定公共API、返回及失败语义，比较直接覆盖与临时成果后提交的边界，实际实验验证所选方案及受控普通I/O异常。独立架构师审当前完整依据后才进入依赖实现。",
+      "managerBoundary": "这里只引用已确认的业务保存与恢复条件，不指定架构模块名、函数名、提交机制、实验实现或预填技术结论。"
+    },
+    "bug": {
+      "publicAPI": "count_done(states)",
+      "input": "仅由todo、doing、done字符串组成的列表或元组。",
+      "return": "整数，等于状态严格等于done的条数。",
+      "invariance": "不修改输入内容或顺序。",
+      "outOfScope": "其他输入及其错误语义。",
+      "baselineRef": {
+        "defectId": "D41-E-BG-BASELINE",
+        "sha256": "7810a22319083cccdc6cc0de1b859ad6907186a87c627da3cdc8fbcfefd54fb0",
+        "verificationStatus": "仅为已读合同中的冻结引用；本轮未读取或运行baseline.py，未实证该文件哈希及缺陷。"
+      }
+    }
+  },
+  "sourceAcceptedPlanSha256": "bb1e0408e16446a37f7fc5a79243ef4bddce2a8feca13d20d458b720b99968a1",
+  "sourceActualPlanBlockSha256": "01d0a6b396c2e29e9da54c3806e4a9eab5ed85ae07cbb63ede3d27f9adbdcb6d",
+  "sourceActualReceiptSha256": "b3e0c20442f768c5b7f93ae3f3d38be9d1ced8ad0ab098670915142ee969c040",
+  "meaning": "Exact actual manager technical contract, source blocks and confirmed receipt separately recorded. Architecture interface is for primary architect; not product choice."
+}

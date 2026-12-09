@@ -1,0 +1,333 @@
+{
+  "scope": "DEV34 actual host-tool current-node preparation and reattempt; local U/I under controlled native boundary",
+  "baseSourceManifestSha256": "9800214a4f8256285786adbd4b8f55333cfd573c88736b8ec71de39890b8c85c",
+  "incrementManifestSha256": "326cc4ebcead7309ace7b14a26d5bded19a876a877632153a03296af27dadccf",
+  "incrementInputs": 337,
+  "actualDeltaPaths": [
+    {
+      "path": "src/main/core/bots/context-runtime.ts",
+      "previousSha256": "1ecd93802a4f637d94a020349779a38c096593f0e7c0d8fd639c9e84e18b16e8",
+      "sha256": "7878c0293bf7c7bce00d76d26169da7daf4dd20995189a4721e7bdcd5b746278"
+    },
+    {
+      "path": "src/main/core/bots/host-tools.ts",
+      "previousSha256": "8fb5951c8659016a97380a699abb638313c27e98681e77eb4ad46ac4cc553507",
+      "sha256": "95c042a368579e3ac5dbf0b60de5a9d6a49ed99bd3254876130797d2804ef067"
+    },
+    {
+      "path": "src/main/core/bots/plan-service.test.ts",
+      "previousSha256": "0320fc6e188b954308e1f38ebe0988708f5657b1607c794aefb5770756ee0ade",
+      "sha256": "cf1ed3bb9976935423d2d44024468ef97dd76d647b7e557ae1d1f326586a9823"
+    }
+  ],
+  "fixtureInitialSha256": "197390e28d6808fc71e8c44fb0127254e3fd0d74b58000c83c6221d8415f01be",
+  "fixtureCorrectedSha256": "2237b61fa277afb1f3073c933649624deb3cb3fb48b272c492516adc0450dd98",
+  "runs": [
+    {
+      "run": "base-initial",
+      "exitCode": 1,
+      "passed": 1,
+      "failed": 6,
+      "skipped": 0,
+      "log": "evidence/base-initial.log",
+      "result": "evidence/base-initial.json",
+      "tests": [
+        {
+          "title": "current runtime state includes actual node ref and exact contractDigest unambiguously distinct from plan/requirement digest",
+          "run": "base-initial",
+          "state": "failed",
+          "durationMs": 1277.7164589999998,
+          "firstFailure": "AssertionError: expected { …(9) } to match object { ref: { itemId: 'one' }, …(3) }",
+          "classification": "original product behavior"
+        },
+        {
+          "title": "without current read, with missing required state, or partial requirement pages, exact short prepare is denied before any effect or attempt",
+          "run": "base-initial",
+          "state": "failed",
+          "durationMs": 1245.5513329999999,
+          "firstFailure": "AssertionError: expected undefined to be false // Object.is equality",
+          "classification": "fixture API field"
+        },
+        {
+          "title": "explicit wrong plan/requirement digest, real cross WorkRun, unknown or group-only node and malformed payload cannot create any original attempt",
+          "run": "base-initial",
+          "state": "passed",
+          "durationMs": 2807.2456249999996,
+          "firstFailure": null,
+          "classification": "actual pass"
+        },
+        {
+          "title": "only node+instruction from actual full current read reserves exact strict original contract, idempotent key, and one real M14 delegation",
+          "run": "base-initial",
+          "state": "failed",
+          "durationMs": 1030.8343329999998,
+          "firstFailure": "ZodError: [",
+          "classification": "original product behavior"
+        },
+        {
+          "title": "legitimate group ticket exact current ref works; group only or wrong ticket never substitutes a node",
+          "run": "base-initial",
+          "state": "failed",
+          "durationMs": 1525.1701249999996,
+          "firstFailure": "ZodError: [",
+          "classification": "original product behavior"
+        },
+        {
+          "title": "a real child terminal updates current runtime-state after the lead read; old complete read cannot authorize a new short attempt until re-read",
+          "run": "base-initial",
+          "state": "failed",
+          "durationMs": 2056.890041999999,
+          "firstFailure": "ZodError: [",
+          "classification": "original product behavior"
+        },
+        {
+          "title": "only original formal leader with current full read and exact previous/reason may prepare omitted-field real reattempt; wrong keys/roles stay closed",
+          "run": "base-initial",
+          "state": "failed",
+          "durationMs": 3772.235084,
+          "firstFailure": "ZodError: [",
+          "classification": "original product behavior"
+        }
+      ]
+    },
+    {
+      "run": "base-partial-corrected",
+      "exitCode": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 6,
+      "log": "evidence/base-partial-corrected.log",
+      "result": "evidence/base-partial-corrected.json",
+      "tests": [
+        {
+          "title": "without current read, with missing required state, or partial requirement pages, exact short prepare is denied before any effect or attempt",
+          "run": "base-partial-corrected",
+          "state": "passed",
+          "durationMs": 1620.240583,
+          "firstFailure": null,
+          "classification": "actual pass"
+        }
+      ]
+    },
+    {
+      "run": "increment-initial",
+      "exitCode": 0,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "log": "evidence/increment-initial.log",
+      "result": "evidence/increment-initial.json",
+      "tests": [
+        {
+          "title": "current runtime state includes actual node ref and exact contractDigest unambiguously distinct from plan/requirement digest",
+          "run": "increment-initial",
+          "state": "passed",
+          "durationMs": 1285.3885830000002,
+          "firstFailure": null,
+          "classification": "actual pass"
+        },
+        {
+          "title": "without current read, with missing required state, or partial requirement pages, exact short prepare is denied before any effect or attempt",
+          "run": "increment-initial",
+          "state": "passed",
+          "durationMs": 1385.621541,
+          "firstFailure": null,
+          "classification": "actual pass"
+        },
+        {
+          "title": "explicit wrong plan/requirement digest, real cross WorkRun, unknown or group-only node and malformed payload cannot create any original attempt",
+          "run": "increment-initial",
+          "state": "passed",
+          "durationMs": 2608.2755,
+          "firstFailure": null,
+          "classification": "actual pass"
+        },
+        {
+          "title": "only node+instruction from actual full current read reserves exact strict original contract, idempotent key, and one real M14 delegation",
+          "run": "increment-initial",
+          "state": "passed",
+          "durationMs": 2294.3091249999998,
+          "firstFailure": null,
+          "classification": "actual pass"
+        },
+        {
+          "title": "legitimate group ticket exact current ref works; group only or wrong ticket never substitutes a node",
+          "run": "increment-initial",
+          "state": "passed",
+          "durationMs": 1539.250250000001,
+          "firstFailure": null,
+          "classification": "actual pass"
+        },
+        {
+          "title": "a real child terminal updates current runtime-state after the lead read; old complete read cannot authorize a new short attempt until re-read",
+          "run": "increment-initial",
+          "state": "passed",
+          "durationMs": 1920.8611249999994,
+          "firstFailure": null,
+          "classification": "actual pass"
+        },
+        {
+          "title": "only original formal leader with current full read and exact previous/reason may prepare omitted-field real reattempt; wrong keys/roles stay closed",
+          "run": "increment-initial",
+          "state": "passed",
+          "durationMs": 4685.138125000001,
+          "firstFailure": null,
+          "classification": "actual pass"
+        }
+      ]
+    }
+  ],
+  "distinctFinalPassed": 7,
+  "distinctFinalFailed": 0,
+  "originalProductRedReplayed": 5,
+  "officialWholeCasesNewlyPassed": 0,
+  "assertions": [
+    {
+      "title": "current runtime state includes actual node ref and exact contractDigest unambiguously distinct from plan/requirement digest",
+      "history": [
+        {
+          "run": "base-initial",
+          "state": "failed",
+          "durationMs": 1277.7164589999998,
+          "firstFailure": "AssertionError: expected { …(9) } to match object { ref: { itemId: 'one' }, …(3) }",
+          "classification": "original product behavior"
+        },
+        {
+          "run": "increment-initial",
+          "state": "passed",
+          "durationMs": 1285.3885830000002,
+          "firstFailure": null,
+          "classification": "actual pass"
+        }
+      ]
+    },
+    {
+      "title": "without current read, with missing required state, or partial requirement pages, exact short prepare is denied before any effect or attempt",
+      "history": [
+        {
+          "run": "base-initial",
+          "state": "failed",
+          "durationMs": 1245.5513329999999,
+          "firstFailure": "AssertionError: expected undefined to be false // Object.is equality",
+          "classification": "fixture API field"
+        },
+        {
+          "run": "base-partial-corrected",
+          "state": "passed",
+          "durationMs": 1620.240583,
+          "firstFailure": null,
+          "classification": "actual pass"
+        },
+        {
+          "run": "increment-initial",
+          "state": "passed",
+          "durationMs": 1385.621541,
+          "firstFailure": null,
+          "classification": "actual pass"
+        }
+      ]
+    },
+    {
+      "title": "explicit wrong plan/requirement digest, real cross WorkRun, unknown or group-only node and malformed payload cannot create any original attempt",
+      "history": [
+        {
+          "run": "base-initial",
+          "state": "passed",
+          "durationMs": 2807.2456249999996,
+          "firstFailure": null,
+          "classification": "actual pass"
+        },
+        {
+          "run": "increment-initial",
+          "state": "passed",
+          "durationMs": 2608.2755,
+          "firstFailure": null,
+          "classification": "actual pass"
+        }
+      ]
+    },
+    {
+      "title": "only node+instruction from actual full current read reserves exact strict original contract, idempotent key, and one real M14 delegation",
+      "history": [
+        {
+          "run": "base-initial",
+          "state": "failed",
+          "durationMs": 1030.8343329999998,
+          "firstFailure": "ZodError: [",
+          "classification": "original product behavior"
+        },
+        {
+          "run": "increment-initial",
+          "state": "passed",
+          "durationMs": 2294.3091249999998,
+          "firstFailure": null,
+          "classification": "actual pass"
+        }
+      ]
+    },
+    {
+      "title": "legitimate group ticket exact current ref works; group only or wrong ticket never substitutes a node",
+      "history": [
+        {
+          "run": "base-initial",
+          "state": "failed",
+          "durationMs": 1525.1701249999996,
+          "firstFailure": "ZodError: [",
+          "classification": "original product behavior"
+        },
+        {
+          "run": "increment-initial",
+          "state": "passed",
+          "durationMs": 1539.250250000001,
+          "firstFailure": null,
+          "classification": "actual pass"
+        }
+      ]
+    },
+    {
+      "title": "a real child terminal updates current runtime-state after the lead read; old complete read cannot authorize a new short attempt until re-read",
+      "history": [
+        {
+          "run": "base-initial",
+          "state": "failed",
+          "durationMs": 2056.890041999999,
+          "firstFailure": "ZodError: [",
+          "classification": "original product behavior"
+        },
+        {
+          "run": "increment-initial",
+          "state": "passed",
+          "durationMs": 1920.8611249999994,
+          "firstFailure": null,
+          "classification": "actual pass"
+        }
+      ]
+    },
+    {
+      "title": "only original formal leader with current full read and exact previous/reason may prepare omitted-field real reattempt; wrong keys/roles stay closed",
+      "history": [
+        {
+          "run": "base-initial",
+          "state": "failed",
+          "durationMs": 3772.235084,
+          "firstFailure": "ZodError: [",
+          "classification": "original product behavior"
+        },
+        {
+          "run": "increment-initial",
+          "state": "passed",
+          "durationMs": 4685.138125000001,
+          "firstFailure": null,
+          "classification": "actual pass"
+        }
+      ]
+    }
+  ],
+  "reattemptSameOriginalKeyBoundary": "After original previousId has already reserved the next attempt, unchanged common service rejects duplicate prepare with 缺原尝试明确安全终态及受权续接凭据; original next row/key remains unique and its original dispatch reused child Task/Delegation. Not a returned same-prepare-receipt claim.",
+  "boundaries": [
+    "All actual Work/HostTools/ManagedContext/M14/SQLite/files; profile probe result, DriverInstance and final projection shape controlled, no actual provider or OS-native process/ACL/real App.",
+    "Base DEV33b frozen; targeted host-tools/context bytes identical to DEV33a capture; no claim of follow-on public changes.",
+    "Initial fixture wrongly read page.complete. Actual API uses page.mode partial-read, still confirmed nextOffset and incomplete read without changing gate assertions. Only that original fixture failure replayed base once."
+  ],
+  "cleanup": "evidence/source-verified-and-cleanup.json"
+}

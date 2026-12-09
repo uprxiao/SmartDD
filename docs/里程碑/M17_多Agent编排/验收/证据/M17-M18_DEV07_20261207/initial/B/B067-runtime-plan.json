@@ -1,0 +1,140 @@
+{
+  "team": "fd9faa24-c648-436f-995f-4467a9b7e5a1",
+  "ruleRevision": "7c05789b-d330-457e-a46d-f57c09ea533d",
+  "roles": [
+    {
+      "id": "2e37177a-fd73-4c47-b22a-860a4812a330",
+      "role": [
+        "architect"
+      ]
+    },
+    {
+      "id": "625a159f-92c5-483d-94f8-bfe3d7f3a2ac",
+      "role": [
+        "tester"
+      ]
+    },
+    {
+      "id": "720d2ae4-e4b4-4a6d-97c8-f4b2b5f77e08",
+      "role": [
+        "spec"
+      ]
+    },
+    {
+      "id": "733b1251-d79d-4d63-b327-fe5dced12d54",
+      "role": [
+        "developer"
+      ]
+    },
+    {
+      "id": "ca9ec826-d1e7-41aa-a4c1-4398d6e4b738",
+      "role": [
+        "product"
+      ]
+    },
+    {
+      "id": "cc3e603f-fd68-4983-b2a5-036ffc907bc4",
+      "role": [
+        "lead"
+      ]
+    }
+  ],
+  "invalid": [
+    {
+      "code": "member-review-required",
+      "path": "entries.0.outputs.out",
+      "message": "缺成员配置要求的独立复核"
+    },
+    {
+      "code": "rule-check-required",
+      "path": "entries.2.outputs.out",
+      "message": "缺当前可能适用的冻结检查：QA 用例业务覆盖 / check"
+    },
+    {
+      "code": "rule-check-required",
+      "path": "entries.4.outputs.out",
+      "message": "缺当前可能适用的冻结检查：实现独立评审 / check"
+    },
+    {
+      "code": "rule-check-required",
+      "path": "entries.4.outputs.out",
+      "message": "缺当前可能适用的冻结检查：当前实现实际测试 / check"
+    }
+  ],
+  "wrong": [
+    {
+      "code": "check-input",
+      "path": "checks.0.reviewer",
+      "message": "复核合同必须读取指定产物的当前准确版本"
+    },
+    {
+      "code": "member-review-binding",
+      "path": "checks.0",
+      "message": "必要独立成员复核不符或自审"
+    },
+    {
+      "code": "rule-dimensions",
+      "path": "checks.1.dimensions",
+      "message": "冻结规则要求的判决维度不完整或被更改"
+    },
+    {
+      "code": "member-review-required",
+      "path": "entries.0.outputs.out",
+      "message": "缺成员配置要求的独立复核"
+    }
+  ],
+  "accepted": {
+    "plan": "a20f7fe8-b002-4aab-a0c1-db4297d96c13",
+    "run": "f42d38d7-11d6-41b3-9948-001cfa0607f4",
+    "snapshot": "6d2bd6c85b71ea5418ca38706d5631c4769e40ee185e5dcd398883ab7509ac3f",
+    "nodes": [
+      {
+        "node": "actual-test",
+        "owner": "625a159f-92c5-483d-94f8-bfe3d7f3a2ac",
+        "dependencies": [
+          "coverage",
+          "impl-review"
+        ]
+      },
+      {
+        "node": "cases",
+        "owner": "625a159f-92c5-483d-94f8-bfe3d7f3a2ac",
+        "dependencies": []
+      },
+      {
+        "node": "coverage",
+        "owner": "ca9ec826-d1e7-41aa-a4c1-4398d6e4b738",
+        "dependencies": [
+          "cases"
+        ]
+      },
+      {
+        "node": "design",
+        "owner": "2e37177a-fd73-4c47-b22a-860a4812a330",
+        "dependencies": []
+      },
+      {
+        "node": "design-review",
+        "owner": "720d2ae4-e4b4-4a6d-97c8-f4b2b5f77e08",
+        "dependencies": [
+          "design"
+        ]
+      },
+      {
+        "node": "impl",
+        "owner": "733b1251-d79d-4d63-b327-fe5dced12d54",
+        "dependencies": [
+          "design-review"
+        ]
+      },
+      {
+        "node": "impl-review",
+        "owner": "720d2ae4-e4b4-4a6d-97c8-f4b2b5f77e08",
+        "dependencies": [
+          "impl"
+        ]
+      }
+    ]
+  },
+  "nativeGate": "not run; synthetic native identity only, actual plan/SQLite service"
+}

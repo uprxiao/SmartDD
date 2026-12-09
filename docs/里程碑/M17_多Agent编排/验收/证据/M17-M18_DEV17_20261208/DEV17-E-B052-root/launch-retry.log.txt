@@ -1,0 +1,75 @@
+{
+  "out": "/private/tmp/willyou-bot-development.g3HVpS/DEV17-E-B052-root/B052-actual-retry",
+  "steps": [
+    {
+      "id": "B052-two-window-CAS",
+      "state": "observed-pass"
+    },
+    {
+      "id": "B052-fault-stage",
+      "state": "observed-pass"
+    },
+    {
+      "id": "B052-fault-materialize",
+      "state": "observed-pass"
+    },
+    {
+      "id": "B052-fault-database",
+      "state": "observed-pass"
+    }
+  ],
+  "fatal": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 430242022\n- 430242019\n         ^\n",
+  "launches": 5,
+  "exits": [
+    {
+      "label": "B052 second window normal exit",
+      "requestError": "Error: Main inspection failed [private-normal-quit;code=-32000;class=unknown;reason=missing-context]",
+      "exit": {
+        "pid": 96946,
+        "code": 0,
+        "signal": null
+      },
+      "rendererErrors": []
+    },
+    {
+      "label": "B052 primary window normal exit",
+      "requestError": null,
+      "exit": {
+        "pid": 96863,
+        "code": 0,
+        "signal": null
+      },
+      "rendererErrors": []
+    },
+    {
+      "label": "B052 stage normal exit after restored negative",
+      "requestError": "Error: Main inspection failed [private-normal-quit;code=-32000;class=unknown;reason=missing-context]",
+      "exit": {
+        "pid": 97326,
+        "code": 0,
+        "signal": null
+      },
+      "rendererErrors": []
+    },
+    {
+      "label": "B052 materialize normal exit after restored negative",
+      "requestError": null,
+      "exit": {
+        "pid": 97614,
+        "code": 0,
+        "signal": null
+      },
+      "rendererErrors": []
+    },
+    {
+      "label": "B052 database normal exit after restored negative",
+      "requestError": null,
+      "exit": {
+        "pid": 97773,
+        "code": 0,
+        "signal": null
+      },
+      "rendererErrors": []
+    }
+  ]
+}

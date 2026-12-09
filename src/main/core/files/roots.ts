@@ -4,6 +4,7 @@ import { FileError, fileScopeSchema, rootRequestSchema, type FileIdentity, type 
 import type { NativeFileBroker, RootDescriptor } from './native-broker';
 import { isNonLocalFileSource, NONLOCAL_WORKSPACE_MESSAGE } from '@shared/file-source-boundary.mjs';
 import { fileRootRetrySchema, type FileRootRetryInput } from '@shared/files';
+import {workspacePathsOverlap} from '../agent/registered-workspace-cleanup';
 
 export interface RootSource {
   kind: 'project-directory' | 'task-cwd';
@@ -22,6 +23,8 @@ export interface RootLease extends FileRoot {
   abort: AbortController;
   /** A private lease for one document, never issued by FileRootsService. */
   documentPath?: string;
+  /** Exact immutable host-owned bytes and live authority for a sealed attachment. */
+  documentProof?: { name:string; hash:string; bytes:number; authorize:()=>void };
 }
 export const identityKey = (identity: FileIdentity) => `${identity.device}:${identity.inode}`;
 export const scopeKey = (scope: FileScope) => scope.kind === 'task' ? `task:${scope.taskId}` : `project:${scope.projectId}`;
@@ -38,6 +41,7 @@ export class FileRootsService {
   private readonly checking = new Map<string, Promise<boolean>>();
   private sequence = 0;
   constructor(private readonly resolver: SourceResolver, private readonly broker: NativeFileBroker) {}
+  workspaceBusy(path:string){return [...this.leases.values()].some(l=>workspacePathsOverlap(path,l.canonicalPath)||workspacePathsOverlap(path,l.sourcePath));}
 
   async open(owner: string, input: FileScope): Promise<FileRoots> {
     if (isNonLocalFileSource(input)) throw new FileError('UNSUPPORTED', NONLOCAL_WORKSPACE_MESSAGE);

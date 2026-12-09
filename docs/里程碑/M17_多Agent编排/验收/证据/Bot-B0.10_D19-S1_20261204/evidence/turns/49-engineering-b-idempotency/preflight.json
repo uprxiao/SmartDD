@@ -1,0 +1,352 @@
+{
+  "base": "https://api.deepseek.com/anthropic",
+  "binding": {
+    "kind": "claude",
+    "model": "deepseek-flash",
+    "profile": "Claude Code · DeepSeek",
+    "provider": "DeepSeek"
+  },
+  "credentialSource": "DEEPSEEK_API_KEY (existing session env, value never stored)",
+  "nativePluginInventory": [
+    {
+      "enabled": true,
+      "id": "d19-49-engineering-b-idempotency-915b9@inline",
+      "installPath": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/49-engineering-b-idempotency/work/.approved-methods",
+      "scope": "session",
+      "version": "0.1.0"
+    },
+    {
+      "category": "model-input",
+      "defaultEnabled": true,
+      "displayName": "AGENTS.md",
+      "enabled": true,
+      "hasUserConfig": true,
+      "id": "cc-plugin-agents-md@builtin",
+      "scope": "user",
+      "summary": "AGENTS.md as project instructions",
+      "version": "unknown"
+    },
+    {
+      "category": "skills-and-agents",
+      "defaultEnabled": true,
+      "displayName": "Plugin authoring",
+      "enabled": true,
+      "id": "cc-plugin-plugin-authoring@builtin",
+      "scope": "user",
+      "summary": "How to write and debug plugins",
+      "version": "unknown"
+    },
+    {
+      "category": "security",
+      "defaultEnabled": true,
+      "displayName": "Privacy",
+      "enabled": true,
+      "hasUserConfig": true,
+      "id": "cc-plugin-privacy@builtin",
+      "scope": "user",
+      "summary": "Blocks your email as a client ID",
+      "version": "unknown"
+    },
+    {
+      "category": "interface",
+      "defaultEnabled": true,
+      "displayName": "Spinner verbs",
+      "enabled": true,
+      "id": "cc-plugin-verbs@builtin",
+      "scope": "user",
+      "summary": "The words beside the spinner",
+      "version": "unknown"
+    }
+  ],
+  "nativePluginValidation": {
+    "advice": [],
+    "contents": [],
+    "directory": {
+      "failure": null,
+      "findings": [
+        {
+          "blocking": true,
+          "code": "README_MISSING",
+          "field": "",
+          "file": "README.md",
+          "fix": "Add a README.md to the plugin folder describing what the plugin does, how to use it, and any setup it needs, in at least 40 words. A README at the repository root also counts for a plugin in a sub-folder.",
+          "hold": false,
+          "message": "This plugin has no README.md. People who install it and the directory's automated review read the README to learn what it does; the first line of a README in the plugin folder also stands in as the listing summary when plugin.json has no description.",
+          "severity": "error",
+          "title": "README missing"
+        },
+        {
+          "blocking": true,
+          "code": "LICENSE_MISSING",
+          "field": "",
+          "file": "LICENSE",
+          "fix": "Add a LICENSE file to the plugin folder, or set `license` (an SPDX id) in plugin.json. A LICENSE at the repository root also counts for a plugin in a sub-folder.",
+          "hold": false,
+          "message": "This plugin has no LICENSE file and plugin.json has no `license`. The directory requires one of them.",
+          "severity": "error",
+          "title": "License missing"
+        },
+        {
+          "blocking": false,
+          "code": "ICON_MISSING",
+          "field": "icon",
+          "file": ".claude-plugin/plugin.json",
+          "fix": "Add a square PNG to the plugin folder at .claude-plugin/icon.png, or set `icon` in plugin.json to the path of a square PNG or JPEG in the plugin: 512 to 2048 px on each side, under 2 MB. SVG and WebP are not accepted. That file may become the listing icon only once: the first time the plugin is saved or submitted in the developer portal. Adding or changing it later does not change the icon.",
+          "hold": false,
+          "message": "No icon found in the plugin. The validator looked for `icon` in plugin.json and for a file at .claude-plugin/icon.png or .svg, assets/icon.png or .svg, or a similar path.",
+          "severity": "warning",
+          "title": "No icon"
+        }
+      ],
+      "incomplete": false,
+      "notes": [],
+      "profile": null,
+      "undecided": []
+    },
+    "hosts": {
+      "declared": {
+        "plugin": false,
+        "servers": []
+      },
+      "named": [],
+      "unread": [
+        {
+          "kind": "skills",
+          "name": "d19-49-engineering-b-idempotency-915b9:d15-code-review",
+          "reason": "process"
+        }
+      ]
+    },
+    "manifest": {
+      "errors": [],
+      "file": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/49-engineering-b-idempotency/work/.approved-methods/.claude-plugin/plugin.json",
+      "gatingHooks": [],
+      "modules": [],
+      "notes": [],
+      "type": "plugin",
+      "warnings": [
+        {
+          "code": null,
+          "message": "No author information provided. Consider adding author details for plugin attribution",
+          "path": "author"
+        }
+      ],
+      "wasm": []
+    },
+    "provides": {
+      "agents": [],
+      "bin": [],
+      "commands": [],
+      "hooks": [],
+      "lspServers": [],
+      "mcpServers": [],
+      "modules": [],
+      "monitors": [],
+      "outputStyles": [],
+      "skills": [
+        "d19-49-engineering-b-idempotency-915b9:d15-code-review"
+      ],
+      "themes": [],
+      "workflows": []
+    },
+    "runs": {
+      "inlineShell": [],
+      "lspServerEnv": [],
+      "mcpBundlesNotListed": [],
+      "mcpHeadersHelpers": [],
+      "mcpServerEnv": [],
+      "optionDefaults": [],
+      "skillHooks": [],
+      "subagentStatusLine": []
+    },
+    "strict": false,
+    "success": true,
+    "target": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/49-engineering-b-idempotency/work/.approved-methods/.claude-plugin/plugin.json"
+  },
+  "profileSnapshot": "b763e6ce8d97d96a0e97b7901f4c1f9ac821a65aa3541dbf30ac9ef050e32b6a",
+  "selectedCompletePacks": {
+    "code-review": {
+      "files": {
+        "CHECKS.md": "99b91123a05c5d9072d2522acfa2fd6317a542328d27e02fbed238f2641070b6",
+        "LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5",
+        "NOTICE.json": "d67753df05409bcc75fe0c3947aa7b7ae716616e4b0dcb16a805185d62993465",
+        "SKILL.md": "a286da78d480765cac7dba1bfac6f8a341d9b8b318c5bb943d82a2c659d18765"
+      },
+      "main": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/49-engineering-b-idempotency/work/.approved-methods/skills/d15-code-review/SKILL.md",
+      "marker": "D15-SUPPORT-210fdd80ae1d8d0d",
+      "nativeName": "d15-code-review",
+      "path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/49-engineering-b-idempotency/work/.approved-methods/skills/d15-code-review",
+      "sha": "3de6df9c92342b6056fcd3d6da1bf01d20f252d1a56ad865a0cb7e901a1ded68",
+      "support": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/49-engineering-b-idempotency/work/.approved-methods/skills/d15-code-review/CHECKS.md"
+    }
+  },
+  "trace": [
+    {
+      "argv": [
+        "/Users/liubu/.local/share/claude/versions/2.1.334",
+        "plugin",
+        "validate",
+        "--json",
+        "/private/tmp/willyou-d19-stock-e5vUJm/runtime/49-engineering-b-idempotency/work/.approved-methods"
+      ],
+      "cwd": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/49-engineering-b-idempotency/work",
+      "elapsedSec": 0.204,
+      "envNames": [
+        "ANTHROPIC_API_KEY",
+        "ANTHROPIC_AUTH_TOKEN",
+        "ANTHROPIC_BASE_URL",
+        "ANTHROPIC_DEFAULT_FABLE_MODEL",
+        "ANTHROPIC_DEFAULT_HAIKU_MODEL",
+        "ANTHROPIC_DEFAULT_OPUS_MODEL",
+        "ANTHROPIC_DEFAULT_SONNET_MODEL",
+        "ANTHROPIC_MODEL",
+        "ANTHROPIC_SMALL_FAST_MODEL",
+        "CLAUDE_CODE_DISABLE_1M_CONTEXT",
+        "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
+        "CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL",
+        "CLAUDE_CODE_MAX_OUTPUT_TOKENS",
+        "CLAUDE_CODE_SUBAGENT_MODEL",
+        "CLAUDE_CONFIG_DIR",
+        "DISABLE_AUTOUPDATER",
+        "DISABLE_TELEMETRY",
+        "ENABLE_TOOL_SEARCH",
+        "GIT_CONFIG_GLOBAL",
+        "GIT_CONFIG_NOSYSTEM",
+        "HOME",
+        "HTTPS_PROXY",
+        "HTTP_PROXY",
+        "LANG",
+        "MAX_THINKING_TOKENS",
+        "NO_PROXY",
+        "PATH",
+        "PYTHONDONTWRITEBYTECODE",
+        "TMPDIR",
+        "XDG_CACHE_HOME",
+        "XDG_CONFIG_HOME",
+        "XDG_DATA_HOME",
+        "http_proxy",
+        "https_proxy",
+        "no_proxy"
+      ],
+      "exit": 0,
+      "process": {
+        "birth": {
+          "pid": 59445,
+          "schema": 1,
+          "startedAt": "darwin-proc-v1:1796385340:121136",
+          "state": "running"
+        },
+        "groupAfter": {
+          "processes": [],
+          "rootPid": 59445,
+          "rootStartedAt": "darwin-proc-v1:1796385340:121136",
+          "schema": 5,
+          "state": "stopped"
+        },
+        "initialGroup": {
+          "processes": [
+            {
+              "pid": 59445,
+              "startedAt": "darwin-proc-v1:1796385340:121136"
+            }
+          ],
+          "rootPid": 59445,
+          "rootStartedAt": "darwin-proc-v1:1796385340:121136",
+          "schema": 5,
+          "state": "running"
+        },
+        "pid": 59445,
+        "signals": []
+      },
+      "stderr": "",
+      "stdout": null,
+      "stdoutBytes": 3711,
+      "stdoutSHA256Redacted": "49d220e5ab4f12fc7c4ec412e00ecbd212233d22b59639bd057eef314eea0311",
+      "timedOut": false
+    },
+    {
+      "argv": [
+        "/Users/liubu/.local/share/claude/versions/2.1.334",
+        "--plugin-dir",
+        "/private/tmp/willyou-d19-stock-e5vUJm/runtime/49-engineering-b-idempotency/work/.approved-methods",
+        "plugin",
+        "list",
+        "--json"
+      ],
+      "cwd": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/49-engineering-b-idempotency/work",
+      "elapsedSec": 0.118,
+      "envNames": [
+        "ANTHROPIC_API_KEY",
+        "ANTHROPIC_AUTH_TOKEN",
+        "ANTHROPIC_BASE_URL",
+        "ANTHROPIC_DEFAULT_FABLE_MODEL",
+        "ANTHROPIC_DEFAULT_HAIKU_MODEL",
+        "ANTHROPIC_DEFAULT_OPUS_MODEL",
+        "ANTHROPIC_DEFAULT_SONNET_MODEL",
+        "ANTHROPIC_MODEL",
+        "ANTHROPIC_SMALL_FAST_MODEL",
+        "CLAUDE_CODE_DISABLE_1M_CONTEXT",
+        "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
+        "CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL",
+        "CLAUDE_CODE_MAX_OUTPUT_TOKENS",
+        "CLAUDE_CODE_SUBAGENT_MODEL",
+        "CLAUDE_CONFIG_DIR",
+        "DISABLE_AUTOUPDATER",
+        "DISABLE_TELEMETRY",
+        "ENABLE_TOOL_SEARCH",
+        "GIT_CONFIG_GLOBAL",
+        "GIT_CONFIG_NOSYSTEM",
+        "HOME",
+        "HTTPS_PROXY",
+        "HTTP_PROXY",
+        "LANG",
+        "MAX_THINKING_TOKENS",
+        "NO_PROXY",
+        "PATH",
+        "PYTHONDONTWRITEBYTECODE",
+        "TMPDIR",
+        "XDG_CACHE_HOME",
+        "XDG_CONFIG_HOME",
+        "XDG_DATA_HOME",
+        "http_proxy",
+        "https_proxy",
+        "no_proxy"
+      ],
+      "exit": 0,
+      "process": {
+        "birth": {
+          "pid": 59472,
+          "schema": 1,
+          "startedAt": "darwin-proc-v1:1796385340:339707",
+          "state": "running"
+        },
+        "groupAfter": {
+          "processes": [],
+          "rootPid": 59472,
+          "rootStartedAt": "darwin-proc-v1:1796385340:339707",
+          "schema": 5,
+          "state": "stopped"
+        },
+        "initialGroup": {
+          "processes": [
+            {
+              "pid": 59472,
+              "startedAt": "darwin-proc-v1:1796385340:339707"
+            }
+          ],
+          "rootPid": 59472,
+          "rootStartedAt": "darwin-proc-v1:1796385340:339707",
+          "schema": 5,
+          "state": "running"
+        },
+        "pid": 59472,
+        "signals": []
+      },
+      "stderr": "",
+      "stdout": null,
+      "stdoutBytes": 1355,
+      "stdoutSHA256Redacted": "1e57e9f9e182b0d724faaa7020430b6c9056a7e5aad28f2c4ad9f0fc33a304de",
+      "timedOut": false
+    }
+  ]
+}

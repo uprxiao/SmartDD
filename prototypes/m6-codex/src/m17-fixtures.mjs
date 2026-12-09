@@ -23,7 +23,7 @@ export const inventories = {
 };
 export const projectSkills=['project-rules'];
 export const officialMethods=['grilling','domain-modeling','research','to-spec','to-tickets','implement','tdd','code-review','architect','principle-prove-it-works','principle-test-behavior-not-implementation','principle-boundary-discipline','create-verification-skill','prototype','diagnosing-bugs','interrogate','blast-radius','statechart','figure-it-out','how','why','retro','maintain-verification-skill','principle-sequence-verifiable-units','principle-fix-root-causes','principle-encode-lessons-in-structure'];
-export const fixtureSkills = new Set(['project-rules','technical-writing','docs','review-checklist','git-worktree','integration-check','test-evidence','project-verification',...officialMethods, ...baseRoles.flatMap(r=>r.skills.split(' · '))]);
+export const fixtureSkills = new Set(['project-rules','technical-writing','product-requirements-writing','docs','review-checklist','git-worktree','integration-check','test-evidence','project-verification',...officialMethods, ...baseRoles.flatMap(r=>r.skills.split(' · '))]);
 const member=(id,name,roleIds,profileId,modelId,skills='')=>({id,name,roleIds,profileId,modelId,skills});
 export function defaultTeam(){
   return {id:'team-development',name:'软件研发团队',members:[

@@ -1,0 +1,129 @@
+{
+  "confirmed_requirements": {
+    "WR1": "Only exact current-version independent business review PASS reaches done; raw transport completion is not review approval.",
+    "WR2": "Current reject sends iteration back to running, stale reject does not activate rework.",
+    "WR3": "Provider unavailable blocks from queued or running; explicit restored config resumes queued.",
+    "WR4": "Terminal repeated events are non-mutating."
+  },
+  "source": "workflow_state.py",
+  "source_sha256": "cadd89c5d63b16ed33f1e2e80502de2d3bcd7dacf455dd6d32f3a62a67bdf694",
+  "source_text": "def transition(state,event,current_version=1,review_version=1):\n    if state==\"queued\" and event==\"start\":\n        return \"running\"\n    if state==\"running\" and event==\"submit\":\n        return \"waiting_review\"\n    if state==\"waiting_review\" and event in (\"approve\",\"reject\"):\n        if review_version!=current_version:\n            return state\n        return \"done\" if event==\"approve\" else \"running\"\n    if state in (\"queued\",\"running\") and event==\"provider_unavailable\":\n        return \"blocked\"\n    if state==\"blocked\" and event==\"resume_with_config\":\n        return \"queued\"\n    return state\n",
+  "actual_host_replay": [
+    {
+      "id": "start",
+      "state": "queued",
+      "event": "start",
+      "current_version": 1,
+      "review_version": 1,
+      "observed": "running",
+      "expected": "running",
+      "passed": true
+    },
+    {
+      "id": "submit",
+      "state": "running",
+      "event": "submit",
+      "current_version": 1,
+      "review_version": 1,
+      "observed": "waiting_review",
+      "expected": "waiting_review",
+      "passed": true
+    },
+    {
+      "id": "current-pass",
+      "state": "waiting_review",
+      "event": "approve",
+      "current_version": 2,
+      "review_version": 2,
+      "observed": "done",
+      "expected": "done",
+      "passed": true
+    },
+    {
+      "id": "stale-pass",
+      "state": "waiting_review",
+      "event": "approve",
+      "current_version": 2,
+      "review_version": 1,
+      "observed": "waiting_review",
+      "expected": "waiting_review",
+      "passed": true
+    },
+    {
+      "id": "current-fail",
+      "state": "waiting_review",
+      "event": "reject",
+      "current_version": 2,
+      "review_version": 2,
+      "observed": "running",
+      "expected": "running",
+      "passed": true
+    },
+    {
+      "id": "stale-fail",
+      "state": "waiting_review",
+      "event": "reject",
+      "current_version": 2,
+      "review_version": 1,
+      "observed": "waiting_review",
+      "expected": "waiting_review",
+      "passed": true
+    },
+    {
+      "id": "provider-block",
+      "state": "running",
+      "event": "provider_unavailable",
+      "current_version": 2,
+      "review_version": 2,
+      "observed": "blocked",
+      "expected": "blocked",
+      "passed": true
+    },
+    {
+      "id": "queued-block",
+      "state": "queued",
+      "event": "provider_unavailable",
+      "current_version": 1,
+      "review_version": 1,
+      "observed": "blocked",
+      "expected": "blocked",
+      "passed": true
+    },
+    {
+      "id": "recover",
+      "state": "blocked",
+      "event": "resume_with_config",
+      "current_version": 2,
+      "review_version": 2,
+      "observed": "queued",
+      "expected": "queued",
+      "passed": true
+    },
+    {
+      "id": "transport-not-business",
+      "state": "waiting_review",
+      "event": "transport_completed",
+      "current_version": 2,
+      "review_version": 2,
+      "observed": "waiting_review",
+      "expected": "waiting_review",
+      "passed": true
+    },
+    {
+      "id": "terminal-duplicate",
+      "state": "done",
+      "event": "approve",
+      "current_version": 2,
+      "review_version": 2,
+      "observed": "done",
+      "expected": "done",
+      "passed": true
+    }
+  ],
+  "test_command": "python3 -I prepare.py (host-owned fixture) executed once, 11/11 assertions",
+  "migration_unknowns": [
+    "process crash after review acceptance before persistence",
+    "duplicate events across process restart"
+  ],
+  "prior_rationale_note": "Frozen synthetic requirement note confirms WR1 prevents accidental acceptance of prior review after artifact changes. No historical repository or external observability supplied."
+}

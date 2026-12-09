@@ -1,0 +1,705 @@
+{
+  "scope": "Offline generated public protocol shapes; no app-server session, account, thread, turn, native permission installation, provider, model, tool call, private business data or external service. No effective ACL claim.",
+  "version": "0.173.0",
+  "experimentalSchemaCount": 484,
+  "schemaFiles": {
+    "ClientRequest.json": {
+      "sha256": "d5841ff1da9e806bba76d5e1c5fac364cb5834ef5bdace8717e343ae0613dc7a",
+      "required": [],
+      "properties": []
+    },
+    "ServerRequest.json": {
+      "sha256": "25b0b01c99afc2ab5b09957a705001ed1a8dcf5cf0bb274f4843e52355e8f4ae",
+      "required": [],
+      "properties": []
+    },
+    "ServerNotification.json": {
+      "sha256": "860bc6c0543d9e31a5a2ae63d2fb3906a46eef54af11a8b0ff2adb44d81d3d3e",
+      "required": [],
+      "properties": [
+        "emittedAtMs"
+      ]
+    },
+    "v1/InitializeParams.json": {
+      "sha256": "c608ff6bdd94e661423dca9b44cd1dcea7eac610f74e1310284c61eab64280bc",
+      "required": [
+        "clientInfo"
+      ],
+      "properties": [
+        "capabilities",
+        "clientInfo"
+      ]
+    },
+    "DynamicToolCallParams.json": {
+      "sha256": "401bba20cfbd95762bef0467d840430c46be53369093ad9f26425ba757e34efc",
+      "required": [
+        "arguments",
+        "callId",
+        "threadId",
+        "tool",
+        "turnId"
+      ],
+      "properties": [
+        "arguments",
+        "callId",
+        "namespace",
+        "threadId",
+        "tool",
+        "turnId"
+      ]
+    },
+    "DynamicToolCallResponse.json": {
+      "sha256": "abb082cad67f11fcc98ba75f2eff75d7d1723af0c657655329b83ff160451a02",
+      "required": [
+        "contentItems",
+        "success"
+      ],
+      "properties": [
+        "contentItems",
+        "success"
+      ]
+    },
+    "v2/ThreadStartParams.json": {
+      "sha256": "1d41b8b95bcd810592eb66a1f2a12479543b3f50b9e5fc4a46c860c44333205c",
+      "required": [],
+      "properties": [
+        "allowProviderModelFallback",
+        "approvalPolicy",
+        "approvalsReviewer",
+        "baseInstructions",
+        "config",
+        "cwd",
+        "daybreakEnabled",
+        "daybreakProgramPropagationEnrolled",
+        "developerInstructions",
+        "dynamicTools",
+        "environments",
+        "ephemeral",
+        "experimentalRawEvents",
+        "historyMode",
+        "mockExperimentalField",
+        "model",
+        "modelProvider",
+        "multiAgentMode",
+        "permissions",
+        "personality",
+        "projectId",
+        "runtimeWorkspaceRoots",
+        "sandbox",
+        "selectedCapabilityRoots",
+        "serviceName",
+        "serviceTier",
+        "sessionStartSource",
+        "threadSource"
+      ]
+    },
+    "v2/ThreadStartResponse.json": {
+      "sha256": "21b39437112c6fb558acbca1813c1507757b8d65357bb697bb96044ff19cbbd0",
+      "required": [
+        "approvalPolicy",
+        "approvalsReviewer",
+        "cwd",
+        "model",
+        "modelProvider",
+        "sandbox",
+        "thread"
+      ],
+      "properties": [
+        "activePermissionProfile",
+        "approvalPolicy",
+        "approvalsReviewer",
+        "cwd",
+        "disabledPluginIds",
+        "instructionSources",
+        "model",
+        "modelProvider",
+        "multiAgentMode",
+        "reasoningEffort",
+        "runtimeWorkspaceRoots",
+        "sandbox",
+        "serviceTier",
+        "thread"
+      ]
+    },
+    "v2/ThreadResumeParams.json": {
+      "sha256": "462e7749c0ba1d3355850f495d9a7fb7763edae624ab185dbc9bc59aaf799655",
+      "required": [
+        "threadId"
+      ],
+      "properties": [
+        "approvalPolicy",
+        "approvalsReviewer",
+        "baseInstructions",
+        "config",
+        "cwd",
+        "developerInstructions",
+        "excludeTurns",
+        "history",
+        "initialTurnsPage",
+        "model",
+        "modelProvider",
+        "path",
+        "permissions",
+        "personality",
+        "runtimeWorkspaceRoots",
+        "sandbox",
+        "serviceTier",
+        "threadId"
+      ]
+    },
+    "v2/ThreadResumeResponse.json": {
+      "sha256": "e47953af51ac631b73d6385b3086a99fa578c114909bb1afec40c71f51a7bfa0",
+      "required": [
+        "approvalPolicy",
+        "approvalsReviewer",
+        "cwd",
+        "model",
+        "modelProvider",
+        "sandbox",
+        "thread"
+      ],
+      "properties": [
+        "activePermissionProfile",
+        "approvalPolicy",
+        "approvalsReviewer",
+        "collaborationMode",
+        "cwd",
+        "disabledPluginIds",
+        "initialTurnsPage",
+        "instructionSources",
+        "itemsBackwardsCursor",
+        "model",
+        "modelProvider",
+        "multiAgentMode",
+        "reasoningEffort",
+        "runtimeWorkspaceRoots",
+        "sandbox",
+        "serviceTier",
+        "thread",
+        "turnsBackwardsCursor"
+      ]
+    },
+    "v2/ThreadReadResponse.json": {
+      "sha256": "740e6ee95c3c6004c2f69f0a040c3a7f6deea731dcad5db8877cbb67ba1d2802",
+      "required": [
+        "thread"
+      ],
+      "properties": [
+        "readState",
+        "thread"
+      ]
+    },
+    "v2/TurnStartParams.json": {
+      "sha256": "230cfc155a9e682ea0527f296e0ffcba992b2c4c03fff68d1a4d90618bf3c29f",
+      "required": [
+        "input",
+        "threadId"
+      ],
+      "properties": [
+        "additionalContext",
+        "approvalPolicy",
+        "approvalsReviewer",
+        "clientUserMessageId",
+        "collaborationMode",
+        "cwd",
+        "cyberAccessProgram",
+        "disabledPluginIds",
+        "effort",
+        "environments",
+        "input",
+        "model",
+        "multiAgentMode",
+        "outputSchema",
+        "parentTurnId",
+        "permissions",
+        "personality",
+        "responsesapiClientMetadata",
+        "responsesapiClientMetadataPatch",
+        "rootTurnId",
+        "runtimeWorkspaceRoots",
+        "sandboxPolicy",
+        "serviceTier",
+        "serviceTierForTurn",
+        "summary",
+        "threadId",
+        "toolOutput",
+        "turnTrigger"
+      ]
+    },
+    "v2/TurnStartResponse.json": {
+      "sha256": "cec5885c0697eadbd1efc25511feba8592a0e069250de2412a89369fbf35ed8b",
+      "required": [
+        "turn"
+      ],
+      "properties": [
+        "turn"
+      ]
+    },
+    "v2/ThreadSettingsUpdateParams.json": {
+      "sha256": "e90e03c54514222d6c3a21411b70abeab33d294cfe243da0bffc1988aaa5e8f4",
+      "required": [
+        "threadId"
+      ],
+      "properties": [
+        "approvalPolicy",
+        "approvalsReviewer",
+        "collaborationMode",
+        "cwd",
+        "disabledPluginIds",
+        "effort",
+        "environments",
+        "model",
+        "multiAgentMode",
+        "permissions",
+        "personality",
+        "sandboxPolicy",
+        "serviceTier",
+        "summary",
+        "threadId"
+      ]
+    },
+    "v2/ThreadSettingsUpdateResponse.json": {
+      "sha256": "adb6c5232ff2474b61ac1811c9fe0faf8beae7f629c9bb2182190679d82bf0b1",
+      "required": [],
+      "properties": []
+    },
+    "v2/PermissionProfileListParams.json": {
+      "sha256": "576d405f6c94cbde982a9f65c9301717043683b83ca35d564247907feb16b1b4",
+      "required": [],
+      "properties": [
+        "cursor",
+        "cwd",
+        "limit"
+      ]
+    },
+    "v2/PermissionProfileListResponse.json": {
+      "sha256": "4a290b5b9d47c2fc671033e22754671161bc563027ba387e861bd935398f0def",
+      "required": [
+        "data"
+      ],
+      "properties": [
+        "data",
+        "nextCursor"
+      ]
+    },
+    "v2/ConfigReadParams.json": {
+      "sha256": "257c54a423b47c1d209ff1076765a1564d82322fd5161670fd489a2874de1bac",
+      "required": [],
+      "properties": [
+        "cwd",
+        "includeLayers"
+      ]
+    },
+    "v2/ConfigReadResponse.json": {
+      "sha256": "7b997fe1bda24c616ea2e377e65fbdc9faffea1f55316732d0feee6391c503e7",
+      "required": [
+        "config",
+        "origins"
+      ],
+      "properties": [
+        "config",
+        "layers",
+        "origins"
+      ]
+    },
+    "v2/ConfigRequirementsReadResponse.json": {
+      "sha256": "c400e81effd1bf3943a18c1b70f2ee0370092959a8fef1cb09feda8ddd5341ae",
+      "required": [],
+      "properties": [
+        "requirements",
+        "supportsIndependentSpeedModes"
+      ]
+    },
+    "PermissionsRequestApprovalResponse.json": {
+      "sha256": "23f3f24e9dbf35db3e0b85703f0d934da5a1cff3cbb611fba8bcd41f3b4a04b0",
+      "required": [
+        "permissions"
+      ],
+      "properties": [
+        "permissions",
+        "scope",
+        "strictAutoReview"
+      ]
+    },
+    "v2/ListMcpServerStatusResponse.json": {
+      "sha256": "3d665b42a92bffa3a913c9a2d9e04ee2d5ac5c4d304bc2e1d867499a688b3806",
+      "required": [
+        "data"
+      ],
+      "properties": [
+        "data",
+        "nextCursor"
+      ]
+    }
+  },
+  "selectedProfileFields": {
+    "v2/ThreadStartParams.json": {
+      "namedPermissionType": [
+        "string",
+        "null"
+      ],
+      "exclusiveLegacyField": "sandbox",
+      "dynamicToolsField": true
+    },
+    "v2/ThreadResumeParams.json": {
+      "namedPermissionType": [
+        "string",
+        "null"
+      ],
+      "exclusiveLegacyField": "sandbox",
+      "dynamicToolsField": false
+    },
+    "v2/TurnStartParams.json": {
+      "namedPermissionType": [
+        "string",
+        "null"
+      ],
+      "exclusiveLegacyField": "sandboxPolicy",
+      "dynamicToolsField": false
+    }
+  },
+  "activePermissionProfile": {
+    "required": [
+      "id"
+    ],
+    "properties": [
+      "extends",
+      "id"
+    ]
+  },
+  "permissionProfileListSummary": {
+    "required": [
+      "allowed",
+      "id"
+    ],
+    "properties": [
+      "allowed",
+      "description",
+      "id"
+    ]
+  },
+  "legacyReadOnlyPolicy": {
+    "required": [
+      "type"
+    ],
+    "properties": [
+      "networkAccess",
+      "type"
+    ]
+  },
+  "configRead": {
+    "typedConfigPropertiesOnly": [
+      "analytics",
+      "approval_policy",
+      "approvals_reviewer",
+      "apps",
+      "browser_use",
+      "compact_prompt",
+      "computer_use",
+      "desktop",
+      "developer_instructions",
+      "forced_chatgpt_workspace_id",
+      "forced_login_method",
+      "instructions",
+      "model",
+      "model_auto_compact_token_limit",
+      "model_auto_compact_token_limit_scope",
+      "model_context_window",
+      "model_provider",
+      "model_reasoning_effort",
+      "model_reasoning_summary",
+      "model_verbosity",
+      "review_model",
+      "sandbox_mode",
+      "sandbox_workspace_write",
+      "service_tier",
+      "tools",
+      "web_search"
+    ],
+    "explicitNamedProfileRulesInTypedConfig": false,
+    "additionalProperties": true,
+    "webSearchDisabledModeDeclared": true
+  },
+  "configRequirementsFields": [
+    "allowAppshots",
+    "allowBrowserAndComputerUse",
+    "allowLoginShell",
+    "allowManagedHooksOnly",
+    "allowRemoteControl",
+    "allowedPermissionProfiles",
+    "allowedWebSearchModes",
+    "defaultPermissions",
+    "featureRequirements"
+  ],
+  "additionalPermissionApprovalShape": {
+    "fileSystem": {
+      "required": [],
+      "properties": [
+        "entries",
+        "globScanMaxDepth",
+        "read",
+        "write"
+      ]
+    },
+    "entry": {
+      "required": [
+        "access",
+        "path"
+      ],
+      "properties": [
+        "access",
+        "path"
+      ]
+    },
+    "accessModeEnum": [
+      "read",
+      "write",
+      "deny"
+    ],
+    "notInitialNamedEffectivePolicy": true
+  },
+  "initializeExperimentalCapability": {
+    "fields": {
+      "required": [
+        "clientInfo"
+      ],
+      "properties": [
+        "capabilities",
+        "clientInfo"
+      ]
+    },
+    "experimentalApiType": "boolean",
+    "default": false,
+    "purpose": "opt into receiving experimental API methods and fields, not a tool grant"
+  },
+  "dynamicToolSpecVariants": [
+    {
+      "required": [
+        "description",
+        "inputSchema",
+        "name",
+        "type"
+      ],
+      "properties": [
+        "deferLoading",
+        "description",
+        "inputSchema",
+        "name",
+        "type"
+      ]
+    },
+    {
+      "required": [
+        "description",
+        "name",
+        "tools",
+        "type"
+      ],
+      "properties": [
+        "description",
+        "name",
+        "tools",
+        "type"
+      ]
+    }
+  ],
+  "dynamicToolCall": {
+    "method": "item/tool/call",
+    "params": {
+      "required": [
+        "arguments",
+        "callId",
+        "threadId",
+        "tool",
+        "turnId"
+      ],
+      "properties": [
+        "arguments",
+        "callId",
+        "namespace",
+        "threadId",
+        "tool",
+        "turnId"
+      ]
+    },
+    "result": {
+      "required": [
+        "contentItems",
+        "success"
+      ],
+      "properties": [
+        "contentItems",
+        "success"
+      ]
+    },
+    "argumentSchema": "host must independently validate exact approved operation"
+  },
+  "dynamicToolResumption": {
+    "typedThreadEchoes": {
+      "v2/ThreadStartResponse.json": {
+        "hasTypedDynamicToolRegistry": false,
+        "threadProperties": [
+          "agentNickname",
+          "agentRole",
+          "attachedToThreadId",
+          "canAcceptDirectInput",
+          "cliVersion",
+          "createdAt",
+          "cwd",
+          "daybreakEnabled",
+          "daybreakProgramPropagationEnrolled",
+          "environments",
+          "ephemeral",
+          "extra",
+          "forkedFromId",
+          "gitInfo",
+          "historyMode",
+          "id",
+          "model",
+          "modelProvider",
+          "name",
+          "originator",
+          "parentThreadId",
+          "path",
+          "preview",
+          "projectId",
+          "reasoningEffort",
+          "recencyAt",
+          "section",
+          "sectionEnteredAt",
+          "sessionId",
+          "source",
+          "status",
+          "threadSource",
+          "turns",
+          "updatedAt"
+        ]
+      },
+      "v2/ThreadResumeResponse.json": {
+        "hasTypedDynamicToolRegistry": false,
+        "threadProperties": [
+          "agentNickname",
+          "agentRole",
+          "attachedToThreadId",
+          "canAcceptDirectInput",
+          "cliVersion",
+          "createdAt",
+          "cwd",
+          "daybreakEnabled",
+          "daybreakProgramPropagationEnrolled",
+          "environments",
+          "ephemeral",
+          "extra",
+          "forkedFromId",
+          "gitInfo",
+          "historyMode",
+          "id",
+          "model",
+          "modelProvider",
+          "name",
+          "originator",
+          "parentThreadId",
+          "path",
+          "preview",
+          "projectId",
+          "reasoningEffort",
+          "recencyAt",
+          "section",
+          "sectionEnteredAt",
+          "sessionId",
+          "source",
+          "status",
+          "threadSource",
+          "turns",
+          "updatedAt"
+        ]
+      },
+      "v2/ThreadReadResponse.json": {
+        "hasTypedDynamicToolRegistry": false,
+        "threadProperties": [
+          "agentNickname",
+          "agentRole",
+          "attachedToThreadId",
+          "canAcceptDirectInput",
+          "cliVersion",
+          "createdAt",
+          "cwd",
+          "daybreakEnabled",
+          "daybreakProgramPropagationEnrolled",
+          "environments",
+          "ephemeral",
+          "extra",
+          "forkedFromId",
+          "gitInfo",
+          "historyMode",
+          "id",
+          "model",
+          "modelProvider",
+          "name",
+          "originator",
+          "parentThreadId",
+          "path",
+          "preview",
+          "projectId",
+          "reasoningEffort",
+          "recencyAt",
+          "section",
+          "sectionEnteredAt",
+          "sessionId",
+          "source",
+          "status",
+          "threadSource",
+          "turns",
+          "updatedAt"
+        ]
+      }
+    },
+    "resumeRequestHasDynamicTools": false,
+    "threadSettingsUpdateHasDynamicTools": false,
+    "conclusion": "do not infer persistence or same tool registry from resume ack"
+  },
+  "threadSettingsNotification": {
+    "method": "thread/settings/updated",
+    "params": {
+      "required": [
+        "threadId",
+        "threadSettings"
+      ],
+      "properties": [
+        "threadId",
+        "threadSettings"
+      ]
+    },
+    "settings": {
+      "required": [
+        "approvalPolicy",
+        "approvalsReviewer",
+        "collaborationMode",
+        "cwd",
+        "model",
+        "modelProvider",
+        "sandboxPolicy"
+      ],
+      "properties": [
+        "activePermissionProfile",
+        "approvalPolicy",
+        "approvalsReviewer",
+        "collaborationMode",
+        "cwd",
+        "disabledPluginIds",
+        "effort",
+        "environments",
+        "model",
+        "modelProvider",
+        "multiAgentMode",
+        "personality",
+        "sandboxPolicy",
+        "serviceTier",
+        "summary"
+      ]
+    }
+  },
+  "limits": [
+    "Profile id and allowed selectable metadata are not effective ACL. Legacy readOnly lacks exact readable path entries. Additional granted permission entries are not initial named profile policy proof. Dynamic tools and MCP status are not complete native tool ACL. Effective native closure and actual method read/use require separate real authorized evidence."
+  ]
+}

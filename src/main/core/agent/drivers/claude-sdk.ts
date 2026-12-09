@@ -1,3 +1,4 @@
+import { currentContextEntry, describeManagedTransport, managedContextSpecSchema } from '../managed-context';
 // Claude 程序化驱动：锁定的 Claude Agent SDK＋本机 claude（pathToClaudeCodeExecutable），不使用 SDK 自带程序。
 // 流式输入模式：一个 query 承载同一会话的多轮；canUseTool 挂起为宿主请求，所有档位下计划批准都交用户（V18）。
 import { spawn, type ChildProcess } from 'node:child_process';
@@ -12,6 +13,8 @@ import { CLAUDE_TIERS } from '../permissions';
 import { DriverError, Emitter, requireElicitationCancellation, type AgentDriver, type DriverEvent, type DriverInstance, type DriverOpenOptions, type DriverRequestKind, type TurnInput, type DriverModel } from '../driver';
 import type { Tier } from '../permissions';
 import { ClaudeTaskOutputs } from './claude-task-output';
+import {startManagedClaudeRelay} from './claude-managed-relay';
+import {ClaudeClientEstimateObserver} from '../claude-client-estimate';
 
 // 只依赖 SDK 的最小形状，便于测试注入替身；生产由 loadSdk 动态加载锁定版本。
 export interface SdkQuery extends AsyncIterable<any> {
@@ -113,6 +116,9 @@ const requestKind = (tool: string): DriverRequestKind =>
 
 export class ClaudeSdkInstance implements DriverInstance {
   private openOptions?:DriverOpenOptions;
+  private managedBridgeNames:readonly string[]=[];
+  private managedProtocolFault=false;
+  private managedRelay?:Awaited<ReturnType<typeof startManagedClaudeRelay>>;
   private readonly nodeStates = new Map<string, ClaudeNodeState>();
   private readonly nativeCalls = new Map<string, NativeTask['kind']>();
   private readonly commandOutputs = new ClaudeTaskOutputs((nativeItemId, preview) => this.emitter.emit({ type: 'command.output', nativeItemId, preview }));
@@ -125,7 +131,8 @@ export class ClaudeSdkInstance implements DriverInstance {
   private confirmed = false;
   private tier: Tier = 'ask';
   private turnSerial = 0;
-  private activeTurn: { nativeTurnId: string; clientInputId: string; started: boolean; interrupted: boolean; resolveStart?: (id: string) => void; rejectStart?: (e: Error) => void } | null = null;
+  private activeTurn: { nativeTurnId: string; clientInputId: string; nativePromptUuid?:string;started: boolean; interrupted: boolean; resolveStart?: (id: string) => void; rejectStart?: (e: Error) => void } | null = null;
+  private clientEstimates?:ClaudeClientEstimateObserver;
   private model: string | undefined;
   private effort: string | undefined;
   private goalCommandTurn: string | null = null;
@@ -163,6 +170,7 @@ export class ClaudeSdkInstance implements DriverInstance {
   async injectHistory(text: string) {
     if (!this.input || this.activeTurn || this.ended || this.exited) throw new DriverError('STATE', '历史交接需要空闲会话');
     if (this.historyPending || this.historyBroken) throw new DriverError('STATE', '历史追加尚未确认或已失效');
+    this.clientEstimates?.invalidate();
     const id = randomUUID();
     await new Promise<void>((resolve, reject) => {
       const timer = setTimeout(() => { this.historyPending = undefined; this.historyBroken = true; reject(new DriverError('TIMEOUT', '历史追加未收到原生确认，未发送新输入')); this.emitter.emit({ type: 'unusable', reason: '历史追加确认超时' }); }, 20_000);
@@ -172,6 +180,26 @@ export class ClaudeSdkInstance implements DriverInstance {
   }
 
   async open(o: DriverOpenOptions) {
+    const managedContext=o.managedContext&&managedContextSpecSchema.parse(o.managedContext);
+    if(managedContext&&o.textOnly)throw new DriverError('REJECTED','受管角色不能进入提示词优化会话');
+    // The current managed Claude transport is exclusively the host-owned MCP
+    // bridge. Native tools, user/project settings and arbitrary MCP/CLI
+    // projections are NOT an implementation of the managed admission gate.
+    if(managedContext&&(o.tier!=='ask'||o.claudeMcp||o.projectContextMcp||o.browserMcp||
+        o.plugins?.length||o.skillRoots?.length||o.hostBusinessCli||o.codexCliPermissions||
+        Object.keys(o.claudeSettings??{}).length))
+      throw new DriverError('REJECTED','受管 Claude 仅支持当前宿主专用桥，不允许完全权限、普通 CLI 或外部能力投射');
+    const managedBridgeNames=managedContext?Object.keys(o.mcpServers??{}):[];
+    if(managedBridgeNames.some(name=>!/^[A-Za-z0-9_-]{1,128}$/.test(name)||name.includes('__')))
+      throw new DriverError('REJECTED','受管 Claude 宿主桥名称无法核验');
+    if(managedContext&&o.requiredMcpServers&&
+      (new Set(o.requiredMcpServers).size!==o.requiredMcpServers.length||
+       o.requiredMcpServers.length!==managedBridgeNames.length||
+       o.requiredMcpServers.some(name=>!managedBridgeNames.includes(name))))
+      throw new DriverError('REJECTED','受管 Claude 原宿主桥列表与实际启动投射不符');
+    if(o.managedMcpTools&&(!managedContext||!managedBridgeNames.length||new Set(o.managedMcpTools).size!==o.managedMcpTools.length||o.managedMcpTools.some(name=>!/^wy_[a-z0-9_]+$/.test(name))||![currentContextEntry,'wy_work_input'].every(name=>o.managedMcpTools!.includes(name))))
+      throw new DriverError('REJECTED','受管 Claude 原精确宿主工具合同无效');
+    this.managedBridgeNames=Object.freeze(managedBridgeNames);
     if(o.textOnly&&(o.tier!=='ask'||o.resumeNativeId))throw new DriverError('REJECTED','提示词优化必须使用全新的纯文本会话');
     this.openOptions=o;
     if (this.query) throw new DriverError('STATE', '实例已打开');
@@ -181,9 +209,17 @@ export class ClaudeSdkInstance implements DriverInstance {
     this.model = o.model;
     const queryFn = await this.sdk();
     o.assertStarting?.();
+    if(managedContext&&o.env.ANTHROPIC_BASE_URL){
+      if(!o.model)throw new DriverError('REJECTED','受管 Claude API 启动缺少明确原模型');
+      this.managedRelay=await startManagedClaudeRelay(o.env.ANTHROPIC_BASE_URL,o.env,
+        {model:o.model,effort:o.managedEffort??null,instructions:managedContext.instructions,bridgeNames:this.managedBridgeNames,exactTools:o.managedMcpTools});
+    }
+    const localNoProxy=[o.env.NO_PROXY,o.env.no_proxy,'127.0.0.1','localhost'].filter(Boolean).join(',');
+    const runtimeEnv=this.managedRelay?{...o.env,ANTHROPIC_BASE_URL:this.managedRelay.endpoint,NO_PROXY:localNoProxy,no_proxy:localNoProxy}:o.env;
     this.input = new InputQueue();
     const nativeId = o.resumeNativeId ?? randomUUID();
     this.sessionId = nativeId;
+    this.clientEstimates=new ClaudeClientEstimateObserver(!o.resumeNativeId);
     const managed = o.claudeMcp;
     const browserMcp = o.browserMcp;
     const projectContext = o.projectContextMcp;
@@ -203,12 +239,13 @@ export class ClaudeSdkInstance implements DriverInstance {
     const options: Record<string, unknown> = {
       pathToClaudeCodeExecutable: o.executable.path,
       cwd: o.cwd,
-      env: o.env,
+      env: runtimeEnv,
       ...(o.model ? { model: o.model } : {}),
+      ...(managedContext?{systemPrompt:{type:'preset',preset:'claude_code',append:managedContext.instructions,snapshot:true}}:{}),
       ...(Object.keys(settings).length ? { settings } : {}),
       permissionMode: o.textOnly?'default':params.permissionMode,
       // Keep the initial mode explicit. This only makes a later user-requested switch available.
-      ...(!o.readOnly&&!o.textOnly ? { allowDangerouslySkipPermissions: true } : {}),
+      ...(!managedContext&&!o.readOnly&&!o.textOnly ? { allowDangerouslySkipPermissions: true } : {}),
       settingSources: [...(o.settingSources ?? ['user', 'project', 'local'])],
       ...(Object.keys(mcpServers).length ? { mcpServers } : {}),
       ...(allowedTools.length ? { allowedTools } : {}),
@@ -220,6 +257,16 @@ export class ClaudeSdkInstance implements DriverInstance {
       ...(o.resumeNativeId ? { resume: o.resumeNativeId } : { sessionId: nativeId }),
       canUseTool: (tool: string, input: Record<string, unknown>, ctx: { signal: AbortSignal; title?: string; decisionReason?: string; blockedPath?: string; agentID?: string }) => this.onPermission(tool, input, ctx),
       onElicitation: this.onElicitation,
+      ...(managedContext?{
+        // This is a restrictive native mode, not the ordinary 'ask' tier.
+        // The host bridge rechecks the current Work and authorization for
+        // each operation; no native local tool can grant permissions here.
+        permissionMode:'dontAsk',tools:[],strictMcpConfig:true,settingSources:[],
+        mcpServers:Object.fromEntries(Object.entries(o.mcpServers??{}).map(([name,server])=>[name,{...server,alwaysLoad:true}])),
+        allowedTools:this.managedBridgeNames.map(name=>`mcp__${name}__*`),
+        plugins:[],skills:[],persistSession:true,
+        settings:{disableAllHooks:true,syncClaudeAiPlugins:false},
+      }:{}),
       ...(o.textOnly?{tools:[],strictMcpConfig:true,settingSources:[],mcpServers:{},plugins:[],allowedTools:[],settings:{disableAllHooks:true,syncClaudeAiPlugins:false},persistSession:false}:{}),
       stderr: (data: string) => this.emitter.emit({ type: 'diagnostic', message: data.slice(0, 4000) }),
       spawnClaudeCodeProcess: (s: { command: string; args: string[]; cwd?: string; env: Record<string, string | undefined>; signal?: AbortSignal }) => {
@@ -234,13 +281,18 @@ export class ClaudeSdkInstance implements DriverInstance {
     };
     this.query = queryFn({ prompt: this.input, options });
     this.pump = this.consume();
-    if (browserMcp || projectContext) await o.beforeInitialize?.();
+    if (browserMcp || projectContext || this.managedBridgeNames.length) await o.beforeInitialize?.();
+    if(this.managedBridgeNames.length&&!await this.checkManagedBridge()){
+      await this.close();
+      throw new DriverError('REJECTED','受管 Claude 原宿主桥未连接、缺当前资料入口或发现其他桥；未发送原生输入');
+    }
     const [browserMcpReady, projectContextMcpReady] = await Promise.all([
       browserMcp && this.checkMcpTools(browserMcp.serverName, browserMcp.toolNames),
       projectContext && this.checkMcpTools(projectContext.name, ['project_context']),
     ]);
     // 新会话的预分配 ID 与恢复的 ID 都等 system/init 确认后才算原生身份（技术方案 §2）。
-    return { nativeId, confirmed: false, browserMcpReady, projectContextMcpReady };
+    return { nativeId, confirmed: false, browserMcpReady, projectContextMcpReady,
+      ...(managedContext?{managedContextTransport:describeManagedTransport(managedContext,'system-preset-append','sdk-options-issued')}: {}) };
   }
 
   private async checkMcpTools(serverName: string, toolNames: readonly string[]): Promise<boolean> {
@@ -271,8 +323,39 @@ export class ClaudeSdkInstance implements DriverInstance {
     }
   }
 
+  private async checkManagedBridge():Promise<boolean>{
+    const query=this.query;
+    if(!query?.mcpServerStatus)return false;
+    const expected=this.managedBridgeNames;
+    const deadline=performance.now()+7500;
+    let timer:ReturnType<typeof setTimeout>|undefined;
+    const inspect=async()=>{
+      while(!this.exited&&!this.ended&&performance.now()<deadline){
+        const rows=await query.mcpServerStatus!();
+        if(!Array.isArray(rows)||new Set(rows.map(row=>row.name)).size!==rows.length||
+          rows.some(row=>!expected.includes(row.name)))return false;
+        if(rows.some(row=>row.status!=='connected'&&row.status!=='pending'))return false;
+        if(rows.length===expected.length&&rows.every(row=>row.status==='connected')){
+          return rows.every(row=>{
+            const names=new Set(row.tools?.map(tool=>tool.name));
+            const exact=this.openOptions?.managedMcpTools;
+            const wanted=exact??[currentContextEntry,'wy_work_input'];
+            return (!exact||names.size===exact.length)&&wanted.every(name=>names.has(name)||names.has(`mcp__${row.name}__${name}`));
+          });
+        }
+        await new Promise(resolve=>setTimeout(resolve,100));
+      }
+      return false;
+    };
+    try{return await Promise.race([inspect(),new Promise<false>(resolve=>{timer=setTimeout(()=>resolve(false),7500);})]);}
+    catch{return false;}
+    finally{clearTimeout(timer);}
+  }
+
   private onExit(code: number | null, signal: string | null) {
     if (this.exited) return;
+    this.managedRelay?.close();
+    this.managedRelay=undefined;
     this.commandOutputs.close();
     this.exited = true; this.historyPending?.reject(new DriverError('EXITED', '历史追加期间执行器退出'));
     for (const [key, p] of this.pending) { p.resolve({ behavior: 'deny', message: '执行器已退出' }); this.pending.delete(key); this.emitter.emit({ type: 'request.resolved', requestKey: key }); }
@@ -395,12 +478,32 @@ export class ClaudeSdkInstance implements DriverInstance {
   }
 
   private async onMessage(m: any) {
+    if(this.managedProtocolFault)return;
+    if(m?.type==='conversation_reset'||m?.type==='system'&&m.subtype==='conversation_reset')this.clientEstimates?.invalidate();
+    if(this.openOptions?.managedContext&&m?.type==='system'&&m.subtype==='init'){
+      if(m.session_id!==this.sessionId||!Array.isArray(m.tools)||
+        m.tools.some((tool:unknown)=>typeof tool!=='string'||!this.managedBridgeNames.some(name=>tool.startsWith(`mcp__${name}__`)))||
+        (this.openOptions.managedMcpTools&&(!this.managedBridgeNames.every(name=>this.openOptions!.managedMcpTools!.every(tool=>m.tools.includes(`mcp__${name}__${tool}`)))||m.tools.length!==this.managedBridgeNames.length*this.openOptions.managedMcpTools.length))||
+        (m.permissionMode!==undefined&&m.permissionMode!=='dontAsk')){
+        const reason='受管 Claude 原生会话身份、有效工具目录或受限权限模式未核证';
+        this.managedProtocolFault=true;this.historyBroken=true;this.failTurn(reason,'failed');
+        this.emitter.emit({type:'unusable',reason});this.input?.end();
+        try{this.query?.close?.();}catch{/* preserve the original failure */}
+        return;
+      }
+    }
     if (m?.type === 'tool_progress' && typeof m.session_id === 'string' && m.session_id !== this.sessionId) return;
     // Auto-compaction or a retry can be the first frame of a resumed turn.
     if (m?.type === 'system' && !m.parent_tool_use_id && !this.historyPending
       && (m.subtype === 'compact_boundary' || m.subtype === 'api_retry'
         || m.subtype === 'status' && (m.status === 'compacting' || m.compact_result)))
       this.markStarted();
+    if(this.openOptions?.managedContext&&m?.type==='system'&&m.subtype==='compact_boundary'&&
+      !m.parent_tool_use_id&&this.activeTurn&&m.session_id===this.sessionId&&typeof m.uuid==='string'&&m.uuid){
+      this.emitter.emit({type:'managed-context-discontinuity',nativeSessionId:m.session_id,
+        nativeTurnId:this.activeTurn.nativeTurnId,nativeEventKey:m.uuid,
+        trigger:m.compact_metadata?.trigger==='manual'?'manual':m.compact_metadata?.trigger==='auto'?'automatic':'unknown'});
+    }
     // A message_start can be the very first model event. Establish the active
     // turn before projecting its native block identity, not after that frame.
     if (m?.type === 'stream_event' && !m.parent_tool_use_id && this.activeTurn && !this.historyPending) this.markStarted();
@@ -421,6 +524,11 @@ export class ClaudeSdkInstance implements DriverInstance {
       this.emitter.emit({ type: 'catalog', commands: (Array.isArray(m.slash_commands) ? m.slash_commands as string[] : []).filter(c => !terminalOnly.has(c) && !skills.has(c)), skills: [...skills].map(name => ({ name })) });
     }
     if (this.historyPending && m?.type === 'result') {
+      if(this.confirmed&&this.sessionId){
+        const previous=this.clientEstimates?.observe(m,this.sessionId);
+        if(previous?.kind==='conflict')this.emitter.emit({type:'client-estimate-conflict',original:previous.original,candidateRawDigest:previous.candidateRawDigest});
+        if(previous?.kind==='duplicate'||previous?.kind==='conflict')return;
+      }
       const pending = this.historyPending;
       if (m.user_message_uuid === pending.id || m.user_message_uuids?.includes(pending.id)) {
         if (m.is_error || m.subtype !== 'success') { pending.reject(new DriverError('PROTOCOL', '原生历史追加未成功，无法确认是否已经保存')); this.emitter.emit({type:'unusable',reason:'原生历史追加结果未确认'}); } else pending.resolve();
@@ -459,16 +567,32 @@ export class ClaudeSdkInstance implements DriverInstance {
         ...(this.activeTurn && !parent ? { nativeTurnId: this.activeTurn.nativeTurnId } : {}) });
     } else if (m?.type === 'result') {
       const t = this.activeTurn;
+      const estimate=this.confirmed&&this.sessionId?this.clientEstimates?.observe(m,this.sessionId,t?.nativePromptUuid):undefined;
+      if(estimate?.kind==='duplicate')return;
+      if(estimate?.kind==='conflict'){
+        this.emitter.emit({type:'client-estimate-conflict',original:estimate.original,candidateRawDigest:estimate.candidateRawDigest});return;
+      }
+      if(estimate?.kind==='unmatched'&&t?.nativePromptUuid){
+        this.emitter.emit({type:'diagnostic',message:'原生用量结果属于另一原输入，保留当前回合等待实际结果'});return;
+      }
       if (!t) return;
+      if(this.managedRelay)this.emitter.emit({type:'native',name:'host/managed-claude-provider-relay',
+        payload:{source:'host-transport',...this.managedRelay.diagnostics()}});
       this.markStarted();
       this.activeTurn = null;
       const status = t.interrupted ? 'interrupted' : m.subtype === 'success' && !m.is_error ? 'completed' : 'failed';
-      this.emitter.emit({ type: 'turn.completed', nativeTurnId: t.nativeTurnId, status, ...(status === 'failed' ? { error: String(m.is_error && typeof m.result === 'string' ? m.result : m.subtype).slice(0, 2000) } : {}) });
+      this.emitter.emit({ type: 'turn.completed', nativeTurnId: t.nativeTurnId, status,
+        ...(estimate?.kind==='observed'?{clientEstimate:estimate.receipt}:{}),
+        ...(status === 'failed' ? { error: String(m.is_error && typeof m.result === 'string' ? m.result : m.subtype).slice(0, 2000) } : {}) });
     }
   }
 
   private onPermission(tool: string, input: Record<string, unknown>, ctx: { signal: AbortSignal; title?: string; decisionReason?: string; blockedPath?: string; agentID?: string }): Promise<PermissionResult> {
     if(this.openOptions?.textOnly)return Promise.resolve({behavior:'deny',message:'提示词优化仅允许文本生成，不执行工具'});
+    if(this.openOptions?.managedContext){
+      const allowed=!ctx.signal.aborted&&!ctx.agentID&&this.managedBridgeNames.some(name=>tool.startsWith(`mcp__${name}__`)&&tool.length>`mcp__${name}__`.length);
+      return Promise.resolve(allowed?{behavior:'allow',updatedInput:input}:{behavior:'deny',message:'受管角色仅允许原宿主桥，原生工具和权限扩大未获允许'});
+    }
     if(tool==='Bash'&&isHostBusinessCli(input,this.openOptions?.hostBusinessCli,this.openOptions?.env??{}))return Promise.resolve({behavior:'allow',updatedInput:input});
     const key = randomUUID();
     return new Promise<PermissionResult>(resolve => {
@@ -480,7 +604,7 @@ export class ClaudeSdkInstance implements DriverInstance {
 
   private readonly onElicitation: OnElicitation = async (request, { signal, requestId }) => {
     const key = `elicitation:${requestId}`;
-    if (this.openOptions?.textOnly || signal.aborted || this.exited || this.ended || this.pendingElicitations.has(key)) return { action: 'cancel' };
+    if (this.openOptions?.textOnly || this.openOptions?.managedContext || signal.aborted || this.exited || this.ended || this.pendingElicitations.has(key)) return { action: 'cancel' };
     return new Promise(resolve => {
       const finish = (native: boolean) => {
         if (!this.pendingElicitations.delete(key)) return;
@@ -496,7 +620,7 @@ export class ClaudeSdkInstance implements DriverInstance {
   };
 
   async setTurnTier(_current: Tier, next: Tier) {
-    if (!this.query || !this.activeTurn || this.activeTurn.interrupted || this.openOptions?.readOnly||this.openOptions?.textOnly) return false;
+    if (!this.query || !this.activeTurn || this.activeTurn.interrupted || this.openOptions?.readOnly||this.openOptions?.textOnly||this.openOptions?.managedContext) return false;
     const mode = CLAUDE_TIERS[next]?.permissionMode;
     if (!mode) return false;
     await this.query.setPermissionMode(mode);
@@ -506,6 +630,9 @@ export class ClaudeSdkInstance implements DriverInstance {
 
   async startTurn(input: TurnInput) {
     if (!this.query || !this.input) throw new DriverError('STATE', '会话尚未打开');
+    if(this.openOptions?.managedContext&&(!this.openOptions.model||input.model!==this.openOptions.model||
+      (input.effort??null)!==(this.openOptions.managedEffort??null)))
+      throw new DriverError('REJECTED','原受管 Claude 模型或档位与冻结配置不同');
     // 已结束的会话不能再派发；输入尚未写出，按未发出处理（复核 NR04）。
     if (this.historyPending || this.historyBroken) throw new DriverError('STATE', '历史追加尚未确认，不能发送新输入');
     if (this.exited || this.ended) throw new DriverError('STATE', '会话已结束，将恢复后发送');
@@ -534,9 +661,11 @@ export class ClaudeSdkInstance implements DriverInstance {
     if (this.historyPending || this.historyBroken) throw new DriverError('STATE', '历史追加尚未确认，不能发送新输入');
     if (this.exited || this.ended) throw new DriverError('STATE', '会话已结束，将恢复后发送');
     const nativeTurnId = `${this.sessionId}:${++this.turnSerial}`;
+    if(/^\/clear(?:\s|$)/.test(input.text.trimStart()))this.clientEstimates?.invalidate();
     this.goalCommandTurn = /^\/goal(\s|$)/.test(input.text.trimStart()) ? nativeTurnId : null;
-    const started = new Promise<string>((resolve, reject) => { this.activeTurn = { nativeTurnId, clientInputId: input.clientInputId, started: false, interrupted: false, resolveStart: resolve, rejectStart: reject }; });
-    this.input.push({ type: 'user', message: { role: 'user', content: userContent(input) }, parent_tool_use_id: null });
+    const nativePromptUuid=input.nativePromptUuid;
+    const started = new Promise<string>((resolve, reject) => { this.activeTurn = { nativeTurnId, clientInputId: input.clientInputId,nativePromptUuid, started: false, interrupted: false, resolveStart: resolve, rejectStart: reject }; });
+    this.input.push({ type: 'user', message: { role: 'user', content: userContent(input) }, parent_tool_use_id: null,...(nativePromptUuid?{uuid:nativePromptUuid}:{}) });
     return { nativeTurnId: await started };
   }
 
@@ -584,6 +713,8 @@ export class ClaudeSdkInstance implements DriverInstance {
 
   async close() {
     this.commandOutputs.close();
+    this.managedRelay?.close();
+    this.managedRelay=undefined;
     if (!this.query) return;
     for (const finish of this.pendingElicitations.values()) finish(true);
     this.input?.end();

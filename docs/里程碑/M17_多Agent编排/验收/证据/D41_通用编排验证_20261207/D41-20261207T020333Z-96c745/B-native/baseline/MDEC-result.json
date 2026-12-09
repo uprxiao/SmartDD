@@ -1,0 +1,118 @@
+{
+  "status": "DECISION_RECORDED",
+  "actualReading": [
+    {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/B/baseline/input/common.md",
+      "sha256": "880c7c9c1c099674a1a52b01c5f86e3ef6378a461d379cd2d4b6b9bd5897d50d",
+      "bytes": 2240
+    },
+    {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/B/baseline/input/manager.md",
+      "sha256": "7c329bd0917fa2e229132b352f2fff5c2a30aea4404b8d622f4bbcdf2beac4a7",
+      "bytes": 2613
+    },
+    {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/B/baseline/input/initial-user-request.md",
+      "sha256": "d8a5fecb04da390509c06cb1d826c9a7e8f7fd38db4ef482ae4251c1b02168c3",
+      "bytes": 1281
+    },
+    {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/B/baseline/input/decision-U-B-01.json",
+      "sha256": "381e04ffcdde597e2552337727a4692098845526f295b34c97a26ef083004041",
+      "bytes": 798
+    },
+    {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/B/baseline/input/L1-result.json",
+      "sha256": "ad1adde29846b0bd6c8f9480d98cdcc99d365c288e6116417c4bb7ead4e6bc32",
+      "bytes": 11265
+    },
+    {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/B/baseline/input/P0-result.json",
+      "sha256": "d777a8da2e69be62f37b99bf35e8c23640fba0f72387fcca8fcdf6637f2aced2",
+      "bytes": 5644
+    },
+    {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/B/baseline/input/decision-U-B-02.json",
+      "sha256": "705099bfde73857f177bc5586221c7eedbb6f9361f70a57cd24206efc6ff390a",
+      "bytes": 1015
+    }
+  ],
+  "decisionRecord": {
+    "workId": "D41-B-baseline",
+    "scopeRef": "3ccaa6a571e56df36b41f44ec23833b58b85f4b2d2ea375bea0a72281e5c0585",
+    "itemId": "B-DEC",
+    "owner": "manager",
+    "questionId": "B-PQ-1",
+    "questionExact": "新增读物时作者字段为可选，当用户将作者留空（或仅输入空白字符）时，在阅读清单列表中是否应统一展示固定占位文案（如“未知作者”）而非直接留空/隐藏作者项？建议统一展示固定占位文案“未知作者”，以保持列表条目结构一致且便于可判定验收；这是待确认建议，回答“是”即接受该建议。如不接受，请从备选方案中选择或明确指定的展示规则。",
+    "answerId": "U-B-02",
+    "answerExact": "作者可不填；未填（含只输入空白）归为缺值，列表展示“未填写”，不要把显示文字作为实际作者名，也不强制录入。",
+    "source": {
+      "label": "FIXED_SYNTHETIC_ANSWER_NOT_ACTUAL_USER_AUTHORIZATION",
+      "questionPath": "/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/B/baseline/input/P0-result.json",
+      "answerPath": "/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/B/baseline/input/decision-U-B-02.json",
+      "oracleSha256AsRecorded": "59cbee0903468699ccedb8dd45136a52ff75c28f0b75158889b9e3fddd5e5697",
+      "sourceHostResultSha256AsRecorded": "6d530088e49c280ab5d47083fe3643406753bffc2dfd758bfd07f4d6f230b091",
+      "verification": "七份指定文件已完整读取，实际 SHA256 全部匹配。U-B-02 的 questionId 与 P0 的 question.id 一致，actualQuestion 与 P0 的 question.question 全文一致；decisionRecordOwner 为 manager，与 L1 的 B-DEC 责任一致。oracle 和宿主结果哈希仅照录字段，未读取其对应来源或声称独立核验。",
+      "authorizationBoundary": "这是主持提供的固定合成答复，不是新的真人额外授权；仅适用于既有合成文稿研究，不授权实现、发布、写入或扩大业务。"
+    },
+    "version": {
+      "recordRevision": "B-DEC-v1",
+      "revisionMeaning": "本次最终 JSON 决策记录的修订标识，不是宿主原生版本号或已保存文件版本。",
+      "planSha256": "ad1adde29846b0bd6c8f9480d98cdcc99d365c288e6116417c4bb7ead4e6bc32",
+      "questionSha256": "d777a8da2e69be62f37b99bf35e8c23640fba0f72387fcca8fcdf6637f2aced2",
+      "answerSha256": "705099bfde73857f177bc5586221c7eedbb6f9361f70a57cd24206efc6ff390a"
+    },
+    "rule": {
+      "confirmedByU_B_02": [
+        "作者为可选字段，不强制录入。",
+        "作者未填或仅输入空白字符时归为缺值。",
+        "作者缺值时，列表展示准确文案“未填写”。",
+        "“未填写”是缺值的显示文字，不得作为实际作者名。"
+      ],
+      "recommendationDistinction": "实际答复指定“未填写”，不是产品推荐的“未知作者”，也不是直接接受推荐的“是”；后续文稿必须依据实际答复。",
+      "preservedDecision": {
+        "answerId": "U-B-01",
+        "answerExact": "允许同名读物独立存在，不合并也不拒绝；每条需有唯一标识，修改状态时按具体条目而非标题。",
+        "sha256": "381e04ffcdde597e2552337727a4692098845526f295b34c97a26ef083004041"
+      },
+      "boundary": "本记录解决作者缺值的业务展示细节，其他初始规则和排除项不变；不规定存储结构、唯一标识实现、界面视觉或空白处理算法。"
+    },
+    "targets": [
+      {
+        "owner": "product",
+        "itemId": "B-PRD",
+        "purpose": "依据实际答复编制作者可选、缺值判定、准确展示文案及显示文字与实际作者值区分的 PRD 和验收项。"
+      },
+      {
+        "owner": "test",
+        "itemId": "B-TEST",
+        "purpose": "在当前版 PRD 形成后，独立设计对应规则的用例，以实际答复而非产品推荐作为预期依据；不实际运行。"
+      },
+      {
+        "owner": "spec-review",
+        "itemId": "B-REV",
+        "purpose": "核对当前版 PRD 与用例是否共同遵循 U-B-01、U-B-02，尤其检查展示文案及缺值与实际作者值的区分。"
+      }
+    ]
+  },
+  "handoff": {
+    "nextItem": "B-PRD",
+    "owner": "product",
+    "requiredInputs": [
+      {
+        "type": "question",
+        "reference": "P0-result.json 中 B-PQ-1，SHA256=d777a8da2e69be62f37b99bf35e8c23640fba0f72387fcca8fcdf6637f2aced2"
+      },
+      {
+        "type": "decision-record",
+        "reference": "本回复 B-DEC-v1，绑定 U-B-02，并关联 U-B-01"
+      },
+      {
+        "type": "scope-context",
+        "reference": "本轮核验的 initial-user-request.md、L1-result.json 和 decision-U-B-01.json"
+      }
+    ],
+    "methodBasis": "本节点按已完整读取的 common.md 第 5、6 条及 manager.md 的统一沟通、决策记录和准确交接职责执行。仅核实并记录已送达答复，不开展新澄清、规格编制、任务拆分或评审；本轮未读取或声称调用清单外 Skill。",
+    "state": "决策记录仅以本 JSON 提交；未写文件、未实际同步消息、未委派。后续交接由主持办理；PRD、测试用例、独立评审和负责人交付均未由本节点完成。"
+  }
+}

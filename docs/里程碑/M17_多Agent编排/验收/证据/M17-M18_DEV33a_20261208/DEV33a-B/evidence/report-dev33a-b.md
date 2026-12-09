@@ -1,0 +1,8 @@
+# DEV33a 独立 B 专项 U/I 验证
+- DEV33 冻结基线 manifest `b0cad41422fed91cc4c814f40a5d38b51964fc9c71b2631f3ba13c277c9a960f`；自捕获15路径增量 manifest `7ac133deea80569a2e8557608e6e634db23d4a94851055256dd04bfda3e2b521`。两份各337源码/资产前后全哈希一致。两份真正执行测试字节完全相同 SHA `3961a05e6fbd3abb1dbfc645010db96fa0264418bda42f4d52fcbffcb5f2bcd2`。不碰公共代码、索引、验收账。
+- 原 DEV33 9 个实际子测试：1 绿、8 红（日志与完整原失败留），增量 9/9 绿，8 个原红同断言复验转绿，原已经绿的必要方法拒绝保持；无额外跳过或环境复跑。
+- **方法（A011/A103/A104、B021/B023/B026）**：原负责人已经 offered 的精确官方包物理损坏后，仍同原 Task/actor/版本/private inode/唯一原输入及非依赖方法合法计划受理；当前显示原包 id&digest 及 unavailable-optional，未提供其 refs 或字节，旧 exact ref 仍拒。开始时不可用的 optional 排除，恢复后同原任务不静默追加；实际任务已选必要方法损坏仍 preflight rejected/无 WorkRun 或 child。仅展示重命名仍用原执行修订，不换负责人或目录。
+- **预算（A055/A066–069、B043/B044）**：maxManagedTurns=2，真实准备+正式回合已实际发行2。异成员原尝试可只准备，不可派发/预留新 native turn；无 child/新Task。直接节点在同已发行 Task/Run/Turn 实际开始，mayIssueNative=false，原 budget operations 完全相同，无新调用；真实文档封存及 check 收据仍正常。
+- **返工（A025/A026、B037/B038/B040）**：准备负责人和实际子成员的 prepare-reattempt 权限关闭，后者经 HostTools 实际拒、无 before-effect 或新尝试；原独立子实际文本不一致→真实 FAIL、M14完成与排空后，冻结 accepted lead 实际授权并 reserve ordinal2，同原前尝试及成员，尚未新建或发行 child。不是模型自报。
+- **文档原字节/原键（A104/A105、B037/B040）**：真实 renderArtifact 及两个真实持久 child artifact 的 equals 正反对照：原首尾空间字节保留、额外换行不被 trim；同 literal 空格 PASS，字面不一致 FAIL；CRLF按渲染契约归一。新 document_receipt 实际只读/幂等 metadata；对同真实拥有者、attempt、原 client key 两次查询与原 operationRef/proof 完全一致，不新增 verify-document effect/操作事件；错误键明确 null 无原结果，错实际 actor/attempt 拒。受控篡改仅私有原封存 bytes 后再次查原收据拒，未重新执行核对。
+- **验收边界**：真实本地 SQLite/files 与完整 Work/M14 host services，资格 probe 返回、受控 DriverInstance、最终 projection shape 明确合成，无实际 provider/账号、原生进程/ACL、真正 RunPlan/bridge 或实际 App。未增加任何正式 M17/M18 完整用例通过。两次 exact runner 均退出、awaited 所有受控资源 cleanup，私有 work fixture dirs 清零。无外网/公共工作区写入。

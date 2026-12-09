@@ -1,0 +1,184 @@
+{
+  "date": "2026-12-05",
+  "scope": "开发前归档独立复算与现行研究候选/原型离线回归；非正式产品验收",
+  "branch": "feature/0.1.8",
+  "head": "ae18e0007ae7474ff4484d89aabf754c021f0f9c",
+  "nativeModelStarts": 0,
+  "immutableArchiveChecks": [
+    {
+      "id": "D21",
+      "archive": "D21_Bot团队自主研发_20261204",
+      "manifestEntriesVerified": 356,
+      "manifestSHA256": "d7524dbe0b2aec87bd858a4c13f337c202a5082fc712b3e8fc35c1bc4fde2715",
+      "verifier": "技研/实验/D21/verify-evidence.py",
+      "verifierSHA256": "641d571227d31596cb3bf67eec85cbe8fb4c1557fd4a7e577aea7348cfb4e200",
+      "verifierInput": ".",
+      "recomputedSummaryMatchesArchive": true,
+      "archivedSummarySHA256": "e05a6714c9852f4cbe8cd6a7a72a4f108a4136dc166c728b385ff106045612de"
+    },
+    {
+      "id": "D22",
+      "archive": "D22_宿主管道与拆分_20261204",
+      "manifestEntriesVerified": 304,
+      "manifestSHA256": "7f3c9ca3a09280552bb540b4e1144b624b203e14f1a3970ca4991d6075046201",
+      "verifier": "技研/实验/D22/verify-evidence.py",
+      "verifierSHA256": "524e2bb0cc0cd32b63bdba1187990f159936fa6c846b4feb8bbb3dab8d7440de",
+      "verifierInput": ".",
+      "recomputedSummaryMatchesArchive": true,
+      "archivedSummarySHA256": "effa922ca7365e8ad7035e142602e1adedca0689553f82084b892dc776c6c340"
+    },
+    {
+      "id": "D22-S1",
+      "archive": "D22-S1_统一宿主真实恢复_20261204",
+      "manifestEntriesVerified": 53,
+      "manifestSHA256": "08fb6c62532f67742f38c9132833d3ee16c6d0c99882df948323cc4c53a957b5",
+      "verifier": "技研/实验/D22-S1/verify-recovery.py",
+      "verifierSHA256": "7287eb8b3c899d5c996d8ea86a440f6e640a0e7cc1d0b6e9a1d25f08c333f2a0",
+      "verifierInput": "actual",
+      "recomputedSummaryMatchesArchive": true,
+      "archivedSummarySHA256": "4f4e070b1a0d4ec2df5f4f07b5ad58f7ae3c372d5c097340f6de9c2a1e06e63e"
+    }
+  ],
+  "candidateOffline": {
+    "command": "node --test D22/{plan-ledger,host-state,review-scope}.test.mjs",
+    "initial": {
+      "passed": 3,
+      "failed": 19,
+      "abi": "Node 127 vs SQLite Electron 146; 19 SQLite tests not reaching business assertions"
+    },
+    "retry": {
+      "passed": 22,
+      "failed": 0,
+      "command": "ELECTRON_RUN_AS_NODE=1 node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --test <same three test files>",
+      "electron": "42.11.14",
+      "node": "24.19.0",
+      "modules": "146",
+      "changedDependencies": false
+    },
+    "candidateSources": [
+      {
+        "file": "技研/实验/D22/plan-ledger.mjs",
+        "sha256": "da4dc269eda62e28709203f16db18f6a941e9d51360d88d41070d5c828e70f93"
+      },
+      {
+        "file": "技研/实验/D22/host-state.mjs",
+        "sha256": "02bc2ac40994ed90d1af79819a193d9c44109610a5387d53945738b76223b1ce"
+      },
+      {
+        "file": "技研/实验/D22/review-scope.mjs",
+        "sha256": "53acac717365c376db27f07984a83c8044d7e3b25d42c7d4ab390c6b15ad5575"
+      },
+      {
+        "file": "技研/实验/D22/plan-ledger.test.mjs",
+        "sha256": "c183aaeb13c9a5daa700ed65a0736d960f8bc556c747be25fdd5074070d36e87"
+      },
+      {
+        "file": "技研/实验/D22/host-state.test.mjs",
+        "sha256": "b48a50dc571e9187a385a81974e063901fd27aa393b5b86c5301855e446c9951"
+      },
+      {
+        "file": "技研/实验/D22/review-scope.test.mjs",
+        "sha256": "e03c8d04d17de14709ef5dcca59cfa5d2829e57829d4909f3c526ac0589606f1"
+      }
+    ]
+  },
+  "prototypeRegression": {
+    "passed": 674,
+    "failed": 0,
+    "command": "cd prototypes/m6-codex && node --test tests/*.test.mjs",
+    "runtime": "Node v22.23.1",
+    "boundary": "合成模型，不读取日常工作、不执行原生模型/真实 UI",
+    "archivedManifestEntriesVerified": 69,
+    "manifestPath": "docs/里程碑/M17_多Agent编排/验收/证据/Bot-B0.10_D18_20261204/SHA256SUMS",
+    "manifestSHA256": "c30185b2527a2b4b6d859592ed6ca9f301249421fc37b587724314f43e5287c2",
+    "sourceBaselineFilesVerified": 8,
+    "sourceBaselineSHA256": "dd5e312aed964ff9411bfb5b58e2a87b89f145ee4a818f006b0d91c4564851c8"
+  },
+  "notes": [
+    "未重新运行归档中的原生模型、不增加历史原生轮次。",
+    "重新计算 JSON 与归档逐项相等；SHA 验证是完整性，不是独立重演。",
+    "未重建依赖、未修改现行需求或生产代码。"
+  ],
+  "existingM14Regression": {
+    "command": "node scripts/run-tests.mjs src/main/core/agent/agent-task-service.test.ts src/main/core/agent/agent-run-service.test.ts src/main/core/agent/delegation-service.test.ts src/main/core/agent/directory-queue.test.ts src/main/core/agent/git-workspaces.test.ts src/main/core/agent/wiring.test.ts",
+    "sourceTestSHA256": {
+      "src/main/core/agent/agent-task-service.test.ts": "86884844ed2e36854dd8bbad0882b6e96f1b69af33f0136bea30866c0b722f91",
+      "src/main/core/agent/agent-run-service.test.ts": "293a1699ff425a8cb68ea540a34559084ba79a875e452d1dcda5bfe8f31c0f84",
+      "src/main/core/agent/delegation-service.test.ts": "abe55fd0c620c0e435349ed0bc6f5aa401b73836f8d9eac6b256b559a72bb03a",
+      "src/main/core/agent/directory-queue.test.ts": "bfb89bc415025aaebf5429e3b6d558cb7f20184731c873712fd2a94e7d0d9e25",
+      "src/main/core/agent/git-workspaces.test.ts": "074af09c70126ea8a7b010b2f0b6fcff0f9845d0308d20f414e6c8c020b535e1",
+      "src/main/core/agent/wiring.test.ts": "3dfa088dc1673ebe578c2bc031d5ebcc457921813147a46e35de0bd08eaf258d"
+    },
+    "filesPassed": 6,
+    "passed": 236,
+    "failed": 0,
+    "skipped": 1,
+    "skipReason": "明确需 M14_REVIEW_WALL_CLOCK=1 的既有 P3 61秒 FIFO 等待专项",
+    "boundary": "已有生产服务的隔离单元/集成回归；不代表新 M17/M18 功能或真实新产品端到端",
+    "targetedLongWait": {
+      "command": "M14_REVIEW_WALL_CLOCK=1 M14_REVIEW_WALL_CLOCK_RESULT=<private-temp>/m14-wallclock.json node scripts/run-tests.mjs src/main/core/agent/delegation-service.test.ts -t 'P3: actual FIFO holds a business approval'",
+      "passed": 1,
+      "failed": 0,
+      "otherCasesFiltered": 44,
+      "waitedMs": 61058,
+      "budgetAtEffect": 59999,
+      "effects": 1,
+      "boundary": "同一既有测试夹具，用真实墙钟等待。不调用原生模型；不是 Bot 新额度的生产验收。"
+    },
+    "uniqueCasesAcrossBothExecutions": {
+      "passed": 237,
+      "failed": 0,
+      "remainingSkipped": 0
+    }
+  },
+  "existingM14UIRegression": {
+    "command": "node scripts/run-tests.mjs src/renderer/features/agent-tasks/agent-task-view.test.tsx src/renderer/features/agent-tasks/agent-terminal.test.tsx src/renderer/features/agent-tasks/workspace-panels.test.tsx src/renderer/features/agent-tasks/workspace-panels-store.test.ts src/renderer/features/files/workspace-persistence-panel.test.tsx",
+    "sourceTestSHA256": {
+      "src/renderer/features/agent-tasks/agent-task-view.test.tsx": "1e30f69397ea9c2a6c94833889c197a397d45056fc32a3be0c5724007a8e0ba5",
+      "src/renderer/features/agent-tasks/agent-terminal.test.tsx": "d3cfcbf6a87f13cd97709f881a9142239133611c2ae87cd223e726f523495fe9",
+      "src/renderer/features/agent-tasks/workspace-panels.test.tsx": "6bdb2d6bf9b2a99708b55ed730a21b05c68eea991b9f5ad208d6cbe8a71a2ab1",
+      "src/renderer/features/agent-tasks/workspace-panels-store.test.ts": "fd74dc7808307f5f3ecece664a01416c31440139fabe99413ad47e40fd5a4fab",
+      "src/renderer/features/files/workspace-persistence-panel.test.tsx": "797ebc3d82f252786482fddf0c350ae398b3650ba8a4ddcb0bdfc7b1cf88c14a"
+    },
+    "filesPassed": 5,
+    "passed": 123,
+    "failed": 0,
+    "boundary": "现有 renderer 文件工作区、PTY、原任务等组件层，不是真实打包 UI"
+  },
+  "archivedRerunOutputFiles": {
+    "d22-unit-electron.txt": "61a0501bd96fcacbb14cb3583d4b304bf8ec93ea4db4c2a92e7f8e1ba5e1f180",
+    "d22-unit.txt": "aaa5fcc4af7994c0fafe340948b0cffb6d7d98884c21ec3281f01c5601be2872",
+    "m14-regression.txt": "8a400dd9be36bac4395bd664556aad8b4dea9e0fde942a03de7daf040d78d455",
+    "m14-ui-regression.txt": "0a3aa8d86f12e29fba890db4d261d4f22b2d2f0c5d316512610d6befb3408e2a",
+    "m14-wallclock.json": "c1c62f5e3af4e834c0faa73cd34d6354cabeed46a20608e98e8cc28283027e5a",
+    "m14-wallclock.txt": "8bb4895a74a7eeec6d85694d6553c3496221057e1625cb8f6374bf0c850d6412",
+    "prototype-unit-summary.txt": "1e081ad613525d795f331cbea992192ee23c84879af73957a64f79dbe0500ec2"
+  },
+  "logRedaction": "仅对新执行日志中的本地 repo 绝对路径作占位替换及 M14 三份日志末尾空白规范化；保留所有失败/成功聚合事实和 D22 22项原完整断言输出。",
+  "historicalDocumentSnapshots": [
+    {
+      "currentPath": "docs/里程碑/M17_多Agent编排/技研/技术方案.md",
+      "archivePath": "docs/里程碑/M17_多Agent编排/技研/历史/技术方案_T0.26_20261204.md",
+      "archiveSHA256": "7211dccf4413fdab695bd446ee308f58138e227443f986ad85f2b566f79cb7d1",
+      "originalIndexAtReviewMatchesArchiveByteForByte": true
+    },
+    {
+      "currentPath": "docs/里程碑/M18_Bots数字员工/技研/技术方案.md",
+      "archivePath": "docs/里程碑/M18_Bots数字员工/技研/历史/技术方案_T0.8_20261205.md",
+      "archiveSHA256": "8a6a4552d912c404d8f9cb5b3c77f4b9ed8638c74570b93036cfb1df35362278",
+      "originalIndexAtReviewMatchesArchiveByteForByte": true
+    },
+    {
+      "currentPath": "docs/里程碑/M17_多Agent编排/验收/测试用例.md",
+      "archivePath": "docs/里程碑/M17_多Agent编排/验收/历史/测试用例_A0.23_D18_20261204.md",
+      "archiveSHA256": "57f549d61184e7b4982a4cd1b1d0a0f8f76404b271c798dd8983f11471682c28",
+      "originalIndexAtReviewMatchesArchiveByteForByte": true
+    },
+    {
+      "currentPath": "docs/里程碑/M18_Bots数字员工/验收/测试用例.md",
+      "archivePath": "docs/里程碑/M18_Bots数字员工/验收/历史/测试用例_A0.8_20261205.md",
+      "archiveSHA256": "e4eee41d98c7196d034654e6a8a1819970a8a238e7e6cc825a1a928b8a9b438c",
+      "originalIndexAtReviewMatchesArchiveByteForByte": true
+    }
+  ]
+}

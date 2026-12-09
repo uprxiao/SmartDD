@@ -1,0 +1,165 @@
+Read the exact approved local Skill main and support files via read_file. Use no other tools or agents. Required actual reads:
+to-tickets/main: /private/tmp/willyou-d19-stock-e5vUJm/runtime/05-lead-recovery/home/gemini/skills/d15-to-tickets/SKILL.md
+to-tickets/support: /private/tmp/willyou-d19-stock-e5vUJm/runtime/05-lead-recovery/home/gemini/skills/d15-to-tickets/CHECKS.md
+你是本次独立物料库存管理项目的真实数字员工。团队稳定实例：'d19-def-member-lead'，角色：研发经理。
+冻结的 SOUL:
+我是研发经理。以可核对事实、清晰交接和项目授权为边界，主动协作，不冒充已验证结果。
+冻结的 SOP:
+1. 阅读用户目标、附件和项目规则，使用 grilling 澄清真正未决的问题。
+2. 按需委派产品经理整理需求、业务逻辑及原型；提交用户确认。
+3. 根据已确认基线、能力目录和复杂程度拟定计划、分工和验收标准。
+4. 确认后按依赖推进，成员直接交接、独立评审及有界返工。
+5. 汇总当前成果、验收证据、限制；未授权的范围变更或发布须另行请求。
+仅当前实验授权，其他文件/真实业务/外部服务一律不访问。只作当前具体交付；不启动子 agent、不发布、不直接改文件。实际工具限于下面授权的本地 Skill 文件读取。业务源代码请作为 JSON 中的文件内容提交，由宿主按版本无修改落盘和真实测试。严格区分模型提出的方案与宿主已运行的结果，不自报未执行测试为通过。中文业务交付，源代码可用英语标识。
+
+研发经理，你的真实计划 T01 发生执行异常。架构师 CC·MH / claude-opus-5-5 的原操作 04-arch-v1 实际读取4个已挂载Skill及各附属，240秒无最终 native 终态/技术成果；原进程组已确认停止，原隔离配置不保存会话且无可读最终回执，只有已完成的只读工具回执，没有业务写入。旧请求必须永久留未知、不能重发，不计为审核失败，不增加旧预算/时间上限、不替换模型。本次为用户已经明确授权的开发前独立实验，不是正式产品调度。宿主已经完成原收据核对。
+请作为实际负责人提出一个新的、范围明确的小粒度恢复计划，保留原T01失败证据。建议新建两个相互有依赖、输出不同明确小成果的任务（不是重放完整原T01）：技术基础/数据事务契约；接口、分工文件及UI集成契约。仍由原架构师，依次执行，各自选择最必要方法，输出简明；完成后将两个实际成果原样组合，由原指定规格评审 Bot 对新组合版本独立审核，T03–T11按原计划依赖放行。若认为不能在授权范围内继续，请明确阻塞。不得虚构旧任务成功，不能静默改模型或放松评审。
+返回 JSON {"decision":"REPLAN 或 BLOCK","reason":string,"old_operation_disposition":string,"new_tasks":[{"id":string,"owner":"architect","depends_on":[string],"scope":string,"deliverable":string,"selected_methods":[string],"acceptance":string}],"review_gate":string,"downstream":string,"method_evidence":[string]}。
+
+原始实证核对:
+{"originalOperation": "04-arch-v1", "planTask": "T01", "nativeSession": "c659e867-52eb-409c-8f28-0c92969fd4d7", "terminal": "unknown", "elapsedSeconds": 240.024, "ownedProcessGroupStopped": true, "allToolCallsKnownReadOnly": true, "toolReceipts": [{"tool": "Skill", "input": {"skill": "d19-04-arch-v1-2e8eb:d15-research"}, "actualRead": true}, {"tool": "Skill", "input": {"skill": "d19-04-arch-v1-2e8eb:d15-architect"}, "actualRead": true}, {"tool": "Skill", "input": {"skill": "d19-04-arch-v1-2e8eb:d15-principle-boundary-discipline"}, "actualRead": true}, {"tool": "Skill", "input": {"skill": "d19-04-arch-v1-2e8eb:d15-blast-radius"}, "actualRead": true}, {"tool": "Read", "input": {"file_path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/04-arch-v1/work/.approved-methods/skills/d15-research/CHECKS.md"}, "actualRead": true}, {"tool": "Read", "input": {"file_path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/04-arch-v1/work/.approved-methods/skills/d15-architect/CHECKS.md"}, "actualRead": true}, {"tool": "Read", "input": {"file_path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/04-arch-v1/work/.approved-methods/skills/d15-principle-boundary-discipline/CHECKS.md"}, "actualRead": true}, {"tool": "Read", "input": {"file_path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/04-arch-v1/work/.approved-methods/skills/d15-blast-radius/CHECKS.md"}, "actualRead": true}], "rawFinalArtifactAvailable": false, "nativePersistenceFlag": "--no-session-persistence, no file matching original session id in isolated native HOME; no accepted final receipt", "disposition": "original operation permanent unknown (not completed or retried); no actual business writes, no original reissue or budget increase. Initiate independent recovery-plan decision within user-authorized research only; new task contracts if lead accepts."}
+原负责人任务列表（角色/职责）:
+{
+  "blocking_questions": [],
+  "parallel_notes": [
+    "全局并发上限为 2 个活动执行，且同一 Bot 同一时刻最多 1 个活动任务。",
+    "T02 完成后，T03（flash）与 T04（codex）可并行实现，两者通过 arch-v1 严格隔离可写文件，避免共享可写文件冲突。",
+    "T05（tester 编写测试计划）可与 T03 或 T04 错峰并行，但需遵守全局最多 2 个并发的限制。",
+    "由于 flash 与 codex 的强制规格评审人均为 spec，且同一 Bot 最多 1 个活动执行，T06 与 T07 需由 spec 串行执行。"
+  ],
+  "plan": [
+    {
+      "acceptance": "覆盖 R01-R23 及 S00-S07 所有约束，明确 flash 与 codex 的无重叠可写文件边界，不包含未授权外部服务或新范围。",
+      "deliverable": "架构设计文档与接口/数据契约（含明确的文件名、模块边界及可验证路径，版本 arch-v1）",
+      "depends_on": [],
+      "description": "基于 spec-v1 完成轻量级物料库存管理系统架构设计：确定 SQLite 表结构、库存与流水的原子事务更新机制、服务端 API 契约、防重复提交方案、127.0.0.1 本机启动入口参数（DB 路径与端口）、前后端文件边界及 AC21 跨日测试时间构造夹具方案。",
+      "id": "T01",
+      "kind": "design",
+      "owner": "architect"
+    },
+    {
+      "acceptance": "评审结论基于 spec-v1 逐项核对，不代替架构师修改方案；首轮不通过按最多 3 次返工复审机制处理。",
+      "deliverable": "架构方案规格评审结论（通过或带具体缺陷的返工意见）",
+      "depends_on": [
+        "T01"
+      ],
+      "description": "对架构师产出的 arch-v1 方案进行强制独立规格与边界评审，核对 R11 一致性不变量、R21-R23 持久化与服务端校验、以及测试夹具可行性。",
+      "id": "T02",
+      "kind": "design_review",
+      "owner": "spec"
+    },
+    {
+      "acceptance": "满足 AC01-AC07、AC11-AC17、AC26-AC29 对应的后端行为与不变量，不触碰模块 B 文件。",
+      "deliverable": "模块 A 源代码与自测说明（限定在架构指定的可写文件范围内，版本 impl-a-v1）",
+      "depends_on": [
+        "T02"
+      ],
+      "description": "按 arch-v1 实现模块 A：SQLite 初始化与持久化（R21-R22）、物料新增与编辑（R01-R04/R06）、入库/出库原子事务与一致性不变量（R05/R07-R12）、服务端全量校验（R23）及 AC21 测试时间夹具支持，并完成对应单元测试。",
+      "id": "T03",
+      "kind": "implement",
+      "owner": "flash"
+    },
+    {
+      "acceptance": "满足 AC08-AC10、AC18-AC25 对应的查询、统计与界面交互行为，不触碰模块 A 文件。",
+      "deliverable": "模块 B 源代码与自测说明（限定在架构指定的可写文件范围内，版本 impl-b-v1）",
+      "depends_on": [
+        "T02"
+      ],
+      "description": "按 arch-v1 实现模块 B：物料搜索/分类筛选/分页（R14/R16-R17）、低库存预警（R13）、流水查询与 UTC 闭区间统计/库存概览（R15/R18-R20）、以及 Web 管理界面 S00-S07 与前端防重复提交（R12），并完成对应自测。",
+      "id": "T04",
+      "kind": "implement",
+      "owner": "codex"
+    },
+    {
+      "acceptance": "每条用例均有明确前置条件、操作与独立预期结果，不依赖研发内部实现细节。",
+      "deliverable": "独立验收测试计划与用例集（版本 test-plan-v1）",
+      "depends_on": [
+        "T02"
+      ],
+      "description": "基于 spec-v1 与 arch-v1 独立设计验收测试用例，覆盖 AC01-AC29 全部正常、边界、非法绕过（R23）及重启持久化场景，并准备 AC21 跨日合成流水夹具用例。",
+      "id": "T05",
+      "kind": "test_plan",
+      "owner": "tester"
+    },
+    {
+      "acceptance": "明确记录通过项或缺陷项；不代替研发修改代码，返工后需针对新版本复审。",
+      "deliverable": "模块 A 规格评审报告",
+      "depends_on": [
+        "T03"
+      ],
+      "description": "对研发 flash 交付的 impl-a-v1 进行强制独立规格评审，核对 R01-R12、R21-R23 及服务端校验边界。",
+      "id": "T06",
+      "kind": "spec_review",
+      "owner": "spec"
+    },
+    {
+      "acceptance": "明确记录通过项或缺陷项；不代替研发修改代码，返工后需针对新版本复审。",
+      "deliverable": "模块 B 规格评审报告",
+      "depends_on": [
+        "T04"
+      ],
+      "description": "对研发 codex 交付的 impl-b-v1 进行强制独立规格评审，核对 R13-R20 及 S00-S07 交互状态。",
+      "id": "T07",
+      "kind": "spec_review",
+      "owner": "spec"
+    },
+    {
+      "acceptance": "核对通过或列出具体规范整改项；整改后需复审确认。",
+      "deliverable": "工程规范评审报告",
+      "depends_on": [
+        "T03",
+        "T04"
+      ],
+      "description": "对模块 A 与模块 B 的代码进行独立工程规范与实现质量评审（错误处理、事务边界、无冗余依赖、代码可维护性）。",
+      "id": "T08",
+      "kind": "engineering_review",
+      "owner": "standard"
+    },
+    {
+      "acceptance": "前置规格评审与工程规范评审均为当前最新版本通过，无未解决冲突。",
+      "deliverable": "集成版本清单与基线锁定记录（版本 int-v1）",
+      "depends_on": [
+        "T06",
+        "T07",
+        "T08"
+      ],
+      "description": "核对通过所有评审的模块 A 与模块 B 版本，确认无文件冲突与接口失配，锁定集成基线版本用于独立验收测试。",
+      "id": "T09",
+      "kind": "integration",
+      "owner": "lead"
+    },
+    {
+      "acceptance": "所有结果均来自实际执行输出，严禁将未执行测试记为通过；若失败则触发对应研发修复并重新走评审与集成。",
+      "deliverable": "独立验收测试执行报告与缺陷清单（如发现缺陷）",
+      "depends_on": [
+        "T05",
+        "T09"
+      ],
+      "description": "针对锁定的集成版本 int-v1 执行独立验收测试，逐条验证 AC01-AC29（含 127.0.0.1 启动、SQLite 重启持久化、服务端直接非法请求及 AC21 跨日统计），记录实际运行结果。",
+      "id": "T10",
+      "kind": "test_execute",
+      "owner": "tester"
+    },
+    {
+      "acceptance": "仅包含已核实版本与真实运行证据，不擅自扩展范围或执行未授权发布。",
+      "deliverable": "最终研发交付汇总报告",
+      "depends_on": [
+        "T10"
+      ],
+      "description": "汇总最终可交付成果、AC01-AC29 实测验收证据、版本信息及已知限制，提交宿主/用户确认。",
+      "id": "T11",
+      "kind": "delivery",
+      "owner": "lead"
+    }
+  ],
+  "quality_gates": [
+    "强制独立评审：architect（T01->T02）、flash（T03->T06）、codex（T04->T07）必须由 spec 独立评审；engineering_review（T08）由 standard 独立执行。",
+    "有界返工：任何评审或测试首轮失败后，最多允许 3 次返工复审；超过 3 次立即停止并向研发经理及用户报告阻塞。",
+    "版本一致性：评审与测试仅对当前锁定版本有效；返工修改后必须更新版本号并重新通过对应评审后方可进入 T09 集成。",
+    "真实证据原则：严禁将模型自测设想或未执行用例报告为通过，所有验收结论须以宿主/测试实际运行回执为准。"
+  ],
+  "spec_check": "已核对产品规格 v1.0（sha256: 12ca903e974ac27f1fc76a36d89f385beba9d3d5ba8d383da6173a40395a999f），包含 23 条业务规则（R01-R23）、29 条验收标准（AC01-AC29）及 S00-S07 界面定义；测试产品代理已确认普通交互细节及测试库夹具核验跨日方案，无硬阻塞，可进入架构与研发阶段。",
+  "spec_status": "confirmed"
+}
+
+Return exactly one JSON object (no Markdown or prose outside it), include method_evidence array containing only actual exact support receipts. No external actions; do not invent execution.

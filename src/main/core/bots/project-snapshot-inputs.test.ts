@@ -1,0 +1,63 @@
+import {afterEach,describe,expect,it} from 'vitest';
+import {execFileSync} from 'node:child_process';
+import {mkdirSync,mkdtempSync,readFileSync,realpathSync,renameSync,rmSync,symlinkSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {createHash} from 'node:crypto';
+import {BotProjectSnapshotInputs} from './project-snapshot-inputs';
+
+const roots:string[]=[];
+afterEach(()=>{for(const p of roots.splice(0))rmSync(p,{recursive:true,force:true});});
+function fixture(){
+  const base=realpathSync(mkdtempSync(join(tmpdir(),'wy-project-snapshot-')));roots.push(base);
+  const root=join(base,'repo');mkdirSync(root);mkdirSync(join(root,'src'));
+  const git=(...args:string[])=>execFileSync('git',['-C',root,...args],{encoding:'utf8',env:{PATH:'/usr/bin:/bin',LANG:'C',HOME:base,GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null'},stdio:['ignore','pipe','pipe']}).trim();
+  git('init','--initial-branch=main');git('config','user.name','Synthetic fixture');git('config','user.email','fixture@example.test');
+  const source='export const add = (a: number, b: number) => a + b;\n// 库存差额：-3 件\n';
+  const path='src/[计算] 示例.ts';
+  writeFileSync(join(root,path),source);writeFileSync(join(root,'other.txt'),'Other node original');
+  writeFileSync(join(root,'.env'),'synthetic private fixture, never offer');
+  writeFileSync(join(root,'binary'),Buffer.from([0x00,0xff]));
+  writeFileSync(join(root,'empty.ts'),'');
+  symlinkSync('other.txt',join(root,'pointer.ts'));
+  git('add','--all');git('commit','-m','synthetic committed source');
+  const inputs=new BotProjectSnapshotInputs(),head=git('rev-parse','HEAD');
+  return {base,root,path,source,git,inputs,head};
+}
+describe('exact approved local Git source input policy (real isolated repository, no model)',()=>{
+  it('freezes the exact committed ordinary file by node; new HEAD and uncommitted work do not substitute the original bytes',()=>{
+    const f=fixture(),req=[{nodeKey:'review',paths:[f.path,'empty.ts']},{nodeKey:'other',paths:['other.txt']}];
+    const frozen=f.inputs.capture(f.root,req);
+    expect(frozen.commit).toBe(f.head);expect(frozen.files).toHaveLength(3);
+    const first=f.inputs.inputs(frozen,'review',[f.path,'empty.ts']);
+    expect(first.find(x=>x.path===f.path)?.bytes.toString()).toBe(f.source);
+    expect(first.find(x=>x.path==='empty.ts')?.bytes.length).toBe(0);
+    expect(first.find(x=>x.path===f.path)?.digest).toBe(createHash('sha256').update(f.source).digest('hex'));
+    expect(()=>f.inputs.inputs(frozen,'review',['other.txt'])).toThrow('确切项目文件');
+    expect(()=>f.inputs.inputs(frozen,'unapproved',[f.path])).toThrow('确切项目文件');
+    writeFileSync(join(f.root,f.path),'new committed text');f.git('add','--',f.path);f.git('commit','-m','advance fixture HEAD');
+    writeFileSync(join(f.root,f.path),'dirty working tree bytes');
+    expect(f.inputs.verifyRequests(frozen,req)).toEqual(frozen);
+    expect(f.inputs.inputs(frozen,'review',[f.path,'empty.ts'])).toEqual(first);
+    expect(readFileSync(join(f.root,f.path),'utf8')).toBe('dirty working tree bytes');
+    expect(f.inputs.capture(f.root,req).commit).not.toBe(frozen.commit);
+  });
+  it('fails closed for untracked/secret/traversal/root/directory/symlink/binary and replaced physical root, without adding permissions',()=>{
+    const f=fixture(),r=(path:string)=>[{nodeKey:'one',paths:[path]}];
+    const valid=f.inputs.capture(f.root,r(f.path));
+    for(const path of ['.','../outside','/tmp/source','.git/config','.env','pointer.ts','binary','src','not-tracked.ts']){
+      expect(()=>f.inputs.capture(f.root,r(path))).toThrow();
+    }
+    expect(()=>f.inputs.capture(join(f.root,'src'),r(f.path))).toThrow('准确登记');
+    expect(()=>f.inputs.verifyRequests(valid,r('other.txt'))).toThrow('原已授权');
+    expect(()=>f.inputs.inputs({...valid,files:valid.files.map(x=>({...x,digest:'a'.repeat(64)}))},'one',[f.path])).toThrow('完整字节');
+    mkdirSync(join(f.root,'.git','objects','info'),{recursive:true});
+    writeFileSync(join(f.root,'.git','objects','info','alternates'),join(f.base,'synthetic-only-alternate'));
+    expect(()=>f.inputs.verifyRequests(valid,r(f.path))).toThrow();
+    rmSync(join(f.root,'.git','objects','info','alternates'));
+    expect(f.inputs.inputs(valid,'one',[f.path])[0].bytes.toString()).toBe(f.source);
+    renameSync(f.root,f.root+'-original');mkdirSync(f.root);
+    expect(()=>f.inputs.inputs(valid,'one',[f.path])).toThrow();
+    expect(readFileSync(join(f.root+'-original',f.path),'utf8')).toBe(f.source);
+  });
+});

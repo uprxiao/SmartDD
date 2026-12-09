@@ -1,0 +1,4150 @@
+{
+  "schema": 1,
+  "identity": "7af7431e-9b7f-492c-9b67-a2b47ee18918",
+  "mode": "live",
+  "root": "/private/tmp/willyou-dev116-native-batch.iBtfBR/live-app-qualification",
+  "startedAt": "2026-12-09T06:46:02.253Z",
+  "stage": "qualification",
+  "upstreamCount": 12,
+  "requests": [
+    {
+      "seq": 1,
+      "stage": "connectivity",
+      "path": "/v1/messages",
+      "query": "",
+      "bodySha256": "775a8781d96e45ddc89044b524eeef67f617d44177c26ee34596465771768edd",
+      "requestBytes": 370,
+      "protocolHeaders": {
+        "anthropic-version": "2023-06-01",
+        "anthropic-beta": "claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,mid-conversation-tool-changes-2026-07-01,thinking-token-count-2026-05-13,advanced-tool-use-2025-11-20,effort-2025-11-24,thinking-display-updates-2026-08-18",
+        "user-agent": "node"
+      },
+      "fingerprint": "651ef9e6ee440d7622e23ba9b8b2fbb11ec506464d502b68b90bd5d46f2ade99",
+      "forwarded": true,
+      "status": 200,
+      "known": true,
+      "complete": true,
+      "shape": {
+        "keys": [
+          "max_tokens",
+          "messages",
+          "model",
+          "stream",
+          "thinking",
+          "tool_choice",
+          "tools"
+        ],
+        "model": "claude-opus-5-5",
+        "effort": null,
+        "maxTokens": 4096,
+        "system": [
+          {
+            "type": "undefined"
+          }
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 35,
+                "sha256": "edfa9ddeee3d9d3b94eb438a077859e9f12b701791d29753eac0fd7f0e7219a7"
+              }
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "name": "wy_ping",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "metadataKeys": [],
+        "rawBytes": 370
+      },
+      "headerAdmission": {
+        "ok": true,
+        "kind": "ordinary"
+      },
+      "admission": {
+        "ok": true,
+        "kind": "actual-production-model-check",
+        "declaredTools": 1
+      },
+      "startedAt": "2026-12-09T06:46:10.590Z",
+      "observedToolUses": [
+        {
+          "stage": "connectivity",
+          "name": "wy_ping",
+          "idDigest": "7ed0605c023913a390c20fb59d62614a22bb7a3bf8048d2ae3f81573c881affd",
+          "inputDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        }
+      ],
+      "response": {
+        "bytes": 3622,
+        "sha256": "6670f63058276e3dbeeda5516cd7ee678edf936a086dfce8f69c740147996a07",
+        "sse": true,
+        "complete": true,
+        "messageStop": true,
+        "verifiedToolBlocks": 1
+      },
+      "credentialEchoAbsent": true,
+      "finishedAt": "2026-12-09T06:46:14.306Z"
+    },
+    {
+      "seq": 2,
+      "stage": "qualification",
+      "path": "/v1/messages",
+      "query": "?beta=true",
+      "bodySha256": "59b91b680b0e140a01079c6979a8f0fa92cd0f6ba901d9df8e250d1d8b12dd2a",
+      "requestBytes": 233385,
+      "protocolHeaders": {
+        "anthropic-version": "2023-06-01",
+        "anthropic-beta": "claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,per-turn-control-2026-07-01,mid-conversation-tool-changes-2026-07-01,thinking-token-count-2026-05-13,effort-2025-11-24,thinking-display-updates-2026-08-18",
+        "user-agent": "claude-cli/2.1.334 (external, sdk-ts, agent-sdk/0.3.321)",
+        "x-app": "cli",
+        "x-stainless-lang": "js",
+        "x-stainless-package-version": "0.128.0",
+        "x-stainless-runtime": "node",
+        "x-stainless-runtime-version": "v26.12.1"
+      },
+      "fingerprint": "fd2123da903a42f402e011c138a4f754e037945854a049f8db7a94af7e1367ff",
+      "forwarded": true,
+      "status": 400,
+      "known": true,
+      "complete": true,
+      "shape": {
+        "keys": [
+          "context_management",
+          "max_tokens",
+          "messages",
+          "metadata",
+          "model",
+          "output_config",
+          "stream",
+          "system",
+          "thinking",
+          "tools"
+        ],
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "maxTokens": 128000,
+        "system": [
+          {
+            "type": "text",
+            "keys": [
+              "text",
+              "type"
+            ],
+            "bytes": 73,
+            "sha256": "86f23711a4de0fa7c6b14bff9cab641e950210c74977a85aef25f5a1363c7023"
+          },
+          {
+            "type": "text",
+            "keys": [
+              "cache_control",
+              "text",
+              "type"
+            ],
+            "bytes": 94,
+            "sha256": "6c1afcd9232947a1d8f7c44a79316f8fe08d06dcdc6e7453f09e2d78fa858e5e"
+          },
+          {
+            "type": "text",
+            "keys": [
+              "cache_control",
+              "text",
+              "type"
+            ],
+            "bytes": 8804,
+            "sha256": "f10a492bbdfdfa4b3dfff56504c29afa0d16f3e56c3b77b338dc8e5a3ab7f1f3"
+          }
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 220281,
+                "sha256": "25929d06c6092621e17dda6c8137ed3aa79cdf9a37d4923470eacba47378598c"
+              }
+            ]
+          },
+          {
+            "role": "system",
+            "keys": [
+              "content",
+              "output_config",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "text",
+                "keys": [
+                  "cache_control",
+                  "text",
+                  "type"
+                ],
+                "bytes": 1004,
+                "sha256": "d561479dfa9bd782d0a9ac2ddbf9bce696bc427b62518cec23bd030cdb0c709b"
+              }
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "name": "mcp__wy_native_probe__wy_work_context",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "name": "mcp__wy_native_probe__wy_work_input",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "name": "mcp__wy_native_probe__wy_work_submit_fixture",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "metadataKeys": [
+          "user_id"
+        ],
+        "rawBytes": 233385
+      },
+      "headerAdmission": {
+        "ok": true,
+        "kind": "ordinary"
+      },
+      "scopeBinding": "b9026a867113d7e77110a11efdce5590b4ba72a56d5e1358927294f020531437",
+      "admission": {
+        "ok": true,
+        "kind": "exact-synthetic-native-generation",
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "declaredTools": 3,
+        "systemDigest": "9ad901eee8f9ecc8c96cec5fe27b83eb724803dd49c6512e4f8a28f4f1dfa553",
+        "toolsDigest": "b2e389743a1abbefdedb9023d37ba69dd78df1ec8de8aa34ab082274c87ecbc8",
+        "rolePayloadDigest": "e9dda80fd81f62bd2e29555dbe2597799fcf4fefa8584f1fef04d72c0f159e55",
+        "baseSystemShape": {
+          "schema": 1,
+          "shapeDigest": "a9128cecf3c2c900f9a9bd18a40afc54171ea6ac7017b07621e8696b5c92e8e1",
+          "blockDigests": [
+            "da98aadda5f04e4c07babdb6984248d81773b4cba82f55706b64ed9d6cf703e7",
+            "bd4f5c6709b3f22434e3f16a445e66ca99ac191f1ad42d7cfd7801ae4fed3b45",
+            "6307ea093217a1ba2f5a6d5a2de85a8a8d976da63dbb44e66b6e9687ca74a42d"
+          ],
+          "roleBlockIndex": 2,
+          "blockCount": 3,
+          "rolePayloadDigest": "e9dda80fd81f62bd2e29555dbe2597799fcf4fefa8584f1fef04d72c0f159e55"
+        },
+        "roleCodeDigest": "bef247171f00803f9d79e5732bf78e990f745be05970dc5804a8d8b23c1cb881",
+        "nativeSessionIdDigest": "bdb3e35ca4e575134491e6a531907375197970d60e31f120ece4678fad6dc49d",
+        "actualGeneratedDeviceChecked": true,
+        "nativeSystems": [
+          {
+            "digest": "5c0dce6d97d1e5434f80c567f1d54fae6809ba547a339f8686f9fc268787ab44",
+            "hasNestedConfig": true,
+            "historicalScalar": false
+          }
+        ],
+        "observedPages": [
+          1
+        ],
+        "exactUserInputs": 1,
+        "ordinaryNativeText": 0,
+        "historicalTools": 0,
+        "historicalResults": 0,
+        "maxPage": 1
+      },
+      "startedAt": "2026-12-09T06:46:19.019Z",
+      "response": {
+        "bytes": 377,
+        "sha256": "e6ac3f8803dca832092b1f6af269e5d604be20a42652e20f10e1a892bbb5bb4a",
+        "sse": false,
+        "complete": true,
+        "messageStop": null
+      },
+      "credentialEchoAbsent": true,
+      "finishedAt": "2026-12-09T06:46:26.359Z"
+    },
+    {
+      "seq": 3,
+      "stage": "qualification",
+      "path": "/v1/messages",
+      "query": "?beta=true",
+      "bodySha256": "065768f260e5dfbda262108268cd1724dc2b4004f75137279c402f5c7383336f",
+      "requestBytes": 233351,
+      "protocolHeaders": {
+        "anthropic-version": "2023-06-01",
+        "anthropic-beta": "claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,mid-conversation-tool-changes-2026-07-01,thinking-token-count-2026-05-13,effort-2025-11-24,thinking-display-updates-2026-08-18",
+        "user-agent": "claude-cli/2.1.334 (external, sdk-ts, agent-sdk/0.3.321)",
+        "x-app": "cli",
+        "x-stainless-lang": "js",
+        "x-stainless-package-version": "0.128.0",
+        "x-stainless-runtime": "node",
+        "x-stainless-runtime-version": "v26.12.1"
+      },
+      "fingerprint": "cdc02d9d73e8d0e8d153f2e9b1de6e948d30635154a14b410d9af86fd120f2e2",
+      "forwarded": true,
+      "status": 200,
+      "known": true,
+      "complete": true,
+      "shape": {
+        "keys": [
+          "context_management",
+          "max_tokens",
+          "messages",
+          "metadata",
+          "model",
+          "output_config",
+          "stream",
+          "system",
+          "thinking",
+          "tools"
+        ],
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "maxTokens": 128000,
+        "system": [
+          {
+            "type": "text",
+            "keys": [
+              "text",
+              "type"
+            ],
+            "bytes": 73,
+            "sha256": "86f23711a4de0fa7c6b14bff9cab641e950210c74977a85aef25f5a1363c7023"
+          },
+          {
+            "type": "text",
+            "keys": [
+              "cache_control",
+              "text",
+              "type"
+            ],
+            "bytes": 94,
+            "sha256": "6c1afcd9232947a1d8f7c44a79316f8fe08d06dcdc6e7453f09e2d78fa858e5e"
+          },
+          {
+            "type": "text",
+            "keys": [
+              "cache_control",
+              "text",
+              "type"
+            ],
+            "bytes": 8804,
+            "sha256": "f10a492bbdfdfa4b3dfff56504c29afa0d16f3e56c3b77b338dc8e5a3ab7f1f3"
+          }
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 220281,
+                "sha256": "25929d06c6092621e17dda6c8137ed3aa79cdf9a37d4923470eacba47378598c"
+              }
+            ]
+          },
+          {
+            "role": "system",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "text",
+                "keys": [
+                  "cache_control",
+                  "text",
+                  "type"
+                ],
+                "bytes": 1004,
+                "sha256": "d561479dfa9bd782d0a9ac2ddbf9bce696bc427b62518cec23bd030cdb0c709b"
+              }
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "name": "mcp__wy_native_probe__wy_work_context",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "name": "mcp__wy_native_probe__wy_work_input",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "name": "mcp__wy_native_probe__wy_work_submit_fixture",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "metadataKeys": [
+          "user_id"
+        ],
+        "rawBytes": 233351
+      },
+      "headerAdmission": {
+        "ok": true,
+        "kind": "ordinary"
+      },
+      "scopeBinding": "b9026a867113d7e77110a11efdce5590b4ba72a56d5e1358927294f020531437",
+      "admission": {
+        "ok": true,
+        "kind": "exact-synthetic-native-generation",
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "declaredTools": 3,
+        "systemDigest": "9ad901eee8f9ecc8c96cec5fe27b83eb724803dd49c6512e4f8a28f4f1dfa553",
+        "toolsDigest": "b2e389743a1abbefdedb9023d37ba69dd78df1ec8de8aa34ab082274c87ecbc8",
+        "rolePayloadDigest": "e9dda80fd81f62bd2e29555dbe2597799fcf4fefa8584f1fef04d72c0f159e55",
+        "baseSystemShape": {
+          "schema": 1,
+          "shapeDigest": "a9128cecf3c2c900f9a9bd18a40afc54171ea6ac7017b07621e8696b5c92e8e1",
+          "blockDigests": [
+            "da98aadda5f04e4c07babdb6984248d81773b4cba82f55706b64ed9d6cf703e7",
+            "bd4f5c6709b3f22434e3f16a445e66ca99ac191f1ad42d7cfd7801ae4fed3b45",
+            "6307ea093217a1ba2f5a6d5a2de85a8a8d976da63dbb44e66b6e9687ca74a42d"
+          ],
+          "roleBlockIndex": 2,
+          "blockCount": 3,
+          "rolePayloadDigest": "e9dda80fd81f62bd2e29555dbe2597799fcf4fefa8584f1fef04d72c0f159e55"
+        },
+        "roleCodeDigest": "bef247171f00803f9d79e5732bf78e990f745be05970dc5804a8d8b23c1cb881",
+        "nativeSessionIdDigest": "bdb3e35ca4e575134491e6a531907375197970d60e31f120ece4678fad6dc49d",
+        "actualGeneratedDeviceChecked": true,
+        "nativeSystems": [
+          {
+            "digest": "5c0dce6d97d1e5434f80c567f1d54fae6809ba547a339f8686f9fc268787ab44",
+            "hasNestedConfig": false,
+            "historicalScalar": false
+          }
+        ],
+        "observedPages": [
+          1
+        ],
+        "exactUserInputs": 1,
+        "ordinaryNativeText": 0,
+        "historicalTools": 0,
+        "historicalResults": 0,
+        "maxPage": 1
+      },
+      "startedAt": "2026-12-09T06:46:26.433Z",
+      "response": {
+        "bytes": 2933,
+        "sha256": "7cdd13f5b862fbd70d80661a6d7990525b9f30be99e5fa593bbc8b664c7f23b0",
+        "sse": true,
+        "complete": true,
+        "messageStop": true,
+        "verifiedToolBlocks": 0
+      },
+      "credentialEchoAbsent": true,
+      "finishedAt": "2026-12-09T06:46:39.552Z"
+    },
+    {
+      "seq": 4,
+      "stage": "qualification",
+      "path": "/v1/messages",
+      "query": "?beta=true",
+      "bodySha256": "3c72295c88cfaeb7be33fac64083b5417a6347ee45df8de750c5920fb24cbe93",
+      "requestBytes": 456111,
+      "protocolHeaders": {
+        "anthropic-version": "2023-06-01",
+        "anthropic-beta": "claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,mid-conversation-tool-changes-2026-07-01,thinking-token-count-2026-05-13,effort-2025-11-24,thinking-display-updates-2026-08-18",
+        "user-agent": "claude-cli/2.1.334 (external, sdk-ts, agent-sdk/0.3.321)",
+        "x-app": "cli",
+        "x-stainless-lang": "js",
+        "x-stainless-package-version": "0.128.0",
+        "x-stainless-runtime": "node",
+        "x-stainless-runtime-version": "v26.12.1"
+      },
+      "fingerprint": "580a251f4204b2f7cfb47b1f337c846f0706f9c535ed3fccbb2a8af4574ee5f2",
+      "forwarded": true,
+      "status": 400,
+      "known": true,
+      "complete": true,
+      "shape": {
+        "keys": [
+          "context_management",
+          "max_tokens",
+          "messages",
+          "metadata",
+          "model",
+          "output_config",
+          "stream",
+          "system",
+          "thinking",
+          "tools"
+        ],
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "maxTokens": 128000,
+        "system": [
+          {
+            "type": "text",
+            "keys": [
+              "text",
+              "type"
+            ],
+            "bytes": 73,
+            "sha256": "86f23711a4de0fa7c6b14bff9cab641e950210c74977a85aef25f5a1363c7023"
+          },
+          {
+            "type": "text",
+            "keys": [
+              "cache_control",
+              "text",
+              "type"
+            ],
+            "bytes": 94,
+            "sha256": "6c1afcd9232947a1d8f7c44a79316f8fe08d06dcdc6e7453f09e2d78fa858e5e"
+          },
+          {
+            "type": "text",
+            "keys": [
+              "cache_control",
+              "text",
+              "type"
+            ],
+            "bytes": 8804,
+            "sha256": "f10a492bbdfdfa4b3dfff56504c29afa0d16f3e56c3b77b338dc8e5a3ab7f1f3"
+          }
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 220281,
+                "sha256": "25929d06c6092621e17dda6c8137ed3aa79cdf9a37d4923470eacba47378598c"
+              }
+            ]
+          },
+          {
+            "role": "system",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 1004,
+                "sha256": "d561479dfa9bd782d0a9ac2ddbf9bce696bc427b62518cec23bd030cdb0c709b"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "thinking",
+                "keys": [
+                  "signature",
+                  "thinking",
+                  "type"
+                ]
+              },
+              {
+                "type": "text",
+                "keys": [
+                  "text",
+                  "type"
+                ],
+                "bytes": 5,
+                "sha256": "c2e3ac47f4a325469c1a2d5f117e463ec943c721986d5d9f09ac4540b7d80526"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "text",
+                "keys": [
+                  "cache_control",
+                  "text",
+                  "type"
+                ],
+                "bytes": 220281,
+                "sha256": "9d9132692cce8c5377366ae202ca8b6c71677593adc81201d266c7f4945e96ee"
+              }
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "name": "mcp__wy_native_probe__wy_work_context",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "name": "mcp__wy_native_probe__wy_work_input",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "name": "mcp__wy_native_probe__wy_work_submit_fixture",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "metadataKeys": [
+          "user_id"
+        ],
+        "rawBytes": 456111
+      },
+      "headerAdmission": {
+        "ok": true,
+        "kind": "ordinary"
+      },
+      "scopeBinding": "b9026a867113d7e77110a11efdce5590b4ba72a56d5e1358927294f020531437",
+      "admission": {
+        "ok": true,
+        "kind": "exact-synthetic-native-generation",
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "declaredTools": 3,
+        "systemDigest": "9ad901eee8f9ecc8c96cec5fe27b83eb724803dd49c6512e4f8a28f4f1dfa553",
+        "toolsDigest": "b2e389743a1abbefdedb9023d37ba69dd78df1ec8de8aa34ab082274c87ecbc8",
+        "rolePayloadDigest": "e9dda80fd81f62bd2e29555dbe2597799fcf4fefa8584f1fef04d72c0f159e55",
+        "baseSystemShape": {
+          "schema": 1,
+          "shapeDigest": "a9128cecf3c2c900f9a9bd18a40afc54171ea6ac7017b07621e8696b5c92e8e1",
+          "blockDigests": [
+            "da98aadda5f04e4c07babdb6984248d81773b4cba82f55706b64ed9d6cf703e7",
+            "bd4f5c6709b3f22434e3f16a445e66ca99ac191f1ad42d7cfd7801ae4fed3b45",
+            "6307ea093217a1ba2f5a6d5a2de85a8a8d976da63dbb44e66b6e9687ca74a42d"
+          ],
+          "roleBlockIndex": 2,
+          "blockCount": 3,
+          "rolePayloadDigest": "e9dda80fd81f62bd2e29555dbe2597799fcf4fefa8584f1fef04d72c0f159e55"
+        },
+        "roleCodeDigest": "bef247171f00803f9d79e5732bf78e990f745be05970dc5804a8d8b23c1cb881",
+        "nativeSessionIdDigest": "bdb3e35ca4e575134491e6a531907375197970d60e31f120ece4678fad6dc49d",
+        "actualGeneratedDeviceChecked": true,
+        "nativeSystems": [
+          {
+            "digest": "5c0dce6d97d1e5434f80c567f1d54fae6809ba547a339f8686f9fc268787ab44",
+            "hasNestedConfig": false,
+            "historicalScalar": true
+          }
+        ],
+        "observedPages": [
+          1,
+          2
+        ],
+        "exactUserInputs": 2,
+        "ordinaryNativeText": 0,
+        "historicalTools": 0,
+        "historicalResults": 0,
+        "maxPage": 2
+      },
+      "startedAt": "2026-12-09T06:46:39.703Z",
+      "response": {
+        "bytes": 541,
+        "sha256": "bd0baac99822701f13c4877c30537e2e44a80955338ea10a94074836787d614a",
+        "sse": false,
+        "complete": true,
+        "messageStop": null
+      },
+      "credentialEchoAbsent": true,
+      "finishedAt": "2026-12-09T06:48:13.488Z"
+    },
+    {
+      "seq": 5,
+      "stage": "qualification",
+      "path": "/v1/messages",
+      "query": "?beta=true",
+      "bodySha256": "ce0aa9951de9fbe0bc121b1a959ce4d7fb160b8fdc5e1c1bc0598379cdcbac61",
+      "requestBytes": 455098,
+      "protocolHeaders": {
+        "anthropic-version": "2023-06-01",
+        "anthropic-beta": "claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,mid-conversation-tool-changes-2026-07-01,thinking-token-count-2026-05-13,effort-2025-11-24,thinking-display-updates-2026-08-18",
+        "user-agent": "claude-cli/2.1.334 (external, sdk-ts, agent-sdk/0.3.321)",
+        "x-app": "cli",
+        "x-stainless-lang": "js",
+        "x-stainless-package-version": "0.128.0",
+        "x-stainless-runtime": "node",
+        "x-stainless-runtime-version": "v26.12.1"
+      },
+      "fingerprint": "5a31dcc6a71fc962a8e80b145500d10cd3e12facc077e9b0d3b694e49a906cc1",
+      "forwarded": true,
+      "status": 200,
+      "known": true,
+      "complete": true,
+      "shape": {
+        "keys": [
+          "context_management",
+          "max_tokens",
+          "messages",
+          "metadata",
+          "model",
+          "output_config",
+          "stream",
+          "system",
+          "thinking",
+          "tools"
+        ],
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "maxTokens": 128000,
+        "system": [
+          {
+            "type": "text",
+            "keys": [
+              "text",
+              "type"
+            ],
+            "bytes": 73,
+            "sha256": "86f23711a4de0fa7c6b14bff9cab641e950210c74977a85aef25f5a1363c7023"
+          },
+          {
+            "type": "text",
+            "keys": [
+              "cache_control",
+              "text",
+              "type"
+            ],
+            "bytes": 94,
+            "sha256": "6c1afcd9232947a1d8f7c44a79316f8fe08d06dcdc6e7453f09e2d78fa858e5e"
+          },
+          {
+            "type": "text",
+            "keys": [
+              "cache_control",
+              "text",
+              "type"
+            ],
+            "bytes": 8804,
+            "sha256": "f10a492bbdfdfa4b3dfff56504c29afa0d16f3e56c3b77b338dc8e5a3ab7f1f3"
+          }
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 220281,
+                "sha256": "25929d06c6092621e17dda6c8137ed3aa79cdf9a37d4923470eacba47378598c"
+              }
+            ]
+          },
+          {
+            "role": "system",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 1004,
+                "sha256": "d561479dfa9bd782d0a9ac2ddbf9bce696bc427b62518cec23bd030cdb0c709b"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "text",
+                "keys": [
+                  "text",
+                  "type"
+                ],
+                "bytes": 5,
+                "sha256": "c2e3ac47f4a325469c1a2d5f117e463ec943c721986d5d9f09ac4540b7d80526"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "text",
+                "keys": [
+                  "cache_control",
+                  "text",
+                  "type"
+                ],
+                "bytes": 220281,
+                "sha256": "9d9132692cce8c5377366ae202ca8b6c71677593adc81201d266c7f4945e96ee"
+              }
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "name": "mcp__wy_native_probe__wy_work_context",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "name": "mcp__wy_native_probe__wy_work_input",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "name": "mcp__wy_native_probe__wy_work_submit_fixture",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "metadataKeys": [
+          "user_id"
+        ],
+        "rawBytes": 455098
+      },
+      "headerAdmission": {
+        "ok": true,
+        "kind": "ordinary"
+      },
+      "scopeBinding": "b9026a867113d7e77110a11efdce5590b4ba72a56d5e1358927294f020531437",
+      "admission": {
+        "ok": true,
+        "kind": "exact-synthetic-native-generation",
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "declaredTools": 3,
+        "systemDigest": "9ad901eee8f9ecc8c96cec5fe27b83eb724803dd49c6512e4f8a28f4f1dfa553",
+        "toolsDigest": "b2e389743a1abbefdedb9023d37ba69dd78df1ec8de8aa34ab082274c87ecbc8",
+        "rolePayloadDigest": "e9dda80fd81f62bd2e29555dbe2597799fcf4fefa8584f1fef04d72c0f159e55",
+        "baseSystemShape": {
+          "schema": 1,
+          "shapeDigest": "a9128cecf3c2c900f9a9bd18a40afc54171ea6ac7017b07621e8696b5c92e8e1",
+          "blockDigests": [
+            "da98aadda5f04e4c07babdb6984248d81773b4cba82f55706b64ed9d6cf703e7",
+            "bd4f5c6709b3f22434e3f16a445e66ca99ac191f1ad42d7cfd7801ae4fed3b45",
+            "6307ea093217a1ba2f5a6d5a2de85a8a8d976da63dbb44e66b6e9687ca74a42d"
+          ],
+          "roleBlockIndex": 2,
+          "blockCount": 3,
+          "rolePayloadDigest": "e9dda80fd81f62bd2e29555dbe2597799fcf4fefa8584f1fef04d72c0f159e55"
+        },
+        "roleCodeDigest": "bef247171f00803f9d79e5732bf78e990f745be05970dc5804a8d8b23c1cb881",
+        "nativeSessionIdDigest": "bdb3e35ca4e575134491e6a531907375197970d60e31f120ece4678fad6dc49d",
+        "actualGeneratedDeviceChecked": true,
+        "nativeSystems": [
+          {
+            "digest": "5c0dce6d97d1e5434f80c567f1d54fae6809ba547a339f8686f9fc268787ab44",
+            "hasNestedConfig": false,
+            "historicalScalar": true
+          }
+        ],
+        "observedPages": [
+          1,
+          2
+        ],
+        "exactUserInputs": 2,
+        "ordinaryNativeText": 0,
+        "historicalTools": 0,
+        "historicalResults": 0,
+        "maxPage": 2
+      },
+      "startedAt": "2026-12-09T06:48:13.564Z",
+      "response": {
+        "bytes": 1535,
+        "sha256": "9723c2bfad3806016d251ae19999cf5a445d4fd505e2d5bc3eb832b41026e882",
+        "sse": true,
+        "complete": true,
+        "messageStop": true,
+        "verifiedToolBlocks": 0
+      },
+      "credentialEchoAbsent": true,
+      "finishedAt": "2026-12-09T06:48:19.653Z"
+    },
+    {
+      "seq": 6,
+      "stage": "qualification",
+      "path": "/v1/messages",
+      "query": "?beta=true",
+      "bodySha256": "74dc770fa0677be36d17b8f4f055a9f7ab5c2068567f3247287753505e3c45a7",
+      "requestBytes": 676922,
+      "protocolHeaders": {
+        "anthropic-version": "2023-06-01",
+        "anthropic-beta": "claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,mid-conversation-tool-changes-2026-07-01,thinking-token-count-2026-05-13,effort-2025-11-24,thinking-display-updates-2026-08-18",
+        "user-agent": "claude-cli/2.1.334 (external, sdk-ts, agent-sdk/0.3.321)",
+        "x-app": "cli",
+        "x-stainless-lang": "js",
+        "x-stainless-package-version": "0.128.0",
+        "x-stainless-runtime": "node",
+        "x-stainless-runtime-version": "v26.12.1"
+      },
+      "fingerprint": "37ad6695cd0025ac2441b59cf619640a58e8f2e2012c15f84747b2c76df2d1c4",
+      "forwarded": true,
+      "status": 200,
+      "known": true,
+      "complete": true,
+      "shape": {
+        "keys": [
+          "context_management",
+          "max_tokens",
+          "messages",
+          "metadata",
+          "model",
+          "output_config",
+          "stream",
+          "system",
+          "thinking",
+          "tools"
+        ],
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "maxTokens": 128000,
+        "system": [
+          {
+            "type": "text",
+            "keys": [
+              "text",
+              "type"
+            ],
+            "bytes": 73,
+            "sha256": "86f23711a4de0fa7c6b14bff9cab641e950210c74977a85aef25f5a1363c7023"
+          },
+          {
+            "type": "text",
+            "keys": [
+              "cache_control",
+              "text",
+              "type"
+            ],
+            "bytes": 94,
+            "sha256": "6c1afcd9232947a1d8f7c44a79316f8fe08d06dcdc6e7453f09e2d78fa858e5e"
+          },
+          {
+            "type": "text",
+            "keys": [
+              "cache_control",
+              "text",
+              "type"
+            ],
+            "bytes": 8804,
+            "sha256": "f10a492bbdfdfa4b3dfff56504c29afa0d16f3e56c3b77b338dc8e5a3ab7f1f3"
+          }
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 220281,
+                "sha256": "25929d06c6092621e17dda6c8137ed3aa79cdf9a37d4923470eacba47378598c"
+              }
+            ]
+          },
+          {
+            "role": "system",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 1004,
+                "sha256": "d561479dfa9bd782d0a9ac2ddbf9bce696bc427b62518cec23bd030cdb0c709b"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "text",
+                "keys": [
+                  "text",
+                  "type"
+                ],
+                "bytes": 5,
+                "sha256": "c2e3ac47f4a325469c1a2d5f117e463ec943c721986d5d9f09ac4540b7d80526"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 220281,
+                "sha256": "9d9132692cce8c5377366ae202ca8b6c71677593adc81201d266c7f4945e96ee"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "text",
+                "keys": [
+                  "text",
+                  "type"
+                ],
+                "bytes": 5,
+                "sha256": "c2e3ac47f4a325469c1a2d5f117e463ec943c721986d5d9f09ac4540b7d80526"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "text",
+                "keys": [
+                  "cache_control",
+                  "text",
+                  "type"
+                ],
+                "bytes": 220358,
+                "sha256": "c14812d237f55ce10f11243a9bb183bb634677dd138754319cdf0fb540111e18"
+              }
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "name": "mcp__wy_native_probe__wy_work_context",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "name": "mcp__wy_native_probe__wy_work_input",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "name": "mcp__wy_native_probe__wy_work_submit_fixture",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "metadataKeys": [
+          "user_id"
+        ],
+        "rawBytes": 676922
+      },
+      "headerAdmission": {
+        "ok": true,
+        "kind": "ordinary"
+      },
+      "scopeBinding": "b9026a867113d7e77110a11efdce5590b4ba72a56d5e1358927294f020531437",
+      "admission": {
+        "ok": true,
+        "kind": "exact-synthetic-native-generation",
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "declaredTools": 3,
+        "systemDigest": "9ad901eee8f9ecc8c96cec5fe27b83eb724803dd49c6512e4f8a28f4f1dfa553",
+        "toolsDigest": "b2e389743a1abbefdedb9023d37ba69dd78df1ec8de8aa34ab082274c87ecbc8",
+        "rolePayloadDigest": "e9dda80fd81f62bd2e29555dbe2597799fcf4fefa8584f1fef04d72c0f159e55",
+        "baseSystemShape": {
+          "schema": 1,
+          "shapeDigest": "a9128cecf3c2c900f9a9bd18a40afc54171ea6ac7017b07621e8696b5c92e8e1",
+          "blockDigests": [
+            "da98aadda5f04e4c07babdb6984248d81773b4cba82f55706b64ed9d6cf703e7",
+            "bd4f5c6709b3f22434e3f16a445e66ca99ac191f1ad42d7cfd7801ae4fed3b45",
+            "6307ea093217a1ba2f5a6d5a2de85a8a8d976da63dbb44e66b6e9687ca74a42d"
+          ],
+          "roleBlockIndex": 2,
+          "blockCount": 3,
+          "rolePayloadDigest": "e9dda80fd81f62bd2e29555dbe2597799fcf4fefa8584f1fef04d72c0f159e55"
+        },
+        "roleCodeDigest": "bef247171f00803f9d79e5732bf78e990f745be05970dc5804a8d8b23c1cb881",
+        "nativeSessionIdDigest": "bdb3e35ca4e575134491e6a531907375197970d60e31f120ece4678fad6dc49d",
+        "actualGeneratedDeviceChecked": true,
+        "nativeSystems": [
+          {
+            "digest": "5c0dce6d97d1e5434f80c567f1d54fae6809ba547a339f8686f9fc268787ab44",
+            "hasNestedConfig": false,
+            "historicalScalar": true
+          }
+        ],
+        "observedPages": [
+          1,
+          2,
+          3
+        ],
+        "exactUserInputs": 3,
+        "ordinaryNativeText": 0,
+        "historicalTools": 0,
+        "historicalResults": 0,
+        "maxPage": 3
+      },
+      "startedAt": "2026-12-09T06:48:19.767Z",
+      "observedToolUses": [
+        {
+          "stage": "qualification",
+          "name": "mcp__wy_native_probe__wy_work_context",
+          "idDigest": "1a9ca9616925bbfe107f11733fbd01e30c5483d55ac2ed69e733dc9a9b55988f",
+          "inputDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        }
+      ],
+      "response": {
+        "bytes": 5322,
+        "sha256": "8c5a7e5f21f35b77ceaece1894162c162ca580849c76f49b9afa8b5b87356642",
+        "sse": true,
+        "complete": true,
+        "messageStop": true,
+        "verifiedToolBlocks": 1
+      },
+      "credentialEchoAbsent": true,
+      "finishedAt": "2026-12-09T06:48:25.151Z"
+    },
+    {
+      "seq": 7,
+      "stage": "qualification",
+      "path": "/v1/messages",
+      "query": "?beta=true",
+      "bodySha256": "341cfc79d4a5e1f6f6e057b93e421e33f8fe35b79a1fad64132e356d8573252b",
+      "requestBytes": 680013,
+      "protocolHeaders": {
+        "anthropic-version": "2023-06-01",
+        "anthropic-beta": "claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,mid-conversation-tool-changes-2026-07-01,thinking-token-count-2026-05-13,effort-2025-11-24,thinking-display-updates-2026-08-18",
+        "user-agent": "claude-cli/2.1.334 (external, sdk-ts, agent-sdk/0.3.321)",
+        "x-app": "cli",
+        "x-stainless-lang": "js",
+        "x-stainless-package-version": "0.128.0",
+        "x-stainless-runtime": "node",
+        "x-stainless-runtime-version": "v26.12.1"
+      },
+      "fingerprint": "73908067582cb1aaf5a4c9c5ff32ac0b553a4ab134a7043991c963a6570a6722",
+      "forwarded": true,
+      "status": 200,
+      "known": true,
+      "complete": true,
+      "shape": {
+        "keys": [
+          "context_management",
+          "max_tokens",
+          "messages",
+          "metadata",
+          "model",
+          "output_config",
+          "stream",
+          "system",
+          "thinking",
+          "tools"
+        ],
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "maxTokens": 128000,
+        "system": [
+          {
+            "type": "text",
+            "keys": [
+              "text",
+              "type"
+            ],
+            "bytes": 73,
+            "sha256": "86f23711a4de0fa7c6b14bff9cab641e950210c74977a85aef25f5a1363c7023"
+          },
+          {
+            "type": "text",
+            "keys": [
+              "cache_control",
+              "text",
+              "type"
+            ],
+            "bytes": 94,
+            "sha256": "6c1afcd9232947a1d8f7c44a79316f8fe08d06dcdc6e7453f09e2d78fa858e5e"
+          },
+          {
+            "type": "text",
+            "keys": [
+              "cache_control",
+              "text",
+              "type"
+            ],
+            "bytes": 8804,
+            "sha256": "f10a492bbdfdfa4b3dfff56504c29afa0d16f3e56c3b77b338dc8e5a3ab7f1f3"
+          }
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 220281,
+                "sha256": "25929d06c6092621e17dda6c8137ed3aa79cdf9a37d4923470eacba47378598c"
+              }
+            ]
+          },
+          {
+            "role": "system",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 1004,
+                "sha256": "d561479dfa9bd782d0a9ac2ddbf9bce696bc427b62518cec23bd030cdb0c709b"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "text",
+                "keys": [
+                  "text",
+                  "type"
+                ],
+                "bytes": 5,
+                "sha256": "c2e3ac47f4a325469c1a2d5f117e463ec943c721986d5d9f09ac4540b7d80526"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 220281,
+                "sha256": "9d9132692cce8c5377366ae202ca8b6c71677593adc81201d266c7f4945e96ee"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "text",
+                "keys": [
+                  "text",
+                  "type"
+                ],
+                "bytes": 5,
+                "sha256": "c2e3ac47f4a325469c1a2d5f117e463ec943c721986d5d9f09ac4540b7d80526"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 220358,
+                "sha256": "c14812d237f55ce10f11243a9bb183bb634677dd138754319cdf0fb540111e18"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "thinking",
+                "keys": [
+                  "signature",
+                  "thinking",
+                  "type"
+                ]
+              },
+              {
+                "type": "text",
+                "keys": [
+                  "text",
+                  "type"
+                ],
+                "bytes": 32,
+                "sha256": "a16372d57df4de6e5779bbc1cae8baf9cf9ea6c6ced6f97ad1b4c3a5839d136b"
+              },
+              {
+                "type": "tool_use",
+                "keys": [
+                  "id",
+                  "input",
+                  "name",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "tool_result",
+                "keys": [
+                  "cache_control",
+                  "content",
+                  "tool_use_id",
+                  "type"
+                ]
+              }
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "name": "mcp__wy_native_probe__wy_work_context",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "name": "mcp__wy_native_probe__wy_work_input",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "name": "mcp__wy_native_probe__wy_work_submit_fixture",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "metadataKeys": [
+          "user_id"
+        ],
+        "rawBytes": 680013
+      },
+      "headerAdmission": {
+        "ok": true,
+        "kind": "ordinary"
+      },
+      "scopeBinding": "b9026a867113d7e77110a11efdce5590b4ba72a56d5e1358927294f020531437",
+      "admission": {
+        "ok": true,
+        "kind": "exact-synthetic-native-generation",
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "declaredTools": 3,
+        "systemDigest": "9ad901eee8f9ecc8c96cec5fe27b83eb724803dd49c6512e4f8a28f4f1dfa553",
+        "toolsDigest": "b2e389743a1abbefdedb9023d37ba69dd78df1ec8de8aa34ab082274c87ecbc8",
+        "rolePayloadDigest": "e9dda80fd81f62bd2e29555dbe2597799fcf4fefa8584f1fef04d72c0f159e55",
+        "baseSystemShape": {
+          "schema": 1,
+          "shapeDigest": "a9128cecf3c2c900f9a9bd18a40afc54171ea6ac7017b07621e8696b5c92e8e1",
+          "blockDigests": [
+            "da98aadda5f04e4c07babdb6984248d81773b4cba82f55706b64ed9d6cf703e7",
+            "bd4f5c6709b3f22434e3f16a445e66ca99ac191f1ad42d7cfd7801ae4fed3b45",
+            "6307ea093217a1ba2f5a6d5a2de85a8a8d976da63dbb44e66b6e9687ca74a42d"
+          ],
+          "roleBlockIndex": 2,
+          "blockCount": 3,
+          "rolePayloadDigest": "e9dda80fd81f62bd2e29555dbe2597799fcf4fefa8584f1fef04d72c0f159e55"
+        },
+        "roleCodeDigest": "bef247171f00803f9d79e5732bf78e990f745be05970dc5804a8d8b23c1cb881",
+        "nativeSessionIdDigest": "bdb3e35ca4e575134491e6a531907375197970d60e31f120ece4678fad6dc49d",
+        "actualGeneratedDeviceChecked": true,
+        "nativeSystems": [
+          {
+            "digest": "5c0dce6d97d1e5434f80c567f1d54fae6809ba547a339f8686f9fc268787ab44",
+            "hasNestedConfig": false,
+            "historicalScalar": true
+          }
+        ],
+        "observedPages": [
+          1,
+          2,
+          3
+        ],
+        "exactUserInputs": 3,
+        "ordinaryNativeText": 0,
+        "historicalTools": 1,
+        "historicalResults": 1,
+        "maxPage": 3
+      },
+      "startedAt": "2026-12-09T06:48:25.263Z",
+      "observedToolUses": [
+        {
+          "stage": "qualification",
+          "name": "mcp__wy_native_probe__wy_work_input",
+          "idDigest": "42564cc5fb264ce8cd0789d478fdaef91e3e530eeebe4add1a86fb4fe20fa009",
+          "inputDigest": "a003ffe8fef975ef907f44a6086ccd330a611fb3fb447650234a2a89e97a7e61"
+        }
+      ],
+      "response": {
+        "bytes": 6851,
+        "sha256": "a879ee88c781378deee2d61063caff12188abb9124da313cc20730fa7b84fa0a",
+        "sse": true,
+        "complete": true,
+        "messageStop": true,
+        "verifiedToolBlocks": 1
+      },
+      "credentialEchoAbsent": true,
+      "finishedAt": "2026-12-09T06:48:36.860Z"
+    },
+    {
+      "seq": 8,
+      "stage": "qualification",
+      "path": "/v1/messages",
+      "query": "?beta=true",
+      "bodySha256": "0551318d409a363a2e435307fe28b28b8bed40ccc0712af44e60eda7d0ad97a2",
+      "requestBytes": 683192,
+      "protocolHeaders": {
+        "anthropic-version": "2023-06-01",
+        "anthropic-beta": "claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,mid-conversation-tool-changes-2026-07-01,thinking-token-count-2026-05-13,effort-2025-11-24,thinking-display-updates-2026-08-18",
+        "user-agent": "claude-cli/2.1.334 (external, sdk-ts, agent-sdk/0.3.321)",
+        "x-app": "cli",
+        "x-stainless-lang": "js",
+        "x-stainless-package-version": "0.128.0",
+        "x-stainless-runtime": "node",
+        "x-stainless-runtime-version": "v26.12.1"
+      },
+      "fingerprint": "da331503dd176c99127dddf2253e8ec66bf84b4e07ff3e563880363a75d29cfd",
+      "forwarded": true,
+      "status": 200,
+      "known": true,
+      "complete": true,
+      "shape": {
+        "keys": [
+          "context_management",
+          "max_tokens",
+          "messages",
+          "metadata",
+          "model",
+          "output_config",
+          "stream",
+          "system",
+          "thinking",
+          "tools"
+        ],
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "maxTokens": 128000,
+        "system": [
+          {
+            "type": "text",
+            "keys": [
+              "text",
+              "type"
+            ],
+            "bytes": 73,
+            "sha256": "86f23711a4de0fa7c6b14bff9cab641e950210c74977a85aef25f5a1363c7023"
+          },
+          {
+            "type": "text",
+            "keys": [
+              "cache_control",
+              "text",
+              "type"
+            ],
+            "bytes": 94,
+            "sha256": "6c1afcd9232947a1d8f7c44a79316f8fe08d06dcdc6e7453f09e2d78fa858e5e"
+          },
+          {
+            "type": "text",
+            "keys": [
+              "cache_control",
+              "text",
+              "type"
+            ],
+            "bytes": 8804,
+            "sha256": "f10a492bbdfdfa4b3dfff56504c29afa0d16f3e56c3b77b338dc8e5a3ab7f1f3"
+          }
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 220281,
+                "sha256": "25929d06c6092621e17dda6c8137ed3aa79cdf9a37d4923470eacba47378598c"
+              }
+            ]
+          },
+          {
+            "role": "system",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 1004,
+                "sha256": "d561479dfa9bd782d0a9ac2ddbf9bce696bc427b62518cec23bd030cdb0c709b"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "text",
+                "keys": [
+                  "text",
+                  "type"
+                ],
+                "bytes": 5,
+                "sha256": "c2e3ac47f4a325469c1a2d5f117e463ec943c721986d5d9f09ac4540b7d80526"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 220281,
+                "sha256": "9d9132692cce8c5377366ae202ca8b6c71677593adc81201d266c7f4945e96ee"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "text",
+                "keys": [
+                  "text",
+                  "type"
+                ],
+                "bytes": 5,
+                "sha256": "c2e3ac47f4a325469c1a2d5f117e463ec943c721986d5d9f09ac4540b7d80526"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 220358,
+                "sha256": "c14812d237f55ce10f11243a9bb183bb634677dd138754319cdf0fb540111e18"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "thinking",
+                "keys": [
+                  "signature",
+                  "thinking",
+                  "type"
+                ]
+              },
+              {
+                "type": "text",
+                "keys": [
+                  "text",
+                  "type"
+                ],
+                "bytes": 32,
+                "sha256": "a16372d57df4de6e5779bbc1cae8baf9cf9ea6c6ced6f97ad1b4c3a5839d136b"
+              },
+              {
+                "type": "tool_use",
+                "keys": [
+                  "id",
+                  "input",
+                  "name",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "tool_result",
+                "keys": [
+                  "content",
+                  "tool_use_id",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "thinking",
+                "keys": [
+                  "signature",
+                  "thinking",
+                  "type"
+                ]
+              },
+              {
+                "type": "tool_use",
+                "keys": [
+                  "id",
+                  "input",
+                  "name",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "tool_result",
+                "keys": [
+                  "cache_control",
+                  "content",
+                  "tool_use_id",
+                  "type"
+                ]
+              }
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "name": "mcp__wy_native_probe__wy_work_context",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "name": "mcp__wy_native_probe__wy_work_input",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "name": "mcp__wy_native_probe__wy_work_submit_fixture",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "metadataKeys": [
+          "user_id"
+        ],
+        "rawBytes": 683192
+      },
+      "headerAdmission": {
+        "ok": true,
+        "kind": "ordinary"
+      },
+      "scopeBinding": "b9026a867113d7e77110a11efdce5590b4ba72a56d5e1358927294f020531437",
+      "admission": {
+        "ok": true,
+        "kind": "exact-synthetic-native-generation",
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "declaredTools": 3,
+        "systemDigest": "9ad901eee8f9ecc8c96cec5fe27b83eb724803dd49c6512e4f8a28f4f1dfa553",
+        "toolsDigest": "b2e389743a1abbefdedb9023d37ba69dd78df1ec8de8aa34ab082274c87ecbc8",
+        "rolePayloadDigest": "e9dda80fd81f62bd2e29555dbe2597799fcf4fefa8584f1fef04d72c0f159e55",
+        "baseSystemShape": {
+          "schema": 1,
+          "shapeDigest": "a9128cecf3c2c900f9a9bd18a40afc54171ea6ac7017b07621e8696b5c92e8e1",
+          "blockDigests": [
+            "da98aadda5f04e4c07babdb6984248d81773b4cba82f55706b64ed9d6cf703e7",
+            "bd4f5c6709b3f22434e3f16a445e66ca99ac191f1ad42d7cfd7801ae4fed3b45",
+            "6307ea093217a1ba2f5a6d5a2de85a8a8d976da63dbb44e66b6e9687ca74a42d"
+          ],
+          "roleBlockIndex": 2,
+          "blockCount": 3,
+          "rolePayloadDigest": "e9dda80fd81f62bd2e29555dbe2597799fcf4fefa8584f1fef04d72c0f159e55"
+        },
+        "roleCodeDigest": "bef247171f00803f9d79e5732bf78e990f745be05970dc5804a8d8b23c1cb881",
+        "nativeSessionIdDigest": "bdb3e35ca4e575134491e6a531907375197970d60e31f120ece4678fad6dc49d",
+        "actualGeneratedDeviceChecked": true,
+        "nativeSystems": [
+          {
+            "digest": "5c0dce6d97d1e5434f80c567f1d54fae6809ba547a339f8686f9fc268787ab44",
+            "hasNestedConfig": false,
+            "historicalScalar": true
+          }
+        ],
+        "observedPages": [
+          1,
+          2,
+          3
+        ],
+        "exactUserInputs": 3,
+        "ordinaryNativeText": 0,
+        "historicalTools": 2,
+        "historicalResults": 2,
+        "maxPage": 3
+      },
+      "startedAt": "2026-12-09T06:48:36.953Z",
+      "observedToolUses": [
+        {
+          "stage": "qualification",
+          "name": "mcp__wy_native_probe__wy_work_submit_fixture",
+          "idDigest": "60e61168fca18194659b35d19a846698e6aaef3ddf1ba70ea27a49ce2ea9ca8c",
+          "inputDigest": "7248e1977e31fda6b7986da4c0575b008d8ba3cc49126c49434c975be8ea7b53"
+        }
+      ],
+      "response": {
+        "bytes": 26240,
+        "sha256": "aa12d41e51c5500bc240a7ea863b99e53ec05d0508c7b25a225f53601983b4fb",
+        "sse": true,
+        "complete": true,
+        "messageStop": true,
+        "verifiedToolBlocks": 1
+      },
+      "credentialEchoAbsent": true,
+      "finishedAt": "2026-12-09T06:49:17.724Z"
+    },
+    {
+      "seq": 9,
+      "stage": "qualification",
+      "path": "/v1/messages",
+      "query": "?beta=true",
+      "bodySha256": "36262774230d49390a078a6a282827b254693e5586c978484c2458b691c57564",
+      "requestBytes": 701979,
+      "protocolHeaders": {
+        "anthropic-version": "2023-06-01",
+        "anthropic-beta": "claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,mid-conversation-tool-changes-2026-07-01,thinking-token-count-2026-05-13,effort-2025-11-24,thinking-display-updates-2026-08-18",
+        "user-agent": "claude-cli/2.1.334 (external, sdk-ts, agent-sdk/0.3.321)",
+        "x-app": "cli",
+        "x-stainless-lang": "js",
+        "x-stainless-package-version": "0.128.0",
+        "x-stainless-runtime": "node",
+        "x-stainless-runtime-version": "v26.12.1"
+      },
+      "fingerprint": "851ef4611e8daa3e150e32bfb2222c39672b06c613a59944e715e7222a1721a1",
+      "forwarded": true,
+      "status": 200,
+      "known": true,
+      "complete": true,
+      "shape": {
+        "keys": [
+          "context_management",
+          "max_tokens",
+          "messages",
+          "metadata",
+          "model",
+          "output_config",
+          "stream",
+          "system",
+          "thinking",
+          "tools"
+        ],
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "maxTokens": 128000,
+        "system": [
+          {
+            "type": "text",
+            "keys": [
+              "text",
+              "type"
+            ],
+            "bytes": 73,
+            "sha256": "86f23711a4de0fa7c6b14bff9cab641e950210c74977a85aef25f5a1363c7023"
+          },
+          {
+            "type": "text",
+            "keys": [
+              "cache_control",
+              "text",
+              "type"
+            ],
+            "bytes": 94,
+            "sha256": "6c1afcd9232947a1d8f7c44a79316f8fe08d06dcdc6e7453f09e2d78fa858e5e"
+          },
+          {
+            "type": "text",
+            "keys": [
+              "cache_control",
+              "text",
+              "type"
+            ],
+            "bytes": 8804,
+            "sha256": "f10a492bbdfdfa4b3dfff56504c29afa0d16f3e56c3b77b338dc8e5a3ab7f1f3"
+          }
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 220281,
+                "sha256": "25929d06c6092621e17dda6c8137ed3aa79cdf9a37d4923470eacba47378598c"
+              }
+            ]
+          },
+          {
+            "role": "system",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 1004,
+                "sha256": "d561479dfa9bd782d0a9ac2ddbf9bce696bc427b62518cec23bd030cdb0c709b"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "text",
+                "keys": [
+                  "text",
+                  "type"
+                ],
+                "bytes": 5,
+                "sha256": "c2e3ac47f4a325469c1a2d5f117e463ec943c721986d5d9f09ac4540b7d80526"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 220281,
+                "sha256": "9d9132692cce8c5377366ae202ca8b6c71677593adc81201d266c7f4945e96ee"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "text",
+                "keys": [
+                  "text",
+                  "type"
+                ],
+                "bytes": 5,
+                "sha256": "c2e3ac47f4a325469c1a2d5f117e463ec943c721986d5d9f09ac4540b7d80526"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 220358,
+                "sha256": "c14812d237f55ce10f11243a9bb183bb634677dd138754319cdf0fb540111e18"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "thinking",
+                "keys": [
+                  "signature",
+                  "thinking",
+                  "type"
+                ]
+              },
+              {
+                "type": "text",
+                "keys": [
+                  "text",
+                  "type"
+                ],
+                "bytes": 32,
+                "sha256": "a16372d57df4de6e5779bbc1cae8baf9cf9ea6c6ced6f97ad1b4c3a5839d136b"
+              },
+              {
+                "type": "tool_use",
+                "keys": [
+                  "id",
+                  "input",
+                  "name",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "tool_result",
+                "keys": [
+                  "content",
+                  "tool_use_id",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "thinking",
+                "keys": [
+                  "signature",
+                  "thinking",
+                  "type"
+                ]
+              },
+              {
+                "type": "tool_use",
+                "keys": [
+                  "id",
+                  "input",
+                  "name",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "tool_result",
+                "keys": [
+                  "content",
+                  "tool_use_id",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "thinking",
+                "keys": [
+                  "signature",
+                  "thinking",
+                  "type"
+                ]
+              },
+              {
+                "type": "text",
+                "keys": [
+                  "text",
+                  "type"
+                ],
+                "bytes": 127,
+                "sha256": "94b40ba16f9afe6b45669e951333aca22763e9e0427fc34b55503557c3c44ccf"
+              },
+              {
+                "type": "tool_use",
+                "keys": [
+                  "id",
+                  "input",
+                  "name",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "tool_result",
+                "keys": [
+                  "cache_control",
+                  "content",
+                  "is_error",
+                  "tool_use_id",
+                  "type"
+                ]
+              }
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "name": "mcp__wy_native_probe__wy_work_context",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "name": "mcp__wy_native_probe__wy_work_input",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "name": "mcp__wy_native_probe__wy_work_submit_fixture",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "metadataKeys": [
+          "user_id"
+        ],
+        "rawBytes": 701979
+      },
+      "headerAdmission": {
+        "ok": true,
+        "kind": "ordinary"
+      },
+      "scopeBinding": "b9026a867113d7e77110a11efdce5590b4ba72a56d5e1358927294f020531437",
+      "admission": {
+        "ok": true,
+        "kind": "exact-synthetic-native-generation",
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "declaredTools": 3,
+        "systemDigest": "9ad901eee8f9ecc8c96cec5fe27b83eb724803dd49c6512e4f8a28f4f1dfa553",
+        "toolsDigest": "b2e389743a1abbefdedb9023d37ba69dd78df1ec8de8aa34ab082274c87ecbc8",
+        "rolePayloadDigest": "e9dda80fd81f62bd2e29555dbe2597799fcf4fefa8584f1fef04d72c0f159e55",
+        "baseSystemShape": {
+          "schema": 1,
+          "shapeDigest": "a9128cecf3c2c900f9a9bd18a40afc54171ea6ac7017b07621e8696b5c92e8e1",
+          "blockDigests": [
+            "da98aadda5f04e4c07babdb6984248d81773b4cba82f55706b64ed9d6cf703e7",
+            "bd4f5c6709b3f22434e3f16a445e66ca99ac191f1ad42d7cfd7801ae4fed3b45",
+            "6307ea093217a1ba2f5a6d5a2de85a8a8d976da63dbb44e66b6e9687ca74a42d"
+          ],
+          "roleBlockIndex": 2,
+          "blockCount": 3,
+          "rolePayloadDigest": "e9dda80fd81f62bd2e29555dbe2597799fcf4fefa8584f1fef04d72c0f159e55"
+        },
+        "roleCodeDigest": "bef247171f00803f9d79e5732bf78e990f745be05970dc5804a8d8b23c1cb881",
+        "nativeSessionIdDigest": "bdb3e35ca4e575134491e6a531907375197970d60e31f120ece4678fad6dc49d",
+        "actualGeneratedDeviceChecked": true,
+        "nativeSystems": [
+          {
+            "digest": "5c0dce6d97d1e5434f80c567f1d54fae6809ba547a339f8686f9fc268787ab44",
+            "hasNestedConfig": false,
+            "historicalScalar": true
+          }
+        ],
+        "observedPages": [
+          1,
+          2,
+          3
+        ],
+        "exactUserInputs": 3,
+        "ordinaryNativeText": 0,
+        "historicalTools": 3,
+        "historicalResults": 3,
+        "maxPage": 3
+      },
+      "startedAt": "2026-12-09T06:49:17.976Z",
+      "observedToolUses": [
+        {
+          "stage": "qualification",
+          "name": "mcp__wy_native_probe__wy_work_context",
+          "idDigest": "36b439766ba944115458836a740c6856eccacb8a18df47fd5e9d982dc47bed30",
+          "inputDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        }
+      ],
+      "response": {
+        "bytes": 9944,
+        "sha256": "0ad3b5fbd66359505f23edefd13f03ad31a667b79b04361a65f42fc27cb46a63",
+        "sse": true,
+        "complete": true,
+        "messageStop": true,
+        "verifiedToolBlocks": 1
+      },
+      "credentialEchoAbsent": true,
+      "finishedAt": "2026-12-09T06:49:29.907Z"
+    },
+    {
+      "seq": 10,
+      "stage": "qualification",
+      "path": "/v1/messages",
+      "query": "?beta=true",
+      "bodySha256": "a0597269364fa1427d70a216aa1098de3246bbdf407559e9ba1eb632fbd061f6",
+      "requestBytes": 707468,
+      "protocolHeaders": {
+        "anthropic-version": "2023-06-01",
+        "anthropic-beta": "claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,mid-conversation-tool-changes-2026-07-01,thinking-token-count-2026-05-13,effort-2025-11-24,thinking-display-updates-2026-08-18",
+        "user-agent": "claude-cli/2.1.334 (external, sdk-ts, agent-sdk/0.3.321)",
+        "x-app": "cli",
+        "x-stainless-lang": "js",
+        "x-stainless-package-version": "0.128.0",
+        "x-stainless-runtime": "node",
+        "x-stainless-runtime-version": "v26.12.1"
+      },
+      "fingerprint": "e2b7a71f283c2db246acb0be84a2c1aa109259fcaee3f5aa9687d42036fb0cdd",
+      "forwarded": true,
+      "status": 200,
+      "known": true,
+      "complete": true,
+      "shape": {
+        "keys": [
+          "context_management",
+          "max_tokens",
+          "messages",
+          "metadata",
+          "model",
+          "output_config",
+          "stream",
+          "system",
+          "thinking",
+          "tools"
+        ],
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "maxTokens": 128000,
+        "system": [
+          {
+            "type": "text",
+            "keys": [
+              "text",
+              "type"
+            ],
+            "bytes": 73,
+            "sha256": "86f23711a4de0fa7c6b14bff9cab641e950210c74977a85aef25f5a1363c7023"
+          },
+          {
+            "type": "text",
+            "keys": [
+              "cache_control",
+              "text",
+              "type"
+            ],
+            "bytes": 94,
+            "sha256": "6c1afcd9232947a1d8f7c44a79316f8fe08d06dcdc6e7453f09e2d78fa858e5e"
+          },
+          {
+            "type": "text",
+            "keys": [
+              "cache_control",
+              "text",
+              "type"
+            ],
+            "bytes": 8804,
+            "sha256": "f10a492bbdfdfa4b3dfff56504c29afa0d16f3e56c3b77b338dc8e5a3ab7f1f3"
+          }
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 220281,
+                "sha256": "25929d06c6092621e17dda6c8137ed3aa79cdf9a37d4923470eacba47378598c"
+              }
+            ]
+          },
+          {
+            "role": "system",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 1004,
+                "sha256": "d561479dfa9bd782d0a9ac2ddbf9bce696bc427b62518cec23bd030cdb0c709b"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "text",
+                "keys": [
+                  "text",
+                  "type"
+                ],
+                "bytes": 5,
+                "sha256": "c2e3ac47f4a325469c1a2d5f117e463ec943c721986d5d9f09ac4540b7d80526"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 220281,
+                "sha256": "9d9132692cce8c5377366ae202ca8b6c71677593adc81201d266c7f4945e96ee"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "text",
+                "keys": [
+                  "text",
+                  "type"
+                ],
+                "bytes": 5,
+                "sha256": "c2e3ac47f4a325469c1a2d5f117e463ec943c721986d5d9f09ac4540b7d80526"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 220358,
+                "sha256": "c14812d237f55ce10f11243a9bb183bb634677dd138754319cdf0fb540111e18"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "thinking",
+                "keys": [
+                  "signature",
+                  "thinking",
+                  "type"
+                ]
+              },
+              {
+                "type": "text",
+                "keys": [
+                  "text",
+                  "type"
+                ],
+                "bytes": 32,
+                "sha256": "a16372d57df4de6e5779bbc1cae8baf9cf9ea6c6ced6f97ad1b4c3a5839d136b"
+              },
+              {
+                "type": "tool_use",
+                "keys": [
+                  "id",
+                  "input",
+                  "name",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "tool_result",
+                "keys": [
+                  "content",
+                  "tool_use_id",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "thinking",
+                "keys": [
+                  "signature",
+                  "thinking",
+                  "type"
+                ]
+              },
+              {
+                "type": "tool_use",
+                "keys": [
+                  "id",
+                  "input",
+                  "name",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "tool_result",
+                "keys": [
+                  "content",
+                  "tool_use_id",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "thinking",
+                "keys": [
+                  "signature",
+                  "thinking",
+                  "type"
+                ]
+              },
+              {
+                "type": "text",
+                "keys": [
+                  "text",
+                  "type"
+                ],
+                "bytes": 127,
+                "sha256": "94b40ba16f9afe6b45669e951333aca22763e9e0427fc34b55503557c3c44ccf"
+              },
+              {
+                "type": "tool_use",
+                "keys": [
+                  "id",
+                  "input",
+                  "name",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "tool_result",
+                "keys": [
+                  "content",
+                  "is_error",
+                  "tool_use_id",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "thinking",
+                "keys": [
+                  "signature",
+                  "thinking",
+                  "type"
+                ]
+              },
+              {
+                "type": "text",
+                "keys": [
+                  "text",
+                  "type"
+                ],
+                "bytes": 141,
+                "sha256": "078807f82b641e98ef37167415e9af9fd38411e300e46b172b42dada06506f16"
+              },
+              {
+                "type": "tool_use",
+                "keys": [
+                  "id",
+                  "input",
+                  "name",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "tool_result",
+                "keys": [
+                  "cache_control",
+                  "content",
+                  "tool_use_id",
+                  "type"
+                ]
+              }
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "name": "mcp__wy_native_probe__wy_work_context",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "name": "mcp__wy_native_probe__wy_work_input",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "name": "mcp__wy_native_probe__wy_work_submit_fixture",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "metadataKeys": [
+          "user_id"
+        ],
+        "rawBytes": 707468
+      },
+      "headerAdmission": {
+        "ok": true,
+        "kind": "ordinary"
+      },
+      "scopeBinding": "b9026a867113d7e77110a11efdce5590b4ba72a56d5e1358927294f020531437",
+      "admission": {
+        "ok": true,
+        "kind": "exact-synthetic-native-generation",
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "declaredTools": 3,
+        "systemDigest": "9ad901eee8f9ecc8c96cec5fe27b83eb724803dd49c6512e4f8a28f4f1dfa553",
+        "toolsDigest": "b2e389743a1abbefdedb9023d37ba69dd78df1ec8de8aa34ab082274c87ecbc8",
+        "rolePayloadDigest": "e9dda80fd81f62bd2e29555dbe2597799fcf4fefa8584f1fef04d72c0f159e55",
+        "baseSystemShape": {
+          "schema": 1,
+          "shapeDigest": "a9128cecf3c2c900f9a9bd18a40afc54171ea6ac7017b07621e8696b5c92e8e1",
+          "blockDigests": [
+            "da98aadda5f04e4c07babdb6984248d81773b4cba82f55706b64ed9d6cf703e7",
+            "bd4f5c6709b3f22434e3f16a445e66ca99ac191f1ad42d7cfd7801ae4fed3b45",
+            "6307ea093217a1ba2f5a6d5a2de85a8a8d976da63dbb44e66b6e9687ca74a42d"
+          ],
+          "roleBlockIndex": 2,
+          "blockCount": 3,
+          "rolePayloadDigest": "e9dda80fd81f62bd2e29555dbe2597799fcf4fefa8584f1fef04d72c0f159e55"
+        },
+        "roleCodeDigest": "bef247171f00803f9d79e5732bf78e990f745be05970dc5804a8d8b23c1cb881",
+        "nativeSessionIdDigest": "bdb3e35ca4e575134491e6a531907375197970d60e31f120ece4678fad6dc49d",
+        "actualGeneratedDeviceChecked": true,
+        "nativeSystems": [
+          {
+            "digest": "5c0dce6d97d1e5434f80c567f1d54fae6809ba547a339f8686f9fc268787ab44",
+            "hasNestedConfig": false,
+            "historicalScalar": true
+          }
+        ],
+        "observedPages": [
+          1,
+          2,
+          3
+        ],
+        "exactUserInputs": 3,
+        "ordinaryNativeText": 0,
+        "historicalTools": 4,
+        "historicalResults": 4,
+        "maxPage": 3
+      },
+      "startedAt": "2026-12-09T06:49:29.996Z",
+      "observedToolUses": [
+        {
+          "stage": "qualification",
+          "name": "mcp__wy_native_probe__wy_work_input",
+          "idDigest": "415d2a578824527dbdbabf9fbbf2427a9097c3e469b69b43748c82b32626525e",
+          "inputDigest": "a003ffe8fef975ef907f44a6086ccd330a611fb3fb447650234a2a89e97a7e61"
+        }
+      ],
+      "response": {
+        "bytes": 1968,
+        "sha256": "74d92a775a696b9a223be66e5aad4299e5a4ecf03860b27a87c51e6b629612cc",
+        "sse": true,
+        "complete": true,
+        "messageStop": true,
+        "verifiedToolBlocks": 1
+      },
+      "credentialEchoAbsent": true,
+      "finishedAt": "2026-12-09T06:49:34.391Z"
+    },
+    {
+      "seq": 11,
+      "stage": "qualification",
+      "path": "/v1/messages",
+      "query": "?beta=true",
+      "bodySha256": "d15e2cd456480ed2b0b01a2aacbabb139c9db1d3229048804aa361c132f4995b",
+      "requestBytes": 708128,
+      "protocolHeaders": {
+        "anthropic-version": "2023-06-01",
+        "anthropic-beta": "claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,mid-conversation-tool-changes-2026-07-01,thinking-token-count-2026-05-13,effort-2025-11-24,thinking-display-updates-2026-08-18",
+        "user-agent": "claude-cli/2.1.334 (external, sdk-ts, agent-sdk/0.3.321)",
+        "x-app": "cli",
+        "x-stainless-lang": "js",
+        "x-stainless-package-version": "0.128.0",
+        "x-stainless-runtime": "node",
+        "x-stainless-runtime-version": "v26.12.1"
+      },
+      "fingerprint": "439f2b76f782086eae8c0b2481cd52e3457ef36ab3b6cc12e5e779a9225426db",
+      "forwarded": true,
+      "status": 200,
+      "known": true,
+      "complete": true,
+      "shape": {
+        "keys": [
+          "context_management",
+          "max_tokens",
+          "messages",
+          "metadata",
+          "model",
+          "output_config",
+          "stream",
+          "system",
+          "thinking",
+          "tools"
+        ],
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "maxTokens": 128000,
+        "system": [
+          {
+            "type": "text",
+            "keys": [
+              "text",
+              "type"
+            ],
+            "bytes": 73,
+            "sha256": "86f23711a4de0fa7c6b14bff9cab641e950210c74977a85aef25f5a1363c7023"
+          },
+          {
+            "type": "text",
+            "keys": [
+              "cache_control",
+              "text",
+              "type"
+            ],
+            "bytes": 94,
+            "sha256": "6c1afcd9232947a1d8f7c44a79316f8fe08d06dcdc6e7453f09e2d78fa858e5e"
+          },
+          {
+            "type": "text",
+            "keys": [
+              "cache_control",
+              "text",
+              "type"
+            ],
+            "bytes": 8804,
+            "sha256": "f10a492bbdfdfa4b3dfff56504c29afa0d16f3e56c3b77b338dc8e5a3ab7f1f3"
+          }
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 220281,
+                "sha256": "25929d06c6092621e17dda6c8137ed3aa79cdf9a37d4923470eacba47378598c"
+              }
+            ]
+          },
+          {
+            "role": "system",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 1004,
+                "sha256": "d561479dfa9bd782d0a9ac2ddbf9bce696bc427b62518cec23bd030cdb0c709b"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "text",
+                "keys": [
+                  "text",
+                  "type"
+                ],
+                "bytes": 5,
+                "sha256": "c2e3ac47f4a325469c1a2d5f117e463ec943c721986d5d9f09ac4540b7d80526"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 220281,
+                "sha256": "9d9132692cce8c5377366ae202ca8b6c71677593adc81201d266c7f4945e96ee"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "text",
+                "keys": [
+                  "text",
+                  "type"
+                ],
+                "bytes": 5,
+                "sha256": "c2e3ac47f4a325469c1a2d5f117e463ec943c721986d5d9f09ac4540b7d80526"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 220358,
+                "sha256": "c14812d237f55ce10f11243a9bb183bb634677dd138754319cdf0fb540111e18"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "thinking",
+                "keys": [
+                  "signature",
+                  "thinking",
+                  "type"
+                ]
+              },
+              {
+                "type": "text",
+                "keys": [
+                  "text",
+                  "type"
+                ],
+                "bytes": 32,
+                "sha256": "a16372d57df4de6e5779bbc1cae8baf9cf9ea6c6ced6f97ad1b4c3a5839d136b"
+              },
+              {
+                "type": "tool_use",
+                "keys": [
+                  "id",
+                  "input",
+                  "name",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "tool_result",
+                "keys": [
+                  "content",
+                  "tool_use_id",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "thinking",
+                "keys": [
+                  "signature",
+                  "thinking",
+                  "type"
+                ]
+              },
+              {
+                "type": "tool_use",
+                "keys": [
+                  "id",
+                  "input",
+                  "name",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "tool_result",
+                "keys": [
+                  "content",
+                  "tool_use_id",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "thinking",
+                "keys": [
+                  "signature",
+                  "thinking",
+                  "type"
+                ]
+              },
+              {
+                "type": "text",
+                "keys": [
+                  "text",
+                  "type"
+                ],
+                "bytes": 127,
+                "sha256": "94b40ba16f9afe6b45669e951333aca22763e9e0427fc34b55503557c3c44ccf"
+              },
+              {
+                "type": "tool_use",
+                "keys": [
+                  "id",
+                  "input",
+                  "name",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "tool_result",
+                "keys": [
+                  "content",
+                  "is_error",
+                  "tool_use_id",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "thinking",
+                "keys": [
+                  "signature",
+                  "thinking",
+                  "type"
+                ]
+              },
+              {
+                "type": "text",
+                "keys": [
+                  "text",
+                  "type"
+                ],
+                "bytes": 141,
+                "sha256": "078807f82b641e98ef37167415e9af9fd38411e300e46b172b42dada06506f16"
+              },
+              {
+                "type": "tool_use",
+                "keys": [
+                  "id",
+                  "input",
+                  "name",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "tool_result",
+                "keys": [
+                  "content",
+                  "tool_use_id",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "tool_use",
+                "keys": [
+                  "id",
+                  "input",
+                  "name",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "tool_result",
+                "keys": [
+                  "cache_control",
+                  "content",
+                  "tool_use_id",
+                  "type"
+                ]
+              }
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "name": "mcp__wy_native_probe__wy_work_context",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "name": "mcp__wy_native_probe__wy_work_input",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "name": "mcp__wy_native_probe__wy_work_submit_fixture",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "metadataKeys": [
+          "user_id"
+        ],
+        "rawBytes": 708128
+      },
+      "headerAdmission": {
+        "ok": true,
+        "kind": "ordinary"
+      },
+      "scopeBinding": "b9026a867113d7e77110a11efdce5590b4ba72a56d5e1358927294f020531437",
+      "admission": {
+        "ok": true,
+        "kind": "exact-synthetic-native-generation",
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "declaredTools": 3,
+        "systemDigest": "9ad901eee8f9ecc8c96cec5fe27b83eb724803dd49c6512e4f8a28f4f1dfa553",
+        "toolsDigest": "b2e389743a1abbefdedb9023d37ba69dd78df1ec8de8aa34ab082274c87ecbc8",
+        "rolePayloadDigest": "e9dda80fd81f62bd2e29555dbe2597799fcf4fefa8584f1fef04d72c0f159e55",
+        "baseSystemShape": {
+          "schema": 1,
+          "shapeDigest": "a9128cecf3c2c900f9a9bd18a40afc54171ea6ac7017b07621e8696b5c92e8e1",
+          "blockDigests": [
+            "da98aadda5f04e4c07babdb6984248d81773b4cba82f55706b64ed9d6cf703e7",
+            "bd4f5c6709b3f22434e3f16a445e66ca99ac191f1ad42d7cfd7801ae4fed3b45",
+            "6307ea093217a1ba2f5a6d5a2de85a8a8d976da63dbb44e66b6e9687ca74a42d"
+          ],
+          "roleBlockIndex": 2,
+          "blockCount": 3,
+          "rolePayloadDigest": "e9dda80fd81f62bd2e29555dbe2597799fcf4fefa8584f1fef04d72c0f159e55"
+        },
+        "roleCodeDigest": "bef247171f00803f9d79e5732bf78e990f745be05970dc5804a8d8b23c1cb881",
+        "nativeSessionIdDigest": "bdb3e35ca4e575134491e6a531907375197970d60e31f120ece4678fad6dc49d",
+        "actualGeneratedDeviceChecked": true,
+        "nativeSystems": [
+          {
+            "digest": "5c0dce6d97d1e5434f80c567f1d54fae6809ba547a339f8686f9fc268787ab44",
+            "hasNestedConfig": false,
+            "historicalScalar": true
+          }
+        ],
+        "observedPages": [
+          1,
+          2,
+          3
+        ],
+        "exactUserInputs": 3,
+        "ordinaryNativeText": 0,
+        "historicalTools": 5,
+        "historicalResults": 5,
+        "maxPage": 3
+      },
+      "startedAt": "2026-12-09T06:49:34.494Z",
+      "observedToolUses": [
+        {
+          "stage": "qualification",
+          "name": "mcp__wy_native_probe__wy_work_submit_fixture",
+          "idDigest": "5f5185c6666ecd0b6f9ca7436b201f3c884c41d956ff3c56e28eee428e1c3b5f",
+          "inputDigest": "7248e1977e31fda6b7986da4c0575b008d8ba3cc49126c49434c975be8ea7b53"
+        }
+      ],
+      "response": {
+        "bytes": 9919,
+        "sha256": "6deeddb54cb1ca9f40d4762c0c73f19dbcbac03890942f388d2038aebce84776",
+        "sse": true,
+        "complete": true,
+        "messageStop": true,
+        "verifiedToolBlocks": 1
+      },
+      "credentialEchoAbsent": true,
+      "finishedAt": "2026-12-09T06:49:47.884Z"
+    },
+    {
+      "seq": 12,
+      "stage": "qualification",
+      "path": "/v1/messages",
+      "query": "?beta=true",
+      "bodySha256": "f336eab51fa8406b909807982cabda187953e766a230ec32bf346aab80f8daf5",
+      "requestBytes": 713978,
+      "protocolHeaders": {
+        "anthropic-version": "2023-06-01",
+        "anthropic-beta": "claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,mid-conversation-tool-changes-2026-07-01,thinking-token-count-2026-05-13,effort-2025-11-24,thinking-display-updates-2026-08-18",
+        "user-agent": "claude-cli/2.1.334 (external, sdk-ts, agent-sdk/0.3.321)",
+        "x-app": "cli",
+        "x-stainless-lang": "js",
+        "x-stainless-package-version": "0.128.0",
+        "x-stainless-runtime": "node",
+        "x-stainless-runtime-version": "v26.12.1"
+      },
+      "fingerprint": "a1e27eb674c07d28b87a7d474bb02a4f407d48b9aedf9c6241873f3489e1dca3",
+      "forwarded": true,
+      "status": 200,
+      "known": false,
+      "complete": false,
+      "shape": {
+        "keys": [
+          "context_management",
+          "max_tokens",
+          "messages",
+          "metadata",
+          "model",
+          "output_config",
+          "stream",
+          "system",
+          "thinking",
+          "tools"
+        ],
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "maxTokens": 128000,
+        "system": [
+          {
+            "type": "text",
+            "keys": [
+              "text",
+              "type"
+            ],
+            "bytes": 73,
+            "sha256": "86f23711a4de0fa7c6b14bff9cab641e950210c74977a85aef25f5a1363c7023"
+          },
+          {
+            "type": "text",
+            "keys": [
+              "cache_control",
+              "text",
+              "type"
+            ],
+            "bytes": 94,
+            "sha256": "6c1afcd9232947a1d8f7c44a79316f8fe08d06dcdc6e7453f09e2d78fa858e5e"
+          },
+          {
+            "type": "text",
+            "keys": [
+              "cache_control",
+              "text",
+              "type"
+            ],
+            "bytes": 8804,
+            "sha256": "f10a492bbdfdfa4b3dfff56504c29afa0d16f3e56c3b77b338dc8e5a3ab7f1f3"
+          }
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 220281,
+                "sha256": "25929d06c6092621e17dda6c8137ed3aa79cdf9a37d4923470eacba47378598c"
+              }
+            ]
+          },
+          {
+            "role": "system",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 1004,
+                "sha256": "d561479dfa9bd782d0a9ac2ddbf9bce696bc427b62518cec23bd030cdb0c709b"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "text",
+                "keys": [
+                  "text",
+                  "type"
+                ],
+                "bytes": 5,
+                "sha256": "c2e3ac47f4a325469c1a2d5f117e463ec943c721986d5d9f09ac4540b7d80526"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 220281,
+                "sha256": "9d9132692cce8c5377366ae202ca8b6c71677593adc81201d266c7f4945e96ee"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "text",
+                "keys": [
+                  "text",
+                  "type"
+                ],
+                "bytes": 5,
+                "sha256": "c2e3ac47f4a325469c1a2d5f117e463ec943c721986d5d9f09ac4540b7d80526"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "string",
+            "parts": [
+              {
+                "type": "text",
+                "bytes": 220358,
+                "sha256": "c14812d237f55ce10f11243a9bb183bb634677dd138754319cdf0fb540111e18"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "thinking",
+                "keys": [
+                  "signature",
+                  "thinking",
+                  "type"
+                ]
+              },
+              {
+                "type": "text",
+                "keys": [
+                  "text",
+                  "type"
+                ],
+                "bytes": 32,
+                "sha256": "a16372d57df4de6e5779bbc1cae8baf9cf9ea6c6ced6f97ad1b4c3a5839d136b"
+              },
+              {
+                "type": "tool_use",
+                "keys": [
+                  "id",
+                  "input",
+                  "name",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "tool_result",
+                "keys": [
+                  "content",
+                  "tool_use_id",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "thinking",
+                "keys": [
+                  "signature",
+                  "thinking",
+                  "type"
+                ]
+              },
+              {
+                "type": "tool_use",
+                "keys": [
+                  "id",
+                  "input",
+                  "name",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "tool_result",
+                "keys": [
+                  "content",
+                  "tool_use_id",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "thinking",
+                "keys": [
+                  "signature",
+                  "thinking",
+                  "type"
+                ]
+              },
+              {
+                "type": "text",
+                "keys": [
+                  "text",
+                  "type"
+                ],
+                "bytes": 127,
+                "sha256": "94b40ba16f9afe6b45669e951333aca22763e9e0427fc34b55503557c3c44ccf"
+              },
+              {
+                "type": "tool_use",
+                "keys": [
+                  "id",
+                  "input",
+                  "name",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "tool_result",
+                "keys": [
+                  "content",
+                  "is_error",
+                  "tool_use_id",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "thinking",
+                "keys": [
+                  "signature",
+                  "thinking",
+                  "type"
+                ]
+              },
+              {
+                "type": "text",
+                "keys": [
+                  "text",
+                  "type"
+                ],
+                "bytes": 141,
+                "sha256": "078807f82b641e98ef37167415e9af9fd38411e300e46b172b42dada06506f16"
+              },
+              {
+                "type": "tool_use",
+                "keys": [
+                  "id",
+                  "input",
+                  "name",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "tool_result",
+                "keys": [
+                  "content",
+                  "tool_use_id",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "tool_use",
+                "keys": [
+                  "id",
+                  "input",
+                  "name",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "tool_result",
+                "keys": [
+                  "content",
+                  "tool_use_id",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "thinking",
+                "keys": [
+                  "signature",
+                  "thinking",
+                  "type"
+                ]
+              },
+              {
+                "type": "tool_use",
+                "keys": [
+                  "id",
+                  "input",
+                  "name",
+                  "type"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "keys": [
+              "content",
+              "role"
+            ],
+            "contentContainer": "array",
+            "parts": [
+              {
+                "type": "tool_result",
+                "keys": [
+                  "cache_control",
+                  "content",
+                  "is_error",
+                  "tool_use_id",
+                  "type"
+                ]
+              }
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "name": "mcp__wy_native_probe__wy_work_context",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "name": "mcp__wy_native_probe__wy_work_input",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "name": "mcp__wy_native_probe__wy_work_submit_fixture",
+            "keys": [
+              "description",
+              "input_schema",
+              "name"
+            ],
+            "inputSchemaKeys": [
+              "additionalProperties",
+              "properties",
+              "required",
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "metadataKeys": [
+          "user_id"
+        ],
+        "rawBytes": 713978
+      },
+      "headerAdmission": {
+        "ok": true,
+        "kind": "ordinary"
+      },
+      "scopeBinding": "b9026a867113d7e77110a11efdce5590b4ba72a56d5e1358927294f020531437",
+      "admission": {
+        "ok": true,
+        "kind": "exact-synthetic-native-generation",
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "declaredTools": 3,
+        "systemDigest": "9ad901eee8f9ecc8c96cec5fe27b83eb724803dd49c6512e4f8a28f4f1dfa553",
+        "toolsDigest": "b2e389743a1abbefdedb9023d37ba69dd78df1ec8de8aa34ab082274c87ecbc8",
+        "rolePayloadDigest": "e9dda80fd81f62bd2e29555dbe2597799fcf4fefa8584f1fef04d72c0f159e55",
+        "baseSystemShape": {
+          "schema": 1,
+          "shapeDigest": "a9128cecf3c2c900f9a9bd18a40afc54171ea6ac7017b07621e8696b5c92e8e1",
+          "blockDigests": [
+            "da98aadda5f04e4c07babdb6984248d81773b4cba82f55706b64ed9d6cf703e7",
+            "bd4f5c6709b3f22434e3f16a445e66ca99ac191f1ad42d7cfd7801ae4fed3b45",
+            "6307ea093217a1ba2f5a6d5a2de85a8a8d976da63dbb44e66b6e9687ca74a42d"
+          ],
+          "roleBlockIndex": 2,
+          "blockCount": 3,
+          "rolePayloadDigest": "e9dda80fd81f62bd2e29555dbe2597799fcf4fefa8584f1fef04d72c0f159e55"
+        },
+        "roleCodeDigest": "bef247171f00803f9d79e5732bf78e990f745be05970dc5804a8d8b23c1cb881",
+        "nativeSessionIdDigest": "bdb3e35ca4e575134491e6a531907375197970d60e31f120ece4678fad6dc49d",
+        "actualGeneratedDeviceChecked": true,
+        "nativeSystems": [
+          {
+            "digest": "5c0dce6d97d1e5434f80c567f1d54fae6809ba547a339f8686f9fc268787ab44",
+            "hasNestedConfig": false,
+            "historicalScalar": true
+          }
+        ],
+        "observedPages": [
+          1,
+          2,
+          3
+        ],
+        "exactUserInputs": 3,
+        "ordinaryNativeText": 0,
+        "historicalTools": 6,
+        "historicalResults": 6,
+        "maxPage": 3
+      },
+      "startedAt": "2026-12-09T06:49:48.000Z",
+      "failureCode": "upstream-tool-new-tool-name-or-shape",
+      "finishedAt": "2026-12-09T06:50:05.911Z"
+    }
+  ],
+  "rejects": [
+    {
+      "stage": "qualification",
+      "reason": "closed-or-in-flight",
+      "forwarded": false,
+      "at": "2026-12-09T06:50:06.472Z"
+    }
+  ],
+  "localReplays": 0,
+  "inFlight": false,
+  "unknown": true,
+  "scopeClosed": true,
+  "closed": true,
+  "protectedBodyFiles": 73,
+  "protectedFragmentCount": 134,
+  "maxRealNativeRequests": 40,
+  "toolLedgerEntries": 7,
+  "port": 63865,
+  "ownedScope": {
+    "profileId": "2ef9480e-0cb2-49de-8946-5de38be937c8",
+    "providerId": "e1296115-b8a7-4c9e-9960-b381c56b5aea",
+    "providerRevision": 1,
+    "cwd": "/private/tmp/willyou-dev116-native-batch.iBtfBR/live-app-qualification/userData/bot-native-probes/probe-jtigTh/work",
+    "privateStateRoot": "/private/tmp/willyou-dev116-native-batch.iBtfBR/live-app-qualification/userData/agents/claude/52752609a89dad9e712deb731b7ec8e7",
+    "deviceGenerated": true,
+    "nativeMemoryDirExistsAndEmpty": true,
+    "deviceDigest": "ddbbb8291d6981b78b066e3ad4722748e8574aa0679bc0158d15025941567432",
+    "profileDigest": "32a8c3c529c4df6d1ffff65a7534591ab738fbe201f24e3505e2f505f3bbdbf3",
+    "originalQualificationRequestId": "9eb23cc3-f65b-4ee0-a2d0-90a97fa16c8a",
+    "appPid": 31609,
+    "appStartedAt": "darwin-proc-v1:1796798762:632242",
+    "dbDevice": "16777231",
+    "dbInode": "441959740",
+    "appExecutableSHA256": "33f2c6b2739a3650fae0551958d90f78ef329b154eddcec63eb20b2798bde36a",
+    "hostContract": "3d5a210bfb2f8585d53c1f2d1dfe803635f8d0efe1c373e9e908e6f22c7bac9d",
+    "transport": "packaged-app",
+    "mode": "live",
+    "actualOwnedSqliteFd": true
+  },
+  "closedAt": "2026-12-09T06:50:07.055Z"
+}

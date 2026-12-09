@@ -1,0 +1,268 @@
+from pathlib import Path
+import re,json,hashlib,collections,platform,datetime
+r=Path('/private/tmp/willyou-bot-development.g3HVpS/DEV07-A-fixes-formal');root=r.parent
+h=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+meta=lambda p:{'path':str(p),'sha256':h(p)}
+contract=r/'M17-A2.0-contract.md'
+formal={}
+for n,row in enumerate(contract.read_text().splitlines(),1):
+    if row.startswith('| M17-A'):
+        c=[x.strip() for x in row.strip('|').split('|')]
+        id=c[0].split()[0][4:]
+        steps=re.split(r';(?=[1-9][0-9]*\))',c[4]);steps=[s.strip() for s in re.split(r'[；;]\s*(?=[1-9][0-9]*\))',c[4])]
+        formal[id]={'line':n,'id':'M17-'+id,'scenario':c[0].split(' ',1)[1],'requirements':c[1],'requiredLayers':c[2].split('/'),'preconditions':c[3],'steps':steps,'expected':c[5]}
+dirs={'baseA':root/'DEV07-fixes-results/A','baseB':root/'DEV07-fixes-results/B','G1G2':r/'G1G2-supplement','A019replay':r/'A019-replay','A019reopen':r/'A019-unsealed-reopen','A094replay':r/'A094-replay','A094unknown':r/'A094-unknown'}
+ev={}
+for k,p in dirs.items():
+    js=json.loads((p/'vitest.json').read_text())
+    rows=[]
+    for t in js['testResults']:
+        f=t['name'].split('/DEV07-fixes-source/')[-1].split('/DEV07-A-fixes-formal/source/')[-1]
+        for a in t['assertionResults']:rows.append({'file':f,'title':a['fullName'],'status':a['status'],'failureMessages':a.get('failureMessages',[])})
+    ev[k]={'files':{x:meta(p/x) for x in ['command.json','output.txt','vitest.json','result.json']},'actualResult':json.loads((p/'result.json').read_text()),'rows':rows}
+refs={}
+def ref(key,run,file,needle,expectedCount=1):
+    matches=[x for x in ev[run]['rows'] if x['file'].endswith(file) and needle in x['title']]
+    assert len(matches)==expectedCount,(key,len(matches),matches)
+    assert all(x['status']=='passed' for x in matches),(key,matches)
+    refs[key]={'run':run,'report':ev[run]['files']['vitest.json'],'output':ev[run]['files']['output.txt'],'passedAssertions':matches}
+    return key
+W='work-launch.test.ts'; P='plan-service.test.ts'; T='team-service.test.ts'; R='bots-workspace.test.tsx'; D='delegation-service.test.ts'; AR='agent-run-service.test.ts'
+common={
+ 'g1-a001':('G1G2',D,'M17 G1G2 supplemental A001'),
+ 'g1-a002':('G1G2',W,'M17 G1G2 supplemental A002'),
+ 'g1-a004':('G1G2',W,'M17 G1G2 supplemental A004'),
+ 'g1-a005':('G1G2',P,'M17 G1G2 supplemental A005'),
+ 'g1-a006-010':('G1G2',P,'M17 G1G2 supplemental A006/A010'),
+ 'g1-a007':('G1G2',P,'M17 G1G2 supplemental A007'),
+ 'g1-a009':('G1G2',W,'M17 G1G2 supplemental A009'),
+ 'g2-a011':('G1G2',W,'M17 G1G2 supplemental A011'),
+ 'g2-a014-016':('G1G2',W,'M17 G1G2 supplemental A014/A016'),
+ 'g2-a017':('G1G2',W,'M17 G1G2 supplemental A017'),
+ 'g3-a019-merge':('A019replay',P,'M17 G1G2 supplemental A019'),
+ 'g3-a019-reopen':('A019reopen',P,'M17 G1G2 exact A019'),
+ 'a094-public-corrected':('A094replay',AR,'R35/A094 a fourth independent registered fixture adapter'),
+ 'a094-four-combos':('A094replay',AR,'M17-A094 independent fourth registered runtime',4),
+ 'a094-unknown':('A094unknown',AR,'M17-A094 independent registered fourth preserves unknown'),
+ 'old-scope':('baseA',W,'source must be the actual existing M14 Task/project/directory'),
+ 'old-group-draft':('baseA',W,'explicit new Work idempotency and isolation'),
+ 'old-cancel':('baseA',W,'draft cancellation is historical and idempotent'),
+ 'old-confirm':('baseA',W,'exact confirmation and immutable revision'),
+ 'old-attach':('baseA',W,'attachment owner and original metadata'),
+ 'old-plan-preconfirm':('baseA',P,'preparing plan before user confirmation'),
+ 'old-no-confirm':('baseA',W,'valid origin but missing exact user confirmation'),
+ 'old-accept':('baseA',W,'one transaction accepts one original WorkRun'),
+ 'old-single':('baseA',P,'one actual task is sufficient'),
+ 'old-review':('baseA',P,'frozen typed rule, exact dimensions'),
+ 'old-mandatory':('baseA',P,'exact current author output, separate actual independent dimensions'),
+ 'old-default':('baseA',T,'stores one valid concrete default'),
+ 'old-explicit':('baseA',P,'explicit valid candidate supersedes default'),
+ 'old-revoke':('baseA',W,'actual host proof drift or revocation'),
+ 'old-authority':('baseA',W,'only actual required evidence can authorize'),
+ 'old-drift':('baseA',W,'all member execution config, including unused member'),
+ 'old-display':('baseA',W,'display-only changes and unrelated team do not cause execution drift'),
+ 'old-plan-drift':('baseA',P,'actual unused member execution drift'),
+ 'old-template':('baseA','configuration-service.test.ts','exact same-second versions, historical bytes'),
+ 'old-upgrade':('baseA',T,'explicit upgrade preserves local unselected fields'),
+ 'old-snapshot':('baseA',W,'projected Work member model and version'),
+ 'old-budget':('baseA',P,'work-level managed-turn limit includes all roles'),
+ 'old-budget-drift':('baseA',P,'budget revision or actual model choice drift'),
+ 'old-skill':('baseA',P,'verifies the actual installed complete official method hash'),
+ 'old-failclosed':('baseA',W,'default production adapter is fail-closed'),
+ 'old-prep-negative':('baseA',W,'without actual readiness never creates a ghost preparation task'),
+ 'old-prep-positive':('baseA',W,'with explicit synthetic proof records one real M14 pending task'),
+ 'old-dual':('baseA',W,'separate SQLite connections see only one terminal outcome'),
+ 'old-clock-entries':('baseA',W,'common exact deadline in',5),
+ 'old-clock-restart':('baseA',W,'restart uses persisted clock/uptime'),
+ 'old-clock-invalid':('baseA',W,'invalid sampling and boot change'),
+ 'old-expired-retry':('baseA',W,'an expired original discovered by a forbidden fresh key'),
+ 'old-other-key':('baseA',W,'selected role order is normalized'),
+ 'old-terminal':('baseA',W,'terminal original read does not revalidate'),
+ 'old-untrusted':('baseA',W,'untrusted IPC cannot read, prepare or confirm'),
+ 'old-group-plan':('baseA',P,'one-level group has explicit entry and exit'),
+ 'old-group-negative':('baseA',P,'illegal group boundary, cross group references and nested group'),
+ 'old-plan-revise':('baseA',P,'formal revision can preserve issued contracts'),
+ 'old-control':('baseA',P,'explicit run pause/continue/cancel decisions'),
+ 'old-queue':('baseA',P,'same member across Work shares one stable slot'),
+ 'old-ordinary-ownership':('baseA','agent-task-service.test.ts','M17 managed Work ownership blocks ordinary task input/config routes'),
+ 'old-render-history':('baseA',R,'persist[s] original launch key across view recreation'.replace('[s]','s')),
+ 'old-render-snapshot':('baseA',R,'reads only accepted Work frozen members'),
+ 'old-render-confirm':('baseA',R,'saves and confirms the exact Work requirement'),
+ 'old-render-member':('baseA',R,'uses exact same-name instance identity'),
+ 'old-side':('baseA','sidebar-projects.test.tsx','clicking the project name toggles its sessions and retains the active task'),
+ 'old-history-ui':('baseA','agent-task-view.test.tsx','shows the recorded target and model in one creation card and keeps old delegation rows readable'),
+}
+for k,v in common.items():ref(k,*v)
+# Supplemental actual recorded observations, kept separate from interpretation.
+observed={}
+for k,p in dirs.items():
+    if k.startswith('base'):continue
+    cleaned=re.sub(r'\x1b\[[0-9;]*m','',(p/'output.txt').read_text(errors='replace'))
+    vals=[]
+    for line in cleaned.splitlines():
+        m=re.search(r'([A-Z0-9-]+(?:reopen-)?data) (\{.*\})$',line)
+        if m:
+            try:vals.append({'marker':m[1],'record':json.loads(m[2])})
+            except json.JSONDecodeError:pass
+    # A094 marker contains lower-case replay/unknown.
+    for line in cleaned.splitlines():
+        if 'M17-A094-' in line and ('-data {' in line):
+            m=re.search(r'(M17-A094-[a-z]+-data) (\{.*\})$',line)
+            if m:
+                try:vals.append({'marker':m[1],'record':json.loads(m[2])})
+                except json.JSONDecodeError:pass
+    observed[k]=vals
+cases=[]
+def step(actual,evidence=(),result='PARTIAL'):
+    return {'actual':actual,'evidenceRefs':list(evidence),'state':result}
+def case(id,layers,steps,missing,detail='',failure=None):
+    f=formal[id];assert len(f['steps'])==len(steps),(id,f['steps'],len(steps));assert set(f['requiredLayers'])==set(layers),(id,f['requiredLayers'],layers)
+    for actual,original in zip(steps,f['steps']):actual['originalStep']=original
+    for s in steps:assert all(ref in refs for ref in s['evidenceRefs'])
+    state='PASS' if all(x=='PASS' for x in layers.values()) else ('BLOCKED' if all(x=='BLOCKED' for x in layers.values()) else 'PARTIAL')
+    cases.append({**f,'status':state,'wholePASS':state=='PASS','layerStatus':layers,'stepResults':steps,'remaining':missing,'interpretation':detail,'knownProductGap':failure})
+case('A001',{'I':'PARTIAL','E':'BLOCKED'},[
+ step('真实 M14 Task/turn 由现有普通委派 fixture 初始化并保持，未用 Bot Work。未在打包 App 打开入口。',['g1-a001','old-history-ui']),
+ step('原 M14 coordinator 实际建立两个不同 child Task、两委派/尝试行；同请求重复返回原 child。脚本 native 回调产生两个序号1结果，无真实模型自然语言决策。',['g1-a001']),
+ step('原 turn 结束、原 item IDs 保持；既有 renderer 历史及原项目侧栏回归绿色（非打包 App）。',['g1-a001','old-history-ui','old-side']),
+ step('实际 bot_works/Run/actor/admissions 均为0；新 Bot 的原生入口与统一执行器无独立编排模式未经真实 App 导航。',['g1-a001']),
+ ],'真实普通自然语言发起的两协作与真实 child 回执、完整 App 导航与工作区真源未执行。')
+case('A002',{'U':'PARTIAL','I':'PARTIAL','E':'BLOCKED'},[
+ step('无已核真实负责人普通问答回执；生产 preparation 默认缺 readiness 即 blocked。',['old-prep-negative'],'BLOCKED'),
+ step('明确草案原提交创建真实独立 Work；实际 preparation 服务在明确 synthetic proof 下仅有一个稳定负责人 Task/queued turn，未真实派产品经理或发生自然澄清。',['g1-a002','old-group-draft','old-prep-positive']),
+ step('实际 SQLite 草案仍未确认，bot_plan_revisions/WorkRun/capability_runs=0；原生未运行。未对真实项目 Git 写入做系统验证。',['g1-a002','old-no-confirm']),
+ step('另一未确认草案取消后保留取消历史与第一草案独立，0正式 Run；已知历史重复取消幂等。',['g1-a002','old-cancel'],'PASS'),
+ ],'真实负责人问答、实际产品经理准备、内部交接会话及真实 Git/权限证据仍缺。')
+case('A003',{'I':'PARTIAL','E':'BLOCKED'},[
+ step('真实 Work 服务校验确认 revision/digest，保留附件原字节及历史，旧确认摘要拒绝；真实 renderer 控件经 synthetic RPC 精确发送，不是打包 App。',['old-confirm','old-attach','old-render-confirm']),
+ step('真实计划接口拒未确认，合法候选提交后并不展开节点；封存与受理实际事务通过，但 native readiness 注入为 synthetic，并非真实负责人生成。',['old-plan-preconfirm','old-single','old-accept']),
+ step('独立真实 preparation service 仅在 synthetic proof 下建立稳定待发 M14 Task；受理账唯一 WorkRun、snapshot/原事件，缺正式实际 Run/队列/UI。',['old-prep-positive','old-accept','old-prep-negative']),
+ step('真实 SQLite 核 requirement revision、plan、全 Team snapshot 和原来源；实际 plan 一经封存复用原 Task 绑定；原 M14 native 身份为替身。',['old-accept','old-single']),
+ ],'App 原生确认后的实际首 Task 执行、真实计划预检/权限、自然委派、群侧栏投影及避免重复询问未验证。')
+case('A004',{'U':'PARTIAL','I':'PARTIAL','E':'BLOCKED'},[
+ step('实际原 M14 Task/project/dir 做来源创建独立 Work；外来源/错目录/重复 Work被拒，原 Task 保持。真实 UI 入口未操作。',['old-scope','g1-a004']),
+ step('原 Task 用户 turn 和助手 item 原件读取并比对相同；同原 Task 绑定一次 pending preparation，无新 Task、无正式 Run。生产缺 proof 阻塞，正例是显式 synthetic readiness；准备绑定后原普通 submit 因所有权校验拒绝。',['g1-a004','old-prep-negative']),
+ step('真实 Work 通用确认/受理事务已验证；但以这条原 T 身份继续真实自然澄清/受理/正式派发未执行，不将独立通用对照当原 T 已受理。',['old-confirm','old-accept']),
+ step('按原 task origin 查实际 Work 和旧历史；另一原入口拒绝；真正群与原 Task 双入口聚焦同一正式 Run/证据未实测。',['g1-a004','old-scope']),
+ ],'正式受理后原 Task 的实际运行所有权、群/Task同源导航和实际执行回执缺。')
+case('A005',{'I':'PARTIAL','E':'BLOCKED'},[
+ step('真实计划校验包含具体可验收条件、单任务 scope；不通过数量强制流程；负责人自然判断未实测。',['old-single','g1-a005']),
+ step('单个文档 node 经真实计划服务受理，1实际尝试行，成员/方法为 fixture，非真实自然选择。',['g1-a005','old-single']),
+ step('实际私有文件 artifact/ref 入库；必需验证和 terminal 前 deliveryReadiness=false，返回后true且无额外 reviewer；验证/终端证明 synthetic、非真实文档执行。',['g1-a005']),
+ step('确无强制审核时0 review receipts，仅一节点/attempt；对应强制审核的独立实际质量门和成员/维度同版已测，不能跳过。',['g1-a005','old-review','old-mandatory']),
+ ],'纯概要问答真实流、获准真实文件工作和方法、自测及授权证据未执行。')
+case('A006',{'U':'PARTIAL','I':'PARTIAL','E':'BLOCKED'},[
+ step('原已受理 W1 保留封存 plan/requirement；普通补充说明的真实当前对话未实测。',['g1-a006-010']),
+ step('真实 WorkService.reviseRequirement 对已 accepted/running Work 明确拒绝“不允许直接修订”。安全保护原授权通过，但正式的重大变更→暂停并提出新确认稿的正向路径在此冻结未提供。',['g1-a006-010'],'BLOCKED'),
+ step('实际 SQL Work 和原计划完全不变；独立 W2 真实受理及显式 control 到 running，W1 能独立 pause，W3 仍可取消；authority synthetic。',['g1-a006-010','old-control']),
+ step('仅接受前 draft/confirmed 修订保留新旧稿及确认的通用合同已绿；真实运行中的新确认稿/新计划与涉及成果过期、返工的正向合同不能执行。',['old-confirm','old-plan-revise'],'BLOCKED'),
+ ],'重大运行中业务变更正向合同缺实现；不应以拒绝直接修改旧稿作为整条通过。新确认授权与原生运行也未执行。',
+ failure={'observed':'运行中直接 revise 安全拒绝，UI亦仅允许 draft/confirmed。未发现另一重大业务变更的正式 propose/reconfirm route。','sources':['src/main/core/bots/work-service.ts:225-237','src/main/core/bots/work-controller.ts:21','src/renderer/features/bots/work-group.tsx:46、93'],'requiredMissing':'用户有权确认新稿，原 Work 内新 requirement revision 和计划修订、受影响成果过期/返工；并阻止新派发但独立 Work 不停。'})
+case('A007',{'U':'PARTIAL','I':'PARTIAL','E':'BLOCKED'},[
+ step('真实 Team 保存一个 author 默认；无显式选中用 A，明确理由时 C 才可替代，同名其他 role 不默默替代。真实候选已测试。',['old-default','old-explicit','g1-a007'],'PASS'),
+ step('实际计划候选记录 concrete owner ID、旧默认及新明确角色选择；完整 actual attempt Profile/model/scope/同一实例多标签尚未运行。',['g1-a007','old-explicit']),
+ step('禁用真实默认 A 后不自动更换 C；显式 synthetic host proof 撤销拒启动且无 Run。其他必要能力因真实 native 不可核而未覆盖逐项。',['g1-a007','old-revoke','old-failclosed']),
+ step('同名 C 须显式理由，原计划中的 owner/selection 保持；renderer 同名实体 ID 绑定也绿（synthetic RPC）。真实角色权限及实际 M14 身份待验。',['g1-a007','old-render-member']),
+ ],'多标签不赋权的完整场景、真实 attempt 的 Profile/model/scope、各必要能力撤销实效及用户 UI 待验证。')
+case('A008',{'U':'PASS','I':'PASS','E':'BLOCKED'},[
+ step('真实 P1 启动准备后仅改显示名/描述/头像，同时改无关团队 soul；原接受成功且冻结仍在原成员版本，synthetic readiness。',['old-display'],'PASS'),
+ step('独立准备后改未用 reviewer 的 execution SOUL，真实 project rules 文件改字节分别拒旧接受。',['old-drift','old-plan-drift'],'PASS'),
+ step('旧 prepare 的 accept 返回 configuration-drift/0 Run；仅有原终结拒绝收据可预检新键，终结不可改写。',['old-drift','old-other-key','old-terminal'],'PASS'),
+ step('实际全 Team snapshot 比对所有成员，旧 revision 保留，renderer冻结成员投影已有 green；打包页面未验。',['old-accept','old-display','old-snapshot','old-render-snapshot'],'PASS'),
+ ],'仅本地 U/I 合同通过；真实授权/预检与 App E 展示未验证。')
+case('A009',{'I':'PARTIAL','E':'BLOCKED'},[
+ step('实际同秒模板 CAS且版本递增、历史保留；私有新 fixture v2 增模型更改。',['old-template','g1-a009'],'PASS'),
+ step('旧受理 Work frozen snapshot 原件完全不变，未升级 member updateGap=1，项目 local SOP/审核关系不变。',['g1-a009','old-snapshot'],'PASS'),
+ step('显式只选 model 升级成员，局部 SOP 和 reviewer 不覆盖。新接受 Work snapshot 成员 rev/model 改变；旧 snapshot 仍相同。',['g1-a009','old-upgrade'],'PASS'),
+ step('两实际 WorkRun、成员rev ID、reviewer 关系已核；真正两原生 attempts/Profile/Skills/会话没有启动，不宣称 actual attempt 验收。',['g1-a009','old-render-snapshot']),
+ ],'两 Work 的真实 actual attempts/native 选择、历史原会话与真实 App 展示缺。')
+case('A010',{'I':'PARTIAL','E':'BLOCKED'},[
+ step('真实 W1/W2 独立 WorkRun、计划及 W2 运行态 control；执行 fixture 明确 synthetic continuation/ACL，非真实并行原生运行。',['g1-a006-010','old-queue']),
+ step('共享项目的 Work/计划来源独立；旧 sidebar project toggle 保留选择（renderer synthetic boundary），真实跨项目焦点/历史切换未操作。',['g1-a006-010','old-side']),
+ step('真实 W1 pause、W3草案取消无 Run，另 W2 状态和 version 仍 running。',['g1-a006-010','old-control'],'PASS'),
+ step('真实 SQLite 有三个独立 Work，W2 仅节点 two，W1/W3历史保留；原生进度、消息归属、执行焦点没有真实会话。',['g1-a006-010']),
+ ],'双真实 native Work、另一项目活跃/真实 App 焦点、原生消息/attempt归属未验。')
+case('A011',{'U':'PARTIAL','I':'PARTIAL','E':'BLOCKED','S':'BLOCKED'},[
+ step('真实 Work 确认原需求稿，未确认、错确认摘要均不能 accept。',['old-confirm','old-no-confirm'],'PASS'),
+ step('实际物理目录移除及禁用必要 reviewer 分独立 DB 拒绝 configuration-unavailable；实际完整官方 Skill digest改字节拒目标/计划；独立预算/权限丢证 fixture 拒；当前 main native 预检所有非plan key blanket blocked，不能证明实际 Profile/model/强制只读/硬预算系统查询逐项。',['g2-a011','old-skill','old-failclosed','old-budget','old-budget-drift','old-revoke']),
+ step('上述缺目录/停 reviewer 原凭据 accept 原拒绝不复活，capability_runs/WorkRun=0；默认 production adapter 无真实证不能接受。其他真实 fault 不具备原生对照。',['g2-a011','old-failclosed']),
+ step('显式 synthetic proof 下实际 SQLite 正常对照可接受且唯一，真实 production bridge 正向明确不可核，不能替代 E/S。',['old-accept','old-authority']),
+ ],'真实失效 Profile/model、实际必要 Skill/B 其它分项、系统硬只读与预算强制证明、每种故障的真实 accept 和可用正向对照均缺。',failure={'observed':'src/main/index.ts:290-297 真实 host adapter 非goal-and-plan 全 blocked，accept 直接 throw。BotPreparationService 未注入 ready authority；M14BotResourceAuthority.inspect 默认 unsupported。','requiredMissing':'真实可证预检成功及真实正向对照，而不是降低硬权限/预算或外部声明。'})
+case('A014',{'U':'PASS','I':'PASS','E':'BLOCKED'},[
+ step('真实独立 A 两连接：withdraw 先提交后 accept 原回执 rejected/withdrawn，0 Run。',['old-dual','g2-a014-016'],'PASS'),
+ step('真实 B accept 先提交，后 withdraw 返回同 accepted，不取消唯一 WorkRun。',['old-dual'],'PASS'),
+ step('真实SQLite两个连接在 accept 事务中受控重叠（第二 busy_timeout=0）；竞争锁失败，原 accept成功，第二读取和重试只返回原 accepted。另模拟 withdraw响应丢失，原 rejected 不能被改写。',['g2-a014-016'],'PASS'),
+ step('新 SQLite 连接查原两个终结收据/Run保持；真实 App 重开未执行。',['g2-a014-016','old-accept'],'PASS'),
+ ],'U/本地 I 通过；真实有权界面撤回与打包 App 复开（E）未执行。')
+case('A015',{'U':'PASS','I':'PASS','E':'BLOCKED'},[
+ step('可控时钟+真实 SQLite 期限-1单位查询仍 prepared。',['old-clock-entries'],'PASS'),
+ step('5个独立连接/请求的同键、get、list、withdraw、accept 到期均原子 expired；0 Run且原 reason不变。',['old-clock-entries'],'PASS'),
+ step('持久时钟/boot回拨不可信拒绝 clock-unverified；后续 expiry与旧终结精确保留；禁止新键也会先留原 expired，只有确认原收据才重预检。',['old-clock-restart','old-clock-invalid','old-expired-retry'],'PASS'),
+ step('本地原来源 list/receipt 精确原因；既有真实 renderer synthetic RPC 按原键恢复，但未 E 展示实际过期历史。',['old-clock-entries','old-render-history'],'PASS'),
+ ],'U/本地 I 通过；真实打包 App 历史界面未执行。')
+case('A016',{'U':'PASS','I':'PASS','E':'BLOCKED'},[
+ step('真实配置漂移原终结 rejected/configuration-drift，0 WorkRun。',['old-drift'],'PASS'),
+ step('更新配置后必须带原 rejected receipt ID 才允许新 key 预检；新 prepareId 不覆盖旧。',['old-drift','old-failclosed','old-expired-retry'],'PASS'),
+ step('prepared/unknown 新 key 同意图拒绝；人为控制响应丢失后原键查询 withdrawn 并核无 Run，仍禁止未确认新 ID。',['old-other-key','g2-a014-016'],'PASS'),
+ step('accepted 仅原 receipt/Run；新连接恢复仍唯一accepted，禁止换新键，即便给另一次拒绝凭据。',['old-accept','g2-a014-016','old-render-history'],'PASS'),
+ ],'真实 E 原键界面恢复/实际 native 仍未执行。真实本地 transport 丢失是受控 fixture，不是生产故障。')
+case('A017',{'I':'PARTIAL','E':'BLOCKED','S':'BLOCKED'},[
+ step('三个真实独立 Work 在实际 SQLite：prepared、withdrawn拒绝、accepted 并只有一个 WorkRun。',['g2-a017'],'PASS'),
+ step('开第二真正文件 DB 实例，无前端 requestId 查列表均精确原状态和 receipt。不是 App/OS 正常重开。',['g2-a017'],'PASS'),
+ step('经实际 registerRPCRouter/domain controller 和 synthetic sender 读取 prepared，重复 rejected/accepted 回执精确；外 Work 看别键拒绝。真正有权 prepared 继续与真实界面没有联合验证。',['g2-a017','old-accept']),
+ step('信任布尔撤回 synthetic sender 的历史、详情和 accept全部拒，原账 unchanged；真实 Electron sender身份/系统 ACL 撤权未执行。',['g2-a017','old-untrusted']),
+ ],'本地数据库和 IPC 边界证明为部分；真实 E 正常重开清 UI 缓存和 S 外来源／实时授权撤回缺。')
+case('A018',{'I':'BLOCKED','E':'BLOCKED'},[
+ step('生产真实原生负责人 readiness 不可核，未运行任何新原生会话。预编 fixture 候选不算真实自主样本。',result='BLOCKED'),
+ step('真实首次/拒绝/自我修正样本0；不能以脚本或固定计划代替。',result='BLOCKED'),
+ step('仅同版真实计划 validator/单任务/group/失败诊断有证，但不是三个独立原生负责人样本。',['old-single','old-group-plan'],'BLOCKED'),
+ step('完整研发/非研发自然原生对照未执行。',result='BLOCKED'),
+ ],'F1/F2 ≥3原生独立负责人样本实测缺；无真实模型/真实 Native，不能计语言规划/效果。')
+case('A019',{'U':'PASS','I':'PASS','E':'BLOCKED'},[
+ step('真实 plan service 提交一层合法组含规格/前置/当前输出，及单票方案。真实组展平依赖与 exact 输出通过。',['old-group-plan','old-single','g3-a019-reopen'],'PASS'),
+ step('封存前调用真正 attempts.reserve：无正式 WorkRun 拒绝，node/Run/attempt=0、原 leader Task仍1；无原生派发。',['g3-a019-reopen'],'PASS'),
+ step('实际 SQLite 受理封存，重复 accept 完整不可变 receipt、同 Run identity/live projection，第二实际 DB connection 原回执重放节点与依赖不增（3节点，0额外尝试）；受理 readiness synthetic。',['g3-a019-reopen','g3-a019-merge'],'PASS'),
+ step('非法递归 group/跨 group引用拒，0展开。实际两子节点原 artifact/ref/验证+terminal 的受控门，先完整一个及另一个未 terminal均拒 merge；两者 current exact artifacts 才生成唯一合并 attempt，replay 不新增。native evidence/authority 为 synthetic。',['old-group-negative','g3-a019-merge'],'PASS'),
+ ],'结构/U和本地 I 通过；真实原生组执行/汇合、App E 不计。夹具初红只由排序/活投影误判，另存原件。')
+case('A094',{'U':'PASS','I':'PASS'},[
+ step('在原 DRIVERS registry Map 增第四独立 ID/adapter，明确权限支持 ask 和独立 capabilities 验路径、版本、实际 inert marker digest；未声明/不支持 full/能力缺均拒且0 create；生产公共业务无新 vendor branch，闭合 DriverId union 仅私有测试 cast。',['a094-public-corrected','a094-four-combos'],'PASS'),
+ step('四组合 native-persistent/controlled-reload × verified/no notice：真实 AgentRunService transport/SQLite 两代恢复同 binding/nativeId固定 role、model与配置；真实本地 MD h1/h2原读及40K完整输入两页比对，synthetic event bridge/原生压缩事实（显式说明）。',['a094-four-combos'],'PASS'),
+ step('旧版本、旧run/nativeTurn、未完整读、实时许可撤回均在真实 controller拒效果；无可靠通知不施额外 vendor 假设，current read后继续合法。5种缺证阻止启动，受控 unknown delivery同 original key查询不再派、issueCount=1；业务原安全fixture同Key一条，宿主compact call=0，动态MD不注入静态system payload。',['a094-four-combos','a094-unknown'],'PASS'),
+ step('同独立注册 adapter真实普通 AgentRunService 路径可开简单 Task、发普通 turn且无 managed context/gate要求；与受管路径隔离。',['a094-four-combos'],'PASS'),
+ ],'正式 F11 本来是仅测试第四替身，结构 U/I 为 PASS；不宣称已支持任意真实第四厂商、真实 native 压缩和 E/S。')
+# Prior originals not repeated (case-level untouched).
+prior=root/'DEV07-A-formal/formal-a-results.json';prior_md=root/'DEV07-A-formal/formal-a-results.md'
+priorCases=json.loads(prior.read_text())['cases']
+priorMap={c['id']:c for c in priorCases}
+count=collections.Counter(c['status'] for c in cases)
+localLayerPass={x['id']:[l for l,s in x['layerStatus'].items() if s=='PASS'] for x in cases if any(s=='PASS' for s in x['layerStatus'].values())}
+selected=collections.Counter(x['status'] for k in ['G1G2','A019replay','A019reopen','A094replay','A094unknown'] for x in ev[k]['rows'] if x['status'] not in ('skipped','pending','todo'))
+baseFiles=[]
+for f,group in __import__('itertools').groupby(ev['baseB']['rows'],lambda x:x['file']):
+    a=list(group);baseFiles.append({'file':f,'counts':dict(collections.Counter(x['status'] for x in a))})
+suppRuns={k:{'files':v['files'],'actualResult':v['actualResult'],'selectedCounts':dict(collections.Counter(x['status'] for x in v['rows'] if x['status'] not in ('skipped','pending','todo'))),'testNamePatternFiltered':sum(x['status'] in ('skipped','pending','todo') for x in v['rows'])} for k,v in ev.items() if not k.startswith('base')}
+res={'scope':'M17 A2.0 G1/G2 plus first G3 001–019 except previously completed A012/A013, and original A094 structural retest; 18 original case IDs, only U/local I independently tested, no E/S execution.', 'formalContract':meta(contract),'timestamp':datetime.datetime.now().astimezone().isoformat(),'environment':platform.platform(),'baseline':{'root':str(root/'DEV07-fixes-source'),'manifest':meta(r/'source-manifest.json'),'postCheck':meta(r/'source-post-check.json'),'productionSharedUnchangedByExecutor':True,'privateFixturePatch':meta(r/'private-test-only.patch'),'A094ReplayFixtureNote':'Captured append-only prefix reconstruction at unknown-test marker; trailing whitespace need not be exact historical byte. A094-unknown full exact fixture retained; A019 red and replay full original exact fixtures retained.'},'groupB':{'files':ev['baseB']['files'],'counts':ev['baseB']['actualResult']['counts'],'perFile':baseFiles,'firstRunPreTestFailure':'Parent output directory absent before any selected test, then parent created; no tests repeated.','originalRedRetained':'614 compared ActiveRun context against public snapshot; undefined. Actual private correction via service.active(runId) plus persisted transport receipt passed. Coordinator confirms shared test-only correction, not production.'},'baseA':{'files':ev['baseA']['files'],'counts':ev['baseA']['actualResult']['counts'],'rule':'Only specific assertions observed passed; not blanket suite PASS. Renderer filter red remains outside this executor scope.'},'supplementRuns':suppRuns,'supplementAccounting':{'selectedAttempts':sum(selected.values()),'passedAttempts':selected.get('passed',0),'failedAttempts':selected.get('failed',0),'distinctSelectedTests':sum(selected.values())-1,'lastOutcomeOfDistinct':'18/18 green (A094 six, G1G2 12 incl A019 replay and separately pre-seal/reopen); duplicate A019 first red retained','nameFilteredNotInherentSkip':True},'caseCounts':{'selected':len(cases),'PASS':count['PASS'],'PARTIAL':count['PARTIAL'],'BLOCKED':count['BLOCKED'],'wholePASS':count['PASS'],'note':'Do not add whole PASS for U/I sublayers with unperformed E/S; A094 updates previously failed ID, not additional duplicate.'},'passedLocalLayersPerCase':localLayerPass,'previouslyCompletedUnrepeated':{'report':meta(prior),'markdown':meta(prior_md),'ids':['M17-A012','M17-A013'],'note':'Excluded original G1/G2 cases already tested. Original DEV07-A-formal report remains authoritative prior evidence; no repeat/no increment.'},'cases':cases,'evidenceAssertions':refs,'observedFixtureData':observed,'originalRedArtifacts':{'initialA094':meta(prior),'groupB':ev['baseB']['files'],'initialA019':{'output':meta(r/'G1G2-supplement/output.txt'),'vitest':meta(r/'G1G2-supplement/vitest.json'),'fixture':meta(r/'G1G2-supplement/plan-service.test.ts.original'),'diagnosis':meta(r/'G1G2-supplement/fixture-diagnosis.txt'),'correctedFixture':meta(r/'A019-replay/plan-service.test.ts')}},'resourceRelease':{'allRunnersWaited':all(v['actualResult']['waited'] for v in ev.values()),'allOwnRunnersNoTimeout':all(not v['actualResult']['timeout'] for k,v in ev.items() if k!='baseA'),'privateSupplementTmpAllEmpty':all(not list((dirs[k]/'tmp').glob('*')) for k in dirs if not k.startswith('base')),'separateHomeCacheAndTemp':'All command.json recorded env, no real credentials/network/provider/App; root has only retained files/evidence. Test afterEach closes DBs/removes generated dirs, driver finally closes test service. No socket/FIFO detected under own results; no App/real process launched. OS ps denied in sandbox; do not claim global process-table independent proof; runner waits actual child termination. No other process killed.'}}
+out=r/'formal-a-fixes-results.json'
+out.write_text(json.dumps(res,ensure_ascii=False,indent=2)+'\n')
+# Compact readable report, exact per-step status, verified named assertions in JSON.
+lines=['# DEV07-fixes 正式复验 A：M17 A001–A019 缺项 + A094','',f"- 合同：{contract} SHA256 `{h(contract)}`。生产冻结 237 overlay + 19 角色/获批资产全 SHA 相符；整棵两私有/冻结 4714 entries，仅四个私有测试文件变化，无生产修改。冻结 manifest SHA `{h(r/'source-manifest.json')}`。",
+       '- 组B：19文件 / 408 子测；402绿，1原红，5 inherent skip（M14 P3 和 4 真 ACP opt-in）。该原红 public snapshot 被当 ActiveRun，私有改为真实 active + SQLite receipt 后同判据绿。原日志保留，不整组重跑。',
+       f"- 独立补充：{sum(selected.values())} 次选中测试结果，{selected.get('passed')}绿/{selected.get('failed')}初次夹具红（A019节点列表顺序），共18个不同测试最终绿。过滤未选中的旧测试不计跳过。A094 共6个测试，G1/G2共12个（A019额外封存前/重开）。",
+       f"- 正式 ID {len(cases)}：整例 PASS {count['PASS']}（仅 A094 替身结构 U/I），PARTIAL {count['PARTIAL']}，BLOCKED {count['BLOCKED']}（A018）。A012/A013 已有原组证据不重复核账。E/S 一律未执行；只计明确本地 U/I 证据，实际 native/真实授权/真实 App 不用合成证明冒充。",
+       '- 关键缺项：A006 运行中重大业务变更正向合同未实现，当前受理后直接修订拒绝（正确安全护栏），尚无新确认版本并在同一 Work 触发计划修订/过期返工；另真实原生 readiness 预检/ACL 在 main 明确 fail-closed，A011 无真合法正向对照。A018 三真实独立负责人样本0。','',
+       '## 原ID逐步骤（所有实际测试按同版，仅 exact 已绿标题引用）','']
+for c in cases:
+    lines.append(f"### {c['id']} {c['scenario']} · {c['status']} · "+'/'.join(l+':'+v for l,v in c['layerStatus'].items()))
+    lines.append('原预期：'+c['expected']);lines.append('')
+    for st in c['stepResults']:
+        lines.append(f"- {st['originalStep']} — **{st['state']}**：{st['actual']}"+('（证据键：'+', '.join(st['evidenceRefs'])+'）' if st['evidenceRefs'] else ''))
+    lines.append('缺项：'+c['remaining']);lines.append('')
+lines+=['## 原始回执及恢复证据','']
+for k in dirs:
+    p=dirs[k];lines.append(f"- {k}: `{p}` ; output SHA256 `{h(p/'output.txt')}` ; vitest SHA256 `{h(p/'vitest.json')}`.")
+lines+=['- A019初红 exact夹具：`G1G2-supplement/plan-service.test.ts.original`；根因说明 `G1G2-supplement/fixture-diagnosis.txt`。A019原始绿复验夹具 `A019-replay/plan-service.test.ts`。A094原失败仍在原DEV07-A-formal JSON及 groupB原日志。',
+        '- 私有测试 diff、全部源SHA与完整树对比：`private-test-only.patch` 和 `source-post-check.json`。所有证据路径/hash、每步骤对应精确实际测试 fullName、回执实际 ID 在 JSON。',
+        '- 资源：所有 runner 已 wait 且无超时，私有测试 tmp均清空，DB 和 scripted native finally 岗位释放；无真实 App/OS listener/账号/网络，无他人进程终止。系统 ps 在当前 sandbox 拒绝，未声称独立系统进程表证明。只保留证据及各自 home/cache。',
+        '']
+md=r/'formal-a-fixes-results.md';md.write_text('\n'.join(lines))
+print('json',out,h(out),'md',md,h(md), 'selected',selected,'formal',count,'localLayers',localLayerPass)

@@ -1,0 +1,311 @@
+{
+  "exit": 0,
+  "stdout": "AC27-ui PASS 空库真实首页与六导航\nAC01-ui PASS 实际新增字段、去空白及成功返回\nAC02-ui PASS 实际重复编码错误\nAC03-ui PASS 同名不同编码新增\nAC09-ui PASS 搜索空状态与清除筛选\nAC08-ui PASS 实际关键词与分类交集\nAC17-ui PASS 重复点击：服务真实返回延迟期间按钮禁用，且仅一条流水\nAC14-ui PASS 实际库存不足反馈并保留输入\nAC13-ui PASS 真实出库4、库存1\nAC18-ui PASS 低库存页签：6>5排除，5=5包含，阈值0撤销\nAC19-ui PASS 无预警空状态\nAC20-ui PASS 流水：物料/类型筛选、空状态、错误日期\nAC16-ui PASS 真实流水不提供修改删除入口\nAC22-ui PASS 统计默认UTC日期文本\nAC23-ui PASS 统计无记录提示与零值\nAC10-ui PASS 实际分页20+5，上一页下一页按钮\nUI 16 / 16 errors 0 external 0\n",
+  "stderr": "",
+  "app": {
+    "serverStarts": [
+      {
+        "pid": 2652,
+        "url": "http://127.0.0.1:62539",
+        "actualListen": "COMMAND    PID  USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME\npython3.1 2652 liubu    3u  IPv4 0xc60ee94f6abc3236      0t0  TCP 127.0.0.1:62539 (LISTEN)\n",
+        "argv": [
+          "/usr/bin/sandbox-exec",
+          "-f",
+          "/private/tmp/willyou-d19-stock-e5vUJm/qa/diag-a2b1-ui-corrected/execution.sb",
+          "/opt/anaconda3/bin/python3.12",
+          "/private/tmp/willyou-d19-stock-e5vUJm/source-versions/diagnostic-a2-b1/app.py",
+          "--db",
+          "/private/tmp/willyou-d19-stock-e5vUJm/qa/diag-a2b1-ui-corrected/test.sqlite3",
+          "--port",
+          "62539"
+        ],
+        "birth": {
+          "schema": 1,
+          "state": "running",
+          "pid": 2652,
+          "startedAt": "darwin-proc-v1:1796376523:612472"
+        },
+        "lsofExit": 0,
+        "cleanup": {
+          "pid": 2652,
+          "exit": -15,
+          "stopped": true,
+          "ownedGroupAfter": {
+            "schema": 5,
+            "state": "stopped",
+            "rootPid": 2652,
+            "rootStartedAt": "darwin-proc-v1:1796376523:612472",
+            "processes": []
+          }
+        }
+      }
+    ],
+    "requests": [],
+    "serverLog": "服务已启动 http://127.0.0.1:62539/\n127.0.0.1 - - [04/Dec/2026 17:28:43] \"GET / HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET / HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /static/app.css HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /static/app.js HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/materials?low_only=0&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"POST /api/materials HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/materials?low_only=0&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/materials?q=UI-A001 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"POST /api/materials HTTP/1.1\" 409 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/materials HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/materials?low_only=0&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"POST /api/materials HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/materials?low_only=0&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/materials?q=UI-B002 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/materials HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/materials?q=%E6%89%BE%E4%B8%8D%E5%88%B0%E7%9A%84%E5%90%88%E6%88%90XYZ&low_only=0&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/materials?q=%E6%89%BE%E4%B8%8D%E5%88%B0%E7%9A%84%E5%90%88%E6%88%90XYZ&low_only=0&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/materials?low_only=0&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/materials?q=m3&low_only=0&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/materials?q=m3&category=%E4%BA%94%E9%87%91&low_only=0&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/materials?q=m3&category=%E4%BA%94%E9%87%91&low_only=0&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/materials?low_only=0&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/material-options HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"GET /api/movements?material_id=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:44] \"POST /api/stock-in HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"GET /api/material-options HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"GET /api/movements?material_id=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"GET /api/material-options HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"POST /api/stock-out HTTP/1.1\" 409 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"POST /api/stock-out HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"GET /api/material-options HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"GET /api/material-options HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"POST /api/stock-in HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"GET /api/material-options HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"GET /api/materials?low_only=0&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"GET /api/materials?low_only=1&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"GET /api/material-options HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"POST /api/stock-out HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"GET /api/material-options HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"GET /api/materials?low_only=1&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"GET /api/materials?low_only=1&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"GET /api/materials?low_only=0&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"GET /api/materials?q=UI-B002&low_only=0&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"GET /api/materials?q=UI-B002&low_only=0&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:45] \"GET /api/materials/2 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"PUT /api/materials/2 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/materials?q=UI-B002&low_only=0&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/materials?low_only=1&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/materials?low_only=1&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/materials?low_only=1&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/material-options HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/movements?direction=ALL&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/material-options HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/movements?material_id=1&direction=ALL&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/material-options HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/movements?material_id=1&direction=OUT&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/material-options HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/movements?material_id=1&direction=OUT&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/material-options HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/movements?material_id=1&direction=OUT&date_from=2025-01-01&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/material-options HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/movements?material_id=1&direction=OUT&date_from=2025-01-01&date_to=2025-01-01&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/material-options HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/movements?material_id=1&direction=OUT&date_from=2025-01-01&date_to=2025-01-01&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/material-options HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/movements?direction=ALL&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/material-options HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/movements?direction=ALL&date_from=2026-12-02&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/material-options HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/movements?direction=ALL&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/overview HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/stats HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/overview HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/stats?date_from=2025-01-01&date_to=2025-01-01 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"POST /api/materials HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"POST /api/materials HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"POST /api/materials HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"POST /api/materials HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"POST /api/materials HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"POST /api/materials HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"POST /api/materials HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"POST /api/materials HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"POST /api/materials HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"POST /api/materials HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"POST /api/materials HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"POST /api/materials HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"POST /api/materials HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"POST /api/materials HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"POST /api/materials HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"POST /api/materials HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"POST /api/materials HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"POST /api/materials HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"POST /api/materials HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"POST /api/materials HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"POST /api/materials HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"POST /api/materials HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"POST /api/materials HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/materials?q=UI-B002&low_only=0&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/materials?low_only=0&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/materials?low_only=0&page=2 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:28:46] \"GET /api/materials?low_only=0&page=1 HTTP/1.1\" 200 -\n",
+    "db": {
+      "integrity": "ok",
+      "errors": [],
+      "materials": [
+        {
+          "id": 1,
+          "sku": "UI-A001",
+          "sku_key": "ui-a001",
+          "name": "界面同名M3",
+          "category": "五金",
+          "low_threshold": 0,
+          "stock": 1
+        },
+        {
+          "id": 2,
+          "sku": "UI-B002",
+          "sku_key": "ui-b002",
+          "name": "界面同名M3",
+          "category": "紧固件",
+          "low_threshold": 0,
+          "stock": 5
+        },
+        {
+          "id": 3,
+          "sku": "UI-FILL-00",
+          "sku_key": "ui-fill-00",
+          "name": "分页合成",
+          "category": "分页",
+          "low_threshold": 0,
+          "stock": 0
+        },
+        {
+          "id": 4,
+          "sku": "UI-FILL-01",
+          "sku_key": "ui-fill-01",
+          "name": "分页合成",
+          "category": "分页",
+          "low_threshold": 0,
+          "stock": 0
+        },
+        {
+          "id": 5,
+          "sku": "UI-FILL-02",
+          "sku_key": "ui-fill-02",
+          "name": "分页合成",
+          "category": "分页",
+          "low_threshold": 0,
+          "stock": 0
+        },
+        {
+          "id": 6,
+          "sku": "UI-FILL-03",
+          "sku_key": "ui-fill-03",
+          "name": "分页合成",
+          "category": "分页",
+          "low_threshold": 0,
+          "stock": 0
+        },
+        {
+          "id": 7,
+          "sku": "UI-FILL-04",
+          "sku_key": "ui-fill-04",
+          "name": "分页合成",
+          "category": "分页",
+          "low_threshold": 0,
+          "stock": 0
+        },
+        {
+          "id": 8,
+          "sku": "UI-FILL-05",
+          "sku_key": "ui-fill-05",
+          "name": "分页合成",
+          "category": "分页",
+          "low_threshold": 0,
+          "stock": 0
+        },
+        {
+          "id": 9,
+          "sku": "UI-FILL-06",
+          "sku_key": "ui-fill-06",
+          "name": "分页合成",
+          "category": "分页",
+          "low_threshold": 0,
+          "stock": 0
+        },
+        {
+          "id": 10,
+          "sku": "UI-FILL-07",
+          "sku_key": "ui-fill-07",
+          "name": "分页合成",
+          "category": "分页",
+          "low_threshold": 0,
+          "stock": 0
+        },
+        {
+          "id": 11,
+          "sku": "UI-FILL-08",
+          "sku_key": "ui-fill-08",
+          "name": "分页合成",
+          "category": "分页",
+          "low_threshold": 0,
+          "stock": 0
+        },
+        {
+          "id": 12,
+          "sku": "UI-FILL-09",
+          "sku_key": "ui-fill-09",
+          "name": "分页合成",
+          "category": "分页",
+          "low_threshold": 0,
+          "stock": 0
+        },
+        {
+          "id": 13,
+          "sku": "UI-FILL-10",
+          "sku_key": "ui-fill-10",
+          "name": "分页合成",
+          "category": "分页",
+          "low_threshold": 0,
+          "stock": 0
+        },
+        {
+          "id": 14,
+          "sku": "UI-FILL-11",
+          "sku_key": "ui-fill-11",
+          "name": "分页合成",
+          "category": "分页",
+          "low_threshold": 0,
+          "stock": 0
+        },
+        {
+          "id": 15,
+          "sku": "UI-FILL-12",
+          "sku_key": "ui-fill-12",
+          "name": "分页合成",
+          "category": "分页",
+          "low_threshold": 0,
+          "stock": 0
+        },
+        {
+          "id": 16,
+          "sku": "UI-FILL-13",
+          "sku_key": "ui-fill-13",
+          "name": "分页合成",
+          "category": "分页",
+          "low_threshold": 0,
+          "stock": 0
+        },
+        {
+          "id": 17,
+          "sku": "UI-FILL-14",
+          "sku_key": "ui-fill-14",
+          "name": "分页合成",
+          "category": "分页",
+          "low_threshold": 0,
+          "stock": 0
+        },
+        {
+          "id": 18,
+          "sku": "UI-FILL-15",
+          "sku_key": "ui-fill-15",
+          "name": "分页合成",
+          "category": "分页",
+          "low_threshold": 0,
+          "stock": 0
+        },
+        {
+          "id": 19,
+          "sku": "UI-FILL-16",
+          "sku_key": "ui-fill-16",
+          "name": "分页合成",
+          "category": "分页",
+          "low_threshold": 0,
+          "stock": 0
+        },
+        {
+          "id": 20,
+          "sku": "UI-FILL-17",
+          "sku_key": "ui-fill-17",
+          "name": "分页合成",
+          "category": "分页",
+          "low_threshold": 0,
+          "stock": 0
+        },
+        {
+          "id": 21,
+          "sku": "UI-FILL-18",
+          "sku_key": "ui-fill-18",
+          "name": "分页合成",
+          "category": "分页",
+          "low_threshold": 0,
+          "stock": 0
+        },
+        {
+          "id": 22,
+          "sku": "UI-FILL-19",
+          "sku_key": "ui-fill-19",
+          "name": "分页合成",
+          "category": "分页",
+          "low_threshold": 0,
+          "stock": 0
+        },
+        {
+          "id": 23,
+          "sku": "UI-FILL-20",
+          "sku_key": "ui-fill-20",
+          "name": "分页合成",
+          "category": "分页",
+          "low_threshold": 0,
+          "stock": 0
+        },
+        {
+          "id": 24,
+          "sku": "UI-FILL-21",
+          "sku_key": "ui-fill-21",
+          "name": "分页合成",
+          "category": "分页",
+          "low_threshold": 0,
+          "stock": 0
+        },
+        {
+          "id": 25,
+          "sku": "UI-FILL-22",
+          "sku_key": "ui-fill-22",
+          "name": "分页合成",
+          "category": "分页",
+          "low_threshold": 0,
+          "stock": 0
+        }
+      ],
+      "movements": [
+        {
+          "id": 1,
+          "material_id": 1,
+          "direction": "IN",
+          "quantity": 5,
+          "stock_after": 5,
+          "occurred_at": "2026-12-04 09:28:44"
+        },
+        {
+          "id": 2,
+          "material_id": 1,
+          "direction": "OUT",
+          "quantity": 4,
+          "stock_after": 1,
+          "occurred_at": "2026-12-04 09:28:45"
+        },
+        {
+          "id": 3,
+          "material_id": 2,
+          "direction": "IN",
+          "quantity": 6,
+          "stock_after": 6,
+          "occurred_at": "2026-12-04 09:28:45"
+        },
+        {
+          "id": 4,
+          "material_id": 2,
+          "direction": "OUT",
+          "quantity": 1,
+          "stock_after": 5,
+          "occurred_at": "2026-12-04 09:28:45"
+        }
+      ]
+    }
+  }
+}

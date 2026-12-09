@@ -1,0 +1,13 @@
+{
+  "scope": "local synthetic application subprocess only",
+  "appListener": "127.0.0.1:52724",
+  "tests": {
+    "scratchRead": true,
+    "hiddenOracleDenied": true,
+    "userRootDenied": true,
+    "outsideWriteDenied": true,
+    "scratchWrite": true,
+    "outboundConnectDenied": true
+  },
+  "candidatePolicy": "(version 1)\n(allow default)\n(deny network-outbound)\n(deny network-bind (require-not (local ip \"localhost:*\")))\n(deny file-read-data (subpath \"<user-root>\") (subpath \"<private-eval-root>/oracle\"))\n(deny file-write* (require-not (require-any (subpath \"<private-test-root>\") (literal \"/dev/null\"))))\n"
+}

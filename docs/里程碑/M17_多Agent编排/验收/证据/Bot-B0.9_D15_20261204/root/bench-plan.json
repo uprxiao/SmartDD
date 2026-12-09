@@ -1,0 +1,118 @@
+{
+  "model": "gpt-6.1-sol",
+  "effort": "medium",
+  "order": [
+    {
+      "trial": "bench-A-none",
+      "task": "allocate_requests",
+      "mode": "none",
+      "methods": [],
+      "promptBodySHA256": "c42f20b89a33a8aca1f7364e688a969d09a1798427fca368e211252a0f384e07"
+    },
+    {
+      "trial": "bench-B-single",
+      "task": "select_records",
+      "mode": "single",
+      "methods": [
+        "implement"
+      ],
+      "promptBodySHA256": "3acd5f2b4807b8eab4ab7c407d75c01e897fbcbfa28942083e730dba5bc48899"
+    },
+    {
+      "trial": "bench-A-multi",
+      "task": "allocate_requests",
+      "mode": "multi",
+      "methods": [
+        "implement",
+        "tdd",
+        "principle-boundary-discipline",
+        "principle-fix-root-causes"
+      ],
+      "promptBodySHA256": "c42f20b89a33a8aca1f7364e688a969d09a1798427fca368e211252a0f384e07"
+    },
+    {
+      "trial": "bench-B-selective",
+      "task": "select_records",
+      "mode": "selective",
+      "methods": [
+        "implement",
+        "tdd",
+        "principle-fix-root-causes"
+      ],
+      "promptBodySHA256": "3acd5f2b4807b8eab4ab7c407d75c01e897fbcbfa28942083e730dba5bc48899"
+    },
+    {
+      "trial": "bench-A-single",
+      "task": "allocate_requests",
+      "mode": "single",
+      "methods": [
+        "implement"
+      ],
+      "promptBodySHA256": "c42f20b89a33a8aca1f7364e688a969d09a1798427fca368e211252a0f384e07"
+    },
+    {
+      "trial": "bench-B-multi",
+      "task": "select_records",
+      "mode": "multi",
+      "methods": [
+        "implement",
+        "tdd",
+        "principle-boundary-discipline",
+        "principle-fix-root-causes"
+      ],
+      "promptBodySHA256": "3acd5f2b4807b8eab4ab7c407d75c01e897fbcbfa28942083e730dba5bc48899"
+    },
+    {
+      "trial": "bench-A-selective",
+      "task": "allocate_requests",
+      "mode": "selective",
+      "methods": [
+        "implement",
+        "tdd",
+        "principle-boundary-discipline"
+      ],
+      "promptBodySHA256": "c42f20b89a33a8aca1f7364e688a969d09a1798427fca368e211252a0f384e07"
+    },
+    {
+      "trial": "bench-B-none",
+      "task": "select_records",
+      "mode": "none",
+      "methods": [],
+      "promptBodySHA256": "3acd5f2b4807b8eab4ab7c407d75c01e897fbcbfa28942083e730dba5bc48899"
+    }
+  ],
+  "oracle": {
+    "cases": {
+      "allocate_requests": 15,
+      "select_records": 18
+    },
+    "mutants": {
+      "allocate_requests": [
+        "acceptBoolBudget",
+        "acceptBoolUnits",
+        "normalFirst",
+        "lastValid",
+        "dedupInvalid",
+        "firstInputOrder",
+        "stopOnUnfilled",
+        "strictLess",
+        "stripId"
+      ],
+      "select_records": [
+        "pageFirst",
+        "duplicateFirst",
+        "lowerInstead",
+        "noStateNormalize",
+        "emptyTitleInvalid",
+        "boolPage",
+        "unknownAsAll",
+        "stripId"
+      ]
+    }
+  },
+  "oracleSourceSHA256": "a111aad5f15954d5157a3df64173cb19b0cabb35e94468dda453e98a8ed305e9",
+  "samePromptExceptMethodExposure": true,
+  "strictExposureSeparateFromOutputQuality": true,
+  "noRetryOnUnknown": true,
+  "modeDefinitions": "none no mounted D15; single implement; multi four all including conditional root cause; selective three per task, root-cause only confirmed defect, boundary only new feature here; independent fresh threads; two distinct synthetic tasks, descriptive not causal proof"
+}

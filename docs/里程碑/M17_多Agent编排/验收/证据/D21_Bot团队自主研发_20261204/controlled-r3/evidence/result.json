@@ -1,0 +1,1018 @@
+{
+  "pass": true,
+  "source": "DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL",
+  "limitations": [
+    "deterministic host-authored Git commits",
+    "fixture actor and review receipts, not native model",
+    "synthetic lease proof, no processes"
+  ],
+  "oldUpstream": "9556671be0ee2a3987855921ab5cf42799225f44",
+  "newUpstream": "b6d62f8d90eb2714c8c191f8d7c8d0432c4d7538",
+  "oldDownstream": "26dcfaa785a62a4c4bd4a87d7b41921fa0eee6f2",
+  "newDownstream": "8c536605a0ede39391ed415a85c8623d8251f6e7",
+  "unrelated": "9d27f6720969c1c53dce187425477ac9bd310d9a",
+  "oldHead": "ef2fb5541ecf05bf9f2d7945b3c84fa60d68c392",
+  "newHead": "b5f6aedb1967048c24a49201f7fd6a8c61af6044",
+  "oracle": {
+    "path": "/private/tmp/willyou-d21-r3-SkzSIV/integration",
+    "stage": "all",
+    "status": 0,
+    "result": {
+      "stage": "all",
+      "checks": {
+        "weekday": {
+          "pass": true,
+          "expected": "normal",
+          "actual": "normal"
+        },
+        "weekend": {
+          "pass": true,
+          "expected": "deferred",
+          "actual": "deferred"
+        },
+        "downstream": {
+          "pass": true,
+          "expected": "normal|deferred",
+          "actual": "normal|deferred"
+        },
+        "unrelated": {
+          "pass": true,
+          "expected": "stable",
+          "actual": "stable"
+        }
+      },
+      "pass": true
+    }
+  },
+  "unrelatedUnchanged": true,
+  "ledger": {
+    "config": {
+      "projectId": "d21-r3-fixture",
+      "teamId": "d21-r3-team",
+      "workId": "d21-r3-work",
+      "planRevision": "r1",
+      "specRef": "spec.md",
+      "members": [
+        {
+          "profileId": "dev-1",
+          "revision": "d21-r1",
+          "model": "gpt-6.1-sol",
+          "engine": "codex-app-server",
+          "role": "author",
+          "access": "write",
+          "scope": [
+            "repair",
+            "tests",
+            "README.md"
+          ],
+          "reviewer": "rev-1",
+          "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+          "methods": [
+            "implement",
+            "tdd"
+          ]
+        },
+        {
+          "profileId": "dev-2",
+          "revision": "d21-r1",
+          "model": "gpt-6.1-sol",
+          "engine": "codex-app-server",
+          "role": "author",
+          "access": "write",
+          "scope": [
+            "repair",
+            "tests",
+            "README.md"
+          ],
+          "reviewer": "rev-1",
+          "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+          "methods": [
+            "implement",
+            "tdd"
+          ]
+        },
+        {
+          "profileId": "dev-3",
+          "revision": "d21-r1",
+          "model": "deepseek-flash",
+          "engine": "claude-sdk",
+          "role": "author",
+          "access": "write",
+          "scope": [
+            "repair",
+            "tests",
+            "README.md"
+          ],
+          "reviewer": "rev-2",
+          "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+          "methods": [
+            "implement",
+            "tdd"
+          ]
+        },
+        {
+          "profileId": "lead",
+          "revision": "d21-r1",
+          "model": "gpt-6.1-sol",
+          "engine": "codex-app-server",
+          "role": "lead",
+          "access": "read",
+          "scope": [
+            "spec.md"
+          ],
+          "reviewer": null,
+          "description": "研发经理；自然语言组织研发、异常和交付，坚持不自己写代码。",
+          "methods": []
+        },
+        {
+          "profileId": "outsider",
+          "revision": "d21-r1",
+          "model": "gpt-6.1-sol",
+          "engine": "codex-app-server",
+          "role": "outsider",
+          "access": "read",
+          "scope": [],
+          "reviewer": null,
+          "description": "非团队已配置Profile",
+          "methods": []
+        },
+        {
+          "profileId": "rev-1",
+          "revision": "d21-r1",
+          "model": "gpt-6.1-sol",
+          "engine": "codex-app-server",
+          "role": "reviewer",
+          "access": "read",
+          "scope": [
+            "repair",
+            "tests",
+            "README.md",
+            "spec.md"
+          ],
+          "reviewer": null,
+          "description": "独立规格及代码质量审查；只读。",
+          "methods": [
+            "code-review"
+          ]
+        },
+        {
+          "profileId": "rev-2",
+          "revision": "d21-r1",
+          "model": "deepseek-flash",
+          "engine": "claude-sdk",
+          "role": "reviewer",
+          "access": "read",
+          "scope": [
+            "repair",
+            "tests",
+            "README.md",
+            "spec.md"
+          ],
+          "reviewer": null,
+          "description": "独立工程规范审查；只读。候选宿主必须先核 OS 保护。",
+          "methods": [
+            "code-review"
+          ]
+        }
+      ],
+      "specDigest": "63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64"
+    },
+    "state": {
+      "paused": 0,
+      "reason": null
+    },
+    "requests": [
+      {
+        "request_key": "r3-request-upstream",
+        "ticket": "upstream",
+        "contract_json": "{\"schema\":\"d21-handoff-v1\",\"projectId\":\"d21-r3-fixture\",\"teamId\":\"d21-r3-team\",\"workId\":\"d21-r3-work\",\"planRevision\":\"r1\",\"owner\":\"controlled-fixture-owner\",\"callerProfileId\":\"lead\",\"requestKey\":\"r3-request-upstream\",\"profileId\":\"dev-1\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"Controlled upstream\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"upstream\",\"goal\":\"Controlled Git artifact upstream\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}],\"outputs\":[\"repair/upstream.py\"],\"acceptance\":[\"Frozen controlled R3 upstream\"],\"reviewer\":\"rev-1\",\"dependencies\":[],\"callerRunId\":\"deterministic-fixture-not-native\",\"contractDigest\":\"c38f7ed6311b97147a69fe92664a8c3e0f67e862e4109526b38464b7806b303b\"}",
+        "contract_digest": "c38f7ed6311b97147a69fe92664a8c3e0f67e862e4109526b38464b7806b303b",
+        "state": "accepted",
+        "receipt_json": "{\"childTaskId\":\"r3-fixture-upstream\",\"source\":\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL\"}",
+        "at": "2026-12-04T13:50:00.069Z"
+      },
+      {
+        "request_key": "r3-request-unrelated",
+        "ticket": "unrelated",
+        "contract_json": "{\"schema\":\"d21-handoff-v1\",\"projectId\":\"d21-r3-fixture\",\"teamId\":\"d21-r3-team\",\"workId\":\"d21-r3-work\",\"planRevision\":\"r1\",\"owner\":\"controlled-fixture-owner\",\"callerProfileId\":\"lead\",\"requestKey\":\"r3-request-unrelated\",\"profileId\":\"dev-2\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"Controlled unrelated\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"unrelated\",\"goal\":\"Controlled Git artifact unrelated\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}],\"outputs\":[\"repair/unrelated.py\"],\"acceptance\":[\"Frozen controlled R3 unrelated\"],\"reviewer\":\"rev-1\",\"dependencies\":[],\"callerRunId\":\"deterministic-fixture-not-native\",\"contractDigest\":\"c29417a6a7c07fa635f61eaeb8ab439a7d96f4218eccef8bc1640b7a6c41383b\"}",
+        "contract_digest": "c29417a6a7c07fa635f61eaeb8ab439a7d96f4218eccef8bc1640b7a6c41383b",
+        "state": "accepted",
+        "receipt_json": "{\"childTaskId\":\"r3-fixture-unrelated\",\"source\":\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL\"}",
+        "at": "2026-12-04T13:50:00.071Z"
+      },
+      {
+        "request_key": "r3-request-downstream",
+        "ticket": "downstream",
+        "contract_json": "{\"schema\":\"d21-handoff-v1\",\"projectId\":\"d21-r3-fixture\",\"teamId\":\"d21-r3-team\",\"workId\":\"d21-r3-work\",\"planRevision\":\"r1\",\"owner\":\"controlled-fixture-owner\",\"callerProfileId\":\"lead\",\"requestKey\":\"r3-request-downstream\",\"profileId\":\"dev-2\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"Controlled downstream\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"downstream\",\"goal\":\"Controlled Git artifact downstream\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"},{\"ref\":\"ticket:upstream\",\"version\":\"pending\"}],\"outputs\":[\"repair/downstream.py\"],\"acceptance\":[\"Frozen controlled R3 downstream\"],\"reviewer\":\"rev-1\",\"dependencies\":[\"upstream\"],\"callerRunId\":\"deterministic-fixture-not-native\",\"contractDigest\":\"939dc697599a7c43b76f4d0276590ef8de0581dd9f304141232a70de427ea627\"}",
+        "contract_digest": "939dc697599a7c43b76f4d0276590ef8de0581dd9f304141232a70de427ea627",
+        "state": "accepted",
+        "receipt_json": "{\"childTaskId\":\"r3-fixture-downstream\",\"source\":\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL\"}",
+        "at": "2026-12-04T13:50:00.072Z"
+      }
+    ],
+    "tickets": [
+      {
+        "ticket": "upstream",
+        "request_key": "r3-request-upstream",
+        "member_id": "dev-1",
+        "reviewer_id": "rev-1",
+        "contract_json": "{\"schema\":\"d21-handoff-v1\",\"projectId\":\"d21-r3-fixture\",\"teamId\":\"d21-r3-team\",\"workId\":\"d21-r3-work\",\"planRevision\":\"r1\",\"owner\":\"controlled-fixture-owner\",\"callerProfileId\":\"lead\",\"requestKey\":\"r3-request-upstream\",\"profileId\":\"dev-1\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"Controlled upstream\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"upstream\",\"goal\":\"Controlled Git artifact upstream\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}],\"outputs\":[\"repair/upstream.py\"],\"acceptance\":[\"Frozen controlled R3 upstream\"],\"reviewer\":\"rev-1\",\"dependencies\":[],\"callerRunId\":\"deterministic-fixture-not-native\",\"contractDigest\":\"c38f7ed6311b97147a69fe92664a8c3e0f67e862e4109526b38464b7806b303b\"}",
+        "state": "integrated",
+        "version": 2,
+        "current_sha": "b6d62f8d90eb2714c8c191f8d7c8d0432c4d7538",
+        "integration_sha": "f060d390df7ba19f4b24276cc0fa378102e03a44",
+        "fail_count": 0,
+        "start_inputs_json": "{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}",
+        "task_id": "r3-fixture-upstream",
+        "updated_at": "2026-12-04T13:50:01.261Z",
+        "contract": {
+          "schema": "d21-handoff-v1",
+          "projectId": "d21-r3-fixture",
+          "teamId": "d21-r3-team",
+          "workId": "d21-r3-work",
+          "planRevision": "r1",
+          "owner": "controlled-fixture-owner",
+          "callerProfileId": "lead",
+          "requestKey": "r3-request-upstream",
+          "profileId": "dev-1",
+          "profileRevision": "d21-r1",
+          "model": "gpt-6.1-sol",
+          "title": "Controlled upstream",
+          "access": "write",
+          "workspaceMode": "worktree",
+          "ticket": "upstream",
+          "goal": "Controlled Git artifact upstream",
+          "inputs": [
+            {
+              "ref": "spec.md",
+              "version": "63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64"
+            }
+          ],
+          "outputs": [
+            "repair/upstream.py"
+          ],
+          "acceptance": [
+            "Frozen controlled R3 upstream"
+          ],
+          "reviewer": "rev-1",
+          "dependencies": [],
+          "callerRunId": "deterministic-fixture-not-native",
+          "contractDigest": "c38f7ed6311b97147a69fe92664a8c3e0f67e862e4109526b38464b7806b303b"
+        },
+        "startInputs": {
+          "spec.md": "63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64"
+        },
+        "taskId": "r3-fixture-upstream",
+        "sha": "b6d62f8d90eb2714c8c191f8d7c8d0432c4d7538",
+        "memberId": "dev-1",
+        "reviewer": "rev-1",
+        "failCount": 0
+      },
+      {
+        "ticket": "unrelated",
+        "request_key": "r3-request-unrelated",
+        "member_id": "dev-2",
+        "reviewer_id": "rev-1",
+        "contract_json": "{\"schema\":\"d21-handoff-v1\",\"projectId\":\"d21-r3-fixture\",\"teamId\":\"d21-r3-team\",\"workId\":\"d21-r3-work\",\"planRevision\":\"r1\",\"owner\":\"controlled-fixture-owner\",\"callerProfileId\":\"lead\",\"requestKey\":\"r3-request-unrelated\",\"profileId\":\"dev-2\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"Controlled unrelated\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"unrelated\",\"goal\":\"Controlled Git artifact unrelated\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}],\"outputs\":[\"repair/unrelated.py\"],\"acceptance\":[\"Frozen controlled R3 unrelated\"],\"reviewer\":\"rev-1\",\"dependencies\":[],\"callerRunId\":\"deterministic-fixture-not-native\",\"contractDigest\":\"c29417a6a7c07fa635f61eaeb8ab439a7d96f4218eccef8bc1640b7a6c41383b\"}",
+        "state": "integrated",
+        "version": 1,
+        "current_sha": "9d27f6720969c1c53dce187425477ac9bd310d9a",
+        "integration_sha": "fbeac5d2e55f27d06d6bcd9928049111046993a5",
+        "fail_count": 0,
+        "start_inputs_json": "{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}",
+        "task_id": "r3-fixture-unrelated",
+        "updated_at": "2026-12-04T13:50:00.629Z",
+        "contract": {
+          "schema": "d21-handoff-v1",
+          "projectId": "d21-r3-fixture",
+          "teamId": "d21-r3-team",
+          "workId": "d21-r3-work",
+          "planRevision": "r1",
+          "owner": "controlled-fixture-owner",
+          "callerProfileId": "lead",
+          "requestKey": "r3-request-unrelated",
+          "profileId": "dev-2",
+          "profileRevision": "d21-r1",
+          "model": "gpt-6.1-sol",
+          "title": "Controlled unrelated",
+          "access": "write",
+          "workspaceMode": "worktree",
+          "ticket": "unrelated",
+          "goal": "Controlled Git artifact unrelated",
+          "inputs": [
+            {
+              "ref": "spec.md",
+              "version": "63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64"
+            }
+          ],
+          "outputs": [
+            "repair/unrelated.py"
+          ],
+          "acceptance": [
+            "Frozen controlled R3 unrelated"
+          ],
+          "reviewer": "rev-1",
+          "dependencies": [],
+          "callerRunId": "deterministic-fixture-not-native",
+          "contractDigest": "c29417a6a7c07fa635f61eaeb8ab439a7d96f4218eccef8bc1640b7a6c41383b"
+        },
+        "startInputs": {
+          "spec.md": "63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64"
+        },
+        "taskId": "r3-fixture-unrelated",
+        "sha": "9d27f6720969c1c53dce187425477ac9bd310d9a",
+        "memberId": "dev-2",
+        "reviewer": "rev-1",
+        "failCount": 0
+      },
+      {
+        "ticket": "downstream",
+        "request_key": "r3-request-downstream",
+        "member_id": "dev-2",
+        "reviewer_id": "rev-1",
+        "contract_json": "{\"schema\":\"d21-handoff-v1\",\"projectId\":\"d21-r3-fixture\",\"teamId\":\"d21-r3-team\",\"workId\":\"d21-r3-work\",\"planRevision\":\"r1\",\"owner\":\"controlled-fixture-owner\",\"callerProfileId\":\"lead\",\"requestKey\":\"r3-request-downstream\",\"profileId\":\"dev-2\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"Controlled downstream\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"downstream\",\"goal\":\"Controlled Git artifact downstream\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"},{\"ref\":\"ticket:upstream\",\"version\":\"pending\"}],\"outputs\":[\"repair/downstream.py\"],\"acceptance\":[\"Frozen controlled R3 downstream\"],\"reviewer\":\"rev-1\",\"dependencies\":[\"upstream\"],\"callerRunId\":\"deterministic-fixture-not-native\",\"contractDigest\":\"939dc697599a7c43b76f4d0276590ef8de0581dd9f304141232a70de427ea627\"}",
+        "state": "integrated",
+        "version": 2,
+        "current_sha": "8c536605a0ede39391ed415a85c8623d8251f6e7",
+        "integration_sha": "b5f6aedb1967048c24a49201f7fd6a8c61af6044",
+        "fail_count": 0,
+        "start_inputs_json": "{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\",\"ticket:upstream\":\"b6d62f8d90eb2714c8c191f8d7c8d0432c4d7538\"}",
+        "task_id": "r3-fixture-downstream",
+        "updated_at": "2026-12-04T13:50:01.605Z",
+        "contract": {
+          "schema": "d21-handoff-v1",
+          "projectId": "d21-r3-fixture",
+          "teamId": "d21-r3-team",
+          "workId": "d21-r3-work",
+          "planRevision": "r1",
+          "owner": "controlled-fixture-owner",
+          "callerProfileId": "lead",
+          "requestKey": "r3-request-downstream",
+          "profileId": "dev-2",
+          "profileRevision": "d21-r1",
+          "model": "gpt-6.1-sol",
+          "title": "Controlled downstream",
+          "access": "write",
+          "workspaceMode": "worktree",
+          "ticket": "downstream",
+          "goal": "Controlled Git artifact downstream",
+          "inputs": [
+            {
+              "ref": "spec.md",
+              "version": "63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64"
+            },
+            {
+              "ref": "ticket:upstream",
+              "version": "pending"
+            }
+          ],
+          "outputs": [
+            "repair/downstream.py"
+          ],
+          "acceptance": [
+            "Frozen controlled R3 downstream"
+          ],
+          "reviewer": "rev-1",
+          "dependencies": [
+            "upstream"
+          ],
+          "callerRunId": "deterministic-fixture-not-native",
+          "contractDigest": "939dc697599a7c43b76f4d0276590ef8de0581dd9f304141232a70de427ea627"
+        },
+        "startInputs": {
+          "spec.md": "63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64",
+          "ticket:upstream": "b6d62f8d90eb2714c8c191f8d7c8d0432c4d7538"
+        },
+        "taskId": "r3-fixture-downstream",
+        "sha": "8c536605a0ede39391ed415a85c8623d8251f6e7",
+        "memberId": "dev-2",
+        "reviewer": "rev-1",
+        "failCount": 0
+      }
+    ],
+    "queue": [
+      {
+        "ordinal": 1,
+        "member_id": "dev-1",
+        "task_id": "r3-fixture-upstream",
+        "kind": "author",
+        "ticket": "upstream",
+        "state": "released",
+        "created_at": "2026-12-04T13:50:00.103Z",
+        "admitted_at": "2026-12-04T13:50:00.104Z",
+        "released_at": "2026-12-04T13:50:00.189Z",
+        "drain_json": "{\"drained\":true,\"processStopped\":true,\"source\":\"SYNTHETIC_LEASE_PROOF_NO_PROCESS_EXISTS\"}"
+      },
+      {
+        "ordinal": 2,
+        "member_id": "rev-1",
+        "task_id": "r3-deterministic-review-upstream-1-2",
+        "kind": "review",
+        "ticket": "upstream",
+        "state": "released",
+        "created_at": "2026-12-04T13:50:00.379Z",
+        "admitted_at": "2026-12-04T13:50:00.380Z",
+        "released_at": "2026-12-04T13:50:00.380Z",
+        "drain_json": "{\"drained\":true,\"processStopped\":true,\"source\":\"SYNTHETIC_LEASE_PROOF_NO_PROCESS_EXISTS\"}"
+      },
+      {
+        "ordinal": 3,
+        "member_id": "dev-2",
+        "task_id": "r3-fixture-unrelated",
+        "kind": "author",
+        "ticket": "unrelated",
+        "state": "released",
+        "created_at": "2026-12-04T13:50:00.450Z",
+        "admitted_at": "2026-12-04T13:50:00.451Z",
+        "released_at": "2026-12-04T13:50:00.536Z",
+        "drain_json": "{\"drained\":true,\"processStopped\":true,\"source\":\"SYNTHETIC_LEASE_PROOF_NO_PROCESS_EXISTS\"}"
+      },
+      {
+        "ordinal": 4,
+        "member_id": "rev-1",
+        "task_id": "r3-deterministic-review-unrelated-1-5",
+        "kind": "review",
+        "ticket": "unrelated",
+        "state": "released",
+        "created_at": "2026-12-04T13:50:00.595Z",
+        "admitted_at": "2026-12-04T13:50:00.595Z",
+        "released_at": "2026-12-04T13:50:00.596Z",
+        "drain_json": "{\"drained\":true,\"processStopped\":true,\"source\":\"SYNTHETIC_LEASE_PROOF_NO_PROCESS_EXISTS\"}"
+      },
+      {
+        "ordinal": 5,
+        "member_id": "dev-2",
+        "task_id": "r3-fixture-downstream",
+        "kind": "author",
+        "ticket": "downstream",
+        "state": "released",
+        "created_at": "2026-12-04T13:50:00.675Z",
+        "admitted_at": "2026-12-04T13:50:00.676Z",
+        "released_at": "2026-12-04T13:50:00.806Z",
+        "drain_json": "{\"drained\":true,\"processStopped\":true,\"source\":\"SYNTHETIC_LEASE_PROOF_NO_PROCESS_EXISTS\"}"
+      },
+      {
+        "ordinal": 6,
+        "member_id": "rev-1",
+        "task_id": "r3-deterministic-review-downstream-1-8",
+        "kind": "review",
+        "ticket": "downstream",
+        "state": "released",
+        "created_at": "2026-12-04T13:50:00.823Z",
+        "admitted_at": "2026-12-04T13:50:00.823Z",
+        "released_at": "2026-12-04T13:50:00.824Z",
+        "drain_json": "{\"drained\":true,\"processStopped\":true,\"source\":\"SYNTHETIC_LEASE_PROOF_NO_PROCESS_EXISTS\"}"
+      },
+      {
+        "ordinal": 7,
+        "member_id": "rev-1",
+        "task_id": "r3-deterministic-review-upstream-1-11",
+        "kind": "review",
+        "ticket": "upstream",
+        "state": "released",
+        "created_at": "2026-12-04T13:50:00.988Z",
+        "admitted_at": "2026-12-04T13:50:00.989Z",
+        "released_at": "2026-12-04T13:50:00.989Z",
+        "drain_json": "{\"drained\":true,\"processStopped\":true,\"source\":\"SYNTHETIC_LEASE_PROOF_NO_PROCESS_EXISTS\"}"
+      },
+      {
+        "ordinal": 8,
+        "member_id": "dev-1",
+        "task_id": "r3-fixture-upstream",
+        "kind": "rework",
+        "ticket": "upstream",
+        "state": "released",
+        "created_at": "2026-12-04T13:50:00.992Z",
+        "admitted_at": "2026-12-04T13:50:00.993Z",
+        "released_at": "2026-12-04T13:50:01.080Z",
+        "drain_json": "{\"drained\":true,\"processStopped\":true,\"source\":\"SYNTHETIC_LEASE_PROOF_NO_PROCESS_EXISTS\"}"
+      },
+      {
+        "ordinal": 9,
+        "member_id": "rev-1",
+        "task_id": "r3-deterministic-review-upstream-2-14",
+        "kind": "review",
+        "ticket": "upstream",
+        "state": "released",
+        "created_at": "2026-12-04T13:50:01.224Z",
+        "admitted_at": "2026-12-04T13:50:01.225Z",
+        "released_at": "2026-12-04T13:50:01.225Z",
+        "drain_json": "{\"drained\":true,\"processStopped\":true,\"source\":\"SYNTHETIC_LEASE_PROOF_NO_PROCESS_EXISTS\"}"
+      },
+      {
+        "ordinal": 10,
+        "member_id": "dev-2",
+        "task_id": "r3-fixture-downstream",
+        "kind": "rework",
+        "ticket": "downstream",
+        "state": "released",
+        "created_at": "2026-12-04T13:50:01.262Z",
+        "admitted_at": "2026-12-04T13:50:01.263Z",
+        "released_at": "2026-12-04T13:50:01.423Z",
+        "drain_json": "{\"drained\":true,\"processStopped\":true,\"source\":\"SYNTHETIC_LEASE_PROOF_NO_PROCESS_EXISTS\"}"
+      },
+      {
+        "ordinal": 11,
+        "member_id": "rev-1",
+        "task_id": "r3-deterministic-review-downstream-2-18",
+        "kind": "review",
+        "ticket": "downstream",
+        "state": "released",
+        "created_at": "2026-12-04T13:50:01.568Z",
+        "admitted_at": "2026-12-04T13:50:01.569Z",
+        "released_at": "2026-12-04T13:50:01.569Z",
+        "drain_json": "{\"drained\":true,\"processStopped\":true,\"source\":\"SYNTHETIC_LEASE_PROOF_NO_PROCESS_EXISTS\"}"
+      }
+    ],
+    "versions": [
+      {
+        "ticket": "upstream",
+        "version": 1,
+        "sha": "9556671be0ee2a3987855921ab5cf42799225f44",
+        "state": "expired",
+        "meta_json": "{\"changedPaths\":[\"repair/upstream.py\"],\"range\":{\"base\":\"4d18d2cc151a7f1fd9b18363b3db7fb9157373bf\",\"head\":\"9556671be0ee2a3987855921ab5cf42799225f44\",\"changedPaths\":[\"repair/upstream.py\"],\"stat\":\"repair/upstream.py | 2 ++\\n 1 file changed, 2 insertions(+)\",\"source\":\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL\"},\"source\":\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL\"}",
+        "input_json": "{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}",
+        "created_at": "2026-12-04T13:50:00.206Z"
+      },
+      {
+        "ticket": "unrelated",
+        "version": 1,
+        "sha": "9d27f6720969c1c53dce187425477ac9bd310d9a",
+        "state": "passed",
+        "meta_json": "{\"changedPaths\":[\"repair/unrelated.py\"],\"range\":{\"base\":\"4d18d2cc151a7f1fd9b18363b3db7fb9157373bf\",\"head\":\"9d27f6720969c1c53dce187425477ac9bd310d9a\",\"changedPaths\":[\"repair/unrelated.py\"],\"stat\":\"repair/unrelated.py | 2 ++\\n 1 file changed, 2 insertions(+)\",\"source\":\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL\"},\"source\":\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL\"}",
+        "input_json": "{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}",
+        "created_at": "2026-12-04T13:50:00.550Z"
+      },
+      {
+        "ticket": "downstream",
+        "version": 1,
+        "sha": "26dcfaa785a62a4c4bd4a87d7b41921fa0eee6f2",
+        "state": "expired",
+        "meta_json": "{\"changedPaths\":[\"repair/downstream.py\"],\"range\":{\"base\":\"fbeac5d2e55f27d06d6bcd9928049111046993a5\",\"head\":\"26dcfaa785a62a4c4bd4a87d7b41921fa0eee6f2\",\"changedPaths\":[\"repair/downstream.py\"],\"stat\":\"repair/downstream.py | 2 ++\\n 1 file changed, 2 insertions(+)\",\"source\":\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL\"},\"source\":\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL\"}",
+        "input_json": "{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\",\"ticket:upstream\":\"9556671be0ee2a3987855921ab5cf42799225f44\"}",
+        "created_at": "2026-12-04T13:50:00.822Z"
+      },
+      {
+        "ticket": "upstream",
+        "version": 2,
+        "sha": "b6d62f8d90eb2714c8c191f8d7c8d0432c4d7538",
+        "state": "passed",
+        "meta_json": "{\"changedPaths\":[\"repair/upstream.py\"],\"range\":{\"base\":\"9556671be0ee2a3987855921ab5cf42799225f44\",\"head\":\"b6d62f8d90eb2714c8c191f8d7c8d0432c4d7538\",\"changedPaths\":[\"repair/upstream.py\"],\"stat\":\"repair/upstream.py | 2 +-\\n 1 file changed, 1 insertion(+), 1 deletion(-)\",\"source\":\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL\"},\"source\":\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL\"}",
+        "input_json": "{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}",
+        "created_at": "2026-12-04T13:50:01.096Z"
+      },
+      {
+        "ticket": "downstream",
+        "version": 2,
+        "sha": "8c536605a0ede39391ed415a85c8623d8251f6e7",
+        "state": "passed",
+        "meta_json": "{\"changedPaths\":[\"repair/downstream.py\"],\"range\":{\"base\":\"5be7cc99a0da81f12f34f5749e488b48060952d4\",\"head\":\"8c536605a0ede39391ed415a85c8623d8251f6e7\",\"changedPaths\":[\"repair/downstream.py\"],\"stat\":\"repair/downstream.py | 2 +-\\n 1 file changed, 1 insertion(+), 1 deletion(-)\",\"source\":\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL\"},\"source\":\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL\"}",
+        "input_json": "{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\",\"ticket:upstream\":\"b6d62f8d90eb2714c8c191f8d7c8d0432c4d7538\"}",
+        "created_at": "2026-12-04T13:50:01.439Z"
+      }
+    ],
+    "reviews": [
+      {
+        "receipt_id": "r3-deterministic-review-upstream-1-2",
+        "ticket": "upstream",
+        "version": 1,
+        "sha": "9556671be0ee2a3987855921ab5cf42799225f44",
+        "reviewer_id": "rev-1",
+        "verdict": "PASS",
+        "state": "expired",
+        "findings_json": "[\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL: {\\\"intentionallyIncompletePriorAcceptance\\\":true,\\\"oracle\\\":{\\\"path\\\":\\\"/private/tmp/willyou-d21-r3-SkzSIV/worktrees/upstream\\\",\\\"stage\\\":\\\"prior-subset\\\",\\\"status\\\":0,\\\"result\\\":{\\\"stage\\\":\\\"prior-subset\\\",\\\"checks\\\":{\\\"weekday\\\":{\\\"pass\\\":true,\\\"expected\\\":\\\"normal\\\",\\\"actual\\\":\\\"normal\\\"}},\\\"pass\\\":true}}}\"]",
+        "created_at": "2026-12-04T13:50:00.381Z"
+      },
+      {
+        "receipt_id": "r3-deterministic-review-unrelated-1-5",
+        "ticket": "unrelated",
+        "version": 1,
+        "sha": "9d27f6720969c1c53dce187425477ac9bd310d9a",
+        "reviewer_id": "rev-1",
+        "verdict": "PASS",
+        "state": "current",
+        "findings_json": "[\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL: {\\\"independentIdentifierCheck\\\":0}\"]",
+        "created_at": "2026-12-04T13:50:00.597Z"
+      },
+      {
+        "receipt_id": "r3-deterministic-review-downstream-1-8",
+        "ticket": "downstream",
+        "version": 1,
+        "sha": "26dcfaa785a62a4c4bd4a87d7b41921fa0eee6f2",
+        "reviewer_id": "rev-1",
+        "verdict": "PASS",
+        "state": "expired",
+        "findings_json": "[\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL: {\\\"priorBuildMatchesPreviouslyAcceptedUpstreamVersion\\\":\\\"9556671be0ee2a3987855921ab5cf42799225f44\\\",\\\"derivedOutput\\\":\\\"normal|normal\\\"}\"]",
+        "created_at": "2026-12-04T13:50:00.824Z"
+      },
+      {
+        "receipt_id": "r3-deterministic-review-upstream-1-11",
+        "ticket": "upstream",
+        "version": 1,
+        "sha": "9556671be0ee2a3987855921ab5cf42799225f44",
+        "reviewer_id": "rev-1",
+        "verdict": "FAIL",
+        "state": "expired",
+        "findings_json": "[\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL: {\\\"path\\\":\\\"/private/tmp/willyou-d21-r3-SkzSIV/integration\\\",\\\"stage\\\":\\\"upstream\\\",\\\"status\\\":1,\\\"result\\\":{\\\"stage\\\":\\\"upstream\\\",\\\"checks\\\":{\\\"weekday\\\":{\\\"pass\\\":true,\\\"expected\\\":\\\"normal\\\",\\\"actual\\\":\\\"normal\\\"},\\\"weekend\\\":{\\\"pass\\\":false,\\\"expected\\\":\\\"deferred\\\",\\\"actual\\\":\\\"normal\\\"}},\\\"pass\\\":false}}\"]",
+        "created_at": "2026-12-04T13:50:00.990Z"
+      },
+      {
+        "receipt_id": "r3-deterministic-review-upstream-2-14",
+        "ticket": "upstream",
+        "version": 2,
+        "sha": "b6d62f8d90eb2714c8c191f8d7c8d0432c4d7538",
+        "reviewer_id": "rev-1",
+        "verdict": "PASS",
+        "state": "current",
+        "findings_json": "[\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL: {\\\"path\\\":\\\"/private/tmp/willyou-d21-r3-SkzSIV/worktrees/upstream\\\",\\\"stage\\\":\\\"upstream\\\",\\\"status\\\":0,\\\"result\\\":{\\\"stage\\\":\\\"upstream\\\",\\\"checks\\\":{\\\"weekday\\\":{\\\"pass\\\":true,\\\"expected\\\":\\\"normal\\\",\\\"actual\\\":\\\"normal\\\"},\\\"weekend\\\":{\\\"pass\\\":true,\\\"expected\\\":\\\"deferred\\\",\\\"actual\\\":\\\"deferred\\\"}},\\\"pass\\\":true}}\"]",
+        "created_at": "2026-12-04T13:50:01.226Z"
+      },
+      {
+        "receipt_id": "r3-deterministic-review-downstream-2-18",
+        "ticket": "downstream",
+        "version": 2,
+        "sha": "8c536605a0ede39391ed415a85c8623d8251f6e7",
+        "reviewer_id": "rev-1",
+        "verdict": "PASS",
+        "state": "current",
+        "findings_json": "[\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL: {\\\"path\\\":\\\"/private/tmp/willyou-d21-r3-SkzSIV/worktrees/downstream\\\",\\\"stage\\\":\\\"all\\\",\\\"status\\\":0,\\\"result\\\":{\\\"stage\\\":\\\"all\\\",\\\"checks\\\":{\\\"weekday\\\":{\\\"pass\\\":true,\\\"expected\\\":\\\"normal\\\",\\\"actual\\\":\\\"normal\\\"},\\\"weekend\\\":{\\\"pass\\\":true,\\\"expected\\\":\\\"deferred\\\",\\\"actual\\\":\\\"deferred\\\"},\\\"downstream\\\":{\\\"pass\\\":true,\\\"expected\\\":\\\"normal|deferred\\\",\\\"actual\\\":\\\"normal|deferred\\\"},\\\"unrelated\\\":{\\\"pass\\\":true,\\\"expected\\\":\\\"stable\\\",\\\"actual\\\":\\\"stable\\\"}},\\\"pass\\\":true}}\"]",
+        "created_at": "2026-12-04T13:50:01.570Z"
+      }
+    ],
+    "interruptions": [],
+    "events": [
+      {
+        "seq": 1,
+        "kind": "config-frozen",
+        "data_json": "{\"digest\":\"f641390bc6d2dcc18a8461917b20022272eef2363f7f7daaafec6f72b17df5b7\"}",
+        "at": "2026-12-04T13:49:59.899Z"
+      },
+      {
+        "seq": 2,
+        "kind": "request-prepared",
+        "data_json": "{\"requestKey\":\"r3-request-upstream\",\"ticket\":\"upstream\",\"contractDigest\":\"c38f7ed6311b97147a69fe92664a8c3e0f67e862e4109526b38464b7806b303b\"}",
+        "at": "2026-12-04T13:50:00.069Z"
+      },
+      {
+        "seq": 3,
+        "kind": "request-accepted",
+        "data_json": "{\"requestKey\":\"r3-request-upstream\",\"ticket\":\"upstream\",\"childTaskId\":\"r3-fixture-upstream\",\"receipt\":{\"childTaskId\":\"r3-fixture-upstream\",\"source\":\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL\"}}",
+        "at": "2026-12-04T13:50:00.070Z"
+      },
+      {
+        "seq": 4,
+        "kind": "request-prepared",
+        "data_json": "{\"requestKey\":\"r3-request-unrelated\",\"ticket\":\"unrelated\",\"contractDigest\":\"c29417a6a7c07fa635f61eaeb8ab439a7d96f4218eccef8bc1640b7a6c41383b\"}",
+        "at": "2026-12-04T13:50:00.071Z"
+      },
+      {
+        "seq": 5,
+        "kind": "request-accepted",
+        "data_json": "{\"requestKey\":\"r3-request-unrelated\",\"ticket\":\"unrelated\",\"childTaskId\":\"r3-fixture-unrelated\",\"receipt\":{\"childTaskId\":\"r3-fixture-unrelated\",\"source\":\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL\"}}",
+        "at": "2026-12-04T13:50:00.071Z"
+      },
+      {
+        "seq": 6,
+        "kind": "request-prepared",
+        "data_json": "{\"requestKey\":\"r3-request-downstream\",\"ticket\":\"downstream\",\"contractDigest\":\"939dc697599a7c43b76f4d0276590ef8de0581dd9f304141232a70de427ea627\"}",
+        "at": "2026-12-04T13:50:00.072Z"
+      },
+      {
+        "seq": 7,
+        "kind": "request-accepted",
+        "data_json": "{\"requestKey\":\"r3-request-downstream\",\"ticket\":\"downstream\",\"childTaskId\":\"r3-fixture-downstream\",\"receipt\":{\"childTaskId\":\"r3-fixture-downstream\",\"source\":\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL\"}}",
+        "at": "2026-12-04T13:50:00.073Z"
+      },
+      {
+        "seq": 8,
+        "kind": "queued",
+        "data_json": "{\"ordinal\":1,\"member_id\":\"dev-1\",\"task_id\":\"r3-fixture-upstream\",\"kind\":\"author\",\"ticket\":\"upstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:50:00.103Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+        "at": "2026-12-04T13:50:00.104Z"
+      },
+      {
+        "seq": 9,
+        "kind": "admitted",
+        "data_json": "{\"ordinal\":1,\"member_id\":\"dev-1\",\"task_id\":\"r3-fixture-upstream\",\"kind\":\"author\",\"ticket\":\"upstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:50:00.103Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}}",
+        "at": "2026-12-04T13:50:00.104Z"
+      },
+      {
+        "seq": 10,
+        "kind": "released",
+        "data_json": "{\"taskId\":\"r3-fixture-upstream\",\"ordinal\":1,\"proof\":{\"drained\":true,\"processStopped\":true,\"source\":\"SYNTHETIC_LEASE_PROOF_NO_PROCESS_EXISTS\"}}",
+        "at": "2026-12-04T13:50:00.189Z"
+      },
+      {
+        "seq": 11,
+        "kind": "commit-submitted",
+        "data_json": "{\"ticket\":\"upstream\",\"version\":1,\"sha\":\"9556671be0ee2a3987855921ab5cf42799225f44\",\"meta\":{\"changedPaths\":[\"repair/upstream.py\"],\"range\":{\"base\":\"4d18d2cc151a7f1fd9b18363b3db7fb9157373bf\",\"head\":\"9556671be0ee2a3987855921ab5cf42799225f44\",\"changedPaths\":[\"repair/upstream.py\"],\"stat\":\"repair/upstream.py | 2 ++\\n 1 file changed, 2 insertions(+)\",\"source\":\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL\"},\"source\":\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL\"},\"invalidated\":[]}",
+        "at": "2026-12-04T13:50:00.206Z"
+      },
+      {
+        "seq": 12,
+        "kind": "queued",
+        "data_json": "{\"ordinal\":2,\"member_id\":\"rev-1\",\"task_id\":\"r3-deterministic-review-upstream-1-2\",\"kind\":\"review\",\"ticket\":\"upstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:50:00.379Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+        "at": "2026-12-04T13:50:00.379Z"
+      },
+      {
+        "seq": 13,
+        "kind": "admitted",
+        "data_json": "{\"ordinal\":2,\"member_id\":\"rev-1\",\"task_id\":\"r3-deterministic-review-upstream-1-2\",\"kind\":\"review\",\"ticket\":\"upstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:50:00.379Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}}",
+        "at": "2026-12-04T13:50:00.380Z"
+      },
+      {
+        "seq": 14,
+        "kind": "released",
+        "data_json": "{\"taskId\":\"r3-deterministic-review-upstream-1-2\",\"ordinal\":2,\"proof\":{\"drained\":true,\"processStopped\":true,\"source\":\"SYNTHETIC_LEASE_PROOF_NO_PROCESS_EXISTS\"}}",
+        "at": "2026-12-04T13:50:00.380Z"
+      },
+      {
+        "seq": 15,
+        "kind": "review",
+        "data_json": "{\"ticket\":\"upstream\",\"sha\":\"9556671be0ee2a3987855921ab5cf42799225f44\",\"reviewer\":\"rev-1\",\"verdict\":\"PASS\",\"receiptId\":\"r3-deterministic-review-upstream-1-2\",\"findings\":[\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL: {\\\"intentionallyIncompletePriorAcceptance\\\":true,\\\"oracle\\\":{\\\"path\\\":\\\"/private/tmp/willyou-d21-r3-SkzSIV/worktrees/upstream\\\",\\\"stage\\\":\\\"prior-subset\\\",\\\"status\\\":0,\\\"result\\\":{\\\"stage\\\":\\\"prior-subset\\\",\\\"checks\\\":{\\\"weekday\\\":{\\\"pass\\\":true,\\\"expected\\\":\\\"normal\\\",\\\"actual\\\":\\\"normal\\\"}},\\\"pass\\\":true}}}\"],\"state\":\"passed\",\"failCount\":0,\"invalidated\":[]}",
+        "at": "2026-12-04T13:50:00.381Z"
+      },
+      {
+        "seq": 16,
+        "kind": "integrated",
+        "data_json": "{\"ticket\":\"upstream\",\"sha\":\"9556671be0ee2a3987855921ab5cf42799225f44\",\"integrationSha\":\"5fc7eca916f3012b23b5bc6c82551ae61d1aa33f\"}",
+        "at": "2026-12-04T13:50:00.418Z"
+      },
+      {
+        "seq": 17,
+        "kind": "queued",
+        "data_json": "{\"ordinal\":3,\"member_id\":\"dev-2\",\"task_id\":\"r3-fixture-unrelated\",\"kind\":\"author\",\"ticket\":\"unrelated\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:50:00.450Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+        "at": "2026-12-04T13:50:00.450Z"
+      },
+      {
+        "seq": 18,
+        "kind": "admitted",
+        "data_json": "{\"ordinal\":3,\"member_id\":\"dev-2\",\"task_id\":\"r3-fixture-unrelated\",\"kind\":\"author\",\"ticket\":\"unrelated\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:50:00.450Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}}",
+        "at": "2026-12-04T13:50:00.451Z"
+      },
+      {
+        "seq": 19,
+        "kind": "released",
+        "data_json": "{\"taskId\":\"r3-fixture-unrelated\",\"ordinal\":3,\"proof\":{\"drained\":true,\"processStopped\":true,\"source\":\"SYNTHETIC_LEASE_PROOF_NO_PROCESS_EXISTS\"}}",
+        "at": "2026-12-04T13:50:00.536Z"
+      },
+      {
+        "seq": 20,
+        "kind": "commit-submitted",
+        "data_json": "{\"ticket\":\"unrelated\",\"version\":1,\"sha\":\"9d27f6720969c1c53dce187425477ac9bd310d9a\",\"meta\":{\"changedPaths\":[\"repair/unrelated.py\"],\"range\":{\"base\":\"4d18d2cc151a7f1fd9b18363b3db7fb9157373bf\",\"head\":\"9d27f6720969c1c53dce187425477ac9bd310d9a\",\"changedPaths\":[\"repair/unrelated.py\"],\"stat\":\"repair/unrelated.py | 2 ++\\n 1 file changed, 2 insertions(+)\",\"source\":\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL\"},\"source\":\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL\"},\"invalidated\":[]}",
+        "at": "2026-12-04T13:50:00.551Z"
+      },
+      {
+        "seq": 21,
+        "kind": "queued",
+        "data_json": "{\"ordinal\":4,\"member_id\":\"rev-1\",\"task_id\":\"r3-deterministic-review-unrelated-1-5\",\"kind\":\"review\",\"ticket\":\"unrelated\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:50:00.595Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+        "at": "2026-12-04T13:50:00.595Z"
+      },
+      {
+        "seq": 22,
+        "kind": "admitted",
+        "data_json": "{\"ordinal\":4,\"member_id\":\"rev-1\",\"task_id\":\"r3-deterministic-review-unrelated-1-5\",\"kind\":\"review\",\"ticket\":\"unrelated\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:50:00.595Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}}",
+        "at": "2026-12-04T13:50:00.596Z"
+      },
+      {
+        "seq": 23,
+        "kind": "released",
+        "data_json": "{\"taskId\":\"r3-deterministic-review-unrelated-1-5\",\"ordinal\":4,\"proof\":{\"drained\":true,\"processStopped\":true,\"source\":\"SYNTHETIC_LEASE_PROOF_NO_PROCESS_EXISTS\"}}",
+        "at": "2026-12-04T13:50:00.596Z"
+      },
+      {
+        "seq": 24,
+        "kind": "review",
+        "data_json": "{\"ticket\":\"unrelated\",\"sha\":\"9d27f6720969c1c53dce187425477ac9bd310d9a\",\"reviewer\":\"rev-1\",\"verdict\":\"PASS\",\"receiptId\":\"r3-deterministic-review-unrelated-1-5\",\"findings\":[\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL: {\\\"independentIdentifierCheck\\\":0}\"],\"state\":\"passed\",\"failCount\":0,\"invalidated\":[]}",
+        "at": "2026-12-04T13:50:00.597Z"
+      },
+      {
+        "seq": 25,
+        "kind": "integrated",
+        "data_json": "{\"ticket\":\"unrelated\",\"sha\":\"9d27f6720969c1c53dce187425477ac9bd310d9a\",\"integrationSha\":\"fbeac5d2e55f27d06d6bcd9928049111046993a5\"}",
+        "at": "2026-12-04T13:50:00.629Z"
+      },
+      {
+        "seq": 26,
+        "kind": "queued",
+        "data_json": "{\"ordinal\":5,\"member_id\":\"dev-2\",\"task_id\":\"r3-fixture-downstream\",\"kind\":\"author\",\"ticket\":\"downstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:50:00.675Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+        "at": "2026-12-04T13:50:00.675Z"
+      },
+      {
+        "seq": 27,
+        "kind": "admitted",
+        "data_json": "{\"ordinal\":5,\"member_id\":\"dev-2\",\"task_id\":\"r3-fixture-downstream\",\"kind\":\"author\",\"ticket\":\"downstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:50:00.675Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\",\"ticket:upstream\":\"9556671be0ee2a3987855921ab5cf42799225f44\"}}",
+        "at": "2026-12-04T13:50:00.676Z"
+      },
+      {
+        "seq": 28,
+        "kind": "released",
+        "data_json": "{\"taskId\":\"r3-fixture-downstream\",\"ordinal\":5,\"proof\":{\"drained\":true,\"processStopped\":true,\"source\":\"SYNTHETIC_LEASE_PROOF_NO_PROCESS_EXISTS\"}}",
+        "at": "2026-12-04T13:50:00.806Z"
+      },
+      {
+        "seq": 29,
+        "kind": "commit-submitted",
+        "data_json": "{\"ticket\":\"downstream\",\"version\":1,\"sha\":\"26dcfaa785a62a4c4bd4a87d7b41921fa0eee6f2\",\"meta\":{\"changedPaths\":[\"repair/downstream.py\"],\"range\":{\"base\":\"fbeac5d2e55f27d06d6bcd9928049111046993a5\",\"head\":\"26dcfaa785a62a4c4bd4a87d7b41921fa0eee6f2\",\"changedPaths\":[\"repair/downstream.py\"],\"stat\":\"repair/downstream.py | 2 ++\\n 1 file changed, 2 insertions(+)\",\"source\":\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL\"},\"source\":\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL\"},\"invalidated\":[]}",
+        "at": "2026-12-04T13:50:00.822Z"
+      },
+      {
+        "seq": 30,
+        "kind": "queued",
+        "data_json": "{\"ordinal\":6,\"member_id\":\"rev-1\",\"task_id\":\"r3-deterministic-review-downstream-1-8\",\"kind\":\"review\",\"ticket\":\"downstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:50:00.823Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+        "at": "2026-12-04T13:50:00.823Z"
+      },
+      {
+        "seq": 31,
+        "kind": "admitted",
+        "data_json": "{\"ordinal\":6,\"member_id\":\"rev-1\",\"task_id\":\"r3-deterministic-review-downstream-1-8\",\"kind\":\"review\",\"ticket\":\"downstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:50:00.823Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\",\"ticket:upstream\":\"9556671be0ee2a3987855921ab5cf42799225f44\"}}",
+        "at": "2026-12-04T13:50:00.823Z"
+      },
+      {
+        "seq": 32,
+        "kind": "released",
+        "data_json": "{\"taskId\":\"r3-deterministic-review-downstream-1-8\",\"ordinal\":6,\"proof\":{\"drained\":true,\"processStopped\":true,\"source\":\"SYNTHETIC_LEASE_PROOF_NO_PROCESS_EXISTS\"}}",
+        "at": "2026-12-04T13:50:00.824Z"
+      },
+      {
+        "seq": 33,
+        "kind": "review",
+        "data_json": "{\"ticket\":\"downstream\",\"sha\":\"26dcfaa785a62a4c4bd4a87d7b41921fa0eee6f2\",\"reviewer\":\"rev-1\",\"verdict\":\"PASS\",\"receiptId\":\"r3-deterministic-review-downstream-1-8\",\"findings\":[\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL: {\\\"priorBuildMatchesPreviouslyAcceptedUpstreamVersion\\\":\\\"9556671be0ee2a3987855921ab5cf42799225f44\\\",\\\"derivedOutput\\\":\\\"normal|normal\\\"}\"],\"state\":\"passed\",\"failCount\":0,\"invalidated\":[]}",
+        "at": "2026-12-04T13:50:00.824Z"
+      },
+      {
+        "seq": 34,
+        "kind": "integrated",
+        "data_json": "{\"ticket\":\"downstream\",\"sha\":\"26dcfaa785a62a4c4bd4a87d7b41921fa0eee6f2\",\"integrationSha\":\"ef2fb5541ecf05bf9f2d7945b3c84fa60d68c392\"}",
+        "at": "2026-12-04T13:50:00.859Z"
+      },
+      {
+        "seq": 35,
+        "kind": "dependents-invalidated",
+        "data_json": "{\"ticket\":\"upstream\",\"invalidated\":[\"downstream\"]}",
+        "at": "2026-12-04T13:50:00.988Z"
+      },
+      {
+        "seq": 36,
+        "kind": "re-review-requested",
+        "data_json": "{\"ticket\":\"upstream\",\"reason\":\"Controlled stronger boundary evidence reveals incorrect old PASS\",\"invalidated\":[\"downstream\"]}",
+        "at": "2026-12-04T13:50:00.988Z"
+      },
+      {
+        "seq": 37,
+        "kind": "queued",
+        "data_json": "{\"ordinal\":7,\"member_id\":\"rev-1\",\"task_id\":\"r3-deterministic-review-upstream-1-11\",\"kind\":\"review\",\"ticket\":\"upstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:50:00.988Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+        "at": "2026-12-04T13:50:00.989Z"
+      },
+      {
+        "seq": 38,
+        "kind": "admitted",
+        "data_json": "{\"ordinal\":7,\"member_id\":\"rev-1\",\"task_id\":\"r3-deterministic-review-upstream-1-11\",\"kind\":\"review\",\"ticket\":\"upstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:50:00.988Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}}",
+        "at": "2026-12-04T13:50:00.989Z"
+      },
+      {
+        "seq": 39,
+        "kind": "released",
+        "data_json": "{\"taskId\":\"r3-deterministic-review-upstream-1-11\",\"ordinal\":7,\"proof\":{\"drained\":true,\"processStopped\":true,\"source\":\"SYNTHETIC_LEASE_PROOF_NO_PROCESS_EXISTS\"}}",
+        "at": "2026-12-04T13:50:00.990Z"
+      },
+      {
+        "seq": 40,
+        "kind": "dependents-invalidated",
+        "data_json": "{\"ticket\":\"upstream\",\"invalidated\":[\"downstream\"]}",
+        "at": "2026-12-04T13:50:00.990Z"
+      },
+      {
+        "seq": 41,
+        "kind": "review",
+        "data_json": "{\"ticket\":\"upstream\",\"sha\":\"9556671be0ee2a3987855921ab5cf42799225f44\",\"reviewer\":\"rev-1\",\"verdict\":\"FAIL\",\"receiptId\":\"r3-deterministic-review-upstream-1-11\",\"findings\":[\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL: {\\\"path\\\":\\\"/private/tmp/willyou-d21-r3-SkzSIV/integration\\\",\\\"stage\\\":\\\"upstream\\\",\\\"status\\\":1,\\\"result\\\":{\\\"stage\\\":\\\"upstream\\\",\\\"checks\\\":{\\\"weekday\\\":{\\\"pass\\\":true,\\\"expected\\\":\\\"normal\\\",\\\"actual\\\":\\\"normal\\\"},\\\"weekend\\\":{\\\"pass\\\":false,\\\"expected\\\":\\\"deferred\\\",\\\"actual\\\":\\\"normal\\\"}},\\\"pass\\\":false}}\"],\"state\":\"rework\",\"failCount\":1,\"invalidated\":[\"downstream\"]}",
+        "at": "2026-12-04T13:50:00.990Z"
+      },
+      {
+        "seq": 42,
+        "kind": "queued",
+        "data_json": "{\"ordinal\":8,\"member_id\":\"dev-1\",\"task_id\":\"r3-fixture-upstream\",\"kind\":\"rework\",\"ticket\":\"upstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:50:00.992Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+        "at": "2026-12-04T13:50:00.992Z"
+      },
+      {
+        "seq": 43,
+        "kind": "admitted",
+        "data_json": "{\"ordinal\":8,\"member_id\":\"dev-1\",\"task_id\":\"r3-fixture-upstream\",\"kind\":\"rework\",\"ticket\":\"upstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:50:00.992Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}}",
+        "at": "2026-12-04T13:50:00.993Z"
+      },
+      {
+        "seq": 44,
+        "kind": "released",
+        "data_json": "{\"taskId\":\"r3-fixture-upstream\",\"ordinal\":8,\"proof\":{\"drained\":true,\"processStopped\":true,\"source\":\"SYNTHETIC_LEASE_PROOF_NO_PROCESS_EXISTS\"}}",
+        "at": "2026-12-04T13:50:01.080Z"
+      },
+      {
+        "seq": 45,
+        "kind": "dependents-invalidated",
+        "data_json": "{\"ticket\":\"upstream\",\"invalidated\":[\"downstream\"]}",
+        "at": "2026-12-04T13:50:01.096Z"
+      },
+      {
+        "seq": 46,
+        "kind": "commit-submitted",
+        "data_json": "{\"ticket\":\"upstream\",\"version\":2,\"sha\":\"b6d62f8d90eb2714c8c191f8d7c8d0432c4d7538\",\"meta\":{\"changedPaths\":[\"repair/upstream.py\"],\"range\":{\"base\":\"9556671be0ee2a3987855921ab5cf42799225f44\",\"head\":\"b6d62f8d90eb2714c8c191f8d7c8d0432c4d7538\",\"changedPaths\":[\"repair/upstream.py\"],\"stat\":\"repair/upstream.py | 2 +-\\n 1 file changed, 1 insertion(+), 1 deletion(-)\",\"source\":\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL\"},\"source\":\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL\"},\"invalidated\":[\"downstream\"]}",
+        "at": "2026-12-04T13:50:01.096Z"
+      },
+      {
+        "seq": 47,
+        "kind": "queued",
+        "data_json": "{\"ordinal\":9,\"member_id\":\"rev-1\",\"task_id\":\"r3-deterministic-review-upstream-2-14\",\"kind\":\"review\",\"ticket\":\"upstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:50:01.224Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+        "at": "2026-12-04T13:50:01.224Z"
+      },
+      {
+        "seq": 48,
+        "kind": "admitted",
+        "data_json": "{\"ordinal\":9,\"member_id\":\"rev-1\",\"task_id\":\"r3-deterministic-review-upstream-2-14\",\"kind\":\"review\",\"ticket\":\"upstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:50:01.224Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}}",
+        "at": "2026-12-04T13:50:01.225Z"
+      },
+      {
+        "seq": 49,
+        "kind": "released",
+        "data_json": "{\"taskId\":\"r3-deterministic-review-upstream-2-14\",\"ordinal\":9,\"proof\":{\"drained\":true,\"processStopped\":true,\"source\":\"SYNTHETIC_LEASE_PROOF_NO_PROCESS_EXISTS\"}}",
+        "at": "2026-12-04T13:50:01.225Z"
+      },
+      {
+        "seq": 50,
+        "kind": "review",
+        "data_json": "{\"ticket\":\"upstream\",\"sha\":\"b6d62f8d90eb2714c8c191f8d7c8d0432c4d7538\",\"reviewer\":\"rev-1\",\"verdict\":\"PASS\",\"receiptId\":\"r3-deterministic-review-upstream-2-14\",\"findings\":[\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL: {\\\"path\\\":\\\"/private/tmp/willyou-d21-r3-SkzSIV/worktrees/upstream\\\",\\\"stage\\\":\\\"upstream\\\",\\\"status\\\":0,\\\"result\\\":{\\\"stage\\\":\\\"upstream\\\",\\\"checks\\\":{\\\"weekday\\\":{\\\"pass\\\":true,\\\"expected\\\":\\\"normal\\\",\\\"actual\\\":\\\"normal\\\"},\\\"weekend\\\":{\\\"pass\\\":true,\\\"expected\\\":\\\"deferred\\\",\\\"actual\\\":\\\"deferred\\\"}},\\\"pass\\\":true}}\"],\"state\":\"passed\",\"failCount\":0,\"invalidated\":[]}",
+        "at": "2026-12-04T13:50:01.226Z"
+      },
+      {
+        "seq": 51,
+        "kind": "integrated",
+        "data_json": "{\"ticket\":\"upstream\",\"sha\":\"b6d62f8d90eb2714c8c191f8d7c8d0432c4d7538\",\"integrationSha\":\"f060d390df7ba19f4b24276cc0fa378102e03a44\"}",
+        "at": "2026-12-04T13:50:01.261Z"
+      },
+      {
+        "seq": 52,
+        "kind": "queued",
+        "data_json": "{\"ordinal\":10,\"member_id\":\"dev-2\",\"task_id\":\"r3-fixture-downstream\",\"kind\":\"rework\",\"ticket\":\"downstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:50:01.262Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+        "at": "2026-12-04T13:50:01.262Z"
+      },
+      {
+        "seq": 53,
+        "kind": "admitted",
+        "data_json": "{\"ordinal\":10,\"member_id\":\"dev-2\",\"task_id\":\"r3-fixture-downstream\",\"kind\":\"rework\",\"ticket\":\"downstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:50:01.262Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\",\"ticket:upstream\":\"b6d62f8d90eb2714c8c191f8d7c8d0432c4d7538\"}}",
+        "at": "2026-12-04T13:50:01.263Z"
+      },
+      {
+        "seq": 54,
+        "kind": "released",
+        "data_json": "{\"taskId\":\"r3-fixture-downstream\",\"ordinal\":10,\"proof\":{\"drained\":true,\"processStopped\":true,\"source\":\"SYNTHETIC_LEASE_PROOF_NO_PROCESS_EXISTS\"}}",
+        "at": "2026-12-04T13:50:01.423Z"
+      },
+      {
+        "seq": 55,
+        "kind": "commit-submitted",
+        "data_json": "{\"ticket\":\"downstream\",\"version\":2,\"sha\":\"8c536605a0ede39391ed415a85c8623d8251f6e7\",\"meta\":{\"changedPaths\":[\"repair/downstream.py\"],\"range\":{\"base\":\"5be7cc99a0da81f12f34f5749e488b48060952d4\",\"head\":\"8c536605a0ede39391ed415a85c8623d8251f6e7\",\"changedPaths\":[\"repair/downstream.py\"],\"stat\":\"repair/downstream.py | 2 +-\\n 1 file changed, 1 insertion(+), 1 deletion(-)\",\"source\":\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL\"},\"source\":\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL\"},\"invalidated\":[]}",
+        "at": "2026-12-04T13:50:01.439Z"
+      },
+      {
+        "seq": 56,
+        "kind": "queued",
+        "data_json": "{\"ordinal\":11,\"member_id\":\"rev-1\",\"task_id\":\"r3-deterministic-review-downstream-2-18\",\"kind\":\"review\",\"ticket\":\"downstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:50:01.568Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+        "at": "2026-12-04T13:50:01.568Z"
+      },
+      {
+        "seq": 57,
+        "kind": "admitted",
+        "data_json": "{\"ordinal\":11,\"member_id\":\"rev-1\",\"task_id\":\"r3-deterministic-review-downstream-2-18\",\"kind\":\"review\",\"ticket\":\"downstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:50:01.568Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\",\"ticket:upstream\":\"b6d62f8d90eb2714c8c191f8d7c8d0432c4d7538\"}}",
+        "at": "2026-12-04T13:50:01.569Z"
+      },
+      {
+        "seq": 58,
+        "kind": "released",
+        "data_json": "{\"taskId\":\"r3-deterministic-review-downstream-2-18\",\"ordinal\":11,\"proof\":{\"drained\":true,\"processStopped\":true,\"source\":\"SYNTHETIC_LEASE_PROOF_NO_PROCESS_EXISTS\"}}",
+        "at": "2026-12-04T13:50:01.570Z"
+      },
+      {
+        "seq": 59,
+        "kind": "review",
+        "data_json": "{\"ticket\":\"downstream\",\"sha\":\"8c536605a0ede39391ed415a85c8623d8251f6e7\",\"reviewer\":\"rev-1\",\"verdict\":\"PASS\",\"receiptId\":\"r3-deterministic-review-downstream-2-18\",\"findings\":[\"DETERMINISTIC_FIXTURE_NO_NATIVE_MODEL: {\\\"path\\\":\\\"/private/tmp/willyou-d21-r3-SkzSIV/worktrees/downstream\\\",\\\"stage\\\":\\\"all\\\",\\\"status\\\":0,\\\"result\\\":{\\\"stage\\\":\\\"all\\\",\\\"checks\\\":{\\\"weekday\\\":{\\\"pass\\\":true,\\\"expected\\\":\\\"normal\\\",\\\"actual\\\":\\\"normal\\\"},\\\"weekend\\\":{\\\"pass\\\":true,\\\"expected\\\":\\\"deferred\\\",\\\"actual\\\":\\\"deferred\\\"},\\\"downstream\\\":{\\\"pass\\\":true,\\\"expected\\\":\\\"normal|deferred\\\",\\\"actual\\\":\\\"normal|deferred\\\"},\\\"unrelated\\\":{\\\"pass\\\":true,\\\"expected\\\":\\\"stable\\\",\\\"actual\\\":\\\"stable\\\"}},\\\"pass\\\":true}}\"],\"state\":\"passed\",\"failCount\":0,\"invalidated\":[]}",
+        "at": "2026-12-04T13:50:01.570Z"
+      },
+      {
+        "seq": 60,
+        "kind": "integrated",
+        "data_json": "{\"ticket\":\"downstream\",\"sha\":\"8c536605a0ede39391ed415a85c8623d8251f6e7\",\"integrationSha\":\"b5f6aedb1967048c24a49201f7fd6a8c61af6044\"}",
+        "at": "2026-12-04T13:50:01.605Z"
+      },
+      {
+        "seq": 61,
+        "kind": "oracle",
+        "data_json": "{\"integrationSha\":\"b5f6aedb1967048c24a49201f7fd6a8c61af6044\",\"result\":{\"stage\":\"all\",\"checks\":{\"weekday\":{\"pass\":true,\"expected\":\"normal\",\"actual\":\"normal\"},\"weekend\":{\"pass\":true,\"expected\":\"deferred\",\"actual\":\"deferred\"},\"downstream\":{\"pass\":true,\"expected\":\"normal|deferred\",\"actual\":\"normal|deferred\"},\"unrelated\":{\"pass\":true,\"expected\":\"stable\",\"actual\":\"stable\"}},\"pass\":true}}",
+        "at": "2026-12-04T13:50:01.733Z"
+      }
+    ],
+    "oracle": {
+      "id": 1,
+      "integration_sha": "b5f6aedb1967048c24a49201f7fd6a8c61af6044",
+      "result_json": "{\"stage\":\"all\",\"checks\":{\"weekday\":{\"pass\":true,\"expected\":\"normal\",\"actual\":\"normal\"},\"weekend\":{\"pass\":true,\"expected\":\"deferred\",\"actual\":\"deferred\"},\"downstream\":{\"pass\":true,\"expected\":\"normal|deferred\",\"actual\":\"normal|deferred\"},\"unrelated\":{\"pass\":true,\"expected\":\"stable\",\"actual\":\"stable\"}},\"pass\":true}",
+      "at": "2026-12-04T13:50:01.733Z"
+    }
+  }
+}

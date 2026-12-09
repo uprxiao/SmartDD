@@ -1,0 +1,917 @@
+{
+  "v2/ThreadStartParams.json": {
+    "sha256": "1d41b8b95bcd810592eb66a1f2a12479543b3f50b9e5fc4a46c860c44333205c",
+    "rootProps": [
+      "allowProviderModelFallback",
+      "approvalPolicy",
+      "approvalsReviewer",
+      "baseInstructions",
+      "config",
+      "cwd",
+      "daybreakEnabled",
+      "daybreakProgramPropagationEnrolled",
+      "developerInstructions",
+      "dynamicTools",
+      "environments",
+      "ephemeral",
+      "experimentalRawEvents",
+      "historyMode",
+      "mockExperimentalField",
+      "model",
+      "modelProvider",
+      "multiAgentMode",
+      "permissions",
+      "personality",
+      "projectId",
+      "runtimeWorkspaceRoots",
+      "sandbox",
+      "selectedCapabilityRoots",
+      "serviceName",
+      "serviceTier",
+      "sessionStartSource",
+      "threadSource"
+    ],
+    "required": [],
+    "selected": {
+      "approvalPolicy": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/AskForApproval"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "approvalsReviewer": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/ApprovalsReviewer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Override where approval requests are routed for review on this thread and subsequent turns."
+      },
+      "cwd": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "dynamicTools": {
+        "default": null,
+        "items": {
+          "$ref": "#/definitions/DynamicToolSpec"
+        },
+        "type": [
+          "array",
+          "null"
+        ]
+      },
+      "permissions": {
+        "description": "Named profile id for this thread. Cannot be combined with `sandbox`.",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "sandbox": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/SandboxMode"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "defs": {
+      "DynamicToolNamespaceTool": {
+        "oneOf": [
+          {
+            "properties": {
+              "deferLoading": {
+                "type": "boolean"
+              },
+              "description": {
+                "type": "string"
+              },
+              "inputSchema": true,
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "function"
+                ],
+                "title": "FunctionDynamicToolNamespaceToolType",
+                "type": "string"
+              }
+            },
+            "required": [
+              "description",
+              "inputSchema",
+              "name",
+              "type"
+            ],
+            "title": "FunctionDynamicToolNamespaceTool",
+            "type": "object"
+          }
+        ]
+      },
+      "DynamicToolSpec": {
+        "oneOf": [
+          {
+            "properties": {
+              "deferLoading": {
+                "type": "boolean"
+              },
+              "description": {
+                "type": "string"
+              },
+              "inputSchema": true,
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "function"
+                ],
+                "title": "FunctionDynamicToolSpecType",
+                "type": "string"
+              }
+            },
+            "required": [
+              "description",
+              "inputSchema",
+              "name",
+              "type"
+            ],
+            "title": "FunctionDynamicToolSpec",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "description": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "tools": {
+                "items": {
+                  "$ref": "#/definitions/DynamicToolNamespaceTool"
+                },
+                "type": "array"
+              },
+              "type": {
+                "enum": [
+                  "namespace"
+                ],
+                "title": "NamespaceDynamicToolSpecType",
+                "type": "string"
+              }
+            },
+            "required": [
+              "description",
+              "name",
+              "tools",
+              "type"
+            ],
+            "title": "NamespaceDynamicToolSpec",
+            "type": "object"
+          }
+        ]
+      }
+    }
+  },
+  "v2/ThreadResumeParams.json": {
+    "sha256": "462e7749c0ba1d3355850f495d9a7fb7763edae624ab185dbc9bc59aaf799655",
+    "rootProps": [
+      "approvalPolicy",
+      "approvalsReviewer",
+      "baseInstructions",
+      "config",
+      "cwd",
+      "developerInstructions",
+      "excludeTurns",
+      "history",
+      "initialTurnsPage",
+      "model",
+      "modelProvider",
+      "path",
+      "permissions",
+      "personality",
+      "runtimeWorkspaceRoots",
+      "sandbox",
+      "serviceTier",
+      "threadId"
+    ],
+    "required": [
+      "threadId"
+    ],
+    "selected": {
+      "approvalPolicy": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/AskForApproval"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "approvalsReviewer": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/ApprovalsReviewer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Override where approval requests are routed for review on this thread and subsequent turns."
+      },
+      "cwd": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "permissions": {
+        "description": "Named profile id for the resumed thread. Cannot be combined with `sandbox`.",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "sandbox": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/SandboxMode"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "defs": {}
+  },
+  "v2/ThreadStartResponse.json": {
+    "sha256": "21b39437112c6fb558acbca1813c1507757b8d65357bb697bb96044ff19cbbd0",
+    "rootProps": [
+      "activePermissionProfile",
+      "approvalPolicy",
+      "approvalsReviewer",
+      "cwd",
+      "disabledPluginIds",
+      "instructionSources",
+      "model",
+      "modelProvider",
+      "multiAgentMode",
+      "reasoningEffort",
+      "runtimeWorkspaceRoots",
+      "sandbox",
+      "serviceTier",
+      "thread"
+    ],
+    "required": [
+      "approvalPolicy",
+      "approvalsReviewer",
+      "cwd",
+      "model",
+      "modelProvider",
+      "sandbox",
+      "thread"
+    ],
+    "selected": {
+      "activePermissionProfile": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/ActivePermissionProfile"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Named or implicit built-in profile that produced the active permissions, when known."
+      },
+      "approvalPolicy": {
+        "$ref": "#/definitions/AskForApproval"
+      },
+      "approvalsReviewer": {
+        "allOf": [
+          {
+            "$ref": "#/definitions/ApprovalsReviewer"
+          }
+        ],
+        "description": "Reviewer currently used for approval requests on this thread."
+      },
+      "cwd": {
+        "$ref": "#/definitions/AbsolutePathBuf"
+      },
+      "sandbox": {
+        "allOf": [
+          {
+            "$ref": "#/definitions/SandboxPolicy"
+          }
+        ],
+        "description": "Legacy sandbox policy retained for compatibility. Experimental clients should prefer `activePermissionProfile` for profile provenance."
+      },
+      "thread": {
+        "$ref": "#/definitions/Thread"
+      }
+    },
+    "defs": {
+      "ActivePermissionProfile": {
+        "properties": {
+          "extends": {
+            "default": null,
+            "description": "Parent profile identifier from the selected permissions profile's `extends` setting, when present.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "description": "Identifier from `default_permissions` or the implicit built-in default, such as `:workspace` or a user-defined `[permissions.<id>]` profile.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "DynamicToolCallOutputContentItem": {
+        "oneOf": [
+          {
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "inputText"
+                ],
+                "title": "InputTextDynamicToolCallOutputContentItemType",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text",
+              "type"
+            ],
+            "title": "InputTextDynamicToolCallOutputContentItem",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "imageUrl": {
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "inputImage"
+                ],
+                "title": "InputImageDynamicToolCallOutputContentItemType",
+                "type": "string"
+              }
+            },
+            "required": [
+              "imageUrl",
+              "type"
+            ],
+            "title": "InputImageDynamicToolCallOutputContentItem",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "audioUrl": {
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "inputAudio"
+                ],
+                "title": "InputAudioDynamicToolCallOutputContentItemType",
+                "type": "string"
+              }
+            },
+            "required": [
+              "audioUrl",
+              "type"
+            ],
+            "title": "InputAudioDynamicToolCallOutputContentItem",
+            "type": "object"
+          }
+        ]
+      }
+    }
+  },
+  "v2/ThreadResumeResponse.json": {
+    "sha256": "e47953af51ac631b73d6385b3086a99fa578c114909bb1afec40c71f51a7bfa0",
+    "rootProps": [
+      "activePermissionProfile",
+      "approvalPolicy",
+      "approvalsReviewer",
+      "collaborationMode",
+      "cwd",
+      "disabledPluginIds",
+      "initialTurnsPage",
+      "instructionSources",
+      "itemsBackwardsCursor",
+      "model",
+      "modelProvider",
+      "multiAgentMode",
+      "reasoningEffort",
+      "runtimeWorkspaceRoots",
+      "sandbox",
+      "serviceTier",
+      "thread",
+      "turnsBackwardsCursor"
+    ],
+    "required": [
+      "approvalPolicy",
+      "approvalsReviewer",
+      "cwd",
+      "model",
+      "modelProvider",
+      "sandbox",
+      "thread"
+    ],
+    "selected": {
+      "activePermissionProfile": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/ActivePermissionProfile"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Named or implicit built-in profile that produced the active permissions, when known."
+      },
+      "approvalPolicy": {
+        "$ref": "#/definitions/AskForApproval"
+      },
+      "approvalsReviewer": {
+        "allOf": [
+          {
+            "$ref": "#/definitions/ApprovalsReviewer"
+          }
+        ],
+        "description": "Reviewer currently used for approval requests on this thread."
+      },
+      "cwd": {
+        "$ref": "#/definitions/AbsolutePathBuf"
+      },
+      "sandbox": {
+        "allOf": [
+          {
+            "$ref": "#/definitions/SandboxPolicy"
+          }
+        ],
+        "description": "Legacy sandbox policy retained for compatibility. Experimental clients should prefer `activePermissionProfile` for profile provenance."
+      },
+      "thread": {
+        "$ref": "#/definitions/Thread"
+      }
+    },
+    "defs": {
+      "ActivePermissionProfile": {
+        "properties": {
+          "extends": {
+            "default": null,
+            "description": "Parent profile identifier from the selected permissions profile's `extends` setting, when present.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "description": "Identifier from `default_permissions` or the implicit built-in default, such as `:workspace` or a user-defined `[permissions.<id>]` profile.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "DynamicToolCallOutputContentItem": {
+        "oneOf": [
+          {
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "inputText"
+                ],
+                "title": "InputTextDynamicToolCallOutputContentItemType",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text",
+              "type"
+            ],
+            "title": "InputTextDynamicToolCallOutputContentItem",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "imageUrl": {
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "inputImage"
+                ],
+                "title": "InputImageDynamicToolCallOutputContentItemType",
+                "type": "string"
+              }
+            },
+            "required": [
+              "imageUrl",
+              "type"
+            ],
+            "title": "InputImageDynamicToolCallOutputContentItem",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "audioUrl": {
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "inputAudio"
+                ],
+                "title": "InputAudioDynamicToolCallOutputContentItemType",
+                "type": "string"
+              }
+            },
+            "required": [
+              "audioUrl",
+              "type"
+            ],
+            "title": "InputAudioDynamicToolCallOutputContentItem",
+            "type": "object"
+          }
+        ]
+      }
+    }
+  },
+  "v2/TurnStartParams.json": {
+    "sha256": "230cfc155a9e682ea0527f296e0ffcba992b2c4c03fff68d1a4d90618bf3c29f",
+    "rootProps": [
+      "additionalContext",
+      "approvalPolicy",
+      "approvalsReviewer",
+      "clientUserMessageId",
+      "collaborationMode",
+      "cwd",
+      "cyberAccessProgram",
+      "disabledPluginIds",
+      "effort",
+      "environments",
+      "input",
+      "model",
+      "multiAgentMode",
+      "outputSchema",
+      "parentTurnId",
+      "permissions",
+      "personality",
+      "responsesapiClientMetadata",
+      "responsesapiClientMetadataPatch",
+      "rootTurnId",
+      "runtimeWorkspaceRoots",
+      "sandboxPolicy",
+      "serviceTier",
+      "serviceTierForTurn",
+      "summary",
+      "threadId",
+      "toolOutput",
+      "turnTrigger"
+    ],
+    "required": [
+      "input",
+      "threadId"
+    ],
+    "selected": {
+      "approvalPolicy": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/AskForApproval"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Override the approval policy for this turn and subsequent turns."
+      },
+      "approvalsReviewer": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/ApprovalsReviewer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Override where approval requests are routed for review on this turn and subsequent turns."
+      },
+      "cwd": {
+        "description": "Override the working directory for this turn and subsequent turns.",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "permissions": {
+        "description": "Select a named permissions profile id for this turn and subsequent turns. Cannot be combined with `sandboxPolicy`.",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "sandboxPolicy": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/SandboxPolicy"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Override the sandbox policy for this turn and subsequent turns."
+      }
+    },
+    "defs": {}
+  },
+  "DynamicToolCallParams.json": {
+    "sha256": "401bba20cfbd95762bef0467d840430c46be53369093ad9f26425ba757e34efc",
+    "rootProps": [
+      "arguments",
+      "callId",
+      "namespace",
+      "threadId",
+      "tool",
+      "turnId"
+    ],
+    "required": [
+      "arguments",
+      "callId",
+      "threadId",
+      "tool",
+      "turnId"
+    ],
+    "selected": {
+      "arguments": true,
+      "callId": {
+        "type": "string"
+      },
+      "namespace": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "threadId": {
+        "type": "string"
+      },
+      "tool": {
+        "type": "string"
+      },
+      "turnId": {
+        "type": "string"
+      }
+    },
+    "defs": {}
+  },
+  "DynamicToolCallResponse.json": {
+    "sha256": "abb082cad67f11fcc98ba75f2eff75d7d1723af0c657655329b83ff160451a02",
+    "rootProps": [
+      "contentItems",
+      "success"
+    ],
+    "required": [
+      "contentItems",
+      "success"
+    ],
+    "selected": {
+      "contentItems": {
+        "items": {
+          "$ref": "#/definitions/DynamicToolCallOutputContentItem"
+        },
+        "type": "array"
+      },
+      "success": {
+        "type": "boolean"
+      }
+    },
+    "defs": {
+      "DynamicToolCallOutputContentItem": {
+        "oneOf": [
+          {
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "inputText"
+                ],
+                "title": "InputTextDynamicToolCallOutputContentItemType",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text",
+              "type"
+            ],
+            "title": "InputTextDynamicToolCallOutputContentItem",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "imageUrl": {
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "inputImage"
+                ],
+                "title": "InputImageDynamicToolCallOutputContentItemType",
+                "type": "string"
+              }
+            },
+            "required": [
+              "imageUrl",
+              "type"
+            ],
+            "title": "InputImageDynamicToolCallOutputContentItem",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "audioUrl": {
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "inputAudio"
+                ],
+                "title": "InputAudioDynamicToolCallOutputContentItemType",
+                "type": "string"
+              }
+            },
+            "required": [
+              "audioUrl",
+              "type"
+            ],
+            "title": "InputAudioDynamicToolCallOutputContentItem",
+            "type": "object"
+          }
+        ]
+      }
+    }
+  },
+  "v2/PermissionProfileListResponse.json": {
+    "sha256": "4a290b5b9d47c2fc671033e22754671161bc563027ba387e861bd935398f0def",
+    "rootProps": [
+      "data",
+      "nextCursor"
+    ],
+    "required": [
+      "data"
+    ],
+    "selected": {},
+    "defs": {
+      "PermissionProfileSummary": {
+        "properties": {
+          "allowed": {
+            "description": "Whether the effective requirements allow selecting this profile.",
+            "type": "boolean"
+          },
+          "description": {
+            "description": "Optional user-facing description for display in clients.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "description": "Available permission profile identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "allowed",
+          "id"
+        ],
+        "type": "object"
+      }
+    }
+  },
+  "ServerRequest.json": {
+    "sha256": "25b0b01c99afc2ab5b09957a705001ed1a8dcf5cf0bb274f4843e52355e8f4ae",
+    "rootProps": [],
+    "required": [],
+    "selected": {},
+    "defs": {
+      "AdditionalPermissionProfile": {
+        "properties": {
+          "fileSystem": {
+            "anyOf": [
+              {
+                "$ref": "#/definitions/AdditionalFileSystemPermissions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "network": {
+            "anyOf": [
+              {
+                "$ref": "#/definitions/AdditionalNetworkPermissions"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Partial overlay used for per-command permission requests."
+          }
+        },
+        "type": "object"
+      },
+      "DynamicToolCallParams": {
+        "properties": {
+          "arguments": true,
+          "callId": {
+            "type": "string"
+          },
+          "namespace": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "threadId": {
+            "type": "string"
+          },
+          "tool": {
+            "type": "string"
+          },
+          "turnId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "arguments",
+          "callId",
+          "threadId",
+          "tool",
+          "turnId"
+        ],
+        "type": "object"
+      },
+      "RequestPermissionProfile": {
+        "additionalProperties": false,
+        "properties": {
+          "fileSystem": {
+            "anyOf": [
+              {
+                "$ref": "#/definitions/AdditionalFileSystemPermissions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "network": {
+            "anyOf": [
+              {
+                "$ref": "#/definitions/AdditionalNetworkPermissions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      }
+    }
+  }
+}

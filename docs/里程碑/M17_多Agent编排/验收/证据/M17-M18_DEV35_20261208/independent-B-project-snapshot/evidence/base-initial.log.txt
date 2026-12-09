@@ -1,0 +1,115 @@
+[1208/113536.090985:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/willyou-dev35-b-mk6mKA/base[39m
+
+[1208/113536.288488:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+[33m[39m[31mx[39m[33m[39m[31mx[39m[33m[39m[31mx[39m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[31mx[39m[33m[39m[31mx[39m[33m[39m[31mx[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 6 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/dev35-b-snapshot.test.ts[2m > [22mDEV35 B — actual host preflight, private M14 carriers, committed source refs[2m > [22mexplicit committed scope is bound to original user preflight and accepted grant; different nodes read only their own original frozen bytes after HEAD/dirty changes
+[31m[1mAssertionError[22m: expected 'rejected' to be 'prepared' // Object.is equality[39m
+
+Expected: [32m"[7mp[27mre[7mpar[27med"[39m
+Received: [31m"re[7mject[27med"[39m
+
+[36m [2m❯[22m src/main/core/bots/dev35-b-snapshot.test.ts:[2m431:26[22m[39m
+    [90m429|[39m   writeFileSync(join(g.root,SRC),'Uncommitted replacement before prefl…
+    [90m430|[39m   const input=await settlePrep(f,q),prepared=f.launches.prepareWork(in…
+    [90m431|[39m   [34mexpect[39m(prepared[33m.[39mstate)[33m.[39m[34mtoBe[39m([32m'prepared'[39m)[33m;[39m
+    [90m   |[39m                          [31m^[39m
+    [90m432|[39m   expect(prepared.checks.find(c=>c.key==='enforced-access')?.actual).t…
+    [90m433|[39m   expect(f.count('bot_work_runs')).toBe(0);expect(f.count('bot_executi…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/dev35-b-snapshot.test.ts[2m > [22mDEV35 B — actual host preflight, private M14 carriers, committed source refs[2m > [22mHEAD advance before original user accept rejects original preflight and requires explicit prior rejected receipt
+[31m[1mAssertionError[22m: expected 'rejected' to be 'prepared' // Object.is equality[39m
+
+Expected: [32m"[7mp[27mre[7mpar[27med"[39m
+Received: [31m"re[7mject[27med"[39m
+
+[36m [2m❯[22m src/main/core/bots/dev35-b-snapshot.test.ts:[2m499:99[22m[39m
+    [90m497|[39m  it('HEAD advance before original user accept rejects original preflig…
+    [90m498|[39m   const f=fixture(),g=repoFixture(f);await f.qualify();const q=await s…
+    [90m499|[39m   const input=await settlePrep(f,q),prepared=f.launches.prepareWork(in…
+    [90m   |[39m                                                                                                   [31m^[39m
+    [90m500|[39m   const newest=g.advance(SRC,'New committed source before acceptance')…
+    [90m501|[39m   const rejected=f.launches.acceptWork(f.settleInput(prepared,w));expe…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/dev35-b-snapshot.test.ts[2m > [22mDEV35 B — actual host preflight, private M14 carriers, committed source refs[2m > [22mprivate Git commit changing inside original acceptance after preflight comparison rolls back all actual WorkRun/lead promotion/authorization
+[31m[1mAssertionError[22m: expected 'rejected' to be 'prepared' // Object.is equality[39m
+
+Expected: [32m"[7mp[27mre[7mpar[27med"[39m
+Received: [31m"re[7mject[27med"[39m
+
+[36m [2m❯[22m src/main/core/bots/dev35-b-snapshot.test.ts:[2m513:99[22m[39m
+    [90m511|[39m  it('private Git commit changing inside original acceptance after pref…
+    [90m512|[39m   const f=fixture(),g=repoFixture(f);await f.qualify();const q=await s…
+    [90m513|[39m   const input=await settlePrep(f,q),prepared=f.launches.prepareWork(in…
+    [90m   |[39m                                                                                                   [31m^[39m
+    [90m514|[39m   [35mconst[39m actual[33m=[39mf[33m.[39mnative[33m.[39mlaunch[33m.[39mregisterAdmission[33m.[39m[34mbind[39m(f[33m.[39mnative[33m.[39mlaunch)[33m;[39m
+    [90m515|[39m   const injected=vi.spyOn(f.native.launch,'registerAdmission').mockImp…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/dev35-b-snapshot.test.ts[2m > [22mDEV35 B — original scope remains frozen after acceptance[2m > [22mactual accepted scope refuses dynamic expansion while legal same-file new pending contract can be revised
+[31m[1mAssertionError[22m: expected 'rejected' to be 'prepared' // Object.is equality[39m
+
+Expected: [32m"[7mp[27mre[7mpar[27med"[39m
+Received: [31m"re[7mject[27med"[39m
+
+[36m [2m❯[22m Object.accepted src/main/core/bots/dev35-b-snapshot.test.ts:[2m291:26[22m[39m
+    [90m289|[39m   await wait(()=>expect(admission(w,taskId,original.turnId)?.state).to…
+    [90m290|[39m   [35mconst[39m input[33m=[39m[34mlaunchInput[39m(w[33m,[39mplan)[33m,[39mprepared[33m=[39mlaunches[33m.[39m[34mprepareWork[39m(input)[33m;[39m
+    [90m291|[39m   expect(prepared.state).toBe('prepared');const a=launches.acceptWork(…
+    [90m   |[39m                          [31m^[39m
+    [90m292|[39m   [35mreturn[39m {input[33m,[39mprepared[33m,[39ma[33m,[39mrunId[33m:[39ma[33m.[39mrun[33m![39m[33m.[39mid[33m,[39moriginal}[33m;[39m
+    [90m293|[39m  }
+[90m [2m❯[22m src/main/core/bots/dev35-b-snapshot.test.ts:[2m578:18[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/dev35-b-snapshot.test.ts[2m > [22mDEV35 B — original scope remains frozen after acceptance[2m > [22mphysical registered Git root replacement after actual accepted child is live now denies old exact reads/effects; no replacement Task or scope
+[31m[1mAssertionError[22m: expected 'rejected' to be 'prepared' // Object.is equality[39m
+
+Expected: [32m"[7mp[27mre[7mpar[27med"[39m
+Received: [31m"re[7mject[27med"[39m
+
+[36m [2m❯[22m Object.accepted src/main/core/bots/dev35-b-snapshot.test.ts:[2m291:26[22m[39m
+    [90m289|[39m   await wait(()=>expect(admission(w,taskId,original.turnId)?.state).to…
+    [90m290|[39m   [35mconst[39m input[33m=[39m[34mlaunchInput[39m(w[33m,[39mplan)[33m,[39mprepared[33m=[39mlaunches[33m.[39m[34mprepareWork[39m(input)[33m;[39m
+    [90m291|[39m   expect(prepared.state).toBe('prepared');const a=launches.acceptWork(…
+    [90m   |[39m                          [31m^[39m
+    [90m292|[39m   [35mreturn[39m {input[33m,[39mprepared[33m,[39ma[33m,[39mrunId[33m:[39ma[33m.[39mrun[33m![39m[33m.[39mid[33m,[39moriginal}[33m;[39m
+    [90m293|[39m  }
+[90m [2m❯[22m src/main/core/bots/dev35-b-snapshot.test.ts:[2m593:17[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/dev35-b-snapshot.test.ts[2m > [22mDEV35 B — original scope remains frozen after acceptance[2m > [22manother actual project same-name committed source has separate grant/ref; no cross-project content reference delivery
+[31m[1mAssertionError[22m: expected 'rejected' to be 'prepared' // Object.is equality[39m
+
+Expected: [32m"[7mp[27mre[7mpar[27med"[39m
+Received: [31m"re[7mject[27med"[39m
+
+[36m [2m❯[22m Object.accepted src/main/core/bots/dev35-b-snapshot.test.ts:[2m291:26[22m[39m
+    [90m289|[39m   await wait(()=>expect(admission(w,taskId,original.turnId)?.state).to…
+    [90m290|[39m   [35mconst[39m input[33m=[39m[34mlaunchInput[39m(w[33m,[39mplan)[33m,[39mprepared[33m=[39mlaunches[33m.[39m[34mprepareWork[39m(input)[33m;[39m
+    [90m291|[39m   expect(prepared.state).toBe('prepared');const a=launches.acceptWork(…
+    [90m   |[39m                          [31m^[39m
+    [90m292|[39m   [35mreturn[39m {input[33m,[39mprepared[33m,[39ma[33m,[39mrunId[33m:[39ma[33m.[39mrun[33m![39m[33m.[39mid[33m,[39moriginal}[33m;[39m
+    [90m293|[39m  }
+[90m [2m❯[22m src/main/core/bots/dev35-b-snapshot.test.ts:[2m607:78[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m6 failed[39m[22m[2m | [22m[33m16 skipped[39m[90m (22)[39m
+[2m   Start at [22m 11:35:36
+[2m   Duration [22m 6.62s[2m (transform 868ms, setup 0ms, import 1.05s, tests 5.49s, environment 0ms)[22m
+
+JSON report written to /private/tmp/willyou-dev35-b-mk6mKA/evidence/base-initial.json

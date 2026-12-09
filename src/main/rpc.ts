@@ -1,3 +1,24 @@
+import {createBotDraftController} from './core/bots/draft-controller';
+import type {BotDraftService} from './core/bots/draft-service';
+import {createBotGroupController} from './core/bots/group-controller';
+import type {BotGroupService} from './core/bots/group-service';
+import {createBotDocumentController,type BotDocumentLinks} from './core/bots/document-links';
+import type { BotPreparationService } from './core/bots/preparation-service';
+import { createBotMemoryController } from './core/bots/memory-controller';
+import type { BotMemoryService } from './core/bots/memory-service';
+import { createBotTeamController } from './core/bots/team-controller';
+import { createBotWorkController } from './core/bots/work-controller';
+import { createBotPlanController } from './core/bots/plan-controller';
+import { createBotExecutionController } from './core/bots/execution-controller';
+import { createBotControlController } from './core/bots/control-controller';
+import type { BotPlanService } from './core/bots/plan-service';
+import type { BotWorkService } from './core/bots/work-service';
+import type { BotLaunchService } from './core/bots/launch-service';
+import type { BotTeamService } from './core/bots/team-service';
+import { createBotConfigurationController } from './core/bots/controller';
+import {createNativeProfileController} from './core/bots/native-profile-controller';
+import type {NativeProfileQualificationService} from './core/bots/native-profile-qualification';
+import type { BotConfigurationService } from './core/bots/configuration-service';
 import {setNativeOverlay,mainWindowForContents} from './app/window-host';
 import {z} from 'zod';
 import { createAgentTransferController } from './core/ai/agent-transfer-controller';
@@ -54,6 +75,19 @@ export interface RpcDeps {
   dbFile: string;
   settings: SettingsStore;
   projects: ProjectService;
+  botConfigurations: BotConfigurationService;
+  botDrafts:BotDraftService;
+  botGroup:BotGroupService;
+  botNativeProfiles:NativeProfileQualificationService;
+  botLinks:BotDocumentLinks;
+  botTeams: BotTeamService;
+  botWorks: BotWorkService;
+  botPreparation:BotPreparationService;
+  botLaunches: BotLaunchService;
+  botPlans: BotPlanService;
+  botExecution: Parameters<typeof createBotExecutionController>[0];
+  botControls: Parameters<typeof createBotControlController>[0];
+  botMemory:BotMemoryService;
   aiProfiles: AiProfileService;
   agents: AgentService;
   agentTransfer: AgentTransferService;
@@ -83,7 +117,8 @@ export function createRpcRouter(d: RpcDeps) {
       access: d.ptyAccess, roots: d.files.roots, taskProject: (terminalKey) => d.agentWorkspace?.terminals?.project(terminalKey) ?? null,
       source: (owner, target, identity) => d.files.terminalSource(owner, target, identity),
       bracketedPaste: (ptyId) => d.ptys.bracketedPaste(ptyId), write: (ptyId, data) => d.ptys.writeControlled(ptyId, data),
-    }), agentTasks ? ({ taskId, turnId, index }) => agentTasks.messageAttachmentFile(taskId, turnId, index) : undefined),
+    }), agentTasks ? ({ taskId, turnId, index }) => agentTasks.messageAttachmentFile(taskId, turnId, index) : undefined,
+    request=>d.botWorks.attachmentPreviewSource(request),request=>d.botExecution.artifacts.previewSource(request)),
     app: createRPCController({
       getInfo: () => ({
         version: app.getVersion(),
@@ -110,6 +145,17 @@ export function createRpcRouter(d: RpcDeps) {
     voice: createVoiceController(d.voice),
     projectTransfer: createTransferController(d.projectTransfer),
     appSettings: createAppSettingsController(d.settings, d.onSettingChanged, d.voice),
+    botConfig: createBotConfigurationController(d.botConfigurations,d.trustedRenderer,d.botDrafts),
+    botDrafts:createBotDraftController(d.botDrafts,d.trustedRenderer),
+    botGroup:createBotGroupController(d.botGroup,d.trustedRenderer),
+    botNativeProfile:createNativeProfileController(d.botNativeProfiles,d.trustedRenderer),
+    botLinks:createBotDocumentController(d.botLinks,d.trustedRenderer),
+    botTeams: createBotTeamController(d.botTeams,d.trustedRenderer),
+    botWorks: createBotWorkController(d.botWorks,d.botLaunches,d.trustedRenderer,d.botPreparation),
+    botPlans: createBotPlanController(d.botPlans,d.trustedRenderer),
+    botExecution: createBotExecutionController(d.botExecution,d.trustedRenderer),
+    botControls: createBotControlController(d.botControls,d.trustedRenderer),
+    botMemory:createBotMemoryController(d.botMemory,d.trustedRenderer),
     ...createProjectControllers(d.projects, { agentTasks: d.agentWorkspace?.projectResources, deleted: () => { d.onProjectDeleted?.();d.schedules?.auditConfigurations(); } }),
     ...createAiProfileController(d.aiProfiles, d.health, d.baseEnv),
     ...createAgentController(d.agents,d.agentTools,d.providers,d.aiProfiles,undefined,()=>d.schedules?.auditConfigurations()),

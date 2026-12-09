@@ -1,3 +1,4 @@
+import type { ManagedWorkBoundary } from './managed-work-boundary';
 import type { GoalInput } from '@shared/agent-goal';
 import type { QueuedGoal } from './agent-store';
 import { CODEX_LOGIN_EFFORT, CODEX_LOGIN_FALLBACK, CODEX_LOGIN_MODEL, findAgentModel, modelEffortKey, offersCodexLoginDefault, resolveModelEffort, type AgentModelOption } from '@shared/agent-model-choice';
@@ -11,8 +12,9 @@ import type { DriverId } from './capabilities';
 import type { DriverExecutable, DriverModelCache } from './driver';
 import { DriverError } from './driver';
 import { AgentStore, INPUT_TEXT_LIMIT, LEGACY_PORTABLE_RECOVERY_REJECTION, sha256, type AgentSelection, type StoredEvent } from './agent-store';
+import {observeManagedNativeLaunch} from './managed-launch';
 import { AgentRunService, type OpenRunInput, type RunHandle } from './agent-run-service';
-import { isTier, resolveTier, type Tier } from './permissions';
+import { isTier, type Tier } from './permissions';
 import { attachmentNote, freezeImages, prepareAttachment, readAttachmentImage, resolveAttachmentFile, verifyAttachments, type Attachment } from './attachments';
 import type { AttachmentImageSource } from '@shared/agent-attachment-image';
 import { nativeChildBlocks, type NativeChildBlock } from '@shared/agent-native-history';
@@ -26,6 +28,7 @@ import type { CapabilityRegistryService } from '../capabilities/capability-regis
 export interface ResolvedLaunch {
   driverId: DriverId;
   modelCache?: DriverModelCache;
+  codexSubscriptionBinding?:import('./codex-subscription-binding').CodexSubscriptionBinding;
   executable: DriverExecutable;
   env: Record<string, string>;
   stateRoot: string;
@@ -41,7 +44,7 @@ export interface ResolvedLaunch {
   integrate?(context: RunIntegrationContext): Promise<RunIntegration | undefined>;
 }
 /** 由宿主按配置档案解析（发现服务＋凭据服务＋托管文件），不接受客户端提供的路径或凭据。 */
-export type LaunchResolver = (input: { taskId?: string; profileId: string; cwd: string; runId: string; model?: string; carryExtensions?: boolean }) => Promise<ResolvedLaunch>;
+export type LaunchResolver = (input: { taskId?: string; profileId: string; cwd: string; runId: string; model?: string; effort?:string|null; carryExtensions?: boolean }) => Promise<ResolvedLaunch>;
 export type ProfileDriver = (profileId: string) => DriverId;
 
 const PREWARM_IDLE_MS = 60_000;
@@ -214,12 +217,40 @@ export class AgentTaskService {
 
   private coordination?: TaskCoordination;
   attachCoordination(value: TaskCoordination) { this.coordination = value; }
+  private managedWork?:ManagedWorkBoundary;
+  attachManagedWork(value:ManagedWorkBoundary){this.managedWork=value;}
+  isHostManagedTask(taskId:string){return this.managedWork?.isManagedTask(taskId)===true;}
+  private isWorkOwnedTask(taskId:string){return this.managedWork?.isWorkOwnedTask(taskId)===true;}
+  private assertOrdinaryMutation(taskId:string){
+    if(this.isWorkOwnedTask(taskId))throw new DriverError('REJECTED','此任务已由团队 Work 管理，请从原团队工作的受权入口操作');
+  }
+  // Renderer-facing legacy controls must not bypass the Work decision log.
+  // Internal scheduler/owner coordination keeps the trusted stop/cancel API.
+  assertOrdinaryUiMutation(taskId:string){this.assertOrdinaryMutation(taskId);}
   isDispatching(taskId: string) { return this.dispatching.has(taskId); }
+  workspaceTaskBusy(taskId:string){return this.dispatching.has(taskId)||this.finishingTurns.has(taskId)||this.switching.has(taskId)||
+    this.archiving.has(taskId)||this.openingRuns.has(taskId)||this.prewarmingRuns.has(taskId);}
   kick(taskId: string) {
     queueMicrotask(() => {
       if (this.dispatching.has(taskId)) this.missedPump.add(taskId);
       else void this.advance(taskId);
     });
+  }
+  /** Internal managed Work recovery only. No new input, no ordinary user
+   * continuation, no clearing a later/explicit stop or an unverified queue.
+   * Admission/permission/budget still run at the normal pump boundary. */
+  wakeRearmedOriginal(taskId:string,turnId:string,decisionId:string):boolean {
+    if(!this.startupQueuePaused.has(taskId)||!this.paused.has(taskId)||this.stoppedByUser.has(taskId)||(this.stopSeq.get(taskId)??0)!==0||
+      this.blockedByClosing.has(taskId)||this.scheduleRecoveryHolds.has(taskId)||this.dispatching.has(taskId)||this.finishingTurns.has(taskId)||
+      this.switching.has(taskId)||this.prewarmingClosed||this.d.runs.stopProgress(taskId)||this.d.runs.closingForTask(taskId)||this.d.store.pendingRequests(taskId).length||
+      this.d.runs.runForTask(taskId)||!this.managedWork?.isManagedTask(taskId)||!this.managedWork?.isWorkOwnedTask(taskId))return false;
+    const queue=this.d.store.queuedTurns(taskId),original=this.d.store.inputForTurn(turnId);
+    if(queue.length!==1||queue[0].turn_id!==turnId||!original||original.task_id!==taskId||original.status!=='accepted'||original.source_kind==='user'||
+      original.run_id!==null||original.native_turn_id!==null||original.started_at!==null||original.ended_at!==null||
+      !this.managedWork.canWakeRearmedOriginal?.(taskId,turnId,decisionId))return false;
+    this.clearPause(taskId);
+    this.d.runs.hold(taskId,this.coordination?.blocked(taskId)??false);
+    this.kick(taskId);return true;
   }
   private setPortableRecovery(taskId: string, value?: { turnId: string; phase: 'waiting' | 'closing'; reasons: string[] }) {
     if (JSON.stringify(this.portableRecovery.get(taskId)) === JSON.stringify(value)) return;
@@ -230,7 +261,7 @@ export class AgentTaskService {
   /** Explicit user continuation, never invoked by host enqueue or startup. */
   private continueUserQueue(taskId: string) {
     const restored=this.d.store.recoverUndispatchedResultNotifications(taskId);
-    this.paused.delete(taskId);
+    this.clearPause(taskId);
     this.stoppedByUser.delete(taskId);
     this.coordination?.userContinued(taskId);
     this.d.runs.hold(taskId, this.coordination?.blocked(taskId) ?? false);
@@ -239,6 +270,7 @@ export class AgentTaskService {
 
   async resumeQueued(taskId: string, expectedRevision: number, headTurnId: string | null, headVersion: string | null,
       sender: import('../applications/execution-context').ApplicationUiSender) {
+    this.assertOrdinaryMutation(taskId);
     const { selection,revision }=this.selection(taskId);
     this.requireStableSelection(taskId);
     const head=this.d.store.queuedTurns(taskId)[0];
@@ -262,7 +294,7 @@ export class AgentTaskService {
     if (Buffer.byteLength(text) > INPUT_TEXT_LIMIT) throw new DriverError('REJECTED', '宿主输入超出预算');
     const receipt = this.d.store.tx(()=>{const value=this.d.store.acceptTurn({taskId,clientInputId,text,sourceKind});this.d.store.inheritScheduledOrigin(value.turn,parentTurnId);if(!value.duplicate&&this.d.store.scheduledStopRequested(parentTurnId)){this.d.store.endTurn(value.turn.turn_id,'canceled','SCHEDULE_STOPPED');return {...value,turn:this.d.store.turn(value.turn.turn_id)!};}return value;});
     if(receipt.turn.status==='canceled'&&this.d.store.scheduledStopRequested(receipt.turn.turn_id))return receipt;
-    if (wake) { this.paused.delete(taskId); this.stoppedByUser.delete(taskId); this.d.runs.hold(taskId, this.coordination?.blocked(taskId) ?? false); }
+    if (wake) { this.clearPause(taskId); this.stoppedByUser.delete(taskId); this.d.runs.hold(taskId, this.coordination?.blocked(taskId) ?? false); }
     this.kick(taskId); return receipt;
   }
   /** Scheduled inputs use the same synchronous acceptance boundary as ordinary
@@ -273,6 +305,7 @@ export class AgentTaskService {
     const accepted=this.d.store.tx(()=>{
       const run=ledger.beforeAccept(runId,Date.now());if(!run||!run.taskId)return undefined;
       const taskId=run.taskId,{revision,selection,task}=this.selection(taskId);
+      if(this.managedWork?.isWorkOwnedTask(taskId)){ledger.finish(runId,'skipped',Date.now(),'task_busy');return undefined;}
       if(revision!==expectedSelectionRevision||selection.pendingSwitch){ledger.finish(runId,'skipped',Date.now(),'selection_changed');return undefined;}
       if(this.taskBlockers(taskId).length||this.d.store.turns(taskId).some(t=>['accepted','dispatching','started'].includes(t.status))){ledger.finish(runId,'skipped',Date.now(),'task_busy');return undefined;}
       const receipt=this.d.store.acceptTurn({taskId,clientInputId:run.inputId,text:run.snapshot.config.prompt,sourceKind:'system'});
@@ -280,7 +313,7 @@ export class AgentTaskService {
       const labels=this.d.store.sqlite.prepare("SELECT a.name AS profileName,p.name AS providerName,p.id AS providerId FROM ai_profiles a LEFT JOIN ai_run_configs c ON c.profile_id=a.id LEFT JOIN ai_providers p ON p.id=c.provider_id WHERE a.id=?").get(selection.profileId) as {profileName?:string;providerName?:string|null;providerId?:string|null}|undefined;
       ledger.accept(runId,taskId,run.inputId,receipt.turn.turn_id,{profileName:labels?.profileName,providerName:labels?.providerName??undefined,providerId:labels?.providerId??undefined,cwd:task.cwd,projectId:task.project_id,dirId:task.dir_id,profileId:selection.profileId,driverId:selection.driverId,model:selection.model,effort:selection.effort,tier:selection.tier,delegation:event?.event_type==='delegation.enabled'});return{taskId,turnId:receipt.turn.turn_id};
     });
-    if(accepted){this.paused.delete(accepted.taskId);this.stoppedByUser.delete(accepted.taskId);this.d.runs.hold(accepted.taskId,this.coordination?.blocked(accepted.taskId)??false);this.kick(accepted.taskId);}
+    if(accepted){this.clearPause(accepted.taskId);this.stoppedByUser.delete(accepted.taskId);this.d.runs.hold(accepted.taskId,this.coordination?.blocked(accepted.taskId)??false);this.kick(accepted.taskId);}
     return accepted;
   }
   private readonly archiving = new Set<string>();
@@ -288,6 +321,9 @@ export class AgentTaskService {
   private readonly handoffs: HandoffService;
   /** 用户按停止后暂停自动派发排队输入，直到下一次提交（停止只停本轮，不吞掉排队）。 */
   private readonly paused = new Set<string>();
+  private readonly startupQueuePaused=new Set<string>();
+  private clearPause(taskId:string){this.startupQueuePaused.delete(taskId);this.paused.delete(taskId);}
+  private pauseForOtherReason(taskId:string){this.startupQueuePaused.delete(taskId);this.paused.add(taskId);}
   private readonly stoppedByUser = new Set<string>();
   private readonly dispatching = new Set<string>();
   private readonly portableRecovery = new Map<string, { turnId: string; phase: 'waiting' | 'closing'; reasons: string[] }>();
@@ -309,12 +345,12 @@ export class AgentTaskService {
   constructor(private readonly d: { store: AgentStore; runs: AgentRunService; resolveLaunch: LaunchResolver; profileDriver: ProfileDriver; profileName?(id: string): string; profileModelSettings?(id: string): { defaultModel?: string | null; providerBacked?: boolean; options: AgentModelOption[]; contextWindows?: Record<string, number | null> }; userData?: string; capabilityRegistry?: Pick<CapabilityRegistryService, 'selected'> }) {
     this.handoffs = new HandoffService(d.store);
     // 重启后排队的输入保留但不自动发出，等用户再次提交或取消（未知接收不自动重发）。
-    for (const taskId of d.store.tasksWithQueue()) this.paused.add(taskId);
+    for (const taskId of d.store.tasksWithQueue()) {this.paused.add(taskId);this.startupQueuePaused.add(taskId);}
     for (const {task_id} of d.store.sqlite.prepare("SELECT DISTINCT task_id FROM agent_turns WHERE source_kind='notification' AND status='failed' AND error_code='REJECTED' AND native_turn_id IS NULL AND run_id IS NULL").all() as {task_id:string}[])
-      if (d.store.recoverableResultNotifications(task_id).length) this.paused.add(task_id);
+      if (d.store.recoverableResultNotifications(task_id).length) this.pauseForOtherReason(task_id);
     // A child can finish recovery after startup and enqueue a result on a stopped parent.
     for (const taskId of d.store.tasksStoppedByUser()) {
-      this.paused.add(taskId);
+      this.pauseForOtherReason(taskId);
       this.stoppedByUser.add(taskId);
     }
     d.store.subscribe(e => {
@@ -334,7 +370,7 @@ export class AgentTaskService {
         }
       }
       // 只解除“等待旧运行退出”这一原因；等待期间用户又按了停止，则保持暂停（复核 FR01）。
-      if (e.type === 'run.ended' && this.blockedByClosing.has(e.taskId)) { const since = this.blockedByClosing.get(e.taskId); this.blockedByClosing.delete(e.taskId); if (since === (this.stopSeq.get(e.taskId) ?? 0)) this.paused.delete(e.taskId); }
+      if (e.type === 'run.ended' && this.blockedByClosing.has(e.taskId)) { const since = this.blockedByClosing.get(e.taskId); this.blockedByClosing.delete(e.taskId); if (since === (this.stopSeq.get(e.taskId) ?? 0)) this.clearPause(e.taskId); }
       if (e.type === 'turn.ended' && this.diffs) {
         const { turnId } = e.payload as { turnId: string };
         const runId = this.d.store.turn(turnId)?.run_id;
@@ -363,6 +399,7 @@ export class AgentTaskService {
   }
 
   create(input: { clientTaskId?: string; projectId: string | null; dirId: string | null; cwd: string; title: string; profileId: string; tier: Tier; model?: string; effort?: string; initialCodexDefault?: boolean; carryExtensions?: boolean; extensionPreferences?: Record<string, boolean> }, scheduleOrigin?:{planId:string;occurrenceId:string}) {
+    if(this.managedWork?.workspaceCleanupBlocked?.(input.cwd))throw new DriverError('REJECTED','原工作副本清理待核，暂不登记新的任务');
     const taskId = input.clientTaskId;
     if (taskId !== undefined) {
       if (typeof taskId !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(taskId)) {
@@ -377,7 +414,7 @@ export class AgentTaskService {
       }
     }
     const driverId = this.d.profileDriver(input.profileId);
-    const tier = resolveTier(driverId, input.tier);
+    const tier = this.d.runs.resolveTier(driverId, input.tier);
     if (!tier.ok) throw new DriverError('REJECTED', '不支持的权限档位');
     if (input.model && (!input.model.trim() || input.model.length > 256 || /[\x00-\x1f]/.test(input.model))) throw new DriverError('REJECTED', '模型无效');
     if (input.effort !== undefined && (typeof input.effort !== 'string' || !/^[a-z][a-z0-9_-]{0,23}$/.test(input.effort))) throw new DriverError('REJECTED', '推理强度无效');
@@ -398,6 +435,7 @@ export class AgentTaskService {
   }
 
   branchFromReply(taskId: string, itemId: string) {
+    this.assertOrdinaryMutation(taskId);
     const { task, selection } = this.selection(taskId, true);
     const { pendingSwitch: _pendingSwitch, ...currentSelection } = selection;
     const title = `分支 · ${task.title}`.slice(0, 120);
@@ -439,13 +477,14 @@ export class AgentTaskService {
 
   /** 保存选择，符合执行器能力的权限切换应用到当前轮。 */
   setSelection(taskId: string, patch: { tier?: Tier; model?: string | null; effort?: string | null; carryExtensions?: boolean }, expectedRevision: number) {
+    this.assertOrdinaryMutation(taskId);
     if(this.d.store.scheduleWorkbenchTaskKind(taskId))throw new DriverError('REJECTED','独立运行配置已冻结，请在草稿中修改后重新运行');
     const { task, selection } = this.selection(taskId);
     const next: Partial<AgentSelection> = {};
     if (patch.tier !== undefined) {
       if (task.parent_task_id) throw new DriverError('REJECTED', '子任务的权限档位由主任务决定');
       if (!isTier(patch.tier)) throw new DriverError('REJECTED', '不支持的权限档位');
-      const r = resolveTier(selection.driverId, patch.tier);
+      const r = this.d.runs.resolveTier(selection.driverId, patch.tier);
       if (!r.ok) throw new DriverError('REJECTED', '不支持的权限档位');
       next.tier = r.tier;
     }
@@ -474,6 +513,7 @@ export class AgentTaskService {
 
   /** 同任务切换：目标锁与空闲边界由服务强制，不依赖界面置灰。 */
   async switchProfile(taskId: string, profileId: string, expectedRevision: number, model?: string | null, effort?: string | null) {
+    this.assertOrdinaryMutation(taskId);
     if(this.d.store.scheduleWorkbenchTaskKind(taskId))throw new DriverError('REJECTED','独立运行配置已冻结，请在草稿中修改后重新运行');
     const before = this.selection(taskId);
     if (before.revision !== expectedRevision) return { ok: false as const, revision: before.revision, selection: before.selection };
@@ -493,7 +533,7 @@ export class AgentTaskService {
     const busy = !!this.coordination?.blocked(taskId) || this.dispatching.has(taskId) || this.openingRuns.has(taskId)
       || this.d.runs.respondingForTask(taskId) || this.d.store.queuedTurns(taskId).length > 0 || !!(run && this.d.runs.busy(run.runId));
     if (busy) return this.d.store.updateSelection(taskId, { pendingSwitch: { profileId, model, effort } }, expectedRevision);
-    const tier = resolveTier(driverId, before.selection.tier as Tier);
+    const tier = this.d.runs.resolveTier(driverId, before.selection.tier as Tier);
     if (!tier.ok) throw new DriverError('REJECTED', '目标不支持当前档位');
     const previous = before.selection;
     const modelChoice = this.applyModelChoice(taskId, before.selection, profileId, model, effort);
@@ -520,7 +560,8 @@ export class AgentTaskService {
       const { task, selection } = this.selection(taskId);
       // Existing Codex threads can resume while idle. A new session starts with the first input.
       if (selection.driverId !== 'codex-app-server' || this.d.store.queuedTurns(taskId).length) return;
-      const launch = await this.d.resolveLaunch({ taskId, profileId: selection.profileId, cwd: task.cwd, runId: randomUUID(), carryExtensions: selection.carryExtensions });
+      const launch = await this.d.resolveLaunch({ taskId, profileId: selection.profileId, cwd: task.cwd, runId: randomUUID(), carryExtensions: selection.carryExtensions,
+        ...(this.isHostManagedTask(taskId)?{model:selection.model,effort:selection.effort??null}:{}) });
       launch.assertCurrent?.();
       const current = this.selection(taskId).selection;
       if ((this.stopSeq.get(taskId) ?? 0) === seq && current.profileId === selection.profileId
@@ -541,6 +582,7 @@ export class AgentTaskService {
   }
 
   setExtensions(taskId: string, profileId: string, enabled: boolean, expectedRevision: number) {
+    this.assertOrdinaryMutation(taskId);
     if (typeof enabled !== 'boolean') throw new DriverError('REJECTED', '扩展选择无效');
     this.d.profileDriver(profileId);
     const { selection } = this.selection(taskId);
@@ -572,6 +614,7 @@ export class AgentTaskService {
 
   /** 草稿与输入同一文字上限；超限明确拒绝，原记录不变（复核 SR02）。冲突回执只带修订，不回传草稿正文。 */
   saveDraft(taskId: string, draft: unknown, expectedRevision: number) {
+    this.assertOrdinaryMutation(taskId);
     this.selection(taskId);
     const d = draft as { text?: unknown; attachments?: unknown; goalMode?: unknown } | null;
     if (!d || typeof d !== 'object' || (d.text !== undefined && typeof d.text !== 'string')) throw new DriverError('REJECTED', '草稿无效');
@@ -590,6 +633,7 @@ export class AgentTaskService {
 
   /** 提交：先持久接受（幂等），忙则排队；空闲立即派发。mode=steer 时尝试插话，不支持则保留在排队并说明原因。 */
   async submit(taskId: string, input: { clientInputId: string; text: string; expectedSelectionRevision: number; mode?: 'queue' | 'steer'; attachments?: unknown[] },sender?:import('../applications/execution-context').ApplicationUiSender, goal?: QueuedGoal) {
+    this.assertOrdinaryMutation(taskId);
     if(this.d.store.scheduleWorkbenchTaskKind(taskId))throw new DriverError('REJECTED','独立试运行与优化固定使用草稿快照；请在原请求中回答，或修改草稿后重新运行');
     let { revision, task } = this.selection(taskId);
     // 幂等命中直接返回原收据，不再核对选择修订、准备或冻结附件（复核 NR01、FR06）。
@@ -721,7 +765,9 @@ export class AgentTaskService {
 
   /** While idle, resume only an existing, compatible Codex thread. The foreground owns all input and handoff. */
   private prewarm(taskId: string, launch: ResolvedLaunch) {
+    if(this.managedWork?.isWorkOwnedTask(taskId))return;
     const task = this.d.store.task(taskId);
+    if(task&&this.managedWork?.workspaceCleanupBlocked?.(task.cwd))return;
     if (this.prewarmingClosed || !task || task.archived_at || task.parent_task_id || this.archiving.has(taskId)
         || this.paused.has(taskId) || this.openingRuns.has(taskId) || this.prewarmingRuns.has(taskId)
         || this.d.store.queuedTurns(taskId).length || this.d.store.pendingRequests(taskId).length
@@ -774,7 +820,7 @@ export class AgentTaskService {
   }
 
   /** 打开或恢复本任务的运行（不派发输入）。 */
-  private ensureRun(taskId: string) {
+  private ensureRun(taskId: string, admittedTurnId?:string) {
     const pending = this.openingRuns.get(taskId);
     if (pending) return pending;
     const warm = this.prewarmingRuns.get(taskId);
@@ -788,21 +834,26 @@ export class AgentTaskService {
           clearTimeout(warm.expiry);
           this.prewarmingRuns.delete(taskId);
         }
-        return this.openOrReuseRun(taskId, ready?.runId);
+        return this.openOrReuseRun(taskId, ready?.runId,admittedTurnId);
       }
-      return this.openOrReuseRun(taskId);
+      return this.openOrReuseRun(taskId,undefined,admittedTurnId);
     })().finally(() => this.openingRuns.delete(taskId));
     this.openingRuns.set(taskId, opening);
     return opening;
   }
 
-  private async openOrReuseRun(taskId: string, prewarmedRunId?: string) {
+  private async openOrReuseRun(taskId: string, prewarmedRunId?: string,admittedTurnId?:string) {
     const seq = this.stopSeq.get(taskId) ?? 0;
     const startCancelled = () => (this.stopSeq.get(taskId) ?? 0) !== seq;
-    if (this.coordination && !await this.coordination.beforeDispatch(taskId)) throw new DriverError('STATE', '正在等待工作目录写入资格，请稍后再执行命令');
+    if (this.coordination && !await this.coordination.beforeDispatch(taskId,admittedTurnId)) throw new DriverError('STATE', '正在等待工作目录写入资格，请稍后再执行命令');
     if (startCancelled()) throw new DriverError('STATE', '启动已停止');
     const existing = this.d.runs.runForTask(taskId);
+    const governed=this.managedWork?.isManagedTask(taskId)===true;
+    if(this.managedWork?.isWorkOwnedTask(taskId)&&!governed)
+      throw new DriverError('REJECTED','原 Work 只读来源没有实际受管执行绑定');
     if (existing) {
+      if(governed!==!!existing.managedContext)
+        throw new DriverError('REJECTED','原普通会话与受管角色的实际绑定不一致；不能借用旧会话或新发');
       try {
         existing.assertCurrent?.();
         if (existing.runId === prewarmedRunId) this.coordination?.opened(taskId, existing);
@@ -814,7 +865,8 @@ export class AgentTaskService {
     }
     const { task, selection } = this.selection(taskId);
     // 不带当前选择解析启动参数，得到档案自己的默认模型；“恢复默认”用它（复核 NR05）。
-    const launch = await this.d.resolveLaunch({ taskId, profileId: selection.profileId, cwd: task.cwd, runId: randomUUID(), carryExtensions: selection.carryExtensions });
+    const launch = await this.d.resolveLaunch({ taskId, profileId: selection.profileId, cwd: task.cwd, runId: randomUUID(), carryExtensions: selection.carryExtensions,
+      ...(this.isHostManagedTask(taskId)?{model:selection.model,effort:selection.effort??null}:{}) });
     if (startCancelled()) throw new DriverError('STATE', '启动已停止');
     if (launch.driverId !== selection.driverId) throw new DriverError('REJECTED', '配置档案的执行器已变化');
     if (this.d.runs.closingForTask(taskId)) throw new DriverError('STATE', '上一运行仍在退出，请稍后');
@@ -829,11 +881,21 @@ export class AgentTaskService {
 
   private runInput(taskId: string, cwd: string, selection: AgentSelection, launch: ResolvedLaunch, startCancelled: () => boolean): OpenRunInput {
     const assertCurrent = () => {
+      if(this.managedWork?.workspaceCleanupBlocked?.(cwd))throw new DriverError('REJECTED','原工作副本清理待核，不能开始原生运行');
       this.coordination?.assertTargetCurrent(taskId);
       launch.assertCurrent?.();
     };
     const optimization=this.d.store.isScheduleOptimizationTask(taskId);
-    return { taskId, driverId: launch.driverId, modelCache: launch.modelCache, hostBusinessInstructions: !optimization&&this.business ? HOST_BUSINESS_INSTRUCTIONS : undefined, profileId: selection.profileId, executable: launch.executable, cwd, env: launch.env, stateRoot: launch.stateRoot, compatibility: launch.compatibility, tier: selection.tier as Tier, model: selection.model ?? launch.model, defaultModel: launch.model, extraArgs: launch.extraArgs, settingSources: launch.settingSources, nativeProjectSkillRoots:optimization?undefined:launch.nativeProjectSkillRoots, capabilities: launch.capabilities, modelsWithoutImageInput: launch.modelsWithoutImageInput, contextWindows: launch.contextWindows ?? this.d.profileModelSettings?.(selection.profileId)?.contextWindows, assertCurrent, startCancelled, integrate: optimization?undefined:launch.integrate, stopWhenWaiting: optimization?undefined:() => this.coordination?.waitingChildren(taskId) ?? false, readOnly: optimization||this.coordination?.readOnly?.(taskId), textOnly:optimization };
+    const governed=this.managedWork?.isManagedTask(taskId)===true;
+    const options:OpenRunInput={ taskId, driverId: launch.driverId, modelCache: launch.modelCache, hostBusinessInstructions: !governed&&!optimization&&this.business ? HOST_BUSINESS_INSTRUCTIONS : undefined, profileId: selection.profileId, executable: launch.executable, cwd, env: launch.env, stateRoot: launch.stateRoot, compatibility: launch.compatibility, tier: selection.tier as Tier, model: governed?selection.model:selection.model ?? launch.model, defaultModel: launch.model, extraArgs: launch.extraArgs, settingSources: launch.settingSources, nativeProjectSkillRoots:optimization?undefined:launch.nativeProjectSkillRoots, capabilities: launch.capabilities, modelsWithoutImageInput: launch.modelsWithoutImageInput, contextWindows: launch.contextWindows ?? this.d.profileModelSettings?.(selection.profileId)?.contextWindows, assertCurrent, startCancelled, integrate: optimization?undefined:launch.integrate, stopWhenWaiting: optimization?undefined:() => this.coordination?.waitingChildren(taskId) ?? false, readOnly: optimization||this.managedWork?.readOnlyTask?.(taskId)||this.coordination?.readOnly?.(taskId), textOnly:optimization };
+    if(governed){
+      options.managedEffort=selection.effort;
+      options.codexSubscriptionBinding=launch.codexSubscriptionBinding;
+      if(!this.managedWork?.contextForLaunch)throw new DriverError('REJECTED','当前受管角色的实际原生能力尚未验证，不能回退普通历史');
+      options.managedContext=this.managedWork.contextForLaunch(taskId,launch.executable,observeManagedNativeLaunch(options));
+      if(!options.managedContext)throw new DriverError('REJECTED','当前受管角色的实际原生能力尚未验证，不能回退普通历史');
+    }
+    return options;
   }
 
   private async handoffPlan(taskId:string,run:NonNullable<ReturnType<AgentRunService['runForTask']>>,turnId:string|null,text:string,hostContext:string,imageCount:number,model:string|undefined,allowReset:()=>boolean,canWait=false) {
@@ -905,6 +967,7 @@ export class AgentTaskService {
 
   /** 输入框原生命令：Codex 的 compact／review 走协议；Claude 及其他公布的命令作为文字输入发送。 */
   async command(taskId: string, name: string, args = '') {
+    this.assertOrdinaryMutation(taskId);
     if(this.d.store.scheduleWorkbenchTaskKind(taskId))throw new DriverError('REJECTED','独立运行不接收额外命令，请修改草稿后重新运行');
     this.requireStableSelection(taskId);
     this.coordination?.userContinued(taskId);
@@ -918,7 +981,7 @@ export class AgentTaskService {
       if (run.appliedTier && run.appliedTier !== selection.tier) throw new DriverError('STATE', '档位已变化，新档位要在下一条消息生效；请先发送一条消息再执行该命令');
       if (this.d.runs.busy(run.runId)) throw new DriverError('STATE', '本轮结束后再执行该命令');
       if(name==='review')await this.commandContext(taskId, run);
-      this.paused.delete(taskId);
+      this.clearPause(taskId);
       await this.d.runs.command(run.runId, name);
       return { ok: true };
     }
@@ -988,6 +1051,7 @@ export class AgentTaskService {
 
   /** Codex uses its goal RPC. Claude and Gemini use their own slash command in a turn. */
   async goal(taskId: string, op: GoalInput | { kind: 'pause' } | { kind: 'resume' }) {
+    this.assertOrdinaryMutation(taskId);
     if(this.d.store.scheduleWorkbenchTaskKind(taskId))throw new DriverError('REJECTED','独立运行不启动其他回合，请修改草稿后重新运行');
     this.requireStableSelection(taskId);
     const { selection, revision, task } = this.selection(taskId);
@@ -1030,7 +1094,7 @@ export class AgentTaskService {
       return accepted;
     }
     if (op.kind === 'set') await this.commandContext(taskId, run);
-    if (op.kind === 'resume' || op.kind === 'set') { this.stoppedByUser.delete(taskId); this.paused.delete(taskId); this.d.runs.hold(taskId, false); }
+    if (op.kind === 'resume' || op.kind === 'set') { this.stoppedByUser.delete(taskId); this.clearPause(taskId); this.d.runs.hold(taskId, false); }
     await this.d.runs.goal(run.runId, op);
     return { ok: true };
   }
@@ -1073,7 +1137,11 @@ export class AgentTaskService {
     try {
       if (existing?.tierChange) await existing.tierChange;
       let { selection } = this.selection(taskId);
-      if (this.coordination && !await this.coordination.beforeDispatch(taskId)) return;
+      const governed=this.managedWork?.isManagedTask(taskId)===true;
+      if(governed&&selection.initialCodexDefault)
+        throw new DriverError('REJECTED','受管角色要求已核证的明确模型和档位，不使用普通默认选择回退');
+      if (this.coordination && !await this.coordination.beforeDispatch(taskId,next.turn_id)) return;
+      if(!this.coordination&&this.managedWork?.isWorkOwnedTask(taskId))return;
       if (stoppedSince()) return;
       if (next.source_kind === 'user') {
         this.preparingTurns.set(taskId, next.turn_id);
@@ -1083,7 +1151,9 @@ export class AgentTaskService {
       // 空闲时改档或原生未确认切换时，按新权限恢复原会话。
       if (existing && existing.driverId === 'claude-sdk' && existing.appliedTier !== selection.tier) await this.d.runs.close(existing.runId);
       if (stoppedSince()) return;
-      let run = await this.ensureRun(taskId);
+      let run = await this.ensureRun(taskId,next.turn_id);
+      if(governed!==!!run.managedContext||governed!==(this.managedWork?.isManagedTask(taskId)===true))
+        throw new DriverError('REJECTED','原受管角色与实际运行归属在启动期间已变化');
       this.gateTier(run, selection.tier as Tier);
       // 异步打开期间用户按了停止：输入保留在排队，不派发（复核 CR03）。
       if (stoppedSince()) return;
@@ -1111,7 +1181,7 @@ export class AgentTaskService {
         && native?.model === selectedModel && native?.effort === selection.effort;
       let models = run.models;
       const readsNativeEffort = run.driverId === 'codex-app-server' || (run.driverId === 'claude-sdk' && !modelSettings?.providerBacked);
-      if (readsNativeEffort && selection.effort && (!models || !findAgentModel(models,selectedModel)?.efforts.includes(selection.effort)) && !matchesNativeSelection && !providerOptions.some(item => item.id === selectedModel)) {
+      if (!governed&&readsNativeEffort && selection.effort && (!models || !findAgentModel(models,selectedModel)?.efforts.includes(selection.effort)) && !matchesNativeSelection && !providerOptions.some(item => item.id === selectedModel)) {
         models = await this.d.runs.resolveModelCatalog(run.runId, selectedModel, selection.effort);
         if (stoppedSince()) return;
       }
@@ -1123,14 +1193,16 @@ export class AgentTaskService {
         selection = { ...selection, model: undefined, effort: undefined, initialCodexDefault: undefined };
         this.d.store.addHostItem(taskId, next.turn_id, 'system_notice', { severity: 'warning', code: 'modelDefaultFallback', title: '使用执行器默认', detail: CODEX_LOGIN_FALLBACK });
       }
-      let model = selection.model ?? run.defaultModel;
+      let model = governed?selection.model:selection.model ?? run.defaultModel;
       // Codex 的模型覆盖会延续：恢复的线程可能带着旧覆盖，本运行也可能发过显式模型；默认选择下先查执行器默认，
       // 查不到就拒绝，不靠省略字段“恢复默认”（复核 FR03、SR03）。
-      if (!model && run.driverId === 'codex-app-server') model = await this.d.runs.resolveDefaultModel(run.runId);
-      if (!model && run.driverId === 'codex-app-server' && (run.sentModel || run.resumed)) throw new DriverError('UNSUPPORTED', '无法确定执行器默认模型，请在模型菜单里明确选择一个模型');
+      if (!governed&&!model && run.driverId === 'codex-app-server') model = await this.d.runs.resolveDefaultModel(run.runId);
+      if (governed&&!model)throw new DriverError('REJECTED','原受管模型不可核，不能切换执行器默认');
+      if (!governed&&!model && run.driverId === 'codex-app-server' && (run.sentModel || run.resumed)) throw new DriverError('UNSUPPORTED', '无法确定执行器默认模型，请在模型菜单里明确选择一个模型');
       // 派发前最后核对停止：上面每个异步前置（打开、默认模型查询）期间都可能按了停止（复核 SR01）。
       if (stoppedSince()) return;
-      const { omittedImages, ...input } = this.agentInput(frozen.text, frozen.attachments ?? [], run, model);
+      const confinedText=governed?this.managedWork?.nativeText?.(taskId,next.turn_id):undefined;
+      const { omittedImages, ...input } = this.agentInput(confinedText??frozen.text, confinedText===undefined?frozen.attachments??[]:[], run, model);
       models ??= run.models;
       const nativeModel = findAgentModel(models, model);
       const providerModel = providerOptions.find(m => m.id === model);
@@ -1144,10 +1216,10 @@ export class AgentTaskService {
       const confirmedNativeEffort = !modelInfo?.efforts.length && model === selectedModel &&
         matchesNativeSelection && preferred === selection.effort && preferred !== 'none';
       const acp = run.driverId === 'antigravity-acp';
-      const effort = acp || confirmedNativeEffort ? preferred : resolveModelEffort(modelInfo, preferred, isCodex);
-      if (!acp && preferred && effort !== preferred) this.d.store.addHostItem(taskId, next.turn_id, 'system_notice', { code: 'settingSkipped', detail: `未应用推理强度 ${preferred}：执行器未公布该模型的此选项。` });
+      const effort = governed?selection.effort:acp || confirmedNativeEffort ? preferred : resolveModelEffort(modelInfo, preferred, isCodex);
+      if (!governed&&!acp && preferred && effort !== preferred) this.d.store.addHostItem(taskId, next.turn_id, 'system_notice', { code: 'settingSkipped', detail: `未应用推理强度 ${preferred}：执行器未公布该模型的此选项。` });
       // Native goal commands need their own prompt. Leave any handoff available to the next ordinary turn.
-      const includeContext = !(acp && frozen.goal) && !(run.driverId==='claude-sdk' && frozen.text.trim()==='/compact');
+      const includeContext = !this.managedWork?.isManagedTask(taskId) && !(acp && frozen.goal) && !(run.driverId==='claude-sdk' && frozen.text.trim()==='/compact');
       const scheduleOrigin=this.d.store.scheduledExecution(next.turn_id);
       const hostContext = includeContext
         ? [scheduleOrigin?scheduleDispatchContext(scheduleOrigin.trigger):undefined, this.coordination?.dispatchContext?.(taskId), run.hostBusinessInstructionsInstalled ? undefined : run.hostBusinessInstructions].filter(Boolean).join('\n\n')
@@ -1160,7 +1232,7 @@ export class AgentTaskService {
         if(plan.budget>0)transfer=this.handoffs.prepare(taskId,run.bindingId,next.turn_id,plan.budget);
       }
       this.setPortableRecovery(taskId);
-      await this.business?.bindPending(taskId,run);
+      if(!this.managedWork?.isManagedTask(taskId))await this.business?.bindPending(taskId,run);
       const historyReceipt=transfer ? (state:'accepted'|'unknown'|'unsent')=>{
         if(transferState==='accepted')return;
         transferState=state;
@@ -1169,8 +1241,15 @@ export class AgentTaskService {
       const context = [transfer?.text, hostContext].filter(Boolean).join('\n\n');
       if (!run.readOnly) await this.diffs?.before(taskId, next.turn_id, run.runId, this.d.runs.nativeBusy(run.runId));
       if(stoppedSince())return;
-      const dispatched=await this.d.runs.dispatch(run.runId, next.turn_id, { clientInputId: next.client_input_id, ...input, goal: frozen.goal, context: context || undefined, historyReceipt, tier: selection.tier as Tier, model, effort },
-        browserContinuation?async()=>!stoppedSince()&&!!await this.business?.authorizeLoginDispatch(taskId,next.client_input_id,run)&&!stoppedSince():undefined);
+      if(governed!==(this.managedWork?.isManagedTask(taskId)===true))
+        throw new DriverError('REJECTED','原受管角色在发行前已变化，不能沿用旧准入');
+      const beforeNative=(browserContinuation||governed)?async(assertNativeCurrent?:()=>void)=>{
+        if(stoppedSince())return false;
+        if(browserContinuation&&(!await this.business?.authorizeLoginDispatch(taskId,next.client_input_id,run)||stoppedSince()))return false;
+        assertNativeCurrent?.();
+        return !governed||this.managedWork?.beforeNativeIssue(taskId,next.turn_id,run.runId,{model,effort,tier:selection.tier})===true;
+      }:undefined;
+      const dispatched=await this.d.runs.dispatch(run.runId, next.turn_id, { clientInputId: next.client_input_id, ...input, goal: frozen.goal, context: context || undefined, historyReceipt, tier: selection.tier as Tier, model, effort },beforeNative);
       if(dispatched===null){
         if(transfer&&transferState==='pending')this.handoffs.delivered(transfer.id,'unsent');
         return;
@@ -1205,7 +1284,7 @@ export class AgentTaskService {
       if (e instanceof DriverError && e.code === 'STATE' && t?.status === 'accepted' && this.d.runs.closingForTask(taskId)) {
         // 恢复资格绑定本次尝试开始时的停止序号；之后任何停止都会使它失效。
         if (!this.blockedByClosing.has(taskId)) { this.blockedByClosing.set(taskId, seq); this.d.store.addHostItem(taskId, next.turn_id, 'system_notice', { severity: 'warning', code: 'waitingPreviousRun', detail: '上一会话已不可用、正在等待它退出；输入已保留，退出后会自动发送。也可以取消这条输入。' }); }
-        this.paused.add(taskId);
+        this.pauseForOtherReason(taskId);
         return;
       }
       // 打开运行失败：这条输入明确未发出，标失败并把原因写进时间线；后续排队保留，等用户处理。
@@ -1214,7 +1293,7 @@ export class AgentTaskService {
       this.d.store.tx(emit => emit(taskId, 'task.error', { turnId: next.turn_id, message }));
       // 用户可见的具体原因写进时间线，快照与重开任务都能看到（复核 CR17）。
       this.d.store.addHostItem(taskId, next.turn_id, 'error', { code: e instanceof DriverError ? e.code : 'OPEN_FAILED', message });
-      this.paused.add(taskId);
+      this.pauseForOtherReason(taskId);
     } finally {
       if(transfer&&transferState==='pending')this.handoffs.delivered(transfer.id,'unsent');
       if (this.preparingTurns.delete(taskId) && this.d.store.turn(next.turn_id)?.status === 'accepted') {
@@ -1232,7 +1311,7 @@ export class AgentTaskService {
     if (expectedRunId !== undefined && run?.runId !== expectedRunId) {
       throw new DriverError('STATE', '所属运行已结束或变化，请重新打开原生子 Agent');
     }
-    this.paused.add(taskId);
+    this.pauseForOtherReason(taskId);
     this.stoppedByUser.add(taskId);
     this.setPortableRecovery(taskId);
     this.stopSeq.set(taskId, (this.stopSeq.get(taskId) ?? 0) + 1);
@@ -1278,6 +1357,7 @@ export class AgentTaskService {
   }
 
   editQueued(taskId: string, turnId: string, version: string, text: string) {
+    this.assertOrdinaryMutation(taskId);
     const row = this.userInput(taskId, turnId, 'accepted');
     if (this.dispatching.has(taskId)) throw new DriverError('STATE', '正在派发，请稍后核对队列');
     const input = JSON.parse(row.input_ref);
@@ -1288,6 +1368,7 @@ export class AgentTaskService {
   }
 
   async sendQueued(taskId: string, turnId: string, version: string, expectedRevision: number, sender: import('../applications/execution-context').ApplicationUiSender) {
+    this.assertOrdinaryMutation(taskId);
     const row = this.userInput(taskId, turnId, 'accepted');
     const { selection, revision } = this.selection(taskId);
     this.requireStableSelection(taskId);
@@ -1337,6 +1418,7 @@ export class AgentTaskService {
   }
 
   retryFailedInput(taskId: string, turnId: string, expectedRevision: number, sender: import('../applications/execution-context').ApplicationUiSender) {
+    this.assertOrdinaryMutation(taskId);
     const row = this.userInput(taskId, turnId, 'failed');
     const { revision } = this.selection(taskId);
     this.requireStableSelection(taskId);
@@ -1367,6 +1449,7 @@ export class AgentTaskService {
 
   /** 原生请求回应：宿主按当前运行确定作用域，旧代次由运行服务拒绝。 */
   async respond(taskId: string, requestId: string, revision: number, result: unknown,sender?:import('../applications/execution-context').ApplicationUiSender) {
+    this.assertOrdinaryMutation(taskId);
     this.selection(taskId);
     const req = this.d.store.request(requestId);
     if (!req || req.task_id !== taskId) throw new DriverError('REJECTED', '请求不存在');
@@ -1401,6 +1484,8 @@ export class AgentTaskService {
     const run = this.d.runs.runForTask(taskId);
     if (this.dispatching.has(taskId) || this.switching.has(taskId) || this.finishingTurns.has(taskId) ||
         this.d.runs.closingForTask(taskId) || (run && (this.d.runs.busy(run.runId) || this.d.runs.nativeBusy(run.runId) || this.d.store.goal(taskId)?.status==='active'))) reasons.push('运行尚未收口，请先停止任务或等待完成');
+    if (deleting && this.d.store.sqlite.prepare('SELECT 1 FROM bot_works WHERE source_task_id=? LIMIT 1').get(taskId)) reasons.push('原任务关联团队工作历史，请保留原会话');
+    if (deleting && this.d.store.sqlite.prepare('SELECT 1 FROM bot_work_actor_bindings WHERE task_id=? LIMIT 1').get(taskId)) reasons.push('受管成员会话关联 Work 原始收据，请保留实际会话');
     if (deleting && this.diffs?.capturing(taskId)) reasons.push('正在捕获差异快照');
     if (deleting && this.d.store.sqlite.prepare(
       "SELECT 1 FROM capability_runs WHERE task_id=? AND binding_id IS NOT NULL AND state IN ('preparing','prepared','active','stopping','orphaned') AND (? IS NULL OR run_id<>?)"
@@ -1508,9 +1593,11 @@ export class AgentTaskService {
     return this.d.store.listTasks().map(t => {
       const summary = this.d.store.turnStatusSummary(t.id);
       const status = this.status(t.id, summary);
+      const managedHidden=!!this.d.store.sqlite.prepare(`SELECT 1 FROM bot_work_actor_bindings b JOIN bot_works w ON w.id=b.work_id
+        WHERE b.task_id=? AND (w.source_task_id IS NULL OR w.source_task_id<>b.task_id) UNION ALL SELECT 1 FROM bot_group_conversations WHERE task_id=?`).get(t.id,t.id);
       return { taskId: t.id, parentTaskId: t.parent_task_id, projectId: t.project_id, dirId: t.dir_id, cwd: t.cwd, title: t.title,
         selection: JSON.parse(t.selection_json) as AgentSelection, createdAt: t.created_at, updatedAt: t.updated_at,
-        pinnedAt: t.pinned_at, scheduleOwned:!!t.schedule_owned, status, completionTurnId: status === 'completed' ? summary.turn_id : null, goalRunning: status === 'working' && this.d.store.goal(t.id)?.status === 'active',
+        pinnedAt: t.pinned_at, scheduleOwned:!!t.schedule_owned, ...(managedHidden?{managedHidden:true as const}:{}), ...(this.isWorkOwnedTask(t.id)?{workReadOnly:true as const}:{}), status, completionTurnId: status === 'completed' ? summary.turn_id : null, goalRunning: status === 'working' && this.d.store.goal(t.id)?.status === 'active',
         stopping: !!this.d.runs.stopProgress(t.id) };
     });
   }
@@ -1545,6 +1632,8 @@ export class AgentTaskService {
   /** 一致快照与已提交水位；订阅方先订阅再读快照，随后补拉 (seq, …]（技术方案 §3.1）。 */
   snapshot(taskId: string) {
     const { task, selection, revision } = this.selection(taskId, true);
+    const workReadOnly=this.isWorkOwnedTask(taskId);
+    const workSourceTeamId=workReadOnly&&task.project_id?(this.d.store.sqlite.prepare("SELECT team_id FROM bot_works WHERE source_task_id=? AND project_id=? AND state='accepted'").get(taskId,task.project_id) as {team_id:string}|undefined)?.team_id??null:null;
     const run = this.switching.has(taskId) ? undefined : this.d.runs.runForTask(taskId);
     const draft = this.d.store.draft(taskId);
     const pending = this.d.store.pendingRequests(taskId, true);
@@ -1567,6 +1656,7 @@ export class AgentTaskService {
     for (let level = 0; level <= 3; level++) {
       const base = {
         taskId, title: task.title, cwd: task.cwd, projectId: task.project_id, parentTaskId: task.parent_task_id, archivedAt: task.archived_at, selection, selectionRevision: revision,
+        ...(workReadOnly?{workReadOnly:true as const,workSourceTeamId}:{}),
         switching: this.switching.has(taskId),
         stopping: this.d.runs.stopProgress(taskId),
         draft: draftForSnapshot(draft, level),

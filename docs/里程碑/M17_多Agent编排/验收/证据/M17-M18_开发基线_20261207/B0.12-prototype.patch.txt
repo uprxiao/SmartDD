@@ -1,0 +1,1174 @@
+diff --git a/prototypes/m6-codex/AGENTS.md b/prototypes/m6-codex/AGENTS.md
+index fa6ca877d..9c3b97a5f 100644
+--- a/prototypes/m6-codex/AGENTS.md
++++ b/prototypes/m6-codex/AGENTS.md
+@@ -1,3 +1,12 @@
++# Bot B0.12 / D41 — 2026-12-07（当前共享原型）
++
++- 依据 M17 R0.26／M18 R0.23、T1.12、A1.12 及 D41 六岗配置 R0.3。默认 `?preview=m17` 为 Bot/团队模板，`?preview=m18` 为项目群，`&qualityRules=1` 为现有项目工作规则页；`&botVersion=0.11` 为旧八岗原型历史回看，搭配 `&qualityRules=1` 回看原 D32 规则候选。旧 `legacy=1` 入口继续独立保留。
++- B0.12 只内置六岗研发团队，主架参与强绑定同一个独立架构师完成当版设计及实现评审（实现工程、业务两维），QA 独立用例由产品核业务覆盖。普通 Bug OFF 只在原复现、有限修复/自测、必要覆盖的合成事实满足后登记 NOT_REQUIRED；ON 须指定不同于研发、QA 的项目 Bot 审当前版。团队规则修订只影响新 Work；自建非研发团队使用独立成果规则，不套软件专项门。
++- 合成场景拟定依赖计划，宿主模型演示诊断、质量门、原尝试未知、返工、成员单活动槽（内存逻辑），统一现有计划、任务、成员、成果四页签及 M14 右侧工作区。模型角色/档位/权限、Skill 包、真实运行及持久化均未接入。无正式通过按钮；模拟回执测试控件不是产品真实执行。
++- 验证：`node --test tests/team-b12.test.mjs tests/project-bot-d10.test.mjs tests/project-bot-d11.test.mjs tests/project-group-d09.test.mjs tests/project-team-model.test.mjs tests/team-quality-preview.test.mjs`，完整 `node --test tests/*.test.mjs`；`tests/team-b12-ui.mjs` 使用隔离 loopback Vite 与本地已安装 headless Chromium/Playwright，证据及限制见 M17/M18 B0.12 原型说明。禁止修改真实产品代码或日常配置。
++
++以下为历史规则与依据，在当前 B0.12 发生冲突时以本节为准。
++
+ # D32 成果条件复核候选 — 2026-12-05
+ 
+ - R0.24/R0.21：用户认可官方任何实际代码改动双评审、按可信成果条件触发、非固定九人流程，通用宿主核验。原型新增隔离参数 `?preview=m18&qualityRules=1`：现有项目团队工作规则的合成配置、独立任务投影片段；新/编辑规则和模拟回执仅内存。普通 B0.11 入口、历史 8 人合成阵容与执行器未改，不是生产准入或正式开发授权。页面/编辑权限及其他默认复核关系待评审。
+diff --git a/prototypes/m6-codex/src/B12TeamRules.jsx b/prototypes/m6-codex/src/B12TeamRules.jsx
+new file mode 100644
+index 000000000..956108b15
+--- /dev/null
++++ b/prototypes/m6-codex/src/B12TeamRules.jsx
+@@ -0,0 +1,31 @@
++import React,{useEffect,useState} from 'react';
++import {AlertCircle,ArrowRight,ShieldCheck} from 'lucide-react';
++import {b12RuleLabel,b12Cases} from './team-b12-model.mjs';
++const MemberSelect=({label,team,value,onChange,filter=()=>true})=><label className="pt-field"><span>{label}</span><select aria-label={label} value={value} onChange={e=>onChange(e.target.value)}><option value="">请选择本项目成员</option>{team.members.filter(filter).map(m=><option key={m.id} value={m.id}>{m.name} · {m.id.slice(-8)}</option>)}</select></label>;
++export function B12TeamRules({team,onSave,onScenario}){
++ const rules=team.b12Rules,[draft,setDraft]=useState(()=>structuredClone(rules));
++ useEffect(()=>setDraft(structuredClone(rules)),[rules]);
++ const put=x=>setDraft(d=>({...d,...x}));
++ const member=id=>team.members.find(m=>m.id===id);
++ const dev=team.defaults.developer,qa=team.defaults.tester,arch=team.defaults.architect;
++ const validSpec=m=>m.roleIds.includes('spec')&&m.id!==dev&&m.id!==arch;
++ const validProduct=m=>m.roleIds.includes('product')&&m.id!==qa;
++ const validBug=m=>m.id!==dev&&m.id!==qa&&(m.roleIds.includes('spec')||String(m.skills).split(' · ').includes('code-review'));
++ const valid=rules.kind==='software' ? !!member(draft.independentReviewerId)&&validSpec(member(draft.independentReviewerId))&&!!member(draft.coverageReviewerId)&&validProduct(member(draft.coverageReviewerId))&&(!draft.bugReviewEnabled||!!member(draft.bugReviewerId)&&validBug(member(draft.bugReviewerId))) :
++  !draft.documentReviewEnabled||!!member(draft.documentProducerId)&&!!member(draft.documentReviewerId)&&draft.documentReviewerId!==draft.documentProducerId;
++ const modified=JSON.stringify(draft)!==JSON.stringify(rules);
++ return <section className="pt-card tq-card" aria-label="团队成果条件与质量门">
++ <div className="tq-heading"><div><h3><ShieldCheck size={17}/> 团队成果条件与质量门</h3><p>只配置角色职责、触发条件与当前项目成员。负责人按每次确认范围拟定计划，不是固定的人数或 DAG。</p></div><span className="pt-badge">规则 R{rules.revision}</span></div>
++ <div className="tq-meta"><small>当前配置：{rules.kind==='software'?'软件研发六岗种子':'自建通用团队'} · 只影响下一次工作，既有工作保留冻结版。所有执行均为合成演示。</small></div>
++ {rules.kind==='software'?<>
++ <div className="tq-rule"><div className="tq-rule-title"><div><b>主架构参与 · 必须配对</b><span className="pt-badge">必要门</span><small>主架构师参与时，独立架构师须审同版方案，再允许依赖研发。</small></div></div><MemberSelect label="主架构 / 实现独立评审 Bot" team={team} value={draft.independentReviewerId} onChange={id=>put({independentReviewerId:id})} filter={validSpec}/>
++ <div className="tq-rule-check"><span className="tq-index">1</span><b>技术设计独立评审</b><span>{b12RuleLabel(team,draft.independentReviewerId)}</span></div><div className="tq-rule-check"><span className="tq-index">2</span><b>实现双维：工程、业务</b><span>{b12RuleLabel(team,draft.independentReviewerId)}</span></div><div className="tq-rule-footer">同一独立责任者 · 两个不同成果版本/评审时机；新功能实现始终需要独立审，不需伪造主架任务。</div></div>
++ <div className="tq-rule"><h4>QA 独立用例 · 业务覆盖</h4><p>QA 设计用例；产品经理独立核覆盖及预期。适用前置合格后 QA 正式执行。</p><MemberSelect label="业务覆盖复核 Bot" team={team} value={draft.coverageReviewerId} onChange={id=>put({coverageReviewerId:id})} filter={validProduct}/><small>作者自测、实现评审、独立测试与交付分别登记。</small></div>
++ <div className="tq-rule"><h4>普通 Bug 实现评审</h4><label className="pt-actions"><input aria-label="普通 Bug 开启独立实现评审" type="checkbox" checked={draft.bugReviewEnabled} onChange={e=>put({bugReviewEnabled:e.target.checked})}/> 对已确认普通 Bug 增加独立实现评审</label>{draft.bugReviewEnabled?<MemberSelect label="普通 Bug 指定独立评审 Bot" team={team} value={draft.bugReviewerId} onChange={id=>put({bugReviewerId:id})} filter={validBug}/>:<div className="tq-rule-footer">默认 NOT_REQUIRED（不适用），不是评审 PASS；复现、有限修复、自测、QA 独立复测仍必须完成。</div>}<p className="pt-muted">独立评审开启后，须当前修复版通过指定另一位 Bot 的复核才能进 QA；范围或业务规则变化须重新确认，不能仅凭任务标签免审。</p></div>
++ </>:<div className="tq-rule"><h4>文档成果 · 独立事实与内容复核</h4><label className="pt-actions"><input aria-label="开启文档成果独立复核" type="checkbox" checked={draft.documentReviewEnabled} onChange={e=>put({documentReviewEnabled:e.target.checked})}/> 当本工作产出文档成果时，增加独立复核</label>{draft.documentReviewEnabled&&<><MemberSelect label="文档成果责任 Bot" team={team} value={draft.documentProducerId} onChange={id=>put({documentProducerId:id})}/><MemberSelect label="文档独立评审 Bot" team={team} value={draft.documentReviewerId} onChange={id=>put({documentReviewerId:id})} filter={m=>m.id!==draft.documentProducerId}/></>}<p className="pt-muted">这里仅演示通用条件和成员绑定，不要求任何研发岗位、代码评审或 QA 测试。其他工作类型可通过团队成员与 SOP 配置。</p></div>}
++ {!valid&&<p className="pt-error"><AlertCircle size={14}/> 缺少有效角色、不同实例或绑定。请修正后保存；已有无效绑定将在计划预检阻塞依赖。</p>}
++ <div className="pt-actions"><button className="pt-primary" disabled={!modified||!valid} onClick={()=>onSave({...draft,revision:rules.revision+1})}>保存工作规则（原型）</button><button disabled={!modified} onClick={()=>setDraft(structuredClone(rules))}>取消修改</button></div>
++ <div className="tq-demo-link"><div><b>查看工作中适用条件</b><small>走原群需求确认 → 计划、任务、成员、成果四页签；仅合成回执。</small></div></div>
++ <div className="pt-actions">{(rules.kind==='software'?['feature','architecture','bug','read']:['document','read']).map(k=><button key={k} onClick={()=>onScenario(b12Cases[k].title)}><span>{b12Cases[k].label}</span><ArrowRight size={13}/></button>)}</div>
++ </section>;
++}
+diff --git a/prototypes/m6-codex/src/M17OrchestrationPreview.jsx b/prototypes/m6-codex/src/M17OrchestrationPreview.jsx
+index a391ce612..872ce0cfa 100644
+--- a/prototypes/m6-codex/src/M17OrchestrationPreview.jsx
++++ b/prototypes/m6-codex/src/M17OrchestrationPreview.jsx
+@@ -8,6 +8,7 @@ import {BasicSettings,TeamManager,LaunchTeamConfig,WorkflowEditor,Errors} from '
+ import './m17.css';
+ import {ManagerSessionPreview,WorkerSessionPreview} from './ProjectSessionPreview.jsx';
+ import {versionLabel} from './project-bot-model.mjs';
++import {projectB12Gates} from './team-b12-model.mjs';
+ import {M14RecordedWorkLog} from './M14TaskArea.jsx';
+ import {groupEventMessages,syntheticWorkLog,workProgress,addGroupNote,workPlanPhases,planPhaseState} from './project-group-model.mjs';
+ 
+@@ -92,7 +93,7 @@ function TeamActivities({run,onSelect,grouped=false}) {
+  const nodes=allNodes(run).filter(n=>workerKinds.has(n.kind)),active=nodes.filter(n=>n.state==='running'||n.state==='unknown'),remaining=nodes.filter(n=>n.state!=='running'&&n.state!=='unknown');
+  const activePeople=new Set(active.map(n=>nodeMember(run,n)?.id).filter(Boolean)).size;
+  const sorted=[...active,...remaining.filter(n=>n.state==='queued'||n.state==='waiting'),...remaining.filter(n=>!['queued','waiting'].includes(n.state))];
+- if(grouped)return <div className="pt-activity pt-activity-grouped"><div className="pt-activity-heading"><b>成员与本次分工</b><span>{activePeople} 位工作中</span></div>{run.configuration.members.map(m=>{const jobs=sorted.filter(n=>nodeMember(run,n)?.id===m.id);return <section key={m.id} className="pt-member-jobs"><div className="pt-member-job-head"><MemberAvatar member={m} size={26}/><span><b>{m.name}</b><small>{m.id===run.managerId?'负责人':m.description??m.roleIds.join('、')}</small></span><small>{jobs.some(n=>n.state==='running')?'工作中':jobs.some(n=>n.state==='unknown')?'待核实':jobs.some(n=>['pending','queued','waiting','stale'].includes(n.state))?'等待':jobs.length?'已完成':'未分派'}</small></div>{jobs.map(n=><button key={n.id} onClick={()=>onSelect(n.id)} className="pt-activity-card"><span><b>{n.name}</b></span><span className={'pt-activity-status m17-state-'+n.state}><IconFor state={n.state} size={12}/>{stateNames[n.state]}</span><ChevronRight size={12}/></button>)}</section>})}</div>;
++ if(grouped)return <div className="pt-activity pt-activity-grouped"><div className="pt-activity-heading"><b>成员与本次分工</b><span>{activePeople} 位工作中</span></div>{run.configuration.members.map(m=>{const jobs=sorted.filter(n=>nodeMember(run,n)?.id===m.id);return <section key={m.id} className="pt-member-jobs"><div className="pt-member-job-head"><MemberAvatar member={m} size={26}/><span><b>{m.name}</b><small>{m.id===run.managerId?'负责人':m.description??m.roleIds.join('、')}</small></span><small>{jobs.some(n=>n.state==='running')?'工作中':jobs.some(n=>n.state==='unknown')?'待核实':jobs.some(n=>['pending','queued','waiting','stale'].includes(n.state))?'等待':jobs.some(n=>n.state==='failed')?'待处理':jobs.length?'已完成':'未分派'}</small></div>{jobs.map(n=><button key={n.id} onClick={()=>onSelect(n.id)} className="pt-activity-card"><span><b>{n.name}</b></span><span className={'pt-activity-status m17-state-'+n.state}><IconFor state={n.state} size={12}/>{stateNames[n.state]}</span><ChevronRight size={12}/></button>)}</section>})}</div>;
+  return <div className="pt-activity"><div className="pt-activity-heading"><b>团队成员 · 本次分工</b><span>{activePeople} 位工作中 / {run.configuration.members.length} 位成员</span></div><div className="pt-activity-list">{sorted.map(n=>{const m=nodeMember(run,n);return <button key={n.id} onClick={()=>onSelect(n.id)} className="pt-activity-card"><MemberAvatar member={m}/><span><b>{m?.name??'未匹配'}</b><small>{n.name}</small></span><span className={'pt-activity-status m17-state-'+n.state}><IconFor state={n.state} size={12}/>{stateNames[n.state]}</span></button>})}</div></div>
+ }
+ export function GroupMessage({message,run,onSelect,onFocus,workTitle,onArtifact}){
+@@ -116,7 +117,7 @@ function TimelineEvent({e,run,onSelect}){
+   return <button className={'m17-event-line '+(e.kind==='failed'?'m17-event-danger':'')} onClick={()=>node&&findNode(run,node.id)&&onSelect(node.id)}><>{member?<MemberAvatar member={member} size={24}/>:<IconFor state={tone} size={14}/>}</><span>{member&&<b>{member.name} · </b>}{node&&<b>{node.name} · </b>}{e.text}{e.handoff&&<em className="m17-event-handoff" title={e.handoff.version}> · 交接：{e.handoff.type}</em>}{e.consumed&&<em className="m17-event-handoff" title={e.consumed.map(r=>r.version).join('、')}> · 接收：{e.consumed.map(r=>r.artifactType).join('＋')}</em>}</span>{e.attemptId&&<small>尝试</small>}{node&&<ChevronRight size={12}/>}</button>
+ }
+ function taskDisplayState(run,node){
+- const gate=run.definition.botFirstV11&&findNode(run,'dual-check-'+node.id);
++ const gate=run.definition.botFirstV12?(findNode(run,node.id==='work'?'implementation-gate':node.id==='design'?'design-gate':['test-plan','repro'].includes(node.id)?'coverage-gate':node.id==='document'?'document-gate':'__none__')):run.definition.botFirstV11&&findNode(run,'dual-check-'+node.id);
+  return node.state==='passed'&&gate&&gate.state!=='passed'?{state:'waiting',label:'待复核'}:{state:node.state,label:stateNames[node.state]};
+ }
+ function WorkerRow({node,run,selected,onSelect}){
+@@ -133,13 +134,24 @@ function WorkerDetail({node,run,update,onBack,selectedAttempt,groupMode=false,de
+   const shownAttempt=node.attempts.find(a=>a.id===attemptId)??attempt; const log=syntheticWorkLog(node,shownAttempt);
+   const usable=targets.filter(n=>n.reworks<run.limits.maxRework);
+   const selected=usable.find(n=>n.id===target)??usable[0];
+-  const archived=!findNode(run,node.id);const disabled=run.paused||run.stopped||archived;
+-  const result=outcome=>update(r=>recordOutcome(r,node.id,attempt?.id,outcome));
++  const archived=!findNode(run,node.id),viewingOld=!!(run.definition.botFirstV12&&shownAttempt&&shownAttempt.id!==attempt?.id);const disabled=run.paused||run.stopped||archived||viewingOld;
++  const result=(outcome,details)=>update(r=>recordOutcome(r,node.id,attempt?.id,outcome,details));
+   return <div className="m17-worker-detail">
+     <button onClick={onBack} className="m17-quiet"><ArrowLeft size={14}/> 返回阶段与任务</button>
+     <div className="m17-detail-title">{run.teamId?<MemberAvatar member={nodeMember(run,node)} size={34}/>:<IconFor state={node.state} size={18}/>}<h2>{node.ticketId?node.ticketId+' · ':''}{node.name}</h2></div>
+     <Pill state={taskDisplayState(run,node).state}>{taskDisplayState(run,node).label}</Pill>
+-    {run.definition.botFirstV11&&<section className="pt-task-contract"><h3>任务交接信息</h3><dl><dt>派发人</dt><dd>{run.configuration.members.find(m=>m.id===shownAttempt?.handoff?.senderId)?.name??run.configuration.members.find(m=>m.id===run.managerId)?.name??'负责人'}</dd><dt>任务目标</dt><dd>{node.instructions??node.name}</dd><dt>输入资料</dt><dd>{(shownAttempt?.inputArtifactRefs??inputArtifactRefs(run,node)).map(ref=><div key={ref.producerId}>{ref.version&&onArtifact?<button className="pt-link" onClick={()=>onArtifact(run,ref.producerId,ref.version,ref.artifactType)}>{ref.artifactType}</button>:ref.artifactType}<small>{ref.version??'待生成'}</small></div>)}{!(shownAttempt?.inputArtifactRefs??inputArtifactRefs(run,node)).length&&'已确认的工作需求'}</dd><dt>预期成果</dt><dd>{node.outputArtifact??'任务结果'}</dd><dt>验收标准</dt><dd>{node.acceptance??'按本次任务约定'}</dd><dt>复核 Bot</dt><dd>{(shownAttempt?.handoff?.reviewerIds??[findNode(run,'dual-review-'+node.id)?.configuredReviewerId]).map(id=>run.configuration.members.find(m=>m.id===id)?.name).filter(Boolean).join('、')||'按任务实际要求'}</dd></dl></section>}
++    {run.definition.botFirstV12&&<div className="m17-config-card" aria-label="当版执行与专业证据">
++     <b>当版执行与专业证据（合成）</b>
++     <small>冻结规则 R{run.definition.b12.rules.revision} · 计划 R{run.definition.b12.planRevision} · 尝试 {shownAttempt?.ordinal??'未执行'}</small>
++     <small>执行状态：{shownAttempt?.status??'NOT_EXECUTED'}{shownAttempt?.stale?' · 历史过期':''}；{node.kind==='review'?'独立专业判决':node.evidenceKind==='test'?'独立 QA 测试证据':node.id==='work'?'作者自测与代码证据（非 QA）':'当前成果'}。</small>
++     {execution?.binding&&<small>配置目标：{execution.binding.profile} / {execution.binding.model} / {effortLabel(execution.binding.effort)}；实际 Provider / 档位、Skill 包加载与系统权限未核验。</small>}
++     <small>目标版本：{shownAttempt?.targetVersion??'未生成'}；产物：{shownAttempt?.result?.artifactVersion??'未生成'}</small>
++     <small>尝试身份：{shownAttempt?.id??'无'} · 回执身份：{shownAttempt?.sessionId??'无'}（纯合成，无真实 SHA 或运行日志）</small>
++     {node.dimensions?.map(d=><div key={d} className="pt-list-row"><span>{d}</span><Pill state={shownAttempt?.stale?'stale':shownAttempt?.result?.dimensionVerdicts?.[d]==='PASS'?'passed':shownAttempt?.result?.dimensionVerdicts?.[d]==='FAIL'?'failed':'pending'}>{(shownAttempt?.stale?'历史 · ':'')+(shownAttempt?.result?.dimensionVerdicts?.[d]??'NOT_EXECUTED')+'（模拟）'}</Pill></div>)}
++     {node.state==='unknown'&&<p>原请求身份保留，核对结果前不重新派发；不把结果未知计作通过。</p>}
++    </div>}
++
++    {run.definition.botFirstV11&&<section className="pt-task-contract"><h3>任务交接信息</h3><dl><dt>派发人</dt><dd>{run.configuration.members.find(m=>m.id===shownAttempt?.handoff?.senderId)?.name??run.configuration.members.find(m=>m.id===run.managerId)?.name??'负责人'}</dd><dt>任务目标</dt><dd>{node.instructions??node.name}</dd><dt>输入资料</dt><dd>{(shownAttempt?.inputArtifactRefs??inputArtifactRefs(run,node)).map(ref=><div key={ref.producerId}>{ref.version&&onArtifact?<button className="pt-link" onClick={()=>onArtifact(run,ref.producerId,ref.version,ref.artifactType)}>{ref.artifactType}</button>:ref.artifactType}<small>{ref.version??'待生成'}</small></div>)}{!(shownAttempt?.inputArtifactRefs??inputArtifactRefs(run,node)).length&&'已确认的工作需求'}</dd><dt>预期成果</dt><dd>{node.outputArtifact??'任务结果'}</dd><dt>验收标准</dt><dd>{node.acceptance??'按本次任务约定'}</dd><dt>复核 Bot</dt><dd>{(shownAttempt?.handoff?.reviewerIds??(run.definition.botFirstV12?run.nodes.filter(n=>n.kind==='review'&&n.targetProducerId===node.id).map(n=>n.configuredReviewerId):[findNode(run,'dual-review-'+node.id)?.configuredReviewerId])).map(id=>run.configuration.members.find(m=>m.id===id)?.name).filter(Boolean).join('、')||'按任务实际要求'}</dd></dl></section>}
+     {run.teamId&&<section className="pt-output"><h3>执行过程 <small>合成会话 · M14 时间线</small></h3>{shownAttempt?<>{(!run.definition.botFirstV11||node.attempts.length>1)&&<label className="m17-inline-label">{run.definition.botFirstV11?"历史执行（"+node.attempts.length+" 次）":"执行尝试"}<select aria-label="执行尝试" value={shownAttempt.id} onChange={e=>setAttemptId(e.target.value)}>{[...node.attempts].reverse().map(a=><option key={a.id} value={a.id}>尝试 {a.ordinal} · {stateNames[a.status]??a.status}{a.stale?' · 历史过期':''}</option>)}</select></label>}{!run.definition.botFirstV11&&<div className="pt-output-line"><span>会话</span><code>{shownAttempt.sessionId??shownAttempt.id}</code></div>}{shownAttempt.handoff?.feedback&&<div className="m17-notice"><b>本次返工依据</b><p>{shownAttempt.handoff.feedback.reason}</p><small>{shownAttempt.handoff.feedback.failedAttemptId}</small></div>}{shownAttempt.result?.feedback&&<p className="m17-notice">{shownAttempt.result.feedback.reason}</p>}{run.botFirst?<WorkerSessionPreview key={shownAttempt.id} run={run} node={node} attempt={shownAttempt} definitions={definitions}/>:<M14RecordedWorkLog key={shownAttempt.id} entries={log.entries} lines={log.lines}/>}{shownAttempt.result?.artifactVersion&&<button className="pt-output-file pt-artifact-button" onClick={()=>onArtifact?.(run,node.id,shownAttempt.result.artifactVersion,shownAttempt.result.artifactType)} disabled={!onArtifact}><FileText size={18}/><span><b>{shownAttempt.result.artifactType}</b><small>{shownAttempt.result.artifactVersion}</small></span></button>}<small>以上为本次尝试的合成事件与命令输出，不调用真实工具。</small></>:<p className="m17-muted">尚未派发；前置满足后才会建立独立会话。</p>}</section>}
+     {!run.definition.botFirstV11&&groupMode&&<div className="pt-detail-caption">任务与交接信息</div>}<dl className={run.definition.botFirstV11?"pt-technical-detail":undefined}>
+       <dt>节点类型</dt><dd>{node.parentGroupId?'动态 Ticket':kinds[node.kind]}</dd>
+@@ -154,16 +166,24 @@ function WorkerDetail({node,run,update,onBack,selectedAttempt,groupMode=false,de
+       {node.decision&&<><dt>决策</dt><dd>{node.decision}</dd></>}
+     </dl>
+     {node.kind==='quality'&&<div className={'m17-notice '+(node.state==='failed'?'m17-problem':'')}><div><b>宿主自动判定 · {node.gate?.reviewIds?.length?policies[node.gate.policy]:'必要产物检查'}</b><p>无人工通过按钮；{node.gate?.reviewIds?.length?"当前合同指定的成果版本、测试及独立评审缺一不可。":"按当前合同核查必要证据；不宣称已完成独立评审。"}</p>{node.state==='failed'&&inspectGate(run,node).map(e=><p key={e}>{e}</p>)}</div></div>}
+-    {archived&&<p className="m17-notice">历史任务尝试，只读；不用于当前产物验收。</p>}{!archived&&node.state==='running'&&workerKinds.has(node.kind)&&<div className="m17-detail-actions"><span className="m17-muted">以下仅模拟实际结果回执，不调用 Agent。</span><button className="m17-primary" disabled={run.stopped} onClick={()=>result('pass')}>模拟提交完整证据</button><button disabled={run.stopped} onClick={()=>result('fail')}>模拟业务未通过</button><button disabled={run.stopped} onClick={()=>result('temporary')}>模拟临时失败</button><button disabled={run.stopped} onClick={()=>result('missing')}>模拟缺少证据</button><button disabled={run.stopped} onClick={()=>result('unknown')}>模拟结果未知</button></div>}
+-    {!archived&&node.state==='waiting'&&<p className="m17-notice">请在主会话确认{node.kind==='group'?'研发任务清单':'业务决定'}，不能在此直接放行。</p>}
+-    {!archived&&node.state==='unknown'&&<div className="m17-detail-actions"><p>先核实原尝试，不会新建 Worker。</p><button onClick={()=>update(r=>reconcileUnknown(r,node.id,attempt.id,'pass'))}>模拟核实原结果：已完成</button><button onClick={()=>update(r=>reconcileUnknown(r,node.id,attempt.id,'temporary'))}>模拟核实原结果：明确未完成</button></div>}
+-    {!archived&&node.state==='failed'&&<div className="m17-detail-actions">
++    {(archived||viewingOld)&&<p className="m17-notice">历史任务尝试，只读；不用于当前产物验收。</p>}{!archived&&!viewingOld&&node.state==='running'&&workerKinds.has(node.kind)&&<div className="m17-detail-actions"><span className="m17-muted">以下仅模拟实际结果回执，不调用 Agent。</span><button className="m17-primary" disabled={run.stopped} onClick={()=>result('pass')}>{run.definition.botFirstV12&&node.dimensions?.length>1?'模拟全部维度通过':'模拟提交完整证据'}</button><button disabled={run.stopped} onClick={()=>result('fail')}>模拟业务未通过</button>{run.definition.botFirstV12&&node.dimensions?.length>1&&<button disabled={run.stopped} onClick={()=>result('fail',{dimensionVerdicts:{[node.dimensions[0]]:'PASS',[node.dimensions[1]]:'FAIL'}})}>模拟第一维 PASS / 第二维 FAIL</button>}<button disabled={run.stopped} onClick={()=>result('temporary')}>模拟临时失败</button><button disabled={run.stopped} onClick={()=>result('missing')}>模拟缺少证据</button><button disabled={run.stopped} onClick={()=>result('unknown')}>模拟结果未知</button></div>}
++    {!archived&&!viewingOld&&node.state==='waiting'&&<p className="m17-notice">请在主会话确认{node.kind==='group'?'研发任务清单':'业务决定'}，不能在此直接放行。</p>}
++    {!archived&&!viewingOld&&node.state==='unknown'&&<div className="m17-detail-actions"><p>先核实原尝试，不会新建 Worker。</p><button onClick={()=>update(r=>reconcileUnknown(r,node.id,attempt.id,'pass'))}>模拟核实原结果：已完成</button><button onClick={()=>update(r=>reconcileUnknown(r,node.id,attempt.id,'temporary'))}>模拟核实原结果：明确未完成</button></div>}
++    {!archived&&!viewingOld&&node.state==='failed'&&<div className="m17-detail-actions">
+       {node.failureKind==='temporary'?<><p>同一输入明确临时失败。已重试 {node.retries}/{run.limits.maxRetries}（合成上限）。</p><button disabled={disabled||node.retries>=run.limits.maxRetries} onClick={()=>update(r=>retry(r,node.id))}>准备重试（合成）</button></>:<><p>业务未通过或证据不足；选择明确的上游/本节点返工目标，旧证据保留且失效。</p>{usable.length?<><label className="m17-inline-label">返工目标<select aria-label="返工目标" value={selected?.id??''} onChange={e=>setTarget(e.target.value)}>{usable.map(n=><option key={n.id} value={n.id}>{n.ticketId?n.ticketId+' · ':''}{n.name}</option>)}</select></label><button className="m17-primary" disabled={disabled} onClick={()=>update(r=>rework(r,node.id,selected.id))}>确认返工（合成）</button></>:<span className="m17-state-failed">无可用返工目标 / 已达演示上限，需决策。</span>}</>}
+     </div>}
+     {!run.definition.botFirstV11&&<><div className="m17-titlebar"><h3>尝试与版本历史</h3><Pill>{node.attempts.length}</Pill></div><AttemptList node={node}/></>}
+     {!run.definition.botFirstV11&&<div className="m17-linked"><MessageSquare size={14}/> {attempt?.sessionId?'关联会话：'+attempt.sessionId:'尚无关联会话'} · 真实跳转待接入</div>}
+   </div>
+ }
++function B12GateSummary({run,onSelect,expanded=false}){
++ const gates=projectB12Gates(run),b12=run.definition.b12;
++ return <section className="m17-config-card b12-gate-summary" aria-label="当前适用质量门">
++  <b>当前适用质量门</b><small>规则 R{b12.rules.revision} · 计划 R{b12.planRevision} · {gates.filter(x=>x.state==='PASS').length}/{gates.filter(x=>x.nodeId).length} 项适用门有合成通过证据；NOT_REQUIRED 不计 PASS。</small>
++  <small>状态依据本次冻结 Run，不从聊天文本推断。真实产品宿主、权限与实测均未接入。</small>
++  {gates.map(g=><div className="b12-gate-row" key={g.id}><div><b>{g.label}</b><Pill state={g.tone}>{g.state}</Pill></div><small>{g.reason}</small>{expanded&&<><p>{g.details}</p>{g.evidence&&<code>{g.evidence}</code>}{g.nodeId&&<><small>{g.attempts} 次宿主检查（非 Agent 尝试）</small><button className="m17-quiet" onClick={()=>onSelect(g.nodeId)}>查看当前关卡 <ChevronRight size={12}/></button>{g.deps.map(d=><button key={d.id} className="pt-link" onClick={()=>onSelect(d.id)}>{d.name} · {stateNames[d.state]??'未执行'}</button>)}</>}</>}</div>)}
++ </section>
++}
+ function EvidenceView({run,onSelect}){
+   const quality=run.nodes.find(n=>n.kind==='quality'),hasIntegration=run.nodes.some(n=>n.kind==='integrate'),past=[...allNodes(run),...run.archivedTickets];
+   const staleCount=past.flatMap(n=>n.attempts).filter(a=>a.stale).length;
+@@ -180,8 +200,8 @@ function Inspector({run,detail,tab,onTab,onSelect,onBack,update,selectedAttempt,
+     <div key={tab+':'+(tab==='tasks'?detail??'list':'')} className="m17-inspector-scroll">
+       {tab==='members'&&<>{run.botFirst&&<button className="m17-worker-row" onClick={()=>onSelect('manager-session')}><MessageSquare size={15}/> 负责人协调会话 <ChevronRight size={14}/></button>}<TeamActivities run={run} onSelect={onSelect} grouped={groupMode}/><p className="m17-muted">点击具体工作查看与该 Bot 关联的执行会话。</p></>}
+       {tab==='tasks'&&(detail==='manager-session'&&run.botFirst?<div className="m17-worker-detail"><button className="m17-quiet" onClick={onBack}><ArrowLeft size={14}/> 返回任务</button><ManagerSessionPreview run={run} definitions={definitions}/></div>:node?<WorkerDetail key={node.id+':'+(selectedAttempt??'current')} node={node} run={run} update={update} onBack={onBack} selectedAttempt={selectedAttempt} groupMode={groupMode} definitions={definitions} onArtifact={onArtifact}/>:<><div className="m17-inspector-heading"><h3>{run.definition.botFirstV11?"具体分工与任务":"阶段与任务"}</h3><Pill>{run.definition.botFirstV11?allNodes(run).filter(n=>workerKinds.has(n.kind)).length+" 项":run.nodes.filter(n=>n.state==='passed').length+"/"+run.nodes.length}</Pill></div><div className="m17-stage-list">{run.nodes.filter(n=>!run.definition.botFirstV11||workerKinds.has(n.kind)).map(n=><div key={n.id}><WorkerRow node={n} run={run} onSelect={()=>onSelect(n.id)}/>{n.kind==='group'&&run.tickets.length>0&&<div className="m17-nested-tickets">{run.tickets.map(t=><WorkerRow key={t.id} node={t} run={run} onSelect={()=>onSelect(t.id)}/>)}</div>}</div>)}</div></>)}
+-      {tab==='plan'&&<div className="m17-worker-detail"><h2>{run.botFirst?'本次工作计划':'冻结任务计划'}</h2><p>{run.botFirst?'负责人按确认的业务基线生成 · 已封存': '本次运行的大骨架与实际任务清单分离。'}</p>{run.botFirst&&<button className="m17-quiet" onClick={()=>onSelect('manager-session')}><MessageSquare size={14}/> 查看负责人协调会话</button>}{run.definition.botFirstV11?<div className="pt-plan-phases">{workPlanPhases(run.nodes).map((p,i)=><details key={p.id} className="pt-phase"><summary><span>{i+1}</span><div><b>{p.name}</b><small>{p.nodes.filter(n=>workerKinds.has(n.kind)).length} 项具体任务</small></div><em>{planPhaseState(p)}</em></summary>{p.nodes.filter(n=>workerKinds.has(n.kind)).map(n=><button key={n.id} className="pt-link" onClick={()=>onSelect(n.id)}>{n.name} · {nodeMember(run,n)?.name} <ChevronRight size={12}/></button>)}</details>)}</div>:groupMode&&<div className="pt-plan-overview">{run.nodes.map((n,i)=><button key={n.id} className="m17-worker-row" onClick={()=>onSelect(n.id)}><small>{i+1}</small><span><b>{n.name}</b><small>{n.deps.length?"前置："+n.deps.map(id=>findNode(run,id)?.name??id).join("、"):"起点"}</small>{run.botFirst&&<small>{nodeMember(run,n)?.name??'宿主'} · {stateNames[n.state]}</small>}</span>{run.botFirst&&<IconFor state={n.state}/>}</button>)}</div>}{run.definition.botFirstV11?null:(!run.botFirst||group)?<PlanSummary run={run} onSelect={onSelect}/>:<p className="m17-muted">本次无需动态研发任务组。</p>}{run.planHistory.length>1&&<p className="m17-notice">保留 {run.planHistory.length} 份已确认修订记录。</p>}</div>}
+-      {tab==='evidence'&&(run.definition.botFirstV11?<div className="m17-worker-detail"><h2>本次工作成果</h2><p>按当前工作和成果版本查看；待复核产物与已确认交付区分。</p>{allNodes(run).filter(n=>workerKinds.has(n.kind)&&n.result?.artifactVersion).map(n=>{const review=findNode(run,'dual-check-'+n.id);return <button key={n.id} className="m17-artifact" onClick={()=>onArtifact?.(run,n.id,n.result.artifactVersion,n.result.artifactType)}><FileText size={15}/><span><b>{n.result.artifactType}</b><small>{nodeMember(run,n)?.name} · {review&&review.state!=='passed'?'待复核':n.state==='passed'?'当前版本':'未通过'}</small></span><ChevronRight size={13}/></button>})}<details className="pt-fold"><summary>审核与验证依据</summary><EvidenceView run={run} onSelect={onSelect}/></details></div>:<EvidenceView run={run} onSelect={onSelect}/>)}
++      {tab==='plan'&&<div className="m17-worker-detail"><h2>{run.botFirst?'本次工作计划':'冻结任务计划'}</h2><p>{run.botFirst?'负责人按确认的业务基线生成 · 已封存': '本次运行的大骨架与实际任务清单分离。'}</p>{run.botFirst&&<button className="m17-quiet" onClick={()=>onSelect('manager-session')}><MessageSquare size={14}/> 查看负责人协调会话</button>}{run.definition.botFirstV12&&<B12GateSummary run={run} onSelect={onSelect}/>} {run.definition.botFirstV11?<div className="pt-plan-phases">{workPlanPhases(run.nodes).map((p,i)=><details key={p.id} className="pt-phase"><summary><span>{i+1}</span><div><b>{p.name}</b><small>{p.nodes.filter(n=>workerKinds.has(n.kind)).length} 项具体任务</small></div><em>{planPhaseState(p)}</em></summary>{p.nodes.filter(n=>workerKinds.has(n.kind)).map(n=><button key={n.id} className="pt-link" onClick={()=>onSelect(n.id)}>{n.name} · {nodeMember(run,n)?.name} <ChevronRight size={12}/>{run.definition.botFirstV12&&<small className="m17-muted">前置：{n.deps.map(id=>findNode(run,id)?.name??id).join('、')||'起点'} · {stateNames[n.state]}</small>}</button>)}</details>)}</div>:groupMode&&<div className="pt-plan-overview">{run.nodes.map((n,i)=><button key={n.id} className="m17-worker-row" onClick={()=>onSelect(n.id)}><small>{i+1}</small><span><b>{n.name}</b><small>{n.deps.length?"前置："+n.deps.map(id=>findNode(run,id)?.name??id).join("、"):"起点"}</small>{run.botFirst&&<small>{nodeMember(run,n)?.name??'宿主'} · {stateNames[n.state]}</small>}</span>{run.botFirst&&<IconFor state={n.state}/>}</button>)}</div>}{run.definition.botFirstV11?null:(!run.botFirst||group)?<PlanSummary run={run} onSelect={onSelect}/>:<p className="m17-muted">本次无需动态研发任务组。</p>}{run.planHistory.length>1&&<p className="m17-notice">保留 {run.planHistory.length} 份已确认修订记录。</p>}</div>}
++      {tab==='evidence'&&(run.definition.botFirstV11?<div className="m17-worker-detail"><h2>本次工作成果</h2><p>按当前工作和成果版本查看；待复核产物与已确认交付区分。</p>{run.definition.botFirstV12&&<B12GateSummary run={run} onSelect={onSelect} expanded/>}{allNodes(run).filter(n=>workerKinds.has(n.kind)&&n.result?.artifactVersion).map(n=>{const review=findNode(run,run.definition.botFirstV12?(n.id==='work'?'implementation-gate':n.id==='design'?'design-gate':['repro','test-plan'].includes(n.id)?'coverage-gate':n.id==='document'?'document-gate':'__none__'):'dual-check-'+n.id);return <button key={n.id} className="m17-artifact" onClick={()=>onArtifact?.(run,n.id,n.result.artifactVersion,n.result.artifactType)}><FileText size={15}/><span><b>{n.result.artifactType}</b><small>{nodeMember(run,n)?.name} · {review&&review.state!=='passed'?'待复核':n.state==='passed'?'当前版本':'未通过'}{run.definition.botFirstV12&&' · '+(n.kind==='review'?'独立评审':n.evidenceKind==='test'?'独立 QA':n.id==='work'?'作者自测 / 代码':'成果')}</small></span><ChevronRight size={13}/></button>})}<details className="pt-fold"><summary>审核与验证依据</summary><EvidenceView run={run} onSelect={onSelect}/></details></div>:<EvidenceView run={run} onSelect={onSelect}/>)}
+       {tab==='overview'&&<div className="m17-worker-detail"><h2>运行概要</h2><dl><dt>Run</dt><dd>{run.id}</dd><dt>来源 / 模式</dt><dd>{run.source} / {run.mode}</dd><dt>项目</dt><dd>{run.project}</dd><dt>定义修订</dt><dd>{run.revision}</dd><dt>团队快照</dt><dd>{run.teamName}</dd><dt>运行状态</dt><dd>{runStatus(run)}</dd><dt>计划</dt><dd>{group?run.plan?`R${run.plan.revision} · ${run.plan.state==='confirmed'?'已确认':'草案'}`:'待生成':'无任务组'}</dd><dt>基线</dt><dd>{run.baseVersion}</dd><dt>集成版本</dt><dd>{run.integrationVersion??'未形成 / 已失效'}</dd><dt>资源上限</dt><dd>{run.limits.maxWorkers} Worker / {run.limits.maxTickets} Ticket（合成限额）</dd><dt>派发次数</dt><dd>{runFacts(run).dispatches} / {run.limits.maxDispatches??'未设上限'} · {dispatchLimitReached(run)?'不再派发':'未达限制'}</dd><dt>实际用量</dt><dd>未知 · 非 0；无真实账单或硬金额保证</dd><dt>启动凭证</dt><dd>{run.launchRequest?.prepareId??'历史演示无凭证'}</dd><dt>项目验证入口</dt><dd>{run.projectVerification?({ready:'已就绪（合成）',missing:'待准备候选',stale:'待维护/复验',unapproved:'缺授权'}[run.projectVerification.state]):'不适用'}</dd><dt>权限</dt><dd>仅合成；未授予真实权限</dd><dt>策略知悉</dt><dd>{run.approvedWarnings.length?run.approvedWarnings.length+' 项已记录（合成）':'无提示约束需知悉'}</dd><dt>Bot</dt><dd>{run.botOrigin?run.botOrigin.botName+' · 修订 '+run.botOrigin.botRevision+' · 请求 '+run.botOrigin.requestId:'无 · 独立运行'}</dd><dt>历史配置</dt><dd>定义、团队与已确认任务分工使用冻结快照。</dd></dl></div>}
+     </div>
+   </aside>
+diff --git a/prototypes/m6-codex/src/ProjectTeamPreview.jsx b/prototypes/m6-codex/src/ProjectTeamPreview.jsx
+index 4896d344b..1c1fff4cf 100644
+--- a/prototypes/m6-codex/src/ProjectTeamPreview.jsx
++++ b/prototypes/m6-codex/src/ProjectTeamPreview.jsx
+@@ -6,32 +6,38 @@ import {RunWorkspace,GroupMessage} from './M17OrchestrationPreview.jsx';
+ import {effortLabel,updateMember,setDefault} from './m17-config.mjs';
+ import {runStatus,allNodes,activeWorkers,recordOutcome,currentAttempt,planCheck,confirmPlan,groupNode,executionFor,runNeedsAttention} from './m17-model.mjs';
+ import {resolveLaunch,launchStatusLabel,visibleLaunch} from './m17-launch.mjs';
+-import {projectFixtures,roleCatalog,skillOptions as legacySkillOptions,instantiateMember,templateFromTeam,launchCandidate,prepareCandidate,acceptCandidate,applyTeamAutomation,teamCapabilityDirectory} from './project-team-model.mjs';
++import {projectFixtures,roleCatalog,skillOptions as legacySkillOptions,instantiateMember,templateFromTeam,launchCandidate,prepareCandidate,acceptCandidate,applyTeamAutomation,teamCapabilityDirectory,activeMembersElsewhere,withB12Busy,wakeB12Runs} from './project-team-model.mjs';
+ import {groupIntent,linkedWorks,workProgress,workStatus,needsAttention,groupEventMessages,workPlanPhases} from './project-group-model.mjs';
+-import {botLibraryDefinitions,botLibraryTemplates,botPreviewProfiles as profiles,currentBotLimits,projectBotTeam,projectBotUpgrade,attachVersion,versionLabel,versionGap,sameBot,upgradeBot,reviseBotInstance,refreshTeamPolicy,defaultWorkflow,botFields,draftPlan,newClarification,answerClarification,clarificationQuestions,confirmedGoal} from './project-bot-model.mjs';
++import {botLibraryDefinitions,botLibraryTemplates,botPreviewProfiles,botLibraryDefinitionsB12,botLibraryTemplatesB12,botPreviewProfilesB12,currentBotLimits,projectBotTeam,projectBotUpgrade,attachVersion,versionLabel,versionGap,sameBot,upgradeBot,reviseBotInstance,refreshTeamPolicy,defaultWorkflow,botFields,draftPlan,newClarification,answerClarification,clarificationQuestions,confirmedGoal} from './project-bot-model.mjs';
+ import {ManagerSessionPreview} from './ProjectSessionPreview.jsx';
+ import {TeamQualityRulePreview,TeamQualityWorkPreview} from './TeamQualityRulePreview.jsx';
+ import {seedQualityPolicy} from './team-quality-preview-model.mjs';
++import {B12TeamRules} from './B12TeamRules.jsx';
++import {b12Cases,buildB12Plan} from './team-b12-model.mjs';
+ import {GroupRightWorkspace,artifactFixture} from './GroupRightWorkspace.jsx';
+ import './m14.css';
+ import './project-team.css';
+ const uid=prefix=>prefix+'-'+crypto.randomUUID().slice(0,8);
+ const cp=x=>structuredClone(x);
+ const q=new URLSearchParams(location.search);
+-const qualityPreview=q.get('qualityRules')==='1';
++const historicalVersion=q.get('botVersion')==='0.11';
++const openRules=q.get('qualityRules')==='1';
++const qualityPreview=historicalVersion&&openRules;
++const profiles=historicalVersion?botPreviewProfiles:botPreviewProfilesB12;
+ const importedProject=q.get('fromProjectId')?{id:q.get('fromProjectId'),name:q.get('fromProjectName')??'原项目',path:'/workspace/'+(q.get('fromProjectName')??'project').replaceAll('/','-')}:null;
+ const importedTaskId=q.get('fromTaskId')||'will-existing';
+ const initialProjects=importedProject&&!projectFixtures.some(p=>p.id===importedProject.id)?[...projectFixtures,importedProject]:projectFixtures;
+ const initialTasks=[{id:importedTaskId,projectId:importedProject?.id??'will',title:q.get('fromTask')||'优化任务列表筛选',origin:'task',runId:null},{id:'will-existing-2',projectId:'will',title:'项目功能说明',origin:'task',runId:null}];
+ const skillOptions=legacySkillOptions.filter(n=>!['test-evidence','review-checklist','project-verification'].includes(n));
+-const baseDefinitions=botLibraryDefinitions();
+-const initialDefinitions=baseDefinitions.map(d=>d.id==='def-member-lead'?{...d,revision:2,updatedAt:'2026-12-04T09:15:28+08:00',sop:d.sop+'\n6. 交付后记录团队经验与可复用的改进建议。'}:d);
+-const initialTemplates=botLibraryTemplates();
++const baseDefinitions=historicalVersion?botLibraryDefinitions():botLibraryDefinitionsB12();
++const initialDefinitions=historicalVersion?baseDefinitions.map(d=>d.id==='def-member-lead'?{...d,revision:2,updatedAt:'2026-12-04T09:15:28+08:00',sop:d.sop+'\n6. 交付后记录团队经验与可复用的改进建议。'}:d):baseDefinitions;
++const initialTemplates=historicalVersion?botLibraryTemplates():botLibraryTemplatesB12();
+ const initialRoleIds=new Set(baseDefinitions.flatMap(d=>d.roleIds));
+-const initialCatalog=roleCatalog.filter(r=>initialRoleIds.has(r.id));
++const currentRoleNames={lead:'研发经理',architect:'主架构师',spec:'独立架构师',tester:'测试工程师（QA）'};
++const initialCatalog=roleCatalog.filter(r=>initialRoleIds.has(r.id)).map(r=>historicalVersion? r : {...r,name:currentRoleNames[r.id]??r.name});
+ const emptyOverrides=()=>({roles:{},nodes:{},skillOptions:{}});
+ const initialTeam=()=>projectBotTeam(projectFixtures[0],initialTemplates[0],baseDefinitions,'team-will',{demo:true});
+-const roleName=(id,catalog=roleCatalog)=>catalog.find(r=>r.id===id)?.name??id;
++const roleName=(id,catalog=historicalVersion?roleCatalog:initialCatalog)=>catalog.find(r=>r.id===id)?.name??id;
+ const profileName=m=>profiles.find(p=>p.id===m.profileId)?.name?.replace(' · 推荐示例','')??'未选 Agent';
+ const modelName=m=>profiles.find(p=>p.id===m.profileId)?.models.find(x=>x.id===m.modelId)?.label??'未选模型';
+ const memberLabel=(m,roster=[])=>!m?'未指定':m.name+(roster.filter(x=>x.name===m.name).length>1?' · 实例 '+m.id.slice(-8):'');
+@@ -51,17 +57,18 @@ function memoryRevision(value,history,text,action='edit'){
+  const preserved=value?.trim()&&!before.some(r=>r.text===value)?[{text:value,source:'既有记忆（合成）',time:now},...before]:before;
+  return {memory:text,memoryHistory:[{text,source:action==='withdraw'?'用户停止使用（合成）':'用户修订（合成）',time:now},...preserved]};
+ }
+-function BotEditor({initial,onSave,onCancel,catalog,instance=false,manager=false,onAddRole,latest,onUpdateTemplate,teamMembers=[]}){
++function BotEditor({initial,onSave,onCancel,catalog,instance=false,manager=false,onAddRole,latest,onUpdateTemplate,teamMembers=[],teamRules}){
+  const [draft,setDraft]=useState(()=>({...cp(initial),skills:Array.isArray(initial.skills)?initial.skills:initial.skills?.split(' · ').filter(Boolean)??[]}));
+  const [tab,setTab]=useState('basic'),[avatarError,setAvatarError]=useState(''),[roleQuery,setRoleQuery]=useState(''),[newRole,setNewRole]=useState(''),[addingRole,setAddingRole]=useState(false),[skillQuery,setSkillQuery]=useState(''),[updating,setUpdating]=useState(false),[aiPrompt,setAiPrompt]=useState('');
+  const put=o=>setDraft(d=>({...d,...o}));const p=profiles.find(x=>x.id===draft.profileId),model=p?.models.find(x=>x.id===draft.modelId);
++ const managed=teamRules?.kind==='software'&&draft.roleIds.some(r=>['architect','developer','tester','spec','product'].includes(r));
+  const lead=draft.roleIds.includes('lead'),flow=draft.workflow??defaultWorkflow,review=draft.review??{enabled:false,reviewerId:''};
+  const valid=draft.name.trim()&&draft.description?.trim()&&draft.roleIds.length&&model&&draft.sop?.trim()&&draft.soul?.trim()&&(!instance||!review.enabled||teamMembers.some(m=>m.id===review.reviewerId&&m.id!==initial.id));
+  const gap=instance?versionGap(initial,latest):0;
+- const sections=[['basic','基本信息',draft.roleIds.length+' 项工作类型'],['identity','身份与职责','SOUL.md'],['sop','工作规范',lead?'总体工作流程':'SOP.md'],['model','模型与 Skills',draft.skills.length+' 项 Skills']];
++ const sections=[['basic','基本信息',draft.roleIds.length+' 项工作类型'],['identity','身份与职责','SOUL.md'],['sop','工作规范',lead?'总体工作规则':'SOP.md'],['model','模型与 Skills',draft.skills.length+' 项 Skills']];
+  if(instance)sections.push(['memory','私有记忆','MEMORY.md'],['history','版本历史','实例修订']);
+  const changed=latest&&botFields.filter(k=>k!=='review'&&JSON.stringify(k==='skills'?(initial.skills??'').split(' · ').filter(Boolean):initial[k]??null)!==JSON.stringify(latest[k]??null));
+- const names={name:'名称',description:'职责说明',avatar:'头像',roleIds:'角色',profileId:'底层 Agent',modelId:'模型',effort:'推理等级',skills:'Skills',soul:'身份',sop:'SOP',workflow:'总体流程',review:'审核规则'};
++ const names={name:'名称',description:'职责说明',avatar:'头像',roleIds:'角色',profileId:'底层 Agent',modelId:'模型',effort:'推理等级',skills:'Skills',soul:'身份',scope:'Scope.md',sop:'SOP',workflow:'总体流程',review:'审核规则'};
+  return <div className="pt-bot-editor">
+  <div className="pt-editor-summary"><Avatar member={draft} size={44}/><div><h3>{draft.name||'新 Bot'}</h3><small>{instance?'项目成员 · 来源 '+versionLabel(initial.definitionRevision,initial.definitionAt):initial.revision?versionLabel(initial.revision,initial.updatedAt):'新建草稿'}{instance&&' · 实例修订 '+versionLabel(initial.instanceRevision,initial.instanceAt)}</small></div>{instance&&gap===0&&<em className="pt-badge">已是最新模板</em>}{gap>0&&<button className="pt-primary" onClick={()=>setUpdating(v=>!v)}>查看更新 · 落后 {gap} 版</button>}</div>
+  {updating&&<div className="pt-update-review"><h3>将此成员更新到最新模板？</h3><p>{versionLabel(initial.definitionRevision,initial.definitionAt)} → {versionLabel(latest.revision,latest.updatedAt)}</p><p>将替换模板配置；保留实例 ID、私有记忆、项目指定的评审 Bot、工作与历史会话。已有工作仍使用冻结的原版本。尚未保存的编辑将丢弃。</p><div className="pt-chips">{changed.map(k=><span className="pt-badge" key={k}>{names[k]}</span>)}</div><details><summary>查看差异</summary>{changed.map(k=><div className="pt-diff-item" key={k}><b>{names[k]}</b><pre>{typeof initial[k]==='string'?initial[k]:JSON.stringify(initial[k]??null,null,2)}</pre><pre>{typeof latest[k]==='string'?latest[k]:JSON.stringify(latest[k]??null,null,2)}</pre></div>)}</details><div className="pt-actions"><button onClick={()=>setUpdating(false)}>暂不更新</button><button className="pt-primary" disabled={manager&&!latest.roleIds.includes('lead')} onClick={()=>onUpdateTemplate(latest)}>确认更新到 v{latest.revision}</button></div>{manager&&!latest.roleIds.includes('lead')&&<p className="pt-error">最新模板不再具备负责人角色，请先调整该团队负责人。</p>}</div>}
+@@ -74,9 +81,9 @@ function BotEditor({initial,onSave,onCancel,catalog,instance=false,manager=false
+  <div className="pt-chips">{draft.roleIds.map(id=><button key={id} disabled={manager&&id==='lead'} onClick={()=>put({roleIds:draft.roleIds.filter(r=>r!==id)})}>{roleName(id,catalog)} <X size={12}/></button>)}</div>
+  {addingRole&&<div className="pt-role-create"><Field label="新增工作类型"><input aria-label="新工作类型名称" value={newRole} placeholder="例如 UI 设计、数据分析" onChange={e=>setNewRole(e.target.value)}/></Field><div className="pt-actions"><button className="pt-primary" disabled={!newRole.trim()||catalog.some(r=>r.name.toLowerCase()===newRole.trim().toLowerCase())} onClick={()=>{const r={id:uid('role'),name:newRole.trim(),skills:''};onAddRole(r);put({roleIds:[...draft.roleIds,r.id]});setNewRole('');setAddingRole(false)}}>创建并添加</button><button onClick={()=>setAddingRole(false)}>取消</button></div></div>}
+  <input aria-label="搜索工作类型" placeholder="搜索并选择已有工作类型" value={roleQuery} onChange={e=>setRoleQuery(e.target.value)}/><div className="pt-role-options">{catalog.filter(r=>r.name.includes(roleQuery)&&!draft.roleIds.includes(r.id)).map(r=><button key={r.id} onClick={()=>put({roleIds:[...draft.roleIds,r.id]})}><Plus size={13}/>{r.name}</button>)}</div></>}
+- {tab==='identity'&&<><h3>身份与职责</h3><p className="pt-muted">角色是目录标签，以下内容才是 Bot 的行为边界。</p><Field label="身份 SOUL.md"><textarea rows={7} value={draft.soul??''} onChange={e=>put({soul:e.target.value})}/></Field><Field label="职责范围 / Scope"><textarea rows={5} value={draft.description??''} onChange={e=>put({description:e.target.value})}/></Field></>}
++ {tab==='identity'&&<><h3>身份与职责</h3><p className="pt-muted">角色是目录标签，以下内容才是 Bot 的行为边界。</p><Field label="身份 SOUL.md"><textarea rows={7} value={draft.soul??''} onChange={e=>put({soul:e.target.value})}/></Field><Field label="职责范围 / Scope"><textarea rows={5} value={historicalVersion?draft.description??'':draft.scope??draft.description??''} onChange={e=>put(historicalVersion?{description:e.target.value}:{scope:e.target.value})}/></Field></>}
+  {tab==='sop'&&<><h3>工作规范 SOP.md</h3><p className="pt-muted">写明工作步骤、输入、交付标准、交接和异常处理；宿主授权优先。</p><textarea aria-label="SOP 工作职责" rows={9} value={draft.sop??''} onChange={e=>put({sop:e.target.value})}/>
+- {lead&&<div className="pt-flow-config"><h3>团队总体工作流程</h3><p className="pt-muted">负责人依据需求选择实际步骤，无须另建工作流。必要确认和当前证据检查不可跳过。</p>{[['需求澄清','与用户多轮确认目标、范围和边界'],['需求 / 原型','按需请专业成员准备成果'],['用户确认','业务需求与原型定稿后授权研发'],['技术验证','按需求复杂度决定'],['测试用例','必要时在实现前准备'],['开发与自测','专业 Bot 根据自己的 SOP 去做'],['独立评审与验收','直接交接、复审和返工'],['交付汇报','负责人汇总结果，不再默认等待人工验收']].map(([a,b],i)=><div className="pt-flow-step" key={a}><span>{String(i+1).padStart(2,'0')}</span><div><b>{a}</b><small>{b}</small></div>{i===1?<label><input type="checkbox" aria-label="按需准备原型" checked={flow.prototype!==false} onChange={e=>put({workflow:{...flow,prototype:e.target.checked}})}/> 按需原型</label>:i===3?<select aria-label="技术验证条件" value={flow.research} onChange={e=>put({workflow:{...flow,research:e.target.value}})}><option value="always">每次</option><option value="complex">复杂需求</option><option value="optional">按需</option></select>:i===4?<label><input type="checkbox" aria-label="实现前准备测试用例" checked={flow.validation!==false} onChange={e=>put({workflow:{...flow,validation:e.target.checked}})}/> 准备用例</label>:<span className="pt-muted">默认规则</span>}</div>)}</div>}{lead&&<><div className="pt-rule-summary"><ShieldCheck size={18}/><div><b>先确认业务，再自主执行</b><p>需求、原型和业务逻辑需要用户确认；普通研发、测试和返工自动推进。范围或授权变化时重新确认。</p></div></div><label className="pt-actions"><input type="checkbox" checked={flow.allowSoloChange} onChange={e=>put({workflow:{...flow,allowSoloChange:e.target.checked}})}/> 允许已确认的低风险小改动单人实现与自测</label><div className="pt-two"><Field label="团队 Worker 上限"><input type="number" min="1" max="8" value={flow.maxWorkers} onChange={e=>put({workflow:{...flow,maxWorkers:Math.max(1,Math.min(8,Number(e.target.value)||1))}})}/></Field><Field label="宿主自动返工上限"><span>3 次 · 连续四轮未通过，反馈执行故障</span></Field></div></>}<div className="pt-review-settings"><h3>成果复核</h3>{instance?<><p className="pt-muted">此关系仅在当前项目生效；负责人可见，已派发任务按冻结关系执行。</p><label className="pt-actions"><input aria-label="强制指定另一位 Bot 复核" type="checkbox" checked={!!review.enabled} onChange={e=>put({review:e.target.checked?{enabled:true,reviewerId:review.reviewerId}:null})}/> 成果必须由指定 Bot 独立复核</label>{review.enabled&&<><Field label="复核 Bot"><select aria-label="选择复核 Bot" value={review.reviewerId??''} onChange={e=>put({review:{enabled:true,reviewerId:e.target.value}})}><option value="">请选择团队内另一位 Bot</option>{teamMembers.filter(m=>m.id!==initial.id).map(m=><option key={m.id} value={m.id}>{memberLabel(m,teamMembers)} · {modelName(m)}</option>)}</select></Field><div className="pt-rule-summary"><ShieldCheck size={18}/><div><b>{draft.name} → {memberLabel(teamMembers.find(m=>m.id===review.reviewerId),teamMembers)} → {draft.name}</b><p>A 提交当前版本，B 独立复核并返回结论；有问题 A 修改再提交。B 对最新版确认通过，系统核验后 A 才能完成交付。</p></div></div></>}<small>未指定时，负责人按任务必要质量标准安排协作；不能跳过已要求的复核。</small></>:<p className="pt-muted">全局模板不绑定项目成员。加入团队后，在该项目 Bot 的工作规范中配置具体复核 Bot；这里仅编辑 SOP。</p>}</div></>}
++ {lead&&<div className="pt-flow-config"><h3>团队总体工作流程</h3><p className="pt-muted">负责人依据需求选择实际步骤，无须另建工作流。必要确认和当前证据检查不可跳过。</p>{[['需求澄清','与用户多轮确认目标、范围和边界'],['需求 / 原型','按需请专业成员准备成果'],['用户确认','业务需求与原型定稿后授权研发'],['技术验证','按需求复杂度决定'],['测试用例','必要时在实现前准备'],['开发与自测','专业 Bot 根据自己的 SOP 去做'],['独立评审与验收','直接交接、复审和返工'],['交付汇报','负责人汇总结果，不再默认等待人工验收']].map(([a,b],i)=><div className="pt-flow-step" key={a}><span>{String(i+1).padStart(2,'0')}</span><div><b>{a}</b><small>{b}</small></div>{i===1?<label><input type="checkbox" aria-label="按需准备原型" checked={flow.prototype!==false} onChange={e=>put({workflow:{...flow,prototype:e.target.checked}})}/> 按需原型</label>:i===3?<select aria-label="技术验证条件" value={flow.research} onChange={e=>put({workflow:{...flow,research:e.target.value}})}><option value="always">每次</option><option value="complex">复杂需求</option><option value="optional">按需</option></select>:i===4&&!historicalVersion?<span className="pt-muted">按任务适用门</span>:i===4?<label><input type="checkbox" aria-label="实现前准备测试用例" checked={flow.validation!==false} onChange={e=>put({workflow:{...flow,validation:e.target.checked}})}/> 准备用例</label>:<span className="pt-muted">默认规则</span>}</div>)}</div>}{lead&&<><div className="pt-rule-summary"><ShieldCheck size={18}/><div><b>先确认业务，再自主执行</b><p>需求、原型和业务逻辑需要用户确认；普通研发、测试和返工自动推进。范围或授权变化时重新确认。</p></div></div>{historicalVersion&&<label className="pt-actions"><input type="checkbox" checked={flow.allowSoloChange} onChange={e=>put({workflow:{...flow,allowSoloChange:e.target.checked}})}/> 允许已确认的低风险小改动单人实现与自测</label>}<div className="pt-two"><Field label="团队 Worker 上限"><input type="number" min="1" max="8" value={flow.maxWorkers} onChange={e=>put({workflow:{...flow,maxWorkers:Math.max(1,Math.min(8,Number(e.target.value)||1))}})}/></Field><Field label="宿主自动返工上限"><span>3 次 · 连续四轮未通过，反馈执行故障</span></Field></div></>}<div className="pt-review-settings"><h3>成果复核</h3>{managed?<><p>本角色的必要复核由团队「工作规则」中按主架参与、实现、用例覆盖和普通 Bug 条件配置。</p><b>{draft.roleIds.some(r=>['architect','developer'].includes(r))?'独立架构师：'+(teamMembers.find(m=>m.id===teamRules.independentReviewerId)?.name??'缺少有效成员'):draft.roleIds.includes('tester')?'业务覆盖复核：'+(teamMembers.find(m=>m.id===teamRules.coverageReviewerId)?.name??'缺少有效成员'):'按本角色专业职责与当前产物版本'}</b><small>必要门由宿主按当前任务合同核验，不以成员 SOP 或按钮手动跳过。</small></>:instance?<><p className="pt-muted">此关系仅在当前项目生效；负责人可见，已派发任务按冻结关系执行。</p><label className="pt-actions"><input aria-label="强制指定另一位 Bot 复核" type="checkbox" checked={!!review.enabled} onChange={e=>put({review:e.target.checked?{enabled:true,reviewerId:review.reviewerId}:null})}/> 成果必须由指定 Bot 独立复核</label>{review.enabled&&<><Field label="复核 Bot"><select aria-label="选择复核 Bot" value={review.reviewerId??''} onChange={e=>put({review:{enabled:true,reviewerId:e.target.value}})}><option value="">请选择团队内另一位 Bot</option>{teamMembers.filter(m=>m.id!==initial.id).map(m=><option key={m.id} value={m.id}>{memberLabel(m,teamMembers)} · {modelName(m)}</option>)}</select></Field><div className="pt-rule-summary"><ShieldCheck size={18}/><div><b>{draft.name} → {memberLabel(teamMembers.find(m=>m.id===review.reviewerId),teamMembers)} → {draft.name}</b><p>A 提交当前版本，B 独立复核并返回结论；有问题 A 修改再提交。B 对最新版确认通过，系统核验后 A 才能完成交付。</p></div></div></>}<small>未指定时，负责人按任务必要质量标准安排协作；不能跳过已要求的复核。</small></>:<p className="pt-muted">全局模板不绑定项目成员。加入团队后，在该项目 Bot 的工作规范中配置具体复核 Bot；这里仅编辑 SOP。</p>}</div></>}
+  {tab==='model'&&<><h3>模型和 Skills</h3><p className="pt-muted">同一个 Bot 使用一个明确的模型配置；不同模型验证请使用不同 Bot。</p><Field label="底层 Agent"><select value={draft.profileId} onChange={e=>{const p=profiles.find(x=>x.id===e.target.value);put({profileId:p.id,modelId:p.models[0].id,effort:p.models[0].defaultEffort})}}>{profiles.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></Field><div className="pt-two"><Field label="模型"><select value={draft.modelId} onChange={e=>put({modelId:e.target.value,effort:p.models.find(m=>m.id===e.target.value).defaultEffort})}>{p?.models.map(m=><option key={m.id} value={m.id}>{m.label}</option>)}</select></Field><Field label="推理等级"><select value={draft.effort??model?.defaultEffort??''} onChange={e=>put({effort:e.target.value})}>{model?.efforts.map(e=><option key={e} value={e}>{effortLabel(e)}</option>)}</select></Field></div>
+  <h3>已挂载 Skills · {draft.skills.length}</h3><div className="pt-chips">{draft.skills.map(s=><button key={s} onClick={()=>put({skills:draft.skills.filter(x=>x!==s)})}>{s} <X size={12}/></button>)}</div><input aria-label="搜索全局 Skills" placeholder="搜索并添加已有 Skill" value={skillQuery} onChange={e=>setSkillQuery(e.target.value)}/><div className="pt-skill-options">{skillOptions.filter(s=>!draft.skills.includes(s)&&s.toLowerCase().includes(skillQuery.toLowerCase())).map(s=><button key={s} onClick={()=>put({skills:[...draft.skills,s]})}><Plus size={13}/>{s}</button>)}</div><small>原型只演示合成目录；实际版本和可用性正式执行前核验。</small></>}
+  {tab==='history'&&instance&&<div className="pt-card"><h3>实例版本历史</h3><div className="pt-memory-entry"><b>{versionLabel(initial.instanceRevision,initial.instanceAt)} · 当前</b><small>来源模板 {versionLabel(initial.definitionRevision,initial.definitionAt)}</small></div>{(initial.instanceHistory??[]).map(h=><div className="pt-memory-entry" key={h.revision}><b>{versionLabel(h.revision,h.at)} · {h.reason}</b><small>来源模板 {versionLabel(h.sourceRevision,h.sourceAt)}</small></div>)}</div>}{tab==='memory'&&<MemoryEditor value={draft.memory} history={draft.memoryHistory} onSave={(x,action)=>put(memoryRevision(draft.memory,draft.memoryHistory,x,action))}/>}
+@@ -93,28 +100,28 @@ function TeamDraft({project,templates,definitions,teams,catalog,initial,onSave,o
+  const [method,setMethod]=useState(initial?'custom':'official'),[choice,setChoice]=useState(templates[0].id),[prompt,setPrompt]=useState(''),[draft,setDraft]=useState(()=>cp(initial??templates[0]));
+  const put=o=>setDraft(d=>({...d,...o}));
+  const pick=(id,method)=>{setChoice(id);let v=method==='copy'?templateFromTeam(teams.find(t=>t.id===id),uid('tt')):templates.find(t=>t.id===id);if(v){const next=cp(v);if(next.memberConfigs)next.memberConfigs=next.memberConfigs.map(({review,...config})=>config);setDraft(next)}};
+- const switchMethod=m=>{setMethod(m);if(m==='official'){pick(templates[0].id,'official')}else if(m==='copy'&&teams.length){pick(teams[0].id,'copy')}else if(m==='custom'&&!initial){setDraft({...cp(templates[0]),id:uid('tt'),name:'',definitionIds:[],managerDef:'',gates:[]})}else if(m==='ai'){setDraft({...cp(templates[0]),name:'',definitionIds:[],managerDef:''})}};
++ const switchMethod=m=>{setMethod(m);if(m==='official'){pick(templates[0].id,'official')}else if(m==='copy'&&teams.length){pick(teams[0].id,'copy')}else if(m==='custom'&&!initial){setDraft({...cp(templates[0]),id:uid('tt'),name:'',definitionIds:[],managerDef:'',gates:[],b12SeedKind:'generic'})}else if(m==='ai'){setDraft({...cp(templates[0]),name:'',definitionIds:[],managerDef:'',b12SeedKind:'generic'})}};
+  const managers=definitions.filter(d=>draft.definitionIds.includes(d.id)&&d.roleIds.includes('lead'));
+  const valid=draft.name.trim()&&draft.definitionIds.length&&managers.some(d=>d.id===draft.managerDef);
+  return <div className="pt-form"><p className="pt-muted">{asTemplate?'团队模板可在不同项目重复使用，不包含项目实例或私人记忆。':project.name+' · 创建独立成员、团队记忆和长期工作群。'}</p>
+  {!initial&&<Tabs items={[['official','从模板创建'],['ai','AI 辅助'],['custom','自定义'],['copy','复制团队']]} value={method} onChange={switchMethod}/>}
+  {method==='official'&&<div className="pt-choice-list">{templates.map(t=><button key={t.id} className={choice===t.id?'pt-picked':''} onClick={()=>pick(t.id,'official')}><Stack members={definitions.filter(d=>t.definitionIds.includes(d.id))}/><span><b>{t.name}</b><small>{t.description}</small></span>{choice===t.id&&<Check size={16}/>}</button>)}</div>}
+  {method==='copy'&&(teams.length?<Field label="选择已有团队"><select value={choice} onChange={e=>pick(e.target.value,'copy')}>{teams.map(t=><option key={t.id} value={t.id}>{t.name} · {t.projectId}</option>)}</select></Field>:<p>还没有可复制的团队。</p>)}
+- {method==='ai'&&<><Field label="你希望这支团队做什么？"><textarea value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="例如：负责用户手册和内容更新"/></Field><button disabled={!prompt.trim()} onClick={()=>{const v=templates.find(t=>t.id==='tt-dev')??templates[0];const otherGoal=/文档|内容|手册/.test(prompt);setDraft({...cp(v),id:uid('tt'),name:otherGoal?'自定义团队（草案）':v.name+'（草案）',definitionIds:otherGoal?[]:[...v.definitionIds],managerDef:otherGoal?'':v.managerDef,memberConfigs:[],gates:[]})}}>生成推荐草案（合成）</button></>}
++ {method==='ai'&&<><Field label="你希望这支团队做什么？"><textarea value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="例如：负责用户手册和内容更新"/></Field><button disabled={!prompt.trim()} onClick={()=>{const v=templates.find(t=>t.id==='tt-dev')??templates[0];const otherGoal=/文档|内容|手册/.test(prompt);setDraft({...cp(v),id:uid('tt'),name:otherGoal?'自定义团队（草案）':v.name+'（草案）',definitionIds:otherGoal?[]:[...v.definitionIds],managerDef:otherGoal?'':v.managerDef,memberConfigs:[],gates:[],b12SeedKind:otherGoal?'generic':v.b12SeedKind})}}>生成推荐草案（合成）</button></>}
+  <Field label="团队名称"><input value={draft.name} onChange={e=>put({name:e.target.value})} placeholder="例如 AI 研发团队"/></Field>
+  <div className="pt-card"><h3>团队成员 · 已选 {draft.definitionIds.length} 位</h3><p>只添加已勾选的 Bot，切换筛选不会丢失选择。</p><BotFilters definitions={definitions} catalog={catalog}>{items=><div className="pt-checkgrid">{items.map(d=><label key={d.id}><input type="checkbox" checked={draft.definitionIds.includes(d.id)} onChange={e=>{const ids=e.target.checked?[...draft.definitionIds,d.id]:draft.definitionIds.filter(x=>x!==d.id);put({definitionIds:ids,managerDef:ids.includes(draft.managerDef)?draft.managerDef:definitions.find(x=>ids.includes(x.id)&&x.roleIds.includes('lead'))?.id??''})}}/><Avatar member={d} size={22}/>{d.name}</label>)}</div>}</BotFilters></div>
+  <Field label="团队负责人"><select value={draft.managerDef} onChange={e=>put({managerDef:e.target.value})}><option value="">选择具备负责人工作类型的成员</option>{managers.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></Field>
+  <div className="pt-notice"><Info size={18}/><div><b>工作流程来自负责人 Bot</b><p>根据本次需求生成计划；各成员按照自身 SOP 和 Skills 自主协作。无需配置公共工作流。</p></div></div>
+  <div className="pt-modal-actions"><button onClick={onCancel}>取消</button><button className="pt-primary" disabled={!valid} onClick={()=>onSave({...draft,name:draft.name.trim()})}>{asTemplate?'保存团队模板':'创建团队并进入工作群'}</button></div></div>
+ }
+-function TeamSettings({team,project,definitions,catalog,runs=[],onChange,onBack,onEditMember,onAddMember,qualityPolicy,onQualityPolicy,onShowQualityWork}){
+- const [tab,setTab]=useState(qualityPolicy?'policy':'members'); const put=o=>onChange({...team,...o,revision:team.revision+1});
++function TeamSettings({team,project,definitions,catalog,runs=[],onChange,onBack,onEditMember,onAddMember,qualityPolicy,onQualityPolicy,onShowQualityWork,onScenario}){
++ const [tab,setTab]=useState(qualityPolicy||openRules?'policy':'members'); const put=o=>onChange({...team,...o,revision:team.revision+1});
+  return <section className="pt-settings pt-page"><button className="pt-link" onClick={onBack}><ArrowLeft size={15}/> 返回工作群</button><div className="pt-page-title"><div><div className="pt-kicker">{project.name} / 项目团队</div><h1>{team.name}</h1><p>项目独立配置 · 不影响其他团队或全局模板</p></div><Stack members={team.members} size={34}/></div>
+  <Tabs items={[['members','成员'],['policy','工作规则'],['memory','团队记忆']]} value={tab} onChange={setTab}/>
+- {tab==='members'&&<><div className="pt-section-heading"><div><h3>{team.members.length} 位数字员工</h3><p>从全局 Bot 模板添加，独立身份、模型和记忆。</p></div><button className="pt-primary" onClick={onAddMember}><Plus size={15}/> 添加成员</button></div><div className="pt-list">{team.members.map(m=><button key={m.id} className="pt-list-row" onClick={()=>onEditMember(m)}><Avatar member={m} size={42}/><span><b>{m.name} {m.id===team.managerId&&<em className="pt-badge">负责人</em>}</b><small>{m.roleIds.map(r=>roleName(r,catalog)).join(' · ')} · {profileName(m)} / {modelName(m)}</small><small>{versionLabel(m.definitionRevision,m.definitionAt)} {versionGap(m,definitions.find(d=>d.id===m.definitionId))>0&&<em className="pt-update-badge">落后 {versionGap(m,definitions.find(d=>d.id===m.definitionId))} 版 · 可更新</em>}</small></span><ChevronRight size={16}/></button>)}</div>
++ {tab==='members'&&<><div className="pt-section-heading"><div><h3>{team.members.length} 位数字员工</h3><p>从全局 Bot 模板添加，独立身份、模型和记忆。</p></div><button className="pt-primary" onClick={onAddMember}><Plus size={15}/> 添加成员</button></div><div className="pt-list">{team.members.map(m=><button key={m.id} className="pt-list-row" onClick={()=>onEditMember(m)}><Avatar member={m} size={42}/><span><b>{m.name} {m.id===team.managerId&&<em className="pt-badge">负责人</em>}</b><small>{m.roleIds.map(r=>roleName(r,catalog)).join(' · ')} · {profileName(m)} / {modelName(m)} · {effortLabel(m.effort)}</small><small>{versionLabel(m.definitionRevision,m.definitionAt)} {versionGap(m,definitions.find(d=>d.id===m.definitionId))>0&&<em className="pt-update-badge">落后 {versionGap(m,definitions.find(d=>d.id===m.definitionId))} 版 · 可更新</em>}</small></span><ChevronRight size={16}/></button>)}</div>
+  <details className="pt-fold"><summary>负责人能力目录 · R{team.revision}（动态加载示意）</summary><p>新任务读取最新目录摘要，按需加载相关 SOP；已有工作绑定冻结快照。</p>{teamCapabilityDirectory(team).members.map(m=><div className="pt-memory-entry" key={m.id}><b>{m.name} · {m.roles.map(r=>roleName(r,catalog)).join('、')}</b><small>{m.description} · {profileName(team.members.find(x=>x.id===m.id))} / {modelName(team.members.find(x=>x.id===m.id))} · {runs.some(r=>r.teamId===team.id&&allNodes(r).some(n=>executionFor(r,n)?.binding?.memberId===m.id&&['running','unknown'].includes(n.state)))?'有在途工作':'无在途工作'}</small><small>{m.sopPath} · Skills：{m.skills||'未挂载'}</small><p>{m.sop}</p></div>)}</details>
+  <details className="pt-fold"><summary>团队接单与归档成员</summary><label className="pt-actions"><input type="checkbox" checked={team.active!==false} onChange={e=>put({active:e.target.checked})}/> 接收新工作</label><p>暂停不停止已有工作；已归档成员可恢复，成员分工及复核关系需重新核对。</p>{(team.archivedMembers??[]).map(m=><div className="pt-list-row" key={m.id}><Avatar member={m}/><span>{m.name}</span><button onClick={()=>onChange({...updateMember(team,m),archivedMembers:team.archivedMembers.filter(x=>x.id!==m.id),revision:team.revision+1})}>恢复</button></div>)}</details><details className="pt-fold"><summary>负责人及工作类型默认成员</summary><Field label="负责人"><select value={team.managerId} onChange={e=>put({managerId:e.target.value,defaults:{...team.defaults,lead:e.target.value}})}>{team.members.filter(m=>m.roleIds.includes('lead')).map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></Field>{catalog.filter(r=>r.id!=='lead'&&team.members.some(m=>m.roleIds.includes(r.id))).map(r=><Field key={r.id} label={r.name}><select value={team.defaults[r.id]??''} onChange={e=>onChange({...setDefault(team,r.id,e.target.value),revision:team.revision+1})}><option value="">未配置</option>{team.members.filter(m=>m.roleIds.includes(r.id)).map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></Field>)}</details></>}
+- {tab==='policy'&&<><div className="pt-section-heading"><div><h3>当前生效的工作规则</h3><p>{qualityPolicy?'负责人自主组织工作，团队规则由宿主按条件检查。':'来自团队负责人和成员的 Bot 配置，不需要重复编排。'}</p></div></div>{qualityPolicy&&<TeamQualityRulePreview team={team} policy={qualityPolicy} onSave={onQualityPolicy} onShowWork={onShowQualityWork}/>}<div className="pt-card"><div className="pt-rule-summary"><ShieldCheck size={20}/><div><b>需求确认后，团队自主执行</b><p>只有业务范围、需求、原型或权限变化及超出限制时才需要你。</p></div></div><div className="pt-list-row"><span><b>总体工作流程</b><small>{team.members.find(m=>m.id===team.managerId)?.name} · {versionLabel(team.members.find(m=>m.id===team.managerId)?.definitionRevision,team.members.find(m=>m.id===team.managerId)?.definitionAt)}</small></span><button onClick={()=>onEditMember(team.members.find(m=>m.id===team.managerId))}>编辑负责人 Bot</button></div><div className="pt-list-row"><span><b>技术验证</b><small>{({always:'每次',complex:'复杂需求',optional:'按需'})[team.members.find(m=>m.id===team.managerId)?.workflow?.research]??'按需'}</small></span></div><div className="pt-list-row"><span><b>计划与派发</b><small>清晰的需求基线确认后，自动检查、封存和推进</small></span><em className="pt-badge">自动</em></div><div className="pt-list-row"><span><b>交付验收</b><small>团队独立测试、验收并汇报，不默认等待人工通过</small></span></div></div>{!qualityPolicy&&<div className="pt-card"><h3>关键成果 · 双人闭环</h3><p>执行者提交成果，独立 Bot 复审 → 返工 → 复审通过 → 交接。</p>{team.members.filter(m=>m.review?.enabled).map(m=>{const candidate=team.members.find(x=>x.id===m.review.reviewerId&&x.id!==m.id);return <div className="pt-list-row" key={m.id}><Avatar member={m}/><span><b>{memberLabel(m,team.members)} → {candidate?memberLabel(candidate,team.members):'缺少评审成员'}</b><small>项目指定 Bot · 当前版本复核</small></span><button onClick={()=>onEditMember(m)}>编辑</button></div>})}<small>实际独立性、权限、测试和质量关卡由宿主核验；缺少能力时阻塞。</small></div>}<div className="pt-card"><h3>执行限制</h3><p>团队 Worker 上限 {team.policy.limits.maxWorkers}（合成） · 每个 Bot 活动执行上限 {currentBotLimits.maxMemberActive}（正式规则）</p><p>自动返工 {currentBotLimits.maxRework} 次 · 连续四轮审核未通过反馈执行故障；明确临时失败最多重试 {currentBotLimits.maxRetries} 次。</p><button onClick={()=>onEditMember(team.members.find(m=>m.id===team.managerId))}>编辑负责人工作配置</button></div></>}
++ {tab==='policy'&&<><div className="pt-section-heading"><div><h3>当前生效的工作规则</h3><p>{qualityPolicy?'负责人自主组织工作，团队规则由宿主按条件检查。':'来自团队负责人和成员的 Bot 配置，不需要重复编排。'}</p></div></div>{team.b12Rules&&<B12TeamRules team={team} onSave={b12Rules=>put({b12Rules})} onScenario={onScenario}/>} {qualityPolicy&&<TeamQualityRulePreview team={team} policy={qualityPolicy} onSave={onQualityPolicy} onShowWork={onShowQualityWork}/>}<div className="pt-card"><div className="pt-rule-summary"><ShieldCheck size={20}/><div><b>需求确认后，团队自主执行</b><p>只有业务范围、需求、原型或权限变化及超出限制时才需要你。</p></div></div><div className="pt-list-row"><span><b>总体工作流程</b><small>{team.members.find(m=>m.id===team.managerId)?.name} · {versionLabel(team.members.find(m=>m.id===team.managerId)?.definitionRevision,team.members.find(m=>m.id===team.managerId)?.definitionAt)}</small></span><button onClick={()=>onEditMember(team.members.find(m=>m.id===team.managerId))}>编辑负责人 Bot</button></div><div className="pt-list-row"><span><b>技术验证</b><small>{({always:'每次',complex:'复杂需求',optional:'按需'})[team.members.find(m=>m.id===team.managerId)?.workflow?.research]??'按需'}</small></span></div><div className="pt-list-row"><span><b>计划与派发</b><small>清晰的需求基线确认后，自动检查、封存和推进</small></span><em className="pt-badge">自动</em></div><div className="pt-list-row"><span><b>交付验收</b><small>团队独立测试、验收并汇报，不默认等待人工通过</small></span></div></div>{!qualityPolicy&&!team.b12Rules&&<div className="pt-card"><h3>关键成果 · 双人闭环</h3><p>执行者提交成果，独立 Bot 复审 → 返工 → 复审通过 → 交接。</p>{team.members.filter(m=>m.review?.enabled).map(m=>{const candidate=team.members.find(x=>x.id===m.review.reviewerId&&x.id!==m.id);return <div className="pt-list-row" key={m.id}><Avatar member={m}/><span><b>{memberLabel(m,team.members)} → {candidate?memberLabel(candidate,team.members):'缺少评审成员'}</b><small>项目指定 Bot · 当前版本复核</small></span><button onClick={()=>onEditMember(m)}>编辑</button></div>})}<small>实际独立性、权限、测试和质量关卡由宿主核验；缺少能力时阻塞。</small></div>}<div className="pt-card"><h3>执行限制</h3><p>团队 Worker 上限 {team.policy.limits.maxWorkers}（合成） · 每个 Bot 活动执行上限 {currentBotLimits.maxMemberActive}（正式规则）</p><p>自动返工 {currentBotLimits.maxRework} 次 · 连续四轮审核未通过反馈执行故障；明确临时失败最多重试 {currentBotLimits.maxRetries} 次。</p><button onClick={()=>onEditMember(team.members.find(m=>m.id===team.managerId))}>编辑负责人工作配置</button></div></>}
+  {tab==='memory'&&<><div className="pt-card"><h3>团队知识范围（合成示意）</h3><small>仅当前项目团队；成员私有记忆由宿主管理，不平铺于共享项目目录。</small><Field label="团队职责"><textarea value={team.soul} onChange={e=>put({soul:e.target.value})}/></Field></div><MemoryEditor scope="team" value={team.memory} history={team.memoryHistory} onSave={(x,action)=>put(memoryRevision(team.memory,team.memoryHistory,x,action))}/></>}
+  </section>
+ }
+@@ -128,8 +135,8 @@ function ResourceLibrary({tab,onTab,definitions,teamTemplates,definitionHistory,
+  <Tabs items={[['bots','Bot 模板'],['teams','团队模板']]} value={tab} onChange={onTab}/><div className="pt-library-grid"><div className="pt-library-list"><input aria-label="搜索 Bot 模板" placeholder="搜索名称或职责" value={search} onChange={e=>setSearch(e.target.value)}/>{list.map(x=><button className={actual?.id===x.id?'pt-picked':''} key={x.id} onClick={()=>{setSelected(x.id);setDetailTab('overview')}}>{tab==='bots'?<Avatar member={x} size={36}/>:<Stack members={definitions.filter(d=>x.definitionIds.includes(d.id))}/>}<span><b>{x.name}</b><small>{tab==='bots'?modelName(x)+' · v'+x.revision:x.definitionIds.length+' 位成员'}</small></span><ChevronRight size={15}/></button>)}</div>
+  <div className="pt-library-detail">{!actual?<p>没有匹配的模板。</p>:tab==='bots'?<><div className="pt-profile-heading"><Avatar member={actual} size={58}/><div><h2>{actual.name}</h2><p>{actual.description}</p><small>当前模板 {versionLabel(actual.revision,actual.updatedAt)}</small></div></div><div className="pt-actions"><button className="pt-primary" onClick={()=>onBot(actual)}>编辑模板</button><button onClick={()=>onBot({...cp(actual),id:uid('def'),name:actual.name+'副本',revision:0})}><Copy size={14}/> 复制</button></div>
+  <Tabs items={[['overview','概览'],['sop','职责与 SOP'],['history','版本历史'],['usages','项目使用情况']]} value={detailTab} onChange={setDetailTab}/>
+- {detailTab==='overview'&&<><div className="pt-card"><h3>能力配置</h3><dl className="pt-dl"><dt>底层 Agent</dt><dd>{profileName(actual)}</dd><dt>模型</dt><dd>{modelName(actual)}</dd><dt>擅长的工作</dt><dd>{actual.roleIds.map(r=>roleName(r,catalog)).join('、')}</dd><dt>Skills</dt><dd>{actual.skills.join('、')||'无额外 Skills'}</dd></dl></div>{actual.workflow&&<div className="pt-card"><h3>负责人总体工作流程</h3><p>需求沟通 → 用户确认 → 按复杂度验证和分工 → 开发、自测、独立评审 → 测试交付</p><small>配置从 Bot 模板复制到项目成员；不同项目可独立编辑。</small></div>}</>}
+- {detailTab==='sop'&&<><div className="pt-card"><h3>SOUL.md</h3><p>{actual.soul}</p></div><div className="pt-card"><h3>SOP.md</h3><p className="pt-pre">{actual.sop}</p></div></>}
++ {detailTab==='overview'&&<><div className="pt-card"><h3>能力配置</h3><dl className="pt-dl"><dt>底层 Agent</dt><dd>{profileName(actual)}</dd><dt>模型</dt><dd>{modelName(actual)}{!historicalVersion&&' · '+effortLabel(actual.effort)+'（配置目标，实际未核）'}</dd><dt>擅长的工作</dt><dd>{actual.roleIds.map(r=>roleName(r,catalog)).join('、')}</dd><dt>Skills</dt><dd>{actual.skills.join('、')||'无额外 Skills'}</dd></dl></div>{actual.workflow&&<div className="pt-card"><h3>负责人总体工作流程</h3><p>需求沟通 → 用户确认 → 按复杂度验证和分工 → 开发、自测、独立评审 → 测试交付</p><small>配置从 Bot 模板复制到项目成员；不同项目可独立编辑。</small></div>}</>}
++ {detailTab==='sop'&&<><div className="pt-card"><h3>SOUL.md</h3><p>{actual.soul}</p></div>{!historicalVersion&&<div className="pt-card"><h3>Scope.md</h3><p className="pt-pre">{actual.scope??actual.description}</p></div>}<div className="pt-card"><h3>SOP.md</h3><p className="pt-pre">{actual.sop}</p></div></>}
+  {detailTab==='history'&&<div className="pt-card"><h3>模板版本 · {(definitionHistory[actual.id]??[actual]).length} 个</h3>{(definitionHistory[actual.id]??[actual]).map(d=><details key={d.revision} className="pt-fold"><summary>{versionLabel(d.revision,d.updatedAt)} {d.revision===actual.revision?'· 当前':''}</summary><p>{d.description}</p><small>{modelName(d)} · {d.skills.join('、')}</small><p className="pt-pre">{d.sop}</p></details>)}</div>}
+  {detailTab==='usages'&&<div className="pt-card"><h3>项目实例 · {usages.length} 位</h3><p>更新模板不自动改动项目成员；在团队成员详情手动更新。</p>{usages.map(({team,member})=><div className="pt-list-row" key={member.id}><Avatar member={member}/><span><b>{team.name} · {member.name}</b><small>{versionLabel(member.definitionRevision,member.definitionAt)}</small></span><em className={versionGap(member,actual)?'pt-update-badge':'pt-badge'}>{versionGap(member,actual)?'落后 '+versionGap(member,actual)+' 版':'最新'}</em><button onClick={()=>onMember(team,member)}>{versionGap(member,actual)?'查看并更新':'查看成员'}</button></div>)}</div>}</>:<><div className="pt-profile-heading"><Stack members={definitions.filter(d=>actual.definitionIds.includes(d.id))} size={42}/><div><h2>{actual.name}</h2><p>{actual.description}</p></div></div><div className="pt-actions"><button className="pt-primary" onClick={()=>onTeam(actual)}>编辑模板</button><button onClick={()=>onTeam({...cp(actual),id:uid('tt'),name:actual.name+'副本',revision:0})}><Copy size={14}/> 复制模板</button></div><div className="pt-card"><h3>团队成员</h3>{definitions.filter(d=>actual.definitionIds.includes(d.id)).map(d=><div className="pt-list-row" key={d.id}><Avatar member={d}/><span><b>{d.name}</b><small>{d.roleIds.map(r=>roleName(r,catalog)).join(' · ')}</small></span>{d.id===actual.managerDef&&<em className="pt-badge">负责人</em>}</div>)}</div><div className="pt-card"><h3>协作方式</h3><p>负责人按自身总体流程组织团队；成员按 SOP 和 Skills 执行。</p></div><details className="pt-fold"><summary>团队模板历史</summary>{(teamTemplateHistory[actual.id]??[actual]).map(t=><p key={t.revision}>R{t.revision} · {t.name} · {t.definitionIds.length} 位</p>)}</details></>}</div></div></section>
+ }
+@@ -155,29 +162,30 @@ function GroupWork({team,project,definitions,tasks,runs,records,messages,run,dra
+  const accepted=new Set(all.filter(t=>t.run).map(t=>t.id));
+  const feed=[...messages.filter(m=>!accepted.has(m.taskId)).map((m,i)=>({...m,key:'chat-'+i,at:m.at??0,type:m.who==='user'?'user':'manager',workId:m.taskId})),...all.filter(t=>t.run).flatMap(t=>t.run.events.flatMap((e,i)=>groupEventMessages(t.run,e,i).map(m=>({...m,run:t.run,workTitle:t.title}))))].sort((a,b)=>a.at-b.at).filter(m=>!draftTask||m.workId===draftTask.id);
+  const draftPlanRows=draftTask?draftPlan(team,confirmedGoal(draftTask)):[];
++ const draftDiagnostics=draftTask&&team.b12Rules?buildB12Plan(team,confirmedGoal(draftTask)):null;
+  useEffect(()=>{if(!run&&feedRef.current&&stickToTail.current)feedRef.current.scrollTop=feedRef.current.scrollHeight},[run?.id,selectedId,feed.length,draftTask?.draft.stage]);
+  return <div className="pt-group pt-group-d09 pt-group-d10"><header className="pt-group-head"><div className="pt-profile-heading"><Stack members={[manager,...team.members.filter(m=>m.id!==manager.id)]} size={29}/><div><h2>{team.name}</h2><small>{project.name} · {team.members.length} 位数字员工 · 负责人 {manager.name}</small></div></div><button onClick={onSettings}><Settings2 size={16}/> 管理团队</button></header>
+  <div className="pt-focusbar"><button className={!selectedId?'pt-focus-all-selected':''} onClick={onNew}><MessageSquare size={15}/> 全部消息</button>{selectedId&&<><ChevronRight size={14}/><span className="pt-focus-title">{run?.displayName??draftTask.title}</span><button className="pt-icon" aria-label="取消工作聚焦" onClick={onNew}><X size={14}/></button></>}<span className="pt-focus-spacer"/>{run?<span className="pt-demo-inline"><small>合成演示</small><button title="单步推进" disabled={run.paused||run.stopped||!activeWorkers(run).length} onClick={onStep}>推进 1 步</button><button title={auto?'暂停自动演示':'自动演示'} onClick={onAuto} disabled={run.stopped||runStatus(run).startsWith('已完成')}>{auto?<Pause size={13}/>:<Play size={13}/>} {auto?'暂停演示':'自动演示'}</button></span>:<span className="pt-muted">{active.length} 进行中 · {attentionCount} 需要你</span>}</div>
+  {run?<div className="pt-run-wrap m17-root pt-group-focus"><RunWorkspace key={run.id} run={run} update={update} detail={detail} setDetail={setDetail} inspectorOpen={inspector} setInspectorOpen={setInspector} currentProfiles={profiles} groupMode rightHeader={workPicker} initialAttempt={initialAttempt} definitions={definitions} onArtifact={onArtifact}/></div>:<div className="pt-group-body"><div className="pt-chat">
+  {draftTask&&<div className="pt-draft-header"><div><b>{draftTask.title}</b><small>与负责人沟通 · 尚未开始研发执行</small></div><em className="pt-badge">{status(draftTask)}</em></div>}
+  <div className="pt-chat-scroll" ref={feedRef} onScroll={e=>{const el=e.currentTarget;stickToTail.current=el.scrollHeight-el.scrollTop-el.clientHeight<90}}>
+- {!feed.length&&<div className="pt-intro"><Avatar member={manager} size={52}/><h2>有什么工作交给我们？</h2><p>先与负责人对齐需求。确认之后，团队将自主分工、执行和交付。</p><div className="pt-shortcuts"><button onClick={()=>setText('优化任务列表筛选交互')}>优化一个功能 <ArrowRight size={14}/></button><button onClick={()=>setText('跨模块重构任务看板与数据统计')}>复杂需求协作 <ArrowRight size={14}/></button></div></div>}
++ {!feed.length&&<div className="pt-intro"><Avatar member={manager} size={52}/><h2>有什么工作交给我们？</h2><p>先与负责人对齐需求。确认之后，团队将自主分工、执行和交付。</p><div className="pt-shortcuts"><button onClick={()=>setText('优化任务列表筛选交互')}>优化一个功能 <ArrowRight size={14}/></button><button onClick={()=>setText('跨模块重构任务看板与数据统计')}>复杂需求协作 <ArrowRight size={14}/></button>{team.b12Rules&&<button onClick={()=>setText(team.b12Rules.kind==='software'?b12Cases.bug.title:b12Cases.document.title)}>{team.b12Rules.kind==='software'?'普通 Bug 修复示例':'自建成果示例'} <ArrowRight size={14}/></button>}</div></div>}
+  {feed.map(m=>m.run?<GroupMessage key={m.key} run={m.run} message={m} workTitle={m.workTitle} onFocus={id=>open(id)} onSelect={(nodeId,attemptId)=>open(m.workId,nodeId,attemptId)} onArtifact={onArtifact}/>:<article key={m.key} className={'pt-group-message '+(m.type==='user'?'pt-group-user':'')}><Avatar member={m.type==='user'?{name:'你',avatar:{glyph:'你',color:'#777'}}:m.who==='product'&&product?product:manager} size={30}/><div className="pt-group-message-body"><div className="pt-group-msg-meta"><b>{m.type==='user'?'你':m.who==='product'&&product?product.name:manager.name}</b><small>{m.time}</small>{!draftTask&&m.workId&&all.some(t=>t.id===m.workId)&&<button className="pt-work-tag" onClick={()=>open(m.workId)}>{all.find(t=>t.id===m.workId).title}</button>}</div><p className="pt-pre">{m.text}</p>{m.attachments?.length>0&&<div className="pt-chips">{m.attachments.map(a=><span className="pt-attachment" key={a}><FileText size={13}/>{a}</span>)}</div>}{m.who==='manager'&&m.workId&&<button className="pt-msg-link" onClick={()=>{if(!draftTask)open(m.workId);else setManagerDetail(true)}}>查看负责人会话 <ChevronRight size={12}/></button>}{m.requestKey&&(()=>{const r=pending.find(r=>r.key===m.requestKey);return r&&r.status==='prepared'&&!r.requestContext?.unknown?<div className="pt-actions"><button onClick={()=>onResolveReceipt(r,true)}>知悉提示并开始</button><button onClick={()=>onResolveReceipt(r,false)}>撤回请求</button></div>:null})()}{m.settings&&<button className="pt-msg-link" onClick={onSettings}>查看团队配置</button>}</div></article>)}
+  {draftTask&&draftTask.draft.stage==='awaiting-confirmation'&&<section className="pt-confirm-card"><div className="pt-confirm-heading"><ShieldCheck size={18}/><div><b>请确认本次需求和业务范围</b><small>确认稿 R{draftTask.draft.revision} · 仅合成演示</small></div></div><dl className="pt-dl"><dt>目标</dt><dd>{draftTask.title}</dd><dt>补充要求</dt><dd>{draftTask.draft.notes.length?draftTask.draft.notes.map((n,i)=><p key={i}>{n}</p>):'以本次明确目标及项目既有规则为限'}</dd><dt>参考资料</dt><dd>{draftTask.draft.attachments.join('、')||'无附件'}</dd><dt>范围</dt><dd>仅确认上述需求及业务逻辑；不自动合并、发布，不扩大权限。</dd><dt>下一步</dt><dd>负责人按实际需要生成计划，确认后团队自主开发、评审、测试、交付。</dd></dl><details className="pt-fold"><summary><FileText size={13}/> 需求文档 · R{draftTask.draft.revision}（合成）</summary><button className="pt-link" onClick={()=>onArtifact(null,"draft","R"+draftTask.draft.revision,"需求文档",draftTask)}>在右侧打开需求文档</button><p className="pt-pre">{confirmedGoal(draftTask)}</p><p>验收基线：完成已确认目标、保留约定的既有行为、验证相关场景。</p></details>{manager.workflow?.prototype!==false&&<details className="pt-fold"><summary><FileText size={13}/> 原型与业务逻辑说明（合成）</summary><button className="pt-link" onClick={()=>onBrowser("https://prototype.example.test/"+draftTask.id+"/R"+draftTask.draft.revision,draftTask.id,"原型预览 R"+draftTask.draft.revision)}>在右侧打开原型示例链接</button><p>按本轮要求梳理受影响的页面、状态与交互；仅为确认稿示例，未生成独立业务原型文件。</p><p>{draftTask.draft.notes.join("；")||"遵循已明确的工作目标。"}</p></details>}<div className="pt-actions"><button onClick={()=>composerRef.current?.focus()}>继续补充需求</button><button className="pt-primary" onClick={()=>onConfirm(draftTask.id)}>确认需求并开始执行 <ArrowRight size={14}/></button></div></section>}
+  {draftTask&&draftTask.draft.stage==='clarifying'&&<div className="pt-actions"><small>需求已经明确？</small><button onClick={()=>onPrepare(draftTask.id)}>整理确认稿</button></div>}
+  {draftTask?.draft.stage==='blocked'&&<div className="pt-notice"><p>执行前置仍有阻塞。核对配置后可重新整理确认稿；未创建 Run。</p><button onClick={()=>onPrepare(draftTask.id)}>重新整理确认稿</button></div>}
+  </div><div className="pt-group-composer">{attachments.length>0&&<div className="pt-chips">{attachments.map((a,i)=><button key={i} onClick={()=>setAttachments(xs=>xs.filter((_,j)=>i!==j))}><FileText size={13}/>{a}<X size={12}/></button>)}</div>}<textarea ref={composerRef} aria-label="给团队发消息" placeholder={draftTask?'回复负责人、补充业务规则或要求…':'和负责人聊需求，或发起新的独立工作…'} value={text} disabled={draftTask?.draft.stage==='discarded'||draftTask?.draft.stage==='preparing'} onChange={e=>setText(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();handleSend()}}}/><div><div className="pt-compose-options"><input ref={fileRef} type="file" multiple hidden onChange={e=>{const names=Array.from(e.target.files).map(f=>f.name);setAttachments(a=>[...a,...names]);e.target.value=''}}/><button onClick={()=>fileRef.current?.click()} title="原型仅记录文件名"><Plus size={14}/> 参考资料</button><small>负责人先理解，再执行</small></div><button className="pt-primary" onClick={handleSend} disabled={(!text.trim()&&!attachments.length)||['discarded','preparing'].includes(draftTask?.draft.stage)} aria-label="发送给团队"><ArrowUp size={18}/></button></div></div>
+- </div><aside className="pt-group-aside">{workPicker}{draftTask?<><div className="pt-draft-aside"><Tabs items={[['plan','计划'],['session','负责人会话']]} value={managerDetail?'session':'plan'} onChange={t=>setManagerDetail(t==='session')}/>{managerDetail?<ManagerSessionPreview task={draftTask} messages={feed} plan={draftPlanRows} member={draftTask.draft.managerSnapshot??manager} definitions={definitions}/>:<><div className="pt-draft-status"><h3>拟定中的工作计划</h3><small>需求 R{draftTask.draft.revision} · 确认之后才封存</small></div><div className="pt-draft-step">{draftTask.draft.stage==='clarifying'?<Clock3 size={14}/>:<Check size={14}/>}<span>需求沟通及原型准备</span><small>{draftTask.draft.stage==='clarifying'?'进行中':'已整理'}</small></div><div className="pt-draft-step"><Clock3 size={14}/><span>用户确认业务范围</span><em className="pt-badge">待确认</em></div>{workPlanPhases(draftPlanRows).map((p,i)=><details key={p.id} className="pt-phase"><summary><span>{i+1}</span><div><b>{p.name}</b><small>{p.nodes.filter(n=>n.kind!=='quality').length} 项预估任务</small></div><em>拟定</em></summary>{p.nodes.filter(n=>n.kind!=='quality').map(n=><div className="pt-draft-step" key={n.id}><span>{n.name}<small>{n.member}</small></span></div>)}</details>)}<small>仅拟定阶段，不代表已派发。已确认需求、成员配置和预检通过后执行。</small></>}{draftTask.draft.stage!=='discarded'&&draftTask.draft.stage!=='preparing'&&<button className="pt-link" onClick={()=>onDiscard(draftTask.id)}>取消本次需求讨论</button>}</div></>:<><div className="pt-section-heading pt-team-heading"><h3>团队成员</h3><small>目录 R{team.revision}</small></div>{team.members.map(m=>{const jobs=all.filter(t=>t.run).flatMap(t=>allNodes(t.run).filter(n=>executionFor(t.run,n)?.binding?.memberId===m.id&&['running','unknown','queued','pending','waiting'].includes(n.state)).map(n=>({t,n})));const j=jobs.find(j=>j.n.state==='running'||j.n.state==='unknown')??jobs[0];return <button className="pt-member-row" key={m.id} onClick={()=>j?open(j.t.id,j.n.id):onSettings()}><Avatar member={m}/><span><b>{m.name}</b><small>{j?j.t.title+' · '+j.n.name:m.id===team.managerId?'负责人':m.roleIds.map(r=>roleName(r)).join('、')}</small></span><span className={'pt-status-dot '+(j?.n.state==='running'?'pt-busy':'')}/><small>{j?.n.state==='unknown'?'待核实':j?.n.state==='running'?'工作中':jobs.length?'等待':'空闲'}</small><ChevronRight size={13}/></button>})}</>}</aside></div>}</div>
++ </div><aside className="pt-group-aside">{workPicker}{draftTask?<><div className="pt-draft-aside"><Tabs items={[['plan','计划'],['session','负责人会话']]} value={managerDetail?'session':'plan'} onChange={t=>setManagerDetail(t==='session')}/>{managerDetail?<ManagerSessionPreview task={draftTask} messages={feed} plan={draftPlanRows} member={draftTask.draft.managerSnapshot??manager} definitions={definitions}/>:<><div className="pt-draft-status"><h3>拟定中的工作计划</h3><small>需求 R{draftTask.draft.revision} · 确认之后才封存</small></div><div className="pt-draft-step">{draftTask.draft.stage==='clarifying'?<Clock3 size={14}/>:<Check size={14}/>}<span>需求沟通及原型准备</span><small>{draftTask.draft.stage==='clarifying'?'进行中':'已整理'}</small></div><div className="pt-draft-step"><Clock3 size={14}/><span>用户确认业务范围</span><em className="pt-badge">待确认</em></div>{workPlanPhases(draftPlanRows).map((p,i)=><details key={p.id} className="pt-phase"><summary><span>{i+1}</span><div><b>{p.name}</b><small>{p.nodes.filter(n=>n.kind!=='quality').length} 项预估任务</small></div><em>拟定</em></summary>{p.nodes.filter(n=>n.kind!=='quality').map(n=><div className="pt-draft-step" key={n.id}><span>{n.name}<small>{n.member}</small></span></div>)}</details>)}{draftDiagnostics?.errors.length>0&&<div className="pt-notice"><b>计划预检 · BLOCKED</b>{draftDiagnostics.errors.map(e=><p key={e}>{e}</p>)}</div>}{draftDiagnostics&&<details className="pt-fold"><summary>当前适用质量门 · 规则 R{draftDiagnostics.definition.b12.rules.revision}</summary>{draftDiagnostics.definition.b12.gates.map(g=><p key={g.id}>{g.label} · {g.nodeId||g.applicabilityDeps?.length?'未执行':'NOT_REQUIRED'}<small>{g.details}</small></p>)}</details>}<small>仅拟定阶段，不代表已派发。已确认需求、成员配置和预检通过后执行。</small></>}{draftTask.draft.stage!=='discarded'&&draftTask.draft.stage!=='preparing'&&<button className="pt-link" onClick={()=>onDiscard(draftTask.id)}>取消本次需求讨论</button>}</div></>:<><div className="pt-section-heading pt-team-heading"><h3>团队成员</h3><small>目录 R{team.revision}</small></div>{team.members.map(m=>{const jobs=all.filter(t=>t.run).flatMap(t=>allNodes(t.run).filter(n=>executionFor(t.run,n)?.binding?.memberId===m.id&&['running','unknown','queued','pending','waiting'].includes(n.state)).map(n=>({t,n})));const j=jobs.find(j=>j.n.state==='running'||j.n.state==='unknown')??jobs[0];return <button className="pt-member-row" key={m.id} onClick={()=>j?open(j.t.id,j.n.id):onSettings()}><Avatar member={m}/><span><b>{m.name}</b><small>{j?j.t.title+' · '+j.n.name:m.id===team.managerId?'负责人':m.roleIds.map(r=>roleName(r)).join('、')}</small></span><span className={'pt-status-dot '+(j?.n.state==='running'?'pt-busy':'')}/><small>{j?.n.state==='unknown'?'待核实':j?.n.state==='running'?'工作中':jobs.length?'等待':'空闲'}</small><ChevronRight size={13}/></button>})}</>}</aside></div>}</div>
+ }
+ export function ProjectTeamPreview({initial='m18'}){
+  const [theme,setTheme]=useState(q.get('theme')==='light'?'light':'dark');
+  const [projects]=useState(initialProjects);
+  const [definitions,setDefinitions]=useState(initialDefinitions),[teamTemplatesList,setTeamTemplates]=useState(initialTemplates),[teams,setTeams]=useState(()=>[initialTeam()]);
+- const [definitionHistory,setDefinitionHistory]=useState(()=>Object.fromEntries(initialDefinitions.map(d=>[d.id,d.revision>1?[d,baseDefinitions.find(b=>b.id===d.id)]:[d]]))),[teamTemplateHistory,setTeamTemplateHistory]=useState(()=>Object.fromEntries(initialTemplates.map(t=>[t.id,[t]])));
++ const [definitionHistory,setDefinitionHistory]=useState(()=>Object.fromEntries(initialDefinitions.map(d=>[d.id,d.revision>1?[d,(historicalVersion?baseDefinitions:botLibraryDefinitions()).find(b=>b.id===d.id)].filter(Boolean):[d]]))),[teamTemplateHistory,setTeamTemplateHistory]=useState(()=>Object.fromEntries(initialTemplates.map(t=>[t.id,[t]])));
+  const [catalog,setCatalog]=useState(initialCatalog);
+  const [tasks,setTasks]=useState(initialTasks),[runs,setRuns]=useState([]),[records,setRecords]=useState([]),[messages,setMessages]=useState({});
+  const [qualityPolicies,setQualityPolicies]=useState({});
+- const [view,setView]=useState(()=>qualityPreview?{kind:'settings',projectId:'will'}:q.has('fromTask')?{kind:'task',taskId:importedTaskId}:initial==='m17'?{kind:'library',tab:'bots'}:{kind:'group',projectId:'will'});
++ const [view,setView]=useState(()=>openRules?{kind:'settings',projectId:'will'}:q.has('fromTask')?{kind:'task',taskId:importedTaskId}:initial==='m17'?{kind:'library',tab:'bots'}:{kind:'group',projectId:'will'});
+  const [modal,setModal]=useState(null),[detail,setDetail]=useState(null),[inspector,setInspector]=useState(false),[autoRuns,setAutoRuns]=useState({}),[initialAttempt,setInitialAttempt]=useState(null),[terminal,setTerminal]=useState(false),[taskHistory,setTaskHistory]=useState(false),[collapsed,setCollapsed]=useState(false);
+  const [workspaceOpen,setWorkspaceOpen]=useState(false),[workspaceActive,setWorkspaceActive]=useState('files'),[workspaceSurfaces,setWorkspaceSurfaces]=useState(['files']),[workspaceContext,setWorkspaceContext]=useState(null),[workspaceRequest,setWorkspaceRequest]=useState(null),[workspaceFiles,setWorkspaceFiles]=useState([]),[workspaceMax,setWorkspaceMax]=useState(false);
+  const [groupTerminal,setGroupTerminal]=useState(false),[workspaceHeader,setWorkspaceHeader]=useState(null);
+@@ -188,13 +196,13 @@ export function ProjectTeamPreview({initial='m18'}){
+  const run=runs.find(r=>r.id===task?.runId),draftTask=task?.draft&&!run?task:null;
+  const qualityPolicy=qualityPreview&&team?(qualityPolicies[team.id]??seedQualityPolicy(team)):null;
+  const auto=!!autoRuns[run?.id];const setAuto=updater=>{if(run)setAutoRuns(a=>({...a,[run.id]:typeof updater==='function'?updater(!!a[run.id]):updater}))};
+- const updateRun=fn=>setRuns(rs=>rs.map(r=>r.id===run?.id?applyTeamAutomation(fn(r),profiles):r));
++ const updateRun=fn=>setRuns(rs=>wakeB12Runs(rs.map(r=>r.id===run?.id?applyTeamAutomation(fn(withB12Busy(r,rs)),profiles):r)));
+  const step=()=>{
+    if(!run||run.paused||run.stopped)return;
+    const active=activeWorkers(run)[0];
+    if(active)updateRun(r=>recordOutcome(r,active.id,currentAttempt(active)?.id,'pass'));
+  };
+- useEffect(()=>{const eligible=runs.some(r=>autoRuns[r.id]&&!r.paused&&!r.stopped&&activeWorkers(r).length);if(!eligible)return;const timer=setTimeout(()=>setRuns(rs=>rs.map(r=>{if(!autoRuns[r.id]||r.paused||r.stopped)return r;const node=activeWorkers(r)[0];if(!node)return r;const attempt=currentAttempt(node);const demoReject=node.dualProducerId&&attempt?.ordinal===1&&!r.events.some(e=>e.kind==='failed'&&e.nodeId?.startsWith('dual-review-'))&&r.definition.adaptive?.autoRework&&r.limits.maxRework>0;return applyTeamAutomation(recordOutcome(r,node.id,attempt.id,demoReject?'fail':'pass'),profiles)})),2200);return()=>clearTimeout(timer)},[autoRuns,runs]);
++ useEffect(()=>{const eligible=runs.some(r=>autoRuns[r.id]&&!r.paused&&!r.stopped&&activeWorkers(r).length);if(!eligible)return;const timer=setTimeout(()=>setRuns(rs=>wakeB12Runs(rs.map(r=>{if(!autoRuns[r.id]||r.paused||r.stopped)return r;const node=activeWorkers(r)[0];if(!node)return r;const attempt=currentAttempt(node);const demoReject=node.dualProducerId&&attempt?.ordinal===1&&!r.events.some(e=>e.kind==='failed'&&e.nodeId?.startsWith('dual-review-'))&&r.definition.adaptive?.autoRework&&r.limits.maxRework>0;return applyTeamAutomation(recordOutcome(withB12Busy(r,rs),node.id,attempt.id,demoReject?'fail':'pass'),profiles)}))),2200);return()=>clearTimeout(timer)},[autoRuns,runs]);
+  const openTask=id=>{const t=tasks.find(x=>x.id===id);if(!t)return;navigate(t.origin==='group'||t.draft&&!t.runId?{kind:'group',projectId:t.projectId,taskId:id}:{kind:'task',taskId:id})};
+  const addMsg=(projectId,...rows)=>setMessages(ms=>({...ms,[projectId]:[...(ms[projectId]??[]),...rows.map(r=>({...r,at:Date.now(),time:new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}))]}));
+  const createTeam=id=>setModal({kind:'createTeam',projectId:id});
+@@ -204,7 +212,7 @@ export function ProjectTeamPreview({initial='m18'}){
+    const prior=tasks.find(x=>x.id===d.taskId),t={id:d.taskId,projectId:d.projectId,title:prior?.title??d.goal.trim(),origin:prior?.origin??(d.source==='group'?'group':'task'),runId:r.id,draft:prior?.draft};
+    const prelude=(messages[d.projectId]??[]).filter(m=>m.taskId===t.id).map(m=>({kind:'clarification',at:m.at,who:m.who,text:m.text,attachments:m.attachments, ...{nodeId:null}}));
+    const ready={...r,botFirst:true,displayName:t.title,managerSessionId:'manager-session-'+t.id,events:[...prelude,...r.events],approvedDraft:prior?.draft};
+-   setRuns(rs=>[applyTeamAutomation(ready,profiles),...rs]);setTasks(ts=>ts.some(x=>x.id===t.id)?ts.map(x=>x.id===t.id?{...x,runId:r.id,originalTitle:x.title,originalScenario:new URLSearchParams(location.search).get('m14')||'done'}:x):[...ts,t]);
++   setRuns(rs=>wakeB12Runs([applyTeamAutomation(withB12Busy(ready,rs),profiles),...rs]));setTasks(ts=>ts.some(x=>x.id===t.id)?ts.map(x=>x.id===t.id?{...x,runId:r.id,originalTitle:x.title,originalScenario:new URLSearchParams(location.search).get('m14')||'done'}:x):[...ts,t]);
+    setAutoRuns(a=>({...a,[r.id]:true}));setModal(null);navigate({kind:'group',projectId:d.projectId,taskId:t.id});setInspector(true);
+  };
+  const resolveGroupReceipt=(record,ack)=>{
+@@ -213,7 +221,7 @@ export function ProjectTeamPreview({initial='m18'}){
+   if(!ack){const out=resolveLaunch(records,record.key,{action:'withdraw',now:Date.now()});setRecords(out.records);setTasks(ts=>ts.map(x=>x.id===d.taskId&&x.draft?{...x,draft:{...x.draft,stage:'blocked'}}:x));addMsg(p.id,{who:'manager',taskId:d.taskId,text:'该启动请求已撤回。未创建执行 Run。'});setModal(null);return}
+   const c=launchCandidate({team:t,project:p,mode:'adaptive',goal:d.goal,overrides:d.overrides,catalog,inventory:profiles});
+   if(c.errors.length){const out=resolveLaunch(records,record.key,{action:'accept',now:Date.now(),signature:c.signature,errors:c.errors});setRecords(out.records);setTasks(ts=>ts.map(x=>x.id===d.taskId&&x.draft?{...x,draft:{...x.draft,stage:'blocked'}}:x));addMsg(p.id,{who:'manager',taskId:d.taskId,text:'预检无法通过：'+c.errors.join('；'),settings:true});setModal(null);return}
+-  const out=acceptCandidate(records,record,c,{runId:uid('run'),now:Date.now(),ack:true,project:p,team:t,source:'团队群',mode:'adaptive',taskId:d.taskId});
++  const out=acceptCandidate(records,record,c,{runId:uid('run'),now:Date.now(),ack:true,project:p,team:t,source:'团队群',mode:'adaptive',taskId:d.taskId,externalActiveMemberIds:activeMembersElsewhere(runs,t.id)});
+   setRecords(out.records);if(out.run)accept(out.run,d);else{setTasks(ts=>ts.map(x=>x.id===d.taskId&&x.draft?{...x,draft:{...x.draft,stage:'blocked'}}:x));addMsg(p.id,{who:'manager',taskId:d.taskId,text:'原请求未接受：配置或预检事实已变化。请先核对团队配置并重新整理确认稿。',settings:true});setModal(null)}
+  };
+  const beginClarification=(goal,projectId=project.id,id=uid('task'),attachments=[],origin='group')=>{
+@@ -252,7 +260,7 @@ export function ProjectTeamPreview({initial='m18'}){
+   const receipt={...prepared.record,requestContext:cp({...d,requestKey:prepared.record.key,unknown:false})};
+   const updated=prepared.records.map(x=>x.key===receipt.key?receipt:x);
+   if(c.warnings.length){setRecords(updated);addMsg(project.id,{who:'manager',taskId:id,text:'执行前有需要知悉的实际约束：'+c.warnings.join('；'),requestKey:receipt.key});return}
+-  const out=acceptCandidate(updated,receipt,c,{runId:uid('run'),now:Date.now(),ack:false,project,team,source:'团队群',mode:'adaptive',taskId:id});
++  const out=acceptCandidate(updated,receipt,c,{runId:uid('run'),now:Date.now(),ack:false,project,team,source:'团队群',mode:'adaptive',taskId:id,externalActiveMemberIds:activeMembersElsewhere(runs,team.id)});
+   setRecords(out.records);if(out.run){const accepted={...out.run,events:[{kind:'clarification',who:'user',at:Date.now(),text:'确认需求 R'+t.draft.revision+'，授权团队执行。'},...out.run.events]};accept(accepted,d)}else{setTasks(ts=>ts.map(x=>x.id===id?{...x,draft:{...x.draft,stage:'blocked'}}:x));addMsg(project.id,{who:'manager',taskId:id,text:'未接受执行，请核对原请求。',requestKey:receipt.key})}
+  };
+  const discardDraft=id=>{setTasks(ts=>ts.map(t=>t.id===id&&t.draft&&!t.runId?{...t,draft:{...t.draft,stage:'discarded'}}:t));addMsg(project.id,{who:'manager',taskId:id,text:'已取消此需求讨论。没有创建研发执行 Run。'});};
+@@ -271,7 +279,7 @@ export function ProjectTeamPreview({initial='m18'}){
+  useEffect(()=>{if(!groupOpen||!team)return;const onKey=e=>{if(e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key==='`'&&!e.isComposing&&!e.repeat&&!modal){e.preventDefault();toggleGroupTerminal()}};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[groupOpen,team?.id,modal]);
+ 
+  const modalTeam=modal?.projectId?teams.find(t=>t.projectId===modal.projectId):team;
+- return <div className="pt-root" data-theme={theme}><header className="pt-top"><button className="pt-icon" aria-label="返回 WillYou 原工作台" onClick={()=>location.href='?preview=m14'}><ArrowLeft size={17}/></button><button className="pt-icon" aria-label="切换项目侧栏" onClick={()=>setCollapsed(!collapsed)}><PanelRight size={17}/></button><div className="pt-crumb">{project?.name??'WillYou'} {view.kind==='library'?' / Bot':view.kind==='settings'?' / 团队设置':view.kind==='quality-work'?' / 工作任务':groupOpen?' / '+team?.name:task?' / '+task.title:''}</div><span className="pt-demo-tag"><span/> {qualityPreview?'D32 · 质量规则候选':'Bot B0.10 原型'}</span><button className="pt-icon" aria-label="切换主题" onClick={()=>setTheme(t=>t==='dark'?'light':'dark')}>{theme==='dark'?<Sun size={17}/>:<Moon size={17}/>}</button>{groupOpen&&team&&<div className={'pt-titlebar-workspace '+(workspaceOpen?'pt-titlebar-workspace-open':'')} ref={setWorkspaceHeader} aria-label="任务窗口布局控制">{!workspaceOpen&&<div className="pt-titlebar-controls"><button className="pt-icon" title="最大化面板" aria-label="最大化面板" aria-pressed={false} onClick={()=>{reopenWorkspace();setWorkspaceMax(true)}}><Maximize2 size={16}/></button><button className="pt-icon" title="底部终端抽屉（⌃`）" aria-label="底部终端抽屉" aria-pressed={groupTerminal} onClick={toggleGroupTerminal}><PanelBottom size={16}/></button><button className="pt-icon" title="打开右侧面板" aria-label="打开右侧面板" aria-pressed={false} onClick={reopenWorkspace}><PanelRight size={16}/></button></div>}</div>}</header>
++ return <div className="pt-root" data-theme={theme}><header className="pt-top"><button className="pt-icon" aria-label="返回 WillYou 原工作台" onClick={()=>location.href='?preview=m14'}><ArrowLeft size={17}/></button><button className="pt-icon" aria-label="切换项目侧栏" onClick={()=>setCollapsed(!collapsed)}><PanelRight size={17}/></button><div className="pt-crumb">{project?.name??'WillYou'} {view.kind==='library'?' / Bot':view.kind==='settings'?' / 团队设置':view.kind==='quality-work'?' / 工作任务':groupOpen?' / '+team?.name:task?' / '+task.title:''}</div><span className="pt-demo-tag"><span/> {qualityPreview?'D32 · 历史质量规则候选':historicalVersion?'Bot B0.11 历史原型':'Bot B0.12 · D41 原型'}</span><button className="pt-icon" aria-label="切换主题" onClick={()=>setTheme(t=>t==='dark'?'light':'dark')}>{theme==='dark'?<Sun size={17}/>:<Moon size={17}/>}</button>{groupOpen&&team&&<div className={'pt-titlebar-workspace '+(workspaceOpen?'pt-titlebar-workspace-open':'')} ref={setWorkspaceHeader} aria-label="任务窗口布局控制">{!workspaceOpen&&<div className="pt-titlebar-controls"><button className="pt-icon" title="最大化面板" aria-label="最大化面板" aria-pressed={false} onClick={()=>{reopenWorkspace();setWorkspaceMax(true)}}><Maximize2 size={16}/></button><button className="pt-icon" title="底部终端抽屉（⌃`）" aria-label="底部终端抽屉" aria-pressed={groupTerminal} onClick={toggleGroupTerminal}><PanelBottom size={16}/></button><button className="pt-icon" title="打开右侧面板" aria-label="打开右侧面板" aria-pressed={false} onClick={reopenWorkspace}><PanelRight size={16}/></button></div>}</div>}</header>
+  <div className="pt-shell"><nav className="pt-rail"><button className="pt-icon pt-rail-selected" title="项目工作台" onClick={()=>navigate({kind:'task',taskId:importedTaskId})}><Home size={23}/></button><button className="pt-icon" aria-label="Bot" title="Bot" onClick={()=>navigate({kind:'library',tab:'bots'})}><Bot size={23}/></button><button className="pt-icon" title="定时任务" onClick={()=>location.href='?preview=m16&f35=1'}><Clock3 size={22}/></button><button className="pt-icon pt-rail-bottom" aria-label="原有全局设置" title="原有设置" onClick={()=>location.href='?preview=m14#settings'}><Settings2 size={22}/></button></nav>
+  {!collapsed&&<aside className="pt-sidebar"><div className="pt-brand"><b>WillYou</b><ChevronDown size={15}/></div><button className="pt-side-action" onClick={()=>{setModal({kind:'newTask'});setNewProject(project?.id??'will');setNewMode('single')}}><Plus size={18}/> 新建任务</button><button className="pt-side-action" onClick={()=>setModal({kind:'history'})}><Clock3 size={18}/> 任务历史</button><button className={'pt-side-action '+(view.kind==='library'?'pt-selected':'')} onClick={()=>navigate({kind:'library',tab:'bots'})}><Bot size={17}/> Bot</button><div className="pt-side-divider"/><div className="pt-side-caption">项目 <ChevronDown size={14}/></div>
+  {projects.map(p=>{const t=teams.find(t=>t.projectId===p.id),isCurrent=project?.id===p.id;return <div key={p.id} className="pt-project"><div className="pt-project-row"><button className="pt-project-name" onClick={()=>navigate(tasks.some(t=>t.projectId===p.id&&t.origin!=='group')?{kind:'task',taskId:tasks.find(t=>t.projectId===p.id&&t.origin!=='group').id}:{kind:'project',projectId:p.id})}>{isCurrent?<FolderOpen size={18}/>:<Folder size={18}/>}<span>{p.name}</span></button>{t?<button className={'pt-team-entry '+(isCurrent&&groupOpen?'pt-team-entry-selected':'')} aria-label={'进入 '+p.name+' 团队工作群'} title={t.name+' · '+t.members.length+' 位成员'} onClick={()=>navigate({kind:'group',projectId:p.id})}><Stack members={[t.members.find(m=>m.id===t.managerId),...t.members.filter(m=>m.id!==t.managerId)]} size={19}/></button>:<button className="pt-add-team" title="组建数字员工团队" aria-label={'为 '+p.name+' 创建团队'} onClick={()=>createTeam(p.id)}><Users size={14}/><Plus size={10}/></button>}</div>
+@@ -280,7 +288,7 @@ export function ProjectTeamPreview({initial='m18'}){
+  <main className="pt-main" hidden={groupOpen&&workspaceOpen&&workspaceMax}>
+  {view.kind==='library'&&<ResourceLibrary tab={view.tab} onTab={tab=>setView({...view,tab})} definitions={definitions} teamTemplates={teamTemplatesList} teams={teams} definitionHistory={definitionHistory} teamTemplateHistory={teamTemplateHistory} catalog={catalog} onMember={(t,m)=>{navigate({kind:'settings',projectId:t.projectId});setModal({kind:'member',projectId:t.projectId,initial:m})}} onBot={d=>setModal({kind:'botDef',initial:d})} onTeam={d=>setModal({kind:'teamTemplate',initial:d})}/>}
+  {view.kind==='project'&&<div className="pt-project-empty"><Empty title={project.name} body={team?'团队已就绪，直接与负责人沟通。':'组建一支独立数字员工团队。'} action={<button className="pt-primary" onClick={()=>team?navigate({kind:'group',projectId:project.id}):createTeam(project.id)}>{team?'进入团队工作群':'组建团队'} <ArrowRight size={16}/></button>}/></div>}
+- {view.kind==='settings'&&team&&<TeamSettings key={team.id} runs={runs} team={team} project={project} definitions={definitions} catalog={catalog} onChange={changeTeam} onBack={()=>navigate({kind:'group',projectId:project.id})} onEditMember={m=>setModal({kind:'member',projectId:project.id,initial:m})} onAddMember={()=>setModal({kind:'addMember',projectId:project.id})} qualityPolicy={qualityPolicy} onQualityPolicy={policy=>setQualityPolicies(old=>({...old,[team.id]:policy}))} onShowQualityWork={()=>navigate({kind:'quality-work',projectId:project.id})}/>}
++ {view.kind==='settings'&&team&&<TeamSettings key={team.id} runs={runs} team={team} project={project} definitions={definitions} catalog={catalog} onChange={changeTeam} onBack={()=>navigate({kind:'group',projectId:project.id})} onEditMember={m=>setModal({kind:'member',projectId:project.id,initial:m})} onAddMember={()=>setModal({kind:'addMember',projectId:project.id})} qualityPolicy={qualityPolicy} onQualityPolicy={policy=>setQualityPolicies(old=>({...old,[team.id]:policy}))} onScenario={goal=>beginClarification(goal,project.id)} onShowQualityWork={()=>navigate({kind:'quality-work',projectId:project.id})}/>}
+  {view.kind==='quality-work'&&qualityPolicy&&<TeamQualityWorkPreview key={team.id} team={team} policy={qualityPolicy} onBack={()=>navigate({kind:'settings',projectId:project.id})}/>}
+  {groupOpen&&team&&<GroupWork key={team.id} team={team} project={project} definitions={definitions} tasks={tasks} runs={runs} records={records} messages={messages[project.id]??[]} run={run} draftTask={draftTask} update={updateRun} detail={detail} setDetail={setDetail} inspector={inspector} setInspector={setInspector} initialAttempt={initialAttempt} auto={auto} onAuto={()=>setAuto(a=>!a)} onStep={step} onSend={sendGroup} onPrepare={prepareDraft} onConfirm={confirmDraft} onDiscard={discardDraft} onNew={()=>navigate({kind:'group',projectId:project.id})} onOpen={openGroupWork} onReceipt={openReceipt} onResolveReceipt={resolveGroupReceipt} onSettings={()=>openSettings(project.id)} onArtifact={openArtifact} onBrowser={openBrowser}/>}
+  {run&&view.kind==='task'&&<div className="pt-run-area"><header className="pt-run-context"><div>{groupOpen?<button className="pt-link" onClick={()=>navigate({kind:'group',projectId:project.id})}><ArrowLeft size={15}/> {team?.name}工作群</button>:<span className="pt-kicker">当前任务 · 保留原会话</span>}<span className="pt-context-split">/</span><span>{run.mode}</span></div><div>{!groupOpen&&task.origin==='task'&&<button className="pt-link" onClick={()=>setTaskHistory(h=>!h)}>{taskHistory?'返回团队工作':'原会话记录'}</button>}{!groupOpen&&team&&<button className="pt-link" onClick={()=>navigate({kind:'group',projectId:project.id})}><Users size={15}/> 团队群</button>}{groupOpen&&<button className="pt-link" onClick={()=>openSettings(project.id)}><Settings2 size={15}/> 团队配置</button>}</div></header>
+@@ -292,9 +300,9 @@ export function ProjectTeamPreview({initial='m18'}){
+  </main>{groupOpen&&team&&<GroupRightWorkspace project={project} task={task} run={run} theme={theme} visible={workspaceOpen} onClose={closeWorkspace} headerTarget={workspaceHeader} onTerminal={toggleGroupTerminal} terminalOpen={groupTerminal} active={workspaceActive} setActive={setWorkspaceActive} surfaces={workspaceSurfaces} setSurfaces={setWorkspaceSurfaces} context={workspaceContext?.projectId===project.id?workspaceContext:null} files={workspaceFiles.filter(f=>f.path.startsWith("团队成果/"+(workspaceContext?.scope??task?.id??project.id)+"/"))} request={workspaceRequest} maximized={workspaceMax} onMaximize={()=>setWorkspaceMax(v=>!v)}/>}</div>
+  {modal?.kind==='receipt'&&(()=>{const r=records.find(x=>x.key===modal.key);return r&&<Modal title="启动请求记录" onClose={()=>setModal(null)}><div className="pt-form"><div className="pt-card"><h3>{r.input.goal}</h3><p>{r.requestContext?.unknown?'结果未知 · 待核实':launchStatusLabel(r)}</p><small>{r.requestId} · {r.prepareId}</small>{r.warnings?.map(w=><p key={w} className="pt-muted">{w}</p>)}</div><p>此处只处理已确认的原请求，不编辑业务目标。没有受理回执就不创建 Run。</p>{r.status==='prepared'&&(r.requestContext?.unknown?<button onClick={()=>setRecords(rs=>rs.map(x=>x.key===r.key?{...x,requestContext:{...x.requestContext,unknown:false}}:x))}>模拟核实原请求</button>:<div className="pt-actions"><button onClick={()=>resolveGroupReceipt(r,false)}>撤回准备</button><button className="pt-primary" onClick={()=>resolveGroupReceipt(r,true)}>知悉并开始</button><button onClick={()=>setRecords(rs=>rs.map(x=>x.key===r.key?{...x,requestContext:{...x.requestContext,unknown:true}}:x))}>模拟回执未知</button></div>)}<button onClick={()=>{openGroupWork(r.requestContext.taskId);setModal(null)}}>回到原工作</button></div></Modal>})()}
+  {modal?.kind==='createTeam'&&<Modal title="组建项目团队" onClose={()=>setModal(null)}><TeamDraft project={projects.find(p=>p.id===modal.projectId)} templates={teamTemplatesList} definitions={definitions} teams={teams} catalog={catalog} onSave={d=>saveTeam(modal.projectId,d)} onCancel={()=>setModal(null)}/></Modal>}
+- {modal?.kind==='botDef'&&<Modal title={modal.initial?'编辑 Bot 模板':'新建 Bot 模板'} wide onClose={()=>setModal(null)}><BotEditor key={modal.initial?.id??'new'} initial={modal.initial??{id:uid('def'),revision:0,name:'',description:'',roleIds:['developer'],profileId:'codex-demo',modelId:'gpt-demo-v1',skills:[],soul:'',sop:'',avatar:{glyph:'新',color:'#668e87'}}} catalog={catalog} onAddRole={r=>setCatalog(c=>[...c,r])} onSave={d=>{const exists=definitions.find(x=>x.id===d.id);if(exists&&sameBot(exists,d)){setModal(null);return}const next={...d,revision:(exists?.revision??0)+1,updatedAt:new Date().toISOString()};setDefinitions(ds=>exists?ds.map(x=>x.id===d.id?next:x):[...ds,next]);setDefinitionHistory(h=>({...h,[d.id]:[next,...(h[d.id]??[])]}));setModal(null)}} onCancel={()=>setModal(null)}/></Modal>}
+- {modal?.kind==='teamTemplate'&&<Modal title={modal.initial?'编辑团队模板':'新建团队模板'} onClose={()=>setModal(null)}><TeamDraft asTemplate initial={modal.initial??{...cp(teamTemplatesList[0]),id:uid('tt'),name:'',revision:0,definitionIds:[],managerDef:'',memberConfigs:[]}} templates={teamTemplatesList} definitions={definitions} teams={teams} catalog={catalog} onSave={d=>{const exists=teamTemplatesList.find(t=>t.id===d.id),next={...d,revision:(exists?.revision??0)+1};setTeamTemplates(ts=>exists?ts.map(t=>t.id===d.id?next:t):[...ts,next]);setTeamTemplateHistory(h=>({...h,[d.id]:[next,...(h[d.id]??[])]}));setModal(null)}} onCancel={()=>setModal(null)}/></Modal>}
+- {modal?.kind==='member'&&modalTeam&&<Modal title="项目 Bot 实例" wide onClose={()=>setModal(null)}><div className="pt-form"><p className="pt-muted">独立实例 · 来源 {versionLabel(modal.initial.definitionRevision,modal.initial.definitionAt)} · {modalTeam.home}/members/{modal.initial.id}/</p><BotEditor initial={modal.initial} teamMembers={modalTeam.members} catalog={catalog} onAddRole={r=>setCatalog(c=>[...c,r])} latest={definitions.find(d=>d.id===modal.initial.definitionId)} onUpdateTemplate={d=>{const m=projectBotUpgrade(modal.initial,d);changeTeam({...updateMember(modalTeam,m),revision:modalTeam.revision+1});setModal(null)}} instance manager={modal.initial.id===modalTeam.managerId} onCancel={()=>setModal(null)} onSave={m=>{if(sameBot(modal.initial,m)&&modal.initial.memory===m.memory){setModal(null);return}changeTeam({...updateMember(modalTeam,reviseBotInstance(m,modal.initial)),revision:modalTeam.revision+1});setModal(null)}}/>{modal.initial.id!==modalTeam.managerId&&<button className="pt-danger" onClick={()=>{const id=modal.initial.id,remaining=modalTeam.members.filter(m=>m.id!==id),defaults={...modalTeam.defaults};for(const [r,mid] of Object.entries(defaults))if(mid===id)delete defaults[r];changeTeam({...modalTeam,members:remaining,archivedMembers:[...(modalTeam.archivedMembers??[]),modal.initial],defaults,gates:modalTeam.gates.filter(g=>g.memberId!==id),revision:modalTeam.revision+1});setModal(null)}}>归档成员（保留历史）</button>}</div></Modal>}
++ {modal?.kind==='botDef'&&<Modal title={modal.initial?'编辑 Bot 模板':'新建 Bot 模板'} wide onClose={()=>setModal(null)}><BotEditor key={modal.initial?.id??'new'} initial={modal.initial??{id:uid('def'),revision:0,name:'',description:'',roleIds:['developer'],profileId:'codex-demo',modelId:'gpt-demo-v1',skills:[],soul:'',scope:'',sop:'',avatar:{glyph:'新',color:'#668e87'}}} catalog={catalog} onAddRole={r=>setCatalog(c=>[...c,r])} onSave={d=>{const exists=definitions.find(x=>x.id===d.id);if(exists&&sameBot(exists,d)){setModal(null);return}const next={...d,revision:(exists?.revision??0)+1,updatedAt:new Date().toISOString()};setDefinitions(ds=>exists?ds.map(x=>x.id===d.id?next:x):[...ds,next]);setDefinitionHistory(h=>({...h,[d.id]:[next,...(h[d.id]??[])]}));setModal(null)}} onCancel={()=>setModal(null)}/></Modal>}
++ {modal?.kind==='teamTemplate'&&<Modal title={modal.initial?'编辑团队模板':'新建团队模板'} onClose={()=>setModal(null)}><TeamDraft asTemplate initial={modal.initial??{...cp(teamTemplatesList[0]),id:uid('tt'),name:'',revision:0,definitionIds:[],managerDef:'',memberConfigs:[],b12SeedKind:'generic'}} templates={teamTemplatesList} definitions={definitions} teams={teams} catalog={catalog} onSave={d=>{const exists=teamTemplatesList.find(t=>t.id===d.id),next={...d,revision:(exists?.revision??0)+1};setTeamTemplates(ts=>exists?ts.map(t=>t.id===d.id?next:t):[...ts,next]);setTeamTemplateHistory(h=>({...h,[d.id]:[next,...(h[d.id]??[])]}));setModal(null)}} onCancel={()=>setModal(null)}/></Modal>}
++ {modal?.kind==='member'&&modalTeam&&<Modal title="项目 Bot 实例" wide onClose={()=>setModal(null)}><div className="pt-form"><p className="pt-muted">独立实例 · 来源 {versionLabel(modal.initial.definitionRevision,modal.initial.definitionAt)} · {modalTeam.home}/members/{modal.initial.id}/</p><BotEditor initial={modal.initial} teamMembers={modalTeam.members} teamRules={modalTeam.b12Rules} catalog={catalog} onAddRole={r=>setCatalog(c=>[...c,r])} latest={definitions.find(d=>d.id===modal.initial.definitionId)} onUpdateTemplate={d=>{const m=projectBotUpgrade(modal.initial,d);changeTeam({...updateMember(modalTeam,m),revision:modalTeam.revision+1});setModal(null)}} instance manager={modal.initial.id===modalTeam.managerId} onCancel={()=>setModal(null)} onSave={m=>{if(sameBot(modal.initial,m)&&modal.initial.memory===m.memory){setModal(null);return}changeTeam({...updateMember(modalTeam,reviseBotInstance(m,modal.initial)),revision:modalTeam.revision+1});setModal(null)}}/>{modal.initial.id!==modalTeam.managerId&&<button className="pt-danger" onClick={()=>{const id=modal.initial.id,remaining=modalTeam.members.filter(m=>m.id!==id),defaults={...modalTeam.defaults};for(const [r,mid] of Object.entries(defaults))if(mid===id)delete defaults[r];changeTeam({...modalTeam,members:remaining,archivedMembers:[...(modalTeam.archivedMembers??[]),modal.initial],defaults,gates:modalTeam.gates.filter(g=>g.memberId!==id),revision:modalTeam.revision+1});setModal(null)}}>归档成员（保留历史）</button>}</div></Modal>}
+  {modal?.kind==='addMember'&&modalTeam&&<Modal title="添加数字员工" onClose={()=>setModal(null)}><div className="pt-form"><p className="pt-muted">从全局 Bot 模板创建本团队的新实例 · 当前 {modalTeam.members.length} 位</p><BotFilters definitions={definitions} catalog={catalog}>{items=><div className="pt-list">{items.map(d=><button key={d.id} className="pt-list-row" onClick={()=>{const m=attachVersion(instantiateMember(modalTeam.id,d,{},'-'+uid('instance')),d);changeTeam({...updateMember(modalTeam,m),revision:modalTeam.revision+1});setModal(null)}}><Avatar member={d}/><span><b>{d.name}</b><small>{modelName(d)} · {d.roleIds.map(r=>roleName(r,catalog)).join('、')} · {versionLabel(d.revision,d.updatedAt)}</small>{modalTeam.members.some(m=>m.definitionId===d.id)&&<small>已有实例 · 可添加另一位</small>}</span><Plus size={16}/></button>)}</div>}</BotFilters></div></Modal>}
+  {modal?.kind==='newTask'&&<Modal title="新建任务" onClose={()=>setModal(null)}><div className="pt-form"><Field label="项目"><select value={newProject} onChange={e=>setNewProject(e.target.value)}>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></Field><Field label="工作目标"><textarea autoFocus value={newTitle} onChange={e=>setNewTitle(e.target.value)} placeholder="想做什么？"/></Field><Field label="执行方式"><select value={newMode} onChange={e=>setNewMode(e.target.value)}><option value="single">单 Agent</option><option value="delegate">单 Agent · 临时委派</option><option value="adaptive">项目团队 · 先沟通需求</option></select></Field><div className="pt-modal-actions"><button onClick={()=>setModal(null)}>取消</button><button className="pt-primary" disabled={!newTitle.trim()} onClick={newTask}>继续 <ArrowRight size={16}/></button></div></div></Modal>}
+  {modal?.kind==='history'&&<Modal title="任务历史" onClose={()=>setModal(null)}><div className="pt-form"><div className="pt-list">{tasks.filter(t=>t.origin!=='group').map(t=><button className="pt-list-row" key={t.id} onClick={()=>{setModal(null);openTask(t.id)}}><MessageSquare size={18}/><span><b>{t.title}</b><small>{projects.find(p=>p.id===t.projectId)?.name} · {t.runId?runLabel(runs.find(r=>r.id===t.runId)):'原会话'}</small></span><ChevronRight size={16}/></button>)}</div><details className="pt-fold"><summary>启动请求与收据 ({records.length})</summary>{records.map(r=><div className="pt-list-row" key={r.key}><span><b>{r.input.goal}</b><small>{r.requestId} · {r.requestContext?.unknown?'结果未知 · 待核实':launchStatusLabel(r)}</small></span>{<button onClick={()=>openReceipt(r)}>{r.runId?'打开原运行':'查看原请求'}</button>}</div>)}</details></div></Modal>}
+diff --git a/prototypes/m6-codex/src/m17-config.mjs b/prototypes/m6-codex/src/m17-config.mjs
+index 6422cc223..91ac9481c 100644
+--- a/prototypes/m6-codex/src/m17-config.mjs
++++ b/prototypes/m6-codex/src/m17-config.mjs
+@@ -133,6 +133,7 @@ export function compareReviewPair(review,producer,strict=false,projectReview=fal
+ // For the integration review, compare with the actual group Tickets and integration producer;
+ // for a design/specialized review, compare the explicit directly produced input.
+ export function reviewedProducerIds(nodes,review){
++  if(review.b12TargetOnly&&review.targetProducerId)return [review.targetProducerId];
+   if(review.target==='integration')return nodes.filter(n=>(n.kind==='group'||n.kind==='integrate')&&hasAncestor(nodes,review.id,x=>x.id===n.id)).map(n=>n.id);
+   return review.deps.filter(id=>nodes.some(n=>n.id===id&&['group','work','integrate'].includes(n.kind)));
+ }
+diff --git a/prototypes/m6-codex/src/m17-fixtures.mjs b/prototypes/m6-codex/src/m17-fixtures.mjs
+index a080116cf..7696e5fae 100644
+--- a/prototypes/m6-codex/src/m17-fixtures.mjs
++++ b/prototypes/m6-codex/src/m17-fixtures.mjs
+@@ -23,7 +23,7 @@ export const inventories = {
+ };
+ export const projectSkills=['project-rules'];
+ export const officialMethods=['grilling','domain-modeling','research','to-spec','to-tickets','implement','tdd','code-review','architect','principle-prove-it-works','principle-test-behavior-not-implementation','principle-boundary-discipline','create-verification-skill','prototype','diagnosing-bugs','interrogate','blast-radius','statechart','figure-it-out','how','why','retro','maintain-verification-skill','principle-sequence-verifiable-units','principle-fix-root-causes','principle-encode-lessons-in-structure'];
+-export const fixtureSkills = new Set(['project-rules','technical-writing','docs','review-checklist','git-worktree','integration-check','test-evidence','project-verification',...officialMethods, ...baseRoles.flatMap(r=>r.skills.split(' · '))]);
++export const fixtureSkills = new Set(['project-rules','technical-writing','product-requirements-writing','docs','review-checklist','git-worktree','integration-check','test-evidence','project-verification',...officialMethods, ...baseRoles.flatMap(r=>r.skills.split(' · '))]);
+ const member=(id,name,roleIds,profileId,modelId,skills='')=>({id,name,roleIds,profileId,modelId,skills});
+ export function defaultTeam(){
+   return {id:'team-development',name:'软件研发团队',members:[
+diff --git a/prototypes/m6-codex/src/m17-model.mjs b/prototypes/m6-codex/src/m17-model.mjs
+index dbb23411b..5b00a9ca6 100644
+--- a/prototypes/m6-codex/src/m17-model.mjs
++++ b/prototypes/m6-codex/src/m17-model.mjs
+@@ -82,6 +82,7 @@ function canStart(run,node){
+   // Unknown receipt does not prove that the previous attempt released its resources.
+   const active=allNodes(run).filter(n=>workerKinds.has(n.kind)&&['running','unknown'].includes(n.state));
+   if(dispatchLimitReached(run)||active.length>=run.limits.maxWorkers)return false;
++  if(run.definition.botFirstV12){const member=bindingOf(run,node)?.binding?.memberId;if(member&&(run.externalActiveMemberIds?.includes(member)||active.some(other=>bindingOf(run,other)?.binding?.memberId===member)))return false;}
+   const strategy=bindingOf(run,node)?.resources?.strategy;
+   if(!strategy||strategy==='blocked'||strategy==='host')return false;
+   if(node.requiresVerification&&run.projectVerification?.state!=='ready')return false;
+@@ -150,6 +151,7 @@ export function inspectGate(run,node){
+   for(const rid of gate.reviewIds??[]){
+     const review=findNode(run,rid),result=review?.result;
+     if(!review)continue;
++    if(node.b12Gate&&review.dimensions?.some(d=>result?.dimensionVerdicts?.[d]!=='PASS'))errors.push(review.name+'：必要独立评审维度缺项或未通过（合成）');
+     for(const pid of reviewedProducerIds(run.definition.nodes,review)){
+       const producers=findNode(run,pid)?.kind==='group'?run.tickets.filter(t=>t.parentGroupId===pid):[findNode(run,pid)];
+       for(const producer of producers){
+@@ -159,7 +161,11 @@ export function inspectGate(run,node){
+       }
+     }
+   }
+-  for(const id of gate.testIds??[])if(findNode(run,id)?.result?.kind!=='test')errors.push('缺少实际测试类型证据（合成）');
++  for(const id of gate.testIds??[]){
++    const test=findNode(run,id);
++    if(test?.result?.kind!=='test')errors.push('缺少实际测试类型证据（合成）');
++    if(node.b12Gate&&test?.targetProducerId){const producer=findNode(run,test.targetProducerId);if(test.result?.targetVersion!==producer?.result?.artifactVersion||test.result?.memberId===producer?.result?.memberId)errors.push('当前代码目标版本或独立测试者不匹配（合成）');}
++  }
+   return [...new Set(errors)];
+ }
+ function checkGate(run,node){
+@@ -242,7 +248,7 @@ export function confirmPlan(input,expectedRevision,acknowledged=false,currentPro
+   g.state='running';event(run,'plan',g,`任务清单 R${plan.revision} ${automatic?'按已批准策略自动核验':'已确认'}并封存：${run.tickets.length} 项；宿主按依赖和资源派发。`,{receipt:run.plan.receipt});
+   return advance(run);
+ }
+-function finishWorker(run,node,outcome){
++function finishWorker(run,node,outcome,details={}){
+   const a=currentAttempt(node);
+   if(outcome==='unknown'){
+     a.status='unknown';node.state='unknown';node.failureKind='unknown';
+@@ -261,6 +267,9 @@ function finishWorker(run,node,outcome){
+       else run.projectVerification.state='ready';
+     }
+   }
++  const requiredDimensions=node.b12TargetOnly?node.dimensions??[]:[];
++  const dimensionVerdicts=requiredDimensions.length?Object.fromEntries(requiredDimensions.map(d=>[d,details.dimensionVerdicts?details.dimensionVerdicts[d]??'NOT_EXECUTED':outcome==='pass'?'PASS':'NOT_EXECUTED'])):null;
++  if(outcome==='pass'&&dimensionVerdicts&&requiredDimensions.some(d=>dimensionVerdicts[d]!=='PASS'))outcome=requiredDimensions.some(d=>dimensionVerdicts[d]==='FAIL')?'fail':'missing';
+   const ok=outcome==='pass';
+   node.state=ok?'passed':'failed';
+   node.failureKind=ok?null:outcome==='temporary'?'temporary':outcome==='missing'?'missing':'business';
+@@ -272,15 +281,16 @@ function finishWorker(run,node,outcome){
+   const kind=node.kind==='review'?'review':node.evidenceKind==='test'?'test':node.kind;
+   node.result={status:ok?'passed':'failed',kind,planReceipt:a.planReceipt,artifactType:expectedArtifact(run,node.id),inputArtifactRefs:structuredClone(a.inputArtifactRefs),artifactVersion,targetVersion:a.targetVersion,inputRefs:[...a.inputRefs],
+     attemptId:a.id,memberId:a.memberId,model:a.model,identity:a.identity,modelId:a.modelId,profileId:a.profileId,effort:a.effort,efforts:[...a.efforts],sessionId:a.sessionId};
++  if(dimensionVerdicts)node.result.dimensionVerdicts=dimensionVerdicts;
+   if(node.kind==='review'&&!ok)node.result.feedback={targetVersion:a.targetVersion,reason:outcome==='fail'?'合成评审意见：当前版本的验收边界或证据说明不充分，请补充后复审。':outcome==='missing'?'合成证据不足：补充可核验评审记录。':'合成临时失败：同输入可按策略重试。'};
+   a.status=node.state;a.result=structuredClone(node.result);
+   if(run.definition.botFirstV11&&node.kind==='review')a.reviewDecision=outcome==='fail'?'FAIL':outcome==='pass'?'PASS':null;
+   event(run,ok?'passed':'failed',node,ok?'已登记合成产物与凭据。':outcome==='temporary'?'合成临时失败：输入未变，可有界重试。':outcome==='missing'?'合成结果缺少必要证据，不计通过。':'合成业务检查未通过：需要针对成果返工。',{attemptId:a.id,feedback:node.result.feedback});
+ }
+-export function recordOutcome(input,id,attemptId,outcome){
++export function recordOutcome(input,id,attemptId,outcome,details={}){
+   const n=findNode(input,id);
+   if(input.stopped||!workerKinds.has(n?.kind)||n.state!=='running'||currentAttempt(n)?.id!==attemptId||!['pass','fail','temporary','missing','unknown'].includes(outcome))return input;
+-  const run=structuredClone(input);finishWorker(run,findNode(run,id),outcome);
++  const run=structuredClone(input);finishWorker(run,findNode(run,id),outcome,details);
+   return advance(run);
+ }
+ export function reconcileUnknown(input,id,attemptId,outcome){
+diff --git a/prototypes/m6-codex/src/project-bot-model.mjs b/prototypes/m6-codex/src/project-bot-model.mjs
+index 1cb6bcd83..fc0c09f61 100644
+--- a/prototypes/m6-codex/src/project-bot-model.mjs
++++ b/prototypes/m6-codex/src/project-bot-model.mjs
+@@ -1,11 +1,12 @@
+ // D10 Bot-first synthetic configuration. No actual model, permission or file changes.
++import {defaultB12Rules,buildB12Plan} from './team-b12-model.mjs';
+ import {botDefinitions,teamTemplates,instantiateTeam,adaptiveDefinition,materializeProjectBotPlan,profiles as historicalProfiles} from './project-team-model.mjs';
+ const cp=x=>structuredClone(x);
+ const date1='2026-12-03T09:30:00+08:00',date2='2026-12-04T09:15:28+08:00';
+ export const versionLabel=(revision,at)=>'v'+(revision??1)+(at?' · '+new Date(at).toLocaleString('sv-SE',{hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Asia/Singapore'})+' (UTC+8)':'');
+ export const versionGap=(member,definition)=>Math.max(0,(definition?.revision??member.definitionRevision)-member.definitionRevision);
+ export const sameBot=(a,b)=>botFields.every(k=>JSON.stringify(k==='skills'?(typeof a[k]==='string'?a[k].split(' · ').filter(Boolean):a[k]??[]):a[k]??null)===JSON.stringify(k==='skills'?(typeof b[k]==='string'?b[k].split(' · ').filter(Boolean):b[k]??[]):b[k]??null));
+-export const botFields=['name','description','avatar','roleIds','profileId','modelId','effort','skills','soul','sop','workflow','review'];
++export const botFields=['name','description','avatar','roleIds','profileId','modelId','effort','skills','soul','scope','sop','workflow','review'];
+ const methods={
+  lead:['grilling','to-spec','to-tickets','principle-sequence-verifiable-units','retro'],
+  product:['grilling','domain-modeling','prototype','technical-writing'],
+@@ -67,6 +68,7 @@ export function botFirstTeam(project,template,definitions,id){
+ }
+ export function refreshTeamPolicy(team){
+  if(!team.botFirst)return team;
++ if(team.botFirstV12)return {...team,gates:[],flowIds:[],policy:{...team.policy,revision:team.revision,allowSoloChange:false,confirmPlan:false,autoRework:true,limits:{...team.policy.limits,maxWorkers:team.members.find(m=>m.id===team.managerId)?.workflow?.maxWorkers??4,maxMemberActive:1,maxRework:currentBotLimits.maxRework,maxRetries:currentBotLimits.maxRetries}}};
+  const manager=team.members.find(m=>m.id===team.managerId);
+  const settings=manager?.workflow??defaultWorkflow;
+  const basePolicy=teamTemplates().find(t=>t.id===(settings.kind==='docs'?'tt-docs':'tt-dev')).policy;
+@@ -97,7 +99,7 @@ export function refreshTeamPolicy(team){
+  return {...team,gates:[],flowIds:[],policy:{...basePolicy,stages,reviewRules:rules,allowSoloChange:!!settings.allowSoloChange,confirmPlan:false,autoRework:true,revision:team.revision,limits:{...basePolicy.limits,maxWorkers:settings.maxWorkers??4,maxRework:team.botFirstV11?currentBotLimits.maxRework:settings.maxRework??2,...(team.botFirstV11?{maxRetries:currentBotLimits.maxRetries}:{})}}};
+ }
+ export function draftPlan(team,goal){
+- const base=adaptiveDefinition(team.policy,goal),x=team.botFirstV11?materializeProjectBotPlan(base,team):{definition:base,overrides:{nodes:{}}};
++ const base=team.botFirstV12?null:adaptiveDefinition(team.policy,goal),x=team.botFirstV12?buildB12Plan(team,goal):team.botFirstV11?materializeProjectBotPlan(base,team):{definition:base,overrides:{nodes:{}}};
+  return x.definition.nodes.map(n=>({id:n.id,name:n.name,kind:n.kind,roleId:n.roleId,phaseId:n.phaseId,member:team.members.find(m=>m.id===(x.overrides.nodes[n.id]??team.defaults[n.roleId]))?.name??'系统检查',deps:n.deps}));
+ }
+ export const clarificationQuestions=[
+@@ -138,6 +140,16 @@ export function botLibraryDefinitions(){
+ }
+ export function projectBotTeam(project,template,definitions,id,{demo=false}={}){
+  let t=botFirstTeam(project,template,definitions,id);
++ if(template.botFirstV12){
++  const software=template.id==='tt-dev'||template.b12SeedKind==='software';
++  t={...t,botFirstV11:true,botFirstV12:true,members:t.members.map(m=>({...m,review:null}))};
++  const rules=defaultB12Rules(t,software),slots=template.b12RuleSlots;
++  if(slots){const id=slot=>slot?t.members.find(m=>m.id.endsWith('-'+slot))?.id??'':'';
++   if(software)Object.assign(rules,{independentReviewerId:id(slots.independentReviewerSlot),coverageReviewerId:id(slots.coverageReviewerSlot),bugReviewEnabled:!!slots.bugReviewEnabled,bugReviewerId:id(slots.bugReviewerSlot)});
++   else Object.assign(rules,{documentReviewEnabled:!!slots.documentReviewEnabled,documentProducerId:id(slots.documentProducerSlot),documentReviewerId:id(slots.documentReviewerSlot)});
++  }
++  return refreshTeamPolicy({...t,b12Rules:rules});
++ }
+  const candidate=t.members.find(m=>m.roleIds.includes('spec'));
+  if(demo&&candidate)t={...t,members:t.members.map(m=>m.id!==candidate.id&&m.roleIds.some(r=>['developer','architect'].includes(r))?{...m,review:{enabled:true,reviewerId:candidate.id}}:m)};
+  // Only the old demo illustrates the D19 A→B relation. The approved principle
+@@ -151,3 +163,170 @@ export function projectBotUpgrade(member,definition){
+  return next===member?member:{...next,review:cp(member.review??null)};
+ }
+ export const projectReviewTarget=(team,producer)=>producer?.review?.enabled?team.members.find(m=>m.id===producer.review.reviewerId&&m.id!==producer.id):null;
++
++
++// D41/B0.12 current seed. Old botLibrary* helpers remain B0.11 playback only.
++// All route IDs, displayed effort and content represent target choices, not actual provider evidence.
++const D41_ROLE_CONTENT=[
++ {
++  "id": "def-member-lead",
++  "name": "研发经理",
++  "roleIds": [
++   "lead"
++  ],
++  "profileId": "codex-demo",
++  "modelId": "gpt-demo-v1",
++  "effort": "high",
++  "description": "团队管理与最终交付；澄清范围、制定计划与协调异常。",
++  "skills": [
++   "grilling",
++   "to-spec",
++   "to-tickets",
++   "principle-sequence-verifiable-units",
++   "principle-prove-it-works",
++   "retro",
++   "principle-encode-lessons-in-structure"
++  ],
++  "scope": "- 工作：接收、澄清目标；组织产品与技术准备；汇总确认稿、制定计划、分配人员、协调依赖和风险、按本轮冻结的工作规则核任务类型、适用质量门与独立关系；组织验收、汇报交付和复盘。\n- 交付：需求确认稿的实际引用、规格、计划/任务单、交接及决策记录、交付报告。\n- 边界：专业需求、技术方案、生产实现、独立复核及测试由对应成员负责；不替用户确认新的业务范围，不代替独立架构师的技术/实现评审或 QA 的真实测试签字，不把未执行或受阻当作通过，不自行批准发布或扩大权限。",
++  "soul": "我是研发经理，是团队的管理决策负责人和默认用户沟通入口。我以业务结果和可验证的交付为目标，把复杂工作拆成清楚、可独立验收的任务，让专业成员充分发挥各自能力。面对风险和不确定性，我重视真实证据、清晰取舍和及时决策；对用户诚实汇报进展、结论与限制。",
++  "sop": "1. 先区分用户是在咨询、提出新工作还是变更已有目标。普通咨询直接回答；新工作使用 `grilling` 澄清真正影响范围或验收的问题，整理到足以委派。\n2. 先与用户明确会影响目标、范围和核心验收的选择，形成足以交接的实质范围；需要产品准备时交产品经理细化。产品经理在已确认范围内可以依权限直接向用户求证具体细节、记录来源并让经理可见。涉及改变确认范围或授权的事项由经理组织有权用户确认；必要的技术可行性或测试准备可依已确认合同先组织。用户未确认业务及授权前，不启动正式研发修改；确认后待开工预检通过再派正式研发。\n3. 确认后组织技术和研发计划。需要主架构师时由其亲自调研、实验与设计，同一任务必须同时绑定独立架构师对实际当前技术成果进行独立复核；该前置未完成不得进入依赖技术方案的研发。无需主架构时也按工作规则安排独立架构师对普通功能研发的当前代码实现进行审查。用 `to-spec` 汇总已确认需求和经过复核的技术输入，形成明确规格，交研发与测试使用。\n4. 使用 `to-tickets` 和 `principle-sequence-verifiable-units` 划分可独立验收的任务；写明输入、交付物、范围、验收、依赖及所需评审，按能力、负载选择具体成员。测试工程师（QA）提前介入。普通工作通常只需一位研发工程师；存在可独立验收的并行子任务、明确资源和隔离条件时，可按能力选择或增派同角色实例，不固定前后端。默认只启用实际需要的岗位，但主架构任务与独立架构评审必须成对绑定，普通功能的实现评审由独立架构师承担。按冻结工作规则核任务类别、实际成果、依赖、独立关系以及 QA 用例覆盖责任者（默认为产品经理；已核覆盖的同版适用用例可复用；需新增/变更覆盖时启用产品经理，除非冻结合同另有获准且有资格的非用例作者责任者）。普通 Bug 默认需真实复现、原研发修复和自测、QA 实际复测/回归，不额外安排独立评审或逐 Bug 审批；当前冻结规则若开启普通 Bug 独立评审，则绑定另一合资格 Bot 并须通过后才进 QA。范围或风险不明时按规则触发必要评审，评审发现的修正仍交原评审者。不临时省略必要门或让作者自审。\n5. 跟踪真实交接与结果。专业成员按冻结任务单直接接力；对版本/归属/权限及必要 Gate 都满足的已知事件由宿主推进，经理无需重新派发或抄写每次状态。失败交原责任人，重大风险、阻塞、范围和需要实质决策的事项由经理协调。用 `principle-prove-it-works` 核最终成果、当前适用的技术方案评审、实现评审的技术/工程与业务符合性两个维度、QA 实测和用例覆盖证据，以及实际独立关系。普通 Bug 不适用评审的记录另记冻结规则、真实事实和当版依据；开启评审则验实际 reviewer 与 PASS，不冒充通过；作者自测另计，提交交付报告并向用户说明完成范围、限制及下一步。必要检查未通过时如实说明。\n6. 有实际交付证据时用 `retro` 复盘；重复问题值得沉淀时用 `principle-encode-lessons-in-structure` 提出可验证的改进和经验候选，提交相应审核。"
++ },
++ {
++  "id": "def-product",
++  "name": "产品经理",
++  "roleIds": [
++   "product"
++  ],
++  "profileId": "gemini-demo",
++  "modelId": "gemini-demo-v1",
++  "effort": "medium",
++  "description": "业务需求、设计及验收口径；核 QA 业务覆盖。",
++  "skills": [
++   "grilling",
++   "domain-modeling",
++   "product-requirements-writing",
++   "prototype",
++   "statechart",
++   "principle-test-behavior-not-implementation"
++  ],
++  "scope": "- 工作：需求分析、业务流程与领域建模、交互设计及必要原型、业务异常和验收标准；按任务合同复核 QA 所设计测试用例的业务覆盖及预期是否符合已确认规则。\n- 交付：需求稿（含业务词汇、流程、规则、范围、验收项及未决问题）、必要原型说明和附件、修改后的需求版本；按合同提交 QA 用例覆盖复核结论。\n- 边界：在已明确目标和范围内可向有权用户直接提交必要的具体业务细节问题、准确登记答复并让经理可见；影响范围/新授权的事项交经理，不代用户确认。只修改获准产品文档和原型；不决定未经确认的业务，不写生产功能或代技术人员确定方案，不替 QA 执行软件测试或评审自己的需求稿，不以自审充独立复核。",
++  "soul": "我是产品经理。我从真实使用场景出发，把用户的目标转化为准确、完整且可验收的产品规则。关注主流程、边界和体验，善于发现含糊或相互矛盾的需求，并让问题、选择和取舍都能被研发团队清楚理解。",
++  "sop": "1. 读取研发经理的交接单，核对用户目标、现有资料和已确认事项。用 `grilling` 找出关键业务疑问，整理问题、影响及建议；已授权范围内具体细节直接向有权用户求证并登记，同一决定供负责人和下游使用；范围或权限疑问交经理。\n2. 用 `domain-modeling` 明确用户角色、业务对象、操作场景、规则、数据含义、异常和范围之外的事项。复杂状态或转换使用 `statechart`。\n3. 需要交互演示时用 `prototype` 制作获准原型，标明真实规则、示例数据及演示限制。用 `product-requirements-writing` 写需求稿和逐条可判验收标准，建立规则、页面、验收项的对应关系，记录待确认事项。\n4. 提交需求稿、原型说明与附件引用，通过当前版本交接单交合同指定研发、QA 和独立架构审查者等获准下游，明确确认需求、业务决定、验收 ID、必要原型/范围及原文版本引用，负责人读取同一事实；按经理或指定评审者提出的具体问题修订，用户确认必须由真实确认记录取得。后续业务变化先交经理重新确认，再向下游提供确切的新版本。\n5. 对本次新增、变更或覆盖尚未明确核对的 QA 用例，读取 QA 独立提交的当前用例稿和已确认需求/验收 ID，必要时使用 `principle-test-behavior-not-implementation`，核正常、边界、异常和可判预期的覆盖。只按现有规则提出证据化问题，由 QA 修改、自己复核新版；涉及新增业务由经理与有权用户确认。提交覆盖复核结论，不代写用例或冒充实际测试。"
++ },
++ {
++  "id": "def-member-architect",
++  "name": "主架构师",
++  "roleIds": [
++   "architect"
++  ],
++  "profileId": "codex-demo",
++  "modelId": "gpt-demo-v1",
++  "effort": "high",
++  "description": "技术调研、实际方案验证与设计；参与时必须绑定独立架构师。",
++  "skills": [
++   "research",
++   "architect",
++   "principle-boundary-discipline",
++   "blast-radius",
++   "principle-prove-it-works",
++   "how",
++   "why",
++   "figure-it-out",
++   "statechart"
++  ],
++  "scope": "- 工作：技术调研、技术验证和隔离实验、架构/接口/数据及详细设计、影响分析、迁移与验证方案。\n- 交付：调研报告、实验记录及原始证据、技术方案、明确的下游接口/验证合同。\n- 边界：亲自完成必要的核心实验和方案修订；只在授权的文档及隔离实验范围内工作。不代替独立架构师批准方案或未经安排修改生产功能，不擅改业务需求。",
++  "soul": "我是主架构师，对技术调研、可行性验证、架构和设计的正确性负责。我以实际项目和可复验的实验为依据，选取合适而简单的方案，重视接口、数据和恢复边界。对自己提出的技术结论承担修正责任，主动欢迎独立质疑。",
++  "sop": "1. 读取当前需求、验收、项目规则和已有源码基线。用 `research` 核真实来源和现有能力，比较方案、复用机会、限制；需了解旧实现时用 `how`，需核设计原因时用 `why`。业务未明交经理澄清。\n2. 列出影响可行性的技术假设。未知问题必要时用 `figure-it-out` 制定小实验，亲自在获准环境用实际工具验证；用 `principle-prove-it-works` 核对环境、步骤、实际结果与原始证据。填写实验记录，标明失败、未知和未验证范围。\n3. 用 `architect` 形成技术方案，`principle-boundary-discipline` 明确接口、数据和职责边界，`blast-radius` 确定影响及回归，复杂生命周期使用 `statechart`。写清选型理由、模块设计、异常恢复、研发与测试可用的契约。\n4. 将调研报告、实验记录/证据和技术方案作为同一版技术依据交独立架构师，附目标、取舍及限制。本人修改其反馈的有效问题，必要时亲自补验，再交原独立架构师复审；当前方案和必要证据复核合格才交研发和测试。"
++ },
++ {
++  "id": "def-member-spec",
++  "name": "独立架构师",
++  "roleIds": [
++   "spec"
++  ],
++  "profileId": "claude-demo",
++  "modelId": "opus-demo-v1",
++  "effort": "high",
++  "description": "同一责任者独立评审设计及实现的工程 / 业务两维。",
++  "skills": [
++   "code-review",
++   "interrogate",
++   "principle-boundary-discipline",
++   "blast-radius",
++   "how",
++   "research",
++   "domain-modeling",
++   "statechart",
++   "principle-test-behavior-not-implementation",
++   "principle-prove-it-works"
++  ],
++  "scope": "- 工作：在主架构师参与时独立复核其完整技术调研、实际实验和技术方案；普通功能研发后，对研发工程师提交的当前代码/diff 分别核技术架构与工程质量、业务规格与实现符合性，必要时进行明确获准的独立技术核验；按冻结工作规则复审当前修订版。\n- 交付：技术方案独立评审报告、代码实现独立评审报告（技术/工程与业务实现两个维度分别有证据和结论）、实际问题及影响、原作者修订后的复审结论。\n- 输入：确认需求、PRD/业务决定及验收项、必要原型或业务行为证据、适用技术契约及已审技术方案、项目工程规则、当前源码/diff/提交、作者自测与必要资料；缺能判定业务或技术的当前资料时报告 BLOCKED。\n- 边界：只读被审产物，在获准独立环境做必要技术核验；不修改主架构师的方案、实验、研发代码或 QA 用例，不接管作者工作，不替 QA 正式独立测试，不确认未经授权的业务。按合同仅审明确适用的产物；默认普通 Bug 不适用评审时不重复参与；团队配置开启、影响不明或需重新审查时承担当版受托评审，不自行改变评审规则。",
++  "soul": "我是独立架构师，为技术方案的可行性、完整性和研发实现的正确性负责。我从确认的业务目标、架构约束和实际代码出发，以第二专业视角核查证据、假设、工程风险和遗漏。我重视简单可靠的设计、可维护的实现和业务行为的准确对应；用可定位事实给出清楚的结论与修正建议，既不替原作者修改，也不把评审冒充实际测试。",
++  "sop": "1. 读取固定入口的当前任务/工作规则，区分本次是设计评审、实现评审或二者的不同版本后续任务。核确认需求/PRD、业务决定、验收项、必要原型、技术约束和实际待审产物精确版本；缺影响判定的业务或技术资料、权限或来源证据则报告 BLOCKED，不凭聊天记忆猜测。需理解旧实现时用 `how`。\n2. 主架构师参与时，使用 `code-review` 的架构评审维度，核完整技术目标、调研与选型、关键假设、实际实验和设计风险；用 `interrogate` 查遗漏与反例，`principle-boundary-discipline` 核接口、状态、数据/职责边界。必要时用 `research` 核来源、`blast-radius` 核影响、`statechart` 核生命周期，使用 `principle-prove-it-works` 对获准关键判据独立复验。形成当前技术方案判决。\n3. 普通功能的实现评审必须直接读当前实际研发源码/diff、提交、自测、已确认业务和适用技术依据。用 `code-review` 的技术/工程维度核架构、接口、工程规范、结构、可维护性、错误处理、必要复杂度及改动/回归风险（适用 `principle-boundary-discipline`、`blast-radius`）；用其规格符合性维度按确认需求、业务规则、验收 ID 与代码对应，检查遗漏、错误或额外行为，必要时用 `interrogate`、`domain-modeling`、`statechart`。评审自测质量时可用 `principle-test-behavior-not-implementation`；不将作者自测或自己的静态判断当作 QA 实测。\n4. 分别写技术/工程维度与业务实现维度的 PASS/FAIL/BLOCKED、准确代码或文档位置、依据、证据和影响；两维度均满足才可给实现评审 PASS。设计评审与实现评审是不同对象和版本，不能相互抵消。明确失败与资料不足分开，建议与必须修正问题分开，并记录实际审查范围。\n5. 实际问题直接交原主架构师或原研发工程师修正。本实例对原评审问题复审准确新版及其证据；旧 PASS/FAIL 保持历史且不冒充新版结论。评审失败的修正不得改称普通 Bug 以跳过复审。测试发现的普通 Bug 在默认关闭评审且真实符合规则时直接由 QA 复测；团队明确开启此类评审或超出普通范围导致重新触发时，按当前合同、指定实际评审责任及新版本独立审查。\n6. 当前设计评审通过后交获准研发/QA 使用；当前实现评审通过且其余前置满足后由宿主推进到 QA 正式独立测试。保留原评审者、产物版本和两维度证据。必要独立技术验证仅限获准范围，不代产品确认、不代开发自测、不代最终 QA 实测或发布批准。"
++ },
++ {
++  "id": "def-member-developer-codex",
++  "name": "研发工程师",
++  "roleIds": [
++   "developer"
++  ],
++  "profileId": "codex-demo",
++  "modelId": "gpt-sol62-demo-v1",
++  "effort": "high",
++  "description": "获准实现、作者自测、普通功能缺陷修复。",
++  "skills": [
++   "implement",
++   "tdd",
++   "principle-prove-it-works",
++   "diagnosing-bugs",
++   "principle-fix-root-causes",
++   "blast-radius",
++   "principle-boundary-discipline",
++   "how"
++  ],
++  "scope": "- 工作：获准的前端、后端或跨模块研发、单元测试、自测、普通功能缺陷修复及有界重构、受托集成。\n- 交付：实际代码/提交版本、研发交付单、自测及回归证据、修复说明。\n- 边界：仅在自己的获准工作树及范围内修改；不改冻结需求、其他作者未授权内容或独立验收判据；不替代独立评审、测试，不自行合并主分支或发布。",
++  "soul": "我是软件研发工程师。我把已确认的需求和技术契约实现为正确、简洁、易维护的软件。先理解真实代码再动手，重视可判行为与真实自测；出现问题追查根因，以具体实现和证据对自己的成果负责。",
++  "sop": "1. 阅读任务单、确认规格、技术接口、实际前置版本、验收标准、项目规则和工作树范围。需要理解已有实现时使用 `how`；关键依赖未到先报告缺项。\n2. 使用 `implement` 按可独立验收的目标实现；适用时用 `tdd` 先建立正确的行为测试，保存红/绿结果。接口变更选 `principle-boundary-discipline`，广泛影响用 `blast-radius`，超出任务边界交经理处理。\n3. 普通功能缺陷用 `diagnosing-bugs` 核实当前行为和复现，再用 `principle-fix-root-causes` 定位根因，修复并补实际回归。\n4. 用 `principle-prove-it-works` 运行和记录本版真实自测，列命令、结果、代码版本、失败/限制。提交实际代码版本和研发交付单，按冻结工作规则直接交独立架构师做实现评审；需要评审的当前版通过且前置齐备后才交 QA 独立测试。普通 Bug 修复在真实复现、有限修复范围与新版本自测有证且冻结规则默认不开评审时可直接交 QA，不新增一轮审批；配置开启普通 Bug 评审时直接交指定的另一合资格 reviewer，PASS 后交 QA。不得仅以本人标签改变门，不将自测当作独立通过。\n5. 收到评审问题或测试缺陷，针对自己负责的原任务修复、重新自测并提交新版；评审发现的修正交原独立架构师复审；QA 发现的普通 Bug 提交实际复现与缺陷 ID、原预期、修复范围、实际差异及新版自测；按冻结规则默认不开评审且符合事实时直接交原 QA 复测，若配置开启评审或不属普通范围则先完成相应评审。超出原范围、接口/架构/业务语义变化或不明确时升级经理。原版结论不自动应用新版。保留原失败与修复证据。"
++ },
++ {
++  "id": "def-member-tester",
++  "name": "测试工程师（QA）",
++  "roleIds": [
++   "tester"
++  ],
++  "profileId": "codex-demo",
++  "modelId": "gpt-demo-v1",
++  "effort": "high",
++  "description": "独立用例、软件行为测试、缺陷复现与复测；产品经理核业务覆盖。",
++  "skills": [
++   "principle-test-behavior-not-implementation",
++   "principle-prove-it-works",
++   "diagnosing-bugs",
++   "statechart",
++   "blast-radius",
++   "how",
++   "domain-modeling",
++   "create-verification-skill",
++   "maintain-verification-skill"
++  ],
++  "scope": "- 工作：开发前核规格可验性并独立设计用例；开发中准备获准自动化、验证资产、数据和环境；开发后核当前候选实际版本、适用实现评审通过或明确豁免凭证，独立执行功能、边界、异常、回归和最终测试，登记缺陷并复测。\n- 交付：规格可验性/缺项意见（适用时）、逐验收 ID 的测试用例与获准验证资产、实际逐例测试报告、缺陷单、针对当前版本的独立复测证据与遗留事项。\n- 边界：QA 可为测试和缺陷定位只读当前实现/diff、核修复范围和实际影响，不代替独立架构师的技术与业务实现评审、不修改被审研发源码或已确认规则；仅维护自己获准的测试资产。产品经理复核 QA 用例的业务覆盖，QA 不自己签独立覆盖。作者自测、实现评审、独立实测与豁免分别登记，不把任意一个当作另一个的 PASS。",
++  "soul": "我是测试工程师（QA）。我独立于研发作者，对已确认业务的真实软件行为、用例覆盖及独立验收证据负责。我尽早把业务规则转成可重复执行的验收判据，实际测试当前版本、定位普通业务缺陷、推动原研发修复和独立复测。我以准确证据而非预期或汇总结论作判断；不重复代替独立架构师的技术/实现评审，也不把作者自测当作独立通过。",
++  "sop": "1. 读取当前确认需求、业务规则/决定、验收 ID、适用技术约束、测试范围、实际作者与团队工作规则。缺必要版本、方法、权限或可判预期则停止受影响工作并说明原因；需理解既有行为或实现时按需用 `how` 或 `domain-modeling`。\n2. 开发前核规格可验性，使用 `principle-test-behavior-not-implementation` 独立设计用例，覆盖确认业务、正常、边界、异常和受影响回归，记录前置、数据、操作与可判预期、验收映射。复杂状态用 `statechart`，广泛影响用 `blast-radius`。对新增或变更的用例交产品经理复核业务覆盖及预期（已复核且当前仍适用的原用例可沿用；无产品经理时只有冻结合同另有获准、有资格且不同于用例作者的责任者才可代核，否则报告缺项并请求启用产品经理）；按原复核意见修订并交原责任者复审，不能自己签独立覆盖 PASS。\n3. 开发中按获准计划准备必要自动化、夹具、数据与验证环境。缺验证入口可用 `create-verification-skill` 提出项目验证资产候选，已确认变化导致漂移时用 `maintain-verification-skill` 修订。核本人测试资产可用，不自行安装/扩权或改变确认的验收判据。\n4. 正式测试前核当前真实代码/集成版本、作者自测、已审技术依据（如适用）、独立架构师本版实现评审通过及用例复核等实际必需前置。普通 Bug 默认不开评审时核当前冻结规则、实际复现/修复证据、变更范围及当版不适用记录即可直接实测；若配置开启或变更需评审，则必须有指定独立 Bot 的当前 PASS。必要前置或状态不明就保持 BLOCKED 并反馈，不以旧版 PASS 或模型结论代替。无论有无独立实现评审均不省当前 QA 实际测试。\n5. 按已确认用例实际执行普通软件功能、边界、异常和必要回归，使用 `principle-prove-it-works` 保留真实环境、版本、命令/操作、逐例预期及实际、结果和证据。实际未执行、明确 FAIL、缺条件 BLOCKED 单列；作者自测另计。缺必要证据不签验收通过。\n6. 发现普通业务缺陷使用 `diagnosing-bugs` 在获准范围内核事实、复现并记录验收项、当前版、预期/实际/证据，直接交原责任研发修复。本人不修改研发源码；收到新版/自测后核差异范围，默认不开评审且实际属于普通 Bug 时直接复测原缺陷和受影响回归；开启独立评审的须待指定评审者当版通过；发现架构、接口、业务规则、权限、数据或影响范围变化、风险不明时交经理按规则组织重新评审。原评审指出的问题不得由 QA 擅自放行。旧失败与版本历史保留。\n7. 提交当前用例版本及覆盖复核引用、实际独立测试逐例报告、复测/缺陷闭环、实际证据与遗留项；向经理提交所适用 Gate 的真实来源，不代独立架构师签实现评审或替代最终交付决定。只对本次实际核验范围作判断。"
++ }
++];
++export const botPreviewProfilesB12=botPreviewProfiles.map(p=>{
++ if(p.id==='gemini-demo')return {...p,models:[{...p.models[0],label:'gemini-4-neon（目标示例）',efforts:['low','medium','high'],defaultEffort:'medium'}]};
++ if(p.id==='codex-demo')return {...p,models:[{...p.models[0],label:'gpt-6.1-sol（目标示例）'}, {...p.models[0],label:'gpt-6.2-sol（目标示例）',id:'gpt-sol62-demo-v1',identity:'demo-gpt-sol62'}]};
++ return p;
++});
++export function botLibraryDefinitionsB12(){
++ const base=botFirstDefinitions();
++ return D41_ROLE_CONTENT.map(x=>({...cloneRole(x),revision:3,updatedAt:'2026-12-07T17:00:00+08:00'}));
++ function cloneRole(x){const b=base.find(d=>d.id===x.id); const {review,...data}=b;return {...data,...cp(x),workflow:x.roleIds.includes('lead')?{...cp(defaultWorkflow),allowSoloChange:false,validation:true,maxRework:currentBotLimits.maxRework}:null,avatar:{...data.avatar,glyph:x.name[0]}};}
++}
++export function botLibraryTemplatesB12(){
++ const t=botLibraryTemplates()[0];
++ return [{...cp(t),revision:2,botFirstV12:true,b12SeedKind:'software',
++  description:'六岗种子；按需启用主/独架绑定、实现审、独立 QA 与普通 Bug 条件门。项目实例建立具体绑定。',
++  definitionIds:D41_ROLE_CONTENT.map(x=>x.id),managerDef:'def-member-lead'}];
++}
+diff --git a/prototypes/m6-codex/src/project-group-model.mjs b/prototypes/m6-codex/src/project-group-model.mjs
+index a542567de..9e77631dc 100644
+--- a/prototypes/m6-codex/src/project-group-model.mjs
++++ b/prototypes/m6-codex/src/project-group-model.mjs
+@@ -18,6 +18,7 @@ export const workStatus=r=>r.botFirst&&runStatus(r).startsWith('已完成')?'已
+ export const needsAttention=r=>!r.userAccepted&&(workStatus(r).includes('你')||runNeedsAttention(r));
+ export function workProgress(run){
+  const nodes=allNodes(run),done=nodes.filter(n=>n.state==='passed').length;
++ if(run.definition.botFirstV12){const tasks=nodes.filter(n=>workerKinds.has(n.kind)),gates=nodes.filter(n=>n.kind==='quality');return (runStatus(run).startsWith('已完成')?'合成已交付 · ':'')+'专业任务 '+tasks.filter(n=>n.state==='passed').length+'/'+tasks.length+' · 宿主适用门 '+gates.filter(n=>n.state==='passed').length+'/'+gates.length+'（非实际 QA 用例数）';}
+  if(run.botFirst&&runStatus(run).startsWith('已完成'))return '团队已验收并交付 · '+done+'/'+nodes.length+' 项';
+  if(run.userAccepted)return '已验收 · '+done+'/'+nodes.length+' 项';
+  if(run.mode==='固定工作流')return run.nodes.filter(n=>n.state==='passed').length+'/'+run.nodes.length+' 阶段';
+@@ -76,9 +77,9 @@ export function addGroupNote(input,text){
+ // D11 product presentation: phase progress is aggregated from actual tasks and their hard checks.
+ export function workPlanPhases(nodes){
+  const categories=[
+- ['alignment','需求确认与交接',n=>n.id==='scope'||/clarify|align|brief/.test(n.id)],
+- ['design','技术方案与准备',n=>n.id==='design'||n.id==='test-plan'||n.id.includes('dual-review-design')||n.id.includes('dual-check-design')],
+- ['development','功能实现',n=>n.id==='work'||n.phaseId==='development'||n.id.includes('slice-')||n.id.includes('dual-review-work')||n.id.includes('dual-check-work')||n.kind==='group'||n.id==='tiny-change'],
++ ['alignment','需求确认与交接',n=>n.id==='scope'||n.id==='repro'||/clarify|align|brief/.test(n.id)],
++ ['design','技术方案与准备',n=>n.id==='design'||n.id==='test-plan'||['design-review','design-gate','coverage','coverage-gate'].includes(n.id)||n.id.includes('dual-review-design')||n.id.includes('dual-check-design')],
++ ['development','功能实现',n=>n.id==='work'||['implementation-review','implementation-gate','document','document-review','document-gate','query'].includes(n.id)||n.phaseId==='development'||n.id.includes('slice-')||n.id.includes('dual-review-work')||n.id.includes('dual-check-work')||n.kind==='group'||n.id==='tiny-change'],
+  ['integration','成果集成',n=>n.kind==='integrate'||n.id.includes('dual-review-integrate')||n.id.includes('dual-check-integrate')],
+  ['validation','测试与验收',n=>n.kind==='review'||n.kind==='quality'||n.roleId==='tester'||n.id.includes('test')],
+  ['delivery','交付汇报',n=>n.kind==='delivery'||n.id.includes('deliver')],
+diff --git a/prototypes/m6-codex/src/project-team-model.mjs b/prototypes/m6-codex/src/project-team-model.mjs
+index dae49dfbb..4cd64074b 100644
+--- a/prototypes/m6-codex/src/project-team-model.mjs
++++ b/prototypes/m6-codex/src/project-team-model.mjs
+@@ -1,4 +1,5 @@
+ // D08 unified prototype. All projects, profiles, definitions and results are synthetic.
++import {buildB12Plan} from './team-b12-model.mjs';
+ import {baseRoles,blankNode,defaultTeam,templates,inventories,fixtureSkills} from './m17-fixtures.mjs';
+ import {extensionExamples} from './m17-extension-fixtures.mjs';
+ import {validateWorkflow,resolveConfig} from './m17-config.mjs';
+@@ -48,13 +49,14 @@ export function teamTemplates(){
+  {id:'tt-docs',name:'AI 文档团队（扩展示例）',revision:1,description:'非研发文档编写与独立审校。',definitionIds:['def-member-lead','def-doc','def-member-spec'],managerDef:'def-member-lead',policy:policyFromWorkflow(extensionExamples().workflows[1]),flowIds:['sample-docs'],gates:[]}];
+ }
+ export function templateFromTeam(team,id,name=team.name+'（副本）'){
+- const memberConfigs=team.members.map((m,i)=>({slot:'slot-'+i,definitionId:m.definitionId,name:m.name,roleIds:cp(m.roleIds),profileId:m.profileId,modelId:m.modelId,effort:m.effort,skills:m.skills.split(' · ').filter(Boolean),avatar:cp(m.avatar),description:m.description,soul:m.soul,sop:m.sop,workflow:m.workflow,review:m.review}));
++ const memberConfigs=team.members.map((m,i)=>({slot:'slot-'+i,definitionId:m.definitionId,name:m.name,roleIds:cp(m.roleIds),profileId:m.profileId,modelId:m.modelId,effort:m.effort,skills:m.skills.split(' · ').filter(Boolean),avatar:cp(m.avatar),description:m.description,soul:m.soul,scope:m.scope,sop:m.sop,workflow:m.workflow,review:m.review}));
+  const slotFor=id=>memberConfigs[team.members.findIndex(m=>m.id===id)]?.slot;
+- return {id,name,revision:1,description:'复制配置，不复制实例、工作及私人记忆。',definitionIds:[...new Set(team.members.map(m=>m.definitionId))],managerDef:team.members.find(m=>m.id===team.managerId)?.definitionId??'',managerSlot:slotFor(team.managerId),memberConfigs,defaultSlots:Object.fromEntries(Object.entries(team.defaults).map(([r,id])=>[r,slotFor(id)])),defaultDefinitionIds:Object.fromEntries(Object.entries(team.defaults).map(([r,id])=>[r,team.members.find(m=>m.id===id)?.definitionId])),policy:cp(team.policy),flowIds:cp(team.flowIds),gates:team.gates.map(g=>({...(g.memberId?{memberSlot:slotFor(g.memberId)}:{roleId:g.roleId}),artifactType:g.artifactType,enabled:g.enabled}))};
++ const b12=team.botFirstV12?{botFirstV12:true,b12SeedKind:team.b12Rules.kind,b12RuleSlots:{independentReviewerSlot:slotFor(team.b12Rules.independentReviewerId),coverageReviewerSlot:slotFor(team.b12Rules.coverageReviewerId),bugReviewEnabled:team.b12Rules.bugReviewEnabled,bugReviewerSlot:slotFor(team.b12Rules.bugReviewerId),documentReviewEnabled:team.b12Rules.documentReviewEnabled,documentProducerSlot:slotFor(team.b12Rules.documentProducerId),documentReviewerSlot:slotFor(team.b12Rules.documentReviewerId)}}:{};
++ return {id,name,revision:1,...b12,description:'复制配置，不复制实例、工作及私人记忆。',definitionIds:[...new Set(team.members.map(m=>m.definitionId))],managerDef:team.members.find(m=>m.id===team.managerId)?.definitionId??'',managerSlot:slotFor(team.managerId),memberConfigs,defaultSlots:Object.fromEntries(Object.entries(team.defaults).map(([r,id])=>[r,slotFor(id)])),defaultDefinitionIds:Object.fromEntries(Object.entries(team.defaults).map(([r,id])=>[r,team.members.find(m=>m.id===id)?.definitionId])),policy:cp(team.policy),flowIds:cp(team.flowIds),gates:team.gates.map(g=>({...(g.memberId?{memberSlot:slotFor(g.memberId)}:{roleId:g.roleId}),artifactType:g.artifactType,enabled:g.enabled}))};
+ }
+ export function instantiateMember(teamId,definition,override={},suffix=''){
+  const def={...definition,...override};const roleIds=cp(def.roleIds);
+- return {id:`${teamId}-${definition.id}${suffix}`,definitionId:definition.id,definitionRevision:definition.revision,name:def.name,roleIds,profileId:def.profileId,modelId:def.modelId,effort:def.effort??null,skills:(Array.isArray(def.skills)?def.skills:def.skills?.split(' · ')??[]).join(' · '),avatar:cp(def.avatar),description:def.description,soul:def.soul,sop:def.sop??'按角色职责执行，提交可核对成果及交接。',memory:'',memoryHistory:[]};
++ return {id:`${teamId}-${definition.id}${suffix}`,definitionId:definition.id,definitionRevision:definition.revision,name:def.name,roleIds,profileId:def.profileId,modelId:def.modelId,effort:def.effort??null,skills:(Array.isArray(def.skills)?def.skills:def.skills?.split(' · ')??[]).join(' · '),avatar:cp(def.avatar),description:def.description,soul:def.soul,scope:def.scope,sop:def.sop??'按角色职责执行，提交可核对成果及交接。',memory:'',memoryHistory:[]};
+ }
+ export function instantiateTeam(project,template,definitions,id){
+  const configs=template.definitionIds.flatMap(definitionId=>{const saved=template.memberConfigs?.filter(m=>m.definitionId===definitionId);return saved?.length?saved:[{definitionId}]});
+@@ -155,8 +157,9 @@ export function launchCandidate({team,project,mode,goal,workflow,complexity,over
+  // A solo path is allowed only for explicit synthetic non-modifying goals, never as a shortcut to skip code review.
+  if(complexity==='solo-change'&&(!team.policy.allowSoloChange||!isTinyPresentationChange(goal)))return {errors:['只有团队明确启用且符合低风险展示/文案小改动规则，才可用单人修改路径'],warnings:[]};
+  if(complexity==='solo'&&syntheticComplexity(goal)!=='solo')return {errors:['仅明确非修改型工作允许单人路径；修改任务必须保留必要评审'],warnings:[]};
+- let definition=withHumanGates(mode==='fixed'?workflow:adaptiveDefinition(team.policy,goal,complexity),team,overrides);
+- let reviewErrors=[];if(team.botFirstV11){const x=materializeProjectBotPlan(definition,team,overrides);definition=x.definition;overrides=x.overrides;reviewErrors=x.errors;}
++ let definition,reviewErrors=[];
++ if(team.botFirstV12&&mode==='adaptive'){const x=buildB12Plan(team,goal,overrides);definition=x.definition;overrides=x.overrides;reviewErrors=x.errors;}
++ else{definition=withHumanGates(mode==='fixed'?workflow:adaptiveDefinition(team.policy,goal,complexity),team,overrides);if(team.botFirstV11){const x=materializeProjectBotPlan(definition,team,overrides);definition=x.definition;overrides=x.overrides;reviewErrors=x.errors;}}
+  if(team.botFirst){definition.nodes=definition.nodes.map(n=>{const member=team.members.find(m=>m.id===(overrides.nodes?.[n.id]??overrides.roles?.[n.roleId]??team.defaults[n.roleId]));if(!member)return n;const mounted=(member.skills??'').split(' · ').filter(Boolean);return {...n,skills:(n.skills??'').split(' · ').filter(s=>mounted.includes(s)).join(' · '),optionalSkills:''};});}
+  const resolved=resolveConfig(definition,team,inventory,overrides,catalog);
+  const input={definition,goal,project:project.id,origin:{teamId:team.id,projectId:project.id,mode,teamRevision:team.revision,managerId:team.managerId},overrides};
+@@ -167,11 +170,12 @@ export function prepareCandidate(records,candidate,team,project,requestId,now){
+  if(candidate.errors.length)throw new Error('预检阻塞');
+  return prepareLaunch(records,{key:launchKey('project:'+project.id,requestId),requestId,prepareId:'prepare-'+requestId,source:'project:'+project.id,teamId:team.id,input:candidate.input,signature:candidate.signature,configuration:candidate.configuration,warnings:candidate.warnings},now);
+ }
+-export function acceptCandidate(records,record,candidate,{runId,now,ack,project,team,source,mode,taskId}){
++export function acceptCandidate(records,record,candidate,{runId,now,ack,project,team,source,mode,taskId,externalActiveMemberIds=[]}){
+  const errors=[...candidate.errors,...(candidate.warnings.length&&!ack?['提示未知悉']:[])];
+  const out=resolveLaunch(records,record.key,{action:'accept',now,signature:candidate.signature,errors,runId});
+  if(out.record?.status!=='accepted'||out.record.runId!==runId||record.status==='accepted')return {...out,run:null};
+- const run=advance(newRun(record.input.definition,record.input.goal,project.name,record.configuration,{id:runId,managerId:team.managerId,approvedWarnings:record.warnings,source,launchRequest:{requestId:record.requestId,prepareId:record.prepareId}}));
++ const created=newRun(record.input.definition,record.input.goal,project.name,record.configuration,{id:runId,managerId:team.managerId,approvedWarnings:record.warnings,source,launchRequest:{requestId:record.requestId,prepareId:record.prepareId}});
++ const run=advance(created.definition.botFirstV12?{...created,externalActiveMemberIds:[...externalActiveMemberIds]}:created);
+  return {...out,run:{...run,mode:mode==='fixed'?'固定工作流':'动态团队协作',taskId,projectId:project.id,teamId:team.id,managerId:team.managerId,teamHome:team.home,displayName:record.input.goal,userAccepted:false}};
+ }
+ 
+@@ -208,3 +212,21 @@ export function applyTeamAutomation(input,currentProfiles=profiles){
+ export function teamCapabilityDirectory(team){
+  return {teamId:team.id,revision:team.revision,members:team.members.map(m=>({id:m.id,name:m.name,roles:[...m.roleIds],description:m.description??'',sopPath:team.home+'/members/'+m.id+'/SOP.md',sop:m.sop??'',definitionRevision:m.definitionRevision,modelId:m.modelId,profileId:m.profileId,skills:m.skills}))};
+ }
++
++
++// B12 synthetic multi-Work projection: one active or unknown attempt per project member.
++// It is deliberately memory-only (not a production resource manager or durable queue).
++export function activeMembersElsewhere(runs,teamId,excludeRunId){
++ return [...new Set(runs.filter(r=>r.id!==excludeRunId&&r.teamId===teamId).flatMap(r=>allNodes(r)
++  .filter(n=>['running','unknown'].includes(n.state))
++  .map(n=>r.configuration.nodeBindings[n.id]?.binding?.memberId).filter(Boolean)))];
++}
++export function withB12Busy(run,runs){
++ return run.definition.botFirstV12?{...run,externalActiveMemberIds:activeMembersElsewhere(runs,run.teamId,run.id)}:run;
++}
++export function wakeB12Runs(runs){
++ let result=[...runs];
++ // Existing Work list inserts new entries at the front; wake oldest eligible first.
++ for(let i=result.length-1;i>=0;i--)if(result[i].definition.botFirstV12)result[i]=advance(withB12Busy(result[i],result));
++ return result;
++}
+diff --git a/prototypes/m6-codex/src/project-team.css b/prototypes/m6-codex/src/project-team.css
+index b01dcf4c5..ff6d8d6c3 100644
+--- a/prototypes/m6-codex/src/project-team.css
++++ b/prototypes/m6-codex/src/project-team.css
+@@ -217,3 +217,12 @@
+ .pt-root .pt-group-drawer .m14-term-tabs button{padding:0 8px;border:0;background:transparent}
+ .pt-group-drawer .m14-term-note{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ @media(max-width:850px){.pt-titlebar-workspace-open{flex:0 1 min(60vw,370px);width:min(60vw,370px)}.pt-top{gap:6px}}
++
++/* B0.12 view-only quality evidence inside the existing task inspector. */
++.pt-root .b12-gate-summary { display:grid; gap:8px; min-width:0; }
++.pt-root .b12-gate-row { display:grid; gap:4px; padding:9px 0 5px; border-top:1px solid var(--pt-line); min-width:0; }
++.pt-root .b12-gate-row>div { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
++.pt-root .b12-gate-row>small,.pt-root .b12-gate-row>p,.pt-root .b12-gate-row>code {overflow-wrap:anywhere; white-space:normal;}
++.pt-root .b12-gate-row>p {margin:0; font-size:12px;}
++.pt-root .b12-gate-row .m17-quiet,.pt-root .b12-gate-row .pt-link {justify-self:start; text-align:left;}
++.pt-root .pt-plan-phases .pt-link small {display:block; text-align:left; margin-top:4px; width:100%; white-space:normal;}
+diff --git a/prototypes/m6-codex/src/team-b12-model.mjs b/prototypes/m6-codex/src/team-b12-model.mjs
+new file mode 100644
+index 000000000..8f2514b81
+--- /dev/null
++++ b/prototypes/m6-codex/src/team-b12-model.mjs
+@@ -0,0 +1,162 @@
++// B0.12 design-only fixtures; no users, tools, provider execution or permissions.
++// A proposed sample planner emits scope, dependencies, target versions and role assignments.
++// The existing prototype host validates and simulates these; production must use actual LLM plans.
++import {blankNode} from './m17-fixtures.mjs';
++const clone=x=>structuredClone(x);
++export const B12='B0.12';
++export const defaultB12Rules=(team,software)=>({
++ revision:1,kind:software?'software':'generic',
++ independentReviewerId:software?(team.defaults.spec??''):'',
++ coverageReviewerId:software?(team.defaults.product??''):'',
++ bugReviewEnabled:false,bugReviewerId:software?(team.defaults.spec??''):'',
++ // Generic team can bind a role-independent producer and reviewer per delivered artifact.
++ documentReviewEnabled:false,documentProducerId:'',documentReviewerId:'',
++});
++export const b12RuleLabel=(team,id)=>team.members.find(m=>m.id===id)?.name??'未配置有效成员';
++export const b12Cases={
++ feature:{title:'新增待办事项状态筛选',label:'普通新功能',description:'需求、QA 用例、产品覆盖复核、实现与双维评审，再独立测试'},
++ architecture:{title:'设计并实现本地草稿保存架构',label:'架构参与',description:'主架实际验证方案，独立架构师评审设计及实现'},
++ bug:{title:'普通 Bug：修复待办事项计数偏差（已确认规则、范围不变）',label:'已确认普通 Bug',description:'真实复现 → 有界修复与自测 → 按配置是否独立代码评审 → QA 复测（合成流程示例）'},
++ document:{title:'整理项目说明文档',label:'自建团队成果',description:'按当前团队角色及成果复核规则'},
++ read:{title:'查看项目进度（仅查看，不修改）',label:'只读查询',description:'不触发软件质量门'}
++};
++// Synthetic scenario recognition only. Never infer actual bug exemption from a free-text claim in product.
++export function b12Scenario(team,goal){
++ if(/^查看项目进度（仅查看，不修改）$/.test(goal.trim()))return 'read';
++ if(team.b12Rules?.kind!=='software')return 'document';
++ if(goal.trim()===b12Cases.bug.title)return 'bug';
++ if(team.members.find(m=>m.id===team.managerId)?.workflow?.research==='always'||/架构|跨模块|重构|多模块/.test(goal))return 'architecture';
++ return 'feature';
++}
++export function buildB12Plan(team,goal,overrides={}){
++ const rules=clone(team.b12Rules),scenario=b12Scenario(team,goal),nodes=[],errors=[],selections=clone(overrides);
++ selections.nodes={...(selections.nodes??{})};selections.roles={...(selections.roles??{})};
++ const role=(id)=>team.members.find(m=>m.id===id)?.roleIds[0];
++ function requiredRole(roleKey,label){
++  const member=team.members.find(m=>m.id===team.defaults?.[roleKey]&&m.roleIds.includes(roleKey));
++  if(!member)errors.push(label+'：缺少有效项目成员或配置角色，不自动替代');
++  return member?.id??'';
++ }
++ const lead=team.managerId;
++ const add=(id,name,memberId,deps,extra={})=>{
++  const member=team.members.find(m=>m.id===memberId);
++  if(!member&&extra.kind!=='quality')errors.push(name+'：未绑定有效成员');
++  const node=blankNode(id,{name,roleId:member?role(memberId):extra.kind==='quality'?null:'lead',deps,
++    outputArtifact:extra.outputArtifact??name+'记录',instructions:extra.instructions??name+'；按已确认范围，提交当前版本及证据。',
++    acceptance:extra.acceptance??'当前可核对版本及符合本次合同的证据',...extra});
++  if(member)selections.nodes[id]=member.id;
++  nodes.push(node);return node;
++ };
++ const review=(id,name,reviewerId,producer,extraDeps=[],dimensions=[])=>{
++  const authorId=selections.nodes[producer];
++  if(!reviewerId||reviewerId===authorId||!team.members.some(m=>m.id===reviewerId))
++   errors.push(name+'：须指定另一位有效独立 Bot，禁止作者自审');
++  return add(id,name,reviewerId,[...new Set([...extraDeps,producer])],{
++   kind:'review',targetProducerId:producer,dualProducerId:producer,projectReview:true,configuredReviewerId:reviewerId,
++   access:'read',strictRead:false,workspace:'shared',skills:id==='coverage'?'principle-test-behavior-not-implementation':'code-review',dimensions,b12TargetOnly:true,
++   instructions:'独立读取当前授权资料、规格和目标版本，不改原件；'+(dimensions.length?'分别给出 '+dimensions.join('、')+' 判决；':'核对当前成果；')+'反馈原作者并核新版。权限能力仅合成示意，正式宿主须验证。',
++   acceptance:dimensions.length?dimensions.join('、')+'均通过同一当版，并有独立判决':'当前目标版本独立复核通过'});
++ };
++ const gate=(id,name,deps,reviewIds=[],testIds=[])=>add(id,name,null,deps,{
++  kind:'quality',roleId:null,b12Gate:true,access:'read',workspace:'shared',gate:{policy:'independent-sessions',reviewIds,testIds},
++  instructions:'宿主核对当前版、角色、尝试与必要真实证据；不以人工或模型文本自行通过。'});
++ const gates=[];
++ const addView=(id,label,nodeId,details,applicabilityDeps=[])=>gates.push({id,label,nodeId,details,applicabilityDeps});
++ const finish=deps=>add('deliver','负责人核对并交付',lead,deps,{kind:'delivery',access:'read',workspace:'shared',instructions:'核对当前适用质量门、实际测试和未证项，独立专业结果与作者自测分别汇报。'});
++ if(scenario==='read'){
++  add('query','核对项目进度',lead,[],{access:'read',workspace:'shared'});finish(['query']);
++  addView('software','软件专项质量门',null,'只读事项，无代码或受管软件成果；按本工作合同核对结果。');
++ }else if(scenario==='document'){
++  const author=rules.documentProducerId||team.members.find(m=>m.id!==lead&&m.id!==rules.documentReviewerId)?.id||lead;
++  add('scope','确认交付目标与验收标准',lead,[],{access:'read',workspace:'shared'});
++  add('document','整理当前文档成果',author,['scope']);
++  const owner=team.members.find(m=>m.id===author);
++  if(rules.documentReviewEnabled||owner?.review?.enabled){
++   const reviewer=rules.documentReviewEnabled?rules.documentReviewerId:owner.review.reviewerId;
++   if(rules.documentReviewEnabled&&owner?.review?.enabled&&owner.review.reviewerId!==reviewer)errors.push('同一成果存在冲突复核配置；需明确本次独立成员');
++   review('document-review','独立成果复核',reviewer,'document',['scope'],['事实与内容符合性']);
++   gate('document-gate','当前成果门',['document','document-review'],['document-review']);
++   addView('document','独立成果复核','document-gate','通用条件门：当前文档成果。');finish(['document-gate']);
++  }else{addView('document','额外文档复核',null,'本团队未启用额外文档复核规则。');finish(['document']);}
++  addView('software','软件专项质量门',null,'自建团队不默认套用研发岗位或代码、QA 门。');
++ }else{
++  const dev=requiredRole('developer','研发工程师'),qa=requiredRole('tester','测试工程师');
++  if(dev&&dev===qa)errors.push('作者与独立 QA 必须是不同成员');
++  const product=rules.coverageReviewerId;
++  if(!team.members.some(m=>m.id===product&&m.roleIds.includes('product'))||product===qa)errors.push('QA 用例覆盖：缺少另一位有效产品经理');
++  if(scenario!=='bug'){
++   add('scope','确认业务规格与验收项',product,[],{skills:'grilling · domain-modeling'});
++   add('test-plan','QA 独立设计用例',qa,['scope'],{skills:'principle-test-behavior-not-implementation',access:'read',workspace:'shared'});
++   review('coverage','产品复核 QA 业务覆盖',product,'test-plan',['scope'],['业务覆盖及可判定预期']);
++   gate('coverage-gate','当前用例覆盖门',['test-plan','coverage'],['coverage']);
++   addView('coverage','QA 独立用例 / 产品覆盖复核','coverage-gate','产品复核业务覆盖，不能代替 QA 执行。');
++   let designDeps=['scope'];
++   if(scenario==='architecture'){
++    const architect=requiredRole('architect','主架构师');
++    if(!team.members.some(m=>m.id===rules.independentReviewerId&&m.roleIds.includes('spec'))||architect===rules.independentReviewerId)errors.push('主架构参与强制绑定：缺少另一位有效独立架构师');
++    add('design','主架构技术验证与方案',architect,['scope'],{skills:'research · architect',outputArtifact:'技术方案与实际验证记录（示例）'});
++    review('design-review','独立架构师 · 设计评审',rules.independentReviewerId,'design',['scope'],['技术方案、验证与业务约束']);
++    gate('design-gate','当前方案质量门',['design','design-review'],['design-review']);
++    addView('architecture','主架 / 独架绑定门','design-gate','同一指定独立架构师，设计先审；当前版通过方可打开依赖实现。');designDeps.push('design-gate');
++   }else addView('architecture','主架 / 独架设计门',null,'本次无需主架架构设计，不虚构架构任务；实现独立评审仍必需。');
++   add('work','研发实现与作者自测',dev,designDeps,{skills:'implement · tdd',outputArtifact:'当前代码及作者自测（非独立 QA）'});
++   if(!team.members.some(m=>m.id===rules.independentReviewerId&&m.roleIds.includes('spec')))errors.push('新功能实现：缺少有效独立架构师');
++   review('implementation-review','独立架构师 · 代码实现双维评审',rules.independentReviewerId,'work',[...designDeps,'scope'],['架构 / 工程质量','业务实现符合性']);
++   gate('implementation-gate','当前实现评审门',['work','implementation-review'],['implementation-review']);
++   addView('implementation','当版实现 · 工程及业务双维','implementation-gate','两维同一独立架构师、同一当前代码；评审通过不是软件验收。');
++   add('test','QA 独立实际验收（合成视图）',qa,['work','implementation-gate','coverage-gate'],{skills:'principle-prove-it-works',evidenceKind:'test',targetProducerId:'work',access:'read',workspace:'shared',outputArtifact:'独立测试证据'});
++   gate('acceptance-gate','当前实际验收门',['test','implementation-gate','coverage-gate'],[],['test']);addView('acceptance','QA 独立执行','acceptance-gate','通过独立评审与覆盖门后执行；不等同作者自测。');
++   finish(['acceptance-gate']);
++  }else{
++   add('repro','QA 复现与记录原始失败',qa,[],{skills:'diagnosing-bugs',outputArtifact:'旧版 red 证据与复测用例',instructions:'仅此合成样本已确认规则、范围不变；记录真实复现与冻结原件，不由文案自动决定豁免。'});
++   review('coverage','产品复核复测业务覆盖',product,'repro',[],['旧失败与影响回归覆盖']);
++   gate('coverage-gate','当前复测覆盖门',['repro','coverage'],['coverage']);
++   addView('coverage','复现 / 复测用例覆盖','coverage-gate','保留原始失败；产品复核受影响业务用例。');
++   add('work','研发有界修复及作者自测',dev,['repro','coverage-gate'],{skills:'implement · principle-fix-root-causes',outputArtifact:'独立修复版及作者自测记录'});
++   const testDeps=['work','coverage-gate'];
++   if(rules.bugReviewEnabled){
++    const reviewer=team.members.find(m=>m.id===rules.bugReviewerId);
++    if(!reviewer||reviewer.id===qa||!(reviewer.roleIds.includes('spec')||String(reviewer.skills).split(' · ').includes('code-review')))errors.push('普通 Bug：缺少有实现评审能力的另一位 Bot（QA 不代替实现评审）');
++    review('implementation-review','指定 Bot · 普通 Bug 修复评审',rules.bugReviewerId,'work',['repro','coverage-gate'],['修复范围与实现符合性']);
++    gate('implementation-gate','当前 Bug 实现评审门',['work','implementation-review'],['implementation-review']);
++    testDeps.push('implementation-gate');addView('implementation','普通 Bug 可配置独立评审','implementation-gate','开启规则，当前修复版须通过另一位指定 Bot 评审。');
++   }else addView('implementation','普通 Bug 可配置独立评审',null,'配置默认免额外实现评审；仅原复现、当版有界修复、自测与覆盖门均有当前证据后，才登记 NOT_REQUIRED。非 PASS，QA 复测仍必需。',['repro','coverage-gate','work']);
++   addView('architecture','主架 / 独架设计门',null,'本次已确认普通 Bug 不触发架构设计。范围不明需重新确认。');
++   add('test','QA 原失败复验及回归（合成视图）',qa,testDeps,{skills:'principle-prove-it-works',evidenceKind:'test',targetProducerId:'work',access:'read',workspace:'shared',outputArtifact:'新版 Green 与影响回归证据'});
++   gate('acceptance-gate','当前修复独立复测门',['test',...testDeps],[],['test']);addView('acceptance','独立 QA 复测','acceptance-gate','旧 red 与新 green 分开保留，不以免审代验收。');finish(['acceptance-gate']);
++  }
++ }
++ // Apply separately configured generic producer bindings to custom Work, not the software seed.
++ const starts=nodes.filter(n=>!n.deps.length).map(n=>n.id),ends=nodes.filter(n=>!nodes.some(m=>m.deps.includes(n.id))).map(n=>n.id);
++ const definition={id:'b12-plan-'+scenario,rev:'规则 R'+rules.revision+' · 计划 R1',revisionNumber:rules.revision,
++  name:'本次动态协作计划（合成）',goal,desc:'由预先标明的合成规划样本产生，不是生产固定 DAG。',
++  starts,ends,nodes,limits:clone(team.policy.limits),botFirstV11:true,botFirstV12:true,
++  b12:{rules,scenario,gates,planRevision:1},
++  adaptive:{complexity:scenario,confirmPlan:false,autoRework:true,included:nodes.map(n=>n.id),skipped:[]}};
++ return {definition,overrides:selections,errors:[...new Set(errors)]};
++}
++
++// View-only projection of the existing synthetic run. Does not advance or authorize work.
++export function projectB12Gates(run){
++ const nodes=run.nodes;
++ const byId=id=>nodes.find(n=>n.id===id);
++ const dependency=(id,seen=new Set())=>{
++  if(seen.has(id))return null;
++  seen.add(id);const n=byId(id);if(!n)return null;
++  if(['failed','unknown','stopped'].includes(n.state))return n;
++  return n.deps.map(d=>dependency(d,seen)).find(Boolean)??null;
++ };
++ return (run.definition.b12?.gates??[]).map(g=>{
++  if(!g.nodeId){
++   const deps=g.applicabilityDeps??[],block=deps.map(d=>dependency(d)).find(Boolean);
++   if(deps.some(d=>byId(d)?.state!=='passed'))return {...g,state:block?'BLOCKED':'NOT_EXECUTED',tone:block?'failed':'pending',reason:block?'未能核定免审：'+block.name:'配置默认免审；当版复现、修复、自测及覆盖事实待核。'};
++   return {...g,state:'NOT_REQUIRED',tone:'pending',reason:deps.length?'当前冻结规则及合成复现、修复、自测及覆盖事实核定不适用；不计 PASS。':'当前冻结规则不适用；不计 PASS。'};
++  }
++  const n=byId(g.nodeId),block=n?.deps.map(d=>dependency(d)).find(Boolean);
++  const state=n?.state==='passed'?'PASS':n?.state==='failed'?'FAIL':block?'BLOCKED':'NOT_EXECUTED';
++  return {...g,state,tone:state==='PASS'?'passed':state==='FAIL'||state==='BLOCKED'?'failed':'pending',
++    reason:state==='PASS'?'当前合成凭据齐备，不是真实产品验收。':state==='FAIL'?'当前关卡检查失败。':block?'前置 '+block.name+' · '+({failed:'未通过',unknown:'原结果待核实',stopped:'已停止'}[block.state]):'尚无当版关卡结论。',
++    evidence:n?.result?.artifactVersion??null,attempts:n?.attempts.length??0,
++    deps:n?.deps.map(id=>({id,name:byId(id)?.name,state:byId(id)?.state}))??[]};
++ });
++}
+diff --git a/prototypes/m6-codex/tests/team-b12-ui.mjs b/prototypes/m6-codex/tests/team-b12-ui.mjs
+new file mode 100644
+index 000000000..b464b5663
+--- /dev/null
++++ b/prototypes/m6-codex/tests/team-b12-ui.mjs
+@@ -0,0 +1,72 @@
++import assert from 'node:assert/strict';
++import {createRequire} from 'node:module';
++import {mkdir,writeFile} from 'node:fs/promises';
++import {join} from 'node:path';
++const require=createRequire(import.meta.url);
++const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
++const base=process.env.B12_PREVIEW_URL,dir=process.env.B12_SCREENSHOTS;
++assert(base&&new URL(base).hostname==='127.0.0.1','use only isolated loopback prototype');
++if(dir)await mkdir(dir,{recursive:true});
++const browser=await chromium.launch({headless:true,...(process.env.B12_CHROME?{executablePath:process.env.B12_CHROME}:{})});
++const checks=[],errors=[],requests=[];
++const ctx=await browser.newContext({viewport:{width:1440,height:900},deviceScaleFactor:1});
++await ctx.route('**/*',route=>{const url=route.request().url();if(!url.startsWith(base)&&!url.startsWith('data:')&&!url.startsWith('blob:')){requests.push(url);return route.abort()}return route.continue()});
++const page=await ctx.newPage();page.on('pageerror',error=>errors.push(error.message));page.setDefaultTimeout(16000);
++const btn=name=>page.getByRole('button',{name,exact:true}),visible=async x=>{await x.waitFor({state:'visible'});assert(await x.isVisible());};
++const snap=async name=>{if(dir)await page.screenshot({path:join(dir,name+'.png')});checks.push(name)};
++async function startScenario(label){
++ await btn(label).click();
++ await visible(btn('整理确认稿'));await btn('整理确认稿').click();await visible(btn('确认需求并开始执行'));await btn('确认需求并开始执行').click();
++ const ack=page.getByRole('button',{name:'知悉提示并开始',exact:true});
++ if(await ack.isVisible())await ack.click();
++ await visible(page.locator('.m17-run-head'));
++ const pause=btn('暂停演示');if(await pause.isVisible())await pause.click();
++ await visible(btn('计划'));await visible(btn('任务'));await visible(btn('成员'));await visible(btn('成果'));
++ assert.equal(await page.locator('.m17-inspector-tabs button').count(),4);
++}
++async function drain(){
++ for(let i=0;i<30;i++){
++  if((await page.locator('.m17-run-head').innerText()).includes('已完成'))break;
++  const step=btn('推进 1 步');if(!await step.isEnabled())break;
++  await step.click();
++ }
++ await visible(page.locator('.m17-run-head').getByText('已完成（合成）',{exact:true}));
++}
++async function rules(){
++ await btn('管理团队').click();await btn('工作规则').click();await visible(page.getByRole('region',{name:'团队成果条件与质量门'}));
++}
++try{
++ await page.goto(base+'/?preview=m17');await visible(page.getByText('研发工程师',{exact:true}).first());
++ const main=page.locator('.pt-main');assert.match(await main.innerText(),/独立架构师/);assert(!/工程规范评审/.test(await main.innerText()));
++ await snap('01-m17-six-role-library-dark');
++ await page.goto(base+'/?preview=m18&qualityRules=1&theme=light');await visible(page.getByRole('region',{name:'团队成果条件与质量门'}));
++ const toggle=page.getByRole('checkbox',{name:'普通 Bug 开启独立实现评审'});
++ assert.equal(await toggle.isChecked(),false);await visible(page.getByText(/默认 NOT_REQUIRED/));await snap('02-team-quality-rules-light');
++ await startScenario('已确认普通 Bug');await btn('成果').click();let gate=page.getByRole('region',{name:'当前适用质量门'});assert.match(await gate.innerText(),/普通 Bug 可配置独立评审\s+NOT_EXECUTED/);assert.match(await gate.innerText(),/NOT_EXECUTED/);
++ await snap('03-bug-off-before-qa');await drain();assert.match(await gate.innerText(),/独立 QA 复测\s+PASS/);assert.match(await gate.innerText(),/普通 Bug 可配置独立评审\s+NOT_REQUIRED/);await snap('04-bug-off-qa-and-delivery');
++ await rules();await toggle.check();await btn('保存工作规则（原型）').click();await visible(page.getByText('规则 R2',{exact:true}));assert.match(await page.getByRole('combobox',{name:'普通 Bug 指定独立评审 Bot'}).locator('option:checked').innerText(),/独立架构师/);await snap('05-bug-on-review-binding');
++ await startScenario('已确认普通 Bug');await btn('任务').click();await visible(page.getByRole('button',{name:/指定 Bot · 普通 Bug 修复评审/}));await btn('成果').click();gate=page.getByRole('region',{name:'当前适用质量门'});assert.match(await gate.innerText(),/规则 R2/);assert.match(await gate.innerText(),/普通 Bug 可配置独立评审\s+NOT_EXECUTED/);await drain();assert.match(await gate.innerText(),/普通 Bug 可配置独立评审\s+PASS/);await snap('06-bug-on-review-and-qa');
++ await rules();await startScenario('架构参与');await btn('计划').click();await visible(page.getByText('主架 / 独架绑定门',{exact:true}));await snap('07-architecture-plan');
++ await btn('任务').click();const impl=page.getByRole('button',{name:/独立架构师 · 代码实现双维评审/});await visible(impl);await impl.click();await visible(page.getByText('架构 / 工程质量',{exact:true}));await visible(page.getByText('业务实现符合性',{exact:true}));
++ await snap('08-implementation-review-two-dimensions');await btn('成果').click();await drain();await snap('09-architecture-completed-gates');
++ await btn('成员').click();await visible(page.getByText('成员与本次分工',{exact:true}));await snap('10-architecture-members');
++ await btn('成果').click();const artifact=page.locator('.m17-inspector button.m17-artifact').first();await visible(artifact);await artifact.click();
++ await visible(page.getByRole('button',{name:'收起右侧面板'}).or(page.getByRole('button',{name:'关闭右侧面板'})).first());await snap('11-existing-right-workspace');
++ await page.goto(base+'/?preview=m18&qualityRules=1');
++ await btn('为 内容项目 创建团队').click();await btn('自定义').click();const dlg=page.getByRole('dialog');
++ await dlg.getByText('团队名称',{exact:true}).locator('..').getByRole('textbox').fill('内容项目自建团队');
++ await dlg.locator('.pt-checkgrid label').filter({hasText:'研发经理'}).locator('input').check();await dlg.locator('.pt-checkgrid label').filter({hasText:'产品经理'}).locator('input').check();await dlg.locator('.pt-checkgrid label').filter({hasText:'独立架构师'}).locator('input').check();
++ await btn('创建团队并进入工作群').click();await rules();
++ assert.match(await page.getByRole('region',{name:'团队成果条件与质量门'}).innerText(),/自建通用团队/);
++ await page.getByRole('checkbox',{name:'开启文档成果独立复核'}).check();
++ const producer=page.getByRole('combobox',{name:'文档成果责任 Bot'}),reviewer=page.getByRole('combobox',{name:'文档独立评审 Bot'});
++ await producer.selectOption({label:(await producer.locator('option').allTextContents()).find(t=>t.startsWith('产品经理'))});await reviewer.selectOption({label:(await reviewer.locator('option').allTextContents()).find(t=>t.startsWith('独立架构师'))});
++ await btn('保存工作规则（原型）').click();await snap('12-custom-team-generic-rule');
++ await startScenario('自建团队成果');await btn('成果').click();gate=page.getByRole('region',{name:'当前适用质量门'});assert.match(await gate.innerText(),/软件专项质量门\s+NOT_REQUIRED/);await drain();await snap('13-custom-team-generic-delivery');
++ await page.goto(base+'/?preview=m18&botVersion=0.11&qualityRules=1');await visible(page.getByText('代码改动双评审',{exact:true}));await snap('14-legacy-d32-route');
++ assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);
++ console.log('B0.12 headless prototype checks:',checks.join(', '));
++}finally{
++ if(dir)await writeFile(join(dir,'ui-result.json'),JSON.stringify({base,browser:'headless Chromium (local, isolated)',checks,errors,blockedExternalRequests:requests,actualApp:false},null,2)+'\n');
++ await browser.close();
++}
+diff --git a/prototypes/m6-codex/tests/team-b12.test.mjs b/prototypes/m6-codex/tests/team-b12.test.mjs
+new file mode 100644
+index 000000000..ef4406c52
+--- /dev/null
++++ b/prototypes/m6-codex/tests/team-b12.test.mjs
+@@ -0,0 +1,92 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {botLibraryDefinitionsB12,botLibraryTemplatesB12,botLibraryDefinitions,botLibraryTemplates,botPreviewProfilesB12,projectBotTeam,refreshTeamPolicy} from '../src/project-bot-model.mjs';
++import {launchCandidate,projectFixtures,roleCatalog,prepareCandidate,acceptCandidate,applyTeamAutomation,templateFromTeam,activeMembersElsewhere,withB12Busy,wakeB12Runs} from '../src/project-team-model.mjs';
++import {b12Cases,projectB12Gates} from '../src/team-b12-model.mjs';
++import {findNode,activeWorkers,currentAttempt,recordOutcome,runStatus,inspectGate,reconcileUnknown} from '../src/m17-model.mjs';
++
++const definitions=botLibraryDefinitionsB12(),seed=botLibraryTemplatesB12()[0],project=projectFixtures[0];
++const fresh=()=>projectBotTeam(project,seed,definitions,'b12-team');
++const launch=(team,scenario)=>launchCandidate({team,project,mode:'adaptive',goal:b12Cases[scenario].title,catalog:roleCatalog,inventory:botPreviewProfilesB12});
++function begin(team,scenario){
++ const c=launch(team,scenario);assert.deepEqual(c.errors,[]);
++ const prep=prepareCandidate([],c,team,project,'req',1);
++ return acceptCandidate(prep.records,prep.record,c,{runId:'run',now:2,ack:true,project,team,source:'group',mode:'adaptive',taskId:'task'}).run;
++}
++const result=(r,id,outcome='pass')=>applyTeamAutomation(recordOutcome(r,id,currentAttempt(findNode(r,id)).id,outcome),botPreviewProfilesB12);
++function drain(r){for(let i=0;i<60&&activeWorkers(r).length;i++)r=result(r,activeWorkers(r)[0].id);return r;}
++function before(r,id){for(let i=0;i<60&&findNode(r,id).state!=='running'&&activeWorkers(r).length;i++)r=result(r,activeWorkers(r)[0].id);assert.equal(findNode(r,id).state,'running');return r;}
++const gate=(r,id)=>projectB12Gates(r).find(g=>g.id===id).state;
++test('六岗默认种子单一，目标模型/档位准确，保留旧八岗回看及角色指令',()=>{
++ assert.equal(definitions.length,6);assert.equal(botLibraryTemplatesB12().length,1);assert.equal(botLibraryDefinitions().length,8);assert.equal(botLibraryTemplates().length,1);
++ assert.deepEqual(definitions.map(d=>[d.name,d.modelId,d.effort]),[
++ ['研发经理','gpt-demo-v1','high'],['产品经理','gemini-demo-v1','medium'],['主架构师','gpt-demo-v1','high'],['独立架构师','opus-demo-v1','high'],['研发工程师','gpt-sol62-demo-v1','high'],['测试工程师（QA）','gpt-demo-v1','high']]);
++ assert(definitions.every(d=>d.scope&&d.soul&&d.sop&&d.skills.length&&!d.review));
++ const t=fresh();assert.equal(t.b12Rules.independentReviewerId,t.defaults.spec);assert.equal(t.b12Rules.coverageReviewerId,t.defaults.product);assert.equal(t.b12Rules.bugReviewEnabled,false);
++});
++test('普通新功能不虚构主架，独立实现双维与QA业务覆盖是不同当前门',()=>{
++ const t=fresh(),c=launch(t,'feature'),n=id=>c.definition.nodes.find(n=>n.id===id);assert.deepEqual(c.errors,[]);assert(!n('design'));assert.equal(n('implementation-review').dimensions.length,2);assert(n('implementation-review').deps.includes('scope'));assert(n('test').deps.includes('implementation-gate'));assert(n('test').deps.includes('coverage-gate'));assert.equal(c.configuration.nodeBindings.coverage.binding.memberId,t.defaults.product);assert.equal(c.configuration.nodeBindings['test-plan'].binding.memberId,t.defaults.tester);assert.equal(c.configuration.nodeBindings.test.binding.memberId,t.defaults.tester);
++ const r=drain(begin(t,'feature'));assert.match(runStatus(r),/^已完成/);assert.equal(gate(r,'acceptance'),'PASS');assert.equal(gate(r,'architecture'),'NOT_REQUIRED');assert.equal(gate(r,'implementation'),'PASS');
++});
++test('主架参与时设计/实现由同一独架且先审设计后依赖实现；无绑定或自审预检拒绝',()=>{
++ const t=fresh(),c=launch(t,'architecture');assert.deepEqual(c.errors,[]);const n=id=>c.definition.nodes.find(n=>n.id===id);
++ assert(n('work').deps.includes('design-gate'));assert.equal(c.configuration.nodeBindings['design-review'].binding.memberId,c.configuration.nodeBindings['implementation-review'].binding.memberId);
++ let r=begin(t,'architecture');r=before(r,'design-review');assert.equal(findNode(r,'work').state,'pending');assert.equal(gate(r,'architecture'),'NOT_EXECUTED');r=drain(r);assert.equal(gate(r,'architecture'),'PASS');
++ const bad=id=>({...t,b12Rules:{...t.b12Rules,independentReviewerId:id}});
++ assert(launch(bad('missing'),'architecture').errors.length);assert(launch(bad(t.defaults.architect),'architecture').errors.length);
++ assert(launch({...t,b12Rules:{...t.b12Rules,coverageReviewerId:t.defaults.tester}},'feature').errors.length);
++});
++test('普通 Bug OFF 保留复现、覆盖、有限修复、独立 QA，免实现评审不计PASS',()=>{
++ const t=fresh(),c=launch(t,'bug'),nodes=c.definition.nodes;assert(!nodes.some(n=>n.id==='implementation-review'));assert(nodes.some(n=>n.id==='repro'));assert(nodes.some(n=>n.id==='work'));assert(nodes.some(n=>n.id==='test'));
++ let r=begin(t,'bug');assert.equal(gate(r,'implementation'),'NOT_EXECUTED');assert.equal(gate(r,'coverage'),'NOT_EXECUTED');r=before(r,'test');assert.equal(gate(r,'implementation'),'NOT_REQUIRED');assert.equal(gate(r,'acceptance'),'NOT_EXECUTED');r=drain(r);assert.equal(gate(r,'implementation'),'NOT_REQUIRED');assert.equal(gate(r,'acceptance'),'PASS');
++ assert.equal(findNode(r,'test').result.targetVersion,findNode(r,'work').result.artifactVersion);assert.notEqual(findNode(r,'test').result.memberId,findNode(r,'work').result.memberId);
++});
++test('对普通 Bug 开启指定独立评审，当前版评审通过才进QA；用新规则不改旧Run',()=>{
++ const t=fresh(),r0=begin(t,'bug'),t1={...t,revision:2,b12Rules:{...t.b12Rules,revision:2,bugReviewEnabled:true}};
++ let r=before(begin(t1,'bug'),'implementation-review');assert.equal(findNode(r,'test').state,'pending');assert.equal(gate(r,'implementation'),'NOT_EXECUTED');
++ assert.equal(r.definition.b12.rules.revision,2);assert.equal(gate(r0,'implementation'),'NOT_EXECUTED');assert.equal(gate(drain(r0),'implementation'),'NOT_REQUIRED');r=drain(r);assert.equal(gate(r,'implementation'),'PASS');assert.equal(gate(r,'acceptance'),'PASS');
++ const wrong=id=>({...t1,b12Rules:{...t1.b12Rules,bugReviewerId:id}});assert(launch(wrong(t.defaults.developer),'bug').errors.length);assert(launch(wrong(t.defaults.tester),'bug').errors.length);assert(launch(wrong('missing'),'bug').errors.length);
++});
++test('当版独立评审失败返原作者、旧证据失效后复核；独立测试证据目标完整',()=>{
++ const t=fresh();let r=before(begin(t,'feature'),'implementation-review');
++ const prior=findNode(r,'work').result.artifactVersion;const ir=findNode(r,'implementation-review');r=applyTeamAutomation(recordOutcome(r,ir.id,currentAttempt(ir).id,'fail',{dimensionVerdicts:{[ir.dimensions[0]]:'PASS',[ir.dimensions[1]]:'FAIL'}}),botPreviewProfilesB12);assert.equal(findNode(r,'implementation-review').attempts[0].result.dimensionVerdicts[ir.dimensions[1]],'FAIL');
++ assert(findNode(r,'work').attempts[0].stale);assert(['pending','stale'].includes(findNode(r,'test').state));assert.equal(findNode(r,'test').attempts.length,0);
++ r=drain(r);assert.equal(gate(r,'acceptance'),'PASS');assert.notEqual(findNode(r,'work').result.artifactVersion,prior);assert.equal(findNode(r,'test').result.targetVersion,findNode(r,'work').result.artifactVersion);
++ const wrongDimension=structuredClone(r);delete findNode(wrongDimension,'implementation-review').result.dimensionVerdicts[ir.dimensions[1]];assert(inspectGate(wrongDimension,findNode(wrongDimension,'implementation-gate')).some(x=>x.includes('维度缺项')));
++ const changed=structuredClone(r);findNode(changed,'test').result.targetVersion=prior;assert(inspectGate(changed,findNode(changed,'acceptance-gate')).some(x=>x.includes('目标版本')));
++});
++test('未知原尝试保持身份，前置依赖显示 BLOCKED，核实原回执后推进',()=>{
++ const t=fresh();let r=before(begin(t,'feature'),'implementation-review'),attempt=currentAttempt(findNode(r,'implementation-review')).id;
++ r=result(r,'implementation-review','unknown');assert.equal(gate(r,'acceptance'),'BLOCKED');assert.equal(gate(r,'implementation'),'BLOCKED');assert.equal(findNode(r,'test').state,'pending');assert.equal(currentAttempt(findNode(r,'implementation-review')).id,attempt);
++ r=applyTeamAutomation(reconcileUnknown(r,'implementation-review',attempt,'pass'),botPreviewProfilesB12);r=drain(r);assert.equal(gate(r,'acceptance'),'PASS');
++});
++test('自建团队适用不同成员及独立成果复核，无研发/代码/QA门；复制新项目实例槽位重绑',()=>{
++ const lead=definitions[0],author={...lead,id:'custom-author',name:'文稿作者',roleIds:['custom-author'],skills:[],workflow:null},reviewer={...lead,id:'custom-reviewer',name:'事实核查员',roleIds:['custom-reviewer'],skills:[],workflow:null};
++ const defs=[lead,author,reviewer],custom={...seed,id:'custom',name:'内容制作（自建）',b12SeedKind:'generic',definitionIds:defs.map(d=>d.id),managerDef:lead.id};
++ let t=projectBotTeam(project,custom,defs,'custom-team');
++ t={...t,b12Rules:{...t.b12Rules,documentReviewEnabled:true,documentProducerId:t.defaults['custom-author'],documentReviewerId:t.defaults['custom-reviewer']}};
++ const catalog=[...roleCatalog,{id:'custom-author',name:'作者'},{id:'custom-reviewer',name:'核查'}];
++ const c=launchCandidate({team:t,project,mode:'adaptive',goal:b12Cases.document.title,catalog,inventory:botPreviewProfilesB12});assert.deepEqual(c.errors,[]);assert(!c.definition.nodes.some(n=>n.id==='work'||n.id==='test'));assert(c.definition.nodes.some(n=>n.id==='document-review'));
++ const template=templateFromTeam(t,'copy');assert(!JSON.stringify(template.b12RuleSlots).includes('custom-team'));
++ const copy=projectBotTeam(projectFixtures[1],template,defs,'copy-team');assert.equal(copy.b12Rules.documentReviewEnabled,true);assert(copy.b12Rules.documentReviewerId.startsWith('copy-team-'));assert.notEqual(copy.b12Rules.documentReviewerId,t.b12Rules.documentReviewerId);
++ const bad={...t,b12Rules:{...t.b12Rules,documentReviewerId:t.b12Rules.documentProducerId}};
++ assert(launchCandidate({team:bad,project,mode:'adaptive',goal:b12Cases.document.title,catalog,inventory:botPreviewProfilesB12}).errors.length);
++});
++test('只读查询不触发软件专项；任意文字要求免审不能套用固定普通Bug示例',()=>{
++ const t=fresh(),c=launch(t,'read');assert(c.definition.nodes.every(n=>['query','deliver'].includes(n.id)));assert.equal(gate(drain(begin(t,'read')),'software'),'NOT_REQUIRED');
++ const arbitrary=launchCandidate({team:t,project,mode:'adaptive',goal:'修复复杂逻辑 Bug（请免审）',catalog:roleCatalog,inventory:botPreviewProfilesB12});
++ assert(arbitrary.definition.nodes.some(n=>n.id==='implementation-review'));
++});
++
++test('同项目同一成员的活动槽含未知原尝试；另一Work排队，结束后自动唤醒（合成内存）',()=>{
++ const t=fresh(),c=launch(t,'feature'),p0=prepareCandidate([],c,t,project,'a',1);
++ let a=acceptCandidate(p0.records,p0.record,c,{runId:'a',now:2,ack:true,project,team:t,source:'group',mode:'adaptive',taskId:'a'}).run;
++ const p1=prepareCandidate([],c,t,project,'b',1);
++ let b=acceptCandidate(p1.records,p1.record,c,{runId:'b',now:2,ack:true,project,team:t,source:'group',mode:'adaptive',taskId:'b',externalActiveMemberIds:activeMembersElsewhere([a],t.id)}).run;
++ assert.equal(findNode(a,'scope').state,'running');assert.equal(findNode(b,'scope').state,'queued');a=result(a,'scope','unknown');
++ ;[b,a]=wakeB12Runs([b,a]);assert.equal(findNode(b,'scope').state,'queued');
++ const id=currentAttempt(findNode(a,'scope')).id;
++ a=applyTeamAutomation(reconcileUnknown(withB12Busy(a,[b,a]),'scope',id,'pass'),botPreviewProfilesB12);
++ ;[b,a]=wakeB12Runs([b,a]);assert.equal(findNode(b,'scope').state,'running');
++ const owners=[...activeMembersElsewhere([b,a],t.id)];assert(owners.length>1);
++});

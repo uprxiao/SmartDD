@@ -1,0 +1,540 @@
+{
+  "sourceManifestSHA256": "ce20b5f9bcf574b0d79464450e96c65971c7bfcf9e7846c3fe788a179f56acf4",
+  "asarSHA256": "b93e1de1cd0ba0cfb09e092a9199b48a83309ec61ef0a8155bd64b677249563a",
+  "checked": {
+    "overlay": 271,
+    "approvedAssets": 19
+  },
+  "summaryText": "# DEV14a 追加独立真实 App E：B035 / B011\n\n实际冻结包 app.asar SHA `b93e1de1cd0ba0cfb09e092a9199b48a83309ec61ef0a8155bd64b677249563a`，源 manifest SHA `ce20b5f9bcf574b0d79464450e96c65971c7bfcf9e7846c3fe788a179f56acf4`（271 overlay +19 approvedAssets逐一核验）。所有操作独立物理 HOME/userData，实际 package PID/目标/真实 CDP Input；服务器原节点固定 127.0.0.1:64733、只有合成静态 HTML 和精确本地路由，无账号/外部资源/模型/日常 App，也未授跨任务权限。被测网页点击、切换、关闭、重开、成员添加/保存从 UI 操作；生产服务仅创建非被验前置记录和只读核对持久证据。\n\n## M18-B035 · I/E/S 分层：已有合法原任务浏览器正向全部实测；整条仍部分\n\n- 准备：`fixture-source/src/main/core/bots/formal-b035-e-private.test.ts` 仅用实际最终版生产 migrate、AgentStore、BotConfiguration/Team/Work 服务，在实际新固定物理 `browser-data` 上离线创建两个不同项目／普通 idle Task、三条未接受且无 Run 的正式 Work（一个无 owner）。未做任何预置浏览器打开/模型/会话/跨权限操作，测试1/1。原物理路径从头到尾不迁移、不改 gate 绑定。\n- 草案负例：真群内真实合法本地链接点击，明确展示“当前草案/消息没有可核的项目浏览器 owner；等待原服务接线，不创建临时 Task 或 Run”；A/B浏览器初末0标签、0实际 WebContents、0 /draft HTTP请求，DB真实 Task2 Work3 Run0 不变。**产品 ownerless 项目真实正向接线仍未实现，不把阻塞算该正向判据通过**。\n- 任务 A 实际点击原 Work 链接：项目 `6b82c32a-deb0-435b-9001-209c709e8a36`、原 task `c068932f-a6fb-4c32-9ac5-c3212281cc43`，scope A native WebContents 2、pageId `649cae06-a897-4f92-9246-3d496ae2198c`、实际 URL /scope-a/prototype、title “B035 同名真实本地原型”、DOM marker “A 的独立真实DOM原件”。精确原 App browser.snapshot/实际 renderer data-browser-task/page/SQLite app_settings持久记录/natively captured actual page PNG 协同核对。\n- 任务 B 实际点击独立原 Work：项目 `e9395ac3-e72a-42b9-bc8e-62380da4cd5c`、task `6633a475-7de7-44de-b5f8-11f6140fff21`、native WebContents 3、pageId `39c1860f-575b-4109-8882-bd0bbdd3b93a`、原 URL /scope-b/prototype、相同 title、不同真实 DOM marker “B 的独立真实DOM原件”，原持久 ID/归属完全准确、仍非 Bot 执行。\n- 同一完全相同 URL /same/prototype：A、B分别从自己 Work 实际点击，真实相同 title/DOM，但两独立 pageId `d2e0ca7f-8772-4c5f-8df6-938e12ed25de` / `a4e5389f-7657-4e07-849a-8ddd3ea6de8e`、WebContents id 4/5，原持久各持两页且ID无交集；实际切回两个普通 Task 界面显示各自具体原页的真实 viewport owner/page。\n- 真实关闭/重开：A真实关闭 common 标签后旧 pageId 不在活动tabs、实际 WebContents 4 销毁且原 closed 历史仍登记；实际原浏览器菜单“重开关闭的标签”重新请求同一URL（真实 HTTP），新 pageId `fe4efdf3-2a45-43d4-b502-99e63cd365d9`、WebContents 6、相同原DOM；B原两页ID无变化。原已关闭及他工作ID只读 scoped browser快照中不混入，未将任意跨owner page ref当作UI命令注入。**真实直接定位任意其他/已失效page reference的原文步骤仍留边界**，以及真正用户系统权限审批/跨应用焦点未验，不伪造 S。\n- 原任务过期：首轮归档按钮是不可交互隐藏hover action造成实际驱动红，原反例保留；同物理 DB 和原 port 定向新实例正常启动，真正右键任务菜单“归档”提交 B 原任务，SQLite 原 archiving timestamp `2026-12-07T18:53:17.774Z`。回旧 Work 点原URL，UI明确“原文件/网页所属任务已失效”，0新HTTP请求/0新本机页、原 Work/Task记录仍在。没有用数据库变化代替被验动作。\n- 两轮始终 tasks=2, agent_tasks=2, bot_works=3, bot_work_runs / capability_runs / agent_turns / agent_requests / bot_admissions / bot_group_question_admissions / ai_profiles / ai_providers / app_secrets 全0；首轮实际 HTTP 五 GET，唯一 127.0.0.1，全部恰好原允许路径（无草案请求），第二轮0。两轮 server.close 后 listening=false。\n- 分层：真实 I/E 对精确 owner/原生网页实际 URL/title/DOM/真实标签与无 Task/Run 正向强证据，原 Browser WebContentsView及独立native PNG 是实际系统组件证据，不代替本人或系统权限/外部应用测试。原已经完成的 DEV10 真实 host 路由 I（非实际浏览器）仍独立引用。本个例因 ownerless 正向缺能力与前述直接失效页引用边界保持部分。\n\n证据：`prepared.json`、`fixture-result.json`、`B035-run-1/result.json`、`B035-expired-targeted/result.json`；各阶段原 shell 及 native 实际截图、首次归档驱动红、同物理路径定向实测保存。\n\n## M18-B011 · E 对应全部可自主配置判据实际通过\n\n新独立私有 App 按普通已有项目/单经理 team、未受理 Work 预置：\n1. 项目真实“添加成员”，按职责“作者自测”搜索，实际前台原生菜单选择工作类型“功能开发”、模型 gpt-6.2-sol，PID精确检查两次真实菜单 committed；实际候选精确唯一研发工程师，真实“加入”，再打开添加成员、改名称搜索仍同一准确模板、“加入”第二次。\n2. 同一个稳定真实模板 ID `9cd79dea-5f40-591d-8f56-ae6384e35f67` 且相同确切revision `cee410c1-72db-4b9a-837a-5ac7e5dca786` 形成独立实例 `df846461-ce7f-4b93-a322-fb69dd40a1ef` / `ed25ee7f-f682-4d8b-a58a-301988daa9c7`，各 V1/来源模板V1、实际模型引用完全相同，界面成员行全ID明确可辨；分别点击详情均真实显示源版本，模板不写回。真实工作规则角色 developer 默认候选下拉同时显示两个全ID且value分别精确。\n3. 实际 UI 给甲新增私有记忆，真实数据库 owner/id/revision 属于甲；切乙真实 UI “暂无记忆”、乙 scoped RPC 0且不显示甲内容；实际未受理 Work 成员资源区显示两个独立成员 ID、均无已登记占用。真实 agent_tasks/capability_runs/bot_work_runs/agent_turns/bot_admissions=0。没有真实模型/运行资格、不冒充真实已核专业的动态角色目录或执行额度配额；原 I 用原真实角色目录与独立配置运行边界另核。\n\n**建议 B011 作为对应 E 完成新候选，协调者核同版既有 U/I 后归权威账；无其他新增整例。** 证据 `B011-run-1/result.json`、真实筛选/两个实例详情、角色候选、乙记忆空、群资源截图。未擅加 B004 文件选择专项。\n\n## 原件与资源释放\n\n- B035-run-1：5 raw steps pass；1 原业务动作驱动红实际归档按纽不可交互（并非产品归档拒绝）；原真实 PID58558 exit0/null，无 rendererErrors。\n- B035-expired-targeted：1/1原业务判据真实复验，PID59923 exit0/null，无 rendererErrors。\n- B011-run-1：2/2 raw steps实际通过；两真实原生菜单提交；PID61296 exit0/null，无 rendererErrors。每次 CUA 先只读精确 PID + 当前 native ready，再绑定同包URL/观察真实当前菜单后点击；最后点击后仅原驱动只读验证，无额外 CUA 自动启动。\n- 总 raw 8 pass、1 fail（保留原件后定向修正驱动）+ fixture 1 pass，**不是正式整例数**。3正常退出，无本轮进程/PTY/browser/服务遗留，两个loopback server关闭，私有 runner/fixture TMP 均空；所有 App/UI资源已交还协调者。\n",
+  "newECompleteCandidate": [
+    "B011"
+  ],
+  "partialIds": [
+    "B035"
+  ],
+  "rawPassed": 8,
+  "rawFailed": 1,
+  "fixturePassed": 1,
+  "exits": [
+    {
+      "label": "browser group normal exit",
+      "requestError": null,
+      "exit": {
+        "pid": 58558,
+        "code": 0,
+        "signal": null
+      },
+      "rendererErrors": []
+    },
+    {
+      "label": "expired original normal exit",
+      "requestError": null,
+      "exit": {
+        "pid": 59923,
+        "code": 0,
+        "signal": null
+      },
+      "rendererErrors": []
+    },
+    {
+      "label": "B011 actual normal exit",
+      "requestError": null,
+      "exit": {
+        "pid": 61296,
+        "code": 0,
+        "signal": null
+      },
+      "rendererErrors": []
+    }
+  ],
+  "serverClose": [
+    {
+      "wasListening": true,
+      "origin": "http://127.0.0.1:64733",
+      "listeningAfter": false
+    },
+    {
+      "wasListening": true,
+      "origin": "http://127.0.0.1:64733",
+      "listeningAfter": false
+    }
+  ],
+  "actualHttpReceipts": [
+    {
+      "at": "2026-12-07T18:52:13.534Z",
+      "method": "GET",
+      "path": "/scope-a/prototype",
+      "host": "127.0.0.1:64733",
+      "peer": "127.0.0.1",
+      "status": 200
+    },
+    {
+      "at": "2026-12-07T18:52:14.293Z",
+      "method": "GET",
+      "path": "/scope-b/prototype",
+      "host": "127.0.0.1:64733",
+      "peer": "127.0.0.1",
+      "status": 200
+    },
+    {
+      "at": "2026-12-07T18:52:14.865Z",
+      "method": "GET",
+      "path": "/same/prototype",
+      "host": "127.0.0.1:64733",
+      "peer": "127.0.0.1",
+      "status": 200
+    },
+    {
+      "at": "2026-12-07T18:52:15.403Z",
+      "method": "GET",
+      "path": "/same/prototype",
+      "host": "127.0.0.1:64733",
+      "peer": "127.0.0.1",
+      "status": 200
+    },
+    {
+      "at": "2026-12-07T18:52:17.147Z",
+      "method": "GET",
+      "path": "/same/prototype",
+      "host": "127.0.0.1:64733",
+      "peer": "127.0.0.1",
+      "status": 200
+    }
+  ],
+  "actualNativeSelects": [
+    {
+      "sequence": 1,
+      "pid": 61296,
+      "pidIdentity": "61296 Tue Dec  8 02:54:30 2026     /private/tmp/willyou-bot-development.g3HVpS/DEV14a-release/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+      "target": {
+        "targetId": "0C5C89DF8C01849D1BB5725C3F6DEAA9",
+        "type": "page",
+        "title": "WillYou",
+        "url": "file:///private/tmp/willyou-bot-development.g3HVpS/DEV14a-release/mac-arm64/WillYou.app/Contents/Resources/app.asar/out/renderer/index.html",
+        "attached": true,
+        "canAccessOpener": false,
+        "browserContextId": "1003B450F320768C5ED447F4756E3608"
+      },
+      "data": "/private/tmp/willyou-bot-development.g3HVpS/DEV14a-E-B/B011-run-1/data",
+      "app": "/private/tmp/willyou-bot-development.g3HVpS/DEV14a-release/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+      "spec": {
+        "selector": "select[aria-label=\"工作类型筛选\"]"
+      },
+      "before": {
+        "current": "",
+        "label": "工作类型筛选",
+        "options": [
+          {
+            "value": "",
+            "text": "全部工作类型",
+            "disabled": false
+          },
+          {
+            "value": "4a569c3b-2eb8-578c-9606-18ff392b33a2",
+            "text": "产品设计",
+            "disabled": false
+          },
+          {
+            "value": "ee6d9bef-bdef-52e0-bb71-54338ccaea68",
+            "text": "功能开发",
+            "disabled": false
+          },
+          {
+            "value": "cf46035f-16ef-5424-8ab6-2cc40396511a",
+            "text": "实现评审",
+            "disabled": false
+          },
+          {
+            "value": "77f571c7-cce9-59d0-9bd1-d26763556a2f",
+            "text": "技术方案",
+            "disabled": false
+          },
+          {
+            "value": "bf9d96a8-fc73-579f-8f46-3d7f79ec7500",
+            "text": "技术评审",
+            "disabled": false
+          },
+          {
+            "value": "1aceb6de-0536-5721-8e85-ef655ca039df",
+            "text": "技术调研",
+            "disabled": false
+          },
+          {
+            "value": "e4e8280f-e0c5-5b39-b4ce-6df755e796f7",
+            "text": "普通 Bug 修复",
+            "disabled": false
+          },
+          {
+            "value": "73f75dd7-5f02-5510-8d6c-350eaf04f2ae",
+            "text": "测试设计",
+            "disabled": false
+          },
+          {
+            "value": "9bf5224f-825b-5c31-b6e8-96c60fe16aed",
+            "text": "测试验收",
+            "disabled": false
+          },
+          {
+            "value": "8e3ab5e3-b2b9-5976-a6cc-35f42d502672",
+            "text": "需求分析",
+            "disabled": false
+          },
+          {
+            "value": "819f0697-f60d-57bf-930d-3b31316d05e7",
+            "text": "项目协调",
+            "disabled": false
+          }
+        ],
+        "disabled": false,
+        "rect": {
+          "x": 358,
+          "y": 564.2890625,
+          "width": 482,
+          "height": 32
+        }
+      },
+      "visiblePoint": {
+        "found": true,
+        "clickable": true,
+        "x": 599,
+        "y": 580.2890625,
+        "hover": false,
+        "count": 1,
+        "text": "全部工作类型产品设计功能开发实现评审技术方案技术评审技术调研普通 Bug 修复测试设计测试验收需求分析项目协调",
+        "value": "",
+        "tag": "SELECT"
+      },
+      "desired": {
+        "value": "ee6d9bef-bdef-52e0-bb71-54338ccaea68",
+        "text": "功能开发",
+        "disabled": false
+      },
+      "state": "committed",
+      "at": "2026-12-07T18:54:40.445Z",
+      "after": {
+        "current": "ee6d9bef-bdef-52e0-bb71-54338ccaea68",
+        "label": "工作类型筛选",
+        "options": [
+          {
+            "value": "",
+            "text": "全部工作类型",
+            "disabled": false
+          },
+          {
+            "value": "4a569c3b-2eb8-578c-9606-18ff392b33a2",
+            "text": "产品设计",
+            "disabled": false
+          },
+          {
+            "value": "ee6d9bef-bdef-52e0-bb71-54338ccaea68",
+            "text": "功能开发",
+            "disabled": false
+          },
+          {
+            "value": "cf46035f-16ef-5424-8ab6-2cc40396511a",
+            "text": "实现评审",
+            "disabled": false
+          },
+          {
+            "value": "77f571c7-cce9-59d0-9bd1-d26763556a2f",
+            "text": "技术方案",
+            "disabled": false
+          },
+          {
+            "value": "bf9d96a8-fc73-579f-8f46-3d7f79ec7500",
+            "text": "技术评审",
+            "disabled": false
+          },
+          {
+            "value": "1aceb6de-0536-5721-8e85-ef655ca039df",
+            "text": "技术调研",
+            "disabled": false
+          },
+          {
+            "value": "e4e8280f-e0c5-5b39-b4ce-6df755e796f7",
+            "text": "普通 Bug 修复",
+            "disabled": false
+          },
+          {
+            "value": "73f75dd7-5f02-5510-8d6c-350eaf04f2ae",
+            "text": "测试设计",
+            "disabled": false
+          },
+          {
+            "value": "9bf5224f-825b-5c31-b6e8-96c60fe16aed",
+            "text": "测试验收",
+            "disabled": false
+          },
+          {
+            "value": "8e3ab5e3-b2b9-5976-a6cc-35f42d502672",
+            "text": "需求分析",
+            "disabled": false
+          },
+          {
+            "value": "819f0697-f60d-57bf-930d-3b31316d05e7",
+            "text": "项目协调",
+            "disabled": false
+          }
+        ],
+        "disabled": false,
+        "rect": {
+          "x": 358,
+          "y": 564.2890625,
+          "width": 482,
+          "height": 32
+        }
+      },
+      "finishedAt": "2026-12-07T18:55:21.990Z"
+    },
+    {
+      "sequence": 2,
+      "pid": 61296,
+      "pidIdentity": "61296 Tue Dec  8 02:54:30 2026     /private/tmp/willyou-bot-development.g3HVpS/DEV14a-release/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+      "target": {
+        "targetId": "0C5C89DF8C01849D1BB5725C3F6DEAA9",
+        "type": "page",
+        "title": "WillYou",
+        "url": "file:///private/tmp/willyou-bot-development.g3HVpS/DEV14a-release/mac-arm64/WillYou.app/Contents/Resources/app.asar/out/renderer/index.html",
+        "attached": true,
+        "canAccessOpener": false,
+        "browserContextId": "1003B450F320768C5ED447F4756E3608"
+      },
+      "data": "/private/tmp/willyou-bot-development.g3HVpS/DEV14a-E-B/B011-run-1/data",
+      "app": "/private/tmp/willyou-bot-development.g3HVpS/DEV14a-release/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+      "spec": {
+        "selector": "select[aria-label=\"模型筛选\"]"
+      },
+      "before": {
+        "current": "",
+        "label": "模型筛选",
+        "options": [
+          {
+            "value": "",
+            "text": "全部模型",
+            "disabled": false
+          },
+          {
+            "value": "claude-opus-5-5",
+            "text": "claude-opus-5-5",
+            "disabled": false
+          },
+          {
+            "value": "gemini-4-neon",
+            "text": "gemini-4-neon",
+            "disabled": false
+          },
+          {
+            "value": "gpt-6.1-sol",
+            "text": "gpt-6.1-sol",
+            "disabled": false
+          },
+          {
+            "value": "gpt-6.2-sol",
+            "text": "gpt-6.2-sol",
+            "disabled": false
+          }
+        ],
+        "disabled": false,
+        "rect": {
+          "x": 848,
+          "y": 564.2890625,
+          "width": 482,
+          "height": 32
+        }
+      },
+      "visiblePoint": {
+        "found": true,
+        "clickable": true,
+        "x": 1089,
+        "y": 580.2890625,
+        "hover": false,
+        "count": 1,
+        "text": "全部模型claude-opus-5-5gemini-4-neongpt-6.1-solgpt-6.2-sol",
+        "value": "",
+        "tag": "SELECT"
+      },
+      "desired": {
+        "value": "gpt-6.2-sol",
+        "text": "gpt-6.2-sol",
+        "disabled": false
+      },
+      "state": "committed",
+      "at": "2026-12-07T18:55:22.567Z",
+      "after": {
+        "current": "gpt-6.2-sol",
+        "label": "模型筛选",
+        "options": [
+          {
+            "value": "",
+            "text": "全部模型",
+            "disabled": false
+          },
+          {
+            "value": "claude-opus-5-5",
+            "text": "claude-opus-5-5",
+            "disabled": false
+          },
+          {
+            "value": "gemini-4-neon",
+            "text": "gemini-4-neon",
+            "disabled": false
+          },
+          {
+            "value": "gpt-6.1-sol",
+            "text": "gpt-6.1-sol",
+            "disabled": false
+          },
+          {
+            "value": "gpt-6.2-sol",
+            "text": "gpt-6.2-sol",
+            "disabled": false
+          }
+        ],
+        "disabled": false,
+        "rect": {
+          "x": 848,
+          "y": 564.2890625,
+          "width": 482,
+          "height": 32
+        }
+      },
+      "finishedAt": "2026-12-07T18:55:36.343Z"
+    }
+  ],
+  "priorEvidenceSHA256": {
+    "DEV10-B-replay/evidence/B035-exact-browser-route-no-owner-stale-dev10.json": "5df689220f9dfb7c1b15680048ec2fad9cf804451e1d20c20047afaad471502f",
+    "DEV10-B-replay/evidence/DEV10-B-replay-coverage.md": "0c23a0491ce5cb23e5d4977f77fce192bee0942483b18f1aa60a4c1d818555ff",
+    "DEV12-B-replay/evidence/B035-B036-no-task-project-scope.json": "9caa67537c04393fd5dc458bc429e0d9d4cecfaff93c64cc0951d126ef506c52",
+    "DEV07-B-retest/evidence/B011-B012-labels-retest.json": "9594ad0276df7a8b66312678f9ac53015c51cfb9c7de422ce9737678c33fe53c",
+    "DEV07-B-retest/evidence/B011-B016-runtime.json": "1956fe639f6e0772442fb48839f9986506eaa90c69a7e0268b5e52d7fc2a11fa",
+    "DEV07-B-retest/evidence/B009-B010-B011-service.json": "2bd8cc284a3e851b7611b2a99f604d4317313e8156a4e6c65413825405a5ba38",
+    "DEV07-B-retest/evidence/retests-coverage.md": "e585e3dd9f74a5f7013f4c36d8150257ad208837e301ee3a0a3254263d8ef655"
+  },
+  "sourcePathSHA256Matrix": {
+    "src/main/core/bots/document-links.ts": {
+      "DEV07-fixes-source": null,
+      "DEV10-source": "14fcc450c9f8c3bc5c6ada622c552ca88406dc4d89a2231dd7ae21db00875123",
+      "DEV14a-source": "43546f1a0791965b7849dad2e332b426ee0be5aebfe51cc8b69ac437f8bb4c6e",
+      "DEV14b-source": "43546f1a0791965b7849dad2e332b426ee0be5aebfe51cc8b69ac437f8bb4c6e"
+    },
+    "src/renderer/features/bots/document-markdown.tsx": {
+      "DEV07-fixes-source": null,
+      "DEV10-source": "fa4e16d46ad7f906833bfc78b51ae8df6e12fc862ecc05ac5c2b9bde8497aa8d",
+      "DEV14a-source": "fa4e16d46ad7f906833bfc78b51ae8df6e12fc862ecc05ac5c2b9bde8497aa8d",
+      "DEV14b-source": "fa4e16d46ad7f906833bfc78b51ae8df6e12fc862ecc05ac5c2b9bde8497aa8d"
+    },
+    "src/renderer/features/browser/store.ts": {
+      "DEV07-fixes-source": "e5de5abd0375e2349c1c8fd3ea4447a1fdc3b9d78b52b7a8db9d0decbf43f0fd",
+      "DEV10-source": "17237fa77ee978e02cf78bd4a7b25c6789f2983d4950945ccc7e33b6cc0655f7",
+      "DEV14a-source": "17237fa77ee978e02cf78bd4a7b25c6789f2983d4950945ccc7e33b6cc0655f7",
+      "DEV14b-source": "17237fa77ee978e02cf78bd4a7b25c6789f2983d4950945ccc7e33b6cc0655f7"
+    },
+    "src/main/core/browser/workspace.ts": {
+      "DEV07-fixes-source": "eb4e7293976b962c54a7e1b3d0c39724c2281e5493ae0d0b456eaa95e6e5d64a",
+      "DEV10-source": "eb4e7293976b962c54a7e1b3d0c39724c2281e5493ae0d0b456eaa95e6e5d64a",
+      "DEV14a-source": "eb4e7293976b962c54a7e1b3d0c39724c2281e5493ae0d0b456eaa95e6e5d64a",
+      "DEV14b-source": "eb4e7293976b962c54a7e1b3d0c39724c2281e5493ae0d0b456eaa95e6e5d64a"
+    },
+    "src/main/core/browser/page-registry.ts": {
+      "DEV07-fixes-source": "674531f149b6fed6adcbbf5bb057cdfeb8f0a672e1ce165a7f959cf6c5f97557",
+      "DEV10-source": "674531f149b6fed6adcbbf5bb057cdfeb8f0a672e1ce165a7f959cf6c5f97557",
+      "DEV14a-source": "674531f149b6fed6adcbbf5bb057cdfeb8f0a672e1ce165a7f959cf6c5f97557",
+      "DEV14b-source": "674531f149b6fed6adcbbf5bb057cdfeb8f0a672e1ce165a7f959cf6c5f97557"
+    },
+    "src/main/core/bots/team-service.ts": {
+      "DEV07-fixes-source": "c5f0479a3c09fdc5d02ded68eac5b3b6afc38c61718253bb1f8cab3ee3a07458",
+      "DEV10-source": "c5f0479a3c09fdc5d02ded68eac5b3b6afc38c61718253bb1f8cab3ee3a07458",
+      "DEV14a-source": "c5f0479a3c09fdc5d02ded68eac5b3b6afc38c61718253bb1f8cab3ee3a07458",
+      "DEV14b-source": "c5f0479a3c09fdc5d02ded68eac5b3b6afc38c61718253bb1f8cab3ee3a07458"
+    },
+    "src/renderer/features/bots/project-bots.tsx": {
+      "DEV07-fixes-source": "c7f9d82aa5e2de8df272b720d80feb0da4abda5b9aeebda72267edd8905aee8e",
+      "DEV10-source": "c7f9d82aa5e2de8df272b720d80feb0da4abda5b9aeebda72267edd8905aee8e",
+      "DEV14a-source": "c7f9d82aa5e2de8df272b720d80feb0da4abda5b9aeebda72267edd8905aee8e",
+      "DEV14b-source": "c7f9d82aa5e2de8df272b720d80feb0da4abda5b9aeebda72267edd8905aee8e"
+    },
+    "src/renderer/features/bots/template-filters.tsx": {
+      "DEV07-fixes-source": "6260394f9e2a98f6c634857900621608377d382babcca891a35d31810ee46b26",
+      "DEV10-source": "6260394f9e2a98f6c634857900621608377d382babcca891a35d31810ee46b26",
+      "DEV14a-source": "6260394f9e2a98f6c634857900621608377d382babcca891a35d31810ee46b26",
+      "DEV14b-source": "6260394f9e2a98f6c634857900621608377d382babcca891a35d31810ee46b26"
+    },
+    "src/renderer/features/bots/rules.tsx": {
+      "DEV07-fixes-source": "c9764fbc39d8b1e74f2fd94f4b702d70d910a183db83142073914769596df8cb",
+      "DEV10-source": "c9764fbc39d8b1e74f2fd94f4b702d70d910a183db83142073914769596df8cb",
+      "DEV14a-source": "c9764fbc39d8b1e74f2fd94f4b702d70d910a183db83142073914769596df8cb",
+      "DEV14b-source": "c9764fbc39d8b1e74f2fd94f4b702d70d910a183db83142073914769596df8cb"
+    },
+    "src/renderer/features/bots/work-group.tsx": {
+      "DEV07-fixes-source": "4b02aad416431a85bc84cc50565b62663a923c924fd9cc68b3726c74135b7720",
+      "DEV10-source": "b6f904f9fa1a8c43bd2c5deb5b55eb75ffb2b12e6c0decf3772371390bf2ad4f",
+      "DEV14a-source": "7966c9643abb965fb7a6dff34339c6e9769a8cbfc4dd328eb3f96e075a7ff41b",
+      "DEV14b-source": "7966c9643abb965fb7a6dff34339c6e9769a8cbfc4dd328eb3f96e075a7ff41b"
+    },
+    "src/main/core/bots/context-runtime.ts": {
+      "DEV07-fixes-source": "82e3dc15394c9aceabb35dbf3ba3f3dc091c8861ce6cbf1754278ef8987f93de",
+      "DEV10-source": "c8b156f0cb0cb464c84f69a380fd3f391fec037fed84fd46524b597b9e70a3d6",
+      "DEV14a-source": "ce3f4f1533ecd2ddbef8961bb6be283016149bda58999f2f00076d84aad71ca3",
+      "DEV14b-source": "ce3f4f1533ecd2ddbef8961bb6be283016149bda58999f2f00076d84aad71ca3"
+    },
+    "src/main/core/bots/configuration-service.ts": {
+      "DEV07-fixes-source": "23b1a5145d1c051bec929347dfde80a2cfe7ece257ada345bdff133acbed9086",
+      "DEV10-source": "23b1a5145d1c051bec929347dfde80a2cfe7ece257ada345bdff133acbed9086",
+      "DEV14a-source": "23b1a5145d1c051bec929347dfde80a2cfe7ece257ada345bdff133acbed9086",
+      "DEV14b-source": "23b1a5145d1c051bec929347dfde80a2cfe7ece257ada345bdff133acbed9086"
+    }
+  },
+  "evidenceSHA256": {
+    "B035-expired-launch.log": "2c9e939178f1cb58e7ee6776044476ccf36734cd0af51500dce41331e7326c98",
+    "B011-node-check.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "B035.exit": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "B035-driver.mjs": "08211cb53786c5b57b6358e6f62804ec61b454c56f9907878259e8159e59288e",
+    "expired-cdp-check.txt": "afab3445c0fd6f6c198861307a491b3b4a474cdaa09fac6f5e14ce0db3810686",
+    "fixture-output.txt": "4c13a8a32b8f691d48be31eb8f05e52a229ad41e813e3cb10988aadb79ae004c",
+    "prepared.json": "05fc2326680c4ff4f555918fc1dcf499111563fbda9c0e34cd57240be49ce702",
+    "B035-expired-targeted-driver.mjs": "e64185804784719582ce40db489f3209d27d0937552678cf69df834410bad0e1",
+    "B035-expired.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "B011-driver.mjs": "fc3dff1463028d008c624223dd1de84f2b303dd503ddc330bc625fc24ec760a4",
+    "driver-cdp-check.txt": "afab3445c0fd6f6c198861307a491b3b4a474cdaa09fac6f5e14ce0db3810686",
+    "B011-cdp-check.txt": "9ecd3282e2971f96792ada7e842f97b25ab47833a3f698ff0b03c3fb018ceb1c",
+    "driver-node-check.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "B011.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "B011-launch.log": "4fd552b63cca20d77a6cfbebf0f4c39e164363e2fde989c2a83f4f3412294b00",
+    "coverage.md": "0af36c27fd376c160134f0461a2c21e25c88208cc396a2a38e3fbcec63af86d4",
+    "fixture-result.json": "e39ef2dbf46d4516b349ce0db81dc7382efb6444bc788ca9dd11e4473237e607",
+    "preflight.json": "24c7d999b30c83c0f6bf4fdb63546304ac60c235dca0ab267bfd6e603ee2476e",
+    "expired-node-check.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "B035-launch.log": "1e8cd1014c837ca0f9a993c0154ccb0e5b170df396c02a16f02606b11375d7c3",
+    "B035-expired-targeted/result.json": "2366602aec0fca5a2cdba289f8abf59eed866963c4d4af3d968a52c73513d220",
+    "B035-expired-targeted/B035-expired-origin-blocked-real.png": "1b489c4229a0bbad4edd9d1375370edbeed9737db52f557cacb7574fd616d897",
+    "B035-expired-targeted/B035-actual-task-archived.png": "4f1ddcf994ad814d79bbe6f586ad160274daaf4f0dd6235b3b88187a9d266f71",
+    "B035-expired-targeted/instance-1.log": "83e93bc07f1ea365fa076fe6c0916a7d43c82ec30383f4b8102b6842cd032ed8",
+    "fixture-source/src/main/core/bots/formal-b035-e-private.test.ts": "526a0abdf21272909ab2879c290fd3702751633583ce68124f4ce7afe1e113b0",
+    "B011-run-1/B011-picker-filtered.png": "4820223885f01afff6748f7f801c26b88e1a33f6e0a5a4ff77c134634429a1d8",
+    "B011-run-1/result.json": "a9bd7972315ecb117723311988e4d4d50f3f31c5fc73edbfaeef2f9303d6882e",
+    "B011-run-1/B011-role-directory-candidates.png": "c71d18da44de719087b1e0953f5f543fb9825ab4895d8bec7fd09010c9025cf9",
+    "B011-run-1/B011-member-ed25ee7f-f682-4d8b-a58a-301988daa9c7.png": "5b4b5d746ebe0c163a9bdbba56c564406ada8cc2857e361e0daf77752754fcd1",
+    "B011-run-1/native-request.json": "d8ce0105a42ae7590bd7d81113607b5f87b138f04c94c53006c690dc37a0cd21",
+    "B011-run-1/B011-member-df846461-ce7f-4b93-a322-fb69dd40a1ef.png": "43eb4c345120727b794946beeb7c1b21c82c12f94939e9c41614fd93528c2337",
+    "B011-run-1/B011-other-member-memory-empty.png": "99abb73a69cda4ced63afbc8fbf6577f584114505807fed3761ec5e3b451b71c",
+    "B011-run-1/instance-1.log": "f93cf849da8e93f002e1a923539ef9b9fd857d51d23a49e5403032d86655450f",
+    "B011-run-1/B011-work-member-resources.png": "43dda522819306e6d9db1fae70c3b69db20650eb702a5ffa8f2bdd0a47904319",
+    "B035-run-1/B035-B-shell.png": "8139b0b6463e62676349dda17b6a0a0c610d1ccbeacb2d37ee0ed91bee347977",
+    "B035-run-1/B035-B-common-native.png": "9566becc9b844825f23f0d0923bec0bd91b414839fb5ff3dc56522e784e11010",
+    "B035-run-1/result.json": "4a3479687034f9b224c44ab67b32364e610c75a92e959553a8fd1d1beb54daea",
+    "B035-run-1/B035-B-common-shell.png": "24667af741303c6a69e8e30838f73fb706a2e0932c960e90bc6f59a90487e611",
+    "B035-run-1/B035-B-native.png": "3d712f5686a51beddf4aea78c9c5adb1a840ee1710f8879515b77535019fc72d",
+    "B035-run-1/B035-A-common-reopened-shell.png": "d754408121706aa9078780446a0df49f38faca347f24183c397ee789ef1a63a9",
+    "B035-run-1/B035-A-common-native.png": "9566becc9b844825f23f0d0923bec0bd91b414839fb5ff3dc56522e784e11010",
+    "B035-run-1/B035-A-common-closed.png": "b746787adc85604786894e81c8bde33dddd6ee03e5d5b7697c8d97edcfa927ff",
+    "B035-run-1/B035-no-owner-blocked.png": "65d01b457e1944455f6f9853b56d83995e0f586e94bc03987583f5bb8dc38716",
+    "B035-run-1/failure-6.png": "e1a86bb2e3fc36bab35e9222eadc78804fa2a97bfcca1fec5bc9d7c6824e62f0",
+    "B035-run-1/B035-A-common-reopened-native.png": "9566becc9b844825f23f0d0923bec0bd91b414839fb5ff3dc56522e784e11010",
+    "B035-run-1/B035-A-native.png": "0136b3db733dd334ceac0a80070d34feda8eb872479f07d5b8c9c26104dddf71",
+    "B035-run-1/B035-switch-ordinary-B.png": "7790fbd0f53d20d7525a8c679c13326fa4d8ff0cb89e55136ba6b445a3f22acc",
+    "B035-run-1/B035-A-shell.png": "4d70b761e79ad299c1a390a56aebb02c83a75f7bd2fddb6ec5149eb81bc67763",
+    "B035-run-1/B035-A-common-shell.png": "b320db650dc20a1c620e8079ba2e08e2bd4e65a2f6a8dcb5037b68ed3351e764",
+    "B035-run-1/instance-1.log": "8ac711e900305202a5aa3f503db1b018958e7df64a7cb4e0f5824f3ec2fda9a9"
+  },
+  "privateTmpEmpty": true
+}

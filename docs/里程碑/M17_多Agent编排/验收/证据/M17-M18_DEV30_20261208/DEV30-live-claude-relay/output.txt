@@ -1,0 +1,27 @@
+
+ RUN  v4.1.11 /private/tmp/willyou-bot-development.g3HVpS/DEV30-live-claude-relay/source
+
+(node:20959) [CLAUDE_SDK_CAN_USE_TOOL_SHADOWED] Warning: canUseTool will not be invoked for: mcp__host_fixture__*. Bare allowedTools entries auto-approve the whole tool before the callback is consulted. To gate every tool call, use a PreToolUse hook; or remove the bare names from allowedTools so they fall through to canUseTool. Allow rules from settings files can also shadow the callback but are not visible here.
+(Use `Electron --trace-warnings ...` to show where the warning was created)
+x
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/agent/drivers/managed-provider-live.test.ts > actual approved Model Hub in isolated managed role; current driver, native manual compact and resume, no threshold changes
+Error: after-manual did not complete: API Error: 400 InvokeModelWithResponseStream: operation error Bedrock Runtime: InvokeModelWithResponseStream, https response error StatusCode: 400, RequestID: 1183f4c2-9200-4802-9dcf-0a1363f62014, ValidationException: all messages must have non-empty content except for the optional final assistant message (request id: 202612080036563306953338268d9d6xOUZdoZm)
+ ❯ src/main/core/agent/drivers/managed-provider-live.test.ts:207:73
+    205|     expect(receipts.filter(x=>x.source==='before-effect')).toHaveLengt…
+    206|     expect(events.some(e=>e.hostTransport?.removedEmptySystemMessages>…
+    207|   }catch(e){steps.push({phase,error:clean((e as Error).message)});thro…
+       |                                                                         ^
+    208|   finally{
+    209|     phase='final-close';if(driver)await timeout(driver.close(),20000,'…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  08:36:11
+   Duration  43.70s (transform 266ms, setup 0ms, import 374ms, tests 43.21s, environment 0ms)
+

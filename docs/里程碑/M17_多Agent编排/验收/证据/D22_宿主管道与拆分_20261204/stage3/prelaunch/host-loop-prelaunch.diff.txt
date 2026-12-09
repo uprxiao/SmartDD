@@ -1,0 +1,30 @@
+--- docs/里程碑/M17_多Agent编排/验收/证据/D22_宿主管道与拆分_20261204/stage3/prelaunch/stage2-host-loop-source.ts.txt	2026-12-04 23:16:59
++++ docs/里程碑/M17_多Agent编排/技研/实验/D22/host-loop.probe.test.ts	2026-12-04 23:16:59
+@@ -352,8 +352,8 @@
+    if(t?.state==='review_pending'){mark(tr.turn_id,'committed-tool-before-crash');continue;}
+    if(t){
+     // Same original task/worktree, new system continuation; original turn remains unknown.
+-    const a=latestAttempt(task.id),target=JSON.parse(a.target_json),nextId=randomUUID(),text='宿主恢复事件：此前原输入结果未知，勿重发；在原工作副本核对已存在代码/提交，完成当前冻结合同，测试并调用提交工具。';
+-    db.transaction(()=>{ledger.resumeInterrupted(t.ticket,{operatorConfirmed:true,newInputKey:'d22-recovered-'+tr.turn_id,oldInputKey:tr.client_input_id,oldTurnId:tr.turn_id,operatorEventId:'d22-continue-'+tr.turn_id});target.startHead=t.sha??target.startHead;db.prepare("INSERT INTO agent_delegation_attempts(attempt_id,delegation_id,ordinal,kind,input_ref,created_at) VALUES(?,?,?,'rework',?,?)").run(nextId,a.delegation_id,a.ordinal+1,JSON.stringify({text,sourceKind:'system'}),iso());db.prepare("UPDATE agent_delegations SET delivery_state='queued',target_json=?,updated_at=? WHERE delegation_id=?").run(JSON.stringify(target),iso(),a.delegation_id);const rec=store.acceptTurn({taskId:task.id,clientInputId:'d22-recovered-'+tr.turn_id,text,sourceKind:'system'});db.prepare('UPDATE agent_delegation_attempts SET child_turn_id=? WHERE attempt_id=?').run(rec.turn.turn_id,nextId);})();
++    const a=latestAttempt(task.id),target=JSON.parse(a.target_json),nextId=randomUUID(),newKey='delegate-'+nextId,text='宿主恢复事件：此前原输入结果未知，勿重发；在原工作副本核对已存在代码/提交，完成当前冻结合同，测试并调用提交工具。';
++    db.transaction(()=>{ledger.resumeInterrupted(t.ticket,{operatorConfirmed:true,newInputKey:newKey,oldInputKey:tr.client_input_id,oldTurnId:tr.turn_id,operatorEventId:'d22-continue-'+tr.turn_id});target.startHead=t.sha??target.startHead;target.resultItemId=undefined;target.mergeFailures=0;db.prepare("INSERT INTO agent_delegation_attempts(attempt_id,delegation_id,ordinal,kind,input_ref,created_at) VALUES(?,?,?,'rework',?,?)").run(nextId,a.delegation_id,a.ordinal+1,JSON.stringify({text,sourceKind:'system'}),iso());db.prepare("UPDATE agent_delegations SET delivery_state='queued',target_json=?,updated_at=? WHERE delegation_id=?").run(JSON.stringify(target),iso(),a.delegation_id);const rec=store.acceptTurn({taskId:task.id,clientInputId:newKey,text,sourceKind:'system'});db.prepare('UPDATE agent_delegation_attempts SET child_turn_id=? WHERE attempt_id=?').run(rec.turn.turn_id,nextId);})();
+     co.userContinued(task.id);
+    }else if(j){const t=ledger.readTicket(j.ticket);db.prepare("UPDATE d22_review_jobs SET state='finished' WHERE task_id=?").run(task.id);if(t.state==='review_pending')await createReview(t);}
+   }
+@@ -412,11 +412,14 @@
+     else if(t.state==='fault'){notify('d22-fault-'+t.sha,'fault',{ticket:t.ticket,failCount:t.failCount});}
+    }
+    for(const j of db.prepare("SELECT task_id FROM d22_review_jobs WHERE state='queued'").all() as any[])tasks.kick(j.task_id);
+-   for(const t of ledger.listTickets())if(t.state==='review_pending'&&!ledger.queueRow(t.taskId))await createReview(t);
++   for(const t of ledger.listTickets()){
++    if(t.state==='review_pending'&&!ledger.queueRow(t.taskId))await createReview(t);
++    if(t.state==='passed'&&!ledger.queueRow(t.taskId)&&!db.prepare("SELECT 1 FROM d22_review_jobs WHERE ticket=? AND state='queued'").get(t.ticket))await integrate(t);
++   }
+    const p=ledger.currentPlan(),all=ledger.listTickets();
+    queuePeak=Math.max(queuePeak,ledger.snapshot().queue.filter((q:any)=>q.state==='queued').length);
+    if(scenario.mode==='full'&&scenario.kill&&!h.get('crashSeam')){
+-    const author=[...active.values()].find(a=>memberFor(a.taskId)?.role==='author'&&ticketFor(a.taskId)?.state==='running'),review=all.find((t:any)=>t.state==='review_pending');
++    const author=[...active.values()].find(a=>memberFor(a.taskId)?.role==='author'&&ticketFor(a.taskId)?.state==='running'&&store.items(a.taskId,{limit:50}).some((i:any)=>i.turnId===a.turnId&&['assistant_message','command_execution','file_change','file_search','tool_call','reasoning'].includes(i.type))),review=all.find((t:any)=>t.state==='review_pending');
+     const receiptPending=[...active.values()].some(a=>db.prepare('SELECT 1 FROM d22_tool_receipts WHERE turn_id=?').get(a.turnId));
+     if(author&&review&&!receiptPending){
+      const ownedRuns=(db.prepare('SELECT run_id,task_id,pid,process_started_at FROM capability_runs WHERE owner_instance_id=? AND state NOT IN (\'stopped\',\'failed\') AND pid IS NOT NULL').all(hostId) as any[]);

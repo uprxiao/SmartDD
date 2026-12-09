@@ -18,6 +18,14 @@ it('A19/A66: a Git child never falls back to the main project; ready worktrees e
  expect(f.resolver.sources({kind:'task',taskId:f.child})).toEqual([{kind:'task-cwd',id:f.child,path:'/private-worktree',label:'工作副本 · main_willyou_child',projectId:'p'}]);
  expect(f.resolver.sources({kind:'task',taskId:f.parent}).map(r=>r.path)).toEqual(['/main/sub','/main','/other']);
 });
+it('A047: a removed original checkout or a pending cleanup never supplies another directory or revives its old file root',()=>{
+ const f=fixture();f.sqlite.prepare("INSERT INTO agent_workspaces(workspace_id,task_id,child_task_id,kind,repo_root,path,branch,base_commit,state,created_at,updated_at) VALUES('workspace',?,?,'git_worktree','/main','/private-worktree','main_willyou_child',?,'ready','now','now')").run(f.parent,f.child,'a'.repeat(40));
+ const guarded=new FileSourceResolver(drizzle(f.sqlite,{schema}),undefined,path=>path==='/private-worktree');
+ expect(()=>guarded.sources({kind:'task',taskId:f.child})).toThrow('清理请求');
+ expect(guarded.sources({kind:'task',taskId:f.parent}).map(r=>r.path)).toEqual(['/main/sub','/main','/other']);
+ f.sqlite.prepare("UPDATE agent_workspaces SET state='archived' WHERE workspace_id='workspace'").run();
+ expect(()=>f.resolver.sources({kind:'task',taskId:f.child})).toThrow('已归档');
+});
 it('A31: a shared-directory child keeps a separate task source and cannot import other parent project roots',()=>{
  const f=fixture('serial');expect(f.resolver.sources({kind:'task',taskId:f.child}).map(r=>r.path)).toEqual(['/main/sub']);
 });

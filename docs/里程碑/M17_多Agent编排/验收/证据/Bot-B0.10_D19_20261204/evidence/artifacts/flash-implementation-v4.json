@@ -1,0 +1,215 @@
+{
+  "actualParts": [
+    {
+      "artifactSHA256": "91296bf94f626c8449c6b8d62c35f6e5550d8def143b02b12d269ccf32285fa9",
+      "operation": "17-flash-s1"
+    },
+    {
+      "artifactSHA256": "d88dcba13ff3484f4493dc5ea54a866f8f2a9ba12c1750d0ddf60eb604c5314d",
+      "operation": "18-flash-s2"
+    },
+    {
+      "artifactSHA256": "27da62b50ab187a1d23c6edbd3fd32b409c1b9e79aa14a25216fc1764a30cce2",
+      "operation": "19-flash-s3"
+    },
+    {
+      "artifactSHA256": "709b3bddbc5fc42eb40379cf601d066af37ab9b1b90da4590cdc96cdc6529842",
+      "operation": "20-flash-s4"
+    }
+  ],
+  "assembly": "byte-exact union of distinct lead-approved native source slices",
+  "candidateDisposition": "32-lead-flash-salvage",
+  "files": [
+    {
+      "content": "'''UTC 时钟与固定格式输出。'''\n\nfrom __future__ import annotations\n\nfrom datetime import datetime, timezone\nfrom typing import Callable\n\nClock = Callable[[], datetime]\n_TIME_FORMAT = '%Y-%m-%d %H:%M:%S'\n\n\ndef _utc_now() -> datetime:\n    return datetime.now(timezone.utc)\n\n\ndef utc_now_str(clock: Clock | None = None) -> str:\n    '''返回 UTC 时间，格式为 YYYY-MM-DD HH:MM:SS。'''\n    current = _utc_now() if clock is None else clock()\n    if not isinstance(current, datetime):\n        raise TypeError('clock 必须返回 datetime')\n    if current.tzinfo is None or current.utcoffset() is None:\n        raise ValueError('clock 必须返回带时区的 datetime')\n    return current.astimezone(timezone.utc).strftime(_TIME_FORMAT)\n",
+      "path": "inventory/clock.py"
+    },
+    {
+      "content": "'''统一的业务异常。'''\n\nfrom __future__ import annotations\n\nfrom typing import Any\n\n\nclass InventoryError(Exception):\n    '''可序列化为统一错误响应的业务异常。'''\n\n    def __init__(\n        self,\n        code: str,\n        message: str,\n        field: str | None = None,\n        details: dict[str, Any] | None = None,\n    ) -> None:\n        self.code = code\n        self.message = message\n        self.field = field\n        self.details = dict(details) if details is not None else {}\n        super().__init__(message)\n\n    def to_dict(self) -> dict[str, Any]:\n        return {\n            'ok': False,\n            'error': {\n                'code': self.code,\n                'message': self.message,\n                'field': self.field,\n                'details': self.details,\n            },\n        }\n\n\nclass ValidationError(InventoryError):\n    '''输入校验失败。'''\n\n\nclass DuplicateSkuError(ValidationError):\n    '''SKU 已存在。'''\n\n\nclass NotFoundError(InventoryError):\n    '''资源不存在。'''\n\n\nclass InsufficientStockError(InventoryError):\n    '''库存不足。'''\n\n\nclass StartupError(InventoryError):\n    '''启动失败。'''\n\n\nclass ClockRegressionError(InventoryError):\n    '''服务端时钟回拨，拒绝写入（R10、R18）。'''\n\n    def __init__(\n        self,\n        last_occurred_at: str,\n        now: str,\n        message: str = '服务器时间早于最近一条流水，操作未执行，请稍后重试',\n    ) -> None:\n        super().__init__(\n            code='clock_regressed',\n            message=message,\n            field=None,\n            details={'last_occurred_at': last_occurred_at, 'now': now},\n        )\n",
+      "path": "inventory/errors.py"
+    },
+    {
+      "content": "'''服务端纯校验函数，不访问数据库。'''\n\nfrom __future__ import annotations\n\nimport re\nfrom typing import Any\n\nfrom .errors import NotFoundError, ValidationError\n\n_DIGITS = re.compile(r'[0-9]+')\n_SKU_MAX_LEN = 64\n\n\ndef _clean(value: Any, field: str, max_len: int, required_code: str, too_long_code: str) -> str:\n    if not isinstance(value, str):\n        raise ValidationError(required_code, f'{field} 必须是文本', field)\n    text = value.strip()\n    if not text:\n        raise ValidationError(required_code, f'{field} 不能为空', field)\n    if len(text) > max_len:\n        raise ValidationError(\n            too_long_code,\n            f'{field} 长度不能超过 {max_len} 个字符',\n            field,\n            {'max_len': max_len},\n        )\n    return text\n\n\ndef clean_text(value: Any, field: str, max_len: int) -> str:\n    return _clean(value, field, max_len, f'{field}_required', f'{field}_too_long')\n\n\ndef clean_sku(value: Any) -> tuple[str, str]:\n    sku = _clean(value, 'sku', _SKU_MAX_LEN, 'sku_required', 'sku_too_long')\n    return sku, sku.casefold()\n\n\ndef _parse_uint(value: Any, label: str, allow_zero: bool, code: str, field: str) -> int:\n    expected = '非负整数' if allow_zero else '正整数'\n    if isinstance(value, bool):\n        raise ValidationError(code, f'{label} 必须是{expected}', field)\n    if isinstance(value, int):\n        number = value\n    elif isinstance(value, str):\n        text = value.strip()\n        if _DIGITS.fullmatch(text) is None:\n            raise ValidationError(code, f'{label} 必须是{expected}', field)\n        try:\n            number = int(text)\n        except ValueError:\n            raise ValidationError(code, f'{label} 必须是{expected}', field) from None\n    else:\n        raise ValidationError(code, f'{label} 必须是{expected}', field)\n    if number < 0 or (number == 0 and not allow_zero):\n        raise ValidationError(code, f'{label} 必须是{expected}', field)\n    return number\n\n\ndef parse_positive_int(value: Any, field: str = 'quantity') -> int:\n    return _parse_uint(value, field, False, 'quantity_invalid', field)\n\n\n_SQLITE_INT_MAX = 2**63 - 1\n\n\ndef parse_threshold(value: Any) -> int:\n    if value is None:\n        return 0\n    if isinstance(value, str) and not value.strip():\n        return 0\n    number = _parse_uint(value, 'low_threshold', True, 'threshold_invalid', 'low_threshold')\n    if number > _SQLITE_INT_MAX:\n        raise ValidationError(\n            'threshold_invalid',\n            f'low_threshold 不能超过 {_SQLITE_INT_MAX}',\n            'low_threshold',\n            {'max': _SQLITE_INT_MAX},\n        )\n    return number\n\n\ndef parse_id(value: Any) -> int:\n    number = _parse_uint(value, 'id', False, 'material_id_invalid', 'id')\n    if number > _SQLITE_INT_MAX:\n        # 超出 SQLite INTEGER 可表示范围的正整数不可能是库中存在的物料，\n        # 在参数绑定前按物料不存在返回，避免绑定阶段溢出为非业务异常。\n        raise NotFoundError(\n            'material_not_found',\n            '物料不存在',\n            'material_id',\n            {'material_id': number},\n        )\n    return number\n",
+      "path": "inventory/validation.py"
+    },
+    {
+      "content": "'''数据库连接、初始化、事务与一致性审计辅助。'''\n\nfrom __future__ import annotations\n\nimport contextlib\nimport os\nimport sqlite3\nfrom collections.abc import Iterator\n\nfrom inventory.errors import StartupError\n\nSCHEMA_VERSION = 1\n\n_DDL: tuple[str, ...] = (\n    '''CREATE TABLE IF NOT EXISTS materials (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  sku TEXT NOT NULL CHECK (length(sku) BETWEEN 1 AND 64),\n  sku_key TEXT NOT NULL UNIQUE,\n  name TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 100),\n  category TEXT NOT NULL CHECK (length(category) BETWEEN 1 AND 50),\n  low_threshold INTEGER NOT NULL DEFAULT 0 CHECK (typeof(low_threshold)='integer' AND low_threshold >= 0),\n  stock INTEGER NOT NULL DEFAULT 0 CHECK (typeof(stock)='integer' AND stock >= 0),\n  created_at TEXT NOT NULL,\n  updated_at TEXT NOT NULL\n)''',\n    'CREATE INDEX IF NOT EXISTS idx_materials_category ON materials(category)',\n    '''CREATE TABLE IF NOT EXISTS movements (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  material_id INTEGER NOT NULL REFERENCES materials(id) ON DELETE RESTRICT,\n  direction TEXT NOT NULL CHECK (direction IN ('IN','OUT')),\n  quantity INTEGER NOT NULL CHECK (typeof(quantity)='integer' AND quantity > 0),\n  stock_after INTEGER NOT NULL CHECK (typeof(stock_after)='integer' AND stock_after >= 0),\n  occurred_at TEXT NOT NULL CHECK (occurred_at GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9] [0-2][0-9]:[0-5][0-9]:[0-5][0-9]')\n)''',\n    'CREATE INDEX IF NOT EXISTS idx_movements_time ON movements(occurred_at, id)',\n    'CREATE INDEX IF NOT EXISTS idx_movements_material ON movements(material_id, occurred_at, id)',\n    '''CREATE TRIGGER IF NOT EXISTS movements_no_update BEFORE UPDATE ON movements BEGIN SELECT RAISE(ABORT, 'movement is immutable'); END''',\n    '''CREATE TRIGGER IF NOT EXISTS movements_no_delete BEFORE DELETE ON movements BEGIN SELECT RAISE(ABORT, 'movement is immutable'); END''',\n)\n\n\ndef open_db(path: str) -> sqlite3.Connection:\n    '''打开数据库连接并应用统一 PRAGMA。'''\n    conn = sqlite3.connect(path, isolation_level=None, timeout=5)\n    try:\n        conn.row_factory = sqlite3.Row\n        conn.execute('PRAGMA foreign_keys = ON')\n        conn.execute('PRAGMA journal_mode = WAL')\n        conn.execute('PRAGMA synchronous = FULL')\n        conn.execute('PRAGMA busy_timeout = 5000')\n    except BaseException:\n        conn.close()\n        raise\n    return conn\n\n\n@contextlib.contextmanager\ndef write_tx(conn: sqlite3.Connection) -> Iterator[sqlite3.Connection]:\n    '''BEGIN IMMEDIATE 写事务：正常 COMMIT，异常 ROLLBACK 后原样重抛。'''\n    conn.execute('BEGIN IMMEDIATE')\n    try:\n        yield conn\n        conn.execute('COMMIT')\n    except BaseException:\n        if conn.in_transaction:\n            try:\n                conn.execute('ROLLBACK')\n            except sqlite3.Error:\n                pass\n        raise\n\n\ndef _apply_ddl(conn: sqlite3.Connection) -> None:\n    for statement in _DDL:\n        conn.execute(statement)\n\n\ndef init_db(path: str) -> None:\n    '''初始化或校验数据库结构；不写入任何业务数据。'''\n    parent = os.path.dirname(os.path.abspath(path))\n    if not os.path.isdir(parent):\n        raise StartupError('db_path_invalid', '数据库文件所在目录不存在，请先创建目录。')\n\n    try:\n        conn = open_db(path)\n    except sqlite3.Error as exc:\n        raise StartupError('db_not_sqlite', '数据库文件无法打开或不是有效的 SQLite 文件。') from exc\n\n    try:\n        try:\n            version = int(conn.execute('PRAGMA user_version').fetchone()[0])\n            user_tables = conn.execute(\n                '''SELECT name FROM sqlite_master\n                   WHERE type = 'table' AND name NOT LIKE 'sqlite_%'\n                '''\n            ).fetchall()\n        except sqlite3.DatabaseError as exc:\n            raise StartupError('db_not_sqlite', '数据库文件不是有效的 SQLite 文件。') from exc\n\n        if version == SCHEMA_VERSION:\n            with write_tx(conn):\n                _apply_ddl(conn)\n        elif version == 0 and not user_tables:\n            with write_tx(conn):\n                _apply_ddl(conn)\n                conn.execute(f'PRAGMA user_version = {SCHEMA_VERSION}')\n        else:\n            raise StartupError('schema_mismatch', '数据库结构版本不匹配，请使用匹配版本的数据文件。')\n    finally:\n        conn.close()\n\n\ndef check_invariants(conn: sqlite3.Connection) -> list[str]:\n    '''R11 一致性审计：返回违规说明列表，无违规返回空列表。'''\n    violations: list[str] = []\n\n    totals = conn.execute(\n        '''SELECT m.id AS material_id,\n                  m.sku AS sku,\n                  m.stock AS stock,\n                  COALESCE(SUM(CASE WHEN mv.direction = 'IN' THEN mv.quantity ELSE -mv.quantity END), 0) AS expected\n           FROM materials AS m\n           LEFT JOIN movements AS mv ON mv.material_id = m.id\n           GROUP BY m.id, m.sku, m.stock\n           ORDER BY m.id'''\n    ).fetchall()\n    for row in totals:\n        sku = row['sku']\n        stock = row['stock']\n        expected = row['expected']\n        if stock != expected:\n            violations.append(f'物料 {sku} 的库存 {stock} 与流水累计 {expected} 不一致')\n        if stock < 0:\n            violations.append(f'物料 {sku} 的库存为负数：{stock}')\n\n    running: dict[int, int] = {}\n    movements = conn.execute(\n        '''SELECT id, material_id, direction, quantity, stock_after\n           FROM movements\n           ORDER BY material_id, occurred_at, id'''\n    ).fetchall()\n    for row in movements:\n        material_id = row['material_id']\n        delta = row['quantity'] if row['direction'] == 'IN' else -row['quantity']\n        running[material_id] = running.get(material_id, 0) + delta\n        movement_id = row['id']\n        stock_after = row['stock_after']\n        if running[material_id] != stock_after:\n            violations.append(\n                f'流水 {movement_id} 的变动后库存 {stock_after} 与按时间累计 {running[material_id]} 不一致'\n            )\n\n    return violations\n",
+      "path": "inventory/db.py"
+    },
+    {
+      "content": "\"\"\"物料新增与编辑（R04）。\"\"\"\nimport sqlite3\nfrom . import db, validation\nfrom .clock import utc_now_str\nfrom .errors import DuplicateSkuError, NotFoundError\n\nCOLS = \"id, sku, name, category, low_threshold, stock, created_at, updated_at\"\n\n\ndef _mat(row):\n    return {\"id\": row[0], \"sku\": row[1], \"name\": row[2], \"category\": row[3],\n            \"low_threshold\": row[4], \"stock\": row[5],\n            \"created_at\": row[6], \"updated_at\": row[7]}\n\n\ndef _get(conn, material_id):\n    row = conn.execute(\"SELECT \" + COLS + \" FROM materials WHERE id = ?\", (material_id,)).fetchone()\n    return None if row is None else _mat(row)\n\n\ndef _taken(conn, sku_key, exclude_id=None):\n    if exclude_id is None:\n        row = conn.execute(\"SELECT 1 FROM materials WHERE sku_key = ?\", (sku_key,)).fetchone()\n    else:\n        row = conn.execute(\"SELECT 1 FROM materials WHERE sku_key = ? AND id <> ?\",\n                           (sku_key, exclude_id)).fetchone()\n    return row is not None\n\n\ndef _dup(sku):\n    return DuplicateSkuError(\"sku_duplicate\", \"该 SKU 已存在，请更换后重试\",\n                             field=\"sku\", details={\"sku\": sku})\n\n\ndef _nf(material_id):\n    return NotFoundError(\"material_not_found\", \"物料不存在\",\n                         field=\"material_id\", details={\"material_id\": material_id})\n\n\ndef _fields(sku, name, category, low_threshold):\n    sku_value, sku_key = validation.clean_sku(sku)\n    name_value = validation.clean_text(name, \"name\", 100)\n    category_value = validation.clean_text(category, \"category\", 50)\n    threshold = validation.parse_threshold(low_threshold)\n    return sku_value, sku_key, name_value, category_value, threshold\n\n\ndef _conflict(exc):\n    m = str(exc).upper()\n    return \"UNIQUE\" in m and \"SKU\" in m\n\n\ndef create_material(conn, sku, name, category, low_threshold=None, *, clock=None):\n    \"\"\"新增物料，初始库存固定为 0；返回物料字典。\"\"\"\n    sku_v, sku_key, name_v, cat_v, threshold = _fields(sku, name, category, low_threshold)\n    try:\n        with db.write_tx(conn):\n            if _taken(conn, sku_key):\n                raise _dup(sku_v)\n            now = utc_now_str(clock)\n            cur = conn.execute(\n                \"INSERT INTO materials (sku, sku_key, name, category, low_threshold, \"\n                \"stock, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 0, ?, ?)\",\n                (sku_v, sku_key, name_v, cat_v, threshold, now, now))\n            material = _get(conn, cur.lastrowid)\n    except sqlite3.IntegrityError as exc:\n        if _conflict(exc):\n            raise _dup(sku_v) from exc\n        raise\n    return material\n\n\ndef update_material(conn, material_id, sku, name, category, low_threshold=None, *, clock=None):\n    \"\"\"编辑 SKU/名称/分类/低库存阈值，不触碰库存；返回更新后物料字典。\"\"\"\n    mid = validation.parse_id(material_id)\n    sku_v, sku_key, name_v, cat_v, threshold = _fields(sku, name, category, low_threshold)\n    try:\n        with db.write_tx(conn):\n            if _get(conn, mid) is None:\n                raise _nf(mid)\n            if _taken(conn, sku_key, exclude_id=mid):\n                raise _dup(sku_v)\n            now = utc_now_str(clock)\n            conn.execute(\n                \"UPDATE materials SET sku = ?, sku_key = ?, name = ?, category = ?, \"\n                \"low_threshold = ?, updated_at = ? WHERE id = ?\",\n                (sku_v, sku_key, name_v, cat_v, threshold, now, mid))\n            material = _get(conn, mid)\n    except sqlite3.IntegrityError as exc:\n        if _conflict(exc):\n            raise _dup(sku_v) from exc\n        raise\n    return material\n",
+      "path": "inventory/materials.py"
+    },
+    {
+      "content": "\"\"\"入库/出库原子事务（R07、R08、R09、R11、R18）。\"\"\"\nfrom . import db, validation\nfrom .clock import utc_now_str\nfrom .errors import InsufficientStockError, InventoryError, NotFoundError, ValidationError\n\ntry:\n    from .errors import ClockRegressionError\nexcept ImportError:  # errors.py 尚未导出该子类时的本地兼容定义\n    class ClockRegressionError(InventoryError):\n        \"\"\"服务端时钟回拨。\"\"\"\n\nMAX_STOCK = 2 ** 63 - 1\nCOLS = \"id, sku, name, category, low_threshold, stock, created_at, updated_at\"\n\n\ndef _mat(row):\n    return {\"id\": row[0], \"sku\": row[1], \"name\": row[2], \"category\": row[3],\n            \"low_threshold\": row[4], \"stock\": row[5],\n            \"created_at\": row[6], \"updated_at\": row[7]}\n\n\ndef _get(conn, material_id):\n    row = conn.execute(\"SELECT \" + COLS + \" FROM materials WHERE id = ?\", (material_id,)).fetchone()\n    return None if row is None else _mat(row)\n\n\ndef _last(conn):\n    row = conn.execute(\"SELECT MAX(occurred_at) FROM movements\").fetchone()\n    return None if row is None else row[0]\n\n\ndef _nf(material_id):\n    return NotFoundError(\"material_not_found\", \"物料不存在\",\n                         field=\"material_id\", details={\"material_id\": material_id})\n\n\ndef _clock_regressed(last, now):\n    return ClockRegressionError(last, now)\n\n\ndef _apply(conn, material_id, quantity, direction, clock):\n    mid = validation.parse_id(material_id)\n    qty = validation.parse_positive_int(quantity)\n    with db.write_tx(conn):\n        last = _last(conn)\n        now = utc_now_str(clock)\n        if last is not None and now < last:\n            raise _clock_regressed(last, now)\n        row = conn.execute(\"SELECT stock FROM materials WHERE id = ?\", (mid,)).fetchone()\n        if row is None:\n            raise _nf(mid)\n        stock = row[0]\n        if direction == \"IN\":\n            new_stock = stock + qty\n            if new_stock > MAX_STOCK:\n                raise ValidationError(\"quantity_too_large\", \"入库后库存数量超出允许范围\",\n                                      field=\"quantity\", details={\"stock\": stock, \"quantity\": qty})\n        else:\n            if qty > stock:\n                raise InsufficientStockError(\"insufficient_stock\",\n                                             f\"库存不足，当前可用库存 {stock} 件\",\n                                             field=\"quantity\",\n                                             details={\"available\": stock, \"requested\": qty})\n            new_stock = stock - qty\n        cur = conn.execute(\n            \"UPDATE materials SET stock = ?, updated_at = ? WHERE id = ? AND stock = ?\",\n            (new_stock, now, mid, stock))\n        if cur.rowcount != 1:\n            raise RuntimeError(\"物料库存更新冲突\")\n        cur = conn.execute(\n            \"INSERT INTO movements (material_id, direction, quantity, stock_after, occurred_at) \"\n            \"VALUES (?, ?, ?, ?, ?)\", (mid, direction, qty, new_stock, now))\n        movement = {\"id\": cur.lastrowid, \"material_id\": mid, \"direction\": direction,\n                    \"quantity\": qty, \"stock_after\": new_stock, \"occurred_at\": now}\n        material = _get(conn, mid)\n    return {\"movement\": movement, \"material\": material}\n\n\ndef stock_in(conn, material_id, quantity, *, clock=None):\n    return _apply(conn, material_id, quantity, \"IN\", clock)\n\n\ndef stock_out(conn, material_id, quantity, *, clock=None):\n    return _apply(conn, material_id, quantity, \"OUT\", clock)\n",
+      "path": "inventory/movements.py"
+    },
+    {
+      "content": "'''启动参数解析（R21）。'''\n\nfrom __future__ import annotations\n\nimport argparse\nfrom dataclasses import dataclass\n\nHOST = '127.0.0.1'\n\n\ndef _port(value: str) -> int:\n    try:\n        port = int(value)\n    except (TypeError, ValueError):\n        raise argparse.ArgumentTypeError('端口必须是整数') from None\n    if isinstance(value, bool) or not (1 <= port <= 65535):\n        raise argparse.ArgumentTypeError('端口必须在 1..65535 之间')\n    return port\n\n\n@dataclass(frozen=True)\nclass StartupConfig:\n    db_path: str\n    port: int\n\n\ndef parse_args(argv: list[str] | None = None) -> StartupConfig:\n    parser = argparse.ArgumentParser(prog='inventory')\n    parser.add_argument('--db', required=True, help='SQLite 文件路径')\n    parser.add_argument('--port', required=True, type=_port, help='监听端口 1..65535')\n    args = parser.parse_args(argv)\n    return StartupConfig(db_path=args.db, port=args.port)\n",
+      "path": "inventory/cli.py"
+    },
+    {
+      "content": "'''物料库存管理包公开接口。'''\n\nfrom __future__ import annotations\n\nfrom .db import init_db, open_db\nfrom .errors import (\n    ClockRegressionError,\n    DuplicateSkuError,\n    InsufficientStockError,\n    InventoryError,\n    NotFoundError,\n    StartupError,\n    ValidationError,\n)\nfrom .materials import create_material, update_material\nfrom .movements import stock_in, stock_out\n\n__all__ = [\n    'InventoryError',\n    'ValidationError',\n    'DuplicateSkuError',\n    'NotFoundError',\n    'InsufficientStockError',\n    'StartupError',\n    'ClockRegressionError',\n    'create_material',\n    'update_material',\n    'stock_in',\n    'stock_out',\n    'open_db',\n    'init_db',\n]\n",
+      "path": "inventory/__init__.py"
+    },
+    {
+      "content": "'''AC21 合成跨日夹具，仅供测试使用。'''\n\nfrom __future__ import annotations\n\nfrom datetime import datetime, timezone\n\nfrom inventory import create_material, init_db, open_db, stock_in, stock_out\n\n\ndef _clock_at(text: str):\n    moment = datetime.strptime(text, '%Y-%m-%d %H:%M:%S').replace(tzinfo=timezone.utc)\n    return lambda: moment\n\n\ndef build_ac21_db(path: str) -> dict[str, int]:\n    init_db(path)\n    conn = open_db(path)\n    try:\n        hw = create_material(conn, 'H-001', '螺丝刀', '五金',\n                             clock=_clock_at('2026-11-01 00:00:00'))['id']\n        fast = create_material(conn, 'F-001', '螺栓', '紧固件',\n                               clock=_clock_at('2026-11-15 12:00:00'))['id']\n        stock_in(conn, hw, 10, clock=_clock_at('2026-11-01 00:00:00'))\n        stock_in(conn, fast, 7, clock=_clock_at('2026-11-15 12:00:00'))\n        stock_out(conn, hw, 3, clock=_clock_at('2026-11-30 23:59:59'))\n        stock_in(conn, hw, 5, clock=_clock_at('2026-12-01 00:00:00'))\n    finally:\n        conn.close()\n    return {'hw': hw, 'fast': fast}\n",
+      "path": "tests/fixtures_ac21.py"
+    }
+  ],
+  "previousFailedBudgetOperation": "11-flash-foundation and 18-flash-s2 (both not retried; db.py retained only as explicit candidate with review/test gate)",
+  "rework_history": [
+    {
+      "addresses": [
+        "SPEC-01",
+        "SPEC-02",
+        "SPEC-03",
+        "SPEC-04"
+      ],
+      "changedFiles": [
+        "inventory/validation.py",
+        "inventory/materials.py",
+        "inventory/movements.py",
+        "tests/fixtures_ac21.py"
+      ],
+      "operation": "34-flash-rework-a",
+      "patchSHA256": "5c7352477a56cc1db78e693faa4a6eec23f506852bc0c5ee1ce1b5c7aa368849",
+      "previous": "flash-implementation-v1.json",
+      "previousSHA256": "951106cce09521b175f131b9d82e1ce1ce0b71c88a1003e6f65ee936cb697df1",
+      "regression_expected": [
+        "时钟回拨时抛 ClockRegressionError，code=clock_regressed，details 含 last_occurred_at 与 now，物料与流水均不改变",
+        "build_ac21_db 成功返回 {'hw': int, 'fast': int}，两次新增均注入固定时钟",
+        "重复或大小写等价的 SKU 在新增与编辑时抛 DuplicateSkuError(code='sku_duplicate') 且数据不变；仅改自身大小写允许",
+        "空/超长 SKU、名称、分类及非法 low_threshold 分别返回 sku_required、sku_too_long、name_required、name_too_long、category_required、category_too_long、threshold_invalid；0、负数、小数、空、非数字数量返回 quantity_invalid；非法 material_id 不返回 quantity_invalid"
+      ],
+      "summary": "仅修复四项阻塞：SPEC-01 按 ClockRegressionError(last, now) 实际签名构造时钟回拨异常，保留锁内比较与事务回滚；SPEC-02 夹具从新增返回 dict 提取整数 id 并给新增注入固定时钟；SPEC-03 共用 _dup 错误码改为 sku_duplicate；SPEC-04 校验层按冻结字段名映射 sku_required/sku_too_long/name_required/name_too_long/category_required/category_too_long/threshold_invalid，数量统一 quantity_invalid，material_id 仍独立使用 material_id_invalid，校验顺序与拒绝条件不变。未修改 inventory/errors.py 及其他模块。"
+    },
+    {
+      "addresses": [
+        "SPEC-05：low_threshold=9223372036854775808 等超出 SQLite INTEGER 的输入应在写入前返回 ValidationError('threshold_invalid')，而非泄露 OverflowError",
+        "frozen_api_clock_response：clock_regressed 默认 message 精确统一为『服务器时间早于最近一条流水，操作未执行，请稍后重试』"
+      ],
+      "changedFiles": [
+        "inventory/errors.py",
+        "inventory/validation.py"
+      ],
+      "operation": "36-flash-rework-a2",
+      "patchSHA256": "2f19bb83e26acfa907fc802d798f4cf3199c5ec88e3bcbf84eddf219289aa355",
+      "previous": "flash-implementation-v2.json",
+      "previousSHA256": "d3c9a968b40c97e5d25b35416136901bc8b5045f40e4354d536c81d89ccf2232",
+      "regression_expected": [
+        "parse_threshold(9223372036854775807) 返回 9223372036854775807（边界内）",
+        "parse_threshold(9223372036854775808) 抛 ValidationError，code='threshold_invalid'，field='low_threshold'，不触达 sqlite3 绑定",
+        "parse_threshold('9223372036854775808') 同样抛 ValidationError('threshold_invalid')",
+        "parse_threshold(None)/parse_threshold('')/parse_threshold('   ') 仍返回 0，parse_threshold(5) 仍返回 5，负值/非数字仍按原逻辑抛 threshold_invalid",
+        "create_material 与 update_material 遇到超界低库存阈值返回 400 threshold_invalid（业务层映射），新增失败不插入、编辑失败原数据不变",
+        "ClockRegressionError 默认构造返回 message='服务器时间早于最近一条流水，操作未执行，请稍后重试'，code='clock_regressed'，details 含 last_occurred_at 与 now",
+        "test_clock_regression_rejected_then_same_id_retry_succeeds 的精确 message 断言与合同一致；503 不写幂等记录、库存和流水不变",
+        "以上为待宿主落盘后执行的预期结果，本次未执行任何测试"
+      ],
+      "summary": "仅修复两项已确认问题：(1) parse_threshold 在返回前按既有 SQLite 有符号 64 位 INTEGER 上界 2**63-1 做范围校验，超界抛 ValidationError(code='threshold_invalid', field='low_threshold')，使 create_material/update_material 在绑定参数前即返回契约错误，不修改 DDL、库存上限或其他校验；(2) 将 ClockRegressionError 默认 message 统一为已复审 API 合同文案。未改动其他文件和历史修复。"
+    },
+    {
+      "addresses": [
+        "SPEC-06",
+        "R09",
+        "R23",
+        "mutation_contracts/编辑物料",
+        "mutation_contracts/入库",
+        "mutation_contracts/出库",
+        "file_contracts/inventory/validation.py",
+        "API-04"
+      ],
+      "changedFiles": [
+        "inventory/validation.py"
+      ],
+      "operation": "40-flash-rework-a3",
+      "patchSHA256": "3472cce1b4906d317896ebc31fffb23287d5a28c7c751484233d76a643179f6b",
+      "previous": "flash-implementation-v3.json",
+      "previousSHA256": "6656cb3bd2c2ec4708c148369efe9a23dc476278539c4ce279070f5855d8edeb",
+      "regression_expected": [
+        "未执行：在已初始化、无流水的数据库上调用 stock_in(conn, 9223372036854775808, 1)，期望抛 NotFoundError 且 code=='material_not_found'、field=='material_id'，不出现 OverflowError。",
+        "未执行：同上调用 stock_out(conn, 9223372036854775808, 1) 与 update_material(conn, 9223372036854775808, sku='X', name='n', category='c', low_threshold=None)，期望均抛 NotFoundError(code='material_not_found')，且 materials 行、movements 表与幂等记录（若适用）无任何变化。",
+        "未执行：parse_id(9223372036854775808)、parse_id('9223372036854775808') 均抛 NotFoundError(code='material_not_found')。",
+        "未执行：parse_id(2**63-1) 与 parse_id('1') 仍返回对应正整数；随后查找返回 NotFoundError（若库中无此行），不抛校验异常。",
+        "未执行：parse_id('abc')、parse_id(0)、parse_id(-1)、parse_id(1.5)、parse_id(True) 仍抛 ValidationError(code='material_id_invalid')；parse_positive_int 与 parse_threshold 行为不变（超过阈值的 threshold 仍抛 threshold_invalid）。",
+        "未执行：API-04 GET /api/materials/9223372036854775808 期望返回 404 且 code=='material_not_found'（依赖 B 对 NotFoundError 的映射，未在本次改动范围内验证）。"
+      ],
+      "summary": "仅修 SPEC-06：在 inventory/validation.py 的公开 parse_id 中，先保留原有 _parse_uint 校验（格式非法、非正整数仍抛 ValidationError('material_id_invalid')），再对解析结果与已存在的 _SQLITE_INT_MAX(2**63-1) 比较；超过该范围时在拼接 SQL 与参数绑定之前抛 NotFoundError('material_not_found', field='material_id')。由于 update_material、stock_in/stock_out 均在各自的 db.write_tx 之前调用 parse_id，异常在事务开启前抛出，原子性与数据不变性不受影响；B 的 API-04 复用同一公开 parse_id，未改 B、数据库结构或其他合同。parse_id 返回的合法范围（1..2**63-1）与既有行为完全一致。未执行任何测试；以下 regression_expected 均为待宿主运行的期望，非实测结果。不确定点：B 若对 parse_id 仅捕获 ValidationError 并映射 400，则超大 ID 可能呈现 400 而非 404，取决于 B 的错误映射（B 未提供，本次不改 B）。"
+    }
+  ],
+  "rules_implemented": [
+    "R01：SKU 去除前后空白、去空白后必填、保留原始大小写，并以 casefold 生成不区分大小写的 sku_key。",
+    "R02：名称、分类等文本去除前后空白、空值拒绝；提供通用字符长度上限校验，SKU 上限 64。",
+    "R05：入库/出库数量只接受大于 0 的整数；拒绝 bool、float、0、负数、空值、小数、加号和全角数字。",
+    "R06：低库存阈值只接受非负整数，None 或空白默认为 0，拒绝负数、小数和非数字。",
+    "R23：所有校验均为服务端纯函数，不访问数据库，非法输入抛 ValidationError 且无副作用。",
+    "R18：时钟注入与 UTC 格式化，naive datetime 抛 ValueError，带时区值转换为 UTC 后按秒格式化。",
+    "SCHEMA_VERSION=1；open_db 使用 sqlite3.connect(path, isolation_level=None, timeout=5)，设置 row_factory=sqlite3.Row 及 foreign_keys=ON、journal_mode=WAL、synchronous=FULL、busy_timeout=5000",
+    "init_db 对 0 字节/新库在单个 BEGIN IMMEDIATE 事务内执行全部 DDL 并设 user_version=1，不插入任何业务数据（R21）",
+    "init_db 对 user_version=1 只执行 CREATE ... IF NOT EXISTS，不执行任何 DML，现有数据不覆写、不清空、不重复导入（R21）",
+    "init_db 对非 SQLite 文件抛 StartupError(code='db_not_sqlite')；对版本不符或存在用户表但 user_version=0 抛 StartupError(code='schema_mismatch')；父目录不存在抛 StartupError(code='db_path_invalid') 且不创建目录",
+    "write_tx 采用 BEGIN IMMEDIATE → 读取/检查/写入 → COMMIT；任何异常 ROLLBACK 后原样重抛，仅在 COMMIT 成功后返回（R22 事务模板）",
+    "check_invariants 校验每个物料 stock = ΣIN − ΣOUT 且 stock ≥ 0，并按 (occurred_at, id) 逐条累计校验等于每条流水的 stock_after，无违规返回 []（R11）",
+    "DDL 建立 movements 的 UPDATE/DELETE 拦截触发器，流水只追加不可改删（R10）",
+    "R04：新增库存固定 0；编辑仅改 SKU/名称/分类/阈值，不提供库存参数；SKU 冲突整次拒绝",
+    "R05：数量经 parse_positive_int 服务端校验，非正整数拒绝",
+    "R07：入出库在单个写事务内完成，库存与流水同提交或同回滚",
+    "R08：出库数量大于库存时拒绝且无副作用",
+    "R09：库存不足消息包含当前可用库存数；所有失败不产生库存/流水变化",
+    "R11：UPDATE 以旧库存为条件并断言 rowcount==1，保证累计库存与流水一致",
+    "R18：在事务内一次取 UTC 时刻，material.updated_at 与 movement.occurred_at 同值；发生时钟回拨时抛 clock_regressed",
+    "R22：仅在 db.write_tx 正常 COMMIT 后返回结果",
+    "R23：全部校验在服务端执行，不依赖前端",
+    "R21：本机入口需指定 SQLite 路径与端口，仅监听 127.0.0.1",
+    "R18 配套：时钟回拨以 clock_regressed 拒绝写入，details 带 last_occurred_at 与 now",
+    "R01/R02/R05 等校验仍由既有 validation/materials/movements 保持，未改动"
+  ],
+  "self_test_expected": [
+    "InventoryError 及子类的 to_dict() 返回 {'ok': false, 'error': {'code', 'message', 'field', 'details'}}，且 DuplicateSkuError 同时属于 ValidationError 和 InventoryError。",
+    "utc_now_str 对 UTC 时钟返回 '2024-01-02 03:04:05'，对 +08:00 同一时刻转换后格式相同；naive datetime 抛 ValueError。",
+    "clean_text 去除前后空白并接受合法文本；空串、纯空白、非字符串和超长文本抛 ValidationError。",
+    "clean_sku(' A-001 ') 返回 ('A-001', 'a-001')，不同大小写得到相同 sku_key，空白或超过 64 字符被拒绝。",
+    "parse_positive_int 接受 1、2、'3'、' 3 '；拒绝 0、负数、True/False、3.0、None、空串、'2.5'、'+3'、'-1'、全角数字和非数字。",
+    "parse_threshold 对 None、空串和纯空白返回 0，接受 0 与 ' 05 '，拒绝负数、float、bool、小数、加号和非数字。",
+    "parse_id 接受正整数及数字字符串，拒绝 0、负数、bool、float 和非数字字符串。",
+    "预期（宿主未运行）：open_db 返回 row_factory 为 sqlite3.Row 的连接，PRAGMA foreign_keys 读到 1，journal_mode 读到 wal。",
+    "预期（宿主未运行）：对 0 字节文件执行 init_db 后，sqlite_master 含 materials、movements 两张表及两个索引和两个触发器，PRAGMA user_version=1，两表行数均为 0。",
+    "预期（宿主未运行）：对 user_version=1 且已有物料/流水的库再次执行 init_db，原有行数与内容不变，不新增任何行。",
+    "预期（宿主未运行）：对内容为非 SQLite 字节的文件执行 init_db 抛 StartupError 且 code='db_not_sqlite'，文件字节不变。",
+    "预期（宿主未运行）：user_version=2 或存在用户表但 user_version=0 时，init_db 抛 StartupError 且 code='schema_mismatch'，不建表、不写数据。",
+    "预期（宿主未运行）：父目录不存在时 init_db 抛 StartupError，且不创建目录或数据库文件。",
+    "预期（宿主未运行）：write_tx 正常退出后块内写入已可见；块内抛 RuntimeError 时该异常原样重抛，且块内全部写入被回滚。",
+    "预期（宿主未运行）：一致数据下 check_invariants 返回 []；将 materials.stock 改为与流水累计不符时返回非空列表；将某条 movements.stock_after 改错时返回包含该流水 id 的违规说明。",
+    "预期（宿主未运行）：UPDATE 或 DELETE movements 被触发器以 'movement is immutable' 拒绝。",
+    "create_material 成功时返回 stock=0 且 created_at 与 updated_at 相同",
+    "create_material 使用已存在 sku_key 时抛 DuplicateSkuError（code=duplicate_sku），materials 行数不变",
+    "update_material 修改名称/分类/阈值后 stock 保持不变，updated_at 更新",
+    "update_material 将 SKU 改为其他物料已占用值时抛 DuplicateSkuError，原记录字段完全不变",
+    "stock_in 成功后 materials.stock 增加 q，返回 movement.stock_after 等于新库存，occurred_at 等于同一时刻",
+    "stock_in 数量为 0、负数、小数、布尔或空值时抛 ValidationError（code=quantity_invalid），movements 无新行",
+    "stock_in 结果超过 2**63-1 时抛 ValidationError（code=quantity_too_large），无副作用",
+    "stock_out 数量等于当前库存时成功且库存归 0",
+    "stock_out 数量大于库存时抛 InsufficientStockError，message 含可用库存数，movement 未写入",
+    "对不存在物料执行 stock_in/stock_out 抛 NotFoundError，movements 无新行",
+    "注入早于 MAX(occurred_at) 的时钟时抛 ClockRegressionError（code=clock_regressed），库存与流水均无变化",
+    "事务内任一步异常后重新查询：materials.stock 与 movements 计数均保持操作前状态",
+    "parse_args(['--db','x.db','--port','8080']) 返回 StartupConfig('x.db', 8080)",
+    "--port 为 0、65536、abc、1.5 时以退出码 2 结束",
+    "缺少 --db 时以退出码 2 结束",
+    "ClockRegressionError.to_dict()['error'] 的 code 为 'clock_regressed'，details 含 last_occurred_at 与 now",
+    "build_ac21_db 返回 {'hw': int, 'fast': int} 且两 id 不同；库存应依次为 hw 12、fast 7（独立推算，尚未执行）"
+  ],
+  "summary": "已按 T03-S1 短合同提交 inventory/clock.py、inventory/errors.py、inventory/validation.py 三个极简完整标准库模块，并提供独立自测文件。仅提交源码与待宿主执行的测试预期；未在宿主运行测试，未声称已通过测试或评审。\n仅提交 inventory/db.py：SCHEMA_VERSION=1、open_db、init_db、write_tx、check_invariants，全部基于 Python 标准库，依赖已交付的 inventory.errors.StartupError。未由宿主执行任何测试，以下自测仅为独立期待。\n按短合同提交 inventory/materials.py 与 inventory/movements.py：create_material/update_material 使用 validation 校验并走 db.write_tx；stock_in/stock_out 在 BEGIN IMMEDIATE 事务内依次完成时钟回拨检查、物料存在性、库存计算、带旧库存条件的 UPDATE 与流水 INSERT，失败整体回滚。仅提出源码与预期，未由本模型运行任何测试。\n在 errors.py 原文后仅追加 ClockRegressionError（code=clock_regressed，details={last_occurred_at, now}），其余 S1 异常保持不变；新增 R21 启动参数解析（--db 必填、--port 1..65535，HOST=127.0.0.1，无 host 参数）；包内重导出异常与业务函数；新增 AC21 合成跨日夹具，按指定注入固定 UTC 时钟。实际签名依赖先前落盘的 materials/movements 公开函数，若其参数名不同需按实际调整；未在宿主运行。",
+  "supersededS1File": "inventory/errors.py by same author S4, historical original retained",
+  "test_files": [
+    {
+      "content": "import pathlib\nimport sys\nimport unittest\nfrom datetime import datetime, timedelta, timezone\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))\n\nfrom inventory.clock import utc_now_str\nfrom inventory.errors import (\n    DuplicateSkuError,\n    InsufficientStockError,\n    InventoryError,\n    NotFoundError,\n    StartupError,\n    ValidationError,\n)\nfrom inventory.validation import clean_sku, clean_text, parse_id, parse_positive_int, parse_threshold\n\n\nclass ErrorPayloadTests(unittest.TestCase):\n    def test_payload_and_hierarchy(self):\n        err = ValidationError('invalid_sku', 'SKU 不能为空', 'sku', {'reason': 'blank'})\n        self.assertEqual(\n            err.to_dict(),\n            {\n                'ok': False,\n                'error': {\n                    'code': 'invalid_sku',\n                    'message': 'SKU 不能为空',\n                    'field': 'sku',\n                    'details': {'reason': 'blank'},\n                },\n            },\n        )\n        self.assertIsInstance(err, InventoryError)\n        self.assertIsInstance(DuplicateSkuError('duplicate_sku', '重复'), ValidationError)\n        self.assertIsInstance(DuplicateSkuError('duplicate_sku', '重复'), InventoryError)\n        for cls in (NotFoundError, InsufficientStockError, StartupError):\n            self.assertTrue(issubclass(cls, InventoryError))\n\n\nclass ClockTests(unittest.TestCase):\n    def test_utc_format_and_conversion(self):\n        fixed = datetime(2024, 1, 2, 3, 4, 5, tzinfo=timezone.utc)\n        self.assertEqual(utc_now_str(lambda: fixed), '2024-01-02 03:04:05')\n        offset = datetime(2024, 1, 2, 11, 4, 5, tzinfo=timezone(timedelta(hours=8)))\n        self.assertEqual(utc_now_str(lambda: offset), '2024-01-02 03:04:05')\n\n    def test_naive_datetime_is_rejected(self):\n        with self.assertRaises(ValueError):\n            utc_now_str(lambda: datetime(2024, 1, 2, 3, 4, 5))\n\n\nclass ValidationTests(unittest.TestCase):\n    def test_clean_text(self):\n        self.assertEqual(clean_text('  物料 A  ', 'name', 100), '物料 A')\n        for value in ('', '   ', None, 3):\n            with self.assertRaises(ValidationError):\n                clean_text(value, 'name', 100)\n        with self.assertRaises(ValidationError):\n            clean_text('x' * 101, 'name', 100)\n\n    def test_clean_sku_and_key(self):\n        self.assertEqual(clean_sku(' A-001 '), ('A-001', 'a-001'))\n        self.assertEqual(clean_sku('a-001')[1], clean_sku(' A-001 ')[1])\n        with self.assertRaises(ValidationError):\n            clean_sku('   ')\n        with self.assertRaises(ValidationError):\n            clean_sku('x' * 65)\n\n    def test_positive_quantity(self):\n        for value in (1, 2, '3', ' 3 '):\n            self.assertGreater(parse_positive_int(value), 0)\n        for value in (0, -1, True, False, 3.0, None, '', '   ', '2.5', '+3', '-1', '１２', 'abc'):\n            with self.assertRaises(ValidationError):\n                parse_positive_int(value)\n\n    def test_threshold(self):\n        for value in (None, '', '   '):\n            self.assertEqual(parse_threshold(value), 0)\n        self.assertEqual(parse_threshold(0), 0)\n        self.assertEqual(parse_threshold(' 05 '), 5)\n        for value in (-1, 2.0, True, '1.0', '+1', '-2', 'abc'):\n            with self.assertRaises(ValidationError):\n                parse_threshold(value)\n\n    def test_id(self):\n        self.assertEqual(parse_id(3), 3)\n        self.assertEqual(parse_id(' 4 '), 4)\n        for value in (0, -1, True, False, 3.0, '0', 'x'):\n            with self.assertRaises(ValidationError):\n                parse_id(value)\n\n\nif __name__ == '__main__':\n    unittest.main()\n",
+      "path": "tests/test_t03_s1.py"
+    },
+    {
+      "content": "'''T03-S4 独立自测（宿主执行前不视为通过）。'''\n\nimport argparse\nimport tempfile\nimport unittest\nfrom pathlib import Path\n\nfrom inventory.cli import HOST, StartupConfig, parse_args\nfrom inventory.errors import ClockRegressionError\nfrom tests.fixtures_ac21 import build_ac21_db\n\n\nclass CliTest(unittest.TestCase):\n    def test_valid(self):\n        cfg = parse_args(['--db', 'x.db', '--port', '8080'])\n        self.assertEqual(cfg, StartupConfig(db_path='x.db', port=8080))\n        self.assertEqual(HOST, '127.0.0.1')\n\n    def test_bad_port(self):\n        for bad in ('0', '65536', 'abc', '1.5'):\n            with self.assertRaises(SystemExit) as ctx:\n                parse_args(['--db', 'x.db', '--port', bad])\n            self.assertEqual(ctx.exception.code, 2)\n\n    def test_missing_db(self):\n        with self.assertRaises(SystemExit) as ctx:\n            parse_args(['--port', '8080'])\n        self.assertEqual(ctx.exception.code, 2)\n\n\nclass ErrorTest(unittest.TestCase):\n    def test_clock_regressed(self):\n        err = ClockRegressionError('2026-12-01 00:00:00', '2026-11-30 23:59:59')\n        self.assertEqual(err.code, 'clock_regressed')\n        self.assertEqual(\n            err.details,\n            {'last_occurred_at': '2026-12-01 00:00:00', 'now': '2026-11-30 23:59:59'},\n        )\n        self.assertEqual(err.to_dict()['error']['code'], 'clock_regressed')\n\n\nclass FixtureTest(unittest.TestCase):\n    def test_stocks(self):\n        with tempfile.TemporaryDirectory() as tmp:\n            ids = build_ac21_db(str(Path(tmp) / 'ac21.db'))\n            self.assertEqual(set(ids), {'hw', 'fast'})\n            self.assertIsInstance(ids['hw'], int)\n            self.assertNotEqual(ids['hw'], ids['fast'])\n\n\nif __name__ == '__main__':\n    unittest.main()\n",
+      "path": "tests/test_t03_s4.py"
+    }
+  ]
+}

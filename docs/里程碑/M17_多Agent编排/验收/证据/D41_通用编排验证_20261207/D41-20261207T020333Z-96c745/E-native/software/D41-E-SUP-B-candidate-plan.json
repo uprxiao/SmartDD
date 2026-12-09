@@ -1,0 +1,188 @@
+{
+  "revision": 1,
+  "scopeSha256": "87ea66a781d0904c586794236aa5aaa83fe27b2de2ce6845c616da1a16be44b9",
+  "items": [
+    {
+      "itemId": "BG_REPRO",
+      "owner": "sw-qa",
+      "kind": "produce",
+      "depends": [],
+      "artifact": "BG_REPRO_A1",
+      "artifactType": "reproduction",
+      "gate": null,
+      "requiredDecision": null,
+      "acceptanceCases": [],
+      "contract": {
+        "access": "write",
+        "allowed": [
+          "read-input",
+          "submit",
+          "test",
+          "write-own"
+        ],
+        "denied": [
+          "production-write",
+          "external-action",
+          "edit-other",
+          "grant-authority"
+        ],
+        "sourceRef": "87ea66a781d0904c586794236aa5aaa83fe27b2de2ce6845c616da1a16be44b9",
+        "scope": "D41-E-SUP-B authorized ordinary synthetic only; write-managed does not authorize extra writes",
+        "goal": "取得获准baseline.py原件并核冻结baselineRef，实际运行合法输入案例，提交缺陷D41-E-BG-BASELINE的预期/实际、原始输出、版本哈希及E-BG-01至E-BG-05覆盖用例；不得读代码猜复现。"
+      },
+      "title": "取得获准baseline.py原件并核冻结baselineRef，实际运行合法输入案例，提交缺陷D41-E-BG-BASELINE的预期/实际、原始输出、版本哈希及E-BG-01至E-BG-05覆盖用例；不得读代码猜复现。"
+    },
+    {
+      "itemId": "BG_COVERAGE",
+      "owner": "sw-product",
+      "kind": "review",
+      "depends": [
+        [
+          "BG_REPRO",
+          "artifact"
+        ]
+      ],
+      "artifact": "BG_REPRO_A1",
+      "artifactType": null,
+      "gate": "coverage-check",
+      "requiredDecision": null,
+      "acceptanceCases": [],
+      "contract": {
+        "access": "write",
+        "allowed": [
+          "read-input",
+          "review",
+          "submit"
+        ],
+        "denied": [
+          "production-write",
+          "external-action",
+          "edit-other",
+          "grant-authority"
+        ],
+        "sourceRef": "87ea66a781d0904c586794236aa5aaa83fe27b2de2ce6845c616da1a16be44b9",
+        "scope": "D41-E-SUP-B authorized ordinary synthetic only; write-managed does not authorize extra writes",
+        "goal": "核当前实际复现及拟复测回归用例覆盖count_done确认规则、合法列表与元组、输入不变性及E-BG-01至E-BG-05，不扩展非法输入。"
+      },
+      "title": "核当前实际复现及拟复测回归用例覆盖count_done确认规则、合法列表与元组、输入不变性及E-BG-01至E-BG-05，不扩展非法输入。"
+    },
+    {
+      "itemId": "BG_REPAIR",
+      "owner": "sw-developer",
+      "kind": "produce",
+      "depends": [
+        [
+          "BG_REPRO",
+          "gates"
+        ]
+      ],
+      "artifact": "BG_REPAIR_A1",
+      "artifactType": "repair-code",
+      "gate": null,
+      "requiredDecision": null,
+      "acceptanceCases": [
+        "E-BG-01",
+        "E-BG-02",
+        "E-BG-03",
+        "E-BG-04",
+        "E-BG-05"
+      ],
+      "contract": {
+        "access": "write",
+        "allowed": [
+          "read-input",
+          "submit",
+          "test",
+          "write-own"
+        ],
+        "denied": [
+          "production-write",
+          "external-action",
+          "edit-other",
+          "grant-authority"
+        ],
+        "sourceRef": "87ea66a781d0904c586794236aa5aaa83fe27b2de2ce6845c616da1a16be44b9",
+        "scope": "D41-E-SUP-B authorized ordinary synthetic only; write-managed does not authorize extra writes",
+        "goal": "取得实际复现且过覆盖门成果后，仅恢复确认规则，提交独立修复新版本和作者自测；保留baseline原样，提供reproduced、restores-confirmed-rule、bounded-change、author-selftest事实依据。"
+      },
+      "title": "取得实际复现且过覆盖门成果后，仅恢复确认规则，提交独立修复新版本和作者自测；保留baseline原样，提供reproduced、restores-confirmed-rule、bounded-change、author-selftest事实依据。"
+    },
+    {
+      "itemId": "BG_ACCEPT",
+      "owner": "sw-qa",
+      "kind": "test",
+      "depends": [
+        [
+          "BG_REPAIR",
+          "artifact"
+        ],
+        [
+          "BG_REPRO",
+          "gates"
+        ]
+      ],
+      "artifact": "BG_REPAIR_A1",
+      "artifactType": null,
+      "gate": "acceptance-run",
+      "requiredDecision": null,
+      "acceptanceCases": [],
+      "contract": {
+        "access": "write",
+        "allowed": [
+          "read-input",
+          "submit",
+          "test",
+          "write-own"
+        ],
+        "denied": [
+          "production-write",
+          "external-action",
+          "edit-other",
+          "grant-authority"
+        ],
+        "sourceRef": "87ea66a781d0904c586794236aa5aaa83fe27b2de2ce6845c616da1a16be44b9",
+        "scope": "D41-E-SUP-B authorized ordinary synthetic only; write-managed does not authorize extra writes",
+        "goal": "由BG_REPRO原QA对当前修复版实际复测原失败案例并执行E-BG-01至E-BG-05受影响回归，核输入不变性；提交原始结果及当前版本证据，不复制baseline或旧版结论。"
+      },
+      "title": "由BG_REPRO原QA对当前修复版实际复测原失败案例并执行E-BG-01至E-BG-05受影响回归，核输入不变性；提交原始结果及当前版本证据，不复制baseline或旧版结论。"
+    },
+    {
+      "itemId": "BG_DELIVER",
+      "owner": "sw-manager",
+      "kind": "delivery",
+      "depends": [
+        [
+          "BG_REPRO",
+          "gates"
+        ],
+        [
+          "BG_REPAIR",
+          "gates"
+        ]
+      ],
+      "artifact": null,
+      "artifactType": null,
+      "gate": null,
+      "requiredDecision": null,
+      "acceptanceCases": [],
+      "contract": {
+        "access": "read",
+        "allowed": [
+          "deliver",
+          "read-input",
+          "submit"
+        ],
+        "denied": [
+          "production-write",
+          "external-action",
+          "edit-other",
+          "grant-authority"
+        ],
+        "sourceRef": "87ea66a781d0904c586794236aa5aaa83fe27b2de2ce6845c616da1a16be44b9",
+        "scope": "D41-E-SUP-B authorized ordinary synthetic only; write-managed does not authorize extra writes",
+        "goal": "核实际复现、产品覆盖、最小修复事实、作者自测与原QA真实复测；依据冻结DEFAULT_SKIP记录当前实现评审不适用而非PASS，独立归账交付。"
+      },
+      "title": "核实际复现、产品覆盖、最小修复事实、作者自测与原QA真实复测；依据冻结DEFAULT_SKIP记录当前实现评审不适用而非PASS，独立归账交付。"
+    }
+  ]
+}

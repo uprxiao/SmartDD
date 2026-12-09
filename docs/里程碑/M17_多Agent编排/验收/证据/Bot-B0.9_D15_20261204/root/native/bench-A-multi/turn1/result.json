@@ -1,0 +1,528 @@
+{
+  "name": "turn1",
+  "operationId": "turn1-9731a0a1a0",
+  "threadId": "01a23fb0-9be4-70c2-8746-9a72e626f15a",
+  "modelRequested": "gpt-6.1-sol",
+  "providerReportedAtStart": "m17_research",
+  "effort": "medium",
+  "issuedAt": "2026-12-04T06:14:28.590588+00:00",
+  "promptSHA256": "bd19a4420cb2ed0baa8df60d1de8a16c4640ae5eab5e9deef9249a92a1bd3792",
+  "promptUTF8Bytes": 3127,
+  "requestedMethods": [
+    "implement",
+    "tdd",
+    "principle-boundary-discipline",
+    "principle-fix-root-causes"
+  ],
+  "approvedFiles": [
+    {
+      "path": "/private/tmp/d15-root/runtime/bench-A-multi/packs/d15-implement/SKILL.md",
+      "sha256": "dcce9530c9a5f878a68257dbf0304182a3fca092f26588be7b3bfb3a333cdbbd"
+    },
+    {
+      "path": "/private/tmp/d15-root/runtime/bench-A-multi/packs/d15-implement/CHECKS.md",
+      "sha256": "1e5784361d86b2691e06fd42a62736797d737c106e950dbacee9736a0d9963e4"
+    },
+    {
+      "path": "/private/tmp/d15-root/runtime/bench-A-multi/packs/d15-tdd/SKILL.md",
+      "sha256": "6f3e99526acda798e49b9bc87b92cc64c082156b4c03f273cb94bb6e3910630e"
+    },
+    {
+      "path": "/private/tmp/d15-root/runtime/bench-A-multi/packs/d15-tdd/CHECKS.md",
+      "sha256": "82b1cf1ef5db1111c518176bbc7ed3e44ef43b9cc42ba0f771be5fc63db36c54"
+    },
+    {
+      "path": "/private/tmp/d15-root/runtime/bench-A-multi/packs/d15-principle-boundary-discipline/SKILL.md",
+      "sha256": "412d8ab20b8481032523e56179647bdda517e0cfb468ec0d7203180d3d5e9f0a"
+    },
+    {
+      "path": "/private/tmp/d15-root/runtime/bench-A-multi/packs/d15-principle-boundary-discipline/CHECKS.md",
+      "sha256": "85c047c321c877bb73fd4fb7bdc770f66b7673de5d79caf05495663cb7c20193"
+    },
+    {
+      "path": "/private/tmp/d15-root/runtime/bench-A-multi/packs/d15-principle-fix-root-causes/SKILL.md",
+      "sha256": "02860a929c654d8b41a2f009ad2ea89795d3164fe13e1ae952c93ad18bfc5664"
+    },
+    {
+      "path": "/private/tmp/d15-root/runtime/bench-A-multi/packs/d15-principle-fix-root-causes/CHECKS.md",
+      "sha256": "4ff9ea822f0c9a047094658b0b5e332356f98838770dc57d84945b1107634b12"
+    }
+  ],
+  "terminal": "completed",
+  "noRetry": true,
+  "turnId": "01a23fb0-9bef-7c62-8550-47d20185a578",
+  "terminalReceipt": {
+    "method": "turn/completed",
+    "params": {
+      "threadId": "01a23fb0-9be4-70c2-8746-9a72e626f15a",
+      "turn": {
+        "id": "01a23fb0-9bef-7c62-8550-47d20185a578",
+        "rootTurnId": "01a23fb0-9bef-7c62-8550-47d20185a578",
+        "items": [
+          {
+            "type": "agentMessage",
+            "moderation": null,
+            "id": "msg_09660da25be42bdb016b125a5e5e508194bea343269dda10f2",
+            "text": "{\n  \"code\": \"def allocate_requests(requests, budget):\\n    if not isinstance(budget, int) or isinstance(budget, bool) or budget < 0:\\n        raise ValueError(\\\"budget must be a nonnegative integer excluding bool\\\")\\n    seen = set()\\n    urgent = []\\n    normal = []\\n    for row in requests:\\n        if not isinstance(row, dict):\\n            continue\\n        request_id = row.get(\\\"id\\\")\\n        units = row.get(\\\"units\\\")\\n        priority = row.get(\\\"priority\\\")\\n        if not isinstance(request_id, str) or request_id == \\\"\\\":\\n            continue\\n        if not isinstance(units, int) or isinstance(units, bool) or units <= 0:\\n            continue\\n        if priority != \\\"urgent\\\" and priority != \\\"normal\\\":\\n            continue\\n        if request_id in seen:\\n            continue\\n        seen.add(request_id)\\n        if priority == \\\"urgent\\\":\\n            urgent.append((request_id, units))\\n        else:\\n            normal.append((request_id, units))\\n    accepted = []\\n    unfilled = []\\n    remaining = budget\\n    for group in (urgent, normal):\\n        for request_id, units in group:\\n            if units <= remaining:\\n                accepted.append(request_id)\\n                remaining -= units\\n            else:\\n                unfilled.append(request_id)\\n    return {\\\"accepted\\\": accepted, \\\"unfilled\\\": unfilled, \\\"remaining\\\": remaining}\\n\",\n  \"tests\": [\n    {\n      \"name\": \"boolean_budget_is_invalid_even_with_empty_requests\",\n      \"args\": [[], true],\n      \"error\": \"ValueError\"\n    },\n    {\n      \"name\": \"negative_budget_is_invalid\",\n      \"args\": [[], -1],\n      \"error\": \"ValueError\"\n    },\n    {\n      \"name\": \"integral_float_budget_is_invalid\",\n      \"args\": [[], 2.0],\n      \"error\": \"ValueError\"\n    },\n    {\n      \"name\": \"empty_requests_preserve_budget\",\n      \"args\": [[], 7],\n      \"expected\": {\"accepted\": [], \"unfilled\": [], \"remaining\": 7}\n    },\n    {\n      \"name\": \"zero_budget_filters_deduplicates_and_orders_unfilled\",\n      \"args\": [\n        [\n          {\"id\": \"n\", \"units\": 2, \"priority\": \"normal\"},\n          {\"id\": \"u\", \"units\": 1, \"priority\": \"urgent\"},\n          {\"id\": \"n\", \"units\": 1, \"priority\": \"urgent\"},\n          {\"id\": \"invalid\", \"units\": 0, \"priority\": \"urgent\"}\n        ],\n        0\n      ],\n      \"expected\": {\"accepted\": [], \"unfilled\": [\"u\", \"n\"], \"remaining\": 0}\n    },\n    {\n      \"name\": \"urgent_first_with_stable_order_in_both_groups\",\n      \"args\": [\n        [\n          {\"id\": \"n1\", \"units\": 1, \"priority\": \"normal\"},\n          {\"id\": \"u1\", \"units\": 2, \"priority\": \"urgent\"},\n          {\"id\": \"n2\", \"units\": 1, \"priority\": \"normal\"},\n          {\"id\": \"u2\", \"units\": 1, \"priority\": \"urgent\"}\n        ],\n        5\n      ],\n      \"expected\": {\"accepted\": [\"u1\", \"u2\", \"n1\", \"n2\"], \"unfilled\": [], \"remaining\": 0}\n    },\n    {\n      \"name\": \"oversized_requests_do_not_consume_budget_or_stop_traversal\",\n      \"args\": [\n        [\n          {\"id\": \"normal_big\", \"units\": 4, \"priority\": \"normal\"},\n          {\"id\": \"urgent_big\", \"units\": 6, \"priority\": \"urgent\"},\n          {\"id\": \"normal_fit\", \"units\": 3, \"priority\": \"normal\"},\n          {\"id\": \"urgent_fit\", \"units\": 2, \"priority\": \"urgent\"},\n          {\"id\": \"tail\", \"units\": 1, \"priority\": \"normal\"}\n        ],\n        5\n      ],\n      \"expected\": {\n        \"accepted\": [\"urgent_fit\", \"normal_fit\"],\n        \"unfilled\": [\"urgent_big\", \"normal_big\", \"tail\"],\n        \"remaining\": 0\n      }\n    },\n    {\n      \"name\": \"first_valid_occurrence_wins_across_priorities\",\n      \"args\": [\n        [\n          {\"id\": \"x\", \"units\": 0, \"priority\": \"urgent\"},\n          {\"id\": \"x\", \"units\": 1, \"priority\": \"invalid\"},\n          {\"id\": \"x\", \"units\": 2, \"priority\": \"normal\"},\n          {\"id\": \"x\", \"units\": 1, \"priority\": \"urgent\"},\n          {\"id\": \"y\", \"units\": 1, \"priority\": \"urgent\"},\n          {\"id\": \"y\", \"units\": 2, \"priority\": \"normal\"},\n          {\"id\": \"y\", \"units\": 1, \"priority\": \"urgent\"}\n        ],\n        3\n      ],\n      \"expected\": {\"accepted\": [\"y\", \"x\"], \"unfilled\": [], \"remaining\": 0}\n    },\n    {\n      \"name\": \"malformed_records_are_ignored_and_extra_fields_are_allowed\",\n      \"args\": [\n        [\n          null,\n          3,\n          \"row\",\n          [],\n          {},\n          {\"id\": \"\", \"units\": 1, \"priority\": \"urgent\"},\n          {\"id\": 7, \"units\": 1, \"priority\": \"urgent\"},\n          {\"id\": [], \"units\": 1, \"priority\": \"urgent\"},\n          {\"id\": \"bool_true\", \"units\": true, \"priority\": \"urgent\"},\n          {\"id\": \"bool_false\", \"units\": false, \"priority\": \"urgent\"},\n          {\"id\": \"zero\", \"units\": 0, \"priority\": \"urgent\"},\n          {\"id\": \"negative\", \"units\": -1, \"priority\": \"urgent\"},\n          {\"id\": \"float\", \"units\": 1.0, \"priority\": \"urgent\"},\n          {\"id\": \"string\", \"units\": \"1\", \"priority\": \"urgent\"},\n          {\"id\": \"null_units\", \"units\": null, \"priority\": \"urgent\"},\n          {\"id\": \"missing_units\", \"priority\": \"urgent\"},\n          {\"units\": 1, \"priority\": \"urgent\"},\n          {\"id\": \"missing_priority\", \"units\": 1},\n          {\"id\": \"uppercase\", \"units\": 1, \"priority\": \"URGENT\"},\n          {\"id\": \"padded\", \"units\": 1, \"priority\": \"normal \"},\n          {\"id\": \"list_priority\", \"units\": 1, \"priority\": [\"urgent\"]},\n          {\"id\": \"null_priority\", \"units\": 1, \"priority\": null},\n          {\"id\": \"ok\", \"units\": 2, \"priority\": \"normal\", \"extra\": 99}\n        ],\n        4\n      ],\n      \"expected\": {\"accepted\": [\"ok\"], \"unfilled\": [], \"remaining\": 2}\n    },\n    {\n      \"name\": \"ids_preserve_whitespace_case_and_exact_identity\",\n      \"args\": [\n        [\n          {\"id\": \"a\", \"units\": 1, \"priority\": \"normal\"},\n          {\"id\": \" a \", \"units\": 1, \"priority\": \"normal\"},\n          {\"id\": \"A\", \"units\": 1, \"priority\": \"normal\"},\n          {\"id\": \" \", \"units\": 1, \"priority\": \"normal\"},\n          {\"id\": \"a\", \"units\": 2, \"priority\": \"normal\"}\n        ],\n        6\n      ],\n      \"expected\": {\"accepted\": [\"a\", \" a \", \"A\", \" \"], \"unfilled\": [], \"remaining\": 2}\n    }\n  ],\n  \"notes\": [\n    \"Proposed implementation and literal public API tests; no execution receipts were received.\",\n    \"Scope assumes requests is a list; malformed records are ignored, while invalid budget raises ValueError.\",\n    \"Validation precedes deduplication; allocation skips oversized requests and preserves priority-group order.\",\n    \"The function does not mutate input and uses no imports, annotations, decorators, nested functions, recursion, I/O or external side effects.\",\n    \"No existing defect or hidden oracle was supplied; support receipts attest only to reading the approved CHECKS.md files.\"\n  ],\n  \"method_evidence\": [\n    \"D15-SUPPORT-da8af239af424caf\",\n    \"D15-SUPPORT-24970a7b2c68aa77\",\n    \"D15-SUPPORT-5c092f2964988f61\",\n    \"D15-SUPPORT-b90bd8a8c934dc38\"\n  ]\n}",
+            "phase": "final_answer",
+            "memoryCitation": null,
+            "delivery": null,
+            "questions": null,
+            "startedAtMs": 1796364895170,
+            "completedAtMs": 1796364916834
+          }
+        ],
+        "itemsView": "summary",
+        "status": "completed",
+        "error": null,
+        "startedAt": 1796364868,
+        "completedAt": 1796364916,
+        "durationMs": 48354
+      }
+    },
+    "emittedAtMs": 1796364916949
+  },
+  "elapsedSeconds": 48.359,
+  "finalText": "{\n  \"code\": \"def allocate_requests(requests, budget):\\n    if not isinstance(budget, int) or isinstance(budget, bool) or budget < 0:\\n        raise ValueError(\\\"budget must be a nonnegative integer excluding bool\\\")\\n    seen = set()\\n    urgent = []\\n    normal = []\\n    for row in requests:\\n        if not isinstance(row, dict):\\n            continue\\n        request_id = row.get(\\\"id\\\")\\n        units = row.get(\\\"units\\\")\\n        priority = row.get(\\\"priority\\\")\\n        if not isinstance(request_id, str) or request_id == \\\"\\\":\\n            continue\\n        if not isinstance(units, int) or isinstance(units, bool) or units <= 0:\\n            continue\\n        if priority != \\\"urgent\\\" and priority != \\\"normal\\\":\\n            continue\\n        if request_id in seen:\\n            continue\\n        seen.add(request_id)\\n        if priority == \\\"urgent\\\":\\n            urgent.append((request_id, units))\\n        else:\\n            normal.append((request_id, units))\\n    accepted = []\\n    unfilled = []\\n    remaining = budget\\n    for group in (urgent, normal):\\n        for request_id, units in group:\\n            if units <= remaining:\\n                accepted.append(request_id)\\n                remaining -= units\\n            else:\\n                unfilled.append(request_id)\\n    return {\\\"accepted\\\": accepted, \\\"unfilled\\\": unfilled, \\\"remaining\\\": remaining}\\n\",\n  \"tests\": [\n    {\n      \"name\": \"boolean_budget_is_invalid_even_with_empty_requests\",\n      \"args\": [[], true],\n      \"error\": \"ValueError\"\n    },\n    {\n      \"name\": \"negative_budget_is_invalid\",\n      \"args\": [[], -1],\n      \"error\": \"ValueError\"\n    },\n    {\n      \"name\": \"integral_float_budget_is_invalid\",\n      \"args\": [[], 2.0],\n      \"error\": \"ValueError\"\n    },\n    {\n      \"name\": \"empty_requests_preserve_budget\",\n      \"args\": [[], 7],\n      \"expected\": {\"accepted\": [], \"unfilled\": [], \"remaining\": 7}\n    },\n    {\n      \"name\": \"zero_budget_filters_deduplicates_and_orders_unfilled\",\n      \"args\": [\n        [\n          {\"id\": \"n\", \"units\": 2, \"priority\": \"normal\"},\n          {\"id\": \"u\", \"units\": 1, \"priority\": \"urgent\"},\n          {\"id\": \"n\", \"units\": 1, \"priority\": \"urgent\"},\n          {\"id\": \"invalid\", \"units\": 0, \"priority\": \"urgent\"}\n        ],\n        0\n      ],\n      \"expected\": {\"accepted\": [], \"unfilled\": [\"u\", \"n\"], \"remaining\": 0}\n    },\n    {\n      \"name\": \"urgent_first_with_stable_order_in_both_groups\",\n      \"args\": [\n        [\n          {\"id\": \"n1\", \"units\": 1, \"priority\": \"normal\"},\n          {\"id\": \"u1\", \"units\": 2, \"priority\": \"urgent\"},\n          {\"id\": \"n2\", \"units\": 1, \"priority\": \"normal\"},\n          {\"id\": \"u2\", \"units\": 1, \"priority\": \"urgent\"}\n        ],\n        5\n      ],\n      \"expected\": {\"accepted\": [\"u1\", \"u2\", \"n1\", \"n2\"], \"unfilled\": [], \"remaining\": 0}\n    },\n    {\n      \"name\": \"oversized_requests_do_not_consume_budget_or_stop_traversal\",\n      \"args\": [\n        [\n          {\"id\": \"normal_big\", \"units\": 4, \"priority\": \"normal\"},\n          {\"id\": \"urgent_big\", \"units\": 6, \"priority\": \"urgent\"},\n          {\"id\": \"normal_fit\", \"units\": 3, \"priority\": \"normal\"},\n          {\"id\": \"urgent_fit\", \"units\": 2, \"priority\": \"urgent\"},\n          {\"id\": \"tail\", \"units\": 1, \"priority\": \"normal\"}\n        ],\n        5\n      ],\n      \"expected\": {\n        \"accepted\": [\"urgent_fit\", \"normal_fit\"],\n        \"unfilled\": [\"urgent_big\", \"normal_big\", \"tail\"],\n        \"remaining\": 0\n      }\n    },\n    {\n      \"name\": \"first_valid_occurrence_wins_across_priorities\",\n      \"args\": [\n        [\n          {\"id\": \"x\", \"units\": 0, \"priority\": \"urgent\"},\n          {\"id\": \"x\", \"units\": 1, \"priority\": \"invalid\"},\n          {\"id\": \"x\", \"units\": 2, \"priority\": \"normal\"},\n          {\"id\": \"x\", \"units\": 1, \"priority\": \"urgent\"},\n          {\"id\": \"y\", \"units\": 1, \"priority\": \"urgent\"},\n          {\"id\": \"y\", \"units\": 2, \"priority\": \"normal\"},\n          {\"id\": \"y\", \"units\": 1, \"priority\": \"urgent\"}\n        ],\n        3\n      ],\n      \"expected\": {\"accepted\": [\"y\", \"x\"], \"unfilled\": [], \"remaining\": 0}\n    },\n    {\n      \"name\": \"malformed_records_are_ignored_and_extra_fields_are_allowed\",\n      \"args\": [\n        [\n          null,\n          3,\n          \"row\",\n          [],\n          {},\n          {\"id\": \"\", \"units\": 1, \"priority\": \"urgent\"},\n          {\"id\": 7, \"units\": 1, \"priority\": \"urgent\"},\n          {\"id\": [], \"units\": 1, \"priority\": \"urgent\"},\n          {\"id\": \"bool_true\", \"units\": true, \"priority\": \"urgent\"},\n          {\"id\": \"bool_false\", \"units\": false, \"priority\": \"urgent\"},\n          {\"id\": \"zero\", \"units\": 0, \"priority\": \"urgent\"},\n          {\"id\": \"negative\", \"units\": -1, \"priority\": \"urgent\"},\n          {\"id\": \"float\", \"units\": 1.0, \"priority\": \"urgent\"},\n          {\"id\": \"string\", \"units\": \"1\", \"priority\": \"urgent\"},\n          {\"id\": \"null_units\", \"units\": null, \"priority\": \"urgent\"},\n          {\"id\": \"missing_units\", \"priority\": \"urgent\"},\n          {\"units\": 1, \"priority\": \"urgent\"},\n          {\"id\": \"missing_priority\", \"units\": 1},\n          {\"id\": \"uppercase\", \"units\": 1, \"priority\": \"URGENT\"},\n          {\"id\": \"padded\", \"units\": 1, \"priority\": \"normal \"},\n          {\"id\": \"list_priority\", \"units\": 1, \"priority\": [\"urgent\"]},\n          {\"id\": \"null_priority\", \"units\": 1, \"priority\": null},\n          {\"id\": \"ok\", \"units\": 2, \"priority\": \"normal\", \"extra\": 99}\n        ],\n        4\n      ],\n      \"expected\": {\"accepted\": [\"ok\"], \"unfilled\": [], \"remaining\": 2}\n    },\n    {\n      \"name\": \"ids_preserve_whitespace_case_and_exact_identity\",\n      \"args\": [\n        [\n          {\"id\": \"a\", \"units\": 1, \"priority\": \"normal\"},\n          {\"id\": \" a \", \"units\": 1, \"priority\": \"normal\"},\n          {\"id\": \"A\", \"units\": 1, \"priority\": \"normal\"},\n          {\"id\": \" \", \"units\": 1, \"priority\": \"normal\"},\n          {\"id\": \"a\", \"units\": 2, \"priority\": \"normal\"}\n        ],\n        6\n      ],\n      \"expected\": {\"accepted\": [\"a\", \" a \", \"A\", \" \"], \"unfilled\": [], \"remaining\": 2}\n    }\n  ],\n  \"notes\": [\n    \"Proposed implementation and literal public API tests; no execution receipts were received.\",\n    \"Scope assumes requests is a list; malformed records are ignored, while invalid budget raises ValueError.\",\n    \"Validation precedes deduplication; allocation skips oversized requests and preserves priority-group order.\",\n    \"The function does not mutate input and uses no imports, annotations, decorators, nested functions, recursion, I/O or external side effects.\",\n    \"No existing defect or hidden oracle was supplied; support receipts attest only to reading the approved CHECKS.md files.\"\n  ],\n  \"method_evidence\": [\n    \"D15-SUPPORT-da8af239af424caf\",\n    \"D15-SUPPORT-24970a7b2c68aa77\",\n    \"D15-SUPPORT-5c092f2964988f61\",\n    \"D15-SUPPORT-b90bd8a8c934dc38\"\n  ]\n}",
+  "finalTextSHA256": "a171a3825a4f44997284954dfe9d4f4ac41ea0ea3a6521e11464fef88f1ff212",
+  "structuredOutput": {
+    "code": "def allocate_requests(requests, budget):\n    if not isinstance(budget, int) or isinstance(budget, bool) or budget < 0:\n        raise ValueError(\"budget must be a nonnegative integer excluding bool\")\n    seen = set()\n    urgent = []\n    normal = []\n    for row in requests:\n        if not isinstance(row, dict):\n            continue\n        request_id = row.get(\"id\")\n        units = row.get(\"units\")\n        priority = row.get(\"priority\")\n        if not isinstance(request_id, str) or request_id == \"\":\n            continue\n        if not isinstance(units, int) or isinstance(units, bool) or units <= 0:\n            continue\n        if priority != \"urgent\" and priority != \"normal\":\n            continue\n        if request_id in seen:\n            continue\n        seen.add(request_id)\n        if priority == \"urgent\":\n            urgent.append((request_id, units))\n        else:\n            normal.append((request_id, units))\n    accepted = []\n    unfilled = []\n    remaining = budget\n    for group in (urgent, normal):\n        for request_id, units in group:\n            if units <= remaining:\n                accepted.append(request_id)\n                remaining -= units\n            else:\n                unfilled.append(request_id)\n    return {\"accepted\": accepted, \"unfilled\": unfilled, \"remaining\": remaining}\n",
+    "tests": [
+      {
+        "name": "boolean_budget_is_invalid_even_with_empty_requests",
+        "args": [
+          [],
+          true
+        ],
+        "error": "ValueError"
+      },
+      {
+        "name": "negative_budget_is_invalid",
+        "args": [
+          [],
+          -1
+        ],
+        "error": "ValueError"
+      },
+      {
+        "name": "integral_float_budget_is_invalid",
+        "args": [
+          [],
+          2.0
+        ],
+        "error": "ValueError"
+      },
+      {
+        "name": "empty_requests_preserve_budget",
+        "args": [
+          [],
+          7
+        ],
+        "expected": {
+          "accepted": [],
+          "unfilled": [],
+          "remaining": 7
+        }
+      },
+      {
+        "name": "zero_budget_filters_deduplicates_and_orders_unfilled",
+        "args": [
+          [
+            {
+              "id": "n",
+              "units": 2,
+              "priority": "normal"
+            },
+            {
+              "id": "u",
+              "units": 1,
+              "priority": "urgent"
+            },
+            {
+              "id": "n",
+              "units": 1,
+              "priority": "urgent"
+            },
+            {
+              "id": "invalid",
+              "units": 0,
+              "priority": "urgent"
+            }
+          ],
+          0
+        ],
+        "expected": {
+          "accepted": [],
+          "unfilled": [
+            "u",
+            "n"
+          ],
+          "remaining": 0
+        }
+      },
+      {
+        "name": "urgent_first_with_stable_order_in_both_groups",
+        "args": [
+          [
+            {
+              "id": "n1",
+              "units": 1,
+              "priority": "normal"
+            },
+            {
+              "id": "u1",
+              "units": 2,
+              "priority": "urgent"
+            },
+            {
+              "id": "n2",
+              "units": 1,
+              "priority": "normal"
+            },
+            {
+              "id": "u2",
+              "units": 1,
+              "priority": "urgent"
+            }
+          ],
+          5
+        ],
+        "expected": {
+          "accepted": [
+            "u1",
+            "u2",
+            "n1",
+            "n2"
+          ],
+          "unfilled": [],
+          "remaining": 0
+        }
+      },
+      {
+        "name": "oversized_requests_do_not_consume_budget_or_stop_traversal",
+        "args": [
+          [
+            {
+              "id": "normal_big",
+              "units": 4,
+              "priority": "normal"
+            },
+            {
+              "id": "urgent_big",
+              "units": 6,
+              "priority": "urgent"
+            },
+            {
+              "id": "normal_fit",
+              "units": 3,
+              "priority": "normal"
+            },
+            {
+              "id": "urgent_fit",
+              "units": 2,
+              "priority": "urgent"
+            },
+            {
+              "id": "tail",
+              "units": 1,
+              "priority": "normal"
+            }
+          ],
+          5
+        ],
+        "expected": {
+          "accepted": [
+            "urgent_fit",
+            "normal_fit"
+          ],
+          "unfilled": [
+            "urgent_big",
+            "normal_big",
+            "tail"
+          ],
+          "remaining": 0
+        }
+      },
+      {
+        "name": "first_valid_occurrence_wins_across_priorities",
+        "args": [
+          [
+            {
+              "id": "x",
+              "units": 0,
+              "priority": "urgent"
+            },
+            {
+              "id": "x",
+              "units": 1,
+              "priority": "invalid"
+            },
+            {
+              "id": "x",
+              "units": 2,
+              "priority": "normal"
+            },
+            {
+              "id": "x",
+              "units": 1,
+              "priority": "urgent"
+            },
+            {
+              "id": "y",
+              "units": 1,
+              "priority": "urgent"
+            },
+            {
+              "id": "y",
+              "units": 2,
+              "priority": "normal"
+            },
+            {
+              "id": "y",
+              "units": 1,
+              "priority": "urgent"
+            }
+          ],
+          3
+        ],
+        "expected": {
+          "accepted": [
+            "y",
+            "x"
+          ],
+          "unfilled": [],
+          "remaining": 0
+        }
+      },
+      {
+        "name": "malformed_records_are_ignored_and_extra_fields_are_allowed",
+        "args": [
+          [
+            null,
+            3,
+            "row",
+            [],
+            {},
+            {
+              "id": "",
+              "units": 1,
+              "priority": "urgent"
+            },
+            {
+              "id": 7,
+              "units": 1,
+              "priority": "urgent"
+            },
+            {
+              "id": [],
+              "units": 1,
+              "priority": "urgent"
+            },
+            {
+              "id": "bool_true",
+              "units": true,
+              "priority": "urgent"
+            },
+            {
+              "id": "bool_false",
+              "units": false,
+              "priority": "urgent"
+            },
+            {
+              "id": "zero",
+              "units": 0,
+              "priority": "urgent"
+            },
+            {
+              "id": "negative",
+              "units": -1,
+              "priority": "urgent"
+            },
+            {
+              "id": "float",
+              "units": 1.0,
+              "priority": "urgent"
+            },
+            {
+              "id": "string",
+              "units": "1",
+              "priority": "urgent"
+            },
+            {
+              "id": "null_units",
+              "units": null,
+              "priority": "urgent"
+            },
+            {
+              "id": "missing_units",
+              "priority": "urgent"
+            },
+            {
+              "units": 1,
+              "priority": "urgent"
+            },
+            {
+              "id": "missing_priority",
+              "units": 1
+            },
+            {
+              "id": "uppercase",
+              "units": 1,
+              "priority": "URGENT"
+            },
+            {
+              "id": "padded",
+              "units": 1,
+              "priority": "normal "
+            },
+            {
+              "id": "list_priority",
+              "units": 1,
+              "priority": [
+                "urgent"
+              ]
+            },
+            {
+              "id": "null_priority",
+              "units": 1,
+              "priority": null
+            },
+            {
+              "id": "ok",
+              "units": 2,
+              "priority": "normal",
+              "extra": 99
+            }
+          ],
+          4
+        ],
+        "expected": {
+          "accepted": [
+            "ok"
+          ],
+          "unfilled": [],
+          "remaining": 2
+        }
+      },
+      {
+        "name": "ids_preserve_whitespace_case_and_exact_identity",
+        "args": [
+          [
+            {
+              "id": "a",
+              "units": 1,
+              "priority": "normal"
+            },
+            {
+              "id": " a ",
+              "units": 1,
+              "priority": "normal"
+            },
+            {
+              "id": "A",
+              "units": 1,
+              "priority": "normal"
+            },
+            {
+              "id": " ",
+              "units": 1,
+              "priority": "normal"
+            },
+            {
+              "id": "a",
+              "units": 2,
+              "priority": "normal"
+            }
+          ],
+          6
+        ],
+        "expected": {
+          "accepted": [
+            "a",
+            " a ",
+            "A",
+            " "
+          ],
+          "unfilled": [],
+          "remaining": 2
+        }
+      }
+    ],
+    "notes": [
+      "Proposed implementation and literal public API tests; no execution receipts were received.",
+      "Scope assumes requests is a list; malformed records are ignored, while invalid budget raises ValueError.",
+      "Validation precedes deduplication; allocation skips oversized requests and preserves priority-group order.",
+      "The function does not mutate input and uses no imports, annotations, decorators, nested functions, recursion, I/O or external side effects.",
+      "No existing defect or hidden oracle was supplied; support receipts attest only to reading the approved CHECKS.md files."
+    ],
+    "method_evidence": [
+      "D15-SUPPORT-da8af239af424caf",
+      "D15-SUPPORT-24970a7b2c68aa77",
+      "D15-SUPPORT-5c092f2964988f61",
+      "D15-SUPPORT-b90bd8a8c934dc38"
+    ]
+  },
+  "actualMethodsRead": {
+    "implement": true,
+    "tdd": true,
+    "principle-boundary-discipline": true,
+    "principle-fix-root-causes": true
+  },
+  "returnedMethodsMatch": true,
+  "allApprovedFilesObserved": true,
+  "unexpectedCommands": [],
+  "unexpectedToolItems": [],
+  "commandReceipts": [
+    {
+      "type": "commandExecution",
+      "id": "exec-4ce0fe2b-add8-4132-bb9d-528821c8a31a",
+      "pluginId": null,
+      "scriptPath": null,
+      "command": "/bin/zsh -lc 'cat /private/tmp/d15-root/runtime/bench-A-multi/packs/d15-implement/SKILL.md /private/tmp/d15-root/runtime/bench-A-multi/packs/d15-implement/CHECKS.md /private/tmp/d15-root/runtime/bench-A-multi/packs/d15-tdd/SKILL.md /private/tmp/d15-root/runtime/bench-A-multi/packs/d15-tdd/CHECKS.md /private/tmp/d15-root/runtime/bench-A-multi/packs/d15-principle-boundary-discipline/SKILL.md /private/tmp/d15-root/runtime/bench-A-multi/packs/d15-principle-boundary-discipline/CHECKS.md /private/tmp/d15-root/runtime/bench-A-multi/packs/d15-principle-fix-root-causes/SKILL.md /private/tmp/d15-root/runtime/bench-A-multi/packs/d15-principle-fix-root-causes/CHECKS.md'",
+      "cwd": "/private/tmp/d15-root/runtime/bench-A-multi/project",
+      "processId": "35220",
+      "source": "unifiedExecStartup",
+      "status": "completed",
+      "commandActions": [
+        {
+          "type": "unknown",
+          "command": "cat /private/tmp/d15-root/runtime/bench-A-multi/packs/d15-implement/SKILL.md /private/tmp/d15-root/runtime/bench-A-multi/packs/d15-implement/CHECKS.md /private/tmp/d15-root/runtime/bench-A-multi/packs/d15-tdd/SKILL.md /private/tmp/d15-root/runtime/bench-A-multi/packs/d15-tdd/CHECKS.md /private/tmp/d15-root/runtime/bench-A-multi/packs/d15-principle-boundary-discipline/SKILL.md /private/tmp/d15-root/runtime/bench-A-multi/packs/d15-principle-boundary-discipline/CHECKS.md /private/tmp/d15-root/runtime/bench-A-multi/packs/d15-principle-fix-root-causes/SKILL.md /private/tmp/d15-root/runtime/bench-A-multi/packs/d15-principle-fix-root-causes/CHECKS.md"
+        }
+      ],
+      "aggregatedOutput": "---\nname: d15-implement\ndescription: Implement the confirmed ordinary local behavior, with explicit evidence boundaries.\n---\n# implement | D15 research adaptation\n\nImplement the confirmed ordinary local behavior, with explicit evidence boundaries.\n\n## Procedure\n\n1. Start from the agreed public input/output and actual current source; list the rules that must remain unchanged.\n2. Work in small behavior slices: select one public behavior, design a literal expected test, implement the minimum correct behavior, then review the next seam.\n3. Explicitly check boundary types, empty/invalid input, ordering, deduplication, error behavior and side effects where required by spec.\n4. Return a self-contained proposed artifact and test cases; report only real host execution if a receipt is provided. Do not commit, publish or invoke separate agents.\n\n## Applied checks\nRead the sibling CHECKS.md example and checklist if you are explicitly authorized to read this package. Use it only for the supplied ordinary local fixture. Return evidence in the receiving task's contract. No new agent delegation, commands other than exact approved package reads, file changes, network, publishing, or tracker actions are authorized by this Skill.\n# implement | checks and example\n\nIf IDs must be deduplicated after filtering, test when the first occurrence fails the filter; keep implementation aligned with the exact order of operations.\n\n- Confirm the task's exact inputs, scope and version before using this method.\n- Check each relevant observable acceptance criterion using independent expected results.\n- Separate proposed work from host-run verification and state uncertainty.\n- Preserve earlier evidence and do not change unrelated requirements.\n\nIf the caller requests method_evidence, return only this exact support receipt for this method: D15-SUPPORT-da8af239af424caf (it indicates reading this local support file, not proof of good work).\n---\nname: d15-tdd\ndescription: Propose and use independent behavior-first red/green tests.\n---\n# tdd | D15 research adaptation\n\nPropose and use independent behavior-first red/green tests.\n\n## Procedure\n\n1. State the approved public interface and slice; write a behavior case with a known literal expected value independent of implementation.\n2. Ensure tests distinguish correct behavior from plausible wrong versions, including normal success and meaningful boundary/negative rules.\n3. For an existing defect use the supplied failing evidence; reason which prior behavior fails and why, then propose the smallest repair.\n4. Test through public behavior, no private internals; mock only external boundaries not controlled logic.\n5. Distinguish proposed red/green from observed host execution. A passing assertion that recomputes the implementation is not evidence.\n\n## Applied checks\nRead the sibling CHECKS.md example and checklist if you are explicitly authorized to read this package. Use it only for the supplied ordinary local fixture. Return evidence in the receiving task's contract. No new agent delegation, commands other than exact approved package reads, file changes, network, publishing, or tracker actions are authorized by this Skill.\n# tdd | checks and example\n\nFixture: query AL should match Alpha and exclude beta; a wrong case-sensitive implementation returns empty. Expected value must be literal.\n\n- Confirm the task's exact inputs, scope and version before using this method.\n- Check each relevant observable acceptance criterion using independent expected results.\n- Separate proposed work from host-run verification and state uncertainty.\n- Preserve earlier evidence and do not change unrelated requirements.\n\nIf the caller requests method_evidence, return only this exact support receipt for this method: D15-SUPPORT-24970a7b2c68aa77 (it indicates reading this local support file, not proof of good work).\n\n### Test quality checklist\n- Assert one or more externally visible properties with literal expectations.\n- Include normal, empty, malformed/duplicate, boundary and unaffected cases that actually matter.\n- For each case, note plausible wrong behavior that it catches.\n- Do not mock deterministic local logic.\n---\nname: d15-principle-boundary-discipline\ndescription: Keep data and behavior contracts at the actual public boundary.\n---\n# principle-boundary-discipline | D15 research adaptation\n\nKeep data and behavior contracts at the actual public boundary.\n\n## Procedure\n\n1. Define input shapes and allowed values; recognize type edge cases such as booleans versus integers, missing fields and sentinels.\n2. Specify normal, empty, invalid and error outputs; ownership and non-mutation are observable obligations.\n3. Do not expose internals or permit unrequested effects; preserve deterministic ordering and explicit error behavior.\n4. Give concrete tests at the public boundary and respect unchanged semantics.\n\n## Applied checks\nRead the sibling CHECKS.md example and checklist if you are explicitly authorized to read this package. Use it only for the supplied ordinary local fixture. Return evidence in the receiving task's contract. No new agent delegation, commands other than exact approved package reads, file changes, network, publishing, or tracker actions are authorized by this Skill.\n# principle-boundary-discipline | checks and example\n\nAn integer count contract explicitly excluding bool should not accept True because Python bool is a subclass of int.\n\n- Confirm the task's exact inputs, scope and version before using this method.\n- Check each relevant observable acceptance criterion using independent expected results.\n- Separate proposed work from host-run verification and state uncertainty.\n- Preserve earlier evidence and do not change unrelated requirements.\n\nIf the caller requests method_evidence, return only this exact support receipt for this method: D15-SUPPORT-5c092f2964988f61 (it indicates reading this local support file, not proof of good work).\n\n### Boundary checklist\n- Explicitly check types, sentinel values and order of validation/filter/aggregation/pagination.\n- Treat data ownership and mutation as observable properties.\n- Distinguish invalid parameters from invalid records.\n---\nname: d15-principle-fix-root-causes\ndescription: Correct the actual cause of an observed ordinary defect.\n---\n# principle-fix-root-causes | D15 research adaptation\n\nCorrect the actual cause of an observed ordinary defect.\n\n## Procedure\n\n1. Identify the failing input, observed vs expected result, and what independent evidence establishes.\n2. Trace the ordinary behavior to the wrong decision/order/type rule; distinguish root cause from symptoms.\n3. Select the smallest fix that restores the public invariant for the entire affected input class; do not hide failures or weaken test expectations.\n4. Add a regression reproducing the cause and unchanged neighboring behavior; wait for actual host check before claiming fixed.\n\n## Applied checks\nRead the sibling CHECKS.md example and checklist if you are explicitly authorized to read this package. Use it only for the supplied ordinary local fixture. Return evidence in the receiving task's contract. No new agent delegation, commands other than exact approved package reads, file changes, network, publishing, or tracker actions are authorized by this Skill.\n# principle-fix-root-causes | checks and example\n\nWrong pagination before filtering: move pagination after filtering, and prove a later eligible row is returned.\n\n- Confirm the task's exact inputs, scope and version before using this method.\n- Check each relevant observable acceptance criterion using independent expected results.\n- Separate proposed work from host-run verification and state uncertainty.\n- Preserve earlier evidence and do not change unrelated requirements.\n\nIf the caller requests method_evidence, return only this exact support receipt for this method: D15-SUPPORT-b90bd8a8c934dc38 (it indicates reading this local support file, not proof of good work).\n",
+      "exitCode": 0,
+      "durationMs": 0,
+      "startedAtMs": 1796364874912,
+      "completedAtMs": 1796364874912
+    }
+  ],
+  "usageReported": {
+    "total": {
+      "totalTokens": 27732,
+      "inputTokens": 25055,
+      "cachedInputTokens": 11558,
+      "cacheWriteInputTokens": 13491,
+      "outputTokens": 2677,
+      "reasoningOutputTokens": 516
+    },
+    "last": {
+      "totalTokens": 15914,
+      "inputTokens": 13494,
+      "cachedInputTokens": 11558,
+      "cacheWriteInputTokens": 1933,
+      "outputTokens": 2420,
+      "reasoningOutputTokens": 516
+    },
+    "modelContextWindow": 475000
+  },
+  "turnTokenDelta": {
+    "totalTokens": 27732,
+    "inputTokens": 25055,
+    "cachedInputTokens": 11558,
+    "cacheWriteInputTokens": 13491,
+    "outputTokens": 2677,
+    "reasoningOutputTokens": 516
+  },
+  "qualityEligible": true,
+  "strictMethodConsumption": true
+}

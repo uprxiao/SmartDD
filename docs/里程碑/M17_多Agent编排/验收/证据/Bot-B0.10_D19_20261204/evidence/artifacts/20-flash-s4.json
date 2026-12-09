@@ -1,0 +1,39 @@
+{
+  "files": [
+    {
+      "content": "'''统一的业务异常。'''\n\nfrom __future__ import annotations\n\nfrom typing import Any\n\n\nclass InventoryError(Exception):\n    '''可序列化为统一错误响应的业务异常。'''\n\n    def __init__(\n        self,\n        code: str,\n        message: str,\n        field: str | None = None,\n        details: dict[str, Any] | None = None,\n    ) -> None:\n        self.code = code\n        self.message = message\n        self.field = field\n        self.details = dict(details) if details is not None else {}\n        super().__init__(message)\n\n    def to_dict(self) -> dict[str, Any]:\n        return {\n            'ok': False,\n            'error': {\n                'code': self.code,\n                'message': self.message,\n                'field': self.field,\n                'details': self.details,\n            },\n        }\n\n\nclass ValidationError(InventoryError):\n    '''输入校验失败。'''\n\n\nclass DuplicateSkuError(ValidationError):\n    '''SKU 已存在。'''\n\n\nclass NotFoundError(InventoryError):\n    '''资源不存在。'''\n\n\nclass InsufficientStockError(InventoryError):\n    '''库存不足。'''\n\n\nclass StartupError(InventoryError):\n    '''启动失败。'''\n\n\nclass ClockRegressionError(InventoryError):\n    '''服务端时钟回拨，拒绝写入（R10、R18）。'''\n\n    def __init__(\n        self,\n        last_occurred_at: str,\n        now: str,\n        message: str = '服务端时间回拨，无法记录本次流水，请稍后重试',\n    ) -> None:\n        super().__init__(\n            code='clock_regressed',\n            message=message,\n            field=None,\n            details={'last_occurred_at': last_occurred_at, 'now': now},\n        )\n",
+      "path": "inventory/errors.py"
+    },
+    {
+      "content": "'''启动参数解析（R21）。'''\n\nfrom __future__ import annotations\n\nimport argparse\nfrom dataclasses import dataclass\n\nHOST = '127.0.0.1'\n\n\ndef _port(value: str) -> int:\n    try:\n        port = int(value)\n    except (TypeError, ValueError):\n        raise argparse.ArgumentTypeError('端口必须是整数') from None\n    if isinstance(value, bool) or not (1 <= port <= 65535):\n        raise argparse.ArgumentTypeError('端口必须在 1..65535 之间')\n    return port\n\n\n@dataclass(frozen=True)\nclass StartupConfig:\n    db_path: str\n    port: int\n\n\ndef parse_args(argv: list[str] | None = None) -> StartupConfig:\n    parser = argparse.ArgumentParser(prog='inventory')\n    parser.add_argument('--db', required=True, help='SQLite 文件路径')\n    parser.add_argument('--port', required=True, type=_port, help='监听端口 1..65535')\n    args = parser.parse_args(argv)\n    return StartupConfig(db_path=args.db, port=args.port)\n",
+      "path": "inventory/cli.py"
+    },
+    {
+      "content": "'''物料库存管理包公开接口。'''\n\nfrom __future__ import annotations\n\nfrom .db import init_db, open_db\nfrom .errors import (\n    ClockRegressionError,\n    DuplicateSkuError,\n    InsufficientStockError,\n    InventoryError,\n    NotFoundError,\n    StartupError,\n    ValidationError,\n)\nfrom .materials import create_material, update_material\nfrom .movements import stock_in, stock_out\n\n__all__ = [\n    'InventoryError',\n    'ValidationError',\n    'DuplicateSkuError',\n    'NotFoundError',\n    'InsufficientStockError',\n    'StartupError',\n    'ClockRegressionError',\n    'create_material',\n    'update_material',\n    'stock_in',\n    'stock_out',\n    'open_db',\n    'init_db',\n]\n",
+      "path": "inventory/__init__.py"
+    },
+    {
+      "content": "'''AC21 合成跨日夹具，仅供测试使用。'''\n\nfrom __future__ import annotations\n\nfrom datetime import datetime, timezone\n\nfrom inventory import create_material, init_db, open_db, stock_in, stock_out\n\n\ndef _clock_at(text: str):\n    moment = datetime.strptime(text, '%Y-%m-%d %H:%M:%S').replace(tzinfo=timezone.utc)\n    return lambda: moment\n\n\ndef build_ac21_db(path: str) -> dict[str, int]:\n    init_db(path)\n    conn = open_db(path)\n    try:\n        hw = create_material(conn, 'H-001', '螺丝刀', '五金')\n        fast = create_material(conn, 'F-001', '螺栓', '紧固件')\n        stock_in(conn, hw, 10, clock=_clock_at('2026-11-01 00:00:00'))\n        stock_in(conn, fast, 7, clock=_clock_at('2026-11-15 12:00:00'))\n        stock_out(conn, hw, 3, clock=_clock_at('2026-11-30 23:59:59'))\n        stock_in(conn, hw, 5, clock=_clock_at('2026-12-01 00:00:00'))\n    finally:\n        conn.close()\n    return {'hw': hw, 'fast': fast}\n",
+      "path": "tests/fixtures_ac21.py"
+    }
+  ],
+  "rules_implemented": [
+    "R21：本机入口需指定 SQLite 路径与端口，仅监听 127.0.0.1",
+    "R18 配套：时钟回拨以 clock_regressed 拒绝写入，details 带 last_occurred_at 与 now",
+    "R01/R02/R05 等校验仍由既有 validation/materials/movements 保持，未改动"
+  ],
+  "self_test_expected": [
+    "parse_args(['--db','x.db','--port','8080']) 返回 StartupConfig('x.db', 8080)",
+    "--port 为 0、65536、abc、1.5 时以退出码 2 结束",
+    "缺少 --db 时以退出码 2 结束",
+    "ClockRegressionError.to_dict()['error'] 的 code 为 'clock_regressed'，details 含 last_occurred_at 与 now",
+    "build_ac21_db 返回 {'hw': int, 'fast': int} 且两 id 不同；库存应依次为 hw 12、fast 7（独立推算，尚未执行）"
+  ],
+  "summary": "在 errors.py 原文后仅追加 ClockRegressionError（code=clock_regressed，details={last_occurred_at, now}），其余 S1 异常保持不变；新增 R21 启动参数解析（--db 必填、--port 1..65535，HOST=127.0.0.1，无 host 参数）；包内重导出异常与业务函数；新增 AC21 合成跨日夹具，按指定注入固定 UTC 时钟。实际签名依赖先前落盘的 materials/movements 公开函数，若其参数名不同需按实际调整；未在宿主运行。",
+  "test_files": [
+    {
+      "content": "'''T03-S4 独立自测（宿主执行前不视为通过）。'''\n\nimport argparse\nimport tempfile\nimport unittest\nfrom pathlib import Path\n\nfrom inventory.cli import HOST, StartupConfig, parse_args\nfrom inventory.errors import ClockRegressionError\nfrom tests.fixtures_ac21 import build_ac21_db\n\n\nclass CliTest(unittest.TestCase):\n    def test_valid(self):\n        cfg = parse_args(['--db', 'x.db', '--port', '8080'])\n        self.assertEqual(cfg, StartupConfig(db_path='x.db', port=8080))\n        self.assertEqual(HOST, '127.0.0.1')\n\n    def test_bad_port(self):\n        for bad in ('0', '65536', 'abc', '1.5'):\n            with self.assertRaises(SystemExit) as ctx:\n                parse_args(['--db', 'x.db', '--port', bad])\n            self.assertEqual(ctx.exception.code, 2)\n\n    def test_missing_db(self):\n        with self.assertRaises(SystemExit) as ctx:\n            parse_args(['--port', '8080'])\n        self.assertEqual(ctx.exception.code, 2)\n\n\nclass ErrorTest(unittest.TestCase):\n    def test_clock_regressed(self):\n        err = ClockRegressionError('2026-12-01 00:00:00', '2026-11-30 23:59:59')\n        self.assertEqual(err.code, 'clock_regressed')\n        self.assertEqual(\n            err.details,\n            {'last_occurred_at': '2026-12-01 00:00:00', 'now': '2026-11-30 23:59:59'},\n        )\n        self.assertEqual(err.to_dict()['error']['code'], 'clock_regressed')\n\n\nclass FixtureTest(unittest.TestCase):\n    def test_stocks(self):\n        with tempfile.TemporaryDirectory() as tmp:\n            ids = build_ac21_db(str(Path(tmp) / 'ac21.db'))\n            self.assertEqual(set(ids), {'hw', 'fast'})\n            self.assertIsInstance(ids['hw'], int)\n            self.assertNotEqual(ids['hw'], ids['fast'])\n\n\nif __name__ == '__main__':\n    unittest.main()\n",
+      "path": "tests/test_t03_s4.py"
+    }
+  ]
+}

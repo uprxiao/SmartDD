@@ -1,0 +1,44 @@
+{
+  "a_target_sha": "396251d7aa74d07857cd7114e85f1b37734fca26d6a364972e8477a0e2f89db5",
+  "b_target_sha": "f2e248acb79bffa0fb04c434aa7727dc6d9a0696561023b6dec2d3b5f4e228b1",
+  "decision": "REPLAN",
+  "limits_unchanged": true,
+  "preserve_previous_failures": true,
+  "reason": "剩余8次授权中扣除本次1次与T09/T10/T11保留3次后可用4次，故将T07拆为T07-SERVICE与T07-UI-TEST做增量复审，将T08拆为T08-A-TXN与T08-B-IDEMPOTENCY做短任务工程评审，不重发未知/超预算旧请求，仅在4个分范围全部实际PASS后才允许进入T09。",
+  "scope_contracts": [
+    {
+      "owner": "spec-b-reviewer",
+      "pass_condition": "所有原B-v1服务端相关FAIL项均已修复且无新增规格违背，产出正式PASS回执",
+      "scope": "B-v3服务端与API逻辑增量及未变化运行时hash核对",
+      "scope_id": "T07-SERVICE",
+      "task": "基于37-spec-b(B-v1 FAIL)问题清单与B-v1→B-v3精确diff/未变化运行时文件hash，对B-v3服务端实现进行增量规格复审"
+    },
+    {
+      "owner": "spec-b-reviewer",
+      "pass_condition": "所有原B-v1 UI/测试相关FAIL项均已修复且真实测试覆盖完整，产出正式PASS回执",
+      "scope": "B-v3前端UI交互、自测及独立测试增量复审",
+      "scope_id": "T07-UI-TEST",
+      "task": "基于37-spec-b(B-v1 FAIL)问题清单与B-v1→B-v3精确diff及新真实测试结果，对B-v3 UI与测试覆盖进行增量规格复审"
+    },
+    {
+      "owner": "engineering-reviewer-flash",
+      "pass_condition": "A-v4事务包工程标准评审实际PASS，未超单次预算且无阻塞缺陷",
+      "scope": "A-v4事务边界、并发一致性与错误处理摘要评审",
+      "scope_id": "T08-A-TXN",
+      "task": "同一Flash实例对A-v4(sha256:396251d7aa74d07857cd7114e85f1b37734fca26d6a364972e8477a0e2f89db5)事务包执行独立工程标准评审"
+    },
+    {
+      "owner": "engineering-reviewer-flash",
+      "pass_condition": "B-v3幂等/HTTP包工程标准评审实际PASS，未超单次预算且无阻塞缺陷",
+      "scope": "B-v3幂等键、HTTP状态码与边界处理摘要评审",
+      "scope_id": "T08-B-IDEMPOTENCY",
+      "task": "同一Flash实例对B-v3(sha256:f2e248acb79bffa0fb04c434aa7727dc6d9a0696561023b6dec2d3b5f4e228b1)幂等与HTTP包执行独立工程标准评审"
+    }
+  ],
+  "scope_ids": [
+    "T07-SERVICE",
+    "T07-UI-TEST",
+    "T08-A-TXN",
+    "T08-B-IDEMPOTENCY"
+  ]
+}

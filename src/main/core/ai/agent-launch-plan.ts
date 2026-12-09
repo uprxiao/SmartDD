@@ -30,6 +30,9 @@ export interface AgentLaunchPlan {
   /** M14 isolated native Codex state, materialized before app-server starts. */
   codexRoot?: string;
   antigravityRoot?: string;
+  /** Exact host-owned governed provider runtime directories, never user
+   * native login or project paths. */
+  governedDirectories?:string[];
   files: { path: string; value: unknown }[];
 }
 export interface AgentLaunchInput {

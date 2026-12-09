@@ -1,0 +1,51 @@
+{
+  "checks": [
+    {
+      "finding": "评审对象固定为给定完整摘要及九个文件的实际源文本。宿主测试结果作为用户提供的执行证据记录；未自行执行或重算摘要。",
+      "rule": "版本与证据"
+    },
+    {
+      "finding": "当前 parse_threshold 已增加 2**63-1 上界校验，超界抛 threshold_invalid，字段为 low_threshold；新增和编辑均在写事务前调用该校验。历史阈值溢出问题在当前源码中已修复。",
+      "rule": "SPEC-05；R06；R09；R23"
+    },
+    {
+      "finding": "当前 ClockRegressionError 的默认文案为“服务器时间早于最近一条流水，操作未执行，请稍后重试”。入出库在 BEGIN IMMEDIATE 后读取全库最近时间并取一次 UTC 时间；回拨拒绝、同秒允许，库存和流水使用同一时间且共同提交。",
+      "rule": "时钟修订；R07；R08；R11；R18"
+    },
+    {
+      "finding": "源码具备文本去空白、长度校验、SKU casefold 唯一性检查及数据库唯一约束兜底；新增库存固定为零，编辑不改变标识或库存，冲突在写入前拒绝。数量校验排除 bool、零、负数、小数、空值和非数字。物料标识边界问题见 SPEC-06。",
+      "rule": "R01—R05；R09；物料接口"
+    },
+    {
+      "finding": "库存不足异常包含 available、requested 和当前可用库存中文提示；等量出库允许。事务提交后才返回，异常回滚；连接设置 synchronous=FULL。流水更新、删除由触发器禁止。check_invariants 包含库存总额和按时间累计 stock_after 两项审计。",
+      "rule": "R07—R11；R22"
+    },
+    {
+      "finding": "CLI 要求 --db、--port，端口范围为 1..65535，HOST 固定为 127.0.0.1；初始化源码不导入业务数据。包导出所需业务函数和异常，AC21 夹具仅调用公开接口并注入固定时间。",
+      "rule": "R21；A 层文件合同"
+    },
+    {
+      "finding": "独立检查了接口、依赖、重复定义及范围。物料函数比合同允许更多位置参数，movements.py 留有异常类兼容定义；它们未阻止合同调用，不作为阻塞问题。未修改代码或引入新功能要求。",
+      "rule": "项目标准与范围"
+    }
+  ],
+  "issues": [
+    {
+      "evidence": "确定的静态反例：在已初始化、无流水的数据库上调用 stock_in(conn, 9223372036854775808, 1)。parse_id 接受并返回该正整数；随后 SELECT stock FROM materials WHERE id = ? 将其绑定为 SQLite INTEGER，超出有符号 64 位范围，抛 OverflowError，而不是目标不存在时约定的 NotFoundError('material_not_found')。stock_out 和 update_material 的对应 SELECT 存在同样问题。本评审未执行此反例。",
+      "expected": "不存在的物料标识应通过约定的业务异常返回明确失败原因，不应因数据库参数绑定溢出成为非业务异常；失败保持数据不变。",
+      "id": "SPEC-06",
+      "path": "inventory/validation.py；inventory/materials.py；inventory/movements.py",
+      "repair": "在数据库参数绑定前识别超过 SQLite INTEGER 可表示范围的正整数物料标识，并在业务入口按不存在物料返回 NotFoundError('material_not_found')。保留既有非法标识校验，不修改数据库字段或扩大业务范围。",
+      "rule_id": "R09；R23；mutation_contracts/编辑物料、入库、出库；file_contracts/inventory/validation.py",
+      "severity": "medium"
+    }
+  ],
+  "limitations": [
+    "本次仅静态评审所给源码，未运行测试、数据库操作、并发或重启验证。",
+    "用户提供的新版本宿主结果报告通过 4、6、17 项检查；其 sourceManifestSHA 与完整产物摘要采用不同标识，未独立核验二者的对应关系，不据此宣称当前完整产物已实测通过。",
+    "A 层未提供页面、HTTP 服务、查询和统计实现；R12、R13、R18 日期筛选及 R21 实际监听行为不能由这些文件完成验证。",
+    "异常回滚、持久化和一致性审计的运行表现仍需宿主针对当前精确版本验证；SPEC-06 为静态确定反例，尚无宿主执行结果。"
+  ],
+  "target_sha256": "6656cb3bd2c2ec4708c148369efe9a23dc476278539c4ce279070f5855d8edeb",
+  "verdict": "FAIL"
+}

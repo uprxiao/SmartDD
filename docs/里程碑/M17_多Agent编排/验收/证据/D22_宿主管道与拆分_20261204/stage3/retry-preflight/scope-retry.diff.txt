@@ -1,0 +1,44 @@
+--- docs/里程碑/M17_多Agent编排/验收/证据/D22_宿主管道与拆分_20261204/stage3/retry-preflight/original-host-loop-source.ts.txt	2026-12-04 23:24:50
++++ docs/里程碑/M17_多Agent编排/技研/实验/D22/host-loop.probe.test.ts	2026-12-04 23:24:50
+@@ -17,6 +17,7 @@
+ import {D22Ledger,PLAN_SCHEMA,DELEGATE_SCHEMA,SUBMIT_WORK_SCHEMA,SUBMIT_REVIEW_SCHEMA} from './plan-ledger.mjs';
+ import {HostState,reconcileRelations} from './host-state.mjs';
+ import {runReviewSnapshot} from './preflight/runtime-policy.mjs';
++import {reviewScope} from './review-scope.mjs';
+ import {prepareMethods,setupNative,node,versions} from './native-config.mjs';
+ 
+ const delay=(ms:number)=>new Promise(r=>setTimeout(r,ms));
+@@ -50,7 +51,9 @@
+  const save=(n:string,x:any)=>writeFileSync(join(evidence,n),JSON.stringify(scrub(x),null,2)+'\n');
+  const events:any[]=readSaved('events.json'),calls:any[]=readSaved('calls.json'),usage:any[]=readSaved('usage.json'),approvals:any[]=readSaved('approvals.json'),launches:any[]=readSaved('native-launches.json'),integrations:any[]=readSaved('integrations.json'),inputRows:any[]=readSaved('lead-inputs.json');
+  const record=(kind:string,data:any={})=>{const row={at:iso(),event:kind,...scrub(data)};h.event(kind,scrub(data));events.push(row);save('events.json',events);if(!['dispatch','method'].includes(kind))console.info('[D22]',kind,JSON.stringify(scrub(data)).slice(0,550));};
+- let cfg={...JSON.parse(readFileSync(join(d21,'team.json'),'utf8')),projectId:'d22-'+scenario.id,teamId:'d22-team',workId:'d22-work-'+scenario.id,planRevision:'r1',specDigest,planRules:{requiredAC:scenario.requiredAC??allAC,maxAcceptance:10,maxFiles:6,serialRationale:true},hostFilledFields:['requestKey','profileId','profileRevision','model','access','workspaceMode','reviewer','outputs','acceptance','dependencies'],reviewTestCommands:[['-m','unittest','discover','-s','tests']]};
++ const reviewMetadata=JSON.parse(readFileSync(join(import.meta.dirname,'review-test-scope.json'),'utf8'));
++ if(reviewMetadata.oracleSourceSHA256!==sha(readFileSync(join(oracleDir,'test_acceptance.py'))))throw Error('frozen review scope oracle source drift');
++ let cfg={...JSON.parse(readFileSync(join(d21,'team.json'),'utf8')),projectId:'d22-'+scenario.id,teamId:'d22-team',workId:'d22-work-'+scenario.id,planRevision:'r1',specDigest,planRules:{requiredAC:scenario.requiredAC??allAC,maxAcceptance:10,maxFiles:6,serialRationale:true},hostFilledFields:['requestKey','profileId','profileRevision','model','access','workspaceMode','reviewer','outputs','acceptance','dependencies'],reviewTestCommands:[['-m','unittest','discover','-s','tests']],reviewScopeMetadata:reviewMetadata};
+  if(scenario.leadOverride)cfg.members=cfg.members.map((m:any)=>m.role==='lead'?{...m,...scenario.leadOverride}:m);
+  const ledger=init?new D22Ledger(db,cfg):new D22Ledger(db),config=ledger.config();
+  const lead=ledger.members().find((m:any)=>m.role==='lead')!;
+@@ -94,7 +97,12 @@
+   if(!authors.some(a=>a.author===t.memberId))throw Error('E_COMMIT: actual author missing');
+   return {branch:w.branch,base,head:commit,commits,files,summary:shell(w.path,['diff','--stat',base,commit]),authors};
+  }
+- function reviewTest(j:any,t:any){return runReviewSnapshot({root,authorPath:git.workspace(t.taskId)!.path,sha:j.sha,selectedAC:t.contract.acceptance.filter((x:string)=>allAC.includes(x)),oracleDir,reviewTestCommands:config.reviewTestCommands});}
++ function reviewTest(j:any,t:any){
++  const authorPath=git.workspace(t.taskId)!.path,treePaths=shell(authorPath,['ls-tree','-r','--name-only',j.sha]).split('\n').filter(Boolean);
++  const scopeDecision=reviewScope({ticket:t.ticket,plan:ledger.currentPlan(),treePaths,requiredAC:t.contract.acceptance,metadata:config.reviewScopeMetadata});
++  const result=runReviewSnapshot({root,authorPath,sha:j.sha,selectedAC:scopeDecision.selected,oracleDir,reviewTestCommands:config.reviewTestCommands});
++  return {...result,scopeDecision};
++ }
+  async function closeDelivery(summary:string,turnId:string|null,actor?:any){
+   const all=ledger.listTickets(),p=ledger.currentPlan();if(!p||!p.tickets.every((x:any)=>all.some((t:any)=>t.ticket===x.ticket&&t.state==='integrated')))throw Error('E_REVIEW_REQUIRED: planned tickets not all integrated');
+   const gate=ledger.canDeliver({integrationSha:gitHead(),requiredTickets:p.tickets.map((t:any)=>t.ticket),oracle:true});if(!gate.ready||ledger.snapshot().queue.some((q:any)=>['active','queued','unknown'].includes(q.state)))throw Error('E_REVIEW_REQUIRED: '+JSON.stringify(gate.blockers));
+@@ -284,7 +292,7 @@
+   const member=ledger.member(t.reviewer),path=git.workspace(t.taskId)!.path;
+   const tests=reviewTest({sha:t.sha},t);save('review-test-'+t.ticket+'-'+t.sha+'.json',tests);
+   const id=create(member,'D22 independent review '+t.ticket,path);
+-  const text='你是冻结配置指定的独立复核者。只能读取被审 worktree，不修改文件。当前精确 Git SHA='+t.sha+'；合同='+JSON.stringify(t.contract)+'；宿主已经在精确 Git 只读快照运行测试并提供真实结果：'+JSON.stringify(tests)+'。检查当前真实代码和 Git 差异。根据证据用 wy_submit_review 提交当前 SHA，PASS/FAIL/BLOCKED；FAIL 必须引用 AC 或具体可复验证据；测试环境受阻是 BLOCKED 而非业务FAIL。最终文本不作为复核回执。';
++  const text='你是冻结配置指定的独立复核者。只能读取被审 worktree，不修改文件。当前精确 Git SHA='+t.sha+'；合同='+JSON.stringify(t.contract)+'；宿主已经在精确 Git 只读快照运行测试并提供真实结果：'+JSON.stringify(tests)+'。检查当前真实代码和 Git 差异。scopeDecision.deferred 表示该精确候选暂缺由另一计划票负责且非当前前置依赖的文件，相关集成级 AC 明确延至最终完整 oracle，未判通过也不是当前票的环境故障；按当前授权实现、实际作者测试与适用检查独立判断，若局部证据不足仍可 BLOCKED，真实缺陷仍 FAIL。根据证据用 wy_submit_review 提交当前 SHA，PASS/FAIL/BLOCKED；FAIL 必须引用 AC 或具体可复验证据；测试环境受阻是 BLOCKED 而非业务FAIL。最终文本不作为复核回执。';
+   ledger.enqueue(member.profileId,id,'review',t.ticket);
+   // register before kick so call authentication can resolve the review.
+   const key='d22-review-'+sha(t.ticket+t.sha+id).slice(0,32),rec=store.acceptTurn({taskId:id,clientInputId:key,text,sourceKind:'system'});

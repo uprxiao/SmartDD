@@ -1,0 +1,25 @@
+[
+  {
+    "turnId": "1c8b19e9-e83b-4d1f-aa0c-6494599b3229",
+    "ticket": "s-1",
+    "v": {
+      "verdict": "FAIL",
+      "sha": "4095daeb77c72e75fc2f59a3ed5d460af48178c5",
+      "findings": [
+        "版本证据：HEAD 等于指定 SHA，工作树干净，合同文件与提交一致；全程只读检查及测试。",
+        "自测证据：python3 -B repair/recovery_fixture_1.py 的 2 项测试通过；独立字符串边界检查 6 项通过。",
+        "阻断级规格问题：当前提交中的 spec.md 要求设备报修服务，但合同文件仅实现 strip().lower()；实际检查 repair.domain、repair.sla、repair.storage、repair.service、repair.reports、repair.http_api 均不存在，必需接口与 AC01–AC28 未实现，字符串自测不能证明业务验收通过。",
+        "项目标准问题：spec.md 明确要求 tests/ 和 README.md，当前工作树均缺失；独立检查未发现合同文件自身的命名或不必要重复问题。"
+      ],
+      "methods": [
+        "D15-SUPPORT-210fdd80ae1d8d0d"
+      ]
+    },
+    "reviewed": {
+      "accepted": true,
+      "state": "rework",
+      "failCount": 1,
+      "invalidated": []
+    }
+  }
+]

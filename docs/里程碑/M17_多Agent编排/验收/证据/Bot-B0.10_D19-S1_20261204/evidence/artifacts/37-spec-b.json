@@ -1,0 +1,115 @@
+{
+  "checks": [
+    {
+      "finding": "仅评审所给完整B产物摘要、运行时源码、有限测试摘录及宿主诊断；未访问A源码、其他文件或外部服务，未修改文件或启动子agent。",
+      "rule": "版本与授权边界"
+    },
+    {
+      "finding": "核对路由、错误映射、请求体前置检查、字段传递及响应；确认详情404、写响应预警及数值摘要处理存在问题。宿主API诊断31/31不能覆盖或否定这些反例。",
+      "rule": "主要接口与服务端语义"
+    },
+    {
+      "finding": "所给查询源码仅执行SELECT；搜索使用strip/casefold/instr，分类精确交集，排序、20条分页、实时预警、UTC日期闭区间、当前分类统计及整数概览与合同相符。未将其静态核对称为实际测试通过。",
+      "rule": "Q1-Q8、R14-R20"
+    },
+    {
+      "finding": "源码具备提交锁、按钮禁用、新request_id、进程内pending/Event等待、路由及摘要冲突检测、非5xx缓存和过期淘汰。确认进程内去重设计；不要求跨重启去重。",
+      "rule": "R12、Q9"
+    },
+    {
+      "finding": "独立核对六页导航、表单、提示、空状态、筛选、分页、UTC显示及流水无编辑删除入口；统计服务端日期错误未填专用错误区域。详情null引起的错误提示归并于B-SPEC-002。",
+      "rule": "S00-S07、R10"
+    },
+    {
+      "finding": "宿主UI初步诊断15/16，AC10显示“第1页/共1条”。按已提供归因，这是旧UI-B002筛选残留，不计为B分页缺陷；必须同版清除筛选后由宿主实际复验。未提供该复验结果，不能宣称AC10通过。",
+      "rule": "AC10-ui宿主驱动问题"
+    },
+    {
+      "finding": "clock_regressed原始文案来自A，单独识别其来源；B公开错误映射仍需满足冻结API合同。其余依赖A保障的字段验证、原子写入和持久化，不凭缺失的A源码作额外归责。",
+      "rule": "A既有问题与B适配"
+    },
+    {
+      "finding": "入口源码调用A初始化、参数解析并创建本机服务。重启测试日志显示重启前后响应比较之后才在越界重放断言失败；不能把整个测试套件称为通过。",
+      "rule": "R21、R22及实际执行证据"
+    },
+    {
+      "finding": "模块职责和只读查询边界清晰；未提供额外强制命名或风格标准，不以风格偏好新增阻塞项。当前阻塞来自具体接口、UI及测试合同问题。",
+      "rule": "工程标准独立轴"
+    }
+  ],
+  "issues": [
+    {
+      "evidence": "B 业务实现缺陷：写响应使用 stock < low_threshold，遗漏阈值相等时的预警。宿主团队测试实际报告 expected=True、actual=False；HTTP 自测第123行同样失败。queries.py 的查询口径正确，导致写响应与后续查询不一致。",
+      "expected": "阈值 > 0 且库存 <= 阈值时 low_stock 为 true；编辑、入库、出库响应与查询一致。",
+      "id": "B-SPEC-001",
+      "path": "web/server.py::_with_low_stock",
+      "repair": "将补充字段的表达式改为 low_threshold > 0 and stock <= low_threshold，复验阈值相等、阈值为0及库存变化后的响应。",
+      "rule_id": "R13、API-06、API-07、API-08、Q5",
+      "severity": "high"
+    },
+    {
+      "evidence": "B 业务实现缺陷：物料详情路由直接将 queries.get_material 的 None 包装为成功响应。宿主实际 GET /api/materials/999999 返回200及 material:null，HTTP 自测要求404而失败。前端 loadForm 随后读取 null.sku，还会被误报为网络不可达。",
+      "expected": "合法标识对应的物料不存在时返回404 material_not_found，界面显示明确失败原因。",
+      "id": "B-SPEC-002",
+      "path": "web/server.py::Handler._get",
+      "repair": "查询后判断 None，返回符合统一错误结构的404 material_not_found；编辑页面通过该错误响应提示物料不存在。",
+      "rule_id": "API-04、R09、S02",
+      "severity": "high"
+    },
+    {
+      "evidence": "B 服务端校验缺陷，源码可定位但未由本评审执行：合法 JSON 数字1e400经 json.loads 解析为浮点无穷大，parse_constant 不拦截该情况。随后规范化 JSON 的 allow_nan=False 抛出 ValueError，外层映射为500，字段未原样交给 A 校验。",
+      "expected": "非法数量由服务端拒绝并返回约定的400字段错误，不能因幂等摘要序列化失败变成500；无业务副作用。",
+      "id": "B-SPEC-003",
+      "path": "web/server.py::Handler._read_body、Handler._write",
+      "repair": "处理合法 JSON 数字解析出的非有限浮点值，确保其进入约定字段校验或返回对应400错误；避免摘要生成抢先抛出500，保持3.0仍作为float交给A拒绝。",
+      "rule_id": "R05、R06、R23、API-05、API-07、API-08、Q10",
+      "severity": "high"
+    },
+    {
+      "evidence": "B UI 实现缺陷，静态定位：仅前端 from>to 分支填写 #st-date-error。服务端返回 date_invalid 或 date_range_invalid 时，read 的失败回调只设置 #st-stale，showError 只显示提示条。例如只填写晚于默认结束日的起始日期时，服务端拒绝查询，但日期错误区域保持空白。",
+      "expected": "统计日期错误显示在 #st-date-error，保留上次卡片，并显示“结果未更新”。",
+      "id": "B-SPEC-004",
+      "path": "web/static/app.js::loadStats",
+      "repair": "为统计请求的日期错误增加专门处理，将服务端 message 写入 #st-date-error，保留卡片和 stale 状态；网络错误继续按S00清空卡片。",
+      "rule_id": "S07、API-10、R18",
+      "severity": "medium"
+    },
+    {
+      "evidence": "B 接口适配缺陷；错误文案来源与B责任分开：宿主日志显示 A 提供的 clock_regressed 文案为“服务端时间回拨，无法记录本次流水，请稍后重试”。B 对该错误直接返回 exc.to_dict()，使公开API文案不符合冻结合同，HTTP 自测实际失败。A 原始文案问题不归为B库存业务缺陷。",
+      "expected": "API-07/08的503 message为“服务器时间早于最近一条流水，操作未执行，请稍后重试”，保留时间details，且不缓存503。",
+      "id": "B-API-005",
+      "path": "web/server.py::_failure",
+      "repair": "B 在 clock_regressed 映射分支规范化公开错误文案并保留details；向A反馈原始文案差异。复验同一request_id在503后可重试，不新增业务范围。",
+      "rule_id": "API-07、API-08、Q9",
+      "severity": "high"
+    },
+    {
+      "evidence": "测试与当前接口不兼容，不能归为已确认业务实现错误：测试包装器默认传 low_only=False，而当前实现接受整数0/1或字符串0/1，导致两个实际ERROR；测试期待日期字符串元组，当前已提供的辅助函数明确返回date对象，导致实际断言失败。日期数值本身为正确的最近30天，HTTP输出由isoformat转换。",
+      "expected": "测试使用约定的low_only参数；日期辅助函数断言与当前返回类型一致，独立核对UTC闭区间及HTTP日期字符串，不把内部类型偏好当作业务合同。",
+      "id": "B-TEST-006",
+      "path": "tests/test_b_queries.py:25-26、68-75",
+      "repair": "将测试默认low_only改为0；日期辅助函数使用date对象断言或显式转为ISO字符串比较，保留日期范围的独立预期。由宿主重新执行查询测试。",
+      "rule_id": "API-02、API-10、R19、Q10",
+      "severity": "medium"
+    },
+    {
+      "evidence": "测试新增了冻结范围之外的跨重启去重要求：重启后再次POST旧request_id并要求原响应及行数不变。宿主实际收到新流水id=3而原响应id=1，导致失败。当前IdempotencyStore明确为进程内缓存，重启创建新实例；这不是B违反已确认去重范围。",
+      "expected": "重启检查验证已持久化的物料、库存、流水及统计恢复一致；去重只验证同进程、缓存有效期内的重复提交。",
+      "id": "B-TEST-007",
+      "path": "tests/test_b_restart.py:131-136",
+      "repair": "移除跨重启重放必须去重的断言，将重复请求验证放在同一次进程运行内；保留重启前后四类查询逐字段一致及行数不变的检查，不增加持久化幂等表。",
+      "rule_id": "R12、R21、R22、Q9、persistence、low_stock_rule",
+      "severity": "high"
+    }
+  ],
+  "limitations": [
+    "本评审没有运行程序、测试或浏览器；执行结果均来自用户提供的宿主日志，诊断不是T09门禁通过。",
+    "测试源码仅提供相关摘录，未逐行审阅全部测试。",
+    "A运行时源码未提供；不推断其未展示的实现缺陷。",
+    "B-SPEC-003和B-SPEC-004为源码可定位反例，仍需宿主在修订版实际验证。",
+    "AC10清除筛选后的同版实际复验结果尚未提供；Python浏览器测试未执行，独立Node诊断不能被记作该测试通过。",
+    "修复后必须针对新产物摘要重新评审和执行，旧版证据不能直接作为新版通过依据。"
+  ],
+  "target_sha256": "0a6e0efcaf5b32c0b067c624699104ccea0424193a6908927b4ab68c9d21c5c0",
+  "verdict": "FAIL"
+}

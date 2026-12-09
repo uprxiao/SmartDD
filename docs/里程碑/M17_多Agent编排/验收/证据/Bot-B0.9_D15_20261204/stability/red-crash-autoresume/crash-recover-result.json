@@ -1,0 +1,239 @@
+{
+  "mode": "crash-recover",
+  "layer": "I: real M14 services + disk SQLite/migrations + real isolated OS process lifecycle; deterministic fixture driver, native session labels/reviews are not real models; member/review policy candidate only",
+  "checks": [
+    {
+      "name": "new real OS host process marks old active turns unknown; exact old worker PIDs/groups stopped; no same native child dispatched yet",
+      "observed": {
+        "oldRuns": [
+          {
+            "runId": "a2a96c15-c168-4b55-bbb5-f7601cf25fc8",
+            "taskId": "859468bd-7c73-40a1-b987-dd8d3c7ecb64",
+            "pid": 74947,
+            "processStartedAt": "darwin-proc-v1:1796364755:18395"
+          },
+          {
+            "runId": "04469057-aa08-489d-83cd-8c423141abf4",
+            "taskId": "7d3bdf84-d19d-4e41-957a-d11619c9900c",
+            "pid": 74836,
+            "processStartedAt": "darwin-proc-v1:1796364754:31177"
+          },
+          {
+            "runId": "1deb192a-7b7b-41c1-8c4e-88d5b11403c4",
+            "taskId": "d70de79d-7e83-4edb-852b-be1d7ab98906",
+            "pid": 74873,
+            "processStartedAt": "darwin-proc-v1:1796364754:120366"
+          }
+        ],
+        "checkpointHost": {
+          "instanceId": "4d632eb2-041e-40bf-b093-57efab5e0313",
+          "pid": 74814,
+          "startedAt": "darwin-proc-v1:1796364753:927680"
+        },
+        "newHost": {
+          "instanceId": "4af352f4-b809-459f-a13c-d1dfaeaf7aa1",
+          "pid": 74974,
+          "startedAt": "darwin-proc-v1:1796364755:139639"
+        },
+        "statuses": [
+          {
+            "turnId": "7e43d272-533b-41d4-a696-0ab3128fba11",
+            "status": "unknown",
+            "error": "HOST_RESTARTED"
+          },
+          {
+            "turnId": "1c2f0249-fd45-4f5a-bd30-75c1d59add5b",
+            "status": "unknown",
+            "error": "HOST_RESTARTED"
+          },
+          {
+            "turnId": "c86ffc46-982f-48eb-ac29-1f571fd3084f",
+            "status": "unknown",
+            "error": "HOST_RESTARTED"
+          }
+        ]
+      },
+      "passed": true
+    }
+  ],
+  "metrics": {},
+  "samples": [],
+  "at": "2026-12-04T06:12:35.201Z",
+  "host": {
+    "instanceId": "4af352f4-b809-459f-a13c-d1dfaeaf7aa1",
+    "pid": 74974,
+    "startedAt": "darwin-proc-v1:1796364755:139639"
+  },
+  "migrations": 0,
+  "status": "failed",
+  "error": "Error: timeout child ready ad4e166f-380d-47ba-aa83-7ca1f96fadbd after 20013ms; last=undefined\n    at until (/private/tmp/d15-stability/build/host-study.cjs:17726:9)\n    at async crashRecover (/private/tmp/d15-stability/build/host-study.cjs:18330:19)\n    at async /private/tmp/d15-stability/build/host-study.cjs:18368:35",
+  "factsAtFailure": {
+    "rows": [
+      {
+        "delegation_id": "77f024f3-9a88-4b91-a96d-ca9631218ec6",
+        "parent_task_id": "9d9f37f7-eb87-4947-9ab0-42e2baa2db91",
+        "child_task_id": "d70de79d-7e83-4edb-852b-be1d7ab98906",
+        "request_key": "delegate-crash-same-key",
+        "delivery_state": "failed",
+        "result_revision": 1
+      },
+      {
+        "delegation_id": "3b591497-1846-4445-8968-4be1c5df25d0",
+        "parent_task_id": "57cac18e-c89c-4bb1-b2ad-18d1bd88caea",
+        "child_task_id": "ad4e166f-380d-47ba-aa83-7ca1f96fadbd",
+        "request_key": "delegate-crash-same-key",
+        "delivery_state": "running",
+        "result_revision": 0
+      },
+      {
+        "delegation_id": "e7f54cf4-62af-4047-b65c-b50e0a627772",
+        "parent_task_id": "285e57a9-7152-4f0f-ab6d-de0dce6e8cad",
+        "child_task_id": "859468bd-7c73-40a1-b987-dd8d3c7ecb64",
+        "request_key": "delegate-crash-same-key",
+        "delivery_state": "failed",
+        "result_revision": 1
+      }
+    ],
+    "queue": [
+      {
+        "task_id": "d70de79d-7e83-4edb-852b-be1d7ab98906",
+        "queue_id": "b8b9b57f-0bbd-4787-8de2-6e2d3849fec4",
+        "directory_identity": "/private/tmp/d15-stability/crash-r1/shared:16777231:414279792",
+        "state": "released",
+        "run_id": "1deb192a-7b7b-41c1-8c4e-88d5b11403c4",
+        "accepted_order": 1
+      },
+      {
+        "task_id": "ad4e166f-380d-47ba-aa83-7ca1f96fadbd",
+        "queue_id": "7e65217a-1cb9-45f2-af52-e1a8c8820fcc",
+        "directory_identity": "/private/tmp/d15-stability/crash-r1/shared:16777231:414279792",
+        "state": "queued",
+        "run_id": null,
+        "accepted_order": 2
+      },
+      {
+        "task_id": "859468bd-7c73-40a1-b987-dd8d3c7ecb64",
+        "queue_id": "9f550a38-8d73-41ee-b1bb-81f802ec6a25",
+        "directory_identity": "/private/tmp/d15-stability/crash-r1/independent:16777231:414279793",
+        "state": "released",
+        "run_id": "a2a96c15-c168-4b55-bbb5-f7601cf25fc8",
+        "accepted_order": 3
+      }
+    ],
+    "counts": {
+      "tasks": 7,
+      "agent_delegations": 3,
+      "agent_delegation_attempts": 3,
+      "agent_turns": 9,
+      "agent_bindings": 6,
+      "capability_runs": 8
+    },
+    "drain": [
+      {
+        "at": 1796364756218,
+        "taskId": "d70de79d-7e83-4edb-852b-be1d7ab98906",
+        "runId": "1deb192a-7b7b-41c1-8c4e-88d5b11403c4",
+        "groupStopped": true,
+        "fixtureBusinessBlocked": false,
+        "allowed": true
+      },
+      {
+        "at": 1796364756218,
+        "taskId": "859468bd-7c73-40a1-b987-dd8d3c7ecb64",
+        "runId": "a2a96c15-c168-4b55-bbb5-f7601cf25fc8",
+        "groupStopped": true,
+        "fixtureBusinessBlocked": false,
+        "allowed": true
+      }
+    ],
+    "turns": [
+      {
+        "task_id": "9d9f37f7-eb87-4947-9ab0-42e2baa2db91",
+        "turn_id": "b6a06a6d-f150-486e-b2ef-a7c450e76284",
+        "status": "completed",
+        "source_kind": "user",
+        "client_input_id": "root-crash-1",
+        "error_code": null
+      },
+      {
+        "task_id": "57cac18e-c89c-4bb1-b2ad-18d1bd88caea",
+        "turn_id": "1b8e6b10-9467-498e-a705-3d929df8df37",
+        "status": "completed",
+        "source_kind": "user",
+        "client_input_id": "root-crash-2",
+        "error_code": null
+      },
+      {
+        "task_id": "285e57a9-7152-4f0f-ab6d-de0dce6e8cad",
+        "turn_id": "33f15be5-4c5e-41c8-b43d-d717e172f327",
+        "status": "completed",
+        "source_kind": "user",
+        "client_input_id": "root-crash-3",
+        "error_code": null
+      },
+      {
+        "task_id": "7d3bdf84-d19d-4e41-957a-d11619c9900c",
+        "turn_id": "c86ffc46-982f-48eb-ac29-1f571fd3084f",
+        "status": "unknown",
+        "source_kind": "user",
+        "client_input_id": "normal-crash-1",
+        "error_code": "HOST_RESTARTED"
+      },
+      {
+        "task_id": "d70de79d-7e83-4edb-852b-be1d7ab98906",
+        "turn_id": "7e43d272-533b-41d4-a696-0ab3128fba11",
+        "status": "unknown",
+        "source_kind": "delegation",
+        "client_input_id": "delegate-8ecfe8bd-c2c2-4adb-8804-382631be34cb",
+        "error_code": "HOST_RESTARTED"
+      },
+      {
+        "task_id": "ad4e166f-380d-47ba-aa83-7ca1f96fadbd",
+        "turn_id": "fd5a5310-42ef-427b-8bd4-44ef87f7e943",
+        "status": "accepted",
+        "source_kind": "delegation",
+        "client_input_id": "delegate-9e2c52ac-613b-4244-9211-568b231a3268",
+        "error_code": null
+      },
+      {
+        "task_id": "859468bd-7c73-40a1-b987-dd8d3c7ecb64",
+        "turn_id": "1c2f0249-fd45-4f5a-bd30-75c1d59add5b",
+        "status": "unknown",
+        "source_kind": "delegation",
+        "client_input_id": "delegate-61954dd6-ea85-47fc-9fdd-c98cf5e3ca9e",
+        "error_code": "HOST_RESTARTED"
+      },
+      {
+        "task_id": "9d9f37f7-eb87-4947-9ab0-42e2baa2db91",
+        "turn_id": "a31aa33e-9544-4633-bc25-1f442d0e4f9b",
+        "status": "completed",
+        "source_kind": "notification",
+        "client_input_id": "result-8ecfe8bd-c2c2-4adb-8804-382631be34cb",
+        "error_code": null
+      },
+      {
+        "task_id": "285e57a9-7152-4f0f-ab6d-de0dce6e8cad",
+        "turn_id": "c5b7c1ba-974f-481c-9ec2-9cc75783b886",
+        "status": "completed",
+        "source_kind": "notification",
+        "client_input_id": "result-61954dd6-ea85-47fc-9fdd-c98cf5e3ca9e",
+        "error_code": null
+      }
+    ]
+  },
+  "cleanup": {
+    "integrity": "ok",
+    "identities": [
+      {
+        "pid": 75068,
+        "startedAt": "darwin-proc-v1:1796364756:225347"
+      },
+      {
+        "pid": 75069,
+        "startedAt": "darwin-proc-v1:1796364756:226345"
+      }
+    ],
+    "allStopped": true
+  },
+  "totalMs": 20046
+}

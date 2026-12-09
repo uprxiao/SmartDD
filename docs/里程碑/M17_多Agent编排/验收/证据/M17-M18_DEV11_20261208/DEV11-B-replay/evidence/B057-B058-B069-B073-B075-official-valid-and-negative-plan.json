@@ -1,0 +1,960 @@
+{
+  "negative": {
+    "missingDesign": {
+      "candidate": "217ae09b-ced6-48f9-bb56-0d14c35b3a3f",
+      "diagnostics": [
+        {
+          "code": "member-review-required",
+          "path": "entries.2.outputs.out",
+          "message": "缺成员配置要求的独立复核"
+        }
+      ]
+    },
+    "missingReview": {
+      "candidate": "95104159-c684-404a-90c2-5e00f8c4e2d6",
+      "diagnostics": [
+        {
+          "code": "rule-check-required",
+          "path": "entries.4.outputs.out",
+          "message": "缺当前可能适用的冻结检查：实现独立评审 / check"
+        }
+      ]
+    },
+    "oneDimension": {
+      "candidate": "c0520023-b15b-47a7-a30d-f900187df1a1",
+      "diagnostics": [
+        {
+          "code": "rule-dimensions",
+          "path": "checks.2.dimensions",
+          "message": "冻结规则要求的判决维度不完整或被更改"
+        }
+      ]
+    },
+    "missingCoverage": {
+      "candidate": "9d2a7359-316a-4262-b094-3f51a52eeda3",
+      "diagnostics": [
+        {
+          "code": "rule-check-required",
+          "path": "entries.0.outputs.out",
+          "message": "缺当前可能适用的冻结检查：QA 用例业务覆盖 / check"
+        },
+        {
+          "code": "required-coverage-input",
+          "path": "entries.4.outputs.out",
+          "message": "当前实际测试缺已受独立业务覆盖检查的用例输入；不能通过漏排用例省略必要关卡"
+        }
+      ]
+    },
+    "earlyQA": {
+      "candidate": "721b419e-67fb-4fed-bf65-72d745b4e0d2",
+      "diagnostics": [
+        {
+          "code": "required-check-order",
+          "path": "entries.4.outputs.out",
+          "message": "当前检查必须等待独立前置检查完成"
+        }
+      ]
+    },
+    "wrongReviewer": {
+      "candidate": "1e3eb832-a0b6-47b1-abda-e918b423ca41",
+      "diagnostics": [
+        {
+          "code": "rule-reviewer",
+          "path": "checks.2",
+          "message": "实际复核者与规则绑定不符"
+        },
+        {
+          "code": "independent-review",
+          "path": "checks.2",
+          "message": "独立检查不能由作者自审"
+        }
+      ]
+    },
+    "wrongTarget": {
+      "candidate": "251860f0-3d78-4876-ae79-115fad7502f6",
+      "diagnostics": [
+        {
+          "code": "check-input",
+          "path": "checks.2.reviewer",
+          "message": "复核合同必须读取指定产物的当前准确版本"
+        }
+      ]
+    }
+  },
+  "accepted": {
+    "run": "6b85c50c-6001-4a2a-8d1c-c402ec90d51b",
+    "checks": [
+      {
+        "binding": {
+          "kind": "team-rule",
+          "ruleId": "940c5e50-9c28-59ec-9518-7a7e0dfb3c3f",
+          "checkKey": "check"
+        },
+        "target": {
+          "node": {
+            "itemId": "cases"
+          },
+          "outputKey": "out"
+        },
+        "reviewer": {
+          "itemId": "coverage"
+        },
+        "dimensions": [
+          "业务覆盖",
+          "验收预期"
+        ]
+      },
+      {
+        "binding": {
+          "kind": "member-review",
+          "authorInstanceId": "7ab7ae4d-6900-4cde-89cc-a614ca248b87"
+        },
+        "target": {
+          "node": {
+            "itemId": "design"
+          },
+          "outputKey": "out"
+        },
+        "reviewer": {
+          "itemId": "design-review"
+        },
+        "dimensions": [
+          "完整技术范围",
+          "真实实验依据"
+        ]
+      },
+      {
+        "binding": {
+          "kind": "team-rule",
+          "ruleId": "a733dd6c-729c-5dae-ac58-da4ba2f6abad",
+          "checkKey": "check"
+        },
+        "target": {
+          "node": {
+            "itemId": "implementation"
+          },
+          "outputKey": "out"
+        },
+        "reviewer": {
+          "itemId": "implementation-review"
+        },
+        "dimensions": [
+          "技术/工程",
+          "业务/规格"
+        ]
+      },
+      {
+        "binding": {
+          "kind": "team-rule",
+          "ruleId": "9a3c6598-6efb-5be7-be50-6f0232079d2b",
+          "checkKey": "check"
+        },
+        "target": {
+          "node": {
+            "itemId": "implementation"
+          },
+          "outputKey": "out"
+        },
+        "reviewer": {
+          "itemId": "qa-run"
+        },
+        "dimensions": [
+          "实际验收"
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "ref": {
+          "itemId": "cases"
+        },
+        "task": {
+          "kind": "task",
+          "stageId": "phase",
+          "id": "cases",
+          "ownerInstanceId": "ab5732e4-bd42-4841-a90f-9b582c37a30d",
+          "roleKey": "tester",
+          "goal": "Deliver actual governed result",
+          "dependsOn": [],
+          "acceptanceCriteriaIds": [
+            "AC1",
+            "AC2"
+          ],
+          "inputs": [
+            {
+              "kind": "requirement",
+              "revisionId": "e9f48555-bb2f-42ab-86e6-f02c3404c430",
+              "digest": "184f08619e650461799b49534466689e6684867c7c1b082c490c673f641a5875"
+            }
+          ],
+          "outputs": [
+            {
+              "key": "out",
+              "artifactType": "test-cases",
+              "template": {
+                "kind": "test-cases",
+                "version": 1
+              },
+              "purpose": "deliverable"
+            }
+          ],
+          "access": {
+            "mode": "write",
+            "policyRef": "fixture-only-policy-reference",
+            "workspace": "private-work-documents",
+            "paths": []
+          },
+          "methods": [],
+          "validation": [
+            {
+              "key": "check",
+              "criterionIds": [
+                "AC1",
+                "AC2"
+              ],
+              "expected": "actual evidence is checked"
+            }
+          ],
+          "failurePolicy": {
+            "automaticTransientRetry": 1,
+            "onBusinessFailure": "rework"
+          }
+        },
+        "stageId": "phase",
+        "dependencies": [],
+        "nodeKey": "cases",
+        "digest": "d9ed1b335fb835848a98b0e3e97c7d76f3583153aedb2b063accfcf8c6e0a01d",
+        "state": "pending",
+        "version": 1
+      },
+      {
+        "ref": {
+          "itemId": "coverage"
+        },
+        "task": {
+          "kind": "task",
+          "stageId": "phase",
+          "id": "coverage",
+          "ownerInstanceId": "fba80466-a15b-46e4-9f8f-89007736a211",
+          "roleKey": "product",
+          "goal": "Deliver actual governed result",
+          "dependsOn": [
+            {
+              "itemId": "cases"
+            }
+          ],
+          "acceptanceCriteriaIds": [],
+          "inputs": [
+            {
+              "kind": "output",
+              "source": {
+                "node": {
+                  "itemId": "cases"
+                },
+                "outputKey": "out"
+              },
+              "artifactType": "test-cases",
+              "versionPolicy": "current"
+            }
+          ],
+          "outputs": [
+            {
+              "key": "report",
+              "artifactType": "review",
+              "template": {
+                "kind": "review",
+                "version": 1
+              },
+              "purpose": "review-evidence"
+            }
+          ],
+          "access": {
+            "mode": "enforced-read-only",
+            "policyRef": "local fixture private document scope",
+            "workspace": "private-work-documents",
+            "paths": []
+          },
+          "methods": [],
+          "validation": [
+            {
+              "key": "check",
+              "criterionIds": [],
+              "expected": "Actual exact independent proof"
+            }
+          ],
+          "failurePolicy": {
+            "automaticTransientRetry": 1,
+            "onBusinessFailure": "rework"
+          }
+        },
+        "stageId": "phase",
+        "dependencies": [
+          "cases"
+        ],
+        "nodeKey": "coverage",
+        "digest": "87c529c70c53a45bd518e7485f4df2fa003cc45250f53788f12a1f5bff0364f5",
+        "state": "pending",
+        "version": 1
+      },
+      {
+        "ref": {
+          "itemId": "design"
+        },
+        "task": {
+          "kind": "task",
+          "stageId": "phase",
+          "id": "design",
+          "ownerInstanceId": "7ab7ae4d-6900-4cde-89cc-a614ca248b87",
+          "roleKey": "architect",
+          "goal": "Deliver actual governed result",
+          "dependsOn": [],
+          "acceptanceCriteriaIds": [
+            "AC1",
+            "AC2"
+          ],
+          "inputs": [
+            {
+              "kind": "requirement",
+              "revisionId": "e9f48555-bb2f-42ab-86e6-f02c3404c430",
+              "digest": "184f08619e650461799b49534466689e6684867c7c1b082c490c673f641a5875"
+            }
+          ],
+          "outputs": [
+            {
+              "key": "out",
+              "artifactType": "design",
+              "template": {
+                "kind": "design",
+                "version": 1
+              },
+              "purpose": "deliverable"
+            }
+          ],
+          "access": {
+            "mode": "write",
+            "policyRef": "fixture-only-policy-reference",
+            "workspace": "private-work-documents",
+            "paths": []
+          },
+          "methods": [],
+          "validation": [
+            {
+              "key": "check",
+              "criterionIds": [
+                "AC1",
+                "AC2"
+              ],
+              "expected": "actual evidence is checked"
+            }
+          ],
+          "failurePolicy": {
+            "automaticTransientRetry": 1,
+            "onBusinessFailure": "rework"
+          }
+        },
+        "stageId": "phase",
+        "dependencies": [],
+        "nodeKey": "design",
+        "digest": "ef97868ad13195f073e6171897e4dd01000f5f3899076452b54cde036b8b5ff2",
+        "state": "pending",
+        "version": 1
+      },
+      {
+        "ref": {
+          "itemId": "design-review"
+        },
+        "task": {
+          "kind": "task",
+          "stageId": "phase",
+          "id": "design-review",
+          "ownerInstanceId": "686d51ec-8e33-4f8b-a796-bdd5318b1631",
+          "roleKey": "spec",
+          "goal": "Deliver actual governed result",
+          "dependsOn": [
+            {
+              "itemId": "design"
+            }
+          ],
+          "acceptanceCriteriaIds": [],
+          "inputs": [
+            {
+              "kind": "output",
+              "source": {
+                "node": {
+                  "itemId": "design"
+                },
+                "outputKey": "out"
+              },
+              "artifactType": "design",
+              "versionPolicy": "current"
+            }
+          ],
+          "outputs": [
+            {
+              "key": "report",
+              "artifactType": "review",
+              "template": {
+                "kind": "review",
+                "version": 1
+              },
+              "purpose": "review-evidence"
+            }
+          ],
+          "access": {
+            "mode": "enforced-read-only",
+            "policyRef": "local fixture private document scope",
+            "workspace": "private-work-documents",
+            "paths": []
+          },
+          "methods": [],
+          "validation": [
+            {
+              "key": "check",
+              "criterionIds": [],
+              "expected": "Actual exact independent proof"
+            }
+          ],
+          "failurePolicy": {
+            "automaticTransientRetry": 1,
+            "onBusinessFailure": "rework"
+          }
+        },
+        "stageId": "phase",
+        "dependencies": [
+          "design"
+        ],
+        "nodeKey": "design-review",
+        "digest": "e21a8decccb432c48e8c72b6b9b7b1e1d89a6dc8750f3d92e1be1fd54e8ede12",
+        "state": "pending",
+        "version": 1
+      },
+      {
+        "ref": {
+          "itemId": "implementation"
+        },
+        "task": {
+          "kind": "task",
+          "stageId": "phase",
+          "id": "implementation",
+          "ownerInstanceId": "1e3bcb96-cb64-4951-80da-7e3958e7be46",
+          "roleKey": "developer",
+          "goal": "Deliver actual governed result",
+          "dependsOn": [
+            {
+              "itemId": "design-review"
+            }
+          ],
+          "acceptanceCriteriaIds": [
+            "AC1",
+            "AC2"
+          ],
+          "inputs": [
+            {
+              "kind": "requirement",
+              "revisionId": "e9f48555-bb2f-42ab-86e6-f02c3404c430",
+              "digest": "184f08619e650461799b49534466689e6684867c7c1b082c490c673f641a5875"
+            },
+            {
+              "kind": "output",
+              "source": {
+                "node": {
+                  "itemId": "design-review"
+                },
+                "outputKey": "report"
+              },
+              "artifactType": "review",
+              "versionPolicy": "current"
+            }
+          ],
+          "outputs": [
+            {
+              "key": "out",
+              "artifactType": "implementation",
+              "template": {
+                "kind": "implementation",
+                "version": 1
+              },
+              "purpose": "deliverable"
+            }
+          ],
+          "access": {
+            "mode": "write",
+            "policyRef": "fixture isolated workspace",
+            "workspace": "isolated-worktree",
+            "paths": [
+              {
+                "path": "docs/spec.md",
+                "operation": "write"
+              }
+            ]
+          },
+          "methods": [],
+          "validation": [
+            {
+              "key": "check",
+              "criterionIds": [
+                "AC1",
+                "AC2"
+              ],
+              "expected": "actual evidence is checked"
+            }
+          ],
+          "failurePolicy": {
+            "automaticTransientRetry": 1,
+            "onBusinessFailure": "rework"
+          }
+        },
+        "stageId": "phase",
+        "dependencies": [
+          "design-review"
+        ],
+        "nodeKey": "implementation",
+        "digest": "26016cd7b5a5fdd48a9c2d6e9e0fed02960e44091178e534354afef97c0a1156",
+        "state": "pending",
+        "version": 1
+      },
+      {
+        "ref": {
+          "itemId": "implementation-review"
+        },
+        "task": {
+          "kind": "task",
+          "stageId": "phase",
+          "id": "implementation-review",
+          "ownerInstanceId": "686d51ec-8e33-4f8b-a796-bdd5318b1631",
+          "roleKey": "spec",
+          "goal": "Deliver actual governed result",
+          "dependsOn": [
+            {
+              "itemId": "implementation"
+            }
+          ],
+          "acceptanceCriteriaIds": [],
+          "inputs": [
+            {
+              "kind": "output",
+              "source": {
+                "node": {
+                  "itemId": "implementation"
+                },
+                "outputKey": "out"
+              },
+              "artifactType": "implementation",
+              "versionPolicy": "current"
+            }
+          ],
+          "outputs": [
+            {
+              "key": "report",
+              "artifactType": "review",
+              "template": {
+                "kind": "review",
+                "version": 1
+              },
+              "purpose": "review-evidence"
+            }
+          ],
+          "access": {
+            "mode": "enforced-read-only",
+            "policyRef": "local fixture private document scope",
+            "workspace": "private-work-documents",
+            "paths": []
+          },
+          "methods": [],
+          "validation": [
+            {
+              "key": "check",
+              "criterionIds": [],
+              "expected": "Actual exact independent proof"
+            }
+          ],
+          "failurePolicy": {
+            "automaticTransientRetry": 1,
+            "onBusinessFailure": "rework"
+          }
+        },
+        "stageId": "phase",
+        "dependencies": [
+          "implementation"
+        ],
+        "nodeKey": "implementation-review",
+        "digest": "1bf55eca4fdee11979d20af33bf76c5bc45f01e0ab2d978e2ae4a93b24510887",
+        "state": "pending",
+        "version": 1
+      },
+      {
+        "ref": {
+          "itemId": "qa-run"
+        },
+        "task": {
+          "kind": "task",
+          "stageId": "phase",
+          "id": "qa-run",
+          "ownerInstanceId": "ab5732e4-bd42-4841-a90f-9b582c37a30d",
+          "roleKey": "tester",
+          "goal": "Deliver actual governed result",
+          "dependsOn": [
+            {
+              "itemId": "implementation"
+            },
+            {
+              "itemId": "implementation-review"
+            },
+            {
+              "itemId": "cases"
+            },
+            {
+              "itemId": "coverage"
+            }
+          ],
+          "acceptanceCriteriaIds": [],
+          "inputs": [
+            {
+              "kind": "output",
+              "source": {
+                "node": {
+                  "itemId": "implementation"
+                },
+                "outputKey": "out"
+              },
+              "artifactType": "implementation",
+              "versionPolicy": "current"
+            },
+            {
+              "kind": "output",
+              "source": {
+                "node": {
+                  "itemId": "cases"
+                },
+                "outputKey": "out"
+              },
+              "artifactType": "test-cases",
+              "versionPolicy": "current"
+            }
+          ],
+          "outputs": [
+            {
+              "key": "report",
+              "artifactType": "test-report",
+              "template": {
+                "kind": "test-report",
+                "version": 1
+              },
+              "purpose": "test-evidence"
+            }
+          ],
+          "access": {
+            "mode": "enforced-read-only",
+            "policyRef": "local fixture private document scope",
+            "workspace": "private-work-documents",
+            "paths": []
+          },
+          "methods": [],
+          "validation": [
+            {
+              "key": "check",
+              "criterionIds": [],
+              "expected": "Actual exact independent proof"
+            }
+          ],
+          "failurePolicy": {
+            "automaticTransientRetry": 1,
+            "onBusinessFailure": "rework"
+          }
+        },
+        "stageId": "phase",
+        "dependencies": [
+          "cases",
+          "coverage",
+          "implementation",
+          "implementation-review"
+        ],
+        "nodeKey": "qa-run",
+        "digest": "24e642f20d5c309c3728a3f807de89713f5d55a0de0892b3dbc96a9fe57c0657",
+        "state": "pending",
+        "version": 1
+      }
+    ],
+    "frozenRules": {
+      "id": "a86764e4-7eac-4e6e-9390-c83905081cd3",
+      "number": 1,
+      "savedAt": 1796652000000,
+      "rules": {
+        "ordinaryBugReview": {
+          "kind": "default-skip"
+        },
+        "rules": [
+          {
+            "id": "a733dd6c-729c-5dae-ac58-da4ba2f6abad",
+            "name": "实现独立评审",
+            "enabled": true,
+            "when": [
+              {
+                "kind": "template-kind",
+                "value": "implementation"
+              },
+              {
+                "kind": "change-kind",
+                "value": "non-ordinary-bug"
+              }
+            ],
+            "deferForWorkTypeId": "e4e8280f-e0c5-5b39-b4ce-6df755e796f7",
+            "checks": [
+              {
+                "key": "check",
+                "kind": "review",
+                "memberId": "686d51ec-8e33-4f8b-a796-bdd5318b1631",
+                "dimensions": [
+                  "技术/工程",
+                  "业务/规格"
+                ],
+                "independentOf": [
+                  "author",
+                  "tester"
+                ],
+                "predecessorKeys": []
+              }
+            ]
+          },
+          {
+            "id": "940c5e50-9c28-59ec-9518-7a7e0dfb3c3f",
+            "name": "QA 用例业务覆盖",
+            "enabled": true,
+            "when": [
+              {
+                "kind": "template-kind",
+                "value": "test-cases"
+              }
+            ],
+            "checks": [
+              {
+                "key": "check",
+                "kind": "coverage",
+                "memberId": "fba80466-a15b-46e4-9f8f-89007736a211",
+                "dimensions": [
+                  "业务覆盖",
+                  "验收预期"
+                ],
+                "independentOf": [
+                  "author"
+                ],
+                "predecessorKeys": []
+              }
+            ]
+          },
+          {
+            "id": "9a3c6598-6efb-5be7-be50-6f0232079d2b",
+            "name": "当前实现实际测试",
+            "enabled": true,
+            "when": [
+              {
+                "kind": "template-kind",
+                "value": "implementation"
+              }
+            ],
+            "checks": [
+              {
+                "key": "check",
+                "kind": "test",
+                "memberId": "ab5732e4-bd42-4841-a90f-9b582c37a30d",
+                "waitForKinds": [
+                  "review",
+                  "coverage"
+                ],
+                "dimensions": [
+                  "实际验收"
+                ],
+                "independentOf": [
+                  "author",
+                  "reviewer"
+                ],
+                "predecessorKeys": []
+              }
+            ]
+          }
+        ]
+      },
+      "digest": "c3a33c9755bc952da5f978a4607e5e3aba110ba2df5d095076f4c13ed7a82a66"
+    }
+  },
+  "readonly": {
+    "id": "280fd8c5-0869-48e1-9e99-4b25a03d64b2",
+    "workId": "6dec45c5-8975-449f-b741-93e12fe39dc5",
+    "ordinal": 1,
+    "state": "validated",
+    "document": {
+      "requirement": {
+        "revisionId": "02f43027-81b7-44a3-8f57-707455c30656",
+        "digest": "184f08619e650461799b49534466689e6684867c7c1b082c490c673f641a5875"
+      },
+      "stages": [
+        {
+          "id": "phase",
+          "title": "实际工作"
+        }
+      ],
+      "entries": [
+        {
+          "kind": "task",
+          "stageId": "phase",
+          "id": "one",
+          "ownerInstanceId": "44693c7d-3f6e-439e-8f76-c9137fdd63e5",
+          "roleKey": "lead",
+          "goal": "Deliver actual governed result",
+          "dependsOn": [],
+          "acceptanceCriteriaIds": [
+            "AC1",
+            "AC2"
+          ],
+          "inputs": [
+            {
+              "kind": "requirement",
+              "revisionId": "02f43027-81b7-44a3-8f57-707455c30656",
+              "digest": "184f08619e650461799b49534466689e6684867c7c1b082c490c673f641a5875"
+            }
+          ],
+          "outputs": [
+            {
+              "key": "out",
+              "artifactType": "document",
+              "template": {
+                "kind": "generic",
+                "version": 1
+              },
+              "purpose": "deliverable"
+            }
+          ],
+          "access": {
+            "mode": "enforced-read-only",
+            "policyRef": "read ordinary confirmed material",
+            "workspace": "private-work-documents",
+            "paths": []
+          },
+          "methods": [],
+          "validation": [
+            {
+              "key": "check",
+              "criterionIds": [
+                "AC1",
+                "AC2"
+              ],
+              "expected": "actual evidence is checked"
+            }
+          ],
+          "failurePolicy": {
+            "automaticTransientRetry": 1,
+            "onBusinessFailure": "rework"
+          }
+        }
+      ],
+      "checks": [],
+      "delivery": [
+        {
+          "node": {
+            "itemId": "one"
+          },
+          "outputKey": "out"
+        }
+      ],
+      "purpose": "实际确认的工作",
+      "revisionReason": null,
+      "baseRevisionId": null
+    },
+    "original": {
+      "requirement": {
+        "revisionId": "02f43027-81b7-44a3-8f57-707455c30656",
+        "digest": "184f08619e650461799b49534466689e6684867c7c1b082c490c673f641a5875"
+      },
+      "stages": [
+        {
+          "id": "phase",
+          "title": "实际工作"
+        }
+      ],
+      "entries": [
+        {
+          "kind": "task",
+          "id": "one",
+          "stageId": "phase",
+          "ownerInstanceId": "44693c7d-3f6e-439e-8f76-c9137fdd63e5",
+          "roleKey": "lead",
+          "goal": "Deliver actual governed result",
+          "dependsOn": [],
+          "acceptanceCriteriaIds": [
+            "AC1",
+            "AC2"
+          ],
+          "inputs": [
+            {
+              "kind": "requirement",
+              "revisionId": "02f43027-81b7-44a3-8f57-707455c30656",
+              "digest": "184f08619e650461799b49534466689e6684867c7c1b082c490c673f641a5875"
+            }
+          ],
+          "outputs": [
+            {
+              "key": "out",
+              "artifactType": "document",
+              "template": {
+                "kind": "generic",
+                "version": 1
+              },
+              "purpose": "deliverable"
+            }
+          ],
+          "access": {
+            "mode": "enforced-read-only",
+            "policyRef": "read ordinary confirmed material",
+            "workspace": "private-work-documents",
+            "paths": []
+          },
+          "methods": [],
+          "validation": [
+            {
+              "key": "check",
+              "criterionIds": [
+                "AC1",
+                "AC2"
+              ],
+              "expected": "actual evidence is checked"
+            }
+          ],
+          "failurePolicy": {
+            "automaticTransientRetry": 1,
+            "onBusinessFailure": "rework"
+          }
+        }
+      ],
+      "checks": [],
+      "delivery": [
+        {
+          "node": {
+            "itemId": "one"
+          },
+          "outputKey": "out"
+        }
+      ],
+      "purpose": "实际确认的工作",
+      "baseRevisionId": null,
+      "revisionReason": null
+    },
+    "diagnostics": [],
+    "digest": "98901f1a07f6e709150ae5dd59fa4ef8f869a937fc49b8e6d733fe6a5b338233",
+    "requirementRevisionId": "02f43027-81b7-44a3-8f57-707455c30656",
+    "requirementDigest": "184f08619e650461799b49534466689e6684867c7c1b082c490c673f641a5875",
+    "configDigest": "f5cb6b30521daef94cc7637da5a80ae1ea74bfa362bd85397e963be64e075c3c",
+    "baseRevisionId": null,
+    "source": {
+      "actorBindingId": "e0bb0fba-a37b-4d4e-b79e-d37ee6736cd5",
+      "taskId": "d1c223fe-043e-496c-b2dc-d6b4b8227128",
+      "runId": "31315142-2d8b-4b70-b4db-e402e0f2115e",
+      "turnId": "d8e946e9-0a9e-4193-916e-744e787db3ff",
+      "clientRequestId": "7a12f82f-ebc1-436e-ab17-f316adfe8e61"
+    },
+    "createdAt": 1796652000000,
+    "sealedAt": null,
+    "workRunId": null
+  },
+  "actualCreatedAgentTaskCount": 1,
+  "boundary": "actual official plan/persistence and diagnostics; native preparation source explicitly synthetic, no scheduler or actual model"
+}

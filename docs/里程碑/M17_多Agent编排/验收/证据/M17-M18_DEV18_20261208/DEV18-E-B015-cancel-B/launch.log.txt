@@ -1,0 +1,71 @@
+NATIVE_READY {"sequence":1,"stage":"member alternate reviewer C draft","pid":7738,"label":"独立复核关系","desired":"测试工程师（QA） · 56093228-55c1-4bd6-b845-363de09eb55f"}
+NATIVE_READY {"sequence":2,"stage":"template actual V1 historical selection","pid":7738,"label":"模板历史版本","desired":"V1 · 12/8/2026, 4:19:29 AM"}
+NATIVE_READY {"sequence":3,"stage":"member actual V1 historical selection","pid":7738,"label":"成员历史版本","desired":"V1"}
+{
+  "out": "/private/tmp/willyou-bot-development.g3HVpS/DEV18-E-B015-cancel-B/B015-cancel-real-run-1",
+  "steps": [
+    {
+      "id": "B015-template-explicit-cancel",
+      "state": "observed-pass"
+    },
+    {
+      "id": "B015-member-explicit-cancel",
+      "state": "observed-pass"
+    },
+    {
+      "id": "B015-official-no-cancel",
+      "state": "observed-fail",
+      "message": "Error: actual state timeout actual selected original template: undefined"
+    },
+    {
+      "id": "B015-template-history-no-cancel",
+      "state": "observed-fail",
+      "message": "Error: actual state timeout actual immutable original V1 title/description: undefined"
+    },
+    {
+      "id": "B015-member-history-no-cancel",
+      "state": "observed-fail",
+      "message": "Error: actual state timeout actual immutable original member V1 SOP: undefined"
+    },
+    {
+      "id": "B015-restart-original-cancelled-state",
+      "state": "observed-pass"
+    }
+  ],
+  "native": [
+    {
+      "stage": "member alternate reviewer C draft",
+      "state": "observed-pass"
+    },
+    {
+      "stage": "template actual V1 historical selection",
+      "state": "observed-pass"
+    },
+    {
+      "stage": "member actual V1 historical selection",
+      "state": "observed-pass"
+    }
+  ],
+  "exits": [
+    {
+      "label": "DEV18 first actual explicit-cancel normal exit",
+      "requestError": null,
+      "exit": {
+        "pid": 7738,
+        "code": 0,
+        "signal": null
+      },
+      "rendererErrors": []
+    },
+    {
+      "label": "DEV18 final normal exit",
+      "requestError": null,
+      "exit": {
+        "pid": 12264,
+        "code": 0,
+        "signal": null
+      },
+      "rendererErrors": []
+    }
+  ]
+}

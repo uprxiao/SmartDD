@@ -29,6 +29,8 @@ export interface RunIntegration extends Partial<ApplicationRunLifecycle> {
   claudeMcp?: DriverOpenOptions['claudeMcp'];
   skillRoots?: DriverOpenOptions['skillRoots']; plugins?: DriverOpenOptions['plugins'];
   managedSkills?: readonly { name: string; path: string }[];
+  nativeSkillDiscovery?: DriverOpenOptions['nativeSkillDiscovery'];
+  assertNativeSkillDiscoveryCurrent?(): void;
   beforeThreadOpen?(): Promise<void>;
   assertCurrent?(): void;
 }

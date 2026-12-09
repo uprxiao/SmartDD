@@ -1,0 +1,8 @@
+# DEV69：M17-A061 实际独立 PASS 已终态后新宿主的显式继续（2026-12-08）
+
+原 A061 F4 I/S；补 [DEV22 候选持久化原物理切点](../M17-M18_DEV22_20261208/README.md)、[DEV24 原审核/交付落账物理切点](../M17-M18_DEV24_20261208/README.md)、[DEV26 实际本地 Git 操作前后物理切点](../M17-M18_DEV26_20261208/README.md) 的安全继续正向。冻结 [DEV67a 349 项源](../M17-M18_DEV67_20261208/DEV67a-source-manifest.json) `f65b97d4…d7`，原路径逐项核对；私有真实 Host、M14、SQLite、真本地冻结 Git 普通文本及受控无害文档传输。不重开原失败/未知根，不接真实供应商/App/Native工具，不改生产代码。
+
+- [原独立 PASS seed](evidence/A061-seed.json) 当真实原作者 V1 及精确独立 reviewer 的实际 PASS/报告自身证均已完整归账，原 M14 terminal/资源/budget 与两原通知落账，后继尚未派发。原实际 worker 50452 正常退出且 [独立物理只读](evidence/A061-seed-physical-close.json) 确认 DB inode436267956、原 Git HEAD `0ad89860…9a41`/blob `bf93f6d4…`、index/原文件字节，10/11 类安全数全0；未替换本地只读项目为合成结果。
+- 同一物理 DB 新实际 worker 54837，[当前安全继续](evidence/A061-successor-positive.json) 等待明确 continue 1150ms 无新发行，原 trusted local-user 决定后同原负责人正常续作；原 PASS `71b89040…`、targetV1 `84382d01…`、原报告 `7cfcf6b5…` 与原 39 行逐ID、摘要完全不变。第三独立文档工作读取原 V1/独审报告与同原冻结 Git SHA/真实 blob，HEAD/index/原文件字节一致；无任何 Git 写入，原 review 仍1。实际事件 seq91等待→92本次可信继续→127原交付请求→130核验唯一交付；两次同原终态查询一致，3版本/尝试/结果，交付唯一1。两个 test [seed](vitest-seed.json)/[后继](vitest-successor.json) 1/1、真实exit0，后继 [独立物理关闭](evidence/A061-successor-physical-close.json) 完整性/FK、11 安全计数全0，无持有者、外部模型、原生资源或凭据。[原证连续性和全结果](result-summary.json) 含三个旧证原哈希。
+
+**原整条 A061 仍部分。** 本次真实可执行的通用安全恢复、已核当前独立 PASS 不重做和同冻结 Git 只读承接已补，不冒原正式专业 Git 集成能力。当前 `native-document-work.ts` 明确拒绝 `task.integration`/implementation/项目写，现有 `BotProjectTextWorktree` 有隔离候选原语但未正式授予实际集成；原真实合法集成 Task/Attempt、原精确 Git SHA、必要最终验证和系统权限需后续接入并正式验证，不放宽实际门，也不能通过另造受控集成或绕开原资格抵消。无新增通过数。不提交推送、不安装；[安全归档白名单](evidence-whitelist.json)、[清单](manifest.json)。

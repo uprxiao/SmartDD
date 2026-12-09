@@ -1,0 +1,381 @@
+diff --git a/prototypes/m6-codex/AGENTS.md b/prototypes/m6-codex/AGENTS.md
+index f5611fa40..20208955b 100644
+--- a/prototypes/m6-codex/AGENTS.md
++++ b/prototypes/m6-codex/AGENTS.md
+@@ -1,3 +1,9 @@
++# Bot B0.10 / D18 — 2026-12-04
++
++- D17/D18 用户确认单项目 Bot 实例同时实际活动上限1、首轮＋3次自动返工复审、连续4轮审核未通过执行故障、明确临时失败重试1次、重启由用户手动继续；M17 R0.14/M18 R0.11。当前 Bot-first 合成增量展示宿主固定返工规则和故障反馈，原 M14 工作区/旧历史入口不改。
++- 当前 Bot 库只用推荐示例：CC·MH / claude-opus-5-5、Claude Code · DeepSeek / DeepSeek-V4.1-Flash、Codex·MH / gpt-6.1-sol、Antigravity·MH / gemini-4-hydrogen；GLM 未接入，备选独立研发槽换 Flash，历史合成 inventory 保留。移除三种伪装为独立 Skill 的占位；真实验证/限制见 D18。
++- 现有团队/成员记忆入口展示自动提炼/分级审核及停止使用保留历史政策，只合成手工编辑，不接真实存储/自动记忆/审批/恢复。首期成员额度和重启持久化仍需真实宿主实现及正式验收；本轮不授权生产开发。
++
+ # Bot B0.9 / D13 — 2026-12-04
+ 
+ - 用户要求原样复用 WillYou 原文件树；原生 FileWorkspace/Tree/BrowserWorkspace 和 titlebar portal 不继承团队通用按钮、输入、字体重置，沿用实际原生主题变量；不新建文件树。原型与原任务同路径计算样式深浅对照。M18 R0.8，M17 R0.11；前置技研包括真实候选 Bot/Skill/模型、私有与团队记忆，不是正式开发授权。
+diff --git a/prototypes/m6-codex/README.md b/prototypes/m6-codex/README.md
+index 1a3fc3c53..af023a244 100644
+--- a/prototypes/m6-codex/README.md
++++ b/prototypes/m6-codex/README.md
+@@ -1,6 +1,8 @@
++> **D18 当前评审（2026-12-04）**：[Bot B0.10 配置](http://127.0.0.1:5179/?preview=m17) · [Bot B0.10 团队群](http://127.0.0.1:5179/?preview=m18)。保持原布局，模型推荐及 GLM 备用替换、已确认宿主返工故障和记忆停止使用增量；均为合成。实际模型验证见阶段技研，成员真实并发、记忆和恢复待正式接线。
+ 
+ 
+-> **D13 当前评审（2026-12-04）**：[Bot B0.9 配置](http://127.0.0.1:5179/?preview=m17) · [Bot B0.9 团队群](http://127.0.0.1:5179/?preview=m18)。统一 Bot 产品，项目实例指定具体复核 Bot，复用原 M14 任务右工作区；独立编排后置。详见 [M17 原型](../../docs/里程碑/M17_多Agent编排/原型/原型说明与变更.md) / [M18 原型](../../docs/里程碑/M18_Bots数字员工/原型/原型说明与变更.md)。全部合成。
++
++> **D13 历史评审（2026-12-04）**：[Bot B0.9 配置](http://127.0.0.1:5179/?preview=m17) · [Bot B0.9 团队群](http://127.0.0.1:5179/?preview=m18)。统一 Bot 产品，项目实例指定具体复核 Bot，复用原 M14 任务右工作区；独立编排后置。详见 [M17 原型](../../docs/里程碑/M17_多Agent编排/原型/原型说明与变更.md) / [M18 原型](../../docs/里程碑/M18_Bots数字员工/原型/原型说明与变更.md)。全部合成。
+ QH（2026-10-28）：P02包展开展示现有公开声明的3个禅道/14个邮件工具与权限效果；不把待评审流转当当前工具，原合成模型/版本保持。3红→76组件/类型/P构建通过，新UI初始焦点等待超时、0输入待补；不是新界面通过。[结果](../../docs/里程碑/M10_三方应用接入/验收/QH_T22包工具枚举原型补齐与分层验证_20261028.md)。
+ **2026-10-28 QA／P09整区对齐与既有入口：** 原型补重新核对/关闭的明确合成动作；实际App按当前parity-dialog外框、粘性标题、分隔卡片、图标/固定版本/默认摘要分组对齐，补原项目应用入口与同外框摘要。4组件红分层保留→57绿/类型/P构建；P52与摘要6、A48/36故障、最终QA3 12/8布局、普通弹层5通过。公共布局1576/卡片480样式相等，44零边框/8数据宽度保留；Mail实际描边2px。完整T22仍部分，正式36/72，未发布。 [实际结果与精确沿用范围](../../docs/里程碑/M10_三方应用接入/验收/QA_T22会话诊断整区布局与入口复验_20261028.md)。
+ 
+diff --git a/prototypes/m6-codex/src/ProjectTeamPreview.jsx b/prototypes/m6-codex/src/ProjectTeamPreview.jsx
+index b277617e4..4698ada26 100644
+--- a/prototypes/m6-codex/src/ProjectTeamPreview.jsx
++++ b/prototypes/m6-codex/src/ProjectTeamPreview.jsx
+@@ -6,9 +6,9 @@ import {RunWorkspace,GroupMessage} from './M17OrchestrationPreview.jsx';
+ import {effortLabel,updateMember,setDefault} from './m17-config.mjs';
+ import {runStatus,allNodes,activeWorkers,recordOutcome,currentAttempt,planCheck,confirmPlan,groupNode,executionFor,runNeedsAttention} from './m17-model.mjs';
+ import {resolveLaunch,launchStatusLabel,visibleLaunch} from './m17-launch.mjs';
+-import {projectFixtures,roleCatalog,profiles,skillOptions,instantiateMember,templateFromTeam,launchCandidate,prepareCandidate,acceptCandidate,applyTeamAutomation,teamCapabilityDirectory} from './project-team-model.mjs';
++import {projectFixtures,roleCatalog,skillOptions as legacySkillOptions,instantiateMember,templateFromTeam,launchCandidate,prepareCandidate,acceptCandidate,applyTeamAutomation,teamCapabilityDirectory} from './project-team-model.mjs';
+ import {groupIntent,linkedWorks,workProgress,workStatus,needsAttention,groupEventMessages,workPlanPhases} from './project-group-model.mjs';
+-import {botLibraryDefinitions,botFirstTemplates,projectBotTeam,projectBotUpgrade,attachVersion,versionLabel,versionGap,sameBot,upgradeBot,reviseBotInstance,refreshTeamPolicy,defaultWorkflow,botFields,draftPlan,newClarification,answerClarification,clarificationQuestions,confirmedGoal} from './project-bot-model.mjs';
++import {botLibraryDefinitions,botFirstTemplates,botPreviewProfiles as profiles,currentBotLimits,projectBotTeam,projectBotUpgrade,attachVersion,versionLabel,versionGap,sameBot,upgradeBot,reviseBotInstance,refreshTeamPolicy,defaultWorkflow,botFields,draftPlan,newClarification,answerClarification,clarificationQuestions,confirmedGoal} from './project-bot-model.mjs';
+ import {ManagerSessionPreview} from './ProjectSessionPreview.jsx';
+ import {GroupRightWorkspace,artifactFixture} from './GroupRightWorkspace.jsx';
+ import './m14.css';
+@@ -20,13 +20,14 @@ const importedProject=q.get('fromProjectId')?{id:q.get('fromProjectId'),name:q.g
+ const importedTaskId=q.get('fromTaskId')||'will-existing';
+ const initialProjects=importedProject&&!projectFixtures.some(p=>p.id===importedProject.id)?[...projectFixtures,importedProject]:projectFixtures;
+ const initialTasks=[{id:importedTaskId,projectId:importedProject?.id??'will',title:q.get('fromTask')||'优化任务列表筛选',origin:'task',runId:null},{id:'will-existing-2',projectId:'will',title:'项目功能说明',origin:'task',runId:null}];
++const skillOptions=legacySkillOptions.filter(n=>!['test-evidence','review-checklist','project-verification'].includes(n));
+ const baseDefinitions=botLibraryDefinitions();
+ const initialDefinitions=baseDefinitions.map(d=>d.id==='def-member-lead'?{...d,revision:2,updatedAt:'2026-12-04T09:15:28+08:00',sop:d.sop+'\n6. 交付后记录团队经验与可复用的改进建议。'}:d);
+ const initialTemplates=botFirstTemplates();
+ const emptyOverrides=()=>({roles:{},nodes:{},skillOptions:{}});
+ const initialTeam=()=>projectBotTeam(projectFixtures[0],initialTemplates[0],baseDefinitions,'team-will',{demo:true});
+ const roleName=(id,catalog=roleCatalog)=>catalog.find(r=>r.id===id)?.name??id;
+-const profileName=m=>profiles.find(p=>p.id===m.profileId)?.name?.split(' · ')[0]??'未选 Agent';
++const profileName=m=>profiles.find(p=>p.id===m.profileId)?.name?.replace(' · 推荐示例','')??'未选 Agent';
+ const modelName=m=>profiles.find(p=>p.id===m.profileId)?.models.find(x=>x.id===m.modelId)?.label??'未选模型';
+ const memberLabel=(m,roster=[])=>!m?'未指定':m.name+(roster.filter(x=>x.name===m.name).length>1?' · 实例 '+m.id.slice(-8):'');
+ const runLabel=r=>r.botFirst&&runStatus(r).startsWith('已完成')?'已交付':r.userAccepted?'已验收':runStatus(r).startsWith('已完成')?'待你验收':runStatus(r);
+@@ -36,7 +37,15 @@ function Modal({title,onClose,children,wide=false}){return <div className="pt-ov
+ function Field({label,children}){return <label className="pt-field"><span>{label}</span>{children}</label>}
+ function Tabs({items,value,onChange}){return <nav className="pt-tabs">{items.map(([id,label])=><button key={id} className={value===id?'pt-tab-selected':''} onClick={()=>onChange(id)}>{label}</button>)}</nav>}
+ function Empty({title,body,action}){return <div className="pt-empty"><Users size={28}/><h3>{title}</h3><p>{body}</p>{action}</div>}
+-function MemoryEditor({value,history=[],onSave}){const [text,setText]=useState(value??'');useEffect(()=>setText(value??''),[value]);return <div className="pt-memory"><Field label="长期记忆"><textarea value={text} placeholder="项目约定、偏好和经验…" onChange={e=>setText(e.target.value)}/></Field><button className="pt-primary" disabled={text===value} onClick={()=>onSave(text)}>保存记忆</button><h3>来源与修订记录</h3>{history.length?history.map((r,i)=><div className="pt-memory-entry" key={i}><b>{r.source}</b><small>{r.time}</small><p>{r.text||'（已清空）'}</p></div>):<p className="pt-muted">尚无记忆记录。记忆不会增加执行权限。</p>}</div>}
++function MemoryEditor({value,history=[],onSave,scope='private'}){
++ const [text,setText]=useState(value??'');useEffect(()=>setText(value??''),[value]);
++ return <div className="pt-memory"><p className="pt-muted">{scope==='team'?'成员提出，负责人复核普通项目经验后共享；重要业务规则需用户确认。':'完成工作后按证据自动提炼可复用经验，仅归属于当前项目的此 Bot。'} 不包含凭据，不增加权限。自动沉淀和审核为正式规则，当前仅合成编辑示意。</p><Field label="长期记忆"><textarea value={text} placeholder="项目约定、偏好和经验…" onChange={e=>setText(e.target.value)}/></Field><div className="pt-actions"><button className="pt-primary" disabled={text===(value??'')||!text.trim()} onClick={()=>onSave(text,'edit')}>保存记忆</button><button disabled={!value?.trim()} onClick={()=>onSave('','withdraw')}>停止使用</button></div><p className="pt-muted">停止使用后不再供新工作引用，保留受权可追溯的历史；不是永久删除。</p><h3>来源与修订记录</h3>{history.length?history.map((r,i)=><div className="pt-memory-entry" key={i}><b>{r.source}</b><small>{r.time}</small><p>{r.text||'（已停止使用）'}</p></div>):<p className="pt-muted">尚无记忆记录。记忆不会增加执行权限。</p>}</div>
++}
++function memoryRevision(value,history,text,action='edit'){
++ const before=history??[],now=new Date().toLocaleString();
++ const preserved=value?.trim()&&!before.some(r=>r.text===value)?[{text:value,source:'既有记忆（合成）',time:now},...before]:before;
++ return {memory:text,memoryHistory:[{text,source:action==='withdraw'?'用户停止使用（合成）':'用户修订（合成）',time:now},...preserved]};
++}
+ function BotEditor({initial,onSave,onCancel,catalog,instance=false,manager=false,onAddRole,latest,onUpdateTemplate,teamMembers=[]}){
+  const [draft,setDraft]=useState(()=>({...cp(initial),skills:Array.isArray(initial.skills)?initial.skills:initial.skills?.split(' · ').filter(Boolean)??[]}));
+  const [tab,setTab]=useState('basic'),[avatarError,setAvatarError]=useState(''),[roleQuery,setRoleQuery]=useState(''),[newRole,setNewRole]=useState(''),[addingRole,setAddingRole]=useState(false),[skillQuery,setSkillQuery]=useState(''),[updating,setUpdating]=useState(false),[aiPrompt,setAiPrompt]=useState('');
+@@ -62,10 +71,10 @@ function BotEditor({initial,onSave,onCancel,catalog,instance=false,manager=false
+  <input aria-label="搜索工作类型" placeholder="搜索并选择已有工作类型" value={roleQuery} onChange={e=>setRoleQuery(e.target.value)}/><div className="pt-role-options">{catalog.filter(r=>r.name.includes(roleQuery)&&!draft.roleIds.includes(r.id)).map(r=><button key={r.id} onClick={()=>put({roleIds:[...draft.roleIds,r.id]})}><Plus size={13}/>{r.name}</button>)}</div></>}
+  {tab==='identity'&&<><h3>身份与职责</h3><p className="pt-muted">角色是目录标签，以下内容才是 Bot 的行为边界。</p><Field label="身份 SOUL.md"><textarea rows={7} value={draft.soul??''} onChange={e=>put({soul:e.target.value})}/></Field><Field label="职责范围 / Scope"><textarea rows={5} value={draft.description??''} onChange={e=>put({description:e.target.value})}/></Field></>}
+  {tab==='sop'&&<><h3>工作规范 SOP.md</h3><p className="pt-muted">写明工作步骤、输入、交付标准、交接和异常处理；宿主授权优先。</p><textarea aria-label="SOP 工作职责" rows={9} value={draft.sop??''} onChange={e=>put({sop:e.target.value})}/>
+- {lead&&<div className="pt-flow-config"><h3>团队总体工作流程</h3><p className="pt-muted">负责人依据需求选择实际步骤，无须另建工作流。必要确认和当前证据检查不可跳过。</p>{[['需求澄清','与用户多轮确认目标、范围和边界'],['需求 / 原型','按需请专业成员准备成果'],['用户确认','业务需求与原型定稿后授权研发'],['技术验证','按需求复杂度决定'],['测试用例','必要时在实现前准备'],['开发与自测','专业 Bot 根据自己的 SOP 去做'],['独立评审与验收','直接交接、复审和返工'],['交付汇报','负责人汇总结果，不再默认等待人工验收']].map(([a,b],i)=><div className="pt-flow-step" key={a}><span>{String(i+1).padStart(2,'0')}</span><div><b>{a}</b><small>{b}</small></div>{i===1?<label><input type="checkbox" aria-label="按需准备原型" checked={flow.prototype!==false} onChange={e=>put({workflow:{...flow,prototype:e.target.checked}})}/> 按需原型</label>:i===3?<select aria-label="技术验证条件" value={flow.research} onChange={e=>put({workflow:{...flow,research:e.target.value}})}><option value="always">每次</option><option value="complex">复杂需求</option><option value="optional">按需</option></select>:i===4?<label><input type="checkbox" aria-label="实现前准备测试用例" checked={flow.validation!==false} onChange={e=>put({workflow:{...flow,validation:e.target.checked}})}/> 准备用例</label>:<span className="pt-muted">默认规则</span>}</div>)}</div>}{lead&&<><div className="pt-rule-summary"><ShieldCheck size={18}/><div><b>先确认业务，再自主执行</b><p>需求、原型和业务逻辑需要用户确认；普通研发、测试和返工自动推进。范围或授权变化时重新确认。</p></div></div><label className="pt-actions"><input type="checkbox" checked={flow.allowSoloChange} onChange={e=>put({workflow:{...flow,allowSoloChange:e.target.checked}})}/> 允许已确认的低风险小改动单人实现与自测</label><div className="pt-two"><Field label="最大并发"><input type="number" min="1" max="8" value={flow.maxWorkers} onChange={e=>put({workflow:{...flow,maxWorkers:Math.max(1,Math.min(8,Number(e.target.value)||1))}})}/></Field><Field label="最多返工次数"><input type="number" min="0" max="5" value={flow.maxRework} onChange={e=>put({workflow:{...flow,maxRework:Math.max(0,Math.min(5,Number(e.target.value)||0))}})}/></Field></div></>}<div className="pt-review-settings"><h3>成果复核</h3>{instance?<><p className="pt-muted">此关系仅在当前项目生效；负责人可见，已派发任务按冻结关系执行。</p><label className="pt-actions"><input aria-label="强制指定另一位 Bot 复核" type="checkbox" checked={!!review.enabled} onChange={e=>put({review:e.target.checked?{enabled:true,reviewerId:review.reviewerId}:null})}/> 成果必须由指定 Bot 独立复核</label>{review.enabled&&<><Field label="复核 Bot"><select aria-label="选择复核 Bot" value={review.reviewerId??''} onChange={e=>put({review:{enabled:true,reviewerId:e.target.value}})}><option value="">请选择团队内另一位 Bot</option>{teamMembers.filter(m=>m.id!==initial.id).map(m=><option key={m.id} value={m.id}>{memberLabel(m,teamMembers)} · {modelName(m)}</option>)}</select></Field><div className="pt-rule-summary"><ShieldCheck size={18}/><div><b>{draft.name} → {memberLabel(teamMembers.find(m=>m.id===review.reviewerId),teamMembers)} → {draft.name}</b><p>A 提交当前版本，B 独立复核并返回结论；有问题 A 修改再提交。B 对最新版确认通过，系统核验后 A 才能完成交付。</p></div></div></>}<small>未指定时，负责人按任务必要质量标准安排协作；不能跳过已要求的复核。</small></>:<p className="pt-muted">全局模板不绑定项目成员。加入团队后，在该项目 Bot 的工作规范中配置具体复核 Bot；这里仅编辑 SOP。</p>}</div></>}
++ {lead&&<div className="pt-flow-config"><h3>团队总体工作流程</h3><p className="pt-muted">负责人依据需求选择实际步骤，无须另建工作流。必要确认和当前证据检查不可跳过。</p>{[['需求澄清','与用户多轮确认目标、范围和边界'],['需求 / 原型','按需请专业成员准备成果'],['用户确认','业务需求与原型定稿后授权研发'],['技术验证','按需求复杂度决定'],['测试用例','必要时在实现前准备'],['开发与自测','专业 Bot 根据自己的 SOP 去做'],['独立评审与验收','直接交接、复审和返工'],['交付汇报','负责人汇总结果，不再默认等待人工验收']].map(([a,b],i)=><div className="pt-flow-step" key={a}><span>{String(i+1).padStart(2,'0')}</span><div><b>{a}</b><small>{b}</small></div>{i===1?<label><input type="checkbox" aria-label="按需准备原型" checked={flow.prototype!==false} onChange={e=>put({workflow:{...flow,prototype:e.target.checked}})}/> 按需原型</label>:i===3?<select aria-label="技术验证条件" value={flow.research} onChange={e=>put({workflow:{...flow,research:e.target.value}})}><option value="always">每次</option><option value="complex">复杂需求</option><option value="optional">按需</option></select>:i===4?<label><input type="checkbox" aria-label="实现前准备测试用例" checked={flow.validation!==false} onChange={e=>put({workflow:{...flow,validation:e.target.checked}})}/> 准备用例</label>:<span className="pt-muted">默认规则</span>}</div>)}</div>}{lead&&<><div className="pt-rule-summary"><ShieldCheck size={18}/><div><b>先确认业务，再自主执行</b><p>需求、原型和业务逻辑需要用户确认；普通研发、测试和返工自动推进。范围或授权变化时重新确认。</p></div></div><label className="pt-actions"><input type="checkbox" checked={flow.allowSoloChange} onChange={e=>put({workflow:{...flow,allowSoloChange:e.target.checked}})}/> 允许已确认的低风险小改动单人实现与自测</label><div className="pt-two"><Field label="团队 Worker 上限"><input type="number" min="1" max="8" value={flow.maxWorkers} onChange={e=>put({workflow:{...flow,maxWorkers:Math.max(1,Math.min(8,Number(e.target.value)||1))}})}/></Field><Field label="宿主自动返工上限"><span>3 次 · 连续四轮未通过，反馈执行故障</span></Field></div></>}<div className="pt-review-settings"><h3>成果复核</h3>{instance?<><p className="pt-muted">此关系仅在当前项目生效；负责人可见，已派发任务按冻结关系执行。</p><label className="pt-actions"><input aria-label="强制指定另一位 Bot 复核" type="checkbox" checked={!!review.enabled} onChange={e=>put({review:e.target.checked?{enabled:true,reviewerId:review.reviewerId}:null})}/> 成果必须由指定 Bot 独立复核</label>{review.enabled&&<><Field label="复核 Bot"><select aria-label="选择复核 Bot" value={review.reviewerId??''} onChange={e=>put({review:{enabled:true,reviewerId:e.target.value}})}><option value="">请选择团队内另一位 Bot</option>{teamMembers.filter(m=>m.id!==initial.id).map(m=><option key={m.id} value={m.id}>{memberLabel(m,teamMembers)} · {modelName(m)}</option>)}</select></Field><div className="pt-rule-summary"><ShieldCheck size={18}/><div><b>{draft.name} → {memberLabel(teamMembers.find(m=>m.id===review.reviewerId),teamMembers)} → {draft.name}</b><p>A 提交当前版本，B 独立复核并返回结论；有问题 A 修改再提交。B 对最新版确认通过，系统核验后 A 才能完成交付。</p></div></div></>}<small>未指定时，负责人按任务必要质量标准安排协作；不能跳过已要求的复核。</small></>:<p className="pt-muted">全局模板不绑定项目成员。加入团队后，在该项目 Bot 的工作规范中配置具体复核 Bot；这里仅编辑 SOP。</p>}</div></>}
+  {tab==='model'&&<><h3>模型和 Skills</h3><p className="pt-muted">同一个 Bot 使用一个明确的模型配置；不同模型验证请使用不同 Bot。</p><Field label="底层 Agent"><select value={draft.profileId} onChange={e=>{const p=profiles.find(x=>x.id===e.target.value);put({profileId:p.id,modelId:p.models[0].id,effort:p.models[0].defaultEffort})}}>{profiles.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></Field><div className="pt-two"><Field label="模型"><select value={draft.modelId} onChange={e=>put({modelId:e.target.value,effort:p.models.find(m=>m.id===e.target.value).defaultEffort})}>{p?.models.map(m=><option key={m.id} value={m.id}>{m.label}</option>)}</select></Field><Field label="推理等级"><select value={draft.effort??model?.defaultEffort??''} onChange={e=>put({effort:e.target.value})}>{model?.efforts.map(e=><option key={e} value={e}>{effortLabel(e)}</option>)}</select></Field></div>
+  <h3>已挂载 Skills · {draft.skills.length}</h3><div className="pt-chips">{draft.skills.map(s=><button key={s} onClick={()=>put({skills:draft.skills.filter(x=>x!==s)})}>{s} <X size={12}/></button>)}</div><input aria-label="搜索全局 Skills" placeholder="搜索并添加已有 Skill" value={skillQuery} onChange={e=>setSkillQuery(e.target.value)}/><div className="pt-skill-options">{skillOptions.filter(s=>!draft.skills.includes(s)&&s.toLowerCase().includes(skillQuery.toLowerCase())).map(s=><button key={s} onClick={()=>put({skills:[...draft.skills,s]})}><Plus size={13}/>{s}</button>)}</div><small>原型只演示合成目录；实际版本和可用性正式执行前核验。</small></>}
+- {tab==='history'&&instance&&<div className="pt-card"><h3>实例版本历史</h3><div className="pt-memory-entry"><b>{versionLabel(initial.instanceRevision,initial.instanceAt)} · 当前</b><small>来源模板 {versionLabel(initial.definitionRevision,initial.definitionAt)}</small></div>{(initial.instanceHistory??[]).map(h=><div className="pt-memory-entry" key={h.revision}><b>{versionLabel(h.revision,h.at)} · {h.reason}</b><small>来源模板 {versionLabel(h.sourceRevision,h.sourceAt)}</small></div>)}</div>}{tab==='memory'&&<MemoryEditor value={draft.memory} history={draft.memoryHistory} onSave={x=>put({memory:x,memoryHistory:[{text:x,source:'用户修订（合成）',time:new Date().toLocaleString()},...(draft.memoryHistory??[])]})}/>}
++ {tab==='history'&&instance&&<div className="pt-card"><h3>实例版本历史</h3><div className="pt-memory-entry"><b>{versionLabel(initial.instanceRevision,initial.instanceAt)} · 当前</b><small>来源模板 {versionLabel(initial.definitionRevision,initial.definitionAt)}</small></div>{(initial.instanceHistory??[]).map(h=><div className="pt-memory-entry" key={h.revision}><b>{versionLabel(h.revision,h.at)} · {h.reason}</b><small>来源模板 {versionLabel(h.sourceRevision,h.sourceAt)}</small></div>)}</div>}{tab==='memory'&&<MemoryEditor value={draft.memory} history={draft.memoryHistory} onSave={(x,action)=>put(memoryRevision(draft.memory,draft.memoryHistory,x,action))}/>}
+  </div></div>
+  <footer className="pt-editor-footer"><small>{!valid?'请补齐名称、职责、工作类型、身份、SOP 与模型，及有效复核设置':'保存生成新的修订；不改变在途工作'}</small><button onClick={onCancel}>取消</button><button className="pt-primary" disabled={!valid} onClick={()=>onSave({...draft,avatar:{...draft.avatar,glyph:draft.name[0]},workflow:lead?flow:null,review:instance?draft.review??null:undefined,skills:instance?draft.skills.join(' · '):draft.skills})}>保存{instance?'成员':' Bot 模板'}</button></footer>
+  </div>
+@@ -100,8 +109,8 @@ function TeamSettings({team,project,definitions,catalog,runs=[],onChange,onBack,
+  {tab==='members'&&<><div className="pt-section-heading"><div><h3>{team.members.length} 位数字员工</h3><p>从全局 Bot 模板添加，独立身份、模型和记忆。</p></div><button className="pt-primary" onClick={onAddMember}><Plus size={15}/> 添加成员</button></div><div className="pt-list">{team.members.map(m=><button key={m.id} className="pt-list-row" onClick={()=>onEditMember(m)}><Avatar member={m} size={42}/><span><b>{m.name} {m.id===team.managerId&&<em className="pt-badge">负责人</em>}</b><small>{m.roleIds.map(r=>roleName(r,catalog)).join(' · ')} · {profileName(m)} / {modelName(m)}</small><small>{versionLabel(m.definitionRevision,m.definitionAt)} {versionGap(m,definitions.find(d=>d.id===m.definitionId))>0&&<em className="pt-update-badge">落后 {versionGap(m,definitions.find(d=>d.id===m.definitionId))} 版 · 可更新</em>}</small></span><ChevronRight size={16}/></button>)}</div>
+  <details className="pt-fold"><summary>负责人能力目录 · R{team.revision}（动态加载示意）</summary><p>新任务读取最新目录摘要，按需加载相关 SOP；已有工作绑定冻结快照。</p>{teamCapabilityDirectory(team).members.map(m=><div className="pt-memory-entry" key={m.id}><b>{m.name} · {m.roles.map(r=>roleName(r,catalog)).join('、')}</b><small>{m.description} · {profileName(team.members.find(x=>x.id===m.id))} / {modelName(team.members.find(x=>x.id===m.id))} · {runs.some(r=>r.teamId===team.id&&allNodes(r).some(n=>executionFor(r,n)?.binding?.memberId===m.id&&['running','unknown'].includes(n.state)))?'有在途工作':'无在途工作'}</small><small>{m.sopPath} · Skills：{m.skills||'未挂载'}</small><p>{m.sop}</p></div>)}</details>
+  <details className="pt-fold"><summary>团队接单与归档成员</summary><label className="pt-actions"><input type="checkbox" checked={team.active!==false} onChange={e=>put({active:e.target.checked})}/> 接收新工作</label><p>暂停不停止已有工作；已归档成员可恢复，成员分工及复核关系需重新核对。</p>{(team.archivedMembers??[]).map(m=><div className="pt-list-row" key={m.id}><Avatar member={m}/><span>{m.name}</span><button onClick={()=>onChange({...updateMember(team,m),archivedMembers:team.archivedMembers.filter(x=>x.id!==m.id),revision:team.revision+1})}>恢复</button></div>)}</details><details className="pt-fold"><summary>负责人及工作类型默认成员</summary><Field label="负责人"><select value={team.managerId} onChange={e=>put({managerId:e.target.value,defaults:{...team.defaults,lead:e.target.value}})}>{team.members.filter(m=>m.roleIds.includes('lead')).map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></Field>{catalog.filter(r=>r.id!=='lead'&&team.members.some(m=>m.roleIds.includes(r.id))).map(r=><Field key={r.id} label={r.name}><select value={team.defaults[r.id]??''} onChange={e=>onChange({...setDefault(team,r.id,e.target.value),revision:team.revision+1})}><option value="">未配置</option>{team.members.filter(m=>m.roleIds.includes(r.id)).map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></Field>)}</details></>}
+- {tab==='policy'&&<><div className="pt-section-heading"><div><h3>当前生效的工作规则</h3><p>来自团队负责人和成员的 Bot 配置，不需要重复编排。</p></div></div><div className="pt-card"><div className="pt-rule-summary"><ShieldCheck size={20}/><div><b>需求确认后，团队自主执行</b><p>只有业务范围、需求、原型或权限变化及超出限制时才需要你。</p></div></div><div className="pt-list-row"><span><b>总体工作流程</b><small>{team.members.find(m=>m.id===team.managerId)?.name} · {versionLabel(team.members.find(m=>m.id===team.managerId)?.definitionRevision,team.members.find(m=>m.id===team.managerId)?.definitionAt)}</small></span><button onClick={()=>onEditMember(team.members.find(m=>m.id===team.managerId))}>编辑负责人 Bot</button></div><div className="pt-list-row"><span><b>技术验证</b><small>{({always:'每次',complex:'复杂需求',optional:'按需'})[team.members.find(m=>m.id===team.managerId)?.workflow?.research]??'按需'}</small></span></div><div className="pt-list-row"><span><b>计划与派发</b><small>清晰的需求基线确认后，自动检查、封存和推进</small></span><em className="pt-badge">自动</em></div><div className="pt-list-row"><span><b>交付验收</b><small>团队独立测试、验收并汇报，不默认等待人工通过</small></span></div></div><div className="pt-card"><h3>关键成果 · 双人闭环</h3><p>执行者提交成果，独立 Bot 复审 → 返工 → 复审通过 → 交接。</p>{team.members.filter(m=>m.review?.enabled).map(m=>{const candidate=team.members.find(x=>x.id===m.review.reviewerId&&x.id!==m.id);return <div className="pt-list-row" key={m.id}><Avatar member={m}/><span><b>{memberLabel(m,team.members)} → {candidate?memberLabel(candidate,team.members):'缺少评审成员'}</b><small>项目指定 Bot · 当前版本复核</small></span><button onClick={()=>onEditMember(m)}>编辑</button></div>})}<small>实际独立性、权限、测试和质量关卡由宿主核验；缺少能力时阻塞。</small></div><div className="pt-card"><h3>执行限制</h3><p>最大并发 {team.policy.limits.maxWorkers} · 每个任务最多返工 {team.policy.limits.maxRework} 次</p><button onClick={()=>onEditMember(team.members.find(m=>m.id===team.managerId))}>在负责人配置中调整</button></div></>}
+- {tab==='memory'&&<><div className="pt-card"><h3>项目专属目录（合成示意）</h3><code>{team.home}/</code><small>TEAM.md · MEMORY.md · members/&lt;instanceId&gt;/SOUL.md · 职责.md · SOP.md · MEMORY.md</small><Field label="团队职责"><textarea value={team.soul} onChange={e=>put({soul:e.target.value})}/></Field></div><MemoryEditor value={team.memory} history={team.memoryHistory} onSave={x=>put({memory:x,memoryHistory:[{text:x,source:'用户修订（合成）',time:new Date().toLocaleString()},...team.memoryHistory]})}/></>}
++ {tab==='policy'&&<><div className="pt-section-heading"><div><h3>当前生效的工作规则</h3><p>来自团队负责人和成员的 Bot 配置，不需要重复编排。</p></div></div><div className="pt-card"><div className="pt-rule-summary"><ShieldCheck size={20}/><div><b>需求确认后，团队自主执行</b><p>只有业务范围、需求、原型或权限变化及超出限制时才需要你。</p></div></div><div className="pt-list-row"><span><b>总体工作流程</b><small>{team.members.find(m=>m.id===team.managerId)?.name} · {versionLabel(team.members.find(m=>m.id===team.managerId)?.definitionRevision,team.members.find(m=>m.id===team.managerId)?.definitionAt)}</small></span><button onClick={()=>onEditMember(team.members.find(m=>m.id===team.managerId))}>编辑负责人 Bot</button></div><div className="pt-list-row"><span><b>技术验证</b><small>{({always:'每次',complex:'复杂需求',optional:'按需'})[team.members.find(m=>m.id===team.managerId)?.workflow?.research]??'按需'}</small></span></div><div className="pt-list-row"><span><b>计划与派发</b><small>清晰的需求基线确认后，自动检查、封存和推进</small></span><em className="pt-badge">自动</em></div><div className="pt-list-row"><span><b>交付验收</b><small>团队独立测试、验收并汇报，不默认等待人工通过</small></span></div></div><div className="pt-card"><h3>关键成果 · 双人闭环</h3><p>执行者提交成果，独立 Bot 复审 → 返工 → 复审通过 → 交接。</p>{team.members.filter(m=>m.review?.enabled).map(m=>{const candidate=team.members.find(x=>x.id===m.review.reviewerId&&x.id!==m.id);return <div className="pt-list-row" key={m.id}><Avatar member={m}/><span><b>{memberLabel(m,team.members)} → {candidate?memberLabel(candidate,team.members):'缺少评审成员'}</b><small>项目指定 Bot · 当前版本复核</small></span><button onClick={()=>onEditMember(m)}>编辑</button></div>})}<small>实际独立性、权限、测试和质量关卡由宿主核验；缺少能力时阻塞。</small></div><div className="pt-card"><h3>执行限制</h3><p>团队 Worker 上限 {team.policy.limits.maxWorkers}（合成） · 每个 Bot 活动执行上限 {currentBotLimits.maxMemberActive}（正式规则）</p><p>自动返工 {currentBotLimits.maxRework} 次 · 连续四轮审核未通过反馈执行故障；明确临时失败最多重试 {currentBotLimits.maxRetries} 次。</p><button onClick={()=>onEditMember(team.members.find(m=>m.id===team.managerId))}>编辑负责人工作配置</button></div></>}
++ {tab==='memory'&&<><div className="pt-card"><h3>团队知识范围（合成示意）</h3><small>仅当前项目团队；成员私有记忆由宿主管理，不平铺于共享项目目录。</small><Field label="团队职责"><textarea value={team.soul} onChange={e=>put({soul:e.target.value})}/></Field></div><MemoryEditor scope="team" value={team.memory} history={team.memoryHistory} onSave={(x,action)=>put(memoryRevision(team.memory,team.memoryHistory,x,action))}/></>}
+  </section>
+ }
+ function ResourceLibrary({tab,onTab,definitions,teamTemplates,definitionHistory,teamTemplateHistory,catalog,onBot,onTeam,teams,onMember}){
+@@ -195,7 +204,7 @@ export function ProjectTeamPreview({initial='m18'}){
+   if(record.status!=='prepared'||record.requestContext?.unknown)return;
+   const d=record.requestContext,p=projects.find(x=>x.id===d.projectId),t=teams.find(x=>x.projectId===d.projectId);
+   if(!ack){const out=resolveLaunch(records,record.key,{action:'withdraw',now:Date.now()});setRecords(out.records);setTasks(ts=>ts.map(x=>x.id===d.taskId&&x.draft?{...x,draft:{...x.draft,stage:'blocked'}}:x));addMsg(p.id,{who:'manager',taskId:d.taskId,text:'该启动请求已撤回。未创建执行 Run。'});setModal(null);return}
+-  const c=launchCandidate({team:t,project:p,mode:'adaptive',goal:d.goal,overrides:d.overrides,catalog});
++  const c=launchCandidate({team:t,project:p,mode:'adaptive',goal:d.goal,overrides:d.overrides,catalog,inventory:profiles});
+   if(c.errors.length){const out=resolveLaunch(records,record.key,{action:'accept',now:Date.now(),signature:c.signature,errors:c.errors});setRecords(out.records);setTasks(ts=>ts.map(x=>x.id===d.taskId&&x.draft?{...x,draft:{...x.draft,stage:'blocked'}}:x));addMsg(p.id,{who:'manager',taskId:d.taskId,text:'预检无法通过：'+c.errors.join('；'),settings:true});setModal(null);return}
+   const out=acceptCandidate(records,record,c,{runId:uid('run'),now:Date.now(),ack:true,project:p,team:t,source:'团队群',mode:'adaptive',taskId:d.taskId});
+   setRecords(out.records);if(out.run)accept(out.run,d);else{setTasks(ts=>ts.map(x=>x.id===d.taskId&&x.draft?{...x,draft:{...x.draft,stage:'blocked'}}:x));addMsg(p.id,{who:'manager',taskId:d.taskId,text:'原请求未接受：配置或预检事实已变化。请先核对团队配置并重新整理确认稿。',settings:true});setModal(null)}
+@@ -228,7 +237,7 @@ export function ProjectTeamPreview({initial='m18'}){
+   if(t.draft.teamRevision!==team.revision){setTasks(ts=>ts.map(x=>x.id===id?{...x,draft:{...x.draft,stage:'blocked'}}:x));addMsg(project.id,{who:'manager',taskId:id,text:'团队配置已变更，需重新整理确认稿和计划。未启动执行。'});return}
+   const d={source:t.origin==='task'?'task':'group',projectId:project.id,goal:confirmedGoal(t),mode:'adaptive',taskId:id,overrides:emptyOverrides()};
+   const existing=records.find(r=>r.status==='prepared'&&r.requestContext?.taskId===id);if(existing){addMsg(project.id,{who:'manager',taskId:id,text:'原启动请求尚未终结，请先核实原请求。',requestKey:existing.key});return}
+-  const c=launchCandidate({team,project,mode:'adaptive',goal:d.goal,overrides:d.overrides,catalog});
++  const c=launchCandidate({team,project,mode:'adaptive',goal:d.goal,overrides:d.overrides,catalog,inventory:profiles});
+   addMsg(project.id,{who:'user',taskId:id,text:'确认需求 R'+t.draft.revision+'，开始授权范围内的团队执行。'});
+   if(c.errors.length){setTasks(ts=>ts.map(x=>x.id===id?{...x,draft:{...x.draft,stage:'blocked'}}:x));addMsg(project.id,{who:'manager',taskId:id,text:'执行前置未通过：'+c.errors.join('；'),settings:true});return}
+   setTasks(ts=>ts.map(x=>x.id===id?{...x,draft:{...x.draft,stage:'preparing'}}:x));
+@@ -255,7 +264,7 @@ export function ProjectTeamPreview({initial='m18'}){
+  useEffect(()=>{if(!groupOpen||!team)return;const onKey=e=>{if(e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key==='`'&&!e.isComposing&&!e.repeat&&!modal){e.preventDefault();toggleGroupTerminal()}};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[groupOpen,team?.id,modal]);
+ 
+  const modalTeam=modal?.projectId?teams.find(t=>t.projectId===modal.projectId):team;
+- return <div className="pt-root" data-theme={theme}><header className="pt-top"><button className="pt-icon" aria-label="返回 WillYou 原工作台" onClick={()=>location.href='?preview=m14'}><ArrowLeft size={17}/></button><button className="pt-icon" aria-label="切换项目侧栏" onClick={()=>setCollapsed(!collapsed)}><PanelRight size={17}/></button><div className="pt-crumb">{project?.name??'WillYou'} {view.kind==='library'?' / Bot':view.kind==='settings'?' / 团队设置':groupOpen?' / '+team?.name:task?' / '+task.title:''}</div><span className="pt-demo-tag"><span/> Bot B0.9 原型</span><button className="pt-icon" aria-label="切换主题" onClick={()=>setTheme(t=>t==='dark'?'light':'dark')}>{theme==='dark'?<Sun size={17}/>:<Moon size={17}/>}</button>{groupOpen&&team&&<div className={'pt-titlebar-workspace '+(workspaceOpen?'pt-titlebar-workspace-open':'')} ref={setWorkspaceHeader} aria-label="任务窗口布局控制">{!workspaceOpen&&<div className="pt-titlebar-controls"><button className="pt-icon" title="最大化面板" aria-label="最大化面板" aria-pressed={false} onClick={()=>{reopenWorkspace();setWorkspaceMax(true)}}><Maximize2 size={16}/></button><button className="pt-icon" title="底部终端抽屉（⌃`）" aria-label="底部终端抽屉" aria-pressed={groupTerminal} onClick={toggleGroupTerminal}><PanelBottom size={16}/></button><button className="pt-icon" title="打开右侧面板" aria-label="打开右侧面板" aria-pressed={false} onClick={reopenWorkspace}><PanelRight size={16}/></button></div>}</div>}</header>
++ return <div className="pt-root" data-theme={theme}><header className="pt-top"><button className="pt-icon" aria-label="返回 WillYou 原工作台" onClick={()=>location.href='?preview=m14'}><ArrowLeft size={17}/></button><button className="pt-icon" aria-label="切换项目侧栏" onClick={()=>setCollapsed(!collapsed)}><PanelRight size={17}/></button><div className="pt-crumb">{project?.name??'WillYou'} {view.kind==='library'?' / Bot':view.kind==='settings'?' / 团队设置':groupOpen?' / '+team?.name:task?' / '+task.title:''}</div><span className="pt-demo-tag"><span/> Bot B0.10 原型</span><button className="pt-icon" aria-label="切换主题" onClick={()=>setTheme(t=>t==='dark'?'light':'dark')}>{theme==='dark'?<Sun size={17}/>:<Moon size={17}/>}</button>{groupOpen&&team&&<div className={'pt-titlebar-workspace '+(workspaceOpen?'pt-titlebar-workspace-open':'')} ref={setWorkspaceHeader} aria-label="任务窗口布局控制">{!workspaceOpen&&<div className="pt-titlebar-controls"><button className="pt-icon" title="最大化面板" aria-label="最大化面板" aria-pressed={false} onClick={()=>{reopenWorkspace();setWorkspaceMax(true)}}><Maximize2 size={16}/></button><button className="pt-icon" title="底部终端抽屉（⌃`）" aria-label="底部终端抽屉" aria-pressed={groupTerminal} onClick={toggleGroupTerminal}><PanelBottom size={16}/></button><button className="pt-icon" title="打开右侧面板" aria-label="打开右侧面板" aria-pressed={false} onClick={reopenWorkspace}><PanelRight size={16}/></button></div>}</div>}</header>
+  <div className="pt-shell"><nav className="pt-rail"><button className="pt-icon pt-rail-selected" title="项目工作台" onClick={()=>navigate({kind:'task',taskId:importedTaskId})}><Home size={23}/></button><button className="pt-icon" aria-label="Bot" title="Bot" onClick={()=>navigate({kind:'library',tab:'bots'})}><Bot size={23}/></button><button className="pt-icon" title="定时任务" onClick={()=>location.href='?preview=m16&f35=1'}><Clock3 size={22}/></button><button className="pt-icon pt-rail-bottom" aria-label="原有全局设置" title="原有设置" onClick={()=>location.href='?preview=m14#settings'}><Settings2 size={22}/></button></nav>
+  {!collapsed&&<aside className="pt-sidebar"><div className="pt-brand"><b>WillYou</b><ChevronDown size={15}/></div><button className="pt-side-action" onClick={()=>{setModal({kind:'newTask'});setNewProject(project?.id??'will');setNewMode('single')}}><Plus size={18}/> 新建任务</button><button className="pt-side-action" onClick={()=>setModal({kind:'history'})}><Clock3 size={18}/> 任务历史</button><button className={'pt-side-action '+(view.kind==='library'?'pt-selected':'')} onClick={()=>navigate({kind:'library',tab:'bots'})}><Bot size={17}/> Bot</button><div className="pt-side-divider"/><div className="pt-side-caption">项目 <ChevronDown size={14}/></div>
+  {projects.map(p=>{const t=teams.find(t=>t.projectId===p.id),isCurrent=project?.id===p.id;return <div key={p.id} className="pt-project"><div className="pt-project-row"><button className="pt-project-name" onClick={()=>navigate(tasks.some(t=>t.projectId===p.id&&t.origin!=='group')?{kind:'task',taskId:tasks.find(t=>t.projectId===p.id&&t.origin!=='group').id}:{kind:'project',projectId:p.id})}>{isCurrent?<FolderOpen size={18}/>:<Folder size={18}/>}<span>{p.name}</span></button>{t?<button className={'pt-team-entry '+(isCurrent&&groupOpen?'pt-team-entry-selected':'')} aria-label={'进入 '+p.name+' 团队工作群'} title={t.name+' · '+t.members.length+' 位成员'} onClick={()=>navigate({kind:'group',projectId:p.id})}><Stack members={[t.members.find(m=>m.id===t.managerId),...t.members.filter(m=>m.id!==t.managerId)]} size={19}/></button>:<button className="pt-add-team" title="组建数字员工团队" aria-label={'为 '+p.name+' 创建团队'} onClick={()=>createTeam(p.id)}><Users size={14}/><Plus size={10}/></button>}</div>
+diff --git a/prototypes/m6-codex/src/m17-model.mjs b/prototypes/m6-codex/src/m17-model.mjs
+index 3009da1b2..dbb23411b 100644
+--- a/prototypes/m6-codex/src/m17-model.mjs
++++ b/prototypes/m6-codex/src/m17-model.mjs
+@@ -20,6 +20,17 @@ const artifactOf=n=>n?.result?.artifactVersion;
+ const bindingOf=(run,node)=>node.parentGroupId?node.execution:run.configuration.nodeBindings[node.id];
+ export const executionFor=bindingOf;
+ export const currentAttempt=n=>n?.attempts.at(-1);
++export function consecutiveReviewFailures(node){
++ if(node?.kind!=='review')return 0;
++ let count=0;
++ for(const a of [...node.attempts].reverse()){
++  if(a.reviewDecision==='PASS')break;
++  if(a.reviewDecision==='FAIL')count++;
++ }
++ return count;
++}
++export const reviewExecutionFault=(run,node)=>Boolean(run.definition.botFirstV11&&node?.state==='failed'&&node.failureKind==='business'&&consecutiveReviewFailures(node)>=run.limits.maxRework+1);
++
+ export const dispatchedCount=run=>new Set([...allNodes(run),...run.archivedTickets].flatMap(n=>n.attempts.filter(a=>a.sessionId).map(a=>a.id))).size;
+ export const dispatchLimitReached=run=>Number.isInteger(run.limits.maxDispatches)&&dispatchedCount(run)>=run.limits.maxDispatches;
+ export const runFacts=run=>{
+@@ -263,6 +274,7 @@ function finishWorker(run,node,outcome){
+     attemptId:a.id,memberId:a.memberId,model:a.model,identity:a.identity,modelId:a.modelId,profileId:a.profileId,effort:a.effort,efforts:[...a.efforts],sessionId:a.sessionId};
+   if(node.kind==='review'&&!ok)node.result.feedback={targetVersion:a.targetVersion,reason:outcome==='fail'?'合成评审意见：当前版本的验收边界或证据说明不充分，请补充后复审。':outcome==='missing'?'合成证据不足：补充可核验评审记录。':'合成临时失败：同输入可按策略重试。'};
+   a.status=node.state;a.result=structuredClone(node.result);
++  if(run.definition.botFirstV11&&node.kind==='review')a.reviewDecision=outcome==='fail'?'FAIL':outcome==='pass'?'PASS':null;
+   event(run,ok?'passed':'failed',node,ok?'已登记合成产物与凭据。':outcome==='temporary'?'合成临时失败：输入未变，可有界重试。':outcome==='missing'?'合成结果缺少必要证据，不计通过。':'合成业务检查未通过：需要针对成果返工。',{attemptId:a.id,feedback:node.result.feedback});
+ }
+ export function recordOutcome(input,id,attemptId,outcome){
+@@ -374,6 +386,7 @@ export function runStatus(run){
+   if(run.paused)return '已暂停';
+   const nodes=allNodes(run);
+   if(nodes.some(n=>n.state==='unknown'))return '结果未知 · 待核实';
++  if(nodes.some(n=>reviewExecutionFault(run,n)))return '执行故障 · 连续四轮审核未通过';
+   if(nodes.some(n=>n.state==='failed'&&(n.failureKind==='temporary'?n.retries>=run.limits.maxRetries:reworkTargets(run,n.id).length>0&&reworkTargets(run,n.id).every(t=>t.reworks>=run.limits.maxRework))))return '超限 · 待处理';
+   if(nodes.some(n=>n.state==='failed'))return '待返工 / 处理';
+   if(run.nodes.every(passed))return '已完成（合成）';
+diff --git a/prototypes/m6-codex/src/project-bot-model.mjs b/prototypes/m6-codex/src/project-bot-model.mjs
+index 1c5458096..fca1e2f87 100644
+--- a/prototypes/m6-codex/src/project-bot-model.mjs
++++ b/prototypes/m6-codex/src/project-bot-model.mjs
+@@ -1,5 +1,5 @@
+ // D10 Bot-first synthetic configuration. No actual model, permission or file changes.
+-import {botDefinitions,teamTemplates,instantiateTeam,adaptiveDefinition,materializeProjectBotPlan} from './project-team-model.mjs';
++import {botDefinitions,teamTemplates,instantiateTeam,adaptiveDefinition,materializeProjectBotPlan,profiles as historicalProfiles} from './project-team-model.mjs';
+ const cp=x=>structuredClone(x);
+ const date1='2026-12-03T09:30:00+08:00',date2='2026-12-04T09:15:28+08:00';
+ export const versionLabel=(revision,at)=>'v'+(revision??1)+(at?' · '+new Date(at).toLocaleString('sv-SE',{hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Asia/Singapore'})+' (UTC+8)':'');
+@@ -27,6 +27,19 @@ const duties={
+  deployment:['在明确授权范围内准备部署说明与环境验证，不自动发布。','核对环境与发布授权，准备检查清单及结果证据；实际外部操作另行授权。']
+ };
+ export const defaultWorkflow={research:'complex',prototype:true,validation:true,allowSoloChange:true,reviewMode:'different-models',maxWorkers:4,maxRework:2};
++// D18: confirmed host limits and recommended offerings, represented by synthetic IDs only.
++// Keep legacy m17 inventories and pre-D11 replay untouched; this list is not live profile discovery.
++export const currentBotLimits=Object.freeze({maxRetries:1,maxRework:3,maxMemberActive:1});
++const verifiedDemoProfiles={
++ 'gemini-demo':{name:'Antigravity·MH · 推荐示例',model:'gemini-demo-v1',label:'gemini-4-hydrogen（示例）'},
++ 'claude-demo':{name:'CC·MH · 推荐示例',model:'opus-demo-v1',label:'claude-opus-5-5（示例）'},
++ 'coding-demo':{name:'Claude Code · DeepSeek · 推荐示例',model:'deepseek-demo-v1',label:'DeepSeek-V4.1-Flash（示例）'},
++ 'codex-demo':{name:'Codex·MH · 推荐示例',model:'gpt-demo-v1',label:'gpt-6.1-sol（示例）'}
++};
++export const botPreviewProfiles=historicalProfiles.map(p=>{
++ const v=verifiedDemoProfiles[p.id];
++ return v?{...p,name:v.name,models:p.models.filter(m=>m.id===v.model).map(m=>({...m,label:v.label}))}:p;
++});
+ export function botFirstDefinitions(){
+  const base=botDefinitions().map(d=>{const role=d.roleIds[0];return {...d,updatedAt:date1,description:duties[role]?.[0]??d.description,sop:duties[role]?.[1]??d.sop,soul:'我是'+d.name+'。以可核对事实、清晰交接和项目授权为边界，主动协作，不冒充已验证结果。',skills:methods[role]??d.skills,...(role==='lead'?{workflow:cp(defaultWorkflow)}:{}),...(role==='architect'?{review:{enabled:true,roleId:'spec',policy:'different-models'}}:role==='developer'?{review:{enabled:true,roleId:'spec',policy:'independent-sessions'}}:{})}});
+  const lead=base.find(d=>d.roleIds.includes('lead'));
+@@ -81,7 +94,7 @@ export function refreshTeamPolicy(team){
+  if(strict)stages=stages.map(s=>s.id==='gate-simple'||s.id==='gate-complex'?{...s,node:{...s.node,gate:{...s.node.gate,policy:'different-models'}}}:s);
+  // Restore default final-review policy when updating reviewer settings.
+  if(!strict)stages=stages.map(s=>s.id==='gate-simple'||s.id==='gate-complex'?{...s,node:{...s.node,gate:{...s.node.gate,policy:'independent-sessions'}}}:s);
+- return {...team,gates:[],flowIds:[],policy:{...basePolicy,stages,reviewRules:rules,allowSoloChange:!!settings.allowSoloChange,confirmPlan:false,autoRework:true,revision:team.revision,limits:{...basePolicy.limits,maxWorkers:settings.maxWorkers??4,maxRework:settings.maxRework??2}}};
++ return {...team,gates:[],flowIds:[],policy:{...basePolicy,stages,reviewRules:rules,allowSoloChange:!!settings.allowSoloChange,confirmPlan:false,autoRework:true,revision:team.revision,limits:{...basePolicy.limits,maxWorkers:settings.maxWorkers??4,maxRework:team.botFirstV11?currentBotLimits.maxRework:settings.maxRework??2,...(team.botFirstV11?{maxRetries:currentBotLimits.maxRetries}:{})}}};
+ }
+ export function draftPlan(team,goal){
+  const base=adaptiveDefinition(team.policy,goal),x=team.botFirstV11?materializeProjectBotPlan(base,team):{definition:base,overrides:{nodes:{}}};
+@@ -105,7 +118,21 @@ export function confirmedGoal(task){
+ // D11: the reusable template has no project review relationship.
+ // A project instance binds the specific other Bot; this configuration does not follow template upgrades.
+ export function botLibraryDefinitions(){
+- return botFirstDefinitions().map(({review,...d})=>d);
++ return botFirstDefinitions().map(({review,...d})=>{
++  // GLM has no selected, verified native profile. This remains an optional independent replacement slot.
++  if(d.id==='def-member-developer-glm'){
++   const name='研发 · DeepSeek Flash（备用）';
++   d={...d,name,soul:d.soul.replace(d.name,name),profileId:'coding-demo',modelId:'deepseek-demo-v1'};
++  }
++  // The previously verified real Flash work covers standards review and document roles.
++  if(['def-member-standard','def-docs-lead','def-doc'].includes(d.id))d={...d,profileId:'coding-demo',modelId:'deepseek-demo-v1'};
++  // These three former fixture names are host/project contracts, not independently installed Skills.
++  const placeholder=['test-evidence','review-checklist','project-verification'];
++  d={...d,skills:(d.skills??[]).filter(n=>!placeholder.includes(n))};
++  if(d.id==='def-deploy')d={...d,skills:['principle-prove-it-works']};
++  if(d.roleIds.includes('lead'))d={...d,workflow:{...d.workflow,maxRework:currentBotLimits.maxRework}};
++  return d;
++ });
+ }
+ export function projectBotTeam(project,template,definitions,id,{demo=false}={}){
+  let t=botFirstTeam(project,template,definitions,id);
+diff --git a/prototypes/m6-codex/src/project-group-model.mjs b/prototypes/m6-codex/src/project-group-model.mjs
+index 45090469b..a542567de 100644
+--- a/prototypes/m6-codex/src/project-group-model.mjs
++++ b/prototypes/m6-codex/src/project-group-model.mjs
+@@ -34,6 +34,7 @@ export function groupEventMessages(run,event,index=0){
+  if(event.kind==='launch')return [msg('manager',run.managerId,'已受理目标，形成带依赖、分工和验收条件的本次计划；将按已通过预检的策略推进。')];
+  if(event.kind==='note')return [msg('user',null,event.text)];
+  if(event.kind==='manager-note')return [msg('manager',run.managerId,event.text)];
++ if(event.kind==='review-exhausted')return [msg('manager',run.managerId,event.text,{action:'查看尝试'})];
+  if(event.kind==='start'&&node&&actor){
+   const h=attempt?.handoff;const sender=h?.senderId??run.managerId;
+   return [msg('dispatch',sender,'@'+name(run,actor)+' 请处理「'+node.name+'」。'+(node.instructions??''),{key:base.key+':dispatch',handoff:h}),msg('ack',actor,'收到，开始处理「'+node.name+'」。',{key:base.key+':ack',action:'查看执行过程'})]
+diff --git a/prototypes/m6-codex/src/project-team-model.mjs b/prototypes/m6-codex/src/project-team-model.mjs
+index 51874437b..dae49dfbb 100644
+--- a/prototypes/m6-codex/src/project-team-model.mjs
++++ b/prototypes/m6-codex/src/project-team-model.mjs
+@@ -2,7 +2,7 @@
+ import {baseRoles,blankNode,defaultTeam,templates,inventories,fixtureSkills} from './m17-fixtures.mjs';
+ import {extensionExamples} from './m17-extension-fixtures.mjs';
+ import {validateWorkflow,resolveConfig} from './m17-config.mjs';
+-import {newRun,advance,allNodes,groupNode,planCheck,confirmPlan,reworkTargets,rework,retry} from './m17-model.mjs';
++import {newRun,advance,allNodes,groupNode,planCheck,confirmPlan,reworkTargets,rework,retry,reviewExecutionFault,currentAttempt} from './m17-model.mjs';
+ import {launchKey,launchSignature,prepareLaunch,resolveLaunch} from './m17-launch.mjs';
+ const cp=x=>structuredClone(x);
+ export const projectFixtures=[{id:'will',name:'WILL',path:'/workspace/WILL'},{id:'ais',name:'AIS',path:'/workspace/AIS'},{id:'demo-content',name:'内容项目',path:'/workspace/content-demo'}];
+@@ -183,6 +183,14 @@ export function applyTeamAutomation(input,currentProfiles=profiles){
+  if(run.definition.adaptive.autoRework){
+   for(const n of allNodes(run).filter(n=>n.state==='failed')){
+    if(n.kind==='decision'||n.kind==='quality')continue;
++   if(reviewExecutionFault(run,n)){
++    // All four distinct current-version failures remain; only the affected work stops automatic rework.
++    const attemptId=currentAttempt(n)?.id;
++    if(!run.events.some(e=>e.kind==='review-exhausted'&&e.nodeId===n.id&&e.attemptId===attemptId)){
++     run=cp(run);run.events.push({at:Date.now(),kind:'review-exhausted',nodeId:n.id,attemptId,text:'执行故障：首次评审及三次返工复审均未通过。负责人汇总问题和版本后反馈给你；不再自动返工，不跳过必要评审。'});
++    }
++    continue;
++   }
+    if(n.failureKind==='temporary'&&n.retries<run.limits.maxRetries){run=retry(run,n.id);continue}
+    const targets=reworkTargets(run,n.id).filter(t=>t.reworks<run.limits.maxRework);
+    const explicit=n.targetProducerId??(n.target==='integration'?run.nodes.find(x=>x.kind==='integrate')?.id:null);
+diff --git a/prototypes/m6-codex/tests/project-bot-d11.test.mjs b/prototypes/m6-codex/tests/project-bot-d11.test.mjs
+index a536f69d6..eb44d7e9f 100644
+--- a/prototypes/m6-codex/tests/project-bot-d11.test.mjs
++++ b/prototypes/m6-codex/tests/project-bot-d11.test.mjs
+@@ -1,8 +1,8 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+-import {botLibraryDefinitions,botFirstTemplates,projectBotTeam,projectBotUpgrade,refreshTeamPolicy} from '../src/project-bot-model.mjs';
++import {botLibraryDefinitions,botFirstTemplates,botPreviewProfiles,currentBotLimits,projectBotTeam,projectBotUpgrade,refreshTeamPolicy} from '../src/project-bot-model.mjs';
+ import {projectFixtures,launchCandidate,prepareCandidate,acceptCandidate,applyTeamAutomation,profiles} from '../src/project-team-model.mjs';
+-import {recordOutcome,activeWorkers,currentAttempt,findNode,runStatus} from '../src/m17-model.mjs';
++import {recordOutcome,activeWorkers,currentAttempt,findNode,runStatus,runNeedsAttention,consecutiveReviewFailures} from '../src/m17-model.mjs';
+ import {groupEventMessages,workPlanPhases,planPhaseState} from '../src/project-group-model.mjs';
+ const defs=botLibraryDefinitions(),p=projectFixtures[0],make=()=>projectBotTeam(p,botFirstTemplates()[0],defs,'team',{demo:true});
+ const launch=(t,goal='跨模块重构任务看板')=>launchCandidate({team:t,project:p,goal,mode:'adaptive'});
+@@ -46,3 +46,96 @@ test('overall phases are fewer than concrete tasks; each named development task
+  assert.equal(c.configuration.nodeBindings['dual-review-slice-b'].binding.memberId,t.members.find(m=>m.id===t.defaults.spec).id);
+  assert.equal(planPhaseState({...dev,nodes:dev.nodes.map(n=>({...n,state:'passed'}))}),'已完成');
+ });
++
++
++test('D18 current defaults use explicit verified synthetic offerings: no GLM or fake skill placeholders',()=>{
++ const replacements=defs.find(d=>d.id==='def-member-developer-glm');
++ assert.equal(replacements.name,'研发 · DeepSeek Flash（备用）');
++ assert.equal(replacements.modelId,'deepseek-demo-v1');
++ assert(!defs.some(d=>d.modelId.includes('glm')||d.name.includes('GLM')));
++ assert(!botPreviewProfiles.flatMap(p=>p.models).some(m=>m.id.includes('glm')));
++ assert.equal(botPreviewProfiles.find(p=>p.id==='coding-demo').models[0].label,'DeepSeek-V4.1-Flash（示例）');
++ const product=defs.find(d=>d.id==='def-product');
++ assert.equal(product.modelId,'opus-demo-v1');
++ assert.equal(botPreviewProfiles.find(p=>p.id==='claude-demo').models[0].label,'claude-opus-5-5（示例）');
++ assert(!defs.some(d=>d.skills.some(s=>['test-evidence','review-checklist','project-verification'].includes(s))));
++ assert.equal(currentBotLimits.maxMemberActive,1);
++});
++
++test('D18 active Bot policy fixes three reworks and escalates exactly once after four actual FAIL decisions',()=>{
++ const t=make(),lead=t.members.find(m=>m.id===t.managerId);
++ // A stale edited workflow cannot alter host-confirmed rework limit.
++ const changed=refreshTeamPolicy({...t,members:t.members.map(m=>m.id===lead.id?{...m,workflow:{...m.workflow,maxRework:9}}:m)});
++ assert.equal(changed.policy.limits.maxRework,3);
++ assert.equal(changed.policy.limits.maxRetries,1);
++ let r=start(changed);r=pass(r,'scope');r=pass(r,'design');
++ const rid='dual-review-design';
++ for(let i=1;i<=4;i++){
++  const review=findNode(r,rid);
++  assert.equal(review.state,'running');
++  r=applyTeamAutomation(recordOutcome(r,rid,currentAttempt(review).id,'fail'),profiles);
++  assert.equal(consecutiveReviewFailures(findNode(r,rid)),i);
++  if(i<=3){
++   assert.equal(findNode(r,'design').reworks,i);
++   assert.equal(findNode(r,'design').state,'running');
++   assert(!r.events.some(e=>e.kind==='review-exhausted'));
++   r=pass(r,'design');
++  }
++ }
++ assert.equal(findNode(r,'design').reworks,3);
++ assert.equal(findNode(r,rid).state,'failed');
++ // Prior review versions invalidated this gate; stale is the exact correct non-passing state.
++ assert.equal(findNode(r,'dual-check-design').state,'stale');
++ assert.equal(findNode(r,'dual-check-design').result,null);
++ assert.match(runStatus(r),/执行故障.*四轮/);
++ assert(runNeedsAttention(r));
++ const messages=r.events.flatMap((e,i)=>groupEventMessages(r,e,i));
++ assert(messages.some(m=>m.memberId===changed.managerId&&m.text.includes('反馈给你')));
++ const other=applyTeamAutomation(r,profiles);
++ assert.equal(other.events.filter(e=>e.kind==='review-exhausted').length,1);
++ assert.equal(findNode(other,'design').reworks,3);
++});
++
++
++test('D18 the fourth review may still pass and deliver; retain the three failed version receipts',()=>{
++ const t=make(),rid='dual-review-design';let r=start(t);
++ r=pass(r,'scope');r=pass(r,'design');
++ for(let i=1;i<=3;i++){
++  const review=findNode(r,rid);
++  r=applyTeamAutomation(recordOutcome(r,rid,currentAttempt(review).id,'fail'),profiles);
++  assert.equal(consecutiveReviewFailures(findNode(r,rid)),i);
++  assert.equal(findNode(r,'design').reworks,i);
++  r=pass(r,'design');
++ }
++ const reviewer=findNode(r,rid),oldReceipts=reviewer.attempts.slice(0,3);
++ assert.equal(reviewer.state,'running');assert.equal(reviewer.attempts.length,4);
++ assert(oldReceipts.every(a=>a.reviewDecision==='FAIL'&&a.stale));
++ assert.equal(new Set(reviewer.attempts.map(a=>a.targetVersion)).size,4);
++ r=pass(r,rid);
++ assert.equal(consecutiveReviewFailures(findNode(r,rid)),0);
++ assert.equal(findNode(r,'dual-check-design').state,'passed');
++ assert.equal(findNode(r,rid).attempts.length,4);
++ assert(!r.events.some(e=>e.kind==='review-exhausted'));
++ for(let i=0;i<60&&activeWorkers(r).length;i++)r=pass(r,activeWorkers(r)[0].id);
++ assert.match(runStatus(r),/^已完成/);
++});
++
++test('D18 temporary and unknown review attempts are not counted as a failed business review',()=>{
++ const t=make(),rid='dual-review-design';
++ let r=start(t);r=pass(r,'scope');r=pass(r,'design');
++ let n=findNode(r,rid);r=applyTeamAutomation(recordOutcome(r,rid,currentAttempt(n).id,'temporary'),profiles);
++ n=findNode(r,rid);assert.equal(n.retries,1);assert.equal(n.state,'running');
++ assert.equal(consecutiveReviewFailures(n),0);
++ r=applyTeamAutomation(recordOutcome(r,rid,currentAttempt(n).id,'fail'),profiles);
++ assert.equal(consecutiveReviewFailures(findNode(r,rid)),1);assert.equal(findNode(r,'design').reworks,1);
++ let e=start(t);e=pass(e,'scope');e=pass(e,'design');
++ n=findNode(e,rid);e=applyTeamAutomation(recordOutcome(e,rid,currentAttempt(n).id,'temporary'),profiles);
++ n=findNode(e,rid);e=applyTeamAutomation(recordOutcome(e,rid,currentAttempt(n).id,'temporary'),profiles);
++ assert.equal(findNode(e,rid).state,'failed');assert.equal(findNode(e,rid).attempts.length,2);
++ assert.equal(consecutiveReviewFailures(findNode(e,rid)),0);assert.equal(findNode(e,'design').reworks,0);
++ assert(runNeedsAttention(e));assert(!e.events.some(x=>x.kind==='review-exhausted'));
++ let u=start(t);u=pass(u,'scope');u=pass(u,'design');n=findNode(u,rid);
++ u=applyTeamAutomation(recordOutcome(u,rid,currentAttempt(n).id,'unknown'),profiles);
++ assert.equal(findNode(u,rid).state,'unknown');assert.equal(consecutiveReviewFailures(findNode(u,rid)),0);
++ assert.equal(findNode(u,'design').reworks,0);assert(!u.events.some(e=>e.kind==='review-exhausted'));
++});

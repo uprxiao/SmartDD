@@ -46,6 +46,19 @@ const services: FileHtmlService[] = [];
 beforeEach(() => { vi.clearAllMocks(); fake.views.length = 0; fake.sessions.length = 0; fake.memory = 0; fake.load.mockResolvedValue(undefined); fake.heartbeat.mockResolvedValue(0); fake.chooser.mockResolvedValue({}); });
 afterEach(() => { for (const service of services.splice(0)) service.closeOwner('owner'); vi.useRealTimers(); });
 describe('HTML native host lifecycle (Electron boundary isolated)', () => {
+  it('checks a sealed attachment before serving even cached HTML or laying out the native view, and never revives the old token',async()=>{
+    const f=fixture('<h1>SEALED_HTML</h1>');services.push(f.service);f.source.sealed=true;
+    let permitted=true;f.source.assert=()=>{if(!permitted)throw Error('撤权');};
+    const input=f.input();expect((await f.service.open('owner',input,f.parent,f.emit,f.parent.webContents)).state).toBe('ready');
+    const view=fake.views[0],session=fake.sessions[0],entry=fake.load.mock.calls[1][0],handler=session.protocolHandler;
+    expect(await handler(new Request(entry)).text()).toContain('SEALED_HTML');
+    permitted=false;expect(handler(new Request(entry)).status).toBe(404);expect(view.webContents.close).toHaveBeenCalled();
+    permitted=true;expect(handler(new Request(entry)).status).toBe(404);
+    const fresh=f.input();expect((await f.service.open('owner',fresh,f.parent,f.emit,f.parent.webContents)).state).toBe('ready');
+    const next=fake.views[1];permitted=false;
+    f.service.bounds('owner',{id:fresh.id,x:50,y:60,width:400,height:300,visible:true});
+    expect(next.webContents.close).toHaveBeenCalled();expect(next.setVisible).not.toHaveBeenLastCalledWith(true);
+  });
   it('accepts an extensionless source only with the main-derived readonly HTML mapping', async () => {
     const f = fixture('<h1>EXTENSIONLESS_ATTACHMENT</h1>'); services.push(f.service); f.source.path = 'attachment';
     f.source.read = vi.fn(async () => ({ bytes: new TextEncoder().encode('<h1>EXTENSIONLESS_ATTACHMENT</h1>'), hash: f.source.hash }));

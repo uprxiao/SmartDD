@@ -1,0 +1,76 @@
+{
+  "runId": "D42-20261207T120519Z-e62c1a7f",
+  "scope": "M17/M18 共同 D42 现行技术前置补验；用户确认需求范围/原型方向保持；不进入正式验收或产品开发。",
+  "updatedAt": "2026-12-07T12:22:00.815189+00:00",
+  "state": "archived_runner_handles_waited",
+  "baseline": {
+    "branch": "feature/0.1.8",
+    "head": "e62c1a7f1a3d3fcc32801f173ac6860bd860e055",
+    "archiveRecheck": "docs/里程碑/M17_多Agent编排/验收/证据/D42_开发前关键技术补验_20261207/D42-20261207T120519Z-e62c1a7f/coordinator/archive-recheck.json"
+  },
+  "coordinatorOnly": [
+    "隔离代码归档和 prepare",
+    "串行 C 原生验证/诊断及独立批准恢复",
+    "证据账/设计资料更新"
+  ],
+  "groups": [
+    {
+      "id": "D42-A",
+      "owner": "d42_unit_a",
+      "layer": "T (pre-development)",
+      "assigned": [
+        "A1",
+        "A2",
+        "A3"
+      ],
+      "state": "runner_handles_waited_resources_released",
+      "private_output": "unit-a",
+      "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/D42_开发前关键技术补验_20261207/D42-20261207T120519Z-e62c1a7f/unit-a",
+      "result": "120 unique PASS, 158 filters; FIFO true waited 61057ms, budget 60000ms, effect 1",
+      "productionOrPrototypeEdits": false
+    },
+    {
+      "id": "D42-B",
+      "owner": "d42_unit_b",
+      "layer": "T (pre-development)",
+      "assigned": [
+        "B1",
+        "B2"
+      ],
+      "state": "runner_handles_waited_resources_released",
+      "private_output": "unit-b",
+      "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/D42_开发前关键技术补验_20261207/D42-20261207T120519Z-e62c1a7f/unit-b",
+      "result": "153 unique PASS, E05-P01/P02/P03 candidate/limits retained",
+      "productionOrPrototypeEdits": false
+    },
+    {
+      "id": "D42-C",
+      "owner": "coordinator",
+      "layer": "T (pre-development)",
+      "assigned": [
+        "C0",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C1D",
+        "C1R",
+        "C5",
+        "C5D",
+        "C5R"
+      ],
+      "state": "runner_handles_waited_resources_released",
+      "private_output": "native",
+      "evidence": "docs/里程碑/M17_多Agent编排/验收/证据/D42_开发前关键技术补验_20261207/D42-20261207T120519Z-e62c1a7f/native",
+      "result": "Three selected native opt-in Vitest cases PASS after environmental red/retest; separate 3 zero-generation/native local probes PASS; C5R additional same-session frozen private Skill candidate PASS (original C5/diagnostic red retained).",
+      "productionOrPrototypeEdits": false
+    }
+  ],
+  "evidenceManifest": "docs/里程碑/M17_多Agent编排/验收/证据/D42_开发前关键技术补验_20261207/D42-20261207T120519Z-e62c1a7f/manifest.json",
+  "evidenceManifestSha256": "667e7fcc6f6885efe02d5de2ea227567e41dd5855f82aac53000dcc3f190c5de",
+  "summary": "docs/里程碑/M17_多Agent编排/验收/证据/D42_开发前关键技术补验_20261207/D42-20261207T120519Z-e62c1a7f/summary.json",
+  "sharedExecution": "Independent A/B caches and private roots, no common output modifications. C serial after A/B.",
+  "cleanupLimit": "Each subprocess runner waited. Native probes wait their exact processes, AGY/Claude test finally closes driver and server. No independent ps inventory due sandbox; synthetic fixture leftover remains private. No daily PID or app operated.",
+  "formalAcceptanceChanged": false,
+  "independentReview": "docs/里程碑/M17_多Agent编排/验收/证据/D42_开发前关键技术补验_20261207/D42-20261207T120519Z-e62c1a7f/coordinator/independent-review.json"
+}

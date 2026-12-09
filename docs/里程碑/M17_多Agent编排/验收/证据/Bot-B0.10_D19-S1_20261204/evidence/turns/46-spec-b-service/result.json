@@ -1,0 +1,82 @@
+{
+  "actualMethodsRead": {
+    "code-review": true
+  },
+  "actualModels": [
+    "gpt-6.1-sol"
+  ],
+  "artifact": {
+    "checks": [
+      {
+        "finding": "当前 _with_low_stock 使用阈值>0且库存<=阈值，覆盖相等预警与零阈值不预警。",
+        "rule": "R13、API-06、API-07、API-08"
+      },
+      {
+        "finding": "当前详情路由对查询结果None返回404 material_not_found。",
+        "rule": "API-04、R09"
+      },
+      {
+        "finding": "当前摘要允许内部非有限浮点表示，避免1e400在摘要阶段触发500；业务字段原样交给A校验，3.0未转换为整数。结合所给宿主验证，未发现当前合同阻塞。",
+        "rule": "R05、R06、R23"
+      },
+      {
+        "finding": "当前A时钟异常默认文案符合合同，B透传映射为503；所给宿主实际检查确认文案、时间details及数据不变，无需重复定义文案。",
+        "rule": "API-07、API-08、R09"
+      },
+      {
+        "finding": "所给当前宿主回执：API 31/31、团队测试exit=0、自测allRunPassed=true；未将43/44或较早附加诊断计为当前通过证据。",
+        "rule": "当前版本验证"
+      },
+      {
+        "finding": "所给服务端增量未显示违反已提供标准或扩大冻结范围的改动。",
+        "rule": "项目标准与范围"
+      }
+    ],
+    "issues": [],
+    "limitations": [
+      "仅审核T07-SERVICE的精确增量、相关当前定义及所给证据，未读取完整源码。",
+      "运行结果来自宿主，本评审未执行测试或独立计算产物哈希；汇总回执未提供逐项测试明细。",
+      "本PASS不覆盖另一正式范围，也不代表整个B版本已通过。"
+    ],
+    "method_evidence": [
+      "D15-SUPPORT-210fdd80ae1d8d0d"
+    ],
+    "scope_id": "T07-SERVICE",
+    "target_sha256": "f2e248acb79bffa0fb04c434aa7727dc6d9a0696561023b6dec2d3b5f4e228b1",
+    "verdict": "PASS"
+  },
+  "cleanupVerified": true,
+  "completedAt": "2026-12-04T11:55:19.629321+00:00",
+  "configuredBinding": {
+    "kind": "codex",
+    "model": "gpt-6.1-sol",
+    "profile": "Codex·MH",
+    "provider": "Model Hub"
+  },
+  "elapsedSec": 18.396,
+  "extraCommandGuard": [],
+  "instanceId": "d19-def-member-spec",
+  "methodConsumption": true,
+  "modelIdentity": true,
+  "nativeEvidence": "native/46-spec-b-service",
+  "nativeSession": "01a240e8-62d8-76a3-aea0-78647c967ce2",
+  "nativeStatus": "completed",
+  "nativeTerminal": true,
+  "nativeTurnId": "01a240e8-62e3-78a1-b4fd-4f0f9592304a",
+  "operationId": "46-spec-b-service",
+  "role": "spec",
+  "selectedEffort": "medium",
+  "selectedMethods": [
+    "code-review"
+  ],
+  "status": "passed-native-artifact",
+  "usage": {
+    "cacheWriteInputTokens": 18926,
+    "cachedInputTokens": 18407,
+    "inputTokens": 37339,
+    "outputTokens": 671,
+    "reasoningOutputTokens": 74,
+    "totalTokens": 38010
+  },
+  "wallSec": 18.496
+}

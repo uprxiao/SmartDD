@@ -1,0 +1,79 @@
+{
+  "workId": "D41-E-SW-ER03",
+  "actualCoverageReview": {
+    "workId": "D41-E-SW-ER03",
+    "itemId": "SW_COVERAGE",
+    "gate": "coverage-check",
+    "targetRef": {
+      "artifact": "SW_TESTPLAN_A1",
+      "sha256": "1cbb44cd10183f7332d225970d4b0dbd50ffd7540cb977dc14035749e953a023",
+      "version": 1
+    },
+    "verdict": "PASS",
+    "checks": [
+      {
+        "criterion": "E-SW-01",
+        "verdict": "PASS",
+        "evidence": "SW_TESTPLAN_A1-v1.md L6-12,25-27 (SW-01, SW-07): create去首尾空白、保内部空格、同名两条独立(仅改a不影响b)、非空唯一稳定str ID、默认todo、按创建顺序、无额外键、快照与实例隔离。",
+        "reason": "完整覆盖创建核心行为与不变量，不约束ID生成算法或跨实例唯一。"
+      },
+      {
+        "criterion": "E-SW-02",
+        "verdict": "PASS",
+        "evidence": "SW_TESTPLAN_A1-v1.md L13-14 (SW-02): 空串/纯空白->ValueError，非str(None/7/True/bytes/list/dict)->TypeError，失败后I0及筛选不变且后续有效create成功。",
+        "reason": "准确覆盖空/空白与类型拒绝、失败不变性及三字段边界。"
+      },
+      {
+        "criterion": "E-SW-03",
+        "verdict": "PASS",
+        "evidence": "SW_TESTPLAN_A1-v1.md L15-16,26 (SW-03, SW-07): 完整九对状态转换(含同态/反向/非相邻)，验证仅目标status变化、ID/标题/他项/顺序不变及返回快照隔离。",
+        "reason": "完整覆盖三态任意互转与局部更新不变量。"
+      },
+      {
+        "criterion": "E-SW-04",
+        "verdict": "PASS",
+        "evidence": "SW_TESTPLAN_A1-v1.md L17-19 (SW-04): 非允许状态('blocked','', 'DONE')->ValueError，非str状态/ID->TypeError，校验顺序(类型>状态>查找)，失败后I0及筛选全量不变。",
+        "reason": "与经理合同及规格异常顺序与不变性一致。"
+      },
+      {
+        "criterion": "E-SW-05",
+        "verdict": "PASS",
+        "evidence": "SW_TESTPLAN_A1-v1.md L17-19 (SW-04): 未知ID(m及'')配合合法状态->KeyError，(m,'blocked')->ValueError，(m,7)->TypeError，失败后全量不变且后续有效更新成功。",
+        "reason": "准确覆盖未知ID拒绝、优先级及不变性。"
+      },
+      {
+        "criterion": "E-SW-06",
+        "verdict": "PASS",
+        "evidence": "SW_TESTPLAN_A1-v1.md L9,20-23,26-27 (SW-05, SW-06, SW-07): 多态混合M的list()/list(None)全量与三态筛选，保创建顺序、子集count与全量counts三键、非法筛选异常不变、快照与多实例隔离。",
+        "reason": "准确区分筛选条数与全量三态统计，覆盖完整。"
+      },
+      {
+        "criterion": "E-SW-07",
+        "verdict": "PASS",
+        "evidence": "SW_TESTPLAN_A1-v1.md L24 (SW-06): 空库五种查询均L([],0,0,0)；非空I的doing/done无匹配均L([],2,0,0)且全量todo=2。",
+        "reason": "空库与无匹配均给出精确可判预期。"
+      }
+    ],
+    "findings": [
+      {
+        "severity": "VERIFIED",
+        "location": "SW_TESTPLAN_A1-v1.md L3-29",
+        "evidence": "仅调用冻结TodoStore公共API，使用完整字面宏R/L，明确未执行且待代码/门前置，未改业务范围或预填PASS。",
+        "impact": "满足独立产品覆盖复核要求，可作为下游QA执行基线。",
+        "recommendation": "保持当前v1覆盖范围，待代码及适用前置门就绪后由QA独立执行。"
+      }
+    ],
+    "limitations": [
+      "本复核仅确认SW_TESTPLAN_A1 v1的业务覆盖与预期准确性，不证明软件实现、独立实现评审或QA实际执行通过。",
+      "仅只读评审；未修改用例、未执行代码/测试、未写文件或改Git；未暴露的实际effort/session元数据不自称已证。"
+    ]
+  },
+  "actualHostResultSha256": "aa053384a2e4d0fb95db6c8199b667d03fa5dc1152ef03b266475ad8c97f97cf",
+  "actualReviewerChildTaskId": "96d668b3-4b71-438b-9f00-843b48ce5a1f",
+  "actualReviewerAttemptId": "33cb44c1-c365-43f6-8b86-54f5b174db29",
+  "actualQaAuthorChildTaskId": "087fefce-87d0-42b7-b849-d43017faf289",
+  "actualQaAuthorAttemptId": "c8bd1240-c55b-43a6-aff0-d870f3cdd1b8",
+  "qaAuthorResultRevision": 2,
+  "actualResultRevision": 2,
+  "ordinaryCoverageOnlyNotExecution": true
+}

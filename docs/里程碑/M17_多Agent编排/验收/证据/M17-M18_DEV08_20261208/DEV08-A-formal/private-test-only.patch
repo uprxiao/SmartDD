@@ -1,0 +1,582 @@
+--- frozen/src/main/core/bots/plan-service.test.ts
++++ private/src/main/core/bots/plan-service.test.ts
+@@ -44,7 +44,7 @@
+ type Member=ReturnType<BotTeamService['getTeam']>['members'][number];
+ const md={kind:'generic' as const,version:1 as const};
+ const output=(key='out',artifactType='document',template:TaskInput['outputs'][number]['template']=md,purpose:TaskInput['outputs'][number]['purpose']='deliverable')=>({key,artifactType,template,purpose});
+-function fixture({unconfirmed=false,officialMethod=false}:{unconfirmed?:boolean;officialMethod?:boolean}={}){
++function fixture({unconfirmed=false,officialMethod=false,attachment=false}:{unconfirmed?:boolean;officialMethod?:boolean;attachment?:boolean}={}){
+   const root=mkdtempSync(join(tmpdir(),'wy-plan-'));roots.push(root);
+   const dir=join(root,'project');mkdirSync(dir);const db=new Database(join(root,'state.sqlite'));dbs.push(db);db.pragma('foreign_keys=ON');runBundledMigrations(db);
+   db.exec("INSERT INTO projects(id,name,created_at,updated_at) VALUES('project','A',1,2),('other','B',1,2); INSERT INTO ai_profiles(id,name,runner,created_at,updated_at) VALUES('profile','Synthetic fixture','codex',1,2),('wrong-profile','Other synthetic','codex',1,2);");
+@@ -64,7 +64,7 @@
+   const leader=member('lead'),author=member('author'),reviewer=member('reviewer'),tester=member('tester');
+   const draft=works.createDraft({projectId:'project',teamId:team.id,origin:{kind:'group',groupId:team.groupId},clientRequestId:'new actual goal',directoryId:'dir',
+     requirement:{title:'Structured acceptance',markdown:'# Goal\nA: fixed behavior.\nAcceptance: clear evidence.',workTypeId:null,
+-      acceptanceCriteria:[{id:'AC1',description:'准确目标'},{id:'AC2',description:'可检查的结果'}],attachments:[]}});
++      acceptanceCriteria:[{id:'AC1',description:'准确目标'},{id:'AC2',description:'可检查的结果'}],attachments:attachment?[{kind:'upload',name:'scope-v1.txt',mime:'text/plain',base64:Buffer.from('ORIGINAL CONFIRMED SCOPE BYTES').toString('base64')}]:[]}});
+   const scope={workId:draft.id,projectId:draft.projectId,teamId:draft.teamId};
+   const originScope={...scope,origin:draft.origin};
+   const work=unconfirmed?draft:works.confirmRequirement({...originScope,revisionId:draft.requirement.id,contentDigest:draft.requirement.digest});
+@@ -74,7 +74,7 @@
+   // no CLI/model is launched and no real ACL is claimed by this fixture.
+   const actors=new BotActorService(works,teams,()=>current.active,time),plans=new BotPlanService(works,teams,actors,time,methodStore);
+   function live(member:Member,profileId='profile',parentTaskId?:string){
+-    const taskId=store.createTask({projectId:'project',dirId:'dir',cwd:dir,title:'Synthetic M14 actor '+member.id,...(parentTaskId?{parentTaskId}:{}),selection:{driverId:'codex-app-server',profileId,tier:'ask'}});
++    const taskId=store.createTask({projectId:'project',dirId:'dir',cwd:dir,title:'Synthetic M14 actor '+member.id,...(parentTaskId?{parentTaskId}:{}),selection:{driverId:'codex-app-server',profileId,tier:'ask',model:'sample',effort:'high'}});
+     const bindingId=store.createBinding({task_id:taskId,driver_id:'codex-app-server',profile_id:profileId,continuation_hash:botCanonicalDigest(taskId),state_root:join(root,'fixture-state'),cwd_identity:dir});
+     store.confirmNative(bindingId,'fixture-session-'+taskId);
+     const runId=randomUUID(),generation=store.nextGeneration(bindingId);
+@@ -322,8 +322,8 @@
+   });
+ });
+ 
+-function executionFixture({withReview=true}:{withReview?:boolean}={}){
+-  const f=fixture();
++function executionFixture({withReview=true,attachment=false,makeDocument,retainedOutput}:{withReview?:boolean;attachment?:boolean;makeDocument?:(f:ReturnType<typeof fixture>)=>PlanInput;retainedOutput?:(proof:BotEvidenceProof)=>boolean}={}){
++  const f=fixture({attachment});
+   if(withReview)f.teams.updateMember({projectId:f.scope.projectId,teamId:f.scope.teamId,instanceId:f.author.id,expectedRevisionId:f.author.revision.id,
+     config:f.author.revision.config,review:{kind:'required',reviewerInstanceId:f.reviewer.id}});
+   const author=f.task('one',f.author),review=f.task('review',f.reviewer,{dependsOn:[{itemId:'one'}],acceptanceCriteriaIds:[],
+@@ -331,7 +331,7 @@
+     outputs:[output('report','review-report',{kind:'review',version:1},'review-evidence')],validation:[{key:'check',criterionIds:[],expected:'actual review report evidence'}]});
+   const after=f.task('after',f.tester,{dependsOn:[{itemId:'one'}],inputs:[{kind:'output',source:{node:{itemId:'one'},outputKey:'out'},artifactType:'document',versionPolicy:'current'}]});
+   const binding={kind:'member-review' as const,authorInstanceId:f.author.id},target={node:{itemId:'one'},outputKey:'out'};
+-  const checked=f.submit(f.doc(withReview?[author,review,after]:[author],{delivery:[{node:{itemId:withReview?'after':'one'},outputKey:'out'}],
++  const checked=f.submit(makeDocument?makeDocument(f):f.doc(withReview?[author,review,after]:[author],{delivery:[{node:{itemId:withReview?'after':'one'},outputKey:'out'}],
+     checks:withReview?[{binding,target,reviewer:{itemId:'review'},dimensions:['技术','业务']}]:[]}));
+   expect(checked.state).toBe('validated');
+   const run=f.accept(checked),runId=String(run.run?.id);
+@@ -350,7 +350,7 @@
+   const proofs=new Map<string,BotEvidenceProof>();
+   const evidence=new BotEvidenceService(attempts,repo,{
+     resolve:(_actor,_attempt,operationRef)=>{const p=proofs.get(operationRef);if(!p)throw Error('no fixture original');return p;},
+-    verifyRetained:(_source,_attempt,proof)=>authority.retained&&[...proofs.values()].some(p=>botCanonicalDigest(p)===botCanonicalDigest(proof)),
++    verifyRetained:(_source,_attempt,proof)=>authority.retained&&[...proofs.values()].some(p=>botCanonicalDigest(p)===botCanonicalDigest(proof))&&(retainedOutput?.(proof)??true),
+   },()=>timestamp);
+   const quality=new BotQualityService(attempts,repo,evidence,f.actors,f.plans,()=>timestamp);
+   const resultState={state:'unknown' as 'unknown'|'received',complete:false,allowConsume:true,retained:true};
+@@ -365,9 +365,9 @@
+   };
+   const reserve=(nodeKey:string,instruction?:string)=>attempts.reserve(f.source,input(nodeKey,instruction));
+   type Child={taskId:string;runId:string;turnId:string;bindingId:string;delegationId:string;agentAttemptId:string;ordinal:number};
+-  function childFor(attemptId:string,member:Member,previous?:Child):Child{
+-    const row=attempts.row(attemptId),issued=attempts.beginDispatch(f.source,attemptId);
+-    expect(issued.mayIssueNative).toBe(true);expect(attempts.beginDispatch(f.source,attemptId).mayIssueNative).toBe(false);
++  function childFor(attemptId:string,member:Member,previous?:Child,dispatchSource:BotPlanActor=f.source):Child{
++    const row=attempts.row(attemptId),issued=attempts.beginDispatch(dispatchSource,attemptId);
++    expect(issued.mayIssueNative).toBe(true);expect(attempts.beginDispatch(dispatchSource,attemptId).mayIssueNative).toBe(false);
+     let child:Child;
+     if(previous){
+       const accepted=f.store.acceptTurn({taskId:previous.taskId,clientInputId:'fixture-rework-'+randomUUID(),text:'Current authorized rework',sourceKind:'delegation'});
+@@ -375,10 +375,10 @@
+       child={...previous,turnId:accepted.turn.turn_id,agentAttemptId:randomUUID(),ordinal:previous.ordinal+1};
+       expect(row.previous_attempt_id).not.toBeNull();
+     }else{
+-      const live=f.live(member,'profile',f.actor.taskId);
++      const live=f.live(member,'profile',dispatchSource.taskId);
+       child={...live,delegationId:randomUUID(),agentAttemptId:randomUUID(),ordinal:1};
+       f.db.prepare("INSERT INTO agent_delegations(delegation_id,parent_task_id,child_task_id,parent_run_id,target_json,access,request_key,delivery_state,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)")
+-        .run(child.delegationId,f.actor.taskId,child.taskId,f.actor.runId,'{}','write',row.request_key,'running','2026-12-07','2026-12-07');
++        .run(child.delegationId,dispatchSource.taskId,child.taskId,dispatchSource.runId,'{}','write',row.request_key,'running','2026-12-07','2026-12-07');
+     }
+     f.db.prepare('INSERT INTO agent_delegation_attempts(attempt_id,delegation_id,ordinal,kind,input_ref,child_turn_id,created_at) VALUES(?,?,?,?,?,?,?)')
+       .run(child.agentAttemptId,child.delegationId,child.ordinal,previous?'rework':'initial','{}',child.turnId,'2026-12-07');
+@@ -409,7 +409,7 @@
+         {name:'业务',verdict:'PASS',evidenceIds:[fact.id],findings:[]}]};
+     return {fact,input,receipt:quality.submitReview(source(child),input)};
+   }
+-  return {...f,runId,checked,content,repo,attempts,artifacts,evidence,quality,results,proofs,authority,resultState,binding,target,input,reserve,childFor,source,sections,publish,record,validation,finish,reviewOutcome};
++  return {...f,runId,launchReceipt:run,checked,content,repo,attempts,artifacts,evidence,quality,results,proofs,authority,resultState,binding,target,input,reserve,childFor,source,sections,publish,record,validation,finish,reviewOutcome};
+ }
+ describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actual SQLite/files and M14 rows; explicit synthetic authority)',()=>{
+   it('A006: confirmed running scope change preserves original receipt and versions, retires stale prior plan, and requires safe same-author rework (synthetic native proof only)',()=>{
+@@ -780,3 +780,450 @@
+     expect(AGENT_HOST_OPERATIONS).toContain('wy_work_submit_plan');
+   });
+ });
++
++// Independent DEV08 service-level formal supplements. Native/ACL and
++// transport receipts are explicitly controlled fixtures, no provider/network.
++const leadSource=(f:ReturnType<typeof executionFixture>):BotPlanActor=>({taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId});
++function independentControl(f:ReturnType<typeof executionFixture>){
++  const queue=new DirectoryQueue(f.store),budget=new BotBudgetService(f.works),admissions=new BotAdmissionService(f.store,queue,f.actors,f.plans,f.attempts,f.quality,budget,'synthetic-control-owner');
++  return new BotWorkControl(f.works,f.plans,admissions,f.quality,{
++    canContinue:()=>({ready:true,proof:{receiptId:'controlled-continue-proof',digest:'a'.repeat(64)}}),
++    verifyCancellation:()=>null,verifyDelivery:()=>null,
++  },()=>timestamp);
++}
++function continueWork(f:ReturnType<typeof executionFixture>,ctl:BotWorkControl,w:ReturnType<BotWorkService['getWork']>,reason:string){
++  return ctl.decide({projectId:w.projectId,teamId:w.teamId,workId:w.id,workRunId:w.run!.id,clientRequestId:randomUUID(),expectedVersion:w.run!.version,action:'continue',reason});
++}
++function independentSecondWork(f:ReturnType<typeof executionFixture>,ctl:BotWorkControl){
++  const w=f.works.createDraft({projectId:f.work.projectId,teamId:f.team.id,origin:{kind:'group',groupId:f.team.groupId},clientRequestId:randomUUID(),directoryId:'dir',requirement:{title:'Unrelated Work W2',markdown:'Independent objective',workTypeId:null,acceptanceCriteria:[{id:'AC1',description:'准确目标'},{id:'AC2',description:'可检查的结果'}],attachments:[]}});
++  const scope={projectId:w.projectId,teamId:w.teamId,workId:w.id,origin:w.origin},confirmed=f.works.confirmRequirement({...scope,revisionId:w.requirement.id,contentDigest:w.requirement.digest}),leader=f.live(f.leader);
++  f.actors.register({projectId:w.projectId,teamId:w.teamId,workId:w.id,instanceId:f.leader.id,instanceRevisionId:f.leader.revision.id,taskId:leader.taskId,context:{phase:'preparation'}});
++  const req={revisionId:confirmed.requirement.id,digest:confirmed.requirement.digest};
++  const p=f.plans.submitPlan({taskId:leader.taskId,runId:leader.runId,turnId:leader.turnId},{workId:w.id,clientRequestId:randomUUID(),document:f.doc([f.task('two',f.tester,{inputs:[{kind:'requirement',...req}]})],{requirement:req,delivery:[{node:{itemId:'two'},outputKey:'out'}]})});
++  expect(p.state).toBe('validated');
++  const prep=f.replicaLaunch.prepareWork({...scope,clientRequestId:randomUUID(),requirementRevisionId:confirmed.requirement.id,requirementDigest:confirmed.requirement.digest,confirmationId:confirmed.confirmation!.id,plan:{id:p.id,digest:p.digest},selectedRoles:[],previousRejectedReceiptId:null});
++  const accepted=f.replicaLaunch.acceptWork({...scope,clientRequestId:prep.clientRequestId,prepareId:prep.prepareId,intentDigest:prep.intentDigest});expect(accepted.state).toBe('accepted');
++  expect(continueWork(f,ctl,f.works.getWork(scope),'independently controlled W2').state).toBe('running');
++  return {scope,w:f.works.getWork(scope),accepted};
++}
++it('DEV08 formal A006 exact user proposal RPC pauses W1, protects old attachment and receipt, preserves W2, and only same-author proven rework',async()=>{
++  const f=executionFixture({withReview:false,attachment:true,makeDocument:f=>f.doc([f.task('one',f.author),f.task('later',f.tester,{dependsOn:[{itemId:'one'}],inputs:[{kind:'output',source:{node:{itemId:'one'},outputKey:'out'},artifactType:'document',versionPolicy:'current'}]})],{delivery:[{node:{itemId:'later'},outputKey:'out'}]})});
++  const ctl=independentControl(f),w2=independentSecondWork(f,ctl),beforeW2=f.works.getWork(w2.scope);
++  const a=f.reserve('one'),author=f.childFor(a.id,f.author),v1=f.publish(a.id,author);
++  f.store.upsertItem({taskId:author.taskId,turnId:author.turnId,runId:author.runId,nativeKey:'original-v1-item',type:'assistant_message',payload:{text:'Exact old author result'},terminalState:'completed'});
++  f.validation(a.id,author,v1.ref);expect(f.finish(a.id,author).status).toBe('PASS');
++  const old=f.works.getWork(f.originScope),oldSnapshot=f.actors.snapshot(f.runId,old.id),oldAttachment=old.requirement.attachments[0],oldBinding=f.store.binding(author.bindingId)!.native_id;
++  expect(f.works.readAttachment(f.originScope,old.requirement.id,oldAttachment.content.id).bytes.toString()).toBe('ORIGINAL CONFIRMED SCOPE BYTES');
++  const {createBotWorkController}=await import('./work-controller'),{registerRPCRouter}=await import('@shared/ipc/rpc');
++  let trusted=false;const controller=createBotWorkController(f.works,f.replicaLaunch,()=>trusted);
++  const handlers=new Map<string,(event:unknown,arg:unknown)=>unknown>();
++  registerRPCRouter({botWork:controller},{handle:(name:string,fn:(event:unknown,arg:unknown)=>unknown)=>handlers.set(name,fn)} as never);
++  const call=(name:string,arg:unknown)=>handlers.get('botWork.'+name)!({sender:{id:'controlled-synthetic-renderer'}},arg);
++  const req={title:'Authorized new scope',markdown:'Explicit changed objective',workTypeId:null,acceptanceCriteria:old.requirement.acceptanceCriteria,attachments:[{kind:'upload',name:'scope-v2.txt',mime:'text/plain',base64:Buffer.from('AUTHORIZED NEW SCOPE BYTES').toString('base64')}]};
++  const proposedInput={...f.originScope,clientRequestId:randomUUID(),expectedRevisionId:old.requirement.id,expectedRunVersion:old.run!.version,requirement:req};
++  expect(()=>call('proposeRequirementChange',proposedInput)).toThrow('仅可信主界面');trusted=true;
++  const p=call('proposeRequirementChange',proposedInput) as ReturnType<BotWorkService['proposeAcceptedRequirementChange']>;
++  expect(p.state).toBe('pending');expect(call('proposeRequirementChange',proposedInput)).toEqual(p);
++  expect(()=>call('proposeRequirementChange',{...proposedInput,requirement:{...req,markdown:'different original intent'}})).toThrow('其他意图');
++  const paused=f.works.getWork(f.originScope);expect(paused.run?.state).toBe('paused');expect(paused.requirement).toEqual(old.requirement);expect(paused.confirmation).toEqual(old.confirmation);
++  expect(()=>continueWork(f,ctl,paused,'cannot bypass unconfirmed proposal')).toThrow('待本人确认');
++  expect(()=>f.reserve('later')).toThrow('暂未允许');
++  const attempted=f.submit(f.doc([f.task('one')],{baseRevisionId:f.checked.id,revisionReason:'without confirmation'}));expect(attempted.diagnostics.map(d=>d.code)).toContain('requirement-change-pending');
++  expect(f.works.getWork(w2.scope)).toEqual(beforeW2);
++  const settle={...f.originScope,clientRequestId:p.clientRequestId,candidateRevisionId:p.candidateRevisionId,candidateDigest:p.candidateDigest,decision:'confirm'};
++  expect(()=>call('decideRequirementChange',{...settle,candidateDigest:'0'.repeat(64)})).toThrow('摘要不符');
++  expect(f.works.getWork(f.originScope).requirement).toEqual(old.requirement);
++  const confirmed=call('decideRequirementChange',settle) as ReturnType<BotWorkService['decideAcceptedRequirementChange']>;
++  expect(confirmed.state).toBe('confirmed');expect(call('decideRequirementChange',settle)).toEqual(confirmed);
++  expect(()=>call('decideRequirementChange',{...settle,decision:'reject'})).toThrow('已终结');
++  const current=f.works.getWork(f.originScope);expect(current.run?.id).toBe(old.run?.id);expect(current.run?.state).toBe('awaiting-continue');expect(current.requirement.id).toBe(p.candidateRevisionId);expect(current.confirmation?.id).not.toBe(old.confirmation?.id);
++  expect(f.actors.snapshot(f.runId,current.id)).toEqual(oldSnapshot);
++  expect(f.replicaLaunch.getLaunchReceipt({...f.originScope,clientRequestId:f.launchReceipt.clientRequestId})?.receipt).toEqual(f.launchReceipt.receipt);
++  expect(f.works.getRequirement({...f.originScope,revisionId:old.requirement.id})).toEqual(old.requirement);expect(f.works.readAttachment(f.originScope,old.requirement.id,oldAttachment.content.id).bytes.toString()).toBe('ORIGINAL CONFIRMED SCOPE BYTES');
++  expect(f.works.readAttachment(f.originScope,current.requirement.id,current.requirement.attachments[0].content.id).bytes.toString()).toBe('AUTHORIZED NEW SCOPE BYTES');
++  expect(()=>f.repo.assertInputsCurrent(f.runId,v1.inputs)).toThrow('需求版本已变化');expect(f.quality.deliveryReadiness(f.runId).ready).toBe(false);
++  expect(()=>f.reserve('later')).toThrow(); // old plan cannot issue
++  const newRequirement={revisionId:current.requirement.id,digest:current.requirement.digest},later=f.task('later',f.tester,{dependsOn:[{itemId:'one'}],inputs:[{kind:'output',source:{node:{itemId:'one'},outputKey:'out'},artifactType:'document',versionPolicy:'current'}]});
++  const newPlan=(member:Member)=>f.doc([f.task('one',member,{inputs:[{kind:'requirement',...newRequirement}]}),later],{requirement:newRequirement,baseRevisionId:f.checked.id,revisionReason:'explicit confirmed new scope',delivery:[{node:{itemId:'later'},outputKey:'out'}]});
++  const switched=f.submit(newPlan(f.tester));expect(switched.state).toBe('rejected');expect(switched.diagnostics.map(v=>v.code)).toContain('issued-node-frozen');
++  const next=f.submit(newPlan(f.author));expect(next.state).toBe('validated');expect(f.plans.applyRevision(leadSource(f),{id:next.id,digest:next.digest}).state).toBe('sealed');
++  expect(f.plans.getPlan({...f.scope,revisionId:f.checked.id}).state).toBe('superseded');expect(f.repo.exact(f.runId,v1.ref).markdown).toBe(v1.markdown);
++  expect(continueWork(f,ctl,f.works.getWork(f.originScope),'resume new exact sealed plan').state).toBe('running');
++  expect(()=>f.reserve('one')).toThrow('安全返工合同');expect(()=>f.reserve('later')).toThrow('前置');
++  f.authority.reattempt=false;expect(()=>f.attempts.reserveReattempt(leadSource(f),f.input('one'),a.id,'business-rework')).toThrow('续接');f.authority.reattempt=true;
++  const redo=f.attempts.reserveReattempt(leadSource(f),f.input('one'),a.id,'business-rework');expect(redo.memberId).toBe(a.memberId);expect(redo.previousAttemptId).toBe(a.id);
++  const newAuthor=f.childFor(redo.id,f.author,author);expect(newAuthor.taskId).toBe(author.taskId);expect(newAuthor.delegationId).toBe(author.delegationId);expect(newAuthor.turnId).not.toBe(author.turnId);expect(f.store.binding(newAuthor.bindingId)!.native_id).toBe(oldBinding);
++  f.store.upsertItem({taskId:newAuthor.taskId,turnId:newAuthor.turnId,runId:newAuthor.runId,nativeKey:'new-v2-item',type:'assistant_message',payload:{text:'New exact author result'},terminalState:'completed'});
++  const v2=f.publish(redo.id,newAuthor);expect(v2.ref.versionId).not.toBe(v1.ref.versionId);expect(v2.ref.ordinal).toBe(2);
++  f.validation(redo.id,newAuthor,v2.ref);expect(f.finish(redo.id,newAuthor).status).toBe('PASS');
++  const child=f.reserve('later');expect(child.inputs.filter(i=>i.kind==='artifact').map(i=>i.kind==='artifact'?i.artifact:null)).toEqual([v2.ref]);
++  expect(()=>f.repo.assertInputsCurrent(f.runId,v1.inputs)).toThrow('需求版本已变化');
++  const laterActor=f.childFor(child.id,f.tester),latest=f.publish(child.id,laterActor);f.validation(child.id,laterActor,latest.ref);expect(f.finish(child.id,laterActor).status).toBe('PASS');expect(f.quality.deliveryReadiness(f.runId).ready).toBe(true);
++  expect(f.attempts.timelineForUser(f.runId,a.id).items.map(x=>x.text)).toContain('Exact old author result');expect(f.attempts.timelineForUser(f.runId,a.id).items.map(x=>x.text)).not.toContain('New exact author result');
++  expect(f.works.getWork(w2.scope)).toEqual(beforeW2);expect(f.count('bot_work_runs')).toBe(2);
++  console.info('DEV08-A006-data',JSON.stringify({w1:old.id,w2:w2.w.id,originalRun:f.runId,oldRevision:old.requirement.id,newRevision:current.requirement.id,oldAttachment:oldAttachment.content.digest,newAttachment:current.requirement.attachments[0].content.digest,oldPlan:f.checked.id,newPlan:next.id,originalReceipt:f.launchReceipt.receipt,oldV1:v1.ref,newV2:v2.ref,originalChild:author.taskId,originalBinding:oldBinding,childTurns:[author.turnId,newAuthor.turnId],downstreamAttempt:child.id,otherWorkState:beforeW2.run?.state,qualifiedNative:false}));
++});
++it('DEV08 formal A022 exact issued X, unknown Y and independent completed K preserved; only unused Z changes',()=>{
++  const f=executionFixture({withReview:false,makeDocument:f=>f.doc(['x','y','z','k'].map((id,i)=>f.task(id,i%2?f.tester:f.author)),{delivery:['x','y','z','k'].map(itemId=>({node:{itemId},outputKey:'out'}))})});
++  const x=f.reserve('x'),xa=f.childFor(x.id,f.author),xx=f.publish(x.id,xa);f.validation(x.id,xa,xx.ref);expect(f.finish(x.id,xa).status).toBe('PASS');
++  const k=f.reserve('k'),ka=f.childFor(k.id,f.tester),kk=f.publish(k.id,ka);f.validation(k.id,ka,kk.ref);expect(f.finish(k.id,ka).status).toBe('PASS');
++  const y=f.reserve('y');expect(f.attempts.beginDispatch(leadSource(f),y.id).mayIssueNative).toBe(true);const unknown=f.attempts.reconcileDelegation(y.id);expect(unknown.state).toBe('unknown');
++  const original=f.plans.getCurrentPlan(f.scope).sealed!,entries=original.document!.entries,delivery=original.document!.delivery;
++  const submit=(entries2:PlanInput['entries'],delivery2=delivery,reason:string|null='precise planned revision')=>f.submit(f.doc(entries2,{baseRevisionId:original.id,revisionReason:reason,delivery:delivery2}));
++  const omit=submit(entries.filter(e=>e.id!=='x'),delivery.filter(o=>o.node.itemId!=='x'));expect(omit.state).toBe('rejected');expect(omit.diagnostics.map(d=>d.code)).toContain('issued-node-frozen');
++  const rewrite=submit(entries.map(e=>e.id==='y'?{...e,goal:'changed unknown intent'}:e));expect(rewrite.state).toBe('rejected');expect(rewrite.diagnostics.map(d=>d.code)).toContain('issued-node-frozen');
++  const change=entries.map(e=>e.id==='z'?{...e,goal:'new pending-only scope within confirmed need'}:e);
++  const noReason=submit(change,delivery,null);expect(noReason.state).toBe('rejected');expect(noReason.diagnostics.map(d=>d.code)).toContain('plan-reason');
++  expect(f.plans.getCurrentPlan(f.scope).sealed).toEqual(original);
++  const next=submit(change);expect(next.state).toBe('validated');expect(f.plans.applyRevision(leadSource(f),{id:next.id,digest:next.digest}).state).toBe('sealed');
++  expect(f.plans.getPlan({...f.scope,revisionId:original.id}).document).toEqual(original.document);
++  expect(f.plans.getPlan({...f.scope,revisionId:omit.id}).original).toEqual(omit.original);
++  const nodes=f.plans.listCurrentNodes({...f.scope,workRunId:f.runId});expect(Object.fromEntries(nodes.map(n=>[n.nodeKey,n.state]))).toEqual({k:'complete',x:'complete',y:'unknown',z:'pending'});
++  expect(f.quality.nodeGate(f.runId,'x').status).toBe('PASS');expect(f.quality.nodeGate(f.runId,'k').status).toBe('PASS');expect(f.repo.current(f.runId,{node:{itemId:'k'},outputKey:'out'})?.ref).toEqual(kk.ref);
++  expect(f.reserve('y')).toEqual(unknown);expect(f.attempts.beginDispatch(leadSource(f),y.id).mayIssueNative).toBe(false);expect(f.attempts.reconcileDelegation(y.id)).toEqual(unknown);
++  const z=f.reserve('z');expect(z.planRevisionId).toBe(next.id);expect(z.actual.taskId).toBeNull();expect(f.attempts.listInternal(f.runId)).toHaveLength(4);expect(f.quality.deliveryReadiness(f.runId).ready).toBe(false);
++  console.info('DEV08-A022-data',JSON.stringify({original:original.id,omitted:omit.id,rewritten:rewrite.id,noReason:noReason.id,newPlan:next.id,oldX:xx.ref,oldK:kk.ref,originalUnknownKey:unknown.requestKey,newZ:z.id,nodes:nodes.map(n=>[n.nodeKey,n.state]),nativeDispatchesForUnknown:0}));
++});
++it('DEV08 formal A026 current independent member can prepare exact direct handoff but not rewrite graph or dispatch unrelated node',()=>{
++  const f=executionFixture({withReview:true});
++  const a=f.reserve('one'),author=f.childFor(a.id,f.author),v1=f.publish(a.id,author);f.validation(a.id,author,v1.ref);expect(f.finish(a.id,author).status).toBe('WAITING');
++  // Explicit scripted continuation of the same bound author, not a claimed
++  // real native model or arbitrary self-asserted actor.
++  const makeCurrent=(child:ReturnType<typeof f.childFor>,key:string)=>{
++    const t=f.store.acceptTurn({taskId:child.taskId,clientInputId:key,text:'Exact continuation for handoff only',sourceKind:'system'}).turn;f.store.dispatchTurn(t.turn_id,child.runId);f.store.startTurn(t.turn_id,'synthetic-'+key);return {...child,turnId:t.turn_id};
++  };
++  const continued=makeCurrent(author,'author-handoff');
++  expect(()=>f.plans.submitPlan(f.source(continued),{workId:f.work.id,clientRequestId:'not-lead-plan',document:f.doc()})).toThrow('只有冻结负责人实际协调会话');
++  expect(()=>f.attempts.reserve(f.source(continued),f.input('after'))).toThrow('前置');
++  const review=f.attempts.reserve(f.source(continued),f.input('review'));expect(review.source.taskId).toBe(author.taskId);expect(review.inputs.filter(i=>i.kind==='artifact').map(i=>i.kind==='artifact'?i.artifact:null)).toEqual([v1.ref]);
++  const reviewer=f.childFor(review.id,f.reviewer,undefined,f.source(continued));expect(reviewer.taskId).not.toBe(author.taskId);
++  expect(f.db.prepare('SELECT parent_task_id FROM agent_delegations WHERE delegation_id=?').pluck().get(reviewer.delegationId)).toBe(author.taskId);
++  const report=f.publish(review.id,reviewer,'report','review');f.validation(review.id,reviewer,report.ref);
++  expect(f.reviewOutcome(review.id,reviewer,v1.ref,report.ref,'PASS').receipt.verdict).toBe('PASS');expect(f.quality.artifactGates(f.runId,v1.ref)[0].status).toBe('WAITING');
++  f.finish(review.id,reviewer);expect(f.quality.refreshNode(f.runId,'one').status).toBe('PASS');
++  const reviewerContinuation=makeCurrent(reviewer,'reviewer-handoff');
++  expect(()=>f.attempts.reserve(f.source(reviewerContinuation),f.input('after'))).toThrow('不是当前合法上游');
++  const receiver=f.attempts.reserve(f.source(continued),f.input('after'));expect(receiver.source.taskId).toBe(author.taskId);
++  expect(receiver.inputs.filter(i=>i.kind==='artifact').map(i=>i.kind==='artifact'?i.artifact:null)).toEqual([v1.ref]);expect(receiver.memberId).toBe(f.tester.id);
++  f.store.endTurn(continued.turnId,'completed');f.store.endTurn(reviewerContinuation.turnId,'completed');
++  console.info('DEV08-A026-data',JSON.stringify({sender:author.taskId,reviewer:reviewer.taskId,reviewerParent:author.taskId,independentPass:true,artifact:v1.ref,receiver:receiver.memberId,receiverAttempt:receiver.id,actualM14ReviewRows:'synthetic callback fixture; no native recursive call'}));
++});
++it('DEV08 formal A028 terminal natural text is no artifact, implementation requires actual Git proof, legal local structured document control',()=>{
++  const f=executionFixture({withReview:false}),a=f.reserve('one'),author=f.childFor(a.id,f.author);
++  f.store.upsertItem({taskId:author.taskId,turnId:author.turnId,runId:author.runId,nativeKey:'text-only-completion',type:'assistant_message',payload:{text:'PASS. {"artifact":"looks like receipt","verified":true}'},terminalState:'completed'});
++  expect(f.finish(a.id,author).status).toBe('BLOCKED');expect(f.repo.current(f.runId,{node:{itemId:'one'},outputKey:'out'})).toBeNull();expect(f.quality.deliveryReadiness(f.runId).ready).toBe(false);
++  const g=executionFixture({withReview:false,makeDocument:x=>x.doc([x.task('one',x.author,{outputs:[output('out','implementation',{kind:'implementation',version:1})]})])}),b=g.reserve('one'),owner=g.childFor(b.id,g.author);
++  expect(()=>g.artifacts.submit(g.source(owner),{attemptId:b.id,clientRequestId:'unverified-git',outputKey:'out',sections:g.sections('implementation'),gitCandidate:{workspaceId:randomUUID(),commitSha:'a'.repeat(40)}})).toThrow('Git 候选版本证明');
++  expect(g.repo.current(g.runId,{node:{itemId:'one'},outputKey:'out'})).toBeNull();expect(g.quality.deliveryReadiness(g.runId).ready).toBe(false);
++  const c=executionFixture({withReview:false}),p=c.reserve('one'),actor=c.childFor(p.id,c.author),actual=c.publish(p.id,actor);
++  c.validation(p.id,actor,actual.ref);expect(c.finish(p.id,actor).status).toBe('PASS');expect(c.quality.deliveryReadiness(c.runId).ready).toBe(true);
++  console.info('DEV08-A028-data',JSON.stringify({noStructuredOutput:a.id,missingGitProof:b.id,controlArtifact:actual.ref,actualGitQualification:false}));
++});
++it('DEV08 formal A035 independent fourth exact PASS closes current local gates after three distinct FAILs',()=>{
++  const f=executionFixture();let a=f.reserve('one'),author=f.childFor(a.id,f.author),review:ReturnType<typeof f.reserve>|undefined,reviewer:ReturnType<typeof f.childFor>|undefined;let current:ReturnType<typeof f.publish>|undefined;
++  const failures:string[]=[],versions:string[]=[],authorTask=author.taskId;
++  for(let round=1;round<=4;round++){
++    current=f.publish(a.id,author);versions.push(current.ref.versionId);f.validation(a.id,author,current.ref);f.finish(a.id,author);
++    review=review?f.attempts.reserveReattempt(leadSource(f),f.input('review','review current version '+round),review.id,'business-rework'):f.reserve('review');
++    reviewer=f.childFor(review.id,f.reviewer,reviewer);const report=f.publish(review.id,reviewer,'report','review');f.validation(review.id,reviewer,report.ref);
++    const outcome=f.reviewOutcome(review.id,reviewer,current.ref,report.ref,round<4?'FAIL':'PASS');if(round<4)failures.push(outcome.receipt.id);
++    f.finish(review.id,reviewer);expect(f.quality.refreshNode(f.runId,'one').status).toBe(round<4?'FAIL':'PASS');
++    if(round<4){a=f.attempts.reserveReattempt(leadSource(f),f.input('one','authorized business repair '+round),a.id,'business-rework');author=f.childFor(a.id,f.author,author);expect(author.taskId).toBe(authorTask);}
++  }
++  expect(new Set(versions).size).toBe(4);expect(new Set(failures).size).toBe(3);expect(f.repo.history(f.runId,current!.artifactId)).toHaveLength(4);expect(f.quality.failureCycle(current!.artifactId,'member:'+f.author.id).executionFault).toBe(false);
++  const after=f.reserve('after');expect(after.inputs.filter(i=>i.kind==='artifact').map(i=>i.kind==='artifact'?i.artifact:null)).toEqual([current!.ref]);const tester=f.childFor(after.id,f.tester),result=f.publish(after.id,tester);f.validation(after.id,tester,result.ref);expect(f.finish(after.id,tester).status).toBe('PASS');expect(f.quality.deliveryReadiness(f.runId).ready).toBe(true);
++  console.info('DEV08-A035-data',JSON.stringify({workRun:f.runId,authorTask,reviewerTask:reviewer!.taskId,versions,failures,current:current!.ref,delivery:result.ref,authority:'explicit synthetic proof only'}));
++});
++it('DEV08 formal A042 distinct red, missing checks, incomplete proof, unknown source and correct current evidence keep gate honest',()=>{
++  const run=(kind:'red'|'missing'|'incomplete'|'unknown'|'good')=>{
++    const f=executionFixture({withReview:false}),a=f.reserve('one'),author=f.childFor(a.id,f.author),artifact=f.publish(a.id,author);
++    const observation={kind:'validation' as const,key:'check',status:kind==='red'?'fail' as const:'pass' as const,target:artifact.ref,changeFact:null,detail:'controlled original evidence observation only'};
++    if(kind==='unknown')expect(()=>f.evidence.register(f.source(author),{attemptId:a.id,operationRef:'unverified-original-operation'})).toThrow('no fixture original');
++    else if(kind==='incomplete')expect(()=>f.record(a.id,author,[observation],randomUUID(),{complete:false})).toThrow('缺完整原始证据');
++    else if(kind!=='missing')f.record(a.id,author,[observation],randomUUID(),{complete:true});
++    const state=f.finish(a.id,author).status,ready=f.quality.deliveryReadiness(f.runId).ready;
++    expect(ready).toBe(kind==='good');if(kind==='good')expect(state).toBe('PASS');else expect(state).not.toBe('PASS');
++    return {kind,attempt:a.id,state,ready,artifact:artifact.ref};
++  };
++  const observed=['red','missing','incomplete','unknown','good'].map(k=>run(k as Parameters<typeof run>[0]));
++  console.info('DEV08-A042-data',JSON.stringify(observed));
++});
++
++// Actual new qualification composition, local catalog metadata and package
++// bytes; an explicitly synthetic adapter only for the positive comparator.
++function qualificationFixture({readOnly=false,method=true,review=false}:{readOnly?:boolean;method?:boolean;review?:boolean}={}){
++  const f=fixture({officialMethod:true}),methods=f.methodStore!,key=methods.officialId('grilling'),pkg=methods.status(key)!;
++  const flags={profile:true,model:true,offering:true,effort:true};
++  const agents={
++    configs:()=>flags.profile?[{id:'profile',name:'Private test metadata',toolId:'tool',kind:'codex' as const,source:'provider' as const,providerId:'fixture-provider',models:flags.model?['sample']:['other'],defaultModel:flags.model?'sample':'other',homeVisible:true,isDefault:true,loggedOut:false,nameCustomized:true,order:1,available:true,legacyReason:null}]:[],
++    tools:()=>[{id:'tool',kind:'codex' as const,executable:'fixture-inert-no-native',version:'fixture-version',installed:true,login:'api' as const}],
++    providers:()=>[{id:'fixture-provider',name:'Fixture',preset:null,endpoints:{responses:'http://127.0.0.1:1'},authType:'bearer' as const,hasKey:false,identityRevision:1,recommended:{},refreshedAt:null,
++      models:[{id:'sample',name:'Sample',contextWindow:null,offline:!flags.offering,availability:{codex:flags.offering?'available' as const:'untested' as const,claude:'untested' as const},codex:{reasoningLevels:flags.effort?['high']:['low'],defaultReasoning:'high',inputModalities:['text' as const],supportVerbosity:false}}]}],
++  };
++  const budget=new BotBudgetService(f.works),guard={nativeEnabled:true};
++  const data={agents,methods,plans:f.plans,budget,registry:{list:()=>({items:[],skillAgents:[],autoManage:false,newCount:0})}};
++  const unsupported=new BotNativeQualification(data);f.db.exec('CREATE TABLE fixture_qualification_receipts (run_id TEXT PRIMARY KEY, snapshot_id TEXT NOT NULL)');
++  const qualified:import('./native-qualification').QualifiedNativeRuntime={
++    preparation:{inspect:()=>({ready:false,reason:'No actual provider permitted'})},
++    launch:{inspect:()=>({executionFactsDigest:botCanonicalDigest('controlled synthetic qualification, not real native'),checks:botLaunchCheckKeys.map(key=>({key,state:guard.nativeEnabled?'verified' as const:'blocked' as const,expected:'fixture only',actual:'synthetic adapter evidence only',evidence:guard.nativeEnabled?[{id:'controlled-'+key,digest:botCanonicalDigest(key)}]:[]}))}),
++      registerAdmission:(_context,run,snapshot)=>{expect(f.db.inTransaction).toBe(true);expect(f.plans.hostRun(run).plan.state).toBe('sealed');f.db.prepare('INSERT INTO fixture_qualification_receipts VALUES(?,?)').run(run,snapshot);}},
++    context:{capabilityForLaunch:()=>null,currentCapability:()=>null,authorize:()=>false,dispatchAllowed:()=>false,terminal:()=>false},
++    resources:{inspect:()=>({ready:false,reason:'Synthetic local comparator never launches provider'}),drain:()=>{throw Error('No actual process');}},
++  };
++  const comparator=new BotNativeQualification(data,qualified);
++  if(review)f.teams.updateMember({projectId:f.scope.projectId,teamId:f.scope.teamId,instanceId:f.author.id,expectedRevisionId:f.author.revision.id,config:f.author.revision.config,review:{kind:'required',reviewerInstanceId:f.reviewer.id}});
++  const a=f.task('one',f.author,{...(method?{methods:[{capabilityId:key,packageDigest:pkg.packageDigest,reason:'required complete local method'}]}:{}),...(readOnly?{access:{mode:'enforced-read-only' as const,policyRef:'fixture-observation',workspace:'shared-directory' as const,paths:[{path:'candidate.txt',operation:'read' as const}]}}:{})});
++  const b=f.task('review',f.reviewer,{dependsOn:[{itemId:'one'}],inputs:[{kind:'output',source:{node:{itemId:'one'},outputKey:'out'},artifactType:'document',versionPolicy:'current'}],acceptanceCriteriaIds:[],validation:[{key:'check',criterionIds:[],expected:'exact independent review'}],outputs:[output('report','review-report',{kind:'review',version:1},'review-evidence')]});
++  const p=f.submit(f.doc(review?[a,b]:[a],{checks:review?[{binding:{kind:'member-review',authorInstanceId:f.author.id},target:{node:{itemId:'one'},outputKey:'out'},reviewer:{itemId:'review'},dimensions:['技术','业务']}]:[]}));expect(p.state).toBe('validated');
++  const plain=new BotLaunchService(f.works,f.teams,unsupported.launch),verified=new BotLaunchService(f.works,f.teams,comparator.launch),input=f.launchInput(p);
++  const settle=(receipt:ReturnType<BotLaunchService['prepareWork']>)=>({...f.originScope,clientRequestId:receipt.clientRequestId,prepareId:receipt.prepareId,intentDigest:receipt.intentDigest});
++  return {...f,flags,guard,budget,methods,key,pkg,p,plain,verified,input,settle,unsupported};
++}
++it('DEV08 qualification A011 independent local profile, model, offering, effort, required package, actual directory and reviewer faults preserve rejected receipt; no real provider',()=>{
++  const rows:{scenario:string;reason:string|null;checks:unknown;actualRuns:number}[]=[];
++  const capture=(f:ReturnType<typeof qualificationFixture>,scenario:string,check:string|null,diagnosis?:string)=>{
++    const rejected=f.plain.prepareWork(f.input);expect(rejected.state).toBe('rejected');expect(rejected.run).toBeNull();
++    expect(f.plain.acceptWork(f.settle(rejected))).toEqual(rejected);expect(f.count('bot_work_runs')).toBe(0);expect(f.count('bot_plan_nodes')).toBe(0);
++    expect(rejected.settlementChecks).toBeTruthy();
++    if(check)expect(rejected.checks.find(c=>c.key===check)).toMatchObject({state:'blocked',actual:expect.stringContaining(diagnosis!)});
++    rows.push({scenario,reason:rejected.receipt?.reason??null,checks:rejected.checks.filter(c=>c.state==='blocked').map(c=>({key:c.key,actual:c.actual})),actualRuns:0});
++  };
++  for(const [flag,reasons] of [['profile','Profile 不存在'],['model','未登记目标模型'],['offering','目标 offering 未确认'],['effort','没有核实目标档位']] as const){
++    const f=qualificationFixture();f.flags[flag]=false;capture(f,flag,'profile-and-model',reasons);
++  }
++  const skill=qualificationFixture();const path=join(skill.methods.read(skill.key,skill.pkg.packageDigest,false).root,'CHECKS.md');chmodSync(path,0o600);writeFileSync(path,'changed exact package bytes only');capture(skill,'required package bytes','required-methods','官方');
++  const directory=qualificationFixture();rmSync(directory.dir,{recursive:true,force:true});capture(directory,'missing actual directory',null);
++  const reviewer=qualificationFixture({review:true});const live=reviewer.teams.getTeam({projectId:reviewer.scope.projectId,teamId:reviewer.scope.teamId});reviewer.teams.setMemberState({projectId:live.projectId,teamId:live.id,instanceId:reviewer.reviewer.id,expectedTeamRevision:live.configRevision,state:'disabled'});capture(reviewer,'disabled required reviewer',null);
++  const hard=qualificationFixture({readOnly:true,method:false});hard.budget.savePolicy({...hard.originScope,expectedRevisionId:null,policy:{maxManagedTurns:null,estimateLimit:null,hardMoneyLimit:{currency:'USD',maxMicros:1}},reason:'hard budget local test'});
++  capture(hard,'actual read-only and hard amount missing authority','budget','硬限');
++  expect(rows.every(r=>r.actualRuns===0)).toBe(true);console.info('DEV08-A011-faults-data',JSON.stringify(rows));
++});
++it('DEV08 qualification A011-A015 stale profile settlement records actual checks, original history immutable, repaired exact new key qualifies local synthetic control only',()=>{
++  const f=qualificationFixture(),prepared=f.verified.prepareWork(f.input);expect(prepared.state).toBe('prepared');expect(prepared.settlementChecks).toBeNull();
++  expect(prepared.checks.find(c=>c.key==='profile-and-model')?.state).toBe('verified');
++  f.flags.offering=false;const rejected=f.verified.acceptWork(f.settle(prepared));expect(rejected.state).toBe('rejected');expect(rejected.receipt?.reason).toBe('preflight-blocked');
++  expect(rejected.checks).toEqual(prepared.checks);expect(rejected.settlementChecks?.find(c=>c.key==='profile-and-model')).toMatchObject({state:'blocked',actual:expect.stringContaining('目标 offering 未确认')});
++  expect(f.count('bot_work_runs')).toBe(0);expect(f.db.prepare('SELECT count(*) FROM fixture_qualification_receipts').pluck().get()).toBe(0);
++  f.flags.offering=true;expect(f.verified.acceptWork(f.settle(prepared))).toEqual(rejected);expect(f.verified.withdrawPreparation(f.settle(prepared))).toEqual(rejected);
++  expect(()=>f.verified.prepareWork({...f.input,clientRequestId:randomUUID()})).toThrow('终结拒绝收据');
++  const p2=f.verified.prepareWork({...f.input,clientRequestId:randomUUID(),previousRejectedReceiptId:rejected.receipt?.id});expect(p2.state).toBe('prepared');
++  const accepted=f.verified.acceptWork(f.settle(p2));expect(accepted.state).toBe('accepted');expect(f.count('bot_work_runs')).toBe(1);expect(f.plans.hostRun(accepted.run!.id).plan.id).toBe(f.p.id);
++  expect(f.db.prepare('SELECT count(*) FROM fixture_qualification_receipts').pluck().get()).toBe(1);expect(f.verified.acceptWork(f.settle(p2))).toEqual(accepted);
++  const db2=new Database(join(f.root,'state.sqlite'));dbs.push(db2);db2.pragma('foreign_keys=ON');const works=new BotWorkService(db2,join(f.root,'work-content'),{now:()=>timestamp,monotonic:()=>1000000}),teams=new BotTeamService(new BotConfigurationService(db2,join(f.root,'config-content'),{now:()=>timestamp}),()=>timestamp,undefined,works.clock),launch=new BotLaunchService(works,teams);
++  expect(launch.getLaunchReceipt({...f.originScope,clientRequestId:f.input.clientRequestId})).toEqual(rejected);expect(launch.getLaunchReceipt({...f.originScope,clientRequestId:p2.clientRequestId})).toEqual(accepted);
++  console.info('DEV08-A011-settlement-data',JSON.stringify({original:rejected.receipt,originalPrepared:rejected.prepareId,historical:rejected.checks,settlement:rejected.settlementChecks,accepted:accepted.receipt,run:accepted.run?.id,acceptedSyntheticOnly:true,restarted:true}));
++});
++
++// Full local HostTools / managed current-contract / M14 acceptance path.
++// Only the explicit scripted Driver and qualification/ACL proof suppliers
++// are synthetic; no native shell, provider, external data or real grants.
++it('DEV08 host I A020 A023 A025 actual route and current contract read gate, six illegal plan inputs, original scoped M14 acceptance',async()=>{
++  const f=executionFixture({withReview:false,makeDocument:x=>x.doc([x.task('one',x.author,{access:{mode:'write',workspace:'shared-directory',policyRef:'local-fixture-only',paths:[{path:'authorized-document.md',operation:'write'}]}})])});
++  f.store.endTurn(f.actor.turnId,'completed');f.store.finishRun(f.actor.runId,f.actor.taskId,'stopped',null);
++  const {AgentRunService}=await import('../agent/agent-run-service'),{AgentTaskService}=await import('../agent/agent-task-service'),{DelegationService}=await import('../agent/delegation-service'),{GitWorkspaces}=await import('../agent/git-workspaces'),{Emitter}=await import('../agent/driver');
++  const {BotContextRuntime}=await import('./context-runtime'),{BotHostTools}=await import('./host-tools'),{BotMemoryService}=await import('./memory-service'),{describeManagedTransport}=await import('../agent/managed-context');
++  type RunContext=import('../applications/run-registry').RunContext;
++  let created=0,starts=0,authorization=true;const version='0.169.0',marker=join(f.root,'inert-scripted-driver');writeFileSync(marker,'fixture only, never executed');
++  const driver={id:'codex-app-server' as const,command:'fixture-only',create:()=>{
++    created++;const emitter=new Emitter();return {driverId:'codex-app-server' as const,on:emitter.on.bind(emitter),
++      async open(opts:import('../agent/driver').DriverOpenOptions){emitter.emit({type:'process',pid:32123});return {nativeId:'synthetic-current-lead',confirmed:true,defaultModel:'sample',...(opts.managedContext?{managedContextTransport:describeManagedTransport(opts.managedContext,'developer-instructions','request-accepted')}: {})};},
++      async startTurn(input:{clientInputId:string}){starts++;const nativeTurnId='synthetic-current-turn-'+starts;emitter.emit({type:'turn.started',nativeTurnId,clientInputId:input.clientInputId});return {nativeTurnId};},
++      async respond(){},async interrupt(){},async close(){emitter.emit({type:'exit',code:0,signal:null});}};
++  }};
++  const owner='formal-managed-host-fixture',runs=new AgentRunService({store:f.store,drivers:new Map([['codex-app-server',driver]]),processes:{read:pid=>({pid,startedAt:'synthetic-process-identity'}),state:()=> 'running'},host:{instanceId:owner,pid:process.pid,startedAt:null}});
++  const tasks=new AgentTaskService({store:f.store,runs,profileDriver:()=> 'codex-app-server',resolveLaunch:async()=>{throw Error('Never issue child/native in fixture');}});
++  const profile=(id:string)=>({profileId:id,driverId:'codex-app-server' as const,name:id,revision:'fixture-current-profile-revision',available:true,models:['sample']});
++  const gitHome=join(f.root,'git-home');mkdirSync(gitHome);const git=new GitWorkspaces({store:f.store,home:gitHome});
++  const co=new DelegationService({store:f.store,runs,tasks,git,profile,profiles:()=>[profile('profile')],roots:()=>[f.dir],project:()=>({id:'project',name:'Fixture'}),drained:async()=>true});
++  const boundary={isManagedTask:(id:string)=>f.actors.isManagedTask(id),isWorkOwnedTask:(id:string)=>f.actors.isManagedTask(id),claim:()=>false,hasCurrentClaim:()=>false,conflictsWithIdentity:()=>false,beforeNativeIssue:()=>false};
++  tasks.attachManagedWork(boundary);co.attachManagedWork(boundary);
++  const content=new BotContentStore(f.db,join(f.root,'work-content'),()=>timestamp),repo=new BotArtifactRepository(f.db,content,f.plans),attempts=new BotAttemptService(f.works,f.actors,f.plans,content,repo);
++  const artifacts=new BotArtifactService(attempts,repo),evidence=new BotEvidenceService(attempts,repo),quality=new BotQualityService(attempts,repo,evidence,f.actors,f.plans);
++  const queue=new DirectoryQueue(f.store),budget=new BotBudgetService(f.works),resources=new M14BotResourceAuthority(f.store,queue,{
++    inspect:(input,observed)=>input.taskId!==f.actor.taskId?{ready:false,reason:'No child native permission in fixture'}:{ready:true,proof:{id:'synthetic-current-lead-policy',digest:botCanonicalDigest(input.taskId),kind:'private-documents',allowedIdentity:directoryIdentity(observed.cwd,[observed.cwd]).identity,immutableInputs:true}},
++    drain:(_input,_proof,_run,id)=>({originalReceiptId:id,originalDigest:botCanonicalDigest(id),actualQueueReleased:true,nativeSafe:true,descendantsSafe:true,businessSafe:true,admissionFrozen:true}),
++  });
++  const admissions=new BotAdmissionService(f.store,queue,f.actors,f.plans,attempts,quality,budget,owner,resources,()=>timestamp);
++  const capability:import('../agent/managed-context').ManagedContextCapability={proofId:'local-synthetic-structural-proof',proofDigest:botCanonicalDigest('synthetic qualification only'),driverId:'codex-app-server',executableDigest:botCanonicalDigest('inert scripted fixture'),version,configurationDigest:botCanonicalDigest('fixed test configuration'),channel:'developer-instructions',continuity:'native-persistent',
++     staticProof:botCanonicalDigest('synthetic static'),manualCompressionProof:botCanonicalDigest('synthetic manual'),automaticCompressionProof:botCanonicalDigest('synthetic auto'),currentReadProof:botCanonicalDigest('synthetic read'),effectBoundaryProof:botCanonicalDigest('synthetic effect'),frozenRestoreProof:botCanonicalDigest('synthetic restore'),notification:{kind:'none'}};
++  const runtime=new BotContextRuntime({store:f.store,runs,actors:f.actors,teams:f.teams,works:f.works,plans:f.plans,attempts,artifacts:repo,admissions},{
++    capabilityForLaunch:()=>capability,currentCapability:()=>capability,authorize:()=>authorization,dispatchAllowed:()=>authorization,terminal:()=>false,
++  });attempts.attachAuthority(runtime);
++  const memory=new BotMemoryService(f.db,join(f.root,'memory')),host=new BotHostTools({actors:f.actors,runs,runtime,plans:f.plans,attempts,artifacts,evidence,quality,delegations:co,memory});
++  try{
++    const executable={path:marker,version};
++    const live=await runs.open({taskId:f.actor.taskId,driverId:'codex-app-server',profileId:'profile',executable,cwd:f.dir,env:{},stateRoot:join(f.root,'scripted-state'),compatibility:{},tier:'ask',model:'sample',managedContext:runtime.contextForLaunch(f.actor.taskId,executable)});
++    const turn=f.store.acceptTurn({taskId:f.actor.taskId,clientInputId:'formal-lead-live',text:'Current governed work',sourceKind:'system'}).turn;
++    expect(admissions.tryClaim(f.actor.taskId,turn.turn_id).granted).toBe(true);
++    await runs.dispatch(live.runId,turn.turn_id,{clientInputId:turn.client_input_id,text:'Current governed work',model:'sample',effort:'high',tier:'ask'},async()=>admissions.beforeNativeIssue(f.actor.taskId,turn.turn_id,live.runId,{model:'sample',effort:'high',tier:'ask'}));
++    const source={taskId:f.actor.taskId,runId:live.runId,turnId:turn.turn_id},signal=new AbortController().signal;
++    const ctx={run:{runId:source.runId,taskId:source.taskId},signal} as RunContext;
++    const call=(name:string,args:Record<string,unknown>={})=>host.call(ctx,name,args,signal);
++    const readAll=async()=>{
++      const d=await call('wy_work_context') as {inputs:{ref:string;digest:string}[]};
++      for(const input of d.inputs){let offset=0;while(true){const page=await call('wy_work_input',{ref:input.ref,offset}) as {nextOffset:number|null};if(page.nextOffset===null)break;offset=page.nextOffset;}}
++      return d;
++    };
++    const count=()=>Number(f.db.prepare('SELECT count(*) FROM agent_delegations').pluck().get());
++    expect(host.list(ctx).map(x=>x.name)).toContain('wy_work_prepare_attempt');expect(host.list(ctx).map(x=>x.name)).not.toContain('wy_delegate');
++    await expect(call('wy_work_prepare_attempt',f.input('one'))).rejects.toThrow('重新读取');await call('wy_work_context');
++    await expect(call('wy_work_prepare_attempt',f.input('one'))).rejects.toThrow('尚未实际读取');expect(count()).toBe(0);
++    const original=f.plans.getCurrentPlan(f.scope).sealed!,base={baseRevisionId:original.id,revisionReason:'same sealed original contrast'};
++    const one=f.task('one',f.author,{access:{mode:'write',workspace:'shared-directory',policyRef:'local-fixture-only',paths:[{path:'authorized-document.md',operation:'write'}]}});
++    const cases:[unknown,string][]=[
++      [f.doc([{...one,dependsOn:[{itemId:'one'}]}],base),'self-dependency'],
++      [f.doc([{...one,dependsOn:[{itemId:'two'}]},f.task('two',f.tester,{dependsOn:[{itemId:'one'}]})],base),'dependency-cycle'],
++      [f.doc([{...one,dependsOn:[{itemId:'missing'}]}],base),'missing-dependency'],
++      [f.doc([one],{...base,delivery:[{node:{itemId:'missing'},outputKey:'out'}]}),'delivery-output'],
++      [f.doc([one,f.task('unrelated-orphan',f.tester)],base),'unreachable-delivery'],
++      [f.doc([one],{...base,delivery:[]}),'schema-invalid'],
++      [f.doc([{...one,acceptanceCriteriaIds:[],validation:[{key:'check',criterionIds:[],expected:'no criteria'}]}],base),'criterion-uncovered'],
++      [f.doc([{...one,validation:[]}],base),'schema-invalid'],
++      [f.doc([{...one,ownerInstanceId:f.other.members[0].id}],base),'member-unavailable'],
++      [f.doc([{...one,roleKey:'reviewer'}],base),'role-unavailable'],
++      [f.doc([{...one,modelAssertedScore:100} as unknown as TaskInput],base),'schema-invalid'],
++    ];
++    const rejections=[];
++    for(const [document,expected] of cases){
++      await readAll();const receipt=await call('wy_work_submit_plan',{workId:f.work.id,clientRequestId:randomUUID(),document}) as ReturnType<BotPlanService['submitPlan']>;
++      expect(receipt.state).toBe('rejected');expect(receipt.diagnostics.map(d=>d.code)).toContain(expected);expect(f.plans.getPlan({...f.scope,revisionId:receipt.id}).original).toEqual(document);expect(f.plans.getCurrentPlan(f.scope).sealed).toEqual(original);
++      rejections.push({id:receipt.id,expected,codes:receipt.diagnostics.map(d=>d.code)});
++    }
++    await readAll();await expect(call('wy_work_prepare_attempt',{...f.input('one'),node:{itemId:'missing'}})).rejects.toThrow('不属于当前正式 Work 计划');expect(count()).toBe(0);expect(attempts.listInternal(f.runId)).toHaveLength(0);
++    await readAll();const newValid=await call('wy_work_submit_plan',{workId:f.work.id,clientRequestId:randomUUID(),document:f.doc([one],base)}) as ReturnType<BotPlanService['submitPlan']>;
++    expect(newValid.state).toBe('validated');expect(f.plans.applyRevision(source,{id:newValid.id,digest:newValid.digest}).state).toBe('sealed');
++    await readAll();await expect(call('wy_work_prepare_attempt',{...f.input('one'),profileId:'not-specified-by-model'})).rejects.toThrow();expect(attempts.listInternal(f.runId)).toHaveLength(0);
++    authorization=false;await expect(call('wy_work_context')).rejects.toThrow();authorization=true;
++    await readAll();const p=await call('wy_work_prepare_attempt',f.input('one')) as ReturnType<BotAttemptService['reserve']>;
++    expect(p.memberId).toBe(f.author.id);expect(p.source.taskId).toBe(source.taskId);expect(p.contractDigest).toBe(f.input('one').contractDigest);
++    expect(count()).toBe(0);await readAll();
++    const accepted=await call('wy_work_dispatch',{attemptId:p.id}) as {childTaskId:string;delegationId:string};
++    const reconciled=attempts.reconcileDelegation(p.id);expect(reconciled.state).toBe('dispatched');expect(reconciled.actual.taskId).toBe(accepted.childTaskId);
++    const target=JSON.parse(String(f.db.prepare('SELECT target_json FROM agent_delegations WHERE delegation_id=?').pluck().get(accepted.delegationId)));
++    expect(target).toMatchObject({profile:{profileId:'profile',revision:'fixture-current-profile-revision'},model:'sample',effort:'high',actualAccess:'write',strategy:'serial'});
++    expect(f.actors.hostBindingForTask(accepted.childTaskId)?.binding).toMatchObject({work_id:f.work.id,instance_id:f.author.id,instance_revision_id:p.memberRevisionId});
++    expect(f.store.task(accepted.childTaskId)?.parent_task_id).toBe(source.taskId);
++    const originalReceipt=await call('wy_work_dispatch_receipt',{attemptId:p.id});expect(originalReceipt).toEqual(reconciled);
++    // A different work identity or an ordinary task cannot reuse this
++    // regulated host call; this is normal scope checking, not OS testing.
++    const other=f.live(f.tester);const foreignCtx={...ctx,run:{runId:source.runId,taskId:other.taskId}} as RunContext;
++    await expect(host.call(foreignCtx,'wy_work_dispatch',{attemptId:p.id},signal)).rejects.toThrow();
++    await readAll();const repeat=await call('wy_work_dispatch',{attemptId:p.id}) as {mayIssueNative:boolean};expect(repeat.mayIssueNative).toBe(false);
++    expect(count()).toBe(1);expect(f.db.prepare('SELECT count(*) FROM agent_delegation_attempts').pluck().get()).toBe(1);expect(created).toBe(1);expect(starts).toBe(1);
++    const receipts=f.db.prepare("SELECT count(*) FROM agent_events WHERE task_id=? AND event_type='managed_context.receipt'").pluck().get(source.taskId);expect(Number(receipts)).toBeGreaterThan(10);
++    console.info('DEV08-host-A020-023-025-data',JSON.stringify({source,originalPlan:original.id,currentPlan:newValid.id,rejections,child:accepted.childTaskId,actual:reconciled.actual,requestKey:reconciled.requestKey,hostHandoff:reconciled.handoff.content,target,relationRows:1,scriptedLeadStarts:1,childNativeStarts:0,managedReadReceiptCount:receipts,syntheticQualification:true}));
++  }finally{await co.close();await runs.closeAll();}
++},20000);
++
++// Extra current reviewer / dependency gates, same persisted source contract.
++it('DEV08 quality A029 A030 A031 actual distinct B rejects wrong source, digest, missing evidence, withdrawn action and stale V1; same actor resubmits V2',()=>{
++  const f=executionFixture(),a=f.reserve('one'),author=f.childFor(a.id,f.author),v1=f.publish(a.id,author);
++  f.validation(a.id,author,v1.ref);expect(f.finish(a.id,author).status).toBe('WAITING');
++  const r1=f.reserve('review'),reviewer=f.childFor(r1.id,f.reviewer),report1=f.publish(r1.id,reviewer,'report','review');f.validation(r1.id,reviewer,report1.ref);
++  const evidence=f.record(r1.id,reviewer,[{kind:'review-observation',key:'技术',status:'fail',target:v1.ref,changeFact:null,detail:'exact controlled issue evidence'},{kind:'review-observation',key:'业务',status:'pass',target:v1.ref,changeFact:null,detail:'exact controlled dimension'}]);
++  const input={attemptId:r1.id,clientRequestId:'formal-review-original',target:v1.ref,binding:f.binding,report:report1.ref,dimensions:[{name:'技术',verdict:'FAIL',evidenceIds:[evidence.id],findings:[{id:'ISSUE-1',location:'AC1',description:'exact controlled failure'}]},{name:'业务',verdict:'PASS',evidenceIds:[evidence.id],findings:[]}]};
++  const authorAgain=f.store.acceptTurn({taskId:author.taskId,clientInputId:'author-cannot-self-review',text:'wrong reviewer ownership comparator',sourceKind:'system'}).turn;
++  f.store.dispatchTurn(authorAgain.turn_id,author.runId);f.store.startTurn(authorAgain.turn_id,'synthetic-author-self');
++  expect(()=>f.quality.submitReview({...f.source(author),turnId:authorAgain.turn_id},input)).toThrow();f.store.endTurn(authorAgain.turn_id,'completed');
++  expect(()=>f.quality.submitReview(leadSource(f),input)).toThrow();
++  const other=f.live(f.tester);f.actors.register({...f.scope,instanceId:f.tester.id,instanceRevisionId:f.tester.revision.id,taskId:other.taskId,context:{phase:'accepted',workRunId:f.runId,node:{itemId:'after'}}});
++  expect(()=>f.quality.submitReview({taskId:other.taskId,runId:other.runId,turnId:other.turnId},input)).toThrow();
++  expect(()=>f.quality.submitReview(f.source(reviewer),{...input,target:{...v1.ref,digest:'0'.repeat(64)}})).toThrow();
++  expect(()=>f.quality.submitReview(f.source(reviewer),{...input,dimensions:input.dimensions.map(d=>({...d,evidenceIds:[]}))})).toThrow();
++  f.authority.actions=false;expect(()=>f.quality.submitReview(f.source(reviewer),input)).toThrow();f.authority.actions=true;
++  expect(f.db.prepare('SELECT count(*) FROM bot_review_receipts').pluck().get()).toBe(0);
++  const failed=f.quality.submitReview(f.source(reviewer),input);expect(failed.verdict).toBe('FAIL');expect(f.quality.submitReview(f.source(reviewer),input)).toEqual(failed);
++  f.finish(r1.id,reviewer);expect(f.quality.refreshNode(f.runId,'one').status).toBe('FAIL');expect(f.quality.failureCycle(v1.artifactId,'member:'+f.author.id).count).toBe(1);
++  const a2=f.attempts.reserveReattempt(leadSource(f),f.input('one','fix exact controlled issue'),a.id,'business-rework'),author2=f.childFor(a2.id,f.author,author);
++  expect(author2.taskId).toBe(author.taskId);expect(author2.agentAttemptId).not.toBe(author.agentAttemptId);expect(author2.turnId).not.toBe(author.turnId);expect(f.store.binding(author2.bindingId)?.native_id).toBe(f.store.binding(author.bindingId)?.native_id);
++  const v2=f.publish(a2.id,author2);f.validation(a2.id,author2,v2.ref);f.finish(a2.id,author2);expect(v2.ref.ordinal).toBe(2);
++  const r2=f.attempts.reserveReattempt(leadSource(f),f.input('review','read exact new artifact version'),r1.id,'business-rework'),b2=f.childFor(r2.id,f.reviewer,reviewer);
++  expect(b2.taskId).toBe(reviewer.taskId);expect(b2.taskId).not.toBe(author2.taskId);
++  const report2=f.publish(r2.id,b2,'report','review');f.validation(r2.id,b2,report2.ref);
++  const ev2=f.record(r2.id,b2,[{kind:'review-observation',key:'技术',status:'pass',target:v2.ref,changeFact:null,detail:'new exact current evidence'},{kind:'review-observation',key:'业务',status:'pass',target:v2.ref,changeFact:null,detail:'new exact current evidence'}]);
++  const valid={attemptId:r2.id,clientRequestId:'review-final-v2',target:v2.ref,binding:f.binding,report:report2.ref,dimensions:['技术','业务'].map(name=>({name,verdict:'PASS',evidenceIds:[ev2.id],findings:[]}))};
++  expect(()=>f.quality.submitReview(f.source(b2),{...valid,target:v1.ref})).toThrow();
++  expect(f.quality.submitReview(f.source(b2),valid).verdict).toBe('PASS');expect(f.quality.artifactGates(f.runId,v2.ref)[0].status).toBe('WAITING');
++  f.finish(r2.id,b2);expect(f.quality.refreshNode(f.runId,'one').status).toBe('PASS');
++  const after=f.reserve('after');expect(after.inputs.filter(i=>i.kind==='artifact').map(i=>i.kind==='artifact'?i.artifact:null)).toEqual([v2.ref]);expect(f.db.prepare('SELECT count(*) FROM bot_review_receipts').pluck().get()).toBe(2);
++  console.info('DEV08-review-A029-031-data',JSON.stringify({author:author.taskId,authorNative:f.store.binding(author.bindingId)?.native_id,reviewer:reviewer.taskId,reviewerNative:f.store.binding(reviewer.bindingId)?.native_id,first:failed.id,versions:[v1.ref,v2.ref],newAuthorAttempt:a2.id,reviewAttempt:r2.id,downstream:after.id,reviewCount:2,syntheticNative:true}));
++});
++it('DEV08 quality A034 A035 fourth failure isolates W2 and cannot be cleared by an ordinary continue',()=>{
++  const f=executionFixture(),ctl=independentControl(f),w2=independentSecondWork(f,ctl),oldW2=f.works.getWork(w2.scope);
++  let a=f.reserve('one'),author=f.childFor(a.id,f.author),review:ReturnType<typeof f.reserve>|undefined,reviewer:ReturnType<typeof f.childFor>|undefined,current:ReturnType<typeof f.publish>|undefined;const failures:string[]=[];
++  for(let round=1;round<=4;round++){
++    current=f.publish(a.id,author);f.validation(a.id,author,current.ref);f.finish(a.id,author);
++    review=review?f.attempts.reserveReattempt(leadSource(f),f.input('review','review version '+round),review.id,'business-rework'):f.reserve('review');
++    reviewer=f.childFor(review.id,f.reviewer,reviewer);const report=f.publish(review.id,reviewer,'report','review');f.validation(review.id,reviewer,report.ref);
++    const result=f.reviewOutcome(review.id,reviewer,current.ref,report.ref,'FAIL');failures.push(result.receipt.id);f.finish(review.id,reviewer);expect(f.quality.refreshNode(f.runId,'one').status).toBe('FAIL');
++    expect(f.works.getWork(w2.scope)).toEqual(oldW2);
++    if(round<4){a=f.attempts.reserveReattempt(leadSource(f),f.input('one','fix current version '+round),a.id,'business-rework');author=f.childFor(a.id,f.author,author);}
++  }
++  const cycle=f.quality.failureCycle(current!.artifactId,'member:'+f.author.id);expect(cycle).toEqual({count:4,automaticReworkAllowed:false,executionFault:true});expect(f.works.getWork(f.originScope).run?.state).toBe('needs-user');
++  expect(()=>f.attempts.reserveReattempt(leadSource(f),f.input('one','unauthorized fifth'),a.id,'business-rework')).toThrow('续接');
++  expect(continueWork(f,ctl,f.works.getWork(f.originScope),'ordinary continue is not a new bounded review authorization').state).toBe('running');
++  expect(()=>f.attempts.reserveReattempt(leadSource(f),f.input('one','ordinary continue is not bounded rework authorization'),a.id,'business-rework')).toThrow('续接');
++  expect(f.quality.failureCycle(current!.artifactId,'member:'+f.author.id)).toEqual(cycle);expect(f.quality.deliveryReadiness(f.runId).ready).toBe(false);expect(f.works.getWork(w2.scope)).toEqual(oldW2);
++  expect(f.attempts.listInternal(f.runId)).toHaveLength(8);expect(new Set(failures).size).toBe(4);
++  console.info('DEV08-A034-035-data',JSON.stringify({w1:f.runId,w2:w2.w.run?.id,failures,cycle,w2State:oldW2.run?.state,ordinaryContinueDoesNotReset:true,notImplemented:'explicit new bounded retry authorization not exercised'}));
++});
++it('DEV08 quality A040 approved scope revision makes settled downstream V1 and old gate stale, same-author downstream rework consumes V2',()=>{
++  const f=executionFixture({withReview:false,makeDocument:x=>x.doc([x.task('x',x.author),x.task('y',x.tester,{dependsOn:[{itemId:'x'}],inputs:[{kind:'output',source:{node:{itemId:'x'},outputKey:'out'},artifactType:'document',versionPolicy:'current'}]})],{delivery:[{node:{itemId:'y'},outputKey:'out'}]})}),ctl=independentControl(f),w2=independentSecondWork(f,ctl),oldW2=f.works.getWork(w2.scope);
++  const x1=f.reserve('x'),xa=f.childFor(x1.id,f.author),v1=f.publish(x1.id,xa);f.validation(x1.id,xa,v1.ref);expect(f.finish(x1.id,xa).status).toBe('PASS');
++  const y1=f.reserve('y'),ya=f.childFor(y1.id,f.tester),yv1=f.publish(y1.id,ya);f.validation(y1.id,ya,yv1.ref);expect(f.finish(y1.id,ya).status).toBe('PASS');expect(f.quality.deliveryReadiness(f.runId).ready).toBe(true);
++  const old=f.works.getWork(f.originScope),proposal=f.works.proposeAcceptedRequirementChange({...f.originScope,clientRequestId:randomUUID(),expectedRevisionId:old.requirement.id,expectedRunVersion:old.run!.version,
++    requirement:{title:'Approved changed source',markdown:'Updated exact source behavior',workTypeId:null,acceptanceCriteria:old.requirement.acceptanceCriteria,attachments:[]}});
++  expect(f.works.decideAcceptedRequirementChange({...f.originScope,clientRequestId:proposal.clientRequestId,candidateRevisionId:proposal.candidateRevisionId,candidateDigest:proposal.candidateDigest,decision:'confirm'}).state).toBe('confirmed');
++  expect(()=>f.repo.assertInputsCurrent(f.runId,yv1.inputs)).toThrow();expect(f.quality.nodeGate(f.runId,'x').status).not.toBe('PASS');expect(f.quality.nodeGate(f.runId,'y').status).not.toBe('PASS');expect(f.quality.deliveryReadiness(f.runId).ready).toBe(false);
++  const req={revisionId:proposal.candidateRevisionId,digest:proposal.candidateDigest},doc=f.doc([f.task('x',f.author,{inputs:[{kind:'requirement',...req}]}),f.task('y',f.tester,{dependsOn:[{itemId:'x'}],inputs:[{kind:'output',source:{node:{itemId:'x'},outputKey:'out'},artifactType:'document',versionPolicy:'current'}]})],{requirement:req,baseRevisionId:f.checked.id,revisionReason:'user confirmed changed source',delivery:[{node:{itemId:'y'},outputKey:'out'}]});
++  const next=f.submit(doc);expect(next.state).toBe('validated');expect(f.plans.applyRevision(leadSource(f),{id:next.id,digest:next.digest}).state).toBe('sealed');
++  expect(f.plans.listCurrentNodes({...f.scope,workRunId:f.runId}).map(n=>[n.nodeKey,n.state])).toEqual([['x','pending'],['y','pending']]);expect(continueWork(f,ctl,f.works.getWork(f.originScope),'resume new plan with controlled owner proof').state).toBe('running');
++  expect(()=>f.reserve('x')).toThrow('安全返工合同');expect(()=>f.reserve('y')).toThrow('安全返工合同');
++  const x2=f.attempts.reserveReattempt(leadSource(f),f.input('x'),x1.id,'business-rework'),xa2=f.childFor(x2.id,f.author,xa),v2=f.publish(x2.id,xa2);f.validation(x2.id,xa2,v2.ref);expect(f.finish(x2.id,xa2).status).toBe('PASS');
++  expect(f.quality.deliveryReadiness(f.runId).ready).toBe(false);expect(()=>f.repo.assertInputsCurrent(f.runId,yv1.inputs)).toThrow('上游产物版本已过期');
++  const y2=f.attempts.reserveReattempt(leadSource(f),f.input('y'),y1.id,'business-rework');expect(y2.inputs.filter(i=>i.kind==='artifact').map(i=>i.kind==='artifact'?i.artifact:null)).toEqual([v2.ref]);
++  const ya2=f.childFor(y2.id,f.tester,ya),yv2=f.publish(y2.id,ya2);f.validation(y2.id,ya2,yv2.ref);expect(f.finish(y2.id,ya2).status).toBe('PASS');expect(f.quality.deliveryReadiness(f.runId).ready).toBe(true);
++  expect(f.repo.exact(f.runId,yv1.ref).markdown).toBe(yv1.markdown);expect(f.repo.exact(f.runId,v1.ref).markdown).toBe(v1.markdown);expect(f.works.getWork(w2.scope)).toEqual(oldW2);
++  console.info('DEV08-A040-data',JSON.stringify({work:f.runId,oldPlan:f.checked.id,newPlan:next.id,upstreamVersions:[v1.ref,v2.ref],downstreamVersions:[yv1.ref,yv2.ref],oldDownstreamAttempt:y1.id,newDownstreamAttempt:y2.id,unrelatedW2:oldW2.run?.id,sameGraphIndependentZNotTested:true,gitNative:false}));
++});
++
++it('DEV08 additional A036 only one identical safe local retry, unknown and missing authority do not request a new attempt',()=>{
++  const f=executionFixture({withReview:false}),p=f.reserve('one'),child=f.childFor(p.id,f.author);
++  f.store.endTurn(child.turnId,'failed');f.authority.drain=false;expect(()=>f.attempts.settleTerminal(p.id)).toThrow('收尾仍不可核');f.authority.drain=true;
++  const failed=f.attempts.settleTerminal(p.id);expect(failed.state).toBe('failed');expect(failed.settledAt).not.toBeNull();
++  f.authority.reattempt=false;expect(()=>f.attempts.reserveReattempt(leadSource(f),f.input('one'),p.id,'transient-retry')).toThrow('续接');f.authority.reattempt=true;
++  expect(()=>f.attempts.reserveReattempt(leadSource(f),f.input('one','different input not the identical operation'),p.id,'transient-retry')).toThrow('相同输入');
++  const retry=f.attempts.reserveReattempt(leadSource(f),f.input('one'),p.id,'transient-retry');expect(retry.previousAttemptId).toBe(p.id);expect(retry.inputDigest).toBe(p.inputDigest);expect(retry.id).not.toBe(p.id);
++  const original=f.childFor(retry.id,f.author,child);expect(original.taskId).toBe(child.taskId);expect(original.turnId).not.toBe(child.turnId);
++  f.store.endTurn(original.turnId,'failed');expect(f.attempts.settleTerminal(retry.id).state).toBe('failed');
++  expect(()=>f.attempts.reserveReattempt(leadSource(f),f.input('one'),retry.id,'transient-retry')).toThrow('最多自动重试一次');expect(f.attempts.listInternal(f.runId)).toHaveLength(2);
++  expect(f.db.prepare('SELECT count(*) FROM bot_review_receipts').pluck().get()).toBe(0);
++  const g=executionFixture({withReview:false}),u=g.reserve('one');expect(g.attempts.beginDispatch(leadSource(g),u.id).mayIssueNative).toBe(true);const unknown=g.attempts.reconcileDelegation(u.id);expect(unknown.state).toBe('unknown');
++  expect(()=>g.attempts.reserveReattempt(leadSource(g),g.input('one'),u.id,'transient-retry')).toThrow('安全终态');expect(g.attempts.beginDispatch(leadSource(g),u.id).mayIssueNative).toBe(false);expect(g.attempts.listInternal(g.runId)).toHaveLength(1);
++  console.info('DEV08-A036-data',JSON.stringify({original:p.id,retry:retry.id,sameInputDigest:p.inputDigest,originalChild:child.taskId,retainedTurns:[child.turnId,original.turnId],unknown:unknown.id,unknownOriginalKey:unknown.requestKey,actualAutomaticProviderClassification:false}));
++});
++it('DEV08 additional A042 real local command exit and original log bytes via controlled evidence adapter never treat zero-without-checks or truncated as pass',async()=>{
++  const {spawnSync}=await import('node:child_process'),{readFileSync}=await import('node:fs'),{createHash}=await import('node:crypto');
++  const sha=(b:Buffer|string)=>createHash('sha256').update(b).digest('hex');
++  const cases=['red','empty-zero','truncated','good'] as const,observed=[];
++  for(const scenario of cases){
++    const f=executionFixture({withReview:false,retainedOutput:proof=>{try{return !!proof.fullOutput&&proof.fullOutput.complete&&sha(readFileSync(proof.fullOutput.ref))===proof.fullOutput.digest;}catch{return false;}}});
++    const a=f.reserve('one'),actor=f.childFor(a.id,f.author),artifact=f.publish(a.id,actor),fixtureFile=join(f.root,'exact-business-fixture.txt'),logFile=join(f.root,'actual-local-oracle.log');
++    writeFileSync(fixtureFile,scenario==='red'?'WRONG':'EXPECTED');
++    const command=scenario==='empty-zero'?"console.log('No checks executed')":"const fs=require('node:fs');const b=fs.readFileSync(process.argv[1],'utf8');const ok=b==='EXPECTED';console.log(JSON.stringify({executed:'ordinary-local-content-check',actual:b,expected:'EXPECTED',pass:ok}));process.exitCode=ok?0:1";
++    const args=['-e',command,fixtureFile],result=spawnSync('node',args,{cwd:f.root,env:{PATH:process.env.PATH??'/usr/bin:/bin',HOME:f.root,TMPDIR:f.root},encoding:'utf8',timeout:3000});
++    expect(result.error).toBeUndefined();expect(result.status).toBe(scenario==='red'?1:0);
++    const raw={argv:['node',...args],exitCode:result.status,signal:result.signal,stdout:result.stdout,stderr:result.stderr},bytes=Buffer.from(JSON.stringify(raw));writeFileSync(logFile,bytes);
++    const operationRef='local-original-'+randomUUID(),proof:BotEvidenceProof={originalOperationId:operationRef,originalDigest:sha(bytes),observedAt:timestamp,fullOutput:{ref:logFile,digest:sha(bytes),complete:scenario!=='truncated'},observations:scenario==='empty-zero'?[]:[{kind:'validation',key:'check',status:scenario==='red'?'fail':'pass',target:artifact.ref,changeFact:null,detail:'actual fixture command exit '+result.status}]};
++    if(scenario!=='empty-zero'){
++      f.proofs.set(operationRef,proof);
++      if(scenario==='truncated')expect(()=>f.evidence.register(f.source(actor),{attemptId:a.id,operationRef})).toThrow('缺完整原始证据');
++      else f.evidence.register(f.source(actor),{attemptId:a.id,operationRef});
++    }
++    const gate=f.finish(a.id,actor).status,ready=f.quality.deliveryReadiness(f.runId).ready;
++    expect(ready).toBe(scenario==='good');if(scenario==='good'){expect(gate).toBe('PASS');writeFileSync(logFile,'changed after proof');expect(f.quality.deliveryReadiness(f.runId).ready).toBe(false);}
++    else expect(gate).not.toBe('PASS');
++    observed.push({scenario,raw,rawSha256:sha(bytes),actualArtifact:artifact.ref,gate,ready,proofAdapter:'explicit local synthetic bridge to actual process bytes, no product native receipt'});
++  }
++  console.info('DEV08-A042-actual-command-data',JSON.stringify(observed));
++},15000);
+--- frozen/src/main/core/bots/work-launch.test.ts
++++ private/src/main/core/bots/work-launch.test.ts
+@@ -416,4 +416,25 @@
+     expect(f.count('agent_turns')).toBe(2);expect(f.count('capability_runs')).toBe(0);expect(f.count('bot_work_runs')).toBe(0);
+     await new Promise(resolve=>setTimeout(resolve,0));expect(f.count('capability_runs')).toBe(0);
+   });
++
++  it('DEV08 exact A006 accepted group supplement keeps text and original running scope unchanged, honestly blocked before native routing',async()=>{
++    const f=await setup(),w=f.confirm(f.newWork()),scope=f.scope(w),gscope={projectId:w.projectId,teamId:w.teamId,groupId:f.team.groupId};
++    const originalPending=f.synthetic.start(scope);expect(originalPending.state).toBe('queued');
++    const prep=f.launches.prepareWork(f.launchInput(w)),accepted=f.launches.acceptWork(f.settle(w,prep));expect(accepted.state).toBe('accepted');
++    f.db.prepare("UPDATE bot_work_runs SET state='running' WHERE id=?").run(accepted.run!.id); // explicit synthetic Work state, no provider
++    const original=f.works.getWork(scope),turns=f.count('agent_turns'),input={...gscope,requestId:randomUUID(),kind:'reply',workId:w.id,text:'Ordinary supplementary note, no changed specification or permission'};
++    const msg=f.syntheticGroups.send(input);expect(msg).toMatchObject({state:'blocked',text:input.text,workId:w.id,taskId:null,turnId:null,reply:null});
++    expect(msg.detail).toContain('不在准备阶段');expect(f.syntheticGroups.send(input)).toEqual(msg);expect(f.groups.list({...gscope,workId:w.id}).items).toContainEqual(msg);
++    expect(f.works.getWork(scope)).toEqual(original);expect(f.count('agent_turns')).toBe(turns);expect(f.count('capability_runs')).toBe(0);
++    console.info('DEV08-A006-ordinary-data',JSON.stringify({work:w.id,revision:original.requirement.id,confirmation:original.confirmation?.id,run:original.run?.id,receipt:msg,unchanged:true,newNativeTurns:0}));
++  });
+ });
++
++it('DEV08 exact A015 timing rejection cannot gain or overwrite settlement preflight evidence on any later query',()=>{
++  const f=fixture(),w=f.confirm(f.newWork()),d=f.launchInput(w),p=f.launches.prepareWork(d);expect(p.settlementChecks).toBeNull();
++  f.now.advance(999);expect(f.launches.getLaunchReceipt({...f.scope(w),clientRequestId:d.clientRequestId})).toEqual(p);f.now.advance(1);
++  const result=f.launches.acceptWork(f.settle(w,p));expect(result.receipt?.reason).toBe('expired');expect(result.checks).toEqual(p.checks);expect(result.settlementChecks).toBeNull();expect(result.run).toBeNull();
++  f.proof.state='blocked';const second=f.reopen();expect(second.launches.getLaunchReceipt({...f.scope(w),clientRequestId:d.clientRequestId})).toEqual(result);expect(second.launches.withdrawPreparation(f.settle(w,p))).toEqual(result);expect(second.launches.prepareWork(d)).toEqual(result);expect(second.launches.acceptWork(f.settle(w,p))).toEqual(result);
++  expect(second.launches.listLaunchPreparations(f.scope(w))).toEqual([result]);expect(f.count('bot_work_runs')).toBe(0);
++  console.info('DEV08-A015-data',JSON.stringify({original:result.receipt,settlementChecks:result.settlementChecks,originalChecks:result.checks,realRuns:0,reopened:true}));
++});
+--- frozen/src/main/db/migrations.test.ts
++++ private/src/main/db/migrations.test.ts
+@@ -195,6 +195,7 @@
+       'bot_content_objects',
+       'bot_content_operations',
+       'bot_execution_attempts',
++      'bot_group_messages',
+       'bot_handoffs',
+       'bot_instance_revisions',
+       'bot_instances',

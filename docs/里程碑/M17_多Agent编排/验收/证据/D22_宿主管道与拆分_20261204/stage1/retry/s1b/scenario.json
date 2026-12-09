@@ -1,0 +1,33 @@
+{
+  "mode": "smoke",
+  "id": "s1b-retry",
+  "cap": 4,
+  "requiredAC": [
+    "AC01",
+    "AC02",
+    "AC03"
+  ],
+  "plan": {
+    "tickets": [
+      {
+        "ticket": "domain-smoke",
+        "goal": "实现冻结领域校验与状态迁移 AC01–03 并真实自测。",
+        "owner": "dev-3",
+        "acceptance": [
+          "AC01",
+          "AC02",
+          "AC03"
+        ],
+        "outputs": [
+          "repair/domain.py",
+          "repair/__init__.py",
+          "tests/test_domain.py"
+        ],
+        "dependsOn": [],
+        "kind": "implementation"
+      }
+    ],
+    "rationale": "单票受控冒烟只验证一个独立领域模块的作者→审核→集成；本样例专门验证一次完整路径，不涉及跨票并行。"
+  },
+  "instructions": "按冻结 AC01–03 实现 validate_new、allowed_transition、RepairError，不涉及数据库/HTTP；仅更改这三个允许文件，先写行为测试，运行 unittest，真实提交Git。"
+}

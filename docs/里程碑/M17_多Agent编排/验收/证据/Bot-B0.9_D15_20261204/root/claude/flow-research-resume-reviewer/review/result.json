@@ -1,0 +1,118 @@
+{
+  "name": "review",
+  "operationId": "review-5406496c71",
+  "modelRequested": "deepseek-flash",
+  "issuedAt": "2026-12-04T06:19:37.273961+00:00",
+  "promptSHA256": "c0d8b5e225c8d0b084a35227a48218ace4b533cfd8a5c1f9ef18fef490390673",
+  "promptUTF8Bytes": 3693,
+  "selectedMethods": [
+    "code-review",
+    "principle-prove-it-works"
+  ],
+  "sessionBefore": null,
+  "explicitSessionArgs": [
+    "--session-id",
+    "01acf9e4-c86f-43ad-a22a-30e00bc3c07a"
+  ],
+  "expectedExactSupport": [
+    "/private/tmp/d15-root/runtime/flow-research-resume-reviewer/project/.d15-approved-plugin/skills/d15-code-review/CHECKS.md",
+    "/private/tmp/d15-root/runtime/flow-research-resume-reviewer/project/.d15-approved-plugin/skills/d15-principle-prove-it-works/CHECKS.md"
+  ],
+  "noRetry": true,
+  "terminal": "completed",
+  "qualityEligible": true,
+  "sessionId": "01acf9e4-c86f-43ad-a22a-30e00bc3c07a",
+  "sessionSameAsExpected": true,
+  "modelAtInit": "deepseek-flash",
+  "nativeAssistantModels": [
+    "deepseek-flash"
+  ],
+  "nativeResultSubtype": "success",
+  "elapsedSeconds": 9.972,
+  "struct": {
+    "artifact_sha256": "67244bc3133b33be077d9f25e31947574ec9482db14e7a569f66bc82de995370",
+    "revision": 1,
+    "verdict": "PASS",
+    "findings": [
+      "INFO: Every observed datum in the report (sizes 16/64/256; scan_comparisons 58/226/898; index_build_visits 16/64/256; index_lookups 5/5/5; equal_results true/true/true) matches the host S3 fact table exactly; no fabricated or altered measurements.",
+      "INFO: Report explicitly records memory_measured=false and production_speed_proven=false, and its limitations state timing is single-microfixture, index memory unmeasured, duplicate-key/concurrency untested, and no independent execution performed — consistent with host scope, so unresolved production performance and memory are not overstated.",
+      "INFO: Recommendation is conditional and evidence-scoped (stable unique-integer repeated-lookup workload only; verify with representative benchmark otherwise), not a production-speed claim; no counterexample found against S1/S2/S3 fixture descriptions.",
+      "INFO: Report omits per-query outputs and nanoseconds present in host S3; omission is conservative, not an incorrect claim, and no requirement to include raw timing exists.",
+      "LOW: The limitation text references timing figures that the report body does not include, a minor internal inconsistency that does not affect evidential accuracy or the verdict.",
+      "Criterion check (code-review): observable requirements satisfied; spec coverage separated from standards; no stylistic speculation elevated to failure.",
+      "Criterion check (prove-it-works): success condition met — claims tie to supplied host receipts, design/proposed vs host-run actual distinguished, remaining unknowns declared."
+    ],
+    "method_evidence": [
+      "D15-SUPPORT-210fdd80ae1d8d0d",
+      "D15-SUPPORT-082069f595a06a63"
+    ]
+  },
+  "finalText": "{\"artifact_sha256\":\"67244bc3133b33be077d9f25e31947574ec9482db14e7a569f66bc82de995370\",\"revision\":1,\"verdict\":\"PASS\",\"findings\":[\"INFO: Every observed datum in the report (sizes 16/64/256; scan_comparisons 58/226/898; index_build_visits 16/64/256; index_lookups 5/5/5; equal_results true/true/true) matches the host S3 fact table exactly; no fabricated or altered measurements.\",\"INFO: Report explicitly records memory_measured=false and production_speed_proven=false, and its limitations state timing is single-microfixture, index memory unmeasured, duplicate-key/concurrency untested, and no independent execution performed — consistent with host scope, so unresolved production performance and memory are not overstated.\",\"INFO: Recommendation is conditional and evidence-scoped (stable unique-integer repeated-lookup workload only; verify with representative benchmark otherwise), not a production-speed claim; no counterexample found against S1/S2/S3 fixture descriptions.\",\"INFO: Report omits per-query outputs and nanoseconds present in host S3; omission is conservative, not an incorrect claim, and no requirement to include raw timing exists.\",\"LOW: The limitation text references timing figures that the report body does not include, a minor internal inconsistency that does not affect evidential accuracy or the verdict.\",\"Criterion check (code-review): observable requirements satisfied; spec coverage separated from standards; no stylistic speculation elevated to failure.\",\"Criterion check (prove-it-works): success condition met — claims tie to supplied host receipts, design/proposed vs host-run actual distinguished, remaining unknowns declared.\"],\"method_evidence\":[\"D15-SUPPORT-210fdd80ae1d8d0d\",\"D15-SUPPORT-082069f595a06a63\"]}",
+  "finalTextSHA256": "afb79ef8da7ce43c49926d2a1355fe7744df382ac44a9d62c847e7f43a4ad2e9",
+  "strictMethodConsumption": true,
+  "skillToolsCompleted": [
+    "d15-flow-research-resume-reviewer:d15-code-review",
+    "d15-flow-research-resume-reviewer:d15-principle-prove-it-works"
+  ],
+  "supportToolsCompleted": [
+    "/private/tmp/d15-root/runtime/flow-research-resume-reviewer/project/.d15-approved-plugin/skills/d15-code-review/CHECKS.md",
+    "/private/tmp/d15-root/runtime/flow-research-resume-reviewer/project/.d15-approved-plugin/skills/d15-principle-prove-it-works/CHECKS.md"
+  ],
+  "unexpectedTools": [],
+  "supportMarkersMatch": true,
+  "usage": {
+    "input_tokens": 6160,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 22144,
+    "output_tokens": 1484,
+    "output_tokens_details": {
+      "thinking_tokens": 801
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "reportedTotalTokens": 29788,
+  "nativeCostEstimateUSD": 0.07897199999999999,
+  "exit": 0,
+  "cleanupVerified": true,
+  "process": {
+    "pid": 97260,
+    "birth": {
+      "schema": 1,
+      "state": "running",
+      "pid": 97260,
+      "startedAt": "darwin-proc-v1:1796365177:274226"
+    },
+    "initialGroup": {
+      "schema": 5,
+      "state": "running",
+      "rootPid": 97260,
+      "rootStartedAt": "darwin-proc-v1:1796365177:274226",
+      "processes": [
+        {
+          "pid": 97260,
+          "startedAt": "darwin-proc-v1:1796365177:274226"
+        }
+      ]
+    },
+    "groupAfter": {
+      "schema": 5,
+      "state": "stopped",
+      "rootPid": 97260,
+      "rootStartedAt": "darwin-proc-v1:1796365177:274226",
+      "processes": []
+    },
+    "signals": []
+  }
+}

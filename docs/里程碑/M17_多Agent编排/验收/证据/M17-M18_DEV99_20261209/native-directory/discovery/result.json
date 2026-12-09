@@ -1,0 +1,278 @@
+{
+  "kind": "isolated local official app-server skill discovery; no account, provider, thread, turn or actual skill consumption",
+  "version": "0.173.0",
+  "exePath": "/Users/liubu/.local/bin/codex",
+  "wrapperRealPath": "/Users/liubu/.local/lib/node_modules/@openai/codex/bin/codex.js",
+  "wrapperSHA256": "0e0c66f50074965a40cbd12f625b0a35963baf41bbd8c201a93e32fddbe2e073",
+  "env": {
+    "PATH": "/Users/liubu/.hermes/node/bin:/usr/bin:/bin",
+    "HOME": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/home",
+    "CODEX_HOME": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/codex",
+    "XDG_CONFIG_HOME": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/xdg-config",
+    "XDG_CACHE_HOME": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/xdg-cache",
+    "XDG_DATA_HOME": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/xdg-data",
+    "TMPDIR": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/tmp",
+    "LANG": "en_US.UTF-8"
+  },
+  "cwd": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/project",
+  "schema": {
+    "SkillsListParams.json": "1d245374e64c5acc9739dfc68a4fe5114c6c9147af04c480886f1846d2ca6239",
+    "SkillsExtraRootsSetParams.json": "bb60389a0c7d4b73f625b9a40965e5e67b56b6503989f2d732cae12e9ca9698a",
+    "SkillsListResponse.json": "d11084bd4bfa50f747e880ab9a08eb8e8073c67d67c79907f4cff090db7b48f4",
+    "SkillsExtraRootsSetResponse.json": "b659ec17a196eaa3a23273a3e2d5596460ea329bc3ade249971576bc723d9e96",
+    "InitializeParams.json": "c608ff6bdd94e661423dca9b44cd1dcea7eac610f74e1310284c61eab64280bc"
+  },
+  "fixtures": [
+    {
+      "path": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/explicit/willyou-dev99-selected/SKILL.md",
+      "sha256": "1549c2ffd5bb0097116cd6f968c5c744920d31d8b5018189ef643bcda926c1cf"
+    },
+    {
+      "path": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/unselected/willyou-dev99-unselected/SKILL.md",
+      "sha256": "ae59ccf6f903af5cdd7d6f4145ed2766754f2f0947d2c8fd7c40c73bd5d33d23"
+    },
+    {
+      "path": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/home/.agents/skills/willyou-dev99-home/SKILL.md",
+      "sha256": "e49e9cbd9a4c30465f2fd1cc942108c2e86e1e548fd7844c962f2f054e26e7fb"
+    },
+    {
+      "path": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/project/.agents/skills/willyou-dev99-project/SKILL.md",
+      "sha256": "aca9633c51779bc268c85b49ddfea44a2a144a26dd81873bffe461ed1a4bc96a"
+    }
+  ],
+  "calls": [
+    {
+      "method": "initialize",
+      "id": 1,
+      "params": {
+        "clientInfo": {
+          "name": "willyou-local-discovery",
+          "version": "1"
+        },
+        "capabilities": {
+          "experimentalApi": true
+        }
+      }
+    },
+    {
+      "method": "initialized"
+    },
+    {
+      "method": "skills/list",
+      "id": 3,
+      "params": {
+        "cwds": [
+          "/private/tmp/willyou-dev99-codex-discovery.fhq09d/project"
+        ]
+      }
+    },
+    {
+      "method": "skills/extraRoots/set",
+      "id": 4,
+      "params": {
+        "extraRoots": [
+          "/private/tmp/willyou-dev99-codex-discovery.fhq09d/explicit/willyou-dev99-selected"
+        ]
+      }
+    },
+    {
+      "method": "skills/list",
+      "id": 5,
+      "params": {
+        "cwds": [
+          "/private/tmp/willyou-dev99-codex-discovery.fhq09d/project"
+        ]
+      }
+    },
+    {
+      "method": "skills/extraRoots/set",
+      "id": 6,
+      "params": {
+        "extraRoots": []
+      }
+    },
+    {
+      "method": "skills/list",
+      "id": 7,
+      "params": {
+        "cwds": [
+          "/private/tmp/willyou-dev99-codex-discovery.fhq09d/project"
+        ]
+      }
+    },
+    {
+      "method": "skills/list",
+      "id": 8,
+      "params": {
+        "cwds": [
+          "/private/tmp/willyou-dev99-codex-discovery.fhq09d/project",
+          "/private/tmp/willyou-dev99-codex-discovery.fhq09d/other-project"
+        ]
+      }
+    }
+  ],
+  "events": [
+    {
+      "method": "remoteControl/status/changed",
+      "hasParams": true
+    },
+    {
+      "method": "skills/changed",
+      "hasParams": true
+    },
+    {
+      "method": "skills/changed",
+      "hasParams": true
+    }
+  ],
+  "steps": [
+    {
+      "label": "before-extra-root",
+      "data": [
+        {
+          "cwd": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/project",
+          "totalSkillCount": 8,
+          "synthetic": [
+            {
+              "name": "willyou-dev99-project",
+              "path": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/project/.agents/skills/willyou-dev99-project/SKILL.md",
+              "enabled": true
+            },
+            {
+              "name": "willyou-dev99-home",
+              "path": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/home/.agents/skills/willyou-dev99-home/SKILL.md",
+              "enabled": true
+            }
+          ],
+          "errorCount": 0
+        }
+      ]
+    },
+    {
+      "label": "selected-extra-root",
+      "data": [
+        {
+          "cwd": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/project",
+          "totalSkillCount": 9,
+          "synthetic": [
+            {
+              "name": "willyou-dev99-project",
+              "path": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/project/.agents/skills/willyou-dev99-project/SKILL.md",
+              "enabled": true
+            },
+            {
+              "name": "willyou-dev99-home",
+              "path": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/home/.agents/skills/willyou-dev99-home/SKILL.md",
+              "enabled": true
+            },
+            {
+              "name": "willyou-dev99-selected",
+              "path": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/explicit/willyou-dev99-selected/SKILL.md",
+              "enabled": true
+            }
+          ],
+          "errorCount": 0
+        }
+      ]
+    },
+    {
+      "label": "removed-extra-root",
+      "data": [
+        {
+          "cwd": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/project",
+          "totalSkillCount": 8,
+          "synthetic": [
+            {
+              "name": "willyou-dev99-project",
+              "path": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/project/.agents/skills/willyou-dev99-project/SKILL.md",
+              "enabled": true
+            },
+            {
+              "name": "willyou-dev99-home",
+              "path": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/home/.agents/skills/willyou-dev99-home/SKILL.md",
+              "enabled": true
+            }
+          ],
+          "errorCount": 0
+        }
+      ]
+    },
+    {
+      "label": "separate-project-scopes",
+      "data": [
+        {
+          "cwd": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/project",
+          "totalSkillCount": 8,
+          "synthetic": [
+            {
+              "name": "willyou-dev99-project",
+              "path": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/project/.agents/skills/willyou-dev99-project/SKILL.md",
+              "enabled": true
+            },
+            {
+              "name": "willyou-dev99-home",
+              "path": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/home/.agents/skills/willyou-dev99-home/SKILL.md",
+              "enabled": true
+            }
+          ],
+          "errorCount": 0
+        },
+        {
+          "cwd": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/other-project",
+          "totalSkillCount": 7,
+          "synthetic": [
+            {
+              "name": "willyou-dev99-home",
+              "path": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/home/.agents/skills/willyou-dev99-home/SKILL.md",
+              "enabled": true
+            }
+          ],
+          "errorCount": 0
+        }
+      ]
+    }
+  ],
+  "noProviderOrThread": true,
+  "wrapperPid": 46848,
+  "initializeFields": [
+    "codexHome",
+    "platformFamily",
+    "platformOs",
+    "userAgent"
+  ],
+  "projectScopeObserved": [
+    {
+      "cwd": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/project",
+      "totalSkillCount": 8,
+      "synthetic": [
+        {
+          "name": "willyou-dev99-project",
+          "path": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/project/.agents/skills/willyou-dev99-project/SKILL.md",
+          "enabled": true
+        },
+        {
+          "name": "willyou-dev99-home",
+          "path": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/home/.agents/skills/willyou-dev99-home/SKILL.md",
+          "enabled": true
+        }
+      ],
+      "errorCount": 0
+    },
+    {
+      "cwd": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/other-project",
+      "totalSkillCount": 7,
+      "synthetic": [
+        {
+          "name": "willyou-dev99-home",
+          "path": "/private/tmp/willyou-dev99-codex-discovery.fhq09d/home/.agents/skills/willyou-dev99-home/SKILL.md",
+          "enabled": true
+        }
+      ],
+      "errorCount": 0
+    }
+  ],
+  "actualDiscoveryPassed": true,
+  "normalExit": 0,
+  "originalFilesUnchanged": true,
+  "finished": true
+}

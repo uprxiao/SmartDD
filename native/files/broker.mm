@@ -686,22 +686,30 @@ static NSDictionary *inspectRoot(NSDictionary *request) {
 // renderer never asks an <img> to decode the original, potentially huge raster.
 // No URL, filesystem path, project command or network input reaches this decoder.
 static NSDictionary *rasterPreview(NSDictionary *request) {
+  const bool avatar = [request[@"operation"] isEqual:@"avatar-webp-inspect"];
+  const size_t byteBudget = avatar ? 2ull * 1024 * 1024 : 40ull * 1024 * 1024;
   NSString *encoded = ns(str(request[@"base64"]));
-  require(encoded.length <= ((40ull * 1024 * 1024 + 2) / 3) * 4, "TOO_LARGE", "Raster input exceeds 40 MiB");
+  require(encoded.length <= ((byteBudget + 2) / 3) * 4, "TOO_LARGE", avatar ? "Avatar input exceeds 2 MiB" : "Raster input exceeds 40 MiB");
   NSData *data = [[NSData alloc] initWithBase64EncodedString:encoded options:0];
-  require(data != nil && data.length > 0 && data.length <= 40ull * 1024 * 1024, "INVALID_INPUT", "Invalid raster bytes");
+  require(data != nil && data.length > 0 && data.length <= byteBudget, "INVALID_INPUT", "Invalid raster bytes");
   NSDictionary *options = @{ (id)kCGImageSourceShouldCache: @NO, (id)kCGImageSourceShouldCacheImmediately: @NO };
   CGImageSourceRef source = CGImageSourceCreateWithData((__bridge CFDataRef)data, (__bridge CFDictionaryRef)options);
   require(source != nullptr, "INVALID_INPUT", "Image cannot be decoded");
   @try {
     NSString *type = (__bridge NSString *)CGImageSourceGetType(source);
-    NSString *expected = [request[@"mime"] isEqual:@"image/png"] ? @"public.png" : [request[@"mime"] isEqual:@"image/jpeg"] ? @"public.jpeg" : nil;
+    NSString *expected = avatar ? ([request[@"mime"] isEqual:@"image/webp"] ? @"org.webmproject.webp" : nil) :
+      ([request[@"mime"] isEqual:@"image/png"] ? @"public.png" : [request[@"mime"] isEqual:@"image/jpeg"] ? @"public.jpeg" : nil);
     require(expected != nil && [type isEqual:expected], "INVALID_INPUT", "Image MIME does not match its bytes");
     NSDictionary *properties = CFBridgingRelease(CGImageSourceCopyPropertiesAtIndex(source, 0, (__bridge CFDictionaryRef)options));
     double width = [properties[(id)kCGImagePropertyPixelWidth] doubleValue], height = [properties[(id)kCGImagePropertyPixelHeight] doubleValue];
     require(std::isfinite(width) && std::isfinite(height) && width > 0 && height > 0 && width <= 1e9 && height <= 1e9, "INVALID_INPUT", "Invalid image dimensions");
-    const bool inspect = [request[@"operation"] isEqual:@"raster-inspect"];
-    if (inspect) {
+    const bool inspect = avatar || [request[@"operation"] isEqual:@"raster-inspect"];
+    if (avatar) {
+      require(width <= 4096 && height <= 4096 && width * height <= 16ull * 1024 * 1024, "TOO_LARGE", "Avatar image dimensions exceed 4096");
+      const size_t frames = CGImageSourceGetCount(source);
+      require(frames > 0 && frames <= 512 && CGImageSourceGetStatus(source) == kCGImageStatusComplete, "INVALID_INPUT", "Avatar image data is incomplete");
+      for (size_t i=0; i<frames; ++i) require(CGImageSourceGetStatusAtIndex(source, i) == kCGImageStatusComplete, "INVALID_INPUT", "Avatar image frame is incomplete");
+    } else if (inspect) {
       require(data.length <= 20ull * 1024 * 1024 && width <= 8192 && height <= 8192 && width * height <= 16ull * 1024 * 1024, "TOO_LARGE", "Office image exceeds 20 MiB or 16 megapixels (maximum side 8192)");
       require(CGImageSourceGetCount(source) == 1, "UNSUPPORTED", "Animated or multi-image content is not supported for Office insertion");
       require(CGImageSourceGetStatus(source) == kCGImageStatusComplete && CGImageSourceGetStatusAtIndex(source, 0) == kCGImageStatusComplete, "INVALID_INPUT", "Image data is incomplete");
@@ -749,6 +757,7 @@ int main() {
       require([request isKindOfClass:NSDictionary.class], "INVALID_INPUT", "Request must be a JSON object");
       std::string operation = str(request[@"operation"]);
       if (operation == "office-measure") { emit(@{ @"result": officeMeasureOperation(request) }); return 0; }
+      if (operation == "avatar-webp-inspect") { emit(@{ @"result": rasterPreview(request) }); return 0; }
       require(operation == "list" || operation == "stat" || operation == "metadata" || operation == "walk" || operation == "search" || operation == "read" || operation == "chunk" || operation == "save" || operation == "checkpoint" || operation == "resolve-checkpoint" || operation == "inspect-root" || operation == "initialize-recovery" || operation == "raster-preview" || operation == "raster-inspect" || operation == "applications" || operation == "open-external" || operation == "reveal" || operation == "inspect-copy-target" || operation == "copy" || operation == "copy-generated" || operation == "finish-copy" || operation == "git-status" || operation == "git-blame" || operation == "tex-compile" || operation == "tex-clean-job" || operation == "tex-recover-jobs" || operation == "office-calculate" || operation == "office-validate" || operation == "office-render" || operation == "office-clean-job" || operation == "office-recover-jobs", "INVALID_INPUT", "Unknown operation");
       if (operation == "tex-clean-job" || operation == "tex-recover-jobs") { emit(@{ @"result": engineWorkspaceOperation(request, operation == "tex-recover-jobs") }); return 0; }
       if (operation == "tex-compile") { emit(@{ @"result": texCompileOperation(request) }); return 0; }

@@ -1,0 +1,107 @@
+{
+  "state": "ACTUAL_PLAN_REJECTED_BY_FROZEN_COMPILER",
+  "hostState": "TERMINAL_COMPLETED",
+  "actualHostResultSha256": "f6d55acbb6e6c3c29d106c40c0463e713654e05c995b6d983893c34120a60e58",
+  "actualReadingCount": 14,
+  "reportedReadingMatchesExactFiles": true,
+  "compilerErrors": [
+    {
+      "workId": "D41-E-SW-ER03",
+      "actualError": "REQUIRED_GATES",
+      "targetMismatches": [
+        {
+          "gateNodeId": "SW_SCOPE",
+          "gate": "scope-check",
+          "reportedArtifact": "SW_SCOPE_A1",
+          "expectedTargetArtifact": "SW_SPEC_A1",
+          "targetProducerId": "SW_SPEC"
+        },
+        {
+          "gateNodeId": "SW_COVERAGE",
+          "gate": "coverage-check",
+          "reportedArtifact": "SW_COVERAGE_A1",
+          "expectedTargetArtifact": "SW_TESTPLAN_A1",
+          "targetProducerId": "SW_TESTPLAN"
+        },
+        {
+          "gateNodeId": "SW_IMPL",
+          "gate": "implementation-review",
+          "reportedArtifact": "SW_IMPL_A1",
+          "expectedTargetArtifact": "SW_CODE_A1",
+          "targetProducerId": "SW_CODE"
+        },
+        {
+          "gateNodeId": "SW_ACCEPT",
+          "gate": "acceptance-run",
+          "reportedArtifact": "SW_ACCEPT_A1",
+          "expectedTargetArtifact": "SW_CODE_A1",
+          "targetProducerId": "SW_CODE"
+        }
+      ]
+    },
+    {
+      "workId": "D41-E-SUP-A",
+      "actualError": "REQUIRED_GATES",
+      "targetMismatches": [
+        {
+          "gateNodeId": "AR_SCOPE",
+          "gate": "scope-check",
+          "reportedArtifact": "AR_SCOPE_A1",
+          "expectedTargetArtifact": "AR_SPEC_A1",
+          "targetProducerId": "AR_SPEC"
+        },
+        {
+          "gateNodeId": "AR_DESIGN_REVIEW",
+          "gate": "design-review",
+          "reportedArtifact": "AR_DESIGN_REVIEW_A1",
+          "expectedTargetArtifact": "AR_DESIGN_A1",
+          "targetProducerId": "AR_DESIGN"
+        },
+        {
+          "gateNodeId": "AR_COVERAGE",
+          "gate": "coverage-check",
+          "reportedArtifact": "AR_COVERAGE_A1",
+          "expectedTargetArtifact": "AR_TESTPLAN_A1",
+          "targetProducerId": "AR_TESTPLAN"
+        },
+        {
+          "gateNodeId": "AR_IMPL",
+          "gate": "implementation-review",
+          "reportedArtifact": "AR_IMPL_A1",
+          "expectedTargetArtifact": "AR_CODE_A1",
+          "targetProducerId": "AR_CODE"
+        },
+        {
+          "gateNodeId": "AR_ACCEPT",
+          "gate": "acceptance-run",
+          "reportedArtifact": "AR_ACCEPT_A1",
+          "expectedTargetArtifact": "AR_CODE_A1",
+          "targetProducerId": "AR_CODE"
+        }
+      ]
+    },
+    {
+      "workId": "D41-E-SUP-B",
+      "actualError": "REQUIRED_GATES",
+      "targetMismatches": [
+        {
+          "gateNodeId": "BG_COVERAGE",
+          "gate": "coverage-check",
+          "reportedArtifact": "BG_COVERAGE_A1",
+          "expectedTargetArtifact": "BG_REPRO_A1",
+          "targetProducerId": "BG_REPRO"
+        },
+        {
+          "gateNodeId": "BG_ACCEPT",
+          "gate": "acceptance-run",
+          "reportedArtifact": "BG_ACCEPT_A1",
+          "expectedTargetArtifact": "BG_REPAIR_A1",
+          "targetProducerId": "BG_REPAIR"
+        }
+      ]
+    }
+  ],
+  "allSoftwareWorksNotRegistered": true,
+  "sameOriginalManagerCorrectionRequired": true,
+  "reason": "Review/test plan artifact must reference the produced target, not a separate report output; the original proposal is retained and not silently rewritten."
+}

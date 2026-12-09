@@ -1,0 +1,260 @@
+{
+  "success": true,
+  "error": null,
+  "fatal": null,
+  "scenario": {
+    "mode": "smoke",
+    "id": "s1b-retry",
+    "cap": 4,
+    "requiredAC": [
+      "AC01",
+      "AC02",
+      "AC03"
+    ],
+    "plan": {
+      "tickets": [
+        {
+          "ticket": "domain-smoke",
+          "goal": "实现冻结领域校验与状态迁移 AC01–03 并真实自测。",
+          "owner": "dev-3",
+          "acceptance": [
+            "AC01",
+            "AC02",
+            "AC03"
+          ],
+          "outputs": [
+            "repair/domain.py",
+            "repair/__init__.py",
+            "tests/test_domain.py"
+          ],
+          "dependsOn": [],
+          "kind": "implementation"
+        }
+      ],
+      "rationale": "单票受控冒烟只验证一个独立领域模块的作者→审核→集成；本样例专门验证一次完整路径，不涉及跨票并行。"
+    },
+    "instructions": "按冻结 AC01–03 实现 validate_new、allowed_transition、RepairError，不涉及数据库/HTTP；仅更改这三个允许文件，先写行为测试，运行 unittest，真实提交Git。"
+  },
+  "actualNativeStarts": 3,
+  "cap": 4,
+  "peak": 2,
+  "queuePeak": 0,
+  "delivery": {
+    "status": "DELIVERED",
+    "integrationCommit": "a0f0825c3ce944c9f4e7517bfa34fb6d7530c0d0",
+    "artifacts": [
+      {
+        "ticket": "domain-smoke",
+        "sha": "d7b3274d37fc8ef341b0f80abe3298ca173e6786",
+        "integrationSha": "a0f0825c3ce944c9f4e7517bfa34fb6d7530c0d0",
+        "state": "integrated"
+      }
+    ],
+    "summary": "controlled single-ticket integration",
+    "relations": [
+      {
+        "requestKey": "555373818a5a678e850982d9acba96492eb6d7bb918616110e9f738f3b2ce1f5",
+        "childTaskId": "afa1bde0-bdb3-4178-89bb-643ab628f23d",
+        "deliveryState": "delivered"
+      }
+    ],
+    "turnId": null
+  },
+  "oracle": {
+    "pass": true,
+    "complete": true,
+    "passed": 3,
+    "total": 3,
+    "failed": [],
+    "integrationSha": "a0f0825c3ce944c9f4e7517bfa34fb6d7530c0d0",
+    "status": 0,
+    "details": {
+      "project": "/private/tmp/willyou-d22-s1b-retry.jj0j10bp/review-snapshot-JubZ8F/source",
+      "selected": [
+        "AC01",
+        "AC02",
+        "AC03"
+      ],
+      "cases": 3,
+      "passed": 3,
+      "not_passed": 0,
+      "seconds": 0.000842,
+      "results": [
+        {
+          "ac": "AC01",
+          "method": "test_AC01_creation_normalization",
+          "status": "PASS",
+          "seconds": 0.000526
+        },
+        {
+          "ac": "AC02",
+          "method": "test_AC02_creation_invalid_inputs",
+          "status": "PASS",
+          "seconds": 0.00015
+        },
+        {
+          "ac": "AC03",
+          "method": "test_AC03_state_graph",
+          "status": "PASS",
+          "seconds": 0.000124
+        }
+      ],
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stderr": ""
+    },
+    "exact": {
+      "sha": "a0f0825c3ce944c9f4e7517bfa34fb6d7530c0d0",
+      "python": {
+        "path": "/opt/anaconda3/bin/python3",
+        "version": "Python 3.12.7"
+      },
+      "archiveSHA256": "f8db3fc45f47b5887d0aece5890501262d6bd9540fd80a27865ec4adacd11228",
+      "snapshot": "/private/tmp/willyou-d22-s1b-retry.jj0j10bp/review-snapshot-JubZ8F/source",
+      "snapshotFileCount": 5,
+      "policySHA256": "415d638550a3aa5b4818432e1f66e7887fa5fb92e970657dff6cc9ad257849ca",
+      "policyPath": "/private/tmp/willyou-d22-s1b-retry.jj0j10bp/review-snapshot-JubZ8F/review-policy.sb",
+      "authorTests": {
+        "args": [
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tests"
+        ],
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "....................\n----------------------------------------------------------------------\nRan 20 tests in 0.001s\n\nOK\n"
+      },
+      "authorTestsList": [
+        {
+          "args": [
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tests"
+          ],
+          "status": 0,
+          "signal": null,
+          "error": null,
+          "stdout": "",
+          "stderr": "....................\n----------------------------------------------------------------------\nRan 20 tests in 0.001s\n\nOK\n"
+        }
+      ],
+      "selectedAC": [
+        "AC01",
+        "AC02",
+        "AC03"
+      ],
+      "objective": {
+        "project": "/private/tmp/willyou-d22-s1b-retry.jj0j10bp/review-snapshot-JubZ8F/source",
+        "selected": [
+          "AC01",
+          "AC02",
+          "AC03"
+        ],
+        "cases": 3,
+        "passed": 3,
+        "not_passed": 0,
+        "seconds": 0.000842,
+        "results": [
+          {
+            "ac": "AC01",
+            "method": "test_AC01_creation_normalization",
+            "status": "PASS",
+            "seconds": 0.000526
+          },
+          {
+            "ac": "AC02",
+            "method": "test_AC02_creation_invalid_inputs",
+            "status": "PASS",
+            "seconds": 0.00015
+          },
+          {
+            "ac": "AC03",
+            "method": "test_AC03_state_graph",
+            "status": "PASS",
+            "seconds": 0.000124
+          }
+        ],
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stderr": ""
+      },
+      "worktreeUnchanged": true,
+      "writeProbeDenied": true,
+      "scratchWritable": true,
+      "scope": "exact Git archive, host test subprocess no model; write only private scratch/home, loopback network only"
+    }
+  },
+  "plan": {
+    "tickets": [
+      {
+        "ticket": "domain-smoke",
+        "goal": "实现冻结领域校验与状态迁移 AC01–03 并真实自测。",
+        "owner": "dev-3",
+        "acceptance": [
+          "AC01",
+          "AC02",
+          "AC03"
+        ],
+        "outputs": [
+          "repair/domain.py",
+          "repair/__init__.py",
+          "tests/test_domain.py"
+        ],
+        "dependsOn": [],
+        "kind": "implementation"
+      }
+    ],
+    "interfaces": [],
+    "rationale": "单票受控冒烟只验证一个独立领域模块的作者→审核→集成；本样例专门验证一次完整路径，不涉及跨票并行。",
+    "revisionReason": "",
+    "metrics": {
+      "ticketCount": 1,
+      "maxParallelWidth": 1,
+      "interfaceCount": 0,
+      "interfaceFirst": false,
+      "coverage": 3,
+      "totalRequiredAC": 3,
+      "missingAC": [],
+      "maxAcceptance": 3,
+      "maxFiles": 3
+    },
+    "revision": "r1",
+    "digest": "dfc1fde91810bcd39fbd9c173c4ee52cb621805f02179749d103ca33d34b57a0",
+    "ownerTask": "b2b97243-5743-4e21-8d77-a1b5b1e3a5ca",
+    "ordinal": 1
+  },
+  "recovered": null,
+  "drains": [
+    {
+      "runId": "2ba252ca-a751-4d7b-92e4-47e0e939ef4c",
+      "taskId": "b2b97243-5743-4e21-8d77-a1b5b1e3a5ca",
+      "state": "stopped",
+      "drained": true
+    },
+    {
+      "runId": "fb322072-53b1-417a-be82-a75d63d7af27",
+      "taskId": "afa1bde0-bdb3-4178-89bb-643ab628f23d",
+      "state": "stopped",
+      "drained": true
+    },
+    {
+      "runId": "6b7adcfe-13a0-4a00-b427-9938ec2cd8d8",
+      "taskId": "a281828e-f8f6-437d-ac4f-9bc790dc623d",
+      "state": "stopped",
+      "drained": true
+    }
+  ],
+  "allDrained": true,
+  "elapsedSeconds": 136.061,
+  "baselineUnchanged": true,
+  "finalIntegration": "a0f0825c3ce944c9f4e7517bfa34fb6d7530c0d0",
+  "humanInterventions": []
+}

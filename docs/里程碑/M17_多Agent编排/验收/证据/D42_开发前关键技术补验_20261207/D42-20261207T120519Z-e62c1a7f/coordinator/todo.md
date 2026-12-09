@@ -1,0 +1,6 @@
+- [x] Read the Principles section of the poteto-mode skill.
+- [x] Phase A: Frame
+- [x] Phase B: Design the workflow
+- [x] Phase C: Run the loop
+- [x] Phase D: Keep the audit trail (throughout)
+- [x] Phase E: Verify and hand back

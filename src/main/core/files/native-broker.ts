@@ -2,6 +2,8 @@ import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { StringDecoder } from 'node:string_decoder';
 import { FileError, FILE_ERROR_CODES, type FileErrorCode, type FileIdentity, type FileRevision, type FileSearchRow } from '@shared/files';
 import { nativeFileCommand } from './write-confinement';
+import {isAbsolute} from 'node:path';
+import {workspacePathsOverlap} from '../agent/registered-workspace-cleanup';
 
 export interface RootDescriptor { path: string; identity: FileIdentity; privateObjects?: boolean; sourcePath?: string }
 export interface NativeFileResult { relativePath: string; revision: FileRevision; writable: boolean; base64?: string; sampleBase64?: string }
@@ -22,13 +24,21 @@ const stopProcessGroup = (child: ChildProcessWithoutNullStreams, signal: NodeJS.
 export class NativeFileBroker {
   private readonly children = new Set<ChildProcessWithoutNullStreams>();
   private readonly queue: { run: () => void; cancel: () => void }[] = [];
+  private readonly workspaceRequests=new Set<readonly string[]>();
   constructor(readonly executable: string, readonly platform: NodeJS.Platform = process.platform) {}
   get activeProcesses(): number { return this.children.size; }
+  workspaceBusy(path:string){return [...this.workspaceRequests].some(paths=>!paths.length||paths.some(p=>workspacePathsOverlap(path,p)));}
 
   request<T>(request: Record<string, unknown>, options: BrokerOptions = {}): Promise<T> {
     if (this.platform !== 'darwin') return Promise.reject(new FileError('UNSUPPORTED', '本平台文件 broker 尚未接入'));
     if (options.signal?.aborted) return Promise.reject(new FileError('CANCELLED', '文件请求已取消'));
-    return new Promise((resolve, reject) => {
+    const paths:string[]=[];
+    for(const value of [request.path,request.root,request.sourceRoot,request.destinationRoot,request.targetRoot,request.fromRoot,request.toRoot,request.recoveryRoot]){
+      const p=typeof value==='string'?value:value&&typeof value==='object'&&'path' in value?value.path:undefined;
+      if(typeof p==='string'&&isAbsolute(p))paths.push(p);
+    }
+    this.workspaceRequests.add(paths);
+    const result=new Promise<T>((resolve, reject) => {
       const queued = {
         run: () => {
           options.signal?.removeEventListener('abort', queued.cancel);
@@ -44,6 +54,7 @@ export class NativeFileBroker {
       options.signal?.addEventListener('abort', queued.cancel, { once: true });
       this.queue.push(queued); this.pump();
     });
+    return result.finally(()=>this.workspaceRequests.delete(paths));
   }
   private pump(): void {
     // Opening restored tabs must not spawn hundreds of processes or load all

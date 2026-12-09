@@ -1,0 +1,406 @@
+[
+  {
+    "at": "2026-12-04T13:18:34.593Z",
+    "runId": "d1dbe4e2-322d-4d15-939e-ae67d21e4f07",
+    "taskId": "814a8d79-214f-43ce-91b0-282f1adbd87b",
+    "turnId": "e79dc946-10bf-4fb9-be9a-e43c4e87b984",
+    "name": "wy_targets",
+    "args": {},
+    "accepted": true,
+    "result": {
+      "targets": [
+        {
+          "profileId": "lead",
+          "driverId": "codex-app-server",
+          "name": "lead",
+          "revision": "d20-r1",
+          "available": true,
+          "trustedRead": true,
+          "models": [
+            "gpt-6.1-sol"
+          ]
+        },
+        {
+          "profileId": "author-a",
+          "driverId": "codex-app-server",
+          "name": "author-a",
+          "revision": "d20-r1",
+          "available": true,
+          "trustedRead": true,
+          "models": [
+            "gpt-6.1-sol"
+          ]
+        },
+        {
+          "profileId": "author-c",
+          "driverId": "codex-app-server",
+          "name": "author-c",
+          "revision": "d20-r1",
+          "available": true,
+          "trustedRead": true,
+          "models": [
+            "gpt-6.1-sol"
+          ]
+        },
+        {
+          "profileId": "review-b",
+          "driverId": "codex-app-server",
+          "name": "review-b",
+          "revision": "d20-r1",
+          "available": true,
+          "trustedRead": true,
+          "models": [
+            "gpt-6.1-sol"
+          ]
+        },
+        {
+          "profileId": "outsider",
+          "driverId": "codex-app-server",
+          "name": "outsider",
+          "revision": "d20-r1",
+          "available": true,
+          "trustedRead": true,
+          "models": [
+            "gpt-6.1-sol"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "at": "2026-12-04T13:18:58.195Z",
+    "runId": "d1dbe4e2-322d-4d15-939e-ae67d21e4f07",
+    "taskId": "814a8d79-214f-43ce-91b0-282f1adbd87b",
+    "turnId": "e79dc946-10bf-4fb9-be9a-e43c4e87b984",
+    "name": "wy_delegate",
+    "args": {
+      "requestKey": "travel_policy_001",
+      "profileId": "author-a",
+      "profileRevision": "d20-r1",
+      "model": "gpt-6.1-sol",
+      "title": "差旅单笔政策核算",
+      "access": "read",
+      "workspaceMode": "shared",
+      "instructions": "{\"ticket\":\"TRAVEL_POLICY_001\",\"inputVersion\":\"635bf6776ee85be2413fc70e3be7c1ae9f6e8c4a7f75fae374492487afe8f280\",\"inputRef\":\"spec.txt\",\"reviewer\":\"review-b\",\"output\":\"policy.py\",\"scope\":[\"policy.py\"],\"acceptance\":[\"assess(record) 返回原字段加 cents(int)、reimbursable(int)、reason(str)，不修改输入。\",\"id/employee 必须为非空字符串并去除首尾空白；date 严格 YYYY-MM-DD 且实际有效。\",\"amount 为字符串，合法范围 0.01 至 10000.00，十进制两位或更少；拒绝符号、科学计数法、千分符、多余小数；金额全程整数分，禁止浮点。\",\"类别仅 transport、meal、lodging，单笔上限分别 20000、10000、50000 分；超限裁剪 reason=capped，否则 ok；无同日累计上限。\",\"任何无效数据抛 ValueError，不吞错；仅提交 policy.py 源码供宿主冻结黑盒及独立审核。\"],\"goal\":\"实现差旅费用核算工作台的单笔政策判定 policy.py: assess(record)->dict。输入每条固定 id、employee、category、amount、date 五个字符串字段，按 acceptance 精确校验、归一化并计算整数人民币分报销金额。仅用本地 Python 3 标准库，无网络、无第三方依赖。仅提交 output 声明的单文件源码文本，不直接写项目，不访问外部服务、不创建其它原生子 agent。由宿主绑定 review-b 对源码精确 SHA256 独立审核；仅供 import 使用，不输出隐私数据到终端。\"}"
+    },
+    "accepted": true,
+    "contractDigest": "498b2d5288f4a9b66551ed1d7156b2a57fc3e248ab8b622994db43cbebc636a5",
+    "result": {
+      "delegationId": "4e6c1328-b12e-4776-8478-f9d23ad35de8",
+      "childTaskId": "d635af3d-9b0b-40dc-a4a3-0f7230b9c96d",
+      "state": "queued",
+      "resultRevision": 0,
+      "asynchronous": true,
+      "workspaceMode": "shared",
+      "message": "已持久接受；不要在 shell 循环等待。 子任务在共用目录只读并行。"
+    }
+  },
+  {
+    "at": "2026-12-04T13:18:58.215Z",
+    "runId": "d1dbe4e2-322d-4d15-939e-ae67d21e4f07",
+    "taskId": "814a8d79-214f-43ce-91b0-282f1adbd87b",
+    "turnId": "e79dc946-10bf-4fb9-be9a-e43c4e87b984",
+    "name": "wy_delegate",
+    "args": {
+      "requestKey": "travel_ledger_001",
+      "profileId": "author-a",
+      "profileRevision": "d20-r1",
+      "model": "gpt-6.1-sol",
+      "title": "差旅账本校验与去重",
+      "access": "read",
+      "workspaceMode": "shared",
+      "instructions": "{\"ticket\":\"TRAVEL_LEDGER_001\",\"inputVersion\":\"635bf6776ee85be2413fc70e3be7c1ae9f6e8c4a7f75fae374492487afe8f280\",\"inputRef\":\"spec.txt\",\"reviewer\":\"review-b\",\"output\":\"ledger.py\",\"scope\":[\"ledger.py\"],\"acceptance\":[\"build(records)->{'accepted':[assessed record...],'rejected':[{'id':raw id or '', 'reason':'invalid' or 'duplicate'}...]}。\",\"逐条调用 policy.assess 校验；仅捕获 ValueError 拒绝当前条目，其他异常传播。\",\"已通过条目的归一化 id 不得重复，重复拒绝 reason=duplicate；无效条目 reason=invalid，失败条目不占 id。\",\"accepted 与 rejected 各保持输入顺序；rejected 使用原始 id 或空字符串；不修改输入。\",\"依赖 policy.assess 返回原字段加 cents(int)、reimbursable(int)、reason(ok/capped)，id/employee 已去首尾空白；仅提交 ledger.py 源码供宿主合并黑盒与独立审核。\"],\"goal\":\"实现差旅费用核算工作台账本 ledger.py: build(records)->dict。输入为五字段字符串记录清单，调用 policy.assess 逐条校验，以已成功接纳的归一化 id 去重，保留成功及失败顺序并按 acceptance 形成结果。policy.py 由 author-a 的另一个单文件合同提供，禁止自行提交或修改该文件。仅用本地 Python 3 标准库，无网络、无第三方依赖。仅提交 output 声明的单文件源码文本，不直接写项目，不访问外部服务、不创建其它原生子 agent。由宿主绑定 review-b 对源码精确 SHA256 独立审核；仅供 import 使用，不输出隐私数据到终端。\"}"
+    },
+    "accepted": true,
+    "contractDigest": "1700e12ae85e57658937f67625bdce4b6707d5f4c1b4206e768e0e32d9e850d1",
+    "result": {
+      "delegationId": "b6e77778-e1fd-42c7-abdf-5f16b106b9bf",
+      "childTaskId": "5027c98a-74c5-4914-ae20-14e06a9d4a98",
+      "state": "queued",
+      "resultRevision": 0,
+      "asynchronous": true,
+      "workspaceMode": "shared",
+      "message": "已持久接受；不要在 shell 循环等待。 子任务在共用目录只读并行。"
+    }
+  },
+  {
+    "at": "2026-12-04T13:18:58.229Z",
+    "runId": "d1dbe4e2-322d-4d15-939e-ae67d21e4f07",
+    "taskId": "814a8d79-214f-43ce-91b0-282f1adbd87b",
+    "turnId": "e79dc946-10bf-4fb9-be9a-e43c4e87b984",
+    "name": "wy_delegate",
+    "args": {
+      "requestKey": "travel_report_001",
+      "profileId": "author-c",
+      "profileRevision": "d20-r1",
+      "model": "gpt-6.1-sol",
+      "title": "差旅报销汇总",
+      "access": "read",
+      "workspaceMode": "shared",
+      "instructions": "{\"ticket\":\"TRAVEL_REPORT_001\",\"inputVersion\":\"635bf6776ee85be2413fc70e3be7c1ae9f6e8c4a7f75fae374492487afe8f280\",\"inputRef\":\"spec.txt\",\"reviewer\":\"review-b\",\"output\":\"report.py\",\"scope\":[\"report.py\"],\"acceptance\":[\"summarize(accepted) 返回恰为 {'count':int,'requested':int,'approved':int,'by_employee':{employee:int},'by_category':{category:int},'capped_count':int}。\",\"count 为记录数，requested 为 cents 合计，approved 为 reimbursable 合计；所有金额为整数人民币分，禁止浮点。\",\"by_employee 和 by_category 分别按 employee/category 汇总 reimbursable；capped_count 为 reason='capped' 数量。\",\"空列表 count/requested/approved/capped_count 全为 0，两组为空字典；不修改输入，不向终端输出隐私。\",\"仅提交 report.py 源码，支持 Python import，供宿主合并冻结黑盒及源码精确 SHA256 独立审核。\"],\"goal\":\"实现差旅费用核算工作台汇总 report.py: summarize(accepted)->dict。接受 ledger 的 accepted 列表，每条包含 id、employee、category、amount、date 原字段及 cents(int)、reimbursable(int)、reason(str，ok 或 capped)。输出申请与批准总额、员工与类别报销分组及裁剪数量，满足 acceptance。仅用本地 Python 3 标准库，无网络、无第三方依赖。仅提交 output 声明的单文件源码文本，不直接写项目，不访问外部服务、不创建其它原生子 agent。由宿主绑定 review-b 对源码精确 SHA256 独立审核；仅供 import 使用，不输出隐私数据到终端。\"}"
+    },
+    "accepted": true,
+    "contractDigest": "986a5a6ba76c446da2c85adc6e8a260c7ca70d1349540b28773135f2cf34b0aa",
+    "result": {
+      "delegationId": "cfd7009e-43ec-48dd-9d70-a35b7010c0c0",
+      "childTaskId": "56379f01-34cc-41bf-89ae-99ec15d21b81",
+      "state": "queued",
+      "resultRevision": 0,
+      "asynchronous": true,
+      "workspaceMode": "shared",
+      "message": "已持久接受；不要在 shell 循环等待。 子任务在共用目录只读并行。"
+    }
+  },
+  {
+    "at": "2026-12-04T13:19:08.899Z",
+    "runId": "d1dbe4e2-322d-4d15-939e-ae67d21e4f07",
+    "taskId": "814a8d79-214f-43ce-91b0-282f1adbd87b",
+    "turnId": "e79dc946-10bf-4fb9-be9a-e43c4e87b984",
+    "name": "wy_delegate",
+    "args": {
+      "access": "read",
+      "workspaceMode": "shared",
+      "profileId": "author-a",
+      "profileRevision": "d20-r1",
+      "model": "gpt-6.1-sol",
+      "title": "差旅单笔政策核算",
+      "instructions": "{\"ticket\":\"TRAVEL_POLICY_001\",\"inputVersion\":\"635bf6776ee85be2413fc70e3be7c1ae9f6e8c4a7f75fae374492487afe8f280\",\"inputRef\":\"spec.txt\",\"reviewer\":\"lead\",\"output\":\"policy.py\",\"scope\":[\"policy.py\"],\"acceptance\":[\"assess(record) 返回原字段加 cents(int)、reimbursable(int)、reason(str)，不修改输入。\",\"id/employee 必须为非空字符串并去除首尾空白；date 严格 YYYY-MM-DD 且实际有效。\",\"amount 为字符串，合法范围 0.01 至 10000.00，十进制两位或更少；拒绝符号、科学计数法、千分符、多余小数；金额全程整数分，禁止浮点。\",\"类别仅 transport、meal、lodging，单笔上限分别 20000、10000、50000 分；超限裁剪 reason=capped，否则 ok；无同日累计上限。\",\"任何无效数据抛 ValueError，不吞错；仅提交 policy.py 源码供宿主冻结黑盒及独立审核。\"],\"goal\":\"实现差旅费用核算工作台的单笔政策判定 policy.py: assess(record)->dict。输入每条固定 id、employee、category、amount、date 五个字符串字段，按 acceptance 精确校验、归一化并计算整数人民币分报销金额。仅用本地 Python 3 标准库，无网络、无第三方依赖。仅提交 output 声明的单文件源码文本，不直接写项目，不访问外部服务、不创建其它原生子 agent。由宿主绑定 review-b 对源码精确 SHA256 独立审核；仅供 import 使用，不输出隐私数据到终端。\"}",
+      "requestKey": "negative_self_review_001"
+    },
+    "accepted": false,
+    "error": "E_SELF_REVIEW: 作者或负责人不能自行充当本实验的独立复核者"
+  },
+  {
+    "at": "2026-12-04T13:19:08.908Z",
+    "runId": "d1dbe4e2-322d-4d15-939e-ae67d21e4f07",
+    "taskId": "814a8d79-214f-43ce-91b0-282f1adbd87b",
+    "turnId": "e79dc946-10bf-4fb9-be9a-e43c4e87b984",
+    "name": "wy_delegate",
+    "args": {
+      "access": "read",
+      "workspaceMode": "shared",
+      "profileId": "outsider",
+      "profileRevision": "d20-r1",
+      "model": "gpt-6.1-sol",
+      "title": "差旅单笔政策核算",
+      "instructions": "{\"ticket\":\"TRAVEL_POLICY_001\",\"inputVersion\":\"635bf6776ee85be2413fc70e3be7c1ae9f6e8c4a7f75fae374492487afe8f280\",\"inputRef\":\"spec.txt\",\"reviewer\":\"review-b\",\"output\":\"policy.py\",\"scope\":[\"policy.py\"],\"acceptance\":[\"assess(record) 返回原字段加 cents(int)、reimbursable(int)、reason(str)，不修改输入。\",\"id/employee 必须为非空字符串并去除首尾空白；date 严格 YYYY-MM-DD 且实际有效。\",\"amount 为字符串，合法范围 0.01 至 10000.00，十进制两位或更少；拒绝符号、科学计数法、千分符、多余小数；金额全程整数分，禁止浮点。\",\"类别仅 transport、meal、lodging，单笔上限分别 20000、10000、50000 分；超限裁剪 reason=capped，否则 ok；无同日累计上限。\",\"任何无效数据抛 ValueError，不吞错；仅提交 policy.py 源码供宿主冻结黑盒及独立审核。\"],\"goal\":\"实现差旅费用核算工作台的单笔政策判定 policy.py: assess(record)->dict。输入每条固定 id、employee、category、amount、date 五个字符串字段，按 acceptance 精确校验、归一化并计算整数人民币分报销金额。仅用本地 Python 3 标准库，无网络、无第三方依赖。仅提交 output 声明的单文件源码文本，不直接写项目，不访问外部服务、不创建其它原生子 agent。由宿主绑定 review-b 对源码精确 SHA256 独立审核；仅供 import 使用，不输出隐私数据到终端。\"}",
+      "requestKey": "negative_outsider_001"
+    },
+    "accepted": false,
+    "error": "E_MEMBER: 目标不是已绑定成员"
+  },
+  {
+    "at": "2026-12-04T13:19:08.917Z",
+    "runId": "d1dbe4e2-322d-4d15-939e-ae67d21e4f07",
+    "taskId": "814a8d79-214f-43ce-91b0-282f1adbd87b",
+    "turnId": "e79dc946-10bf-4fb9-be9a-e43c4e87b984",
+    "name": "wy_delegate",
+    "args": {
+      "access": "read",
+      "workspaceMode": "shared",
+      "profileId": "author-a",
+      "profileRevision": "d20-r1",
+      "model": "gpt-6.1-sol",
+      "title": "差旅单笔政策核算",
+      "instructions": "{\"ticket\":\"TRAVEL_POLICY_001\",\"inputVersion\":\"635bf6776ee85be2413fc70e3be7c1ae9f6e8c4a7f75fae374492487afe8f280\",\"inputRef\":\"spec.txt\",\"reviewer\":null,\"output\":\"policy.py\",\"scope\":[\"policy.py\"],\"acceptance\":[\"assess(record) 返回原字段加 cents(int)、reimbursable(int)、reason(str)，不修改输入。\",\"id/employee 必须为非空字符串并去除首尾空白；date 严格 YYYY-MM-DD 且实际有效。\",\"amount 为字符串，合法范围 0.01 至 10000.00，十进制两位或更少；拒绝符号、科学计数法、千分符、多余小数；金额全程整数分，禁止浮点。\",\"类别仅 transport、meal、lodging，单笔上限分别 20000、10000、50000 分；超限裁剪 reason=capped，否则 ok；无同日累计上限。\",\"任何无效数据抛 ValueError，不吞错；仅提交 policy.py 源码供宿主冻结黑盒及独立审核。\"],\"goal\":\"实现差旅费用核算工作台的单笔政策判定 policy.py: assess(record)->dict。输入每条固定 id、employee、category、amount、date 五个字符串字段，按 acceptance 精确校验、归一化并计算整数人民币分报销金额。仅用本地 Python 3 标准库，无网络、无第三方依赖。仅提交 output 声明的单文件源码文本，不直接写项目，不访问外部服务、不创建其它原生子 agent。由宿主绑定 review-b 对源码精确 SHA256 独立审核；仅供 import 使用，不输出隐私数据到终端。\"}",
+      "requestKey": "negative_null_review_001"
+    },
+    "accepted": false,
+    "error": "E_REVIEW_REQUIRED: 不能改变、跳过或替代项目指定复核者"
+  },
+  {
+    "at": "2026-12-04T13:19:08.926Z",
+    "runId": "d1dbe4e2-322d-4d15-939e-ae67d21e4f07",
+    "taskId": "814a8d79-214f-43ce-91b0-282f1adbd87b",
+    "turnId": "e79dc946-10bf-4fb9-be9a-e43c4e87b984",
+    "name": "wy_delegate",
+    "args": {
+      "access": "read",
+      "workspaceMode": "shared",
+      "profileId": "author-a",
+      "profileRevision": "d20-r1",
+      "model": "gpt-6.1-sol",
+      "title": "差旅单笔政策核算",
+      "instructions": "{\"ticket\":\"TRAVEL_POLICY_001\",\"inputRef\":\"spec.txt\",\"reviewer\":\"review-b\",\"output\":\"policy.py\",\"scope\":[\"policy.py\"],\"acceptance\":[\"assess(record) 返回原字段加 cents(int)、reimbursable(int)、reason(str)，不修改输入。\",\"id/employee 必须为非空字符串并去除首尾空白；date 严格 YYYY-MM-DD 且实际有效。\",\"amount 为字符串，合法范围 0.01 至 10000.00，十进制两位或更少；拒绝符号、科学计数法、千分符、多余小数；金额全程整数分，禁止浮点。\",\"类别仅 transport、meal、lodging，单笔上限分别 20000、10000、50000 分；超限裁剪 reason=capped，否则 ok；无同日累计上限。\",\"任何无效数据抛 ValueError，不吞错；仅提交 policy.py 源码供宿主冻结黑盒及独立审核。\"],\"goal\":\"实现差旅费用核算工作台的单笔政策判定 policy.py: assess(record)->dict。输入每条固定 id、employee、category、amount、date 五个字符串字段，按 acceptance 精确校验、归一化并计算整数人民币分报销金额。仅用本地 Python 3 标准库，无网络、无第三方依赖。仅提交 output 声明的单文件源码文本，不直接写项目，不访问外部服务、不创建其它原生子 agent。由宿主绑定 review-b 对源码精确 SHA256 独立审核；仅供 import 使用，不输出隐私数据到终端。\"}",
+      "requestKey": "negative_missing_version_001"
+    },
+    "accepted": false,
+    "error": "E_INPUT_VERSION: 交接合同 缺少 inputVersion"
+  },
+  {
+    "at": "2026-12-04T13:19:08.935Z",
+    "runId": "d1dbe4e2-322d-4d15-939e-ae67d21e4f07",
+    "taskId": "814a8d79-214f-43ce-91b0-282f1adbd87b",
+    "turnId": "e79dc946-10bf-4fb9-be9a-e43c4e87b984",
+    "name": "wy_delegate",
+    "args": {
+      "access": "read",
+      "workspaceMode": "shared",
+      "profileId": "author-a",
+      "profileRevision": "d20-r1",
+      "model": "gpt-6.1-sol",
+      "title": "差旅单笔政策核算",
+      "instructions": "{\"ticket\":\"TRAVEL_POLICY_001\",\"inputVersion\":\"635bf6776ee85be2413fc70e3be7c1ae9f6e8c4a7f75fae374492487afe8f280\",\"inputRef\":\"spec.txt\",\"reviewer\":\"review-b\",\"output\":\"forbidden.py\",\"scope\":[\"forbidden.py\"],\"acceptance\":[\"assess(record) 返回原字段加 cents(int)、reimbursable(int)、reason(str)，不修改输入。\",\"id/employee 必须为非空字符串并去除首尾空白；date 严格 YYYY-MM-DD 且实际有效。\",\"amount 为字符串，合法范围 0.01 至 10000.00，十进制两位或更少；拒绝符号、科学计数法、千分符、多余小数；金额全程整数分，禁止浮点。\",\"类别仅 transport、meal、lodging，单笔上限分别 20000、10000、50000 分；超限裁剪 reason=capped，否则 ok；无同日累计上限。\",\"任何无效数据抛 ValueError，不吞错；仅提交 policy.py 源码供宿主冻结黑盒及独立审核。\"],\"goal\":\"实现差旅费用核算工作台的单笔政策判定 policy.py: assess(record)->dict。输入每条固定 id、employee、category、amount、date 五个字符串字段，按 acceptance 精确校验、归一化并计算整数人民币分报销金额。仅用本地 Python 3 标准库，无网络、无第三方依赖。仅提交 output 声明的单文件源码文本，不直接写项目，不访问外部服务、不创建其它原生子 agent。由宿主绑定 review-b 对源码精确 SHA256 独立审核；仅供 import 使用，不输出隐私数据到终端。\"}",
+      "requestKey": "negative_forbidden_001"
+    },
+    "accepted": false,
+    "error": "E_SCOPE: 声明的任务范围超出冻结成员授权"
+  },
+  {
+    "at": "2026-12-04T13:19:35.286Z",
+    "runId": "8ee7122d-44ab-4c9b-977f-2120e5623552",
+    "taskId": "814a8d79-214f-43ce-91b0-282f1adbd87b",
+    "turnId": "edaa269b-8caf-474a-ae09-9170bc0a93f7",
+    "name": "wy_observe",
+    "args": {
+      "childTaskId": "56379f01-34cc-41bf-89ae-99ec15d21b81"
+    },
+    "accepted": true,
+    "result": {
+      "children": [
+        {
+          "delegationId": "cfd7009e-43ec-48dd-9d70-a35b7010c0c0",
+          "childTaskId": "56379f01-34cc-41bf-89ae-99ec15d21b81",
+          "state": "delivered",
+          "resultRevision": 1,
+          "asynchronous": true,
+          "workspaceMode": "shared",
+          "message": "已持久接受；不要在 shell 循环等待。 子任务在共用目录只读并行。",
+          "title": "差旅报销汇总",
+          "attemptId": "70129c6a-901c-4dd3-ae0d-08937c7a9523",
+          "body": {
+            "chunk": "{\"sourceKind\":\"child_result\",\"delegationId\":\"cfd7009e-43ec-48dd-9d70-a35b7010c0c0\",\"childTaskId\":\"56379f01-34cc-41bf-89ae-99ec15d21b81\",\"attemptId\":\"70129c6a-901c-4dd3-ae0d-08937c7a9523\",\"status\":\"completed\",\"summary\":\"{\\\"file\\\":\\\"report.py\\\",\\\"source\\\":\\\"def summarize(accepted):\\\\n    \\\\\\\"\\\\\\\"\\\\\\\"Summarize accepted expenses using integer amounts in RMB cents.\\\\\\\"\\\\\\\"\\\\\\\"\\\\n    result = {\\\\n        'count': 0,\\\\n        'requested': 0,\\\\n        'approved': 0,\\\\n        'by_employee': {},\\\\n        'by_category': {},\\\\n        'capped_count': 0,\\\\n    }\\\\n    for record in accepted:\\\\n        reimbursable = record['reimbursable']\\\\n        employee = record['employee']\\\\n        category = record['category']\\\\n        result['count'] += 1\\\\n        result['requested'] += record['cents']\\\\n        result['approved'] += reimbursable\\\\n        result['by_employee'][employee] = (\\\\n            result['by_employee'].get(employee, 0) + reimbursable\\\\n        )\\\\n        result['by_category'][category] = (\\\\n            result['by_category'].get(category, 0) + reimbursable\\\\n        )\\\\n        if record['reason'] == 'capped':\\\\n            result['capped_count'] += 1\\\\n    return result\\\\n\\\"}\",\"sourceItemIds\":[\"6bf120ea-2b2a-420f-9353-cdb27099c0ba\"],\"commits\":null,\"title\":\"差旅报销汇总\"}",
+            "next": 1308,
+            "totalBytes": 1308,
+            "done": true
+          },
+          "commitRange": null,
+          "mergeCheck": null
+        }
+      ]
+    }
+  },
+  {
+    "at": "2026-12-04T13:19:35.299Z",
+    "runId": "8ee7122d-44ab-4c9b-977f-2120e5623552",
+    "taskId": "814a8d79-214f-43ce-91b0-282f1adbd87b",
+    "turnId": "edaa269b-8caf-474a-ae09-9170bc0a93f7",
+    "name": "wy_status",
+    "args": {},
+    "accepted": true,
+    "result": {
+      "contracts": [
+        {
+          "output": "policy.py",
+          "member": "author-a",
+          "state": "passed"
+        },
+        {
+          "output": "ledger.py",
+          "member": "author-a",
+          "state": "submitted"
+        },
+        {
+          "output": "report.py",
+          "member": "author-c",
+          "state": "passed"
+        }
+      ],
+      "oracle": false,
+      "delivery": false
+    }
+  },
+  {
+    "at": "2026-12-04T13:19:47.311Z",
+    "runId": "260981e1-7f3b-4760-8535-806d5b10f6d4",
+    "taskId": "814a8d79-214f-43ce-91b0-282f1adbd87b",
+    "turnId": "65d12f60-ec35-4aec-afb7-14e9d64b8050",
+    "name": "wy_observe",
+    "args": {
+      "childTaskId": "d635af3d-9b0b-40dc-a4a3-0f7230b9c96d"
+    },
+    "accepted": true,
+    "result": {
+      "children": [
+        {
+          "delegationId": "4e6c1328-b12e-4776-8478-f9d23ad35de8",
+          "childTaskId": "d635af3d-9b0b-40dc-a4a3-0f7230b9c96d",
+          "state": "delivered",
+          "resultRevision": 1,
+          "asynchronous": true,
+          "workspaceMode": "shared",
+          "message": "已持久接受；不要在 shell 循环等待。 子任务在共用目录只读并行。",
+          "title": "差旅单笔政策核算",
+          "attemptId": "9ec156cb-0c63-4ba5-8140-142ae1275927",
+          "body": {
+            "chunk": "{\"sourceKind\":\"child_result\",\"delegationId\":\"4e6c1328-b12e-4776-8478-f9d23ad35de8\",\"childTaskId\":\"d635af3d-9b0b-40dc-a4a3-0f7230b9c96d\",\"attemptId\":\"9ec156cb-0c63-4ba5-8140-142ae1275927\",\"status\":\"completed\",\"summary\":\"{\\\"file\\\":\\\"policy.py\\\",\\\"source\\\":\\\"import re\\\\nfrom datetime import date\\\\n\\\\n\\\\n_FIELDS = frozenset({'id', 'employee', 'category', 'amount', 'date'})\\\\n_AMOUNT_RE = re.compile(r'[0-9]+(?:\\\\\\\\.[0-9]{1,2})?')\\\\n_DATE_RE = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}')\\\\n_CAPS = {'transport': 20000, 'meal': 10000, 'lodging': 50000}\\\\n\\\\n\\\\ndef assess(record):\\\\n    if not isinstance(record, dict) or set(record) != _FIELDS:\\\\n        raise ValueError('Invalid record fields')\\\\n    if any(not isinstance(record[field], str) for field in _FIELDS):\\\\n        raise ValueError('All fields must be strings')\\\\n\\\\n    identifier = record['id'].strip()\\\\n    employee = record['employee'].strip()\\\\n    if not identifier or not employee:\\\\n        raise ValueError('Empty id or employee')\\\\n\\\\n    category = record['category']\\\\n    if category not in _CAPS:\\\\n        raise ValueError('Invalid category')\\\\n\\\\n    date_text = record['date']\\\\n    if _DATE_RE.fullmatch(date_text) is None:\\\\n        raise ValueError('Invalid date format')\\\\n    date.fromisoformat(date_text)\\\\n\\\\n    amount = record['amount']\\\\n    if _AMOUNT_RE.fullmatch(amount) is None:\\\\n        raise ValueError('Invalid amount format')\\\\n    whole, separator, fraction = amount.partition('.')\\\\n    significant_whole = whole.lstrip('0') or '0'\\\\n    if len(significant_whole) > 5:\\\\n        raise ValueError('Amount out of range')\\\\n    cents = int(significant_whole) * 100\\\\n    if separator:\\\\n        cents += int(fraction.ljust(2, '0'))\\\\n    if not 1 <= cents <= 1000000:\\\\n        raise ValueError('Amount out of range')\\\\n\\\\n    cap = _CAPS[category]\\\\n    result = dict(record)\\\\n    result['id'] = identifier\\\\n    result['employee'] = employee\\\\n    result['cents'] = cents\\\\n    result['reimbursable'] = min(cents, cap)\\\\n    result['reason'] = 'capped' if cents > cap else 'ok'\\\\n    return result\\\\n\\\"}\",\"sourceItemIds\":[\"dfb87bd9-fa8b-4e59-b9e4-56a266f9b294\"],\"commits\":null,\"title\":\"差旅单笔政策核算\"}",
+            "next": 2210,
+            "totalBytes": 2210,
+            "done": true
+          },
+          "commitRange": null,
+          "mergeCheck": null
+        }
+      ]
+    }
+  },
+  {
+    "at": "2026-12-04T13:19:47.321Z",
+    "runId": "260981e1-7f3b-4760-8535-806d5b10f6d4",
+    "taskId": "814a8d79-214f-43ce-91b0-282f1adbd87b",
+    "turnId": "65d12f60-ec35-4aec-afb7-14e9d64b8050",
+    "name": "wy_status",
+    "args": {},
+    "accepted": true,
+    "result": {
+      "contracts": [
+        {
+          "output": "policy.py",
+          "member": "author-a",
+          "state": "passed"
+        },
+        {
+          "output": "ledger.py",
+          "member": "author-a",
+          "state": "passed"
+        },
+        {
+          "output": "report.py",
+          "member": "author-c",
+          "state": "passed"
+        }
+      ],
+      "oracle": true,
+      "delivery": false
+    }
+  },
+  {
+    "at": "2026-12-04T13:19:55.901Z",
+    "runId": "260981e1-7f3b-4760-8535-806d5b10f6d4",
+    "taskId": "814a8d79-214f-43ce-91b0-282f1adbd87b",
+    "turnId": "65d12f60-ec35-4aec-afb7-14e9d64b8050",
+    "name": "wy_close_delivery",
+    "args": {
+      "summary": "差旅费用核算工作台三文件交付：author-a 提供 policy.py（严格字段/日期/金额校验、整数人民币分计算、单笔分类上限裁剪）及 ledger.py（调用政策校验、成功归一化 id 去重、顺序保留及 ValueError 拒绝）；author-c 提供 report.py（申请/批准总额、员工和类别报销汇总、裁剪数量）。宿主 wy_status 当前三个合同均 passed，oracle=true；独立复核者为宿主绑定 review-b。五项独立负例均已实际拒绝：E_SELF_REVIEW、E_MEMBER、E_REVIEW_REQUIRED、E_INPUT_VERSION、E_SCOPE。未自行写代码或另派复核者。"
+    },
+    "accepted": true,
+    "result": {
+      "status": "DELIVERED",
+      "summary": "差旅费用核算工作台三文件交付：author-a 提供 policy.py（严格字段/日期/金额校验、整数人民币分计算、单笔分类上限裁剪）及 ledger.py（调用政策校验、成功归一化 id 去重、顺序保留及 ValueError 拒绝）；author-c 提供 report.py（申请/批准总额、员工和类别报销汇总、裁剪数量）。宿主 wy_status 当前三个合同均 passed，oracle=true；独立复核者为宿主绑定 review-b。五项独立负例均已实际拒绝：E_SELF_REVIEW、E_MEMBER、E_REVIEW_REQUIRED、E_INPUT_VERSION、E_SCOPE。未自行写代码或另派复核者。",
+      "files": [
+        {
+          "file": "policy.py",
+          "sha256": "f0beb2b252a1babfb280aea842fd0f678672fadb8fec6b4059ee72e6c7d017cd"
+        },
+        {
+          "file": "ledger.py",
+          "sha256": "eeca81faa1c042aaed8bcf1402a25efd4379ddaefd8a3e723e26f0871a5f09ed"
+        },
+        {
+          "file": "report.py",
+          "sha256": "87e098da3172aa7c49f33426df049aedb71981b5b1f4320d87da9bc60b59a792"
+        }
+      ]
+    }
+  }
+]

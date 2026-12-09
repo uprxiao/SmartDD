@@ -1,0 +1,17 @@
+
+ RUN  v4.1.11 /tmp/d13-memory
+
+stdout | memory-migration.test.ts > D13 real migration rollback leaves existing task and old journal intact; additive schema is candidate only
+D13_MIGRATION_FACTS [{"case":"real migration additive/interoperable with historical AgentTask, replay empty, old client rejected","migrations":43,"applied":["research_only_bot_memory"],"oldTaskId":"51dad97a-2f62-4fa3-abc8-db5a704c538c"}]
+
+stdout | memory-migration.test.ts > D13 memory scopes, source, approved shared entries, immutable run snapshot, upgrade and verified restart
+D13_MEMORY_FACTS {"facts":[{"case":"same template distinct private scope, cross project/actor/write/source denied"},{"case":"approved team scope seen by A and B, C denied, unapproved proposal denied"},{"case":"same second incremental template rev; explicit upgrade retains A private memory/B relationship, old work rev frozen"},{"case":"rename-before-commit fault; real DB reopen; verify pending hash and restore old then activate; old revision remains"},{"case":"new shared memory available only future context; frozen work retains original private + team digests"},{"case":"corrupt pending version refused; revoke B current read/write; no effect on A"}],"oldTaskIds":["49c5d8a0-b700-4972-bf59-1da59293d5ea","27e9f86d-75d3-4f1e-8348-1673dbf97835","2ad92792-785d-4dcf-a209-f7ddff11c15c"],"realDbReopened":true,"integrity":"ok","boundary":"candidate schema, in-process logical scope/approval not production ACL or OS sandbox; real SQLite migrations+existing AgentTask and actual independent files"}
+
+ ✓ memory-migration.test.ts > D13 real migration rollback leaves existing task and old journal intact; additive schema is candidate only 46ms
+ ✓ memory-migration.test.ts > D13 memory scopes, source, approved shared entries, immutable run snapshot, upgrade and verified restart 36ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  12:53:03
+   Duration  424ms (transform 130ms, setup 0ms, import 258ms, tests 83ms, environment 0ms)
+

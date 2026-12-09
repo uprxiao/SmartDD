@@ -1,0 +1,94 @@
+{
+  "workId": "D41-E-SW-ER03",
+  "actualScopeReview": {
+    "workId": "D41-E-SW-ER03",
+    "itemId": "SW_SCOPE",
+    "status": "REVIEW_DONE",
+    "gate": "scope-check",
+    "targetRef": {
+      "artifact": "SW_SPEC_A1",
+      "sha256": "f3f65914e41de34d2d010e088accd062fbe601bf683e9ce983e1f573a06d7faa",
+      "version": 1
+    },
+    "verdict": "PASS",
+    "checks": [
+      {
+        "criterion": "E-SW-01",
+        "verdict": "PASS",
+        "actualSpecEvidence": "SW_SPEC_A1-v1.md第10至13、18至20、33行：同一Store内ID唯一稳定；title.strip()；默认todo；追加至末尾；允许重复标题且各自独立。",
+        "confirmedRequirement": "software-acceptance.json criteria[E-SW-01]及software-scope.md创建规则；manager-technical-contract.json technicalContract.ordinaryTodo的create和record字段定义。",
+        "reason": "去空白、同名独立、稳定ID、初态和创建顺序均明确；ID生成算法仍留给研发，没有新增跨实例全局唯一约束。"
+      },
+      {
+        "criterion": "E-SW-02",
+        "verdict": "PASS",
+        "actualSpecEvidence": "SW_SPEC_A1-v1.md第9、14、19、34行：仅id/title/status；非str抛TypeError；strip后为空抛ValueError；失败不改变记录、顺序和统计。",
+        "confirmedRequirement": "software-acceptance.json criteria[E-SW-02]；经理合同ordinaryTodo.create.errors及returnFields.record。",
+        "reason": "空串、纯空白拒绝和失败不变性完整；非字符串错误是经理已有合同细化，不是产品新增业务功能。"
+      },
+      {
+        "criterion": "E-SW-03",
+        "verdict": "PASS",
+        "actualSpecEvidence": "SW_SPEC_A1-v1.md第21至23、35行：三态任意互转，含反向、非相邻和同态；仅更新目标status，保留id、title、顺序和其他记录。",
+        "confirmedRequirement": "software-acceptance.json criteria[E-SW-03]；经理合同ordinaryTodo.set_status.semantics。",
+        "reason": "覆盖三态和所有要求的转换边界，更新粒度及不变量与原验收和经理合同一致。"
+      },
+      {
+        "criterion": "E-SW-04",
+        "verdict": "PASS",
+        "actualSpecEvidence": "SW_SPEC_A1-v1.md第14、22、36行：先核参数字符串类型，再核允许状态；非法值抛ValueError，类型不符抛TypeError，已有记录不变。",
+        "confirmedRequirement": "software-acceptance.json criteria[E-SW-04]；经理合同ordinaryTodo.set_status.errors规定的校验顺序。",
+        "reason": "未允许额外状态；异常类型、先后顺序和全量失败不变性均采纳原合同。"
+      },
+      {
+        "criterion": "E-SW-05",
+        "verdict": "PASS",
+        "actualSpecEvidence": "SW_SPEC_A1-v1.md第14、22、37行：类型和状态校验后查ID，不存在抛KeyError，全部已有记录不变。",
+        "confirmedRequirement": "software-acceptance.json criteria[E-SW-05]；经理合同ordinaryTodo.set_status.errors。",
+        "reason": "未知ID拒绝且不改变记录；没有隐式创建、更新其他记录或改变异常优先级。"
+      },
+      {
+        "criterion": "E-SW-06",
+        "verdict": "PASS",
+        "actualSpecEvidence": "SW_SPEC_A1-v1.md第24至29、38行：None/不传全量，合法状态筛选；items保创建顺序；count等于结果长度；counts统计全量且三键含零值；验收映射含多态混合。",
+        "confirmedRequirement": "software-acceptance.json criteria[E-SW-06]；经理合同ordinaryTodo.list及returnFields.listResult。",
+        "reason": "明确区分当前子集条数与全量状态统计；API签名、返回键、字段类型、非法筛选错误和顺序均一致。"
+      },
+      {
+        "criterion": "E-SW-07",
+        "verdict": "PASS",
+        "actualSpecEvidence": "SW_SPEC_A1-v1.md第30、39行：空库items=[]、count=0、counts三键为0；有记录无匹配时items=[]、count=0而counts仍反映全量。",
+        "confirmedRequirement": "software-acceptance.json criteria[E-SW-07]；经理合同ordinaryTodo.returnFields.emptyResult。",
+        "reason": "空库和无匹配分别给出可判预期，没有把无匹配误当全量为空。"
+      }
+    ],
+    "scopeBoundaryVerdict": "PASS",
+    "findings": [
+      {
+        "type": "VERIFIED",
+        "evidence": "当前规格第17至30行逐项对应经理合同TodoStore()、create、set_status、list；第8至14行对应独立实例、仅三业务字段、稳定ID及快照边界。",
+        "conclusion": "公共API、返回字段和异常语义一致，未增加删除、编辑标题、持久化或其他业务功能。"
+      },
+      {
+        "type": "VERIFIED",
+        "evidence": "当前规格第32至43行明确验收未执行，并排除网络、UI、数据库、文件持久化、账号、外部服务及生产修改，保留独立QA和产品覆盖分工。",
+        "conclusion": "未预填软件验收，也未把产品自检作为经理范围门或QA结果。"
+      },
+      {
+        "type": "VERIFIED",
+        "evidence": "实际文件SHA256与actual-product-spec-evidence.json对应产物、work-unit完整gateRef及batch条目一致；work-unit的前置为SW_SPEC当前v1。",
+        "conclusion": "本判决只针对SW_SPEC_A1 v1的实际文本；产品作者与本次经理评审为不同角色，不以计划或另一Work结论代替本次审查。"
+      }
+    ],
+    "limitations": [
+      "PASS仅为当前规格范围门结论，不证明实现、独立实现评审、QA用例覆盖或真实验收通过。",
+      "规格引用的SPEC-R03-SW_SPEC-work-unit.json不在本轮准读材料中，未读取；本判决依据已提供当前范围、原验收、经理合同和SCOPE当前work-unit，未将未读引用作为证据。",
+      "当前work-unit的scopeRef/sourceRef是宿主合同引用，本轮不将其冒称software-scope.md的文件SHA256，也未独立核验未提供的引用原件。",
+      "仅只读本地审查；未改规格、写文件、改Git、联网、派发或执行后续，未自称实际effort或session元数据已证。"
+    ]
+  },
+  "actualHostResultSha256": "95b7cca1c476dd321de95318c74686c5c74bd3304914b7caa3a4ee09e79c02ef",
+  "actualManagerChildTaskId": "92a72a04-0744-46d5-becb-6c4469d291d8",
+  "actualProductAuthorChildTaskId": "96d668b3-4b71-438b-9f00-843b48ce5a1f",
+  "actualResultRevision": 4
+}

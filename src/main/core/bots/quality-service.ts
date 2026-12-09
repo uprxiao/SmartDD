@@ -1,0 +1,662 @@
+import { randomUUID } from 'node:crypto';
+import { z } from 'zod';
+import { botDigestSchema,botInstanceIdSchema,botReferenceIdSchema } from '@shared/bot-config';
+import { botWorkRunIdSchema } from '@shared/bot-work';
+import { botPlanNodeKey,botPlanOutputKey,type BotPlanQualityCheck,type BotPlanActor } from '@shared/bot-plan';
+import { botReviewReceiptIdSchema,botReviewDimensionSchema,botSubmitReviewSchema,botArtifactRefSchema,botArtifactIdSchema,botArtifactVersionIdSchema,botAttemptIdSchema,missingOutputSupplementInstruction,
+  type BotArtifactRef,type BotReviewBindingRef,type BotReviewDimension,type BotGateStatus } from '@shared/bot-execution';
+import { BotAttemptService,type ExecutionAttemptRow } from './attempt-service';
+import { BotArtifactRepository,type BotArtifactView } from './artifact-repository';
+import { BotEvidenceService } from './evidence-service';
+import type {BotResultService} from './result-service';
+import { BotActorService } from './actor-service';
+import { BotPlanService } from './plan-service';
+import { botCanonicalDigest } from './content-store';
+import { ruleApplicability,verifyChangeKind,ordinaryBugReviewApplicability,reviewVerdict,checkGate,consecutiveReviewFailures,allGatesSatisfied,type Applicability } from './quality-engine';
+import { workEvent } from './work-ledger';
+
+const reviewRow=z.object({
+  id:botReviewReceiptIdSchema,work_run_id:botWorkRunIdSchema,attempt_id:botAttemptIdSchema,target_artifact_id:botArtifactIdSchema,target_version_id:botArtifactVersionIdSchema,
+  target_digest:botDigestSchema,binding_key:z.string(),reviewer_id:botInstanceIdSchema,report_version_id:botArtifactVersionIdSchema,
+  request_id:botReferenceIdSchema,intent_digest:botDigestSchema,input_json:z.string(),dimensions_json:z.string(),verdict:z.enum(['PASS','FAIL','BLOCKED']),created_at:z.number().int(),
+});
+type ReviewRow=z.infer<typeof reviewRow>;
+const faultPayload=z.object({targetArtifactId:botArtifactIdSchema,bindingKey:z.string(),affectedNode:z.string(),failures:z.number().int().min(4)});
+const recoveryPayload=z.object({faultId:z.string().uuid(),receiptId:botReviewReceiptIdSchema,targetArtifactId:botArtifactIdSchema,targetVersionId:botArtifactVersionIdSchema,
+  targetDigest:botDigestSchema,bindingKey:z.string(),previousAuthorAttemptId:botAttemptIdSchema,reviewerAttemptId:botAttemptIdSchema});
+type RecoveryFact=z.infer<typeof recoveryPayload>;
+const missingOutputFactSchema=z.object({
+  previousAttemptId:botAttemptIdSchema,workRunId:botWorkRunIdSchema,planRevisionId:z.string(),nodeKey:z.string(),
+  contractDigest:botDigestSchema,inputDigest:botDigestSchema,memberId:botInstanceIdSchema,memberRevisionId:z.string(),
+  taskId:z.string(),delegationId:z.string(),agentAttemptId:z.string(),runId:z.string(),turnId:z.string(),
+  terminalDigest:botDigestSchema,resultReceiptId:z.string(),resultRevision:z.number().int().positive(),resultDigest:botDigestSchema,consumerReceiptId:z.string(),
+  missingOutputKeys:z.array(z.string()).min(1),
+}).strict();
+type MissingOutputFact=z.infer<typeof missingOutputFactSchema>;
+const missingOutputGrantSchema=z.object({fact:missingOutputFactSchema,digest:botDigestSchema}).strict();
+
+export const reviewBindingKey=(binding:BotReviewBindingRef)=>binding.kind==='team-rule'?'rule:'+binding.ruleId+':'+binding.checkKey:
+  binding.kind==='member-review'?'member:'+binding.authorInstanceId:'bug:'+binding.reviewerInstanceId;
+const sameRef=(a:BotArtifactRef|null,b:BotArtifactRef)=>a!==null&&botCanonicalDigest(a)===botCanonicalDigest(b);
+type GateEntry={key:string;status:BotGateStatus;applicability:Applicability;receiptId:string|null;evidenceIds:string[];reason:string;
+  dimensions?:BotReviewDimension[];reviewerInstanceId?:string;reportVersionId?:string;targetVersionId?:string};
+type BaseNode={status:BotGateStatus;attempt:ExecutionAttemptRow|null;artifacts:BotArtifactView[];reason:string;validation:{key:string;status:BotGateStatus;evidenceIds:string[]}[]};
+export class BotQualityService {
+  private results?:Pick<BotResultService,'list'|'supplementOriginalInputs'>;
+  constructor(private readonly attempts:BotAttemptService,private readonly artifacts:BotArtifactRepository,private readonly evidence:BotEvidenceService,
+    private readonly actors:BotActorService,private readonly plans:BotPlanService,private readonly now:()=>number=Date.now){
+    attempts.attachDependencyValidator((runId,node,dependency)=>this.dependencyReady(runId,node,dependency));
+    attempts.attachReattemptValidator((previous,reason)=>this.reattemptAllowed(previous,reason),(previous,next)=>this.recordRecoveryReservation(previous,next));
+  }
+  private get db(){return this.artifacts.db;}
+  attachMissingOutputResults(results:Pick<BotResultService,'list'|'supplementOriginalInputs'>){
+    if(this.results)throw Error('原结果补证核验器不可替换');this.results=results;
+  }
+  // This is a current host observation, not permission to issue. The
+  // first supported supplement is the original delegated, scoped task
+  // with no current structured outputs at all; preserve partial results.
+  private missingOutputFact(previous:ExecutionAttemptRow):MissingOutputFact|null{
+    try{
+      if(!this.results||!previous.delegation_id||!previous.agent_task_id||!previous.agent_attempt_id||!previous.agent_run_id||!previous.agent_turn_id||!previous.terminal_json||
+        previous.state!=='completed'||previous.settled_at===null||this.attempts.latestForNode(previous.work_run_id,previous.node_key)?.id!==previous.id||
+        !this.attempts.canSupplementMissingOutput(previous))return null;
+      const cur=this.plans.hostNode(previous.work_run_id,previous.node_key),task=cur.node.contract.task;
+      if(cur.run.ended_at!==null||['unknown','cancelled','failed','delivered'].includes(cur.run.state)||cur.run.current_plan_revision_id!==previous.plan_revision_id||
+        cur.plan.requirementRevisionId!==cur.work.requirement.id||cur.node.row.contract_digest!==previous.contract_digest||cur.node.row.instance_id!==previous.member_id||!task.outputs.length||
+        task.outputs.some(o=>o.template.kind==='review')||cur.node.contract.checks.some(c=>botPlanNodeKey(c.reviewer)===previous.node_key))return null;
+      // A partly submitted, stale, or ambiguous version has a different
+      // recovery contract. Never overwrite an existing current version.
+      if(task.outputs.some(o=>this.artifacts.current(previous.work_run_id,{node:cur.node.contract.ref,outputKey:o.key})!==null)||
+        this.db.prepare('SELECT 1 FROM bot_artifact_versions WHERE attempt_id=?').get(previous.id)||
+        this.evidence.forAttempt(previous.work_run_id,previous.id).length||this.recordedReviewsForAttempt(previous.work_run_id,previous.id).length)return null;
+      this.artifacts.assertInputsCurrent(previous.work_run_id,this.attempts.inputs(previous));
+      const actual=this.results.list(previous.work_run_id).filter(x=>x.attemptId===previous.id);
+      if(actual.length!==1)return null;
+      const result=actual[0],key=result.proof.key;
+      if(result.state!=='consumed'||!result.retainedVerified||!result.consumer?.verified||result.consumer.kind!=='attempt-terminal'||result.proof.fullOutput?.complete!==true||
+        key.taskId!==previous.agent_task_id||key.attemptId!==previous.agent_attempt_id)return null;
+      if(this.db.prepare("SELECT 1 FROM bot_budget_operations WHERE work_run_id=? AND attempt_id=? AND state IN ('reserved','issued','unknown')").get(previous.work_run_id,previous.id)||
+        this.db.prepare("SELECT 1 FROM bot_admissions WHERE work_run_id=? AND attempt_id=? AND state IN ('queued','claimed','unknown')").get(previous.work_run_id,previous.id))return null;
+      if(this.nodeGate(previous.work_run_id,previous.node_key).status!=='BLOCKED')return null;
+      return missingOutputFactSchema.parse({previousAttemptId:previous.id,workRunId:previous.work_run_id,planRevisionId:previous.plan_revision_id,nodeKey:previous.node_key,
+        contractDigest:previous.contract_digest,inputDigest:previous.input_digest,memberId:previous.member_id,memberRevisionId:previous.member_revision_id,
+        taskId:previous.agent_task_id,delegationId:previous.delegation_id,agentAttemptId:previous.agent_attempt_id,runId:previous.agent_run_id,turnId:previous.agent_turn_id,
+        terminalDigest:botCanonicalDigest(JSON.parse(previous.terminal_json)),resultReceiptId:result.id,resultRevision:key.resultRevision,resultDigest:botCanonicalDigest(result.proof),consumerReceiptId:result.consumer.receiptId,
+        missingOutputKeys:task.outputs.map(o=>o.key)});
+    }catch{return null;}
+  }
+  private missingOutputGrant(previous:ExecutionAttemptRow){
+    const raw=this.db.prepare(`SELECT e.causation_id,e.payload_json,d.input_json FROM bot_work_events e
+      JOIN bot_work_decisions d ON d.id=e.causation_id AND d.work_run_id=e.work_run_id AND d.action='missing-output-supplement'
+      WHERE e.work_run_id=? AND e.kind='missing-output-supplement-authorized' AND e.authority='local-user' AND json_extract(e.payload_json,'$.fact.previousAttemptId')=?`).all(previous.work_run_id,previous.id);
+    if(!raw.length)return null;if(raw.length!==1)throw Error('原补证决定不唯一');
+    const row=z.object({causation_id:z.string(),payload_json:z.string(),input_json:z.string()}).parse(raw[0]),value=missingOutputGrantSchema.parse(JSON.parse(row.payload_json)),decision=z.object({action:z.literal('missing-output-supplement'),workRunId:botWorkRunIdSchema,missingAttemptId:botAttemptIdSchema}).parse(JSON.parse(row.input_json));
+    if(value.digest!==botCanonicalDigest(value.fact)||value.fact.previousAttemptId!==previous.id||decision.missingAttemptId!==previous.id||decision.workRunId!==previous.work_run_id)throw Error('原补证授权摘要或目标不符');
+    const reserved=this.db.prepare("SELECT payload_json FROM bot_work_events WHERE work_run_id=? AND kind='missing-output-supplement-reserved' AND authority='host' AND causation_id=?").all(previous.work_run_id,row.causation_id);
+    if(reserved.length>1)throw Error('原补证使用记录不唯一');
+    const reservation=reserved.length?z.object({previousAttemptId:botAttemptIdSchema,nextAttemptId:botAttemptIdSchema,factDigest:botDigestSchema,originalResultReceiptId:z.string()}).strict().parse(JSON.parse(z.object({payload_json:z.string()}).parse(reserved[0]).payload_json)):null;
+    if(reservation&&(reservation.previousAttemptId!==previous.id||reservation.factDigest!==value.digest||reservation.originalResultReceiptId!==value.fact.resultReceiptId))throw Error('原补证使用记录摘要不符');
+    return {decisionId:row.causation_id,fact:value.fact,digest:value.digest,reserved:reservation!==null,reservation};
+  }
+  missingOutputSupplements(runId:string){
+    const run=this.plans.hostRun(runId);
+    return run.nodes.flatMap(n=>{
+      const previous=this.attempts.latestForNode(runId,n.row.node_key);if(!previous)return [];
+      const fact=this.missingOutputFact(previous);if(!fact)return [];
+      const grant=this.missingOutputGrant(previous);if(grant&&(grant.reserved||grant.digest!==botCanonicalDigest(fact)))return [];
+      return [{...fact,decisionId:grant?.decisionId??null,state:grant?'authorized' as const:'awaiting-user' as const}];
+    });
+  }
+  authorizeMissingOutputSupplement(runId:string,attemptId:string,decisionId:string){
+    if(!this.db.inTransaction)throw Error('原补证决定须同事务登记');
+    const previous=this.attempts.row(attemptId);
+    if(previous.work_run_id!==runId||!this.db.prepare("SELECT 1 FROM bot_work_decisions WHERE work_run_id=? AND id=? AND action='missing-output-supplement' AND json_extract(input_json,'$.missingAttemptId')=?").get(runId,decisionId,attemptId)||this.missingOutputGrant(previous))
+      throw Error('原缺成果补证决定不存在或已登记');
+    const fact=this.missingOutputFact(previous);if(!fact)throw Error('原终态、缺成果、已消费完整原结果或当前权限不可核');
+    workEvent(this.db,previous.work_id,botWorkRunIdSchema.parse(runId),'missing-output-supplement-authorized','local-user',decisionId,{fact,digest:botCanonicalDigest(fact)},this.now());
+  }
+  safeMissingOutputSupplementInput(attemptId:string){
+    try{
+      const previous=this.attempts.row(attemptId),fact=this.missingOutputFact(previous),grant=this.missingOutputGrant(previous);
+      if(!fact||!grant||grant.reserved||grant.digest!==botCanonicalDigest(fact))return null;
+      const {node,run}=this.plans.hostNode(previous.work_run_id,previous.node_key);
+      if(!['running','waiting','needs-user'].includes(run.state))return null;
+      return {workRunId:run.id,node:node.contract.ref,contractDigest:fact.contractDigest,previousId:previous.id,reason:'missing-output-supplement' as const,instruction:missingOutputSupplementInstruction};
+    }catch{return null;}
+  }
+
+  missingOutputSupplementInputs(actor:import('./actor-service').ActualBotActor,next:ExecutionAttemptRow){
+    if(next.reason!=='missing-output-supplement'||!next.previous_attempt_id||!this.results)throw Error('无原补证上下文');
+    const previous=this.attempts.row(next.previous_attempt_id),grant=this.missingOutputGrant(previous);
+    if(!grant?.reservation||grant.reservation.nextAttemptId!==next.id||next.agent_task_id!==actor.taskId||actor.taskId!==grant.fact.taskId||
+      actor.nodeKey!==next.node_key||actor.workRunId!==next.work_run_id||actor.memberId!==grant.fact.memberId||actor.memberRevisionId!==grant.fact.memberRevisionId||
+      next.member_id!==previous.member_id||next.member_revision_id!==previous.member_revision_id||next.contract_digest!==grant.fact.contractDigest||next.input_digest!==grant.fact.inputDigest||
+      next.delegation_id!==grant.fact.delegationId||!this.attempts.terminalVerified(previous))throw Error('补证只读取同一受权原成员任务的确切原结果');
+    const originals=this.results.supplementOriginalInputs(previous,grant.fact.resultReceiptId);
+    if(originals.proofDigest!==grant.fact.resultDigest)throw Error('原补证结果版本或摘要已变化');
+    return originals;
+  }
+  private viewReview(row:ReviewRow){
+    const dimensions=z.array(botReviewDimensionSchema).parse(JSON.parse(row.dimensions_json));
+    const original=botSubmitReviewSchema.parse(JSON.parse(row.input_json));
+    if(botCanonicalDigest(original)!==row.intent_digest||original.attemptId!==row.attempt_id||original.clientRequestId!==row.request_id||
+       original.target.artifactId!==row.target_artifact_id||original.target.versionId!==row.target_version_id||original.target.digest!==row.target_digest||
+       original.report.versionId!==row.report_version_id||reviewBindingKey(original.binding)!==row.binding_key||botCanonicalDigest(original.dimensions)!==botCanonicalDigest(dimensions)||
+       reviewVerdict(dimensions.map(d=>d.name),dimensions)!==row.verdict)throw new Error('复核原输入、维度与判决不一致');
+    return {id:row.id,workRunId:row.work_run_id,attemptId:row.attempt_id,targetArtifactId:row.target_artifact_id,targetVersionId:row.target_version_id,
+      targetDigest:row.target_digest,bindingKey:row.binding_key,reviewerId:row.reviewer_id,reportVersionId:row.report_version_id,dimensions,verdict:row.verdict,createdAt:row.created_at};
+  }
+  private reviewHistory(artifactId:string,key:string){
+    return z.array(reviewRow).parse(this.db.prepare('SELECT * FROM bot_review_receipts WHERE target_artifact_id=? AND binding_key=? ORDER BY created_at,rowid').all(artifactId,key));
+  }
+  recordedReviewsForArtifact(runId:string,ref:BotArtifactRef){
+    this.artifacts.exact(runId,ref);
+    return z.array(reviewRow).parse(this.db.prepare('SELECT * FROM bot_review_receipts WHERE work_run_id=? AND target_artifact_id=? AND target_version_id=? AND target_digest=? ORDER BY created_at,rowid')
+      .all(runId,ref.artifactId,ref.versionId,ref.digest)).map(r=>this.viewReview(r));
+  }
+  recordedReviewsForAttempt(runId:string,attemptId:string){
+    const row=this.attempts.row(attemptId);if(row.work_run_id!==runId)throw new Error('复核历史不属于原 Work');
+    return z.array(reviewRow).parse(this.db.prepare(`SELECT DISTINCT r.* FROM bot_review_receipts r WHERE r.work_run_id=? AND
+      (r.attempt_id=? OR r.target_version_id IN (SELECT id FROM bot_artifact_versions WHERE attempt_id=?)) ORDER BY r.created_at,r.rowid`)
+      .all(runId,attemptId,attemptId)).map(r=>this.viewReview(r));
+  }
+  private reportFor(runId:string,versionId:string){
+    const row=z.object({artifact_id:botArtifactIdSchema,ordinal:z.number().int().positive(),digest:botDigestSchema}).parse(this.db.prepare('SELECT artifact_id,ordinal,digest FROM bot_artifact_versions WHERE id=?').get(versionId));
+    return this.artifacts.exact(runId,{artifactId:row.artifact_id,versionId:botArtifactVersionIdSchema.parse(versionId),ordinal:row.ordinal,digest:row.digest});
+  }
+  private checkContract(runId:string,target:BotArtifactView,binding:BotReviewBindingRef){
+    const run=this.plans.hostRun(runId),frozen=this.actors.snapshot(runId,run.run.work_id),producer=run.nodes.find(n=>n.row.node_key===target.nodeKey);
+    if(!producer)throw new Error('复核目标不属于当前正式计划');
+    const key=reviewBindingKey(binding),check=producer.contract.checks.find(c=>botPlanNodeKey(c.target.node)===target.nodeKey&&c.target.outputKey===target.outputKey&&reviewBindingKey(c.binding)===key);
+    if(!check)throw new Error('该产物没有此冻结复核合同');
+    const reviewer=run.nodes.find(n=>n.row.node_key===botPlanNodeKey(check.reviewer));
+    if(!reviewer)throw new Error('复核任务已不可核');
+    let independent=true,checkKind:'review'|'test'|'coverage'='review';
+    if(check.binding.kind==='team-rule'){
+      const b=check.binding,rule=frozen.team.ruleRevision.rules.rules.find(r=>r.id===b.ruleId),required=rule?.checks.find(c=>c.key===b.checkKey);
+      if(!rule?.enabled||!required||required.memberId!==reviewer.row.instance_id)throw new Error('复核与原冻结规则不符');
+      independent=required.kind==='review'||required.independentOf.includes('author');checkKind=required.kind;
+    }
+    if(independent&&reviewer.row.instance_id===target.authorId)throw new Error('独立复核不能由原作者代签');
+    return {run,frozen,reviewer,check,independent,checkKind,key};
+  }
+  private verifyDimensions(runId:string,attemptId:string,target:BotArtifactRef,required:readonly string[],dimensions:readonly BotReviewDimension[],checkKind:'review'|'test'|'coverage'){
+    const kinds=checkKind==='test'?['actual-test']:checkKind==='coverage'?['review-observation','validation']:['review-observation'];
+    const verdict=reviewVerdict(required,dimensions),actual=this.evidence.forAttempt(runId,attemptId);
+    for(const dimension of dimensions){
+      const observations=dimension.evidenceIds.flatMap(id=>{
+        const receipt=this.evidence.currentEvidence(runId,id);
+        if(receipt.attemptId!==attemptId)throw new Error('复核证据不属于实际独立尝试');
+        return receipt.proof.observations.filter(o=>o.key===dimension.name&&sameRef(o.target,target)&&kinds.includes(o.kind));
+      });
+      if(!observations.length)throw new Error('缺对应维度及当前目标的真实证据：'+dimension.name);
+      // Known actual negative fact must not be hidden by changing the text
+      // to PASS or BLOCKED, even if the submission omitted that evidence ID.
+      const knownFail=actual.some(receipt=>receipt.proof.fullOutput?.complete===true&&receipt.proof.observations.some(o=>o.key===dimension.name&&sameRef(o.target,target)&&
+        kinds.includes(o.kind)&&o.status==='fail'));
+      if(knownFail&&dimension.verdict!=='FAIL')throw new Error('已知明确失败不能改报通过或受阻');
+      if(dimension.verdict==='PASS'&&!observations.every(o=>o.status==='pass'))throw new Error('通过维度包含失败、受阻或未知证据');
+      if(dimension.verdict==='FAIL'&&(!dimension.findings.length||!observations.some(o=>o.status==='fail')))throw new Error('明确失败缺实际负证与问题定位');
+      if(dimension.verdict==='BLOCKED'&&!observations.some(o=>o.status==='blocked'||o.status==='unknown'))throw new Error('受阻维度缺真实受阻原因');
+    }
+    return verdict;
+  }
+  private coverageReady(runId:string,check:BotPlanQualityCheck){
+    if(check.binding.kind!=='team-rule')return true;
+    const current=this.plans.hostRun(runId),frozen=this.actors.snapshot(runId,current.run.work_id),rules=frozen.team.ruleRevision.rules.rules;
+    const binding=check.binding,required=rules.find(r=>r.id===binding.ruleId)?.checks.find(c=>c.key===binding.checkKey);
+    if(!required)return false;
+    if(!required.waitForKinds?.includes('coverage'))return true;
+    const consumer=current.nodes.find(n=>n.row.node_key===botPlanNodeKey(check.reviewer)),producer=current.nodes.find(n=>n.row.node_key===botPlanNodeKey(check.target.node));
+    if(!consumer||!producer)return false;
+    const planned=current.plan.document?.checks??[];
+    const relevant=consumer.contract.task.inputs.flatMap(i=>{
+      if(i.kind!=='output')return [];
+      const matches=planned.filter(c=>{
+        if(c.binding.kind!=='team-rule'||botPlanOutputKey(c.target)!==botPlanOutputKey(i.source))return false;
+        const b=c.binding;return rules.find(r=>r.id===b.ruleId&&r.enabled)?.checks.find(k=>k.key===b.checkKey)?.kind==='coverage';
+      });
+      return matches.length?[{source:i.source,matches}]:[];
+    });
+    if(!relevant.length)return false;
+    for(const input of relevant){
+      const candidate=this.artifacts.current(runId,input.source);
+      if(!candidate||producer.contract.task.outputs.find(o=>o.key===check.target.outputKey)?.template.kind==='implementation'&&candidate.template.kind==='test-cases'&&candidate.authorId===producer.row.instance_id)return false;
+      this.artifacts.assertInputsCurrent(runId,candidate.inputs);
+      for(const gate of input.matches){
+        // Check the current exact independent coverage receipt directly.
+        // Its own completed task/self-evidence and frozen inputs are checked
+        // by checkOnArtifact without recursively inferring an unrelated gate.
+        if(botPlanNodeKey(gate.reviewer)===consumer.row.node_key||this.checkOnArtifact(candidate,gate,'applicable',[]).status!=='PASS')return false;
+      }
+    }
+    return true;
+  }
+  submitReview(source:BotPlanActor,input:unknown){
+    const d=botSubmitReviewSchema.parse(input);
+    return this.db.transaction(()=>{
+      const {actor,row}=this.attempts.activate(source,d.attemptId,'submit-review'),
+        target=this.artifacts.exact(row.work_run_id,d.target,true),report=this.artifacts.exact(row.work_run_id,d.report,true),
+        contract=this.checkContract(row.work_run_id,target,d.binding);
+      if(contract.reviewer.row.node_key!==row.node_key||contract.reviewer.row.instance_id!==actor.memberId||
+        (contract.independent&&(target.authorId===actor.memberId||target.source.taskId===actor.taskId||target.actorBindingId===actor.bindingId)))
+        throw new Error('实际复核者与冻结独立合同不符');
+      if(report.attemptId!==row.id||report.authorId!==actor.memberId||!['review','test-report'].includes(report.template.kind))
+        throw new Error('复核报告不是本实际尝试的规定产物');
+      if(contract.checkKind==='test'&&!this.coverageReady(row.work_run_id,contract.check))throw new Error('当前实际测试缺精确、已独立覆盖的用例版本或原覆盖收据');
+      if(!this.attempts.inputs(row).some(i=>i.kind==='artifact'&&sameRef(i.artifact,target.ref)))throw new Error('复核尝试未绑定此准确目标版本');
+      const intentDigest=botCanonicalDigest(d),existing=this.db.prepare('SELECT * FROM bot_review_receipts WHERE attempt_id=? AND request_id=?').get(row.id,d.clientRequestId);
+      if(existing){const prior=reviewRow.parse(existing);if(prior.intent_digest!==intentDigest)throw new Error('复核原键已用于异意图');return this.viewReview(prior);}
+      const history=this.reviewHistory(target.artifactId,contract.key),prior=history.filter(r=>r.target_version_id===target.ref.versionId).at(-1);
+      if(prior&&(prior.verdict!=='BLOCKED'||prior.attempt_id===row.id||row.reason!=='verification-retry'))
+        throw new Error('当前版本已有明确判决或未取得合法复验尝试；保留原收据');
+      const verdict=this.verifyDimensions(row.work_run_id,row.id,target.ref,contract.check.dimensions,d.dimensions,contract.checkKind);
+      const id=botReviewReceiptIdSchema.parse(randomUUID()),time=this.now();
+      this.db.prepare('INSERT INTO bot_review_receipts(id,work_run_id,attempt_id,target_artifact_id,target_version_id,target_digest,binding_key,reviewer_id,report_version_id,request_id,intent_digest,input_json,dimensions_json,verdict,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+        .run(id,row.work_run_id,row.id,target.artifactId,target.ref.versionId,target.ref.digest,contract.key,actor.memberId,report.ref.versionId,d.clientRequestId,intentDigest,JSON.stringify(d),JSON.stringify(d.dimensions),verdict,time);
+      const failures=this.failureCycle(target.artifactId,contract.key);
+      workEvent(this.db,row.work_id,row.work_run_id,'independent-review-receipt','host',id,{target:target.ref,bindingKey:contract.key,reviewer:actor.memberId,attemptId:row.id,verdict,dimensions:d.dimensions,failures},time);
+      if(verdict==='FAIL'&&failures.executionFault){
+        this.db.prepare("UPDATE bot_work_runs SET state='needs-user',version=version+1 WHERE id=? AND state IN ('running','waiting')").run(row.work_run_id);
+        workEvent(this.db,row.work_id,row.work_run_id,'execution-fault-review-limit','host',id,{targetArtifactId:target.artifactId,bindingKey:contract.key,affectedNode:target.nodeKey,failures:failures.count},time);
+      }
+      return this.viewReview(reviewRow.parse(this.db.prepare('SELECT * FROM bot_review_receipts WHERE id=?').get(id)));
+    }).immediate();
+  }
+  failureCycle(artifactId:string,key:string){
+    return consecutiveReviewFailures(this.reviewHistory(artifactId,key).map(r=>{const v=this.viewReview(r);return {targetVersionId:v.targetVersionId,attemptId:v.attemptId,receiptId:v.id,verdict:v.verdict};}));
+  }
+  private faultRows(runId:string){
+    const rows=z.array(z.object({id:z.string().uuid(),causation_id:botReviewReceiptIdSchema,payload_json:z.string(),persisted_at:z.number()})).parse(this.db.prepare("SELECT id,causation_id,payload_json,persisted_at FROM bot_work_events WHERE work_run_id=? AND kind='execution-fault-review-limit' AND authority='host' ORDER BY seq DESC").all(runId));
+    return rows.map(row=>{
+      const fact=faultPayload.parse(JSON.parse(row.payload_json)),artifact=this.artifacts.byId(runId,fact.targetArtifactId);
+      const receipt=reviewRow.parse(this.db.prepare("SELECT * FROM bot_review_receipts WHERE id=? AND work_run_id=? AND target_artifact_id=? AND binding_key=? AND verdict='FAIL'").get(row.causation_id,runId,artifact.id,fact.bindingKey));
+      if(artifact.node_key!==fact.affectedNode)throw Error('执行故障与原目标不符');
+      this.viewReview(receipt);
+      const target=this.artifacts.view(artifact,this.artifacts.versionRow(artifact,receipt.target_version_id));
+      if(target.ref.digest!==receipt.target_digest)throw Error('执行故障原目标摘要不符');
+      return {...fact,id:row.id,receiptId:receipt.id,createdAt:row.persisted_at,targetVersionId:receipt.target_version_id,
+        targetDigest:receipt.target_digest,previousAuthorAttemptId:target.attemptId,reviewerAttemptId:receipt.attempt_id};
+    });
+  }
+  private grant(runId:string,faultId:string){
+    const row=z.object({causation_id:z.string().uuid(),payload_json:z.string(),input_json:z.string()}).optional().parse(this.db.prepare(`
+      SELECT e.causation_id,e.payload_json,d.input_json FROM bot_work_events e JOIN bot_work_decisions d ON d.id=e.causation_id AND d.work_run_id=e.work_run_id
+      WHERE e.work_run_id=? AND e.kind='review-recovery-authorized' AND e.authority='local-user' AND d.action='review-recovery'
+      AND json_extract(e.payload_json,'$.faultId')=?`).get(runId,faultId));
+    if(!row)return null;
+    const fact=recoveryPayload.parse(JSON.parse(row.payload_json)),decision=z.object({reviewFaultId:z.string().uuid(),workRunId:z.string(),action:z.literal('review-recovery')}).parse(JSON.parse(row.input_json));
+    if(fact.faultId!==faultId||decision.reviewFaultId!==faultId||decision.workRunId!==runId)throw Error('原有界处置身份不符');
+    const started=z.object({payload_json:z.string()}).optional().parse(this.db.prepare("SELECT payload_json FROM bot_work_events WHERE work_run_id=? AND kind='review-recovery-rework-started' AND authority='host' AND causation_id=?").get(runId,row.causation_id));
+    const next=started?z.object({faultId:z.string().uuid(),authorAttemptId:botAttemptIdSchema,previousAuthorAttemptId:botAttemptIdSchema}).parse(JSON.parse(started.payload_json)):null;
+    if(next&&(next.faultId!==fact.faultId||next.previousAuthorAttemptId!==fact.previousAuthorAttemptId))throw Error('原有界返工使用记录不符');
+    return {decisionId:row.causation_id,fact,next};
+  }
+  executionFaults(runId:string){
+    this.plans.hostRun(runId);const seen=new Set<string>();
+    return this.faultRows(runId).map(f=>{
+      const key=f.targetArtifactId+'\0'+f.bindingKey,latest=!seen.has(key);seen.add(key);
+      const active=latest&&this.failureCycle(f.targetArtifactId,f.bindingKey).executionFault;
+      const grant=this.grant(runId,f.id),artifact=this.artifacts.byId(runId,f.targetArtifactId);
+      const recoveryState=!active?'historical' as const:grant?.next?'in-progress' as const:grant?'authorized' as const:artifact.current_version_id===f.targetVersionId?'awaiting-user' as const:'awaiting-current-review' as const;
+      return {id:f.id,receiptId:f.receiptId,createdAt:f.createdAt,targetArtifactId:f.targetArtifactId,bindingKey:f.bindingKey,affectedNode:f.affectedNode,failures:f.failures,active,recoveryState,decisionId:grant?.decisionId??null};
+    });
+  }
+  authorizeReviewRecovery(runId:string,faultId:string,decisionId:string){
+    if(!this.db.inTransaction)throw Error('有界恢复必须与本人原处置同事务');
+    const fault=this.faultRows(runId).find(f=>f.id===faultId),status=this.executionFaults(runId).find(f=>f.id===faultId);
+    if(!fault||status?.recoveryState!=='awaiting-user')throw Error('该原故障已处理、过期或当前不是可授权的明确失败');
+    const previous=this.attempts.row(fault.previousAuthorAttemptId),reviewer=this.attempts.row(fault.reviewerAttemptId);
+    if(!this.attempts.terminalVerified(previous)||!this.attempts.terminalVerified(reviewer)||this.attempts.latestForNode(runId,previous.node_key)?.id!==previous.id||this.attempts.latestForNode(runId,reviewer.node_key)?.id!==reviewer.id)
+      throw Error('原作者或独立评审的实际终态/收尾仍待核');
+    const {run}=this.plans.hostRun(runId);
+    if(!this.db.prepare("SELECT 1 FROM bot_work_decisions WHERE work_run_id=? AND id=? AND action='review-recovery' AND json_extract(input_json,'$.reviewFaultId')=?").get(runId,decisionId,faultId))throw Error('缺原本人有界处置');
+    const fact:RecoveryFact=recoveryPayload.parse({...fault,faultId:fault.id});
+    workEvent(this.db,run.work_id,run.id,'review-recovery-authorized','local-user',decisionId,fact,this.now());
+  }
+  private authorRecovery(previous:ExecutionAttemptRow){
+    return this.executionFaults(previous.work_run_id).filter(f=>f.active&&f.affectedNode===previous.node_key).map(f=>{
+      const grant=this.grant(previous.work_run_id,f.id),artifact=this.artifacts.byId(previous.work_run_id,f.targetArtifactId);
+      return {grant,valid:!!grant&&!grant.next&&grant.fact.previousAuthorAttemptId===previous.id&&grant.fact.targetVersionId===artifact.current_version_id};
+    });
+  }
+  private recordRecoveryReservation(previous:ExecutionAttemptRow,next:ExecutionAttemptRow){
+    if(next.reason==='missing-output-supplement'){
+      const grant=this.missingOutputGrant(previous);
+      if(!grant||grant.reserved||grant.fact.previousAttemptId!==previous.id||next.previous_attempt_id!==previous.id||next.contract_digest!==grant.fact.contractDigest||next.input_digest!==grant.fact.inputDigest||
+        next.member_id!==grant.fact.memberId||next.member_revision_id!==grant.fact.memberRevisionId||next.source_actor_id!==previous.source_actor_id||next.source_task_id!==previous.source_task_id)
+        throw Error('原补证授权或新预留不属于同一冻结合同');
+      workEvent(this.db,previous.work_id,previous.work_run_id,'missing-output-supplement-reserved','host',grant.decisionId,
+        {previousAttemptId:previous.id,nextAttemptId:next.id,factDigest:grant.digest,originalResultReceiptId:grant.fact.resultReceiptId},this.now());
+      return;
+    }
+    if(next.reason!=='business-rework')return;
+    const recoveries=this.authorRecovery(previous);
+    for(const {grant,valid} of recoveries){
+      if(!valid||!grant)continue;
+      workEvent(this.db,previous.work_id,previous.work_run_id,'review-recovery-rework-started','host',grant.decisionId,
+        {faultId:grant.fact.faultId,previousAuthorAttemptId:previous.id,authorAttemptId:next.id},this.now());
+    }
+  }
+  private recoveredReviewer(previous:ExecutionAttemptRow,old:ReviewRow){
+    const fault=this.faultRows(previous.work_run_id).find(f=>f.targetArtifactId===old.target_artifact_id&&f.bindingKey===old.binding_key);
+    if(!fault||fault.receiptId!==old.id||fault.reviewerAttemptId!==previous.id)return false;
+    const grant=this.grant(previous.work_run_id,fault.id),artifact=this.artifacts.byId(previous.work_run_id,old.target_artifact_id);
+    if(!grant?.next||!artifact.current_version_id||artifact.current_version_id===old.target_version_id)return false;
+    const target=this.artifacts.view(artifact,this.artifacts.versionRow(artifact,artifact.current_version_id));
+    return target.attemptId===grant.next.authorAttemptId&&grant.fact.targetVersionId===old.target_version_id&&
+      this.attempts.terminalVerified(this.attempts.row(target.attemptId));
+  }
+  private currentFacts(runId:string){
+    const all=this.evidence.list(runId);
+    // Missing or no-longer-readable original receipts cannot support positive
+    // applicability or evidence. Keep them visible in historical records.
+    return all.flatMap(row=>{try{return [this.evidence.currentEvidence(runId,row.id)];}catch{return [];}});
+  }
+  private checkOnArtifact(target:BotArtifactView,check:BotPlanQualityCheck,applicability:Applicability,applicabilityEvidence:string[]):GateEntry{
+    const key=reviewBindingKey(check.binding);
+    const base={key,applicability,receiptId:null,evidenceIds:applicabilityEvidence};
+    if(applicability!=='applicable')return {...base,status:checkGate(applicability,null),reason:applicability==='unknown'?'实际适用事实待核':'冻结规则与实际事实不适用'};
+    const history=this.reviewHistory(target.artifactId,key),row=history.filter(r=>r.target_version_id===target.ref.versionId).at(-1);
+    if(!row)return {...base,status:'NOT_EXECUTED',reason:'当前目标缺独立检查原收据'};
+    try{
+      const contract=this.checkContract(target.workRunId,target,check.binding),review=this.viewReview(row),attempt=this.attempts.row(row.attempt_id),report=this.reportFor(target.workRunId,row.report_version_id);
+      if(row.target_digest!==target.ref.digest||row.reviewer_id!==contract.reviewer.row.instance_id||attempt.member_id!==row.reviewer_id||
+        attempt.node_key!==contract.reviewer.row.node_key||report.attemptId!==attempt.id||report.authorId!==row.reviewer_id||
+        !this.attempts.inputs(attempt).some(i=>i.kind==='artifact'&&sameRef(i.artifact,target.ref)))
+        throw new Error('原复核与当前实际合同不符');
+      this.artifacts.assertInputsCurrent(target.workRunId,report.inputs);
+      const verdict=this.verifyDimensions(target.workRunId,attempt.id,target.ref,check.dimensions,review.dimensions,contract.checkKind);
+      const evidenceIds=[...new Set([...applicabilityEvidence,...review.dimensions.flatMap(d=>d.evidenceIds)])];
+      const exact={...base,receiptId:row.id,evidenceIds,dimensions:review.dimensions,reviewerInstanceId:review.reviewerId,reportVersionId:review.reportVersionId,targetVersionId:review.targetVersionId};
+      if(verdict==='PASS'&&(!this.attempts.terminalVerified(attempt)||this.baseNode(target.workRunId,attempt.node_key).status!=='PASS'))return {...exact,status:'WAITING',reason:'独立判决已提交，原真实尝试尚未核实收尾'};
+      return {...exact,status:verdict,reason:verdict==='PASS'?'当前目标、独立维度及真实终态均已核':verdict==='FAIL'?'当前目标有明确独立失败':'实际证据/环境受阻'};
+    }catch(error){return {...base,receiptId:row.id,status:row.verdict==='FAIL'?'FAIL':'BLOCKED',reason:error instanceof Error?error.message:'原复核证据不可核'};}
+  }
+  artifactGates(runId:string,ref:BotArtifactRef):GateEntry[]{
+    const target=this.artifacts.exact(runId,ref,true),run=this.plans.hostRun(runId),frozen=this.actors.snapshot(runId,run.run.work_id),
+      producer=run.nodes.find(n=>n.row.node_key===target.nodeKey);
+    if(!producer)throw new Error('产物不属于当前正式合同');
+    try{this.artifacts.assertInputsCurrent(runId,target.inputs);}catch(error){return [{key:'input-current',status:'STALE',applicability:'applicable',receiptId:null,evidenceIds:[],reason:error instanceof Error?error.message:'原输入已失效'}];}
+    const allFacts=this.currentFacts(runId),change=verifyChangeKind(target.ref,allFacts),changeIds=change.kind==='unknown'?[]:[...change.evidenceIds],
+      rules=frozen.team.ruleRevision.rules;
+    // A later small fix to a version explicitly failed by an independent
+    // check remains rework of that original contract. The four ordinary-Bug
+    // facts may describe the small change but cannot waive the frozen
+    // required review of its new candidate.
+    const priorFailure=target.template.kind==='implementation'&&this.db.prepare("SELECT id FROM bot_review_receipts WHERE work_run_id=? AND target_artifact_id=? AND target_version_id<>? AND verdict='FAIL' ORDER BY created_at,rowid LIMIT 1").pluck().get(runId,target.artifactId,target.ref.versionId) as string|undefined|false;
+    const noBugExemption=Boolean(priorFailure)&&change.kind==='ordinary-bug';
+    const policyChange=noBugExemption?{kind:'update' as const,evidenceIds:changeIds}:change;
+    const actualParticipants=new Set<string>(this.attempts.listInternal(runId).filter(a=>a.actual.taskId!==null&&a.actual.runId!==null).map(a=>a.memberId));
+    // At plan completion absence is proven. During execution, lack of a
+    // participant's receipt is unknown, not a false applicability predicate.
+    const participationComplete=run.nodes.every(n=>['complete','cancelled','failed'].includes(n.row.state));
+    const facts={artifactType:target.artifactType,templateKind:target.template.kind,workTypeId:run.work.requirement.workTypeId,participants:actualParticipants,participationComplete,change:policyChange};
+    const checks=producer.contract.checks.filter(c=>botPlanNodeKey(c.target.node)===target.nodeKey&&c.target.outputKey===target.outputKey);
+    const result:GateEntry[]=[];
+    for(const check of checks){
+      let applies:Applicability='applicable',ids:string[]=[];
+      if(check.binding.kind==='team-rule'){
+        const binding=check.binding,rule=rules.rules.find(r=>r.id===binding.ruleId);
+        if(!rule){result.push({key:reviewBindingKey(binding),status:'BLOCKED',applicability:'unknown',receiptId:null,evidenceIds:[],reason:'冻结规则缺失'});continue;}
+        applies=ruleApplicability(rule,facts);if(rule.when.some(c=>c.kind==='change-kind'))ids=changeIds;
+      }else if(check.binding.kind==='ordinary-bug-review'){applies=ordinaryBugReviewApplicability(rules.ordinaryBugReview,policyChange);ids=changeIds;}
+      const decision=this.checkOnArtifact(target,check,applies,ids);
+      if(applies!=='not-required'&&!this.coverageReady(runId,check)&&decision.status!=='FAIL')
+        result.push({...decision,status:'BLOCKED',reason:'当前实际测试必须取得所读用例版本的独立业务覆盖通过；缺失或待核'});
+      else result.push(decision);
+    }
+    // Re-derive the expected rule set from the snapshot and actual facts.
+    // No candidate omission or caller's artifact label can mint a PASS.
+    for(const rule of rules.rules){
+      if(!rule.enabled)continue;
+      const applies=ruleApplicability(rule,facts);
+      if(applies==='not-required'&&!(rule.deferForWorkTypeId===run.work.requirement.workTypeId&&policyChange.kind==='ordinary-bug'&&rule.when.some(c=>c.kind==='template-kind'&&c.value===target.template.kind)))continue;
+      for(const required of rule.checks){
+        const key='rule:'+rule.id+':'+required.key;
+        if(!result.some(r=>r.key===key))result.push({key,status:applies==='not-required'?'NOT_REQUIRED':'BLOCKED',applicability:applies,receiptId:null,evidenceIds:changeIds,
+          reason:applies==='not-required'?'当前普通 Bug 四事实支持该冻结条件检查不适用':'当前真实事实触发的冻结必要检查未在计划合同中'});
+      }
+    }
+    const author=frozen.team.allMemberBindings.find(m=>m.id===target.authorId),binding=author?.review;
+    if(binding?.kind==='required-unassigned'&&target.template.kind!=='review')result.push({key:'member:'+target.authorId,status:'BLOCKED',applicability:'applicable',receiptId:null,evidenceIds:[],reason:'缺必要独立复核角色：'+binding.expectedRole});
+    if(binding?.kind==='required'&&target.template.kind!=='review'){
+      const matches=checks.filter(c=>{
+        const reviewer=run.nodes.find(n=>n.row.node_key===botPlanNodeKey(c.reviewer));
+        if(reviewer?.row.instance_id!==binding.reviewerInstanceId)return false;
+        if(c.binding.kind!=='team-rule')return true;
+        const ruleBinding=c.binding;return rules.rules.find(r=>r.id===ruleBinding.ruleId)?.checks.find(k=>k.key===ruleBinding.checkKey)?.kind==='review';
+      });
+      // Matching rule and member review can share one actual review, but a
+      // conditional NOT_REQUIRED rule cannot silently exempt unconditional SOP.
+      const matchingGates=result.filter(g=>matches.some(c=>reviewBindingKey(c.binding)===g.key));
+      const valid=matchingGates.find(g=>g.status==='PASS');
+      if(!valid&&!matchingGates.length)result.push({key:'member:'+target.authorId,status:'BLOCKED',applicability:'applicable',receiptId:null,evidenceIds:[],reason:'独立成员复核缺冻结绑定'});
+      else if(!valid&&matchingGates.every(g=>g.status==='NOT_REQUIRED'))result.push({key:'member:'+target.authorId,status:'BLOCKED',applicability:'applicable',receiptId:null,evidenceIds:[],reason:'条件门不适用不能豁免成员必需复核'});
+    }
+    if(target.template.kind==='implementation'){
+      const applies=ordinaryBugReviewApplicability(rules.ordinaryBugReview,policyChange);
+      if(applies==='unknown')result.push({key:'ordinary-bug-policy',status:'BLOCKED',applicability:applies,receiptId:null,evidenceIds:[],reason:'当前变更事实缺证，不能推断为普通 Bug 豁免'});
+      else if(applies==='not-required')result.push({key:'ordinary-bug-policy',status:'NOT_REQUIRED',applicability:applies,receiptId:null,evidenceIds:changeIds,
+        reason:noBugExemption?'原独立 FAIL 收据 '+priorFailure+' 后的候选返工不能走普通 Bug 豁免；仍须当前必要复核':change.kind==='ordinary-bug'?'四项实际事实与冻结默认 OFF；独立实现审不适用（非 PASS）':'实际变更并非普通 Bug；本条件门不适用'});
+      else{
+        const reviewer=rules.ordinaryBugReview.kind==='required'?rules.ordinaryBugReview.reviewerInstanceId:null;
+        const matching=checks.filter(c=>run.nodes.find(n=>n.row.node_key===botPlanNodeKey(c.reviewer))?.row.instance_id===reviewer);
+        const gate=result.find(g=>g.status==='PASS'&&matching.some(c=>reviewBindingKey(c.binding)===g.key));
+        if(!gate)result.push({key:'ordinary-bug-policy',status:'BLOCKED',applicability:applies,receiptId:null,evidenceIds:changeIds,reason:'普通 Bug 开启独立实现审时必须有当前真实合资格 PASS'});
+      }
+    }
+    return result;
+  }
+  private baseNode(runId:string,nodeKey:string):BaseNode{
+    const {node,nodes}=this.plans.hostNode(runId,nodeKey),attempt=this.attempts.latestForNode(runId,nodeKey);
+    const empty={attempt,artifacts:[],validation:[]};
+    if(!attempt)return {...empty,status:'NOT_EXECUTED',reason:'尚无实际尝试'};
+    if(attempt.state==='unknown')return {...empty,status:'BLOCKED',reason:'原尝试未知，只核原键'};
+    if(!this.attempts.terminalVerified(attempt))return {...empty,status:attempt.state==='failed'?'FAIL':attempt.state==='blocked'||attempt.state==='cancelled'?'BLOCKED':'WAITING',reason:'原真实运行/安全收尾尚未全部通过'};
+    if(attempt.contract_digest!==node.row.contract_digest)return {...empty,status:'STALE',reason:'原尝试不属于当前合同'};
+    let artifacts:BotArtifactView[];
+    try{
+      this.artifacts.assertInputsCurrent(runId,this.attempts.inputs(attempt));
+      artifacts=node.contract.task.outputs.map(output=>{
+        const a=this.artifacts.current(runId,{node:node.contract.ref,outputKey:output.key});
+        if(!a||a.attemptId!==attempt.id||a.artifactType!==output.artifactType||a.template.kind!==output.template.kind)throw new Error('缺当前实际尝试的约定产物 '+output.key);
+        this.artifacts.assertInputsCurrent(runId,a.inputs);return a;
+      });
+    }catch(error){return {...empty,status:'BLOCKED',reason:error instanceof Error?error.message:'当前产物不可核'};}
+    const receipts=this.evidence.forAttempt(runId,attempt.id),inputs=this.attempts.inputs(attempt);
+    const finalTargets=nodes.flatMap(n=>n.contract.task.validation.flatMap(v=>v.defer&&botPlanNodeKey(v.defer.final.validator)===nodeKey?[v.defer.final]:[]));
+    const validation=node.contract.task.validation.map(contract=>{
+      const results:{id:string;status:BotGateStatus}[]=[];
+      const finalTarget=finalTargets.find(f=>f.validationKey===contract.key);
+      let integrated:BotArtifactView|null=null;
+      if(finalTarget){
+        try{
+          integrated=this.artifacts.current(runId,finalTarget.integrated);
+          const ref=integrated?.ref;
+          if(!integrated?.gitProof||!ref||!inputs.some(i=>i.kind==='artifact'&&botPlanOutputKey(i.source)===botPlanOutputKey(finalTarget.integrated)&&sameRef(i.artifact,ref)))
+            integrated=null;
+        }catch{integrated=null;}
+        if(!integrated)return {key:contract.key,status:'BLOCKED' as const,evidenceIds:[]};
+      }
+      for(const receipt of receipts){
+        const observations=receipt.proof.observations.filter(o=>o.key===contract.key&&(finalTarget?
+          o.kind==='actual-test'&&integrated!==null&&sameRef(o.target,integrated.ref):
+          ['validation','author-self-test','actual-test'].includes(o.kind)&&(o.target===null||artifacts.some(a=>sameRef(o.target,a.ref)))));
+        if(!observations.length)continue;
+        try{
+          this.evidence.currentEvidence(runId,receipt.id);
+          for(const o of observations)results.push({id:receipt.id,status:o.status==='pass'?'PASS':o.status==='fail'?'FAIL':'BLOCKED'});
+        }catch{results.push({id:receipt.id,status:'BLOCKED'});}
+      }
+      // Only a wholly separate, retained, actual missing-dependency
+      // observation may defer an otherwise unexecuted local criterion.
+      // A real FAIL/BLOCKED/unknown on this criterion cannot be hidden by it.
+      if(!results.length&&contract.defer){
+        const deferred=contract.defer,authored=artifacts.find(a=>a.outputKey===deferred.authoredOutputKey&&a.gitProof!==null);
+        for(const receipt of receipts){
+          if(!authored||!receipt.proof.observations.some(o=>o.kind==='validation-deferred'&&o.key===contract.key&&sameRef(o.target,authored.ref)))continue;
+          try{
+            this.evidence.currentEvidence(runId,receipt.id);
+            const exact=receipt.proof.fullOutput?.complete===true&&receipt.proof.observations.some(o=>o.kind==='validation-deferred'&&
+              o.key===contract.key&&sameRef(o.target,authored.ref)&&botCanonicalDigest(o.deferredMissing)===botCanonicalDigest(deferred.missing));
+            results.push({id:receipt.id,status:exact?'DEFERRED':'BLOCKED'});
+          }catch{results.push({id:receipt.id,status:'BLOCKED'});}
+        }
+      }
+      const status:BotGateStatus=results.some(r=>r.status==='FAIL')?'FAIL':results.at(-1)?.status??'NOT_EXECUTED';
+      return {key:contract.key,status,evidenceIds:[...new Set(results.map(r=>r.id))]};
+    });
+    // Software implementation must have actual author self-test separately;
+    // a generic validation label, review or QA receipt cannot substitute.
+    for(const artifact of artifacts.filter(a=>a.template.kind==='implementation')){
+      const results:{id:string;status:BotGateStatus}[]=[];
+      for(const receipt of receipts){
+        const observations=receipt.proof.observations.filter(o=>o.kind==='author-self-test'&&sameRef(o.target,artifact.ref));
+        if(!observations.length)continue;
+        try{this.evidence.currentEvidence(runId,receipt.id);for(const o of observations)results.push({id:receipt.id,status:o.status==='pass'?'PASS':o.status==='fail'?'FAIL':'BLOCKED'});}
+        catch{results.push({id:receipt.id,status:'BLOCKED'});}
+      }
+      const status:BotGateStatus=results.some(r=>r.status==='FAIL')?'FAIL':results.at(-1)?.status??'NOT_EXECUTED';
+      validation.push({key:'author-self-test:'+artifact.outputKey,status,evidenceIds:[...new Set(results.map(r=>r.id))]});
+    }
+    const status:BotGateStatus=validation.some(v=>v.status==='FAIL')?'FAIL':validation.some(v=>v.status==='BLOCKED')?'BLOCKED':validation.some(v=>v.status==='NOT_EXECUTED')?'NOT_EXECUTED':validation.some(v=>v.status==='DEFERRED')?'DEFERRED':'PASS';
+    return {status,attempt,artifacts,validation,reason:status==='PASS'?'当前版本、原终态及全部任务验证已核':status==='DEFERRED'?'局部自测已核；指定验收延期到最终集成，仍非通过':'任务自证、实际测试或可判验证仍缺项'};
+  }
+  private conditionalNotNeeded(runId:string,nodeKey:string){
+    const {node}=this.plans.hostNode(runId,nodeKey),checks=node.contract.checks.filter(c=>botPlanNodeKey(c.reviewer)===nodeKey);
+    if(!checks.length||node.contract.task.acceptanceCriteriaIds.length||!node.contract.task.outputs.every(o=>['review-evidence','test-evidence'].includes(o.purpose)))return false;
+    return checks.every(c=>{
+      const target=this.artifacts.current(runId,c.target);
+      return !!target&&this.artifactGates(runId,target.ref).some(g=>g.key===reviewBindingKey(c.binding)&&g.status==='NOT_REQUIRED');
+    });
+  }
+  nodeGate(runId:string,nodeKey:string){
+    const base=this.baseNode(runId,nodeKey);
+    if(!base.attempt&&this.conditionalNotNeeded(runId,nodeKey))return {...base,status:'NOT_REQUIRED' as const,gates:[],reason:'实际事实证明条件核验任务不适用，无 Worker 事实'};
+    if(base.status!=='PASS'&&base.status!=='DEFERRED')return {...base,gates:[] as GateEntry[]};
+    const gates=base.artifacts.flatMap(a=>this.artifactGates(runId,a.ref));
+    const status:BotGateStatus=allGatesSatisfied(gates.map(g=>g.status))?base.status:gates.some(g=>g.status==='FAIL')?'FAIL':gates.some(g=>g.status==='BLOCKED'||g.status==='STALE')?'BLOCKED':'WAITING';
+    return {...base,status,gates,reason:status==='PASS'?'当前版本全部适用的必要关卡通过':status==='DEFERRED'?'局部自测及独立质量关卡已核；延期项仍须当前集成版本最终实际测试（非 PASS）':'当前产物质量关卡未齐备'};
+  }
+  dependencyReady(runId:string,nodeKey:string,dependencyKey:string){
+    try{
+      const current=this.plans.hostNode(runId,nodeKey),gate=this.nodeGate(runId,dependencyKey);
+      if(gate.status==='PASS'||gate.status==='NOT_REQUIRED'||gate.status==='DEFERRED'){
+        // A completed reviewer report says the reviewer performed its own
+        // work, NOT that the reviewed design/implementation passed. A
+        // consumer who depends only on that report must still respect the
+        // current target gate. A different designated check on that same
+        // target may proceed once the specifically preceding check is valid
+        // (it need not wait for its own future verdict).
+        const checks=current.plan.document?.checks??[];
+        for(const prior of checks.filter(c=>botPlanNodeKey(c.reviewer)===dependencyKey)){
+          const target=this.artifacts.current(runId,prior.target);if(!target)return false;
+          const actual=this.artifactGates(runId,target.ref).find(g=>g.key===reviewBindingKey(prior.binding));
+          if(!actual||!['PASS','NOT_REQUIRED'].includes(actual.status))return false;
+          const sameTargetCheck=checks.some(c=>botPlanNodeKey(c.reviewer)===nodeKey&&botPlanOutputKey(c.target)===botPlanOutputKey(prior.target));
+          if(!sameTargetCheck&&!['PASS','NOT_REQUIRED','DEFERRED'].includes(this.nodeGate(runId,target.nodeKey).status))return false;
+        }
+        return true;
+      }
+      // Reviewer/QA may read the current author output after its real
+      // terminal/local validation while ordinary downstream must wait all
+      // applicable gates; a frozen deferral never means AC PASS.
+      const parent=this.baseNode(runId,dependencyKey);
+      if(parent.status!=='PASS'&&parent.status!=='DEFERRED')return false;
+      const checks=current.node.contract.checks.filter(c=>botPlanNodeKey(c.reviewer)===nodeKey&&botPlanNodeKey(c.target.node)===dependencyKey);
+      const frozen=this.actors.snapshot(runId,current.run.work_id);
+      return checks.some(check=>{
+        const artifact=this.artifacts.current(runId,check.target);if(!artifact)return false;
+        const targetGates=this.artifactGates(runId,artifact.ref),key=reviewBindingKey(check.binding),own=targetGates.find(g=>g.key===key);
+        if(!own||['PASS','FAIL','NOT_REQUIRED'].includes(own.status))return false;
+        if(check.binding.kind==='team-rule'){
+          const binding=check.binding,required=frozen.team.ruleRevision.rules.rules.find(r=>r.id===binding.ruleId)?.checks.find(c=>c.key===binding.checkKey);
+          if(!required||!required.predecessorKeys.every(k=>targetGates.some(g=>g.key==='rule:'+binding.ruleId+':'+k&&['PASS','NOT_REQUIRED'].includes(g.status))))return false;
+          // A QA check can read author's result only after all other
+          // applicable review/coverage prerequisites, even across rules.
+          if(required.waitForKinds?.length){
+            const kindFor=(key:string)=>{
+              if(key.startsWith('rule:')){
+                const r=frozen.team.ruleRevision.rules.rules.flatMap(r=>r.checks.map(c=>({key:'rule:'+r.id+':'+c.key,kind:c.kind}))).find(c=>c.key===key);
+                return r?.kind;
+              }
+              return 'review' as const;
+            };
+            if(targetGates.some(g=>g.key!==key&&required.waitForKinds!.includes(kindFor(g.key)??'review')&&!['PASS','NOT_REQUIRED'].includes(g.status)))return false;
+            if(!this.coverageReady(runId,check))return false;
+          }
+        }
+        return true;
+      });
+    }catch{return false;}
+  }
+  private reattemptAllowed(previous:ExecutionAttemptRow,reason:string){
+    if(previous.settled_at===null||previous.state==='unknown')return false;
+    if(reason==='missing-output-supplement')return this.safeMissingOutputSupplementInput(previous.id)!==null;
+    if(reason==='transient-retry')return previous.state==='failed';
+    if(reason==='verification-retry'){
+      const records=z.array(reviewRow).parse(this.db.prepare('SELECT * FROM bot_review_receipts WHERE attempt_id=?').all(previous.id));
+      return records.length>0&&records.every(r=>r.verdict==='BLOCKED'&&this.artifacts.byId(previous.work_run_id,r.target_artifact_id).current_version_id===r.target_version_id);
+    }
+    if(reason==='business-rework'){
+      const current=this.plans.hostNode(previous.work_run_id,previous.node_key),node=current.node;
+      if(node.contract.task.failurePolicy.onBusinessFailure!=='rework')return false;
+      if(node.row.state==='pending'&&node.row.instance_id===previous.member_id&&previous.plan_revision_id!==current.run.current_plan_revision_id&&current.plan.requirementRevisionId===current.work.requirement.id&&
+        this.db.prepare("SELECT 1 FROM bot_work_events WHERE work_run_id=? AND kind='plan-revised' AND causation_id=? AND EXISTS(SELECT 1 FROM json_each(json_extract(payload_json,'$.affectedRequirementNodes')) WHERE value=?)").get(previous.work_run_id,current.run.current_plan_revision_id,previous.node_key))
+        return ['failed','blocked','completed'].includes(previous.state); // actual new confirmed scope, not a fictitious independent FAIL
+      const oldReviews=z.array(reviewRow).parse(this.db.prepare('SELECT * FROM bot_review_receipts WHERE attempt_id=?').all(previous.id));
+      if(oldReviews.length){
+        const newTargets=oldReviews.every(r=>this.artifacts.byId(previous.work_run_id,r.target_artifact_id).current_version_id!==r.target_version_id&&
+          (!this.failureCycle(r.target_artifact_id,r.binding_key).executionFault||this.recoveredReviewer(previous,r)));
+        if(newTargets)return true; // same actual reviewer, genuinely newer author version
+      }
+      const gate=this.nodeGate(previous.work_run_id,previous.node_key);
+      if(gate.status!=='FAIL')return false;
+      const recoveries=this.authorRecovery(previous);
+      if(recoveries.length)return recoveries.every(r=>r.valid);
+      return gate.artifacts.every(a=>this.artifactGates(previous.work_run_id,a.ref).every(g=>!this.failureCycle(a.artifactId,g.key).executionFault));
+    }
+    return reason==='verified-resume'&&['failed','blocked'].includes(previous.state);
+  }
+  refreshNode(runId:string,nodeKey:string){
+    return this.db.transaction(()=>{
+      const current=this.plans.hostNode(runId,nodeKey),gate=this.nodeGate(runId,nodeKey);
+      if(gate.attempt?.state==='completed'&&gate.attempt.settled_at!==null){
+        const state=gate.status==='PASS'||gate.status==='DEFERRED'?'complete':gate.status==='FAIL'?'failed':gate.status==='BLOCKED'||gate.status==='STALE'?'blocked':'waiting-gate';
+        if(current.node.row.state!==state)this.attempts.setGateState(gate.attempt.id,state);
+      }
+      const payload={nodeKey,attemptId:gate.attempt?.id??null,status:gate.status,validation:gate.validation,
+        artifacts:gate.artifacts.map(a=>a.ref),gates:gate.gates,reason:gate.reason},digest=botCanonicalDigest(payload);
+      const prior=this.db.prepare("SELECT json_extract(payload_json,'$.digest') AS digest FROM bot_work_events WHERE work_run_id=? AND kind='node-gate-observed' AND json_extract(payload_json,'$.nodeKey')=? ORDER BY seq DESC LIMIT 1").get(runId,nodeKey);
+      if(!prior||z.object({digest:z.string()}).parse(prior).digest!==digest)
+        workEvent(this.db,current.run.work_id,current.run.id,'node-gate-observed','host',gate.attempt?.id??nodeKey,{...payload,digest},this.now());
+      return payload;
+    }).immediate();
+  }
+  deliveryReadiness(runId:string){
+    const run=this.plans.hostRun(runId);
+    const nodes=run.nodes.map(n=>({nodeKey:n.row.node_key,...this.nodeGate(runId,n.row.node_key)}));
+    const artifacts=(run.plan.document?.delivery??[]).map(source=>{
+      try{const a=this.artifacts.current(runId,source);if(a)this.artifacts.assertInputsCurrent(runId,a.inputs);return {source,artifact:a?.ref??null};}
+      catch{return {source,artifact:null};}
+    });
+    const deferrals=run.nodes.flatMap(n=>{
+      const local=nodes.find(g=>g.nodeKey===n.row.node_key);
+      if(local?.status!=='DEFERRED')return [];
+      return n.contract.task.validation.flatMap(v=>{
+        const defer=v.defer;
+        if(!defer||local.validation.find(a=>a.key===v.key)?.status!=='DEFERRED')return [];
+        const validator=nodes.find(g=>g.nodeKey===botPlanNodeKey(defer.final.validator)),integration=nodes.find(g=>g.nodeKey===botPlanNodeKey(defer.final.integrated.node));
+        const integrated=integration?.artifacts.find(a=>a.outputKey===defer.final.integrated.outputKey&&a.gitProof!==null);
+        const finalValidation=validator?.validation.find(a=>a.key===defer.final.validationKey);
+        const ready=integration?.status==='PASS'&&!!integrated&&validator?.status==='PASS'&&finalValidation?.status==='PASS';
+        return [{nodeKey:local.nodeKey,validationKey:v.key,criterionIds:v.criterionIds,missing:defer.missing,final:defer.final,
+          integrated:integrated?.ref??null,evidenceIds:finalValidation?.evidenceIds??[],ready}];
+      });
+    });
+    const resolved=(n:typeof nodes[number])=>n.status==='PASS'||n.status==='NOT_REQUIRED'||n.status==='DEFERRED'&&
+      n.validation.filter(v=>v.status==='DEFERRED').every(v=>deferrals.some(d=>d.nodeKey===n.nodeKey&&d.validationKey===v.key&&d.ready));
+    return {ready:run.plan.requirementRevisionId===run.work.requirement.id&&nodes.every(resolved)&&artifacts.length>0&&artifacts.every(a=>a.artifact!==null),nodes,artifacts,deferrals};
+  }
+}

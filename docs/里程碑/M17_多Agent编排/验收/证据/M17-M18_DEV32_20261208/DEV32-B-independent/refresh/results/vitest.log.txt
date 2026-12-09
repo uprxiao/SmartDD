@@ -1,0 +1,108 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/willyou-dev32-b.2QOXoV/refresh/source[39m
+
+ [31m❯[39m src/main/core/bots/native-profile-probe-independent.test.ts [2m([22m[2m35 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[33m 3352[2mms[22m[39m
+     [32m✓[39m positive host path only: complete prior read, actual invalidation denial, reread/submission, manual then restored session, normal child closure[32m 181[2mms[22m[39m
+     [32m✓[39m rejects missing-native-auto[32m 112[2mms[22m[39m
+     [32m✓[39m rejects missing-discontinuity[32m 90[2mms[22m[39m
+     [32m✓[39m rejects missing-raw-auto[32m 116[2mms[22m[39m
+     [32m✓[39m rejects wrong-boundary-session[32m 92[2mms[22m[39m
+     [32m✓[39m rejects wrong-boundary-key[32m 93[2mms[22m[39m
+     [32m✓[39m rejects missing-manual[32m 89[2mms[22m[39m
+     [32m✓[39m rejects missing-catalog[32m 87[2mms[22m[39m
+     [32m✓[39m rejects missing-guard[32m 82[2mms[22m[39m
+     [32m✓[39m rejects bad-role-guard[32m 75[2mms[22m[39m
+     [32m✓[39m rejects wrong-client-input[32m 83[2mms[22m[39m
+     [32m✓[39m rejects missing-current[32m 82[2mms[22m[39m
+     [32m✓[39m rejects missing-input[32m 86[2mms[22m[39m
+     [32m✓[39m rejects wrong-role[32m 92[2mms[22m[39m
+     [32m✓[39m rejects unknown-completion[32m 87[2mms[22m[39m
+     [32m✓[39m rejects wrong-restored-session[32m 142[2mms[22m[39m
+     [32m✓[39m rejects failed-exit[32m 91[2mms[22m[39m
+     [32m✓[39m rejects missing-exit[32m 100[2mms[22m[39m
+     [32m✓[39m rejects stale-profile[32m 80[2mms[22m[39m
+     [32m✓[39m defensive proof consistency: rejects unknown-trigger[32m 84[2mms[22m[39m
+     [32m✓[39m defensive proof consistency: rejects mismatched-trigger[32m 88[2mms[22m[39m
+     [32m✓[39m defensive proof consistency: rejects wrong-init-session[32m 82[2mms[22m[39m
+     [32m✓[39m defensive proof consistency: rejects wrong-guard-model[32m 88[2mms[22m[39m
+     [32m✓[39m defensive proof consistency: rejects wrong-guard-effort[32m 90[2mms[22m[39m
+     [32m✓[39m defensive proof consistency: rejects no-fresh-relay-receipt[32m 82[2mms[22m[39m
+     [32m✓[39m legitimate auto-before-first-read should NOT falsely claim prior stale reread; distinguish new read from invalidating a prior read[32m 149[2mms[22m[39m
+     [32m✓[39m defensive resolver contract requires a live-current profile assertion for this API-only qualification[32m 2[2mms[22m[39m
+     [32m✓[39m current generation diagnostic can be followed by a count_tokens observation with null effort; no false reject[32m 164[2mms[22m[39m
+     [32m✓[39m manual notification without fresh generation request cannot prove the requested full qualification[32m 87[2mms[22m[39m
+[31m     [31m×[31m unobserved normal exit preserves unknown classification, not a known retryable failure[39m[32m 93[2mms[22m[39m
+[31m     [31m×[31m unknown completion preserves unknown original outcome classification[39m[32m 90[2mms[22m[39m
+[31m     [31m×[31m cleanup failure should be classified unknown, never a qualification[39m[32m 83[2mms[22m[39m
+     [32m✓[39m cancellation before setup never opens the synthetic driver[32m 1[2mms[22m[39m
+     [32m✓[39m schema storage recheck: inconsistent session/trigger attribution cannot pass as a coherent durable receipt[32m 148[2mms[22m[39m
+[31m     [31m×[31m schema consistency rejects contradictory manual/automatic same-turn, page count, duplicate turn identity and impossible counters[39m[32m 158[2mms[22m[39m
+ [32m✓[39m src/main/core/bots/native-profile-probe-supplement.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 427[2mms[22m[39m
+ [32m✓[39m src/main/core/bots/native-probe-mcp-independent.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 113[2mms[22m[39m
+ [32m✓[39m src/main/core/bots/native-probe-relay-independent.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 17[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/native-profile-probe-independent.test.ts[2m > [22mDEV32 independent host qualification acceptance semantics (controlled events, actual host+stdio)[2m > [22munobserved normal exit preserves unknown classification, not a known retryable failure
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m src/main/core/bots/native-profile-probe-independent.test.ts:[2m97:208[22m[39m
+
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/native-profile-probe-independent.test.ts[2m > [22mDEV32 independent host qualification acceptance semantics (controlled events, actual host+stdio)[2m > [22munknown completion preserves unknown original outcome classification
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m src/main/core/bots/native-profile-probe-independent.test.ts:[2m98:196[22m[39m
+
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/native-profile-probe-independent.test.ts[2m > [22mDEV32 independent host qualification acceptance semantics (controlled events, actual host+stdio)[2m > [22mcleanup failure should be classified unknown, never a qualification
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m src/main/core/bots/native-profile-probe-independent.test.ts:[2m99:177[22m[39m
+
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/native-profile-probe-independent.test.ts[2m > [22mDEV32 independent host qualification acceptance semantics (controlled events, actual host+stdio)[2m > [22mschema consistency rejects contradictory manual/automatic same-turn, page count, duplicate turn identity and impossible counters
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m src/main/core/bots/native-profile-probe-independent.test.ts:[2m102:971[22m[39m
+
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m40 passed[39m[22m[90m (44)[39m
+[2m   Start at [22m 09:30:47
+[2m   Duration [22m 4.74s[2m (transform 251ms, setup 0ms, import 454ms, tests 3.91s, environment 0ms)[22m
+
+JSON report written to /private/tmp/willyou-dev32-b.2QOXoV/refresh/results/vitest.json

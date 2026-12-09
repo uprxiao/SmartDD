@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/private/tmp/willyou-a087-dev60-e1yi2v/audit-closed.py", line 19, in <module>
+    continuity=[{'path':p,**{d:sha(F/d/p) for d in ['DEV17-source','DEV22-source','DEV60-source']},'DEV22To60Same':sha(F/'DEV22-source'/p)==sha(S/p)} for p in paths]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/willyou-a087-dev60-e1yi2v/audit-closed.py", line 19, in <listcomp>
+    continuity=[{'path':p,**{d:sha(F/d/p) for d in ['DEV17-source','DEV22-source','DEV60-source']},'DEV22To60Same':sha(F/'DEV22-source'/p)==sha(S/p)} for p in paths]
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/willyou-a087-dev60-e1yi2v/audit-closed.py", line 19, in <dictcomp>
+    continuity=[{'path':p,**{d:sha(F/d/p) for d in ['DEV17-source','DEV22-source','DEV60-source']},'DEV22To60Same':sha(F/'DEV22-source'/p)==sha(S/p)} for p in paths]
+                               ^^^^^^^^^^
+  File "/private/tmp/willyou-a087-dev60-e1yi2v/audit-closed.py", line 4, in <lambda>
+    sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest();can=lambda v:hashlib.sha256(json.dumps(v,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest();read=lambda p:json.loads(p.read_text())
+                                ^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/pathlib.py", line 1050, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/willyou-bot-development.g3HVpS/DEV17-source/src/main/core/bots/native-document-work.ts'

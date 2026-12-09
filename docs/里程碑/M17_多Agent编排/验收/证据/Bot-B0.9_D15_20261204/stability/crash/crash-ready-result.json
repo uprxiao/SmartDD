@@ -1,0 +1,317 @@
+{
+  "mode": "crash-ready",
+  "layer": "I: real M14 services + disk SQLite/migrations + real isolated OS process lifecycle; deterministic fixture driver, native session labels/reviews are not real models; member/review policy candidate only",
+  "checks": [
+    {
+      "name": "three actual Work parents, repeat key scoped to parent; writer W1,W3 active, W2 shared-root FIFO waiting, ordinary task still active",
+      "observed": {
+        "parents": [
+          "d60cc211-cbff-4498-ae05-ca0ee64714ec",
+          "5dc8567d-3c8a-4c22-9240-d6d88d6edb3f",
+          "51f6459b-71c3-4dde-b331-57bfd3ee8ce1"
+        ],
+        "ordinary": "8599cdee-2157-4f23-8511-9a4874f5d17b",
+        "children": [
+          {
+            "delegationId": "4c0bd0dc-6a2e-4716-a8ed-6657c35d7ce6",
+            "childTaskId": "f1f8df60-54a3-4883-974c-83db9ba3c091",
+            "state": "queued",
+            "resultRevision": 0,
+            "asynchronous": true,
+            "workspaceMode": "shared",
+            "message": "已持久接受；不要在 shell 循环等待。 当前回合结束并交出写入资格后，子任务在共用目录运行；宿主不提交。"
+          },
+          {
+            "delegationId": "bbd36e03-8ef3-4336-87d4-eec3077bc167",
+            "childTaskId": "b7a2864b-f122-4b2f-9d9b-773b7cfc6b97",
+            "state": "queued",
+            "resultRevision": 0,
+            "asynchronous": true,
+            "workspaceMode": "shared",
+            "message": "已持久接受；不要在 shell 循环等待。 当前回合结束并交出写入资格后，子任务在共用目录运行；宿主不提交。"
+          },
+          {
+            "delegationId": "95faedc6-b04f-4d1d-b7e5-00c95a440fd4",
+            "childTaskId": "5387ed84-45dc-4ef4-b00b-9a8a8bdd40d5",
+            "state": "queued",
+            "resultRevision": 0,
+            "asynchronous": true,
+            "workspaceMode": "shared",
+            "message": "已持久接受；不要在 shell 循环等待。 当前回合结束并交出写入资格后，子任务在共用目录运行；宿主不提交。"
+          }
+        ],
+        "queue": [
+          {
+            "task_id": "f1f8df60-54a3-4883-974c-83db9ba3c091",
+            "queue_id": "27bc113a-9562-4046-bb24-d9600a35f1ea",
+            "directory_identity": "/private/tmp/d15-stability/crash-r3/shared:16777231:414283962",
+            "state": "active",
+            "run_id": "43fd67cb-8a66-4d67-89b6-fe8d44685161",
+            "accepted_order": 1
+          },
+          {
+            "task_id": "b7a2864b-f122-4b2f-9d9b-773b7cfc6b97",
+            "queue_id": "a666921e-f8ae-494b-8835-67d136eb9592",
+            "directory_identity": "/private/tmp/d15-stability/crash-r3/shared:16777231:414283962",
+            "state": "queued",
+            "run_id": null,
+            "accepted_order": 2
+          },
+          {
+            "task_id": "5387ed84-45dc-4ef4-b00b-9a8a8bdd40d5",
+            "queue_id": "f7705145-69f1-4da2-883e-a4592165fd2c",
+            "directory_identity": "/private/tmp/d15-stability/crash-r3/independent:16777231:414283963",
+            "state": "active",
+            "run_id": "dafb69d8-33d0-41d6-8536-981cc4578258",
+            "accepted_order": 3
+          }
+        ],
+        "first": {
+          "runId": "43fd67cb-8a66-4d67-89b6-fe8d44685161",
+          "turnId": "10bd15bb-4316-4c14-bd8d-d60d8175083a",
+          "identity": {
+            "pid": 87417,
+            "startedAt": "darwin-proc-v1:1796364954:859133"
+          },
+          "nativeId": "58e065a1-173a-4677-8f6d-ff09d6b499a0"
+        },
+        "third": {
+          "runId": "dafb69d8-33d0-41d6-8536-981cc4578258",
+          "turnId": "71dc23eb-331a-4751-8422-bd59dfebe5d1",
+          "identity": {
+            "pid": 87431,
+            "startedAt": "darwin-proc-v1:1796364955:761001"
+          },
+          "nativeId": "25ff220e-cfc5-4f16-b584-72a23af6b006"
+        },
+        "ordinaryRun": {
+          "runId": "a4f93e91-c937-474e-81e0-2e29abfccd85",
+          "turnId": "497d0f89-a809-4a00-9430-82c9a9771ec7",
+          "identity": {
+            "pid": 87380,
+            "startedAt": "darwin-proc-v1:1796364954:770823"
+          },
+          "nativeId": "b129359d-3725-4eaa-99ca-05b821f0d8ad"
+        },
+        "ids": [
+          "f1f8df60-54a3-4883-974c-83db9ba3c091",
+          "b7a2864b-f122-4b2f-9d9b-773b7cfc6b97",
+          "5387ed84-45dc-4ef4-b00b-9a8a8bdd40d5"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "name": "host process ready for external precisely-owned crash while W1/W3/ordinary live, W2 accepted not launched",
+      "observed": {
+        "parents": [
+          "d60cc211-cbff-4498-ae05-ca0ee64714ec",
+          "5dc8567d-3c8a-4c22-9240-d6d88d6edb3f",
+          "51f6459b-71c3-4dde-b331-57bfd3ee8ce1"
+        ],
+        "ordinary": "8599cdee-2157-4f23-8511-9a4874f5d17b",
+        "children": [
+          {
+            "delegationId": "4c0bd0dc-6a2e-4716-a8ed-6657c35d7ce6",
+            "childTaskId": "f1f8df60-54a3-4883-974c-83db9ba3c091",
+            "state": "queued",
+            "resultRevision": 0,
+            "asynchronous": true,
+            "workspaceMode": "shared",
+            "message": "已持久接受；不要在 shell 循环等待。 当前回合结束并交出写入资格后，子任务在共用目录运行；宿主不提交。"
+          },
+          {
+            "delegationId": "bbd36e03-8ef3-4336-87d4-eec3077bc167",
+            "childTaskId": "b7a2864b-f122-4b2f-9d9b-773b7cfc6b97",
+            "state": "queued",
+            "resultRevision": 0,
+            "asynchronous": true,
+            "workspaceMode": "shared",
+            "message": "已持久接受；不要在 shell 循环等待。 当前回合结束并交出写入资格后，子任务在共用目录运行；宿主不提交。"
+          },
+          {
+            "delegationId": "95faedc6-b04f-4d1d-b7e5-00c95a440fd4",
+            "childTaskId": "5387ed84-45dc-4ef4-b00b-9a8a8bdd40d5",
+            "state": "queued",
+            "resultRevision": 0,
+            "asynchronous": true,
+            "workspaceMode": "shared",
+            "message": "已持久接受；不要在 shell 循环等待。 当前回合结束并交出写入资格后，子任务在共用目录运行；宿主不提交。"
+          }
+        ],
+        "queue": [
+          {
+            "task_id": "f1f8df60-54a3-4883-974c-83db9ba3c091",
+            "queue_id": "27bc113a-9562-4046-bb24-d9600a35f1ea",
+            "directory_identity": "/private/tmp/d15-stability/crash-r3/shared:16777231:414283962",
+            "state": "active",
+            "run_id": "43fd67cb-8a66-4d67-89b6-fe8d44685161",
+            "accepted_order": 1
+          },
+          {
+            "task_id": "b7a2864b-f122-4b2f-9d9b-773b7cfc6b97",
+            "queue_id": "a666921e-f8ae-494b-8835-67d136eb9592",
+            "directory_identity": "/private/tmp/d15-stability/crash-r3/shared:16777231:414283962",
+            "state": "queued",
+            "run_id": null,
+            "accepted_order": 2
+          },
+          {
+            "task_id": "5387ed84-45dc-4ef4-b00b-9a8a8bdd40d5",
+            "queue_id": "f7705145-69f1-4da2-883e-a4592165fd2c",
+            "directory_identity": "/private/tmp/d15-stability/crash-r3/independent:16777231:414283963",
+            "state": "active",
+            "run_id": "dafb69d8-33d0-41d6-8536-981cc4578258",
+            "accepted_order": 3
+          }
+        ],
+        "first": {
+          "runId": "43fd67cb-8a66-4d67-89b6-fe8d44685161",
+          "turnId": "10bd15bb-4316-4c14-bd8d-d60d8175083a",
+          "identity": {
+            "pid": 87417,
+            "startedAt": "darwin-proc-v1:1796364954:859133"
+          },
+          "nativeId": "58e065a1-173a-4677-8f6d-ff09d6b499a0"
+        },
+        "third": {
+          "runId": "dafb69d8-33d0-41d6-8536-981cc4578258",
+          "turnId": "71dc23eb-331a-4751-8422-bd59dfebe5d1",
+          "identity": {
+            "pid": 87431,
+            "startedAt": "darwin-proc-v1:1796364955:761001"
+          },
+          "nativeId": "25ff220e-cfc5-4f16-b584-72a23af6b006"
+        },
+        "ordinaryRun": {
+          "runId": "a4f93e91-c937-474e-81e0-2e29abfccd85",
+          "turnId": "497d0f89-a809-4a00-9430-82c9a9771ec7",
+          "identity": {
+            "pid": 87380,
+            "startedAt": "darwin-proc-v1:1796364954:770823"
+          },
+          "nativeId": "b129359d-3725-4eaa-99ca-05b821f0d8ad"
+        },
+        "ids": [
+          "f1f8df60-54a3-4883-974c-83db9ba3c091",
+          "b7a2864b-f122-4b2f-9d9b-773b7cfc6b97",
+          "5387ed84-45dc-4ef4-b00b-9a8a8bdd40d5"
+        ],
+        "host": {
+          "instanceId": "7713c4e3-4811-41e9-99d8-c3b3cf1ffd21",
+          "pid": 87358,
+          "startedAt": "darwin-proc-v1:1796364954:670193"
+        },
+        "childKey": "delegate-crash-same-key",
+        "counts": {
+          "tasks": 7,
+          "agent_delegations": 3,
+          "agent_delegation_attempts": 3,
+          "agent_turns": 7,
+          "agent_bindings": 6,
+          "capability_runs": 6
+        },
+        "allWorkers": [
+          {
+            "identity": {
+              "pid": 87380,
+              "startedAt": "darwin-proc-v1:1796364954:770823"
+            },
+            "nativeId": "b129359d-3725-4eaa-99ca-05b821f0d8ad"
+          },
+          {
+            "identity": {
+              "pid": 87417,
+              "startedAt": "darwin-proc-v1:1796364954:859133"
+            },
+            "nativeId": "58e065a1-173a-4677-8f6d-ff09d6b499a0"
+          },
+          {
+            "identity": {
+              "pid": 87431,
+              "startedAt": "darwin-proc-v1:1796364955:761001"
+            },
+            "nativeId": "25ff220e-cfc5-4f16-b584-72a23af6b006"
+          }
+        ]
+      },
+      "passed": true
+    }
+  ],
+  "metrics": {
+    "duplicate90": {
+      "elapsedMs": 6,
+      "p50Ms": 2.2231250000000102,
+      "p95Ms": 4.892417000000009,
+      "maxMs": 5.155874999999995,
+      "uniqueDelegations": 3
+    },
+    "rootFinishToTwoChildActiveMs": 962
+  },
+  "samples": [
+    {
+      "label": "three queued, four parent fixture processes active",
+      "at": "2026-12-04T06:15:54.840Z",
+      "hostRssMiB": 84.640625,
+      "hostHeapMiB": 9.083930969238281,
+      "workerCount": 4,
+      "workers": [
+        {
+          "pid": 87377,
+          "startedAt": "darwin-proc-v1:1796364954:769374",
+          "rssKiB": 10368
+        },
+        {
+          "pid": 87378,
+          "startedAt": "darwin-proc-v1:1796364954:770315",
+          "rssKiB": 10448
+        },
+        {
+          "pid": 87379,
+          "startedAt": "darwin-proc-v1:1796364954:770582",
+          "rssKiB": 10240
+        },
+        {
+          "pid": 87380,
+          "startedAt": "darwin-proc-v1:1796364954:770823",
+          "rssKiB": 10464
+        }
+      ],
+      "workerTotalRssMiB": 40.546875,
+      "activeDbRows": 4
+    },
+    {
+      "label": "two independent writer workers + ordinary task active, one write queued",
+      "at": "2026-12-04T06:15:55.819Z",
+      "hostRssMiB": 90.96875,
+      "hostHeapMiB": 10.816009521484375,
+      "workerCount": 3,
+      "workers": [
+        {
+          "pid": 87380,
+          "startedAt": "darwin-proc-v1:1796364954:770823",
+          "rssKiB": 10464
+        },
+        {
+          "pid": 87417,
+          "startedAt": "darwin-proc-v1:1796364954:859133",
+          "rssKiB": 10416
+        },
+        {
+          "pid": 87431,
+          "startedAt": "darwin-proc-v1:1796364955:761001",
+          "rssKiB": 10304
+        }
+      ],
+      "workerTotalRssMiB": 30.453125,
+      "activeDbRows": 3
+    }
+  ],
+  "at": "2026-12-04T06:15:54.727Z",
+  "host": {
+    "instanceId": "7713c4e3-4811-41e9-99d8-c3b3cf1ffd21",
+    "pid": 87358,
+    "startedAt": "darwin-proc-v1:1796364954:670193"
+  },
+  "migrations": 43
+}

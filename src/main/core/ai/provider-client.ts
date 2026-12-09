@@ -401,3 +401,63 @@ export async function probeProviderProtocol(target: ProviderTarget, kind: CodeAg
   const signature = kind === 'claude' ? body?.type === 'error' && typeof body.error?.type === 'string' : typeof body?.error?.type === 'string';
   return signature && [400, 422].includes(response.status) ? { state: 'candidate', status: response.status, message: '候选协议，需验证模型工具调用' } : { state: 'unknown', status: response.status, message: '不能据此确认协议' };
 }
+
+/** Explicit pure-text authoring request. No tools, CLI, project files, shell,
+ * or automatic retry. Returns only complete text from the selected provider
+ * model; a request error/partial result is not a saved draft. */
+export async function generateProviderDraftText(target:ProviderTarget,kind:CodeAgentKind,model:string,instruction:string,input:string,options:ProviderClientOptions={}){
+  if(Buffer.byteLength(instruction)>16*1024||Buffer.byteLength(input)>160*1024)throw new ProviderRequestError('草稿文本输入过长');
+  const base=target.endpoints[agentProtocol[kind]];
+  if(!base)throw new ProviderRequestError('所选 Profile 缺少对应的实际文本协议');
+  let url:string,payload:Record<string,unknown>,headers:Record<string,string>={...auth(target,kind),'content-type':'application/json','accept':'application/json'};
+  if(kind==='claude'){
+    url=protocolUrl(base,kind);headers['anthropic-version']='2023-06-01';
+    payload={model,system:instruction,messages:[{role:'user',content:input}],max_tokens:4096,stream:false};
+  }else if(kind==='codex'){
+    url=protocolUrl(base,kind);payload={model,instructions:instruction,input:[{role:'user',content:[{type:'input_text',text:input}]}],max_output_tokens:4096,tools:[],stream:false,store:false};
+  }else{
+    url=serviceUrl(geminiApiRoot(base),'v1beta/models/'+encodeURIComponent(model)+':generateContent');
+    payload={systemInstruction:{parts:[{text:instruction}]},contents:[{role:'user',parts:[{text:input}]}],generationConfig:{maxOutputTokens:4096,responseMimeType:'application/json'}};
+  }
+  const response=await request(target,url,{method:'POST',headers,body:JSON.stringify(payload)},{timeoutMs:60000,maxBytes:512*1024,...options});
+  if(response.status<200||response.status>=300)throw responseError(response.status,response.text,target.key);
+  let raw:unknown;try{raw=JSON.parse(response.text);}catch{throw new ProviderRequestError('供应商未返回完整 JSON 草稿');}
+  if(!raw||typeof raw!=='object')throw new ProviderRequestError('供应商草稿响应无效');
+  const r=raw as Record<string,unknown>;
+  let text:string|undefined,actualModel:string|undefined;
+  const textParts=(parts:unknown,type:string)=>{
+    if(!Array.isArray(parts)||parts.some(p=>!p||p.type!==type||typeof p.text!=='string'))return undefined;
+    return parts.map(p=>p.text).join('');
+  };
+  const claudeDraftText=(parts:unknown)=>{
+    if(!Array.isArray(parts))return undefined;
+    const final:string[]=[];
+    for(const part of parts){
+      if(!part||typeof part!=='object'||Array.isArray(part))return undefined;
+      const keys=Object.keys(part);
+      if(part.type==='text'&&typeof part.text==='string')final.push(part.text);
+      else if(part.type==='thinking'&&typeof part.thinking==='string'&&
+        (part.signature===undefined||typeof part.signature==='string')&&keys.every(k=>['type','thinking','signature'].includes(k))){
+        // A completed text-only response can carry separate opaque reasoning.
+        // Never use, expose, persist, or send it back as part of a draft.
+        continue;
+      }else if(part.type==='redacted_thinking'&&typeof part.data==='string'&&keys.every(k=>['type','data'].includes(k)))continue;
+      else return undefined; // Tools, unknown and malformed blocks are not a text draft.
+    }
+    return final.join('');
+  };
+  if(kind==='claude'&&r.stop_reason==='end_turn'){
+    actualModel=typeof r.model==='string'?r.model:undefined;text=claudeDraftText(r.content);
+  }else if(kind==='codex'&&r.status==='completed'&&Array.isArray(r.output)){
+    actualModel=typeof r.model==='string'?r.model:undefined;
+    const messages=r.output.filter(item=>item?.type==='message');
+    if(r.output.every(item=>item?.type==='message'||item?.type==='reasoning')&&messages.length===1)text=textParts(messages[0].content,'output_text');
+  }else if(kind==='antigravity'&&Array.isArray(r.candidates)&&r.candidates.length===1){
+    const candidate=r.candidates[0],parts=candidate?.content?.parts;
+    actualModel=typeof r.modelVersion==='string'?r.modelVersion:undefined;
+    if(candidate?.finishReason==='STOP'&&Array.isArray(parts)&&parts.every(p=>p&&typeof p.text==='string'&&!p.functionCall&&!p.functionResponse))
+      text=parts.filter(p=>p.thought!==true).map(p=>p.text).join('');
+  }
+  if(!text?.trim()||actualModel!==model||containsCredential(text,target.key))throw new ProviderRequestError('实际模型/完整文本草稿未核证，未保存任何配置');
+  return {text,actualModel};
+}

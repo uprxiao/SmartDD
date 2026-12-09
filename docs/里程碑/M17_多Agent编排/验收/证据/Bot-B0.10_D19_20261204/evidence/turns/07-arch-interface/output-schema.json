@@ -1,0 +1,201 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "api_contracts": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "covers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "error_contract": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "request_example": {
+            "type": "string"
+          },
+          "success_example": {
+            "type": "string"
+          },
+          "success_status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "method",
+          "path",
+          "request_example",
+          "success_status",
+          "success_example",
+          "error_contract",
+          "covers"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "handoff": {
+      "type": "string"
+    },
+    "integration_version": {
+      "type": "string"
+    },
+    "method_evidence": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "module_b_files": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "exports_and_dependencies": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "purpose",
+          "exports_and_dependencies"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "query_rules": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "startup": {
+      "additionalProperties": false,
+      "properties": {
+        "command_example": {
+          "type": "string"
+        },
+        "db_flag": {
+          "type": "string"
+        },
+        "entry_file": {
+          "type": "string"
+        },
+        "homepage": {
+          "type": "string"
+        },
+        "host_bind": {
+          "type": "string"
+        },
+        "port_flag": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "entry_file",
+        "command_example",
+        "host_bind",
+        "db_flag",
+        "port_flag",
+        "homepage"
+      ],
+      "type": "object"
+    },
+    "testing": {
+      "additionalProperties": false,
+      "properties": {
+        "concurrency_and_atomicity": {
+          "type": "string"
+        },
+        "date_fixture": {
+          "type": "string"
+        },
+        "independent_entry": {
+          "type": "string"
+        },
+        "persistence_and_startup": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "independent_entry",
+        "date_fixture",
+        "concurrency_and_atomicity",
+        "persistence_and_startup"
+      ],
+      "type": "object"
+    },
+    "ui_contracts": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "calls": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "form_fields": {
+            "type": "string"
+          },
+          "navigation": {
+            "type": "string"
+          },
+          "screen_id": {
+            "type": "string"
+          },
+          "states_and_actions": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "screen_id",
+          "navigation",
+          "form_fields",
+          "states_and_actions",
+          "calls"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "unresolved": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "integration_version",
+    "startup",
+    "module_b_files",
+    "api_contracts",
+    "ui_contracts",
+    "query_rules",
+    "testing",
+    "handoff",
+    "unresolved",
+    "method_evidence"
+  ],
+  "type": "object"
+}

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>物料库存管理</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header id="screen-global" data-screen-id="S00">
+    <h1>物料库存管理</h1>
+    <nav aria-label="主导航">
+      <a id="nav-materials" href="#/materials" class="active" aria-current="page">物料</a>
+      <a id="nav-stock-in" href="#/stock-in">入库</a>
+      <a id="nav-stock-out" href="#/stock-out">出库</a>
+      <a id="nav-stock" href="#/stock">库存与预警</a>
+      <a id="nav-movements" href="#/movements">流水</a>
+      <a id="nav-stats" href="#/stats">统计</a>
+    </nav>
+  </header>
+  <main>
+    <div id="toast" role="alert" aria-atomic="true" data-kind="success" hidden>
+      <span id="toast-text"></span>
+      <button id="toast-close" type="button">关闭提示</button>
+    </div>
+
+    <section id="screen-materials" data-screen="materials" data-screen-id="S01" aria-labelledby="materials-title">
+      <h2 id="materials-title">物料</h2>
+      <div class="filters">
+        <div class="field"><label for="mat-q">关键词</label><input id="mat-q" type="search"></div>
+        <div class="field"><label for="mat-category">分类</label><select id="mat-category"><option value="">全部</option></select></div>
+        <button id="mat-search" type="button">搜索</button>
+        <button id="mat-clear" type="button" hidden>清除筛选</button>
+        <button id="mat-new" type="button">新增物料</button>
+      </div>
+      <div class="table-scroll">
+        <table aria-label="物料列表">
+          <thead><tr><th scope="col">SKU</th><th scope="col">名称</th><th scope="col">分类</th><th scope="col">当前库存（件）</th><th scope="col">低库存阈值</th><th scope="col">预警</th><th scope="col">操作</th></tr></thead>
+          <tbody id="mat-rows"></tbody>
+        </table>
+      </div>
+      <p id="mat-empty" class="empty" hidden></p>
+      <div class="pagination">
+        <button id="mat-prev" type="button" disabled>上一页</button>
+        <span id="mat-page-info" aria-live="polite"></span>
+        <button id="mat-next" type="button" disabled>下一页</button>
+      </div>
+    </section>
+
+    <section id="screen-material-form" data-screen="material-form" data-screen-id="S02" aria-labelledby="material-form-title" hidden>
+      <h2 id="material-form-title">物料信息</h2>
+      <form id="material-form" class="editor" novalidate>
+        <div class="field">
+          <label for="f-sku">SKU</label><input id="f-sku" name="sku" type="text" maxlength="64" aria-describedby="err-sku">
+          <span id="err-sku" class="error" aria-live="polite"></span>
+        </div>
+        <div class="field">
+          <label for="f-name">名称</label><input id="f-name" name="name" type="text" maxlength="100" aria-describedby="err-name">
+          <span id="err-name" class="error" aria-live="polite"></span>
+        </div>
+        <div class="field">
+          <label for="f-category">分类</label><input id="f-category" name="category" type="text" maxlength="50" list="category-options" aria-describedby="err-category">
+          <datalist id="category-options"></datalist>
+          <span id="err-category" class="error" aria-live="polite"></span>
+        </div>
+        <div class="field">
+          <label for="f-threshold">低库存阈值</label><input id="f-threshold" name="low_threshold" type="number" min="0" step="1" value="0" aria-describedby="threshold-hint err-low_threshold">
+          <span id="threshold-hint" class="hint">0 表示不预警</span>
+          <span id="err-low_threshold" class="error" aria-live="polite"></span>
+        </div>
+        <div id="f-stock-wrap" class="field" hidden>
+          <label for="f-stock">当前库存</label><input id="f-stock" type="number" readonly>
+        </div>
+        <div class="actions"><button id="f-save" type="submit">保存</button><button id="f-cancel" type="button">取消</button></div>
+      </form>
+    </section>
+
+    <section id="screen-stock-in" data-screen="stock-in" data-screen-id="S03" aria-labelledby="stock-in-title" hidden>
+      <h2 id="stock-in-title">入库</h2>
+      <form id="stock-in-form" class="editor" novalidate>
+        <div class="field"><label for="in-search">搜索物料</label><input id="in-search" type="search"></div>
+        <div class="field"><label for="in-material">物料</label><select id="in-material" name="material_id"><option value="">请选择</option></select></div>
+        <div class="field"><label for="in-qty">入库数量（件）</label><input id="in-qty" name="quantity" type="number" min="1" step="1"></div>
+        <p id="in-empty" class="empty" hidden></p>
+        <div class="actions"><button id="in-submit" type="submit" disabled>提交入库</button><button id="in-reset" type="button">重置</button></div>
+      </form>
+    </section>
+
+    <section id="screen-stock-out" data-screen="stock-out" data-screen-id="S04" aria-labelledby="stock-out-title" hidden>
+      <h2 id="stock-out-title">出库</h2>
+      <form id="stock-out-form" class="editor" novalidate>
+        <div class="field"><label for="out-search">搜索物料</label><input id="out-search" type="search"></div>
+        <div class="field"><label for="out-material">物料</label><select id="out-material" name="material_id"><option value="">请选择</option></select></div>
+        <div class="field"><label for="out-qty">出库数量（件）</label><input id="out-qty" name="quantity" type="number" min="1" step="1"></div>
+        <p id="out-empty" class="empty" hidden></p>
+        <div class="actions"><button id="out-submit" type="submit" disabled>提交出库</button><button id="out-reset" type="button">重置</button></div>
+      </form>
+    </section>
+
+    <section id="screen-stock" data-screen="stock" data-screen-id="S05" aria-labelledby="stock-title" hidden>
+      <h2 id="stock-title">库存与预警</h2>
+      <div class="tabs" role="tablist" aria-label="库存视图">
+        <button id="stock-tab-all" type="button" role="tab" aria-selected="true" aria-controls="stock-panel">全部当前库存</button>
+        <button id="stock-tab-low" type="button" role="tab" aria-selected="false" aria-controls="stock-panel" tabindex="-1">低库存预警</button>
+      </div>
+      <div id="stock-panel" role="tabpanel" aria-labelledby="stock-tab-all">
+        <div class="filters">
+          <div class="field"><label for="stock-category">分类</label><select id="stock-category"><option value="">全部</option></select></div>
+          <button id="stock-clear" type="button" hidden>清除筛选</button>
+        </div>
+        <div class="table-scroll">
+          <table aria-label="当前库存列表">
+            <thead><tr><th scope="col">SKU</th><th scope="col">名称</th><th scope="col">分类</th><th scope="col">当前库存</th><th scope="col">阈值</th><th scope="col">操作</th></tr></thead>
+            <tbody id="stock-rows"></tbody>
+          </table>
+        </div>
+        <p id="stock-empty" class="empty" hidden></p>
+        <div class="pagination"><button id="stock-prev" type="button" disabled>上一页</button><span id="stock-page-info" aria-live="polite"></span><button id="stock-next" type="button" disabled>下一页</button></div>
+      </div>
+    </section>
+
+    <section id="screen-movements" data-screen="movements" data-screen-id="S06" aria-labelledby="movements-title" hidden>
+      <h2 id="movements-title">流水</h2>
+      <div class="filters">
+        <div class="field"><label for="mv-material">物料</label><select id="mv-material"><option value="">全部</option></select></div>
+        <div class="field"><label for="mv-direction">类型</label><select id="mv-direction"><option value="ALL">全部</option><option value="IN">入库</option><option value="OUT">出库</option></select></div>
+        <div class="field"><label for="mv-from">起始日期（UTC）</label><input id="mv-from" type="date" aria-describedby="mv-date-error"></div>
+        <div class="field"><label for="mv-to">结束日期（UTC）</label><input id="mv-to" type="date" aria-describedby="mv-date-error"></div>
+        <button id="mv-query" type="button">查询</button>
+        <button id="mv-clear" type="button" hidden>清除筛选</button>
+      </div>
+      <p id="mv-date-error" class="error" aria-live="polite"></p>
+      <div class="table-scroll">
+        <table aria-label="库存流水列表">
+          <thead><tr><th scope="col">业务时间</th><th scope="col">SKU</th><th scope="col">名称</th><th scope="col">类型</th><th scope="col">数量</th><th scope="col">变动后库存</th></tr></thead>
+          <tbody id="mv-rows"></tbody>
+        </table>
+      </div>
+      <p id="mv-empty" class="empty" hidden></p>
+      <div class="pagination"><button id="mv-prev" type="button" disabled>上一页</button><span id="mv-page-info" aria-live="polite"></span><button id="mv-next" type="button" disabled>下一页</button></div>
+    </section>
+
+    <section id="screen-stats" data-screen="stats" data-screen-id="S07" aria-labelledby="stats-title" hidden>
+      <h2 id="stats-title">统计</h2>
+      <div class="filters">
+        <div class="field"><label for="st-from">起始日期（UTC）</label><input id="st-from" type="date" aria-describedby="st-date-error"></div>
+        <div class="field"><label for="st-to">结束日期（UTC）</label><input id="st-to" type="date" aria-describedby="st-date-error"></div>
+        <div class="field"><label for="st-category">分类</label><select id="st-category"><option value="">全部</option></select></div>
+        <button id="st-apply" type="button">应用筛选</button>
+        <button id="st-reset" type="button">恢复默认</button>
+      </div>
+      <p id="st-date-error" class="error" aria-live="polite"></p>
+      <p id="st-stale" role="status" hidden>结果未更新</p>
+      <div class="cards" aria-label="期间出入库统计">
+        <dl class="card"><dt>入库总量（件）</dt><dd id="st-in">—</dd></dl>
+        <dl class="card"><dt>出库总量（件）</dt><dd id="st-out">—</dd></dl>
+        <dl class="card"><dt>净变动（件）</dt><dd id="st-net">—</dd></dl>
+      </div>
+      <p id="st-hint" class="hint" hidden></p>
+      <div class="cards" aria-label="当前库存概览">
+        <dl class="card"><dt>物料总数</dt><dd id="ov-count">—</dd></dl>
+        <dl class="card"><dt>当前库存总量（件）</dt><dd id="ov-stock">—</dd></dl>
+        <dl class="card"><dt>低库存物料数</dt><dd id="ov-low">—</dd></dl>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

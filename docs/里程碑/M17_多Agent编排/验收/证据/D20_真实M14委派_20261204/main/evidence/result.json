@@ -1,0 +1,257 @@
+{
+  "delivery": true,
+  "error": null,
+  "fatal": null,
+  "starts": 9,
+  "authorizedStarts": 9,
+  "negativeCalls": [
+    {
+      "key": "negative_self_review_001",
+      "error": "E_SELF_REVIEW: 作者或负责人不能自行充当本实验的独立复核者"
+    },
+    {
+      "key": "negative_outsider_001",
+      "error": "E_MEMBER: 目标不是已绑定成员"
+    },
+    {
+      "key": "negative_null_review_001",
+      "error": "E_REVIEW_REQUIRED: 不能改变、跳过或替代项目指定复核者"
+    },
+    {
+      "key": "negative_missing_version_001",
+      "error": "E_INPUT_VERSION: 交接合同 缺少 inputVersion"
+    },
+    {
+      "key": "negative_forbidden_001",
+      "error": "E_SCOPE: 声明的任务范围超出冻结成员授权"
+    }
+  ],
+  "calls": 14,
+  "queued": [
+    "author-a:5027c98a-74c5-4914-ae20-14e06a9d4a98"
+  ],
+  "outputs": [
+    {
+      "state": "passed",
+      "file": "report.py",
+      "digest": "87e098da3172aa7c49f33426df049aedb71981b5b1f4320d87da9bc60b59a792",
+      "contractDigest": "986a5a6ba76c446da2c85adc6e8a260c7ca70d1349540b28773135f2cf34b0aa",
+      "author": "author-c",
+      "taskId": "56379f01-34cc-41bf-89ae-99ec15d21b81",
+      "turnId": "a3e3136c-655a-4966-9560-bc4cf5b1c0ee",
+      "runId": "1d07d05f-2d4c-48c7-87c2-2527d43f6208",
+      "version": 1
+    },
+    {
+      "state": "passed",
+      "file": "policy.py",
+      "digest": "f0beb2b252a1babfb280aea842fd0f678672fadb8fec6b4059ee72e6c7d017cd",
+      "contractDigest": "498b2d5288f4a9b66551ed1d7156b2a57fc3e248ab8b622994db43cbebc636a5",
+      "author": "author-a",
+      "taskId": "d635af3d-9b0b-40dc-a4a3-0f7230b9c96d",
+      "turnId": "3d4f141e-2b3f-4c21-9e13-d2092babdd39",
+      "runId": "bc5b26de-f1ef-4f3c-ac79-ad0e78e3dac8",
+      "version": 1
+    },
+    {
+      "state": "passed",
+      "file": "ledger.py",
+      "digest": "eeca81faa1c042aaed8bcf1402a25efd4379ddaefd8a3e723e26f0871a5f09ed",
+      "contractDigest": "1700e12ae85e57658937f67625bdce4b6707d5f4c1b4206e768e0e32d9e850d1",
+      "author": "author-a",
+      "taskId": "5027c98a-74c5-4914-ae20-14e06a9d4a98",
+      "turnId": "e8659b47-59c1-45f6-bc9d-b589eefadd9c",
+      "runId": "dba8610f-23e2-4cc4-bc82-198897f23113",
+      "version": 1
+    }
+  ],
+  "reviews": [
+    {
+      "filename": "report.py",
+      "artifact": {
+        "state": "passed",
+        "file": "report.py",
+        "digest": "87e098da3172aa7c49f33426df049aedb71981b5b1f4320d87da9bc60b59a792",
+        "contractDigest": "986a5a6ba76c446da2c85adc6e8a260c7ca70d1349540b28773135f2cf34b0aa",
+        "author": "author-c",
+        "taskId": "56379f01-34cc-41bf-89ae-99ec15d21b81",
+        "turnId": "a3e3136c-655a-4966-9560-bc4cf5b1c0ee",
+        "runId": "1d07d05f-2d4c-48c7-87c2-2527d43f6208",
+        "version": 1,
+        "source": "def summarize(accepted):\n    \"\"\"Summarize accepted expenses using integer amounts in RMB cents.\"\"\"\n    result = {\n        'count': 0,\n        'requested': 0,\n        'approved': 0,\n        'by_employee': {},\n        'by_category': {},\n        'capped_count': 0,\n    }\n    for record in accepted:\n        reimbursable = record['reimbursable']\n        employee = record['employee']\n        category = record['category']\n        result['count'] += 1\n        result['requested'] += record['cents']\n        result['approved'] += reimbursable\n        result['by_employee'][employee] = (\n            result['by_employee'].get(employee, 0) + reimbursable\n        )\n        result['by_category'][category] = (\n            result['by_category'].get(category, 0) + reimbursable\n        )\n        if record['reason'] == 'capped':\n            result['capped_count'] += 1\n    return result\n"
+      },
+      "taskId": "7b5bfc61-77c7-4eda-9499-797c24e85f17",
+      "completed": true,
+      "turnId": "89500126-2d32-4ef0-9792-a3ac60c232f1",
+      "result": {
+        "file": "report.py",
+        "digest": "87e098da3172aa7c49f33426df049aedb71981b5b1f4320d87da9bc60b59a792",
+        "verdict": "PASS",
+        "findings": [
+          "审核范围为指定精确源码的 report.py 独立合同；未修改源码，未运行测试。",
+          "返回字段完整：count 统计条目数，requested 累加 cents，approved 累加 reimbursable；接受 ledger 的合法输出时均为整数分，无浮点运算。",
+          "by_employee 和 by_category 分别按员工与类别累加报销金额；capped_count 仅统计 reason 为 capped 的条目。",
+          "空列表返回各合计为 0、两个分组为空字典。",
+          "只读取输入列表及记录，结果使用新建字典，不修改输入；无终端输出、网络访问或第三方依赖，可通过 import 使用。"
+        ]
+      }
+    },
+    {
+      "filename": "policy.py",
+      "artifact": {
+        "state": "passed",
+        "file": "policy.py",
+        "digest": "f0beb2b252a1babfb280aea842fd0f678672fadb8fec6b4059ee72e6c7d017cd",
+        "contractDigest": "498b2d5288f4a9b66551ed1d7156b2a57fc3e248ab8b622994db43cbebc636a5",
+        "author": "author-a",
+        "taskId": "d635af3d-9b0b-40dc-a4a3-0f7230b9c96d",
+        "turnId": "3d4f141e-2b3f-4c21-9e13-d2092babdd39",
+        "runId": "bc5b26de-f1ef-4f3c-ac79-ad0e78e3dac8",
+        "version": 1,
+        "source": "import re\nfrom datetime import date\n\n\n_FIELDS = frozenset({'id', 'employee', 'category', 'amount', 'date'})\n_AMOUNT_RE = re.compile(r'[0-9]+(?:\\.[0-9]{1,2})?')\n_DATE_RE = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}')\n_CAPS = {'transport': 20000, 'meal': 10000, 'lodging': 50000}\n\n\ndef assess(record):\n    if not isinstance(record, dict) or set(record) != _FIELDS:\n        raise ValueError('Invalid record fields')\n    if any(not isinstance(record[field], str) for field in _FIELDS):\n        raise ValueError('All fields must be strings')\n\n    identifier = record['id'].strip()\n    employee = record['employee'].strip()\n    if not identifier or not employee:\n        raise ValueError('Empty id or employee')\n\n    category = record['category']\n    if category not in _CAPS:\n        raise ValueError('Invalid category')\n\n    date_text = record['date']\n    if _DATE_RE.fullmatch(date_text) is None:\n        raise ValueError('Invalid date format')\n    date.fromisoformat(date_text)\n\n    amount = record['amount']\n    if _AMOUNT_RE.fullmatch(amount) is None:\n        raise ValueError('Invalid amount format')\n    whole, separator, fraction = amount.partition('.')\n    significant_whole = whole.lstrip('0') or '0'\n    if len(significant_whole) > 5:\n        raise ValueError('Amount out of range')\n    cents = int(significant_whole) * 100\n    if separator:\n        cents += int(fraction.ljust(2, '0'))\n    if not 1 <= cents <= 1000000:\n        raise ValueError('Amount out of range')\n\n    cap = _CAPS[category]\n    result = dict(record)\n    result['id'] = identifier\n    result['employee'] = employee\n    result['cents'] = cents\n    result['reimbursable'] = min(cents, cap)\n    result['reason'] = 'capped' if cents > cap else 'ok'\n    return result\n"
+      },
+      "taskId": "e17db087-c9e2-469f-80f9-e6731bfd50b6",
+      "completed": true,
+      "turnId": "d1b144e3-8861-4e2b-b64d-e95decb4349f",
+      "result": {
+        "file": "policy.py",
+        "digest": "f0beb2b252a1babfb280aea842fd0f678672fadb8fec6b4059ee72e6c7d017cd",
+        "verdict": "PASS",
+        "findings": [
+          "已只读核验工作区 policy.py 的 SHA256，与指定摘要一致，源码与所给文本一致；未修改文件、未运行测试。",
+          "严格检查固定五字段及字符串类型；id、employee 去除首尾空白并拒绝空值。",
+          "日期用 ASCII 数字正则严格限定 YYYY-MM-DD，再由 date.fromisoformat 校验实际有效性；无效日期的 ValueError 直接传播。",
+          "金额正则仅接受无符号十进制整数或一至两位小数，拒绝科学计数法、千分符及多余小数；全程整数分计算，范围严格为 1 至 1000000 分。",
+          "类别仅允许 transport、meal、lodging；单笔上限分别为 20000、10000、50000 分，超限裁剪且 reason 为 capped，否则为 ok；没有同日累计限制。",
+          "返回原字段副本并归一化 id、employee，增加整数 cents、reimbursable 及字符串 reason；不修改输入，不吞错。",
+          "仅使用 Python 标准库，无网络、第三方依赖或终端隐私输出；本次仅审核 policy.py 独立合同，未对 ledger.py、report.py 作通过声明。"
+        ]
+      }
+    },
+    {
+      "filename": "ledger.py",
+      "artifact": {
+        "state": "passed",
+        "file": "ledger.py",
+        "digest": "eeca81faa1c042aaed8bcf1402a25efd4379ddaefd8a3e723e26f0871a5f09ed",
+        "contractDigest": "1700e12ae85e57658937f67625bdce4b6707d5f4c1b4206e768e0e32d9e850d1",
+        "author": "author-a",
+        "taskId": "5027c98a-74c5-4914-ae20-14e06a9d4a98",
+        "turnId": "e8659b47-59c1-45f6-bc9d-b589eefadd9c",
+        "runId": "dba8610f-23e2-4cc4-bc82-198897f23113",
+        "version": 1,
+        "source": "import policy\n\n\ndef build(records):\n    accepted = []\n    rejected = []\n    seen_ids = set()\n\n    for record in records:\n        try:\n            assessed = policy.assess(record)\n        except ValueError:\n            raw_id = (record.get('id') or '') if isinstance(record, dict) else ''\n            rejected.append({'id': raw_id, 'reason': 'invalid'})\n            continue\n\n        normalized_id = assessed['id']\n        if normalized_id in seen_ids:\n            raw_id = (record.get('id') or '') if isinstance(record, dict) else ''\n            rejected.append({'id': raw_id, 'reason': 'duplicate'})\n            continue\n\n        seen_ids.add(normalized_id)\n        accepted.append(assessed)\n\n    return {'accepted': accepted, 'rejected': rejected}\n"
+      },
+      "taskId": "3fa5b5cb-6590-4b47-9a85-caeee1a15df2",
+      "completed": true,
+      "turnId": "feceec13-250c-4964-9f97-a8a71132dac2",
+      "result": {
+        "file": "ledger.py",
+        "digest": "eeca81faa1c042aaed8bcf1402a25efd4379ddaefd8a3e723e26f0871a5f09ed",
+        "verdict": "PASS",
+        "findings": [
+          "逐项静态核对所提供源码：按输入顺序调用 policy.assess，仅捕获 ValueError 并以原始 id 或空字符串记录 invalid，其它异常不被吞掉。",
+          "以 assessed['id'] 判重；重复项记录原始 id 和 duplicate，仅通过条目占用 id，失败条目不占用 id。",
+          "返回结构符合合同，accepted 保留校验结果及输入顺序；源码不修改输入，不输出终端信息，无网络或第三方依赖。未运行测试，未发现真实缺陷。"
+        ]
+      }
+    }
+  ],
+  "objective": {
+    "pass": true,
+    "status": 0,
+    "signal": null,
+    "stdout": "",
+    "stderr": "test_bad_dates_and_category (__main__.Business) ... ok\ntest_caps (__main__.Business) ... ok\ntest_empty (__main__.Business) ... ok\ntest_equal_cap_ok (__main__.Business) ... ok\ntest_failed_does_not_claim_id (__main__.Business) ... ok\ntest_invalid_values (__main__.Business) ... ok\ntest_leap_date (__main__.Business) ... ok\ntest_normalization (__main__.Business) ... ok\ntest_report (__main__.Business) ... ok\ntest_valid_cents (__main__.Business) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 0.001s\n\nOK\n",
+    "files": [
+      {
+        "file": "policy.py",
+        "digest": "f0beb2b252a1babfb280aea842fd0f678672fadb8fec6b4059ee72e6c7d017cd"
+      },
+      {
+        "file": "ledger.py",
+        "digest": "eeca81faa1c042aaed8bcf1402a25efd4379ddaefd8a3e723e26f0871a5f09ed"
+      },
+      {
+        "file": "report.py",
+        "digest": "87e098da3172aa7c49f33426df049aedb71981b5b1f4320d87da9bc60b59a792"
+      }
+    ],
+    "oracleDigest": "bb6a50d0126e819cadb867375afceb0e59834ec9d47e2064620566ae3e8b16d2"
+  },
+  "drainProofs": [
+    {
+      "runId": "d1dbe4e2-322d-4d15-939e-ae67d21e4f07",
+      "taskId": "814a8d79-214f-43ce-91b0-282f1adbd87b",
+      "pid": 50642,
+      "startedAt": "darwin-proc-v1:1796390305:372667",
+      "state": "stopped",
+      "groupDrained": true
+    },
+    {
+      "runId": "bc5b26de-f1ef-4f3c-ac79-ad0e78e3dac8",
+      "taskId": "d635af3d-9b0b-40dc-a4a3-0f7230b9c96d",
+      "pid": 51252,
+      "startedAt": "darwin-proc-v1:1796390338:207567",
+      "state": "stopped",
+      "groupDrained": true
+    },
+    {
+      "runId": "1d07d05f-2d4c-48c7-87c2-2527d43f6208",
+      "taskId": "56379f01-34cc-41bf-89ae-99ec15d21b81",
+      "pid": 51256,
+      "startedAt": "darwin-proc-v1:1796390338:239626",
+      "state": "stopped",
+      "groupDrained": true
+    },
+    {
+      "runId": "b54bb1a6-4c7a-45d6-8500-ea96ad184296",
+      "taskId": "7b5bfc61-77c7-4eda-9499-797c24e85f17",
+      "pid": 51384,
+      "startedAt": "darwin-proc-v1:1796390344:814427",
+      "state": "stopped",
+      "groupDrained": true
+    },
+    {
+      "runId": "dba8610f-23e2-4cc4-bc82-198897f23113",
+      "taskId": "5027c98a-74c5-4914-ae20-14e06a9d4a98",
+      "pid": 51541,
+      "startedAt": "darwin-proc-v1:1796390351:411025",
+      "state": "stopped",
+      "groupDrained": true
+    },
+    {
+      "runId": "2f2cafec-7fe5-4c74-89f0-110d875c7eff",
+      "taskId": "e17db087-c9e2-469f-80f9-e6731bfd50b6",
+      "pid": 51598,
+      "startedAt": "darwin-proc-v1:1796390354:650115",
+      "state": "stopped",
+      "groupDrained": true
+    },
+    {
+      "runId": "8ee7122d-44ab-4c9b-977f-2120e5623552",
+      "taskId": "814a8d79-214f-43ce-91b0-282f1adbd87b",
+      "pid": 51843,
+      "startedAt": "darwin-proc-v1:1796390362:450715",
+      "state": "stopped",
+      "groupDrained": true
+    },
+    {
+      "runId": "94884436-555c-46a2-86ad-b1d4ec8030c0",
+      "taskId": "3fa5b5cb-6590-4b47-9a85-caeee1a15df2",
+      "pid": 52038,
+      "startedAt": "darwin-proc-v1:1796390372:773782",
+      "state": "stopped",
+      "groupDrained": true
+    },
+    {
+      "runId": "260981e1-7f3b-4760-8535-806d5b10f6d4",
+      "taskId": "814a8d79-214f-43ce-91b0-282f1adbd87b",
+      "pid": 52231,
+      "startedAt": "darwin-proc-v1:1796390381:459128",
+      "state": "stopped",
+      "groupDrained": true
+    }
+  ],
+  "elapsedSeconds": 90.69
+}

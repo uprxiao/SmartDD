@@ -1,0 +1,25 @@
+
+ RUN  v4.1.11 /private/tmp/willyou-bot-development.g3HVpS/DEV30-real-provider/source
+
+x
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/agent/drivers/managed-provider-live.test.ts > actual approved Model Hub in isolated managed role; current driver, native manual compact and resume, no threshold changes
+Error: warmup native end timed out; no retry of unknown request
+ ❯ src/main/core/agent/drivers/managed-provider-live.test.ts:159:73
+    157|     expect(traffic.filter(x=>x.selected&&x.status===200&&x.finished&&x…
+    158|     expect(traffic.filter(x=>x.selected&&x.status===200).every(x=>x.cr…
+    159|   }catch(e){steps.push({phase,error:clean((e as Error).message)});thro…
+       |                                                                         ^
+    160|   finally{
+    161|     phase='final-close';if(driver)await timeout(driver.close(),20000,'…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  07:41:54
+   Duration  156.82s (transform 184ms, setup 0ms, import 270ms, tests 156.41s, environment 0ms)
+

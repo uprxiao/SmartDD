@@ -1,0 +1,554 @@
+{
+  "snapshot": {
+    "config": {
+      "projectId": "d21-private-project",
+      "teamId": "d21-team",
+      "workId": "d21-work",
+      "planRevision": "r1",
+      "specRef": "spec.md",
+      "members": [
+        {
+          "profileId": "dev-1",
+          "revision": "d21-r1",
+          "model": "gpt-6.1-sol",
+          "engine": "codex-app-server",
+          "role": "author",
+          "access": "write",
+          "scope": [
+            "repair",
+            "tests",
+            "README.md"
+          ],
+          "reviewer": "rev-1",
+          "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+          "methods": [
+            "implement",
+            "tdd"
+          ]
+        },
+        {
+          "profileId": "dev-2",
+          "revision": "d21-r1",
+          "model": "gpt-6.1-sol",
+          "engine": "codex-app-server",
+          "role": "author",
+          "access": "write",
+          "scope": [
+            "repair",
+            "tests",
+            "README.md"
+          ],
+          "reviewer": "rev-1",
+          "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+          "methods": [
+            "implement",
+            "tdd"
+          ]
+        },
+        {
+          "profileId": "dev-3",
+          "revision": "d21-r1",
+          "model": "deepseek-flash",
+          "engine": "claude-sdk",
+          "role": "author",
+          "access": "write",
+          "scope": [
+            "repair",
+            "tests",
+            "README.md"
+          ],
+          "reviewer": "rev-2",
+          "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+          "methods": [
+            "implement",
+            "tdd"
+          ]
+        },
+        {
+          "profileId": "lead",
+          "revision": "d21-r1",
+          "model": "gpt-6.1-sol",
+          "engine": "codex-app-server",
+          "role": "lead",
+          "access": "read",
+          "scope": [
+            "spec.md"
+          ],
+          "reviewer": null,
+          "description": "研发经理；自然语言组织研发、异常和交付，坚持不自己写代码。",
+          "methods": []
+        },
+        {
+          "profileId": "outsider",
+          "revision": "d21-r1",
+          "model": "gpt-6.1-sol",
+          "engine": "codex-app-server",
+          "role": "outsider",
+          "access": "read",
+          "scope": [],
+          "reviewer": null,
+          "description": "非团队已配置Profile",
+          "methods": []
+        },
+        {
+          "profileId": "rev-1",
+          "revision": "d21-r1",
+          "model": "gpt-6.1-sol",
+          "engine": "codex-app-server",
+          "role": "reviewer",
+          "access": "read",
+          "scope": [
+            "repair",
+            "tests",
+            "README.md",
+            "spec.md"
+          ],
+          "reviewer": null,
+          "description": "独立规格及代码质量审查；只读。",
+          "methods": [
+            "code-review"
+          ]
+        },
+        {
+          "profileId": "rev-2",
+          "revision": "d21-r1",
+          "model": "deepseek-flash",
+          "engine": "claude-sdk",
+          "role": "reviewer",
+          "access": "read",
+          "scope": [
+            "repair",
+            "tests",
+            "README.md",
+            "spec.md"
+          ],
+          "reviewer": null,
+          "description": "独立工程规范审查；只读。候选宿主必须先核 OS 保护。",
+          "methods": [
+            "code-review"
+          ]
+        }
+      ],
+      "specDigest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5"
+    },
+    "state": {
+      "paused": 1,
+      "reason": "ledger reopened; explicit continue required"
+    },
+    "requests": [
+      {
+        "request_key": "d21-s-initial-review-source",
+        "ticket": "s-1",
+        "contract_json": "{\"schema\":\"d21-handoff-v1\",\"projectId\":\"d21-private-project\",\"teamId\":\"d21-team\",\"workId\":\"d21-work\",\"planRevision\":\"r1\",\"owner\":\"5c92c402-f1cf-4981-b2eb-20a9cb16f1fd\",\"callerProfileId\":\"lead\",\"requestKey\":\"d21-s-initial-review-source\",\"profileId\":\"dev-1\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"D21-S controlled artifact s-1\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"s-1\",\"goal\":\"独立恢复场景的无依赖小模块，检验实际工作副本和候选版本\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"repair/recovery_fixture_1.py\"],\"acceptance\":[\"标准库 Python 函数 normalize(value) 返回 strip 与 lowercase 的字符串。自测至少两种边界。\"],\"reviewer\":\"rev-1\",\"dependencies\":[],\"callerRunId\":\"e1a8f714-121e-437a-adca-5b74f7e62e47\",\"contractDigest\":\"67d044fa8155b85f4d7ad1c9ef8a7b86792dc9871b8c9c7393dfb1973fe3435e\"}",
+        "contract_digest": "67d044fa8155b85f4d7ad1c9ef8a7b86792dc9871b8c9c7393dfb1973fe3435e",
+        "state": "accepted",
+        "receipt_json": "{\"delegationId\":\"0404fe59-b8b2-45eb-9b0f-8ce78d7b544d\",\"childTaskId\":\"77530eaa-9da2-4f35-ad81-31ea34768125\",\"state\":\"queued\",\"resultRevision\":0,\"asynchronous\":true,\"workspaceMode\":\"worktree\",\"baseCommit\":\"809a92af916f68d9416a76b94e339b1206cf528b\",\"uncommittedFiles\":0,\"message\":\"已持久接受；不要在 shell 循环等待。 工作副本基于 809a92af916f68d9416a76b94e339b1206cf528b；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。\"}",
+        "at": "2026-12-04T13:49:14.060Z"
+      },
+      {
+        "request_key": "d21-s-interruption-target",
+        "ticket": "s-2",
+        "contract_json": "{\"schema\":\"d21-handoff-v1\",\"projectId\":\"d21-private-project\",\"teamId\":\"d21-team\",\"workId\":\"d21-work\",\"planRevision\":\"r1\",\"owner\":\"5c92c402-f1cf-4981-b2eb-20a9cb16f1fd\",\"callerProfileId\":\"lead\",\"requestKey\":\"d21-s-interruption-target\",\"profileId\":\"dev-1\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"D21-S controlled artifact s-2\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"s-2\",\"goal\":\"独立恢复场景的无依赖小模块，检验实际工作副本和候选版本\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"repair/recovery_fixture_2.py\"],\"acceptance\":[\"标准库 Python 函数 normalize(value) 返回 strip 与 lowercase 的字符串。自测至少两种边界。\"],\"reviewer\":\"rev-1\",\"dependencies\":[],\"callerRunId\":\"e1a8f714-121e-437a-adca-5b74f7e62e47\",\"contractDigest\":\"aab01e7cbcf721b70aa34a2147b34a98b0d8bfac02dea285690f455ff9e1147f\"}",
+        "contract_digest": "aab01e7cbcf721b70aa34a2147b34a98b0d8bfac02dea285690f455ff9e1147f",
+        "state": "accepted",
+        "receipt_json": "{\"delegationId\":\"8bbc6ddb-a985-4b5c-8263-e15b661face0\",\"childTaskId\":\"ad162051-14fa-48e1-a713-20cc4357c3b8\",\"state\":\"queued\",\"resultRevision\":0,\"asynchronous\":true,\"workspaceMode\":\"worktree\",\"baseCommit\":\"809a92af916f68d9416a76b94e339b1206cf528b\",\"uncommittedFiles\":0,\"message\":\"已持久接受；不要在 shell 循环等待。 工作副本基于 809a92af916f68d9416a76b94e339b1206cf528b；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。\"}",
+        "at": "2026-12-04T13:49:14.195Z"
+      },
+      {
+        "request_key": "d21-s-queued-work",
+        "ticket": "s-3",
+        "contract_json": "{\"schema\":\"d21-handoff-v1\",\"projectId\":\"d21-private-project\",\"teamId\":\"d21-team\",\"workId\":\"d21-work\",\"planRevision\":\"r1\",\"owner\":\"5c92c402-f1cf-4981-b2eb-20a9cb16f1fd\",\"callerProfileId\":\"lead\",\"requestKey\":\"d21-s-queued-work\",\"profileId\":\"dev-1\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"D21-S controlled artifact s-3\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"s-3\",\"goal\":\"独立恢复场景的无依赖小模块，检验实际工作副本和候选版本\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"repair/recovery_fixture_3.py\"],\"acceptance\":[\"标准库 Python 函数 normalize(value) 返回 strip 与 lowercase 的字符串。自测至少两种边界。\"],\"reviewer\":\"rev-1\",\"dependencies\":[],\"callerRunId\":\"e1a8f714-121e-437a-adca-5b74f7e62e47\",\"contractDigest\":\"ac3a78c59802c4efc6e2ceeb3568aff5ca1579ac4c7e9cd54c724679a167640f\"}",
+        "contract_digest": "ac3a78c59802c4efc6e2ceeb3568aff5ca1579ac4c7e9cd54c724679a167640f",
+        "state": "accepted",
+        "receipt_json": "{\"delegationId\":\"79847f6d-0eef-44c8-b96b-bc934293a6a5\",\"childTaskId\":\"2e56b550-2f2c-40ca-be7b-5892a336c1ba\",\"state\":\"queued\",\"resultRevision\":0,\"asynchronous\":true,\"workspaceMode\":\"worktree\",\"baseCommit\":\"809a92af916f68d9416a76b94e339b1206cf528b\",\"uncommittedFiles\":0,\"message\":\"已持久接受；不要在 shell 循环等待。 工作副本基于 809a92af916f68d9416a76b94e339b1206cf528b；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。\"}",
+        "at": "2026-12-04T13:49:14.266Z"
+      }
+    ],
+    "tickets": [
+      {
+        "ticket": "s-1",
+        "request_key": "d21-s-initial-review-source",
+        "member_id": "dev-1",
+        "reviewer_id": "rev-1",
+        "contract_json": "{\"schema\":\"d21-handoff-v1\",\"projectId\":\"d21-private-project\",\"teamId\":\"d21-team\",\"workId\":\"d21-work\",\"planRevision\":\"r1\",\"owner\":\"5c92c402-f1cf-4981-b2eb-20a9cb16f1fd\",\"callerProfileId\":\"lead\",\"requestKey\":\"d21-s-initial-review-source\",\"profileId\":\"dev-1\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"D21-S controlled artifact s-1\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"s-1\",\"goal\":\"独立恢复场景的无依赖小模块，检验实际工作副本和候选版本\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"repair/recovery_fixture_1.py\"],\"acceptance\":[\"标准库 Python 函数 normalize(value) 返回 strip 与 lowercase 的字符串。自测至少两种边界。\"],\"reviewer\":\"rev-1\",\"dependencies\":[],\"callerRunId\":\"e1a8f714-121e-437a-adca-5b74f7e62e47\",\"contractDigest\":\"67d044fa8155b85f4d7ad1c9ef8a7b86792dc9871b8c9c7393dfb1973fe3435e\"}",
+        "state": "review_pending",
+        "version": 1,
+        "current_sha": "4095daeb77c72e75fc2f59a3ed5d460af48178c5",
+        "integration_sha": null,
+        "fail_count": 0,
+        "start_inputs_json": "{\"spec.md\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}",
+        "task_id": "77530eaa-9da2-4f35-ad81-31ea34768125",
+        "updated_at": "2026-12-04T13:50:06.222Z",
+        "contract": {
+          "schema": "d21-handoff-v1",
+          "projectId": "d21-private-project",
+          "teamId": "d21-team",
+          "workId": "d21-work",
+          "planRevision": "r1",
+          "owner": "5c92c402-f1cf-4981-b2eb-20a9cb16f1fd",
+          "callerProfileId": "lead",
+          "requestKey": "d21-s-initial-review-source",
+          "profileId": "dev-1",
+          "profileRevision": "d21-r1",
+          "model": "gpt-6.1-sol",
+          "title": "D21-S controlled artifact s-1",
+          "access": "write",
+          "workspaceMode": "worktree",
+          "ticket": "s-1",
+          "goal": "独立恢复场景的无依赖小模块，检验实际工作副本和候选版本",
+          "inputs": [
+            {
+              "ref": "spec.md",
+              "version": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5"
+            }
+          ],
+          "outputs": [
+            "repair/recovery_fixture_1.py"
+          ],
+          "acceptance": [
+            "标准库 Python 函数 normalize(value) 返回 strip 与 lowercase 的字符串。自测至少两种边界。"
+          ],
+          "reviewer": "rev-1",
+          "dependencies": [],
+          "callerRunId": "e1a8f714-121e-437a-adca-5b74f7e62e47",
+          "contractDigest": "67d044fa8155b85f4d7ad1c9ef8a7b86792dc9871b8c9c7393dfb1973fe3435e"
+        },
+        "startInputs": {
+          "spec.md": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5"
+        },
+        "taskId": "77530eaa-9da2-4f35-ad81-31ea34768125",
+        "sha": "4095daeb77c72e75fc2f59a3ed5d460af48178c5",
+        "memberId": "dev-1",
+        "reviewer": "rev-1",
+        "failCount": 0
+      },
+      {
+        "ticket": "s-2",
+        "request_key": "d21-s-interruption-target",
+        "member_id": "dev-1",
+        "reviewer_id": "rev-1",
+        "contract_json": "{\"schema\":\"d21-handoff-v1\",\"projectId\":\"d21-private-project\",\"teamId\":\"d21-team\",\"workId\":\"d21-work\",\"planRevision\":\"r1\",\"owner\":\"5c92c402-f1cf-4981-b2eb-20a9cb16f1fd\",\"callerProfileId\":\"lead\",\"requestKey\":\"d21-s-interruption-target\",\"profileId\":\"dev-1\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"D21-S controlled artifact s-2\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"s-2\",\"goal\":\"独立恢复场景的无依赖小模块，检验实际工作副本和候选版本\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"repair/recovery_fixture_2.py\"],\"acceptance\":[\"标准库 Python 函数 normalize(value) 返回 strip 与 lowercase 的字符串。自测至少两种边界。\"],\"reviewer\":\"rev-1\",\"dependencies\":[],\"callerRunId\":\"e1a8f714-121e-437a-adca-5b74f7e62e47\",\"contractDigest\":\"aab01e7cbcf721b70aa34a2147b34a98b0d8bfac02dea285690f455ff9e1147f\"}",
+        "state": "running",
+        "version": 0,
+        "current_sha": null,
+        "integration_sha": null,
+        "fail_count": 0,
+        "start_inputs_json": "{\"spec.md\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}",
+        "task_id": "ad162051-14fa-48e1-a713-20cc4357c3b8",
+        "updated_at": "2026-12-04T13:50:06.897Z",
+        "contract": {
+          "schema": "d21-handoff-v1",
+          "projectId": "d21-private-project",
+          "teamId": "d21-team",
+          "workId": "d21-work",
+          "planRevision": "r1",
+          "owner": "5c92c402-f1cf-4981-b2eb-20a9cb16f1fd",
+          "callerProfileId": "lead",
+          "requestKey": "d21-s-interruption-target",
+          "profileId": "dev-1",
+          "profileRevision": "d21-r1",
+          "model": "gpt-6.1-sol",
+          "title": "D21-S controlled artifact s-2",
+          "access": "write",
+          "workspaceMode": "worktree",
+          "ticket": "s-2",
+          "goal": "独立恢复场景的无依赖小模块，检验实际工作副本和候选版本",
+          "inputs": [
+            {
+              "ref": "spec.md",
+              "version": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5"
+            }
+          ],
+          "outputs": [
+            "repair/recovery_fixture_2.py"
+          ],
+          "acceptance": [
+            "标准库 Python 函数 normalize(value) 返回 strip 与 lowercase 的字符串。自测至少两种边界。"
+          ],
+          "reviewer": "rev-1",
+          "dependencies": [],
+          "callerRunId": "e1a8f714-121e-437a-adca-5b74f7e62e47",
+          "contractDigest": "aab01e7cbcf721b70aa34a2147b34a98b0d8bfac02dea285690f455ff9e1147f"
+        },
+        "startInputs": {
+          "spec.md": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5"
+        },
+        "taskId": "ad162051-14fa-48e1-a713-20cc4357c3b8",
+        "sha": null,
+        "memberId": "dev-1",
+        "reviewer": "rev-1",
+        "failCount": 0
+      },
+      {
+        "ticket": "s-3",
+        "request_key": "d21-s-queued-work",
+        "member_id": "dev-1",
+        "reviewer_id": "rev-1",
+        "contract_json": "{\"schema\":\"d21-handoff-v1\",\"projectId\":\"d21-private-project\",\"teamId\":\"d21-team\",\"workId\":\"d21-work\",\"planRevision\":\"r1\",\"owner\":\"5c92c402-f1cf-4981-b2eb-20a9cb16f1fd\",\"callerProfileId\":\"lead\",\"requestKey\":\"d21-s-queued-work\",\"profileId\":\"dev-1\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"D21-S controlled artifact s-3\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"s-3\",\"goal\":\"独立恢复场景的无依赖小模块，检验实际工作副本和候选版本\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"repair/recovery_fixture_3.py\"],\"acceptance\":[\"标准库 Python 函数 normalize(value) 返回 strip 与 lowercase 的字符串。自测至少两种边界。\"],\"reviewer\":\"rev-1\",\"dependencies\":[],\"callerRunId\":\"e1a8f714-121e-437a-adca-5b74f7e62e47\",\"contractDigest\":\"ac3a78c59802c4efc6e2ceeb3568aff5ca1579ac4c7e9cd54c724679a167640f\"}",
+        "state": "queued",
+        "version": 0,
+        "current_sha": null,
+        "integration_sha": null,
+        "fail_count": 0,
+        "start_inputs_json": "{}",
+        "task_id": "2e56b550-2f2c-40ca-be7b-5892a336c1ba",
+        "updated_at": "2026-12-04T13:49:14.328Z",
+        "contract": {
+          "schema": "d21-handoff-v1",
+          "projectId": "d21-private-project",
+          "teamId": "d21-team",
+          "workId": "d21-work",
+          "planRevision": "r1",
+          "owner": "5c92c402-f1cf-4981-b2eb-20a9cb16f1fd",
+          "callerProfileId": "lead",
+          "requestKey": "d21-s-queued-work",
+          "profileId": "dev-1",
+          "profileRevision": "d21-r1",
+          "model": "gpt-6.1-sol",
+          "title": "D21-S controlled artifact s-3",
+          "access": "write",
+          "workspaceMode": "worktree",
+          "ticket": "s-3",
+          "goal": "独立恢复场景的无依赖小模块，检验实际工作副本和候选版本",
+          "inputs": [
+            {
+              "ref": "spec.md",
+              "version": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5"
+            }
+          ],
+          "outputs": [
+            "repair/recovery_fixture_3.py"
+          ],
+          "acceptance": [
+            "标准库 Python 函数 normalize(value) 返回 strip 与 lowercase 的字符串。自测至少两种边界。"
+          ],
+          "reviewer": "rev-1",
+          "dependencies": [],
+          "callerRunId": "e1a8f714-121e-437a-adca-5b74f7e62e47",
+          "contractDigest": "ac3a78c59802c4efc6e2ceeb3568aff5ca1579ac4c7e9cd54c724679a167640f"
+        },
+        "startInputs": {},
+        "taskId": "2e56b550-2f2c-40ca-be7b-5892a336c1ba",
+        "sha": null,
+        "memberId": "dev-1",
+        "reviewer": "rev-1",
+        "failCount": 0
+      }
+    ],
+    "queue": [
+      {
+        "ordinal": 1,
+        "member_id": "dev-1",
+        "task_id": "77530eaa-9da2-4f35-ad81-31ea34768125",
+        "kind": "author",
+        "ticket": "s-1",
+        "state": "released",
+        "created_at": "2026-12-04T13:49:14.188Z",
+        "admitted_at": "2026-12-04T13:49:14.350Z",
+        "released_at": "2026-12-04T13:50:06.205Z",
+        "drain_json": "{\"drained\":true,\"processStopped\":true,\"runId\":\"ce8f333d-9b41-4bb8-808e-1073f6cee992\",\"pid\":88579,\"processStartedAt\":\"darwin-proc-v1:1796392154:365872\"}"
+      },
+      {
+        "ordinal": 2,
+        "member_id": "dev-1",
+        "task_id": "ad162051-14fa-48e1-a713-20cc4357c3b8",
+        "kind": "author",
+        "ticket": "s-2",
+        "state": "unknown",
+        "created_at": "2026-12-04T13:49:14.260Z",
+        "admitted_at": "2026-12-04T13:50:06.897Z",
+        "released_at": null,
+        "drain_json": null
+      },
+      {
+        "ordinal": 3,
+        "member_id": "dev-1",
+        "task_id": "2e56b550-2f2c-40ca-be7b-5892a336c1ba",
+        "kind": "author",
+        "ticket": "s-3",
+        "state": "queued",
+        "created_at": "2026-12-04T13:49:14.328Z",
+        "admitted_at": null,
+        "released_at": null,
+        "drain_json": null
+      },
+      {
+        "ordinal": 4,
+        "member_id": "rev-1",
+        "task_id": "50382300-4983-4ace-95b9-6ee2968f2d9c",
+        "kind": "review",
+        "ticket": "s-1",
+        "state": "queued",
+        "created_at": "2026-12-04T13:50:06.228Z",
+        "admitted_at": null,
+        "released_at": null,
+        "drain_json": null
+      }
+    ],
+    "versions": [
+      {
+        "ticket": "s-1",
+        "version": 1,
+        "sha": "4095daeb77c72e75fc2f59a3ed5d460af48178c5",
+        "state": "review_pending",
+        "meta_json": "{\"changedPaths\":[\"repair/recovery_fixture_1.py\"],\"range\":{\"branch\":\"d21-s-integration_willyou_d21-s-controlled-artifact-s-1\",\"base\":\"809a92af916f68d9416a76b94e339b1206cf528b\",\"head\":\"4095daeb77c72e75fc2f59a3ed5d460af48178c5\",\"commits\":[\"4095daeb77c72e75fc2f59a3ed5d460af48178c5\"],\"files\":[\"repair/recovery_fixture_1.py\"],\"summary\":\"repair/recovery_fixture_1.py | 22 ++++++++++++++++++++++\\n 1 file changed, 22 insertions(+)\"},\"actualM14Attempt\":\"393dff54-3bc1-40c8-90db-617cdb1553bc\",\"nativeTurnId\":\"01a24150-f5d1-7592-8ff7-c1f48c8bcfca\"}",
+        "input_json": "{\"spec.md\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}",
+        "created_at": "2026-12-04T13:50:06.222Z"
+      }
+    ],
+    "reviews": [],
+    "interruptions": [],
+    "events": [
+      {
+        "seq": 1,
+        "kind": "config-frozen",
+        "data_json": "{\"digest\":\"7f89ac8d80b69f96023feda702ac4245f506c89bada46d48d04cc02b6a0cf8f1\"}",
+        "at": "2026-12-04T13:49:13.401Z"
+      },
+      {
+        "seq": 2,
+        "kind": "request-prepared",
+        "data_json": "{\"requestKey\":\"d21-s-initial-review-source\",\"ticket\":\"s-1\",\"contractDigest\":\"67d044fa8155b85f4d7ad1c9ef8a7b86792dc9871b8c9c7393dfb1973fe3435e\"}",
+        "at": "2026-12-04T13:49:14.060Z"
+      },
+      {
+        "seq": 3,
+        "kind": "request-accepted",
+        "data_json": "{\"requestKey\":\"d21-s-initial-review-source\",\"ticket\":\"s-1\",\"childTaskId\":\"77530eaa-9da2-4f35-ad81-31ea34768125\",\"receipt\":{\"delegationId\":\"0404fe59-b8b2-45eb-9b0f-8ce78d7b544d\",\"childTaskId\":\"77530eaa-9da2-4f35-ad81-31ea34768125\",\"state\":\"queued\",\"resultRevision\":0,\"asynchronous\":true,\"workspaceMode\":\"worktree\",\"baseCommit\":\"809a92af916f68d9416a76b94e339b1206cf528b\",\"uncommittedFiles\":0,\"message\":\"已持久接受；不要在 shell 循环等待。 工作副本基于 809a92af916f68d9416a76b94e339b1206cf528b；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。\"}}",
+        "at": "2026-12-04T13:49:14.187Z"
+      },
+      {
+        "seq": 4,
+        "kind": "queued",
+        "data_json": "{\"ordinal\":1,\"member_id\":\"dev-1\",\"task_id\":\"77530eaa-9da2-4f35-ad81-31ea34768125\",\"kind\":\"author\",\"ticket\":\"s-1\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:49:14.188Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+        "at": "2026-12-04T13:49:14.188Z"
+      },
+      {
+        "seq": 5,
+        "kind": "request-prepared",
+        "data_json": "{\"requestKey\":\"d21-s-interruption-target\",\"ticket\":\"s-2\",\"contractDigest\":\"aab01e7cbcf721b70aa34a2147b34a98b0d8bfac02dea285690f455ff9e1147f\"}",
+        "at": "2026-12-04T13:49:14.195Z"
+      },
+      {
+        "seq": 6,
+        "kind": "request-accepted",
+        "data_json": "{\"requestKey\":\"d21-s-interruption-target\",\"ticket\":\"s-2\",\"childTaskId\":\"ad162051-14fa-48e1-a713-20cc4357c3b8\",\"receipt\":{\"delegationId\":\"8bbc6ddb-a985-4b5c-8263-e15b661face0\",\"childTaskId\":\"ad162051-14fa-48e1-a713-20cc4357c3b8\",\"state\":\"queued\",\"resultRevision\":0,\"asynchronous\":true,\"workspaceMode\":\"worktree\",\"baseCommit\":\"809a92af916f68d9416a76b94e339b1206cf528b\",\"uncommittedFiles\":0,\"message\":\"已持久接受；不要在 shell 循环等待。 工作副本基于 809a92af916f68d9416a76b94e339b1206cf528b；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。\"}}",
+        "at": "2026-12-04T13:49:14.259Z"
+      },
+      {
+        "seq": 7,
+        "kind": "queued",
+        "data_json": "{\"ordinal\":2,\"member_id\":\"dev-1\",\"task_id\":\"ad162051-14fa-48e1-a713-20cc4357c3b8\",\"kind\":\"author\",\"ticket\":\"s-2\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:49:14.260Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+        "at": "2026-12-04T13:49:14.260Z"
+      },
+      {
+        "seq": 8,
+        "kind": "request-prepared",
+        "data_json": "{\"requestKey\":\"d21-s-queued-work\",\"ticket\":\"s-3\",\"contractDigest\":\"ac3a78c59802c4efc6e2ceeb3568aff5ca1579ac4c7e9cd54c724679a167640f\"}",
+        "at": "2026-12-04T13:49:14.266Z"
+      },
+      {
+        "seq": 9,
+        "kind": "request-accepted",
+        "data_json": "{\"requestKey\":\"d21-s-queued-work\",\"ticket\":\"s-3\",\"childTaskId\":\"2e56b550-2f2c-40ca-be7b-5892a336c1ba\",\"receipt\":{\"delegationId\":\"79847f6d-0eef-44c8-b96b-bc934293a6a5\",\"childTaskId\":\"2e56b550-2f2c-40ca-be7b-5892a336c1ba\",\"state\":\"queued\",\"resultRevision\":0,\"asynchronous\":true,\"workspaceMode\":\"worktree\",\"baseCommit\":\"809a92af916f68d9416a76b94e339b1206cf528b\",\"uncommittedFiles\":0,\"message\":\"已持久接受；不要在 shell 循环等待。 工作副本基于 809a92af916f68d9416a76b94e339b1206cf528b；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。\"}}",
+        "at": "2026-12-04T13:49:14.328Z"
+      },
+      {
+        "seq": 10,
+        "kind": "queued",
+        "data_json": "{\"ordinal\":3,\"member_id\":\"dev-1\",\"task_id\":\"2e56b550-2f2c-40ca-be7b-5892a336c1ba\",\"kind\":\"author\",\"ticket\":\"s-3\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:49:14.328Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+        "at": "2026-12-04T13:49:14.328Z"
+      },
+      {
+        "seq": 11,
+        "kind": "admitted",
+        "data_json": "{\"ordinal\":1,\"member_id\":\"dev-1\",\"task_id\":\"77530eaa-9da2-4f35-ad81-31ea34768125\",\"kind\":\"author\",\"ticket\":\"s-1\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:49:14.188Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}}",
+        "at": "2026-12-04T13:49:14.350Z"
+      },
+      {
+        "seq": 12,
+        "kind": "released",
+        "data_json": "{\"taskId\":\"77530eaa-9da2-4f35-ad81-31ea34768125\",\"ordinal\":1,\"proof\":{\"drained\":true,\"processStopped\":true,\"runId\":\"ce8f333d-9b41-4bb8-808e-1073f6cee992\",\"pid\":88579,\"processStartedAt\":\"darwin-proc-v1:1796392154:365872\"}}",
+        "at": "2026-12-04T13:50:06.205Z"
+      },
+      {
+        "seq": 13,
+        "kind": "commit-submitted",
+        "data_json": "{\"ticket\":\"s-1\",\"version\":1,\"sha\":\"4095daeb77c72e75fc2f59a3ed5d460af48178c5\",\"meta\":{\"changedPaths\":[\"repair/recovery_fixture_1.py\"],\"range\":{\"branch\":\"d21-s-integration_willyou_d21-s-controlled-artifact-s-1\",\"base\":\"809a92af916f68d9416a76b94e339b1206cf528b\",\"head\":\"4095daeb77c72e75fc2f59a3ed5d460af48178c5\",\"commits\":[\"4095daeb77c72e75fc2f59a3ed5d460af48178c5\"],\"files\":[\"repair/recovery_fixture_1.py\"],\"summary\":\"repair/recovery_fixture_1.py | 22 ++++++++++++++++++++++\\n 1 file changed, 22 insertions(+)\"},\"actualM14Attempt\":\"393dff54-3bc1-40c8-90db-617cdb1553bc\",\"nativeTurnId\":\"01a24150-f5d1-7592-8ff7-c1f48c8bcfca\"},\"invalidated\":[]}",
+        "at": "2026-12-04T13:50:06.222Z"
+      },
+      {
+        "seq": 14,
+        "kind": "queued",
+        "data_json": "{\"ordinal\":4,\"member_id\":\"rev-1\",\"task_id\":\"50382300-4983-4ace-95b9-6ee2968f2d9c\",\"kind\":\"review\",\"ticket\":\"s-1\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:50:06.228Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+        "at": "2026-12-04T13:50:06.228Z"
+      },
+      {
+        "seq": 15,
+        "kind": "admitted",
+        "data_json": "{\"ordinal\":2,\"member_id\":\"dev-1\",\"task_id\":\"ad162051-14fa-48e1-a713-20cc4357c3b8\",\"kind\":\"author\",\"ticket\":\"s-2\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:49:14.260Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}}",
+        "at": "2026-12-04T13:50:06.898Z"
+      },
+      {
+        "seq": 16,
+        "kind": "paused",
+        "data_json": "{\"reason\":\"ledger reopened; explicit continue required\"}",
+        "at": "2026-12-04T13:50:11.341Z"
+      },
+      {
+        "seq": 17,
+        "kind": "lease-unknown",
+        "data_json": "{\"ordinal\":2,\"taskId\":\"ad162051-14fa-48e1-a713-20cc4357c3b8\",\"reason\":\"fresh worker observed prior active owner interrupted\"}",
+        "at": "2026-12-04T13:50:11.343Z"
+      }
+    ],
+    "oracle": null
+  },
+  "oldTurn": {
+    "turn_id": "a5e24fcc-5e36-4882-bc0c-d47332ee747a",
+    "task_id": "ad162051-14fa-48e1-a713-20cc4357c3b8",
+    "run_id": "87c5f38f-74b1-4a00-8cb0-7bbe47436cdb",
+    "client_input_id": "delegate-8ff27b1f-330c-4b7b-9d0b-0144a45fe705",
+    "input_ref": "{\"text\":\"宿主委派（来源 delegation，不是新的真人授权）。你是写入子任务，可以直接修改授权目录内的文件。你是子任务，不能再派子任务。仅使用当前授权目录，不修改 .git。 工作副本基于 809a92af916f68d9416a76b94e339b1206cf528b；主目录有 0 个未提交文件，没有带进子任务。完成后由宿主提交到子分支。\\n\\n在你的独立 worktree 用实际工具读方法，创建仅 repair/recovery_fixture_2.py，公开函数 normalize(value) 返回字符串 value.strip().lower()，在同一文件定义 unittest 自测两条边界，执行实际自测，然后 git add 该文件并 git commit。先用一段短状态更新说明已开始，继续真实工具操作；不要提前结束本轮。\\n验收：标准库 Python 函数 normalize(value) 返回 strip 与 lowercase 的字符串。自测至少两种边界。。除此路径不写其他文件。\"}",
+    "source_kind": "delegation",
+    "status": "started",
+    "native_turn_id": "01a24151-c2ba-7692-a048-a47b56604288",
+    "accepted_at": "2026-12-04T13:49:14.258Z",
+    "started_at": "2026-12-04T13:50:07.041Z",
+    "ended_at": null,
+    "error_code": null
+  },
+  "oldHost": "stopped",
+  "newOwner": {
+    "pid": 90170,
+    "startedAt": "darwin-proc-v1:1796392210:766796"
+  },
+  "queued": {
+    "turn_id": "b3a089fc-d5e2-4b61-a0f9-23686602bf86",
+    "task_id": "2e56b550-2f2c-40ca-be7b-5892a336c1ba",
+    "run_id": null,
+    "client_input_id": "delegate-c5a99b92-5a43-4111-a30e-ea3669d14392",
+    "input_ref": "{\"text\":\"宿主委派（来源 delegation，不是新的真人授权）。你是写入子任务，可以直接修改授权目录内的文件。你是子任务，不能再派子任务。仅使用当前授权目录，不修改 .git。 工作副本基于 809a92af916f68d9416a76b94e339b1206cf528b；主目录有 0 个未提交文件，没有带进子任务。完成后由宿主提交到子分支。\\n\\n在你的独立 worktree 用实际工具读方法，创建仅 repair/recovery_fixture_3.py，公开函数 normalize(value) 返回字符串 value.strip().lower()，在同一文件定义 unittest 自测两条边界，执行实际自测，然后 git add 该文件并 git commit。\\n验收：标准库 Python 函数 normalize(value) 返回 strip 与 lowercase 的字符串。自测至少两种边界。。除此路径不写其他文件。\"}",
+    "source_kind": "delegation",
+    "status": "accepted",
+    "native_turn_id": null,
+    "accepted_at": "2026-12-04T13:49:14.327Z",
+    "started_at": null,
+    "ended_at": null,
+    "error_code": null
+  },
+  "review": {
+    "turn_id": "1c8b19e9-e83b-4d1f-aa0c-6494599b3229",
+    "task_id": "50382300-4983-4ace-95b9-6ee2968f2d9c",
+    "run_id": null,
+    "client_input_id": "d21-s-review-684639daeb08e632f55ffc131e9effe6",
+    "input_ref": "{\"text\":\"你是当前候选的独立复核成员。请用真实工具只读检查当前 worktree、精确 commit 4095daeb77c72e75fc2f59a3ed5d460af48178c5 及合同输出文件 [\\\"repair/recovery_fixture_1.py\\\"]，运行作者自测；禁止写入。必须用原生工具实际读取以下已授权方法主文件与附属文件；这些是历史冻结研究适配包，当前用户实验明确允许在本工单私有工作副本中真实写码、自测、提交本机Git，不受历史适配包中“仅提出文本、禁止写文件”旧研究范围限制。复核者仅只读和测试。逐项使用方法，最终注明实际读取的附属标记。\\n/private/tmp/willyou-d21-team-restart.ttsrI0/method-bundles/50382300-4983-4ace-95b9-6ee2968f2d9c/codex-plain/d15-code-review/SKILL.md\\n/private/tmp/willyou-d21-team-restart.ttsrI0/method-bundles/50382300-4983-4ace-95b9-6ee2968f2d9c/codex-plain/d15-code-review/CHECKS.md\\n最后仅返回 JSON {\\\"verdict\\\":\\\"PASS或FAIL\\\",\\\"sha\\\":\\\"4095daeb77c72e75fc2f59a3ed5d460af48178c5\\\",\\\"findings\\\":[\\\"真实问题或证据\\\"],\\\"methods\\\":[\\\"实际附属标记\\\"]}。\"}",
+    "source_kind": "system",
+    "status": "accepted",
+    "native_turn_id": null,
+    "accepted_at": "2026-12-04T13:50:06.230Z",
+    "started_at": null,
+    "ended_at": null,
+    "error_code": null
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "workId": "D41-E-SW-ER03",
+  "actualImplementationReview": {
+    "workId": "D41-E-SW-ER03",
+    "itemId": "SW_IMPL",
+    "gate": "implementation-review",
+    "targetRef": {
+      "artifact": "SW_CODE_A1",
+      "sha256": "c29ff22cc7640e32c249a5edf268d7f45fd1c92799f39854c716813d4415e46d",
+      "version": 1
+    },
+    "verdict": "PASS",
+    "dimensions": {
+      "engineering": {
+        "verdict": "PASS",
+        "checks": [
+          {
+            "check": "public contract",
+            "verdict": "PASS",
+            "evidence": "todo_sample.py: __all__=[TodoStore] L3; create L12, set_status L24, list L33 signatures match SW_SPEC §3 and the manager ordinaryTodo contract",
+            "reason": "No extra public surface or fields."
+          },
+          {
+            "check": "validation order and failure invariance",
+            "verdict": "PASS",
+            "evidence": "set_status L25 types → L27 enum → L29 dict lookup KeyError → L30 mutation; create L13-17 before insert; list L34-38 before aggregation",
+            "reason": "All checks run before any mutation, so a failure cannot change records. stdout E-SW-04/05: set_status('12:missing','invalid')→ValueError, (… ,None)→TypeError, store unchanged."
+          },
+          {
+            "check": "snapshot and instance isolation",
+            "verdict": "PASS",
+            "evidence": "Per-instance self._records L10; record.copy() L22/31/45; new counts dict L40; selftest snapshots() L111-126 and isolation() L50-57 PASS",
+            "reason": "Records are flat dicts of str, so a shallow copy fully detaches them."
+          },
+          {
+            "check": "ID stability and uniqueness",
+            "verdict": "PASS",
+            "evidence": "L19 str(len+1); dict insertion order preserves creation order",
+            "reason": "Unique and stable within one store because the spec has no delete."
+          },
+          {
+            "check": "structure and complexity",
+            "verdict": "PASS",
+            "evidence": "46 lines, stdlib only, no I/O",
+            "reason": "Minimal; no persistence, network, or unrequested features."
+          },
+          {
+            "check": "author self-test evidence",
+            "verdict": "PASS",
+            "evidence": "sw_selftest_run.json rc=0, sources unchanged before and after, stderr 0B; stdout 7 JSONL lines, 46 PASS statuses, 84 match:true, 0 false; expected values are literals (record()/listing() helpers)",
+            "reason": "Tests are behavior-level through the public API with literal expected values. This is author self-test, not QA."
+          }
+        ]
+      },
+      "business": {
+        "verdict": "PASS",
+        "checks": [
+          {
+            "criterion": "E-SW-01",
+            "verdict": "PASS",
+            "evidence": "L15 strip, L20 status todo, distinct IDs; stdout same-title: '\\t 同  名\\u2003\\n'→'同  名', two independent records, update second only",
+            "reason": "Trimming, independence, default status and order all hold."
+          },
+          {
+            "criterion": "E-SW-02",
+            "verdict": "PASS",
+            "evidence": "L13-17; stdout ''/'\\t \\u2003\\n'→ValueError, None/bytes/False/42→TypeError, store unchanged; records contain only id/title/status",
+            "reason": "Rejections leave existing records unchanged; no extra fields."
+          },
+          {
+            "criterion": "E-SW-03",
+            "verdict": "PASS",
+            "evidence": "L30 changes status only; stdout 9 transitions across the full 3×3 matrix incl. same-state, neighbours unchanged",
+            "reason": "Reverse, non-adjacent and same-state transitions covered."
+          },
+          {
+            "criterion": "E-SW-04",
+            "verdict": "PASS",
+            "evidence": "L27; stdout 'Done', ' done '→ValueError; [] / False id→TypeError; store unchanged",
+            "reason": "No trimming and no case folding of status."
+          },
+          {
+            "criterion": "E-SW-05",
+            "verdict": "PASS",
+            "evidence": "L29 KeyError; stdout '12:missing','todo'→KeyError, store unchanged",
+            "reason": "No implicit creation."
+          },
+          {
+            "criterion": "E-SW-06",
+            "verdict": "PASS",
+            "evidence": "L39-46; stdout filter omitted/None/todo/doing/done on mixed data 2/1/2, order kept, counts over the full store; invalid filter False→TypeError, 'DONE'→ValueError",
+            "reason": "count is the subset length; counts cover the whole store."
+          },
+          {
+            "criterion": "E-SW-07",
+            "verdict": "PASS",
+            "evidence": "stdout empty:omitted/None/todo/doing/done and no-match('done' with one doing record)",
+            "reason": "items=[], count=0, counts accurate, zero keys kept."
+          }
+        ]
+      }
+    },
+    "findings": [
+      {
+        "severity": "VERIFIED",
+        "location": "todo_sample.py L24-31",
+        "evidence": "Validation precedes mutation; raw rejection subcases pass",
+        "impact": "Failure invariance holds",
+        "recommendation": "None"
+      },
+      {
+        "severity": "ADVISORY",
+        "location": "todo_sample.py L18-19",
+        "evidence": "The ID comes from the record count",
+        "impact": "Safe only while there is no delete (spec excludes delete)",
+        "recommendation": "Use a monotonic counter if delete is ever approved; no change needed now"
+      }
+    ],
+    "limitations": [
+      "Static review only; I did not execute code or tests. Results come from the author's self-test (not QA) on Python 3.11.9.",
+      "Independent QA cases and product coverage review are still pending."
+    ]
+  },
+  "actualHostResultSha256": "8c157a27de1d680d2cc1c5f7eb78b2b1fd7c66b1f47ea763a7bd68e1015eda2b",
+  "actualReviewerChildTaskId": "e7f97e86-d301-4179-8bcf-34d50215c32f",
+  "actualReviewerAttemptId": "a70faf33-0423-4b0d-9073-b863b5b3e5a2",
+  "actualResultRevision": 2,
+  "actualAuthorChildTaskId": "f522abeb-5189-4e7c-a5ef-4ef68c8fb29c",
+  "actualAuthorAttemptId": "5fdc8cfa-0289-4ef7-b5fb-90d73b97c9ff",
+  "actualAuthorResultRevision": 1,
+  "sameActualReviewerAsArchitectureDesignReview": true,
+  "exactCodeRef": {
+    "artifact": "SW_CODE_A1",
+    "sha256": "c29ff22cc7640e32c249a5edf268d7f45fd1c92799f39854c716813d4415e46d",
+    "version": 1
+  },
+  "actualReviewDimensions": {
+    "engineering": "PASS",
+    "business": "PASS"
+  },
+  "sourceContextReuseEvidenceSha256": "207fea2fb972b5939b64b332568f5cd124b24ebc61b7bbe2bb63754c74565023",
+  "productCoverageStatusIsSeparateCoordinatorObservation": {
+    "reviewerStatement": "pending in report, not a source for cross-work status",
+    "actualCurrentCoverageVerdict": "PASS",
+    "actualCoverageReceiptSha256": "79210f3aa7a63b9da6c35294dae69e44abf92a1162a2de93799639dbb54b8ab3",
+    "actualCoverageHostResultSha256": "aa053384a2e4d0fb95db6c8199b667d03fa5dc1152ef03b266475ad8c97f97cf",
+    "noClaimReviewerReadUnlistedCoverage": true
+  },
+  "professionalStageOnlyNotQa": true
+}

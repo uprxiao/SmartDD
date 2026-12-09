@@ -1,0 +1,93 @@
+{
+  "actualMethodsRead": {
+    "code-review": true
+  },
+  "actualModels": [
+    "gpt-6.1-sol"
+  ],
+  "artifact": {
+    "checks": [
+      {
+        "finding": "当前代码按 SKU、名称、分类、阈值顺序校验；文本去空白、长度限制、SKU casefold 唯一键及字段错误码符合合同。阈值超过 SQLite INTEGER 上限时返回 threshold_invalid。",
+        "rule": "R01、R02、R06、R23；物料字段校验合同"
+      },
+      {
+        "finding": "新增库存固定为 0；编辑保留稳定 ID，不接受 stock 参数。唯一性检查排除自身，冲突使用 sku_duplicate；检查和写入处于同一事务，异常回滚。",
+        "rule": "R03、R04、R09；新增和编辑合同"
+      },
+      {
+        "finding": "数量校验拒绝 bool、零、负数、小数、空值及非数字；入库检查结果上限，出库允许耗尽库存，库存不足错误包含 available、requested 和当前可用库存中文提示。库存更新与流水插入同事务提交。",
+        "rule": "R05、R07、R08、R09；入出库合同"
+      },
+      {
+        "finding": "流水设有禁止修改、删除的触发器。入出库在 BEGIN IMMEDIATE 后读取全库最近流水时间并取一次 UTC 时间；回拨调用 ClockRegressionError(last, now)，同秒允许，库存和流水使用相同时间。审计函数检查库存净额及按时间、ID 累计的 stock_after。",
+        "rule": "R10、R11、R18；事务与时钟合同"
+      },
+      {
+        "finding": "空库初始化不导入业务数据；匹配版本使用幂等 DDL，不清空已有数据。连接启用 WAL、foreign_keys 和 synchronous=FULL，写事务 COMMIT 后才返回。CLI 要求数据库路径和合法端口，HOST 固定为 127.0.0.1。",
+        "rule": "R21、R22；数据库和启动参数合同"
+      },
+      {
+        "finding": "当前源文本已修正时钟异常构造、夹具整数 ID 与固定时钟、重复 SKU 错误码、字段和数量错误码、阈值绑定溢出及超大物料 ID 绑定溢出。parse_id 在绑定前对超大正整数抛 material_not_found。",
+        "rule": "历史 SPEC-01 至 SPEC-06；当前版本复审"
+      },
+      {
+        "finding": "要求的公开函数和异常已导出；夹具仅调用公开接口，提取并返回整数 ID，流水时间依次递增。物料函数额外允许位置参数，编辑阈值额外提供默认值，未发现这会阻止合同调用或业务行为。",
+        "rule": "公开接口与 tests/fixtures_ac21.py 合同"
+      },
+      {
+        "finding": "提供的 v4 宿主摘要报告 smoke 6 项、修复检查 17 项、范围与时钟检查 4 项、ID 集成检查 6 项、API 检查 31 项通过。旧 v3 失败不作为当前版本失败依据；这些均为宿主报告，并非本评审亲自执行。",
+        "rule": "当版宿主验证证据"
+      },
+      {
+        "finding": "物料字典转换存在重复，movements.py 保留兼容异常定义；当前异常导入可用，未发现这些构成合同阻塞。未将维护性建议升级为强制问题。",
+        "rule": "项目标准、重复与范围独立检查"
+      }
+    ],
+    "issues": [],
+    "limitations": [
+      "本次仅静态审阅用户提供的九个文件完整源文本，并读取两个获准的方法文件；未执行代码、测试或数据库操作，未独立计算 SHA256。",
+      "PASS 限于给定摘要对应的 A 层产物。R12 提交按钮与重复提交、R13 预警查询、R18 日期筛选、R21 实际入口监听及界面错误展示不在本轮源文件中，不能据此宣称这些完整应用行为已由本评审验证。",
+      "持久化、并发串行化及重启恢复按代码与 SQLite 配置审查；本评审未亲自执行并发、重启或故障测试。"
+    ],
+    "method_evidence": [
+      "D15-SUPPORT-210fdd80ae1d8d0d"
+    ],
+    "target_sha256": "396251d7aa74d07857cd7114e85f1b37734fca26d6a364972e8477a0e2f89db5",
+    "verdict": "PASS"
+  },
+  "cleanupVerified": true,
+  "completedAt": "2026-12-04T10:01:02.455341+00:00",
+  "configuredBinding": {
+    "kind": "codex",
+    "model": "gpt-6.1-sol",
+    "profile": "Codex·MH",
+    "provider": "Model Hub"
+  },
+  "elapsedSec": 42.08,
+  "extraCommandGuard": [],
+  "instanceId": "d19-def-member-spec",
+  "methodConsumption": true,
+  "modelIdentity": true,
+  "nativeEvidence": "native/41-spec-a-v4",
+  "nativeSession": "01a2407f-647d-7f60-b6b6-89876c37d9cd",
+  "nativeStatus": "completed",
+  "nativeTerminal": true,
+  "nativeTurnId": "01a2407f-6488-7fb0-945f-845a651147ec",
+  "operationId": "41-spec-a-v4",
+  "role": "spec",
+  "selectedEffort": "medium",
+  "selectedMethods": [
+    "code-review"
+  ],
+  "status": "passed-native-artifact",
+  "usage": {
+    "cacheWriteInputTokens": 24812,
+    "cachedInputTokens": 24233,
+    "inputTokens": 49051,
+    "outputTokens": 1486,
+    "reasoningOutputTokens": 279,
+    "totalTokens": 50537
+  },
+  "wallSec": 42.174
+}

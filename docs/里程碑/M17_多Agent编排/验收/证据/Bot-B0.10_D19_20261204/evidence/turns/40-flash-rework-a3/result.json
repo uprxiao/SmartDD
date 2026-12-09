@@ -1,0 +1,103 @@
+{
+  "actualModels": [
+    "deepseek-flash"
+  ],
+  "artifact": {
+    "addresses": [
+      "SPEC-06",
+      "R09",
+      "R23",
+      "mutation_contracts/编辑物料",
+      "mutation_contracts/入库",
+      "mutation_contracts/出库",
+      "file_contracts/inventory/validation.py",
+      "API-04"
+    ],
+    "edits": [
+      {
+        "new": "from .errors import NotFoundError, ValidationError",
+        "old": "from .errors import ValidationError",
+        "path": "inventory/validation.py"
+      },
+      {
+        "new": "def parse_id(value: Any) -> int:\n    number = _parse_uint(value, 'id', False, 'material_id_invalid', 'id')\n    if number > _SQLITE_INT_MAX:\n        # 超出 SQLite INTEGER 可表示范围的正整数不可能是库中存在的物料，\n        # 在参数绑定前按物料不存在返回，避免绑定阶段溢出为非业务异常。\n        raise NotFoundError(\n            'material_not_found',\n            '物料不存在',\n            'material_id',\n            {'material_id': number},\n        )\n    return number",
+        "old": "def parse_id(value: Any) -> int:\n    return _parse_uint(value, 'id', False, 'material_id_invalid', 'id')",
+        "path": "inventory/validation.py"
+      }
+    ],
+    "files": [],
+    "method_evidence": [
+      "D15-SUPPORT-da8af239af424caf"
+    ],
+    "regression_expected": [
+      "未执行：在已初始化、无流水的数据库上调用 stock_in(conn, 9223372036854775808, 1)，期望抛 NotFoundError 且 code=='material_not_found'、field=='material_id'，不出现 OverflowError。",
+      "未执行：同上调用 stock_out(conn, 9223372036854775808, 1) 与 update_material(conn, 9223372036854775808, sku='X', name='n', category='c', low_threshold=None)，期望均抛 NotFoundError(code='material_not_found')，且 materials 行、movements 表与幂等记录（若适用）无任何变化。",
+      "未执行：parse_id(9223372036854775808)、parse_id('9223372036854775808') 均抛 NotFoundError(code='material_not_found')。",
+      "未执行：parse_id(2**63-1) 与 parse_id('1') 仍返回对应正整数；随后查找返回 NotFoundError（若库中无此行），不抛校验异常。",
+      "未执行：parse_id('abc')、parse_id(0)、parse_id(-1)、parse_id(1.5)、parse_id(True) 仍抛 ValidationError(code='material_id_invalid')；parse_positive_int 与 parse_threshold 行为不变（超过阈值的 threshold 仍抛 threshold_invalid）。",
+      "未执行：API-04 GET /api/materials/9223372036854775808 期望返回 404 且 code=='material_not_found'（依赖 B 对 NotFoundError 的映射，未在本次改动范围内验证）。"
+    ],
+    "summary": "仅修 SPEC-06：在 inventory/validation.py 的公开 parse_id 中，先保留原有 _parse_uint 校验（格式非法、非正整数仍抛 ValidationError('material_id_invalid')），再对解析结果与已存在的 _SQLITE_INT_MAX(2**63-1) 比较；超过该范围时在拼接 SQL 与参数绑定之前抛 NotFoundError('material_not_found', field='material_id')。由于 update_material、stock_in/stock_out 均在各自的 db.write_tx 之前调用 parse_id，异常在事务开启前抛出，原子性与数据不变性不受影响；B 的 API-04 复用同一公开 parse_id，未改 B、数据库结构或其他合同。parse_id 返回的合法范围（1..2**63-1）与既有行为完全一致。未执行任何测试；以下 regression_expected 均为待宿主运行的期望，非实测结果。不确定点：B 若对 parse_id 仅捕获 ValidationError 并映射 400，则超大 ID 可能呈现 400 而非 404，取决于 B 的错误映射（B 未提供，本次不改 B）。"
+  },
+  "cleanup": {
+    "processes": [],
+    "rootPid": 8020,
+    "rootStartedAt": "darwin-proc-v1:1796376779:381597",
+    "schema": 5,
+    "state": "stopped"
+  },
+  "cleanupVerified": true,
+  "clientEstimatedUSD": 0.12773800000000002,
+  "completedAt": "2026-12-04T09:33:14.055690+00:00",
+  "configuredBinding": {
+    "kind": "claude",
+    "model": "deepseek-flash",
+    "profile": "Claude Code · DeepSeek",
+    "provider": "DeepSeek"
+  },
+  "elapsedSec": 14.623,
+  "instanceId": "d19-def-member-developer",
+  "methodConsumption": true,
+  "modelIdentity": true,
+  "nativeSession": "7e6e4729-7b06-4f4f-9504-186c78a547a0",
+  "nativeStructuredOutput": false,
+  "nativeTerminal": true,
+  "operationId": "40-flash-rework-a3",
+  "readSkillNames": [
+    "d19-40-flash-rework-a3-57303:d15-implement"
+  ],
+  "readSupportPaths": [
+    "/private/tmp/willyou-d19-stock-e5vUJm/runtime/40-flash-rework-a3/work/.approved-methods/skills/d15-implement/CHECKS.md"
+  ],
+  "resultError": false,
+  "resultKind": "success",
+  "role": "flash",
+  "selectedMethods": [
+    "implement"
+  ],
+  "status": "passed-native-artifact",
+  "unexpectedTools": [],
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9216,
+    "fallback_credit": null,
+    "inference_geo": "",
+    "input_tokens": 9661,
+    "iterations": [],
+    "output_tokens": 2993,
+    "output_tokens_details": {
+      "thinking_tokens": 1950
+    },
+    "server_tool_use": {
+      "web_fetch_requests": 0,
+      "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+  },
+  "wallSec": 14.984
+}

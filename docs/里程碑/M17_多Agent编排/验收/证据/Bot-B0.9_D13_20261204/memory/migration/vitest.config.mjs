@@ -1,0 +1,1 @@
+export default {root:'/tmp/d13-memory',cacheDir:'/tmp/d13-memory/cache',resolve:{alias:{'@root':'/Users/liubu/hx/4.uprxiao/SmartDD','@shared':'/Users/liubu/hx/4.uprxiao/SmartDD/src/shared','@main':'/Users/liubu/hx/4.uprxiao/SmartDD/src/main','@renderer':'/Users/liubu/hx/4.uprxiao/SmartDD/src/renderer'}},test:{include:['memory-migration.test.ts'],environment:'node',maxWorkers:1}}

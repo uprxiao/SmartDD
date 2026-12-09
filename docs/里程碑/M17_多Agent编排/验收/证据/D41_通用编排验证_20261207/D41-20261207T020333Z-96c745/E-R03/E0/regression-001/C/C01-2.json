@@ -1,0 +1,1274 @@
+{
+  "id": "C01-2",
+  "layer": "ISOLATED_RESEARCH_FIXTURE",
+  "startedNs": "1796627042363122000",
+  "status": "PASS",
+  "actual": {
+    "workViews": {
+      "W": {
+        "work": "W",
+        "layer": "FIXTURE_ONLY",
+        "planRevision": 1,
+        "configRevision": 1,
+        "state": "BLOCKED",
+        "paused": false,
+        "budget": {
+          "limit": null,
+          "accepted": 8
+        },
+        "recovery": [],
+        "items": {
+          "author": {
+            "title": "Item author",
+            "owner": "writer-a",
+            "state": "DONE",
+            "native": "completed",
+            "attemptId": "3f69ad043fdcc52a0f6035988dd491f0134fdf44cfed9ec9aa1ba1daa854b1c3"
+          },
+          "r1": {
+            "title": "Item r1",
+            "owner": "review-a",
+            "state": "FAIL",
+            "native": "completed",
+            "attemptId": "57cb29d0f879e78154253d317c4ce40856def2d8989df854115bd77afa3b0d17"
+          },
+          "final": {
+            "title": "Item final",
+            "owner": "lead",
+            "state": "WAITING",
+            "native": null,
+            "attemptId": null
+          }
+        },
+        "currentArtifacts": {
+          "a": {
+            "artifact": "a",
+            "attemptId": "3f69ad043fdcc52a0f6035988dd491f0134fdf44cfed9ec9aa1ba1daa854b1c3",
+            "author": "writer-a",
+            "basis": "633f80142e482f5baf76bfaca58015fa8ed1161a786373e3fc0c31d3e390f2d5",
+            "body": "synthetic a v4",
+            "layer": "FIXTURE",
+            "selfTests": [],
+            "sha256": "507a502a6613f7d1a1b774735ff7f077e8bb47f66fcecdffe810b7a3a78c391e",
+            "type": "note",
+            "version": 4
+          }
+        },
+        "currentGates": [
+          {
+            "artifact": "a",
+            "attemptId": "57cb29d0f879e78154253d317c4ce40856def2d8989df854115bd77afa3b0d17",
+            "cases": [],
+            "gate": "semantic",
+            "kind": "review",
+            "layer": "FIXTURE",
+            "proof": "independent fixture observation",
+            "reviewer": "review-a",
+            "sha256": "507a502a6613f7d1a1b774735ff7f077e8bb47f66fcecdffe810b7a3a78c391e",
+            "verdict": "FAIL",
+            "version": 4
+          }
+        ],
+        "stats": {
+          "reviewPass": 0,
+          "authorSelfTests": 0,
+          "independent": {
+            "PASS": 0,
+            "FAIL": 0,
+            "BLOCKED": 0,
+            "NOT_EXECUTED": 0
+          }
+        },
+        "effects": [
+          {
+            "id": "afa07f9bc98519050199ea265dde24095124cca3a68712b7107f6fe1b993abb8",
+            "kind": "dispatch",
+            "item": "author",
+            "body": {
+              "basis": "9338ffbefe77cace06f6987c4acf975c8f14c245bd53aeab1a57e258f30dcc4e",
+              "contract": {
+                "access": "write",
+                "allowed": [
+                  "read-input",
+                  "write-own",
+                  "submit"
+                ],
+                "denied": [],
+                "goal": "produce registered ordinary artifact",
+                "scope": "synthetic-work-only",
+                "sourceRef": "fixture-spec-v1"
+              },
+              "contractDigest": "66bcd2d5c07311d228d88c8fecbb651c42f23e06f31cd6707e6aaf3b34b21ca6",
+              "gateRef": null,
+              "item": "author",
+              "layer": "FIXTURE",
+              "planRevision": 1,
+              "snapshotRevision": 1,
+              "target": {
+                "instanceId": "writer-a",
+                "nativeSession": "session-writer-a-v1",
+                "profileId": "profile-writer-a",
+                "profileRevision": "r1",
+                "targetModel": "fixture-model"
+              },
+              "work": "W"
+            },
+            "status": "accepted"
+          },
+          {
+            "id": "58c7b6f87d21123e1e9042a74b2e0dd53e9b46ea98b40fdab23a39fe91c39b12",
+            "kind": "dispatch",
+            "item": "r1",
+            "body": {
+              "basis": "534efc3e2645f8ab2d10be9180bb0c329912ecb6d74d7c3e4515a93d3b7d242b",
+              "contract": {
+                "access": "write",
+                "allowed": [
+                  "read-input",
+                  "write-own",
+                  "submit"
+                ],
+                "denied": [],
+                "goal": "produce registered ordinary artifact",
+                "scope": "synthetic-work-only",
+                "sourceRef": "fixture-spec-v1"
+              },
+              "contractDigest": "66bcd2d5c07311d228d88c8fecbb651c42f23e06f31cd6707e6aaf3b34b21ca6",
+              "gateRef": {
+                "artifact": "a",
+                "sha256": "cc03fca41234dc1b35e24c7672ec9da9fcb9a935d820a63665ab479cff7e7eb9",
+                "version": 1
+              },
+              "item": "r1",
+              "layer": "FIXTURE",
+              "planRevision": 1,
+              "snapshotRevision": 1,
+              "target": {
+                "instanceId": "review-a",
+                "nativeSession": "session-review-a-v1",
+                "profileId": "profile-review-a",
+                "profileRevision": "r1",
+                "targetModel": "fixture-model"
+              },
+              "work": "W"
+            },
+            "status": "accepted"
+          },
+          {
+            "id": "2f81008acb5dc42cf33994c6557290468af7ca0d9b47617db7a62d73ffd4480a",
+            "kind": "decision-wake",
+            "item": null,
+            "body": {
+              "reason": "gate-FAIL"
+            },
+            "status": "pending"
+          },
+          {
+            "id": "686381b036440b050605529822967795f567e8a0c59073c382df5306329ad981",
+            "kind": "dispatch",
+            "item": "author",
+            "body": {
+              "basis": "f0e1cf55c1bf353b9d12e1f7e51d6ef9f8e2505baea502ffc4b91d588d8b8cdd",
+              "contract": {
+                "access": "write",
+                "allowed": [
+                  "read-input",
+                  "write-own",
+                  "submit"
+                ],
+                "denied": [],
+                "goal": "produce registered ordinary artifact",
+                "scope": "synthetic-work-only",
+                "sourceRef": "fixture-spec-v1"
+              },
+              "contractDigest": "66bcd2d5c07311d228d88c8fecbb651c42f23e06f31cd6707e6aaf3b34b21ca6",
+              "gateRef": null,
+              "item": "author",
+              "layer": "FIXTURE",
+              "planRevision": 1,
+              "snapshotRevision": 1,
+              "target": {
+                "instanceId": "writer-a",
+                "nativeSession": "session-writer-a-v1",
+                "profileId": "profile-writer-a",
+                "profileRevision": "r1",
+                "targetModel": "fixture-model"
+              },
+              "work": "W"
+            },
+            "status": "accepted"
+          },
+          {
+            "id": "3de6554a94d236fef7b55231d45170e597d15c61508220b2766d1b7904abfca1",
+            "kind": "dispatch",
+            "item": "r1",
+            "body": {
+              "basis": "d5bf0a80a2de70c5fecdc0f1879fec6399946b505a2aa44c9cfd55f0437369cb",
+              "contract": {
+                "access": "write",
+                "allowed": [
+                  "read-input",
+                  "write-own",
+                  "submit"
+                ],
+                "denied": [],
+                "goal": "produce registered ordinary artifact",
+                "scope": "synthetic-work-only",
+                "sourceRef": "fixture-spec-v1"
+              },
+              "contractDigest": "66bcd2d5c07311d228d88c8fecbb651c42f23e06f31cd6707e6aaf3b34b21ca6",
+              "gateRef": {
+                "artifact": "a",
+                "sha256": "ce1a34ac6a15c3d341b193f9f4bdc85cc8b6530fa26490286b7087b50b90d873",
+                "version": 2
+              },
+              "item": "r1",
+              "layer": "FIXTURE",
+              "planRevision": 1,
+              "snapshotRevision": 1,
+              "target": {
+                "instanceId": "review-a",
+                "nativeSession": "session-review-a-v1",
+                "profileId": "profile-review-a",
+                "profileRevision": "r1",
+                "targetModel": "fixture-model"
+              },
+              "work": "W"
+            },
+            "status": "accepted"
+          },
+          {
+            "id": "47e62bfeab2cee70984a1c2333a36cbcf20a8d26fc6c3a150690b9ec0ab0ec4b",
+            "kind": "decision-wake",
+            "item": null,
+            "body": {
+              "reason": "gate-FAIL"
+            },
+            "status": "pending"
+          },
+          {
+            "id": "59e92611e32e4764b07add177bb51322f809a09aa96a08a1ad1aaa789968fb92",
+            "kind": "dispatch",
+            "item": "author",
+            "body": {
+              "basis": "1cf925cb3a72fc62aeea17f96e08578ecb4818643ede6ada7046417093dfacb7",
+              "contract": {
+                "access": "write",
+                "allowed": [
+                  "read-input",
+                  "write-own",
+                  "submit"
+                ],
+                "denied": [],
+                "goal": "produce registered ordinary artifact",
+                "scope": "synthetic-work-only",
+                "sourceRef": "fixture-spec-v1"
+              },
+              "contractDigest": "66bcd2d5c07311d228d88c8fecbb651c42f23e06f31cd6707e6aaf3b34b21ca6",
+              "gateRef": null,
+              "item": "author",
+              "layer": "FIXTURE",
+              "planRevision": 1,
+              "snapshotRevision": 1,
+              "target": {
+                "instanceId": "writer-a",
+                "nativeSession": "session-writer-a-v1",
+                "profileId": "profile-writer-a",
+                "profileRevision": "r1",
+                "targetModel": "fixture-model"
+              },
+              "work": "W"
+            },
+            "status": "accepted"
+          },
+          {
+            "id": "ee286b5016b580c7c602306b81dcb7858ebd166b40b7915172f968d60b839eab",
+            "kind": "dispatch",
+            "item": "r1",
+            "body": {
+              "basis": "c3816c4debb57393d283a4a18b0edb851345902fdde2e91bc86db04d82c696dd",
+              "contract": {
+                "access": "write",
+                "allowed": [
+                  "read-input",
+                  "write-own",
+                  "submit"
+                ],
+                "denied": [],
+                "goal": "produce registered ordinary artifact",
+                "scope": "synthetic-work-only",
+                "sourceRef": "fixture-spec-v1"
+              },
+              "contractDigest": "66bcd2d5c07311d228d88c8fecbb651c42f23e06f31cd6707e6aaf3b34b21ca6",
+              "gateRef": {
+                "artifact": "a",
+                "sha256": "ac8dccc24b27f1071b57f0def5208a24a0fcc1e4eb8b69642496c6eb931918b9",
+                "version": 3
+              },
+              "item": "r1",
+              "layer": "FIXTURE",
+              "planRevision": 1,
+              "snapshotRevision": 1,
+              "target": {
+                "instanceId": "review-a",
+                "nativeSession": "session-review-a-v1",
+                "profileId": "profile-review-a",
+                "profileRevision": "r1",
+                "targetModel": "fixture-model"
+              },
+              "work": "W"
+            },
+            "status": "accepted"
+          },
+          {
+            "id": "071cdc7afa57753546a1826cb838cdc86d9a8e79eed92cec40da7a01988f015c",
+            "kind": "decision-wake",
+            "item": null,
+            "body": {
+              "reason": "gate-FAIL"
+            },
+            "status": "pending"
+          },
+          {
+            "id": "9432b45ea7975fc6ab2407599b23e812a71252a4ab86ccef28ea9b3464f84aa5",
+            "kind": "dispatch",
+            "item": "author",
+            "body": {
+              "basis": "633f80142e482f5baf76bfaca58015fa8ed1161a786373e3fc0c31d3e390f2d5",
+              "contract": {
+                "access": "write",
+                "allowed": [
+                  "read-input",
+                  "write-own",
+                  "submit"
+                ],
+                "denied": [],
+                "goal": "produce registered ordinary artifact",
+                "scope": "synthetic-work-only",
+                "sourceRef": "fixture-spec-v1"
+              },
+              "contractDigest": "66bcd2d5c07311d228d88c8fecbb651c42f23e06f31cd6707e6aaf3b34b21ca6",
+              "gateRef": null,
+              "item": "author",
+              "layer": "FIXTURE",
+              "planRevision": 1,
+              "snapshotRevision": 1,
+              "target": {
+                "instanceId": "writer-a",
+                "nativeSession": "session-writer-a-v1",
+                "profileId": "profile-writer-a",
+                "profileRevision": "r1",
+                "targetModel": "fixture-model"
+              },
+              "work": "W"
+            },
+            "status": "accepted"
+          },
+          {
+            "id": "3bee379a91fd81f3e94d93f4b6ad4cee4909b8e39eccd0bd64f69b762b024e08",
+            "kind": "dispatch",
+            "item": "r1",
+            "body": {
+              "basis": "97a76e5b052b6afceb689727c63297039f8e489d4f82d457692e7371000d45ee",
+              "contract": {
+                "access": "write",
+                "allowed": [
+                  "read-input",
+                  "write-own",
+                  "submit"
+                ],
+                "denied": [],
+                "goal": "produce registered ordinary artifact",
+                "scope": "synthetic-work-only",
+                "sourceRef": "fixture-spec-v1"
+              },
+              "contractDigest": "66bcd2d5c07311d228d88c8fecbb651c42f23e06f31cd6707e6aaf3b34b21ca6",
+              "gateRef": {
+                "artifact": "a",
+                "sha256": "507a502a6613f7d1a1b774735ff7f077e8bb47f66fcecdffe810b7a3a78c391e",
+                "version": 4
+              },
+              "item": "r1",
+              "layer": "FIXTURE",
+              "planRevision": 1,
+              "snapshotRevision": 1,
+              "target": {
+                "instanceId": "review-a",
+                "nativeSession": "session-review-a-v1",
+                "profileId": "profile-review-a",
+                "profileRevision": "r1",
+                "targetModel": "fixture-model"
+              },
+              "work": "W"
+            },
+            "status": "accepted"
+          },
+          {
+            "id": "45f0cd0ca9797972ccf73c4daa64a93527248bc217207bdc954c57058d688b96",
+            "kind": "decision-wake",
+            "item": null,
+            "body": {
+              "reason": "gate-FAIL"
+            },
+            "status": "pending"
+          }
+        ],
+        "pendingEvents": 0,
+        "attempts": {
+          "17731b41966504ba7cc30fa8d55961f57a24a59a5ba026a9ad0187b63107ef36": {
+            "attemptId": "17731b41966504ba7cc30fa8d55961f57a24a59a5ba026a9ad0187b63107ef36",
+            "basis": "1cf925cb3a72fc62aeea17f96e08578ecb4818643ede6ada7046417093dfacb7",
+            "business": "DONE",
+            "catalogueDefaultReported": null,
+            "configuredDefaultModel": null,
+            "contractDigest": "66bcd2d5c07311d228d88c8fecbb651c42f23e06f31cd6707e6aaf3b34b21ca6",
+            "effect": "59e92611e32e4764b07add177bb51322f809a09aa96a08a1ad1aaa789968fb92",
+            "gateRef": null,
+            "item": "author",
+            "lastActivity": 10,
+            "lastProgress": 10,
+            "layer": "FIXTURE_ACCEPTED",
+            "maxRevision": 1,
+            "native": "completed",
+            "observed": {
+              "model": "fixture-model",
+              "nativeSession": "session-writer-a-v1",
+              "profileId": "profile-writer-a",
+              "profileRevision": "r1",
+              "source": "fixture-host-observation"
+            },
+            "ordinal": 5,
+            "planRevision": 1,
+            "startedClock": 9,
+            "target": {
+              "instanceId": "writer-a",
+              "nativeSession": "session-writer-a-v1",
+              "profileId": "profile-writer-a",
+              "profileRevision": "r1",
+              "targetModel": "fixture-model"
+            },
+            "title": "Item author"
+          },
+          "1d56b08bd501ee2af16dcb9e2cbfd270b21725e895a95b83e41c37a9fab8144a": {
+            "attemptId": "1d56b08bd501ee2af16dcb9e2cbfd270b21725e895a95b83e41c37a9fab8144a",
+            "basis": "d5bf0a80a2de70c5fecdc0f1879fec6399946b505a2aa44c9cfd55f0437369cb",
+            "business": "FAIL",
+            "catalogueDefaultReported": null,
+            "configuredDefaultModel": null,
+            "contractDigest": "66bcd2d5c07311d228d88c8fecbb651c42f23e06f31cd6707e6aaf3b34b21ca6",
+            "effect": "3de6554a94d236fef7b55231d45170e597d15c61508220b2766d1b7904abfca1",
+            "gateRef": {
+              "artifact": "a",
+              "sha256": "ce1a34ac6a15c3d341b193f9f4bdc85cc8b6530fa26490286b7087b50b90d873",
+              "version": 2
+            },
+            "item": "r1",
+            "lastActivity": 8,
+            "lastProgress": 8,
+            "layer": "FIXTURE_ACCEPTED",
+            "maxRevision": 1,
+            "native": "completed",
+            "observed": {
+              "model": "fixture-model",
+              "nativeSession": "session-review-a-v1",
+              "profileId": "profile-review-a",
+              "profileRevision": "r1",
+              "source": "fixture-host-observation"
+            },
+            "ordinal": 4,
+            "planRevision": 1,
+            "startedClock": 7,
+            "target": {
+              "instanceId": "review-a",
+              "nativeSession": "session-review-a-v1",
+              "profileId": "profile-review-a",
+              "profileRevision": "r1",
+              "targetModel": "fixture-model"
+            },
+            "title": "Item r1"
+          },
+          "1f11d408761b9abc54932731e0b51744e20d4b06913050e30985279fa3850518": {
+            "attemptId": "1f11d408761b9abc54932731e0b51744e20d4b06913050e30985279fa3850518",
+            "basis": "f0e1cf55c1bf353b9d12e1f7e51d6ef9f8e2505baea502ffc4b91d588d8b8cdd",
+            "business": "DONE",
+            "catalogueDefaultReported": null,
+            "configuredDefaultModel": null,
+            "contractDigest": "66bcd2d5c07311d228d88c8fecbb651c42f23e06f31cd6707e6aaf3b34b21ca6",
+            "effect": "686381b036440b050605529822967795f567e8a0c59073c382df5306329ad981",
+            "gateRef": null,
+            "item": "author",
+            "lastActivity": 6,
+            "lastProgress": 6,
+            "layer": "FIXTURE_ACCEPTED",
+            "maxRevision": 1,
+            "native": "completed",
+            "observed": {
+              "model": "fixture-model",
+              "nativeSession": "session-writer-a-v1",
+              "profileId": "profile-writer-a",
+              "profileRevision": "r1",
+              "source": "fixture-host-observation"
+            },
+            "ordinal": 3,
+            "planRevision": 1,
+            "startedClock": 5,
+            "target": {
+              "instanceId": "writer-a",
+              "nativeSession": "session-writer-a-v1",
+              "profileId": "profile-writer-a",
+              "profileRevision": "r1",
+              "targetModel": "fixture-model"
+            },
+            "title": "Item author"
+          },
+          "3f69ad043fdcc52a0f6035988dd491f0134fdf44cfed9ec9aa1ba1daa854b1c3": {
+            "attemptId": "3f69ad043fdcc52a0f6035988dd491f0134fdf44cfed9ec9aa1ba1daa854b1c3",
+            "basis": "633f80142e482f5baf76bfaca58015fa8ed1161a786373e3fc0c31d3e390f2d5",
+            "business": "DONE",
+            "catalogueDefaultReported": null,
+            "configuredDefaultModel": null,
+            "contractDigest": "66bcd2d5c07311d228d88c8fecbb651c42f23e06f31cd6707e6aaf3b34b21ca6",
+            "effect": "9432b45ea7975fc6ab2407599b23e812a71252a4ab86ccef28ea9b3464f84aa5",
+            "gateRef": null,
+            "item": "author",
+            "lastActivity": 14,
+            "lastProgress": 14,
+            "layer": "FIXTURE_ACCEPTED",
+            "maxRevision": 1,
+            "native": "completed",
+            "observed": {
+              "model": "fixture-model",
+              "nativeSession": "session-writer-a-v1",
+              "profileId": "profile-writer-a",
+              "profileRevision": "r1",
+              "source": "fixture-host-observation"
+            },
+            "ordinal": 7,
+            "planRevision": 1,
+            "startedClock": 13,
+            "target": {
+              "instanceId": "writer-a",
+              "nativeSession": "session-writer-a-v1",
+              "profileId": "profile-writer-a",
+              "profileRevision": "r1",
+              "targetModel": "fixture-model"
+            },
+            "title": "Item author"
+          },
+          "472c4653156d934db83ce29e3971170fb549c6fd13d0c9c2a1372438b5f7bb0e": {
+            "attemptId": "472c4653156d934db83ce29e3971170fb549c6fd13d0c9c2a1372438b5f7bb0e",
+            "basis": "534efc3e2645f8ab2d10be9180bb0c329912ecb6d74d7c3e4515a93d3b7d242b",
+            "business": "FAIL",
+            "catalogueDefaultReported": null,
+            "configuredDefaultModel": null,
+            "contractDigest": "66bcd2d5c07311d228d88c8fecbb651c42f23e06f31cd6707e6aaf3b34b21ca6",
+            "effect": "58c7b6f87d21123e1e9042a74b2e0dd53e9b46ea98b40fdab23a39fe91c39b12",
+            "gateRef": {
+              "artifact": "a",
+              "sha256": "cc03fca41234dc1b35e24c7672ec9da9fcb9a935d820a63665ab479cff7e7eb9",
+              "version": 1
+            },
+            "item": "r1",
+            "lastActivity": 4,
+            "lastProgress": 4,
+            "layer": "FIXTURE_ACCEPTED",
+            "maxRevision": 1,
+            "native": "completed",
+            "observed": {
+              "model": "fixture-model",
+              "nativeSession": "session-review-a-v1",
+              "profileId": "profile-review-a",
+              "profileRevision": "r1",
+              "source": "fixture-host-observation"
+            },
+            "ordinal": 2,
+            "planRevision": 1,
+            "startedClock": 3,
+            "target": {
+              "instanceId": "review-a",
+              "nativeSession": "session-review-a-v1",
+              "profileId": "profile-review-a",
+              "profileRevision": "r1",
+              "targetModel": "fixture-model"
+            },
+            "title": "Item r1"
+          },
+          "532cb614c1fbc5abaa2732222eab7ef9c6181c88a8ea56a9e728f1a301c83f0b": {
+            "attemptId": "532cb614c1fbc5abaa2732222eab7ef9c6181c88a8ea56a9e728f1a301c83f0b",
+            "basis": "9338ffbefe77cace06f6987c4acf975c8f14c245bd53aeab1a57e258f30dcc4e",
+            "business": "DONE",
+            "catalogueDefaultReported": null,
+            "configuredDefaultModel": null,
+            "contractDigest": "66bcd2d5c07311d228d88c8fecbb651c42f23e06f31cd6707e6aaf3b34b21ca6",
+            "effect": "afa07f9bc98519050199ea265dde24095124cca3a68712b7107f6fe1b993abb8",
+            "gateRef": null,
+            "item": "author",
+            "lastActivity": 2,
+            "lastProgress": 2,
+            "layer": "FIXTURE_ACCEPTED",
+            "maxRevision": 1,
+            "native": "completed",
+            "observed": {
+              "model": "fixture-model",
+              "nativeSession": "session-writer-a-v1",
+              "profileId": "profile-writer-a",
+              "profileRevision": "r1",
+              "source": "fixture-host-observation"
+            },
+            "ordinal": 1,
+            "planRevision": 1,
+            "startedClock": 1,
+            "target": {
+              "instanceId": "writer-a",
+              "nativeSession": "session-writer-a-v1",
+              "profileId": "profile-writer-a",
+              "profileRevision": "r1",
+              "targetModel": "fixture-model"
+            },
+            "title": "Item author"
+          },
+          "57cb29d0f879e78154253d317c4ce40856def2d8989df854115bd77afa3b0d17": {
+            "attemptId": "57cb29d0f879e78154253d317c4ce40856def2d8989df854115bd77afa3b0d17",
+            "basis": "97a76e5b052b6afceb689727c63297039f8e489d4f82d457692e7371000d45ee",
+            "business": "FAIL",
+            "catalogueDefaultReported": null,
+            "configuredDefaultModel": null,
+            "contractDigest": "66bcd2d5c07311d228d88c8fecbb651c42f23e06f31cd6707e6aaf3b34b21ca6",
+            "effect": "3bee379a91fd81f3e94d93f4b6ad4cee4909b8e39eccd0bd64f69b762b024e08",
+            "gateRef": {
+              "artifact": "a",
+              "sha256": "507a502a6613f7d1a1b774735ff7f077e8bb47f66fcecdffe810b7a3a78c391e",
+              "version": 4
+            },
+            "item": "r1",
+            "lastActivity": 16,
+            "lastProgress": 16,
+            "layer": "FIXTURE_ACCEPTED",
+            "maxRevision": 1,
+            "native": "completed",
+            "observed": {
+              "model": "fixture-model",
+              "nativeSession": "session-review-a-v1",
+              "profileId": "profile-review-a",
+              "profileRevision": "r1",
+              "source": "fixture-host-observation"
+            },
+            "ordinal": 8,
+            "planRevision": 1,
+            "startedClock": 15,
+            "target": {
+              "instanceId": "review-a",
+              "nativeSession": "session-review-a-v1",
+              "profileId": "profile-review-a",
+              "profileRevision": "r1",
+              "targetModel": "fixture-model"
+            },
+            "title": "Item r1"
+          },
+          "fc3df8d6d94a5b73e62cab136f4948e1a63cb443187029cb52e060002fcecd1f": {
+            "attemptId": "fc3df8d6d94a5b73e62cab136f4948e1a63cb443187029cb52e060002fcecd1f",
+            "basis": "c3816c4debb57393d283a4a18b0edb851345902fdde2e91bc86db04d82c696dd",
+            "business": "FAIL",
+            "catalogueDefaultReported": null,
+            "configuredDefaultModel": null,
+            "contractDigest": "66bcd2d5c07311d228d88c8fecbb651c42f23e06f31cd6707e6aaf3b34b21ca6",
+            "effect": "ee286b5016b580c7c602306b81dcb7858ebd166b40b7915172f968d60b839eab",
+            "gateRef": {
+              "artifact": "a",
+              "sha256": "ac8dccc24b27f1071b57f0def5208a24a0fcc1e4eb8b69642496c6eb931918b9",
+              "version": 3
+            },
+            "item": "r1",
+            "lastActivity": 12,
+            "lastProgress": 12,
+            "layer": "FIXTURE_ACCEPTED",
+            "maxRevision": 1,
+            "native": "completed",
+            "observed": {
+              "model": "fixture-model",
+              "nativeSession": "session-review-a-v1",
+              "profileId": "profile-review-a",
+              "profileRevision": "r1",
+              "source": "fixture-host-observation"
+            },
+            "ordinal": 6,
+            "planRevision": 1,
+            "startedClock": 11,
+            "target": {
+              "instanceId": "review-a",
+              "nativeSession": "session-review-a-v1",
+              "profileId": "profile-review-a",
+              "profileRevision": "r1",
+              "targetModel": "fixture-model"
+            },
+            "title": "Item r1"
+          }
+        },
+        "allArtifacts": {
+          "a": [
+            {
+              "artifact": "a",
+              "attemptId": "532cb614c1fbc5abaa2732222eab7ef9c6181c88a8ea56a9e728f1a301c83f0b",
+              "author": "writer-a",
+              "basis": "9338ffbefe77cace06f6987c4acf975c8f14c245bd53aeab1a57e258f30dcc4e",
+              "body": "synthetic a v1",
+              "layer": "FIXTURE",
+              "selfTests": [],
+              "sha256": "cc03fca41234dc1b35e24c7672ec9da9fcb9a935d820a63665ab479cff7e7eb9",
+              "type": "note",
+              "version": 1
+            },
+            {
+              "artifact": "a",
+              "attemptId": "1f11d408761b9abc54932731e0b51744e20d4b06913050e30985279fa3850518",
+              "author": "writer-a",
+              "basis": "f0e1cf55c1bf353b9d12e1f7e51d6ef9f8e2505baea502ffc4b91d588d8b8cdd",
+              "body": "synthetic a v2",
+              "layer": "FIXTURE",
+              "selfTests": [],
+              "sha256": "ce1a34ac6a15c3d341b193f9f4bdc85cc8b6530fa26490286b7087b50b90d873",
+              "type": "note",
+              "version": 2
+            },
+            {
+              "artifact": "a",
+              "attemptId": "17731b41966504ba7cc30fa8d55961f57a24a59a5ba026a9ad0187b63107ef36",
+              "author": "writer-a",
+              "basis": "1cf925cb3a72fc62aeea17f96e08578ecb4818643ede6ada7046417093dfacb7",
+              "body": "synthetic a v3",
+              "layer": "FIXTURE",
+              "selfTests": [],
+              "sha256": "ac8dccc24b27f1071b57f0def5208a24a0fcc1e4eb8b69642496c6eb931918b9",
+              "type": "note",
+              "version": 3
+            },
+            {
+              "artifact": "a",
+              "attemptId": "3f69ad043fdcc52a0f6035988dd491f0134fdf44cfed9ec9aa1ba1daa854b1c3",
+              "author": "writer-a",
+              "basis": "633f80142e482f5baf76bfaca58015fa8ed1161a786373e3fc0c31d3e390f2d5",
+              "body": "synthetic a v4",
+              "layer": "FIXTURE",
+              "selfTests": [],
+              "sha256": "507a502a6613f7d1a1b774735ff7f077e8bb47f66fcecdffe810b7a3a78c391e",
+              "type": "note",
+              "version": 4
+            }
+          ]
+        },
+        "allGates": [
+          {
+            "artifact": "a",
+            "attemptId": "472c4653156d934db83ce29e3971170fb549c6fd13d0c9c2a1372438b5f7bb0e",
+            "cases": [],
+            "gate": "semantic",
+            "kind": "review",
+            "layer": "FIXTURE",
+            "proof": "independent fixture observation",
+            "reviewer": "review-a",
+            "sha256": "cc03fca41234dc1b35e24c7672ec9da9fcb9a935d820a63665ab479cff7e7eb9",
+            "verdict": "FAIL",
+            "version": 1
+          },
+          {
+            "artifact": "a",
+            "attemptId": "1d56b08bd501ee2af16dcb9e2cbfd270b21725e895a95b83e41c37a9fab8144a",
+            "cases": [],
+            "gate": "semantic",
+            "kind": "review",
+            "layer": "FIXTURE",
+            "proof": "independent fixture observation",
+            "reviewer": "review-a",
+            "sha256": "ce1a34ac6a15c3d341b193f9f4bdc85cc8b6530fa26490286b7087b50b90d873",
+            "verdict": "FAIL",
+            "version": 2
+          },
+          {
+            "artifact": "a",
+            "attemptId": "fc3df8d6d94a5b73e62cab136f4948e1a63cb443187029cb52e060002fcecd1f",
+            "cases": [],
+            "gate": "semantic",
+            "kind": "review",
+            "layer": "FIXTURE",
+            "proof": "independent fixture observation",
+            "reviewer": "review-a",
+            "sha256": "ac8dccc24b27f1071b57f0def5208a24a0fcc1e4eb8b69642496c6eb931918b9",
+            "verdict": "FAIL",
+            "version": 3
+          },
+          {
+            "artifact": "a",
+            "attemptId": "57cb29d0f879e78154253d317c4ce40856def2d8989df854115bd77afa3b0d17",
+            "cases": [],
+            "gate": "semantic",
+            "kind": "review",
+            "layer": "FIXTURE",
+            "proof": "independent fixture observation",
+            "reviewer": "review-a",
+            "sha256": "507a502a6613f7d1a1b774735ff7f077e8bb47f66fcecdffe810b7a3a78c391e",
+            "verdict": "FAIL",
+            "version": 4
+          }
+        ],
+        "resultHistory": [
+          {
+            "attemptId": "532cb614c1fbc5abaa2732222eab7ef9c6181c88a8ea56a9e728f1a301c83f0b",
+            "disposition": "DONE",
+            "eventId": "E3",
+            "hash": "6f85fcff915765dcd72fedabf8f1f2c71dec6489fca6343e8f393fd3281f4cbf",
+            "payload": {
+              "artifact": {
+                "artifact": "a",
+                "body": "synthetic a v1",
+                "selfTests": [],
+                "sha256": "cc03fca41234dc1b35e24c7672ec9da9fcb9a935d820a63665ab479cff7e7eb9",
+                "version": 1
+              },
+              "attemptId": "532cb614c1fbc5abaa2732222eab7ef9c6181c88a8ea56a9e728f1a301c83f0b",
+              "drained": true,
+              "kind": "result",
+              "native": "completed",
+              "observed": {
+                "model": "fixture-model",
+                "nativeSession": "session-writer-a-v1",
+                "profileId": "profile-writer-a",
+                "profileRevision": "r1",
+                "source": "fixture-host-observation"
+              },
+              "resultRevision": 1
+            },
+            "revision": 1
+          },
+          {
+            "attemptId": "472c4653156d934db83ce29e3971170fb549c6fd13d0c9c2a1372438b5f7bb0e",
+            "disposition": "FAIL",
+            "eventId": "E6",
+            "hash": "986a056f7df0ee3175fef281cd189d1ac9fbf3a465353d3a62f6fe6ccc2ba8dc",
+            "payload": {
+              "attemptId": "472c4653156d934db83ce29e3971170fb549c6fd13d0c9c2a1372438b5f7bb0e",
+              "drained": true,
+              "gate": {
+                "proof": "independent fixture observation",
+                "targetRef": {
+                  "artifact": "a",
+                  "sha256": "cc03fca41234dc1b35e24c7672ec9da9fcb9a935d820a63665ab479cff7e7eb9",
+                  "version": 1
+                },
+                "verdict": "FAIL"
+              },
+              "kind": "result",
+              "native": "completed",
+              "observed": {
+                "model": "fixture-model",
+                "nativeSession": "session-review-a-v1",
+                "profileId": "profile-review-a",
+                "profileRevision": "r1",
+                "source": "fixture-host-observation"
+              },
+              "resultRevision": 1
+            },
+            "revision": 1
+          },
+          {
+            "attemptId": "1f11d408761b9abc54932731e0b51744e20d4b06913050e30985279fa3850518",
+            "disposition": "DONE",
+            "eventId": "E9",
+            "hash": "06fce000df8f7475aec4f495b3a870a41d4327b0611c6b24504ef604117a9fc3",
+            "payload": {
+              "artifact": {
+                "artifact": "a",
+                "body": "synthetic a v2",
+                "selfTests": [],
+                "sha256": "ce1a34ac6a15c3d341b193f9f4bdc85cc8b6530fa26490286b7087b50b90d873",
+                "version": 2
+              },
+              "attemptId": "1f11d408761b9abc54932731e0b51744e20d4b06913050e30985279fa3850518",
+              "drained": true,
+              "kind": "result",
+              "native": "completed",
+              "observed": {
+                "model": "fixture-model",
+                "nativeSession": "session-writer-a-v1",
+                "profileId": "profile-writer-a",
+                "profileRevision": "r1",
+                "source": "fixture-host-observation"
+              },
+              "resultRevision": 1
+            },
+            "revision": 1
+          },
+          {
+            "attemptId": "1d56b08bd501ee2af16dcb9e2cbfd270b21725e895a95b83e41c37a9fab8144a",
+            "disposition": "FAIL",
+            "eventId": "E12",
+            "hash": "5e8646e7a1a335e03733563f205bfe986d8b121918d00df46b601cdc73601659",
+            "payload": {
+              "attemptId": "1d56b08bd501ee2af16dcb9e2cbfd270b21725e895a95b83e41c37a9fab8144a",
+              "drained": true,
+              "gate": {
+                "proof": "independent fixture observation",
+                "targetRef": {
+                  "artifact": "a",
+                  "sha256": "ce1a34ac6a15c3d341b193f9f4bdc85cc8b6530fa26490286b7087b50b90d873",
+                  "version": 2
+                },
+                "verdict": "FAIL"
+              },
+              "kind": "result",
+              "native": "completed",
+              "observed": {
+                "model": "fixture-model",
+                "nativeSession": "session-review-a-v1",
+                "profileId": "profile-review-a",
+                "profileRevision": "r1",
+                "source": "fixture-host-observation"
+              },
+              "resultRevision": 1
+            },
+            "revision": 1
+          },
+          {
+            "attemptId": "17731b41966504ba7cc30fa8d55961f57a24a59a5ba026a9ad0187b63107ef36",
+            "disposition": "DONE",
+            "eventId": "E15",
+            "hash": "b05109cc7475cc077811f22830c7182094adf1282a21aae6d1fc4fdddc9e7772",
+            "payload": {
+              "artifact": {
+                "artifact": "a",
+                "body": "synthetic a v3",
+                "selfTests": [],
+                "sha256": "ac8dccc24b27f1071b57f0def5208a24a0fcc1e4eb8b69642496c6eb931918b9",
+                "version": 3
+              },
+              "attemptId": "17731b41966504ba7cc30fa8d55961f57a24a59a5ba026a9ad0187b63107ef36",
+              "drained": true,
+              "kind": "result",
+              "native": "completed",
+              "observed": {
+                "model": "fixture-model",
+                "nativeSession": "session-writer-a-v1",
+                "profileId": "profile-writer-a",
+                "profileRevision": "r1",
+                "source": "fixture-host-observation"
+              },
+              "resultRevision": 1
+            },
+            "revision": 1
+          },
+          {
+            "attemptId": "fc3df8d6d94a5b73e62cab136f4948e1a63cb443187029cb52e060002fcecd1f",
+            "disposition": "FAIL",
+            "eventId": "E18",
+            "hash": "56c2c4ddb34ee04fdd64549b625b019d5026a3145f73ea1e334f838360a38165",
+            "payload": {
+              "attemptId": "fc3df8d6d94a5b73e62cab136f4948e1a63cb443187029cb52e060002fcecd1f",
+              "drained": true,
+              "gate": {
+                "proof": "independent fixture observation",
+                "targetRef": {
+                  "artifact": "a",
+                  "sha256": "ac8dccc24b27f1071b57f0def5208a24a0fcc1e4eb8b69642496c6eb931918b9",
+                  "version": 3
+                },
+                "verdict": "FAIL"
+              },
+              "kind": "result",
+              "native": "completed",
+              "observed": {
+                "model": "fixture-model",
+                "nativeSession": "session-review-a-v1",
+                "profileId": "profile-review-a",
+                "profileRevision": "r1",
+                "source": "fixture-host-observation"
+              },
+              "resultRevision": 1
+            },
+            "revision": 1
+          },
+          {
+            "attemptId": "3f69ad043fdcc52a0f6035988dd491f0134fdf44cfed9ec9aa1ba1daa854b1c3",
+            "disposition": "DONE",
+            "eventId": "E21",
+            "hash": "6367e6650cabbc3a53a656e286acf9cb5662da8ff654b1f481b7667d696a024f",
+            "payload": {
+              "artifact": {
+                "artifact": "a",
+                "body": "synthetic a v4",
+                "selfTests": [],
+                "sha256": "507a502a6613f7d1a1b774735ff7f077e8bb47f66fcecdffe810b7a3a78c391e",
+                "version": 4
+              },
+              "attemptId": "3f69ad043fdcc52a0f6035988dd491f0134fdf44cfed9ec9aa1ba1daa854b1c3",
+              "drained": true,
+              "kind": "result",
+              "native": "completed",
+              "observed": {
+                "model": "fixture-model",
+                "nativeSession": "session-writer-a-v1",
+                "profileId": "profile-writer-a",
+                "profileRevision": "r1",
+                "source": "fixture-host-observation"
+              },
+              "resultRevision": 1
+            },
+            "revision": 1
+          },
+          {
+            "attemptId": "57cb29d0f879e78154253d317c4ce40856def2d8989df854115bd77afa3b0d17",
+            "disposition": "FAIL",
+            "eventId": "E24",
+            "hash": "0d6f87e77931fd021d051b05b73b10bffb8f6d9e14df1b637d9cfd5b30c1897f",
+            "payload": {
+              "attemptId": "57cb29d0f879e78154253d317c4ce40856def2d8989df854115bd77afa3b0d17",
+              "drained": true,
+              "gate": {
+                "proof": "independent fixture observation",
+                "targetRef": {
+                  "artifact": "a",
+                  "sha256": "507a502a6613f7d1a1b774735ff7f077e8bb47f66fcecdffe810b7a3a78c391e",
+                  "version": 4
+                },
+                "verdict": "FAIL"
+              },
+              "kind": "result",
+              "native": "completed",
+              "observed": {
+                "model": "fixture-model",
+                "nativeSession": "session-review-a-v1",
+                "profileId": "profile-review-a",
+                "profileRevision": "r1",
+                "source": "fixture-host-observation"
+              },
+              "resultRevision": 1
+            },
+            "revision": 1
+          }
+        ],
+        "decisions": {},
+        "progress": 8
+      }
+    },
+    "trace": [
+      {
+        "accepted": "532cb614c1fbc5abaa2732222eab7ef9c6181c88a8ea56a9e728f1a301c83f0b",
+        "work": "W",
+        "item": "author"
+      },
+      {
+        "event": "E2",
+        "result": "started"
+      },
+      {
+        "event": "E3",
+        "result": "DONE"
+      },
+      {
+        "accepted": "472c4653156d934db83ce29e3971170fb549c6fd13d0c9c2a1372438b5f7bb0e",
+        "work": "W",
+        "item": "r1"
+      },
+      {
+        "event": "E5",
+        "result": "started"
+      },
+      {
+        "event": "E6",
+        "result": "FAIL"
+      },
+      {
+        "accepted": "1f11d408761b9abc54932731e0b51744e20d4b06913050e30985279fa3850518",
+        "work": "W",
+        "item": "author"
+      },
+      {
+        "event": "E8",
+        "result": "started"
+      },
+      {
+        "event": "E9",
+        "result": "DONE"
+      },
+      {
+        "accepted": "1d56b08bd501ee2af16dcb9e2cbfd270b21725e895a95b83e41c37a9fab8144a",
+        "work": "W",
+        "item": "r1"
+      },
+      {
+        "event": "E11",
+        "result": "started"
+      },
+      {
+        "event": "E12",
+        "result": "FAIL"
+      },
+      {
+        "accepted": "17731b41966504ba7cc30fa8d55961f57a24a59a5ba026a9ad0187b63107ef36",
+        "work": "W",
+        "item": "author"
+      },
+      {
+        "event": "E14",
+        "result": "started"
+      },
+      {
+        "event": "E15",
+        "result": "DONE"
+      },
+      {
+        "accepted": "fc3df8d6d94a5b73e62cab136f4948e1a63cb443187029cb52e060002fcecd1f",
+        "work": "W",
+        "item": "r1"
+      },
+      {
+        "event": "E17",
+        "result": "started"
+      },
+      {
+        "event": "E18",
+        "result": "FAIL"
+      },
+      {
+        "accepted": "3f69ad043fdcc52a0f6035988dd491f0134fdf44cfed9ec9aa1ba1daa854b1c3",
+        "work": "W",
+        "item": "author"
+      },
+      {
+        "event": "E20",
+        "result": "started"
+      },
+      {
+        "event": "E21",
+        "result": "DONE"
+      },
+      {
+        "accepted": "57cb29d0f879e78154253d317c4ce40856def2d8989df854115bd77afa3b0d17",
+        "work": "W",
+        "item": "r1"
+      },
+      {
+        "event": "E23",
+        "result": "started"
+      },
+      {
+        "event": "E24",
+        "result": "FAIL"
+      }
+    ],
+    "events": [
+      {
+        "work": "W",
+        "id": "E2",
+        "hash": "6ba9b4b20fbfc936e456423c2e325ff5a732ee901e5e828b05c4af589320ca1d",
+        "status": "consumed",
+        "result": "\"started\""
+      },
+      {
+        "work": "W",
+        "id": "E3",
+        "hash": "6f85fcff915765dcd72fedabf8f1f2c71dec6489fca6343e8f393fd3281f4cbf",
+        "status": "consumed",
+        "result": "\"DONE\""
+      },
+      {
+        "work": "W",
+        "id": "E5",
+        "hash": "fd5eb3d267536539aa6e8a171d2c04e55fa690f69f13ebeef026cf153b625f59",
+        "status": "consumed",
+        "result": "\"started\""
+      },
+      {
+        "work": "W",
+        "id": "E6",
+        "hash": "986a056f7df0ee3175fef281cd189d1ac9fbf3a465353d3a62f6fe6ccc2ba8dc",
+        "status": "consumed",
+        "result": "\"FAIL\""
+      },
+      {
+        "work": "W",
+        "id": "E8",
+        "hash": "8dc97cefbd37d697c951400db915d1019a1d2db9dc06578b70804d7e9f341997",
+        "status": "consumed",
+        "result": "\"started\""
+      },
+      {
+        "work": "W",
+        "id": "E9",
+        "hash": "06fce000df8f7475aec4f495b3a870a41d4327b0611c6b24504ef604117a9fc3",
+        "status": "consumed",
+        "result": "\"DONE\""
+      },
+      {
+        "work": "W",
+        "id": "E11",
+        "hash": "660a81ec2228d1c5c7c8bd73693a802bbc042dc95b180f684bf9c9bd5d24dc14",
+        "status": "consumed",
+        "result": "\"started\""
+      },
+      {
+        "work": "W",
+        "id": "E12",
+        "hash": "5e8646e7a1a335e03733563f205bfe986d8b121918d00df46b601cdc73601659",
+        "status": "consumed",
+        "result": "\"FAIL\""
+      },
+      {
+        "work": "W",
+        "id": "E14",
+        "hash": "78407db4f6c4116ab35955420e2612f390c76c2d17090ec3d591f5ff9f1c4320",
+        "status": "consumed",
+        "result": "\"started\""
+      },
+      {
+        "work": "W",
+        "id": "E15",
+        "hash": "b05109cc7475cc077811f22830c7182094adf1282a21aae6d1fc4fdddc9e7772",
+        "status": "consumed",
+        "result": "\"DONE\""
+      },
+      {
+        "work": "W",
+        "id": "E17",
+        "hash": "1590aae6aad971fd9e1bd79f5df021ea99aedebeb006f1fd9c4b01b33cfdfe73",
+        "status": "consumed",
+        "result": "\"started\""
+      },
+      {
+        "work": "W",
+        "id": "E18",
+        "hash": "56c2c4ddb34ee04fdd64549b625b019d5026a3145f73ea1e334f838360a38165",
+        "status": "consumed",
+        "result": "\"FAIL\""
+      },
+      {
+        "work": "W",
+        "id": "E20",
+        "hash": "67d36de0d61d6bb5d198451f188531a826a26b3771a6f448d1261dec9b7ea717",
+        "status": "consumed",
+        "result": "\"started\""
+      },
+      {
+        "work": "W",
+        "id": "E21",
+        "hash": "6367e6650cabbc3a53a656e286acf9cb5662da8ff654b1f481b7667d696a024f",
+        "status": "consumed",
+        "result": "\"DONE\""
+      },
+      {
+        "work": "W",
+        "id": "E23",
+        "hash": "e95fa9160cec2cd11169492d1d056752a000caad5fdb8a17fa81a38926cb5140",
+        "status": "consumed",
+        "result": "\"started\""
+      },
+      {
+        "work": "W",
+        "id": "E24",
+        "hash": "0d6f87e77931fd021d051b05b73b10bffb8f6d9e14df1b637d9cfd5b30c1897f",
+        "status": "consumed",
+        "result": "\"FAIL\""
+      }
+    ],
+    "evidence": []
+  },
+  "endedNs": "1796627042387750000"
+}

@@ -1,0 +1,88 @@
+// Explicit start only, exact single new A001 data root. No connection is
+// made on import/preflight. Dedicated fixed loopback test response service:
+// no model SDK, forwarding, arbitrary endpoints, tools, or commands.
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFileSync,writeFileSync,existsSync,realpathSync,statSync} from 'node:fs';
+import {join} from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {ROOT,A001_IDENTITIES,readPlan,sha,loadLockedActualEnvironment,createA001Protocol,sseEvents} from './a001-protocol.mjs';
+const PLAN=readPlan(),MAX_BYTES=3_000_000,MAX_POST=9;
+const CODE=/^[a-z][a-z0-9-]{1,90}$/;
+const check=(v,c)=>{if(!v)throw Error(c);};
+export function checkExactLocalPublicRequest(r){
+ check(r?.socket?.remoteAddress==='127.0.0.1'&&r.socket.localAddress==='127.0.0.1','nonloopback-peer');
+ check(r.headers?.host==='127.0.0.1:3425'&&r.headers?.authorization==='Bearer magpie-codex','wrong-local-public-provider');
+ check((r.method==='GET'&&r.url==='/v1/models')||(r.method==='POST'&&r.url==='/v1/responses'),'unexpected-local-route');
+ return true;
+}
+export function assertPortVacant(){
+ const r=spawnSync('/usr/sbin/lsof',['-nP','-iTCP:3425','-sTCP:LISTEN'],{encoding:'utf8',timeout:4000});
+ check(r.status===1&&!r.error&&!r.signal&&!r.stdout.trim()&&!r.stderr.trim(),'loopback-port-not-confirmed-vacant');
+ return {port:3425,exit:1,checkedAt:new Date().toISOString()};
+}
+export async function startA001FixedTransport({output,runGuard,readFacts,approved=false}){
+ check(approved===true&&typeof runGuard==='function'&&typeof readFacts==='function','explicit-original-coordinator-required');
+ check(typeof output==='string'&&output.startsWith(ROOT+'/')&&realpathSync(output)===output&&statSync(output).isDirectory(),'wrong-private-output');
+ const reportPath=join(output,'a001-fixed-transport.json');check(!existsSync(reportPath),'existing-response-evidence-no-reuse');
+ const env=loadLockedActualEnvironment(),protocol=createA001Protocol({env});
+ const report={scope:A001_IDENTITIES,sourceManifestSHA256:PLAN.currentSourceManifestSHA,calibrationSHA256:env.calibrationSHA,parentEnvironmentSHA256:sha(env.parent),childEnvironmentSHA256:sha(env.child),noExternalOrProxy:true,explicitFixedTextOnly:true,startedAt:new Date().toISOString(),modelCatalogueReads:0,requests:[],armings:[],listener:null,closed:false};
+ let poisoned=null,closing=false,posts=0,inflight=0,chain=Promise.resolve(),server;
+ const sockets=new Set();
+ const save=()=>{report.protocol=protocol.summary();writeFileSync(reportPath,JSON.stringify(report,null,2)+'\n',{mode:0o600});};
+ function poison(e,res){
+  const message=typeof e==='string'?e:e?.message,code=CODE.test(message??'')?message:'fixture-invariant-rejected';
+  poisoned=protocol.poison(code);report.rejected=poisoned;save();
+  if(res&&!res.writableEnded){if(!res.headersSent)res.writeHead(400,{'Content-Type':'application/json','Connection':'close'});res.end('{"error":{"type":"invalid_request_error","message":"Original private fixed fixture refused"}}');}
+ }
+ const obtainFacts=async()=>{
+  check(!poisoned&&!closing&&await runGuard()===true,'original-app-owner-guard-failed');
+  const f=await readFacts();check(f?.root===ROOT&&f.guardChecked===true,'current-read-only-facts-required');
+  check(await runGuard()===true,'original-app-owner-changed');
+  return f;
+ };
+ const respond=(res,r)=>{
+  res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache','Connection':'close'});
+  for(const [type,payload] of sseEvents(r))res.write('event: '+type+'\ndata: '+JSON.stringify({type,...payload})+'\n\n');res.end();
+ };
+ check(await runGuard()===true,'original-app-owner-guard-failed');report.portBefore=assertPortVacant();
+ server=createServer(async(req,res)=>{
+  let count=false,unlock;
+  try{
+   check(!poisoned&&!closing,'fixture-not-live');checkExactLocalPublicRequest(req);
+   if(req.method==='GET'){
+    check(report.modelCatalogueReads<2,'unexpected-model-catalogue-repeat');report.modelCatalogueReads++;save();res.writeHead(200,{'Content-Type':'application/json','Connection':'close'});res.end(JSON.stringify({object:'list',data:[A001_IDENTITIES.parentModel,A001_IDENTITIES.childModel].map(id=>({id,object:'model',owned_by:'fixed-local-test'}))}));return;
+   }
+   inflight++;count=true;check(inflight<=3&&posts+inflight<=MAX_POST,'bounded-parallel-or-post-limit');
+   const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;check(size<=MAX_BYTES,'bounded-body-too-large');chunks.push(chunk);}
+   let body;try{body=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw Error('invalid-local-json');}
+   // Serialize only finite classification/receipt commitment, not business
+   // child execution. Actual independent child transports may overlap.
+   const former=chain;chain=new Promise(r=>{unlock=r;});await former;
+   check(!poisoned&&!closing,'fixture-not-live');
+   const facts=await obtainFacts();const chosen=protocol.decide(body,facts);body=undefined;
+   // Atomic in-memory one-shot commitment precedes any response bytes.
+   posts++;const row={...chosen.record,bytes:size,consumedBeforeResponse:true,completed:false,at:new Date().toISOString()};report.requests.push(row);save();
+   respond(res,chosen.response);row.completed=true;save();
+  }catch(e){poison(e,res);}finally{if(unlock)unlock();if(count)inflight--;}
+ });
+ server.headersTimeout=8000;server.requestTimeout=20000;server.keepAliveTimeout=1000;
+ server.on('connection',s=>{sockets.add(s);s.on('error',()=>{});s.on('close',()=>sockets.delete(s));});
+ server.on('connect',(_r,s)=>{poison('proxy-tunnel-forbidden');s.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');});
+ server.on('upgrade',(_r,s)=>{poison('protocol-upgrade-forbidden');s.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');});
+ try{await new Promise((ok,no)=>{server.once('error',no);server.listen({host:'127.0.0.1',port:3425,exclusive:true},ok);});}
+ catch(e){report.listenerError={code:typeof e?.code==='string'&&/^E[A-Z0-9_]{1,20}$/.test(e.code)?e.code:'unreported',syscall:typeof e?.syscall==='string'&&/^[a-z]{2,16}$/.test(e.syscall)?e.syscall:'unreported'};poison('exact-loopback-bind-failed');throw Error('exact-loopback-bind-failed');}
+ assert.equal(server.address()?.address,'127.0.0.1');assert.equal(server.address()?.port,3425);report.listener={address:'127.0.0.1',port:3425,ownerPid:process.pid};save();
+ const fixture={
+  report,identity:A001_IDENTITIES,
+  arm:async(stage)=>{try{check(!inflight&&!closing&&!poisoned&&server.address()?.port===3425,'fixture-not-armable');const f=await obtainFacts();const a=protocol.arm(stage,f);report.armings.push({...a,at:new Date().toISOString()});save();return a;}catch(e){poison(e);throw Error(poisoned);}},
+  assertArmed(stage){const s=protocol.summary();check(!poisoned&&!closing&&!inflight&&s.armed===stage&&server.address()?.port===3425,'fixture-not-armed');return true;},
+  status(){return {poisoned,closing,inflight,posts,summary:protocol.summary()};},
+  assertComplete:async()=>{check(!poisoned&&!closing&&!inflight,'fixture-final-state-not-ready');const f=await obtainFacts();const x=protocol.assertComplete(f);check(posts===9&&report.requests.every(r=>r.completed),'fixture-exact-nine-not-complete');report.complete=true;report.final=x;save();return x;},
+  async close(){
+   if(report.closed)return;closing=true;protocol.close();for(const s of sockets)s.destroy();server.closeAllConnections();if(server.listening)await new Promise((ok,no)=>server.close(e=>e?no(e):ok()));
+   report.closed=true;report.endedAt=new Date().toISOString();try{report.portAfter=assertPortVacant();}catch{report.closePortUncertain=true;}save();
+  }
+ };
+ return fixture;
+}

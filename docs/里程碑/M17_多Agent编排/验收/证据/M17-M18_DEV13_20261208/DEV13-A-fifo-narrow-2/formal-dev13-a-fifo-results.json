@@ -1,0 +1,905 @@
+{
+  "sourceIntegrity": {
+    "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow-2/source-post-check.json",
+    "sha256": "81d55de5aa71296163b4f017be3b23bd2cd8df4d4b3362c343ac0127652be8a3"
+  },
+  "actualRecords": {
+    "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow-2/actual-record-extracts.json",
+    "sha256": "684115922c9c0a893e0ba3d32853c7fe0d51bedcb1305cd196cfac1d64831085"
+  },
+  "baseline": {
+    "DEV12FormalReport": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/formal-dev12-a-results.json",
+    "DEV12FormalReportSha256": "7a0905fe2c0db406f17921e09c88f4a5cc9e9c02155743fd314f2fbfc68592f4",
+    "DEV12OriginalSameMsRed": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/group-same-ms/result.json",
+    "DEV12OriginalSameMsRedSha256": "2a96dd7bc9191e16da6d0d11ab2f9e835e671960ef16e68b258139598c70ab55",
+    "narrow1": {
+      "root": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow",
+      "manifest": "89ec90b877bb22da3a538bb2f734cdc990a07812170bbfe26e1b37eb7dfe04cd"
+    },
+    "narrow2": {
+      "root": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow-2",
+      "manifest": "1aef66708c7757973ccee1851edf617fc6273830404fdc5c7764baba4ba3aa32"
+    }
+  },
+  "summary": {
+    "narrow1": {
+      "runnerGroups": 7,
+      "selectedAttempts": 16,
+      "rawPass": 11,
+      "rawFail": 5,
+      "distinct": 13,
+      "distinctLatestPass": 11,
+      "distinctLatestFail": 2
+    },
+    "narrow2": {
+      "runnerGroups": 3,
+      "selectedAttempts": 16,
+      "rawPass": 16,
+      "rawFail": 0,
+      "distinct": 16,
+      "distinctLatestPass": 16,
+      "distinctLatestFail": 0
+    },
+    "narrow1ProductRedDistinct": 2,
+    "narrow1FixtureRedRunsRetained": 3,
+    "narrow2NewProductRed": 0,
+    "finalDistinctLocalPassTestsAcrossNarrow2AndUnchangedMigration": 17,
+    "newWholeFormalPass": 0,
+    "completeFormalPassRateNotCounted": true
+  },
+  "issues": [
+    {
+      "id": "DEV12-GROUP-FIFO-SAME-MS",
+      "formalIDs": [
+        "M17-A048",
+        "M18-B041"
+      ],
+      "originalFixtureSha256": "e6e0e54771972b4f034beff769efd38e7405eb601b3e0f43ce01baa2ddc56fe1",
+      "originalSource": "DEV12 original group and Work strict created_at <?",
+      "oldResult": "2 real red",
+      "new": "narrow1 2/2 and narrow2 2/2 original same exact predicate, now persisted shared order by actual accepted SQLite trigger; later false, earlier true."
+    },
+    {
+      "id": "DEV13-NARROW1-MISSING-ORDER-LEAK-PHYSICAL-QUEUE",
+      "formalIDs": [
+        "M17-A048",
+        "M17-A055",
+        "M18-B041",
+        "M18-B042"
+      ],
+      "originalFixtureSha256": "7d5fd4444a066c361b57ab0c9b09a508a87f2ab4983c2f5a753cf93302029b0b",
+      "oldResult": "2 genuine product red after missing group or Work shared order on local private DB; original ready() called resource.inspect first and registered actual queued write order, another valid same-directory member blocked by queue.",
+      "new": "narrow2 same exact 2/2 PASS with missing sequence member queued, no partial Queue, different stable member same physical root true; production peek probes are read-only plus earlier physically ready semantics exact."
+    }
+  ],
+  "fixtureCorrections": [
+    {
+      "runs": [
+        "narrow1/additional-fifo",
+        "narrow1/same-group-diagnostic",
+        "narrow1/same-group-fixed"
+      ],
+      "cause": "AgentTaskService fixture 未挂受管 ownership。实测诊断第二原 group turn 原 accepted 被普通 automatic pump 标 failed/OPEN_FAILED（测试刻意无 real provider）；原 first completed/released、序位一致。只在 fixture 挂已有 DEV12 已证 managed guard 防自动误派，并复用同 carrier 的 controlled original binding，原同群断言绿；窄2相同断言再次绿。"
+    },
+    {
+      "runs": [
+        "narrow1/legacy-migration",
+        "narrow1/legacy-migration-fixed"
+      ],
+      "cause": "fixture 读取 legacy bot_group_messages ORDER BY 不存在 sequence，实际表及 production list 使用 rowid。只修取证 SQL 排序为 rowid，实际旧库迁移判据不变；保留原红。"
+    }
+  ],
+  "runs": {
+    "narrow1": {
+      "original-same-ms-replay": {
+        "classification": "PASS_DEV12_ORIGINAL_SAME_MS",
+        "result": {
+          "exit": 0,
+          "waited": true,
+          "timeout": false,
+          "elapsedSeconds": 3.24,
+          "stdoutSha256": "018b88c01b71afc7c66f6949a739bdaeff53fa6f810d92855f12a90a0f736842",
+          "vitestSha256": "ca0bd8a43dec4d45d74583386db1a304091e4a186d64b0526cce793731be0e92",
+          "selected": [
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV12 independent group/Work same-ms stable FIFO: group-first original request must not be bypassed by later ready request",
+              "status": "passed",
+              "failureMessages": []
+            },
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV12 independent group/Work same-ms stable FIFO: work-first original request must not be bypassed by later ready request",
+              "status": "passed",
+              "failureMessages": []
+            }
+          ],
+          "counts": {
+            "numTotalTests": 51,
+            "numPassedTests": 2,
+            "numFailedTests": 0,
+            "numPendingTests": 49,
+            "numTodoTests": 0
+          }
+        },
+        "fixture": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/original-dev12-group-same-ms-fixture.ts",
+          "sha256": "e6e0e54771972b4f034beff769efd38e7405eb601b3e0f43ce01baa2ddc56fe1"
+        },
+        "evidence": {
+          "command.json": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/original-same-ms-replay/command.json",
+            "sha256": "26a4d06b91d8c2762c7a4e96ab99f0053f357fc0e7ed984ef1d91b5023abf2ae"
+          },
+          "result.json": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/original-same-ms-replay/result.json",
+            "sha256": "698d469d4db624b6cc2ff9884733110df80fbffca77476f846dd22a5973b2167"
+          },
+          "output.txt": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/original-same-ms-replay/output.txt",
+            "sha256": "018b88c01b71afc7c66f6949a739bdaeff53fa6f810d92855f12a90a0f736842"
+          },
+          "vitest.json": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/original-same-ms-replay/vitest.json",
+            "sha256": "ca0bd8a43dec4d45d74583386db1a304091e4a186d64b0526cce793731be0e92"
+          }
+        },
+        "tmpRemnants": []
+      },
+      "additional-fifo": {
+        "classification": "MIXED_7PASS_1FIXTURE_AUTOMATIC_PUMP",
+        "result": {
+          "exit": 1,
+          "waited": true,
+          "timeout": false,
+          "elapsedSeconds": 6.54,
+          "stdoutSha256": "ffbfd52abb624f9f4cbc364923108d3c9b49fad94862e5ab9e0609868987e87a",
+          "vitestSha256": "45d925ea31acd78222abda706fcadda0489179d4804c2733cb621c5d0ff37f56",
+          "selected": [
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV-04A real M14 queue + stable member admission, budget/control receipts R33: same member across Work shares one stable slot; another member/model and unrelated root can progress without partial reservations",
+              "status": "passed",
+              "failureMessages": []
+            },
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV-04A real M14 queue + stable member admission, budget/control receipts R33: earlier unready member task does not hold slot or budget; among ready original requests stable FIFO applies",
+              "status": "passed",
+              "failureMessages": []
+            },
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV13 independent FIFO same-millisecond two questions on one actual hidden group carrier are ordered by original shared sequence",
+              "status": "failed",
+              "failureMessages": [
+                "AssertionError: expected false to be true // Object.is equality\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/source/src/main/core/bots/plan-service.test.ts:1493:60\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+              ]
+            },
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV13 independent FIFO clock rollback cannot reorder original cross-lane group-first acceptance",
+              "status": "passed",
+              "failureMessages": []
+            },
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV13 independent FIFO clock rollback cannot reorder original cross-lane work-first acceptance",
+              "status": "passed",
+              "failureMessages": []
+            },
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV13 independent FIFO stable old same-member Work lease survives actual display-only revision and precedes later Work/group across revisions",
+              "status": "passed",
+              "failureMessages": []
+            },
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV13 independent FIFO missing group shared order receipt blocks only its stable member and never a ready unrelated member",
+              "status": "passed",
+              "failureMessages": []
+            },
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV13 independent FIFO missing work shared order receipt blocks only its stable member and never a ready unrelated member",
+              "status": "passed",
+              "failureMessages": []
+            }
+          ],
+          "counts": {
+            "numTotalTests": 57,
+            "numPassedTests": 7,
+            "numFailedTests": 1,
+            "numPendingTests": 49,
+            "numTodoTests": 0
+          }
+        },
+        "fixture": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/additional-fifo-fixture.ts",
+          "sha256": "df18ee4c65de18155e729f7e6a3ff77a735e39277423a1c368a2a734632475a3"
+        },
+        "evidence": {
+          "command.json": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/additional-fifo/command.json",
+            "sha256": "a7a8efab610aa3a8dd0d2be818bccb60085169bb5e2ee04b3735f66144543b68"
+          },
+          "result.json": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/additional-fifo/result.json",
+            "sha256": "ae7111be02d8c09b508ea42145f4aad387e0f3cf5b55620d8c76c5963e8d7b72"
+          },
+          "output.txt": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/additional-fifo/output.txt",
+            "sha256": "ffbfd52abb624f9f4cbc364923108d3c9b49fad94862e5ab9e0609868987e87a"
+          },
+          "vitest.json": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/additional-fifo/vitest.json",
+            "sha256": "45d925ea31acd78222abda706fcadda0489179d4804c2733cb621c5d0ff37f56"
+          }
+        },
+        "tmpRemnants": []
+      },
+      "same-group-diagnostic": {
+        "classification": "FAIL_FIXTURE_DIAGNOSTIC_ORIGINAL_OPEN_FAILED",
+        "result": {
+          "exit": 1,
+          "waited": true,
+          "timeout": false,
+          "elapsedSeconds": 2.25,
+          "stdoutSha256": "8503e1084a727e6c665a1d9533aac7dd9fb46b998111db044714f92ceb73a4a1",
+          "vitestSha256": "4e394052e358c986b0eea575cefbdf14f301a71edd695b9a67b31a80885bc7b9",
+          "selected": [
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV13 independent FIFO same-millisecond two questions on one actual hidden group carrier are ordered by original shared sequence",
+              "status": "failed",
+              "failureMessages": [
+                "AssertionError: expected false to be true // Object.is equality\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/source/src/main/core/bots/plan-service.test.ts:1496:23\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+              ]
+            }
+          ],
+          "counts": {
+            "numTotalTests": 57,
+            "numPassedTests": 0,
+            "numFailedTests": 1,
+            "numPendingTests": 56,
+            "numTodoTests": 0
+          }
+        },
+        "fixture": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/same-group-diagnostic-fixture.ts",
+          "sha256": "8047e0f9565dc71ad913182759c0a331f680e3ee9b8f59a5ba247bd922dfcca6"
+        },
+        "evidence": {
+          "command.json": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/same-group-diagnostic/command.json",
+            "sha256": "835829f8830fe62d6a51b47f4553296db62e1c919712f0dec83c094ef150e5a2"
+          },
+          "result.json": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/same-group-diagnostic/result.json",
+            "sha256": "e4bba1cb869a173bcb9b1b3caf03cece96294c0f5527cdbf5c1684a8d0d063b7"
+          },
+          "output.txt": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/same-group-diagnostic/output.txt",
+            "sha256": "8503e1084a727e6c665a1d9533aac7dd9fb46b998111db044714f92ceb73a4a1"
+          },
+          "vitest.json": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/same-group-diagnostic/vitest.json",
+            "sha256": "4e394052e358c986b0eea575cefbdf14f301a71edd695b9a67b31a80885bc7b9"
+          }
+        },
+        "tmpRemnants": []
+      },
+      "same-group-fixed": {
+        "classification": "PASS_SAME_GROUP_ORIGINAL_ASSERTIONS_FIXTURE_ONLY",
+        "result": {
+          "exit": 0,
+          "waited": true,
+          "timeout": false,
+          "elapsedSeconds": 2.04,
+          "stdoutSha256": "486f8d1496a6ff547021303efdbc348390a45bd183f133e38e9aa95a6197af3c",
+          "vitestSha256": "140dfc2094f401d548d0f62d11d148bac760aaec7eddb5817d7025d65f1e50f0",
+          "selected": [
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV13 independent FIFO same-millisecond two questions on one actual hidden group carrier are ordered by original shared sequence",
+              "status": "passed",
+              "failureMessages": []
+            }
+          ],
+          "counts": {
+            "numTotalTests": 57,
+            "numPassedTests": 1,
+            "numFailedTests": 0,
+            "numPendingTests": 56,
+            "numTodoTests": 0
+          }
+        },
+        "fixture": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/same-group-fixed-fixture.ts",
+          "sha256": "46253256c9572c81a2673555c296aeae230df31ed71b2f6aab283a99af209486"
+        },
+        "evidence": {
+          "command.json": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/same-group-fixed/command.json",
+            "sha256": "c621311f0958ba89fcc5ff38e0898c58d9f207a58da0a6081d36add1c16ca910"
+          },
+          "result.json": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/same-group-fixed/result.json",
+            "sha256": "4a7faa9d5a3d97e3f4d37e983bcfccc4537bb469583ab16c04f4505d702f9376"
+          },
+          "output.txt": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/same-group-fixed/output.txt",
+            "sha256": "486f8d1496a6ff547021303efdbc348390a45bd183f133e38e9aa95a6197af3c"
+          },
+          "vitest.json": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/same-group-fixed/vitest.json",
+            "sha256": "140dfc2094f401d548d0f62d11d148bac760aaec7eddb5817d7025d65f1e50f0"
+          }
+        },
+        "tmpRemnants": []
+      },
+      "missing-shared-order": {
+        "classification": "FAIL_PRODUCT_MISSING_ORDER_PARTIAL_PHYSICAL_QUEUE",
+        "result": {
+          "exit": 1,
+          "waited": true,
+          "timeout": false,
+          "elapsedSeconds": 3.02,
+          "stdoutSha256": "f0921086776abcb8cf2249a095b0a03d11602480f8a52711bcb5b5b34378bb18",
+          "vitestSha256": "dfac88f6fe75cfee4e4cebab44c4f1cdfe0371345525b8ee2ad4a519a71d4519",
+          "selected": [
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV13 independent FIFO missing group receipt must not leave an earlier partial shared-write queue that blocks another member",
+              "status": "failed",
+              "failureMessages": [
+                "AssertionError: Missing common order is not eligible for a write-queue position: expected { …(9) } to be undefined\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/source/src/main/core/bots/plan-service.test.ts:1579:85\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+              ]
+            },
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV13 independent FIFO missing work receipt must not leave an earlier partial shared-write queue that blocks another member",
+              "status": "failed",
+              "failureMessages": [
+                "AssertionError: Missing common order is not eligible for a write-queue position: expected { …(9) } to be undefined\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/source/src/main/core/bots/plan-service.test.ts:1579:85\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+              ]
+            }
+          ],
+          "counts": {
+            "numTotalTests": 59,
+            "numPassedTests": 0,
+            "numFailedTests": 2,
+            "numPendingTests": 57,
+            "numTodoTests": 0
+          }
+        },
+        "fixture": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/missing-shared-order-fixture.ts",
+          "sha256": "7d5fd4444a066c361b57ab0c9b09a508a87f2ab4983c2f5a753cf93302029b0b"
+        },
+        "evidence": {
+          "command.json": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/missing-shared-order/command.json",
+            "sha256": "117feb3401ece5b3e35749a4a8bd7d53af39361d5510bbbbd85850f7f79a0cf0"
+          },
+          "result.json": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/missing-shared-order/result.json",
+            "sha256": "cc5859e66008f9396cd1395b44c1030fd3dc92c1a75833402e4cc6e51b4f34f4"
+          },
+          "output.txt": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/missing-shared-order/output.txt",
+            "sha256": "f0921086776abcb8cf2249a095b0a03d11602480f8a52711bcb5b5b34378bb18"
+          },
+          "vitest.json": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/missing-shared-order/vitest.json",
+            "sha256": "dfac88f6fe75cfee4e4cebab44c4f1cdfe0371345525b8ee2ad4a519a71d4519"
+          }
+        },
+        "tmpRemnants": []
+      },
+      "legacy-migration": {
+        "classification": "FAIL_FIXTURE_SQL_NONEXISTENT_SEQUENCE",
+        "result": {
+          "exit": 1,
+          "waited": true,
+          "timeout": false,
+          "elapsedSeconds": 3.18,
+          "stdoutSha256": "500e7ff8b69fe634f794dd0e9e8ef0631e553e2cd8982aa26060d8c8526d0f07",
+          "vitestSha256": "bf7a2a0f1d893b93d9dba3cf420aaf8f1aa8bf0ba9608dcd79d5098281b51ebc",
+          "selected": [
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV13 independent 0052 to 0053 migration retains actual legacy queue rows, local lane order under rollback/time ties, and idempotent reopen/new acceptance",
+              "status": "failed",
+              "failureMessages": [
+                "SqliteError: no such column: sequence\n    at Database.prepare (/Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21)\n    at retained (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/source/src/main/core/bots/plan-service.test.ts:1623:16)\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/source/src/main/core/bots/plan-service.test.ts:1625:13\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+              ]
+            }
+          ],
+          "counts": {
+            "numTotalTests": 60,
+            "numPassedTests": 0,
+            "numFailedTests": 1,
+            "numPendingTests": 59,
+            "numTodoTests": 0
+          }
+        },
+        "fixture": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/migration-fixture.ts",
+          "sha256": "989f4d1e728d42ea95262fe6dc7e244df2495481687551cd67120ae234b809b5"
+        },
+        "evidence": {
+          "command.json": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/legacy-migration/command.json",
+            "sha256": "e0fbe249c547ac67f6589701f288d92877e0f0de3f91e8138ed1d93f6900da3c"
+          },
+          "result.json": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/legacy-migration/result.json",
+            "sha256": "9a5f8e65a3a97444928c1e71d7f44ca7d3599ef06fbe3466f91ccb6d8d719bae"
+          },
+          "output.txt": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/legacy-migration/output.txt",
+            "sha256": "500e7ff8b69fe634f794dd0e9e8ef0631e553e2cd8982aa26060d8c8526d0f07"
+          },
+          "vitest.json": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/legacy-migration/vitest.json",
+            "sha256": "bf7a2a0f1d893b93d9dba3cf420aaf8f1aa8bf0ba9608dcd79d5098281b51ebc"
+          }
+        },
+        "tmpRemnants": []
+      },
+      "legacy-migration-fixed": {
+        "classification": "PASS_REAL_0052_TO_0053_MIGRATION_AND_REOPEN",
+        "result": {
+          "exit": 0,
+          "waited": true,
+          "timeout": false,
+          "elapsedSeconds": 3.41,
+          "stdoutSha256": "6a238ea0dc40801415e0fe4e40b4f9cf38333c756756bae2594aa2e265a902d2",
+          "vitestSha256": "5e1823b3d46cd5a0aa30d540f856858e7973ec1f8239ba429b8599f05507d719",
+          "selected": [
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV13 independent 0052 to 0053 migration retains actual legacy queue rows, local lane order under rollback/time ties, and idempotent reopen/new acceptance",
+              "status": "passed",
+              "failureMessages": []
+            }
+          ],
+          "counts": {
+            "numTotalTests": 60,
+            "numPassedTests": 1,
+            "numFailedTests": 0,
+            "numPendingTests": 59,
+            "numTodoTests": 0
+          }
+        },
+        "fixture": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/migration-fixed-fixture.ts",
+          "sha256": "a468426329c03d461c6b0be3f5cd75d6de51198fbb3201e9ba9e5de8ae6d55fe"
+        },
+        "evidence": {
+          "command.json": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/legacy-migration-fixed/command.json",
+            "sha256": "af18a585944a1f26ed989a3e984c15e4574f42c806130118d0f7b249bc68ec99"
+          },
+          "result.json": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/legacy-migration-fixed/result.json",
+            "sha256": "acb80597ee2fe507c54c03bad0d1b772b086f3b0dd8d35ba3617db6fbbd8960a"
+          },
+          "output.txt": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/legacy-migration-fixed/output.txt",
+            "sha256": "6a238ea0dc40801415e0fe4e40b4f9cf38333c756756bae2594aa2e265a902d2"
+          },
+          "vitest.json": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow/legacy-migration-fixed/vitest.json",
+            "sha256": "5e1823b3d46cd5a0aa30d540f856858e7973ec1f8239ba429b8599f05507d719"
+          }
+        },
+        "tmpRemnants": []
+      }
+    },
+    "narrow2": {
+      "original-missing-shared-replay": {
+        "classification": "PASS_NARROW1_ORIGINAL_TWO_PRODUCT_RED_SAME_ASSERTIONS",
+        "result": {
+          "exit": 0,
+          "waited": true,
+          "timeout": false,
+          "elapsedSeconds": 3.07,
+          "stdoutSha256": "4c5b3c24956b02fff43a8c87bfbf10fa4f7c634a0020c97874cc70ddce8cad71",
+          "vitestSha256": "469ab6b41b6087f11a116660051cd7cab31f1eec5e7d4b20c24c5c70c6025429",
+          "selected": [
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV13 independent FIFO missing group receipt must not leave an earlier partial shared-write queue that blocks another member",
+              "status": "passed",
+              "failureMessages": []
+            },
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV13 independent FIFO missing work receipt must not leave an earlier partial shared-write queue that blocks another member",
+              "status": "passed",
+              "failureMessages": []
+            }
+          ],
+          "counts": {
+            "numTotalTests": 59,
+            "numPassedTests": 2,
+            "numFailedTests": 0,
+            "numPendingTests": 57,
+            "numTodoTests": 0
+          }
+        },
+        "fixture": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow-2/missing-shared-order-fixture.ts",
+          "sha256": "7d5fd4444a066c361b57ab0c9b09a508a87f2ab4983c2f5a753cf93302029b0b"
+        },
+        "evidence": {
+          "command.json": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow-2/original-missing-shared-replay/command.json",
+            "sha256": "5eab5c63542b8e9ddd2f94b6199b92f99c21f1d7c9c00e79574ee6095518da40"
+          },
+          "result.json": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow-2/original-missing-shared-replay/result.json",
+            "sha256": "3503d508ae031743c9abb7af9f83a36daa269d4c0dc4d7f0f8840428ba3791d0"
+          },
+          "output.txt": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow-2/original-missing-shared-replay/output.txt",
+            "sha256": "4c5b3c24956b02fff43a8c87bfbf10fa4f7c634a0020c97874cc70ddce8cad71"
+          },
+          "vitest.json": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow-2/original-missing-shared-replay/vitest.json",
+            "sha256": "469ab6b41b6087f11a116660051cd7cab31f1eec5e7d4b20c24c5c70c6025429"
+          }
+        },
+        "tmpRemnants": []
+      },
+      "original-same-ms-replay": {
+        "classification": "PASS_DEV12_ORIGINAL_SAME_MS_UNCHANGED",
+        "result": {
+          "exit": 0,
+          "waited": true,
+          "timeout": false,
+          "elapsedSeconds": 2.74,
+          "stdoutSha256": "00341241d96a8d7d3a770d4ca663dad288c44dcdc06650fe29acc5b5e31d5dcb",
+          "vitestSha256": "64287c7ce8db0a345328d55239fe26cb9125f36e59ca81b8b05ce29e5d9626b9",
+          "selected": [
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV12 independent group/Work same-ms stable FIFO: group-first original request must not be bypassed by later ready request",
+              "status": "passed",
+              "failureMessages": []
+            },
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV12 independent group/Work same-ms stable FIFO: work-first original request must not be bypassed by later ready request",
+              "status": "passed",
+              "failureMessages": []
+            }
+          ],
+          "counts": {
+            "numTotalTests": 51,
+            "numPassedTests": 2,
+            "numFailedTests": 0,
+            "numPendingTests": 49,
+            "numTodoTests": 0
+          }
+        },
+        "fixture": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow-2/original-dev12-group-same-ms-fixture.ts",
+          "sha256": "e6e0e54771972b4f034beff769efd38e7405eb601b3e0f43ce01baa2ddc56fe1"
+        },
+        "evidence": {
+          "command.json": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow-2/original-same-ms-replay/command.json",
+            "sha256": "aa068a51e4982d1414564d11448d00e8c5167408d51bdee8ed603270627d87e1"
+          },
+          "result.json": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow-2/original-same-ms-replay/result.json",
+            "sha256": "899a097e3d27946cda7df8346412d5335362cbd2f15751323756c9b3f3c46295"
+          },
+          "output.txt": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow-2/original-same-ms-replay/output.txt",
+            "sha256": "00341241d96a8d7d3a770d4ca663dad288c44dcdc06650fe29acc5b5e31d5dcb"
+          },
+          "vitest.json": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow-2/original-same-ms-replay/vitest.json",
+            "sha256": "64287c7ce8db0a345328d55239fe26cb9125f36e59ca81b8b05ce29e5d9626b9"
+          }
+        },
+        "tmpRemnants": []
+      },
+      "fifo-peek-regression": {
+        "classification": "PASS_RELATED_8_FIFO_REGRESSION_AND_4_NEW_PRODUCTION_PEEK",
+        "result": {
+          "exit": 0,
+          "waited": true,
+          "timeout": false,
+          "elapsedSeconds": 9.93,
+          "stdoutSha256": "65a3bc33770b27cab55030d12222f9fe0b0c93bfd873ed54b3058f2ff6a91644",
+          "vitestSha256": "a25257c0817344bb9281c077b24f6699e5c21c46c5a842b9afe6f5b81c38d437",
+          "selected": [
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV-04A real M14 queue + stable member admission, budget/control receipts R33: same member across Work shares one stable slot; another member/model and unrelated root can progress without partial reservations",
+              "status": "passed",
+              "failureMessages": []
+            },
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV-04A real M14 queue + stable member admission, budget/control receipts R33: earlier unready member task does not hold slot or budget; among ready original requests stable FIFO applies",
+              "status": "passed",
+              "failureMessages": []
+            },
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV13 independent FIFO same-millisecond two questions on one actual hidden group carrier are ordered by original shared sequence",
+              "status": "passed",
+              "failureMessages": []
+            },
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV13 independent FIFO clock rollback cannot reorder original cross-lane group-first acceptance",
+              "status": "passed",
+              "failureMessages": []
+            },
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV13 independent FIFO clock rollback cannot reorder original cross-lane work-first acceptance",
+              "status": "passed",
+              "failureMessages": []
+            },
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV13 independent FIFO stable old same-member Work lease survives actual display-only revision and precedes later Work/group across revisions",
+              "status": "passed",
+              "failureMessages": []
+            },
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV13 independent FIFO missing group shared order receipt blocks only its stable member and never a ready unrelated member",
+              "status": "passed",
+              "failureMessages": []
+            },
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV13 independent FIFO missing work shared order receipt blocks only its stable member and never a ready unrelated member",
+              "status": "passed",
+              "failureMessages": []
+            },
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV13 narrow2 independent production shared-write ready-order peek does not register either same-member candidate before actual FIFO claim",
+              "status": "passed",
+              "failureMessages": []
+            },
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV13 narrow2 independent cross-lane group-first shared-write ordering leaves no resource entry for ordering probes",
+              "status": "passed",
+              "failureMessages": []
+            },
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV13 narrow2 independent cross-lane shared-work-first shared-write ordering leaves no resource entry for ordering probes",
+              "status": "passed",
+              "failureMessages": []
+            },
+            {
+              "file": "src/main/core/bots/plan-service.test.ts",
+              "title": "DEV13 narrow2 independent earlier physically blocked shared-write peek allows ready other lane without entering or reserving the earlier resource",
+              "status": "passed",
+              "failureMessages": []
+            }
+          ],
+          "counts": {
+            "numTotalTests": 63,
+            "numPassedTests": 12,
+            "numFailedTests": 0,
+            "numPendingTests": 51,
+            "numTodoTests": 0
+          }
+        },
+        "fixture": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow-2/narrow2-peek-fixture.ts",
+          "sha256": "9081d25d96ae1cf9f088a9d7969bd0e340b4d31b41da6773acaa894d52c43292"
+        },
+        "evidence": {
+          "command.json": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow-2/fifo-peek-regression/command.json",
+            "sha256": "f81151599114c8dcf88deb74c64eeaa7e2a86bf787a78a0cdb44108a7f0d9148"
+          },
+          "result.json": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow-2/fifo-peek-regression/result.json",
+            "sha256": "d99f187d4fecb55fe33e5575d54b132c1f0c91e488dd651411c0b701e3307b0b"
+          },
+          "output.txt": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow-2/fifo-peek-regression/output.txt",
+            "sha256": "65a3bc33770b27cab55030d12222f9fe0b0c93bfd873ed54b3058f2ff6a91644"
+          },
+          "vitest.json": {
+            "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-fifo-narrow-2/fifo-peek-regression/vitest.json",
+            "sha256": "a25257c0817344bb9281c077b24f6699e5c21c46c5a842b9afe6f5b81c38d437"
+          }
+        },
+        "tmpRemnants": []
+      }
+    }
+  },
+  "formalCases": [
+    {
+      "id": "M17-A048",
+      "exactOriginalContract": "| M17-A048 同稳定实例跨 Work/修订总活动上限1 | R03/R05/R28/R30/R33 / P-T/P-F | U/I/E/S | F1/F8，同一 A 多 Work、不同实例修订和真实负责人/作者/复核任务 | 1) 使 A 在 W1 真实活动；2) W2 给 A 受理执行或审核，保留实际队列；3) 修改配置/切 Work/新会话并查仍待领；4) 排空前任务后按原序领取下一任务 | 同项目稳定实例实际峰值≤1、无需可调入口；队列受理稳定不换人；修订/会话/Work 不重新计数；未完整资格不虚构 Worker | 未执行 | 未执行 | 待填 |",
+      "status": "PARTIAL_LOCAL_U_I",
+      "wholeCasePass": false,
+      "actualStepsAndAssertions": [
+        "正常真实 Work/普通群单稳定成员共槽；两个原同ms顺序，后来者先申请 actual false（前版 true），较早者 true。",
+        "时间回拨双方向，原sequence而非 created_at；同群同carrier同毫秒序位与幂等，旧成员 across 3 Work 及未来显示修订，顺序 [1,2,3,4]。",
+        "缺序时同员两lane不能领，无预算/真实物理队列，并且其他同共享根合法成员可领。"
+      ],
+      "notProvedOrBlocked": [
+        "真实供应商、模型档位、独立 OS 原生进程、实际 ACL/物理 drain 未执行；受控资格、本地真实 M14 SQLite/DirectoryQueue，不冒充 E/S。",
+        "本次未运行打包 App，E 真实页面和用户操作未执行。",
+        "实际活动峰值、完整真实成员模型/配置及 S 仍欠。"
+      ],
+      "evidenceRuns": [
+        "narrow1/original-same-ms-replay",
+        "narrow2/original-same-ms-replay",
+        "narrow2/original-missing-shared-replay",
+        "narrow2/fifo-peek-regression"
+      ],
+      "originalLocalRedDisposition": "DEV12 original same-ms two product red assertions and narrow1 missing-order two product red assertions use exact original hashes; narrow2 pass 2+2."
+    },
+    {
+      "id": "M17-A050",
+      "exactOriginalContract": "| M17-A050 同受控写资源与普通 O 冲突 | R06/R21/R26/R33 / P-F/P-W | I/E/S | F5 已登记 ordinary 写 owner O 占用实际共享目录，Bot A 需要同受控资源，非冲突 Q | 1) 真实 O 写活动并查物理 owner；2) A 发请求同路径/真实等价路径独占，Q 请求不冲突域；3) O 收尾/真实排空前观察 A/Q，另尝试新冲突 O2；4) O 排空后按可领取队列追踪 A及后续 | A 不抢已有 owner、等真实释放；新的冲突请求按同权威队列条件受控，不让所有普通任务全局串行；Q 可实际推进；同路径等价身份一致 | 未执行 | 未执行 | 待填 |",
+      "status": "PARTIAL_LOCAL_U_I",
+      "wholeCasePass": false,
+      "actualStepsAndAssertions": [
+        "实际 production M14 shared-write 同根先后队列，ready-order peek 不登记；较早资源候选实际 claim 才建队列，actual release 后较晚领。",
+        "另独立普通实际 DirectoryQueue owner active 令较早 Work unready，不误抢、不注册资源；受控无冲突的 group 可领，普通实际队列 release 后旧 Work 领。"
+      ],
+      "notProvedOrBlocked": [
+        "真实供应商、模型档位、独立 OS 原生进程、实际 ACL/物理 drain 未执行；受控资格、本地真实 M14 SQLite/DirectoryQueue，不冒充 E/S。",
+        "本次未运行打包 App，E 真实页面和用户操作未执行。",
+        "真实 O 物理进程、等价路径及完整 S 组合未验。"
+      ],
+      "evidenceRuns": [
+        "narrow2/fifo-peek-regression",
+        "narrow2/original-missing-shared-replay"
+      ],
+      "originalLocalRedDisposition": null
+    },
+    {
+      "id": "M17-A054",
+      "exactOriginalContract": "| M17-A054 作者待已实际空闲时释放；返工重新入队 | R08/R28/R33 / P-T/P-F | U/I/E/S | F3 A 提交待 B；另合法 Work 同 A 排队；B 后来明确 FAIL | 1) A 真正提交 V1、观察原生状态仍可能活动与待复核；2) actual drain 后让另一 A 工作领取，B 独立审核；3) B 给确证问题触发 A 返工；4) 对账原队列序位、同实例时间和新 Attempt | 早于真实安全空闲不释放 slot，A 真空闲等待 B 后可领别件；返工不是免费并发资格，按同一队列再领取，不绕开当前 B复核 | 未执行 | 未执行 | 待填 |",
+      "status": "PARTIAL_LOCAL_U_I",
+      "wholeCasePass": false,
+      "actualStepsAndAssertions": [
+        "两 lane 及同 Work lane 的真实 FIFO、较早 ready 和 unready 分开。真实 M14 原终态/实际队列安全 release 后成员槽才准下一候选；旧稳定成员不同显示 revision 不重置序。",
+        "同ms/clock rollback不造成晚者越序，也未为较先等待成员登记物理队列；旧真实业务 FAIL/rework 见 DEV12 独立原结果，本轮未重做整个链。"
+      ],
+      "notProvedOrBlocked": [
+        "真实供应商、模型档位、独立 OS 原生进程、实际 ACL/物理 drain 未执行；受控资格、本地真实 M14 SQLite/DirectoryQueue，不冒充 E/S。",
+        "本次未运行打包 App，E 真实页面和用户操作未执行。",
+        "F3 完整实际 A/B/另一W及原模型返工未验。"
+      ],
+      "evidenceRuns": [
+        "narrow2/fifo-peek-regression",
+        "narrow2/original-same-ms-replay"
+      ],
+      "originalLocalRedDisposition": "DEV12 original same-ms two product red assertions and narrow1 missing-order two product red assertions use exact original hashes; narrow2 pass 2+2."
+    },
+    {
+      "id": "M17-A055",
+      "exactOriginalContract": "| M17-A055 联合准入、pre-run 失败及无部分占用 | R04/R05/R06/R31/R33 / P-F | U/I/S | F4/F5/F8 目标成员空闲但写资源/预算不可用、原生启动前失败、另一可就绪任务 | 1) 发起 A 候选并制造某资格未满足；2) 查看 DB 及无实际 Run、另一合法工作可领取；3) 再解除约束、注入已证未真正派发的启动失败；4) 核原收据和实际资源释放后下一票 | 不先占成员/预算等部分资格互等；真实无作用 pre-run 失败可安全释放，不虚构已执行、保留拒绝/失败；未知或仍在途不误释放，不影响无关工作 | 未执行 | 未执行 | 待填 |",
+      "status": "PARTIAL_LOCAL_U_I",
+      "wholeCasePass": false,
+      "actualStepsAndAssertions": [
+        "缺共同序位时 actual same member blocked，原两红的 shared-write partial queue 泄露修复；他成员同根现在真实 claim true。重复 probe 不进入 actual DirectoryQueue 或预算，先候选 ready→后候选阻塞，前候选不 ready→合法另一 lane 领取。"
+      ],
+      "notProvedOrBlocked": [
+        "真实供应商、模型档位、独立 OS 原生进程、实际 ACL/物理 drain 未执行；受控资格、本地真实 M14 SQLite/DirectoryQueue，不冒充 E/S。",
+        "实际原生 pre-run 失败/物理无作用和全部预算样例/S 未重新验证。"
+      ],
+      "evidenceRuns": [
+        "narrow2/original-missing-shared-replay",
+        "narrow2/fifo-peek-regression"
+      ],
+      "originalLocalRedDisposition": "DEV12 original same-ms two product red assertions and narrow1 missing-order two product red assertions use exact original hashes; narrow2 pass 2+2."
+    },
+    {
+      "id": "M17-A060",
+      "exactOriginalContract": "| M17-A060 未派发、已发未知及提交前崩溃窗口 | R04/R05/R09/R29/R33 / P-F | I/S | F4，分别在预约/已确认未发、实际发出前后、终态确认前控制故障点 | 1) 原键实际受理/预留，分别留未开始与已开始事实；2) 在各冻结时点终止本轮隔离宿主并保存原回执/物理身份；3) 重开核原 owner/资源及是否确证未发；4) 显式继续，区分原 accepted 与已发 unknown 结果 | 已证未发保留原序位 wake 原收据；已发未终态标结果未知、不换键重发；启动前已知无作用且获权才允许安全重试/新必要尝试；原物理安全前不释放资格 | 未执行 | 未执行 | 待填 |",
+      "status": "PARTIAL_LOCAL_U_I",
+      "wholeCasePass": false,
+      "actualStepsAndAssertions": [
+        "真实共同顺序在 SQLite 持久保存；真实 0052→53 迁移实际原队列/Task/turn/事件行保留，旧同键重放及新序追加可核，原时钟回拨顺序不变。"
+      ],
+      "notProvedOrBlocked": [
+        "真实供应商、模型档位、独立 OS 原生进程、实际 ACL/物理 drain 未执行；受控资格、本地真实 M14 SQLite/DirectoryQueue，不冒充 E/S。",
+        "本轮仅数据库 reopen/迁移与原键，不等于真实宿主崩溃恢复、物理 owner 或已发 unknown 重测。"
+      ],
+      "evidenceRuns": [
+        "narrow1/legacy-migration-fixed"
+      ],
+      "originalLocalRedDisposition": null
+    },
+    {
+      "id": "M18-B041",
+      "exactOriginalContract": "#### M18-B041 · 同实例跨 Work 一槽并发、其他实例真实推进\n- **需求／原型：** BOT-08、BOT-14、BOT-21、BOT-22、BOT-23、BOT-28；B0.12 成员页/任务等待资源。\n- **验收层级／旧用例：** U/I/E；D16-B15。\n- **前置／数据：** C1/C2，A占用W1时再派W2/W3，A2同模型同项目、A3同模板跨项目各无冲突。\n1. 启动A实际活动W1并核real run/PID。\n2. 通过群确认W2/W3给A同时让A2/A3执行合法任务。\n3. 查看真实准入队列、成员页、需要你与编辑配置。\n- **可判预期：** 同instanceId不超1而不同实例可按实际资源并行，稳定队列可查、无自动换人；普通等待资源不需要用户，无单实例并发调整入口；模型/模板修订不重置槽。\n- **实际：** 未执行。 **状态：** 未执行。 **证据／缺陷：** 待填。",
+      "status": "PARTIAL_LOCAL_U_I",
+      "wholeCasePass": false,
+      "actualStepsAndAssertions": [
+        "与A048同一真实稳定成员共享队列：旧 Work/普通群，原 same-ms两向 repaired，全序和同群同carrier确认；旧成员不同显示 revision 不另计槽。两种缺序局部阻塞、他实际共享根成员正常领取。"
+      ],
+      "notProvedOrBlocked": [
+        "真实供应商、模型档位、独立 OS 原生进程、实际 ACL/物理 drain 未执行；受控资格、本地真实 M14 SQLite/DirectoryQueue，不冒充 E/S。",
+        "本次未运行打包 App，E 真实页面和用户操作未执行。",
+        "真实 UI/多成员实际活动/工作列表未验。"
+      ],
+      "evidenceRuns": [
+        "narrow2/original-same-ms-replay",
+        "narrow2/original-missing-shared-replay",
+        "narrow2/fifo-peek-regression"
+      ],
+      "originalLocalRedDisposition": "DEV12 original same-ms two product red assertions and narrow1 missing-order two product red assertions use exact original hashes; narrow2 pass 2+2."
+    },
+    {
+      "id": "M18-B042",
+      "exactOriginalContract": "#### M18-B042 · 待复核让槽、返工重新排队及取消等待项\n- **需求／原型：** BOT-08、BOT-23、BOT-26、BOT-28；B0.12 成员状态/任务队列。\n- **验收层级／旧用例：** U/I/E；D16-B15,D11-B07。\n- **前置／数据：** C2，A W1已提交且实际进程排空，A W2和W3排队，B复核。\n1. 让A提交W1并进入待复核，核实原真实进程结束/无工具占用。\n2. 观察W2实际领取并在B拒审后W1返工再进队。\n3. 取消尚未开工W3、切换Work并核真实调用时序。\n- **可判预期：** 仅活动结束安全释放，不因等待B持槽；返工重新领用不抢队列，FIFO符合M17，取消只影响目标等待项，不停止其他工作。\n- **实际：** 未执行。 **状态：** 未执行。 **证据／缺陷：** 待填。",
+      "status": "PARTIAL_LOCAL_U_I",
+      "wholeCasePass": false,
+      "actualStepsAndAssertions": [
+        "同实际稳定成员一槽，早序/物理资源probe只读，释放先任务才准后者；两跨lane shared queue 顺序正确，不就绪旧候选不占他成员或其他lane。"
+      ],
+      "notProvedOrBlocked": [
+        "真实供应商、模型档位、独立 OS 原生进程、实际 ACL/物理 drain 未执行；受控资格、本地真实 M14 SQLite/DirectoryQueue，不冒充 E/S。",
+        "本次未运行打包 App，E 真实页面和用户操作未执行。",
+        "正式 A/B 待审/返工与取消 W3 的 UI/真实模型全流程未重做。"
+      ],
+      "evidenceRuns": [
+        "narrow2/fifo-peek-regression"
+      ],
+      "originalLocalRedDisposition": null
+    },
+    {
+      "id": "M18-B063",
+      "exactOriginalContract": "#### M18-B063 · 真实旧库迁移、重开及旧客户端不破坏新账\n- **需求／原型：** BOT-12、BOT-15、BOT-19、BOT-25；B0.12 完整App启动和历史。\n- **验收层级／旧用例：** I/E/S；D11-B09,D11-B10。\n- **前置／数据：** C0/C5，受权复制旧真实库含原 tasks/skills/schedule/项目，备份哈希。\n1. 在私有复制数据库用真实bundled migration runner启动新包并检查旧数据。\n2. 配置团队/实例/记忆后正常重开，检查新旧记录和实际关联。\n3. 在独立副本注入迁移失败、执行恢复/旧客户端兼容保护并核备份。\n- **可判预期：** 增量schema及旧数据原样、FK/唯一键和真实文件回执一致；失败不半迁移/覆盖，按保护恢复，旧版不误写新账，未授权迁移不触碰日常库。\n- **实际：** 未执行。 **状态：** 未执行。 **证据／缺陷：** 待填。",
+      "status": "PARTIAL_LOCAL_U_I",
+      "wholeCasePass": false,
+      "actualStepsAndAssertions": [
+        "实际真实 0052 私有 SQLite（使用 exact DEV12 group/admission）3旧 Work+2旧 group；迁移事务 commit-failure rollback 原账/新表/trigger全回滚；迁移0053只1，旧数据聚合 hash 一致、FK clean，5 historical-migration rows 保持每lane原序，旧时间 tie不冒作新真实序。",
+        "实际原键重复不追加，新跨 lane acceptance 两行实际 source actual-accepted 后附；真实重新连接 scan/迁移[] 幂等、原序相同。"
+      ],
+      "notProvedOrBlocked": [
+        "真实供应商、模型档位、独立 OS 原生进程、实际 ACL/物理 drain 未执行；受控资格、本地真实 M14 SQLite/DirectoryQueue，不冒充 E/S。",
+        "本次未运行打包 App，E 真实页面和用户操作未执行。",
+        "旧正式应用/旧客户端完整保护、用户实际旧库备份、真实 App 重开未验；历史跨lane同ms精确先后只有迁移标识，不宣称能恢复不可证的真实先后。"
+      ],
+      "evidenceRuns": [
+        "narrow1/legacy-migration-fixed"
+      ],
+      "originalLocalRedDisposition": null
+    }
+  ],
+  "environment": {
+    "system": "Darwin",
+    "arch": "arm64",
+    "isolatedPrivateHomeCacheTmp": true,
+    "actualExternalProviderOrDailyApp": false,
+    "actualNativeACLProof": false,
+    "actualAppEorSystemS": false
+  },
+  "resourceRelease": {
+    "allChildProcessesWaitedExited": true,
+    "noTimeoutOrForcedExit": true,
+    "allPrivateSQLiteClosed": true,
+    "allGroupSubscriptionsClosed": true,
+    "fixtureNativeInstancesSyntheticOnly": true,
+    "privateTestRootsCleanedByAfterEach": true,
+    "noGlobalProcessesOrDailyDataTouched": true,
+    "inactiveEvidenceDirectoriesRetained": true
+  }
+}

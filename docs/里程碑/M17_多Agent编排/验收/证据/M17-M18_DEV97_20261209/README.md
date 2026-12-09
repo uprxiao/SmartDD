@@ -1,0 +1,12 @@
+# DEV97（2026-12-09） M17-A001 原普通两子协作、通知交接及真实历史 I/E 完整通过
+
+**新增 M17-A001 正式整例1。** 保留 [DEV90–95 原各测试驱动/实际失败](../M17-M18_DEV95_20261209/README.md) 和 [DEV96 两真实普通子及B001原完整](../M17-M18_DEV96_20261209/README.md)。复用当前 DEV87 冻结实际包（363源、ASAR `5fd0df42…`），未修改生产、需求、原型/权限，不重复原未知/已接受/已失败的任何键。E6 是新独立合成棕8/青9纸盒、全新物理目录及 O/Q/Profile/Provider/原两个请求键，仅一次新自然语言普通协作；不重复 E3 已证真实普通问答，也不重复已正式通过的 B001 全局入口。
+
+- E5 已实证同原父 M14 Task/真实 binding/native 合法多代，原 `len(runs)<=1` 观察误断失败保留。仅修新私有观察器，严格同 scope/现行generation/已核真实历史祖代及原物理释放核验；本轮源映射、同一合法run多回合或真实新gen、原同祖代三工具故读/原完全精确输出、错键/错身份/未知/重复负例全部保持拒绝。真实原归档数据及纯shape前置： [最终28/28](E6/evidence/a001-e6-final-static-preflight.json)，原协议39、observer26、generation15、原真实回执/祖代52及历史释放12（共144纯前置），另新真实生产 SQLite seed/全170只读校准；都不冒正式业务通过。
+- E6 实际原独立 App startup 与隔离证通过，真UI [打开原普通Task](E6/actual-e/05-original-ordinary-task.png)、[一次实际开启委派](E6/actual-e/07-ordinary-delegation-enabled.png)、一次实际新输入；真正同原普通 M14 native `wy_targets` 和两个各唯一的合法只读共享 `wy_delegate`，真实原父普通回复及两个独立子Task、原一次 attempt/turn/独立binding、真实各原结果版本1。实际五个原回合全部completed，两个原delivery均delivered，8个实际本机固定响应（3实际原普通host tools+原父、两child、两通知共5实际固定文字），无真实外部供应商或额外业务、工具、任意文件；固定本机响应仅证技术传输/原任务和回执，不冒真实模型自主推理、专业资格或系统ACL。[原完整实际结果](E6/actual-e/root-result.json) · [原固定本机8回执及两真通知](E6/actual-e/a001-fixed-transport.json)。
+- 实际 [父双真实结果](E6/actual-e/08-actual-delegation-results.png)，逐个真实点击棕/青的 `查看子任务`，真实各自会话和共享目录只读并行、[棕](E6/actual-e/10-child-b1fa3aa0-7e88-4a4b-900e-bb21abf7e744.png) / [青](E6/actual-e/10-child-0c5ff441-12bf-4c72-bd7a-acd2c738eb30.png)，逐个返回原父；真实两条原通知 [棕](E6/actual-e/11-original-notification-ack-brown.png) / [青](E6/actual-e/11-original-notification-ack-cyan.png) 的独立 acknowledgment 真实可核，原两子原历史可读。真实父历史 [原已完成](E6/actual-e/11-new-original-completed-parent-history.png)，实际 [项目团队原入口](E6/actual-e/12-project-team-navigation.png)（仅只读导航，不虚构 Work 或团队），回 [原历史](E6/actual-e/13-original-history-after-navigation.png) 保持原 Task/原记录。真实原旧历史亦有 DEV91/93 原已完成问答的同exact包证明。本轮4原UI业务阶段、5根实际步全部通过，未用RPC或DOM修改替代界面输入。
+- 实际 App PID39502 正常exit0、无渲染错误、五原run/十原native process/三binding、原控制Q与非业务资料不变、全170表独立闭库，精确物理资源释放/0 holder/0外部。独立 [完整闭库及原合同逐步裁决](E6/evidence/independent-E6-closed-full-a001.json)、原所有输出与实际UI哈希均保留。
+
+## 原 A001 裁决
+
+原 I/E 四步已闭：真实原普通 Task+启用、两独立真实 M14 child和回执/会话、原工作区与已完成原历史、真实全局/项目Bot导航及同一执行真源（DEV96精确同包全局两个模板和DEV88真项目群导航、E6新项目入口已真点）。原 U/I 不把受控语言冒自治，早期真实 M14 service/SQLite原层与本次实际 native/host I/E 合同一致。普通 O/独立Q 零受管 BotWork/Run/admission/成员许可，无公共固定工作流/独立编排器。所有原合同保持，B001 原已正式通过不重复计数。仅本次 M17-A001 +1，终版影响回归另核。

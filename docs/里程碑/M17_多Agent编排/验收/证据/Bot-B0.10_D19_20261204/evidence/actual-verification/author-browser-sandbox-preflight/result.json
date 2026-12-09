@@ -1,0 +1,32 @@
+{
+  "mode": "preflight",
+  "scope": "exact installed driver and shell executable only; local isolated project; no model credentials, no external network, no new downloads",
+  "selectedBrowser": "/Users/liubu/Library/Caches/ms-playwright/chromium_headless_shell-1208/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+  "selectedBrowserSHA256": "a46b3b1e63163fa2d2437fb6ae967cb5a73b50050bca32f1964e6129b6228244",
+  "selectedDriverSHA256": "6f2e835e57feb7a29ffcd53a4d4eb60224ec264a1e002c3ba6d99999ea29807d",
+  "argv": [
+    "/usr/bin/sandbox-exec",
+    "-f",
+    "/private/tmp/willyou-d19-stock-e5vUJm/qa/author-browser-sandbox-preflight/execution.sb",
+    "/opt/anaconda3/bin/python3.12",
+    "-c",
+    "from playwright.sync_api import sync_playwright;\nwith sync_playwright() as p:\n b=p.chromium.launch(headless=True); page=b.new_page(); page.goto(\"data:text/html,<h1>probe</h1>\"); assert page.locator(\"h1\").inner_text()==\"probe\"; b.close(); print(\"actual browser preflight ok\")"
+  ],
+  "sandboxProfile": "(version 1)\n(allow default)\n(deny file-read-data (require-all (subpath \"/Users\") (require-not (require-any (literal \"/Users/liubu/Library/Caches/ms-playwright\") (subpath \"/Users/liubu/Library/Caches/ms-playwright/chromium_headless_shell-1208\")))) (subpath \"/Volumes\") (subpath \"/private/var/folders\"))\n(deny file-read-data (require-all (subpath \"/private/tmp\") (require-not (require-any (subpath \"/private/tmp/willyou-d19-stock-e5vUJm/source-versions/diagnostic-a4-b2\") (subpath \"/private/tmp/willyou-d19-stock-e5vUJm/qa/author-browser-sandbox-preflight\")))))\n(deny file-write* (require-not (require-any (subpath \"/private/tmp/willyou-d19-stock-e5vUJm/qa/author-browser-sandbox-preflight\") (literal \"/dev/null\"))))\n(deny process-exec (require-not (require-any (literal \"/opt/anaconda3/bin/python3.12\") (literal \"/opt/anaconda3/lib/python3.12/site-packages/playwright/driver/node\") (literal \"/Users/liubu/Library/Caches/ms-playwright/chromium_headless_shell-1208/chrome-headless-shell-mac-arm64/chrome-headless-shell\"))))\n(deny network-outbound (require-not (remote ip \"localhost:*\")))\n(deny network-bind (require-not (local ip \"localhost:*\")))\n(deny network-inbound (require-not (local ip \"localhost:*\")))\n",
+  "ownedProcess": {
+    "schema": 1,
+    "state": "running",
+    "pid": 9947,
+    "startedAt": "darwin-proc-v1:1796376870:983954"
+  },
+  "exit": 0,
+  "stdout": "actual browser preflight ok\n",
+  "stderr": "",
+  "ownedGroupAfter": {
+    "schema": 5,
+    "state": "stopped",
+    "rootPid": 9947,
+    "rootStartedAt": "darwin-proc-v1:1796376870:983954",
+    "processes": []
+  }
+}

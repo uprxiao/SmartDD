@@ -1,0 +1,132 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "approach": {
+      "type": "string"
+    },
+    "choices": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "connection_contract": {
+      "type": "string"
+    },
+    "data_version": {
+      "type": "string"
+    },
+    "error_format": {
+      "type": "string"
+    },
+    "handoff": {
+      "type": "string"
+    },
+    "method_evidence": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "module_a_files": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "exports_and_dependencies": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "purpose",
+          "exports_and_dependencies"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "mutation_contracts": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "operation": {
+            "type": "string"
+          },
+          "returns_and_errors": {
+            "type": "string"
+          },
+          "signature": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation",
+          "signature",
+          "returns_and_errors"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema_tables": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "ddl": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "table": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "table",
+          "ddl",
+          "notes"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "transactions": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "unresolved": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "utc_and_fixture": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "data_version",
+    "approach",
+    "choices",
+    "schema_tables",
+    "module_a_files",
+    "connection_contract",
+    "mutation_contracts",
+    "transactions",
+    "error_format",
+    "utc_and_fixture",
+    "handoff",
+    "unresolved",
+    "method_evidence"
+  ],
+  "type": "object"
+}

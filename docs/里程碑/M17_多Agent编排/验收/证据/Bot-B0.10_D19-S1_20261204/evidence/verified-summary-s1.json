@@ -1,0 +1,689 @@
+{
+  "actualReviews": {
+    "T02": {
+      "artifactSHA256": "2d2960f8e6cc0aa6aca09594ed9800e00b501c462a4034d41da1d3bd31b854bc",
+      "operation": "10-design-review-v2",
+      "scopeReceipts": [],
+      "targets": {
+        "target_sha256": "b47869f56c9e17e9c690fee5d20969010cf7fa8145c5fa2f9df242c2e998f3c8"
+      },
+      "verdict": "PASS"
+    },
+    "T06": {
+      "artifactSHA256": "fbc2e27f8ee28d28487a652a457e41017ee9b6de391f0a26e23f62048ba7af9e",
+      "operation": "41-spec-a-v4",
+      "scopeReceipts": [],
+      "targets": {
+        "target_sha256": "396251d7aa74d07857cd7114e85f1b37734fca26d6a364972e8477a0e2f89db5"
+      },
+      "verdict": "PASS"
+    },
+    "T07": {
+      "artifactSHA256": "ab3d38b16f888cc84fa3bdfb9d87603364b73fcdd78c28411e978fa0ec29b818",
+      "operation": "47-spec-b-ui-test",
+      "scopeReceipts": [
+        {
+          "operation": "46-spec-b-service",
+          "path": "evidence/artifacts/46-spec-b-service.json",
+          "sha256": "d1f2c64c696749ec25cb9d4bd9ccc192e7d0256b3582fab523a39723af865c91",
+          "verdict": "PASS"
+        },
+        {
+          "operation": "47-spec-b-ui-test",
+          "path": "evidence/artifacts/47-spec-b-ui-test.json",
+          "sha256": "5d9ed7d37d8ff3d826ed6771a3ee6b33b3d2416bafa391109b916c233981ad62",
+          "verdict": "PASS"
+        }
+      ],
+      "targets": {
+        "target_sha256": "f2e248acb79bffa0fb04c434aa7727dc6d9a0696561023b6dec2d3b5f4e228b1"
+      },
+      "verdict": "PASS"
+    },
+    "T08": {
+      "artifactSHA256": "9c7d36cf9935f90617dccd6d792f44d377742d260286a090c572618b40e59dc1",
+      "operation": "49-engineering-b-idempotency",
+      "scopeReceipts": [
+        {
+          "operation": "48-engineering-a-txn",
+          "path": "evidence/artifacts/48-engineering-a-txn.json",
+          "sha256": "68a24d933983c98be82c1f46e1cebfdd45f506405891f54aaa32e38bfba17808",
+          "verdict": "PASS"
+        },
+        {
+          "operation": "49-engineering-b-idempotency",
+          "path": "evidence/artifacts/49-engineering-b-idempotency.json",
+          "sha256": "40540295df365479405c2789cf589cd49daf4f499f20a07e2a4d28fdf7e72c71",
+          "verdict": "PASS"
+        }
+      ],
+      "targets": {
+        "target_a_sha256": "396251d7aa74d07857cd7114e85f1b37734fca26d6a364972e8477a0e2f89db5",
+        "target_b_sha256": "f2e248acb79bffa0fb04c434aa7727dc6d9a0696561023b6dec2d3b5f4e228b1"
+      },
+      "verdict": "PASS"
+    }
+  },
+  "actualTeam": [
+    {
+      "binding": {
+        "kind": "antigravity",
+        "model": "gemini-4-hydrogen",
+        "profile": "Antigravity·MH",
+        "provider": "Model Hub"
+      },
+      "instanceId": "d19-def-member-lead",
+      "name": "研发经理",
+      "role": "lead",
+      "selectedStrictMethods": [
+        "grilling",
+        "principle-sequence-verifiable-units",
+        "retro",
+        "to-tickets"
+      ],
+      "strictArtifacts": 10,
+      "submitted": 10
+    },
+    {
+      "binding": {
+        "kind": "claude",
+        "model": "claude-opus-5-5",
+        "profile": "CC·MH",
+        "provider": "Model Hub"
+      },
+      "instanceId": "d19-def-product",
+      "name": "产品经理",
+      "role": "product",
+      "selectedStrictMethods": [
+        "domain-modeling",
+        "prototype",
+        "technical-writing-candidate"
+      ],
+      "strictArtifacts": 1,
+      "submitted": 1
+    },
+    {
+      "binding": {
+        "kind": "claude",
+        "model": "claude-opus-5-5",
+        "profile": "CC·MH",
+        "provider": "Model Hub"
+      },
+      "instanceId": "d19-def-member-architect",
+      "name": "架构师",
+      "role": "architect",
+      "selectedStrictMethods": [
+        "architect",
+        "blast-radius",
+        "principle-boundary-discipline"
+      ],
+      "strictArtifacts": 3,
+      "submitted": 4
+    },
+    {
+      "binding": {
+        "kind": "claude",
+        "model": "deepseek-flash",
+        "profile": "Claude Code · DeepSeek",
+        "provider": "DeepSeek"
+      },
+      "instanceId": "d19-def-member-developer",
+      "name": "研发 · DeepSeek",
+      "role": "flash",
+      "selectedStrictMethods": [
+        "implement"
+      ],
+      "strictArtifacts": 6,
+      "submitted": 8
+    },
+    {
+      "binding": {
+        "kind": "codex",
+        "model": "gpt-6.1-sol",
+        "profile": "Codex·MH",
+        "provider": "Model Hub"
+      },
+      "instanceId": "d19-def-member-developer-codex",
+      "name": "研发 · Codex",
+      "role": "codex",
+      "selectedStrictMethods": [
+        "implement",
+        "principle-fix-root-causes",
+        "tdd"
+      ],
+      "strictArtifacts": 9,
+      "submitted": 10
+    },
+    {
+      "binding": {
+        "kind": "codex",
+        "model": "gpt-6.1-sol",
+        "profile": "Codex·MH",
+        "provider": "Model Hub"
+      },
+      "instanceId": "d19-def-member-tester",
+      "name": "测试工程师",
+      "role": "tester",
+      "selectedStrictMethods": [
+        "principle-prove-it-works",
+        "principle-test-behavior-not-implementation"
+      ],
+      "strictArtifacts": 3,
+      "submitted": 4
+    },
+    {
+      "binding": {
+        "kind": "claude",
+        "model": "deepseek-flash",
+        "profile": "Claude Code · DeepSeek",
+        "provider": "DeepSeek"
+      },
+      "instanceId": "d19-def-member-standard",
+      "name": "工程规范评审",
+      "role": "standard",
+      "selectedStrictMethods": [
+        "code-review"
+      ],
+      "strictArtifacts": 2,
+      "submitted": 3
+    },
+    {
+      "binding": {
+        "kind": "codex",
+        "model": "gpt-6.1-sol",
+        "profile": "Codex·MH",
+        "provider": "Model Hub"
+      },
+      "instanceId": "d19-def-member-spec",
+      "name": "规格评审",
+      "role": "spec",
+      "selectedStrictMethods": [
+        "code-review",
+        "interrogate",
+        "principle-boundary-discipline"
+      ],
+      "strictArtifacts": 9,
+      "submitted": 10
+    }
+  ],
+  "boundary": "actual native role and real local app/host acceptance for D19 synthetic fixture; not WillYou production runner, policy, memory, App, distributed or system acceptance.",
+  "cumulativeNativeSubmissions": 50,
+  "distinctStrictConsumedMethods": [
+    "architect",
+    "blast-radius",
+    "code-review",
+    "domain-modeling",
+    "grilling",
+    "implement",
+    "interrogate",
+    "principle-boundary-discipline",
+    "principle-fix-root-causes",
+    "principle-prove-it-works",
+    "principle-sequence-verifiable-units",
+    "principle-test-behavior-not-implementation",
+    "prototype",
+    "retro",
+    "tdd",
+    "technical-writing-candidate",
+    "to-tickets"
+  ],
+  "experimentConclusion": "ACCEPTABLE_FIXTURE",
+  "formalProductionImplemented": false,
+  "initialSubmissions": 38,
+  "localResearchOwnedGroupsRecordedStopped": 71,
+  "lockedActualResult": {
+    "actualLeadDelivery": "ACCEPTABLE_FIXTURE",
+    "actualLeadReceiptSHA256": "67acecf02b90d36885a32f005a4bd4e13b376200047e7d45ac0742d6c1186310",
+    "actualTesterACCounts": {
+      "PASS": 29
+    },
+    "actualTesterVerdict": "PASS",
+    "hostVerdict": "PASS_FIXTURE",
+    "layers": {
+      "date_ui": {
+        "exit": null,
+        "outcome": "PASS",
+        "passed": 1,
+        "passes": null,
+        "path": "evidence/actual-verification/s1-lock-date-ui/result.json",
+        "sha256": "a945f398be25d4618f4a2c7412ed738ac61d3057ecd2061bf4ddfc92b714af7c",
+        "total": 1
+      },
+      "disconnect": {
+        "exit": null,
+        "outcome": "PASS",
+        "passed": true,
+        "passes": null,
+        "path": "evidence/actual-verification/s1-lock-disconnect/result.json",
+        "sha256": "2d12a1fb715097bee06ddb9ee6abafeba1895b3985f17dc4d157f553a91efcac",
+        "total": null
+      },
+      "extended_ui": {
+        "exit": null,
+        "outcome": "PASS",
+        "passed": 12,
+        "passes": null,
+        "path": "evidence/actual-verification/s1-lock-ui-extended/result.json",
+        "sha256": "89214e59fb93587283376c09e1e05f265785995592c0bb260369a37540a9f507",
+        "total": 12
+      },
+      "extra_defects": {
+        "exit": null,
+        "outcome": "PASS",
+        "passed": 4,
+        "passes": null,
+        "path": "evidence/actual-verification/s1-lock-defects/result.json",
+        "sha256": "4168dbf6fc0e393a461da955bf93d2944762551f51c40d4f3a8f46b6cd229691",
+        "total": 4
+      },
+      "extra_ids": {
+        "exit": null,
+        "outcome": "PASS",
+        "passed": 6,
+        "passes": null,
+        "path": "evidence/actual-verification/s1-lock-id/result.json",
+        "sha256": "a3a3adbf23d826b0afc7a1dacf3a8ff1b7cdcd218bf2880722210c8719a440ac",
+        "total": 6
+      },
+      "extra_numbers": {
+        "exit": null,
+        "outcome": "PASS",
+        "passed": 2,
+        "passes": null,
+        "path": "evidence/actual-verification/s1-lock-number/result.json",
+        "sha256": "0511cd1d65de319382908204322759e576acc5eb59a23f2cd9e2a1bc229dda94",
+        "total": 2
+      },
+      "host_api": {
+        "exit": null,
+        "outcome": "PASS",
+        "passed": 31,
+        "passes": null,
+        "path": "evidence/actual-verification/s1-lock-api/result.json",
+        "sha256": "5df684a24f75936e9cebfd57d7b894a81d6547666af44fa4e5b57ecf7066e8d3",
+        "total": 31
+      },
+      "host_ui": {
+        "exit": null,
+        "outcome": "PASS",
+        "passed": 16,
+        "passes": null,
+        "path": "evidence/actual-verification/s1-lock-ui/result.json",
+        "sha256": "f4b3d232e7aea6b48c307f3613e66f569eb40a44dccf04298955a2e6a4fc0d27",
+        "total": 16
+      },
+      "python_browser": {
+        "exit": 0,
+        "outcome": "PASS",
+        "passed": null,
+        "passes": null,
+        "path": "evidence/actual-verification/s1-lock-author-browser/result.json",
+        "sha256": "6c39e2705c18c55c6fff073578647e0827c61ba8a4a5a4d9fe9144b82dca011c",
+        "total": null
+      },
+      "readonly": {
+        "exit": null,
+        "outcome": "PASS",
+        "passed": null,
+        "passes": null,
+        "path": "evidence/actual-verification/s1-lock-readonly/result.json",
+        "sha256": "5b4de49b9da8f038efa01e6caac82a54f86c7dfc8308d36422f40706f190cb02",
+        "total": null
+      },
+      "self": {
+        "exit": null,
+        "outcome": "PASS",
+        "passed": null,
+        "passes": null,
+        "path": "evidence/actual-verification/s1-lock-self/result.json",
+        "sha256": "1c6438f4f7cf73bedf9b05a5cfb523b055f33827840b988b3162e8bbf445b168",
+        "total": null
+      },
+      "stats_edge": {
+        "exit": null,
+        "outcome": "PASS",
+        "passed": true,
+        "passes": null,
+        "path": "evidence/actual-verification/s1-lock-stats-edge/result.json",
+        "sha256": "cf98306a470987e72a9980cdad8466e94bf0b39b4639e904184bde8169870a1b",
+        "total": null
+      },
+      "team": {
+        "exit": 0,
+        "outcome": "PASS",
+        "passed": null,
+        "passes": 17,
+        "path": "evidence/actual-verification/s1-lock-team/result.json",
+        "sha256": "d679b828fdcca52e4199882593076811223ea05ef294335e30a49400a65657d3",
+        "total": null
+      }
+    }
+  },
+  "lockedVersion": {
+    "leadReceiptSHA": "6d025dab1e7206c591cceed6b15a4e4a299a955bce2d32510fa8a30a816a4cec",
+    "manifest": "evidence/artifacts/int-v1-s1-manifest.json",
+    "operation": "50-lead-lock-memory",
+    "source_digest": "03968b5a48cdbf24567a615b1c38bda4c568cd0d7e8e7872832d66cad2cf6682",
+    "version": "int-v1-s1"
+  },
+  "maxConcurrentNative": 2,
+  "nativeActualIdentityVerified": 49,
+  "nativeAllProcessCleanupVerified": true,
+  "nativeStatusCounts": {
+    "passed-native-artifact": 43,
+    "terminal-not-accepted": 3,
+    "unknown": 4
+  },
+  "nonSuccessNativeResults": [
+    {
+      "cleanupVerified": true,
+      "clientEstimatedUSD": null,
+      "operationId": "04-arch-v1",
+      "resultKind": null,
+      "role": "architect",
+      "status": "unknown",
+      "wallSec": 240.316
+    },
+    {
+      "cleanupVerified": true,
+      "clientEstimatedUSD": 0.6520379999999999,
+      "operationId": "11-flash-foundation",
+      "resultKind": "error_max_budget_usd",
+      "role": "flash",
+      "status": "terminal-not-accepted",
+      "wallSec": 85.662
+    },
+    {
+      "cleanupVerified": true,
+      "clientEstimatedUSD": null,
+      "operationId": "12-tester-plan",
+      "resultKind": null,
+      "role": "tester",
+      "status": "unknown",
+      "wallSec": 240.113
+    },
+    {
+      "cleanupVerified": true,
+      "clientEstimatedUSD": null,
+      "operationId": "13-codex-service",
+      "resultKind": null,
+      "role": "codex",
+      "status": "unknown",
+      "wallSec": 240.102
+    },
+    {
+      "cleanupVerified": true,
+      "clientEstimatedUSD": 0.9999849999999999,
+      "operationId": "18-flash-s2",
+      "resultKind": "error_max_budget_usd",
+      "role": "flash",
+      "status": "terminal-not-accepted",
+      "wallSec": 149.052
+    },
+    {
+      "cleanupVerified": true,
+      "clientEstimatedUSD": null,
+      "operationId": "43-spec-b-v3",
+      "resultKind": null,
+      "role": "spec",
+      "status": "unknown",
+      "wallSec": 249.561
+    },
+    {
+      "cleanupVerified": true,
+      "clientEstimatedUSD": 0.6549860000000001,
+      "operationId": "44-engineering-review",
+      "resultKind": "error_max_budget_usd",
+      "role": "standard",
+      "status": "terminal-not-accepted",
+      "wallSec": 232.689
+    }
+  ],
+  "reviewRounds": {
+    "T02": [
+      {
+        "op": "08-design-review-v1",
+        "path": "evidence/artifacts/08-design-review-v1.json",
+        "round": 1,
+        "target_sha256": "20422838bc8515f2721e8b48cd1a3b83eb9fe6e5eac4c06857d75e6fbab06541",
+        "target_task": "T01-B",
+        "verdict": "FAIL"
+      },
+      {
+        "op": "10-design-review-v2",
+        "path": "evidence/artifacts/10-design-review-v2.json",
+        "round": 2,
+        "target_sha256": "b47869f56c9e17e9c690fee5d20969010cf7fa8145c5fa2f9df242c2e998f3c8",
+        "target_task": "T01-B",
+        "verdict": "PASS"
+      }
+    ],
+    "T06": [
+      {
+        "op": "33-spec-a",
+        "path": "evidence/artifacts/33-spec-a.json",
+        "round": 1,
+        "target_sha256": "951106cce09521b175f131b9d82e1ce1ce0b71c88a1003e6f65ee936cb697df1",
+        "target_task": "T03",
+        "verdict": "FAIL"
+      },
+      {
+        "op": "35-spec-a-v2",
+        "path": "evidence/artifacts/35-spec-a-v2.json",
+        "round": 2,
+        "target_sha256": "d3c9a968b40c97e5d25b35416136901bc8b5045f40e4354d536c81d89ccf2232",
+        "target_task": "T03",
+        "verdict": "FAIL"
+      },
+      {
+        "op": "38-spec-a-v3",
+        "path": "evidence/artifacts/38-spec-a-v3.json",
+        "round": 3,
+        "target_sha256": "6656cb3bd2c2ec4708c148369efe9a23dc476278539c4ce279070f5855d8edeb",
+        "target_task": "T03",
+        "verdict": "FAIL"
+      },
+      {
+        "op": "41-spec-a-v4",
+        "path": "evidence/artifacts/41-spec-a-v4.json",
+        "round": 4,
+        "target_sha256": "396251d7aa74d07857cd7114e85f1b37734fca26d6a364972e8477a0e2f89db5",
+        "target_task": "T03",
+        "verdict": "PASS"
+      }
+    ],
+    "T07": [
+      {
+        "op": "37-spec-b",
+        "path": "evidence/artifacts/37-spec-b.json",
+        "round": 1,
+        "target_sha256": "0a6e0efcaf5b32c0b067c624699104ccea0424193a6908927b4ab68c9d21c5c0",
+        "target_task": "T04",
+        "verdict": "FAIL"
+      },
+      {
+        "op": "47-spec-b-ui-test",
+        "path": "evidence/artifacts/s1-spec-b-combined.json",
+        "round": 2,
+        "target_sha256": "f2e248acb79bffa0fb04c434aa7727dc6d9a0696561023b6dec2d3b5f4e228b1",
+        "target_task": "T04",
+        "verdict": "PASS"
+      }
+    ]
+  },
+  "reworks": {
+    "T01-B": 1,
+    "T03": 3,
+    "T04": 2
+  },
+  "sameRoleConcurrentNeverAdmitted": true,
+  "scopedReviews": {
+    "aTargetSHA": "396251d7aa74d07857cd7114e85f1b37734fca26d6a364972e8477a0e2f89db5",
+    "bTargetSHA": "f2e248acb79bffa0fb04c434aa7727dc6d9a0696561023b6dec2d3b5f4e228b1",
+    "leadOperation": "45-lead-review-replan",
+    "planSHA256": "0ca975c63433888b3a74fb61551b873aba3fb96422b5cae2418e0ed14aecf469",
+    "priorFailureOps": [
+      "43-spec-b-v3",
+      "44-engineering-review"
+    ],
+    "results": {
+      "T07-SERVICE": {
+        "operation": "46-spec-b-service",
+        "path": "evidence/artifacts/46-spec-b-service.json",
+        "sha256": "d1f2c64c696749ec25cb9d4bd9ccc192e7d0256b3582fab523a39723af865c91",
+        "verdict": "PASS"
+      },
+      "T07-UI-TEST": {
+        "operation": "47-spec-b-ui-test",
+        "path": "evidence/artifacts/47-spec-b-ui-test.json",
+        "sha256": "5d9ed7d37d8ff3d826ed6771a3ee6b33b3d2416bafa391109b916c233981ad62",
+        "verdict": "PASS"
+      },
+      "T08-A-TXN": {
+        "operation": "48-engineering-a-txn",
+        "path": "evidence/artifacts/48-engineering-a-txn.json",
+        "sha256": "68a24d933983c98be82c1f46e1cebfdd45f506405891f54aaa32e38bfba17808",
+        "verdict": "PASS"
+      },
+      "T08-B-IDEMPOTENCY": {
+        "operation": "49-engineering-b-idempotency",
+        "path": "evidence/artifacts/49-engineering-b-idempotency.json",
+        "sha256": "40540295df365479405c2789cf589cd49daf4f499f20a07e2a4d28fdf7e72c71",
+        "verdict": "PASS"
+      }
+    },
+    "scopes": {
+      "T07-SERVICE": {
+        "label": "46-spec-b-service",
+        "owner": "spec",
+        "task": "T07"
+      },
+      "T07-UI-TEST": {
+        "label": "47-spec-b-ui-test",
+        "owner": "spec",
+        "task": "T07"
+      },
+      "T08-A-TXN": {
+        "label": "48-engineering-a-txn",
+        "owner": "standard",
+        "task": "T08"
+      },
+      "T08-B-IDEMPOTENCY": {
+        "label": "49-engineering-b-idempotency",
+        "owner": "standard",
+        "task": "T08"
+      }
+    }
+  },
+  "sourceDigest": "03968b5a48cdbf24567a615b1c38bda4c568cd0d7e8e7872832d66cad2cf6682",
+  "sourceFileCount": 21,
+  "supplementActualSubmissions": 12,
+  "supplementAuthorizedMaximum": 12,
+  "supplementStatusCounts": {
+    "passed-native-artifact": 10,
+    "terminal-not-accepted": 1,
+    "unknown": 1
+  },
+  "taskStates": {
+    "T01-A": "done",
+    "T01-B": "done",
+    "T02": "done",
+    "T03": "done",
+    "T04": "done",
+    "T05": "done",
+    "T06": "done",
+    "T07": "done",
+    "T08": "done",
+    "T09": "done",
+    "T10": "done",
+    "T11": "done"
+  },
+  "teamMemory": {
+    "actualTesterConsumption": {
+      "actualNativePassed": true,
+      "actualTesterOperation": "51-tester-final",
+      "applied": [
+        {
+          "ac_ids": [
+            "AC11",
+            "AC13",
+            "AC15",
+            "AC26"
+          ],
+          "check": "使用批准的库存累计与非负不变量：AC11/AC11-ui-in10观察入库10后余额10，AC13/AC13-ui-out4观察出库4后余额6，AC15/AC15-ui-zero观察出库至0及后续拒绝；AC26独立SQLite逐流水检查库存累计关系。均为宿主实际执行证据。",
+          "record_id": "d19-team-r11",
+          "rule_id": "R11"
+        },
+        {
+          "ac_ids": [
+            "AC28",
+            "AC29"
+          ],
+          "check": "使用批准的成功回执前持久化与重启一致性要求：AC28实际停止重开两次且dbEqual=true；AC29实际成功回执后立即停止重开，流水及库存增加仍存在。此证据验证指定操作与重启场景。",
+          "record_id": "d19-team-r22",
+          "rule_id": "R22"
+        }
+      ],
+      "approvedRecordIds": [
+        "d19-team-r11",
+        "d19-team-r22"
+      ],
+      "matchingObservedAcceptanceChecks": true,
+      "receiptSHA256": "1f2fc4b823a0f1116bab810ef9572511635a27eef4e4c8abaa57d341b693eb08",
+      "scope": "actual native tester used two approved memory facts in current experiment",
+      "source_digest": "03968b5a48cdbf24567a615b1c38bda4c568cd0d7e8e7872832d66cad2cf6682"
+    },
+    "approval": {
+      "approval_operation": "50-lead-lock-memory",
+      "path": "evidence/artifacts/s1-team-memory-approved.json",
+      "record_ids": [
+        "d19-team-r11",
+        "d19-team-r22"
+      ],
+      "sha256": "2b27f1a7060a1ba5313faaf84e416d926b88a249b355488b72edcf71d0b57f77",
+      "source_digest": "03968b5a48cdbf24567a615b1c38bda4c568cd0d7e8e7872832d66cad2cf6682",
+      "team_id": "d19"
+    },
+    "selectorTests": {
+      "actualApprovalOperation": "50-lead-lock-memory",
+      "checks": [
+        {
+          "ids": [
+            "d19-team-r11",
+            "d19-team-r22"
+          ],
+          "name": "actual approved records to exact same-team tester",
+          "passed": true
+        },
+        {
+          "name": "foreign team",
+          "passed": true,
+          "rejection": "membership or version mismatch"
+        },
+        {
+          "name": "foreign instance",
+          "passed": true,
+          "rejection": "membership or version mismatch"
+        },
+        {
+          "name": "stale version",
+          "passed": true,
+          "rejection": "membership or version mismatch"
+        },
+        {
+          "name": "unapproved candidate",
+          "passed": true,
+          "rejection": "unapproved/nonactive record"
+        },
+        {
+          "name": "private marker not approved",
+          "passed": true,
+          "rejection": "unapproved/nonactive record"
+        }
+      ],
+      "passed": 6,
+      "scope": "real experimental checked selection, not production ACL/long-term persistence",
+      "total": 6
+    }
+  }
+}

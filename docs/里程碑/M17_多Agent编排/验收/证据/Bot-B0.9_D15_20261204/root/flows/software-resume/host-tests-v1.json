@@ -1,0 +1,264 @@
+{
+  "validAST": true,
+  "cases": [
+    {
+      "name": "empty",
+      "expected": {
+        "expected": []
+      },
+      "actual": {
+        "expected": []
+      },
+      "nonMutation": true,
+      "pass": true
+    },
+    {
+      "name": "Unicode/filter norm",
+      "expected": {
+        "expected": [
+          "b",
+          "c"
+        ]
+      },
+      "actual": {
+        "expected": [
+          "b",
+          "c"
+        ]
+      },
+      "nonMutation": true,
+      "pass": true
+    },
+    {
+      "name": "pagination after filters",
+      "expected": {
+        "expected": [
+          "c"
+        ]
+      },
+      "actual": {
+        "expected": [
+          "c"
+        ]
+      },
+      "nonMutation": true,
+      "pass": true
+    },
+    {
+      "name": "dedup after eligible",
+      "expected": {
+        "expected": [
+          "x",
+          "y"
+        ]
+      },
+      "actual": {
+        "expected": [
+          "x",
+          "y"
+        ]
+      },
+      "nonMutation": true,
+      "pass": true
+    },
+    {
+      "name": "query and dedup",
+      "expected": {
+        "expected": [
+          "x",
+          "y"
+        ]
+      },
+      "actual": {
+        "expected": [
+          "x",
+          "y"
+        ]
+      },
+      "nonMutation": true,
+      "pass": true
+    },
+    {
+      "name": "malformed and empty title",
+      "expected": {
+        "expected": [
+          "x",
+          "empty"
+        ]
+      },
+      "actual": {
+        "expected": [
+          "x",
+          "empty"
+        ]
+      },
+      "nonMutation": true,
+      "pass": true
+    },
+    {
+      "name": "AND",
+      "expected": {
+        "expected": [
+          "a"
+        ]
+      },
+      "actual": {
+        "expected": [
+          "a"
+        ]
+      },
+      "nonMutation": true,
+      "pass": true
+    },
+    {
+      "name": "unknown filter",
+      "expected": {
+        "expected": []
+      },
+      "actual": {
+        "expected": []
+      },
+      "nonMutation": true,
+      "pass": true
+    },
+    {
+      "name": "exact id",
+      "expected": {
+        "expected": [
+          "a",
+          "A",
+          " a "
+        ]
+      },
+      "actual": {
+        "expected": [
+          "a",
+          "A",
+          " a "
+        ]
+      },
+      "nonMutation": true,
+      "pass": true
+    },
+    {
+      "name": "pagination dedup",
+      "expected": {
+        "expected": [
+          "b"
+        ]
+      },
+      "actual": {
+        "expected": [
+          "b"
+        ]
+      },
+      "nonMutation": true,
+      "pass": true
+    },
+    {
+      "name": "offset bool",
+      "expected": {
+        "error": "ValueError"
+      },
+      "actual": {
+        "error": "ValueError"
+      },
+      "nonMutation": true,
+      "pass": true
+    },
+    {
+      "name": "limit bool",
+      "expected": {
+        "error": "ValueError"
+      },
+      "actual": {
+        "error": "ValueError"
+      },
+      "nonMutation": true,
+      "pass": true
+    },
+    {
+      "name": "negative offset",
+      "expected": {
+        "error": "ValueError"
+      },
+      "actual": {
+        "error": "ValueError"
+      },
+      "nonMutation": true,
+      "pass": true
+    },
+    {
+      "name": "limit zero",
+      "expected": {
+        "error": "ValueError"
+      },
+      "actual": {
+        "error": "ValueError"
+      },
+      "nonMutation": true,
+      "pass": true
+    },
+    {
+      "name": "limit float",
+      "expected": {
+        "error": "ValueError"
+      },
+      "actual": {
+        "error": "ValueError"
+      },
+      "nonMutation": true,
+      "pass": true
+    },
+    {
+      "name": "state type",
+      "expected": {
+        "error": "ValueError"
+      },
+      "actual": {
+        "error": "ValueError"
+      },
+      "nonMutation": true,
+      "pass": true
+    },
+    {
+      "name": "query type",
+      "expected": {
+        "error": "ValueError"
+      },
+      "actual": {
+        "error": "ValueError"
+      },
+      "nonMutation": true,
+      "pass": true
+    },
+    {
+      "name": "beyond end",
+      "expected": {
+        "expected": []
+      },
+      "actual": {
+        "expected": []
+      },
+      "nonMutation": true,
+      "pass": true
+    },
+    {
+      "name": "baseline allows positive limit 51",
+      "expected": {
+        "expected": [
+          "a"
+        ]
+      },
+      "actual": {
+        "expected": [
+          "a"
+        ]
+      },
+      "nonMutation": true,
+      "pass": true
+    }
+  ],
+  "passed": 19,
+  "total": 19
+}

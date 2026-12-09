@@ -1,0 +1,51 @@
+{
+  "acceptance": [
+    "AC-1: status=None or \"\" matches all rows; non-empty status matches exact equality",
+    "AC-2: query=None or \"\" matches all rows; non-empty query matches title substring via str.casefold()",
+    "AC-3: status and query conditions are combined with logical AND",
+    "AC-4: returned list preserves original row order and does not mutate input rows or list",
+    "AC-5: pure functions only with no side effects, no IO, and no external dependencies"
+  ],
+  "constraints": [
+    "status=None or status=\"\" means all; exact equality otherwise",
+    "query=None or query=\"\" means all",
+    "search title case-insensitively with Python casefold",
+    "preserve order and original rows, no mutation",
+    "AND status and query conditions",
+    "no side effects; no IO; no dependencies"
+  ],
+  "goal": "Implement a tiny local Python task-list filter as pure functions.",
+  "open_questions": [],
+  "plan": [
+    {
+      "depends_on": [],
+      "id": "T1",
+      "owner": "engineer",
+      "result": "Pure predicate helpers matching AC-1, AC-2, AC-3",
+      "title": "Define pure filter predicates for status and casefold title query"
+    },
+    {
+      "depends_on": [
+        "T1"
+      ],
+      "id": "T2",
+      "owner": "engineer",
+      "result": "Pure filter function preserving order and original rows (AC-4, AC-5)",
+      "title": "Implement non-mutating task-list filter function composing predicates"
+    },
+    {
+      "depends_on": [
+        "T2"
+      ],
+      "id": "T3",
+      "owner": "engineer",
+      "result": "Unit tests covering AC-1 through AC-5",
+      "title": "Verify against supplied sample rows and edge cases"
+    }
+  ],
+  "skill_markers": [
+    "D13-51c216fee940a43155f8",
+    "D13-d2ba722fe961ced1dd39",
+    "D13-48bd73eeb0c9963436d2"
+  ]
+}

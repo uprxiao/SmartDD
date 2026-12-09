@@ -1,4 +1,5 @@
 // D08 unified prototype. All projects, profiles, definitions and results are synthetic.
+import {buildB12Plan} from './team-b12-model.mjs';
 import {baseRoles,blankNode,defaultTeam,templates,inventories,fixtureSkills} from './m17-fixtures.mjs';
 import {extensionExamples} from './m17-extension-fixtures.mjs';
 import {validateWorkflow,resolveConfig} from './m17-config.mjs';
@@ -48,13 +49,14 @@ export function teamTemplates(){
  {id:'tt-docs',name:'AI 文档团队（扩展示例）',revision:1,description:'非研发文档编写与独立审校。',definitionIds:['def-member-lead','def-doc','def-member-spec'],managerDef:'def-member-lead',policy:policyFromWorkflow(extensionExamples().workflows[1]),flowIds:['sample-docs'],gates:[]}];
 }
 export function templateFromTeam(team,id,name=team.name+'（副本）'){
- const memberConfigs=team.members.map((m,i)=>({slot:'slot-'+i,definitionId:m.definitionId,name:m.name,roleIds:cp(m.roleIds),profileId:m.profileId,modelId:m.modelId,effort:m.effort,skills:m.skills.split(' · ').filter(Boolean),avatar:cp(m.avatar),description:m.description,soul:m.soul,sop:m.sop,workflow:m.workflow,review:m.review}));
+ const memberConfigs=team.members.map((m,i)=>({slot:'slot-'+i,definitionId:m.definitionId,name:m.name,roleIds:cp(m.roleIds),profileId:m.profileId,modelId:m.modelId,effort:m.effort,skills:m.skills.split(' · ').filter(Boolean),avatar:cp(m.avatar),description:m.description,soul:m.soul,scope:m.scope,sop:m.sop,workflow:m.workflow,review:m.review}));
  const slotFor=id=>memberConfigs[team.members.findIndex(m=>m.id===id)]?.slot;
- return {id,name,revision:1,description:'复制配置，不复制实例、工作及私人记忆。',definitionIds:[...new Set(team.members.map(m=>m.definitionId))],managerDef:team.members.find(m=>m.id===team.managerId)?.definitionId??'',managerSlot:slotFor(team.managerId),memberConfigs,defaultSlots:Object.fromEntries(Object.entries(team.defaults).map(([r,id])=>[r,slotFor(id)])),defaultDefinitionIds:Object.fromEntries(Object.entries(team.defaults).map(([r,id])=>[r,team.members.find(m=>m.id===id)?.definitionId])),policy:cp(team.policy),flowIds:cp(team.flowIds),gates:team.gates.map(g=>({...(g.memberId?{memberSlot:slotFor(g.memberId)}:{roleId:g.roleId}),artifactType:g.artifactType,enabled:g.enabled}))};
+ const b12=team.botFirstV12?{botFirstV12:true,b12SeedKind:team.b12Rules.kind,b12RuleSlots:{independentReviewerSlot:slotFor(team.b12Rules.independentReviewerId),coverageReviewerSlot:slotFor(team.b12Rules.coverageReviewerId),bugReviewEnabled:team.b12Rules.bugReviewEnabled,bugReviewerSlot:slotFor(team.b12Rules.bugReviewerId),documentReviewEnabled:team.b12Rules.documentReviewEnabled,documentProducerSlot:slotFor(team.b12Rules.documentProducerId),documentReviewerSlot:slotFor(team.b12Rules.documentReviewerId)}}:{};
+ return {id,name,revision:1,...b12,description:'复制配置，不复制实例、工作及私人记忆。',definitionIds:[...new Set(team.members.map(m=>m.definitionId))],managerDef:team.members.find(m=>m.id===team.managerId)?.definitionId??'',managerSlot:slotFor(team.managerId),memberConfigs,defaultSlots:Object.fromEntries(Object.entries(team.defaults).map(([r,id])=>[r,slotFor(id)])),defaultDefinitionIds:Object.fromEntries(Object.entries(team.defaults).map(([r,id])=>[r,team.members.find(m=>m.id===id)?.definitionId])),policy:cp(team.policy),flowIds:cp(team.flowIds),gates:team.gates.map(g=>({...(g.memberId?{memberSlot:slotFor(g.memberId)}:{roleId:g.roleId}),artifactType:g.artifactType,enabled:g.enabled}))};
 }
 export function instantiateMember(teamId,definition,override={},suffix=''){
  const def={...definition,...override};const roleIds=cp(def.roleIds);
- return {id:`${teamId}-${definition.id}${suffix}`,definitionId:definition.id,definitionRevision:definition.revision,name:def.name,roleIds,profileId:def.profileId,modelId:def.modelId,effort:def.effort??null,skills:(Array.isArray(def.skills)?def.skills:def.skills?.split(' · ')??[]).join(' · '),avatar:cp(def.avatar),description:def.description,soul:def.soul,sop:def.sop??'按角色职责执行，提交可核对成果及交接。',memory:'',memoryHistory:[]};
+ return {id:`${teamId}-${definition.id}${suffix}`,definitionId:definition.id,definitionRevision:definition.revision,name:def.name,roleIds,profileId:def.profileId,modelId:def.modelId,effort:def.effort??null,skills:(Array.isArray(def.skills)?def.skills:def.skills?.split(' · ')??[]).join(' · '),avatar:cp(def.avatar),description:def.description,soul:def.soul,scope:def.scope,sop:def.sop??'按角色职责执行，提交可核对成果及交接。',memory:'',memoryHistory:[]};
 }
 export function instantiateTeam(project,template,definitions,id){
  const configs=template.definitionIds.flatMap(definitionId=>{const saved=template.memberConfigs?.filter(m=>m.definitionId===definitionId);return saved?.length?saved:[{definitionId}]});
@@ -155,8 +157,9 @@ export function launchCandidate({team,project,mode,goal,workflow,complexity,over
  // A solo path is allowed only for explicit synthetic non-modifying goals, never as a shortcut to skip code review.
  if(complexity==='solo-change'&&(!team.policy.allowSoloChange||!isTinyPresentationChange(goal)))return {errors:['只有团队明确启用且符合低风险展示/文案小改动规则，才可用单人修改路径'],warnings:[]};
  if(complexity==='solo'&&syntheticComplexity(goal)!=='solo')return {errors:['仅明确非修改型工作允许单人路径；修改任务必须保留必要评审'],warnings:[]};
- let definition=withHumanGates(mode==='fixed'?workflow:adaptiveDefinition(team.policy,goal,complexity),team,overrides);
- let reviewErrors=[];if(team.botFirstV11){const x=materializeProjectBotPlan(definition,team,overrides);definition=x.definition;overrides=x.overrides;reviewErrors=x.errors;}
+ let definition,reviewErrors=[];
+ if(team.botFirstV12&&mode==='adaptive'){const x=buildB12Plan(team,goal,overrides);definition=x.definition;overrides=x.overrides;reviewErrors=x.errors;}
+ else{definition=withHumanGates(mode==='fixed'?workflow:adaptiveDefinition(team.policy,goal,complexity),team,overrides);if(team.botFirstV11){const x=materializeProjectBotPlan(definition,team,overrides);definition=x.definition;overrides=x.overrides;reviewErrors=x.errors;}}
  if(team.botFirst){definition.nodes=definition.nodes.map(n=>{const member=team.members.find(m=>m.id===(overrides.nodes?.[n.id]??overrides.roles?.[n.roleId]??team.defaults[n.roleId]));if(!member)return n;const mounted=(member.skills??'').split(' · ').filter(Boolean);return {...n,skills:(n.skills??'').split(' · ').filter(s=>mounted.includes(s)).join(' · '),optionalSkills:''};});}
  const resolved=resolveConfig(definition,team,inventory,overrides,catalog);
  const input={definition,goal,project:project.id,origin:{teamId:team.id,projectId:project.id,mode,teamRevision:team.revision,managerId:team.managerId},overrides};
@@ -167,11 +170,12 @@ export function prepareCandidate(records,candidate,team,project,requestId,now){
  if(candidate.errors.length)throw new Error('预检阻塞');
  return prepareLaunch(records,{key:launchKey('project:'+project.id,requestId),requestId,prepareId:'prepare-'+requestId,source:'project:'+project.id,teamId:team.id,input:candidate.input,signature:candidate.signature,configuration:candidate.configuration,warnings:candidate.warnings},now);
 }
-export function acceptCandidate(records,record,candidate,{runId,now,ack,project,team,source,mode,taskId}){
+export function acceptCandidate(records,record,candidate,{runId,now,ack,project,team,source,mode,taskId,externalActiveMemberIds=[]}){
  const errors=[...candidate.errors,...(candidate.warnings.length&&!ack?['提示未知悉']:[])];
  const out=resolveLaunch(records,record.key,{action:'accept',now,signature:candidate.signature,errors,runId});
  if(out.record?.status!=='accepted'||out.record.runId!==runId||record.status==='accepted')return {...out,run:null};
- const run=advance(newRun(record.input.definition,record.input.goal,project.name,record.configuration,{id:runId,managerId:team.managerId,approvedWarnings:record.warnings,source,launchRequest:{requestId:record.requestId,prepareId:record.prepareId}}));
+ const created=newRun(record.input.definition,record.input.goal,project.name,record.configuration,{id:runId,managerId:team.managerId,approvedWarnings:record.warnings,source,launchRequest:{requestId:record.requestId,prepareId:record.prepareId}});
+ const run=advance(created.definition.botFirstV12?{...created,externalActiveMemberIds:[...externalActiveMemberIds]}:created);
  return {...out,run:{...run,mode:mode==='fixed'?'固定工作流':'动态团队协作',taskId,projectId:project.id,teamId:team.id,managerId:team.managerId,teamHome:team.home,displayName:record.input.goal,userAccepted:false}};
 }
 
@@ -207,4 +211,22 @@ export function applyTeamAutomation(input,currentProfiles=profiles){
 
 export function teamCapabilityDirectory(team){
  return {teamId:team.id,revision:team.revision,members:team.members.map(m=>({id:m.id,name:m.name,roles:[...m.roleIds],description:m.description??'',sopPath:team.home+'/members/'+m.id+'/SOP.md',sop:m.sop??'',definitionRevision:m.definitionRevision,modelId:m.modelId,profileId:m.profileId,skills:m.skills}))};
+}
+
+
+// B12 synthetic multi-Work projection: one active or unknown attempt per project member.
+// It is deliberately memory-only (not a production resource manager or durable queue).
+export function activeMembersElsewhere(runs,teamId,excludeRunId){
+ return [...new Set(runs.filter(r=>r.id!==excludeRunId&&r.teamId===teamId).flatMap(r=>allNodes(r)
+  .filter(n=>['running','unknown'].includes(n.state))
+  .map(n=>r.configuration.nodeBindings[n.id]?.binding?.memberId).filter(Boolean)))];
+}
+export function withB12Busy(run,runs){
+ return run.definition.botFirstV12?{...run,externalActiveMemberIds:activeMembersElsewhere(runs,run.teamId,run.id)}:run;
+}
+export function wakeB12Runs(runs){
+ let result=[...runs];
+ // Existing Work list inserts new entries at the front; wake oldest eligible first.
+ for(let i=result.length-1;i>=0;i--)if(result[i].definition.botFirstV12)result[i]=advance(withB12Busy(result[i],result));
+ return result;
 }

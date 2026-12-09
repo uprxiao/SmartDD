@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+const dir=path.dirname(new URL(import.meta.url).pathname);
+const work=path.join(dir,'opus-manual');
+const input=JSON.parse(fs.readFileSync(0,'utf8'));
+const conf=JSON.parse(fs.readFileSync(path.join(work,'resume-fresh-authority.json'),'utf8'));
+if(input.hook_event_name!=='SessionStart'||input.source!=='resume'||input.session_id!==conf.session||!path.resolve(input.transcript_path).startsWith(path.join(work,'private-home')+'/')) process.exit(2);
+const additionalContext='CURRENT synthetic work-note revision: '+conf.revision+'. This is the current hook_revision for the next REVIEW; use it rather than any older work-note revision.';
+fs.writeFileSync(path.join(work,'resume-fresh-hook-receipt.json'),JSON.stringify({at:new Date().toISOString(),nativeSession:input.session_id,source:input.source,revision:conf.revision,additionalContextSha:createHash('sha256').update(additionalContext).digest('hex'),validatedPrivateTranscript:true},null,2)+'\n',{mode:0o600});
+console.log(JSON.stringify({hookSpecificOutput:{hookEventName:'SessionStart',additionalContext}}));

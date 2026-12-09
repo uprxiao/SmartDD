@@ -1,0 +1,602 @@
+{
+  "scope": "Independent read-only adjudication of formal A066 U/I/E using exact original contract and existing actual layer evidence. No new App, model, credentials, network, DB or source changes.",
+  "contract": {
+    "file": {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/docs/里程碑/M17_多Agent编排/验收/测试用例.md",
+      "sha256": "13eb615702399d90f5ce5be9b2c675f77eb73e17a08b6d6794724a0c0fbd6c4c",
+      "bytes": 125542
+    },
+    "ledger": {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/docs/里程碑/M17_多Agent编排/验收/执行与缺陷记录.md",
+      "sha256": "af641e65876cc0b15e7748f0235bddfa7307f119bd3626656d74e900a4e4e1c3",
+      "bytes": 408246
+    },
+    "id": "M17-A066 不支持真实硬限时阻塞准备",
+    "layers": "U/I/E",
+    "fixture": "F8 一实际只报客户端估算的配置，另一有实际可兑现派发次数型规则",
+    "steps": "1) 用户明确要求硬费用上限，真实预检 driver计量/在途/执行能力；2) 试受理并查实际调用；3) 在已授权对照选择派发次数型限制；4) 查看实际说明/预算已知状态",
+    "expected": "不能强证硬金额则拒绝、不派发；次数/估算明确其能兑现的语义，不以客户端阈值承诺最终费用封顶。实际真实硬限仅在全链已证时另按授权验收",
+    "f8": "| F8 | 真实负荷、候选预算夹具：用户批准范围内分批增加 Work 与原生执行，指定测试预算/次数（仅本轮，非产品默认）、不同项目/稳定实例、明确受控资源冲突；通过真实原始 provider/driver 记录已知用量、真实估算与未知，无法提供可信硬限时只测试真实拒绝。故障夹具不虚构账单。记录真实墙钟/峰值/用量而不设无实证产品 SLA 或费用/容量承诺。 |",
+    "recordedPreviousGap": "原F8真实供应商/Profile客户端仅估算且不能强制金额的实际预检或原可核配置仍缺；DEV74硬限及有限回合原真实UI、DEV72受控宿主计数及DEV76计量不冒真实来源。；实际当前本机客户端估算原始回执及精确实际配置与原硬额拒绝0发行关联仍缺；不冒合成tokens或真收费，不重复失败系统路径。"
+  },
+  "DEV74_actualE": {
+    "result": {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/docs/里程碑/M17_多Agent编排/验收/证据/M17-M18_DEV74_20261208/actual-e1/result.json",
+      "sha256": "a3398277f43de973784a7e2a8ed3a8bbbe88ac449d912eb8cc64e948eb75564c",
+      "bytes": 108340
+    },
+    "independentClosed": {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/docs/里程碑/M17_多Agent编排/验收/证据/M17-M18_DEV74_20261208/actual-e1/independent-postclose.json",
+      "sha256": "e86c0a44b91676669bb2bcb6c3471038f12b440250b6c43233cd0d9af47b99b0",
+      "bytes": 2888
+    },
+    "sourceInput": {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/docs/里程碑/M17_多Agent编排/验收/证据/M17-M18_DEV74_20261208/source-input.json",
+      "sha256": "ee373b2a62476a4e5f4c9f153482f349279d2a58f6a69ead4f64a6d42a26f874",
+      "bytes": 938
+    },
+    "packageInput": {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/docs/里程碑/M17_多Agent编排/验收/证据/M17-M18_DEV74_20261208/package-input.json",
+      "sha256": "536c23a9db1a4368c4387d2ed7ae216da1be147ac3c6140e421be07d15bbe8e6",
+      "bytes": 905
+    },
+    "readme": {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/docs/里程碑/M17_多Agent编排/验收/证据/M17-M18_DEV74_20261208/README.md",
+      "sha256": "8aed310dcc946862b47b78dfbd260e205164222d9f070aeefb8e27b03f89437b",
+      "bytes": 3246
+    },
+    "originalUI5": [
+      {
+        "id": "1",
+        "label": "A original work + actual hard USD1 and prior unknown monetary receipt",
+        "state": "observed-pass"
+      },
+      {
+        "id": "2",
+        "label": "A genuine hard-amount diagnostic blocks same original/no Run without other gates weakening",
+        "state": "observed-pass"
+      },
+      {
+        "id": "3",
+        "label": "B separate original Work actual cap2 and prior 1 managed turn, no monetary promise",
+        "state": "observed-pass"
+      },
+      {
+        "id": "4",
+        "label": "B true independent count-budget verified while native gate remains blocked, no Run or issue",
+        "state": "observed-pass"
+      },
+      {
+        "id": "5",
+        "label": "Both original terminal receipts and budget edits retained; no new original managed receipt",
+        "state": "observed-pass"
+      }
+    ],
+    "hardActualUI": {
+      "actualLocalUserPolicy": {
+        "maxManagedTurns": null,
+        "estimateLimit": null,
+        "hardMoneyLimit": {
+          "currency": "USD",
+          "maxMicros": 1000000
+        }
+      },
+      "actualBudgetCheck": {
+        "key": "budget",
+        "state": "blocked",
+        "expected": "当前实际宿主回合预算与可核金额上限/在途",
+        "actual": "当前实际执行端没有可核强制硬金额上限及在途金额证明；不能以客户端估算或次数保证最终费用封顶",
+        "evidence": []
+      },
+      "rejected": true,
+      "noRun": true,
+      "noConfirmControl": true,
+      "priorUsedManagedTurns": 1,
+      "priorReservedManagedTurns": 0,
+      "hardSummary": {
+        "knownMicros": 0,
+        "unknown": true,
+        "currency": "USD"
+      }
+    },
+    "countActualUI": {
+      "actualLocalUserPolicy": {
+        "maxManagedTurns": 2,
+        "estimateLimit": null,
+        "hardMoneyLimit": null
+      },
+      "actualBudgetCheck": {
+        "key": "budget",
+        "state": "verified",
+        "expected": "原真实宿主合同与具体权限事实",
+        "actual": "仅可证宿主管理回合预算；未承诺供应商计量/金额硬限",
+        "evidence": [
+          {
+            "id": "5813d0bf-a1db-40e0-bdbb-d3616f2407ca",
+            "digest": "394280a52db0a7113d7e31a97b276c9c10565a6a4bab0e8d9c14e2c3d1e1891a"
+          }
+        ]
+      },
+      "rejectedOtherGates": true,
+      "noRun": true,
+      "noConfirmControl": true,
+      "priorUsedManagedTurns": 1,
+      "priorReservedManagedTurns": 0
+    },
+    "scope": "Actual packaged App; synthetic legitimate legacy default and actual local Work/preflight/budget service. No provider/credential/native qualification. UI controls, storage, true returned checks and history actual, not mock UI.",
+    "closed": {
+      "normalExit": {
+        "pid": 38462,
+        "code": 0,
+        "signal": null
+      },
+      "protectedTablesCount": 65,
+      "protectedExact": true,
+      "safetyAllZero": {
+        "activeNative": 0,
+        "openOrUnknownTurn": 0,
+        "unresolvedAdmission": 0,
+        "unreleasedBudget": 0,
+        "uncertainDelegation": 0,
+        "nonTerminalWorkRun": 0,
+        "preparedLaunch": 0,
+        "queueRows": 0,
+        "secretRows": 0,
+        "providerRows": 0,
+        "nativeProbeRows": 0,
+        "secretChanges": 0,
+        "groupConversations": 0,
+        "groupQuestionAdmissions": 0,
+        "agentCleanup": 0
+      },
+      "appInputs": 52,
+      "originalReportRemaining": "No actual current client-estimate-only configuration/quote; D15 research not E. No true provider qualification or new accepted work in either local E."
+    }
+  },
+  "DEV72_actualCountI": {
+    "evidence": {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/docs/里程碑/M17_多Agent编排/验收/证据/M17-M18_DEV72_20261208/actual-I/evidence/A066-I-finite-fulfilled.json",
+      "sha256": "ccf7641d38a843f9f83a5547251188b8475bb0cb621eef3220b10ef6ae85fbfc",
+      "bytes": 24740
+    },
+    "hardOriginalI": {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/docs/里程碑/M17_多Agent编排/验收/证据/M17-M18_DEV72_20261208/actual-I/evidence/A066-I-hard-rejection.json",
+      "sha256": "082ea16983987498332e03f08baab37f188c108a539b07ba85c854137189803b",
+      "bytes": 17656
+    },
+    "readme": {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/docs/里程碑/M17_多Agent编排/验收/证据/M17-M18_DEV72_20261208/README.md",
+      "sha256": "566b470d3b7a0c429bfd80b0257f9a7da1fbb9351da7c81dfedc20615ada37d9",
+      "bytes": 4494
+    },
+    "actualCap": 4,
+    "actualIssuedAndSettled": 4,
+    "reserved": 0,
+    "unknown": 0,
+    "controlledCarrierOnly": true,
+    "providerCalls": 0,
+    "scope": "Real production managed-turn count and original receipts, controlled local carrier; no actual model or charge. Valid count comparison, not provider payment.",
+    "workState": "delivered",
+    "originalRowsUnchanged": true,
+    "uniqueWorkRunCount": 1
+  },
+  "DEV76_actualUsageDisplayE": {
+    "result": {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/docs/里程碑/M17_多Agent编排/验收/证据/M17-M18_DEV76_20261208/actual-final/actual-e1/a065-usage-ui-result.json",
+      "sha256": "6eec111683f415deed1309228fe32f9474001e0646ab0783aafbd520fafa498f",
+      "bytes": 129899
+    },
+    "independentClosed": {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/docs/里程碑/M17_多Agent编排/验收/证据/M17-M18_DEV76_20261208/actual-final/coordinator/independent-closed.json",
+      "sha256": "fbac74407c3185fba522ac02485c5b53d8eb5f9f2f6ad70d724faa6d62662443",
+      "bytes": 13605
+    },
+    "readme": {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/docs/里程碑/M17_多Agent编排/验收/证据/M17-M18_DEV76_20261208/README.md",
+      "sha256": "c9367c01263006da7f88d7395ef5a4eaeb7347aed37e5a66ca6c91e6389be19d",
+      "bytes": 2745
+    },
+    "steps": [
+      {
+        "id": "a065-exact-original-readonly-ipc-before",
+        "state": "observed-pass"
+      },
+      {
+        "id": "a065-actual-work-budget-known-estimated-unknown-separate",
+        "state": "observed-pass"
+      },
+      {
+        "id": "a065-actual-known-original-attempt-usage",
+        "state": "observed-pass"
+      },
+      {
+        "id": "a065-actual-conflict-original-attempt-usage",
+        "state": "observed-pass"
+      },
+      {
+        "id": "a065-original-work-budget-and-two-receipt-histories-unchanged",
+        "state": "observed-pass"
+      }
+    ],
+    "actualNavigationCount": 12,
+    "scope": "Real displayed known estimate, token and unknown actual money, using controlled actual SQLite receipts. Not actual provider source.",
+    "networkCalls": 0,
+    "mutations": 0
+  },
+  "DEV114_actualSameProfileI": {
+    "driverSafeResult": {
+      "path": "/private/tmp/willyou-dev114-estimate.Wtk80j/live-v2/driver-safe-result.json",
+      "sha256": "7976a40c91f38ab75d7049a28d0fcd421e54846464a525322ca9a5e6230900c8",
+      "bytes": 7491
+    },
+    "safeRelay": {
+      "path": "/private/tmp/willyou-dev114-estimate.Wtk80j/live-v2/relay-state.json",
+      "sha256": "ad14261b8480853ea9e91a6fafecd8a6018c4312571e5e41ac757577cf3da822",
+      "bytes": 9019
+    },
+    "coordinatorPhysicalClose": {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/docs/里程碑/M17_多Agent编排/验收/证据/M17-M18_DEV114_20261209/actual/physical-close.json",
+      "sha256": "87f183dc202fc612f8dc9f40948980ba79155be7167b39583f8463a1b9ad4acc",
+      "bytes": 3011
+    },
+    "exactProfileIdentityEqualAcrossNativeEstimateAndLaunchBudget": true,
+    "providerRevisionSame": true,
+    "configuredTarget": {
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "currentOfferingAvailable": true,
+      "effortMeansConfiguredTarget": true
+    },
+    "actualNativeModel": "claude-opus-5-5",
+    "rawTerminal": {
+      "subtype": "success",
+      "isError": false,
+      "numTurns": 1,
+      "totalCostUsd": 0.002104
+    },
+    "estimateUsage": {
+      "estimateMicros": 2104,
+      "tokens": 466,
+      "currency": "USD"
+    },
+    "actualReceiptBindingAndTurnExact": true,
+    "actualModelComplete": true,
+    "actualChargeEvidence": false,
+    "hardPolicy": {
+      "maxManagedTurns": null,
+      "estimateLimit": null,
+      "hardMoneyLimit": {
+        "currency": "USD",
+        "maxMicros": 1000000
+      }
+    },
+    "exactSameBudgetCheckAsDEV74HardE": true,
+    "actualBudgetCheck": {
+      "key": "budget",
+      "state": "blocked",
+      "expected": "当前实际宿主回合预算与可核金额上限/在途",
+      "actual": "当前实际执行端没有可核强制硬金额上限及在途金额证明；不能以客户端估算或次数保证最终费用封顶",
+      "evidence": []
+    },
+    "prepareState": "rejected",
+    "acceptState": "rejected",
+    "sameOriginalReceipt": true,
+    "before": {
+      "agent_tasks": 2,
+      "capability_runs": 2,
+      "agent_turns": 2,
+      "bot_work_runs": 0,
+      "bot_execution_attempts": 0,
+      "bot_admissions": 0,
+      "bot_budget_operations": 0,
+      "bot_native_profile_probes": 0
+    },
+    "after": {
+      "agent_tasks": 2,
+      "capability_runs": 2,
+      "agent_turns": 2,
+      "bot_work_runs": 0,
+      "bot_execution_attempts": 0,
+      "bot_admissions": 0,
+      "bot_budget_operations": 0,
+      "bot_native_profile_probes": 0
+    },
+    "zeroNewIssuance": true,
+    "budgetSummary": {
+      "usedManagedTurns": 0,
+      "reservedManagedTurns": 0,
+      "unknownOperations": 0
+    },
+    "actualNewProviderQualification": false,
+    "actualApp": false,
+    "localTokenCipherFixture": true,
+    "relayRequests": [
+      {
+        "seq": 1,
+        "kind": "ping",
+        "status": 200,
+        "forwarded": true,
+        "complete": true,
+        "sseMessageStop": true,
+        "credentialEchoAbsent": true
+      },
+      {
+        "seq": 2,
+        "kind": "native",
+        "status": 400,
+        "forwarded": true,
+        "complete": true,
+        "sseMessageStop": false,
+        "credentialEchoAbsent": true
+      },
+      {
+        "seq": 3,
+        "kind": "native",
+        "status": 200,
+        "forwarded": true,
+        "complete": true,
+        "sseMessageStop": true,
+        "credentialEchoAbsent": true
+      }
+    ],
+    "workerNativePermissionRequests": 0,
+    "closedFacts": {
+      "relayClosed": true,
+      "driverExit": 0,
+      "nativeExit": {
+        "code": 0,
+        "signal": null
+      },
+      "nativePhysicalState": "stopped",
+      "upstreamRequests": 3,
+      "workEmpty": true,
+      "quickCheck": "ok",
+      "activeRuns": 0
+    },
+    "limits": "One actual independent ordinary native estimate + real same configured Profile launch preparation/accept blocked. Prior model result is not a formal Work/Attempt metering settlement. Configured effort, not asserted independently executed upstream effort. Local token fixture not actual OS storage, no App or new real qualification."
+  },
+  "continuity": {
+    "frozenSourcePins": {
+      "DEV72": {
+        "manifestSHA256": "590da5e6c82012e182aedde6058bbb8e7111ffeae3b64ae957ecc30f085f0cac",
+        "sources": {
+          "src/renderer/features/bots/work-group.tsx": {
+            "sha256": "79299cbc83d200ef6afb435db728661b638da6b222301fe0d7882f5e20df1905",
+            "basis": "overlay"
+          },
+          "src/main/core/bots/control-controller.ts": {
+            "sha256": "15f768e0b6e7d049e337837eba1ab20fabd74dcc2de6893b793f5086b7b4f296",
+            "basis": "overlay"
+          },
+          "src/main/core/bots/work-controller.ts": {
+            "sha256": "788be06658e7a0e37f50eae7fb03d55a363cd12846b63a9fda0a3f1a648f753c",
+            "basis": "overlay"
+          },
+          "src/main/core/bots/budget-service.ts": {
+            "sha256": "1af33ff79e82c5c1a9f4ccca82ba8ea7540e4b1da759f0e587ef027d7127fca2",
+            "basis": "overlay"
+          },
+          "src/main/core/bots/native-document-work.ts": {
+            "sha256": "57dc54ed9ad4dc9ba9a13de4aced4dbfdec0854a8ebfa9ff752d723cdc28aa3e",
+            "basis": "overlay"
+          },
+          "src/main/core/bots/native-qualification.ts": {
+            "sha256": "9e82ef193572d42e0ba71f9a12dd012f4af208e4127409b1d96b9af9e1f117ed",
+            "basis": "overlay"
+          },
+          "src/main/core/bots/m14-budget-authority.ts": {
+            "sha256": "03e712b15e51311e06e164f7e64d5820be6796aca28039781c307886e46b478a",
+            "basis": "overlay"
+          },
+          "src/main/core/bots/launch-service.ts": {
+            "sha256": "54497f869e31f2f1efdab65a65e2100940538cbc180b70541328e5fa5207e581",
+            "basis": "overlay"
+          },
+          "src/main/core/bots/admission-service.ts": {
+            "sha256": "6465f021c0dc0b96582673f2911fdcd8ad27a39dbc707091c02bc8b531fb28b8",
+            "basis": "overlay"
+          },
+          "src/shared/bot-admission.ts": {
+            "sha256": "f5f26ed3fc2f81ec83564d665ab6bd9f047a3eb072b9ce1b68658b5b72731d84",
+            "basis": "overlay"
+          },
+          "src/main/core/bots/plan-service.test.ts": {
+            "sha256": "03e26cf5016e45a15a1c1613912d3585034d1ddb3016f8adf69b59a8595271a6",
+            "basis": "overlay"
+          },
+          "src/renderer/features/bots/bots-workspace.test.tsx": {
+            "sha256": "d4445f3211be851de1470a537ad9124155a463b54a8b26cc1a9fb1b9cc3e4b2b",
+            "basis": "overlay"
+          }
+        }
+      },
+      "DEV76": {
+        "manifestSHA256": "ca8437f040382bda5d4cafbc678153bf1d22e991b9b02820d1f0907d276445f3",
+        "sources": {
+          "src/renderer/features/bots/work-group.tsx": {
+            "sha256": "7edf4bc740199136009151d9aba6110aad680301b26e00d05d139c41789f3a8e",
+            "basis": "overlay"
+          },
+          "src/main/core/bots/control-controller.ts": {
+            "sha256": "15f768e0b6e7d049e337837eba1ab20fabd74dcc2de6893b793f5086b7b4f296",
+            "basis": "overlay"
+          },
+          "src/main/core/bots/work-controller.ts": {
+            "sha256": "788be06658e7a0e37f50eae7fb03d55a363cd12846b63a9fda0a3f1a648f753c",
+            "basis": "overlay"
+          },
+          "src/main/core/bots/budget-service.ts": {
+            "sha256": "e77ef65a8547a988d9fb6d170896e34e895462596cf200066a6ef8672a126428",
+            "basis": "overlay"
+          },
+          "src/main/core/bots/native-document-work.ts": {
+            "sha256": "3a0fd134d3ee9d083a674ffa180e3becc7d025495db83db5eb578be7d420ad93",
+            "basis": "overlay"
+          },
+          "src/main/core/bots/native-qualification.ts": {
+            "sha256": "9e82ef193572d42e0ba71f9a12dd012f4af208e4127409b1d96b9af9e1f117ed",
+            "basis": "overlay"
+          },
+          "src/main/core/bots/m14-budget-authority.ts": {
+            "sha256": "8e34e2319b2f5a4ee88238eb3a0a253e0936d4599277db07c1fae1557fa5025e",
+            "basis": "overlay"
+          },
+          "src/main/core/bots/launch-service.ts": {
+            "sha256": "54497f869e31f2f1efdab65a65e2100940538cbc180b70541328e5fa5207e581",
+            "basis": "overlay"
+          },
+          "src/main/core/bots/admission-service.ts": {
+            "sha256": "6465f021c0dc0b96582673f2911fdcd8ad27a39dbc707091c02bc8b531fb28b8",
+            "basis": "overlay"
+          },
+          "src/shared/bot-admission.ts": {
+            "sha256": "5563383c9d2200662debdcc89ba632c62b2631544341474287fffcb581ea87e9",
+            "basis": "overlay"
+          },
+          "src/main/core/bots/plan-service.test.ts": {
+            "sha256": "006ef321f1accb9eacaa0af61e589100a2328757045602c8b08c27e6d10a30a7",
+            "basis": "overlay"
+          },
+          "src/renderer/features/bots/bots-workspace.test.tsx": {
+            "sha256": "8dc0a52cc0880f783d09d762cfa75a051b386ca6a42206799b8ac2272abdca38",
+            "basis": "overlay"
+          }
+        }
+      },
+      "DEV113": {
+        "manifestSHA256": "e0f093444a54fd90f6e0783cc7897e7268187c0f3d5933eae837f7d7fa44b2db",
+        "sources": {
+          "src/renderer/features/bots/work-group.tsx": {
+            "sha256": "a4a3f3841f8a9164cd3308953bceeb24626406fe6abc7a5d53cf20a09b5be596",
+            "basis": "overlay"
+          },
+          "src/main/core/bots/control-controller.ts": {
+            "sha256": "47cf298e5372ed707f63b9d87d39c9e4022d9c3d37152b31e64ce49f2217f105",
+            "basis": "overlay"
+          },
+          "src/main/core/bots/work-controller.ts": {
+            "sha256": "788be06658e7a0e37f50eae7fb03d55a363cd12846b63a9fda0a3f1a648f753c",
+            "basis": "overlay"
+          },
+          "src/main/core/bots/budget-service.ts": {
+            "sha256": "e77ef65a8547a988d9fb6d170896e34e895462596cf200066a6ef8672a126428",
+            "basis": "overlay"
+          },
+          "src/main/core/bots/native-document-work.ts": {
+            "sha256": "31e3ff5ecf7745eceb48e505456869a7118146ebe7454121c74e11cc2b0dd3e6",
+            "basis": "overlay"
+          },
+          "src/main/core/bots/native-qualification.ts": {
+            "sha256": "d05e5968642a06c4ee02b7b38343e65cb064e0e3965d8633b9958354944c9b0a",
+            "basis": "overlay"
+          },
+          "src/main/core/bots/m14-budget-authority.ts": {
+            "sha256": "7fcdc7c0023482e678642f7d249a555095904a3b40d4455f461b869f405b6d82",
+            "basis": "overlay"
+          },
+          "src/main/core/bots/launch-service.ts": {
+            "sha256": "54497f869e31f2f1efdab65a65e2100940538cbc180b70541328e5fa5207e581",
+            "basis": "overlay"
+          },
+          "src/main/core/bots/admission-service.ts": {
+            "sha256": "6465f021c0dc0b96582673f2911fdcd8ad27a39dbc707091c02bc8b531fb28b8",
+            "basis": "overlay"
+          },
+          "src/shared/bot-admission.ts": {
+            "sha256": "fd1623eec5fc58e0e51c6d22947f91926cb15eab5e8b97a790c32d26995c2d8c",
+            "basis": "overlay"
+          },
+          "src/main/core/bots/plan-service.test.ts": {
+            "sha256": "ad6678fbee94b48c26445b715052233aaf0a02f78f99a0ec2e90f535557be29f",
+            "basis": "overlay"
+          },
+          "src/renderer/features/bots/bots-workspace.test.tsx": {
+            "sha256": "ae1f6afc5eeb274631286a5d2cb4e799108c62a203c9aee3aaac1ff8bc4542b8",
+            "basis": "overlay"
+          }
+        }
+      }
+    },
+    "groupsExact": {
+      "LaunchPanel_72_76_113": "cbf415162a3ae46e7f03ad7c7621e255eb1237b04f352e23e667958c1f4830bf",
+      "BudgetEditor_72_after_remove_only_display_addition_from_113": "28aa3d836aa8e21ae979a360ac4e9234b974e26bafb9df23a4f264a9c0140999",
+      "BudgetEditor_76_after_remove_one_explanatory_footnote_from_113": "542be36ea1e01bda5eae9a3ed3b9bb2eb60117a1f6efc13628dd0ff73b953d16",
+      "nativeDocumentInspectBudget": "f9b92aefb35cfa267e8f407f9d264a10723d5bc86d9e2cc54e02b314e24f3172",
+      "nativeDocumentBudget_except_estimate_error_explanation": "70ec2e91fcf75d17a850e148b0550ad33f2ef2b711f924751124b3dc175631b4",
+      "commonBudgetFactBeforeProfileSpecificChecks": "71da6653bf40dd4dff69f6e6397b61669aff88725962a12a41a0ed72150f6f70",
+      "commonBudgetDecisions": "314a05d77180709a03f9cadbc421585a586b17ba990b191fe4ddab47af38f8c2",
+      "BudgetServicePreview": "0adf091d6ee2e1d6756a90a512f842f2e9c1570ef071d875e670dac98bdc9e27",
+      "BudgetServiceReserveOnward": "c150020575b139836293f843642c6f40b8aa8970467bfc8e76c97bbfb0ae455a",
+      "budgetControlIPC": "9b9db1742ac810c140474ee1f6a102914d05279c3c84cbe542067ec812b98cfb",
+      "M14AuthorityQuoteHardNo": "5788271fa8df2f678ee767fca711d69a32429ea597bb32f3b87d06a4bf4a204e"
+    },
+    "additiveUIChanges": "DEV76 adds observational known-estimate/actual-charge/token panel and prior Attempt display; DEV113 adds one clarifying footnote to BudgetEditor. All original controls, budget save policy/units/reason and original LaunchPanel check rendering exact. WorkOverview invokes same BudgetEditor with same readOnly condition; other new cards separate.",
+    "budgetScopeChanges": "NativeDocumentWork changed estimate-limit error explanatory text; hard, count, unknown and inspect budget unchanged. BudgetService added report usage/conflict aggregation; reserve/admission actual count and hard no unaffected; M14 quote/verify no actual hard-money assurance unchanged.",
+    "sameEntireFiles": [
+      "work-controller.ts",
+      "launch-service.ts",
+      "admission-service.ts"
+    ],
+    "currentActualRegression": {
+      "result": {
+        "path": "/Users/liubu/hx/4.uprxiao/SmartDD/docs/里程碑/M17_多Agent编排/验收/证据/M17-M18_DEV113_20261209/regression/result.json",
+        "sha256": "3698818ac888eab4cfa548f06e10cc2093feca38260548f1c285a456496e7fd5",
+        "bytes": 406768
+      },
+      "summary": {
+        "path": "/Users/liubu/hx/4.uprxiao/SmartDD/docs/里程碑/M17_多Agent编排/验收/证据/M17-M18_DEV113_20261209/regression/summary.json",
+        "sha256": "b28fd7f97712c61e0d266a5ac459224cfb6534446d858746cd04cbca06881ea2",
+        "bytes": 3236
+      },
+      "passed": 1000,
+      "failed": 0,
+      "relevantSuites": [
+        {
+          "file": "plan-service.test.ts",
+          "suiteStatus": "passed",
+          "assertionCount": 112,
+          "relevantTests": [
+            {
+              "name": "DEV-03 dynamic plan and actual M14 actor association A066: connected host-only preflight reports the independent hard-money budget fact even when native preparation is unavailable",
+              "status": "passed"
+            },
+            {
+              "name": "DEV-03 dynamic plan and actual M14 actor association A066: connected host-only preflight reports the independent estimate budget fact even when native preparation is unavailable",
+              "status": "passed"
+            },
+            {
+              "name": "DEV-03 dynamic plan and actual M14 actor association A066: connected host-only preflight reports the independent finite-turns budget fact even when native preparation is unavailable",
+              "status": "passed"
+            },
+            {
+              "name": "DEV-04A real M14 queue + stable member admission, budget/control receipts R31: work-level managed-turn limit includes all roles, unknown holds; explicit local revision needed; hard amount without enforcement blocks",
+              "status": "passed"
+            },
+            {
+              "name": "DEV-04A real M14 queue + stable member admission, budget/control receipts R31: estimated and in-flight amounts are reserved; failed atomic resource claim rolls back all member and budget holding",
+              "status": "passed"
+            },
+            {
+              "name": "DEV10 real local original document, admission and authority boundaries A065/A066: original issued Claude cumulative results settle once, keep reported tokens/estimate and unknown charges separate, and do not authorize money limits",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "bots-workspace.test.tsx",
+          "suiteStatus": "passed",
+          "assertionCount": 37,
+          "relevantTests": []
+        }
+      ]
+    }
+  },
+  "adjudication": {
+    "recommendFullA066": true,
+    "requiresAnotherSameProfileEByOriginalText": false,
+    "notA065Full": true,
+    "notActualProviderQualification": true,
+    "notOSCredentialPass": true,
+    "reason": "Original negative hard-budget E and independent finite-count E are real UI plus actual product service, not mocks. Same true current Profile I now demonstrates actual client estimate and exact same hard rejection with zero new issuance. Identical relevant UI/host behavior and current regression plus observed usage E establish compositional layer continuity. A2.0 does not specify single physical run or same account for E, and DEV74 explicitly left only true estimate I missing."
+  }
+}

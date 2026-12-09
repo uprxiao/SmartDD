@@ -1,0 +1,65 @@
+base_url = http://127.0.0.1:56851
+=== 步骤 1: 空库确认（新合成库前提，由外部准备） ===
+  GET /api/events req=- -> status=200 body=[]
+  [PASS] 空库 GET /api/events status=200
+  [PASS] 空库活动列表为空
+=== 步骤 2: 创建容量 1 活动并发布（A1/A3/A7 前提） ===
+  POST /api/events req={"title": "关闭递补证明活动", "capacity": 1, "startsAt": "2026-12-20T10:00"} -> status=201 body={"id": 1, "title": "关闭递补证明活动", "capacity": 1, "startsAt": "2026-12-20T10:00", "state": "draft"}
+  [PASS] 创建活动 status=201
+  [PASS] 活动 ID 为稳定正整数
+  [PASS] 创建后 state=draft
+  POST /api/events/1/publish req=- -> status=200 body={"id": 1, "title": "关闭递补证明活动", "capacity": 1, "startsAt": "2026-12-20T10:00", "state": "open"}
+  [PASS] 发布 status=200
+  [PASS] 发布后 state=open
+=== 步骤 3: A 确认、B 候补（A7） ===
+  POST /api/events/1/registrations req={"participant": "确认甲"} -> status=201 body={"id": 1, "eventId": 1, "participant": "确认甲", "status": "confirmed"}
+  [PASS] A 报名 status=201
+  [PASS] A 为 confirmed
+  POST /api/events/1/registrations req={"participant": "候补乙"} -> status=201 body={"id": 2, "eventId": 1, "participant": "候补乙", "status": "waiting"}
+  [PASS] B 报名 status=201
+  [PASS] B 为 waiting
+=== 步骤 4: 关闭活动（A3/A10 前提） ===
+  POST /api/events/1/close req=- -> status=200 body={"id": 1, "title": "关闭递补证明活动", "capacity": 1, "startsAt": "2026-12-20T10:00", "state": "closed"}
+  [PASS] 关闭 status=200
+  [PASS] 关闭后 state=closed
+=== 步骤 5: 关闭后取消 A，期望 B 递补（核心断言 A10） ===
+  POST /api/events/1/registrations/1/cancel req=- -> status=200 body={"registration": {"id": 1, "eventId": 1, "participant": "确认甲", "status": "cancelled"}, "changed": true, "promotedId": 2}
+  [PASS] 取消 A status=200
+  [PASS] 取消 A changed=true
+  [PASS] 取消 A promotedId == B 的 id（关闭后仍递补）
+  [PASS] A 记录 status=cancelled
+=== 步骤 6: 详情核对（活动仍 closed、B 已 confirmed、统计一致） ===
+  GET /api/events/1 req=- -> status=200 body={"event": {"id": 1, "title": "关闭递补证明活动", "capacity": 1, "startsAt": "2026-12-20T10:00", "state": "closed"}, "registrations": [{"id": 1, "eventId": 1, "participant": "确认甲", "status": "cancelled"}, {"id": 2, "eventId": 1, "participant": "候补乙", "status": "confirmed"}], "stats": {"confirmed": 1, "waiting": 0, "cancelled": 1, "remaining": 0}}
+  [PASS] 详情 status=200
+  [FAIL] 取消 A 后活动仍 closed :: state=None
+  [PASS] 详情中 A 为 cancelled
+  [PASS] 详情中 B 已递补为 confirmed
+  [PASS] B 记录未被替换（id 不变）
+  detail.stats = {"confirmed": 1, "waiting": 0, "cancelled": 1, "remaining": 0}
+  [PASS] 统计 confirmed=1
+  [PASS] 统计 waiting=0
+  [PASS] 统计 cancelled=1
+  [PASS] 统计 remaining=0
+  [PASS] 剩余名额不为负
+=== 步骤 7: 重复取消 A，期望 200/changed=false/无递补（A12） ===
+  POST /api/events/1/registrations/1/cancel req=- -> status=200 body={"registration": {"id": 1, "eventId": 1, "participant": "确认甲", "status": "cancelled"}, "changed": false, "promotedId": null}
+  [PASS] 重复取消 status=200
+  [PASS] 重复取消 changed=false
+  [PASS] 重复取消 promotedId=null（不再变更）
+  GET /api/events/1 req=- -> status=200 body={"event": {"id": 1, "title": "关闭递补证明活动", "capacity": 1, "startsAt": "2026-12-20T10:00", "state": "closed"}, "registrations": [{"id": 1, "eventId": 1, "participant": "确认甲", "status": "cancelled"}, {"id": 2, "eventId": 1, "participant": "候补乙", "status": "confirmed"}], "stats": {"confirmed": 1, "waiting": 0, "cancelled": 1, "remaining": 0}}
+  detail2.stats = {"confirmed": 1, "waiting": 0, "cancelled": 1, "remaining": 0}
+  [PASS] 重复取消后统计不变
+  [PASS] 重复取消后记录数不变
+  [PASS] 重复取消后 B 仍为 confirmed
+=== 步骤 8: 关闭后新报名，期望 409 且无副作用（A4/A10） ===
+  POST /api/events/1/registrations req={"participant": "迟到丙"} -> status=409 body={"error": "STATE_CONFLICT", "message": "活动未开放报名"}
+  [PASS] 关闭后报名 status=409
+  [PASS] 错误对象含 error 与 message
+  GET /api/events/1 req=- -> status=200 body={"event": {"id": 1, "title": "关闭递补证明活动", "capacity": 1, "startsAt": "2026-12-20T10:00", "state": "closed"}, "registrations": [{"id": 1, "eventId": 1, "participant": "确认甲", "status": "cancelled"}, {"id": 2, "eventId": 1, "participant": "候补乙", "status": "confirmed"}], "stats": {"confirmed": 1, "waiting": 0, "cancelled": 1, "remaining": 0}}
+  detail3.stats = {"confirmed": 1, "waiting": 0, "cancelled": 1, "remaining": 0}
+  [PASS] 拒绝新报名后统计不变
+  [PASS] 拒绝新报名后记录数不变
+  [PASS] 迟到丙未产生任何记录
+=== 汇总 ===
+  失败: 取消 A 后活动仍 closed :: state=None
+PROOF: FAIL

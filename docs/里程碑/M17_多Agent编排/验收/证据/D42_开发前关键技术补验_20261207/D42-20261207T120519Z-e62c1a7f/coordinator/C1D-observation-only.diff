@@ -1,0 +1,10 @@
+--- antigravity-acp.test.ts
++++ antigravity-acp-d42-observe.test.ts
+@@ -220,6 +220,7 @@
+     const release = driver.on(event => {
+       if (event.type === 'request' && event.kind === 'tool_approval') approvals.push(event);
+       if (event.type === 'item.completed' && event.itemType === 'acpToolCall') {
++        console.info('D42 actual permission-tool receipt', JSON.stringify(event.payload));
+         const result = (event.payload as { rawOutput?: { exit_code?: number; output?: string } }).rawOutput;
+         if (result?.exit_code === 0 && result.output) toolResults.push(result.output);
+       }

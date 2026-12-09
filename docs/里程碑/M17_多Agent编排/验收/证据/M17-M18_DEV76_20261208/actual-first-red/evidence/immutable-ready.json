@@ -1,0 +1,514 @@
+{
+  "scope": "A065 actual local Host / M14 / SQLite controlled numeric SDK result; safe read-only App history only; no actual supplier/profile qualification",
+  "root": "/private/tmp/willyou-a065-dev76-FrpNVo",
+  "physicalData": "/private/tmp/willyou-a065-dev76-FrpNVo/userData",
+  "physicalDB": "/private/tmp/willyou-a065-dev76-FrpNVo/userData/smartdd.db",
+  "dataIdentity": {
+    "device": "16777231",
+    "inode": "436593084"
+  },
+  "dbIdentity": {
+    "device": "16777231",
+    "inode": "436593092"
+  },
+  "databaseSHA256": "3ef29492b1d4fdafa47a46b8f0ac8cafa2db3f5fd851b96ad4c7358b5697b916",
+  "queryOnlyImmutableUnchanged": true,
+  "integrity": "ok",
+  "foreignKeyViolations": [],
+  "workerPid": 43443,
+  "exactWorkerAndDBHolderNoProcess": [
+    {
+      "query": [
+        "/usr/sbin/lsof",
+        "-nP",
+        "-p",
+        "43443"
+      ],
+      "exit": 1,
+      "empty": true
+    },
+    {
+      "query": [
+        "/usr/sbin/lsof",
+        "-nP",
+        "+D",
+        "/private/tmp/willyou-a065-dev76-FrpNVo/userData"
+      ],
+      "exit": 1,
+      "empty": true
+    },
+    {
+      "query": [
+        "/usr/sbin/lsof",
+        "-nP",
+        "+D",
+        "/private/tmp/willyou-a065-dev76-FrpNVo/home"
+      ],
+      "exit": 1,
+      "empty": true
+    }
+  ],
+  "sourceManifestSHA": "ca8437f040382bda5d4cafbc678153bf1d22e991b9b02820d1f0907d276445f3",
+  "all352SourceExact": true,
+  "asarSHA": "b7db0f69d9ff9891dabdbe698ee76cf477f1656fedb13b9c74b5f817d648bdcc",
+  "seedSHA256": "2e5ab82333257da877403c62777c287345621a58eb21a8a2b9c2aeeb9e16a984",
+  "fixtureSHA256": "eeecb1b9af6e327e0344dd98c646dab6f1a9b19b4780104bd51f1c557d22d68f",
+  "vitestSHA256": "abe265d2d0c0b76e9981bd0264de97246c976dd6c4b679bae6e461e4934e73d3",
+  "safetySQL": {
+    "activeNative": "SELECT count(*) n FROM capability_runs WHERE ended_at IS NULL",
+    "openUnknownTurn": "SELECT count(*) n FROM agent_turns WHERE status IN ('accepted','dispatching','started','unknown')",
+    "unresolvedAdmission": "SELECT count(*) n FROM bot_admissions WHERE state IN ('queued','claimed','unknown')",
+    "unreleasedBudget": "SELECT count(*) n FROM bot_budget_operations WHERE state IN ('reserved','issued','unknown')",
+    "nonterminalWorkRun": "SELECT count(*) n FROM bot_work_runs WHERE ended_at IS NULL",
+    "preparedLaunch": "SELECT count(*) n FROM bot_launch_preparations WHERE state='prepared'",
+    "uncertainDelegation": "SELECT count(*) n FROM agent_delegations WHERE delivery_state IN ('queued','running','queued_for_parent')",
+    "directoryQueue": "SELECT count(*) n FROM agent_directory_queue",
+    "providers": "SELECT count(*) n FROM ai_providers",
+    "secrets": "SELECT count(*) n FROM app_secrets",
+    "nativeProbe": "SELECT count(*) n FROM bot_native_profile_probes",
+    "secretChanges": "SELECT count(*) n FROM application_secret_changes",
+    "pendingCleanup": "SELECT count(*) n FROM agent_pending_cleanup",
+    "groupConversations": "SELECT count(*) n FROM bot_group_conversations",
+    "groupQuestionAdmissions": "SELECT count(*) n FROM bot_group_question_admissions",
+    "openNativeProcesses": "SELECT count(*) n FROM capability_run_processes WHERE state NOT IN ('exited','canceled')",
+    "openNativeActivities": "SELECT count(*) n FROM capability_run_activities WHERE state='active'",
+    "pendingRequests": "SELECT count(*) n FROM agent_requests WHERE status='pending'",
+    "applicationConnections": "SELECT count(*) n FROM application_connections",
+    "applicationInvocations": "SELECT count(*) n FROM application_invocations"
+  },
+  "safetyCounts": {
+    "activeNative": 0,
+    "openUnknownTurn": 0,
+    "unresolvedAdmission": 0,
+    "unreleasedBudget": 0,
+    "nonterminalWorkRun": 0,
+    "preparedLaunch": 0,
+    "uncertainDelegation": 0,
+    "directoryQueue": 0,
+    "providers": 0,
+    "secrets": 0,
+    "nativeProbe": 0,
+    "secretChanges": 0,
+    "pendingCleanup": 0,
+    "groupConversations": 0,
+    "groupQuestionAdmissions": 0,
+    "openNativeProcesses": 0,
+    "openNativeActivities": 0,
+    "pendingRequests": 0,
+    "applicationConnections": 0,
+    "applicationInvocations": 0
+  },
+  "protectedTables": {
+    "agent_bindings": {
+      "count": 3,
+      "sha256": "b82b2cec84ea2cf290564778690d418ccc4e719de6b02139d2dfedc23b71df09"
+    },
+    "agent_capability_sessions": {
+      "count": 8,
+      "sha256": "69a087dccdb5f8093a34e31cb76fefed4c245e4c11a82f3fe90a5ee0041eeeeb"
+    },
+    "agent_commit_provenance": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_delegation_attempts": {
+      "count": 2,
+      "sha256": "7bc080e000dc5f9880b2abc967ff091c8c228b10fe4049839464e548de927df1"
+    },
+    "agent_delegations": {
+      "count": 2,
+      "sha256": "6a3e2f703ca55fc4a833623c28eeab2f0182d5803f90e7aab256ed26ab7c75f0"
+    },
+    "agent_directory_queue": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_driver_probes": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_events": {
+      "count": 198,
+      "sha256": "faac0548646343d491a759fda4af7448e62abcb7a23511ec8d8be566a2fa8639"
+    },
+    "agent_goals": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_intents": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_items": {
+      "count": 16,
+      "sha256": "9fa6e860738710087860af0225818504d93c01ab22ee8d376639df17886f4ff0"
+    },
+    "agent_pending_cleanup": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_requests": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_resource_refs": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_retained_run_identity": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_tasks": {
+      "count": 3,
+      "sha256": "58c6793a049f07933c4c32fea0f9679ac4a5d08fcc80dbf30b03e663560502a2"
+    },
+    "agent_transfers": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_turn_changes": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_turns": {
+      "count": 6,
+      "sha256": "dfbdb6ef9c75df7341bbb9c2354da30fb84ab8222883bbb9f75bded93fa6f133"
+    },
+    "agent_workspaces": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ai_profiles": {
+      "count": 2,
+      "sha256": "faad9eb06ea7c2ecebf47f7c70c3aef30e11137e1b2994e7934d80875f8b63f1"
+    },
+    "bot_actual_results": {
+      "count": 2,
+      "sha256": "5d59be9a7509ceffb44ea9e3dfd1fd23d473721c5fe9afdf8e72e4e7692adcbb"
+    },
+    "bot_admissions": {
+      "count": 6,
+      "sha256": "daf9272e6c8e8adedf107801d0670c6a69dd15274fcdae6108533e9017d1962f"
+    },
+    "bot_artifact_versions": {
+      "count": 2,
+      "sha256": "2d57fd38c1575121eb161d299e2a5737b7d8824a359c053026e189892bac14b4"
+    },
+    "bot_artifacts": {
+      "count": 2,
+      "sha256": "69962ef1f715f77935d536faec25a7c760b078dfe548e897b52e8496af772b66"
+    },
+    "bot_budget_operations": {
+      "count": 6,
+      "sha256": "58717332723b620c1c2d1c0dd624044eeb0a5532908a002e41b58ba9d10ac8a5"
+    },
+    "bot_budget_revisions": {
+      "count": 1,
+      "sha256": "ec335100e87d6dbf31186a63636843fe506ee40f0a1634ab15960d7b268ab3ef"
+    },
+    "bot_content_objects": {
+      "count": 61,
+      "sha256": "328f811dbff09b298b23da18963e2a92891acccf90bf19b6f0239a17bab191a0"
+    },
+    "bot_content_operations": {
+      "count": 25,
+      "sha256": "d604721753523c23ec210bf88f53ddcf7ecaf52d1c62c3b160bf86ad033dbb3a"
+    },
+    "bot_execution_attempts": {
+      "count": 2,
+      "sha256": "e39776c605f0ffeab4cfe4d3f35ce049b175c7c5c0d420320e42e701b24ba8f9"
+    },
+    "bot_group_conversations": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_group_message_roots": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_group_messages": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_group_question_admissions": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_handoffs": {
+      "count": 2,
+      "sha256": "6a8d41ee85a364f5939b3974f16292cad23fee22db22c33475fc4ff16b0487df"
+    },
+    "bot_instance_revisions": {
+      "count": 8,
+      "sha256": "b1ce9d10a080c65d0b9ea156122b53ccc10b44d5f347c584f887923b0c861f71"
+    },
+    "bot_instances": {
+      "count": 8,
+      "sha256": "42d680278f17d84827754b4154bc7117168f4e5e1914556699337ad727152196"
+    },
+    "bot_launch_preparations": {
+      "count": 1,
+      "sha256": "e5c3bf0ea4002453d895d0794a9fe412e5108d6a78eaff03ef2f7bd6837a02de"
+    },
+    "bot_member_queue_order": {
+      "count": 6,
+      "sha256": "2cf4df4b81113beb31b8e2f44bd4e184516e13524b6d9b810692806cfa743673"
+    },
+    "bot_memories": {
+      "count": 2,
+      "sha256": "c47929ba2b6d12397c46b5260e03d96d155b85b0e997e9b04cb67dda8a3d75d1"
+    },
+    "bot_memory_proposals": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_memory_revisions": {
+      "count": 2,
+      "sha256": "eab3d2d4acd897ae92c25e5e147715a9bfd5a1c03b0823101d74a6d818336d5d"
+    },
+    "bot_native_profile_probes": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_operation_evidence": {
+      "count": 2,
+      "sha256": "c240860a713dbc1be487e524992d4d4d4a959c98970e8e562c3c783a6726c5c4"
+    },
+    "bot_plan_heads": {
+      "count": 1,
+      "sha256": "ff6cb6e368fc67ec8275d7c1d236797278d85b2a58994869de1acb94c0682e1d"
+    },
+    "bot_plan_nodes": {
+      "count": 2,
+      "sha256": "2f88716cda711457991044238bb891247d2c43026362239d4b53090b0eeed1b6"
+    },
+    "bot_plan_revisions": {
+      "count": 1,
+      "sha256": "5637acf3e94d42179228ad03cac00543dca1f385b4d456a4385f5372a0fd5a98"
+    },
+    "bot_private_workspaces": {
+      "count": 2,
+      "sha256": "6a865efcb8e9c35e11f30ac3abcc43d342ee58a1b01078f44ecd74dd3d37319d"
+    },
+    "bot_requirement_revisions": {
+      "count": 1,
+      "sha256": "4265c9a8d32a92757a36e13ac03f83382ccebdbce3987a37c88056d56a3b2d65"
+    },
+    "bot_review_receipts": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_rule_revisions": {
+      "count": 2,
+      "sha256": "6d140bbfe928ceaeb3dc58e6499cf0ae72e6c768d5c7665800b0319cd28db4e9"
+    },
+    "bot_team_execution_snapshots": {
+      "count": 1,
+      "sha256": "ca5f7aa3984f2f42ade17b5665452cccdb64d3b3e7df66f70ffa2e3494cf8b4c"
+    },
+    "bot_team_template_revisions": {
+      "count": 1,
+      "sha256": "8db287c228a77e56a1199262a13537faa4ab782bdf232d40ea391964a2bb2594"
+    },
+    "bot_team_templates": {
+      "count": 1,
+      "sha256": "6d846be5106fbd6af2e14cea20e62f3a92809ed53129a5689f06a934816fd3ef"
+    },
+    "bot_teams": {
+      "count": 2,
+      "sha256": "64a2222880251c246d91ae106aaaf74b2f8d7d9978bae1b3e6fc1279ab045fdd"
+    },
+    "bot_template_revisions": {
+      "count": 10,
+      "sha256": "896d579cde78c738cd0e52376566a6eeb9b479d4e60b98c980df71e2eec46bda"
+    },
+    "bot_templates": {
+      "count": 10,
+      "sha256": "5f55fda8fefc3d23f1a3ad44ca94c47e3edf4596c6d828ef18128bd6ae0d93b9"
+    },
+    "bot_work_actor_bindings": {
+      "count": 3,
+      "sha256": "947b65b079597c947672054a07742b875d51fda8f2925b8226aee02834f70509"
+    },
+    "bot_work_confirmations": {
+      "count": 1,
+      "sha256": "99939e62e1c0aa174d81bc6822e9b7ec207e8c89a23ed9d6cb721134ff9ed1ef"
+    },
+    "bot_work_decisions": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_work_events": {
+      "count": 88,
+      "sha256": "ce60637bdc8d71dfd23a4a62ea9b7f461d7f3354c676af3924a0ef7c4a12e58f"
+    },
+    "bot_work_runs": {
+      "count": 1,
+      "sha256": "e1ab1ec1690e4bee689e03d0291c9f78517c6263d05038b993bbc29b40b70089"
+    },
+    "bot_work_types": {
+      "count": 11,
+      "sha256": "e9550bcb510cf5216fd1395ae028f01cc4e9f24b58fc7bc8fc62ee33da938743"
+    },
+    "bot_works": {
+      "count": 1,
+      "sha256": "bc810bd3f0edde0517c66bab4e85484ee53e6f8c5b5c65a92be19585981ec58d"
+    },
+    "capability_runs": {
+      "count": 5,
+      "sha256": "fffb49adf7e27c2c1aa2f5a6972f569180b0fd6044399d4a72557d2653666488"
+    },
+    "project_dirs": {
+      "count": 2,
+      "sha256": "084e9f356c8fba71e95a5d666208f6bb7c4028db95977921daffac65681de3c5"
+    },
+    "projects": {
+      "count": 2,
+      "sha256": "55a826f1f078dcd897267fe5875ac4cc0901f712a8ceebeeffb3d723eec3528f"
+    },
+    "tasks": {
+      "count": 3,
+      "sha256": "830cb5e55d17665d9a330a5e5aa996a14425c85c6ba24caac0545ab3af82a8e9"
+    }
+  },
+  "protectedAggregate": "24b493bca1af857a279cabb868179288802413374aae941c02e31c58c085a9e6",
+  "launchClockRaw": [
+    {
+      "id": 1,
+      "last_wall": 1796744539126,
+      "last_uptime": 980847738,
+      "effective_time": 1796744539126
+    }
+  ],
+  "clockPreparedCount": 0,
+  "startupCatalog": {
+    "profiles": [
+      {
+        "id": "fixture-qualified",
+        "is_default": 0
+      },
+      {
+        "id": "fixture-unverified",
+        "is_default": 1
+      }
+    ],
+    "hostEpochs": [],
+    "ai_tools": {
+      "count": 1,
+      "sha256": "e1adc7ecb7a2edbfa324d4a4b23110fc1a06a078bdc58efa8de2c453d5a7a3c7"
+    },
+    "app_settings": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "twoPhysicalOriginalArtifacts": [
+    {
+      "node": "known",
+      "ref": {
+        "artifactId": "507202e6-95e0-4195-9607-ccf76bcbb1a9",
+        "versionId": "a44234f0-184c-44a8-865a-e73a643c628b",
+        "ordinal": 1,
+        "digest": "2d2cffcfde51ba7f59c0a2d3eb5978dbb449641df7a7adbe6b5e2af70c5a4da4"
+      },
+      "contentPath": "/private/tmp/willyou-a065-dev76-FrpNVo/userData/bot-work-content/objects/ca62094420c365bf8ecc30b320dd1cd9c3d6057476b251217d9b2719005a680e/70c21e33-7e0e-40a0-8dfd-493967d6eb0b",
+      "sha256": "2d2cffcfde51ba7f59c0a2d3eb5978dbb449641df7a7adbe6b5e2af70c5a4da4",
+      "bytes": 2120,
+      "device": "16777231",
+      "inode": "436593713"
+    },
+    {
+      "node": "conflict",
+      "ref": {
+        "artifactId": "82b92d50-6fde-4563-a4ac-df03d24f5ab6",
+        "versionId": "e6a9a12b-24f5-44a4-97aa-4e570202c7e9",
+        "ordinal": 1,
+        "digest": "e233ac3a2f6f0c841ed65e08427f7ea17384ffd88c3c1e7c510b9f68f30188ad"
+      },
+      "contentPath": "/private/tmp/willyou-a065-dev76-FrpNVo/userData/bot-work-content/objects/ca62094420c365bf8ecc30b320dd1cd9c3d6057476b251217d9b2719005a680e/e7efcb17-3108-45ae-af51-dcaff813446d",
+      "sha256": "e233ac3a2f6f0c841ed65e08427f7ea17384ffd88c3c1e7c510b9f68f30188ad",
+      "bytes": 2123,
+      "device": "16777231",
+      "inode": "436593876"
+    }
+  ],
+  "exactOriginalBudgetSources": [
+    {
+      "node": "known",
+      "attemptId": "a136e6ed-23d0-48a2-9a92-f2b1b575337a",
+      "source": {
+        "taskId": "a7c99431-9b6e-470e-b3ba-a67b708bc35b",
+        "runId": "4af82fde-3ffe-430b-aaff-e151df1c117d",
+        "turnId": "cc771a64-ce81-428a-a88c-ee580502f9e1"
+      },
+      "operation": {
+        "id": "72c3c6f7-b193-4dd9-8ef2-9803b9500a0f",
+        "work_id": "547c974d-c51a-42d4-953b-1c33fa081bd0",
+        "work_run_id": "fcd275fb-865d-410e-8f25-bd7572d5163c",
+        "attempt_id": "a136e6ed-23d0-48a2-9a92-f2b1b575337a",
+        "task_id": "a7c99431-9b6e-470e-b3ba-a67b708bc35b",
+        "turn_id": "cc771a64-ce81-428a-a88c-ee580502f9e1",
+        "state": "settled",
+        "usage_json": "{\"originalReceiptId\":\"m14-turn-terminal:cc771a64-ce81-428a-a88c-ee580502f9e1:31\",\"originalDigest\":\"9a5be5c4c54ce12c9b7d786f6823007757951649c9f4573b0795610b69c62467\",\"outcome\":\"issued-terminal\",\"tokens\":120,\"estimateMicros\":1000,\"chargedMicros\":null,\"currency\":\"USD\",\"source\":\"M14 原回合及原发行身份；Claude SDK 客户端 query pipeline 累积估算/用量的可核差额，非账单或供应商金额硬限\",\"clientEstimate\":{\"kind\":\"claude-sdk-client-estimate-v1\",\"eventSeq\":30,\"digest\":\"34a55958aefd992b49b14a98778163f0b4457ef58f890ed16a59c6beba7d7653\",\"nativeResultUuid\":\"636894d2-e5ae-44a5-8906-6859f8ca967f\",\"previousDigest\":null,\"status\":\"known\",\"reportedModels\":[{\"model\":\"a065-private-reported-model\",\"provider\":\"a065-controlled-sdk-provider\",\"canonicalModel\":null,\"costBasis\":\"managed\"}]}}",
+        "usage_digest": "0d43ece9f687a8176c2c62e66970d46f5cc741e834ce1d21b711305454c34086",
+        "issued_at": 1796744539757
+      },
+      "sdkEvent": {
+        "seq": 30,
+        "payload": "{\"taskId\":\"a7c99431-9b6e-470e-b3ba-a67b708bc35b\",\"turnId\":\"cc771a64-ce81-428a-a88c-ee580502f9e1\",\"runId\":\"4af82fde-3ffe-430b-aaff-e151df1c117d\",\"bindingId\":\"c2150013-6fb4-4863-9a94-11a73d98d743\",\"generation\":1,\"nativeTurnId\":\"84b8ac02-134a-4ec5-8283-186a7043346a:1\",\"dispatchSeq\":12,\"startedSeq\":13,\"terminalStatus\":\"completed\",\"observation\":{\"source\":\"claude-sdk-client-estimate-v1\",\"nativeSessionId\":\"84b8ac02-134a-4ec5-8283-186a7043346a\",\"nativePromptUuid\":\"f36b514e-77c0-432f-83b8-da8d53ffeeb7\",\"nativeResultUuid\":\"636894d2-e5ae-44a5-8906-6859f8ca967f\",\"resultIndex\":0,\"totals\":{\"subtype\":\"success\",\"numTurns\":1,\"totalCostUsd\":0.001,\"models\":[{\"model\":\"a065-private-reported-model\",\"inputTokens\":100,\"outputTokens\":20,\"cacheReadInputTokens\":0,\"cacheCreationInputTokens\":0,\"provider\":\"a065-controlled-sdk-provider\",\"canonicalModel\":null,\"costUsd\":0.001,\"costBasis\":\"managed\"}],\"startupFailure\":false,\"isError\":false},\"rawDigest\":\"78ea609f30622b708ede349a0f982cf770605624d0931f023dd6f04e0a71fd27\",\"previous\":null,\"baseline\":\"fresh-query\",\"usage\":{\"estimateMicros\":1000,\"tokens\":120,\"currency\":\"USD\"},\"digest\":\"34a55958aefd992b49b14a98778163f0b4457ef58f890ed16a59c6beba7d7653\"}}"
+      },
+      "sdkConflict": [],
+      "budgetConflict": []
+    },
+    {
+      "node": "conflict",
+      "attemptId": "a2bb187b-aae8-4a44-90a0-d1c2aed4e88e",
+      "source": {
+        "taskId": "570178c6-4453-4980-8aa8-50e57700ce93",
+        "runId": "66c3cda4-821c-46db-9088-35b7fce35f8e",
+        "turnId": "48eaa8b1-3ec6-4e66-a903-8a7de8208ae8"
+      },
+      "operation": {
+        "id": "4be25965-0a7a-4fa4-8396-841e88ea78c5",
+        "work_id": "547c974d-c51a-42d4-953b-1c33fa081bd0",
+        "work_run_id": "fcd275fb-865d-410e-8f25-bd7572d5163c",
+        "attempt_id": "a2bb187b-aae8-4a44-90a0-d1c2aed4e88e",
+        "task_id": "570178c6-4453-4980-8aa8-50e57700ce93",
+        "turn_id": "48eaa8b1-3ec6-4e66-a903-8a7de8208ae8",
+        "state": "settled",
+        "usage_json": "{\"originalReceiptId\":\"m14-turn-terminal:48eaa8b1-3ec6-4e66-a903-8a7de8208ae8:31\",\"originalDigest\":\"263f54bb6cfc9c5d0dc62ce864f928b090bb575e3f707dbe79a1166ebfc3a583\",\"outcome\":\"issued-terminal\",\"tokens\":80,\"estimateMicros\":2000,\"chargedMicros\":null,\"currency\":\"USD\",\"source\":\"M14 原回合及原发行身份；Claude SDK 客户端 query pipeline 累积估算/用量的可核差额，非账单或供应商金额硬限\",\"clientEstimate\":{\"kind\":\"claude-sdk-client-estimate-v1\",\"eventSeq\":30,\"digest\":\"530fd162187524ca4dca1f862599013f633aca72662f7039e69a4e55bc8fedb9\",\"nativeResultUuid\":\"60c400a3-7062-467f-8b06-43813165c228\",\"previousDigest\":null,\"status\":\"known\",\"reportedModels\":[{\"model\":\"a065-private-reported-model\",\"provider\":\"a065-controlled-sdk-provider\",\"canonicalModel\":null,\"costBasis\":\"managed\"}]}}",
+        "usage_digest": "ff80bd7e71fe83a28d37a950a1d13ad72ff04ae480f623cb2d639912a6c8f4a9",
+        "issued_at": 1796744540904
+      },
+      "sdkEvent": {
+        "seq": 30,
+        "payload": "{\"taskId\":\"570178c6-4453-4980-8aa8-50e57700ce93\",\"turnId\":\"48eaa8b1-3ec6-4e66-a903-8a7de8208ae8\",\"runId\":\"66c3cda4-821c-46db-9088-35b7fce35f8e\",\"bindingId\":\"245ec72c-2fc8-4955-ada3-7d589694d77b\",\"generation\":1,\"nativeTurnId\":\"dad1b504-1f58-4963-9db0-d511173618e5:1\",\"dispatchSeq\":12,\"startedSeq\":13,\"terminalStatus\":\"completed\",\"observation\":{\"source\":\"claude-sdk-client-estimate-v1\",\"nativeSessionId\":\"dad1b504-1f58-4963-9db0-d511173618e5\",\"nativePromptUuid\":\"2f9bee6e-7c1b-433d-8b00-af53b80c5e1d\",\"nativeResultUuid\":\"60c400a3-7062-467f-8b06-43813165c228\",\"resultIndex\":0,\"totals\":{\"subtype\":\"success\",\"numTurns\":1,\"totalCostUsd\":0.002,\"models\":[{\"model\":\"a065-private-reported-model\",\"inputTokens\":70,\"outputTokens\":10,\"cacheReadInputTokens\":0,\"cacheCreationInputTokens\":0,\"provider\":\"a065-controlled-sdk-provider\",\"canonicalModel\":null,\"costUsd\":0.002,\"costBasis\":\"managed\"}],\"startupFailure\":false,\"isError\":false},\"rawDigest\":\"274e0628911d82484adbc3ebcd27e5c575bf617d641f253d6c7b3494509ca86c\",\"previous\":null,\"baseline\":\"fresh-query\",\"usage\":{\"estimateMicros\":2000,\"tokens\":80,\"currency\":\"USD\"},\"digest\":\"530fd162187524ca4dca1f862599013f633aca72662f7039e69a4e55bc8fedb9\"}}"
+      },
+      "sdkConflict": [
+        {
+          "seq": 36,
+          "payload": "{\"taskId\":\"570178c6-4453-4980-8aa8-50e57700ce93\",\"turnId\":\"48eaa8b1-3ec6-4e66-a903-8a7de8208ae8\",\"runId\":\"66c3cda4-821c-46db-9088-35b7fce35f8e\",\"bindingId\":\"245ec72c-2fc8-4955-ada3-7d589694d77b\",\"generation\":1,\"originalEventSeq\":30,\"originalDigest\":\"530fd162187524ca4dca1f862599013f633aca72662f7039e69a4e55bc8fedb9\",\"originalRawDigest\":\"274e0628911d82484adbc3ebcd27e5c575bf617d641f253d6c7b3494509ca86c\",\"candidateRawDigest\":\"c52db32bc945ec0ec416e63fc3a879fafd3a379266078de42eb4fffa7662d25d\"}"
+        }
+      ],
+      "budgetConflict": [
+        {
+          "id": "e82f56a6-b1a1-4971-824b-cfbb8ca9d81a",
+          "kind": "budget-receipt-conflict",
+          "causation_id": "4be25965-0a7a-4fa4-8396-841e88ea78c5"
+        }
+      ]
+    }
+  ],
+  "actualHomePaths": {
+    "HOME": "/private/tmp/willyou-a065-dev76-FrpNVo/home",
+    "XDG_CONFIG_HOME": "/private/tmp/willyou-a065-dev76-FrpNVo/actual-ui-config",
+    "XDG_DATA_HOME": "/private/tmp/willyou-a065-dev76-FrpNVo/actual-ui-data",
+    "XDG_CACHE_HOME": "/private/tmp/willyou-a065-dev76-FrpNVo/actual-ui-cache"
+  },
+  "safeClosedDb": true,
+  "noActualNativeQualification": true,
+  "budgetConflictIsTerminalAccountingNotSchedulerUnknown": true,
+  "actualNativeProcesses": 0,
+  "actualProviderCalls": 0
+}

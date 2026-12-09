@@ -76,7 +76,7 @@ export function evaluateCapabilities(driverId: DriverId, versionText: string | n
   const table = CAPABILITY_TABLE[driverId];
   const capabilities = {} as Record<CapabilityName, CapabilityResult>;
   for (const name of ALL) {
-    const decl = table[name];
+    const decl = table?.[name];
     if (!decl) { capabilities[name] = { state: 'disabled', reason: 'not-declared' }; continue; }
     const min = parseVersion(decl.minVersion)!;
     if (driverId === 'antigravity-acp' && name !== 'goal') capabilities[name] = probe(name) ? { state: 'enabled' } : { state: 'disabled', reason: 'probe-unavailable' };
@@ -86,6 +86,7 @@ export function evaluateCapabilities(driverId: DriverId, versionText: string | n
     else if (!probe(name)) capabilities[name] = { state: 'disabled', reason: 'probe-unavailable', minVersion: decl.minVersion };
     else capabilities[name] = { state: 'enabled', minVersion: decl.minVersion };
   }
+  if(!table)return {driverId,version:parsed?fmt(parsed):null,state:'unsupported',reason:'执行器未声明核心协议能力',capabilities};
   const coreDown = ALL.filter(n => table[n]?.core && capabilities[n].state !== 'enabled');
   const optionalDown = ALL.filter(n => table[n] && !table[n]!.core && capabilities[n].state !== 'enabled');
   const version = parsed ? fmt(parsed) : null;

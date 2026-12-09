@@ -1,0 +1,5387 @@
+{
+  "label": "valid ordinary dependent and explicit integration",
+  "first": {
+    "proof": {
+      "workspaceId": "a867ce38-d290-4106-b4e3-6af2c44212a0",
+      "commitSha": "8fa742b9afcd7946c552516e855f4cdfd3d2b225",
+      "baseCommit": "f6da47c59ef2ec5368559df600559da7bdb1ae37",
+      "actualReceiptId": "m14-git:4e43aa428f36abba704ebdb578088fd33db817571b03f31896183fc7446f47cc",
+      "receiptDigest": "4e43aa428f36abba704ebdb578088fd33db817571b03f31896183fc7446f47cc"
+    },
+    "before": {
+      "dbTables": [
+        {
+          "table": "__drizzle_migrations",
+          "count": 56,
+          "digest": "119ec5ff1264ffc046e087594bcf9429aa1f8760a00a51c91c4ee64611bb62cf"
+        },
+        {
+          "table": "agent_bindings",
+          "count": 2,
+          "digest": "5dbdec87a7cf8be54a6adfbe9d957b6a7350035d45bb012f886979c27934609b"
+        },
+        {
+          "table": "agent_capability_sessions",
+          "count": 2,
+          "digest": "89d4f4adc407ff538f748850f85288ee484026015444e72f7252394b7185a6c3"
+        },
+        {
+          "table": "agent_commit_provenance",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_delegation_attempts",
+          "count": 1,
+          "digest": "ef6a396ee78fab965fbde43ed9354d9d437d65b2495c59cae10eb54753204eeb"
+        },
+        {
+          "table": "agent_delegations",
+          "count": 1,
+          "digest": "7c37abf22bc38f900db475b662d461da48c10d57b03843bb4b8cb5f5a2b97fa9"
+        },
+        {
+          "table": "agent_directory_queue",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_driver_probes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_events",
+          "count": 17,
+          "digest": "c357fece404832c31b1ab41bb46a37252bf9036659ad18260265ead8f400458e"
+        },
+        {
+          "table": "agent_goals",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_intents",
+          "count": 1,
+          "digest": "789310855e1b6a8477d107ba91ce29866ab534950b607809c252433014f75d46"
+        },
+        {
+          "table": "agent_items",
+          "count": 2,
+          "digest": "3e9c9a8ef808a3f12b2addd3bf6cb3bbe7289498aec03c455c28fe4c4615f087"
+        },
+        {
+          "table": "agent_pending_cleanup",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_requests",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_resource_refs",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_retained_run_identity",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_tasks",
+          "count": 2,
+          "digest": "905b0be1fcb79454b8fcfe76f5bbdbe202b5d99300f433580335462e141b0fca"
+        },
+        {
+          "table": "agent_transfers",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_turn_changes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_turns",
+          "count": 2,
+          "digest": "02c650401db94686b0a7b7effe228df174bf9d689ebb503735d15d022df6acd8"
+        },
+        {
+          "table": "agent_workspaces",
+          "count": 1,
+          "digest": "d4f317d41cb8100580c4589f424e891c8e89bdc79cec91748a0ef8ae0257ca7c"
+        },
+        {
+          "table": "ai_profiles",
+          "count": 2,
+          "digest": "db80ba062c3829e845ef898e505d4106333d26cb200a093163f06543686d4694"
+        },
+        {
+          "table": "ai_providers",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "ai_run_configs",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "ai_task_snapshots",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "ai_tools",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "app_secrets",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "app_settings",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_activity_subjects",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_binding_changes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_binding_slot_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_catalog_state",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_connections",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_data_operations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_data_resources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_host_applications",
+          "count": 2,
+          "digest": "5436e46a1a16725aa4fc4ff726a1382c726db172c39d6848dee4c54607bdef32"
+        },
+        {
+          "table": "application_host_providers",
+          "count": 3,
+          "digest": "12ada62baa98e0b91d4fe52e4785aaf3ac9f0a870c603a0a44312ef0b7d778b3"
+        },
+        {
+          "table": "application_index_waiters",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_invocations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_mail_operation_sources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_project_bindings",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_project_settings",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_read_receipt_checks",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_secret_changes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_zentao_cursors",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_zentao_files",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_zentao_operation_objects",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_zentao_operation_resources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_zentao_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_actual_results",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_admissions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_artifact_versions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_artifacts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_budget_operations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_budget_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_content_objects",
+          "count": 38,
+          "digest": "2b305081ef981cfe94fe27302f3d4405364b45bd4e46ebe3a785a61022387ed7"
+        },
+        {
+          "table": "bot_content_operations",
+          "count": 14,
+          "digest": "7e5a11fe8e0214d68036849d57c4cdc26d5b50244ee0fbb6d95d47708ef469a5"
+        },
+        {
+          "table": "bot_execution_attempts",
+          "count": 1,
+          "digest": "195a386f3edcd1e64eca6f2b2fb3c7fccd1f2c21f5f211ca17227feee2e40756"
+        },
+        {
+          "table": "bot_group_conversations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_group_message_roots",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_group_messages",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_group_question_admissions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_handoffs",
+          "count": 1,
+          "digest": "9050360897a9d5896e5e5be363ee8480044ed2b03a2d9c557790df7aeaa65d32"
+        },
+        {
+          "table": "bot_instance_revisions",
+          "count": 8,
+          "digest": "71f0df54ee6b9e81bdeb02617525c34fce9f41bfd5244b986da7520702a98086"
+        },
+        {
+          "table": "bot_instances",
+          "count": 8,
+          "digest": "3fb6971f5fe5ee05318e06faf6af79ea631bff21242109e345d7a06471dd6add"
+        },
+        {
+          "table": "bot_launch_clock",
+          "count": 1,
+          "digest": "381c8c32a88e1c865b49530d69ba2629d3792e326af2a724afade0c51b8e60db"
+        },
+        {
+          "table": "bot_launch_preparations",
+          "count": 1,
+          "digest": "e05ee361899759778d11873d2e77697bf806994c282603f6a796de9c4987725b"
+        },
+        {
+          "table": "bot_member_queue_order",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_memories",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_memory_proposals",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_memory_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_native_profile_probes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_operation_evidence",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_plan_heads",
+          "count": 1,
+          "digest": "e3cf1f9a5f1a49151aa4aca5e148280029fc0722fabd4df2bf7c4951c4b7b8cb"
+        },
+        {
+          "table": "bot_plan_nodes",
+          "count": 3,
+          "digest": "5288d490e95acb136b91c065809d359af6a43ff127086b5452987da61b01c3be"
+        },
+        {
+          "table": "bot_plan_revisions",
+          "count": 1,
+          "digest": "17be155e9819d20d2847649a417aac2104d4faa4ade14afcc1facdc31b0e1b12"
+        },
+        {
+          "table": "bot_private_workspaces",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_requirement_revisions",
+          "count": 1,
+          "digest": "42285cb4415c4dcd401436cfe687568deafe9d40aa720cc9c3707e992976afda"
+        },
+        {
+          "table": "bot_review_receipts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_rule_revisions",
+          "count": 2,
+          "digest": "8dbfa8caf0f66fb30451d8972e3c5923dc4ea69465af03ddd7ffc4ccc2937694"
+        },
+        {
+          "table": "bot_team_execution_snapshots",
+          "count": 1,
+          "digest": "68d61535750aa65a2ea664d39a679b256f2c430055d42f778f94bd9ce55338bb"
+        },
+        {
+          "table": "bot_team_template_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_team_templates",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_teams",
+          "count": 2,
+          "digest": "88bc0d85609b7c14f3f67750cc3fba0208e1e81a541ecb53b8224c5ea410ddde"
+        },
+        {
+          "table": "bot_template_revisions",
+          "count": 4,
+          "digest": "0a838f11d7cfccfaac751693e0767af1f9dee361d08ec8e155609096c0c869a7"
+        },
+        {
+          "table": "bot_templates",
+          "count": 4,
+          "digest": "24add5654ec6bf0ce92c28dd5cb9bc36cb61a4063a4acfe7c089639ffc04b55b"
+        },
+        {
+          "table": "bot_work_actor_bindings",
+          "count": 2,
+          "digest": "f0f6ae82f94413a3a8d04632827515d47b026ab1256acbbd99fb6b3ce717acfa"
+        },
+        {
+          "table": "bot_work_confirmations",
+          "count": 1,
+          "digest": "4f9de6c5ceb316b600397636861c530bdb06320df92671811ef76e7a5b554154"
+        },
+        {
+          "table": "bot_work_decisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_work_events",
+          "count": 12,
+          "digest": "6ba2e511775d7a1251c7e9a865ad2e9209ea832c2a3a3caa67c4a6e780851203"
+        },
+        {
+          "table": "bot_work_runs",
+          "count": 1,
+          "digest": "2730000fcb8bb99de905bf355f70ac1e9839680fbfdaa82b590486fc522f32e1"
+        },
+        {
+          "table": "bot_work_types",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_works",
+          "count": 1,
+          "digest": "6625c69f7a56c2765de277daa987d81da733fe71d20201a846ef85501bf40f93"
+        },
+        {
+          "table": "browser_operations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "builtin_plugin_defaults",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "builtin_plugin_project_preferences",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "business_host_epochs",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_active_packages",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_agent_adapters",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_bridge_observations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_broker_denials",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_builtin_package_sources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_discovery_roots",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_install_journal",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_lease_resources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_legacy_h_bindings",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_legacy_migration_preparations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_package_contracts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_packages",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_registry",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_registry_preferences",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_resource_dependencies",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_resource_leases",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_resource_operations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_resources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_run_activities",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_run_preparations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_run_processes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_run_restrictions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_runs",
+          "count": 2,
+          "digest": "a41b3a98bb79e15d584daa771c1c1ef551ae87e89ee3f3729c8746d06102e9da"
+        },
+        {
+          "table": "capability_schema_migrations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_session_holds",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_session_identities",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_session_mcp_names",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_session_refs",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_session_snapshots",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_skill_observations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_skill_placements",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_snapshot_versions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_store_state",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "imported_keys",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_attachment_objects",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_blob_objects",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_blob_writes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_draft_mutations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_draft_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_drafts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_send_executions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_send_grants",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_send_intents",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_sender_confirmation_versions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_sender_confirmations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_user_action_sources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_builtin_migrations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_connection_defaults",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_installations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_lifecycle_changes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_packages",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_project_preferences",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_runtime_health",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_runtime_leases",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_ui_reads",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_write_approvals",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "project_capabilities",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "project_databases",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "project_dirs",
+          "count": 1,
+          "digest": "27ca834234267d0dbcea09daefa3102e9dce00586f1dfe5d57d186ea93066f0b"
+        },
+        {
+          "table": "project_import_receipts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "project_servers",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "projects",
+          "count": 2,
+          "digest": "a308816b413a8a9acb2d9ca0a4a2805751313826f885690af9ba221e29c0c241"
+        },
+        {
+          "table": "schedule_manual_requests",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_notification_events",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_occurrences",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_plans",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_workbench_drafts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_workbench_runs",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_workspace_links",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "scheduled_turn_origins",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "sessions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "skill_versions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "tasks",
+          "count": 2,
+          "digest": "35fa45fc113cbfbabfb47cfa532ac122e096e5a9fa29f549094348e8fa844202"
+        }
+      ],
+      "dbSchemaTables": 170,
+      "totalDbChanges": 264,
+      "repoHead": "f6da47c59ef2ec5368559df600559da7bdb1ae37",
+      "repoStatus": "",
+      "head": "8fa742b9afcd7946c552516e855f4cdfd3d2b225",
+      "branch": "refs/heads/main_willyou_first-document",
+      "status": "",
+      "tree": "b4aef9bea7c06dfbb116039a6893920689537a02",
+      "refs": "abf64b28f2b11ca28ba5024efdf95d656f37cf9126776a6f1d83a4bd6969a9d9",
+      "worktreeRegistration": "6fd222d433c9b8af440d10a2662b96d0016c26f0f91f1f10f6cf6f7964d23f1e",
+      "index": "4ef0633c42abdb8b3428d88ad1fa9f65b04110f51fc5793efde2339c154b2a5c",
+      "changedFiles": [
+        "local.txt"
+      ],
+      "remote": ""
+    },
+    "after": {
+      "dbTables": [
+        {
+          "table": "__drizzle_migrations",
+          "count": 56,
+          "digest": "119ec5ff1264ffc046e087594bcf9429aa1f8760a00a51c91c4ee64611bb62cf"
+        },
+        {
+          "table": "agent_bindings",
+          "count": 2,
+          "digest": "5dbdec87a7cf8be54a6adfbe9d957b6a7350035d45bb012f886979c27934609b"
+        },
+        {
+          "table": "agent_capability_sessions",
+          "count": 2,
+          "digest": "89d4f4adc407ff538f748850f85288ee484026015444e72f7252394b7185a6c3"
+        },
+        {
+          "table": "agent_commit_provenance",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_delegation_attempts",
+          "count": 1,
+          "digest": "ef6a396ee78fab965fbde43ed9354d9d437d65b2495c59cae10eb54753204eeb"
+        },
+        {
+          "table": "agent_delegations",
+          "count": 1,
+          "digest": "7c37abf22bc38f900db475b662d461da48c10d57b03843bb4b8cb5f5a2b97fa9"
+        },
+        {
+          "table": "agent_directory_queue",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_driver_probes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_events",
+          "count": 17,
+          "digest": "c357fece404832c31b1ab41bb46a37252bf9036659ad18260265ead8f400458e"
+        },
+        {
+          "table": "agent_goals",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_intents",
+          "count": 1,
+          "digest": "789310855e1b6a8477d107ba91ce29866ab534950b607809c252433014f75d46"
+        },
+        {
+          "table": "agent_items",
+          "count": 2,
+          "digest": "3e9c9a8ef808a3f12b2addd3bf6cb3bbe7289498aec03c455c28fe4c4615f087"
+        },
+        {
+          "table": "agent_pending_cleanup",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_requests",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_resource_refs",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_retained_run_identity",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_tasks",
+          "count": 2,
+          "digest": "905b0be1fcb79454b8fcfe76f5bbdbe202b5d99300f433580335462e141b0fca"
+        },
+        {
+          "table": "agent_transfers",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_turn_changes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_turns",
+          "count": 2,
+          "digest": "02c650401db94686b0a7b7effe228df174bf9d689ebb503735d15d022df6acd8"
+        },
+        {
+          "table": "agent_workspaces",
+          "count": 1,
+          "digest": "d4f317d41cb8100580c4589f424e891c8e89bdc79cec91748a0ef8ae0257ca7c"
+        },
+        {
+          "table": "ai_profiles",
+          "count": 2,
+          "digest": "db80ba062c3829e845ef898e505d4106333d26cb200a093163f06543686d4694"
+        },
+        {
+          "table": "ai_providers",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "ai_run_configs",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "ai_task_snapshots",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "ai_tools",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "app_secrets",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "app_settings",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_activity_subjects",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_binding_changes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_binding_slot_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_catalog_state",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_connections",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_data_operations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_data_resources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_host_applications",
+          "count": 2,
+          "digest": "5436e46a1a16725aa4fc4ff726a1382c726db172c39d6848dee4c54607bdef32"
+        },
+        {
+          "table": "application_host_providers",
+          "count": 3,
+          "digest": "12ada62baa98e0b91d4fe52e4785aaf3ac9f0a870c603a0a44312ef0b7d778b3"
+        },
+        {
+          "table": "application_index_waiters",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_invocations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_mail_operation_sources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_project_bindings",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_project_settings",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_read_receipt_checks",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_secret_changes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_zentao_cursors",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_zentao_files",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_zentao_operation_objects",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_zentao_operation_resources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_zentao_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_actual_results",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_admissions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_artifact_versions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_artifacts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_budget_operations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_budget_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_content_objects",
+          "count": 38,
+          "digest": "2b305081ef981cfe94fe27302f3d4405364b45bd4e46ebe3a785a61022387ed7"
+        },
+        {
+          "table": "bot_content_operations",
+          "count": 14,
+          "digest": "7e5a11fe8e0214d68036849d57c4cdc26d5b50244ee0fbb6d95d47708ef469a5"
+        },
+        {
+          "table": "bot_execution_attempts",
+          "count": 1,
+          "digest": "195a386f3edcd1e64eca6f2b2fb3c7fccd1f2c21f5f211ca17227feee2e40756"
+        },
+        {
+          "table": "bot_group_conversations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_group_message_roots",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_group_messages",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_group_question_admissions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_handoffs",
+          "count": 1,
+          "digest": "9050360897a9d5896e5e5be363ee8480044ed2b03a2d9c557790df7aeaa65d32"
+        },
+        {
+          "table": "bot_instance_revisions",
+          "count": 8,
+          "digest": "71f0df54ee6b9e81bdeb02617525c34fce9f41bfd5244b986da7520702a98086"
+        },
+        {
+          "table": "bot_instances",
+          "count": 8,
+          "digest": "3fb6971f5fe5ee05318e06faf6af79ea631bff21242109e345d7a06471dd6add"
+        },
+        {
+          "table": "bot_launch_clock",
+          "count": 1,
+          "digest": "381c8c32a88e1c865b49530d69ba2629d3792e326af2a724afade0c51b8e60db"
+        },
+        {
+          "table": "bot_launch_preparations",
+          "count": 1,
+          "digest": "e05ee361899759778d11873d2e77697bf806994c282603f6a796de9c4987725b"
+        },
+        {
+          "table": "bot_member_queue_order",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_memories",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_memory_proposals",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_memory_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_native_profile_probes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_operation_evidence",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_plan_heads",
+          "count": 1,
+          "digest": "e3cf1f9a5f1a49151aa4aca5e148280029fc0722fabd4df2bf7c4951c4b7b8cb"
+        },
+        {
+          "table": "bot_plan_nodes",
+          "count": 3,
+          "digest": "5288d490e95acb136b91c065809d359af6a43ff127086b5452987da61b01c3be"
+        },
+        {
+          "table": "bot_plan_revisions",
+          "count": 1,
+          "digest": "17be155e9819d20d2847649a417aac2104d4faa4ade14afcc1facdc31b0e1b12"
+        },
+        {
+          "table": "bot_private_workspaces",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_requirement_revisions",
+          "count": 1,
+          "digest": "42285cb4415c4dcd401436cfe687568deafe9d40aa720cc9c3707e992976afda"
+        },
+        {
+          "table": "bot_review_receipts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_rule_revisions",
+          "count": 2,
+          "digest": "8dbfa8caf0f66fb30451d8972e3c5923dc4ea69465af03ddd7ffc4ccc2937694"
+        },
+        {
+          "table": "bot_team_execution_snapshots",
+          "count": 1,
+          "digest": "68d61535750aa65a2ea664d39a679b256f2c430055d42f778f94bd9ce55338bb"
+        },
+        {
+          "table": "bot_team_template_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_team_templates",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_teams",
+          "count": 2,
+          "digest": "88bc0d85609b7c14f3f67750cc3fba0208e1e81a541ecb53b8224c5ea410ddde"
+        },
+        {
+          "table": "bot_template_revisions",
+          "count": 4,
+          "digest": "0a838f11d7cfccfaac751693e0767af1f9dee361d08ec8e155609096c0c869a7"
+        },
+        {
+          "table": "bot_templates",
+          "count": 4,
+          "digest": "24add5654ec6bf0ce92c28dd5cb9bc36cb61a4063a4acfe7c089639ffc04b55b"
+        },
+        {
+          "table": "bot_work_actor_bindings",
+          "count": 2,
+          "digest": "f0f6ae82f94413a3a8d04632827515d47b026ab1256acbbd99fb6b3ce717acfa"
+        },
+        {
+          "table": "bot_work_confirmations",
+          "count": 1,
+          "digest": "4f9de6c5ceb316b600397636861c530bdb06320df92671811ef76e7a5b554154"
+        },
+        {
+          "table": "bot_work_decisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_work_events",
+          "count": 12,
+          "digest": "6ba2e511775d7a1251c7e9a865ad2e9209ea832c2a3a3caa67c4a6e780851203"
+        },
+        {
+          "table": "bot_work_runs",
+          "count": 1,
+          "digest": "2730000fcb8bb99de905bf355f70ac1e9839680fbfdaa82b590486fc522f32e1"
+        },
+        {
+          "table": "bot_work_types",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_works",
+          "count": 1,
+          "digest": "6625c69f7a56c2765de277daa987d81da733fe71d20201a846ef85501bf40f93"
+        },
+        {
+          "table": "browser_operations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "builtin_plugin_defaults",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "builtin_plugin_project_preferences",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "business_host_epochs",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_active_packages",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_agent_adapters",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_bridge_observations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_broker_denials",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_builtin_package_sources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_discovery_roots",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_install_journal",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_lease_resources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_legacy_h_bindings",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_legacy_migration_preparations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_package_contracts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_packages",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_registry",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_registry_preferences",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_resource_dependencies",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_resource_leases",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_resource_operations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_resources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_run_activities",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_run_preparations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_run_processes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_run_restrictions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_runs",
+          "count": 2,
+          "digest": "a41b3a98bb79e15d584daa771c1c1ef551ae87e89ee3f3729c8746d06102e9da"
+        },
+        {
+          "table": "capability_schema_migrations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_session_holds",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_session_identities",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_session_mcp_names",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_session_refs",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_session_snapshots",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_skill_observations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_skill_placements",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_snapshot_versions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_store_state",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "imported_keys",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_attachment_objects",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_blob_objects",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_blob_writes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_draft_mutations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_draft_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_drafts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_send_executions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_send_grants",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_send_intents",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_sender_confirmation_versions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_sender_confirmations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_user_action_sources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_builtin_migrations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_connection_defaults",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_installations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_lifecycle_changes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_packages",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_project_preferences",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_runtime_health",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_runtime_leases",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_ui_reads",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_write_approvals",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "project_capabilities",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "project_databases",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "project_dirs",
+          "count": 1,
+          "digest": "27ca834234267d0dbcea09daefa3102e9dce00586f1dfe5d57d186ea93066f0b"
+        },
+        {
+          "table": "project_import_receipts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "project_servers",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "projects",
+          "count": 2,
+          "digest": "a308816b413a8a9acb2d9ca0a4a2805751313826f885690af9ba221e29c0c241"
+        },
+        {
+          "table": "schedule_manual_requests",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_notification_events",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_occurrences",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_plans",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_workbench_drafts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_workbench_runs",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_workspace_links",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "scheduled_turn_origins",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "sessions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "skill_versions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "tasks",
+          "count": 2,
+          "digest": "35fa45fc113cbfbabfb47cfa532ac122e096e5a9fa29f549094348e8fa844202"
+        }
+      ],
+      "dbSchemaTables": 170,
+      "totalDbChanges": 264,
+      "repoHead": "f6da47c59ef2ec5368559df600559da7bdb1ae37",
+      "repoStatus": "",
+      "head": "8fa742b9afcd7946c552516e855f4cdfd3d2b225",
+      "branch": "refs/heads/main_willyou_first-document",
+      "status": "",
+      "tree": "b4aef9bea7c06dfbb116039a6893920689537a02",
+      "refs": "abf64b28f2b11ca28ba5024efdf95d656f37cf9126776a6f1d83a4bd6969a9d9",
+      "worktreeRegistration": "6fd222d433c9b8af440d10a2662b96d0016c26f0f91f1f10f6cf6f7964d23f1e",
+      "index": "4ef0633c42abdb8b3428d88ad1fa9f65b04110f51fc5793efde2339c154b2a5c",
+      "changedFiles": [
+        "local.txt"
+      ],
+      "remote": ""
+    },
+    "refused": false,
+    "error": null,
+    "unchanged": true,
+    "frozenContractDigest": "048248c86a8ab64fed0735a7c64409c0ee707bd5a95cdd2775de38ff4d949f79",
+    "originalRequestKey": "bot-1b65b6862d8ec066187760e576c92f3e99ad34705995a33217d21916eeb2d84c",
+    "scope": {
+      "mode": "write",
+      "policyRef": "fixture-git-scope",
+      "workspace": "isolated-worktree",
+      "paths": [
+        {
+          "path": "local.txt",
+          "operation": "write"
+        }
+      ]
+    },
+    "workId": "022a974e-ce9c-4439-b74f-a860aed53767",
+    "workRunId": "568aee3b-a246-4fa3-8833-5924fd80d7cc",
+    "attemptId": "0ba08e66-297d-4ea1-b7db-fba96b888fc6",
+    "childTaskId": "b03e1718-45c6-4985-b03f-08f01b0d6bba",
+    "originalTurnId": "cb1a0a51-a3d2-40e8-8624-69a235cf693f",
+    "originalDelegationId": "9300a09e-8b63-4959-bd35-d67ad9c3e613"
+  },
+  "dependent": {
+    "proof": {
+      "workspaceId": "2a1de07b-1d36-4a53-90c7-3184d254a3c0",
+      "commitSha": "7c6c7f3a6f40552c32aa71c6bb7a718ff0a2b107",
+      "baseCommit": "8fa742b9afcd7946c552516e855f4cdfd3d2b225",
+      "actualReceiptId": "m14-git:b5344f0ca35af69b6482c2370065e356c58c6df1089de83110c6fbeab96a1a87",
+      "receiptDigest": "b5344f0ca35af69b6482c2370065e356c58c6df1089de83110c6fbeab96a1a87"
+    },
+    "before": {
+      "dbTables": [
+        {
+          "table": "__drizzle_migrations",
+          "count": 56,
+          "digest": "119ec5ff1264ffc046e087594bcf9429aa1f8760a00a51c91c4ee64611bb62cf"
+        },
+        {
+          "table": "agent_bindings",
+          "count": 3,
+          "digest": "454ccc40123d992ff7fa90855c46014bc5bc4f83886f07a1cdf045c20ba26cda"
+        },
+        {
+          "table": "agent_capability_sessions",
+          "count": 3,
+          "digest": "958890b55897079e6bc70ee53d25cce54786e282e35d16cdc3e32d8eb28ed3de"
+        },
+        {
+          "table": "agent_commit_provenance",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_delegation_attempts",
+          "count": 2,
+          "digest": "fa0a7e2d4e7a30c696170b869521dabc69be8bfedfc01732d8de24d32313b206"
+        },
+        {
+          "table": "agent_delegations",
+          "count": 2,
+          "digest": "315b7c9b0df684d2e63621872390ab453daae73a952d8b6a94c45a49e2c946e3"
+        },
+        {
+          "table": "agent_directory_queue",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_driver_probes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_events",
+          "count": 28,
+          "digest": "1fd3d8fca5b61cae29e9233ae3c18298af845e944e3d6547ad63c89ad8d45d62"
+        },
+        {
+          "table": "agent_goals",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_intents",
+          "count": 2,
+          "digest": "eb6bab0eb1e6ffa07d724f2e080c9a6e13b4d51f1ea94b6ae795dfcde61ad0c5"
+        },
+        {
+          "table": "agent_items",
+          "count": 3,
+          "digest": "ae6db66719c6cca3570cbddd345cec70d8343b4b7320d9572b12bdf59e08c804"
+        },
+        {
+          "table": "agent_pending_cleanup",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_requests",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_resource_refs",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_retained_run_identity",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_tasks",
+          "count": 3,
+          "digest": "37a8bee01dfaf5f0877b78c50aa558ed270830c4cc47f1ec35b8ace5376a4016"
+        },
+        {
+          "table": "agent_transfers",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_turn_changes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_turns",
+          "count": 3,
+          "digest": "38e0503261d3f6819702d260a25f98413b3691165a02c5e9aa7563626c5fb322"
+        },
+        {
+          "table": "agent_workspaces",
+          "count": 2,
+          "digest": "953fd9d21bebb5c385dab99fe60853333928635aa8ff5cd9104d9339dd67a34f"
+        },
+        {
+          "table": "ai_profiles",
+          "count": 2,
+          "digest": "db80ba062c3829e845ef898e505d4106333d26cb200a093163f06543686d4694"
+        },
+        {
+          "table": "ai_providers",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "ai_run_configs",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "ai_task_snapshots",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "ai_tools",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "app_secrets",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "app_settings",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_activity_subjects",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_binding_changes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_binding_slot_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_catalog_state",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_connections",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_data_operations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_data_resources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_host_applications",
+          "count": 2,
+          "digest": "5436e46a1a16725aa4fc4ff726a1382c726db172c39d6848dee4c54607bdef32"
+        },
+        {
+          "table": "application_host_providers",
+          "count": 3,
+          "digest": "12ada62baa98e0b91d4fe52e4785aaf3ac9f0a870c603a0a44312ef0b7d778b3"
+        },
+        {
+          "table": "application_index_waiters",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_invocations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_mail_operation_sources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_project_bindings",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_project_settings",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_read_receipt_checks",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_secret_changes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_zentao_cursors",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_zentao_files",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_zentao_operation_objects",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_zentao_operation_resources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_zentao_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_actual_results",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_admissions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_artifact_versions",
+          "count": 1,
+          "digest": "1cda1b99471a78c0d4e05ea4151d237460254584da71ede66e49da73d48d2377"
+        },
+        {
+          "table": "bot_artifacts",
+          "count": 1,
+          "digest": "3152c505b26d2214f1779e1556c0dc730a79f48108379cea2cefc3ea0246db6f"
+        },
+        {
+          "table": "bot_budget_operations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_budget_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_content_objects",
+          "count": 40,
+          "digest": "1c2d17a9e244d0b70a74fe88520dd63a1e4ca9e5d65a4da6f7792e4fd5958929"
+        },
+        {
+          "table": "bot_content_operations",
+          "count": 16,
+          "digest": "481fda3387751d485455fe943eeb50fd6f62b2761b36ef817f2467fd84385022"
+        },
+        {
+          "table": "bot_execution_attempts",
+          "count": 2,
+          "digest": "8d099397f44c2366a2e52316d0ddc453e8d7b25930b508a99e0dc60c6deb27d2"
+        },
+        {
+          "table": "bot_group_conversations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_group_message_roots",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_group_messages",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_group_question_admissions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_handoffs",
+          "count": 2,
+          "digest": "03a04c00556362498907ec404e7c345284b4f9772b32023bffbbea6f17743f50"
+        },
+        {
+          "table": "bot_instance_revisions",
+          "count": 8,
+          "digest": "71f0df54ee6b9e81bdeb02617525c34fce9f41bfd5244b986da7520702a98086"
+        },
+        {
+          "table": "bot_instances",
+          "count": 8,
+          "digest": "3fb6971f5fe5ee05318e06faf6af79ea631bff21242109e345d7a06471dd6add"
+        },
+        {
+          "table": "bot_launch_clock",
+          "count": 1,
+          "digest": "381c8c32a88e1c865b49530d69ba2629d3792e326af2a724afade0c51b8e60db"
+        },
+        {
+          "table": "bot_launch_preparations",
+          "count": 1,
+          "digest": "e05ee361899759778d11873d2e77697bf806994c282603f6a796de9c4987725b"
+        },
+        {
+          "table": "bot_member_queue_order",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_memories",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_memory_proposals",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_memory_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_native_profile_probes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_operation_evidence",
+          "count": 1,
+          "digest": "2fbd22ee4de323966942a47297a236c8b88f388f9fabd973a39037d47778291b"
+        },
+        {
+          "table": "bot_plan_heads",
+          "count": 1,
+          "digest": "e3cf1f9a5f1a49151aa4aca5e148280029fc0722fabd4df2bf7c4951c4b7b8cb"
+        },
+        {
+          "table": "bot_plan_nodes",
+          "count": 3,
+          "digest": "e059a8979038deb0517f0ca790df1249270503c2f8ac61fcfae8e45850612e95"
+        },
+        {
+          "table": "bot_plan_revisions",
+          "count": 1,
+          "digest": "17be155e9819d20d2847649a417aac2104d4faa4ade14afcc1facdc31b0e1b12"
+        },
+        {
+          "table": "bot_private_workspaces",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_requirement_revisions",
+          "count": 1,
+          "digest": "42285cb4415c4dcd401436cfe687568deafe9d40aa720cc9c3707e992976afda"
+        },
+        {
+          "table": "bot_review_receipts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_rule_revisions",
+          "count": 2,
+          "digest": "8dbfa8caf0f66fb30451d8972e3c5923dc4ea69465af03ddd7ffc4ccc2937694"
+        },
+        {
+          "table": "bot_team_execution_snapshots",
+          "count": 1,
+          "digest": "68d61535750aa65a2ea664d39a679b256f2c430055d42f778f94bd9ce55338bb"
+        },
+        {
+          "table": "bot_team_template_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_team_templates",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_teams",
+          "count": 2,
+          "digest": "88bc0d85609b7c14f3f67750cc3fba0208e1e81a541ecb53b8224c5ea410ddde"
+        },
+        {
+          "table": "bot_template_revisions",
+          "count": 4,
+          "digest": "0a838f11d7cfccfaac751693e0767af1f9dee361d08ec8e155609096c0c869a7"
+        },
+        {
+          "table": "bot_templates",
+          "count": 4,
+          "digest": "24add5654ec6bf0ce92c28dd5cb9bc36cb61a4063a4acfe7c089639ffc04b55b"
+        },
+        {
+          "table": "bot_work_actor_bindings",
+          "count": 3,
+          "digest": "2abc655f275bcb996ae41a94ac90a4b1d0148a68194649e8f4800faba590932e"
+        },
+        {
+          "table": "bot_work_confirmations",
+          "count": 1,
+          "digest": "4f9de6c5ceb316b600397636861c530bdb06320df92671811ef76e7a5b554154"
+        },
+        {
+          "table": "bot_work_decisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_work_events",
+          "count": 20,
+          "digest": "785b0d3083a5b9eec577e8503a330892bab5890faf2ebc719adb513e31626631"
+        },
+        {
+          "table": "bot_work_runs",
+          "count": 1,
+          "digest": "2730000fcb8bb99de905bf355f70ac1e9839680fbfdaa82b590486fc522f32e1"
+        },
+        {
+          "table": "bot_work_types",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_works",
+          "count": 1,
+          "digest": "6625c69f7a56c2765de277daa987d81da733fe71d20201a846ef85501bf40f93"
+        },
+        {
+          "table": "browser_operations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "builtin_plugin_defaults",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "builtin_plugin_project_preferences",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "business_host_epochs",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_active_packages",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_agent_adapters",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_bridge_observations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_broker_denials",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_builtin_package_sources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_discovery_roots",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_install_journal",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_lease_resources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_legacy_h_bindings",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_legacy_migration_preparations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_package_contracts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_packages",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_registry",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_registry_preferences",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_resource_dependencies",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_resource_leases",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_resource_operations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_resources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_run_activities",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_run_preparations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_run_processes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_run_restrictions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_runs",
+          "count": 3,
+          "digest": "554987cf260e9f3ac4afd29d1bbe1db5f45b6f3aa093198a29dad00b152dbd57"
+        },
+        {
+          "table": "capability_schema_migrations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_session_holds",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_session_identities",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_session_mcp_names",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_session_refs",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_session_snapshots",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_skill_observations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_skill_placements",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_snapshot_versions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_store_state",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "imported_keys",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_attachment_objects",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_blob_objects",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_blob_writes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_draft_mutations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_draft_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_drafts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_send_executions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_send_grants",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_send_intents",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_sender_confirmation_versions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_sender_confirmations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_user_action_sources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_builtin_migrations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_connection_defaults",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_installations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_lifecycle_changes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_packages",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_project_preferences",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_runtime_health",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_runtime_leases",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_ui_reads",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_write_approvals",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "project_capabilities",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "project_databases",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "project_dirs",
+          "count": 1,
+          "digest": "27ca834234267d0dbcea09daefa3102e9dce00586f1dfe5d57d186ea93066f0b"
+        },
+        {
+          "table": "project_import_receipts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "project_servers",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "projects",
+          "count": 2,
+          "digest": "a308816b413a8a9acb2d9ca0a4a2805751313826f885690af9ba221e29c0c241"
+        },
+        {
+          "table": "schedule_manual_requests",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_notification_events",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_occurrences",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_plans",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_workbench_drafts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_workbench_runs",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_workspace_links",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "scheduled_turn_origins",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "sessions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "skill_versions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "tasks",
+          "count": 3,
+          "digest": "f514f1f620944980ad2265198eb7de80eb6fd16a54e25c0c15fc94aae65284aa"
+        }
+      ],
+      "dbSchemaTables": 170,
+      "totalDbChanges": 325,
+      "repoHead": "8fa742b9afcd7946c552516e855f4cdfd3d2b225",
+      "repoStatus": "",
+      "head": "7c6c7f3a6f40552c32aa71c6bb7a718ff0a2b107",
+      "branch": "refs/heads/main_willyou_second-document",
+      "status": "",
+      "tree": "cf9d3ecb7d00570360c0e4f13c1d28e3b7198cfe",
+      "refs": "5967c2c69e1852adc39259c7f4032392ac05ff286b403a7cdbe47da5c025374a",
+      "worktreeRegistration": "40afadec06924ddd3c82abe9c11e4e20c5d01a7a4823ef4d0b45c83cd28d3ba6",
+      "index": "2c23e2098760a3dddfd886912b4e5df190cc375f699f8cf3d4a757f8022f96d0",
+      "changedFiles": [
+        "service.txt"
+      ],
+      "remote": ""
+    },
+    "after": {
+      "dbTables": [
+        {
+          "table": "__drizzle_migrations",
+          "count": 56,
+          "digest": "119ec5ff1264ffc046e087594bcf9429aa1f8760a00a51c91c4ee64611bb62cf"
+        },
+        {
+          "table": "agent_bindings",
+          "count": 3,
+          "digest": "454ccc40123d992ff7fa90855c46014bc5bc4f83886f07a1cdf045c20ba26cda"
+        },
+        {
+          "table": "agent_capability_sessions",
+          "count": 3,
+          "digest": "958890b55897079e6bc70ee53d25cce54786e282e35d16cdc3e32d8eb28ed3de"
+        },
+        {
+          "table": "agent_commit_provenance",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_delegation_attempts",
+          "count": 2,
+          "digest": "fa0a7e2d4e7a30c696170b869521dabc69be8bfedfc01732d8de24d32313b206"
+        },
+        {
+          "table": "agent_delegations",
+          "count": 2,
+          "digest": "315b7c9b0df684d2e63621872390ab453daae73a952d8b6a94c45a49e2c946e3"
+        },
+        {
+          "table": "agent_directory_queue",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_driver_probes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_events",
+          "count": 28,
+          "digest": "1fd3d8fca5b61cae29e9233ae3c18298af845e944e3d6547ad63c89ad8d45d62"
+        },
+        {
+          "table": "agent_goals",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_intents",
+          "count": 2,
+          "digest": "eb6bab0eb1e6ffa07d724f2e080c9a6e13b4d51f1ea94b6ae795dfcde61ad0c5"
+        },
+        {
+          "table": "agent_items",
+          "count": 3,
+          "digest": "ae6db66719c6cca3570cbddd345cec70d8343b4b7320d9572b12bdf59e08c804"
+        },
+        {
+          "table": "agent_pending_cleanup",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_requests",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_resource_refs",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_retained_run_identity",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_tasks",
+          "count": 3,
+          "digest": "37a8bee01dfaf5f0877b78c50aa558ed270830c4cc47f1ec35b8ace5376a4016"
+        },
+        {
+          "table": "agent_transfers",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_turn_changes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_turns",
+          "count": 3,
+          "digest": "38e0503261d3f6819702d260a25f98413b3691165a02c5e9aa7563626c5fb322"
+        },
+        {
+          "table": "agent_workspaces",
+          "count": 2,
+          "digest": "953fd9d21bebb5c385dab99fe60853333928635aa8ff5cd9104d9339dd67a34f"
+        },
+        {
+          "table": "ai_profiles",
+          "count": 2,
+          "digest": "db80ba062c3829e845ef898e505d4106333d26cb200a093163f06543686d4694"
+        },
+        {
+          "table": "ai_providers",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "ai_run_configs",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "ai_task_snapshots",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "ai_tools",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "app_secrets",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "app_settings",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_activity_subjects",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_binding_changes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_binding_slot_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_catalog_state",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_connections",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_data_operations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_data_resources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_host_applications",
+          "count": 2,
+          "digest": "5436e46a1a16725aa4fc4ff726a1382c726db172c39d6848dee4c54607bdef32"
+        },
+        {
+          "table": "application_host_providers",
+          "count": 3,
+          "digest": "12ada62baa98e0b91d4fe52e4785aaf3ac9f0a870c603a0a44312ef0b7d778b3"
+        },
+        {
+          "table": "application_index_waiters",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_invocations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_mail_operation_sources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_project_bindings",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_project_settings",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_read_receipt_checks",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_secret_changes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_zentao_cursors",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_zentao_files",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_zentao_operation_objects",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_zentao_operation_resources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_zentao_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_actual_results",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_admissions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_artifact_versions",
+          "count": 1,
+          "digest": "1cda1b99471a78c0d4e05ea4151d237460254584da71ede66e49da73d48d2377"
+        },
+        {
+          "table": "bot_artifacts",
+          "count": 1,
+          "digest": "3152c505b26d2214f1779e1556c0dc730a79f48108379cea2cefc3ea0246db6f"
+        },
+        {
+          "table": "bot_budget_operations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_budget_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_content_objects",
+          "count": 40,
+          "digest": "1c2d17a9e244d0b70a74fe88520dd63a1e4ca9e5d65a4da6f7792e4fd5958929"
+        },
+        {
+          "table": "bot_content_operations",
+          "count": 16,
+          "digest": "481fda3387751d485455fe943eeb50fd6f62b2761b36ef817f2467fd84385022"
+        },
+        {
+          "table": "bot_execution_attempts",
+          "count": 2,
+          "digest": "8d099397f44c2366a2e52316d0ddc453e8d7b25930b508a99e0dc60c6deb27d2"
+        },
+        {
+          "table": "bot_group_conversations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_group_message_roots",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_group_messages",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_group_question_admissions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_handoffs",
+          "count": 2,
+          "digest": "03a04c00556362498907ec404e7c345284b4f9772b32023bffbbea6f17743f50"
+        },
+        {
+          "table": "bot_instance_revisions",
+          "count": 8,
+          "digest": "71f0df54ee6b9e81bdeb02617525c34fce9f41bfd5244b986da7520702a98086"
+        },
+        {
+          "table": "bot_instances",
+          "count": 8,
+          "digest": "3fb6971f5fe5ee05318e06faf6af79ea631bff21242109e345d7a06471dd6add"
+        },
+        {
+          "table": "bot_launch_clock",
+          "count": 1,
+          "digest": "381c8c32a88e1c865b49530d69ba2629d3792e326af2a724afade0c51b8e60db"
+        },
+        {
+          "table": "bot_launch_preparations",
+          "count": 1,
+          "digest": "e05ee361899759778d11873d2e77697bf806994c282603f6a796de9c4987725b"
+        },
+        {
+          "table": "bot_member_queue_order",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_memories",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_memory_proposals",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_memory_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_native_profile_probes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_operation_evidence",
+          "count": 1,
+          "digest": "2fbd22ee4de323966942a47297a236c8b88f388f9fabd973a39037d47778291b"
+        },
+        {
+          "table": "bot_plan_heads",
+          "count": 1,
+          "digest": "e3cf1f9a5f1a49151aa4aca5e148280029fc0722fabd4df2bf7c4951c4b7b8cb"
+        },
+        {
+          "table": "bot_plan_nodes",
+          "count": 3,
+          "digest": "e059a8979038deb0517f0ca790df1249270503c2f8ac61fcfae8e45850612e95"
+        },
+        {
+          "table": "bot_plan_revisions",
+          "count": 1,
+          "digest": "17be155e9819d20d2847649a417aac2104d4faa4ade14afcc1facdc31b0e1b12"
+        },
+        {
+          "table": "bot_private_workspaces",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_requirement_revisions",
+          "count": 1,
+          "digest": "42285cb4415c4dcd401436cfe687568deafe9d40aa720cc9c3707e992976afda"
+        },
+        {
+          "table": "bot_review_receipts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_rule_revisions",
+          "count": 2,
+          "digest": "8dbfa8caf0f66fb30451d8972e3c5923dc4ea69465af03ddd7ffc4ccc2937694"
+        },
+        {
+          "table": "bot_team_execution_snapshots",
+          "count": 1,
+          "digest": "68d61535750aa65a2ea664d39a679b256f2c430055d42f778f94bd9ce55338bb"
+        },
+        {
+          "table": "bot_team_template_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_team_templates",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_teams",
+          "count": 2,
+          "digest": "88bc0d85609b7c14f3f67750cc3fba0208e1e81a541ecb53b8224c5ea410ddde"
+        },
+        {
+          "table": "bot_template_revisions",
+          "count": 4,
+          "digest": "0a838f11d7cfccfaac751693e0767af1f9dee361d08ec8e155609096c0c869a7"
+        },
+        {
+          "table": "bot_templates",
+          "count": 4,
+          "digest": "24add5654ec6bf0ce92c28dd5cb9bc36cb61a4063a4acfe7c089639ffc04b55b"
+        },
+        {
+          "table": "bot_work_actor_bindings",
+          "count": 3,
+          "digest": "2abc655f275bcb996ae41a94ac90a4b1d0148a68194649e8f4800faba590932e"
+        },
+        {
+          "table": "bot_work_confirmations",
+          "count": 1,
+          "digest": "4f9de6c5ceb316b600397636861c530bdb06320df92671811ef76e7a5b554154"
+        },
+        {
+          "table": "bot_work_decisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_work_events",
+          "count": 20,
+          "digest": "785b0d3083a5b9eec577e8503a330892bab5890faf2ebc719adb513e31626631"
+        },
+        {
+          "table": "bot_work_runs",
+          "count": 1,
+          "digest": "2730000fcb8bb99de905bf355f70ac1e9839680fbfdaa82b590486fc522f32e1"
+        },
+        {
+          "table": "bot_work_types",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_works",
+          "count": 1,
+          "digest": "6625c69f7a56c2765de277daa987d81da733fe71d20201a846ef85501bf40f93"
+        },
+        {
+          "table": "browser_operations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "builtin_plugin_defaults",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "builtin_plugin_project_preferences",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "business_host_epochs",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_active_packages",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_agent_adapters",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_bridge_observations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_broker_denials",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_builtin_package_sources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_discovery_roots",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_install_journal",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_lease_resources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_legacy_h_bindings",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_legacy_migration_preparations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_package_contracts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_packages",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_registry",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_registry_preferences",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_resource_dependencies",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_resource_leases",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_resource_operations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_resources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_run_activities",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_run_preparations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_run_processes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_run_restrictions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_runs",
+          "count": 3,
+          "digest": "554987cf260e9f3ac4afd29d1bbe1db5f45b6f3aa093198a29dad00b152dbd57"
+        },
+        {
+          "table": "capability_schema_migrations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_session_holds",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_session_identities",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_session_mcp_names",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_session_refs",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_session_snapshots",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_skill_observations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_skill_placements",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_snapshot_versions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_store_state",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "imported_keys",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_attachment_objects",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_blob_objects",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_blob_writes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_draft_mutations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_draft_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_drafts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_send_executions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_send_grants",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_send_intents",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_sender_confirmation_versions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_sender_confirmations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_user_action_sources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_builtin_migrations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_connection_defaults",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_installations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_lifecycle_changes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_packages",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_project_preferences",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_runtime_health",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_runtime_leases",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_ui_reads",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_write_approvals",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "project_capabilities",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "project_databases",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "project_dirs",
+          "count": 1,
+          "digest": "27ca834234267d0dbcea09daefa3102e9dce00586f1dfe5d57d186ea93066f0b"
+        },
+        {
+          "table": "project_import_receipts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "project_servers",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "projects",
+          "count": 2,
+          "digest": "a308816b413a8a9acb2d9ca0a4a2805751313826f885690af9ba221e29c0c241"
+        },
+        {
+          "table": "schedule_manual_requests",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_notification_events",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_occurrences",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_plans",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_workbench_drafts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_workbench_runs",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_workspace_links",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "scheduled_turn_origins",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "sessions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "skill_versions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "tasks",
+          "count": 3,
+          "digest": "f514f1f620944980ad2265198eb7de80eb6fd16a54e25c0c15fc94aae65284aa"
+        }
+      ],
+      "dbSchemaTables": 170,
+      "totalDbChanges": 325,
+      "repoHead": "8fa742b9afcd7946c552516e855f4cdfd3d2b225",
+      "repoStatus": "",
+      "head": "7c6c7f3a6f40552c32aa71c6bb7a718ff0a2b107",
+      "branch": "refs/heads/main_willyou_second-document",
+      "status": "",
+      "tree": "cf9d3ecb7d00570360c0e4f13c1d28e3b7198cfe",
+      "refs": "5967c2c69e1852adc39259c7f4032392ac05ff286b403a7cdbe47da5c025374a",
+      "worktreeRegistration": "40afadec06924ddd3c82abe9c11e4e20c5d01a7a4823ef4d0b45c83cd28d3ba6",
+      "index": "2c23e2098760a3dddfd886912b4e5df190cc375f699f8cf3d4a757f8022f96d0",
+      "changedFiles": [
+        "service.txt"
+      ],
+      "remote": ""
+    },
+    "refused": false,
+    "error": null,
+    "unchanged": true,
+    "frozenContractDigest": "6d14c2147a8cb82fc5562d09fdaf2803c08372ac131efc66de498073425d8d92",
+    "originalRequestKey": "bot-e0ffc43c6e3469f83a8be95d8532d524a53420b40d8bde1d3ba1cdbad023ec83",
+    "scope": {
+      "mode": "write",
+      "policyRef": "fixture-git-scope",
+      "workspace": "isolated-worktree",
+      "paths": [
+        {
+          "path": "service.txt",
+          "operation": "write"
+        }
+      ]
+    },
+    "workId": "022a974e-ce9c-4439-b74f-a860aed53767",
+    "workRunId": "568aee3b-a246-4fa3-8833-5924fd80d7cc",
+    "attemptId": "4b20eda4-43d4-46e9-b895-ab328b8776ac",
+    "childTaskId": "98522c7a-8855-4b69-b7a0-68125caa2771",
+    "originalTurnId": "864b69e6-da06-48e1-bb2d-3642953dbbd7",
+    "originalDelegationId": "3bdabc19-b055-422b-be83-947662129f77"
+  },
+  "integrated": {
+    "proof": {
+      "workspaceId": "f216c1db-a057-4883-a314-1dc08ce940fc",
+      "commitSha": "bc2d982a4d709aa914a637e26b377f9d5c7c2d19",
+      "baseCommit": "8fa742b9afcd7946c552516e855f4cdfd3d2b225",
+      "actualReceiptId": "m14-git:d41f4d50594d5dc25fa2d50289fb64f15c93cafb6699e6b83530d28a78613c2f",
+      "receiptDigest": "d41f4d50594d5dc25fa2d50289fb64f15c93cafb6699e6b83530d28a78613c2f"
+    },
+    "before": {
+      "dbTables": [
+        {
+          "table": "__drizzle_migrations",
+          "count": 56,
+          "digest": "119ec5ff1264ffc046e087594bcf9429aa1f8760a00a51c91c4ee64611bb62cf"
+        },
+        {
+          "table": "agent_bindings",
+          "count": 4,
+          "digest": "2463d2e714a23f0de0efecd3cc24f93c53d2c064a5e4f4c8fd751c926acca689"
+        },
+        {
+          "table": "agent_capability_sessions",
+          "count": 4,
+          "digest": "faf23b69635ea607b65b1de8c595d225601d50ca0e4759c272ba3d80c66a9162"
+        },
+        {
+          "table": "agent_commit_provenance",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_delegation_attempts",
+          "count": 3,
+          "digest": "152a93bb0d3bbb8b3602122c9f69ed307952b2ff9ef66c28252eacfd4c090f66"
+        },
+        {
+          "table": "agent_delegations",
+          "count": 3,
+          "digest": "717717eae103ad1377cb1a73fbb2b2173a62d0a6ded69b58173eb8890f8379ea"
+        },
+        {
+          "table": "agent_directory_queue",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_driver_probes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_events",
+          "count": 39,
+          "digest": "4c3934bc16cf4d163771f192eb804421f3fe7fe27141d5e4a919dab39472013c"
+        },
+        {
+          "table": "agent_goals",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_intents",
+          "count": 3,
+          "digest": "f971fa647444f9c2c34cf5b51b9f06035cddafbc54642c50b68ed1b811b4c834"
+        },
+        {
+          "table": "agent_items",
+          "count": 4,
+          "digest": "31fd9fbb8f5631db5718d57549aee3d21734a10a257208bb5866e470227162b6"
+        },
+        {
+          "table": "agent_pending_cleanup",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_requests",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_resource_refs",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_retained_run_identity",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_tasks",
+          "count": 4,
+          "digest": "35115e07218ec1b351565d9079a82b0a9451e263fe9017961fdd146e548e5383"
+        },
+        {
+          "table": "agent_transfers",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_turn_changes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_turns",
+          "count": 4,
+          "digest": "a4aa71edb049ae8abc77b3fe6d6c90bca64c9a11b73dc5a8b97c07a034744dab"
+        },
+        {
+          "table": "agent_workspaces",
+          "count": 3,
+          "digest": "1ce004b8135cac8b60ef1e0fcea8a0f3eb23b0eda5073bd9ba0e089c6809f4d5"
+        },
+        {
+          "table": "ai_profiles",
+          "count": 2,
+          "digest": "db80ba062c3829e845ef898e505d4106333d26cb200a093163f06543686d4694"
+        },
+        {
+          "table": "ai_providers",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "ai_run_configs",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "ai_task_snapshots",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "ai_tools",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "app_secrets",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "app_settings",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_activity_subjects",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_binding_changes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_binding_slot_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_catalog_state",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_connections",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_data_operations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_data_resources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_host_applications",
+          "count": 2,
+          "digest": "5436e46a1a16725aa4fc4ff726a1382c726db172c39d6848dee4c54607bdef32"
+        },
+        {
+          "table": "application_host_providers",
+          "count": 3,
+          "digest": "12ada62baa98e0b91d4fe52e4785aaf3ac9f0a870c603a0a44312ef0b7d778b3"
+        },
+        {
+          "table": "application_index_waiters",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_invocations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_mail_operation_sources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_project_bindings",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_project_settings",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_read_receipt_checks",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_secret_changes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_zentao_cursors",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_zentao_files",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_zentao_operation_objects",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_zentao_operation_resources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_zentao_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_actual_results",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_admissions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_artifact_versions",
+          "count": 2,
+          "digest": "91c8b4a3d6be86d653bd7bb6ee9190208f3d27e36e170a8fb11ffea22b9b3a4c"
+        },
+        {
+          "table": "bot_artifacts",
+          "count": 2,
+          "digest": "0613ef1f5c5d32c350837fbe2d8c1b9fd24eddab0553b324202f08c868c4422c"
+        },
+        {
+          "table": "bot_budget_operations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_budget_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_content_objects",
+          "count": 42,
+          "digest": "f5058025ef7d626f8eb246c4fbcbdcea918cc85543ac05e1b397a27a7d9f9e43"
+        },
+        {
+          "table": "bot_content_operations",
+          "count": 18,
+          "digest": "66b968c20a15778223c35765b4480e1af170c9aa30506928dfd16d0487edc2ba"
+        },
+        {
+          "table": "bot_execution_attempts",
+          "count": 3,
+          "digest": "3543604bb9f03a9a46463e44c27b9820d698a80c6d7e06625a2155b174122c7d"
+        },
+        {
+          "table": "bot_group_conversations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_group_message_roots",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_group_messages",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_group_question_admissions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_handoffs",
+          "count": 3,
+          "digest": "337251645596a647f744122e7cb67147a28ceb940d91b0908a6d905d1ced473b"
+        },
+        {
+          "table": "bot_instance_revisions",
+          "count": 8,
+          "digest": "71f0df54ee6b9e81bdeb02617525c34fce9f41bfd5244b986da7520702a98086"
+        },
+        {
+          "table": "bot_instances",
+          "count": 8,
+          "digest": "3fb6971f5fe5ee05318e06faf6af79ea631bff21242109e345d7a06471dd6add"
+        },
+        {
+          "table": "bot_launch_clock",
+          "count": 1,
+          "digest": "381c8c32a88e1c865b49530d69ba2629d3792e326af2a724afade0c51b8e60db"
+        },
+        {
+          "table": "bot_launch_preparations",
+          "count": 1,
+          "digest": "e05ee361899759778d11873d2e77697bf806994c282603f6a796de9c4987725b"
+        },
+        {
+          "table": "bot_member_queue_order",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_memories",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_memory_proposals",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_memory_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_native_profile_probes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_operation_evidence",
+          "count": 2,
+          "digest": "c6155dd7e0f55815b52b2c46446ea27b5baeee9f52caf9fa0d722e2236e4d1cc"
+        },
+        {
+          "table": "bot_plan_heads",
+          "count": 1,
+          "digest": "e3cf1f9a5f1a49151aa4aca5e148280029fc0722fabd4df2bf7c4951c4b7b8cb"
+        },
+        {
+          "table": "bot_plan_nodes",
+          "count": 3,
+          "digest": "553e161a061f073b4b843231967302a107d4adac51864ffb1cfc568c59da507d"
+        },
+        {
+          "table": "bot_plan_revisions",
+          "count": 1,
+          "digest": "17be155e9819d20d2847649a417aac2104d4faa4ade14afcc1facdc31b0e1b12"
+        },
+        {
+          "table": "bot_private_workspaces",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_requirement_revisions",
+          "count": 1,
+          "digest": "42285cb4415c4dcd401436cfe687568deafe9d40aa720cc9c3707e992976afda"
+        },
+        {
+          "table": "bot_review_receipts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_rule_revisions",
+          "count": 2,
+          "digest": "8dbfa8caf0f66fb30451d8972e3c5923dc4ea69465af03ddd7ffc4ccc2937694"
+        },
+        {
+          "table": "bot_team_execution_snapshots",
+          "count": 1,
+          "digest": "68d61535750aa65a2ea664d39a679b256f2c430055d42f778f94bd9ce55338bb"
+        },
+        {
+          "table": "bot_team_template_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_team_templates",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_teams",
+          "count": 2,
+          "digest": "88bc0d85609b7c14f3f67750cc3fba0208e1e81a541ecb53b8224c5ea410ddde"
+        },
+        {
+          "table": "bot_template_revisions",
+          "count": 4,
+          "digest": "0a838f11d7cfccfaac751693e0767af1f9dee361d08ec8e155609096c0c869a7"
+        },
+        {
+          "table": "bot_templates",
+          "count": 4,
+          "digest": "24add5654ec6bf0ce92c28dd5cb9bc36cb61a4063a4acfe7c089639ffc04b55b"
+        },
+        {
+          "table": "bot_work_actor_bindings",
+          "count": 4,
+          "digest": "0ae42cc25e28dca4fd9ebd8fc0f0121f0eea94c3d59fbfca45862d706276ff31"
+        },
+        {
+          "table": "bot_work_confirmations",
+          "count": 1,
+          "digest": "4f9de6c5ceb316b600397636861c530bdb06320df92671811ef76e7a5b554154"
+        },
+        {
+          "table": "bot_work_decisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_work_events",
+          "count": 28,
+          "digest": "aae1bcafad9b2c77034a5735df60b3122f0194c3e4461d740145ba6fbdd894ba"
+        },
+        {
+          "table": "bot_work_runs",
+          "count": 1,
+          "digest": "2730000fcb8bb99de905bf355f70ac1e9839680fbfdaa82b590486fc522f32e1"
+        },
+        {
+          "table": "bot_work_types",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_works",
+          "count": 1,
+          "digest": "6625c69f7a56c2765de277daa987d81da733fe71d20201a846ef85501bf40f93"
+        },
+        {
+          "table": "browser_operations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "builtin_plugin_defaults",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "builtin_plugin_project_preferences",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "business_host_epochs",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_active_packages",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_agent_adapters",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_bridge_observations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_broker_denials",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_builtin_package_sources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_discovery_roots",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_install_journal",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_lease_resources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_legacy_h_bindings",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_legacy_migration_preparations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_package_contracts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_packages",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_registry",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_registry_preferences",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_resource_dependencies",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_resource_leases",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_resource_operations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_resources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_run_activities",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_run_preparations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_run_processes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_run_restrictions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_runs",
+          "count": 4,
+          "digest": "287875ce048c626d7c02d6bf0761e5f6b4816304f207aa00a3399b8ce3bae36a"
+        },
+        {
+          "table": "capability_schema_migrations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_session_holds",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_session_identities",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_session_mcp_names",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_session_refs",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_session_snapshots",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_skill_observations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_skill_placements",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_snapshot_versions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_store_state",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "imported_keys",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_attachment_objects",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_blob_objects",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_blob_writes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_draft_mutations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_draft_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_drafts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_send_executions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_send_grants",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_send_intents",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_sender_confirmation_versions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_sender_confirmations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_user_action_sources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_builtin_migrations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_connection_defaults",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_installations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_lifecycle_changes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_packages",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_project_preferences",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_runtime_health",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_runtime_leases",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_ui_reads",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_write_approvals",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "project_capabilities",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "project_databases",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "project_dirs",
+          "count": 1,
+          "digest": "27ca834234267d0dbcea09daefa3102e9dce00586f1dfe5d57d186ea93066f0b"
+        },
+        {
+          "table": "project_import_receipts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "project_servers",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "projects",
+          "count": 2,
+          "digest": "a308816b413a8a9acb2d9ca0a4a2805751313826f885690af9ba221e29c0c241"
+        },
+        {
+          "table": "schedule_manual_requests",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_notification_events",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_occurrences",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_plans",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_workbench_drafts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_workbench_runs",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_workspace_links",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "scheduled_turn_origins",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "sessions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "skill_versions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "tasks",
+          "count": 4,
+          "digest": "e5487241c697cb18d6749899c940de345d1e1ee1c34830b8eb77f12030482364"
+        }
+      ],
+      "dbSchemaTables": 170,
+      "totalDbChanges": 386,
+      "repoHead": "8fa742b9afcd7946c552516e855f4cdfd3d2b225",
+      "repoStatus": "",
+      "head": "bc2d982a4d709aa914a637e26b377f9d5c7c2d19",
+      "branch": "refs/heads/main_willyou_actual-integration",
+      "status": "",
+      "tree": "dfc7f736e33ff1da0178bdc2eab26120e89bef11",
+      "refs": "9d1c22db16286f58cc65e41a3c94f049346b1694a9183d52806d42a178aa3402",
+      "worktreeRegistration": "c1fdb63670e3d0f8169a9883dec10f9bd5b760a3b62c8a628c76f77e303b4cf8",
+      "index": "d933ae15955982f0fa646e23fe653431417d524ca220d880c51ab4ca30b53b67",
+      "changedFiles": [
+        "integration.txt",
+        "service.txt"
+      ],
+      "remote": ""
+    },
+    "after": {
+      "dbTables": [
+        {
+          "table": "__drizzle_migrations",
+          "count": 56,
+          "digest": "119ec5ff1264ffc046e087594bcf9429aa1f8760a00a51c91c4ee64611bb62cf"
+        },
+        {
+          "table": "agent_bindings",
+          "count": 4,
+          "digest": "2463d2e714a23f0de0efecd3cc24f93c53d2c064a5e4f4c8fd751c926acca689"
+        },
+        {
+          "table": "agent_capability_sessions",
+          "count": 4,
+          "digest": "faf23b69635ea607b65b1de8c595d225601d50ca0e4759c272ba3d80c66a9162"
+        },
+        {
+          "table": "agent_commit_provenance",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_delegation_attempts",
+          "count": 3,
+          "digest": "152a93bb0d3bbb8b3602122c9f69ed307952b2ff9ef66c28252eacfd4c090f66"
+        },
+        {
+          "table": "agent_delegations",
+          "count": 3,
+          "digest": "717717eae103ad1377cb1a73fbb2b2173a62d0a6ded69b58173eb8890f8379ea"
+        },
+        {
+          "table": "agent_directory_queue",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_driver_probes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_events",
+          "count": 39,
+          "digest": "4c3934bc16cf4d163771f192eb804421f3fe7fe27141d5e4a919dab39472013c"
+        },
+        {
+          "table": "agent_goals",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_intents",
+          "count": 3,
+          "digest": "f971fa647444f9c2c34cf5b51b9f06035cddafbc54642c50b68ed1b811b4c834"
+        },
+        {
+          "table": "agent_items",
+          "count": 4,
+          "digest": "31fd9fbb8f5631db5718d57549aee3d21734a10a257208bb5866e470227162b6"
+        },
+        {
+          "table": "agent_pending_cleanup",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_requests",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_resource_refs",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_retained_run_identity",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_tasks",
+          "count": 4,
+          "digest": "35115e07218ec1b351565d9079a82b0a9451e263fe9017961fdd146e548e5383"
+        },
+        {
+          "table": "agent_transfers",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_turn_changes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "agent_turns",
+          "count": 4,
+          "digest": "a4aa71edb049ae8abc77b3fe6d6c90bca64c9a11b73dc5a8b97c07a034744dab"
+        },
+        {
+          "table": "agent_workspaces",
+          "count": 3,
+          "digest": "1ce004b8135cac8b60ef1e0fcea8a0f3eb23b0eda5073bd9ba0e089c6809f4d5"
+        },
+        {
+          "table": "ai_profiles",
+          "count": 2,
+          "digest": "db80ba062c3829e845ef898e505d4106333d26cb200a093163f06543686d4694"
+        },
+        {
+          "table": "ai_providers",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "ai_run_configs",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "ai_task_snapshots",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "ai_tools",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "app_secrets",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "app_settings",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_activity_subjects",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_binding_changes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_binding_slot_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_catalog_state",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_connections",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_data_operations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_data_resources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_host_applications",
+          "count": 2,
+          "digest": "5436e46a1a16725aa4fc4ff726a1382c726db172c39d6848dee4c54607bdef32"
+        },
+        {
+          "table": "application_host_providers",
+          "count": 3,
+          "digest": "12ada62baa98e0b91d4fe52e4785aaf3ac9f0a870c603a0a44312ef0b7d778b3"
+        },
+        {
+          "table": "application_index_waiters",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_invocations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_mail_operation_sources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_project_bindings",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_project_settings",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_read_receipt_checks",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_secret_changes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_zentao_cursors",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_zentao_files",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_zentao_operation_objects",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_zentao_operation_resources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "application_zentao_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_actual_results",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_admissions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_artifact_versions",
+          "count": 2,
+          "digest": "91c8b4a3d6be86d653bd7bb6ee9190208f3d27e36e170a8fb11ffea22b9b3a4c"
+        },
+        {
+          "table": "bot_artifacts",
+          "count": 2,
+          "digest": "0613ef1f5c5d32c350837fbe2d8c1b9fd24eddab0553b324202f08c868c4422c"
+        },
+        {
+          "table": "bot_budget_operations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_budget_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_content_objects",
+          "count": 42,
+          "digest": "f5058025ef7d626f8eb246c4fbcbdcea918cc85543ac05e1b397a27a7d9f9e43"
+        },
+        {
+          "table": "bot_content_operations",
+          "count": 18,
+          "digest": "66b968c20a15778223c35765b4480e1af170c9aa30506928dfd16d0487edc2ba"
+        },
+        {
+          "table": "bot_execution_attempts",
+          "count": 3,
+          "digest": "3543604bb9f03a9a46463e44c27b9820d698a80c6d7e06625a2155b174122c7d"
+        },
+        {
+          "table": "bot_group_conversations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_group_message_roots",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_group_messages",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_group_question_admissions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_handoffs",
+          "count": 3,
+          "digest": "337251645596a647f744122e7cb67147a28ceb940d91b0908a6d905d1ced473b"
+        },
+        {
+          "table": "bot_instance_revisions",
+          "count": 8,
+          "digest": "71f0df54ee6b9e81bdeb02617525c34fce9f41bfd5244b986da7520702a98086"
+        },
+        {
+          "table": "bot_instances",
+          "count": 8,
+          "digest": "3fb6971f5fe5ee05318e06faf6af79ea631bff21242109e345d7a06471dd6add"
+        },
+        {
+          "table": "bot_launch_clock",
+          "count": 1,
+          "digest": "381c8c32a88e1c865b49530d69ba2629d3792e326af2a724afade0c51b8e60db"
+        },
+        {
+          "table": "bot_launch_preparations",
+          "count": 1,
+          "digest": "e05ee361899759778d11873d2e77697bf806994c282603f6a796de9c4987725b"
+        },
+        {
+          "table": "bot_member_queue_order",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_memories",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_memory_proposals",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_memory_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_native_profile_probes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_operation_evidence",
+          "count": 2,
+          "digest": "c6155dd7e0f55815b52b2c46446ea27b5baeee9f52caf9fa0d722e2236e4d1cc"
+        },
+        {
+          "table": "bot_plan_heads",
+          "count": 1,
+          "digest": "e3cf1f9a5f1a49151aa4aca5e148280029fc0722fabd4df2bf7c4951c4b7b8cb"
+        },
+        {
+          "table": "bot_plan_nodes",
+          "count": 3,
+          "digest": "553e161a061f073b4b843231967302a107d4adac51864ffb1cfc568c59da507d"
+        },
+        {
+          "table": "bot_plan_revisions",
+          "count": 1,
+          "digest": "17be155e9819d20d2847649a417aac2104d4faa4ade14afcc1facdc31b0e1b12"
+        },
+        {
+          "table": "bot_private_workspaces",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_requirement_revisions",
+          "count": 1,
+          "digest": "42285cb4415c4dcd401436cfe687568deafe9d40aa720cc9c3707e992976afda"
+        },
+        {
+          "table": "bot_review_receipts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_rule_revisions",
+          "count": 2,
+          "digest": "8dbfa8caf0f66fb30451d8972e3c5923dc4ea69465af03ddd7ffc4ccc2937694"
+        },
+        {
+          "table": "bot_team_execution_snapshots",
+          "count": 1,
+          "digest": "68d61535750aa65a2ea664d39a679b256f2c430055d42f778f94bd9ce55338bb"
+        },
+        {
+          "table": "bot_team_template_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_team_templates",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_teams",
+          "count": 2,
+          "digest": "88bc0d85609b7c14f3f67750cc3fba0208e1e81a541ecb53b8224c5ea410ddde"
+        },
+        {
+          "table": "bot_template_revisions",
+          "count": 4,
+          "digest": "0a838f11d7cfccfaac751693e0767af1f9dee361d08ec8e155609096c0c869a7"
+        },
+        {
+          "table": "bot_templates",
+          "count": 4,
+          "digest": "24add5654ec6bf0ce92c28dd5cb9bc36cb61a4063a4acfe7c089639ffc04b55b"
+        },
+        {
+          "table": "bot_work_actor_bindings",
+          "count": 4,
+          "digest": "0ae42cc25e28dca4fd9ebd8fc0f0121f0eea94c3d59fbfca45862d706276ff31"
+        },
+        {
+          "table": "bot_work_confirmations",
+          "count": 1,
+          "digest": "4f9de6c5ceb316b600397636861c530bdb06320df92671811ef76e7a5b554154"
+        },
+        {
+          "table": "bot_work_decisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_work_events",
+          "count": 28,
+          "digest": "aae1bcafad9b2c77034a5735df60b3122f0194c3e4461d740145ba6fbdd894ba"
+        },
+        {
+          "table": "bot_work_runs",
+          "count": 1,
+          "digest": "2730000fcb8bb99de905bf355f70ac1e9839680fbfdaa82b590486fc522f32e1"
+        },
+        {
+          "table": "bot_work_types",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "bot_works",
+          "count": 1,
+          "digest": "6625c69f7a56c2765de277daa987d81da733fe71d20201a846ef85501bf40f93"
+        },
+        {
+          "table": "browser_operations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "builtin_plugin_defaults",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "builtin_plugin_project_preferences",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "business_host_epochs",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_active_packages",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_agent_adapters",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_bridge_observations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_broker_denials",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_builtin_package_sources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_discovery_roots",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_install_journal",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_lease_resources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_legacy_h_bindings",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_legacy_migration_preparations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_package_contracts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_packages",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_registry",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_registry_preferences",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_resource_dependencies",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_resource_leases",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_resource_operations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_resources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_run_activities",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_run_preparations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_run_processes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_run_restrictions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_runs",
+          "count": 4,
+          "digest": "287875ce048c626d7c02d6bf0761e5f6b4816304f207aa00a3399b8ce3bae36a"
+        },
+        {
+          "table": "capability_schema_migrations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_session_holds",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_session_identities",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_session_mcp_names",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_session_refs",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_session_snapshots",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_skill_observations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_skill_placements",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_snapshot_versions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "capability_store_state",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "imported_keys",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_attachment_objects",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_blob_objects",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_blob_writes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_draft_mutations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_draft_revisions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_drafts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_send_executions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_send_grants",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_send_intents",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_sender_confirmation_versions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_sender_confirmations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "mail_user_action_sources",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_builtin_migrations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_connection_defaults",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_installations",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_lifecycle_changes",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_packages",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_project_preferences",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_runtime_health",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_runtime_leases",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_ui_reads",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "plugin_write_approvals",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "project_capabilities",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "project_databases",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "project_dirs",
+          "count": 1,
+          "digest": "27ca834234267d0dbcea09daefa3102e9dce00586f1dfe5d57d186ea93066f0b"
+        },
+        {
+          "table": "project_import_receipts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "project_servers",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "projects",
+          "count": 2,
+          "digest": "a308816b413a8a9acb2d9ca0a4a2805751313826f885690af9ba221e29c0c241"
+        },
+        {
+          "table": "schedule_manual_requests",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_notification_events",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_occurrences",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_plans",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_workbench_drafts",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_workbench_runs",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "schedule_workspace_links",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "scheduled_turn_origins",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "sessions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "skill_versions",
+          "count": 0,
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "table": "tasks",
+          "count": 4,
+          "digest": "e5487241c697cb18d6749899c940de345d1e1ee1c34830b8eb77f12030482364"
+        }
+      ],
+      "dbSchemaTables": 170,
+      "totalDbChanges": 386,
+      "repoHead": "8fa742b9afcd7946c552516e855f4cdfd3d2b225",
+      "repoStatus": "",
+      "head": "bc2d982a4d709aa914a637e26b377f9d5c7c2d19",
+      "branch": "refs/heads/main_willyou_actual-integration",
+      "status": "",
+      "tree": "dfc7f736e33ff1da0178bdc2eab26120e89bef11",
+      "refs": "9d1c22db16286f58cc65e41a3c94f049346b1694a9183d52806d42a178aa3402",
+      "worktreeRegistration": "c1fdb63670e3d0f8169a9883dec10f9bd5b760a3b62c8a628c76f77e303b4cf8",
+      "index": "d933ae15955982f0fa646e23fe653431417d524ca220d880c51ab4ca30b53b67",
+      "changedFiles": [
+        "integration.txt",
+        "service.txt"
+      ],
+      "remote": ""
+    },
+    "refused": false,
+    "error": null,
+    "unchanged": true,
+    "frozenContractDigest": "8aa82c243f68475a2052d623b8ea8e9f7e194bc9146c1623b86c91321512e270",
+    "originalRequestKey": "bot-4ab46a43ab9242e64827d5632ae1509e17c2dcd9e7783e745c6e85635c095a98",
+    "scope": {
+      "mode": "write",
+      "policyRef": "fixture-git-scope",
+      "workspace": "isolated-worktree",
+      "paths": [
+        {
+          "path": "local.txt",
+          "operation": "write"
+        },
+        {
+          "path": "service.txt",
+          "operation": "write"
+        },
+        {
+          "path": "integration.txt",
+          "operation": "write"
+        }
+      ]
+    },
+    "workId": "022a974e-ce9c-4439-b74f-a860aed53767",
+    "workRunId": "568aee3b-a246-4fa3-8833-5924fd80d7cc",
+    "attemptId": "b4f48b52-d271-4d5b-be1c-71f22653c441",
+    "childTaskId": "801da0d6-6bf9-47a2-97a9-c79b9f6b3175",
+    "originalTurnId": "3e383536-f302-4fc5-a5d1-eb26a79c48d2",
+    "originalDelegationId": "dda61773-a7f0-4d52-b8a2-6ed9fadd74ef"
+  },
+  "artifacts": [
+    {
+      "artifactId": "c6e5e972-6225-4c01-86e0-74d4ee019ef7",
+      "versionId": "893bcb64-038c-4b0c-a899-fb8805eb012c",
+      "ordinal": 1,
+      "digest": "5ba90e5c73d7cd3e1de167f4abd4e00d58db980fb176b60061c979cc0be73dbb"
+    },
+    {
+      "artifactId": "3ad806df-ead4-496e-93e7-f17f9262c91c",
+      "versionId": "fc72f5aa-374e-41f1-a7c3-4b0e59bfb804",
+      "ordinal": 1,
+      "digest": "30ab77a64984c3e822acea04e2676a1db2d43bbfabfc713d882b6a4029b5bfee"
+    },
+    {
+      "artifactId": "5ce41313-9597-470a-86b5-6704b48ebc77",
+      "versionId": "d595d655-6dab-4287-9e50-24a3c040cc43",
+      "ordinal": 1,
+      "digest": "3ad4f886d5d675b97a5807f847d087f85a0392e1a5762c32200513414afecbed"
+    }
+  ],
+  "exactAncestry": true,
+  "sourceNotAutoMerged": true,
+  "attachedVerification": [
+    {
+      "attemptId": "0ba08e66-297d-4ea1-b7db-fba96b888fc6",
+      "head": "8fa742b9afcd7946c552516e855f4cdfd3d2b225"
+    },
+    {
+      "attemptId": "0ba08e66-297d-4ea1-b7db-fba96b888fc6",
+      "head": "8fa742b9afcd7946c552516e855f4cdfd3d2b225"
+    },
+    {
+      "attemptId": "4b20eda4-43d4-46e9-b895-ab328b8776ac",
+      "head": "7c6c7f3a6f40552c32aa71c6bb7a718ff0a2b107"
+    },
+    {
+      "attemptId": "4b20eda4-43d4-46e9-b895-ab328b8776ac",
+      "head": "7c6c7f3a6f40552c32aa71c6bb7a718ff0a2b107"
+    },
+    {
+      "attemptId": "b4f48b52-d271-4d5b-be1c-71f22653c441",
+      "head": "bc2d982a4d709aa914a637e26b377f9d5c7c2d19"
+    },
+    {
+      "attemptId": "b4f48b52-d271-4d5b-be1c-71f22653c441",
+      "head": "bc2d982a4d709aa914a637e26b377f9d5c7c2d19"
+    }
+  ],
+  "localRegistrationCommands": [
+    "rev-parse",
+    "rev-parse",
+    "show-ref",
+    "check-ref-format",
+    "worktree",
+    "rev-parse",
+    "rev-parse",
+    "show-ref",
+    "check-ref-format",
+    "worktree",
+    "rev-parse",
+    "rev-parse",
+    "show-ref",
+    "check-ref-format",
+    "worktree"
+  ],
+  "externalCalls": 0,
+  "nativeCalls": 0
+}

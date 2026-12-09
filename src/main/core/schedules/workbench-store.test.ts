@@ -32,7 +32,7 @@ it('F38 migration preserves existing formal plans and durable draft/independent 
     expect(workbench.record(run.runId)?.run.status).toBe('completed');
     // Recovery of a lost 0042 watermark must neither recreate nor discard data.
     db.prepare('DELETE FROM __drizzle_migrations WHERE created_at>=?').run(bundledMigrations().find(m=>m.idx===42)!.when);
-    expect(runBundledMigrations(db)).toEqual(['0042_silent_lord_tyger','0043_skill_collection_targets']);
+    expect(runBundledMigrations(db)).toEqual(['0042_silent_lord_tyger','0043_skill_collection_targets','0044_bot_templates','0045_bot_teams','0046_bot_work_launch','0047_bot_dynamic_plan','0048_bot_work_execution','0049_bot_admission_budget','0050_bot_memory','0051_bot_group_messages','0052_bot_group_conversations','0053_bot_member_queue_order','0054_bot_native_profile_probes','0055_business_host_epochs']);
     expect(workbench.draft(draft.id)).toEqual(draft);
     expect(workbench.record(run.runId)?.snapshot.config.prompt).toBe(content.config.prompt);
     expect(workbench.existingRequest(draft.id,input.requestId,input.semantic)?.runId).toBe(run.runId);

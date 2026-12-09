@@ -1,0 +1,44 @@
+{
+  "operation": "diag-a2b1-team",
+  "source": "source-versions/diagnostic-a2-b1",
+  "entry": "app.py",
+  "testScript": "qa/team-tests/tester-plan-v1/test_api.py",
+  "testSHA256": "6f069a2b220c2e378c528b6e75b63a7d5ce3158f91df277ec3339568be2a9861",
+  "startAt": "2026-12-04T09:27:23.758663+00:00",
+  "baseURL": "http://127.0.0.1:61187",
+  "freshDB": true,
+  "startupSeconds": 0.148,
+  "serverPID": 342,
+  "birth": {
+    "schema": 1,
+    "state": "running",
+    "pid": 342,
+    "startedAt": "darwin-proc-v1:1796376443:759478"
+  },
+  "actualListen": "COMMAND   PID  USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME\npython3.1 342 liubu    3u  IPv4 0xd49b40979ae372e4      0t0  TCP 127.0.0.1:61187 (LISTEN)\n",
+  "exit": 1,
+  "stdout": "PASS: 创建字段去空白及初始库存\nPASS: SKU 去空白及大小写重复\nPASS: stock-in 非法数量 0\nPASS: stock-in 非法数量 -1\nPASS: stock-in 非法数量 1.5\nPASS: stock-in 非法数量 True\nPASS: stock-in 非法数量 'abc'\nPASS: stock-out 非法数量 0\nPASS: stock-out 非法数量 -1\nPASS: stock-out 非法数量 1.5\nPASS: stock-out 非法数量 True\nPASS: stock-out 非法数量 'abc'\nPASS: 正入库\nPASS: 库存不足无副作用\nPASS: 物料查询及流水实际字段\nPASS: 流水统计及库存概览\n失败项数=1; 失败项=['正出库及阈值相等']\n",
+  "stderr": "FAIL: 正出库及阈值相等: AssertionError: material.low_stock: expected=True, actual=False\n",
+  "cleanup": {
+    "pid": 342,
+    "exit": -15,
+    "stopped": true,
+    "ownedGroupAfter": {
+      "schema": 5,
+      "state": "stopped",
+      "rootPid": 342,
+      "rootStartedAt": "darwin-proc-v1:1796376443:759478",
+      "processes": []
+    }
+  },
+  "databasePostRun": {
+    "present": true,
+    "integrity": "ok",
+    "counts": {
+      "materials": 1,
+      "movements": 2
+    }
+  },
+  "serverLog": "服务已启动 http://127.0.0.1:61187/\n127.0.0.1 - - [04/Dec/2026 17:27:23] \"GET / HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"POST /api/materials HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/movements?material_id=1&direction=ALL&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"POST /api/materials HTTP/1.1\" 409 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/movements?material_id=1&direction=ALL&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/movements?material_id=1&direction=ALL&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"POST /api/stock-in HTTP/1.1\" 400 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/movements?material_id=1&direction=ALL&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/movements?material_id=1&direction=ALL&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"POST /api/stock-in HTTP/1.1\" 400 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/movements?material_id=1&direction=ALL&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/movements?material_id=1&direction=ALL&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"POST /api/stock-in HTTP/1.1\" 400 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/movements?material_id=1&direction=ALL&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/movements?material_id=1&direction=ALL&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"POST /api/stock-in HTTP/1.1\" 400 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/movements?material_id=1&direction=ALL&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/movements?material_id=1&direction=ALL&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"POST /api/stock-in HTTP/1.1\" 400 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/movements?material_id=1&direction=ALL&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/movements?material_id=1&direction=ALL&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"POST /api/stock-out HTTP/1.1\" 400 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/movements?material_id=1&direction=ALL&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/movements?material_id=1&direction=ALL&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"POST /api/stock-out HTTP/1.1\" 400 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/movements?material_id=1&direction=ALL&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/movements?material_id=1&direction=ALL&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"POST /api/stock-out HTTP/1.1\" 400 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/movements?material_id=1&direction=ALL&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/movements?material_id=1&direction=ALL&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"POST /api/stock-out HTTP/1.1\" 400 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/movements?material_id=1&direction=ALL&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/movements?material_id=1&direction=ALL&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"POST /api/stock-out HTTP/1.1\" 400 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/movements?material_id=1&direction=ALL&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"POST /api/stock-in HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"POST /api/stock-out HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/movements?material_id=1&direction=ALL&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"POST /api/stock-out HTTP/1.1\" 409 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/movements?material_id=1&direction=ALL&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/materials?q=T05-C6AA2FE022B84DEDAE3AFAE958CDAEB7&category=cat-c6aa2fe022b84dedae3afae958cdaeb7&low_only=1&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/movements?material_id=1&direction=ALL&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/stats?category=cat-c6aa2fe022b84dedae3afae958cdaeb7&date_from=2026-12-04&date_to=2026-12-04 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:27:24] \"GET /api/overview?category=cat-c6aa2fe022b84dedae3afae958cdaeb7 HTTP/1.1\" 200 -\n",
+  "endAt": "2026-12-04T09:27:24.089259+00:00"
+}

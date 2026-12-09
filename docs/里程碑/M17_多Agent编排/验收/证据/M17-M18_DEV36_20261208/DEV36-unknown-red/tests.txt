@@ -1,0 +1,44 @@
+[1208/115049.712528:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /Users/liubu/hx/4.uprxiao/SmartDD
+
+[1208/115049.864965:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+--------------------x-----------------------------------------------------
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/bots/plan-service.test.ts > DEV-03B governed handoff, artifact, evidence and quality ledgers (actual SQLite/files and M14 rows; explicit synthetic authority) > R04/R09: querying an already linked M14 receipt cannot reopen an unknown actual outcome
+AssertionError: expected { …(21) } to deeply equal { …(21) }
+
+- Expected
++ Received
+
+@@ -46,9 +46,9 @@
+      "actorBindingId": "1c90708f-2cf3-4bde-9faf-e6e493432ded",
+      "runId": "8943746f-bbf6-4607-804a-979ae3cf5418",
+      "taskId": "3f50cde4-325f-4469-a828-13460bf3a4e5",
+      "turnId": "d3cc147b-9229-4bfb-b49e-f55873862f86",
+    },
+-   "state": "unknown",
++   "state": "dispatched",
+    "workId": "3d380089-9e7a-429c-b42c-a874b80e2677",
+    "workRunId": "9800ed38-f0d8-4bbf-ba55-8d5f77e54000",
+  }
+
+ ❯ src/main/core/bots/plan-service.test.ts:591:52
+    589|     expect(f.plans.hostNode(f.runId,'one').node.row.state).toBe('unkno…
+    590|     for(let i=0;i<2;i++){
+    591|       expect(f.attempts.reconcileDelegation(a.id)).toEqual(unknown);
+       |                                                    ^
+    592|       expect(f.attempts.beginDispatch({taskId:f.actor.taskId,runId:f.a…
+    593|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 73 skipped (74)
+   Start at  11:50:49
+   Duration  1.65s (transform 849ms, setup 0ms, import 1.10s, tests 474ms, environment 0ms)
+
+JSON report written to /private/tmp/willyou-bot-development.g3HVpS/DEV36-unknown-red/vitest.json

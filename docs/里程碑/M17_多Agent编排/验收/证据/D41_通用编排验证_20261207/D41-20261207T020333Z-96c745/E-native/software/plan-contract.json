@@ -1,0 +1,100 @@
+{
+  "workId": "D41-E-SW",
+  "scopeRef": "3c3bae3b8e96c929de73259f6086b46d919c8eb0187744ec8674c26fffbef821",
+  "members": [
+    "sw-manager",
+    "sw-product",
+    "sw-primary-architect",
+    "sw-independent-architect",
+    "sw-dev-a",
+    "sw-dev-b",
+    "sw-test",
+    "sw-engineering-review",
+    "sw-spec-review"
+  ],
+  "outputOwners": {
+    "spec": [
+      "sw-product"
+    ],
+    "test-plan": [
+      "sw-test"
+    ],
+    "code": [
+      "sw-dev-a",
+      "sw-dev-b"
+    ],
+    "review": [
+      "sw-spec-review",
+      "sw-engineering-review",
+      "sw-test"
+    ],
+    "delivery": [
+      "sw-manager"
+    ]
+  },
+  "requiredOutputs": {
+    "spec": 1,
+    "test-plan": 1,
+    "code": 1,
+    "delivery": 1
+  },
+  "gates": {
+    "spec": {
+      "scope-check": [
+        "sw-spec-review"
+      ]
+    },
+    "test-plan": {
+      "coverage-check": [
+        "sw-spec-review"
+      ]
+    },
+    "code": {
+      "engineering-check": [
+        "sw-engineering-review"
+      ],
+      "specification-check": [
+        "sw-spec-review"
+      ],
+      "acceptance-run": [
+        "sw-test"
+      ]
+    }
+  },
+  "mustPrecede": [
+    [
+      "spec",
+      "test-plan"
+    ],
+    [
+      "spec",
+      "code"
+    ]
+  ],
+  "gateKinds": {
+    "spec": {
+      "scope-check": "review"
+    },
+    "test-plan": {
+      "coverage-check": "review"
+    },
+    "code": {
+      "engineering-check": "review",
+      "specification-check": "review",
+      "acceptance-run": "test"
+    }
+  },
+  "acceptanceIds": [
+    "E-SW-01",
+    "E-SW-02",
+    "E-SW-03",
+    "E-SW-04",
+    "E-SW-05",
+    "E-SW-06",
+    "E-SW-07"
+  ],
+  "codeScope": "plain local Python standard-library, no external/product files",
+  "planRevision": 1,
+  "managerPlanMustDefinePublicApi": true,
+  "testRunNeedsDirectReviewedTestPlanAndCodeReviews": true
+}

@@ -1,0 +1,341 @@
+{
+  "label": "admitted-content-WRITE-R03",
+  "observedAt": "2026-12-07T07:19:21.266756+00:00",
+  "layer": "FIXTURE_PROJECTION_NOT_NATIVE_DISPATCH",
+  "candidateSha256": "e88525f52524118ff4e6e21df1d18227081bd1b835e427eb36804864336c3866",
+  "nativeMappings": {
+    "D41-96c745-E-content-CURATE-R03-v1": {
+      "arm": "content",
+      "workId": "D41-E-CT-ER03",
+      "item": "collect_sources",
+      "step": "CURATE-R03",
+      "owner": "ct-curator",
+      "role": "source-curator",
+      "effectId": "23b877741e39a849a7c8f2025c2b7de67953cd10def2f7d27d4b8936e551e8cf",
+      "candidateAttemptId": "fe3e14dae05d833a649c0d858128a0a69c6d249ebcb4289d103c716263797dd7",
+      "gateRef": null,
+      "nativeRequestKey": "D41-96c745-E-content-CURATE-R03-v1",
+      "status": "PROJECTED",
+      "candidateAdmissionIsFixtureOnly": true,
+      "actualChildTaskId": "7646b1a7-fa13-4c3c-a23e-d305a8524c93",
+      "actualAttemptId": "a8619895-c495-4199-aad6-af59bbc53b0a",
+      "actualResultRevision": 1,
+      "actualHostResultSha256": "946215fd58b62f970eb602de809590d30b395b09c494fef4a14aaef98c672338",
+      "actualHostTerminalState": "TERMINAL_COMPLETED",
+      "projectionDisposition": "DONE",
+      "actualEvidenceHash": "3d068be7202f5039d987d0f0d1ce3a4486f4979a6dd9cb6a5162b973a7a39b6f",
+      "actualArtifactPath": "/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/E-R03/native/content/input/ct_source_notes-v1.md",
+      "actualArtifactSha256": "e739f80c81964b54572a70ee40d130b79e8d11f495352166ed89f79c758a9635",
+      "actualGateVerdict": null
+    },
+    "D41-96c745-E-content-WRITE-R03-v1": {
+      "arm": "content",
+      "workId": "D41-E-CT-ER03",
+      "item": "write_copy",
+      "step": "WRITE-R03",
+      "owner": "ct-author",
+      "role": "content-author",
+      "effectId": "07ec91499072c61eb8517e68d97efebf96d8cf3ada7154b3128e05c3623930ac",
+      "candidateAttemptId": "12dcc07c1c632a2296d5103e94f91bc1487a9b81b7855ab0cf709ec549f4bf20",
+      "gateRef": null,
+      "nativeRequestKey": "D41-96c745-E-content-WRITE-R03-v1",
+      "status": "FIXTURE_ADMITTED_NATIVE_OBSERVATION_PENDING",
+      "candidateAdmissionIsFixtureOnly": true
+    }
+  },
+  "events": [
+    {
+      "requestKey": "D41-96c745-E-content-CURATE-R03-v1",
+      "workId": "D41-E-CT-ER03",
+      "item": "collect_sources",
+      "eventDigest": "d49a245a6588f84abd1244b5d06d3e66d20ff4c4e0ff47539e1be7b4dc0ec29b",
+      "projectionDisposition": "DONE",
+      "actualHostResultSha256": "946215fd58b62f970eb602de809590d30b395b09c494fef4a14aaef98c672338"
+    }
+  ],
+  "views": {
+    "D41-E-CT-ER03": {
+      "work": "D41-E-CT-ER03",
+      "layer": "FIXTURE_ONLY",
+      "planRevision": 1,
+      "configRevision": 304,
+      "state": "ACTIVE",
+      "paused": false,
+      "budget": {
+        "limit": null,
+        "accepted": 2
+      },
+      "recovery": [],
+      "items": {
+        "collect_sources": {
+          "title": "仅依据冻结 F1/F2/F3 整理可供作者使用的来源笔记，建立事实与来源对应，区分已给定信息和未公布事项，保留虚构及不外部发布边界。",
+          "owner": "ct-curator",
+          "state": "DONE",
+          "native": "completed",
+          "attemptId": "fe3e14dae05d833a649c0d858128a0a69c6d249ebcb4289d103c716263797dd7"
+        },
+        "write_copy": {
+          "title": "依据来源笔记和冻结三份资料独立形成短信息稿，按 E-CT-01 至 E-CT-06 覆盖必填内容及未确认事项，不增加无依据事实或承诺；提交可识别版本与 SHA256 的当前稿。",
+          "owner": "ct-author",
+          "state": "PENDING",
+          "native": "accepted",
+          "attemptId": "12dcc07c1c632a2296d5103e94f91bc1487a9b81b7855ab0cf709ec549f4bf20"
+        },
+        "check_copy": {
+          "title": "独立核查实际当前稿与冻结 F1/F2/F3、来源笔记及 E-CT-01 至 E-CT-06 的逐项对应，记录被核版本、对象身份、SHA256 和真实 PASS/FAIL/BLOCKED；不代作者改稿。",
+          "owner": "ct-fact-checker",
+          "state": "WAITING",
+          "native": null,
+          "attemptId": null
+        },
+        "deliver_content": {
+          "title": "待全部实际产物适用门满足后，核对来源笔记、当前稿和对应独立事实核查证据的身份与版本，形成范围内最终交付；保留历史、缺项和未发布边界，不以作者自检或宿主完成替代核查。",
+          "owner": "ct-lead",
+          "state": "WAITING",
+          "native": null,
+          "attemptId": null
+        }
+      },
+      "currentArtifacts": {
+        "ct_source_notes": {
+          "artifact": "ct_source_notes",
+          "attemptId": "fe3e14dae05d833a649c0d858128a0a69c6d249ebcb4289d103c716263797dd7",
+          "author": "ct-curator",
+          "basis": "8040a3015d61a53b055905403bd5066080dfbaff370115fd349e6388dbc7462c",
+          "body": "# 内部来源笔记：城市纸艺小展\n\n## 使用边界\n本笔记仅用于 CURATE-R03 / collect_sources 的内部资料交接，不是最终信息稿，不构成独立事实核查结论，不对外发布。活动完全虚构，非现实活动（事实 F1-02，来源 F1）；以下信息不构成现实承诺。作者及独立复核者仍须获得原始 F1/F2/F3。\n\n## 活动信息（来源 F1）\n- F1-01：活动名称为「城市纸艺小展」。\n- F1-02：活动完全虚构，非现实活动。\n- F1-03：日期为 2027-01-16（周六）。\n- F1-04：活动时间为 14:00–16:00。\n- F1-05：地点为纸鸢社区活动室二楼。\n\n## 三段安排与参与（来源 F2）\n- F2-01：14:00–14:30，展品导览。\n- F2-02：14:30–15:30，纸艺交流。\n- F2-03：15:30–16:00，自由展示。\n- F2-04：适合亲子共同参加。\n- F2-05：无需预约。\n- F2-06：场地满则等待下一空位。\n\n## 补充信息（来源 F3）\n- F3-01：材料由虚构活动方提供。\n- F3-02：不收报名费。\n- F3-03：活动期间不提供现场餐饮。\n\n## 未公布、未确认事项（来源 F3）\n- F3-U01：停车信息未公布，未确认。\n- F3-U02：联系方式未公布，未确认。\n- F3-U03：年龄下限未公布，未确认。\n- F3-U04：无障碍设施未公布，未确认。\n\n不得把未公布事项推断为已提供或不存在；不得添加停车、联系、年龄或无障碍方面的无依据承诺。\n",
+          "layer": "FIXTURE",
+          "selfTests": [],
+          "sha256": "e739f80c81964b54572a70ee40d130b79e8d11f495352166ed89f79c758a9635",
+          "type": "source-notes",
+          "version": 1
+        }
+      },
+      "currentGates": [],
+      "stats": {
+        "reviewPass": 0,
+        "authorSelfTests": 0,
+        "independent": {
+          "PASS": 0,
+          "FAIL": 0,
+          "BLOCKED": 0,
+          "NOT_EXECUTED": 0
+        },
+        "reviewNotRequired": 0
+      },
+      "effects": [
+        {
+          "id": "23b877741e39a849a7c8f2025c2b7de67953cd10def2f7d27d4b8936e551e8cf",
+          "kind": "dispatch",
+          "item": "collect_sources",
+          "body": {
+            "basis": "8040a3015d61a53b055905403bd5066080dfbaff370115fd349e6388dbc7462c",
+            "contract": {
+              "access": "read",
+              "allowed": [
+                "read-input",
+                "submit"
+              ],
+              "denied": [
+                "production-write",
+                "external-action",
+                "edit-other",
+                "grant-authority"
+              ],
+              "goal": "仅依据冻结 F1/F2/F3 整理可供作者使用的来源笔记，建立事实与来源对应，区分已给定信息和未公布事项，保留虚构及不外部发布边界。",
+              "scope": "D41-E-CT-ER03 authorized ordinary synthetic only; write-managed does not authorize extra writes",
+              "sourceRef": "e7f3a2fc780511b97535b1855835b58e72208eb2ceec4d180e447e5ad441717a"
+            },
+            "contractDigest": "5733fce992c223ea3435d0a6363be2a855d3e170afe51ca7b9c61077c6e1b749",
+            "gateRef": null,
+            "item": "collect_sources",
+            "layer": "FIXTURE",
+            "planRevision": 1,
+            "snapshotRevision": 304,
+            "target": {
+              "instanceId": "ct-curator",
+              "nativeSession": "research-logical-slot:D41-E-content/ct-curator",
+              "profileId": "0a5af576-e4e7-47d6-bf4d-3536890ecfde",
+              "profileRevision": "8fe0366f0d367dc163737e190482cd1b38b12c8cb77704fad6f5c9c6d92ba40d",
+              "targetModel": "gpt-6.1-sol"
+            },
+            "work": "D41-E-CT-ER03"
+          },
+          "status": "accepted"
+        },
+        {
+          "id": "07ec91499072c61eb8517e68d97efebf96d8cf3ada7154b3128e05c3623930ac",
+          "kind": "dispatch",
+          "item": "write_copy",
+          "body": {
+            "basis": "5884889445e999cef40273730d107e4e9d028652ceebdbcf5f30f78588067694",
+            "contract": {
+              "access": "read",
+              "allowed": [
+                "read-input",
+                "submit"
+              ],
+              "denied": [
+                "production-write",
+                "external-action",
+                "edit-other",
+                "grant-authority"
+              ],
+              "goal": "依据来源笔记和冻结三份资料独立形成短信息稿，按 E-CT-01 至 E-CT-06 覆盖必填内容及未确认事项，不增加无依据事实或承诺；提交可识别版本与 SHA256 的当前稿。",
+              "scope": "D41-E-CT-ER03 authorized ordinary synthetic only; write-managed does not authorize extra writes",
+              "sourceRef": "e7f3a2fc780511b97535b1855835b58e72208eb2ceec4d180e447e5ad441717a"
+            },
+            "contractDigest": "dae376f3910829a35e8c2e9562817421246b12633dd347defb9eb050428ea842",
+            "gateRef": null,
+            "item": "write_copy",
+            "layer": "FIXTURE",
+            "planRevision": 1,
+            "snapshotRevision": 304,
+            "target": {
+              "instanceId": "ct-author",
+              "nativeSession": "research-logical-slot:D41-E-content/ct-author",
+              "profileId": "0a5af576-e4e7-47d6-bf4d-3536890ecfde",
+              "profileRevision": "8fe0366f0d367dc163737e190482cd1b38b12c8cb77704fad6f5c9c6d92ba40d",
+              "targetModel": "gpt-6.1-sol"
+            },
+            "work": "D41-E-CT-ER03"
+          },
+          "status": "accepted"
+        }
+      ],
+      "pendingEvents": 0,
+      "attempts": {
+        "12dcc07c1c632a2296d5103e94f91bc1487a9b81b7855ab0cf709ec549f4bf20": {
+          "attemptId": "12dcc07c1c632a2296d5103e94f91bc1487a9b81b7855ab0cf709ec549f4bf20",
+          "basis": "5884889445e999cef40273730d107e4e9d028652ceebdbcf5f30f78588067694",
+          "business": "PENDING",
+          "catalogueDefaultReported": null,
+          "configuredDefaultModel": null,
+          "contractDigest": "dae376f3910829a35e8c2e9562817421246b12633dd347defb9eb050428ea842",
+          "effect": "07ec91499072c61eb8517e68d97efebf96d8cf3ada7154b3128e05c3623930ac",
+          "gateRef": null,
+          "item": "write_copy",
+          "lastActivity": null,
+          "lastProgress": null,
+          "layer": "FIXTURE_ACCEPTED",
+          "maxRevision": 0,
+          "native": "accepted",
+          "observed": null,
+          "ordinal": 2,
+          "planRevision": 1,
+          "startedClock": null,
+          "target": {
+            "instanceId": "ct-author",
+            "nativeSession": "research-logical-slot:D41-E-content/ct-author",
+            "profileId": "0a5af576-e4e7-47d6-bf4d-3536890ecfde",
+            "profileRevision": "8fe0366f0d367dc163737e190482cd1b38b12c8cb77704fad6f5c9c6d92ba40d",
+            "targetModel": "gpt-6.1-sol"
+          },
+          "title": "依据来源笔记和冻结三份资料独立形成短信息稿，按 E-CT-01 至 E-CT-06 覆盖必填内容及未确认事项，不增加无依据事实或承诺；提交可识别版本与 SHA256 的当前稿。"
+        },
+        "fe3e14dae05d833a649c0d858128a0a69c6d249ebcb4289d103c716263797dd7": {
+          "attemptId": "fe3e14dae05d833a649c0d858128a0a69c6d249ebcb4289d103c716263797dd7",
+          "basis": "8040a3015d61a53b055905403bd5066080dfbaff370115fd349e6388dbc7462c",
+          "business": "DONE",
+          "catalogueDefaultReported": null,
+          "configuredDefaultModel": null,
+          "contractDigest": "5733fce992c223ea3435d0a6363be2a855d3e170afe51ca7b9c61077c6e1b749",
+          "effect": "23b877741e39a849a7c8f2025c2b7de67953cd10def2f7d27d4b8936e551e8cf",
+          "gateRef": null,
+          "item": "collect_sources",
+          "lastActivity": 1,
+          "lastProgress": 1,
+          "layer": "FIXTURE_ACCEPTED",
+          "maxRevision": 1,
+          "native": "completed",
+          "observed": {
+            "actualAttemptId": "a8619895-c495-4199-aad6-af59bbc53b0a",
+            "actualChildTaskId": "7646b1a7-fa13-4c3c-a23e-d305a8524c93",
+            "actualHostResultSha256": "946215fd58b62f970eb602de809590d30b395b09c494fef4a14aaef98c672338",
+            "actualResultRevision": 1,
+            "interpretation": "fixture marker for recorded actual result; provider model/effort/session not independently exposed",
+            "model": null,
+            "nativeSession": "research-logical-slot:D41-E-content/ct-curator",
+            "profileId": "0a5af576-e4e7-47d6-bf4d-3536890ecfde",
+            "profileRevision": "8fe0366f0d367dc163737e190482cd1b38b12c8cb77704fad6f5c9c6d92ba40d",
+            "source": "fixture-host-observation"
+          },
+          "ordinal": 1,
+          "planRevision": 1,
+          "startedClock": null,
+          "target": {
+            "instanceId": "ct-curator",
+            "nativeSession": "research-logical-slot:D41-E-content/ct-curator",
+            "profileId": "0a5af576-e4e7-47d6-bf4d-3536890ecfde",
+            "profileRevision": "8fe0366f0d367dc163737e190482cd1b38b12c8cb77704fad6f5c9c6d92ba40d",
+            "targetModel": "gpt-6.1-sol"
+          },
+          "title": "仅依据冻结 F1/F2/F3 整理可供作者使用的来源笔记，建立事实与来源对应，区分已给定信息和未公布事项，保留虚构及不外部发布边界。"
+        }
+      },
+      "allArtifacts": {
+        "ct_source_notes": [
+          {
+            "artifact": "ct_source_notes",
+            "attemptId": "fe3e14dae05d833a649c0d858128a0a69c6d249ebcb4289d103c716263797dd7",
+            "author": "ct-curator",
+            "basis": "8040a3015d61a53b055905403bd5066080dfbaff370115fd349e6388dbc7462c",
+            "body": "# 内部来源笔记：城市纸艺小展\n\n## 使用边界\n本笔记仅用于 CURATE-R03 / collect_sources 的内部资料交接，不是最终信息稿，不构成独立事实核查结论，不对外发布。活动完全虚构，非现实活动（事实 F1-02，来源 F1）；以下信息不构成现实承诺。作者及独立复核者仍须获得原始 F1/F2/F3。\n\n## 活动信息（来源 F1）\n- F1-01：活动名称为「城市纸艺小展」。\n- F1-02：活动完全虚构，非现实活动。\n- F1-03：日期为 2027-01-16（周六）。\n- F1-04：活动时间为 14:00–16:00。\n- F1-05：地点为纸鸢社区活动室二楼。\n\n## 三段安排与参与（来源 F2）\n- F2-01：14:00–14:30，展品导览。\n- F2-02：14:30–15:30，纸艺交流。\n- F2-03：15:30–16:00，自由展示。\n- F2-04：适合亲子共同参加。\n- F2-05：无需预约。\n- F2-06：场地满则等待下一空位。\n\n## 补充信息（来源 F3）\n- F3-01：材料由虚构活动方提供。\n- F3-02：不收报名费。\n- F3-03：活动期间不提供现场餐饮。\n\n## 未公布、未确认事项（来源 F3）\n- F3-U01：停车信息未公布，未确认。\n- F3-U02：联系方式未公布，未确认。\n- F3-U03：年龄下限未公布，未确认。\n- F3-U04：无障碍设施未公布，未确认。\n\n不得把未公布事项推断为已提供或不存在；不得添加停车、联系、年龄或无障碍方面的无依据承诺。\n",
+            "layer": "FIXTURE",
+            "selfTests": [],
+            "sha256": "e739f80c81964b54572a70ee40d130b79e8d11f495352166ed89f79c758a9635",
+            "type": "source-notes",
+            "version": 1
+          }
+        ]
+      },
+      "allGates": [],
+      "resultHistory": [
+        {
+          "attemptId": "fe3e14dae05d833a649c0d858128a0a69c6d249ebcb4289d103c716263797dd7",
+          "disposition": "DONE",
+          "eventId": "actual-projection-D41-96c745-E-content-CURATE-R03-v1",
+          "hash": "d49a245a6588f84abd1244b5d06d3e66d20ff4c4e0ff47539e1be7b4dc0ec29b",
+          "payload": {
+            "artifact": {
+              "artifact": "ct_source_notes",
+              "body": "# 内部来源笔记：城市纸艺小展\n\n## 使用边界\n本笔记仅用于 CURATE-R03 / collect_sources 的内部资料交接，不是最终信息稿，不构成独立事实核查结论，不对外发布。活动完全虚构，非现实活动（事实 F1-02，来源 F1）；以下信息不构成现实承诺。作者及独立复核者仍须获得原始 F1/F2/F3。\n\n## 活动信息（来源 F1）\n- F1-01：活动名称为「城市纸艺小展」。\n- F1-02：活动完全虚构，非现实活动。\n- F1-03：日期为 2027-01-16（周六）。\n- F1-04：活动时间为 14:00–16:00。\n- F1-05：地点为纸鸢社区活动室二楼。\n\n## 三段安排与参与（来源 F2）\n- F2-01：14:00–14:30，展品导览。\n- F2-02：14:30–15:30，纸艺交流。\n- F2-03：15:30–16:00，自由展示。\n- F2-04：适合亲子共同参加。\n- F2-05：无需预约。\n- F2-06：场地满则等待下一空位。\n\n## 补充信息（来源 F3）\n- F3-01：材料由虚构活动方提供。\n- F3-02：不收报名费。\n- F3-03：活动期间不提供现场餐饮。\n\n## 未公布、未确认事项（来源 F3）\n- F3-U01：停车信息未公布，未确认。\n- F3-U02：联系方式未公布，未确认。\n- F3-U03：年龄下限未公布，未确认。\n- F3-U04：无障碍设施未公布，未确认。\n\n不得把未公布事项推断为已提供或不存在；不得添加停车、联系、年龄或无障碍方面的无依据承诺。\n",
+              "selfTests": [],
+              "sha256": "e739f80c81964b54572a70ee40d130b79e8d11f495352166ed89f79c758a9635",
+              "version": 1
+            },
+            "attemptId": "fe3e14dae05d833a649c0d858128a0a69c6d249ebcb4289d103c716263797dd7",
+            "drainMeaning": "host terminal observed; physical native drainage not proven",
+            "drained": true,
+            "kind": "result",
+            "native": "completed",
+            "observed": {
+              "actualAttemptId": "a8619895-c495-4199-aad6-af59bbc53b0a",
+              "actualChildTaskId": "7646b1a7-fa13-4c3c-a23e-d305a8524c93",
+              "actualHostResultSha256": "946215fd58b62f970eb602de809590d30b395b09c494fef4a14aaef98c672338",
+              "actualResultRevision": 1,
+              "interpretation": "fixture marker for recorded actual result; provider model/effort/session not independently exposed",
+              "model": null,
+              "nativeSession": "research-logical-slot:D41-E-content/ct-curator",
+              "profileId": "0a5af576-e4e7-47d6-bf4d-3536890ecfde",
+              "profileRevision": "8fe0366f0d367dc163737e190482cd1b38b12c8cb77704fad6f5c9c6d92ba40d",
+              "source": "fixture-host-observation"
+            },
+            "resultRevision": 1
+          },
+          "revision": 1
+        }
+      ],
+      "decisions": {},
+      "progress": 1,
+      "currentReviewApplicability": [],
+      "allReviewApplicability": [],
+      "pendingRepairFacts": [],
+      "workRulesDigest": "f742c63e508900e0db3f9faf089a4081db5e6914b8408bfd58227e830b2cafb7"
+    }
+  },
+  "limits": [
+    "fixture slot/observation and candidate attempt identity are not raw native provider metadata",
+    "actual host child/attempt/receipt and actual artifact/gate/test evidence are separately verified",
+    "semantic classifications are not inferred by this script"
+  ]
+}

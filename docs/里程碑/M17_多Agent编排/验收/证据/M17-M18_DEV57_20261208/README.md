@@ -1,0 +1,14 @@
+# DEV57：M17-A035 第四轮实际 PASS、有权有界返工及原历史完整验收（2026-12-08）
+
+依据 [原 A2.0 M17-A035](../../测试用例.md) F4 U/I/E（原四步骤，独立两例）。当前 DEV49 343源/资源及4二进制精确核；不改生产、原型、权限或范围。原 [DEV08](../M17-M18_DEV08_20261208/DEV08-A-formal/formal-dev08-a-results.json)、[DEV11 原有界缺项](../M17-M18_DEV11_20261208/DEV11-A-regression/formal-dev11-a-replay.json) 保留。独立私有四场景使用现行实际 HostTools/M14/SQLite、真实不可变合成 MD、独立真实确定性文本判据和真实受权 controller；native carrier/qualification 明确受控，不当实际供应商/真实物理 Native。
+
+| 原步骤 | 正式实际结果 |
+| --- | --- |
+| 1. 三次明确失败后的第四次真实 PASS | 独立 Work A 前3版实际 Count18/19/20、同一准确独立 B 的三个实际 FAIL，第四真实 V4 Count17、两必要门 PASS，唯一原真实宿主交付 `838e1258…`；不是第四次强制故障。实际独立原版本/Task/绑定/原独立审核及当前 V4 收据，见 [U/I 私有总结](independent-U-I/A035-private-final-summary.json)。新真实打包 App [V4 四项实际观察](actual/actual-fourth-1/result.json)：当前 V4 `64913450…`，真实当前质量 PASS、delivery readiness true、实际原独立 PASS receipt/当前唯一交付及三旧 FAIL/原旧版本可查，无新故障或用户决策。 |
+| 2. 另一 Work 四 FAIL 无新许可禁止继续 | 四版实际不同文本、原同A/独立B、四真实独立FAIL，唯一 fault `b6297dda…`/原 `918665b7…`，无新决策/0交付；原第五（新受理）、普通继续、非可信 sender 均正式拒，8原尝试、4独立收据及历史不动。真App [四FAIL具体执行故障和原 V4](actual/actual-remaining-1/result.json) 当前确切 `b54ff15e…`、FAIL、明确原四轮故障，当前必要门不得交付，真实原入口提示有界权限；空理由确认禁用。 |
+| 3. 有权用户确定有界处理，历史可追溯 | 独立合成 Work 实际可信本地用户 controller：旧 sender / 普通 continue / 未授权拒；唯一合法显式 `review-recovery` 决策 `b6772e91…`，同原请求键重复返回同决策、异键原已处理 fault 拒，一次原 `bot-continue` 回合，原4失败和历史版本/原作者及B绑定原样。实际 App 保留原历史选择/只读原 API exact 旧4FAIL、原 fault/decision；四FAIL专库实际输入有界明确理由，真实用户按钮只点一次，因为当前实际 Profile 不存在/不可用而**明确拒**；0新决策、0新原回合、不绕门或重试。[原真E](actual/actual-remaining-1/result.json) 区分正向控制 I 与真 App 正常实际负门；不将实际缺资格拒说成成功授权或应额外实际供应商。 |
+| 4. 核必要权限、预算与当前独审 | 私有实际 controller 中原已到限 18/18 拒，不把上限修改成默认；依法测试用户明确有限额度26，受控资格原输入改变实际拒、恢复精确资格输入后才可原一次必要返工；同原 A/B V5 实际新的不可变 Count17，旧目标拒，必要双门 PASS、原 `used=23/26`、unknown0（非实际金额），唯一新 `bb017aab…` 交付验证，旧4FAIL和原权记录保留。另一独立四FAIL→一次合法授权→V5明知FAIL、第六或旧授权新复用和普通继续均拒，5实际失败历史、0交付（该项额外有界次数负对照 I 已绿）。真 App 授权后已交付独立历史实例 V5 `d8c6e355…` 的真实当前 Gate PASS、readiness=true、确切原独立 PASS/原交付和旧故障/授权历史均一致；无新实际源或原键。 |
+
+**本轮实际执行边界：** 4 个私有 U/I 场景三批 1+1+2 均 exit0（18 个不同实际文本版本、18 个独立审核原收据，不计作18正式用例），各库17风险计数均0，真实 F4 软件测试无外部费用；3 个原必要真实打包 App 共13/13观察，三个原 App 正常 exit0、原PID/监听逐一核已释放；17项在途/未知/凭据等0、原版本/原件/业务row/旧decision完整；四FAIL正常启动仅同原 Work 从 needs-user 变 awaiting-continue 的真实恢复状态，未执行原待领任务，真实额外有界按钮拒当前实际资格。实际第四个额外 cap 实包启动，原 harness 抛 `Electron debugging target not ready`，没有 WebContents 绑定、任何UI观察或真实业务动作，原 driver exit1 保留；不能认为该额外 App 正常退出。独立核仅该私有物理根无 holder，原 WAL/SHM 保留，未重新打开/修改，[失败边界](actual/cap-startup-failure-physical-boundary.json)。该额外 cap E 不是原 A035 四步骤新必验，I 的第五失败/第六拒真实合同独立已通过。绝不将此启动原红藏入通过。
+
+**原 A035 F4 U/I/E 四步骤完整。** 独立复核原合同没有 S、另一真实供应商或真实原生资格开启的新正向用户操作要求；原有权 user controller I 的正向、真 App 处置入口/实际资格拒、V4/V5 的真实当前 PASS/真实交付及原历史分别据实成立，不冒本轮 UI 成功新授权或真实 Native。这不替代 A034 真正负责人四轮汇报及无关在途工作、A065/066 实际供应商计量或其他原阶段真实原生能力。正式计数见[唯一联合执行账](../../执行与缺陷记录.md#a20-正式联合执行账)。[私有 U/I 白名单](independent-U-I/evidence-whitelist.json) 与 [清单](manifest.json)；无独立 DB/HOME、凭据或真正供应商数据，`.log.txt` 为原只读测试日志原字节。

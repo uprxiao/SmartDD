@@ -1,3 +1,5 @@
+import type { ManagedWorkBoundary,ManagedPrivateWorkspace,ManagedGitBase } from './managed-work-boundary';
+import {lstatSync,realpathSync} from 'node:fs';
 import { HandoffService } from './handoff';
 import type { AgentHostOperation } from '../applications/agent-host-tools';
 import { randomUUID } from 'node:crypto';
@@ -13,7 +15,7 @@ import { DriverError } from './driver';
 import type { DriverId } from './capabilities';
 import { DirectoryQueue, directoryIdentity, overlappingIdentity } from './directory-queue';
 import { GitWorkspaces, type MergeCheck } from './git-workspaces';
-import { resolveTier, type Tier } from './permissions';
+import { type Tier } from './permissions';
 import type { TaskCoordination } from './task-coordination';
 const at = () => new Date().toISOString();
 function elapsedSeconds(turn: { started_at: string | null; ended_at: string | null } | undefined) {
@@ -28,12 +30,33 @@ type DelegateInput = z.infer<typeof delegateSchema>;
 export interface DelegationProfile { profileId: string; driverId: DriverId; name: string; revision: string; available: boolean; models: string[]; trustedRead?: boolean }
 /** 主任务请求只读，但目标不是宿主可证明的只读角色：按写入型排队，仍保留只读意图。 */
 const readRequestManagedAsWrite = (target: { requestedAccess: string; actualAccess: string }) => target.requestedAccess === 'read' && target.actualAccess === 'write';
-interface Target { profile: DelegationProfile; model?: string; tier: Tier; parentTier?: Tier; tierNotice?: string; requestedAccess: string; actualAccess: 'read' | 'write'; strategy: 'git' | 'serial'; baseCommit?: string; uncommittedFiles?: number; repoRoot?: string; parentBranch?: string; parentCwd: string; title: string; directoryIdentity: string; startHead?: string; resultItemId?: string }
+interface Target { profile: DelegationProfile; model?: string; effort?: string; managed?:boolean; tier: Tier; parentTier?: Tier; tierNotice?: string; requestedAccess: string; actualAccess: 'read' | 'write'; strategy: 'git' | 'serial'|'private'; privateWorkspace?:ManagedPrivateWorkspace; baseCommit?: string; uncommittedFiles?: number; repoRoot?: string; parentBranch?: string; parentCwd: string; title: string; directoryIdentity: string; startHead?: string; resultItemId?: string }
+const modeOf=(target:Target):'worktree'|'shared'|'private'=>target.strategy==='git'?'worktree':target.strategy==='private'?'private':'shared';
+function assertPrivateWorkspace(v:ManagedPrivateWorkspace){
+  const p=realpathSync(v.path),s=lstatSync(p,{bigint:true});
+  if(p!==v.path||!s.isDirectory()||s.isSymbolicLink()||String(s.dev)!==v.device||String(s.ino)!==v.inode||directoryIdentity(p,[p]).identity!==v.identity)throw new DriverError('REJECTED','受管私有工作目录原物理身份已变化');
+}
+interface ManagedDelegationOptions {
+  effort?:string;
+  privateWorkspace?:ManagedPrivateWorkspace;
+  /** Explicit main-only proof from the qualified Work runtime; never inferred from cwd or a caller hint. */
+  hostOnlyRead?:boolean;
+  gitBase?:ManagedGitBase;
+  assertAuthorized():void;
+  acceptOriginal():void;
+}
+interface ManagedReattemptOptions extends ManagedDelegationOptions {
+  delegationId:string;
+  previousAttemptId:string;
+  childTaskId:string;
+}
 export interface DelegationRow { delegation_id: string; parent_task_id: string; child_task_id: string; parent_run_id: string; target_json: string; access: 'read' | 'write'; request_key: string; result_revision: number; delivery_state: 'queued' | 'running' | 'delivered' | 'queued_for_parent' | 'canceled' | 'failed' }
 interface Attempt { attempt_id: string; delegation_id: string; ordinal: number; kind: string; input_ref: string; child_turn_id: string | null; commit_range: string | null; notified_at: string | null; merge_check_json: string | null }
 /** Public delegation and UI use the same persistent command service. A caller's identity is always host-derived. */
 export class DelegationService implements TaskCoordination, AgentHostTools {
   readonly queue: DirectoryQueue;
+  private managedWork?:ManagedWorkBoundary;
+  attachManagedWork(work:ManagedWorkBoundary){this.managedWork=work;}
   private readonly businessWaiters=new Map<string,number>();
   private readonly businessLeases = new Map<string,number>();
   businessBusy(taskId:string){return (this.businessLeases.get(taskId)??0)>0;}
@@ -152,9 +175,11 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
     });
   }
   private admitWrite(taskId: string) {
+    const existing = this.queue.forTask(taskId);
+    if(this.managedWork?.isManagedTask(taskId))return this.managedWork.hasCurrentClaim(taskId)&&(!this.usesWriteQueue(taskId)||existing?.state==='active');
     const task = this.selection(taskId).task;
     const root = directoryIdentity(task.cwd, this.d.roots(taskId));
-    const existing = this.queue.forTask(taskId);
+    if(this.managedWork?.isWorkOwnedTask(taskId)||this.managedWork?.conflictsWithIdentity(taskId,root.identity))return false;
     if (!this.usesWriteQueue(taskId) && existing?.state !== 'active') {
       if (existing) this.queue.cancel(taskId);
       return true;
@@ -253,34 +278,122 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
     return profile;
   }
 
-  async delegate(runId: string, raw: DelegateInput) {
+  async delegate(runId: string,raw:DelegateInput){
+    if(this.managedWork?.isManagedTask(this.caller(runId).taskId))throw new DriverError('REJECTED','受管工作只能使用宿主封存计划派发');
+    return this.delegateCore(runId,raw);
+  }
+  managedTarget(profileId:string,model:string){
+    const profile=this.d.profile(profileId);
+    return this.requireCurrentProfile(profileId,profile.revision,model);
+  }
+  /** Host-internal call. The model cannot provide options or the original
+   * acceptance callback. Bind the actual child before any scheduler wakes. */
+  async delegateManaged(runId:string,raw:DelegateInput,options:ManagedDelegationOptions){
+    if(!this.managedWork?.isManagedTask(this.caller(runId).taskId))throw new DriverError('REJECTED','不是受管派发来源');
+    options.assertAuthorized();
+    return this.delegateCore(runId,raw,options);
+  }
+  /** Host-only continuation of the original M14 child, never a second child.
+   * The managed coordinator proves business authorization; this service still
+   * rechecks its own original task, selection, receipt and drain boundaries. */
+  reattemptManaged(runId:string,raw:DelegateInput,options:ManagedReattemptOptions){
+    const run=this.caller(runId),value=delegateSchema.parse(raw);
+    if(!this.managedWork?.isManagedTask(run.taskId)||!this.managedWork.isManagedTask(options.childTaskId))
+      throw new DriverError('REJECTED','原受管返工成员或来源不可核');
+    const row=this.owned(run.taskId,options.childTaskId),target=JSON.parse(row.target_json) as Target;
+    if(row.delegation_id!==options.delegationId||!target.managed)throw new DriverError('REJECTED','原受管委派身份不符');
+    const expectedInput=()=>({text:value.instructions,requestKey:value.requestKey,sourceKind:'delegation',sourceTaskId:run.taskId,parentRunId:runId,parentTurnId:run.turnId});
+    const original=()=>this.d.store.sqlite.prepare("SELECT * FROM agent_delegation_attempts WHERE delegation_id=? AND json_extract(input_ref,'$.requestKey')=?").get(row.delegation_id,value.requestKey) as Attempt|undefined;
+    const replay=()=>{
+      const found=original();if(!found)return null;
+      const old=this.d.store.sqlite.prepare('SELECT ordinal FROM agent_delegation_attempts WHERE delegation_id=? AND attempt_id=?').get(row.delegation_id,options.previousAttemptId) as {ordinal:number}|undefined;
+      if(!old||found.kind!=='rework'||found.ordinal!==old.ordinal+1||JSON.stringify(JSON.parse(found.input_ref))!==JSON.stringify(expectedInput()))
+        throw new DriverError('REJECTED','原返工申请已用于其他来源、合同或尝试');
+      return {...this.receipt(this.parentOf(row.child_task_id)!),attemptId:found.attempt_id,duplicate:true};
+    };
+    const prior=replay();if(prior)return prior;
+    const settled=()=>{
+      const fresh=this.owned(run.taskId,options.childTaskId),old=this.attempt(fresh),selection=this.selection(fresh.child_task_id).selection;
+      const turn=old.child_turn_id?this.d.store.turn(old.child_turn_id):null,queue=this.queue.forTask(fresh.child_task_id);
+      const currentProfile=this.requireCurrentProfile(value.profileId,value.profileRevision,value.model);
+      if(fresh.delegation_id!==options.delegationId||fresh.delivery_state==='queued'||fresh.delivery_state==='running'||old.attempt_id!==options.previousAttemptId||!old.notified_at||
+        !turn||turn.task_id!==fresh.child_task_id||!['completed','failed','canceled','interrupted'].includes(turn.status)||
+        this.d.runs.runForTask(fresh.child_task_id)||this.d.runs.closingForTask(fresh.child_task_id)||this.d.tasks.isDispatching(fresh.child_task_id)||
+        this.d.tasks.isSettlingTurn(fresh.child_task_id,turn.turn_id)||this.preparing.has(fresh.child_task_id)||this.draining.has(fresh.child_task_id)||
+        this.businessBusy(fresh.child_task_id)||this.d.store.pendingRequests(fresh.child_task_id).length||this.d.store.queuedTurns(fresh.child_task_id).length||
+        queue?.state==='active'||this.hasUnfinishedChildren(fresh.child_task_id))
+        throw new DriverError('STATE','原子任务/实际 owner/资源尚未安全结束，不另建替身');
+      if(target.actualAccess==='read'&&!currentProfile.trustedRead&&(!options.privateWorkspace||options.hostOnlyRead!==true))throw new DriverError('REJECTED','原只读成员真实宿主权限不可核');
+      if(currentProfile.profileId!==target.profile.profileId||currentProfile.revision!==target.profile.revision||
+        selection.profileId!==target.profile.profileId||selection.driverId!==target.profile.driverId||selection.model!==target.model||(selection.effort??null)!==(target.effort??null)||selection.tier!==target.tier||
+        value.model!==target.model||(options.effort??null)!==(target.effort??null)||(value.access??'write')!==target.actualAccess||
+        (value.workspaceMode??'shared')!==(target.strategy==='git'?'worktree':'shared')||
+        (target.strategy==='private')!==!!options.privateWorkspace)
+        throw new DriverError('REJECTED','原实际成员/档位或访问合同已变化，不允许以新会话代替');
+      if(options.privateWorkspace){
+        assertPrivateWorkspace(options.privateWorkspace);
+        if(!target.privateWorkspace||JSON.stringify(target.privateWorkspace)!==JSON.stringify(options.privateWorkspace)||this.selection(fresh.child_task_id).task.cwd!==options.privateWorkspace.path)
+          throw new DriverError('REJECTED','返工必须保留原实际私有成员目录');
+      }
+      return {fresh,old,turn};
+    };
+    options.assertAuthorized();settled();
+    const result=this.d.store.tx(()=>{
+      const same=replay();if(same)return same;
+      options.assertAuthorized();
+      const {fresh,old,turn}=settled(),id=randomUUID();
+      this.d.store.sqlite.prepare("INSERT INTO agent_delegation_attempts(attempt_id,delegation_id,ordinal,kind,input_ref,created_at) VALUES(?,?,?,'rework',?,?)")
+        .run(id,fresh.delegation_id,old.ordinal+1,JSON.stringify(expectedInput()),at());
+      const accepted=this.d.store.acceptTurn({taskId:fresh.child_task_id,clientInputId:'delegate-'+id,text:this.childInput(value.instructions,target,'rework'),sourceKind:'delegation'});
+      this.d.store.inheritScheduledOrigin(accepted.turn,turn.turn_id);
+      this.d.store.sqlite.prepare('UPDATE agent_delegation_attempts SET child_turn_id=? WHERE attempt_id=?').run(accepted.turn.turn_id,id);
+      this.update(fresh,'queued',{...target,resultItemId:undefined});
+      // Bind the new attempt to the existing actual child in the same outer
+      // transaction. The member admission/scheduler may run only AFTER commit.
+      options.acceptOriginal();
+      return {...this.receipt(this.parentOf(fresh.child_task_id)!),attemptId:id,duplicate:false};
+    });
+    this.schedule();return result;
+  }
+  private async delegateCore(runId:string,raw:DelegateInput,managed?:ManagedDelegationOptions){
     const run = this.caller(runId), parent = this.selection(run.taskId), value = delegateSchema.parse(raw);
     const parentTurnId = run.turnId;
     const findReceipt = () => this.d.store.sqlite.prepare('SELECT * FROM agent_delegations WHERE parent_task_id=? AND request_key=?').get(run.taskId, value.requestKey) as DelegationRow | undefined;
     const known = findReceipt();
     if (known) return this.receipt(known);
-    if (this.parentOf(run.taskId) || !this.enabled(run.taskId)) throw new DriverError('REJECTED', '当前任务未开启新委派，或已经是子任务');
+    if (!managed&&(this.parentOf(run.taskId) || !this.enabled(run.taskId))) throw new DriverError('REJECTED', '当前任务未开启新委派，或已经是子任务');
     const profile = this.requireCurrentProfile(value.profileId, value.profileRevision, value.model);
-    const root = directoryIdentity(parent.task.cwd, this.d.roots(run.taskId));
-    const readOnly = value.access === 'read' && profile.trustedRead === true;
+    const privateWorkspace=managed?.privateWorkspace;
+    if(privateWorkspace)assertPrivateWorkspace(privateWorkspace);
+    const effectiveCwd=privateWorkspace?.path??parent.task.cwd;
+    const root = directoryIdentity(effectiveCwd,privateWorkspace?[effectiveCwd]:this.d.roots(run.taskId));
+    const readOnly = value.access === 'read' && (profile.trustedRead === true||!!privateWorkspace&&managed?.hostOnlyRead===true);
+    if(managed&&value.access==='read'&&!readOnly)throw new DriverError('REJECTED','受管只读角色没有实际只读资格，禁止降级');
+    if(privateWorkspace&&value.workspaceMode==='worktree')throw new DriverError('REJECTED','私有资料副本不是 Git 工作树');
     const worktree = value.workspaceMode === 'worktree' && !readOnly;
     const repo = worktree ? await this.d.git.detect(parent.task.cwd) : null;
     if (worktree && !repo) throw new DriverError('REJECTED', '独立工作副本只适用于有 HEAD 的 Git 项目；请改用共用目录');
     const source = repo ? await this.d.git.sourceSnapshot(repo) : {};
+    if(managed?.gitBase&&(!repo||repo.root!==managed.gitBase.repoRoot||!('baseCommit' in source)||source.baseCommit!==managed.gitBase.commitSha))
+      throw new DriverError('REJECTED','实际当前 Git 源与原核集成基线不符，未受理下游工作副本');
     this.caller(runId);
     const accepted = findReceipt();
     if (accepted) return this.receipt(accepted);
     this.requireCurrentProfile(profile.profileId, profile.revision, value.model);
-    if (!this.enabled(run.taskId)) throw new DriverError('REJECTED', '当前任务未开启新委派');
+    if (!managed&&!this.enabled(run.taskId)) throw new DriverError('REJECTED', '当前任务未开启新委派');
+    managed?.assertAuthorized();
     const parentTier = this.selection(run.taskId).selection.tier as Tier;
-    const tier = resolveTier(profile.driverId, parentTier);
+    const tier = this.d.runs.resolveTier(profile.driverId, parentTier);
     if (!tier.ok) throw new DriverError('REJECTED', '目标没有可继承的档位');
+    if(managed&&tier.downgraded)throw new DriverError('REJECTED','受管成员不允许降级实际权限档位');
     const tierNotice = tier.downgraded ? tier.reason : undefined;
-    const target: Target = { profile, model: value.model, tier: tier.tier, parentTier, tierNotice, requestedAccess: value.access ?? 'write', actualAccess: readOnly ? 'read' : 'write', strategy: worktree ? 'git' : 'serial', parentBranch: repo?.branch, repoRoot: repo?.root, ...source, parentCwd: parent.task.cwd, title: value.title, directoryIdentity: root.identity };
+    const target: Target = { profile, model: value.model, ...(managed?{effort:managed.effort,managed:true}:{}), tier: tier.tier, parentTier, tierNotice, requestedAccess: value.access ?? 'write', actualAccess: readOnly ? 'read' : 'write', strategy: privateWorkspace?'private':worktree?'git':'serial',...(privateWorkspace?{privateWorkspace}:{}),parentBranch: repo?.branch, repoRoot: repo?.root, ...source, parentCwd: parent.task.cwd, title: value.title, directoryIdentity: root.identity };
     const result = this.d.store.tx(emit => {
       const duplicate = findReceipt();
       if (duplicate) return duplicate;
-      const childTaskId = this.d.store.createTask({ projectId: parent.task.project_id, dirId: null, cwd: parent.task.cwd, title: value.title, parentTaskId: run.taskId, selection: { driverId: profile.driverId, profileId: profile.profileId, model: value.model, tier: tier.tier, carryExtensions: parent.selection.extensionPreferences?.[profile.profileId] ?? true } });
+      managed?.assertAuthorized();
+      if(privateWorkspace)assertPrivateWorkspace(privateWorkspace);
+      const childTaskId = this.d.store.createTask({ projectId: parent.task.project_id, dirId: null, cwd: effectiveCwd, title: value.title, parentTaskId: run.taskId, selection: { driverId: profile.driverId, profileId: profile.profileId, model: value.model, ...(managed?.effort?{effort:managed.effort}:{}), tier: tier.tier, carryExtensions: managed?false:parent.selection.extensionPreferences?.[profile.profileId] ?? true } });
       const id = randomUUID(), attempt = randomUUID();
       this.d.store.sqlite.prepare("INSERT INTO agent_delegations(delegation_id,parent_task_id,child_task_id,parent_run_id,target_json,access,request_key,delivery_state,created_at,updated_at) VALUES(?,?,?,?,?,?,?,'queued',?,?)").run(id, run.taskId, childTaskId, runId, JSON.stringify(target), target.actualAccess, value.requestKey, at(), at());
       this.d.store.sqlite.prepare("INSERT INTO agent_delegation_attempts(attempt_id,delegation_id,ordinal,kind,input_ref,created_at) VALUES(?,?,1,'initial',?,?)").run(attempt, id, JSON.stringify({ text: value.instructions, sourceKind: 'delegation', parentRunId: runId, parentTurnId }), at());
@@ -288,11 +401,12 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
       this.d.store.inheritScheduledOrigin(accepted.turn,parentTurnId);
       this.d.store.sqlite.prepare('UPDATE agent_delegation_attempts SET child_turn_id=? WHERE attempt_id=?').run(accepted.turn.turn_id, attempt);
       if (tierNotice) this.d.store.addHostItem(childTaskId, null, 'system_notice', { code: 'delegatedTierFallback', detail: tierNotice });
-      if (target.strategy === 'serial' && target.actualAccess === 'write') this.queue.enter(childTaskId, root.identity);
+      if (!managed&&target.strategy === 'serial' && target.actualAccess === 'write') this.queue.enter(childTaskId, root.identity);
+      managed?.acceptOriginal();
       this.d.store.addHostItem(run.taskId, parentTurnId ?? null, 'thread_created', {
         delegationId: id, childTaskId, bindingId: null, title: value.title,
         target: { profileId: profile.profileId, driverId: profile.driverId, name: profile.name }, model: value.model ?? null,
-        status: 'queued', access: target.actualAccess, workspaceMode: target.strategy === 'git' ? 'worktree' : 'shared',
+        status: 'queued', access: target.actualAccess, workspaceMode: modeOf(target),
         ...(value.access === 'read' && !readOnly ? { notice: '当前扩展与业务入口未能证明全链路只读，按写入型管理' } : {}),
       });
       emit(run.taskId, 'delegation.changed', { delegationId: id, childTaskId, state: 'queued' });
@@ -302,16 +416,17 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
   }
   private receipt(row: DelegationRow) {
     const target = JSON.parse(row.target_json) as Target;
-    const workspaceMode = target.strategy === 'git' ? 'worktree' : 'shared';
+    const workspaceMode = modeOf(target);
     const message = workspaceMode === 'worktree'
       ? `工作副本基于 ${target.baseCommit ?? '已登记提交'}；主目录有 ${target.uncommittedFiles ?? 0} 个未提交文件，没有带进子任务。要带改动请先提交再派出。`
-      : target.actualAccess === 'read' ? '子任务在共用目录只读并行。' : '当前回合结束并交出写入资格后，子任务在共用目录运行；宿主不提交。';
+      : workspaceMode==='private'?'独立成员私有工作资料目录；实际访问仍受原宿主资格限制。':target.actualAccess === 'read' ? '子任务在共用目录只读并行。' : '当前回合结束并交出写入资格后，子任务在共用目录运行；宿主不提交。';
     const promoted = readRequestManagedAsWrite(target) && this.attempt(row).kind === 'initial' ? ' 该目标未经宿主证明全程只读，只读请求已按写入型排队，子任务会被要求不修改文件。' : '';
     return { delegationId: row.delegation_id, childTaskId: row.child_task_id, state: row.delivery_state, resultRevision: row.result_revision, asynchronous: true, workspaceMode, baseCommit: target.baseCommit, uncommittedFiles: target.uncommittedFiles, ...(target.tierNotice ? { tierNotice: target.tierNotice } : {}), message: `已持久接受；不要在 shell 循环等待。 ${message}${promoted}` };
   }
   private owned(parentTaskId: string, childTaskId: string) { const r = this.parentOf(childTaskId); if (!r || r.parent_task_id !== parentTaskId) throw new DriverError('REJECTED', '只能操作本任务派出的子任务'); return r; }
   async send(runId: string, childTaskId: string, requestKey: string, text: string) {
     const run = this.caller(runId), row = this.owned(run.taskId, childTaskId); key.parse(requestKey);
+    if(this.managedWork?.isManagedTask(run.taskId)||this.managedWork?.isManagedTask(childTaskId))throw new DriverError('REJECTED','受管返工须查询原受理并经封存合同');
     if (!text.trim() || Buffer.byteLength(text) > 128 * 1024) throw new DriverError('REJECTED', '子任务消息无效');
     const duplicate = this.d.store.sqlite.prepare("SELECT * FROM agent_delegation_attempts WHERE delegation_id=? AND json_extract(input_ref,'$.requestKey')=?").get(row.delegation_id, requestKey) as Attempt | undefined; if (duplicate) return { ...this.receipt(row), attemptId: duplicate.attempt_id, duplicate: true };
     if (['queued', 'running'].includes(row.delivery_state)) {
@@ -333,6 +448,7 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
     this.schedule(); return { ...this.receipt({ ...row, delivery_state: 'queued' }), attemptId: id };
   }
   requestWrite(taskId: string) {
+    if(this.managedWork?.isManagedTask(taskId))throw new DriverError('REJECTED','受管工作不得通过普通入口提升权限');
     const row = this.parentOf(taskId); if (!row || row.access !== 'read') throw new DriverError('REJECTED', '当前任务不是只读子任务');
     const target = JSON.parse(row.target_json) as Target;
     this.update(row, row.delivery_state, { ...target, requestedAccess: 'write' });
@@ -391,7 +507,7 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
     if (queue?.kind === 'write') identities.add(queue.directory_identity);
     const counts = { running:0, waiting:0, queued:0, completed:0, pending:0 };
     const origin = rows.length ? this.creationOrigins(taskId) : () => ({ creationItemId: null, originTurnId: null });
-    const children: { delegationId: string; childTaskId: string; state: DelegationRow['delivery_state']; resultRevision: number; title: string; profileName: string; attempts: number; attemptId: string; gitState: ReturnType<DelegationService['gitState']>; mergeCheckedAt: string|null; mergeCheckedHead: string|null; workspace: ReturnType<typeof workspace>; workspaceMode: 'worktree' | 'shared'; access: 'read' | 'write'; archived: boolean; waitingUser:boolean; elapsedSeconds:number|null; creationItemId:string|null; originTurnId:string|null }[] = [];
+    const children: { delegationId: string; childTaskId: string; state: DelegationRow['delivery_state']; resultRevision: number; title: string; profileName: string; attempts: number; attemptId: string; gitState: ReturnType<DelegationService['gitState']>; mergeCheckedAt: string|null; mergeCheckedHead: string|null; workspace: ReturnType<typeof workspace>; workspaceMode: 'worktree' | 'shared' | 'private'; access: 'read' | 'write'; archived: boolean; waitingUser:boolean; elapsedSeconds:number|null; creationItemId:string|null; originTurnId:string|null }[] = [];
     for (const r of rows) {
       const t = JSON.parse(r.target_json) as Target, a = this.attempt(r);
       if (t.strategy === 'serial' && r.access === 'write') identities.add(t.directoryIdentity);
@@ -404,7 +520,7 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
       if (children.length >= 100) continue;
       const turn = a.child_turn_id ? this.d.store.inputForTurn(a.child_turn_id) : undefined;
       const lastCheck = a.merge_check_json ? JSON.parse(a.merge_check_json) as MergeCheck : null;
-      const c = { delegationId: r.delegation_id, childTaskId: r.child_task_id, state: r.delivery_state, resultRevision: r.result_revision, title: t.title, profileName: t.profile.name, attempts: a.ordinal, attemptId: a.attempt_id, gitState: this.gitState(t, a), mergeCheckedAt:lastCheck?.checkedAt??null, mergeCheckedHead:lastCheck?.checkedHead??null, workspace: workspace(r.child_task_id), workspaceMode: t.strategy === 'git' ? 'worktree' as const : 'shared' as const, access: r.access, archived: !!this.d.store.task(r.child_task_id)?.archived_at, waitingUser, elapsedSeconds: elapsedSeconds(turn), ...origin(r.child_task_id) };
+      const c = { delegationId: r.delegation_id, childTaskId: r.child_task_id, state: r.delivery_state, resultRevision: r.result_revision, title: t.title, profileName: t.profile.name, attempts: a.ordinal, attemptId: a.attempt_id, gitState: this.gitState(t, a), mergeCheckedAt:lastCheck?.checkedAt??null, mergeCheckedHead:lastCheck?.checkedHead??null, workspace: workspace(r.child_task_id), workspaceMode: modeOf(t), access: r.access, archived: !!this.d.store.task(r.child_task_id)?.archived_at, waitingUser, elapsedSeconds: elapsedSeconds(turn), ...origin(r.child_task_id) };
       if (Buffer.byteLength(JSON.stringify(children)) + Buffer.byteLength(JSON.stringify(c)) > 64 * 1024) continue;
       children.push(c);
     }
@@ -429,7 +545,7 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
     const currentTurn = rows.length ? this.d.store.sqlite.prepare(
       'SELECT started_at, ended_at FROM agent_turns WHERE task_id=? AND started_at IS NOT NULL ORDER BY rowid DESC LIMIT 1'
     ).get(taskId) as { started_at: string; ended_at: string | null } | undefined : undefined;
-    return { taskTitle:task.title, taskElapsedSeconds: elapsedSeconds(currentTurn), workspaceMode: target ? target.strategy==='git'?'worktree' as const:'shared' as const : null, access: parent?.access, parentArchived: !!(parent && this.d.store.task(parent.parent_task_id)?.archived_at), enabled: this.enabled(taskId), mode: (this.d.store.sqlite.prepare('SELECT mode FROM agent_tasks WHERE task_id=?').get(taskId) as { mode: string } | undefined)?.mode ?? 'single', parentTaskId: parent?.parent_task_id ?? null, queue, writeQueue, counts, workspace: workspace(taskId), children, childrenTotal: rows.length };
+    return { taskTitle:task.title, taskElapsedSeconds: elapsedSeconds(currentTurn), workspaceMode: target ? modeOf(target) : null, access: parent?.access, parentArchived: !!(parent && this.d.store.task(parent.parent_task_id)?.archived_at), enabled: this.enabled(taskId), mode: (this.d.store.sqlite.prepare('SELECT mode FROM agent_tasks WHERE task_id=?').get(taskId) as { mode: string } | undefined)?.mode ?? 'single', parentTaskId: parent?.parent_task_id ?? null, queue, writeQueue, counts, workspace: workspace(taskId), children, childrenTotal: rows.length };
   }
   treeRequests(taskId: string) {
     const task = this.d.store.task(taskId);
@@ -451,10 +567,14 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
     const child = this.parentOf(taskId);
     if (!child) return;
     const target = JSON.parse(child.target_json) as Target;
+    if(target.strategy==='private'){
+      if(!target.managed||!target.privateWorkspace||this.selection(taskId).task.cwd!==target.privateWorkspace.path)throw new DriverError('REJECTED','原私有成员目录归属不符');
+      assertPrivateWorkspace(target.privateWorkspace);
+    }
     this.requireCurrentProfile(target.profile.profileId, target.profile.revision, target.model);
   }
 
-  async beforeDispatch(taskId: string) {
+  async beforeDispatch(taskId: string,turnId?:string) {
     if (this.blocked(taskId) || this.closed || this.stopped(taskId)) return false;
     const child = this.parentOf(taskId);
     if (child) {
@@ -463,11 +583,12 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
       this.requireCurrentProfile(target.profile.profileId, target.profile.revision, target.model);
       const current = this.selection(taskId);
       const parentTier = this.selection(child.parent_task_id).selection.tier as Tier;
-      const tier = resolveTier(current.selection.driverId, parentTier);
+      const tier = this.d.runs.resolveTier(current.selection.driverId, parentTier);
       if (!tier.ok) throw new DriverError('REJECTED', '无法继承父任务档位');
       const tierNotice = tier.downgraded ? tier.reason : undefined;
       const selectionChanged = tier.tier !== current.selection.tier;
       const targetChanged = target.parentTier !== parentTier || target.tier !== tier.tier || target.tierNotice !== tierNotice;
+      if(this.managedWork?.isManagedTask(taskId)&&(tier.downgraded||selectionChanged||targetChanged))throw new DriverError('REJECTED','受管成员的实际权限模式已变化，必须重新核验角色和授权');
       if (selectionChanged || targetChanged) this.d.store.tx(() => {
         if (selectionChanged) {
           const updated = this.d.store.updateSelection(taskId, { tier: tier.tier }, current.task.selection_revision);
@@ -479,6 +600,7 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
         }
       });
     }
+    if(this.managedWork?.isManagedTask(taskId)&&(!turnId||!this.managedWork.claim(taskId,turnId)))return false;
     if (!this.admitWrite(taskId)) return false;
     const q = this.queue.forTask(taskId);
     if (!q) return true;
@@ -621,10 +743,12 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
     if (this.d.runs.closingForTask(taskId)) return;
     const record = this.d.store.run(runId); if (!record || !['stopped', 'failed', 'orphaned'].includes(record.state)) return;
     const drained = await (this.d.drained?.(runId) ?? this.d.runs.drainNativeGroup(runId)); if (!drained) { this.warnOnce(taskId, `drain:${runId}`, '原生进程组或业务退出未能核实，保留写入资格；不会按超时交给下一个任务。'); return; }
+    if (this.draining.get(taskId) !== runId) return;
     if (this.d.store.run(runId)?.state === 'orphaned') this.d.store.sqlite.prepare("UPDATE capability_runs SET state='failed',error_code='ORPHAN_OWNER_DRAINED' WHERE run_id=? AND state='orphaned'").run(runId);
     const child = this.parentOf(taskId);
     const upgrade = child && child.access === 'read' && (JSON.parse(child.target_json) as Target).requestedAccess === 'write' && !this.stopped(taskId);
     if (child && !upgrade) await this.finishChild(child);
+    if (this.draining.get(taskId) !== runId) return;
     const q = this.queue.forTask(taskId); if (q?.state === 'active') this.queue.release(q.queue_id, { nativeExited: true, descendantsDrained: true, businessDrained: true, admissionFrozen: true });
     if (child && upgrade) {
       const target = JSON.parse(child.target_json) as Target;
@@ -633,8 +757,15 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
         const input = JSON.parse(a.input_ref); this.d.store.sqlite.prepare('UPDATE agent_delegation_attempts SET input_ref=? WHERE attempt_id=?').run(JSON.stringify({ ...input, followUps: [...(input.followUps ?? []), accepted.turn.turn_id] }), a.attempt_id);
       });
     }
+    if (this.draining.get(taskId) !== runId) return;
     this.draining.delete(taskId);
     this.contexts.delete(taskId);
+    // Result/queue notifications can arrive while the original in-memory
+    // drain is still held. Wake the host only after that exact hold is gone.
+    // The event is a hint, not a new drain proof or permission to dispatch.
+    const terminal=this.d.store.run(runId);
+    if(terminal?.task_id===taskId&&typeof terminal.ended_at==='string'&&['stopped','failed'].includes(terminal.state))
+      this.d.store.tx(emit=>emit(taskId,'delegation.drain.reconciled',{runId,endedAt:terminal.ended_at}));
     if (!this.stopped(taskId)) { this.d.runs.hold(taskId, false); this.d.tasks.kick(taskId); }
   }
   private async prepareChild(row: DelegationRow) {
@@ -672,6 +803,10 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
   private async startChild(row: DelegationRow) {
     if (this.preparing.has(row.child_task_id) || this.stopped(row.child_task_id)) return;
     const target = JSON.parse(row.target_json) as Target;
+    if(target.strategy==='private'){
+      if(!this.managedWork?.isManagedTask(row.child_task_id)||!target.privateWorkspace||this.selection(row.child_task_id).task.cwd!==target.privateWorkspace.path)return;
+      try{assertPrivateWorkspace(target.privateWorkspace);}catch{return;}
+    }
     const parentRun = this.d.runs.runForTask(row.parent_task_id);
     const workspace = target.strategy === 'git' ? this.d.git.workspace(row.child_task_id) : undefined;
     if (target.strategy === 'git' && workspace?.state !== 'ready') return;
@@ -680,7 +815,7 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
     // Directory waiters must not consume execution slots or be advertised as running.
     // Only the eligible FIFO head can advance; beforeDispatch still acquires the
     // actual slot and verifies root identity, parent boundary and access.
-    if (this.serialWriter(current)) {
+    if (this.serialWriter(current)&&!this.managedWork?.isManagedTask(row.child_task_id)) {
       const claim = this.queue.enter(row.child_task_id, target.directoryIdentity);
       if (this.parentStillWriting(row.child_task_id, claim.directory_identity) || !this.queue.canAcquire(claim.queue_id)) return;
     }
@@ -688,6 +823,28 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
     const attempt = this.attempt(current), childRun = this.d.runs.runForTask(row.child_task_id);
     // Rework during a child turn queues to the same native binding/worktree; no nested delegation.
     const text = (JSON.parse(attempt.input_ref) as { text: string }).text;
+    if(this.managedWork?.isManagedTask(row.child_task_id)){
+      // Persist the original pending turn, but don't occupy M14's running
+      // capacity or the directory before the combined member/queue/budget
+      // claim succeeds. The real scheduler retries this same queued turn.
+      let turnId=attempt.child_turn_id;
+      if(workspace){const cwd=this.d.git.worktreeCwd(workspace,target.parentCwd);this.d.store.sqlite.prepare('UPDATE tasks SET cwd=? WHERE id=?').run(cwd,row.child_task_id);}
+      if(!turnId){
+        turnId=this.d.store.tx(()=>{
+          const accepted=this.d.tasks.enqueueHost(row.child_task_id,`delegate-${attempt.attempt_id}`,this.childInput(text,target,attempt.kind),'delegation',false,attempt.child_turn_id);
+          this.d.store.sqlite.prepare('UPDATE agent_delegation_attempts SET child_turn_id=? WHERE attempt_id=?').run(accepted.turn.turn_id,attempt.attempt_id);
+          return accepted.turn.turn_id;
+        });
+      }
+      if(!this.managedWork.claim(row.child_task_id,turnId))return;
+      this.d.store.tx(()=>{
+        this.update(current,'running');
+        // Wake the EXISTING original accepted turn, not a second turn.
+        this.d.tasks.enqueueHost(row.child_task_id,`delegate-${attempt.attempt_id}`,this.childInput(text,target,attempt.kind),'delegation',true,turnId);
+      });
+      if(!childRun)this.d.tasks.kick(row.child_task_id);
+      return;
+    }
     this.d.store.tx(() => {
       if (workspace) {
         const cwd = this.d.git.worktreeCwd(workspace,target.parentCwd);
@@ -698,6 +855,7 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
   }
   /** attemptKind：只有首次委派沿用主任务的只读意图；打回修改是主任务的新指令。 */
   private childInput(text: string, target: Target, attemptKind = 'initial') {
+    if(target.managed)return '请先调用 wy_work_context 读取当前宿主绑定交接及必要输入；遵守实际权限和冻结合同，不把聊天作为授权。';
     const workspace = target.strategy === 'git'
       ? `工作副本基于 ${target.baseCommit ?? '已登记提交'}；主目录有 ${target.uncommittedFiles ?? 0} 个未提交文件，没有带进子任务。完成后由宿主提交到子分支。`
       : target.actualAccess === 'read' ? '在共用目录只读检查。' : '改动留在共用目录，宿主不提交。';
@@ -753,7 +911,8 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
       const saved = commits?.commits.length
         ? `\n独立工作副本提交已保存（分支 ${commits.branch}，HEAD ${commits.head}）。${success ? '成果交接不要求合并；主 Agent 按任务目标和已有授权决定是否整合，wy_check_merge 仅供只读核对。' : '这是保留的现场，不代表任务成功。'}` : '';
       const commitFailure = workspaceError ? '\n工作副本收口失败，改动已保留。请查看子任务结果，不要按已提交处理。' : '';
-      this.d.tasks.enqueueHost(row.parent_task_id, `result-${a.attempt_id}`, `宿主子任务结果通知（来源 child_result，不是新的真人授权）。结果引用 ${resultItemId}；子任务 ${target.title} / ${row.child_task_id}，attempt ${a.ordinal} 状态 ${result.status}。正文通过 wy_observe 领取；此通知不含新授权。${saved}${commitFailure}`, 'notification', !this.stopped(row.parent_task_id), a.child_turn_id);
+      const receiptEntry=target.managed?'原结果正文通过 wy_work_result_list、wy_work_result_manifest 与 wy_work_result_part 核原收据后领取；原生终态归账不是专业或业务通过。':'正文通过 wy_observe 领取；';
+      this.d.tasks.enqueueHost(row.parent_task_id, `result-${a.attempt_id}`, `宿主子任务结果通知（来源 child_result，不是新的真人授权）。结果引用 ${resultItemId}；子任务 ${target.title} / ${row.child_task_id}，attempt ${a.ordinal} 状态 ${result.status}。${receiptEntry}此通知不含新授权。${saved}${commitFailure}`, 'notification', !this.stopped(row.parent_task_id), a.child_turn_id);
     });
   }
   private autoGoalIntent(taskId: string) { return (this.d.store.sqlite.prepare("SELECT intent_id FROM agent_intents WHERE task_id=? AND action IN ('goal_pause','goal_resume') AND state<>'abandoned' ORDER BY rowid DESC LIMIT 1").get(taskId) as { intent_id: string } | undefined)?.intent_id; }

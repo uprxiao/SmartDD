@@ -1,0 +1,417 @@
+{
+  "scope": "Actual frozen production local Work/M14 versioned two independent delivered documents. Controlled carrier only; E read-only. No real native/ACL/Supplier qualification.",
+  "root": "/private/tmp/willyou-bot-development.g3HVpS/DEV72-A009-retest.fo0uyy",
+  "physicalData": "/private/tmp/willyou-bot-development.g3HVpS/DEV72-A009-retest.fo0uyy/userData",
+  "physicalDB": "/private/tmp/willyou-bot-development.g3HVpS/DEV72-A009-retest.fo0uyy/userData/smartdd.db",
+  "dataIdentity": {
+    "device": "16777231",
+    "inode": "436592009"
+  },
+  "dbIdentity": {
+    "device": "16777231",
+    "inode": "436592016"
+  },
+  "databaseSHA256": "1dba678fbdd4dc9e6f06759bd97e24c71c68d44862da5375aa43f463a4938d1f",
+  "queryOnlyImmutableUnchanged": true,
+  "integrity": "ok",
+  "foreignKeyViolations": [],
+  "workerPid": 43340,
+  "exactWorkerAndDBHolderNoProcess": true,
+  "sourceManifestSHA": "590da5e6c82012e182aedde6058bbb8e7111ffeae3b64ae957ecc30f085f0cac",
+  "all349SourceExact": true,
+  "seedSHA256": "37cdebaf76f7d4374b432bb5946dfbc8242522a5e144f8e1286772952367a957",
+  "fixtureSHA256": "5a161e2aa37377842d57ac18cf55bbaec2d13ef8b5e768dbe86cd6282fe21446",
+  "vitestSHA256": "87f9398167ed8d97e6000b236e63c1251b900a38780397bae12710a2c77e5b37",
+  "safetySQL": {
+    "activeNative": "SELECT count(*) n FROM capability_runs WHERE ended_at IS NULL",
+    "openUnknownTurn": "SELECT count(*) n FROM agent_turns WHERE status IN ('accepted','dispatching','started','unknown')",
+    "unresolvedAdmission": "SELECT count(*) n FROM bot_admissions WHERE state IN ('queued','claimed','unknown')",
+    "unreleasedBudget": "SELECT count(*) n FROM bot_budget_operations WHERE state IN ('reserved','issued','unknown')",
+    "nonterminalWorkRun": "SELECT count(*) n FROM bot_work_runs WHERE ended_at IS NULL",
+    "preparedLaunch": "SELECT count(*) n FROM bot_launch_preparations WHERE state='prepared'",
+    "uncertainDelegation": "SELECT count(*) n FROM agent_delegations WHERE delivery_state IN ('queued','running','queued_for_parent')",
+    "directoryQueue": "SELECT count(*) n FROM agent_directory_queue",
+    "providers": "SELECT count(*) n FROM ai_providers",
+    "secrets": "SELECT count(*) n FROM app_secrets",
+    "nativeProbe": "SELECT count(*) n FROM bot_native_profile_probes",
+    "secretChanges": "SELECT count(*) n FROM application_secret_changes",
+    "pendingCleanup": "SELECT count(*) n FROM agent_pending_cleanup",
+    "groupConversations": "SELECT count(*) n FROM bot_group_conversations",
+    "groupQuestionAdmissions": "SELECT count(*) n FROM bot_group_question_admissions"
+  },
+  "safetyCounts": {
+    "activeNative": 0,
+    "openUnknownTurn": 0,
+    "unresolvedAdmission": 0,
+    "unreleasedBudget": 0,
+    "nonterminalWorkRun": 0,
+    "preparedLaunch": 0,
+    "uncertainDelegation": 0,
+    "directoryQueue": 0,
+    "providers": 0,
+    "secrets": 0,
+    "nativeProbe": 0,
+    "secretChanges": 0,
+    "pendingCleanup": 0,
+    "groupConversations": 0,
+    "groupQuestionAdmissions": 0
+  },
+  "protectedTables": {
+    "agent_bindings": {
+      "count": 6,
+      "sha256": "c5ce1a7e6ca60f4adc129bd7ae1859556d34e4f4e299a36c93fbad3f90b9b068"
+    },
+    "agent_capability_sessions": {
+      "count": 16,
+      "sha256": "bdbecc2a9c5a4f5fcabdf2ccc8c55c2d4d9f55ce5a0c79235ca62e1abc35b9ea"
+    },
+    "agent_commit_provenance": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_delegation_attempts": {
+      "count": 4,
+      "sha256": "390573c1f03f697e9579ea1ab1f3e5522437121895e33aceabe0fec9daf90a8a"
+    },
+    "agent_delegations": {
+      "count": 4,
+      "sha256": "2cad5da3464a936505c0f0fbe3077251b6d7310a52606363b31a944c01ed8153"
+    },
+    "agent_directory_queue": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_driver_probes": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_events": {
+      "count": 426,
+      "sha256": "3b86ce08c9d4afc2272eb1d0c6a04c02ec5c4faa46c8c24c3bb734e9e13e26aa"
+    },
+    "agent_goals": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_intents": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_items": {
+      "count": 32,
+      "sha256": "9b9cbe1bc096bded28e1b90e0a8a85801f621ec8b8dea5a49f5909714c75970c"
+    },
+    "agent_pending_cleanup": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_requests": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_resource_refs": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_retained_run_identity": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_tasks": {
+      "count": 6,
+      "sha256": "eaec528002fa1e7af96581c50cc565c783847fd368956660acf63d60e6cff06d"
+    },
+    "agent_transfers": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_turn_changes": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_turns": {
+      "count": 12,
+      "sha256": "55c869a0155aa5173c1e515140b5c64c7b2f76b7c17740940b768c13ca2c192a"
+    },
+    "agent_workspaces": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ai_profiles": {
+      "count": 2,
+      "sha256": "faad9eb06ea7c2ecebf47f7c70c3aef30e11137e1b2994e7934d80875f8b63f1"
+    },
+    "bot_actual_results": {
+      "count": 4,
+      "sha256": "633ddc1046d16925bebd897a4fdc3381f3a02dd86d85244f262824033a3fb720"
+    },
+    "bot_admissions": {
+      "count": 12,
+      "sha256": "ecb5971ececd5227266dca11722f957143ebaecfb1ad2617191168aaa6c678b7"
+    },
+    "bot_artifact_versions": {
+      "count": 4,
+      "sha256": "67615b21c8755a76785ee08370c043e5720d31a0b684950c09efe0bf5a6e05a9"
+    },
+    "bot_artifacts": {
+      "count": 4,
+      "sha256": "39a5d792cfcebcdfbc24e61414f99669872505bff2fcbeccbe475a23eb922da1"
+    },
+    "bot_budget_operations": {
+      "count": 12,
+      "sha256": "3dc19e04c3e9f64bd53bff55167e541dd16bc6abde75a8f6c9d96b263bf44612"
+    },
+    "bot_budget_revisions": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_content_objects": {
+      "count": 77,
+      "sha256": "60f121be538260cbbe31891891103d5f48790a24f31303df948bedb22c0eb7e1"
+    },
+    "bot_content_operations": {
+      "count": 35,
+      "sha256": "fdace8de14307d28b95697c1ddf675c51f0978cfdd40c53eb3eae23a885c229c"
+    },
+    "bot_execution_attempts": {
+      "count": 4,
+      "sha256": "d27a43ecf3ab905491cc15c30e41c1e57b6c024ebdd58b493351b1d3bcdd7989"
+    },
+    "bot_group_conversations": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_group_message_roots": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_group_messages": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_group_question_admissions": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_handoffs": {
+      "count": 4,
+      "sha256": "8478a2274e57f1a9a309ab30b81dd2eb93b1b570234f57c7851d50388b0ed034"
+    },
+    "bot_instance_revisions": {
+      "count": 10,
+      "sha256": "f085b5de636161e906c4ae66cbe9db3e91b1296fcc28a86200951290321ef631"
+    },
+    "bot_instances": {
+      "count": 8,
+      "sha256": "734a60d7f503f0aded104eb0fef993993ad472a3ed41ce9fb7e30ea3fd776384"
+    },
+    "bot_launch_preparations": {
+      "count": 2,
+      "sha256": "b1ce553138e78dd27616a4c701710a3daca71588c6a34870c846ac24ce1e96c3"
+    },
+    "bot_member_queue_order": {
+      "count": 12,
+      "sha256": "03e007360059d53c48b5f0d92a25fe5cf9954ea3a42cc87f6e44771ad752d55b"
+    },
+    "bot_memories": {
+      "count": 4,
+      "sha256": "5d9163d89757fff8007ca25d768930df483cd339b96486d6df81bf5ea98568a3"
+    },
+    "bot_memory_proposals": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_memory_revisions": {
+      "count": 4,
+      "sha256": "56dd7797023d8734a426459dd056d53e2d4c67ff7bbf035f1a8e426b01b06f3a"
+    },
+    "bot_native_profile_probes": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_operation_evidence": {
+      "count": 6,
+      "sha256": "f109311e216d3b022fbd40881f472a9a91b3ee02e6d0b32f5e386e1cc3b5a416"
+    },
+    "bot_plan_heads": {
+      "count": 2,
+      "sha256": "e126d55562eca47d7554953525e16e01831741710c17a42ecf7a53e2292b2102"
+    },
+    "bot_plan_nodes": {
+      "count": 4,
+      "sha256": "a43b4de43a95ecf5e56d514c804302bab6e7f8d6874f993475d50d7ae42f6858"
+    },
+    "bot_plan_revisions": {
+      "count": 2,
+      "sha256": "81c8eca710625d95da00e67fbe5933d7210d7e46e867cd55dc43543d5c561925"
+    },
+    "bot_private_workspaces": {
+      "count": 4,
+      "sha256": "8b8d157dd0557808b1815a990c0e0739431392b0e6d717f4da76e630f0131192"
+    },
+    "bot_requirement_revisions": {
+      "count": 2,
+      "sha256": "8431f2e3342200da2d4bc5cdea3fe131d91c6f43027d20873484278db8efe722"
+    },
+    "bot_review_receipts": {
+      "count": 2,
+      "sha256": "13357107161546c93d692c44f450ab8118dd64032f38560f9e6d4fbc42742c39"
+    },
+    "bot_rule_revisions": {
+      "count": 2,
+      "sha256": "ec4566b71d6f0fc4efeec7158d97288c8af8a9964f669aaff542fc1efc477805"
+    },
+    "bot_team_execution_snapshots": {
+      "count": 2,
+      "sha256": "e83dcceae9ed365494b7f7a955297cc8de1b6b832b19505e2cd5298a2876b03c"
+    },
+    "bot_team_template_revisions": {
+      "count": 1,
+      "sha256": "10b4880094d17ad66d93c8bde6daace3f5a36e5c8784b3917cdb7bab0d2a171e"
+    },
+    "bot_team_templates": {
+      "count": 1,
+      "sha256": "475300e64b131672a33f3eb2558c00e9fd9f5cfdb93b73dedbff6e28a9a240cc"
+    },
+    "bot_teams": {
+      "count": 2,
+      "sha256": "7d3023d1af6122b6bcc4dbb84f76a374cf22edd30e67aa2b83fa6dad11f7c8f1"
+    },
+    "bot_template_revisions": {
+      "count": 11,
+      "sha256": "95fb532794b4647ecf52e1380bc03e8d05b7ce778045d77c96efd25dd5c3894e"
+    },
+    "bot_templates": {
+      "count": 10,
+      "sha256": "c9be50b34a3cae371cd37157fa35a92b8f4aa384245749bfcb3d038c919c2c8c"
+    },
+    "bot_work_actor_bindings": {
+      "count": 6,
+      "sha256": "20b89a307378ec61f98baaee980802305a9b4953fe73483ea40ba960e0a3d583"
+    },
+    "bot_work_confirmations": {
+      "count": 2,
+      "sha256": "0ad7c5e63d2e86c5d7fa45ca3ee85489a86787ddc135aabe10dab9c3fa3d0f5d"
+    },
+    "bot_work_decisions": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_work_events": {
+      "count": 182,
+      "sha256": "652a16dbf06923324959604c2421f71f800fe71653092654a37a4a395e3dd740"
+    },
+    "bot_work_runs": {
+      "count": 2,
+      "sha256": "888b9f60bbd0f24de55b2e214c129407c374d88292a64450641a82f624f1b236"
+    },
+    "bot_work_types": {
+      "count": 11,
+      "sha256": "d073cbc29e52940974c53651076d648123088cc6dd009eeb3254fb6e8c1f6584"
+    },
+    "bot_works": {
+      "count": 2,
+      "sha256": "f92b1ec5526f60afe596870535ce60d2bfa77af471a3913ed9b743d112992efc"
+    },
+    "capability_runs": {
+      "count": 10,
+      "sha256": "3a1a6b72339e15aa7182e357e2b7eb31da27ce1d500df65875c13117266ace66"
+    },
+    "project_dirs": {
+      "count": 2,
+      "sha256": "cd5245a221afd991aa5e1bfa5705805b6282df5d1d03a15eb41c2a9e36d7a1b6"
+    },
+    "projects": {
+      "count": 2,
+      "sha256": "55a826f1f078dcd897267fe5875ac4cc0901f712a8ceebeeffb3d723eec3528f"
+    },
+    "tasks": {
+      "count": 6,
+      "sha256": "7adaee0b9c6358d86259b6491ac2f351cf38de16c32e445d44c8492ca42b6b89"
+    }
+  },
+  "fourPhysicalOriginalArtifacts": [
+    {
+      "work": "first",
+      "node": "one",
+      "ref": {
+        "artifactId": "fd265230-02fa-4b9c-bc78-9dec8112a023",
+        "versionId": "a2574bf1-8706-4cc9-82da-693a9376b146",
+        "ordinal": 1,
+        "digest": "2809cf7b301966f4fdbe6e58ca74f52b271c9e2d036dff964f08dcf4e3fb0740"
+      },
+      "contentPath": "/private/tmp/willyou-bot-development.g3HVpS/DEV72-A009-retest.fo0uyy/userData/bot-work-content/objects/56ae0749983c3d26aaaf0d1d56dd8040f43f6ad5b62585fb51123f7f9f237b3b/02a6f121-e8a9-4de6-9ad9-678d5d2b908f",
+      "sha256": "2809cf7b301966f4fdbe6e58ca74f52b271c9e2d036dff964f08dcf4e3fb0740",
+      "bytes": 2101
+    },
+    {
+      "work": "first",
+      "node": "review",
+      "ref": {
+        "artifactId": "e7a5f3a2-1487-4426-a8b5-7de276ec5d9d",
+        "versionId": "84e8bc74-b11d-44cf-b69c-7397fe298cf4",
+        "ordinal": 1,
+        "digest": "b5b381f051e64af0f13a75975fd0aadd691e7c189a44f8bdfb4464f9fbc06b89"
+      },
+      "contentPath": "/private/tmp/willyou-bot-development.g3HVpS/DEV72-A009-retest.fo0uyy/userData/bot-work-content/objects/56ae0749983c3d26aaaf0d1d56dd8040f43f6ad5b62585fb51123f7f9f237b3b/b65b76b8-530a-4e7e-afa8-03ed21fae5d2",
+      "sha256": "b5b381f051e64af0f13a75975fd0aadd691e7c189a44f8bdfb4464f9fbc06b89",
+      "bytes": 2709
+    },
+    {
+      "work": "second",
+      "node": "one",
+      "ref": {
+        "artifactId": "ee549965-54d0-4b7c-9d65-c9af876caa1d",
+        "versionId": "d6ee63b0-fc2c-41f6-9cf5-efe9758a2481",
+        "ordinal": 1,
+        "digest": "606c5583ef60b953538c7f61089949582d625d69186dab386e8f3c85c1a99f47"
+      },
+      "contentPath": "/private/tmp/willyou-bot-development.g3HVpS/DEV72-A009-retest.fo0uyy/userData/bot-work-content/objects/88244eab6037c72e72aec854bf2cf5b11817c9505dc789493413d5bced1e9d98/06e4e125-0eba-4bae-bec9-d73096e092b2",
+      "sha256": "606c5583ef60b953538c7f61089949582d625d69186dab386e8f3c85c1a99f47",
+      "bytes": 2101
+    },
+    {
+      "work": "second",
+      "node": "review",
+      "ref": {
+        "artifactId": "a583f808-e41e-4adc-ad39-00b2002ecf7e",
+        "versionId": "2a70d46b-9bff-4f8e-9035-f0fc512f06cf",
+        "ordinal": 1,
+        "digest": "27240f99fd524061cb0781738d932822df615b8d99250156f6f9dbb7dd1e8a58"
+      },
+      "contentPath": "/private/tmp/willyou-bot-development.g3HVpS/DEV72-A009-retest.fo0uyy/userData/bot-work-content/objects/88244eab6037c72e72aec854bf2cf5b11817c9505dc789493413d5bced1e9d98/1f6f7621-bb24-4747-aca1-2221b2e48413",
+      "sha256": "27240f99fd524061cb0781738d932822df615b8d99250156f6f9dbb7dd1e8a58",
+      "bytes": 2709
+    }
+  ],
+  "actualWorks": [
+    {
+      "name": "first",
+      "runId": "447b1fc6-fcc9-45a2-8837-0b8ae1f4d2bb",
+      "workId": "aa409e50-70ae-43a3-ab12-a967d40ab7b4",
+      "snapshotDigest": "a2c514c72b279cb2122eb4c29129b1a3fb1cc9d3e3db8f7e7bcf7b6911eecef1",
+      "authorRevision": "6b25bfa4-0cd3-415d-abb5-d4b9615f7195",
+      "reviewerRevision": "d9f42bec-34b7-445b-adca-a969c9255af2",
+      "reviewerId": "16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7",
+      "receiptId": "3e1daafb-7695-4599-8226-f280817d230a"
+    },
+    {
+      "name": "second",
+      "runId": "0254c132-136d-4691-b2d5-ce30fc1ff83e",
+      "workId": "dddd8350-b831-4e0c-89ce-7de7e131c822",
+      "snapshotDigest": "01dc8e3ac73d994cdc5dd2fb08b3309fb14fa80f37bb76a391308a85a1648584",
+      "authorRevision": "418d2a6d-de02-461d-8a9e-4ce2562e5e09",
+      "reviewerRevision": "d9f42bec-34b7-445b-adca-a969c9255af2",
+      "reviewerId": "16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7",
+      "receiptId": "275c0b50-d4e8-48ca-8719-8cbc86ee5f87"
+    }
+  ],
+  "actualHomePaths": {
+    "HOME": "/private/tmp/willyou-bot-development.g3HVpS/DEV72-A009-retest.fo0uyy/actual-ui-home",
+    "XDG_CONFIG_HOME": "/private/tmp/willyou-bot-development.g3HVpS/DEV72-A009-retest.fo0uyy/actual-ui-config",
+    "XDG_DATA_HOME": "/private/tmp/willyou-bot-development.g3HVpS/DEV72-A009-retest.fo0uyy/actual-ui-data",
+    "XDG_CACHE_HOME": "/private/tmp/willyou-bot-development.g3HVpS/DEV72-A009-retest.fo0uyy/actual-ui-cache"
+  },
+  "safeClosedDb": true,
+  "noActualNativeQualification": true
+}

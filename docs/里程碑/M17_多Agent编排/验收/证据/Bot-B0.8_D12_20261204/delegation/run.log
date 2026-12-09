@@ -1,0 +1,50 @@
+
+ RUN  v4.1.11 /Users/liubu/hx/4.uprxiao/SmartDD
+
+ ✓ src/main/core/agent/agent-task-service.test.ts (129 tests) 5174ms
+ ✓ src/main/core/agent/agent-run-service.test.ts (30 tests) 1367ms
+     ✓ A05 closes only old native nodes confirmed gone by their precise launch-group identity  776ms
+ ✓ src/main/core/agent/git-workspaces.test.ts (6 tests) 2624ms
+   ✓ A67: unrelated same-title commits fail, ancestor merge and patch-equivalent cherry-pick pass, in-progress state is resolved through Git  564ms
+   ✓ A67: a resolved -x pick proves provenance while unfinished linked-worktree cherry-pick and marker/branch errors fail closed  692ms
+   ✓ A66: the actual installer materializes a local dependency inside the new worktree, with an isolated offline cache  664ms
+ ✓ src/main/core/agent/directory-queue.test.ts (3 tests) 62ms
+ ✓ src/main/core/agent/capabilities-permissions.test.ts (8 tests) 2ms
+ ✓ src/main/core/agent/delegation-service.test.ts (45 tests | 1 skipped) 31336ms
+   ✓ A59 persists one delegated creation record with the selected target and later native binding  1045ms
+   ✓ A20 rejects a delegated input when the target changes while the native owner is being opened  1044ms
+   ✓ A74 does not drain a directory writer while its first turn is preparing  1130ms
+   ✓ A74 does not drain a directory writer while its first turn is registered  1131ms
+   ✓ A19/A24/A32: delegation is durable/idempotent and returns before the child starts; release requires actual exit plus independent drain  2043ms
+   ✓ M16 A49 keeps the scheduled occurrence open across the real delegation queue, child and final parent result notification  1056ms
+   ✓ M16 A36 stops an accepted occurrence’s delegated work without launching a stale parent continuation or stopping later ordinary input  1053ms
+   ✓ M16 A36 cancels a queued owned child before native launch while stopping the actual root  1045ms
+   ✓ M16 A36 retires only the owned result delivery when stopping its already queued parent notification  1064ms
+   ✓ A24/A31/A32: two children and a new parent input share FIFO; the parent cannot reacquire ahead of either child  1066ms
+   ✓ A66/A68: Git child runs in the mapped host worktree; child result is committed by the host and only its attempt commits are advertised  442ms
+   ✓ F35 A21: four worktree children occupy the host limit, and a child cannot create another delegation  1053ms
+   ✓ D06-64 reports an unsuccessful worktree commit to the parent once and preserves the child changes  1503ms
+   ✓ A29/A32: native background work outlives the parent turn and retains the write slot until its own terminal event  1044ms
+   ✓ A70: reopening the same paused goal preserves the wait and resumes it after the notification starts  1050ms
+   ✓ A70: user stop while waiting preserves the result without waking or restoring the goal  1145ms
+   ✓ A70: a different native revision declines automatic recovery and leaves a manual continuation  1051ms
+   ✓ A33: only host-verified read roles run beside a writer; promotion closes read ownership before FIFO write admission  1043ms
+   ✓ A33: a read request the host cannot prove read-only is queued as a writer without telling the child it may edit  1061ms
+   ✓ A33: a plain write delegation keeps the writer wording  1043ms
+   ✓ A28: terminal child rework is atomic, reuses its native binding, and explicitly clears an earlier stop  1057ms
+   ✓ A67/A70: an active goal still reaches a stable merge check and resumes after a proven merge  617ms
+   ✓ A67: exactly two failed merge rounds produce a persistent needs-attention state without another automatic retry  897ms
+   ✓ P1: another independent task can answer while a related parent and child hand off the same SVN directory  1051ms
+   ✓ P1: concurrent Git parents with identically named delegations get two distinct worktrees  315ms
+   ✓ G3: explicit worktree prepares while an independent turn is running (active goal=false)  307ms
+   ✓ G3: Git defaults to serial shared writing, with visible uncommitted input and stable child session on rework  1114ms
+   ✓ P3: stop releases the canceled business reservation from the real directory FIFO  1067ms
+   ✓ P3: revoke releases the canceled business reservation from the real directory FIFO  1059ms
+   ✓ A28/A67: rework before the first result is merged includes the previous unmerged commits in its final range  617ms
+
+ Test Files  6 passed (6)
+      Tests  220 passed | 1 skipped (221)
+   Start at  11:37:57
+   Duration  31.77s (transform 484ms, setup 0ms, import 725ms, tests 40.56s, environment 0ms)
+
+JSON report written to /tmp/d12-delegation/results.json

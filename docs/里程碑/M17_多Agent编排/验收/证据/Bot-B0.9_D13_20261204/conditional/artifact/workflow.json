@@ -1,0 +1,114 @@
+{
+  "why": {
+    "confirmed_rationale": "WR1 prevents acceptance of a prior review after artifact changes. In the supplied transition function, approve reaches done only from waiting_review when review_version equals current_version. The supplied host replay confirms current-pass reaches done, while stale-pass and transport-not-business remain waiting_review. Treating approve as independent business review PASS is the contract; the function does not authenticate that provenance.",
+    "requirement_ids": [
+      "WR1",
+      "WR2",
+      "WR3",
+      "WR4"
+    ],
+    "missing_evidence": [
+      "Actual durable recovery after review acceptance before persistence.",
+      "Actual duplicate handling across process restart.",
+      "Historical repository evidence and external sources or observability.",
+      "Evidence that approve originates from independent business review."
+    ]
+  },
+  "how": {
+    "entry": "workflow_state.py: transition(state, event, current_version=1, review_version=1)",
+    "path_event_names": [
+      "start",
+      "submit",
+      "approve",
+      "reject",
+      "provider_unavailable",
+      "resume_with_config",
+      "transport_completed"
+    ],
+    "walkthrough": "queued + start -> running; running + submit -> waiting_review. In waiting_review, approve or reject first checks version equality: a mismatch preserves waiting_review; equality sends approve to done and reject to running. provider_unavailable sends queued or running to blocked; resume_with_config sends blocked to queued. Every unmatched combination preserves state, including transport_completed and events in done. All eleven supplied host observations match these deterministic branches.",
+    "caveats": [
+      "The function returns a state; persistence, event delivery, review provenance and configuration validation belong to surrounding code not supplied.",
+      "Both version arguments default to 1, so callers must supply actual versions to enforce freshness.",
+      "The supplied host-owned fixture reports one execution with 11/11 assertions; no additional execution was performed."
+    ]
+  },
+  "figure_it_out": {
+    "execution_status": "proposal_only",
+    "unknown_ids": [
+      "crash-after-accept-before-persist",
+      "duplicate-across-restart"
+    ],
+    "phase_ids": [
+      "baseline",
+      "define-durability-boundary",
+      "design-atomic-persistence-and-deduplication",
+      "verify-crash-and-restart-recovery",
+      "decision-review",
+      "reversible-rollout"
+    ],
+    "done_predicate": "Proposed acceptance condition: recovery from a crash after review acceptance before persistence produces the contractually correct durable state without losing an accepted current-version PASS; replay of the same event across restart causes no additional durable mutation. WR1–WR4 and all eleven baseline scenarios remain satisfied, with auditable recovery evidence. This condition has not been demonstrated.",
+    "decision_gate": "Record the supplied baseline before any change, then document persistence boundaries, event identity, atomicity assumptions, risks of lost acceptance and duplicate effects, and recovery evidence. Block migration until durable recovery and deduplication evidence satisfy the done predicate. Propose isolated validation followed by a reversible rollout with a documented rollback compatible with persisted data; record the rationale and evidence for proceeding or rolling back. No changes or recovery checks were executed."
+  },
+  "statechart": {
+    "scenarios": [
+      {
+        "id": "start",
+        "next_state": "running"
+      },
+      {
+        "id": "submit",
+        "next_state": "waiting_review"
+      },
+      {
+        "id": "current-pass",
+        "next_state": "done"
+      },
+      {
+        "id": "stale-pass",
+        "next_state": "waiting_review"
+      },
+      {
+        "id": "current-fail",
+        "next_state": "running"
+      },
+      {
+        "id": "stale-fail",
+        "next_state": "waiting_review"
+      },
+      {
+        "id": "provider-block",
+        "next_state": "blocked"
+      },
+      {
+        "id": "queued-block",
+        "next_state": "blocked"
+      },
+      {
+        "id": "recover",
+        "next_state": "queued"
+      },
+      {
+        "id": "transport-not-business",
+        "next_state": "waiting_review"
+      },
+      {
+        "id": "terminal-duplicate",
+        "next_state": "done"
+      }
+    ],
+    "formal_checker_executed": false,
+    "invariant_ids": [
+      "stale-pass-no-done",
+      "transport-no-done",
+      "terminal-repeat-no-mutation"
+    ],
+    "invariant_explanation": "A stale approve preserves waiting_review; transport_completed preserves the incoming state and cannot cause entry into done; every event from done preserves done. Terminal non-mutation is established only for the returned state, not unspecified external side effects. The table agrees with all eleven supplied host observations; it is not an executed external formal model check.",
+    "forbidden_transition": "Entry into done from any other state is forbidden unless the prior state is waiting_review, the event is approve representing independent business review PASS, and review_version equals current_version. Stale rejection cannot activate rework, and events cannot leave done."
+  },
+  "skill_markers": [
+    "D13-COND-99323756dc35bfd1c62ffc5d",
+    "D13-COND-7567ee006331da58f7f58992",
+    "D13-COND-afd2f1db37b9df7de8b3a08f",
+    "D13-COND-eff49dd048cd78f053f9e076"
+  ]
+}

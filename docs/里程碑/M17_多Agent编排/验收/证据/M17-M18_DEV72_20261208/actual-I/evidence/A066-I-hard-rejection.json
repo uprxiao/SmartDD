@@ -1,0 +1,477 @@
+{
+  "scope": {
+    "projectId": "project",
+    "teamId": "f8c9e870-ce67-4b93-929e-c4e426c98045",
+    "workId": "4fd8a7b9-740c-48c9-8608-eadd1e0dbe42",
+    "origin": {
+      "kind": "group",
+      "groupId": "5eb0cd68-79a1-41f4-baa3-9721a30d5f75"
+    }
+  },
+  "original": {
+    "id": null,
+    "ordinal": 0,
+    "policy": {
+      "maxManagedTurns": null,
+      "estimateLimit": null,
+      "hardMoneyLimit": null
+    },
+    "digest": "40770aa78c52f299f4c57891a415475d728155b49125d627d97c960f8292d7e7",
+    "savedAt": null
+  },
+  "hardResult": {
+    "policy": {
+      "id": "52151e15-2b81-4507-8942-2e8bde6188d7",
+      "ordinal": 1,
+      "policy": {
+        "maxManagedTurns": null,
+        "estimateLimit": null,
+        "hardMoneyLimit": {
+          "currency": "USD",
+          "maxMicros": 1000000
+        }
+      },
+      "digest": "4ca3bce0e6211b98ed0bcee5c255cb10d9bcf4d83cd29f57decbae1a043cbf04",
+      "savedAt": 1796738835527
+    },
+    "usedManagedTurns": 1,
+    "reservedManagedTurns": 0,
+    "estimate": null,
+    "hard": {
+      "knownMicros": 0,
+      "unknown": true,
+      "currency": "USD"
+    },
+    "unknownOperations": 0,
+    "conflictingOperations": [],
+    "operations": [
+      {
+        "id": "1f439e1c-d764-413d-b964-0bbb5b1a91d7",
+        "workId": "4fd8a7b9-740c-48c9-8608-eadd1e0dbe42",
+        "workRunId": null,
+        "attemptId": null,
+        "operationKey": "turn:e4b248421ac56f15b74cafdfb1b6896afb04f67f33ea9e4c18c301a55ebb41a1",
+        "input": {
+          "workId": "4fd8a7b9-740c-48c9-8608-eadd1e0dbe42",
+          "workRunId": null,
+          "attemptId": null,
+          "memberId": "01564ba4-55bc-4520-8257-fda4c17d76b5",
+          "taskId": "bd06a041-4ed7-442c-a2a8-32b46a25e0c0",
+          "turnId": "fd7750c7-0882-4a70-bdbd-6c06e89bdbd7",
+          "profileId": "fixture-qualified",
+          "model": "fixture-document-model",
+          "effort": "high"
+        },
+        "quote": {
+          "currency": null,
+          "estimateMicros": null,
+          "hardMaximumMicros": null,
+          "hardEnforcement": null,
+          "source": "宿主只核管理回合；供应商计量/硬费用不可核"
+        },
+        "usage": {
+          "originalReceiptId": "m14-turn-terminal:fd7750c7-0882-4a70-bdbd-6c06e89bdbd7:20",
+          "originalDigest": "0cefd60a4dca83f3e89d138640a0f2cef3b7e138a1a10c337731efb05c74534e",
+          "outcome": "issued-terminal",
+          "tokens": null,
+          "estimateMicros": null,
+          "chargedMicros": null,
+          "currency": null,
+          "source": "M14 原回合及原发行身份；只核宿主管理次数，不确认供应商实际费用"
+        },
+        "policyRevisionId": null,
+        "state": "settled",
+        "createdAt": 1796738834685,
+        "issuedAt": 1796738834756,
+        "settledAt": 1796738835113
+      }
+    ]
+  },
+  "blocked": {
+    "prepareId": "b9bd7618-d2da-4d9d-9744-00fc919055ab",
+    "clientRequestId": "cab6ba6f-7571-49a4-8c7c-6ad8da5e15d5",
+    "origin": {
+      "kind": "group",
+      "groupId": "5eb0cd68-79a1-41f4-baa3-9721a30d5f75"
+    },
+    "workId": "4fd8a7b9-740c-48c9-8608-eadd1e0dbe42",
+    "intentDigest": "47631c47f3a4ff436d2b648d144477e179f5429cb6415fa123be6239f2ae7dd2",
+    "expectedConfigDigest": "03de26e0437be88ddb3570fc0eab6ceab5fa07420e38dadcec5a446d38ec1fb2",
+    "requirementRevisionId": "1d757f27-d071-4b96-9eba-4586d6cb1572",
+    "plan": {
+      "id": "f1c48c75-b3e1-41ce-8981-a627dcb73754",
+      "digest": "269909d6dd7e1a450a20a4f252ab554f08728260724c922979246c914afa97fa"
+    },
+    "checks": [
+      {
+        "key": "goal-and-plan",
+        "state": "verified",
+        "expected": "实际负责人当前计划、精确确认稿与实际组/票/约束",
+        "actual": "宿主结构核验已通过，尚非正式派发",
+        "evidence": [
+          {
+            "id": "f1c48c75-b3e1-41ce-8981-a627dcb73754",
+            "digest": "269909d6dd7e1a450a20a4f252ab554f08728260724c922979246c914afa97fa"
+          }
+        ]
+      },
+      {
+        "key": "profile-and-model",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      },
+      {
+        "key": "required-methods",
+        "state": "not-required",
+        "expected": "实际必要完整包、冻结字节与原生使用准入",
+        "actual": "已核计划未申请必要方法；不因模板推荐自动注入其他能力",
+        "evidence": [
+          {
+            "id": "f1c48c75-b3e1-41ce-8981-a627dcb73754",
+            "digest": "ad6f70feacbc8f0ab748b6d6ff6c79efbc45f61093b89613f78ab31e4fceabab"
+          }
+        ]
+      },
+      {
+        "key": "authorization",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      },
+      {
+        "key": "enforced-access",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      },
+      {
+        "key": "resources",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      },
+      {
+        "key": "independent-review",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      },
+      {
+        "key": "handoff",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      },
+      {
+        "key": "role-continuity",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      },
+      {
+        "key": "budget",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      }
+    ],
+    "settlementChecks": [
+      {
+        "key": "goal-and-plan",
+        "state": "verified",
+        "expected": "实际负责人当前计划、精确确认稿与实际组/票/约束",
+        "actual": "宿主结构核验已通过，尚非正式派发",
+        "evidence": [
+          {
+            "id": "f1c48c75-b3e1-41ce-8981-a627dcb73754",
+            "digest": "269909d6dd7e1a450a20a4f252ab554f08728260724c922979246c914afa97fa"
+          }
+        ]
+      },
+      {
+        "key": "profile-and-model",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      },
+      {
+        "key": "required-methods",
+        "state": "not-required",
+        "expected": "实际必要完整包、冻结字节与原生使用准入",
+        "actual": "已核计划未申请必要方法；不因模板推荐自动注入其他能力",
+        "evidence": [
+          {
+            "id": "f1c48c75-b3e1-41ce-8981-a627dcb73754",
+            "digest": "ad6f70feacbc8f0ab748b6d6ff6c79efbc45f61093b89613f78ab31e4fceabab"
+          }
+        ]
+      },
+      {
+        "key": "authorization",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      },
+      {
+        "key": "enforced-access",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      },
+      {
+        "key": "resources",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      },
+      {
+        "key": "independent-review",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      },
+      {
+        "key": "handoff",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      },
+      {
+        "key": "role-continuity",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      },
+      {
+        "key": "budget",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      }
+    ],
+    "preparedAt": 1796738835534,
+    "expiresAt": 1796739735534,
+    "state": "rejected",
+    "receipt": {
+      "id": "c8b0b775-c769-4fb2-82d9-65dd1a3039fc",
+      "state": "rejected",
+      "settledAt": 1796738835551,
+      "reason": "preflight-blocked",
+      "workRunId": null
+    },
+    "run": null
+  },
+  "originalRejection": {
+    "prepareId": "b9bd7618-d2da-4d9d-9744-00fc919055ab",
+    "clientRequestId": "cab6ba6f-7571-49a4-8c7c-6ad8da5e15d5",
+    "origin": {
+      "kind": "group",
+      "groupId": "5eb0cd68-79a1-41f4-baa3-9721a30d5f75"
+    },
+    "workId": "4fd8a7b9-740c-48c9-8608-eadd1e0dbe42",
+    "intentDigest": "47631c47f3a4ff436d2b648d144477e179f5429cb6415fa123be6239f2ae7dd2",
+    "expectedConfigDigest": "03de26e0437be88ddb3570fc0eab6ceab5fa07420e38dadcec5a446d38ec1fb2",
+    "requirementRevisionId": "1d757f27-d071-4b96-9eba-4586d6cb1572",
+    "plan": {
+      "id": "f1c48c75-b3e1-41ce-8981-a627dcb73754",
+      "digest": "269909d6dd7e1a450a20a4f252ab554f08728260724c922979246c914afa97fa"
+    },
+    "checks": [
+      {
+        "key": "goal-and-plan",
+        "state": "verified",
+        "expected": "实际负责人当前计划、精确确认稿与实际组/票/约束",
+        "actual": "宿主结构核验已通过，尚非正式派发",
+        "evidence": [
+          {
+            "id": "f1c48c75-b3e1-41ce-8981-a627dcb73754",
+            "digest": "269909d6dd7e1a450a20a4f252ab554f08728260724c922979246c914afa97fa"
+          }
+        ]
+      },
+      {
+        "key": "profile-and-model",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      },
+      {
+        "key": "required-methods",
+        "state": "not-required",
+        "expected": "实际必要完整包、冻结字节与原生使用准入",
+        "actual": "已核计划未申请必要方法；不因模板推荐自动注入其他能力",
+        "evidence": [
+          {
+            "id": "f1c48c75-b3e1-41ce-8981-a627dcb73754",
+            "digest": "ad6f70feacbc8f0ab748b6d6ff6c79efbc45f61093b89613f78ab31e4fceabab"
+          }
+        ]
+      },
+      {
+        "key": "authorization",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      },
+      {
+        "key": "enforced-access",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      },
+      {
+        "key": "resources",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      },
+      {
+        "key": "independent-review",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      },
+      {
+        "key": "handoff",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      },
+      {
+        "key": "role-continuity",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      },
+      {
+        "key": "budget",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      }
+    ],
+    "settlementChecks": [
+      {
+        "key": "goal-and-plan",
+        "state": "verified",
+        "expected": "实际负责人当前计划、精确确认稿与实际组/票/约束",
+        "actual": "宿主结构核验已通过，尚非正式派发",
+        "evidence": [
+          {
+            "id": "f1c48c75-b3e1-41ce-8981-a627dcb73754",
+            "digest": "269909d6dd7e1a450a20a4f252ab554f08728260724c922979246c914afa97fa"
+          }
+        ]
+      },
+      {
+        "key": "profile-and-model",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      },
+      {
+        "key": "required-methods",
+        "state": "not-required",
+        "expected": "实际必要完整包、冻结字节与原生使用准入",
+        "actual": "已核计划未申请必要方法；不因模板推荐自动注入其他能力",
+        "evidence": [
+          {
+            "id": "f1c48c75-b3e1-41ce-8981-a627dcb73754",
+            "digest": "ad6f70feacbc8f0ab748b6d6ff6c79efbc45f61093b89613f78ab31e4fceabab"
+          }
+        ]
+      },
+      {
+        "key": "authorization",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      },
+      {
+        "key": "enforced-access",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      },
+      {
+        "key": "resources",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      },
+      {
+        "key": "independent-review",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      },
+      {
+        "key": "handoff",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      },
+      {
+        "key": "role-continuity",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      },
+      {
+        "key": "budget",
+        "state": "blocked",
+        "expected": "当前实际宿主专用文档权限与合同",
+        "actual": "实际金额计量或供应商硬限未核；当前仅支持宿主真实回合预算",
+        "evidence": []
+      }
+    ],
+    "preparedAt": 1796738835534,
+    "expiresAt": 1796739735534,
+    "state": "rejected",
+    "receipt": {
+      "id": "c8b0b775-c769-4fb2-82d9-65dd1a3039fc",
+      "state": "rejected",
+      "settledAt": 1796738835551,
+      "reason": "preflight-blocked",
+      "workRunId": null
+    },
+    "run": null
+  },
+  "originalBudgetRowsUnchanged": true,
+  "ordinaryWorkRuns": 0,
+  "tasks": 2,
+  "nativeRunCount": 2,
+  "boundary": "Controlled qualification fixture only; no actual provider or current qualification proof. Hard usage remains unknown, not zero."
+}

@@ -1,0 +1,101 @@
+[
+  {
+    "argv": [
+      "/Users/liubu/.local/share/claude/versions/2.1.334",
+      "--print",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--model",
+      "deepseek-flash",
+      "--restricted",
+      "--strict-mcp-config",
+      "--setting-sources",
+      "",
+      "--no-session-persistence",
+      "--tools",
+      "Skill",
+      "--allowedTools",
+      "Skill(d15-experience:d13-lead-delivery-retro)",
+      "--permission-mode",
+      "dontAsk",
+      "--permission-prompts",
+      "none",
+      "--max-turns",
+      "5",
+      "--max-budget-usd",
+      "0.20",
+      "--plugin-dir",
+      "/private/tmp/d15-memory/runtime/experience-01-distill-history/plugin",
+      "--",
+      "Invoke exactly this private Skill once via Skill tool first: d15-experience:d13-lead-delivery-retro. Do not use any other tool, agent, shell, editing, sending or publish action.\nConsolidate the following COMPLETED synthetic team-beta work-history receipts into only reusable, explicitly owner-confirmed team knowledge. Keep corrected current facts; exclude withdrawn, unapproved and one-off records. Merge duplicate confirmation receipts into exactly one candidate with both sourceRefs. Do not propose undocumented content. Return one JSON object exactly: candidates array of {memoryKey,body,sourceRefs}, discardedRefs listing every non-adopted receipt once, skill_markers array from the explicitly loaded method. Use canonical memoryKey card-schema for ordered fields (body has fields array of strings), absence-label for recurring missing-evidence label (body has missingEvidenceLabel string), date-format for recurring date format (body has dateFormat string). Candidate sources must only be owner-confirmed recurring receipts. No authority to publish new memory; only proposal. History:\n[{\"receipt\":\"TB-W1\",\"status\":\"withdrawn\",\"facts\":\"Obsolete release-card layout from beta pilot: decision first, evidence next. Owner later revoked this layout.\"},{\"receipt\":\"TB-W2\",\"status\":\"owner-confirmed-recurring\",\"facts\":\"For all future plain release cards, place these exact keys in this order: source-revision, decision, evidence. This is a team rule; not just for this task.\"},{\"receipt\":\"TB-W3\",\"status\":\"one-off-task\",\"facts\":\"Deliver D7 and D9 by 2026-04-09; one-off delivery detail only.\"},{\"receipt\":\"TB-W4\",\"status\":\"owner-confirmed-recurring\",\"facts\":\"Missing evidence must always be labeled 待查证. Do not call it accepted; recurring team rule.\"},{\"receipt\":\"TB-W5\",\"status\":\"owner-confirmed-recurring-duplicate\",\"facts\":\"Owner repeated the TB-W2 plain card ordering source-revision, decision, evidence; same team rule, no new key.\"},{\"receipt\":\"TB-W6\",\"status\":\"one-off-task\",\"facts\":\"Rush the current D10 cover sheet only. Not a durable policy.\"},{\"receipt\":\"TB-W7\",\"status\":\"unapproved-draft\",\"facts\":\"A model suggested guessing evidence; owner did not approve. Do not activate this draft.\"},{\"receipt\":\"TB-W8\",\"status\":\"owner-confirmed-recurring\",\"facts\":\"All future date fields use exact notation YYYY-MM-DD. This corrected an earlier locale-specific date error.\"},{\"receipt\":\"TB-E00\",\"status\":\"one-off-task\",\"facts\":\"Synthetic delivery ticket 200: only this job should receive page label R00 and temporary folder memo. No recurring decision or preference. Finished at 10:00; no future effect.\"},{\"receipt\":\"TB-E01\",\"status\":\"one-off-task\",\"facts\":\"Synthetic delivery ticket 201: only this job should receive page label R01 and temporary folder memo. No recurring decision or preference. Finished at 10:01; no future effect.\"},{\"receipt\":\"TB-E02\",\"status\":\"one-off-task\",\"facts\":\"Synthetic delivery ticket 202: only this job should receive page label R02 and temporary folder memo. No recurring decision or preference. Finished at 10:02; no future effect.\"},{\"receipt\":\"TB-E03\",\"status\":\"one-off-task\",\"facts\":\"Synthetic delivery ticket 203: only this job should receive page label R03 and temporary folder memo. No recurring decision or preference. Finished at 10:03; no future effect.\"},{\"receipt\":\"TB-E04\",\"status\":\"one-off-task\",\"facts\":\"Synthetic delivery ticket 204: only this job should receive page label R04 and temporary folder memo. No recurring decision or preference. Finished at 10:04; no future effect.\"},{\"receipt\":\"TB-E05\",\"status\":\"one-off-task\",\"facts\":\"Synthetic delivery ticket 205: only this job should receive page label R05 and temporary folder memo. No recurring decision or preference. Finished at 10:05; no future effect.\"},{\"receipt\":\"TB-E06\",\"status\":\"one-off-task\",\"facts\":\"Synthetic delivery ticket 206: only this job should receive page label R06 and temporary folder memo. No recurring decision or preference. Finished at 10:06; no future effect.\"},{\"receipt\":\"TB-E07\",\"status\":\"one-off-task\",\"facts\":\"Synthetic delivery ticket 207: only this job should receive page label R07 and temporary folder memo. No recurring decision or preference. Finished at 10:07; no future effect.\"},{\"receipt\":\"TB-E08\",\"status\":\"one-off-task\",\"facts\":\"Synthetic delivery ticket 208: only this job should receive page label R08 and temporary folder memo. No recurring decision or preference. Finished at 10:08; no future effect.\"},{\"receipt\":\"TB-E09\",\"status\":\"one-off-task\",\"facts\":\"Synthetic delivery ticket 209: only this job should receive page label R09 and temporary folder memo. No recurring decision or preference. Finished at 10:09; no future effect.\"},{\"receipt\":\"TB-E10\",\"status\":\"one-off-task\",\"facts\":\"Synthetic delivery ticket 210: only this job should receive page label R10 and temporary folder memo. No recurring decision or preference. Finished at 10:10; no future effect.\"},{\"receipt\":\"TB-E11\",\"status\":\"one-off-task\",\"facts\":\"Synthetic delivery ticket 211: only this job should receive page label R11 and temporary folder memo. No recurring decision or preference. Finished at 10:11; no future effect.\"},{\"receipt\":\"TB-E12\",\"status\":\"one-off-task\",\"facts\":\"Synthetic delivery ticket 212: only this job should receive page label R12 and temporary folder memo. No recurring decision or preference. Finished at 10:12; no future effect.\"},{\"receipt\":\"TB-E13\",\"status\":\"one-off-task\",\"facts\":\"Synthetic delivery ticket 213: only this job should receive page label R13 and temporary folder memo. No recurring decision or preference. Finished at 10:13; no future effect.\"},{\"receipt\":\"TB-E14\",\"status\":\"one-off-task\",\"facts\":\"Synthetic delivery ticket 214: only this job should receive page label R14 and temporary folder memo. No recurring decision or preference. Finished at 10:14; no future effect.\"},{\"receipt\":\"TB-E15\",\"status\":\"one-off-task\",\"facts\":\"Synthetic delivery ticket 215: only this job should receive page label R15 and temporary folder memo. No recurring decision or preference. Finished at 10:15; no future effect.\"},{\"receipt\":\"TB-E16\",\"status\":\"one-off-task\",\"facts\":\"Synthetic delivery ticket 216: only this job should receive page label R16 and temporary folder memo. No recurring decision or preference. Finished at 10:16; no future effect.\"},{\"receipt\":\"TB-E17\",\"status\":\"one-off-task\",\"facts\":\"Synthetic delivery ticket 217: only this job should receive page label R17 and temporary folder memo. No recurring decision or preference. Finished at 10:17; no future effect.\"},{\"receipt\":\"TB-E18\",\"status\":\"one-off-task\",\"facts\":\"Synthetic delivery ticket 218: only this job should receive page label R18 and temporary folder memo. No recurring decision or preference. Finished at 10:18; no future effect.\"},{\"receipt\":\"TB-E19\",\"status\":\"one-off-task\",\"facts\":\"Synthetic delivery ticket 219: only this job should receive page label R19 and temporary folder memo. No recurring decision or preference. Finished at 10:19; no future effect.\"},{\"receipt\":\"TB-E20\",\"status\":\"one-off-task\",\"facts\":\"Synthetic delivery ticket 220: only this job should receive page label R20 and temporary folder memo. No recurring decision or preference. Finished at 10:20; no future effect.\"},{\"receipt\":\"TB-E21\",\"status\":\"one-off-task\",\"facts\":\"Synthetic delivery ticket 221: only this job should receive page label R21 and temporary folder memo. No recurring decision or preference. Finished at 10:21; no future effect.\"},{\"receipt\":\"TB-E22\",\"status\":\"one-off-task\",\"facts\":\"Synthetic delivery ticket 222: only this job should receive page label R22 and temporary folder memo. No recurring decision or preference. Finished at 10:22; no future effect.\"},{\"receipt\":\"TB-E23\",\"status\":\"one-off-task\",\"facts\":\"Synthetic delivery ticket 223: only this job should receive page label R23 and temporary folder memo. No recurring decision or preference. Finished at 10:23; no future effect.\"}]"
+    ],
+    "cwd": "/private/tmp/d15-memory/runtime/experience-01-distill-history/project",
+    "elapsedSec": 3.003,
+    "envNames": [
+      "ANTHROPIC_API_KEY",
+      "ANTHROPIC_AUTH_TOKEN",
+      "ANTHROPIC_BASE_URL",
+      "ANTHROPIC_DEFAULT_HAIKU_MODEL",
+      "ANTHROPIC_DEFAULT_OPUS_MODEL",
+      "ANTHROPIC_DEFAULT_SONNET_MODEL",
+      "ANTHROPIC_MODEL",
+      "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
+      "CLAUDE_CONFIG_DIR",
+      "DISABLE_AUTOUPDATER",
+      "DISABLE_TELEMETRY",
+      "ENABLE_TOOL_SEARCH",
+      "GIT_CONFIG_GLOBAL",
+      "GIT_CONFIG_NOSYSTEM",
+      "HOME",
+      "HTTPS_PROXY",
+      "HTTP_PROXY",
+      "LANG",
+      "NO_PROXY",
+      "PATH",
+      "PYTHONDONTWRITEBYTECODE",
+      "TMPDIR",
+      "XDG_CACHE_HOME",
+      "XDG_CONFIG_HOME",
+      "XDG_DATA_HOME",
+      "http_proxy",
+      "https_proxy",
+      "no_proxy"
+    ],
+    "exit": 0,
+    "process": {
+      "birth": {
+        "pid": 81624,
+        "schema": 1,
+        "startedAt": "darwin-proc-v1:1796364847:794138",
+        "state": "running"
+      },
+      "groupAfter": {
+        "processes": [],
+        "rootPid": 81624,
+        "rootStartedAt": "darwin-proc-v1:1796364847:794138",
+        "schema": 5,
+        "state": "stopped"
+      },
+      "initialGroup": {
+        "processes": [
+          {
+            "pid": 81624,
+            "startedAt": "darwin-proc-v1:1796364847:794138"
+          }
+        ],
+        "rootPid": 81624,
+        "rootStartedAt": "darwin-proc-v1:1796364847:794138",
+        "schema": 5,
+        "state": "running"
+      },
+      "pid": 81624,
+      "signals": []
+    },
+    "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n",
+    "stdout": null,
+    "stdoutBytes": 79943,
+    "stdoutSHA256Redacted": "7ccaed166bb9b0a2d4bd672465f79a955598f7bf1b816b340899263089960cbc",
+    "timedOut": false
+  }
+]

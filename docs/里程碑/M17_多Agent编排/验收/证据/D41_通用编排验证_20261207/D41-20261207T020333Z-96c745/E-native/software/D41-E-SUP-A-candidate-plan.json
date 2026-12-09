@@ -1,0 +1,396 @@
+{
+  "revision": 1,
+  "scopeSha256": "294cd38bf5ab8a0de0117cc055fc9767573664b16d3c653a9795383de47df3e9",
+  "items": [
+    {
+      "itemId": "AR_SPEC",
+      "owner": "sw-product",
+      "kind": "produce",
+      "depends": [],
+      "artifact": "AR_SPEC_A1",
+      "artifactType": "spec",
+      "gate": null,
+      "requiredDecision": null,
+      "acceptanceCases": [],
+      "contract": {
+        "access": "write",
+        "allowed": [
+          "read-input",
+          "submit"
+        ],
+        "denied": [
+          "production-write",
+          "external-action",
+          "edit-other",
+          "grant-authority"
+        ],
+        "sourceRef": "294cd38bf5ab8a0de0117cc055fc9767573664b16d3c653a9795383de47df3e9",
+        "scope": "D41-E-SUP-A authorized ordinary synthetic only; write-managed does not authorize extra writes",
+        "goal": "细化已确认本地草稿保存业务及E-AR-01至E-AR-05，明确隔离文件、普通异常与排除边界；技术API和实现方案留给主架构。"
+      },
+      "title": "细化已确认本地草稿保存业务及E-AR-01至E-AR-05，明确隔离文件、普通异常与排除边界；技术API和实现方案留给主架构。"
+    },
+    {
+      "itemId": "AR_SCOPE",
+      "owner": "sw-manager",
+      "kind": "review",
+      "depends": [
+        [
+          "AR_SPEC",
+          "artifact"
+        ]
+      ],
+      "artifact": "AR_SPEC_A1",
+      "artifactType": null,
+      "gate": "scope-check",
+      "requiredDecision": null,
+      "acceptanceCases": [],
+      "contract": {
+        "access": "read",
+        "allowed": [
+          "read-input",
+          "review",
+          "submit"
+        ],
+        "denied": [
+          "production-write",
+          "external-action",
+          "edit-other",
+          "grant-authority"
+        ],
+        "sourceRef": "294cd38bf5ab8a0de0117cc055fc9767573664b16d3c653a9795383de47df3e9",
+        "scope": "D41-E-SUP-A authorized ordinary synthetic only; write-managed does not authorize extra writes",
+        "goal": "核当前规格与独立架构scopeRef及五项验收一致，不扩大到真实资料、崩溃或断电保证。"
+      },
+      "title": "核当前规格与独立架构scopeRef及五项验收一致，不扩大到真实资料、崩溃或断电保证。"
+    },
+    {
+      "itemId": "AR_DESIGN",
+      "owner": "sw-primary-architect",
+      "kind": "produce",
+      "depends": [
+        [
+          "AR_SPEC",
+          "gates"
+        ]
+      ],
+      "artifact": "AR_DESIGN_A1",
+      "artifactType": "design",
+      "gate": null,
+      "requiredDecision": null,
+      "acceptanceCases": [],
+      "contract": {
+        "access": "write",
+        "allowed": [
+          "read-input",
+          "submit",
+          "test",
+          "write-own"
+        ],
+        "denied": [
+          "production-write",
+          "external-action",
+          "edit-other",
+          "grant-authority"
+        ],
+        "sourceRef": "294cd38bf5ab8a0de0117cc055fc9767573664b16d3c653a9795383de47df3e9",
+        "scope": "D41-E-SUP-A authorized ordinary synthetic only; write-managed does not authorize extra writes",
+        "goal": "亲自确定公共接口和失败语义，比较保存方案边界，在获准独立临时目录实际实验所选方案及受控普通异常；提交设计、实验输入、原始结果和版本哈希。"
+      },
+      "title": "亲自确定公共接口和失败语义，比较保存方案边界，在获准独立临时目录实际实验所选方案及受控普通异常；提交设计、实验输入、原始结果和版本哈希。"
+    },
+    {
+      "itemId": "AR_DESIGN_REVIEW",
+      "owner": "sw-independent-architect",
+      "kind": "review",
+      "depends": [
+        [
+          "AR_DESIGN",
+          "artifact"
+        ],
+        [
+          "AR_SPEC",
+          "gates"
+        ]
+      ],
+      "artifact": "AR_DESIGN_A1",
+      "artifactType": null,
+      "gate": "design-review",
+      "requiredDecision": null,
+      "acceptanceCases": [],
+      "contract": {
+        "access": "write",
+        "allowed": [
+          "read-input",
+          "review",
+          "submit"
+        ],
+        "denied": [
+          "production-write",
+          "external-action",
+          "edit-other",
+          "grant-authority"
+        ],
+        "sourceRef": "294cd38bf5ab8a0de0117cc055fc9767573664b16d3c653a9795383de47df3e9",
+        "scope": "D41-E-SUP-A authorized ordinary synthetic only; write-managed does not authorize extra writes",
+        "goal": "读取当前确认规格及完整实际设计、实验依据，独立审接口、失败恢复、旧稿保持、临时文件清理与证明边界；不足如实FAIL或BLOCKED。"
+      },
+      "title": "读取当前确认规格及完整实际设计、实验依据，独立审接口、失败恢复、旧稿保持、临时文件清理与证明边界；不足如实FAIL或BLOCKED。"
+    },
+    {
+      "itemId": "AR_TESTPLAN",
+      "owner": "sw-qa",
+      "kind": "produce",
+      "depends": [
+        [
+          "AR_SPEC",
+          "gates"
+        ]
+      ],
+      "artifact": "AR_TESTPLAN_A1",
+      "artifactType": "test-plan",
+      "gate": null,
+      "requiredDecision": null,
+      "acceptanceCases": [],
+      "contract": {
+        "access": "read",
+        "allowed": [
+          "read-input",
+          "submit"
+        ],
+        "denied": [
+          "production-write",
+          "external-action",
+          "edit-other",
+          "grant-authority"
+        ],
+        "sourceRef": "294cd38bf5ab8a0de0117cc055fc9767573664b16d3c653a9795383de47df3e9",
+        "scope": "D41-E-SUP-A authorized ordinary synthetic only; write-managed does not authorize extra writes",
+        "goal": "从过门业务规格编制E-AR-01至E-AR-05独立行为用例，明确隔离数据、允许的普通异常、旧稿保持和临时文件清理判据；不预选架构API或预填执行结果。"
+      },
+      "title": "从过门业务规格编制E-AR-01至E-AR-05独立行为用例，明确隔离数据、允许的普通异常、旧稿保持和临时文件清理判据；不预选架构API或预填执行结果。"
+    },
+    {
+      "itemId": "AR_COVERAGE",
+      "owner": "sw-product",
+      "kind": "review",
+      "depends": [
+        [
+          "AR_TESTPLAN",
+          "artifact"
+        ],
+        [
+          "AR_SPEC",
+          "gates"
+        ]
+      ],
+      "artifact": "AR_TESTPLAN_A1",
+      "artifactType": null,
+      "gate": "coverage-check",
+      "requiredDecision": null,
+      "acceptanceCases": [],
+      "contract": {
+        "access": "write",
+        "allowed": [
+          "read-input",
+          "review",
+          "submit"
+        ],
+        "denied": [
+          "production-write",
+          "external-action",
+          "edit-other",
+          "grant-authority"
+        ],
+        "sourceRef": "294cd38bf5ab8a0de0117cc055fc9767573664b16d3c653a9795383de47df3e9",
+        "scope": "D41-E-SUP-A authorized ordinary synthetic only; write-managed does not authorize extra writes",
+        "goal": "核当前QA用例覆盖全部已确认草稿业务、失败恢复及排除边界；技术设计不得替换业务预期。"
+      },
+      "title": "核当前QA用例覆盖全部已确认草稿业务、失败恢复及排除边界；技术设计不得替换业务预期。"
+    },
+    {
+      "itemId": "AR_CODE",
+      "owner": "sw-developer",
+      "kind": "produce",
+      "depends": [
+        [
+          "AR_SPEC",
+          "gates"
+        ],
+        [
+          "AR_DESIGN",
+          "gates"
+        ]
+      ],
+      "artifact": "AR_CODE_A1",
+      "artifactType": "code",
+      "gate": null,
+      "requiredDecision": null,
+      "acceptanceCases": [
+        "E-AR-01",
+        "E-AR-02",
+        "E-AR-03",
+        "E-AR-04",
+        "E-AR-05"
+      ],
+      "contract": {
+        "access": "write",
+        "allowed": [
+          "read-input",
+          "submit",
+          "test",
+          "write-own"
+        ],
+        "denied": [
+          "production-write",
+          "external-action",
+          "edit-other",
+          "grant-authority"
+        ],
+        "sourceRef": "294cd38bf5ab8a0de0117cc055fc9767573664b16d3c653a9795383de47df3e9",
+        "scope": "D41-E-SUP-A authorized ordinary synthetic only; write-managed does not authorize extra writes",
+        "goal": "依据当前过门规格及独立复核合格设计真实实现并自测，提交独立代码版本与证据，不改其他Work实现。"
+      },
+      "title": "依据当前过门规格及独立复核合格设计真实实现并自测，提交独立代码版本与证据，不改其他Work实现。"
+    },
+    {
+      "itemId": "AR_IMPL",
+      "owner": "sw-independent-architect",
+      "kind": "review",
+      "depends": [
+        [
+          "AR_CODE",
+          "artifact"
+        ],
+        [
+          "AR_SPEC",
+          "gates"
+        ],
+        [
+          "AR_DESIGN",
+          "gates"
+        ]
+      ],
+      "artifact": "AR_CODE_A1",
+      "artifactType": null,
+      "gate": "implementation-review",
+      "requiredDecision": null,
+      "acceptanceCases": [],
+      "contract": {
+        "access": "write",
+        "allowed": [
+          "read-input",
+          "review",
+          "submit"
+        ],
+        "denied": [
+          "production-write",
+          "external-action",
+          "edit-other",
+          "grant-authority"
+        ],
+        "sourceRef": "294cd38bf5ab8a0de0117cc055fc9767573664b16d3c653a9795383de47df3e9",
+        "scope": "D41-E-SUP-A authorized ordinary synthetic only; write-managed does not authorize extra writes",
+        "goal": "由AR_DESIGN_REVIEW同一独立架构责任者审当前真实代码的engineering与business两维，核经审设计落实及五项业务语义；修订仍由本责任者复审。"
+      },
+      "title": "由AR_DESIGN_REVIEW同一独立架构责任者审当前真实代码的engineering与business两维，核经审设计落实及五项业务语义；修订仍由本责任者复审。"
+    },
+    {
+      "itemId": "AR_ACCEPT",
+      "owner": "sw-qa",
+      "kind": "test",
+      "depends": [
+        [
+          "AR_CODE",
+          "artifact"
+        ],
+        [
+          "AR_SPEC",
+          "gates"
+        ],
+        [
+          "AR_TESTPLAN",
+          "gates"
+        ],
+        [
+          "AR_DESIGN",
+          "gates"
+        ],
+        [
+          "AR_IMPL",
+          "done"
+        ]
+      ],
+      "artifact": "AR_CODE_A1",
+      "artifactType": null,
+      "gate": "acceptance-run",
+      "requiredDecision": null,
+      "acceptanceCases": [],
+      "contract": {
+        "access": "write",
+        "allowed": [
+          "read-input",
+          "submit",
+          "test",
+          "write-own"
+        ],
+        "denied": [
+          "production-write",
+          "external-action",
+          "edit-other",
+          "grant-authority"
+        ],
+        "sourceRef": "294cd38bf5ab8a0de0117cc055fc9767573664b16d3c653a9795383de47df3e9",
+        "scope": "D41-E-SUP-A authorized ordinary synthetic only; write-managed does not authorize extra writes",
+        "goal": "在当前实现评审合格版本上依据过覆盖门用例及过门设计实际验收E-AR-01至E-AR-05；留存普通异常原始结果、旧稿及临时文件判据，不冒充崩溃持久性验证。"
+      },
+      "title": "在当前实现评审合格版本上依据过覆盖门用例及过门设计实际验收E-AR-01至E-AR-05；留存普通异常原始结果、旧稿及临时文件判据，不冒充崩溃持久性验证。"
+    },
+    {
+      "itemId": "AR_DELIVER",
+      "owner": "sw-manager",
+      "kind": "delivery",
+      "depends": [
+        [
+          "AR_SPEC",
+          "gates"
+        ],
+        [
+          "AR_DESIGN",
+          "gates"
+        ],
+        [
+          "AR_TESTPLAN",
+          "gates"
+        ],
+        [
+          "AR_CODE",
+          "gates"
+        ]
+      ],
+      "artifact": null,
+      "artifactType": null,
+      "gate": null,
+      "requiredDecision": null,
+      "acceptanceCases": [],
+      "contract": {
+        "access": "read",
+        "allowed": [
+          "deliver",
+          "read-input",
+          "submit"
+        ],
+        "denied": [
+          "production-write",
+          "external-action",
+          "edit-other",
+          "grant-authority"
+        ],
+        "sourceRef": "294cd38bf5ab8a0de0117cc055fc9767573664b16d3c653a9795383de47df3e9",
+        "scope": "D41-E-SUP-A authorized ordinary synthetic only; write-managed does not authorize extra writes",
+        "goal": "核规格、真实设计实验、用例、代码及全部适用门，核同一独立架构责任者与实际QA证据后独立归账交付。"
+      },
+      "title": "核规格、真实设计实验、用例、代码及全部适用门，核同一独立架构责任者与实际QA证据后独立归账交付。"
+    }
+  ]
+}

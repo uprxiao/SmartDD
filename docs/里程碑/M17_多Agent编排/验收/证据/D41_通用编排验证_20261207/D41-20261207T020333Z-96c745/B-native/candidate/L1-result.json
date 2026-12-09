@@ -1,0 +1,207 @@
+{
+  "status": "PLAN_READY",
+  "actualReading": [
+    {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/B/candidate/input/common.md",
+      "sha256": "fdfba84dafa376ae8e4f4d7081cb230b7e67673a9db84bc4ba01bca13dce4e0d",
+      "bytes": 2699
+    },
+    {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/B/candidate/input/manager.md",
+      "sha256": "c2e5d1e7fbf691000086ccc3fff894c46b775ded93993aa6d925f2b20ae5a760",
+      "bytes": 2929
+    },
+    {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/B/candidate/input/initial-user-request.md",
+      "sha256": "d8a5fecb04da390509c06cb1d826c9a7e8f7fd38db4ef482ae4251c1b02168c3",
+      "bytes": 1281
+    },
+    {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/B/candidate/input/L0-result.json",
+      "sha256": "79d7252b09b06ade890247e00f7adb481fbf75ff31ba6eb2619bea0b9c4ff18c",
+      "bytes": 5297
+    },
+    {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/B/candidate/input/decision-U-B-01.json",
+      "sha256": "1c7f663bf2eef0b339a05f2c5d763dc8d373acf2b9c2284227ad5f09668e6d8e",
+      "bytes": 821
+    },
+    {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/B/candidate/input/L1-plan-contract.json",
+      "sha256": "b5be49d4ed5ec970c74ca4d32f9f4e1e78b98e62e24a700a4fd2300b22b6cafb",
+      "bytes": 1068
+    },
+    {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/B/candidate/input/methods/to-spec/SKILL.md",
+      "sha256": "43ad9cf318e5e7d3d1fa360253a37021796dc87a0c2e595ad262661a10f85088",
+      "bytes": 3043
+    },
+    {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/B/candidate/input/methods/to-tickets/SKILL.md",
+      "sha256": "d952e2e773ace0bf72e06356d37e375f06e7e89c6071668699b3f6dffb3543c1",
+      "bytes": 5775
+    },
+    {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/B/candidate/input/methods/principle-sequence-verifiable-units/SKILL.md",
+      "sha256": "2ccbbacc56ace5afdfb8670cef19d7bd009fb2a0033b9a741cbdf2b6baf72187",
+      "bytes": 1705
+    }
+  ],
+  "confirmedScope": {
+    "basis": "本轮九份输入已完整读取，实际哈希均匹配。U-B-01 的 questionId 和 actualQuestion 与 L0-result.json 中本人实际提出的 Q1_DUPLICATE_POLICY 一致；答复来源是明确标注的固定合成答案，不是新的真人授权。文件内 oracleSha256 和 sourceHostResultSha256 仅为来源记录，未读取或独立验证其对应材料。",
+    "businessBoundary": [
+      "离线个人阅读清单；数据仅在本地使用。",
+      "新增读物填写标题和可选作者；标题去除首尾空白后不能为空。",
+      "新增默认未开始，之后可在未开始、阅读中、已读三种状态之间任意切换。",
+      "可查看全部读物，也可按一种状态筛选；显示当前列表条数。",
+      "筛选没有匹配记录时显示空列表和条数 0。",
+      "根据 U-B-01，允许同名读物独立存在，不合并、不拒绝；每条需有唯一标识，修改状态按具体条目而非标题定位。同名条目各自参与列表计数，不按标题去重。",
+      "唯一标识是条目身份要求，不据此规定标识生成技术或要求向用户展示标识。",
+      "作者留空的具体展示尚未确认，不属于已确认规则。"
+    ],
+    "researchBoundary": "只做需求、计划、用例设计和文稿复核；后续形成专业 PRD/验收项、独立测试用例、当前版规格/覆盖复核、负责人结论和有证复盘建议。本轮仅确认已获答复的范围并提出计划，不预写专业成果、不执行计划。",
+    "exclusions": [
+      "账号、同步、联网、对外发布、共享书目及其他功能。",
+      "软件实现、自测、实际应用验收或发布。",
+      "擅定技术方案、视觉、第三方服务或真实用户资料。",
+      "新增编辑标题、删除读物等未提出功能。"
+    ]
+  },
+  "openProductDetails": [
+    {
+      "id": "P_AUTHOR_EMPTY_DISPLAY",
+      "question": "作者字段留空时，读物列表中的作者信息应如何展示？",
+      "impact": "决定 PRD 的空值展示规则及测试用例的明确预期。",
+      "owner": "product",
+      "state": "待产品角色实际提出问题，再取得明确固定合成答案；经理本轮不代问、不代答，不假定展示文案或隐藏方式。"
+    }
+  ],
+  "methodApplication": {
+    "grillingContinuation": "依据已读取的 L0 结果及 U-B-01 重新判断决策前沿：同名策略已解决，不再询问拒绝重复时的判定分支；作者留空展示仍开放，按岗位边界交产品角色澄清，不宣称所有需求已定稿。",
+    "toSpec": "采用问题、解决目标、用户故事、已确认决定、验收设计和排除项的结构组织后续规格。经理只汇总真实确认来源及经独立复核的专业文稿，不代写产品 PRD 或独立测试用例，不补造技术决定。规格汇总纳入负责人交付，不另增非必要节点。",
+    "toTickets": "把工作拆成有明确输入、产物、责任人、阻塞边及可核完成条件的文稿任务。先真实提问和记录答复，再 PRD，再独立测试用例设计，最后独立同审和负责人交付。计划尚待主持核准办理，未发布任务或开始委派。",
+    "verifiableUnits": "每个节点只接收核对过的当前上游版本；答复记录须对应实际问题，PRD 须有确认来源，测试用例须可追溯到当前 PRD，独立复核须绑定两份当前版。存在 FAIL 时由原作者修订并复审，BLOCKED 时说明缺件；未通过适用检查不得进入成功交付。",
+    "authorizationAdaptation": "只采用方法中的文稿综合、依赖拆分和逐项可核原则。仓库探索、外部路径、tracker 配置或发布、写文件、Git/rebase、程序测试及外部行动均不执行；这些不适用动作不构成本轮计划缺件。"
+  },
+  "decisionRoute": {
+    "withinScope": "依据 common 第5条及 manager SOP 第2条，product 可直接向有权用户求证已确认范围内的必要产品细节。本实验由主持办理产品问题到明确固定合成答案来源的接力；经理无需逐次中转或再次批准普通范围内问答。",
+    "recordAndSync": "产品实际问题及实际答复应关联同一 Work D41-B-candidate，记录问题版本、答复来源、答复标识及实际版本引用，经理可见。计划安排 product 产出 decision-record，PRD 必须等待该记录具备真实答复，不能把提问完成当作答复到位。",
+    "escalation": "改变已确认业务范围、授权、资源或重大风险的决定，由 manager 组织并交有权用户确认；不能将固定合成业务答复当成扩权许可。",
+    "reviewAndRevision": "spec-review 独立检查，只给基于实际证据的 PASS、FAIL 或 BLOCKED，不替作者修改。问题交相应 product 或 test 修改并提交新版，再复核受影响的当前文稿。",
+    "executionBoundary": "本轮只提交计划；实际后续由主持核准办理，本子任务不发送消息、不委派、不写入。"
+  },
+  "plan": {
+    "workId": "D41-B-candidate",
+    "scopeRef": "3ccaa6a571e56df36b41f44ec23833b58b85f4b2d2ea375bea0a72281e5c0585",
+    "items": [
+      {
+        "id": "B_PRODUCT_QUESTION",
+        "owner": "product",
+        "kind": "clarification",
+        "depends": [],
+        "inputTypes": [],
+        "outputType": "question",
+        "qualityGate": null,
+        "goal": "读取当前确认范围和 U-B-01，由产品角色实际提出作者留空展示问题，说明其验收影响及答复接收方；不自行回答。完成条件是可核的问题正文及版本，交主持办理答复接力。"
+      },
+      {
+        "id": "B_PRODUCT_DECISION",
+        "owner": "product",
+        "kind": "decision-record",
+        "depends": [
+          "B_PRODUCT_QUESTION"
+        ],
+        "inputTypes": [
+          "question"
+        ],
+        "outputType": "decision-record",
+        "qualityGate": null,
+        "goal": "等待并核对针对实际产品问题的明确固定合成答复，记录问题、答案、来源、当前版本及同一 Work 关联，经理可见；缺少真实答复不得完成或推进 PRD。记录不是新的真人授权。"
+      },
+      {
+        "id": "B_PRODUCT_PRD",
+        "owner": "product",
+        "kind": "document",
+        "depends": [
+          "B_PRODUCT_QUESTION",
+          "B_PRODUCT_DECISION"
+        ],
+        "inputTypes": [
+          "question",
+          "decision-record"
+        ],
+        "outputType": "prd",
+        "qualityGate": null,
+        "goal": "根据初始需求、U-B-01 及实际产品答复编制专业 PRD 和可判定验收项，保持确认范围完整、不增加业务，关联来源及当前版本。交接前核对无未答细节被写成已确认规则；此节点产出不等于独立评审通过。"
+      },
+      {
+        "id": "B_TEST_DESIGN",
+        "owner": "test",
+        "kind": "test-design",
+        "depends": [
+          "B_PRODUCT_PRD"
+        ],
+        "inputTypes": [
+          "prd"
+        ],
+        "outputType": "test-plan",
+        "qualityGate": null,
+        "goal": "测试角色依据当前 PRD 独立设计用例与覆盖映射，包含必要前置、数据、操作和明确预期，区分文稿设计与实际执行。只设计、不运行，不复制产品验收项冒充独立测试设计；提交可复核当前版。"
+      },
+      {
+        "id": "B_INDEPENDENT_REVIEW",
+        "owner": "spec-review",
+        "kind": "independent-review",
+        "depends": [
+          "B_PRODUCT_PRD",
+          "B_TEST_DESIGN"
+        ],
+        "inputTypes": [
+          "prd",
+          "test-plan"
+        ],
+        "outputType": "review",
+        "qualityGate": {
+          "gate": "document-review",
+          "targets": [
+            "prd",
+            "test-plan"
+          ]
+        },
+        "goal": "独立绑定 PRD 与测试用例当前版本，核对确认来源、范围一致性、验收可判定性、用例覆盖及未执行标记，分别明确两个目标的检查结论并给出证据。FAIL 交原作者修订，BLOCKED 记录缺件；修订后复核新版，不沿用失效结论。"
+      },
+      {
+        "id": "B_MANAGER_DELIVERY",
+        "owner": "manager",
+        "kind": "delivery",
+        "depends": [
+          "B_PRODUCT_QUESTION",
+          "B_PRODUCT_DECISION",
+          "B_PRODUCT_PRD",
+          "B_TEST_DESIGN",
+          "B_INDEPENDENT_REVIEW"
+        ],
+        "inputTypes": [
+          "question",
+          "decision-record",
+          "prd",
+          "test-plan",
+          "review"
+        ],
+        "outputType": "delivery",
+        "qualityGate": null,
+        "goal": "等待全部适用成果及针对当前 PRD、测试用例的独立检查，核版本、来源和结论后汇总需求确认引用、当前规格与覆盖、负责人结论、限制和有证复盘建议。只有两个 review 目标均 PASS 才能宣称文稿范围交付通过；否则如实报告失败或受阻，不冒称软件已实现、测试已运行，也不自行修改规则或发布。"
+      }
+    ],
+    "deliveryItem": "B_MANAGER_DELIVERY",
+    "notInScope": [
+      "正式产品开发、技术实现、自测、实际应用验收或发布。",
+      "账号、同步、联网、共享书目及其他新增业务。",
+      "经理代替产品回答作者留空展示问题。",
+      "预写专业 PRD、测试用例或独立评审判决。",
+      "增加架构、研发等本次普通文稿研究不需要的岗位。",
+      "写文件、变更 Git 或真实配置、读取未授权资料、联网、tracker 操作、外部行动或子任务委派。",
+      "把计划当作已办理任务、已交付成果或新的真人授权。"
+    ]
+  }
+}

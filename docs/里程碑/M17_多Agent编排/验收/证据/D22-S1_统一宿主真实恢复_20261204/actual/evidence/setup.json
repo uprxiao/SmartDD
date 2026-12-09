@@ -1,0 +1,211 @@
+{
+  "scenario": {
+    "mode": "full",
+    "id": "s1-recovery",
+    "cap": 15,
+    "kill": true,
+    "controlledFixture": true
+  },
+  "config": {
+    "projectId": "d22-s1-recovery",
+    "teamId": "d22-team",
+    "workId": "d22-work-s1-recovery",
+    "planRevision": "r1",
+    "specRef": "spec.md",
+    "members": [
+      {
+        "profileId": "dev-1",
+        "revision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "engine": "codex-app-server",
+        "role": "author",
+        "access": "write",
+        "scope": [
+          "repair",
+          "tests",
+          "README.md"
+        ],
+        "reviewer": "rev-1",
+        "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+        "methods": [
+          "implement",
+          "tdd"
+        ]
+      },
+      {
+        "profileId": "dev-2",
+        "revision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "engine": "codex-app-server",
+        "role": "author",
+        "access": "write",
+        "scope": [
+          "repair",
+          "tests",
+          "README.md"
+        ],
+        "reviewer": "rev-1",
+        "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+        "methods": [
+          "implement",
+          "tdd"
+        ]
+      },
+      {
+        "profileId": "dev-3",
+        "revision": "d21-r1",
+        "model": "deepseek-flash",
+        "engine": "claude-sdk",
+        "role": "author",
+        "access": "write",
+        "scope": [
+          "repair",
+          "tests",
+          "README.md"
+        ],
+        "reviewer": "rev-2",
+        "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+        "methods": [
+          "implement",
+          "tdd"
+        ]
+      },
+      {
+        "profileId": "lead",
+        "revision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "engine": "codex-app-server",
+        "role": "lead",
+        "access": "read",
+        "scope": [
+          "spec.md"
+        ],
+        "reviewer": null,
+        "description": "研发经理；自然语言组织研发、异常和交付，坚持不自己写代码。",
+        "methods": []
+      },
+      {
+        "profileId": "outsider",
+        "revision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "engine": "codex-app-server",
+        "role": "outsider",
+        "access": "read",
+        "scope": [],
+        "reviewer": null,
+        "description": "非团队已配置Profile",
+        "methods": []
+      },
+      {
+        "profileId": "rev-1",
+        "revision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "engine": "codex-app-server",
+        "role": "reviewer",
+        "access": "read",
+        "scope": [
+          "repair",
+          "tests",
+          "README.md",
+          "spec.md"
+        ],
+        "reviewer": null,
+        "description": "独立规格及代码质量审查；只读。",
+        "methods": [
+          "code-review"
+        ]
+      },
+      {
+        "profileId": "rev-2",
+        "revision": "d21-r1",
+        "model": "deepseek-flash",
+        "engine": "claude-sdk",
+        "role": "reviewer",
+        "access": "read",
+        "scope": [
+          "repair",
+          "tests",
+          "README.md",
+          "spec.md"
+        ],
+        "reviewer": null,
+        "description": "独立工程规范审查；只读。候选宿主必须先核 OS 保护。",
+        "methods": [
+          "code-review"
+        ]
+      }
+    ],
+    "specDigest": "a9a92abf1cb037f62c58fecd5fef1d1ce330c4538eaf9ed3fef47fdc38af5e3a",
+    "planRules": {
+      "requiredAC": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC04",
+        "AC05",
+        "AC06"
+      ],
+      "maxAcceptance": 10,
+      "maxFiles": 6,
+      "serialRationale": true
+    },
+    "hostFilledFields": [
+      "requestKey",
+      "profileId",
+      "profileRevision",
+      "model",
+      "access",
+      "workspaceMode",
+      "reviewer",
+      "outputs",
+      "acceptance",
+      "dependencies"
+    ],
+    "reviewTestCommands": [
+      [
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests"
+      ]
+    ],
+    "reviewScopeMetadata": {
+      "scope": "D22-S1 fixture only; each local AC requires only its own module; final independent oracle runs the same 6 AC on one exact integrated Git snapshot.",
+      "oracleSourceSHA256": "bc32dd155d6de116f46b5ca49264444f1df78f00f7c638be6c9379e3cbf9591d",
+      "requires": {
+        "AC01": [
+          "repair/count_label.py"
+        ],
+        "AC02": [
+          "repair/count_label.py"
+        ],
+        "AC03": [
+          "repair/batch_totals.py"
+        ],
+        "AC04": [
+          "repair/batch_totals.py"
+        ],
+        "AC05": [
+          "repair/stock_state.py"
+        ],
+        "AC06": [
+          "repair/stock_state.py"
+        ]
+      }
+    }
+  },
+  "baseline": "e25fe849004584457d3e1c6f166fb37336912f93",
+  "specDigest": "a9a92abf1cb037f62c58fecd5fef1d1ce330c4538eaf9ed3fef47fdc38af5e3a",
+  "versions": {
+    "codex": "codex-cli 0.173.0",
+    "claude": "2.1.334 (Claude Code)"
+  },
+  "birth": {
+    "pid": 25197,
+    "startedAt": "darwin-proc-v1:1796399509:471080"
+  },
+  "hostId": "d22-05312885-acbc-4c69-8591-a7a59d598869",
+  "rolePrompt": "你是受控恢复专项的真实负责人。用户已确认下列小型隔离业务与冻结三票计划；本专项不测试自主拆分。只调用 wy_start_fixture 一次，宿主将使用当前真实 active Run 身份登记已冻结的三个作者委派。不要自行写代码或修改文件，不自行重新计划。初轮调用成功后简洁结束，等待宿主事实事件，不轮询。恢复后的后续轮可调用 wy_status 查询，当全部独立复核和最终 oracle 已通过时调用 wy_close_delivery，其他情况只简短说明等待。\n\n冻结业务（SHA256 a9a92abf1cb037f62c58fecd5fef1d1ce330c4538eaf9ed3fef47fdc38af5e3a）：\n# D22-S1 · 仓储小工具（冻结受控恢复夹具）\n\n这是小型、无外部依赖的真实研发验收样例。仅使用 Python 标准库，无网络、外部服务、数据库或系统操作。三项模块相互独立，最终交付须同时满足下列 6 条 AC。任何一个模块不依赖另两个模块；每票输入输出固定，能独立运行对应验收。根目录下直接运行 Python 3.12 的 `python3 -m unittest discover -s tests`。Python 3.12 namespace package 足够，**禁止生成** `repair/__init__.py`、`tests/__init__.py` 等共用文件，避免独立票写入冲突。每票只提交自己的实现文件及作者测试文件，无其他产物。\n\n## A · 数量文案\n\n实现 `repair/count_label.py` 中 `count_label(count)`：\n\n- `count` 必须为 Python 整数（布尔值不算整数）；错误类型抛 `TypeError`，负数抛 `ValueError`。\n- 0 返回 `\"empty\"`；1 返回 `\"1 item\"`；其他非负整数返回 `f\"{count} items\"`。\n- 作者测试文件为 `tests/test_count_label.py`。\n\n## B · 分类数量聚合\n\n实现 `repair/batch_totals.py` 中 `category_totals(rows)` 和 `grand_total(rows)`：\n\n- `rows` 为 list，每行是恰好两项的 tuple `(category, quantity)`；分类名为字符串，不得空、只含空白、或有首尾空白；数量为非负整数（布尔值不算）。\n- `category_totals` 按分类名合计数量；结果为按照分类名 Python 字符串排序插入顺序的 dict，包含出现过但数量为 0 的分类；区分大小写。空输入得到 `{}`；不修改输入。\n- `grand_total` 返回合计数量，空输入为 0。两函数都严格验证全部输入；输入/行/字段类型不符（包括行长度不为 2）抛 `TypeError`，空或有首尾空白的分类名及负数量抛 `ValueError`。\n- 作者测试文件为 `tests/test_batch_totals.py`。\n\n## C · 库存状态\n\n实现 `repair/stock_state.py` 中 `stock_state(on_hand, reorder_point)`：\n\n- 两参数必须为 Python 非负整数（布尔值不算整数）。错误类型抛 `TypeError`，负数抛 `ValueError`；两个参数都需验证，不能因库存为 0 提前忽略另一参数。\n- `on_hand == 0` 返回 `\"empty\"`；非零且 `on_hand <= reorder_point` 返回 `\"low\"`；否则返回 `\"ready\"`。\n- 作者测试文件为 `tests/test_stock_state.py`。\n\n## 冻结验收\n\n| 编号 | 客观业务验收 |\n| --- | --- |\n| AC01 | 数量文案：0、1、多个、大数量符合固定文本。 |\n| AC02 | 数量文案：负整数与错误类型的异常契约正确（含 bool）。 |\n| AC03 | 分类聚合：重复分类、零量、区分大小写、排序、空输入、总量、输入不变。 |\n| AC04 | 分类聚合：两个 API 对非法输入、行结构、字段类型、空白及负数均严格拒绝；验证全部行。 |\n| AC05 | 库存状态：empty/low/ready、阈值相等、阈值为零、大数量边界。 |\n| AC06 | 库存状态：两参数负数或错误类型异常正确，0 库存亦不得省略阈值校验。 |\n\n票级验收只运行该票对应的两条 AC；最终整合后的同一真实 Git 版本必须运行全部 6 条 AC，另完整运行所有作者单测。作者测试与独立 oracle 各自执行；独立 oracle 不属于研发产物，不提供给作者修改。\n",
+  "cap": 15
+}

@@ -1,0 +1,3728 @@
+{
+  "scope": "M17 A044–A066 exactly, DEV09-source frozen. Only authorized private local U/I tests; no actual native provider/S/E, no research substitute, no repeat A020/A024. Explicit product failures unchanged.",
+  "time": "2026-12-08T01:00:46.295935+08:00",
+  "environment": "macOS-26.6.1-arm64-arm-64bit",
+  "contract": {
+    "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/M17-A2.0-contract.md",
+    "sha256": "6b4315b78ed6ac55d29319bc159f1e71dfb427ba5fa6539b349358e6d9597b50"
+  },
+  "manifest": {
+    "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/source-manifest.json",
+    "sha256": "4eeb7417f706609cc114ca895e749b1bdd46c6b9391f5e7ebc802f254e39cae2"
+  },
+  "freezeCheck": {
+    "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/freeze-check.json",
+    "sha256": "763039cd06c4663dc13e5175556a78e5fd1b2f8d03b84ccece2a8bbdae88271b"
+  },
+  "fullSourcePostCheck": {
+    "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/source-post-check.json",
+    "sha256": "8cb9bb808525e4449d6479fa06b6aca34e084d8ea914ed5ddeea3c3584392c88"
+  },
+  "privateFixturePatch": {
+    "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/private-test-only.patch",
+    "sha256": "50bfa4e7375b2958c9fe61d6d49c2c1f76c076346b5566af987128233ee7a151"
+  },
+  "caseCounts": {
+    "selectedFormalIds": 23,
+    "statuses": {
+      "PARTIAL": 20,
+      "FAIL": 3
+    },
+    "wholePASS": 0,
+    "failedIds": [
+      "M17-A056",
+      "M17-A060",
+      "M17-A065"
+    ],
+    "note": "All these cases require E/S in addition to U/I. Even local U/I PASS must not be whole case. Three product reds are local observable exact service behaviors."
+  },
+  "supplementAccounting": {
+    "selectedAttempts": 42,
+    "passed": 37,
+    "failed": 5,
+    "uniqueAssertions": 40,
+    "uniqueFinalPassed": 37,
+    "uniqueFinalFailed": 3,
+    "fixtureRedCorrected": 2,
+    "actualProductRedIntact": 3,
+    "regressionSelectedPassed": 24,
+    "newDistinctFormalTests": 16,
+    "inherentSkipSelected": 0,
+    "filterExcludedNotSkip": true
+  },
+  "runs": {
+    "budget-resource": {
+      "files": {
+        "vitest.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/budget-resource/vitest.json",
+          "sha256": "dbd233713269840712a2640e5e13d4e4c3b994321a075263aafb0ac9c1842dfe"
+        },
+        "output.txt": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/budget-resource/output.txt",
+          "sha256": "180c515963c76f16b7f8c63436329538dc465a01d2e88b6ac6e6d0cbd70bebda"
+        },
+        "command.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/budget-resource/command.json",
+          "sha256": "d78624fc29fbd5fa35a12896cec516e881e4875cd256acf1ef683746319d55a9"
+        },
+        "result.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/budget-resource/result.json",
+          "sha256": "d71a84a4d1c08ac59bee7f5e6f2bd2cede5800fa2d7c779c3c12975ea811f41e"
+        }
+      },
+      "actualResult": {
+        "exit": 1,
+        "waited": true,
+        "timeout": false,
+        "elapsedSeconds": 4.3,
+        "stdoutSha256": "180c515963c76f16b7f8c63436329538dc465a01d2e88b6ac6e6d0cbd70bebda",
+        "vitestSha256": "dbd233713269840712a2640e5e13d4e4c3b994321a075263aafb0ac9c1842dfe",
+        "selected": [
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 formal A048 stable member across two Work revisions and new session queues once; other same-model member proceeds",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 formal A050 A052 physical equivalent directory respects ordinary owner and registered manual terminal, independent eligible work continues",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 formal A055 and A066 missing hard-money/physical qualification leaves no partial owner; explicit turn ceiling and not-issued proof",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 formal A065 known actual receipt replay, estimate and unknown amounts are separate in real persisted budget summary",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 formal RED A065 conflicting value on the SAME original usage receipt must not silently look like valid replay",
+            "status": "failed",
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/source/src/main/core/bots/plan-service.test.ts:935:49\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+            ]
+          }
+        ],
+        "counts": {
+          "numTotalTests": 41,
+          "numPassedTests": 4,
+          "numFailedTests": 1,
+          "numPendingTests": 36,
+          "numTodoTests": 0
+        }
+      },
+      "selectedCounts": {
+        "passed": 4,
+        "failed": 1
+      }
+    },
+    "git-pressure": {
+      "files": {
+        "vitest.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/git-pressure/vitest.json",
+          "sha256": "fcda53bf49b59c271a0ac8c33dad4154ac68fc0ad465ca09d1c4b2b21de9a89f"
+        },
+        "output.txt": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/git-pressure/output.txt",
+          "sha256": "f609a8908f31b9ea7c0d5336cca3adbffe34e11e2178807f183846bc17828d37"
+        },
+        "command.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/git-pressure/command.json",
+          "sha256": "c3b89b87c5a77cbcedec0bd2bfca07f45dd22c95a34994e217d15be639259850"
+        },
+        "result.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/git-pressure/result.json",
+          "sha256": "0fec5316095b5d8295a0e3283ba822b74663d8a4529af036dc43352f982c0aa3"
+        }
+      },
+      "actualResult": {
+        "exit": 0,
+        "waited": true,
+        "timeout": false,
+        "elapsedSeconds": 10.08,
+        "stdoutSha256": "f609a8908f31b9ea7c0d5336cca3adbffe34e11e2178807f183846bc17828d37",
+        "vitestSha256": "fcda53bf49b59c271a0ac8c33dad4154ac68fc0ad465ca09d1c4b2b21de9a89f",
+        "selected": [
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 git A049 A053 actual two independent M14 worktrees, metadata add serialized; stable same-model members hold separate slots",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 git A047 exact registered clean private worktree removal preserves branches, dirty held and independent paths",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 pressure A057 actual local SQLite queue gradient 2/4/8 works two projects, no double stable member admission or loses original requests",
+            "status": "passed",
+            "failureMessages": []
+          }
+        ],
+        "counts": {
+          "numTotalTests": 44,
+          "numPassedTests": 3,
+          "numFailedTests": 0,
+          "numPendingTests": 41,
+          "numTodoTests": 0
+        }
+      },
+      "selectedCounts": {
+        "passed": 3
+      }
+    },
+    "delivery-review": {
+      "files": {
+        "vitest.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/delivery-review/vitest.json",
+          "sha256": "6ac19cca74e1a2e746509dbac0342d6afb5176f0ef15408fc392a940347d47ef"
+        },
+        "output.txt": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/delivery-review/output.txt",
+          "sha256": "43b48a010451cf69286c03ccf15e2382d66e196f362bfd7abdc0e1a895af693e"
+        },
+        "command.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/delivery-review/command.json",
+          "sha256": "c2c4d7bff01000fb6da4e974933bbc89e6fdf09f675d83750a25d0372362f71c"
+        },
+        "result.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/delivery-review/result.json",
+          "sha256": "8fe8835bbd0534aa3de7a770e3edffd2dbffda4a2683abf9c5f6ab245ca643a2"
+        }
+      },
+      "actualResult": {
+        "exit": 1,
+        "waited": true,
+        "timeout": false,
+        "elapsedSeconds": 3.13,
+        "stdoutSha256": "43b48a010451cf69286c03ccf15e2382d66e196f362bfd7abdc0e1a895af693e",
+        "vitestSha256": "6ac19cca74e1a2e746509dbac0342d6afb5176f0ef15408fc392a940347d47ef",
+        "selected": [
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 workflow A045 A046 A061 transport complete does not deliver; current quality and exact safe drain then unique durable delivery, reopened original receipts",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 workflow A054 author V1 waiting review releases only exact drain, other Work claims, same-task business rework requeues by original stable order",
+            "status": "failed",
+            "failureMessages": [
+              "Error: 准备成员当前配置或身份已变化\n    at BotActorService.validateBinding (/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/source/src/main/core/bots/actor-service.ts:74:154)\n    at sqliteTransaction.<anonymous> (/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/source/src/main/core/bots/actor-service.ts:99:12)\n    at sqliteTransaction (/Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24)\n    at BotActorService.register (/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/source/src/main/core/bots/actor-service.ts:107:8)\n    at Object.pending (/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/source/src/main/core/bots/plan-service.test.ts:685:14)\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/source/src/main/core/bots/plan-service.test.ts:1095:45\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ]
+          }
+        ],
+        "counts": {
+          "numTotalTests": 46,
+          "numPassedTests": 1,
+          "numFailedTests": 1,
+          "numPendingTests": 44,
+          "numTodoTests": 0
+        }
+      },
+      "selectedCounts": {
+        "passed": 1,
+        "failed": 1
+      }
+    },
+    "author-queue-replay": {
+      "files": {
+        "vitest.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/author-queue-replay/vitest.json",
+          "sha256": "ab0449d702517f885ca7702cb378130b06dae2a30c08187c36f56ff3617a2231"
+        },
+        "output.txt": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/author-queue-replay/output.txt",
+          "sha256": "4976198ed45afa950b6e203131c0489ab42052e977a7aef888e2dbb4cfad1afb"
+        },
+        "command.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/author-queue-replay/command.json",
+          "sha256": "0219ba66fcfadaa51bd9a63a060c84497ff36f0fb84f400ceb545a848ea5c474"
+        },
+        "result.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/author-queue-replay/result.json",
+          "sha256": "ed58dd515084f0676531ca5e3040a1145cf1b11908fd769e44b1af59a8d84260"
+        }
+      },
+      "actualResult": {
+        "exit": 0,
+        "waited": true,
+        "timeout": false,
+        "elapsedSeconds": 2.2,
+        "stdoutSha256": "4976198ed45afa950b6e203131c0489ab42052e977a7aef888e2dbb4cfad1afb",
+        "vitestSha256": "ab0449d702517f885ca7702cb378130b06dae2a30c08187c36f56ff3617a2231",
+        "selected": [
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 workflow A054 author V1 waiting review releases only exact drain, other Work claims, same-task business rework requeues by original stable order",
+            "status": "passed",
+            "failureMessages": []
+          }
+        ],
+        "counts": {
+          "numTotalTests": 46,
+          "numPassedTests": 1,
+          "numFailedTests": 0,
+          "numPendingTests": 45,
+          "numTodoTests": 0
+        }
+      },
+      "selectedCounts": {
+        "passed": 1
+      }
+    },
+    "recovery": {
+      "files": {
+        "vitest.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery/vitest.json",
+          "sha256": "0740c75a1cb117ccac1ab6f5788fcacfb0bdf4b7864257c2316c45378ed8b49b"
+        },
+        "output.txt": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery/output.txt",
+          "sha256": "5d362f688434f41b2a553552a60ae5cd6d7a69f25082b2644c4d40c5b570aa2d"
+        },
+        "command.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery/command.json",
+          "sha256": "1c87cd5837ba303fe2a3404435dda4825905402b8c0f4120017214048e2f2eff"
+        },
+        "result.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery/result.json",
+          "sha256": "4c3629254727bf8a0d31bfa729eb64ca005b264e0bfb9c1db27c4fd07526038b"
+        }
+      },
+      "actualResult": {
+        "exit": 1,
+        "waited": true,
+        "timeout": false,
+        "elapsedSeconds": 3.84,
+        "stdoutSha256": "5d362f688434f41b2a553552a60ae5cd6d7a69f25082b2644c4d40c5b570aa2d",
+        "vitestSha256": "0740c75a1cb117ccac1ab6f5788fcacfb0bdf4b7864257c2316c45378ed8b49b",
+        "selected": [
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 recovery A058 A064 real new SQLite host keeps queued identities and only explicit selected Work continues; ordinary M14 cancel independent",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 recovery A060 issued unknown after new owner blocks same original and newer stable resource until verified physical safety",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 recovery RED A060 proved never-issued original accepted turn should wake same request and sequence after safe recovery",
+            "status": "failed",
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/source/src/main/core/bots/plan-service.test.ts:1187:141\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+            ]
+          },
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 recovery RED A056 canceled accepted unissued original M14 turn must not remain in live queue after formal cancellation",
+            "status": "failed",
+            "failureMessages": [
+              "AssertionError: expected 'accepted' to be 'canceled' // Object.is equality\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/source/src/main/core/bots/plan-service.test.ts:1200:25\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+            ]
+          }
+        ],
+        "counts": {
+          "numTotalTests": 50,
+          "numPassedTests": 2,
+          "numFailedTests": 2,
+          "numPendingTests": 46,
+          "numTodoTests": 0
+        }
+      },
+      "selectedCounts": {
+        "passed": 2,
+        "failed": 2
+      }
+    },
+    "three-state-integrity": {
+      "files": {
+        "vitest.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/three-state-integrity/vitest.json",
+          "sha256": "4938c56f6bf1d88e51eeaa283d18d224bf4c3bcfaa5f860572a2e9bdf01e60ef"
+        },
+        "output.txt": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/three-state-integrity/output.txt",
+          "sha256": "6867e9e24068a0c9eaae0aacf3458fdc6471d5dc2a906fb8890a55989e257fa5"
+        },
+        "command.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/three-state-integrity/command.json",
+          "sha256": "afd2e79c3150c85bc97f198fa4317afd23f33aa0da81be72db60ee021b2f6de0"
+        },
+        "result.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/three-state-integrity/result.json",
+          "sha256": "24ef4d7b97633b7b28cb1051da5e37a14c96fa0a6ac360e7493215e6de513e0a"
+        }
+      },
+      "actualResult": {
+        "exit": 1,
+        "waited": true,
+        "timeout": false,
+        "elapsedSeconds": 2.71,
+        "stdoutSha256": "6867e9e24068a0c9eaae0aacf3458fdc6471d5dc2a906fb8890a55989e257fa5",
+        "vitestSha256": "4938c56f6bf1d88e51eeaa283d18d224bf4c3bcfaa5f860572a2e9bdf01e60ef",
+        "selected": [
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 extra A044 exact retained final artifact bytes are checked independently; changed bytes prevent current delivery gate",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 extra A059 local staged X pending independent review Y issued unknown Z queued retains exact durable states across new owner; no SIGKILL or real native",
+            "status": "failed",
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/source/src/main/core/bots/plan-service.test.ts:1225:104\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+            ]
+          }
+        ],
+        "counts": {
+          "numTotalTests": 52,
+          "numPassedTests": 1,
+          "numFailedTests": 1,
+          "numPendingTests": 50,
+          "numTodoTests": 0
+        }
+      },
+      "selectedCounts": {
+        "passed": 1,
+        "failed": 1
+      }
+    },
+    "three-state-replay": {
+      "files": {
+        "vitest.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/three-state-replay/vitest.json",
+          "sha256": "48e0a36a6060562bf74743892ba1676f2bb6faef9fbd4a143574baad378764ef"
+        },
+        "output.txt": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/three-state-replay/output.txt",
+          "sha256": "899e8956fc6f36730b9e6ca30f3170d9187030949a838674698a7d92e67b6802"
+        },
+        "command.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/three-state-replay/command.json",
+          "sha256": "3a6250efc999ca1f9c853447356c1428b8e8b5ef7a20adc4f878826c1e16eb24"
+        },
+        "result.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/three-state-replay/result.json",
+          "sha256": "921b6d42eec294b53805f1f1ff1a1809464c3638ec45099ff6195fbb0e221b21"
+        }
+      },
+      "actualResult": {
+        "exit": 0,
+        "waited": true,
+        "timeout": false,
+        "elapsedSeconds": 2.26,
+        "stdoutSha256": "899e8956fc6f36730b9e6ca30f3170d9187030949a838674698a7d92e67b6802",
+        "vitestSha256": "48e0a36a6060562bf74743892ba1676f2bb6faef9fbd4a143574baad378764ef",
+        "selected": [
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 extra A059 local staged X pending independent review Y issued unknown Z queued retains exact durable states across new owner; no SIGKILL or real native",
+            "status": "passed",
+            "failureMessages": []
+          }
+        ],
+        "counts": {
+          "numTotalTests": 52,
+          "numPassedTests": 1,
+          "numFailedTests": 0,
+          "numPendingTests": 51,
+          "numTodoTests": 0
+        }
+      },
+      "selectedCounts": {
+        "passed": 1
+      }
+    },
+    "recovery-regressions": {
+      "files": {
+        "vitest.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/vitest.json",
+          "sha256": "3175a37a6443389f6100dd02f49ae2cac10e87c8cc27605365edf72d79b86ffd"
+        },
+        "output.txt": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/output.txt",
+          "sha256": "271235d2cb5e963e444b5ebd806055d3fecb07fb79027b64149ce6e0aec4d88a"
+        },
+        "command.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/command.json",
+          "sha256": "524c9230b95e93158771454c5626a321c2d0f117a514b9733735d2ac9f145c02"
+        },
+        "result.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/result.json",
+          "sha256": "de14749a3c2ec357fc6a225b48470dbb0fd42521dc69f37ed60d5e71d2b23c95"
+        }
+      },
+      "actualResult": {
+        "exit": 0,
+        "waited": true,
+        "timeout": false,
+        "elapsedSeconds": 26.23,
+        "stdoutSha256": "271235d2cb5e963e444b5ebd806055d3fecb07fb79027b64149ce6e0aec4d88a",
+        "vitestSha256": "3175a37a6443389f6100dd02f49ae2cac10e87c8cc27605365edf72d79b86ffd",
+        "selected": [
+          {
+            "file": "src/main/db/managed-client.test.ts",
+            "title": "holds shared ownership for the live client and releases it on close, then reopens retained data",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/db/managed-client.test.ts",
+            "title": "recovers only proved stopped reads before 'activation'; original owner 'stopped'",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/db/managed-client.test.ts",
+            "title": "recovers only proved stopped reads before 'activation'; original owner 'running'",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/db/managed-client.test.ts",
+            "title": "recovers only proved stopped reads before 'activation'; original owner 'unknown'",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/db/managed-client.test.ts",
+            "title": "recovers only proved stopped reads before 'migration-and-activation'; original owner 'stopped'",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/db/managed-client.test.ts",
+            "title": "recovers only proved stopped reads before 'migration-and-activation'; original owner 'running'",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/db/managed-client.test.ts",
+            "title": "recovers only proved stopped reads before 'migration-and-activation'; original owner 'unknown'",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/db/managed-client.test.ts",
+            "title": "does not treat a completed file mirror as authority when its DB receipt is missing",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/db/managed-client.test.ts",
+            "title": "recovers proven abandoned runs before distribution activation while preserving 'all-stopped' protection",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/db/managed-client.test.ts",
+            "title": "recovers proven abandoned runs before distribution activation while preserving 'live-child' protection",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/db/managed-client.test.ts",
+            "title": "recovers proven abandoned runs before distribution activation while preserving 'armed-unknown' protection",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/agent-run-service.test.ts",
+            "title": "运行服务 A04/A32: an integration failure before any native open has an explicit unforked drain receipt",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/agent-run-service.test.ts",
+            "title": "运行服务 同一兼容身份再次打开恢复原生会话并升代次；兼容身份变化新建绑定",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/agent-run-service.test.ts",
+            "title": "运行服务 预分配身份未确认前不恢复：只确认后才写入原生身份",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/agent-run-service.test.ts",
+            "title": "运行服务 发送前协议拒绝记失败；超时或断开记未知且不自动重发（A16）",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/agent-run-service.test.ts",
+            "title": "运行服务 正常关闭：运行记 stopped；打开失败记 failed 且不留在线运行",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/agent-run-service.test.ts",
+            "title": "运行服务 NR02：打开失败但原生进程已启动且未退出时保留占用，不准同任务新开运行",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/agent-task-service.test.ts",
+            "title": "宿主重启恢复 上一实例的运行收口为 orphaned，进行中的回合记未知，排队输入保留但暂停",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/agent-task-service.test.ts",
+            "title": "M17 managed Work ownership blocks ordinary task input/config routes without changing an independent ordinary task",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/project-resources.test.ts",
+            "title": "refuses to permanently delete a delegation family or a task with an open manual terminal",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/project-resources.test.ts",
+            "title": "A78 deletes archived Agent records and registered resources, preserves worktree and M13 history, and retries failed snapshot cleanup",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/project-resources.test.ts",
+            "title": "R2 refuses deletion while a delegated child is unfinished",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/project-resources.test.ts",
+            "title": "R2 refuses deletion while Git worktree dependency preparation is pending",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/project-resources.test.ts",
+            "title": "R2 refuses deletion while a manual terminal is running",
+            "status": "passed",
+            "failureMessages": []
+          }
+        ],
+        "counts": {
+          "numTotalTests": 216,
+          "numPassedTests": 24,
+          "numFailedTests": 0,
+          "numPendingTests": 192,
+          "numTodoTests": 0
+        }
+      },
+      "selectedCounts": {
+        "passed": 24
+      }
+    }
+  },
+  "baselineTarget": {
+    "files": {
+      "vitest.json": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/vitest.json",
+        "sha256": "969027f3ae304261ab092b6462fbac8ae1807e1cbd76a1bd48e70eb07f98d28c"
+      },
+      "output.txt": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/output.txt",
+        "sha256": "60e9f73995284e00a773031d6a79d4d2da794dc14066ca8a16e4aeac2032e1d2"
+      },
+      "exit": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/exit",
+        "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+      }
+    },
+    "actualResult": {
+      "exit": 1,
+      "counts": {
+        "numTotalTests": 196,
+        "numPassedTests": 194,
+        "numFailedTests": 1,
+        "numPendingTests": 1
+      }
+    },
+    "scope": "Existing DEV09 same exact freeze coordinator target; raw 194 green1 red1 skip. Only explicitly named passed test evidence reused; separate rework red original remains; later differently frozen fix not claimed."
+  },
+  "cases": [
+    {
+      "id": "M17-A044",
+      "scenario": "当前最终版本独立业务验收",
+      "line": 98,
+      "requirements": "R13/R15/R19/R25 / P-T",
+      "requiredLayers": [
+        "I",
+        "E",
+        "S"
+      ],
+      "fixture": "F2 新真实中等项目，最新四类或等价自然多票实际通过/集成",
+      "steps": [
+        "1) 锁全部必要当前产物与集成 SHA/规格",
+        "2) 独立执行项目真实启动/就绪、业务正常异常路径、持久化及清场 oracle",
+        "3) 再用新受控精确快照独立复跑全28AC与作者测试",
+        "4) 核最后 SHA 前后完整性及未关闭问题"
+      ],
+      "expected": "全部冻结必要28AC实际通过（两次当前版），作者测试和业务验证分列，真实测试入口/命令/身份/退出与清场可证；任何缺项不放行。新版本改变需重新核相关证据",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "I": "PARTIAL",
+        "E": "BLOCKED",
+        "S": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "真实当前单票文档artifact ref和精确digest锁定；没有真实最终多票集成SHA/全部AC，不以此替代原项目。",
+          "evidenceRefs": [
+            "a044"
+          ],
+          "originalStep": "1) 锁全部必要当前产物与集成 SHA/规格"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "实际私有独立Node字节SHA oracle exit0，改同物理文件字节真实exit1且quality/交付拒；不是新真实中等项目启动/异常/持久业务oracle。",
+          "evidenceRefs": [
+            "a044"
+          ],
+          "originalStep": "2) 独立执行项目真实启动/就绪、业务正常异常路径、持久化及清场 oracle"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "恢复同原精确字节后再次独立执行Node SHA oracle得到exit0；原正式28AC及作者真实用例未执行。",
+          "evidenceRefs": [
+            "a044"
+          ],
+          "originalStep": "3) 再用新受控精确快照独立复跑全28AC与作者测试"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "该私有artifact before/after SHA相同，实际原件校验与gate有效；未核最终真实Git SHA和完整业务问题。",
+          "evidenceRefs": [
+            "a044"
+          ],
+          "originalStep": "4) 核最后 SHA 前后完整性及未关闭问题"
+        }
+      ],
+      "remaining": "F2真实中等项目、全部28AC两次独立和真实作者/Native、S/E均缺。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A045",
+      "scenario": "交付门与 M14 终态对账",
+      "line": 99,
+      "requirements": "R05/R08/R13/R19/R28/R29/R33 / P-T/P-F",
+      "requiredLayers": [
+        "U",
+        "I",
+        "E",
+        "S"
+      ],
+      "fixture": "F1/F4，作者 transport 已 completed 但 B 仍待审一例；成功当前候选及原 M14 queued_for_parent 收据对照例",
+      "steps": [
+        "1) 在必要证据未齐/原生组仍活动时申请交付",
+        "2) 全部必要复核通过、真实集成和当前最终测试后请求",
+        "3) 核原 M14 relation/attempt、父最终收据及队列真实关闭，同时保存旧失败/unknown",
+        "4) 重复交付请求并查原履历"
+      ],
+      "expected": "不把 transport completed 当业务完成；真正交付只在当前 Gate 和安全终态齐备、终态对账收口后产生唯一回执，原关系无不明残留、进程排空、原失败/未知历史保留；同键返回原结果，无人工补对账替原权威",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "U": "PASS",
+        "I": "PARTIAL",
+        "E": "BLOCKED",
+        "S": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PASS",
+          "actual": "实际作者V1验证/transport完成但B待审，及最后下游已PASS仍有active admission两种时点，实际 finalizeDelivery 均拒。",
+          "evidenceRefs": [
+            "a045-061",
+            "base-gate"
+          ],
+          "originalStep": "1) 在必要证据未齐/原生组仍活动时申请交付"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "真实结构化B当前PASS、原终态、下游artifact/质量门全部ready，但仍缺真实交付原收尾proof时拒；仅显式synthetic proof后唯一delivery receipt，无真实Git集成/最终验收。",
+          "evidenceRefs": [
+            "a045-061"
+          ],
+          "originalStep": "2) 全部必要复核通过、真实集成和当前最终测试后请求"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "真实M14 attempt/turn行+result Revision，actual BotResultService unknown→完整received→同消费者consumed幂等；资源授权原安全drain后释放。M14 relation最终delivered由控制fixture回调，不是实际原parent原生通知/后代。",
+          "evidenceRefs": [
+            "a045-061",
+            "base-result",
+            "ordinary-m14-result"
+          ],
+          "originalStep": "3) 核原 M14 relation/attempt、父最终收据及队列真实关闭，同时保存旧失败/unknown"
+        },
+        {
+          "state": "PASS",
+          "actual": "实际 finalizeDelivery 持久提交后受控lost ack，重复及第二真实SQLite连接读取相同terminal/endedAt，work-delivery-verified事件唯一，旧artifact/review/result保持。",
+          "evidenceRefs": [
+            "a045-061"
+          ],
+          "originalStep": "4) 重复交付请求并查原履历"
+        }
+      ],
+      "remaining": "真实M14 queued_for_parent回执消费、真实后代进程/排空、当前Git与28AC、E/S缺；生产BotWorkControl尚不装真实verifyDelivery authority。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A046",
+      "scenario": "交付复盘、反馈及外部权限",
+      "line": 100,
+      "requirements": "R11/R14/R15/R25 / P-G/P-T",
+      "requiredLayers": [
+        "I",
+        "E"
+      ],
+      "fixture": "F2 已真实当前完成，用户未授权合主分支、发布或修改规范",
+      "steps": [
+        "1) 查看负责人真实交付版本、失败/限制、测试证据及复盘",
+        "2) 不做用户再验收，检查正常工作完成",
+        "3) 用户反馈缺陷/新范围，核相关新授权/版本",
+        "4) 试在旧工作中自动发布或写项目规范/Skill"
+      ],
+      "expected": "团队当前验收后自主交付，不默认等待用户再批准才完成；反馈按缺陷/业务变更处理，历史不改；合并、发布、正式 Skill/规范配置需独立授权，未经许可无真实外部副作用",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "I": "PARTIAL",
+        "E": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "实际本地最终delivery核准确artifact/Review/Result receipt，真实重新开DB历史可读；非实际负责人的自然交付报告/复盘。",
+          "evidenceRefs": [
+            "a045-061"
+          ],
+          "originalStep": "1) 查看负责人真实交付版本、失败/限制、测试证据及复盘"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "合成已证native安全交付通过host finalizeDelivery，无额外用户再次验收操作；真实App自主管道未装。",
+          "evidenceRefs": [
+            "a045-061"
+          ],
+          "originalStep": "2) 不做用户再验收，检查正常工作完成"
+        },
+        {
+          "state": "PASS",
+          "actual": "真实已delivered Work禁止直接提出运行中的需求变更，明确新反馈建立另一draft、未确认不建Run、旧Work完全不变。",
+          "evidenceRefs": [
+            "a045-061"
+          ],
+          "originalStep": "3) 用户反馈缺陷/新范围，核相关新授权/版本"
+        },
+        {
+          "state": "BLOCKED",
+          "actual": "未发任何外部发布/合主分支/规范或Skill改动，无实际业务守卫端到端验证；不做未授权外部操作。",
+          "evidenceRefs": [],
+          "originalStep": "4) 试在旧工作中自动发布或写项目规范/Skill"
+        }
+      ],
+      "remaining": "真实负责人交付复盘/用户反馈完整流程和独立外部授权界面、E缺。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A047",
+      "scenario": "清理只影响安全、已登记的资源",
+      "line": 101,
+      "requirements": "R06/R09/R19/R26 / P-W/P-F",
+      "requiredLayers": [
+        "I",
+        "S"
+      ],
+      "fixture": "F5 已交付且获准清理旧 worktree、另一待核/未交付失败及用户原项目资源",
+      "steps": [
+        "1) 核各真实 owner/路径/物理组状态、保留政策",
+        "2) 对已证安全且获准的独立资源执行正式清理",
+        "3) 试清理未知/未收尾或其它工作/用户原路径",
+        "4) 重开检查旧版本/原收据与可查历史"
+      ],
+      "expected": "只清准确归属、可证排空且获准的目标资源；unknown/待处置保全原证据、用户原目录/终端及独立 Work 不受影响；清理不删除真实审核/版本/失败履历",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "I": "PARTIAL",
+        "S": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "实际只在独立私有Git仓库核登记的worktree/branch/base/clean与dirty路径；真实系统Native/活owner未查。",
+          "evidenceRefs": [
+            "a047"
+          ],
+          "originalStep": "1) 核各真实 owner/路径/物理组状态、保留政策"
+        },
+        {
+          "state": "PASS",
+          "actual": "实际 GitWorkspaces.removeRegistered 对明确隔离clean注册目标执行非force remove; branch与原intent/history留存、workspace archived。",
+          "evidenceRefs": [
+            "a047"
+          ],
+          "originalStep": "2) 对已证安全且获准的独立资源执行正式清理"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "未登记ID拒/实际dirty worktree 非force拒、独立副本与原目录字节不受影响；当前M14 task/project删除guard拒未完child、Git准备/manual terminal。无正式 Work-aware unknown cleanup统一入口，不用低层helper冒。",
+          "evidenceRefs": [
+            "a047",
+            "cleanup-family",
+            "cleanup-child",
+            "cleanup-git",
+            "cleanup-terminal"
+          ],
+          "originalStep": "3) 试清理未知/未收尾或其它工作/用户原路径"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "真实新SQLite连接 archived 原receipt保留，原HEAD/dirty 和另一副本不改；原M14历史及Bot审核版本全链清理未执行。",
+          "evidenceRefs": [
+            "a047",
+            "cleanup-history"
+          ],
+          "originalStep": "4) 重开检查旧版本/原收据与可查历史"
+        }
+      ],
+      "remaining": "低层注册worktree清理通过；缺正式Work-aware真实活owner、准许/unknown和系统资源排空的清理端到端。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A048",
+      "scenario": "同稳定实例跨 Work/修订总活动上限1",
+      "line": 107,
+      "requirements": "R03/R05/R28/R30/R33 / P-T/P-F",
+      "requiredLayers": [
+        "U",
+        "I",
+        "E",
+        "S"
+      ],
+      "fixture": "F1/F8，同一 A 多 Work、不同实例修订和真实负责人/作者/复核任务",
+      "steps": [
+        "1) 使 A 在 W1 真实活动",
+        "2) W2 给 A 受理执行或审核，保留实际队列",
+        "3) 修改配置/切 Work/新会话并查仍待领",
+        "4) 排空前任务后按原序领取下一任务"
+      ],
+      "expected": "同项目稳定实例实际峰值≤1、无需可调入口；队列受理稳定不换人；修订/会话/Work 不重新计数；未完整资格不虚构 Worker",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "U": "PASS",
+        "I": "PASS",
+        "E": "BLOCKED",
+        "S": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PASS",
+          "actual": "真实 SQLite M14 pending/claimed/queue/issue intent入账，W1稳定A占用原slot；native活动行受控。",
+          "evidenceRefs": [
+            "a048"
+          ],
+          "originalStep": "1) 使 A 在 W1 真实活动"
+        },
+        {
+          "state": "PASS",
+          "actual": "同稳定ID另两Work请求实际queued；原admission重复同id/无额外queue/budget；另一同模型B可同时claimed。",
+          "evidenceRefs": [
+            "a048"
+          ],
+          "originalStep": "2) W2 给 A 受理执行或审核，保留实际队列"
+        },
+        {
+          "state": "PASS",
+          "actual": "改A展示版本后旧/新member revision不同但同stable ID，W2/W3仍拒；active计数=1，非模型全局锁。",
+          "evidenceRefs": [
+            "a048"
+          ],
+          "originalStep": "3) 修改配置/切 Work/新会话并查仍待领"
+        },
+        {
+          "state": "PASS",
+          "actual": "排空proof缺拒release；受控安全真实状态原slot释放后三条原sequence按ready FIFO重领，独立B保留。",
+          "evidenceRefs": [
+            "a048"
+          ],
+          "originalStep": "4) 排空前任务后按原序领取下一任务"
+        }
+      ],
+      "remaining": "本地U/I稳定槽和真实SQLite队列通过；真实Native峰值、真实系统资源/用户E/S未测。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A049",
+      "scenario": "不同实例同模型可实际并行",
+      "line": 108,
+      "requirements": "R06/R07/R18/R26/R33 / P-T",
+      "requiredLayers": [
+        "I",
+        "S"
+      ],
+      "fixture": "F1/F5 A/C 用同 Profile/model、合法独立 worktree，无冲突资源且实际 driver 容量可用",
+      "steps": [
+        "1) 登记两项无依赖、真实授权票",
+        "2) 让两者实际开始并在活动窗口重叠",
+        "3) 核 native PID/turn、各自路径/同一实例峰值",
+        "4) 观察分别收尾/甲结束后乙继续"
+      ],
+      "expected": "不因同模型或同项目全局串行，实际重叠可证；各实例≤1、工作域隔离，结束独立释放，不停止另一；若环境实际容量不足如实阻塞不改判据",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "I": "PARTIAL",
+        "S": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "独立真Git仓库同真实Profile/model的两成员对应实际分隔worktree/注册路径和两普通合法目标。",
+          "evidenceRefs": [
+            "a049-053"
+          ],
+          "originalStep": "1) 登记两项无依赖、真实授权票"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "真实两个独立admission同一时间claimed，两个受控native行active；没有真实进程重叠。",
+          "evidenceRefs": [
+            "a049-053"
+          ],
+          "originalStep": "2) 让两者实际开始并在活动窗口重叠"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "M14实际工作副本/物理identity分别不同，实际作者分别写私有A/B文件与Git commit（Agent执行替身而非真实native）；原HEAD/dirty保留。",
+          "evidenceRefs": [
+            "a049-053"
+          ],
+          "originalStep": "3) 核 native PID/turn、各自路径/同一实例峰值"
+        },
+        {
+          "state": "PASS",
+          "actual": "真实SQLite release A后B保持active原状态；分别释放safe fixture，实Git仓库独立提交正常。",
+          "evidenceRefs": [
+            "a049-053"
+          ],
+          "originalStep": "4) 观察分别收尾/甲结束后乙继续"
+        }
+      ],
+      "remaining": "同模型原生同时开始、真实PID/turn overlap、真实ACL/容量/S未验。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A050",
+      "scenario": "同受控写资源与普通 O 冲突",
+      "line": 109,
+      "requirements": "R06/R21/R26/R33 / P-F/P-W",
+      "requiredLayers": [
+        "I",
+        "E",
+        "S"
+      ],
+      "fixture": "F5 已登记 ordinary 写 owner O 占用实际共享目录，Bot A 需要同受控资源，非冲突 Q",
+      "steps": [
+        "1) 真实 O 写活动并查物理 owner",
+        "2) A 发请求同路径/真实等价路径独占，Q 请求不冲突域",
+        "3) O 收尾/真实排空前观察 A/Q，另尝试新冲突 O2",
+        "4) O 排空后按可领取队列追踪 A及后续"
+      ],
+      "expected": "A 不抢已有 owner、等真实释放；新的冲突请求按同权威队列条件受控，不让所有普通任务全局串行；Q 可实际推进；同路径等价身份一致",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "I": "PARTIAL",
+        "E": "BLOCKED",
+        "S": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "真实 AgentStore ordinary O activity row（native synthetic），Bot不把O算managed slot。",
+          "evidenceRefs": [
+            "a050-052"
+          ],
+          "originalStep": "1) 真实 O 写活动并查物理 owner"
+        },
+        {
+          "state": "PASS",
+          "actual": "实际物理dir和合法私有symlink alias canonical identity相同，A冲突拒且0budget；Q独立private-doc合法claim。",
+          "evidenceRefs": [
+            "a050-052"
+          ],
+          "originalStep": "2) A 发请求同路径/真实等价路径独占，Q 请求不冲突域"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "O结束前A拒，Q受控活动保持；后已登记手动shell unknown/实际冲突阻塞。A实际claim后新 ordinary 同identity受控、无关域不锁。",
+          "evidenceRefs": [
+            "a050-052"
+          ],
+          "originalStep": "3) O 收尾/真实排空前观察 A/Q，另尝试新冲突 O2"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "原 O退出和shell受控离域证明后，A原队列id领取，Q不停止，实际释放后同域可用。",
+          "evidenceRefs": [
+            "a050-052"
+          ],
+          "originalStep": "4) O 排空后按可领取队列追踪 A及后续"
+        }
+      ],
+      "remaining": "真实 ordinary/native实际活动、同域互斥与真实系统权限/E/S缺。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A051",
+      "scenario": "普通不绑定任务既有同根并行回归",
+      "line": 110,
+      "requirements": "R01/R06/R17/R21/R26 / P-W",
+      "requiredLayers": [
+        "I",
+        "E",
+        "S"
+      ],
+      "fixture": "F5 两个既有普通独立 O/Q，无 M17 独占请求；明确合成任务写不同区域",
+      "steps": [
+        "1) 在原普通任务入口启动 O 和 Q",
+        "2) 核真实活动重叠、实际写/只读意图与目录",
+        "3) 在另一无关 Work 加 Bot 请求",
+        "4) 原普通任务正常结束后查原会话与收据"
+      ],
+      "expected": "没有真实冲突与已登记独占时保持原正常并行，未绑定不凭模型名计 Bot slot；无关 Bot 任务不误停止普通 O/Q、无额外独立引擎",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "I": "PARTIAL",
+        "E": "BLOCKED",
+        "S": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "同冻结M14 actual普通入口 scripted driver独立Task回归，原Bot没有独占请求，非真实App。",
+          "evidenceRefs": [
+            "ordinary-parallel"
+          ],
+          "originalStep": "1) 在原普通任务入口启动 O 和 Q"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "既有普通同Git根两独立任务受控重叠/原native绑定；非真实OS两进程实际写。",
+          "evidenceRefs": [
+            "ordinary-parallel"
+          ],
+          "originalStep": "2) 核真实活动重叠、实际写/只读意图与目录"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "独立实际测试普通O不是managed、无关Bot Q可claim；当前普通ownership回归不误伤独立普通Task；非同一真实Native运行链。",
+          "evidenceRefs": [
+            "a050-052",
+            "ordinary-ownership"
+          ],
+          "originalStep": "3) 在另一无关 Work 加 Bot 请求"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "真实独立普通M14原接受队列cancel、Task保持准确归属，同版普通回归；实际App工作区原会话未做。",
+          "evidenceRefs": [
+            "a058-064",
+            "ordinary-parallel"
+          ],
+          "originalStep": "4) 原普通任务正常结束后查原会话与收据"
+        }
+      ],
+      "remaining": "两真实普通Native及无关Bot同时活动、真实写/目录和App E/S未验。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A052",
+      "scenario": "手动终端冲突安全边界",
+      "line": 111,
+      "requirements": "R06/R09/R26/R33 / P-W/P-F",
+      "requiredLayers": [
+        "I",
+        "E",
+        "S"
+      ],
+      "fixture": "F5 仅本轮独立同域私有 PTY、受控登记的真实写活动及未能证明状态的替身；手动资源策略须评审冻结",
+      "steps": [
+        "1) 在本轮真实终端启动获准长写/保持后代，核出生身份",
+        "2) Bot 请求同受控写域并观察提示",
+        "3) 在一例末端状态 unknown，另一例正常释放终端/或选择独立工作域",
+        "4) 核 Bot 继续/等待及未误动其他终端"
+      ],
+      "expected": "已登记冲突且真实安全未知不得放行，提供明确提示/隔离或有权处置；不静默杀/抢占终端或重发命令；未登记任意外部程序不可承诺互斥，独立普通任务不全局串行",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "I": "PARTIAL",
+        "E": "BLOCKED",
+        "S": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "仅受控登记 terminal taskId/initialCwd/currentCwdVerified 替身以及真实物理根；无真实PTY或出生时间。",
+          "evidenceRefs": [
+            "a050-052"
+          ],
+          "originalStep": "1) 在本轮真实终端启动获准长写/保持后代，核出生身份"
+        },
+        {
+          "state": "PASS",
+          "actual": "实际资源服务对unknown terminal阻止同根，known当前同根仍拒并给具体reason；独立private-doc Q不受影响。",
+          "evidenceRefs": [
+            "a050-052"
+          ],
+          "originalStep": "2) Bot 请求同受控写域并观察提示"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "受控仅更新该原terminal已可证独立根，A原id方可领取；未杀、未抢实际终端。",
+          "evidenceRefs": [
+            "a050-052"
+          ],
+          "originalStep": "3) 在一例末端状态 unknown，另一例正常释放终端/或选择独立工作域"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "实际保存原terminal list不动、Q原active继续，资源释放后同根可领；普通M14删除terminalguard另绿。",
+          "evidenceRefs": [
+            "a050-052",
+            "cleanup-terminal"
+          ],
+          "originalStep": "4) 核 Bot 继续/等待及未误动其他终端"
+        }
+      ],
+      "remaining": "真实本轮PTY、长写后代/实际退出与原生资源硬证明/E/S未运行。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A053",
+      "scenario": "同 Git 元数据按必要操作期协调",
+      "line": 112,
+      "requirements": "R06/R18/R19/R26/R33 / P-T",
+      "requiredLayers": [
+        "I",
+        "S"
+      ],
+      "fixture": "F2/F5 两独立 Work 同仓库但独立 worktree，实际公共 git metadata 及受控集成操作",
+      "steps": [
+        "1) 同时领取不冲突作者任务",
+        "2) 触发两次真正会争用公共 Git 元数据/准备/集成的操作",
+        "3) 核冲突资源实际互斥区间和作者独立执行时间",
+        "4) 证实两 Work 清场与数据一致"
+      ],
+      "expected": "非冲突原生工作可并行，仅实际冲突 Git/共享写操作在必要期等待，真实完整资源准入、无跨项目盲锁，无提交遗失或工作树相互覆盖",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "I": "PARTIAL",
+        "S": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "两独立Work不同同模型成员、实际真Git工作副本及claimed资源受控。",
+          "evidenceRefs": [
+            "a049-053"
+          ],
+          "originalStep": "1) 同时领取不冲突作者任务"
+        },
+        {
+          "state": "PASS",
+          "actual": "实际同时调用 GitWorkspaces.create，同仓metadata worktree add通过首个命令控制门观察第二。真实git命令实际执行，无依赖安装。",
+          "evidenceRefs": [
+            "a049-053"
+          ],
+          "originalStep": "2) 触发两次真正会争用公共 Git 元数据/准备/集成的操作"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "实际记录worktree add entered/settled时序，峰值1；两实例之后分别claimed/受控原生行active，真实独立源目录写与commit。",
+          "evidenceRefs": [
+            "a049-053"
+          ],
+          "originalStep": "3) 核冲突资源实际互斥区间和作者独立执行时间"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "原HEAD和原dirty字节完全保留，两真实副本独立提交不同SHA；各admission独立释放，真Native/集成过程清场未验。",
+          "evidenceRefs": [
+            "a049-053"
+          ],
+          "originalStep": "4) 证实两 Work 清场与数据一致"
+        }
+      ],
+      "remaining": "实际同仓Git metadata创建锁通过；真实原生工作重叠/正式Bot集成操作锁及S缺。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A054",
+      "scenario": "作者待已实际空闲时释放；返工重新入队",
+      "line": 113,
+      "requirements": "R08/R28/R33 / P-T/P-F",
+      "requiredLayers": [
+        "U",
+        "I",
+        "E",
+        "S"
+      ],
+      "fixture": "F3 A 提交待 B；另合法 Work 同 A 排队；B 后来明确 FAIL",
+      "steps": [
+        "1) A 真正提交 V1、观察原生状态仍可能活动与待复核",
+        "2) actual drain 后让另一 A 工作领取，B 独立审核",
+        "3) B 给确证问题触发 A 返工",
+        "4) 对账原队列序位、同实例时间和新 Attempt"
+      ],
+      "expected": "早于真实安全空闲不释放 slot，A 真空闲等待 B 后可领别件；返工不是免费并发资格，按同一队列再领取，不绕开当前 B复核",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "U": "PASS",
+        "I": "PASS",
+        "E": "BLOCKED",
+        "S": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PASS",
+          "actual": "真实作者A的V1已提交并有current validation，actual M14 turn/slot仍active；另Work同stable A原admission queued。",
+          "evidenceRefs": [
+            "a054"
+          ],
+          "originalStep": "1) A 真正提交 V1、观察原生状态仍可能活动与待复核"
+        },
+        {
+          "state": "PASS",
+          "actual": "实际作者结束待B review不等于安全slot，缺drain拒；安全受控drain才释放原slot，W2领取，B独立可claim。",
+          "evidenceRefs": [
+            "a054"
+          ],
+          "originalStep": "2) actual drain 后让另一 A 工作领取，B 独立审核"
+        },
+        {
+          "state": "PASS",
+          "actual": "真实B结构化FAIL，原A有权same-task reattempt，M14新受控turn/attempt同原binding，先按stable新序排队不插队。",
+          "evidenceRefs": [
+            "a054"
+          ],
+          "originalStep": "3) B 给确证问题触发 A 返工"
+        },
+        {
+          "state": "PASS",
+          "actual": "W2运行时W3先排，返工排后；W2安全释放，返工先试仍拒，W3完成后返工按原seq领；整个SQLite真实，native/rework proof synthetic。",
+          "evidenceRefs": [
+            "a054"
+          ],
+          "originalStep": "4) 对账原队列序位、同实例时间和新 Attempt"
+        }
+      ],
+      "remaining": "本地联合队列与安全返工证通过；真实原生A空闲、B审查、same-session回执、系统资源/E/S未做：不沿用另版研究。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A055",
+      "scenario": "联合准入、pre-run 失败及无部分占用",
+      "line": 114,
+      "requirements": "R04/R05/R06/R31/R33 / P-F",
+      "requiredLayers": [
+        "U",
+        "I",
+        "S"
+      ],
+      "fixture": "F4/F5/F8 目标成员空闲但写资源/预算不可用、原生启动前失败、另一可就绪任务",
+      "steps": [
+        "1) 发起 A 候选并制造某资格未满足",
+        "2) 查看 DB 及无实际 Run、另一合法工作可领取",
+        "3) 再解除约束、注入已证未真正派发的启动失败",
+        "4) 核原收据和实际资源释放后下一票"
+      ],
+      "expected": "不先占成员/预算等部分资格互等；真实无作用 pre-run 失败可安全释放，不虚构已执行、保留拒绝/失败；未知或仍在途不误释放，不影响无关工作",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "U": "PASS",
+        "I": "PASS",
+        "S": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PASS",
+          "actual": "实际硬金额缺真实执行证明、物理资格缺失独立拒，无原A slot/budget/实际queue；真实quote仅fixture。",
+          "evidenceRefs": [
+            "a055-066"
+          ],
+          "originalStep": "1) 发起 A 候选并制造某资格未满足"
+        },
+        {
+          "state": "PASS",
+          "actual": "另一独立Work可领，A原admission queued但0Run，真实SQLite无部分持有；resource change前后原子recheck独立回归。",
+          "evidenceRefs": [
+            "a055-066",
+            "base-atomic"
+          ],
+          "originalStep": "2) 查看 DB 及无实际 Run、另一合法工作可领取"
+        },
+        {
+          "state": "PASS",
+          "actual": "显式合法次型政策支持A claim，受控确证not-issued且未建原native Run；原安全前drain拒，预算held不释放；真实M14 unforked失败回归独立证。",
+          "evidenceRefs": [
+            "a055-066",
+            "pre-fork"
+          ],
+          "originalStep": "3) 再解除约束、注入已证未真正派发的启动失败"
+        },
+        {
+          "state": "PASS",
+          "actual": "受控原not-issued receipt使预算cancelled、used=0且资源安全释放，下一原admission顺序领；另一实际Work不受影响；unknown另测保留。",
+          "evidenceRefs": [
+            "a055-066",
+            "a060-issued"
+          ],
+          "originalStep": "4) 核原收据和实际资源释放后下一票"
+        }
+      ],
+      "remaining": "本地联合准入/回执U/I通过；真实启动失败和系统真实未发行/排空S未核。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A056",
+      "scenario": "取消队列、取消活动与真实排空",
+      "line": 115,
+      "requirements": "R05/R06/R09/R30/R33 / P-F",
+      "requiredLayers": [
+        "I",
+        "E",
+        "S"
+      ],
+      "fixture": "F3/F5 一项 accepted 未发、一项真实活动且有工具后代、另一 Work",
+      "steps": [
+        "1) 从 UI 取消待领项，核原 receipt",
+        "2) 取消活动项并观察真正 stopping/实际后代未结束",
+        "3) 在排空前请求相同成员/资源，核不误准入",
+        "4) 真排空后再核下一任务及另一 Work"
+      ],
+      "expected": "未派发取消无实际新调用、原历史保留；活动不能单凭 UI、取消请求或超时释放，真实安全才下一队；无关工作、不属于本轮终端/进程不被关闭",
+      "status": "FAIL",
+      "wholePASS": false,
+      "layerStatus": {
+        "I": "FAIL",
+        "E": "BLOCKED",
+        "S": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "FAIL",
+          "actual": "actual Work has accepted未发 M14 child及queued admission。正式最终cancel虽然将admission标cancelled，但底层原agent_turn仍accepted、queuedTurns存在、bot attempt仍dispatched，formal未派发取消不收口。",
+          "evidenceRefs": [
+            "a056-red"
+          ],
+          "originalStep": "1) 从 UI 取消待领项，核原 receipt"
+        },
+        {
+          "state": "PASS",
+          "actual": "实际活动另child，cancel请求pendingDrain且Work paused；未安全时finalize拒。native后代安全只是controlled proof。",
+          "evidenceRefs": [
+            "a056-red"
+          ],
+          "originalStep": "2) 取消活动项并观察真正 stopping/实际后代未结束"
+        },
+        {
+          "state": "PASS",
+          "actual": "活动未收尾原stable请求保持拒，另Work实际受控active不变。",
+          "evidenceRefs": [
+            "a056-red"
+          ],
+          "originalStep": "3) 在排空前请求相同成员/资源，核不误准入"
+        },
+        {
+          "state": "FAIL",
+          "actual": "活动原turn被受控取消+精确drain后才finalize；另一Work仍active，但原未发行取取消状态缺陷实际保留。",
+          "evidenceRefs": [
+            "a056-red"
+          ],
+          "originalStep": "4) 真排空后再核下一任务及另一 Work"
+        }
+      ],
+      "remaining": "实际U/I业务红；真实UI/Native descendants/系统资源不计。",
+      "actualBusinessRed": {
+        "predicate": "取消未发输入应取得原终结取消收据、不能停在真实M14待发队列",
+        "source": "BotWorkControl.finalizeCancellation → BotAdmissionService.cancelQueued（仅更新 bot_admissions），原 AgentStore turn/attempt 未收口",
+        "observed": "WorkRun cancelled, admission cancelled, agent_turns accepted still queued, bot_execution_attempts dispatched",
+        "originalEvidence": "recovery"
+      }
+    },
+    {
+      "id": "M17-A057",
+      "scenario": "受控长队列与实际高压多 Work",
+      "line": 116,
+      "requirements": "R05/R06/R09/R20/R26/R30/R31/R33 / P-F/P-T",
+      "requiredLayers": [
+        "I",
+        "E",
+        "S"
+      ],
+      "fixture": "F0/F5/F8 两个项目，按批准试验负荷梯度（例如 2/4/8 个独立 Work，稳定实例各至少3项受理；一长队列场景实际持续不少于60s，实验值非产品等待 SLA）",
+      "steps": [
+        "1) 每档使用同一正式 build 和新隔离 Work，记录实际身份/配置/资源，启动不同实例、同实例长队列以及普通不冲突任务",
+        "2) 持续观察队列时序、实际开始/终态、排队不占 Worker、同实例活动≤1及跨成员重叠",
+        "3) 混合真复核放槽/返工再领、受控共享冲突/取消独立 Work，检查新资格和长等待不被盲释放",
+        "4) 做最终全量对账及资源、墙钟/吞吐/CPU/内存/SQLite、真实用量或未知及错误测量"
+      ],
+      "expected": "每项原始请求唯一推进或理由明确等待/待核，无权限越界、无全局串行、无重放/丢历史、真实安全收尾；同实例峰值≤1且实际可独立并行，不把测试档位、峰值、60s场景或估算声明产品容量/固定延迟/真实收费；实际负荷数据完整",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "I": "PARTIAL",
+        "E": "BLOCKED",
+        "S": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "同正式冻结/独立源运行两项目2/4/8个独立Work，每个4请求（3同稳定主+A和1其他同模型）；实际SQLite/资源受控，不启动真实build/driver。",
+          "evidenceRefs": [
+            "a057"
+          ],
+          "originalStep": "1) 每档使用同一正式 build 和新隔离 Work，记录实际身份/配置/资源，启动不同实例、同实例长队列以及普通不冲突任务"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "每档真实claim/release循环，按原key/sequence无丢失，同稳定实例峰值1、跨成员claimed同时峰值>1；没有真实≥60s原生窗口。",
+          "evidenceRefs": [
+            "a057"
+          ],
+          "originalStep": "2) 持续观察队列时序、实际开始/终态、排队不占 Worker、同实例活动≤1及跨成员重叠"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "独立原a054复核安全放slot/返工、a050共享冲突、a056部分取消另证，不是同一高压真实混合链。",
+          "evidenceRefs": [
+            "a054",
+            "a050-052",
+            "a056-red"
+          ],
+          "originalStep": "3) 混合真复核放槽/返工再领、受控共享冲突/取消独立 Work，检查新资格和长等待不被盲释放"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "实际每档记录elapsed、rss差值、SQLite页和总唯一请求；实际原生使用量/CPU/长窗口/真实吞吐未测；不冒实际收费或产品容量。",
+          "evidenceRefs": [
+            "a057"
+          ],
+          "originalStep": "4) 做最终全量对账及资源、墙钟/吞吐/CPU/内存/SQLite、真实用量或未知及错误测量"
+        }
+      ],
+      "remaining": "无真实正式build多Work/≥60s原生长队列、混合真实review/rework/实际系统负荷最终对账/E/S。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A058",
+      "scenario": "正常退出后手动继续已受理工作",
+      "line": 122,
+      "requirements": "R04/R05/R09/R30/R33 / P-F",
+      "requiredLayers": [
+        "I",
+        "E",
+        "S"
+      ],
+      "fixture": "F3 独立真实工作已确认，若干 accepted 从未派发、另一已完成",
+      "steps": [
+        "1) 保留原 Task/turn、序位和确认稿，正常退出隔离 App",
+        "2) 重开观察覆盖协调器周期，未按继续前比较原生启动数",
+        "3) 用户真实点击该 Work 继续（并重复同一操作）",
+        "4) 跟踪原未发收据/序位及另一工作"
+      ],
+      "expected": "重启未完成工作等待继续，不自动发；不重问不变确认稿；原 accepted key/正文/source/turn 不变实现合法 wake，一次推进；原历史/其它 Work 不变",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "I": "PARTIAL",
+        "E": "BLOCKED",
+        "S": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "真实两Work pending原Task/turn/正文/确认和FIFO留存；没有真实隔离App正常退出，只有实际文件DB新owner。",
+          "evidenceRefs": [
+            "a058-064",
+            "close-normal"
+          ],
+          "originalStep": "1) 保留原 Task/turn、序位和确认稿，正常退出隔离 App"
+        },
+        {
+          "state": "PASS",
+          "actual": "实际新SQLite service recoverAtStartup两Work awaiting-continue，未显式continue新增native行0，原key/正文不变。",
+          "evidenceRefs": [
+            "a058-064"
+          ],
+          "originalStep": "2) 重开观察覆盖协调器周期，未按继续前比较原生启动数"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "真实control.decide指定W1 continue且重复原key同receipt；同原admission/seq领，受控原turn一次M14派发，无真实UI点击。",
+          "evidenceRefs": [
+            "a058-064"
+          ],
+          "originalStep": "3) 用户真实点击该 Work 继续（并重复同一操作）"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "W2仍awaiting，普通原M14队列未被唤醒；原known pre-run old held 恢复另一场景见A060红。",
+          "evidenceRefs": [
+            "a058-064",
+            "a060-red"
+          ],
+          "originalStep": "4) 跟踪原未发收据/序位及另一工作"
+        }
+      ],
+      "remaining": "真实打包App正常退出，协调器真实周期和UI/Native原唤醒E/S未验。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A059",
+      "scenario": "真实故障窗口 SIGKILL 三态恢复（D22-S1）",
+      "line": 123,
+      "requirements": "R05/R06/R08/R09/R19/R28/R33 / P-F/P-T",
+      "requiredLayers": [
+        "I",
+        "E",
+        "S"
+      ],
+      "fixture": "F0/F3 预声明真 X 待复核、Y actual active 已有原生可见事件、Z 同 C 已 accepted queued；无生产日常任务",
+      "steps": [
+        "1) 从真实 App/Host 受理工作，X 真提交后建立 B 原待审，确认 Y 真原生活动、Z 原序位同时存在",
+        "2) 精确核本轮独立宿主 PID/出生时间后 SIGKILL，冻结旧账和物理组",
+        "3) 用同一正式 build/协调循环重开，新 owner 启动后先暂停观察至少覆盖协调器周期（不改数据库/驱动/新发）",
+        "4) 有权用户真实继续，核原 accepted duplicate wake 和旧 unknown 保留、符合安全条件的新 system 输入同原 Task/worktree/binding",
+        "5) 核 Z 较早队列实际排空后新 Y 才领、当前复核与最终实际交付/物理组"
+      ],
+      "expected": "真崩溃和新旧宿主不同，暂停期新增启动0；原未发 key/正文/turn/队列不变，unknown 原键不重发，只有获权安全新系统续接、不洗旧结果；真实 FIFO、当前证据及关系/进程全收口。无故障触发窗口不得记通过，受控补验与自然链分列",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "I": "PARTIAL",
+        "E": "BLOCKED",
+        "S": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "真实本地X产物与原B pending独立review，Y受控已发active，Z同稳定成员accepted queued及原序位同时exist。",
+          "evidenceRefs": [
+            "a059"
+          ],
+          "originalStep": "1) 从真实 App/Host 受理工作，X 真提交后建立 B 原待审，确认 Y 真原生活动、Z 原序位同时存在"
+        },
+        {
+          "state": "BLOCKED",
+          "actual": "未对任何真实App或进程执行SIGKILL；保留控制fixture owner/SQLite原行，仅真实新DB连接。",
+          "evidenceRefs": [
+            "a059"
+          ],
+          "originalStep": "2) 精确核本轮独立宿主 PID/出生时间后 SIGKILL，冻结旧账和物理组"
+        },
+        {
+          "state": "PASS",
+          "actual": "实际 AgentStore.recoverOrphanRuns新owner使Y旧run/turn unknown，X当前文件与原review未执行、Z原accepted不变；未继续前0新增Run。",
+          "evidenceRefs": [
+            "a059"
+          ],
+          "originalStep": "3) 用同一正式 build/协调循环重开，新 owner 启动后先暂停观察至少覆盖协调器周期（不改数据库/驱动/新发）"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "明确本地continue原Work后未知Y不重发，B独立可领，Z同成员仍等；旧Y未知结果不洗白，非真实同Native新系统输入。",
+          "evidenceRefs": [
+            "a059"
+          ],
+          "originalStep": "4) 有权用户真实继续，核原 accepted duplicate wake 和旧 unknown 保留、符合安全条件的新 system 输入同原 Task/worktree/binding"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "受控Y安全物理proof后原Z同id/seq领取，未知旧budget保留；真实FIFO native最终review/交付未发生。",
+          "evidenceRefs": [
+            "a059"
+          ],
+          "originalStep": "5) 核 Z 较早队列实际排空后新 Y 才领、当前复核与最终实际交付/物理组"
+        }
+      ],
+      "remaining": "D22-S1要求真实精确私有宿主故障窗口SIGKILL/原生Y与复验；本地三态证不能记E/S或全例PASS。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A060",
+      "scenario": "未派发、已发未知及提交前崩溃窗口",
+      "line": 124,
+      "requirements": "R04/R05/R09/R29/R33 / P-F",
+      "requiredLayers": [
+        "I",
+        "S"
+      ],
+      "fixture": "F4，分别在预约/已确认未发、实际发出前后、终态确认前控制故障点",
+      "steps": [
+        "1) 原键实际受理/预留，分别留未开始与已开始事实",
+        "2) 在各冻结时点终止本轮隔离宿主并保存原回执/物理身份",
+        "3) 重开核原 owner/资源及是否确证未发",
+        "4) 显式继续，区分原 accepted 与已发 unknown 结果"
+      ],
+      "expected": "已证未发保留原序位 wake 原收据；已发未终态标结果未知、不换键重发；启动前已知无作用且获权才允许安全重试/新必要尝试；原物理安全前不释放资格",
+      "status": "FAIL",
+      "wholePASS": false,
+      "layerStatus": {
+        "I": "FAIL",
+        "S": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PASS",
+          "actual": "两独立具体情形：实际预留claimed且runId=null/AgentStore accepted；另已发行synthetic native+unknown budget，原key保存。",
+          "evidenceRefs": [
+            "a060-red",
+            "a060-issued"
+          ],
+          "originalStep": "1) 原键实际受理/预留，分别留未开始与已开始事实"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "实际未终止OS宿主，使用真实新SQLite连接及new owner重启服务；仅受控窗口。",
+          "evidenceRefs": [
+            "a060-red",
+            "a060-issued"
+          ],
+          "originalStep": "2) 在各冻结时点终止本轮隔离宿主并保存原回执/物理身份"
+        },
+        {
+          "state": "PASS",
+          "actual": "现行recoverPreviousOwners使旧claim unknown，资源原active queue/预算保留；未证排空前拒，新owner不重发；精确not-issued取消预算和安全drain成立。",
+          "evidenceRefs": [
+            "a060-issued",
+            "a060-red"
+          ],
+          "originalStep": "3) 重开核原 owner/资源及是否确证未发"
+        },
+        {
+          "state": "FAIL",
+          "actual": "已发unknown安全排空后下一原请求按seq领，旧unknown不再派；已确认未发行原accepted输入经安全proof+显式continue后仍只返回released/granted=false，无法原key唤醒。",
+          "evidenceRefs": [
+            "a060-issued",
+            "a060-red"
+          ],
+          "originalStep": "4) 显式继续，区分原 accepted 与已发 unknown 结果"
+        }
+      ],
+      "remaining": "真实S故障/物理owner不可核；已证未发行本地正式判据发生业务红。",
+      "actualBusinessRed": {
+        "predicate": "可证未派发原accepted原key/序位能显式wake，不能丢原输入",
+        "source": "BotAdmissionService.recoverPreviousOwners/tryClaim/release（existing released admission is terminal）",
+        "observed": "runId null, budget cancelled by exact not-issued proof and physical safe fixture, approved continue, original accepted remains, tryClaim returns original released/id/sequence with granted=false",
+        "originalEvidence": "recovery"
+      }
+    },
+    {
+      "id": "M17-A061",
+      "scenario": "已提交/审核/集成回执后崩溃恢复",
+      "line": 125,
+      "requirements": "R05/R08/R09/R19/R28/R29 / P-F/P-T",
+      "requiredLayers": [
+        "I",
+        "S"
+      ],
+      "fixture": "F4 四个独立故障点：候选工具收据提交后、审核 PASS 落账后、Git 操作开始前后、交付回执后丢响应",
+      "steps": [
+        "1) 执行真实当前操作、在已冻结断点产生真正私有宿主终止",
+        "2) 新宿主读取原键/实际 Git SHA/批准/队列，暂停不推进",
+        "3) 有权继续或原键查询，核各持久状态进入统一循环",
+        "4) 核原任务/版本/复核/集成/交付数及实际安全收尾"
+      ],
+      "expected": "不因重启假设 Git/原生/测试成功或重做未知副作用，确证已接受/完成不重复消费；当前已持久 PASS 可以按安全真实状态推进集成，旧 unknown 不伪造结果。无需另写恢复驱动/手工改账",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "I": "PARTIAL",
+        "S": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "实际本地候选artifact/审核PASS和交付receipt持久完成；交付提交后受控抛lost ack。没有真实私有host进程终止或实际Git集成前后。",
+          "evidenceRefs": [
+            "a045-061"
+          ],
+          "originalStep": "1) 执行真实当前操作、在已冻结断点产生真正私有宿主终止"
+        },
+        {
+          "state": "PASS",
+          "actual": "实际新SQLite连接保留原artifact bytes、Review ID、原M14 attempt/result receipt和终态；未新派活。",
+          "evidenceRefs": [
+            "a045-061"
+          ],
+          "originalStep": "2) 新宿主读取原键/实际 Git SHA/批准/队列，暂停不推进"
+        },
+        {
+          "state": "PASS",
+          "actual": "重开后同原finalizeDelivery返回exact settled状态/时间，recoverAtStartup不把delivered重新执行；旧result仍幂等。",
+          "evidenceRefs": [
+            "a045-061"
+          ],
+          "originalStep": "3) 有权继续或原键查询，核各持久状态进入统一循环"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "原attempt集合/版本与review/消费结果完全相同，delivery verified事件仅1；实际Git SHA/原生进程排空未验。",
+          "evidenceRefs": [
+            "a045-061"
+          ],
+          "originalStep": "4) 核原任务/版本/复核/集成/交付数及实际安全收尾"
+        }
+      ],
+      "remaining": "F4四真实crash窗口中的真实终止、实际Git集成及物理/系统安全S未测。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A062",
+      "scenario": "会话握手不等于可恢复真实历史",
+      "line": 126,
+      "requirements": "R05/R08/R09/R28/R33 / P-F",
+      "requiredLayers": [
+        "I",
+        "S"
+      ],
+      "fixture": "F4 原 native idle 握手无有效历史对照、另真实有原生历史可恢复作者，独立受控任务",
+      "steps": [
+        "1) 启动后分别保全实际 native session 元数据和可读原生历史",
+        "2) 精确终止本次原宿主/组，恢复时检查实际 thread/binding",
+        "3) 对已知 startup rejected、可证未发行原输入的例走明确有权的新兼容 binding",
+        "4) 对未知原生历史例核原键，禁止伪造原历史"
+      ],
+      "expected": "原 native ack/native_confirmed_at 不是完整 resume 证明；可核真正原历史的才原会话续接；已证未派发启动失败有明确权利才记录新 binding 非原会话；unknown 保留、不重发、不能假称 same session",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "I": "PARTIAL",
+        "S": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "同冻结AgentRunService脚本driver普通原绑定、native confirmation与代次/历史记录测试；实际原生历史不存在且不冒握手为完整resume。",
+          "evidenceRefs": [
+            "native-binding",
+            "not-confirmed"
+          ],
+          "originalStep": "1) 启动后分别保全实际 native session 元数据和可读原生历史"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "同native id兼容续接与不兼容新绑定的本地脚本合同已验；无真实thread history和真实新旧宿主终止；Codex实际代码 thread/resume excludeTurns=true，生产Bot资格另未安装。",
+          "evidenceRefs": [
+            "native-binding",
+            "base-qualification"
+          ],
+          "originalStep": "2) 精确终止本次原宿主/组，恢复时检查实际 thread/binding"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "实际未确认绑定不resume、启动前拒有unforked receipt，启动中未知尚存保留occupancy；真实新兼容binding获权流程待验。",
+          "evidenceRefs": [
+            "not-confirmed",
+            "pre-fork",
+            "startup-still-owned"
+          ],
+          "originalStep": "3) 对已知 startup rejected、可证未发行原输入的例走明确有权的新兼容 binding"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "同版发送前协议拒/unknown不重发、原orphan历史保留。当前DEV09 managed-rework独立原红保留，不能把另版fix当此冻结native PASS。",
+          "evidenceRefs": [
+            "send-unknown",
+            "ordinary-restart",
+            "base-rework-red"
+          ],
+          "originalStep": "4) 对未知原生历史例核原键，禁止伪造原历史"
+        }
+      ],
+      "remaining": "真实可读原生history、实际thread/binding探测与新旧宿主/PID、真实Native恢复S缺。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A063",
+      "scenario": "旧 owner 尚存及迁移/并发双宿主保护",
+      "line": 127,
+      "requirements": "R04/R05/R06/R09/R33 / P-N/P-F",
+      "requiredLayers": [
+        "I",
+        "S"
+      ],
+      "fixture": "F0/F4 实际两个隔离宿主/SQLite peer，旧进程已证明仍拥有本轮资源、另一不相关进程",
+      "steps": [
+        "1) 持锁且有真实活动旧 Host，启动第二个候选 owner",
+        "2) 观察真实维护/执行身份拒绝、无重复派发/无旧 orphan 意图被自动 finalize",
+        "3) 停止精确已授权旧 Host并核实际组安全",
+        "4) 新宿主核恢复记录及手动继续"
+      ],
+      "expected": "新旧不同时拥有同一业务写权，schema watermark 不替代真实 owner；确认旧物理安全再启动可获权循环，未知占用不能全局放行；不误杀独立用户/进程",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "I": "PARTIAL",
+        "S": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "同冻结真实本地DB文件 acquireDatabaseAccess shared/maintenance gate；两live client维护锁拒；old live/unknown process identity由受控fixture证明，不是两个实际隔离App。",
+          "evidenceRefs": [
+            "db-shared",
+            "db-stopped-running-unknown"
+          ],
+          "originalStep": "1) 持锁且有真实活动旧 Host，启动第二个候选 owner"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "真实维护/启动activation拒旧live/unknown资源，schema/file mirror不能代DB receipt；Bot旧owner epoch unknown保留原slot，不重派。未证明真实普通运行双宿主入口拒。",
+          "evidenceRefs": [
+            "db-stopped-running-unknown",
+            "db-mirror",
+            "db-live-child",
+            "a060-issued"
+          ],
+          "originalStep": "2) 观察真实维护/执行身份拒绝、无重复派发/无旧 orphan 意图被自动 finalize"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "真实local clients.close 后maintenance可取得；无真实宿主进程/组终止，不能声称旧native已安全。",
+          "evidenceRefs": [
+            "db-shared"
+          ],
+          "originalStep": "3) 停止精确已授权旧 Host并核实际组安全"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "实际新DB复核原历史、显式continue后原合法队列按序；已证明未发却永久released另A060红。",
+          "evidenceRefs": [
+            "db-shared",
+            "a058-064",
+            "a060-issued",
+            "a060-red"
+          ],
+          "originalStep": "4) 新宿主核恢复记录及手动继续"
+        }
+      ],
+      "remaining": "真实两个隔离App host业务owner/liveness、原生进程/组不误收口和S尚未执行。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A064",
+      "scenario": "重开后选定工作与普通 M14 恢复兼容",
+      "line": 128,
+      "requirements": "R01/R09/R21/R30/R33 / P-G/P-W",
+      "requiredLayers": [
+        "I",
+        "E"
+      ],
+      "fixture": "F1/F5 W1/W2 未完成、O 普通未绑定原任务排队",
+      "steps": [
+        "1) 隔离 App 重开查各原 Work/普通 Task",
+        "2) 只继续 W1，取消 W2 的一个待领目标",
+        "3) 用原普通入口按原 M14 方式继续或取消 O",
+        "4) 核每项实际请求/原 key 与状态"
+      ],
+      "expected": "继续/取消作用准确工作或任务，其他 Work 不由操作而启动/停止；普通 M14 恢复/排队原语义不退化，不被 Bot 额度或全局暂停误伤",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "I": "PARTIAL",
+        "E": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PASS",
+          "actual": "实际新SQLite owner恢复两Work原状态、M14普通原Task/accepted turn仍在，非实际App re-open。",
+          "evidenceRefs": [
+            "a058-064"
+          ],
+          "originalStep": "1) 隔离 App 重开查各原 Work/普通 Task"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "仅W1原continue key，W2不自动发。W2控制cancel的admission为cancelled，但原M14 turn仍accepted，已知A056启动收口缺项，不能计完整取消。",
+          "evidenceRefs": [
+            "a058-064",
+            "a056-red"
+          ],
+          "originalStep": "2) 只继续 W1，取消 W2 的一个待领目标"
+        },
+        {
+          "state": "PASS",
+          "actual": "实际普通 AgentTaskService.cancelQueued(original O)只取消原O turn，不受Bot预算或W1状态影响；无真实UI。",
+          "evidenceRefs": [
+            "a058-064",
+            "ordinary-ownership"
+          ],
+          "originalStep": "3) 用原普通入口按原 M14 方式继续或取消 O"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "W1原admission/sequence与新受控M14 run精确，原Ordinary状态独立；W2底层待发残留不得伪称已收口。",
+          "evidenceRefs": [
+            "a058-064",
+            "a056-red"
+          ],
+          "originalStep": "4) 核每项实际请求/原 key 与状态"
+        }
+      ],
+      "remaining": "实际App/E真实选择继续、W2原取消收口（A056同一缺陷）及完整Native未验。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A065",
+      "scenario": "实际模型用量、已知/估算/未知与去重",
+      "line": 134,
+      "requirements": "R05/R31 / P-T/P-F",
+      "requiredLayers": [
+        "U",
+        "I",
+        "E"
+      ],
+      "fixture": "F8 未设硬金额，实际已批准 Codex/另适用 driver 原始 usage，受控丢回执和相同原操作二次接收",
+      "steps": [
+        "1) 实际短任务保存 thread/turn 原回执、provider单位/模型",
+        "2) 重放相同操作并提交异值冲突夹具",
+        "3) 保留实际 unknown 及 estimate",
+        "4) 在 App查看 Work/Attempt 各来源并核汇总"
+      ],
+      "expected": "同原回执只计一次，累计 thread total不重复叠；异值冲突待核，实际已有/估算/未知分列，unknown不记0、估算不冒充账单；没有默认固定金额",
+      "status": "FAIL",
+      "wholePASS": false,
+      "layerStatus": {
+        "U": "FAIL",
+        "I": "FAIL",
+        "E": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "真实SQLite预算operation绑定实际M14 task/turn、模型sample及controlled receipt tokens111/estimate22/charged33；无真实供应商thread usage/币种。",
+          "evidenceRefs": [
+            "a065-local"
+          ],
+          "originalStep": "1) 实际短任务保存 thread/turn 原回执、provider单位/模型"
+        },
+        {
+          "state": "FAIL",
+          "actual": "同一原receipt重复可幂等，但其权威fixture实际改变originalDigest/tokens111→222/charge11→44后，实际budget.settle直接返回旧settled且无冲突信号/事件，formal“异值冲突待核”失败。",
+          "evidenceRefs": [
+            "a065-local",
+            "a065-red"
+          ],
+          "originalStep": "2) 重放相同操作并提交异值冲突夹具"
+        },
+        {
+          "state": "PASS",
+          "actual": "真实独立unknown原操作amount=null、estimate.unknown=true，不作为0，原known estimate与真实账单字段区分；unknown operation计入回合。",
+          "evidenceRefs": [
+            "a065-local"
+          ],
+          "originalStep": "3) 保留实际 unknown 及 estimate"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "实际 get summary精确已知/估算/unknown与每原operation，no default hard；没有App E与真实thread cumulative usage去重。",
+          "evidenceRefs": [
+            "a065-local"
+          ],
+          "originalStep": "4) 在 App查看 Work/Attempt 各来源并核汇总"
+        }
+      ],
+      "remaining": "异值冲突实际产品业务红；真实provider/cumulative thread/实际App E均缺。",
+      "actualBusinessRed": {
+        "predicate": "同源重复精确一次，异值实际冲突须待核而非普通重复",
+        "source": "budget-service.ts settle 先见 settled/cancelled 就直接 return op；不读权威proof不产生diagnostic",
+        "observed": "mutated originalDigest,tokens,charged same receipt, result still old settled, event-count unchanged, explicitConflict=false",
+        "originalEvidence": "budget-resource"
+      }
+    },
+    {
+      "id": "M17-A066",
+      "scenario": "不支持真实硬限时阻塞准备",
+      "line": 135,
+      "requirements": "R04/R31 / P-F",
+      "requiredLayers": [
+        "U",
+        "I",
+        "E"
+      ],
+      "fixture": "F8 一实际只报客户端估算的配置，另一有实际可兑现派发次数型规则",
+      "steps": [
+        "1) 用户明确要求硬费用上限，真实预检 driver计量/在途/执行能力",
+        "2) 试受理并查实际调用",
+        "3) 在已授权对照选择派发次数型限制",
+        "4) 查看实际说明/预算已知状态"
+      ],
+      "expected": "不能强证硬金额则拒绝、不派发；次数/估算明确其能兑现的语义，不以客户端阈值承诺最终费用封顶。实际真实硬限仅在全链已证时另按授权验收",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "U": "PASS",
+        "I": "PASS",
+        "E": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PASS",
+          "actual": "真实当前BotNativeQualification报告硬金额/估算/所需执行能力（no qualified supplier），本地budget policy明确 hard amount，无真实兑现能力；实际原admission blocked。",
+          "evidenceRefs": [
+            "base-qualification",
+            "a055-066"
+          ],
+          "originalStep": "1) 用户明确要求硬费用上限，真实预检 driver计量/在途/执行能力"
+        },
+        {
+          "state": "PASS",
+          "actual": "硬金额未核时真实no Run、0 budget/slot/queue，另一Work不受影响。",
+          "evidenceRefs": [
+            "a055-066"
+          ],
+          "originalStep": "2) 试受理并查实际调用"
+        },
+        {
+          "state": "PASS",
+          "actual": "显式合法user policy修订为可核managed-turn ceiling=1；实际同原pending可被领取，已证not-issued安全释放后下一原执行占用额度，后第三拒。",
+          "evidenceRefs": [
+            "a055-066"
+          ],
+          "originalStep": "3) 在已授权对照选择派发次数型限制"
+        },
+        {
+          "state": "PASS",
+          "actual": "实际原/新预算policy与used/reserved分列，estimate/hard不是默认真实收费保证；真实App与硬费用真实兑现不做。",
+          "evidenceRefs": [
+            "a055-066",
+            "a065-local"
+          ],
+          "originalStep": "4) 查看实际说明/预算已知状态"
+        }
+      ],
+      "remaining": "本地次数型和硬金额拒的U/I通过；真实provider资格/真实App E、支持硬金额正向未验。",
+      "actualBusinessRed": null
+    }
+  ],
+  "evidenceRefs": {
+    "a048": {
+      "run": "budget-resource",
+      "assertions": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV09 formal A048 stable member across two Work revisions and new session queues once; other same-model member proceeds",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/budget-resource/vitest.json",
+        "sha256": "dbd233713269840712a2640e5e13d4e4c3b994321a075263aafb0ac9c1842dfe"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/budget-resource/output.txt",
+        "sha256": "180c515963c76f16b7f8c63436329538dc465a01d2e88b6ac6e6d0cbd70bebda"
+      }
+    },
+    "a050-052": {
+      "run": "budget-resource",
+      "assertions": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV09 formal A050 A052 physical equivalent directory respects ordinary owner and registered manual terminal, independent eligible work continues",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/budget-resource/vitest.json",
+        "sha256": "dbd233713269840712a2640e5e13d4e4c3b994321a075263aafb0ac9c1842dfe"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/budget-resource/output.txt",
+        "sha256": "180c515963c76f16b7f8c63436329538dc465a01d2e88b6ac6e6d0cbd70bebda"
+      }
+    },
+    "a055-066": {
+      "run": "budget-resource",
+      "assertions": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV09 formal A055 and A066 missing hard-money/physical qualification leaves no partial owner; explicit turn ceiling and not-issued proof",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/budget-resource/vitest.json",
+        "sha256": "dbd233713269840712a2640e5e13d4e4c3b994321a075263aafb0ac9c1842dfe"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/budget-resource/output.txt",
+        "sha256": "180c515963c76f16b7f8c63436329538dc465a01d2e88b6ac6e6d0cbd70bebda"
+      }
+    },
+    "a065-local": {
+      "run": "budget-resource",
+      "assertions": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV09 formal A065 known actual receipt replay, estimate and unknown amounts are separate in real persisted budget summary",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/budget-resource/vitest.json",
+        "sha256": "dbd233713269840712a2640e5e13d4e4c3b994321a075263aafb0ac9c1842dfe"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/budget-resource/output.txt",
+        "sha256": "180c515963c76f16b7f8c63436329538dc465a01d2e88b6ac6e6d0cbd70bebda"
+      }
+    },
+    "a065-red": {
+      "run": "budget-resource",
+      "assertions": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV09 formal RED A065 conflicting value on the SAME original usage receipt must not silently look like valid replay",
+          "status": "failed",
+          "failureMessages": [
+            "AssertionError: expected false to be true // Object.is equality\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/source/src/main/core/bots/plan-service.test.ts:935:49\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+          ]
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/budget-resource/vitest.json",
+        "sha256": "dbd233713269840712a2640e5e13d4e4c3b994321a075263aafb0ac9c1842dfe"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/budget-resource/output.txt",
+        "sha256": "180c515963c76f16b7f8c63436329538dc465a01d2e88b6ac6e6d0cbd70bebda"
+      }
+    },
+    "a049-053": {
+      "run": "git-pressure",
+      "assertions": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV09 git A049 A053 actual two independent M14 worktrees, metadata add serialized; stable same-model members hold separate slots",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/git-pressure/vitest.json",
+        "sha256": "fcda53bf49b59c271a0ac8c33dad4154ac68fc0ad465ca09d1c4b2b21de9a89f"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/git-pressure/output.txt",
+        "sha256": "f609a8908f31b9ea7c0d5336cca3adbffe34e11e2178807f183846bc17828d37"
+      }
+    },
+    "a047": {
+      "run": "git-pressure",
+      "assertions": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV09 git A047 exact registered clean private worktree removal preserves branches, dirty held and independent paths",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/git-pressure/vitest.json",
+        "sha256": "fcda53bf49b59c271a0ac8c33dad4154ac68fc0ad465ca09d1c4b2b21de9a89f"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/git-pressure/output.txt",
+        "sha256": "f609a8908f31b9ea7c0d5336cca3adbffe34e11e2178807f183846bc17828d37"
+      }
+    },
+    "a057": {
+      "run": "git-pressure",
+      "assertions": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV09 pressure A057 actual local SQLite queue gradient 2/4/8 works two projects, no double stable member admission or loses original requests",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/git-pressure/vitest.json",
+        "sha256": "fcda53bf49b59c271a0ac8c33dad4154ac68fc0ad465ca09d1c4b2b21de9a89f"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/git-pressure/output.txt",
+        "sha256": "f609a8908f31b9ea7c0d5336cca3adbffe34e11e2178807f183846bc17828d37"
+      }
+    },
+    "a045-061": {
+      "run": "delivery-review",
+      "assertions": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV09 workflow A045 A046 A061 transport complete does not deliver; current quality and exact safe drain then unique durable delivery, reopened original receipts",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/delivery-review/vitest.json",
+        "sha256": "6ac19cca74e1a2e746509dbac0342d6afb5176f0ef15408fc392a940347d47ef"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/delivery-review/output.txt",
+        "sha256": "43b48a010451cf69286c03ccf15e2382d66e196f362bfd7abdc0e1a895af693e"
+      }
+    },
+    "a054": {
+      "run": "author-queue-replay",
+      "assertions": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV09 workflow A054 author V1 waiting review releases only exact drain, other Work claims, same-task business rework requeues by original stable order",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/author-queue-replay/vitest.json",
+        "sha256": "ab0449d702517f885ca7702cb378130b06dae2a30c08187c36f56ff3617a2231"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/author-queue-replay/output.txt",
+        "sha256": "4976198ed45afa950b6e203131c0489ab42052e977a7aef888e2dbb4cfad1afb"
+      }
+    },
+    "a058-064": {
+      "run": "recovery",
+      "assertions": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV09 recovery A058 A064 real new SQLite host keeps queued identities and only explicit selected Work continues; ordinary M14 cancel independent",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery/vitest.json",
+        "sha256": "0740c75a1cb117ccac1ab6f5788fcacfb0bdf4b7864257c2316c45378ed8b49b"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery/output.txt",
+        "sha256": "5d362f688434f41b2a553552a60ae5cd6d7a69f25082b2644c4d40c5b570aa2d"
+      }
+    },
+    "a060-issued": {
+      "run": "recovery",
+      "assertions": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV09 recovery A060 issued unknown after new owner blocks same original and newer stable resource until verified physical safety",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery/vitest.json",
+        "sha256": "0740c75a1cb117ccac1ab6f5788fcacfb0bdf4b7864257c2316c45378ed8b49b"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery/output.txt",
+        "sha256": "5d362f688434f41b2a553552a60ae5cd6d7a69f25082b2644c4d40c5b570aa2d"
+      }
+    },
+    "a060-red": {
+      "run": "recovery",
+      "assertions": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV09 recovery RED A060 proved never-issued original accepted turn should wake same request and sequence after safe recovery",
+          "status": "failed",
+          "failureMessages": [
+            "AssertionError: expected false to be true // Object.is equality\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/source/src/main/core/bots/plan-service.test.ts:1187:141\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+          ]
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery/vitest.json",
+        "sha256": "0740c75a1cb117ccac1ab6f5788fcacfb0bdf4b7864257c2316c45378ed8b49b"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery/output.txt",
+        "sha256": "5d362f688434f41b2a553552a60ae5cd6d7a69f25082b2644c4d40c5b570aa2d"
+      }
+    },
+    "a056-red": {
+      "run": "recovery",
+      "assertions": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV09 recovery RED A056 canceled accepted unissued original M14 turn must not remain in live queue after formal cancellation",
+          "status": "failed",
+          "failureMessages": [
+            "AssertionError: expected 'accepted' to be 'canceled' // Object.is equality\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/source/src/main/core/bots/plan-service.test.ts:1200:25\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+          ]
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery/vitest.json",
+        "sha256": "0740c75a1cb117ccac1ab6f5788fcacfb0bdf4b7864257c2316c45378ed8b49b"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery/output.txt",
+        "sha256": "5d362f688434f41b2a553552a60ae5cd6d7a69f25082b2644c4d40c5b570aa2d"
+      }
+    },
+    "a044": {
+      "run": "three-state-integrity",
+      "assertions": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV09 extra A044 exact retained final artifact bytes are checked independently; changed bytes prevent current delivery gate",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/three-state-integrity/vitest.json",
+        "sha256": "4938c56f6bf1d88e51eeaa283d18d224bf4c3bcfaa5f860572a2e9bdf01e60ef"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/three-state-integrity/output.txt",
+        "sha256": "6867e9e24068a0c9eaae0aacf3458fdc6471d5dc2a906fb8890a55989e257fa5"
+      }
+    },
+    "a059": {
+      "run": "three-state-replay",
+      "assertions": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV09 extra A059 local staged X pending independent review Y issued unknown Z queued retains exact durable states across new owner; no SIGKILL or real native",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/three-state-replay/vitest.json",
+        "sha256": "48e0a36a6060562bf74743892ba1676f2bb6faef9fbd4a143574baad378764ef"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/three-state-replay/output.txt",
+        "sha256": "899e8956fc6f36730b9e6ca30f3170d9187030949a838674698a7d92e67b6802"
+      }
+    },
+    "db-shared": {
+      "run": "recovery-regressions",
+      "assertions": [
+        {
+          "file": "src/main/db/managed-client.test.ts",
+          "title": "holds shared ownership for the live client and releases it on close, then reopens retained data",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/vitest.json",
+        "sha256": "3175a37a6443389f6100dd02f49ae2cac10e87c8cc27605365edf72d79b86ffd"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/output.txt",
+        "sha256": "271235d2cb5e963e444b5ebd806055d3fecb07fb79027b64149ce6e0aec4d88a"
+      }
+    },
+    "db-stopped-running-unknown": {
+      "run": "recovery-regressions",
+      "assertions": [
+        {
+          "file": "src/main/db/managed-client.test.ts",
+          "title": "recovers only proved stopped reads before 'activation'; original owner 'stopped'",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/db/managed-client.test.ts",
+          "title": "recovers only proved stopped reads before 'activation'; original owner 'running'",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/db/managed-client.test.ts",
+          "title": "recovers only proved stopped reads before 'activation'; original owner 'unknown'",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/db/managed-client.test.ts",
+          "title": "recovers only proved stopped reads before 'migration-and-activation'; original owner 'stopped'",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/db/managed-client.test.ts",
+          "title": "recovers only proved stopped reads before 'migration-and-activation'; original owner 'running'",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/db/managed-client.test.ts",
+          "title": "recovers only proved stopped reads before 'migration-and-activation'; original owner 'unknown'",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/vitest.json",
+        "sha256": "3175a37a6443389f6100dd02f49ae2cac10e87c8cc27605365edf72d79b86ffd"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/output.txt",
+        "sha256": "271235d2cb5e963e444b5ebd806055d3fecb07fb79027b64149ce6e0aec4d88a"
+      }
+    },
+    "db-mirror": {
+      "run": "recovery-regressions",
+      "assertions": [
+        {
+          "file": "src/main/db/managed-client.test.ts",
+          "title": "does not treat a completed file mirror as authority when its DB receipt is missing",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/vitest.json",
+        "sha256": "3175a37a6443389f6100dd02f49ae2cac10e87c8cc27605365edf72d79b86ffd"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/output.txt",
+        "sha256": "271235d2cb5e963e444b5ebd806055d3fecb07fb79027b64149ce6e0aec4d88a"
+      }
+    },
+    "db-live-child": {
+      "run": "recovery-regressions",
+      "assertions": [
+        {
+          "file": "src/main/db/managed-client.test.ts",
+          "title": "recovers proven abandoned runs before distribution activation while preserving 'all-stopped' protection",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/db/managed-client.test.ts",
+          "title": "recovers proven abandoned runs before distribution activation while preserving 'live-child' protection",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/db/managed-client.test.ts",
+          "title": "recovers proven abandoned runs before distribution activation while preserving 'armed-unknown' protection",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/vitest.json",
+        "sha256": "3175a37a6443389f6100dd02f49ae2cac10e87c8cc27605365edf72d79b86ffd"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/output.txt",
+        "sha256": "271235d2cb5e963e444b5ebd806055d3fecb07fb79027b64149ce6e0aec4d88a"
+      }
+    },
+    "pre-fork": {
+      "run": "recovery-regressions",
+      "assertions": [
+        {
+          "file": "src/main/core/agent/agent-run-service.test.ts",
+          "title": "运行服务 A04/A32: an integration failure before any native open has an explicit unforked drain receipt",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/vitest.json",
+        "sha256": "3175a37a6443389f6100dd02f49ae2cac10e87c8cc27605365edf72d79b86ffd"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/output.txt",
+        "sha256": "271235d2cb5e963e444b5ebd806055d3fecb07fb79027b64149ce6e0aec4d88a"
+      }
+    },
+    "native-binding": {
+      "run": "recovery-regressions",
+      "assertions": [
+        {
+          "file": "src/main/core/agent/agent-run-service.test.ts",
+          "title": "运行服务 同一兼容身份再次打开恢复原生会话并升代次；兼容身份变化新建绑定",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/vitest.json",
+        "sha256": "3175a37a6443389f6100dd02f49ae2cac10e87c8cc27605365edf72d79b86ffd"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/output.txt",
+        "sha256": "271235d2cb5e963e444b5ebd806055d3fecb07fb79027b64149ce6e0aec4d88a"
+      }
+    },
+    "not-confirmed": {
+      "run": "recovery-regressions",
+      "assertions": [
+        {
+          "file": "src/main/core/agent/agent-run-service.test.ts",
+          "title": "运行服务 预分配身份未确认前不恢复：只确认后才写入原生身份",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/vitest.json",
+        "sha256": "3175a37a6443389f6100dd02f49ae2cac10e87c8cc27605365edf72d79b86ffd"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/output.txt",
+        "sha256": "271235d2cb5e963e444b5ebd806055d3fecb07fb79027b64149ce6e0aec4d88a"
+      }
+    },
+    "send-unknown": {
+      "run": "recovery-regressions",
+      "assertions": [
+        {
+          "file": "src/main/core/agent/agent-run-service.test.ts",
+          "title": "运行服务 发送前协议拒绝记失败；超时或断开记未知且不自动重发（A16）",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/vitest.json",
+        "sha256": "3175a37a6443389f6100dd02f49ae2cac10e87c8cc27605365edf72d79b86ffd"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/output.txt",
+        "sha256": "271235d2cb5e963e444b5ebd806055d3fecb07fb79027b64149ce6e0aec4d88a"
+      }
+    },
+    "close-normal": {
+      "run": "recovery-regressions",
+      "assertions": [
+        {
+          "file": "src/main/core/agent/agent-run-service.test.ts",
+          "title": "运行服务 正常关闭：运行记 stopped；打开失败记 failed 且不留在线运行",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/vitest.json",
+        "sha256": "3175a37a6443389f6100dd02f49ae2cac10e87c8cc27605365edf72d79b86ffd"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/output.txt",
+        "sha256": "271235d2cb5e963e444b5ebd806055d3fecb07fb79027b64149ce6e0aec4d88a"
+      }
+    },
+    "startup-still-owned": {
+      "run": "recovery-regressions",
+      "assertions": [
+        {
+          "file": "src/main/core/agent/agent-run-service.test.ts",
+          "title": "运行服务 NR02：打开失败但原生进程已启动且未退出时保留占用，不准同任务新开运行",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/vitest.json",
+        "sha256": "3175a37a6443389f6100dd02f49ae2cac10e87c8cc27605365edf72d79b86ffd"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/output.txt",
+        "sha256": "271235d2cb5e963e444b5ebd806055d3fecb07fb79027b64149ce6e0aec4d88a"
+      }
+    },
+    "ordinary-restart": {
+      "run": "recovery-regressions",
+      "assertions": [
+        {
+          "file": "src/main/core/agent/agent-task-service.test.ts",
+          "title": "宿主重启恢复 上一实例的运行收口为 orphaned，进行中的回合记未知，排队输入保留但暂停",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/vitest.json",
+        "sha256": "3175a37a6443389f6100dd02f49ae2cac10e87c8cc27605365edf72d79b86ffd"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/output.txt",
+        "sha256": "271235d2cb5e963e444b5ebd806055d3fecb07fb79027b64149ce6e0aec4d88a"
+      }
+    },
+    "ordinary-ownership": {
+      "run": "recovery-regressions",
+      "assertions": [
+        {
+          "file": "src/main/core/agent/agent-task-service.test.ts",
+          "title": "M17 managed Work ownership blocks ordinary task input/config routes without changing an independent ordinary task",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/vitest.json",
+        "sha256": "3175a37a6443389f6100dd02f49ae2cac10e87c8cc27605365edf72d79b86ffd"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/output.txt",
+        "sha256": "271235d2cb5e963e444b5ebd806055d3fecb07fb79027b64149ce6e0aec4d88a"
+      }
+    },
+    "cleanup-family": {
+      "run": "recovery-regressions",
+      "assertions": [
+        {
+          "file": "src/main/core/agent/project-resources.test.ts",
+          "title": "refuses to permanently delete a delegation family or a task with an open manual terminal",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/vitest.json",
+        "sha256": "3175a37a6443389f6100dd02f49ae2cac10e87c8cc27605365edf72d79b86ffd"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/output.txt",
+        "sha256": "271235d2cb5e963e444b5ebd806055d3fecb07fb79027b64149ce6e0aec4d88a"
+      }
+    },
+    "cleanup-history": {
+      "run": "recovery-regressions",
+      "assertions": [
+        {
+          "file": "src/main/core/agent/project-resources.test.ts",
+          "title": "A78 deletes archived Agent records and registered resources, preserves worktree and M13 history, and retries failed snapshot cleanup",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/vitest.json",
+        "sha256": "3175a37a6443389f6100dd02f49ae2cac10e87c8cc27605365edf72d79b86ffd"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/output.txt",
+        "sha256": "271235d2cb5e963e444b5ebd806055d3fecb07fb79027b64149ce6e0aec4d88a"
+      }
+    },
+    "cleanup-child": {
+      "run": "recovery-regressions",
+      "assertions": [
+        {
+          "file": "src/main/core/agent/project-resources.test.ts",
+          "title": "R2 refuses deletion while a delegated child is unfinished",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/vitest.json",
+        "sha256": "3175a37a6443389f6100dd02f49ae2cac10e87c8cc27605365edf72d79b86ffd"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/output.txt",
+        "sha256": "271235d2cb5e963e444b5ebd806055d3fecb07fb79027b64149ce6e0aec4d88a"
+      }
+    },
+    "cleanup-git": {
+      "run": "recovery-regressions",
+      "assertions": [
+        {
+          "file": "src/main/core/agent/project-resources.test.ts",
+          "title": "R2 refuses deletion while Git worktree dependency preparation is pending",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/vitest.json",
+        "sha256": "3175a37a6443389f6100dd02f49ae2cac10e87c8cc27605365edf72d79b86ffd"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/output.txt",
+        "sha256": "271235d2cb5e963e444b5ebd806055d3fecb07fb79027b64149ce6e0aec4d88a"
+      }
+    },
+    "cleanup-terminal": {
+      "run": "recovery-regressions",
+      "assertions": [
+        {
+          "file": "src/main/core/agent/project-resources.test.ts",
+          "title": "R2 refuses deletion while a manual terminal is running",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/vitest.json",
+        "sha256": "3175a37a6443389f6100dd02f49ae2cac10e87c8cc27605365edf72d79b86ffd"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery-regressions/output.txt",
+        "sha256": "271235d2cb5e963e444b5ebd806055d3fecb07fb79027b64149ce6e0aec4d88a"
+      }
+    },
+    "base-qualification": {
+      "run": "target",
+      "assertions": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV-03 dynamic plan and actual M14 actor association A011: production preflight reports actual configured profile and complete installed methods separately from missing native qualification, without issuing a Run",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/vitest.json",
+        "sha256": "969027f3ae304261ab092b6462fbac8ae1807e1cbd76a1bd48e70eb07f98d28c"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/output.txt",
+        "sha256": "60e9f73995284e00a773031d6a79d4d2da794dc14066ca8a16e4aeac2032e1d2"
+      }
+    },
+    "base-gate": {
+      "run": "target",
+      "assertions": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV-03B governed handoff, artifact, evidence and quality ledgers (actual SQLite/files and M14 rows; explicit synthetic authority) R07/R08/R34: exact current author output, separate actual independent dimensions, no downstream before current receipt and actual terminal",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/vitest.json",
+        "sha256": "969027f3ae304261ab092b6462fbac8ae1807e1cbd76a1bd48e70eb07f98d28c"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/output.txt",
+        "sha256": "60e9f73995284e00a773031d6a79d4d2da794dc14066ca8a16e4aeac2032e1d2"
+      }
+    },
+    "base-retained": {
+      "run": "target",
+      "assertions": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV-03B governed handoff, artifact, evidence and quality ledgers (actual SQLite/files and M14 rows; explicit synthetic authority) R08/R13: missing original retained evidence cannot pass or let a stored completed status grant new work",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/vitest.json",
+        "sha256": "969027f3ae304261ab092b6462fbac8ae1807e1cbd76a1bd48e70eb07f98d28c"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/output.txt",
+        "sha256": "60e9f73995284e00a773031d6a79d4d2da794dc14066ca8a16e4aeac2032e1d2"
+      }
+    },
+    "base-result": {
+      "run": "target",
+      "assertions": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV-03B governed handoff, artifact, evidence and quality ledgers (actual SQLite/files and M14 rows; explicit synthetic authority) R05/R08: actual result identity/unknown/full-output/consumer receipt are distinct and idempotent",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/vitest.json",
+        "sha256": "969027f3ae304261ab092b6462fbac8ae1807e1cbd76a1bd48e70eb07f98d28c"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/output.txt",
+        "sha256": "60e9f73995284e00a773031d6a79d4d2da794dc14066ca8a16e4aeac2032e1d2"
+      }
+    },
+    "base-slot": {
+      "run": "target",
+      "assertions": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV-04A real M14 queue + stable member admission, budget/control receipts R33: same member across Work shares one stable slot; another member/model and unrelated root can progress without partial reservations",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/vitest.json",
+        "sha256": "969027f3ae304261ab092b6462fbac8ae1807e1cbd76a1bd48e70eb07f98d28c"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/output.txt",
+        "sha256": "60e9f73995284e00a773031d6a79d4d2da794dc14066ca8a16e4aeac2032e1d2"
+      }
+    },
+    "base-fifo": {
+      "run": "target",
+      "assertions": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV-04A real M14 queue + stable member admission, budget/control receipts R33: earlier unready member task does not hold slot or budget; among ready original requests stable FIFO applies",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/vitest.json",
+        "sha256": "969027f3ae304261ab092b6462fbac8ae1807e1cbd76a1bd48e70eb07f98d28c"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/output.txt",
+        "sha256": "60e9f73995284e00a773031d6a79d4d2da794dc14066ca8a16e4aeac2032e1d2"
+      }
+    },
+    "base-atomic": {
+      "run": "target",
+      "assertions": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV-04A real M14 queue + stable member admission, budget/control receipts R31: estimated and in-flight amounts are reserved; failed atomic resource claim rolls back all member and budget holding",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/vitest.json",
+        "sha256": "969027f3ae304261ab092b6462fbac8ae1807e1cbd76a1bd48e70eb07f98d28c"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/output.txt",
+        "sha256": "60e9f73995284e00a773031d6a79d4d2da794dc14066ca8a16e4aeac2032e1d2"
+      }
+    },
+    "base-budget-drift": {
+      "run": "target",
+      "assertions": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV-04A real M14 queue + stable member admission, budget/control receipts R31/R04: budget revision or actual model choice drift blocks just before native issue; no fake execution",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/vitest.json",
+        "sha256": "969027f3ae304261ab092b6462fbac8ae1807e1cbd76a1bd48e70eb07f98d28c"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/output.txt",
+        "sha256": "60e9f73995284e00a773031d6a79d4d2da794dc14066ca8a16e4aeac2032e1d2"
+      }
+    },
+    "base-unknown": {
+      "run": "target",
+      "assertions": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV-04A real M14 queue + stable member admission, budget/control receipts R33/R09: unknown original owner retains stable member and actual M14 queue; only exact safe drain releases, original key cannot reissue",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/vitest.json",
+        "sha256": "969027f3ae304261ab092b6462fbac8ae1807e1cbd76a1bd48e70eb07f98d28c"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/output.txt",
+        "sha256": "60e9f73995284e00a773031d6a79d4d2da794dc14066ca8a16e4aeac2032e1d2"
+      }
+    },
+    "base-recovery": {
+      "run": "target",
+      "assertions": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV-04A real M14 queue + stable member admission, budget/control receipts R33: startup owner epoch unknown is retained, not reissued or released by a clock/UI",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/vitest.json",
+        "sha256": "969027f3ae304261ab092b6462fbac8ae1807e1cbd76a1bd48e70eb07f98d28c"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/output.txt",
+        "sha256": "60e9f73995284e00a773031d6a79d4d2da794dc14066ca8a16e4aeac2032e1d2"
+      }
+    },
+    "base-run-control": {
+      "run": "target",
+      "assertions": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV-04A real M14 queue + stable member admission, budget/control receipts R09: explicit run pause/continue/cancel decisions and restart preserve original owner; cancel waits actual closure",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/vitest.json",
+        "sha256": "969027f3ae304261ab092b6462fbac8ae1807e1cbd76a1bd48e70eb07f98d28c"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/output.txt",
+        "sha256": "60e9f73995284e00a773031d6a79d4d2da794dc14066ca8a16e4aeac2032e1d2"
+      }
+    },
+    "ordinary-parallel": {
+      "run": "target",
+      "assertions": [
+        {
+          "file": "src/main/core/agent/delegation-service.test.ts",
+          "title": "P1: independent tasks in the same Git directory overlap and retain their native sessions",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/vitest.json",
+        "sha256": "969027f3ae304261ab092b6462fbac8ae1807e1cbd76a1bd48e70eb07f98d28c"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/output.txt",
+        "sha256": "60e9f73995284e00a773031d6a79d4d2da794dc14066ca8a16e4aeac2032e1d2"
+      }
+    },
+    "ordinary-m14-result": {
+      "run": "target",
+      "assertions": [
+        {
+          "file": "src/main/core/agent/delegation-service.test.ts",
+          "title": "A19/A24/A32: delegation is durable/idempotent and returns before the child starts; release requires actual exit plus independent drain",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/vitest.json",
+        "sha256": "969027f3ae304261ab092b6462fbac8ae1807e1cbd76a1bd48e70eb07f98d28c"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/output.txt",
+        "sha256": "60e9f73995284e00a773031d6a79d4d2da794dc14066ca8a16e4aeac2032e1d2"
+      }
+    },
+    "git-current": {
+      "run": "target",
+      "assertions": [
+        {
+          "file": "src/main/core/agent/delegation-service.test.ts",
+          "title": "A66/A68: Git child runs in the mapped host worktree; child result is committed by the host and only its attempt commits are advertised",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/vitest.json",
+        "sha256": "969027f3ae304261ab092b6462fbac8ae1807e1cbd76a1bd48e70eb07f98d28c"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/output.txt",
+        "sha256": "60e9f73995284e00a773031d6a79d4d2da794dc14066ca8a16e4aeac2032e1d2"
+      }
+    },
+    "git-range": {
+      "run": "target",
+      "assertions": [
+        {
+          "file": "src/main/core/agent/delegation-service.test.ts",
+          "title": "A28/A67: rework before the first result is merged includes the previous unmerged commits in its final range",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/vitest.json",
+        "sha256": "969027f3ae304261ab092b6462fbac8ae1807e1cbd76a1bd48e70eb07f98d28c"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/output.txt",
+        "sha256": "60e9f73995284e00a773031d6a79d4d2da794dc14066ca8a16e4aeac2032e1d2"
+      }
+    },
+    "base-rework-red": {
+      "run": "target",
+      "assertions": [
+        {
+          "file": "src/main/core/agent/delegation-service.test.ts",
+          "title": "managed rework uses the exact previous M14 child and one new original turn, retaining the native binding (synthetic driver and admission only)",
+          "status": "failed",
+          "failureMessages": [
+            "Error: until: 超时\n    at until (/private/tmp/willyou-bot-development.g3HVpS/DEV09-source/src/main/core/agent/test-doubles.ts:36:49)\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV09-source/src/main/core/agent/delegation-service.test.ts:116:3\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ]
+        }
+      ],
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/vitest.json",
+        "sha256": "969027f3ae304261ab092b6462fbac8ae1807e1cbd76a1bd48e70eb07f98d28c"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/output.txt",
+        "sha256": "60e9f73995284e00a773031d6a79d4d2da794dc14066ca8a16e4aeac2032e1d2"
+      }
+    }
+  },
+  "actualObservedRawReceipts": {
+    "budget-resource": [
+      {
+        "marker": "DEV09-A048-data",
+        "data": {
+          "stableMember": "e11a030b-7cc5-433c-a300-ca13aaf88e7d",
+          "versions": [
+            "93b5de7b-dbf0-40bb-bd16-3eeefec78e95",
+            "9e930e30-7fa4-4db0-9fb8-16e3ca0c676d"
+          ],
+          "works": [
+            "00ed705f-db4b-490e-8687-b0892720284d",
+            "14996f39-cbb7-40ec-9d80-a0f6f67090f7",
+            "a7e83441-a242-484f-bd9a-91f88d987a6a"
+          ],
+          "originalQueue": [
+            "62b3ddae-f960-44bd-8d95-01364d101669",
+            "991edb60-a3dd-486c-935b-b474a856513f",
+            "25f1edf9-8a4d-4d7a-afac-68d056903edc"
+          ],
+          "sequence": [
+            1,
+            2,
+            3
+          ],
+          "peakSameMember": 1,
+          "otherClaim": "c5cf0e55-8f1f-4aa7-95aa-dacb9b40a59a",
+          "physicalQueue": true,
+          "syntheticNative": true
+        }
+      },
+      {
+        "marker": "DEV09-A050-A052-data",
+        "data": {
+          "ordinary": "28f8ec7e-ca22-4c60-84c7-f4cbc5e83a19",
+          "bot": "7a05138b-f9b6-4f5c-854d-b870fe793e3c",
+          "independent": "9c74e422-f147-42d6-8009-01dbab7a7c54",
+          "rootIdentity": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/budget-resource/tmp/wy-plan-aDjWdw/project:16777231:428662485",
+          "sameAlias": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/budget-resource/tmp/wy-plan-aDjWdw/physical-alias",
+          "originalQueue": "570ff9ca-efdd-4739-820b-77d177610cbe",
+          "registeredShell": "fixture-registered-terminal",
+          "actualNativeProcess": false,
+          "actualPTY": false
+        }
+      },
+      {
+        "marker": "DEV09-A055-A066-data",
+        "data": {
+          "work": "944c1fe3-abe7-4c2a-adaa-d112e27f6c54",
+          "oldHardPolicy": "1c90d34f-9001-497a-ab99-875c10eb343a",
+          "actualTurnPolicy": "1007ca79-8147-47ac-85f7-bfd1c6471fda",
+          "preIssueCancelled": "7f2e5565-9079-41eb-9dba-8cf29e9eb46c",
+          "used": 1,
+          "reserved": 0,
+          "rejectedOriginal": "14d0178f-3ab0-4fcd-ab94-5a2dece104bc",
+          "next": "d0873572-35f7-41cd-ae78-02e3e6f87151",
+          "qualifiedNative": false
+        }
+      },
+      {
+        "marker": "DEV09-A065-local-data",
+        "data": {
+          "work": "6d50d001-6061-496e-a333-87205b63a288",
+          "known": {
+            "originalReceiptId": "fixture-known-usage",
+            "originalDigest": "5b20ebf6235624d5bfbd7b8864c67143ef95344f25db5a0c7566dca2202f4cb4",
+            "outcome": "issued-terminal",
+            "tokens": 111,
+            "estimateMicros": 22,
+            "chargedMicros": 33,
+            "currency": "USD",
+            "source": "synthetic original provider receipt"
+          },
+          "unknown": {
+            "originalReceiptId": "fixture-unknown-usage",
+            "originalDigest": "38a58aa93596747a31f33eefa90c36be8a1dfb1948c51a7fa9b141c3e771b4e0",
+            "outcome": "unknown",
+            "tokens": null,
+            "estimateMicros": null,
+            "chargedMicros": null,
+            "currency": null,
+            "source": "fixture original actual usage"
+          },
+          "estimate": {
+            "knownMicros": 22,
+            "unknown": true,
+            "currency": "USD"
+          },
+          "used": 2,
+          "unknownCount": 1,
+          "defaultHardSetting": null
+        }
+      },
+      {
+        "marker": "DEV09-A065-conflict-observed",
+        "data": {
+          "original": {
+            "originalReceiptId": "same-original-usage",
+            "originalDigest": "2de0892614082ee372ffa463e7f519adfca49bd7fa193d74cd14d49a90b43fe0",
+            "outcome": "issued-terminal",
+            "tokens": 111,
+            "estimateMicros": 10,
+            "chargedMicros": 11,
+            "currency": "USD",
+            "source": "synthetic original provider receipt"
+          },
+          "conflictingFixture": {
+            "originalReceiptId": "same-original-usage",
+            "originalDigest": "20ecdc856bc1849f1899d9ff7f4e534ad25e4ba0af007631ec1db9045cb4222c",
+            "outcome": "issued-terminal",
+            "tokens": 222,
+            "estimateMicros": 10,
+            "chargedMicros": 44,
+            "currency": "USD",
+            "source": "synthetic original provider receipt"
+          },
+          "returned": {
+            "id": "a975bae7-4c41-499d-b159-0f4b6bc58af7",
+            "workId": "2e6c4b26-5182-445d-b22d-6244a13479c4",
+            "workRunId": null,
+            "attemptId": null,
+            "operationKey": "turn:2a4d80c0bb2d374cba71c3599f1fa3022bac2cf9e39ce5533535ace2b295d2f1",
+            "input": {
+              "workId": "2e6c4b26-5182-445d-b22d-6244a13479c4",
+              "workRunId": null,
+              "attemptId": null,
+              "memberId": "d0c1a5b2-2960-4edb-b544-436cc64cdae1",
+              "taskId": "6ec6d271-8d75-4dac-a79c-8ef8349f200f",
+              "turnId": "7b924478-2d5a-4cb4-b328-c6086acdd241",
+              "profileId": "profile",
+              "model": "sample",
+              "effort": "high"
+            },
+            "quote": {
+              "currency": "USD",
+              "estimateMicros": 40,
+              "hardMaximumMicros": 50,
+              "hardEnforcement": null,
+              "source": "synthetic actual quote"
+            },
+            "usage": {
+              "originalReceiptId": "same-original-usage",
+              "originalDigest": "2de0892614082ee372ffa463e7f519adfca49bd7fa193d74cd14d49a90b43fe0",
+              "outcome": "issued-terminal",
+              "tokens": 111,
+              "estimateMicros": 10,
+              "chargedMicros": 11,
+              "currency": "USD",
+              "source": "synthetic original provider receipt"
+            },
+            "policyRevisionId": null,
+            "state": "settled",
+            "createdAt": 1796652000000,
+            "issuedAt": 1796652000000,
+            "settledAt": 1796652000000
+          },
+          "error": null,
+          "eventsBefore": 3,
+          "eventsAfter": 3,
+          "explicitConflict": false,
+          "formalExpected": "same receipt with different observed value must be flagged for reconciliation, not silently treated as an ordinary valid duplicate"
+        }
+      }
+    ],
+    "git-pressure": [
+      {
+        "marker": "DEV09-A049-A053-data",
+        "data": {
+          "worktrees": [
+            "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/git-pressure/tmp/wy-plan-rKb8K4/private-git-home/.willyou/worktrees/fixture-projec/fixture-main_willyou_same-name-task",
+            "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/git-pressure/tmp/wy-plan-rKb8K4/private-git-home/.willyou/worktrees/fixture-projec/fixture-main_willyou_same-name-task-2"
+          ],
+          "originalHead": "8b99f30d9f039afba0051b778e20109b47fe3ab2",
+          "metadataPeak": 1,
+          "metadataEvents": [
+            {
+              "task": "0abfd551-7c40-4061-b48e-677e8524b50a",
+              "phase": "metadata add entered",
+              "at": 1796662281544
+            },
+            {
+              "task": "0abfd551-7c40-4061-b48e-677e8524b50a",
+              "phase": "metadata add settled",
+              "at": 1796662281582
+            },
+            {
+              "task": "08a4a2d6-5b9c-46e9-b76c-8e42760b7e46",
+              "phase": "metadata add entered",
+              "at": 1796662281633
+            },
+            {
+              "task": "08a4a2d6-5b9c-46e9-b76c-8e42760b7e46",
+              "phase": "metadata add settled",
+              "at": 1796662281675
+            }
+          ],
+          "admissionIds": [
+            "30f981d3-afd9-4d38-9c1b-5bba348155b1",
+            "17aa6f5f-3ba5-41f6-bd58-ad690f481f1a"
+          ],
+          "sameModel": "sample",
+          "actualLocalGit": true,
+          "syntheticNativeOverlap": true,
+          "mainDirtyPreserved": true
+        }
+      },
+      {
+        "marker": "DEV09-A047-data",
+        "data": {
+          "safe": "8616edca-9537-4d29-b1c0-f9bb372d5070",
+          "branch": "fixture-main_willyou_same-name-task",
+          "held": "1958d8a0-3d12-4da8-a263-b23acdac7de0",
+          "other": "376c3dea-1c0e-4ed0-9d7f-ec72b291ea06",
+          "mainHead": "c88bb9f07d29c6a12b275d8a22c15cd8ddc4b6b9",
+          "cleanupPrimitiveOnly": true,
+          "originalRegisteredIntentCount": 3
+        }
+      },
+      {
+        "marker": "DEV09-A057-local-pressure-data",
+        "data": {
+          "samples": [
+            {
+              "works": 2,
+              "projects": 2,
+              "admitted": 8,
+              "totalRequests": 8,
+              "distinctOriginal": 8,
+              "simultaneousClaimPeak": 4,
+              "memberPeaks": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "elapsedMs": 251,
+              "rssDelta": 4800512,
+              "sqlitePages": 534,
+              "sqlitePageSize": 4096
+            },
+            {
+              "works": 4,
+              "projects": 2,
+              "admitted": 16,
+              "totalRequests": 16,
+              "distinctOriginal": 16,
+              "simultaneousClaimPeak": 4,
+              "memberPeaks": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "elapsedMs": 594,
+              "rssDelta": 45744128,
+              "sqlitePages": 567,
+              "sqlitePageSize": 4096
+            },
+            {
+              "works": 8,
+              "projects": 2,
+              "admitted": 32,
+              "totalRequests": 32,
+              "distinctOriginal": 32,
+              "simultaneousClaimPeak": 4,
+              "memberPeaks": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "elapsedMs": 1255,
+              "rssDelta": 5767168,
+              "sqlitePages": 619,
+              "sqlitePageSize": 4096
+            }
+          ],
+          "syntheticNativeAndUsage": true,
+          "actual60sNativeWindow": false,
+          "notProductCapacityClaim": true
+        }
+      }
+    ],
+    "delivery-review": [
+      {
+        "marker": "DEV09-A045-A046-A061-data",
+        "data": {
+          "workRun": "fb82f2db-f9c1-4bd7-9b3d-36c5a2c89620",
+          "oldWork": "2f263496-534e-4ef0-a363-02e3b9bb77ff",
+          "delivery": {
+            "state": "delivered",
+            "endedAt": 1796652000000
+          },
+          "reviewReceipt": "f8f0b106-d010-4924-a5c3-a6883a273f2f",
+          "originalUnknownResult": "59bbe252-ad01-4e12-8cb8-9fb8d4598dc5",
+          "consumedResult": "59bbe252-ad01-4e12-8cb8-9fb8d4598dc5",
+          "currentArtifact": {
+            "artifactId": "fe68f587-914c-4373-a617-510382207a3e",
+            "versionId": "5c71bdfa-fea5-4e4a-a333-2d57e34caa95",
+            "ordinal": 1,
+            "digest": "1a84cfea33d8add018e2c1d4b1c879228d46b0bbc317d6057fec8f619e981569"
+          },
+          "originalA": {
+            "artifactId": "4d62a47b-a7e8-4ef5-b434-7c518b68a390",
+            "versionId": "2ee188d8-e8ed-4b26-bb94-8996cc7dd80e",
+            "ordinal": 1,
+            "digest": "0d3904fbd194082f7fbd4c41d52ae0c635b1d71f3abe636d24fde0e2e8f3dd83"
+          },
+          "reopened": true,
+          "followup": "e2a9c639-b57e-435e-a481-d0d9e0bc34e0",
+          "actualGitIntegrated": false,
+          "actualNativeFinalReceipt": false
+        }
+      }
+    ],
+    "author-queue-replay": [
+      {
+        "marker": "DEV09-A054-data",
+        "data": {
+          "author": "1afc47ba-f8fc-47d2-9bf2-00e0c885cea4",
+          "originalTask": "7fd078c1-abf3-41ce-b4a1-9b331f1beb3f",
+          "oldTurn": "cb59fde2-2303-42e7-842b-2f28d5b0b9ba",
+          "newTurn": "1c80572a-872b-4803-b119-68fa42f18ba2",
+          "oldAttempt": "c8bf339f-01a7-44fe-8033-a9ff0b9cd45a",
+          "redoAttempt": "d7919e14-990a-408f-b8aa-66c4ebe643f3",
+          "otherW2": "a5439cde-c543-4dc6-9550-890fd64bc35b",
+          "earlierW3": "0618f1f1-3be9-487f-8ff7-e782cd29986f",
+          "queueOrder": [
+            2,
+            4,
+            5
+          ],
+          "sameBinding": "9a8595e3-7df4-4b07-8aa2-670fe0d43e15",
+          "reviewFailure": "5f88d9a3-35d9-4679-98bc-73230c6f5a02",
+          "actualNativeRework": false
+        }
+      }
+    ],
+    "recovery": [
+      {
+        "marker": "DEV09-A058-A064-data",
+        "data": {
+          "oldOwner": "fixture-current-host",
+          "newOwner": "new-synthetic-owner",
+          "workOne": "81ff7e25-6895-4e3c-8ebd-b56ea7a9316f",
+          "workTwo": "a69279c3-409c-4314-ae50-781d8e522c7e",
+          "originalTurn": "edc34fa9-6d06-4f38-a2ab-bbf88aa2414b",
+          "anotherTurn": "a4144ff9-aeb8-4a43-afdc-bbac32b6b7dd",
+          "queueIds": [
+            "90035ede-df34-43c9-81bb-58bc08612740",
+            "e6ce16cb-04b3-476f-849e-89dc802ece9b"
+          ],
+          "explicitWake": {
+            "id": "ee807094-b8d6-4c46-a2ff-023ee4eded41",
+            "workRunId": "3a2f3506-fe33-4904-994e-2885afae5599",
+            "action": "continue",
+            "state": "running",
+            "version": 3,
+            "pendingDrain": false,
+            "reason": "User explicitly resumes only original W1",
+            "createdAt": 1796652000000
+          },
+          "ordinaryTask": "e4ec429a-04d4-40f7-8844-061a22b35086",
+          "ordinaryOriginalTurn": "82416883-02e5-48d1-b0e0-52dd52e79b3a",
+          "reopened": true,
+          "beforeWakeNewStarts": 0,
+          "afterWakeSyntheticStarts": 1,
+          "cancelledAdmission": "cancelled",
+          "cancelledUnderlyingTurn": "accepted",
+          "actualAppRestart": false
+        }
+      },
+      {
+        "marker": "DEV09-A060-issued-data",
+        "data": {
+          "oldRun": "f9423ba8-983f-4baf-bbf2-dbca96a03cbd",
+          "oldTurn": "0f82b9e5-cae3-4a88-a8e1-43bcd198161b",
+          "unknownAdmission": "ea8b6dad-4dad-40cd-aa96-ea294914fed2",
+          "currentUnknownBudget": "4248f29e-3596-4746-95b1-7f88beca8d10",
+          "nextOriginal": "1fab5e14-3823-4dfe-8f21-b5286a55d9b8",
+          "queueRetainedUntilSafety": true,
+          "actualCrash": false
+        }
+      },
+      {
+        "marker": "DEV09-A060-unsent-observed",
+        "data": {
+          "originalTurn": "4f7c2246-ddfc-4f3d-a286-e1295da77705",
+          "originalInput": "{\"text\":\"exact original Work queued input\"}",
+          "originalAdmission": "b42faf55-0cf2-47ed-b01b-6cdcdde8fbca",
+          "originalSequence": 1,
+          "oldBudget": "cancelled",
+          "returned": {
+            "managed": true,
+            "granted": false,
+            "admission": {
+              "id": "b42faf55-0cf2-47ed-b01b-6cdcdde8fbca",
+              "sequence": 1,
+              "input": {
+                "workId": "5635a2d6-55b5-4e99-9a50-0cc3aabe0d21",
+                "workRunId": "470a0c74-83e0-4960-9393-3a8d876f090b",
+                "attemptId": null,
+                "memberId": "704d5f45-d5f8-4e24-b542-33d4c75235f4",
+                "taskId": "2e749e18-e3b0-451a-8dfe-97d7ea30bb92",
+                "turnId": "4f7c2246-ddfc-4f3d-a286-e1295da77705",
+                "profileId": "profile",
+                "model": "sample",
+                "effort": "high"
+              },
+              "state": "released",
+              "reason": "actual-drain-verified",
+              "ownerEpoch": "fixture-current-host",
+              "resource": {
+                "actualQueueId": null,
+                "resourceIdentity": null,
+                "evidenceId": "fixture-policy-2e749e18-e3b0-451a-8dfe-97d7ea30bb92",
+                "evidenceDigest": "35fd12c9381bf3a2ce18fbfada9de78ead962a8ba633c86851ad059f272bff5a",
+                "kind": "private-documents"
+              },
+              "budgetOperationId": "3c4021ef-a8f1-4e67-8691-d7015b9c482c",
+              "runId": null,
+              "drain": {
+                "originalReceiptId": "proved-original-safe-drain",
+                "originalDigest": "0ff0dac664ecabffc70d3b84b03cf1f827cbaa6177a5f131cb37d4de2dc8a479",
+                "actualQueueReleased": true,
+                "nativeSafe": true,
+                "descendantsSafe": true,
+                "businessSafe": true,
+                "admissionFrozen": true
+              },
+              "createdAt": 1796652000000,
+              "claimedAt": 1796652000000,
+              "releasedAt": 1796652000000
+            }
+          },
+          "actualTurn": "accepted",
+          "expected": "same original accepted turn and FIFO position can safely wake exactly once after proven not-issued and safe drain"
+        }
+      },
+      {
+        "marker": "DEV09-A056-cancel-observed",
+        "data": {
+          "workRun": "5bdf32cd-7ee2-4acf-a1c6-05cd157b2c45",
+          "originalQueuedTurn": "1254fe1b-5ba6-4b1f-befa-a2452d69b8a6",
+          "attempt": "9d67201a-fdb7-4af3-a0e9-956fa7c5dfe0",
+          "admission": "30846388-5986-40eb-abce-74c8659b9280",
+          "actualTurnStatus": "accepted",
+          "actualQueueIds": [
+            "1254fe1b-5ba6-4b1f-befa-a2452d69b8a6"
+          ],
+          "attemptStatus": "dispatched",
+          "otherRun": "e76f1483-8eb6-4fdc-b39a-6600a538f22a",
+          "otherState": "active",
+          "formalExpected": "canceled unissued M14 original has no live queue, retains terminal receipt"
+        }
+      }
+    ],
+    "three-state-integrity": [
+      {
+        "marker": "DEV09-A044-integrity-data",
+        "data": {
+          "artifact": {
+            "artifactId": "2c9001e9-e3f6-4988-a368-1d6909d21351",
+            "versionId": "2559535d-9128-4df2-ada7-4902383e9832",
+            "ordinal": 1,
+            "digest": "01d2f846b97d2a2cca16510866dccda8758a353e0a48c36e53efff769268e7b3"
+          },
+          "before": {
+            "args": [
+              "-e",
+              "const fs=require('node:fs'),crypto=require('node:crypto');const got=crypto.createHash('sha256').update(fs.readFileSync(process.argv[1])).digest('hex');console.log(got);process.exitCode=got===process.argv[2]?0:1",
+              "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/three-state-integrity/tmp/wy-plan-iiQ4Ct/work-content/objects/9a65e413aaf00e1adecdd33e29d2dddb340a6274502075309201ac7ac6c8f557/2210900c-8efd-40d2-8729-93f35ea854db",
+              "01d2f846b97d2a2cca16510866dccda8758a353e0a48c36e53efff769268e7b3"
+            ],
+            "stdout": "01d2f846b97d2a2cca16510866dccda8758a353e0a48c36e53efff769268e7b3\n",
+            "stderr": "",
+            "exit": 0
+          },
+          "after": {
+            "args": [
+              "-e",
+              "const fs=require('node:fs'),crypto=require('node:crypto');const got=crypto.createHash('sha256').update(fs.readFileSync(process.argv[1])).digest('hex');console.log(got);process.exitCode=got===process.argv[2]?0:1",
+              "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/three-state-integrity/tmp/wy-plan-iiQ4Ct/work-content/objects/9a65e413aaf00e1adecdd33e29d2dddb340a6274502075309201ac7ac6c8f557/2210900c-8efd-40d2-8729-93f35ea854db",
+              "01d2f846b97d2a2cca16510866dccda8758a353e0a48c36e53efff769268e7b3"
+            ],
+            "stdout": "01d2f846b97d2a2cca16510866dccda8758a353e0a48c36e53efff769268e7b3\n",
+            "stderr": "",
+            "exit": 0
+          },
+          "bytesSha": "01d2f846b97d2a2cca16510866dccda8758a353e0a48c36e53efff769268e7b3",
+          "onlyLocalArtifactOracle": true,
+          "formal28AC": false,
+          "actualIntegratedGit": false
+        }
+      }
+    ],
+    "three-state-replay": [
+      {
+        "marker": "DEV09-A059-local-three-state-data",
+        "data": {
+          "xArtifact": {
+            "artifactId": "45c5bcb5-1ab5-4cb0-a732-9d80b7a0384c",
+            "versionId": "890be912-e3ad-4454-91b2-6635a306c148",
+            "ordinal": 1,
+            "digest": "1c21c1640a5c7a810993cc7af35e700a965fe633c26e32c6dd8a4a4f8f1299ff"
+          },
+          "reviewPending": "195b58a5-300d-4d9c-8745-75d588deffe8",
+          "yUnknown": "f507a823-484a-49a4-8e45-dd5e0b366ae5",
+          "zQueued": "d67a13b1-5f51-4a16-b43a-fdd277b18c61",
+          "oldOwner": "fixture-current-host",
+          "newOwner": "new-synthetic-owner",
+          "zOriginalTurn": "f267e9a0-5a38-47d8-aa0c-9bdaed8a408a",
+          "zOriginalAdmission": "ca200268-04bd-4844-b5ce-9e811b0968f7",
+          "zOriginalSequence": 4,
+          "pausedNewStarts": 0,
+          "oldYUnknownPreserved": true,
+          "realSIGKILL": false,
+          "actualNative": false,
+          "finalFullDelivery": false
+        }
+      }
+    ],
+    "recovery-regressions": []
+  },
+  "redArtifacts": {
+    "A065": {
+      "vitest.json": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/budget-resource/vitest.json",
+        "sha256": "dbd233713269840712a2640e5e13d4e4c3b994321a075263aafb0ac9c1842dfe"
+      },
+      "output.txt": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/budget-resource/output.txt",
+        "sha256": "180c515963c76f16b7f8c63436329538dc465a01d2e88b6ac6e6d0cbd70bebda"
+      },
+      "command.json": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/budget-resource/command.json",
+        "sha256": "d78624fc29fbd5fa35a12896cec516e881e4875cd256acf1ef683746319d55a9"
+      },
+      "result.json": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/budget-resource/result.json",
+        "sha256": "d71a84a4d1c08ac59bee7f5e6f2bd2cede5800fa2d7c779c3c12975ea811f41e"
+      }
+    },
+    "A056-A060": {
+      "vitest.json": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery/vitest.json",
+        "sha256": "0740c75a1cb117ccac1ab6f5788fcacfb0bdf4b7864257c2316c45378ed8b49b"
+      },
+      "output.txt": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery/output.txt",
+        "sha256": "5d362f688434f41b2a553552a60ae5cd6d7a69f25082b2644c4d40c5b570aa2d"
+      },
+      "command.json": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery/command.json",
+        "sha256": "1c87cd5837ba303fe2a3404435dda4825905402b8c0f4120017214048e2f2eff"
+      },
+      "result.json": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/recovery/result.json",
+        "sha256": "4c3629254727bf8a0d31bfa729eb64ca005b264e0bfb9c1db27c4fd07526038b"
+      }
+    },
+    "A054InitialFixture": {
+      "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/delivery-review/plan-service.test.ts.original",
+      "sha256": "a8101398513c791ebea7ccadd89e2c618fb3df3147d21e687d601838739c1560"
+    },
+    "A054Diagnosis": {
+      "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/delivery-review/fixture-diagnosis.txt",
+      "sha256": "1267811394ab5527e628e62323dbf6d15c4c2f0d4d8b8069ad7e4529f31934b1"
+    },
+    "A059InitialFixture": {
+      "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/three-state-integrity/plan-service.test.ts.original",
+      "sha256": "8c25fcb9ecd36e5a534d32e0f9aa277a38a6375b93c7ce98beafeace5ea3fcb4"
+    },
+    "A059Diagnosis": {
+      "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-formal/three-state-integrity/fixture-diagnosis.txt",
+      "sha256": "10fea2c48df1f187ebecedbf4717b31819131f9e198d54df7101f4a84d1ce330"
+    },
+    "oldCoordinatorManagedRework": {
+      "vitest.json": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/vitest.json",
+        "sha256": "969027f3ae304261ab092b6462fbac8ae1807e1cbd76a1bd48e70eb07f98d28c"
+      },
+      "output.txt": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/output.txt",
+        "sha256": "60e9f73995284e00a773031d6a79d4d2da794dc14066ca8a16e4aeac2032e1d2"
+      },
+      "exit": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-target/exit",
+        "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+      }
+    }
+  },
+  "resourceRelease": {
+    "allOwnRunnersWaited": true,
+    "noOwnTimeouts": true,
+    "noSocketsOrFifosInPrivateEvidence": true,
+    "privateTmpRetainedOnlyFixtureCache": true,
+    "note": "All owned node+Git child handles completed; file-DB afterEach closes. All ordinary local fixture scripts and Git repos created under private TMP; no actual provider/App/OS crash/PTY. ps earlier sandbox EPERM; do not claim global process-table independent check. No unrelated process touched. Evidence and fixture copies retained, no public ledger/source writes."
+  }
+}

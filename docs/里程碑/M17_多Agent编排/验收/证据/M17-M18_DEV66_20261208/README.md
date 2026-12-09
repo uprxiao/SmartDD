@@ -1,0 +1,12 @@
+# DEV66：M17-A087 原文档断点、不可变原件与同 Work 恢复（2026-12-08）
+
+原 [A2.0 A087](../../测试用例.md) F4/F9 U/I/S：四物化—入账断点、原键同/异意图、未登记或坏文件拒、确知原字节恢复 **或** 原作者合法新版并在原工作继续。沿同原 DEV17/22 的真实物理断点原证，在独立 DEV60 冻结生产服务补全当前原路径的真实文件损坏/恢复、原受控控制服务。没有 E/真实供应商专项，不宣称未执行的新真 App 或 Native/ACL 通过。
+
+1. 原 [DEV17 真 stage/fsync 与原精确子进程 SIGKILL](../M17-M18_DEV17_20261208/A2-A087-stage-crash/formal-a087-stage-crash-report.json) 及 [DEV22 真另三切点](../M17-M18_DEV22_20261208/A2-A087-remaining-cuts/formal-a087-other-cuts.json)：已分别验证 stage-only、linked/fsynced 未登记、已 commit 但原响应丢失、已登记文件缺失，独立物理 worker 崩溃/新 owner 同库读取、唯一原同键/异意图冲突。原未登记和 unknown 不向下游放行、不重发，确知中断后精确 abort；原不可变历史和原需求 SHA 保留。原 U/I [DEV09](../M17-M18_DEV11_20261208/DEV09-A-next/formal-dev09-a-next-results.json) 仍相关。[现行核心逐字节连续性](independent-I-S/source-continuity.json) 核原物化/登记/访问函数及七核心文件，明确限定 DEV60 源。
+2. 新独立 [1/1 实际测试](independent-I-S/vitest-1.json)：同一原 Work `689fe403…` / Run `03e9dc40…` 的真实生产 artifact submit 唯一 V1、原提交已登记、原物理2205B SHA `71a375d9…`。独立真实新进程 [缺件](independent-I-S/evidence/missing-observation.json) 与 [同长错 SHA](independent-I-S/evidence/wrong-observation.json) 分别由实际 content/repository/原 key只读查询三处拒，原已提交登记和其它原件不被清理；恢复确知原字节后 [同原物理 inode/原 V1/原键](independent-I-S/evidence/restored-observation.json)，不重新 submit、不造新版或冒未知为完成。
+3. 同原物理库 [实际恢复与继续](independent-I-S/evidence/recover-continue-observation.json)：第四真实独立 worker 原 `BotWorkControl.recoverAtStartup` W1 running→awaiting-continue，无自发业务。无权和旧 CAS 均拒；显式 F4 私有原字节/原受控本地任务终态/冻结确认与计划严格前置下，实际可信控制服务一次继续回同原 Run running，没有效果 listener/新派发、没有另造 Work/Task/Run/版本；只原 R09 等待事件及授权决定。原 V1 文件、原 key/输入/预算/历史全部不变。实际源未使用真实供应商、driver 或假冒合格 Native 授权。
+4. [R09 真实 App 原证连续性](independent-I-S/A087-R09-actual-reuse.json) 核 DEV35 与 DEV37 真实打包 App 原 Work 重启等候、无自动发行与原文件/回执保持，并保留早期真实页面驱动红与正常退出未证的限制；DEV37 两实际 App 原正常退出。核对 DEV60 原恢复逻辑基线。新 DEV66 样本未启动实际 App，不追认实际 UI；后续 DEV64 启动宿主防护独立验证，原业务恢复合同不改。
+
+[独立逐四步判定](independent-I-S/A087-adjudication.md)、[原闭库审计](independent-I-S/A087-E-immutable-ready.json)：四实际 worker exit0，原 DB SHA `f4bbab5a…`/inode435783287，27原已注册文件逐物理SHA、38保护表、28安全计数0，无 WAL/SHM/holder。两初次**只读审计脚本**错误（旧源路径不存在、原 view 与数据库完整行字段边界）原件保留，未放宽业务判据。原独立测试通过。`post-audit-e.py` 仅预备可选以后真实页面的只读脚本，未执行。
+
+**A087 按原四步 U/I/S 整条通过。** F4 的受控物化故障与真实实际进程、原始已注册内容、已知原键、不可变文件恢复、真实当前控制服务的独立合同及既有同原恢复机制真实 App 证据共同满足。不将两条择一路径强行增为新版实际 Native；不声称新真 App E 或专项硬 ACL。按 [归档白名单](evidence-whitelist.json) 与 [路径映射](archive-path-mapping.json) 保存29件，`.log` 追加 `.txt` 仅改名不改字节，无 DB/HOME/凭据或真实用户数据。[清单](manifest.json)。

@@ -12,7 +12,10 @@ export interface TerminalPtys {
 }
 
 export class AgentManualTerminals {
-  private readonly byTask = new Map<string, { ptyId: string; projectId: string | null }>();
+  private readonly byTask = new Map<string, { ptyId: string; projectId: string | null; initialCwd:string }>();
+  private workGuard?:(taskId:string,cwd:string)=>boolean;
+  attachWorkGuard(guard:(taskId:string,cwd:string)=>boolean){this.workGuard=guard;}
+  activeDirectories(){return [...this.byTask.entries()].flatMap(([taskId,value])=>this.activePty(taskId)?[{taskId,...value,currentCwdVerified:false as const}]:[]);}
   constructor(private readonly d: { ptys: TerminalPtys; taskCwd: (taskId: string) => string; baseEnv: () => Record<string, string>; taskProject?: (taskId: string) => string | null }) {
     d.ptys.on('exit', id => { for (const [t, p] of this.byTask) if (p.ptyId === id) this.byTask.delete(t); });
   }
@@ -25,9 +28,10 @@ export class AgentManualTerminals {
   openAt(taskId:string,cwd:string,size?:{cols:number;rows:number},projectId:string|null=null){
     const existing = this.activePty(taskId);
     if (existing) return { ptyId: existing };
+    if(this.workGuard&&!this.workGuard(taskId,cwd))throw new Error('该目录存在已获独占资格的团队工作，请等待其安全释放');
     const cols = Math.min(Math.max(size?.cols ?? 120, 20), 500), rows = Math.min(Math.max(size?.rows ?? 24, 5), 200);
     const ptyId = this.d.ptys.spawnInteractiveShell({ cwd, env: { ...this.d.baseEnv(), TERM: 'xterm-256color' }, cols, rows });
-    this.byTask.set(taskId, { ptyId, projectId });
+    this.byTask.set(taskId, { ptyId, projectId,initialCwd:cwd });
     return { ptyId };
   }
   /**

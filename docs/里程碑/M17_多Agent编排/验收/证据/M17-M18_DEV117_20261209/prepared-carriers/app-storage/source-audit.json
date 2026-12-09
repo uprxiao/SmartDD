@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "kind": "DEV117 frozen source continuity and authored package pins",
+  "sourceManifestSha256": "c94668c90723f562ef1efd5798e5e1b0e8b9b624465b1fe5d55d15c68a9ce9fa",
+  "pins": [
+    {
+      "path": "src/main/index.ts",
+      "sha256": "499bad15cae09f635bdfae6d326fa02f9306968c0d014e37148e7da3fea8eb19"
+    },
+    {
+      "path": "src/main/app/identity.ts",
+      "sha256": "23415bc9fb50823223c9f59bafdcae558bf3c7de3b3387310c44c53a3f1f7b2f"
+    },
+    {
+      "path": "src/main/launch-env.ts",
+      "sha256": "62cb068e2a4becf0ccd4a99c2e37098fc348b9f2bf006164442974d7655d95f9"
+    },
+    {
+      "path": "src/main/core/ai/agent-tools.ts",
+      "sha256": "f90483d404b3b88061386536ffb45d4cd2eb723ed4a59ddfcf467c0587d1fc3d"
+    },
+    {
+      "path": "src/main/core/capabilities/scan-contexts.ts",
+      "sha256": "2bab0f6a2752bfecc1885371c173cec1fde64b61bca19528d60ea0344b940c71"
+    },
+    {
+      "path": "src/main/core/capabilities/capability-registry.ts",
+      "sha256": "1537d8cd29dbb15af18e26b7315c4c5f45c83a4ddffcac964457d8f11bb8d192"
+    },
+    {
+      "path": "src/main/core/capabilities/skill-projection.ts",
+      "sha256": "509c17c8634651d04024659d49cc202b9a55c6c1ce82e8d752be78e38868be33"
+    },
+    {
+      "path": "src/main/core/applications/task-capability-launcher.ts",
+      "sha256": "032648a6fa15b3ec128aecbe35f08f5f78cfee45c4a8ef1afd20680349a2c631"
+    },
+    {
+      "path": "src/main/core/applications/legacy-copy-cleanup.ts",
+      "sha256": "08ed873b8bb3f1fc6335cb3b0fb06a3c2672bf07aa4e536f03887e8014f206fe"
+    },
+    {
+      "path": "src/main/core/browser/service.ts",
+      "sha256": "2d4e5422d0f5514d40c5e79ece8aa1898afd7ef57e07ed05358d47ff85419536"
+    },
+    {
+      "path": "src/main/core/browser/cookie-import/sources.ts",
+      "sha256": "c3b074c20149d72d7f767e81279a1866629fab96a19d5bf428d4dcdd7a873194"
+    },
+    {
+      "path": "src/main/core/voice/voice-service.ts",
+      "sha256": "99269320dbe3b14180200e219f84a6a442d6e3f4f79b1a063e32facd4137bd6f"
+    },
+    {
+      "path": "src/main/core/voice/typeless-adapter.ts",
+      "sha256": "780446b86c72cd9cfd2d218612f43bcf07acfcfdffdb8452c7a30d661a00ac97"
+    },
+    {
+      "path": "src/main/core/agent/wiring.ts",
+      "sha256": "98367f578e5b005ab89efdb249a87eb105447692e2ef2d25cd42e415ca3ec09e"
+    },
+    {
+      "path": "src/main/core/agent/profile-launch.ts",
+      "sha256": "1af752d498d4de39a3915ba9a83e76e59c4b813526d795b65e320cb8ee8531d5"
+    },
+    {
+      "path": "src/main/core/agent/subscription-catalog.ts",
+      "sha256": "5fddc8dc2d796f1937e01e7b41a6d63a877cf6638114858ac8eb974b6f64e58f"
+    },
+    {
+      "path": "src/main/safe-storage-cipher.ts",
+      "sha256": "38b44f447297a5db1d4f100fe9202343bdb426d2657eb0a39c71f2790ed76aae"
+    },
+    {
+      "path": "src/main/secrets.ts",
+      "sha256": "e2c8e99dcd0f11dfbfca2218977cc9bf2c99115ed6c08455ebb79510d23f54be"
+    },
+    {
+      "path": "scripts/lib/electron-harness.mjs",
+      "sha256": "4038a1063125c5c906b3da66780cb7d60494d3d5122c968c9e942caba7b3df69"
+    }
+  ],
+  "checked": {
+    "isolated actual userData configured before readiness": true,
+    "only normal OS HOME preserved in app; child HOME uses explicit scope": true,
+    "agent login probe disabled in isolation": true,
+    "capability discovery uses scoped home and empty private project roots": true,
+    "legacy skill cleanup uses private scoped library home": true,
+    "browser import sources and scripts use scoped private home": true,
+    "voice discovery scoped": true,
+    "file and schedule sources select child home": true,
+    "local business root via explicit userData; no existing projects/profiles seeded": true
+  },
+  "actualPackage": {
+    "asarSha256": "c90986ace4eead1f6f32f9c3d6228cc5cb4399966e20d077b603eb11d64c7186",
+    "exeSha256": "53bf19b9660afc51991b3452e20ec7f0d5c8d9701e9135be2349a4ddb5001619",
+    "nativeIdentitySha256": "5958e696d973ee8e304333442dc4c55d58402f22a8714af164c6b182fb3d3080"
+  },
+  "priorM16Observed": {
+    "available": true,
+    "roundtrip": true,
+    "actualMockKeychain": false,
+    "keysRead": false,
+    "evidenceSha256": "46b03cb185bfbba8e9052215347abcae8b92d1bd59486ed4a3fcb04fce7a70e8"
+  },
+  "boundary": "Only real app OS HOME for standard native secureStorage. Empty independent data and explicit private CLI, XDG, rc, tool roots; no daily project/account/browser/skill/voice config or secret reads. The actual nonsecret fixture call, then public synthetic loopback token only if original real storage succeeds; no defaults reset, no OS settings write, no external provider traffic.",
+  "currentHostContract": "f3afc534c55dd40fc80b5f92cbc8448b2a7856ad0581b4cd879cb36ec5856cc1",
+  "currentFrozenPaths": 389,
+  "changedOnly": [
+    "src/main/core/bots/native-probe-contract.test.ts",
+    "src/main/core/bots/native-probe-contract.ts",
+    "src/main/core/bots/native-probe-mcp.ts",
+    "src/main/core/bots/native-profile-probe.ts"
+  ],
+  "previousStorageSourceAuditSha256": "c3e7ff07ed2522c3c04374fd5524d27192a571ce7f60487a32e5d9c3069059d0",
+  "currentActualStorageNotYetExecuted": true
+}

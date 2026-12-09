@@ -1,0 +1,31 @@
+// Offline replay of the actual D22 full-run BLOCKED receipt against its exact
+// archived Git candidate in a *new* private fixture. No model and no old DB edit.
+import fs from 'node:fs';
+import path from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {reviewScope} from './review-scope.mjs';
+import {runReviewSnapshot} from './preflight/runtime-policy.mjs';
+const old=fs.realpathSync(process.argv[2]),root=fs.realpathSync(process.argv[3]);
+if(!old.startsWith('/private/tmp/willyou-d22-')||!root.startsWith('/private/tmp/willyou-d22-')||old===root)throw Error('private fresh D22 roots required');
+const at=f=>JSON.parse(fs.readFileSync(path.join(old,'evidence',f),'utf8'));
+const final=at('result.json'),l=at('candidate-ledger.json'),m14=at('m14-ledger.json');
+if(final.success||!final.allDrained)throw Error('must replay closed original failure');
+const blocked=l.reviewSubmissions.find(x=>x.verdict==='BLOCKED');if(!blocked)throw Error('no actual BLOCKED receipt');
+const ticket=l.tickets.find(t=>t.ticket===blocked.ticket);if(!ticket||ticket.failCount!==0)throw Error('BLOCKED altered fail count');
+const source=path.join(old,'repository'),clone=path.join(root,'clone'),oracleDir=path.resolve(import.meta.dirname,'../D21/oracle');
+const git='/Library/Developer/CommandLineTools/usr/bin/git',env={PATH:'/Library/Developer/CommandLineTools/usr/bin:/usr/bin:/bin',HOME:root,GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_NOSYSTEM:'1',GIT_TERMINAL_PROMPT:'0'};
+const call=(cwd,args)=>execFileSync(git,args,{cwd,env,encoding:'utf8',timeout:30000,maxBuffer:4*1024*1024}).trim();
+call(root,['clone','--no-local',source,clone]);call(clone,['checkout','--detach',blocked.sha]);
+if(call(clone,['rev-parse','HEAD'])!==blocked.sha)throw Error('exact reviewed commit not cloned');
+const paths=call(clone,['ls-tree','-r','--name-only',blocked.sha]).split('\n');
+const metadata=JSON.parse(fs.readFileSync(path.join(import.meta.dirname,'review-test-scope.json'),'utf8'));
+const actual=reviewScope({ticket:ticket.ticket,plan:final.plan,treePaths:paths,requiredAC:ticket.contract.acceptance,metadata});
+const originalName=fs.readdirSync(path.join(old,'evidence')).find(f=>f.startsWith('review-test-'+ticket.ticket+'-')&&f.endsWith(blocked.sha+'.json'));
+const prior=at(originalName);
+if(prior.authorTests.status!==0||prior.objective.passed!==0||prior.objective.cases!==ticket.contract.acceptance.length)throw Error('unexpected initial actual blocked evidence');
+if(actual.deferred.length!==ticket.contract.acceptance.length||actual.selected.length!==0)throw Error('scope did not defer exact original missing peer artifact');
+const fresh=runReviewSnapshot({root,authorPath:clone,sha:blocked.sha,selectedAC:actual.selected,oracleDir,reviewTestCommands:[['-m','unittest','discover','-s','tests']]});
+if(fresh.authorTests.status!==0||fresh.objective!==null||!fresh.worktreeUnchanged)throw Error('scope-aware fresh exact snapshot did not pass author checks');
+const out={pass:true,nativeTurns:0,original:{ticket:ticket.ticket,sha:blocked.sha,reviewReceipt:blocked.receipt_id,verdict:blocked.verdict,failCount:ticket.failCount,objective:prior.objective,authorStatus:prior.authorTests.status,originalSourceEvidenceSHA256:createHash('sha256').update(fs.readFileSync(path.join(old,'evidence',originalName))).digest('hex')},decision:actual,exactNewFixture:fresh,scope:'no old evidence modified; deferred checks are not pass; full final oracle stays frozen'};
+console.log(JSON.stringify(out,null,2));

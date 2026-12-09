@@ -1,0 +1,46 @@
+--- DEV80/src/main/core/bots/work-runtime.ts
++++ DEV86/src/main/core/bots/work-runtime.ts
+@@ -33,6 +33,7 @@
+     private readonly native?:WorkControlAuthority){
+     this.unsubscribe=d.store.subscribe(e=>{
+       if(e.type==='turn.accepted'){this.queueCommittedDelegationResult(e);return;}
++      if(e.type==='delegation.drain.reconciled'){this.queueCancelledWorkDrain(e);return;}
+       if(!['turn.ended','run.ended','delegation.changed','directory.released','bot.admission.released'].includes(e.type))return;
+       const bindings=z.array(z.object({work_id:z.string(),instance_id:z.string()})).parse(this.db.prepare('SELECT work_id,instance_id FROM bot_work_actor_bindings WHERE task_id=?').all(e.taskId));
+       if(e.type==='turn.ended'&&bindings.length){
+@@ -54,6 +55,19 @@
+     });
+   }
+   private get db(){return this.d.store.sqlite;}
++  private queueCancelledWorkDrain(e:StoredEvent){
++    const parsed=z.object({runId:z.string(),endedAt:z.string()}).safeParse(e.payload);
++    if(!parsed.success)return;
++    const original=this.d.store.run(parsed.data.runId);
++    if(!original||original.task_id!==e.taskId||original.ended_at!==parsed.data.endedAt||!['stopped','failed'].includes(original.state))return;
++    const works=z.array(z.string()).parse(this.db.prepare(`
++      SELECT DISTINCT r.work_id FROM bot_work_actor_bindings b
++      JOIN bot_work_runs r ON r.id=b.work_run_id AND r.work_id=b.work_id
++      WHERE b.task_id=? AND b.phase='accepted' AND r.ended_at IS NULL AND r.state='paused'
++      AND EXISTS (SELECT 1 FROM bot_work_decisions d WHERE d.work_run_id=r.id AND d.action='cancel')
++    `).pluck().all(e.taskId));
++    for(const workId of works)this.queue(workId);
++  }
+   private queueCommittedDelegationResult(e:StoredEvent){
+     // AgentStore notifies only after the outer result transaction commits.
+     // A failed child need not emit delegation.changed at notification start.
+@@ -289,7 +303,14 @@
+   /** Reconcile only previous original receipts after startup; never kick an
+    * old queued/unknown input just because the application reopened. */
+   recover(){
+-    for(const id of z.array(z.string()).parse(this.db.prepare("SELECT DISTINCT work_id FROM bot_admissions WHERE state IN ('claimed','unknown')").pluck().all()))this.queue(id);
++    // Reconcile pending original cancels even if all admissions were already
++    // released before shutdown. Never reissue the persisted stop intents.
++    for(const id of z.array(z.string()).parse(this.db.prepare(`
++      SELECT work_id FROM bot_admissions WHERE state IN ('claimed','unknown')
++      UNION SELECT r.work_id FROM bot_work_runs r
++      WHERE r.state='paused' AND r.ended_at IS NULL
++      AND EXISTS (SELECT 1 FROM bot_work_decisions d WHERE d.work_run_id=r.id AND d.action='cancel')
++    `).pluck().all()))this.queue(id);
+   }
+   reconcile(workId:string){
+     const admissions=this.d.admissions.listForWork(workId);

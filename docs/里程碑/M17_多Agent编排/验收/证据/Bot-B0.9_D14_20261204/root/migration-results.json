@@ -1,0 +1,37 @@
+{
+  "facts": [
+    {
+      "test": "actual maintenance excludes ordinary access",
+      "detail": {
+        "blockedBothDirections": true
+      }
+    },
+    {
+      "test": "real verified backup and precommit interrupt",
+      "detail": {
+        "operation": "0a1aca1d-f705-4b80-adc5-cc3901d513a3",
+        "backupSHA": "644ed5eee30b3456e751aa1db9fa6564d63267e1e7879ce13955312d4311c797",
+        "priorMigrations": 43,
+        "oldTaskPreserved": true
+      }
+    },
+    {
+      "test": "actual committed mirror recovery no replay",
+      "detail": {
+        "sameOperation": true,
+        "preservedPostCommit": true,
+        "oldClientRejected": true
+      }
+    },
+    {
+      "test": "real project directory move retains IDs/history; candidate host memory independent of checkout",
+      "detail": {
+        "projectId": "87e7060a-cb84-4c8a-ad69-4b28f4f1d238",
+        "dirId": "cdf0aedf-79e2-4805-8257-3b55d215c425",
+        "historyPathNotRewritten": true,
+        "integrity": "ok"
+      }
+    }
+  ],
+  "boundary": "existing real maintenance gate, migration coordinator, verified backup, SQLite, ProjectService and AgentStore; test-only candidate DDL, interruptions via controlled exceptions, not final product migration"
+}

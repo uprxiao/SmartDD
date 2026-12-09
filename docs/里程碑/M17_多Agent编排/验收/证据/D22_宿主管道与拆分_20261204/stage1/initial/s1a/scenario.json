@@ -1,0 +1,32 @@
+{
+  "mode": "smoke",
+  "id": "s1a",
+  "cap": 5,
+  "requiredAC": [
+    "AC01",
+    "AC02",
+    "AC03"
+  ],
+  "plan": {
+    "tickets": [
+      {
+        "ticket": "domain-smoke",
+        "goal": "实现冻结领域校验与状态迁移 AC01–03 并真实自测。",
+        "owner": "dev-1",
+        "acceptance": [
+          "AC01",
+          "AC02",
+          "AC03"
+        ],
+        "outputs": [
+          "repair/domain.py",
+          "repair/__init__.py",
+          "tests/test_domain.py"
+        ],
+        "dependsOn": [],
+        "kind": "implementation"
+      }
+    ]
+  },
+  "instructions": "按冻结 AC01–03 实现 validate_new、allowed_transition、RepairError，不涉及数据库/HTTP；仅更改这三个允许文件，先写行为测试，运行 unittest，真实提交Git。"
+}

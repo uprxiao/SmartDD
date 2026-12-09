@@ -1,0 +1,50 @@
+--- DEV49-source/src/main/core/bots/plan-service.test.ts
++++ DEV50-private/src/main/core/bots/plan-service.test.ts
+@@ -2156,3 +2156,47 @@
+     }finally{await runtime.close();await delegations.close();await runs.closeAll();}
+   });
+ });
++
++
++it('DEV50 original A032 exact current deterministic document failure, duplicate receipt, stale version and controlled unknown without inflated count',()=>{
++ const f=executionFixture({documentFlow:true,independentDocumentFlow:true}),lead={taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId};
++ const authorValidation=(id:string,actor:ReturnType<typeof f.childFor>)=>{
++   const proof=f.documentEvidence.verify(f.source(actor),{attemptId:id,clientRequestId:'a032-own-check',kind:'validation',validationKey:'check'});
++   expect(proof.proof.observations[0].status).toBe('pass');return f.evidence.register(f.source(actor),{attemptId:id,operationRef:proof.operationRef});
++ };
++ const a=f.reserve('one'),author=f.childFor(a.id,f.author),v1=f.artifacts.submit(f.source(author),{attemptId:a.id,outputKey:'out',clientRequestId:'a032-wrong-content',sections:{...f.sections('generic'),result:'Incorrect fixture value'},gitCandidate:null});
++ authorValidation(a.id,author);expect(f.finish(a.id,author).status).toBe('WAITING');
++ const b=f.reserve('review'),reviewer=f.childFor(b.id,f.reviewer),report=f.publish(b.id,reviewer,'report','review');
++ expect(f.actors.resolve(f.source(reviewer)).memberId).toBe(f.reviewer.id);expect(f.reviewer.id).not.toBe(f.author.id);
++ const check={attemptId:b.id,clientRequestId:'a032-fact-original',kind:'review',target:v1.ref,binding:f.binding,dimension:'准确事实'};
++ const negative=f.documentEvidence.verify(f.source(reviewer),check);expect(negative.proof.observations).toMatchObject([{kind:'review-observation',key:'准确事实',target:v1.ref,status:'fail'}]);
++ const evidence=f.evidence.register(f.source(reviewer),{attemptId:b.id,operationRef:negative.operationRef});authorValidation(b.id,reviewer);
++ const reviewBase={attemptId:b.id,clientRequestId:'a032-first-review',target:v1.ref,binding:f.binding,report:report.ref};
++ const invalid={...reviewBase,dimensions:[{name:'准确事实',verdict:'FAIL',evidenceIds:[evidence.id],findings:[]}]};
++ const count=()=>f.quality.failureCycle(v1.artifactId,'member:'+f.author.id).count,receipts=()=>Number(f.db.prepare('SELECT count(*) FROM bot_review_receipts').pluck().get());
++ expect(()=>f.quality.submitReview(f.source(reviewer),invalid)).toThrow();expect(count()).toBe(0);expect(receipts()).toBe(0);
++ const good={...invalid,dimensions:[{...invalid.dimensions[0],findings:[{id:'FACT1',location:'result',description:'Fixture result is not the frozen required literal'}]}]};
++ const fail=f.quality.submitReview(f.source(reviewer),good);expect(fail.verdict).toBe('FAIL');expect(count()).toBe(1);expect(receipts()).toBe(1);
++ expect(f.quality.submitReview(f.source(reviewer),good)).toEqual(fail);
++ expect(()=>f.quality.submitReview(f.source(reviewer),{...good,clientRequestId:'a032-same-target-new-key'})).toThrow();
++ expect(count()).toBe(1);expect(receipts()).toBe(1);f.finish(b.id,reviewer);expect(f.quality.refreshNode(f.runId,'one').status).toBe('FAIL');
++ const next=f.attempts.reserveReattempt(lead,f.input('one','Correct the exact failed document fact'),a.id,'business-rework'),sameAuthor=f.childFor(next.id,f.author,author),v2=f.publish(next.id,sameAuthor);
++ expect(v2.ref.ordinal).toBe(2);expect(v2.ref.artifactId).toBe(v1.ref.artifactId);authorValidation(next.id,sameAuthor);f.finish(next.id,sameAuthor);
++ const instruction='Review the corrected exact version';
++ const reviewNext=f.attempts.reserveReattempt(lead,f.input('review',instruction),b.id,'business-rework'),sameReviewer=f.childFor(reviewNext.id,f.reviewer,reviewer);
++ expect(sameReviewer.taskId).toBe(reviewer.taskId);expect(sameReviewer.bindingId).toBe(reviewer.bindingId);
++ const report2=f.publish(reviewNext.id,sameReviewer,'report','review');
++ expect(()=>f.documentEvidence.verify(f.source(sameReviewer),{...check,attemptId:reviewNext.id,clientRequestId:'a032-old-v1'})).toThrow();
++ expect(()=>f.quality.submitReview(f.source(sameReviewer),{...good,attemptId:reviewNext.id,clientRequestId:'a032-old-version-negative',report:report2.ref})).toThrow();
++ // F4 controlled original transport terminal, never claim an actual external model interruption.
++ f.store.endTurn(sameReviewer.turnId,'unknown');const original=f.attempts.settleTerminal(reviewNext.id);expect(original.state).toBe('unknown');
++ const receiptBefore=receipts(),attemptsBefore=f.attempts.listInternal(f.runId).length;
++ expect(f.reserve('review',instruction).requestKey).toBe(reviewNext.requestKey);
++ expect(f.attempts.beginDispatch(lead,reviewNext.id).mayIssueNative).toBe(false);
++ expect(f.attempts.reconcileDelegation(reviewNext.id).state).toBe('unknown');
++ expect(f.attempts.listInternal(f.runId)).toHaveLength(attemptsBefore);expect(receipts()).toBe(receiptBefore);expect(count()).toBe(1);expect(receipts()).toBe(1);
++ expect(f.quality.recordedReviewsForArtifact(f.runId,v1.ref).map(i=>[i.id,i.verdict])).toEqual([[fail.id,'FAIL']]);expect(f.quality.recordedReviewsForArtifact(f.runId,v2.ref)).toEqual([]);
++ expect(f.repo.exact(f.runId,v1.ref).markdown).toContain('Incorrect fixture value');
++ expect(f.quality.deliveryReadiness(f.runId).ready).toBe(false);
++ console.info('DEV50-A032-DATA',JSON.stringify({scope:'actual production SQLite, sealed Markdown and independent authoritative document observation; controlled native actor/unknown; no actual provider',workRunId:f.runId,authorTask:author.taskId,reviewerTask:reviewer.taskId,first:v1.ref,next:v2.ref,negative:negative.proof.observations[0],failReceipt:fail.id,failureCount:count(),receipts:receipts(),unknown:{attemptId:reviewNext.id,requestKey:reviewNext.requestKey,state:original.state},allAttempts:attemptsBefore,mayIssueOriginalUnknown:false,actualProvider:0}));
++});

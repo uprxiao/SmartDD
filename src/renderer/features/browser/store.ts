@@ -39,7 +39,8 @@ export class BrowserWorkspaceStore {
 const stores=new Map<string,BrowserWorkspaceStore>();
 export function browserWorkspaceFor(taskId:string){let store=stores.get(taskId);if(!store){store=new BrowserWorkspaceStore(taskId);stores.set(taskId,store);}return store;}
 function isCurrentBrowserTask(taskId:string){
-  return navigation.currentViewId==='agentTask'&&navigation.currentAgentTaskId===taskId&&!navigation.agentTaskReadOnly;
+  return navigation.currentViewId==='agentTask'&&navigation.currentAgentTaskId===taskId&&!navigation.agentTaskReadOnly||
+    navigation.currentViewId==='botGroup'&&navigation.currentBotPanelTaskId===taskId;
 }
 export function openNewBrowserTab(taskId:string){
   if(!isCurrentBrowserTask(taskId)||!agentTasksStore.tasks.some(task=>task.taskId===taskId))return;

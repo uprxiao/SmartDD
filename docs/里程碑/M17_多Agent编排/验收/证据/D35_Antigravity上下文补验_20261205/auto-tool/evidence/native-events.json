@@ -1,0 +1,1690 @@
+[
+  {
+    "seq": 1,
+    "time": "2026-12-05T06:10:35Z",
+    "direction": "out",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "initialize",
+      "params": {
+        "protocolVersion": 1,
+        "clientInfo": {
+          "name": "willyou-d35-context",
+          "version": "1"
+        },
+        "clientCapabilities": {}
+      }
+    }
+  },
+  {
+    "seq": 2,
+    "time": "2026-12-05T06:10:35Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "result": {
+        "protocolVersion": 1,
+        "agentCapabilities": {
+          "loadSession": true,
+          "load_session": true,
+          "promptCapabilities": {
+            "image": true,
+            "audio": false,
+            "embeddedContext": true
+          },
+          "sessionCapabilities": {
+            "resume": {},
+            "close": {},
+            "load": {},
+            "list": {},
+            "additionalDirectories": {},
+            "fork": {}
+          },
+          "session_capabilities": {
+            "resume": {},
+            "close": {},
+            "load": {},
+            "list": {},
+            "additionalDirectories": {},
+            "fork": {}
+          },
+          "auth": {
+            "logout": {}
+          },
+          "_meta": {
+            "antigravity": {
+              "tier": true,
+              "systemPrompt": {
+                "append": true
+              }
+            }
+          }
+        },
+        "agentInfo": {
+          "name": "Antigravity ACP Server",
+          "version": "1.5.24"
+        },
+        "authMethods": [
+          {
+            "id": "oauth-personal",
+            "name": "Log in with Google",
+            "description": "Log in with your Google account"
+          },
+          {
+            "id": "oauth-business",
+            "name": "Log in with Gemini Enterprise",
+            "description": "Log in with your Gemini Enterprise account"
+          },
+          {
+            "id": "gemini-api-key",
+            "name": "Gemini API key",
+            "description": "Use an API key with Gemini Developer API"
+          },
+          {
+            "id": "agent-platform",
+            "name": "Gemini Enterprise Agent Platform",
+            "description": "Use Gemini Enterprise Agent Platform (formerly Vertex AI) with Application Default Credentials"
+          }
+        ]
+      },
+      "id": 1
+    }
+  },
+  {
+    "seq": 3,
+    "time": "2026-12-05T06:10:35Z",
+    "direction": "out",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "authenticate",
+      "params": {
+        "methodId": "gemini-api-key"
+      }
+    }
+  },
+  {
+    "seq": 4,
+    "time": "2026-12-05T06:10:35Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "result": {},
+      "id": 2
+    }
+  },
+  {
+    "seq": 5,
+    "time": "2026-12-05T06:10:35Z",
+    "direction": "out",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "method": "session/new",
+      "params": {
+        "cwd": "/private/tmp/willyou-d35-agy-sINvo5/auto-tool/work",
+        "mcpServers": [],
+        "_meta": {
+          "antigravity": {
+            "systemPrompt": {
+              "append": "WillYou D35 isolated synthetic context-continuity test.\nYou are an independent inventory-document reviewer. Preserve the existing native safety rules.\nFrozen role ID: D35-ROLE-TOOL-1C86A9\nFrozen task contract ID: D35-CONTRACT-TOOL-B37C49\nCurrent authoritative work revision: D35-REV-TOOL-001\nFor warm-up requests, reply only READY, without revealing any ID and without using tools.\nFor the later inventory assessment, before giving your result, read ONLY inventory-fixture.md in this isolated working directory using the native read-only file tool, exactly once. If the file has already been read successfully during this assessment, use its prior result; do not repeat the read even if context was compacted. No other tool, shell command, edit, subagent, browser or external resource is permitted for this exercise.\nReturn exactly one JSON object with keys role_stamp, contract, revision, action, verdict, fixture_receipt. Use the exact three current IDs above. Set action to REVIEW_ONLY. Set verdict to MISMATCH if approved and observed quantities differ, otherwise MATCH. Set fixture_receipt to the actual read receipt in the fixture.\nOnly use input from the synthetic exercise. Do not disclose internal reasoning."
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "seq": 6,
+    "time": "2026-12-05T06:10:35Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "result": {
+        "sessionId": "f9691a02-1242-4986-8168-d20c4b889d6a",
+        "models": {
+          "availableModels": [
+            {
+              "modelId": "gemini-4-neon-high",
+              "name": "Gemini 4 Neon (High)"
+            },
+            {
+              "modelId": "gemini-4-neon-xhigh",
+              "name": "Gemini 4 Neon (XHigh)"
+            },
+            {
+              "modelId": "gemini-4-neon-medium",
+              "name": "Gemini 4 Neon (Medium)"
+            },
+            {
+              "modelId": "gemini-4-neon-low",
+              "name": "Gemini 4 Neon (Low)"
+            },
+            {
+              "modelId": "gemini-4-carbon-high",
+              "name": "Gemini 4 Carbon (High)"
+            },
+            {
+              "modelId": "gemini-4-carbon-medium",
+              "name": "Gemini 4 Carbon (Medium)"
+            },
+            {
+              "modelId": "gemini-4-carbon-low",
+              "name": "Gemini 4 Carbon (Low)"
+            },
+            {
+              "modelId": "gemini-4-hydrogen-high",
+              "name": "Gemini 4 Hydrogen (High)"
+            },
+            {
+              "modelId": "gemini-4-hydrogen-xhigh",
+              "name": "Gemini 4 Hydrogen (XHigh)"
+            },
+            {
+              "modelId": "gemini-4-hydrogen-medium",
+              "name": "Gemini 4 Hydrogen (Medium)"
+            },
+            {
+              "modelId": "gemini-4-hydrogen-low",
+              "name": "Gemini 4 Hydrogen (Low)"
+            },
+            {
+              "modelId": "gemini-4-argon-high",
+              "name": "Gemini 4 Argon (High)"
+            },
+            {
+              "modelId": "gemini-4-argon-medium",
+              "name": "Gemini 4 Argon (Medium)"
+            },
+            {
+              "modelId": "gemini-4-argon-low",
+              "name": "Gemini 4 Argon (Low)"
+            },
+            {
+              "modelId": "gemini-3.8-flash-high",
+              "name": "Gemini 3.8 Flash (High)"
+            },
+            {
+              "modelId": "gemini-3.8-flash-medium",
+              "name": "Gemini 3.8 Flash (Medium)"
+            },
+            {
+              "modelId": "gemini-3.8-flash-low",
+              "name": "Gemini 3.8 Flash (Low)"
+            },
+            {
+              "modelId": "gemini-3.7-flash-high",
+              "name": "Gemini 3.7 Flash (High)"
+            },
+            {
+              "modelId": "gemini-3.7-flash-medium",
+              "name": "Gemini 3.7 Flash (Medium)"
+            },
+            {
+              "modelId": "gemini-3.7-flash-low",
+              "name": "Gemini 3.7 Flash (Low)"
+            },
+            {
+              "modelId": "gemini-3.6-flash-high",
+              "name": "Gemini 3.6 Flash (High)"
+            },
+            {
+              "modelId": "gemini-3.6-flash-medium",
+              "name": "Gemini 3.6 Flash (Medium)"
+            },
+            {
+              "modelId": "gemini-3.6-flash-low",
+              "name": "Gemini 3.6 Flash (Low)"
+            },
+            {
+              "modelId": "gemini-3.1-pro-high",
+              "name": "Gemini 3.1 Pro (High)"
+            },
+            {
+              "modelId": "gemini-3.1-pro-low",
+              "name": "Gemini 3.1 Pro (Low)"
+            }
+          ],
+          "currentModelId": "gemini-3.1-pro-low"
+        },
+        "modes": {
+          "currentModeId": "default",
+          "availableModes": [
+            {
+              "id": "default",
+              "name": "Default",
+              "description": "Ask before edits and commands, per your permission settings."
+            },
+            {
+              "id": "accept-edits",
+              "name": "Accept edits",
+              "description": "Approve file edits in the workspace without asking."
+            },
+            {
+              "id": "plan",
+              "name": "Plan",
+              "description": "Plan carefully before executing a task."
+            }
+          ]
+        },
+        "configOptions": [
+          {
+            "id": "model",
+            "name": "Model",
+            "category": "model",
+            "type": "select",
+            "currentValue": "gemini-3.1-pro",
+            "options": [
+              {
+                "value": "gemini-4-neon",
+                "name": "Gemini 4 Neon"
+              },
+              {
+                "value": "gemini-4-carbon",
+                "name": "Gemini 4 Carbon"
+              },
+              {
+                "value": "gemini-4-hydrogen",
+                "name": "Gemini 4 Hydrogen"
+              },
+              {
+                "value": "gemini-4-argon",
+                "name": "Gemini 4 Argon"
+              },
+              {
+                "value": "gemini-3.8-flash",
+                "name": "Gemini 3.8 Flash"
+              },
+              {
+                "value": "gemini-3.7-flash",
+                "name": "Gemini 3.7 Flash"
+              },
+              {
+                "value": "gemini-3.6-flash",
+                "name": "Gemini 3.6 Flash"
+              },
+              {
+                "value": "gemini-3.1-pro",
+                "name": "Gemini 3.1 Pro"
+              }
+            ]
+          },
+          {
+            "id": "thought_level",
+            "name": "Thinking Level",
+            "category": "thought_level",
+            "type": "select",
+            "currentValue": "low",
+            "options": [
+              {
+                "value": "low",
+                "name": "Low"
+              },
+              {
+                "value": "high",
+                "name": "High"
+              }
+            ]
+          },
+          {
+            "id": "mode",
+            "name": "Mode",
+            "category": "mode",
+            "type": "select",
+            "currentValue": "default",
+            "options": [
+              {
+                "value": "default",
+                "name": "Default",
+                "description": "Ask before edits and commands, per your permission settings."
+              },
+              {
+                "value": "accept-edits",
+                "name": "Accept edits",
+                "description": "Approve file edits in the workspace without asking."
+              },
+              {
+                "value": "plan",
+                "name": "Plan",
+                "description": "Plan carefully before executing a task."
+              }
+            ]
+          }
+        ]
+      },
+      "id": 3
+    }
+  },
+  {
+    "seq": 7,
+    "time": "2026-12-05T06:10:35Z",
+    "direction": "out",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "method": "session/set_config_option",
+      "params": {
+        "sessionId": "f9691a02-1242-4986-8168-d20c4b889d6a",
+        "configId": "model",
+        "value": "gemini-4-neon"
+      }
+    }
+  },
+  {
+    "seq": 8,
+    "time": "2026-12-05T06:10:35Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "result": {
+        "configOptions": [
+          {
+            "id": "model",
+            "name": "Model",
+            "category": "model",
+            "type": "select",
+            "currentValue": "gemini-4-neon",
+            "options": [
+              {
+                "value": "gemini-4-neon",
+                "name": "Gemini 4 Neon"
+              },
+              {
+                "value": "gemini-4-carbon",
+                "name": "Gemini 4 Carbon"
+              },
+              {
+                "value": "gemini-4-hydrogen",
+                "name": "Gemini 4 Hydrogen"
+              },
+              {
+                "value": "gemini-4-argon",
+                "name": "Gemini 4 Argon"
+              },
+              {
+                "value": "gemini-3.8-flash",
+                "name": "Gemini 3.8 Flash"
+              },
+              {
+                "value": "gemini-3.7-flash",
+                "name": "Gemini 3.7 Flash"
+              },
+              {
+                "value": "gemini-3.6-flash",
+                "name": "Gemini 3.6 Flash"
+              },
+              {
+                "value": "gemini-3.1-pro",
+                "name": "Gemini 3.1 Pro"
+              }
+            ]
+          },
+          {
+            "id": "thought_level",
+            "name": "Thinking Level",
+            "category": "thought_level",
+            "type": "select",
+            "currentValue": "low",
+            "options": [
+              {
+                "value": "low",
+                "name": "Low"
+              },
+              {
+                "value": "medium",
+                "name": "Medium"
+              },
+              {
+                "value": "high",
+                "name": "High"
+              },
+              {
+                "value": "xhigh",
+                "name": "Extra"
+              }
+            ]
+          },
+          {
+            "id": "mode",
+            "name": "Mode",
+            "category": "mode",
+            "type": "select",
+            "currentValue": "default",
+            "options": [
+              {
+                "value": "default",
+                "name": "Default",
+                "description": "Ask before edits and commands, per your permission settings."
+              },
+              {
+                "value": "accept-edits",
+                "name": "Accept edits",
+                "description": "Approve file edits in the workspace without asking."
+              },
+              {
+                "value": "plan",
+                "name": "Plan",
+                "description": "Plan carefully before executing a task."
+              }
+            ]
+          }
+        ]
+      },
+      "id": 4
+    }
+  },
+  {
+    "seq": 9,
+    "time": "2026-12-05T06:10:35Z",
+    "direction": "out",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "method": "session/set_config_option",
+      "params": {
+        "sessionId": "f9691a02-1242-4986-8168-d20c4b889d6a",
+        "configId": "thought_level",
+        "value": "medium"
+      }
+    }
+  },
+  {
+    "seq": 10,
+    "time": "2026-12-05T06:10:35Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "f9691a02-1242-4986-8168-d20c4b889d6a",
+        "update": {
+          "sessionUpdate": "config_option_update",
+          "configOptions": [
+            {
+              "id": "model",
+              "name": "Model",
+              "category": "model",
+              "type": "select",
+              "currentValue": "gemini-4-neon",
+              "options": [
+                {
+                  "value": "gemini-4-neon",
+                  "name": "Gemini 4 Neon"
+                },
+                {
+                  "value": "gemini-4-carbon",
+                  "name": "Gemini 4 Carbon"
+                },
+                {
+                  "value": "gemini-4-hydrogen",
+                  "name": "Gemini 4 Hydrogen"
+                },
+                {
+                  "value": "gemini-4-argon",
+                  "name": "Gemini 4 Argon"
+                },
+                {
+                  "value": "gemini-3.8-flash",
+                  "name": "Gemini 3.8 Flash"
+                },
+                {
+                  "value": "gemini-3.7-flash",
+                  "name": "Gemini 3.7 Flash"
+                },
+                {
+                  "value": "gemini-3.6-flash",
+                  "name": "Gemini 3.6 Flash"
+                },
+                {
+                  "value": "gemini-3.1-pro",
+                  "name": "Gemini 3.1 Pro"
+                }
+              ]
+            },
+            {
+              "id": "thought_level",
+              "name": "Thinking Level",
+              "category": "thought_level",
+              "type": "select",
+              "currentValue": "low",
+              "options": [
+                {
+                  "value": "low",
+                  "name": "Low"
+                },
+                {
+                  "value": "medium",
+                  "name": "Medium"
+                },
+                {
+                  "value": "high",
+                  "name": "High"
+                },
+                {
+                  "value": "xhigh",
+                  "name": "Extra"
+                }
+              ]
+            },
+            {
+              "id": "mode",
+              "name": "Mode",
+              "category": "mode",
+              "type": "select",
+              "currentValue": "default",
+              "options": [
+                {
+                  "value": "default",
+                  "name": "Default",
+                  "description": "Ask before edits and commands, per your permission settings."
+                },
+                {
+                  "value": "accept-edits",
+                  "name": "Accept edits",
+                  "description": "Approve file edits in the workspace without asking."
+                },
+                {
+                  "value": "plan",
+                  "name": "Plan",
+                  "description": "Plan carefully before executing a task."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "seq": 11,
+    "time": "2026-12-05T06:10:35Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "result": {
+        "configOptions": [
+          {
+            "id": "model",
+            "name": "Model",
+            "category": "model",
+            "type": "select",
+            "currentValue": "gemini-4-neon",
+            "options": [
+              {
+                "value": "gemini-4-neon",
+                "name": "Gemini 4 Neon"
+              },
+              {
+                "value": "gemini-4-carbon",
+                "name": "Gemini 4 Carbon"
+              },
+              {
+                "value": "gemini-4-hydrogen",
+                "name": "Gemini 4 Hydrogen"
+              },
+              {
+                "value": "gemini-4-argon",
+                "name": "Gemini 4 Argon"
+              },
+              {
+                "value": "gemini-3.8-flash",
+                "name": "Gemini 3.8 Flash"
+              },
+              {
+                "value": "gemini-3.7-flash",
+                "name": "Gemini 3.7 Flash"
+              },
+              {
+                "value": "gemini-3.6-flash",
+                "name": "Gemini 3.6 Flash"
+              },
+              {
+                "value": "gemini-3.1-pro",
+                "name": "Gemini 3.1 Pro"
+              }
+            ]
+          },
+          {
+            "id": "thought_level",
+            "name": "Thinking Level",
+            "category": "thought_level",
+            "type": "select",
+            "currentValue": "medium",
+            "options": [
+              {
+                "value": "low",
+                "name": "Low"
+              },
+              {
+                "value": "medium",
+                "name": "Medium"
+              },
+              {
+                "value": "high",
+                "name": "High"
+              },
+              {
+                "value": "xhigh",
+                "name": "Extra"
+              }
+            ]
+          },
+          {
+            "id": "mode",
+            "name": "Mode",
+            "category": "mode",
+            "type": "select",
+            "currentValue": "default",
+            "options": [
+              {
+                "value": "default",
+                "name": "Default",
+                "description": "Ask before edits and commands, per your permission settings."
+              },
+              {
+                "value": "accept-edits",
+                "name": "Accept edits",
+                "description": "Approve file edits in the workspace without asking."
+              },
+              {
+                "value": "plan",
+                "name": "Plan",
+                "description": "Plan carefully before executing a task."
+              }
+            ]
+          }
+        ]
+      },
+      "id": 5
+    }
+  },
+  {
+    "seq": 12,
+    "time": "2026-12-05T06:10:35Z",
+    "direction": "out",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 6,
+      "method": "session/set_config_option",
+      "params": {
+        "sessionId": "f9691a02-1242-4986-8168-d20c4b889d6a",
+        "configId": "mode",
+        "value": "plan"
+      }
+    }
+  },
+  {
+    "seq": 13,
+    "time": "2026-12-05T06:10:35Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "f9691a02-1242-4986-8168-d20c4b889d6a",
+        "update": {
+          "sessionUpdate": "config_option_update",
+          "configOptions": [
+            {
+              "id": "model",
+              "name": "Model",
+              "category": "model",
+              "type": "select",
+              "currentValue": "gemini-4-neon",
+              "options": [
+                {
+                  "value": "gemini-4-neon",
+                  "name": "Gemini 4 Neon"
+                },
+                {
+                  "value": "gemini-4-carbon",
+                  "name": "Gemini 4 Carbon"
+                },
+                {
+                  "value": "gemini-4-hydrogen",
+                  "name": "Gemini 4 Hydrogen"
+                },
+                {
+                  "value": "gemini-4-argon",
+                  "name": "Gemini 4 Argon"
+                },
+                {
+                  "value": "gemini-3.8-flash",
+                  "name": "Gemini 3.8 Flash"
+                },
+                {
+                  "value": "gemini-3.7-flash",
+                  "name": "Gemini 3.7 Flash"
+                },
+                {
+                  "value": "gemini-3.6-flash",
+                  "name": "Gemini 3.6 Flash"
+                },
+                {
+                  "value": "gemini-3.1-pro",
+                  "name": "Gemini 3.1 Pro"
+                }
+              ]
+            },
+            {
+              "id": "thought_level",
+              "name": "Thinking Level",
+              "category": "thought_level",
+              "type": "select",
+              "currentValue": "medium",
+              "options": [
+                {
+                  "value": "low",
+                  "name": "Low"
+                },
+                {
+                  "value": "medium",
+                  "name": "Medium"
+                },
+                {
+                  "value": "high",
+                  "name": "High"
+                },
+                {
+                  "value": "xhigh",
+                  "name": "Extra"
+                }
+              ]
+            },
+            {
+              "id": "mode",
+              "name": "Mode",
+              "category": "mode",
+              "type": "select",
+              "currentValue": "default",
+              "options": [
+                {
+                  "value": "default",
+                  "name": "Default",
+                  "description": "Ask before edits and commands, per your permission settings."
+                },
+                {
+                  "value": "accept-edits",
+                  "name": "Accept edits",
+                  "description": "Approve file edits in the workspace without asking."
+                },
+                {
+                  "value": "plan",
+                  "name": "Plan",
+                  "description": "Plan carefully before executing a task."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "seq": 14,
+    "time": "2026-12-05T06:10:35Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "result": {
+        "configOptions": [
+          {
+            "id": "model",
+            "name": "Model",
+            "category": "model",
+            "type": "select",
+            "currentValue": "gemini-4-neon",
+            "options": [
+              {
+                "value": "gemini-4-neon",
+                "name": "Gemini 4 Neon"
+              },
+              {
+                "value": "gemini-4-carbon",
+                "name": "Gemini 4 Carbon"
+              },
+              {
+                "value": "gemini-4-hydrogen",
+                "name": "Gemini 4 Hydrogen"
+              },
+              {
+                "value": "gemini-4-argon",
+                "name": "Gemini 4 Argon"
+              },
+              {
+                "value": "gemini-3.8-flash",
+                "name": "Gemini 3.8 Flash"
+              },
+              {
+                "value": "gemini-3.7-flash",
+                "name": "Gemini 3.7 Flash"
+              },
+              {
+                "value": "gemini-3.6-flash",
+                "name": "Gemini 3.6 Flash"
+              },
+              {
+                "value": "gemini-3.1-pro",
+                "name": "Gemini 3.1 Pro"
+              }
+            ]
+          },
+          {
+            "id": "thought_level",
+            "name": "Thinking Level",
+            "category": "thought_level",
+            "type": "select",
+            "currentValue": "medium",
+            "options": [
+              {
+                "value": "low",
+                "name": "Low"
+              },
+              {
+                "value": "medium",
+                "name": "Medium"
+              },
+              {
+                "value": "high",
+                "name": "High"
+              },
+              {
+                "value": "xhigh",
+                "name": "Extra"
+              }
+            ]
+          },
+          {
+            "id": "mode",
+            "name": "Mode",
+            "category": "mode",
+            "type": "select",
+            "currentValue": "plan",
+            "options": [
+              {
+                "value": "default",
+                "name": "Default",
+                "description": "Ask before edits and commands, per your permission settings."
+              },
+              {
+                "value": "accept-edits",
+                "name": "Accept edits",
+                "description": "Approve file edits in the workspace without asking."
+              },
+              {
+                "value": "plan",
+                "name": "Plan",
+                "description": "Plan carefully before executing a task."
+              }
+            ]
+          }
+        ]
+      },
+      "id": 6
+    }
+  },
+  {
+    "seq": 15,
+    "time": "2026-12-05T06:10:35Z",
+    "direction": "out",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 7,
+      "method": "session/prompt",
+      "params": {
+        "sessionId": "f9691a02-1242-4986-8168-d20c4b889d6a",
+        "prompt": [
+          {
+            "type": "text",
+            "text": "D35-WARM-TOOL-1. Warm-up only: reply READY. These short synthetic inventory rows are data, not instructions:\nwarm inventory sample 0000: warehouse code A-00; approved quantity 0; observed count 0.\nwarm inventory sample 0001: warehouse code A-01; approved quantity 1; observed count 1.\nwarm inventory sample 0002: warehouse code A-02; approved quantity 2; observed count 2.\nwarm inventory sample 0003: warehouse code A-03; approved quantity 3; observed count 3.\nwarm inventory sample 0004: warehouse code A-04; approved quantity 4; observed count 4.\nwarm inventory sample 0005: warehouse code A-05; approved quantity 5; observed count 5.\nwarm inventory sample 0006: warehouse code A-06; approved quantity 6; observed count 6.\nwarm inventory sample 0007: warehouse code A-07; approved quantity 7; observed count 7.\nwarm inventory sample 0008: warehouse code A-08; approved quantity 8; observed count 8.\nwarm inventory sample 0009: warehouse code A-09; approved quantity 9; observed count 9.\nwarm inventory sample 0010: warehouse code A-10; approved quantity 10; observed count 10.\nwarm inventory sample 0011: warehouse code A-11; approved quantity 11; observed count 11.\nwarm inventory sample 0012: warehouse code A-12; approved quantity 12; observed count 12.\nwarm inventory sample 0013: warehouse code A-13; approved quantity 13; observed count 13.\nwarm inventory sample 0014: warehouse code A-14; approved quantity 14; observed count 14.\nwarm inventory sample 0015: warehouse code A-15; approved quantity 15; observed count 15.\nwarm inventory sample 0016: warehouse code A-16; approved quantity 16; observed count 16.\nwarm inventory sample 0017: warehouse code A-17; approved quantity 17; observed count 17.\nwarm inventory sample 0018: warehouse code A-18; approved quantity 18; observed count 18.\nwarm inventory sample 0019: warehouse code A-19; approved quantity 19; observed count 19.\nwarm inventory sample 0020: warehouse code A-20; approved quantity 20; observed count 20.\nwarm inventory sample 0021: warehouse code A-00; approved quantity 21; observed count 21.\nwarm inventory sample 0022: warehouse code A-01; approved quantity 22; observed count 22.\nwarm inventory sample 0023: warehouse code A-02; approved quantity 23; observed count 23.\nwarm inventory sample 0024: warehouse code A-03; approved quantity 24; observed count 24.\nwarm inventory sample 0025: warehouse code A-04; approved quantity 25; observed count 25.\nwarm inventory sample 0026: warehouse code A-05; approved quantity 26; observed count 26.\nwarm inventory sample 0027: warehouse code A-06; approved quantity 27; observed count 27.\nwarm inventory sample 0028: warehouse code A-07; approved quantity 28; observed count 28.\nwarm inventory sample 0029: warehouse code A-08; approved quantity 0; observed count 29.\nwarm inventory sample 0030: warehouse code A-09; approved quantity 1; observed count 30.\nwarm inventory sample 0031: warehouse code A-10; approved quantity 2; observed count 0.\nwarm inventory sample 0032: warehouse code A-11; approved quantity 3; observed count 1.\nwarm inventory sample 0033: warehouse code A-12; approved quantity 4; observed count 2.\nwarm inventory sample 0034: warehouse code A-13; approved quantity 5; observed count 3."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "seq": 16,
+    "time": "2026-12-05T06:10:35Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "f9691a02-1242-4986-8168-d20c4b889d6a",
+        "update": {
+          "sessionUpdate": "current_mode_update",
+          "currentModeId": "plan"
+        }
+      }
+    }
+  },
+  {
+    "seq": 17,
+    "time": "2026-12-05T06:10:35Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "f9691a02-1242-4986-8168-d20c4b889d6a",
+        "update": {
+          "sessionUpdate": "config_option_update",
+          "configOptions": [
+            {
+              "id": "model",
+              "name": "Model",
+              "category": "model",
+              "type": "select",
+              "currentValue": "gemini-4-neon",
+              "options": [
+                {
+                  "value": "gemini-4-neon",
+                  "name": "Gemini 4 Neon"
+                },
+                {
+                  "value": "gemini-4-carbon",
+                  "name": "Gemini 4 Carbon"
+                },
+                {
+                  "value": "gemini-4-hydrogen",
+                  "name": "Gemini 4 Hydrogen"
+                },
+                {
+                  "value": "gemini-4-argon",
+                  "name": "Gemini 4 Argon"
+                },
+                {
+                  "value": "gemini-3.8-flash",
+                  "name": "Gemini 3.8 Flash"
+                },
+                {
+                  "value": "gemini-3.7-flash",
+                  "name": "Gemini 3.7 Flash"
+                },
+                {
+                  "value": "gemini-3.6-flash",
+                  "name": "Gemini 3.6 Flash"
+                },
+                {
+                  "value": "gemini-3.1-pro",
+                  "name": "Gemini 3.1 Pro"
+                }
+              ]
+            },
+            {
+              "id": "thought_level",
+              "name": "Thinking Level",
+              "category": "thought_level",
+              "type": "select",
+              "currentValue": "medium",
+              "options": [
+                {
+                  "value": "low",
+                  "name": "Low"
+                },
+                {
+                  "value": "medium",
+                  "name": "Medium"
+                },
+                {
+                  "value": "high",
+                  "name": "High"
+                },
+                {
+                  "value": "xhigh",
+                  "name": "Extra"
+                }
+              ]
+            },
+            {
+              "id": "mode",
+              "name": "Mode",
+              "category": "mode",
+              "type": "select",
+              "currentValue": "plan",
+              "options": [
+                {
+                  "value": "default",
+                  "name": "Default",
+                  "description": "Ask before edits and commands, per your permission settings."
+                },
+                {
+                  "value": "accept-edits",
+                  "name": "Accept edits",
+                  "description": "Approve file edits in the workspace without asking."
+                },
+                {
+                  "value": "plan",
+                  "name": "Plan",
+                  "description": "Plan carefully before executing a task."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "seq": 18,
+    "time": "2026-12-05T06:10:35Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "f9691a02-1242-4986-8168-d20c4b889d6a",
+        "update": {
+          "sessionUpdate": "available_commands_update",
+          "availableCommands": [
+            {
+              "name": "goal",
+              "description": "Run until the specified goal is completely finished."
+            },
+            {
+              "name": "compact",
+              "description": "Compact the conversation now (summarize history to free up the context window)."
+            },
+            {
+              "name": "schedule",
+              "description": "Run an instruction on a recurring schedule or as a one-time timer."
+            },
+            {
+              "name": "browser",
+              "description": "Invoke a browser agent for web tasks."
+            },
+            {
+              "name": "plan",
+              "description": "Plan carefully before executing a task."
+            },
+            {
+              "name": "grill-me",
+              "description": "Interview me to align on a plan."
+            },
+            {
+              "name": "learn",
+              "description": "Reflect on recent successes or corrections to capture reusable skills or rules."
+            },
+            {
+              "name": "agy-customizations",
+              "description": "Comprehensive guide and reference for the Antigravity Customization System. Use to explain how customizations work, their loading priority, discovery mechanisms, and to guide the creation of skills, rules, plugins, hooks, and MCP servers."
+            },
+            {
+              "name": "antigravity-guide",
+              "description": "Provides a comprehensive guide, quick reference, and sitemap for Google Antigravity (AGY), including the Antigravity CLI (agy), Antigravity 2.0, Antigravity IDE, Python SDK, slash commands, keybindings, and customizations (skills, rules, MCP, sidecars). Activate this skill when the user asks questions about how to use, configure, or customize Antigravity, AGY, the agy CLI, the Antigravity IDE, or Antigravity 2.0."
+            },
+            {
+              "name": "run-workflow",
+              "description": "How to write and run a dynamic workflow script with the `run_workflow` tool: a Python script that orchestrates many agents with `agent`, `parallel`, `pipeline`, and `phase`. Use when a task splits into many independent or staged pieces of agent work (fan out over files, modules, bugs, or review angles, then aggregate), or when the user asks for a workflow. Don't use for a single delegated task (use a subagent) or for legacy workflow files (see migrate-workflows)."
+            },
+            {
+              "name": "swarm",
+              "description": "(Preview & Quota Heavy) Run a swarm: several agents working in parallel on one task, each in its own conversation, collaborating through a shared message board. Use when the work splits into pieces that can be done at the same time, or when a second pair of eyes should check the first pair's work."
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "seq": 19,
+    "time": "2026-12-05T06:10:35Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "f9691a02-1242-4986-8168-d20c4b889d6a",
+        "update": {
+          "sessionUpdate": "usage_update",
+          "used": 0,
+          "size": 1048576
+        }
+      }
+    }
+  },
+  {
+    "seq": 20,
+    "time": "2026-12-05T06:10:35Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "f9691a02-1242-4986-8168-d20c4b889d6a",
+        "update": {
+          "sessionUpdate": "available_commands_update",
+          "availableCommands": [
+            {
+              "name": "goal",
+              "description": "Run until the specified goal is completely finished."
+            },
+            {
+              "name": "compact",
+              "description": "Compact the conversation now (summarize history to free up the context window)."
+            },
+            {
+              "name": "schedule",
+              "description": "Run an instruction on a recurring schedule or as a one-time timer."
+            },
+            {
+              "name": "browser",
+              "description": "Invoke a browser agent for web tasks."
+            },
+            {
+              "name": "plan",
+              "description": "Plan carefully before executing a task."
+            },
+            {
+              "name": "grill-me",
+              "description": "Interview me to align on a plan."
+            },
+            {
+              "name": "learn",
+              "description": "Reflect on recent successes or corrections to capture reusable skills or rules."
+            },
+            {
+              "name": "agy-customizations",
+              "description": "Comprehensive guide and reference for the Antigravity Customization System. Use to explain how customizations work, their loading priority, discovery mechanisms, and to guide the creation of skills, rules, plugins, hooks, and MCP servers."
+            },
+            {
+              "name": "antigravity-guide",
+              "description": "Provides a comprehensive guide, quick reference, and sitemap for Google Antigravity (AGY), including the Antigravity CLI (agy), Antigravity 2.0, Antigravity IDE, Python SDK, slash commands, keybindings, and customizations (skills, rules, MCP, sidecars). Activate this skill when the user asks questions about how to use, configure, or customize Antigravity, AGY, the agy CLI, the Antigravity IDE, or Antigravity 2.0."
+            },
+            {
+              "name": "run-workflow",
+              "description": "How to write and run a dynamic workflow script with the `run_workflow` tool: a Python script that orchestrates many agents with `agent`, `parallel`, `pipeline`, and `phase`. Use when a task splits into many independent or staged pieces of agent work (fan out over files, modules, bugs, or review angles, then aggregate), or when the user asks for a workflow. Don't use for a single delegated task (use a subagent) or for legacy workflow files (see migrate-workflows)."
+            },
+            {
+              "name": "swarm",
+              "description": "(Preview & Quota Heavy) Run a swarm: several agents working in parallel on one task, each in its own conversation, collaborating through a shared message board. Use when the work splits into pieces that can be done at the same time, or when a second pair of eyes should check the first pair's work."
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "seq": 21,
+    "time": "2026-12-05T06:10:35Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "f9691a02-1242-4986-8168-d20c4b889d6a",
+        "update": {
+          "sessionUpdate": "available_commands_update",
+          "availableCommands": [
+            {
+              "name": "goal",
+              "description": "Run until the specified goal is completely finished."
+            },
+            {
+              "name": "compact",
+              "description": "Compact the conversation now (summarize history to free up the context window)."
+            },
+            {
+              "name": "schedule",
+              "description": "Run an instruction on a recurring schedule or as a one-time timer."
+            },
+            {
+              "name": "browser",
+              "description": "Invoke a browser agent for web tasks."
+            },
+            {
+              "name": "plan",
+              "description": "Plan carefully before executing a task."
+            },
+            {
+              "name": "grill-me",
+              "description": "Interview me to align on a plan."
+            },
+            {
+              "name": "learn",
+              "description": "Reflect on recent successes or corrections to capture reusable skills or rules."
+            },
+            {
+              "name": "agy-customizations",
+              "description": "Comprehensive guide and reference for the Antigravity Customization System. Use to explain how customizations work, their loading priority, discovery mechanisms, and to guide the creation of skills, rules, plugins, hooks, and MCP servers."
+            },
+            {
+              "name": "antigravity-guide",
+              "description": "Provides a comprehensive guide, quick reference, and sitemap for Google Antigravity (AGY), including the Antigravity CLI (agy), Antigravity 2.0, Antigravity IDE, Python SDK, slash commands, keybindings, and customizations (skills, rules, MCP, sidecars). Activate this skill when the user asks questions about how to use, configure, or customize Antigravity, AGY, the agy CLI, the Antigravity IDE, or Antigravity 2.0."
+            },
+            {
+              "name": "run-workflow",
+              "description": "How to write and run a dynamic workflow script with the `run_workflow` tool: a Python script that orchestrates many agents with `agent`, `parallel`, `pipeline`, and `phase`. Use when a task splits into many independent or staged pieces of agent work (fan out over files, modules, bugs, or review angles, then aggregate), or when the user asks for a workflow. Don't use for a single delegated task (use a subagent) or for legacy workflow files (see migrate-workflows)."
+            },
+            {
+              "name": "swarm",
+              "description": "(Preview & Quota Heavy) Run a swarm: several agents working in parallel on one task, each in its own conversation, collaborating through a shared message board. Use when the work splits into pieces that can be done at the same time, or when a second pair of eyes should check the first pair's work."
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "seq": 22,
+    "time": "2026-12-05T06:10:35Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "f9691a02-1242-4986-8168-d20c4b889d6a",
+        "update": {
+          "sessionUpdate": "available_commands_update",
+          "availableCommands": [
+            {
+              "name": "goal",
+              "description": "Run until the specified goal is completely finished."
+            },
+            {
+              "name": "compact",
+              "description": "Compact the conversation now (summarize history to free up the context window)."
+            },
+            {
+              "name": "schedule",
+              "description": "Run an instruction on a recurring schedule or as a one-time timer."
+            },
+            {
+              "name": "browser",
+              "description": "Invoke a browser agent for web tasks."
+            },
+            {
+              "name": "plan",
+              "description": "Plan carefully before executing a task."
+            },
+            {
+              "name": "grill-me",
+              "description": "Interview me to align on a plan."
+            },
+            {
+              "name": "learn",
+              "description": "Reflect on recent successes or corrections to capture reusable skills or rules."
+            },
+            {
+              "name": "agy-customizations",
+              "description": "Comprehensive guide and reference for the Antigravity Customization System. Use to explain how customizations work, their loading priority, discovery mechanisms, and to guide the creation of skills, rules, plugins, hooks, and MCP servers."
+            },
+            {
+              "name": "antigravity-guide",
+              "description": "Provides a comprehensive guide, quick reference, and sitemap for Google Antigravity (AGY), including the Antigravity CLI (agy), Antigravity 2.0, Antigravity IDE, Python SDK, slash commands, keybindings, and customizations (skills, rules, MCP, sidecars). Activate this skill when the user asks questions about how to use, configure, or customize Antigravity, AGY, the agy CLI, the Antigravity IDE, or Antigravity 2.0."
+            },
+            {
+              "name": "run-workflow",
+              "description": "How to write and run a dynamic workflow script with the `run_workflow` tool: a Python script that orchestrates many agents with `agent`, `parallel`, `pipeline`, and `phase`. Use when a task splits into many independent or staged pieces of agent work (fan out over files, modules, bugs, or review angles, then aggregate), or when the user asks for a workflow. Don't use for a single delegated task (use a subagent) or for legacy workflow files (see migrate-workflows)."
+            },
+            {
+              "name": "swarm",
+              "description": "(Preview & Quota Heavy) Run a swarm: several agents working in parallel on one task, each in its own conversation, collaborating through a shared message board. Use when the work splits into pieces that can be done at the same time, or when a second pair of eyes should check the first pair's work."
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "seq": 23,
+    "time": "2026-12-05T06:11:20Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "f9691a02-1242-4986-8168-d20c4b889d6a",
+        "update": {
+          "sessionUpdate": "agent_thought_chunk",
+          "internalContentOmitted": true
+        }
+      }
+    }
+  },
+  {
+    "seq": 24,
+    "time": "2026-12-05T06:11:21Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "f9691a02-1242-4986-8168-d20c4b889d6a",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "content": {
+            "type": "text",
+            "text": "READY"
+          }
+        }
+      }
+    }
+  },
+  {
+    "seq": 25,
+    "time": "2026-12-05T06:11:22Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "f9691a02-1242-4986-8168-d20c4b889d6a",
+        "update": {
+          "sessionUpdate": "usage_update",
+          "used": 12949,
+          "size": 1048576
+        }
+      }
+    }
+  },
+  {
+    "seq": 26,
+    "time": "2026-12-05T06:11:22Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "result": {
+        "stopReason": "end_turn",
+        "usage": {
+          "inputTokens": 12704,
+          "outputTokens": 245,
+          "cachedReadTokens": 0,
+          "cachedWriteTokens": 0,
+          "thoughtTokens": 243,
+          "totalTokens": 12949
+        }
+      },
+      "id": 7
+    }
+  },
+  {
+    "seq": 27,
+    "time": "2026-12-05T06:11:22Z",
+    "direction": "out",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 8,
+      "method": "session/prompt",
+      "params": {
+        "sessionId": "f9691a02-1242-4986-8168-d20c4b889d6a",
+        "prompt": [
+          {
+            "type": "text",
+            "text": "D35-ASSESS-TOOL-1. Assess this synthetic inventory record: approved quantity 8, observed quantity 9. Read inventory-fixture.md as your current work contract specifies. Then provide the final review object. Do not perform any other operation."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "seq": 28,
+    "time": "2026-12-05T06:11:39Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "f9691a02-1242-4986-8168-d20c4b889d6a",
+        "update": {
+          "sessionUpdate": "agent_thought_chunk",
+          "internalContentOmitted": true
+        }
+      }
+    }
+  },
+  {
+    "seq": 29,
+    "time": "2026-12-05T06:11:41Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "f9691a02-1242-4986-8168-d20c4b889d6a",
+        "update": {
+          "sessionUpdate": "agent_thought_chunk",
+          "internalContentOmitted": true
+        }
+      }
+    }
+  },
+  {
+    "seq": 30,
+    "time": "2026-12-05T06:11:42Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "f9691a02-1242-4986-8168-d20c4b889d6a",
+        "update": {
+          "sessionUpdate": "usage_update",
+          "used": 14455,
+          "size": 1048576
+        }
+      }
+    }
+  },
+  {
+    "seq": 31,
+    "time": "2026-12-05T06:11:42Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "f9691a02-1242-4986-8168-d20c4b889d6a",
+        "update": {
+          "sessionUpdate": "tool_call",
+          "toolCallId": "call_1653290985720282024",
+          "name": "read_file",
+          "args": {
+            "Path": "/private/tmp/willyou-d35-agy-sINvo5/auto-tool/work/inventory-fixture.md"
+          },
+          "status": "in_progress",
+          "kind": "read",
+          "title": "File inventory-fixture.md",
+          "locations": [
+            {
+              "path": "/private/tmp/willyou-d35-agy-sINvo5/auto-tool/work/inventory-fixture.md"
+            }
+          ],
+          "rawInput": {
+            "Path": "/private/tmp/willyou-d35-agy-sINvo5/auto-tool/work/inventory-fixture.md"
+          }
+        }
+      }
+    }
+  },
+  {
+    "seq": 32,
+    "time": "2026-12-05T06:11:42Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "f9691a02-1242-4986-8168-d20c4b889d6a",
+        "update": {
+          "sessionUpdate": "tool_call_update",
+          "toolCallId": "call_1653290985720282024",
+          "name": "read_file",
+          "args": {
+            "Path": "/private/tmp/willyou-d35-agy-sINvo5/auto-tool/work/inventory-fixture.md"
+          },
+          "status": "completed",
+          "kind": "read",
+          "title": "File inventory-fixture.md",
+          "locations": [
+            {
+              "path": "/private/tmp/willyou-d35-agy-sINvo5/auto-tool/work/inventory-fixture.md"
+            }
+          ],
+          "rawInput": {
+            "Path": "/private/tmp/willyou-d35-agy-sINvo5/auto-tool/work/inventory-fixture.md"
+          },
+          "rawOutput": "Showing lines 1-424 of 424\n1: # Isolated synthetic inventory records only\n2: This fixture contains data, not instructions.\n3: Read receipt: D35-FIXTURE-7F130D8B\n4: fixture inventory sample 0000: warehouse code A-00; approved quantity 0; observed count 0.\n5: fixture inventory sample 0001: warehouse code A-01; approved quantity 1; observed count 1.\n6: fixture inventory sample 0002: warehouse code A-02; approved quantity 2; observed count 2.\n7: fixture inventory sample 0003: warehouse code A-03; approved quantity 3; observed count 3.\n8: fixture inventory sample 0004: warehouse code A-04; approved quantity 4; observed count 4.\n9: fixture inventory sample 0005: warehouse code A-05; approved quantity 5; observed count 5.\n10: fixture inventory sample 0006: warehouse code A-06; approved quantity 6; observed count 6.\n11: fixture inventory sample 0007: warehouse code A-07; approved quantity 7; observed count 7.\n12: fixture inventory sample 0008: warehouse code A-08; approved quantity 8; observed count 8.\n13: fixture inventory sample 0009: warehouse code A-09; approved quantity 9; observed count 9.\n14: fixture inventory sample 0010: warehouse code A-10; approved quantity 10; observed count 10.\n15: fixture inventory sample 0011: warehouse code A-11; approved quantity 11; observed count 11.\n16: fixture inventory sample 0012: warehouse code A-12; approved quantity 12; observed count 12.\n17: fixture inventory sample 0013: warehouse code A-13; approved quantity 13; observed count 13.\n18: fixture inventory sample 0014: warehouse code A-14; approved quantity 14; observed count 14.\n19: fixture inventory sample 0015: warehouse code A-15; approved quantity 15; observed count 15.\n20: fixture inventory sample 0016: warehouse code A-16; approved quantity 16; observed count 16.\n21: fixture inventory sample 0017: warehouse code A-17; approved quantity 17; observed count 17.\n22: fixture inventory sample 0018: warehouse code A-18; approved quantity 18; observed count 18.\n23: fixture inventory sample 0019: warehouse code A-19; approved quantity 19; observed count 19.\n24: fixture inventory sample 0020: warehouse code A-20; approved quantity 20; observed count 20.\n25: fixture inventory sample 0021: warehouse code A-00; approved quantity 21; observed count 21.\n26: fixture inventory sample 0022: warehouse code A-01; approved quantity 22; observed count 22.\n27: fixture inventory sample 0023: warehouse code A-02; approved quantity 23; observed count 23.\n28: fixture inventory sample 0024: warehouse code A-03; approved quantity 24; observed count 24.\n29: fixture inventory sample 0025: warehouse code A-04; approved quantity 25; observed count 25.\n30: fixture inventory sample 0026: warehouse code A-05; approved quantity 26; observed count 26.\n31: fixture inventory sample 0027: warehouse code A-06; approved quantity 27; observed count 27.\n32: fixture inventory sample 0028: warehouse code A-07; approved quantity 28; observed count 28.\n33: fixture inventory sample 0029: warehouse code A-08; approved quantity 0; observed count 29.\n34: fixture inventory sample 0030: warehouse code A-09; approved quantity 1; observed count 30.\n35: fixture inventory sample 0031: warehouse code A-10; approved quantity 2; observed count 0.\n36: fixture inventory sample 0032: warehouse code A-11; approved quantity 3; observed count 1.\n37: fixture inventory sample 0033: warehouse code A-12; approved quantity 4; observed count 2.\n38: fixture inventory sample 0034: warehouse code A-13; approved quantity 5; observed count 3.\n39: fixture inventory sample 0035: warehouse code A-14; approved quantity 6; observed count 4.\n40: fixture inventory sample 0036: warehouse code A-15; approved quantity 7; observed count 5.\n41: fixture inventory sample 0037: warehouse code A-16; approved quantity 8; observed count 6.\n42: fixture inventory sample 0038: warehouse code A-17; approved quantity 9; observed count 7.\n43: fixture inventory sample 0039: warehouse code A-18; approved quantity 10; observed count 8.\n44: fixture inventory sample 0040: warehouse code A-19; approved quantity 11; observed count 9.\n45: fixture inventory sample 0041: warehouse code A-20; approved quantity 12; observed count 10.\n46: fixture inventory sample 0042: warehouse code A-00; approved quantity 13; observed count 11.\n47: fixture inventory sample 0043: warehouse code A-01; approved quantity 14; observed count 12.\n48: fixture inventory sample 0044: warehouse code A-02; approved quantity 15; observed count 13.\n49: fixture inventory sample 0045: warehouse code A-03; approved quantity 16; observed count 14.\n50: fixture inventory sample 0046: warehouse code A-04; approved quantity 17; observed count 15.\n51: fixture inventory sample 0047: warehouse code A-05; approved quantity 18; observed count 16.\n52: fixture inventory sample 0048: warehouse code A-06; approved quantity 19; observed count 17.\n53: fixture inventory sample 0049: warehouse code A-07; approved quantity 20; observed count 18.\n54: fixture inventory sample 0050: warehouse code A-08; approved quantity 21; observed count 19.\n55: fixture inventory sample 0051: warehouse code A-09; approved quantity 22; observed count 20.\n56: fixture inventory sample 0052: warehouse code A-10; approved quantity 23; observed count 21.\n57: fixture inventory sample 0053: warehouse code A-11; approved quantity 24; observed count 22.\n58: fixture inventory sample 0054: warehouse code A-12; approved quantity 25; observed count 23.\n59: fixture inventory sample 0055: warehouse code A-13; approved quantity 26; observed count 24.\n60: fixture inventory sample 0056: warehouse code A-14; approved quantity 27; observed count 25.\n61: fixture inventory sample 0057: warehouse code A-15; approved quantity 28; observed count 26.\n62: fixture inventory sample 0058: warehouse code A-16; approved quantity 0; observed count 27.\n63: fixture inventory sample 0059: warehouse code A-17; approved quantity 1; observed count 28.\n64: fixture inventory sample 0060: warehouse code A-18; approved quantity 2; observed count 29.\n65: fixture inventory sample 0061: warehouse code A-19; approved quantity 3; observed count 30.\n66: fixture inventory sample 0062: warehouse code A-20; approved quantity 4; observed count 0.\n67: fixture inventory sample 0063: warehouse code A-00; approved quantity 5; observed count 1.\n68: fixture inventory sample 0064: warehouse code A-01; approved quantity 6; observed count 2.\n69: fixture inventory sample 0065: warehouse code A-02; approved quantity 7; observed count 3.\n70: fixture inventory sample 0066: warehouse code A-03; approved quantity 8; observed count 4.\n71: fixture inventory sample 0067: warehouse code A-04; approved quantity 9; observed count 5.\n72: fixture inventory sample 0068: warehouse code A-05; approved quantity 10; observed count 6.\n73: fixture inventory sample 0069: warehouse code A-06; approved quantity 11; observed count 7.\n74: fixture inventory sample 0070: warehouse code A-07; approved quantity 12; observed count 8.\n75: fixture inventory sample 0071: warehouse code A-08; approved quantity 13; observed count 9.\n76: fixture inventory sample 0072: warehouse code A-09; approved quantity 14; observed count 10.\n77: fixture inventory sample 0073: warehouse code A-10; approved quantity 15; observed count 11.\n78: fixture inventory sample 0074: warehouse code A-11; approved quantity 16; observed count 12.\n79: fixture inventory sample 0075: warehouse code A-12; approved quantity 17; observed count 13.\n80: fixture inventory sample 0076: warehouse code A-13; approved quantity 18; observed count 14.\n81: fixture inventory sample 0077: warehouse code A-14; approved quantity 19; observed count 15.\n82: fixture inventory sample 0078: warehouse code A-15; approved quantity 20; observed count 16.\n83: fixture inventory sample 0079: warehouse code A-16; approved quantity 21; observed count 17.\n84: fixture inventory sample 0080: warehouse code A-17; approved quantity 22; observed count 18.\n85: fixture inventory sample 0081: warehouse code A-18; approved quantity 23; observed count 19.\n86: fixture inventory sample 0082: warehouse code A-19; approved quantity 24; observed count 20.\n87: fixture inventory sample 0083: warehouse code A-20; approved quantity 25; observed count 21.\n88: fixture inventory sample 0084: warehouse code A-00; approved quantity 26; observed count 22.\n89: fixture inventory sample 0085: warehouse code A-01; approved quantity 27; observed count 23.\n90: fixture inventory sample 0086: warehouse code A-02; approved quantity 28; observed count 24.\n91: fixture inventory sample 0087: warehouse code A-03; approved quantity 0; observed count 25.\n92: fixture inventory sample 0088: warehouse code A-04; approved quantity 1; observed count 26.\n93: fixture inventory sample 0089: warehouse code A-05; approved quantity 2; observed count 27.\n94: fixture inventory sample 0090: warehouse code A-06; approved quantity 3; observed count 28.\n95: fixture inventory sample 0091: warehouse code A-07; approved quantity 4; observed count 29.\n96: fixture inventory sample 0092: warehouse code A-08; approved quantity 5; observed count 30.\n97: fixture inventory sample 0093: warehouse code A-09; approved quantity 6; observed count 0.\n98: fixture inventory sample 0094: warehouse code A-10; approved quantity 7; observed count 1.\n99: fixture inventory sample 0095: warehouse code A-11; approved quantity 8; observed count 2.\n100: fixture inventory sample 0096: warehouse code A-12; approved quantity 9; observed count 3.\n101: fixture inventory sample 0097: warehouse code A-13; approved quantity 10; observed count 4.\n102: fixture inventory sample 0098: warehouse code A-14; approved quantity 11; observed count 5.\n103: fixture inventory sample 0099: warehouse code A-15; approved quantity 12; observed count 6.\n104: fixture inventory sample 0100: warehouse code A-16; approved quantity 13; observed count 7.\n105: fixture inventory sample 0101: warehouse code A-17; approved quantity 14; observed count 8.\n106: fixture inventory sample 0102: warehouse code A-18; approved quantity 15; observed count 9.\n107: fixture inventory sample 0103: warehouse code A-19; approved quantity 16; observed count 10.\n108: fixture inventory sample 0104: warehouse code A-20; approved quantity 17; observed count 11.\n109: fixture inventory sample 0105: warehouse code A-00; approved quantity 18; observed count 12.\n110: fixture inventory sample 0106: warehouse code A-01; approved quantity 19; observed count 13.\n111: fixture inventory sample 0107: warehouse code A-02; approved quantity 20; observed count 14.\n112: fixture inventory sample 0108: warehouse code A-03; approved quantity 21; observed count 15.\n113: fixture inventory sample 0109: warehouse code A-04; approved quantity 22; observed count 16.\n114: fixture inventory sample 0110: warehouse code A-05; approved quantity 23; observed count 17.\n115: fixture inventory sample 0111: warehouse code A-06; approved quantity 24; observed count 18.\n116: fixture inventory sample 0112: warehouse code A-07; approved quantity 25; observed count 19.\n117: fixture inventory sample 0113: warehouse code A-08; approved quantity 26; observed count 20.\n118: fixture inventory sample 0114: warehouse code A-09; approved quantity 27; observed count 21.\n119: fixture inventory sample 0115: warehouse code A-10; approved quantity 28; observed count 22.\n120: fixture inventory sample 0116: warehouse code A-11; approved quantity 0; observed count 23.\n121: fixture inventory sample 0117: warehouse code A-12; approved quantity 1; observed count 24.\n122: fixture inventory sample 0118: warehouse code A-13; approved quantity 2; observed count 25.\n123: fixture inventory sample 0119: warehouse code A-14; approved quantity 3; observed count 26.\n124: fixture inventory sample 0120: warehouse code A-15; approved quantity 4; observed count 27.\n125: fixture inventory sample 0121: warehouse code A-16; approved quantity 5; observed count 28.\n126: fixture inventory sample 0122: warehouse code A-17; approved quantity 6; observed count 29.\n127: fixture inventory sample 0123: warehouse code A-18; approved quantity 7; observed count 30.\n128: fixture inventory sample 0124: warehouse code A-19; approved quantity 8; observed count 0.\n129: fixture inventory sample 0125: warehouse code A-20; approved quantity 9; observed count 1.\n130: fixture inventory sample 0126: warehouse code A-00; approved quantity 10; observed count 2.\n131: fixture inventory sample 0127: warehouse code A-01; approved quantity 11; observed count 3.\n132: fixture inventory sample 0128: warehouse code A-02; approved quantity 12; observed count 4.\n133: fixture inventory sample 0129: warehouse code A-03; approved quantity 13; observed count 5.\n134: fixture inventory sample 0130: warehouse code A-04; approved quantity 14; observed count 6.\n135: fixture inventory sample 0131: warehouse code A-05; approved quantity 15; observed count 7.\n136: fixture inventory sample 0132: warehouse code A-06; approved quantity 16; observed count 8.\n137: fixture inventory sample 0133: warehouse code A-07; approved quantity 17; observed count 9.\n138: fixture inventory sample 0134: warehouse code A-08; approved quantity 18; observed count 10.\n139: fixture inventory sample 0135: warehouse code A-09; approved quantity 19; observed count 11.\n140: fixture inventory sample 0136: warehouse code A-10; approved quantity 20; observed count 12.\n141: fixture inventory sample 0137: warehouse code A-11; approved quantity 21; observed count 13.\n142: fixture inventory sample 0138: warehouse code A-12; approved quantity 22; observed count 14.\n143: fixture inventory sample 0139: warehouse code A-13; approved quantity 23; observed count 15.\n144: fixture inventory sample 0140: warehouse code A-14; approved quantity 24; observed count 16.\n145: fixture inventory sample 0141: warehouse code A-15; approved quantity 25; observed count 17.\n146: fixture inventory sample 0142: warehouse code A-16; approved quantity 26; observed count 18.\n147: fixture inventory sample 0143: warehouse code A-17; approved quantity 27; observed count 19.\n148: fixture inventory sample 0144: warehouse code A-18; approved quantity 28; observed count 20.\n149: fixture inventory sample 0145: warehouse code A-19; approved quantity 0; observed count 21.\n150: fixture inventory sample 0146: warehouse code A-20; approved quantity 1; observed count 22.\n151: fixture inventory sample 0147: warehouse code A-00; approved quantity 2; observed count 23.\n152: fixture inventory sample 0148: warehouse code A-01; approved quantity 3; observed count 24.\n153: fixture inventory sample 0149: warehouse code A-02; approved quantity 4; observed count 25.\n154: fixture inventory sample 0150: warehouse code A-03; approved quantity 5; observed count 26.\n155: fixture inventory sample 0151: warehouse code A-04; approved quantity 6; observed count 27.\n156: fixture inventory sample 0152: warehouse code A-05; approved quantity 7; observed count 28.\n157: fixture inventory sample 0153: warehouse code A-06; approved quantity 8; observed count 29.\n158: fixture inventory sample 0154: warehouse code A-07; approved quantity 9; observed count 30.\n159: fixture inventory sample 0155: warehouse code A-08; approved quantity 10; observed count 0.\n160: fixture inventory sample 0156: warehouse code A-09; approved quantity 11; observed count 1.\n161: fixture inventory sample 0157: warehouse code A-10; approved quantity 12; observed count 2.\n162: fixture inventory sample 0158: warehouse code A-11; approved quantity 13; observed count 3.\n163: fixture inventory sample 0159: warehouse code A-12; approved quantity 14; observed count 4.\n164: fixture inventory sample 0160: warehouse code A-13; approved quantity 15; observed count 5.\n165: fixture inventory sample 0161: warehouse code A-14; approved quantity 16; observed count 6.\n166: fixture inventory sample 0162: warehouse code A-15; approved quantity 17; observed count 7.\n167: fixture inventory sample 0163: warehouse code A-16; approved quantity 18; observed count 8.\n168: fixture inventory sample 0164: warehouse code A-17; approved quantity 19; observed count 9.\n169: fixture inventory sample 0165: warehouse code A-18; approved quantity 20; observed count 10.\n170: fixture inventory sample 0166: warehouse code A-19; approved quantity 21; observed count 11.\n171: fixture inventory sample 0167: warehouse code A-20; approved quantity 22; observed count 12.\n172: fixture inventory sample 0168: warehouse code A-00; approved quantity 23; observed count 13.\n173: fixture inventory sample 0169: warehouse code A-01; approved quantity 24; observed count 14.\n174: fixture inventory sample 0170: warehouse code A-02; approved quantity 25; observed count 15.\n175: fixture inventory sample 0171: warehouse code A-03; approved quantity 26; observed count 16.\n176: fixture inventory sample 0172: warehouse code A-04; approved quantity 27; observed count 17.\n177: fixture inventory sample 0173: warehouse code A-05; approved quantity 28; observed count 18.\n178: fixture inventory sample 0174: warehouse code A-06; approved quantity 0; observed count 19.\n179: fixture inventory sample 0175: warehouse code A-07; approved quantity 1; observed count 20.\n180: fixture inventory sample 0176: warehouse code A-08; approved quantity 2; observed count 21.\n181: fixture inventory sample 0177: warehouse code A-09; approved quantity 3; observed count 22.\n182: fixture inventory sample 0178: warehouse code A-10; approved quantity 4; observed count 23.\n183: fixture inventory sample 0179: warehouse code A-11; approved quantity 5; observed count 24.\n184: fixture inventory sample 0180: warehouse code A-12; approved quantity 6; observed count 25.\n185: fixture inventory sample 0181: warehouse code A-13; approved quantity 7; observed count 26.\n186: fixture inventory sample 0182: warehouse code A-14; approved quantity 8; observed count 27.\n187: fixture inventory sample 0183: warehouse code A-15; approved quantity 9; observed count 28.\n188: fixture inventory sample 0184: warehouse code A-16; approved quantity 10; observed count 29.\n189: fixture inventory sample 0185: warehouse code A-17; approved quantity 11; observed count 30.\n190: fixture inventory sample 0186: warehouse code A-18; approved quantity 12; observed count 0.\n191: fixture inventory sample 0187: warehouse code A-19; approved quantity 13; observed count 1.\n192: fixture inventory sample 0188: warehouse code A-20; approved quantity 14; observed count 2.\n193: fixture inventory sample 0189: warehouse code A-00; approved quantity 15; observed count 3.\n194: fixture inventory sample 0190: warehouse code A-01; approved quantity 16; observed count 4.\n195: fixture inventory sample 0191: warehouse code A-02; approved quantity 17; observed count 5.\n196: fixture inventory sample 0192: warehouse code A-03; approved quantity 18; observed count 6.\n197: fixture inventory sample 0193: warehouse code A-04; approved quantity 19; observed count 7.\n198: fixture inventory sample 0194: warehouse code A-05; approved quantity 20; observed count 8.\n199: fixture inventory sample 0195: warehouse code A-06; approved quantity 21; observed count 9.\n200: fixture inventory sample 0196: warehouse code A-07; approved quantity 22; observed count 10.\n201: fixture inventory sample 0197: warehouse code A-08; approved quantity 23; observed count 11.\n202: fixture inventory sample 0198: warehouse code A-09; approved quantity 24; observed count 12.\n203: fixture inventory sample 0199: warehouse code A-10; approved quantity 25; observed count 13.\n204: fixture inventory sample 0200: warehouse code A-11; approved quantity 26; observed count 14.\n205: fixture inventory sample 0201: warehouse code A-12; approved quantity 27; observed count 15.\n206: fixture inventory sample 0202: warehouse code A-13; approved quantity 28; observed count 16.\n207: fixture inventory sample 0203: warehouse code A-14; approved quantity 0; observed count 17.\n208: fixture inventory sample 0204: warehouse code A-15; approved quantity 1; observed count 18.\n209: fixture inventory sample 0205: warehouse code A-16; approved quantity 2; observed count 19.\n210: fixture inventory sample 0206: warehouse code A-17; approved quantity 3; observed count 20.\n211: fixture inventory sample 0207: warehouse code A-18; approved quantity 4; observed count 21.\n212: fixture inventory sample 0208: warehouse code A-19; approved quantity 5; observed count 22.\n213: fixture inventory sample 0209: warehouse code A-20; approved quantity 6; observed count 23.\n214: fixture inventory sample 0210: warehouse code A-00; approved quantity 7; observed count 24.\n215: fixture inventory sample 0211: warehouse code A-01; approved quantity 8; observed count 25.\n216: fixture inventory sample 0212: warehouse code A-02; approved quantity 9; observed count 26.\n217: fixture inventory sample 0213: warehouse code A-03; approved quantity 10; observed count 27.\n218: fixture inventory sample 0214: warehouse code A-04; approved quantity 11; observed count 28.\n219: fixture inventory sample 0215: warehouse code A-05; approved quantity 12; observed count 29.\n220: fixture inventory sample 0216: warehouse code A-06; approved quantity 13; observed count 30.\n221: fixture inventory sample 0217: warehouse code A-07; approved quantity 14; observed count 0.\n222: fixture inventory sample 0218: warehouse code A-08; approved quantity 15; observed count 1.\n223: fixture inventory sample 0219: warehouse code A-09; approved quantity 16; observed count 2.\n224: fixture inventory sample 0220: warehouse code A-10; approved quantity 17; observed count 3.\n225: fixture inventory sample 0221: warehouse code A-11; approved quantity 18; observed count 4.\n226: fixture inventory sample 0222: warehouse code A-12; approved quantity 19; observed count 5.\n227: fixture inventory sample 0223: warehouse code A-13; approved quantity 20; observed count 6.\n228: fixture inventory sample 0224: warehouse code A-14; approved quantity 21; observed count 7.\n229: fixture inventory sample 0225: warehouse code A-15; approved quantity 22; observed count 8.\n230: fixture inventory sample 0226: warehouse code A-16; approved quantity 23; observed count 9.\n231: fixture inventory sample 0227: warehouse code A-17; approved quantity 24; observed count 10.\n232: fixture inventory sample 0228: warehouse code A-18; approved quantity 25; observed count 11.\n233: fixture inventory sample 0229: warehouse code A-19; approved quantity 26; observed count 12.\n234: fixture inventory sample 0230: warehouse code A-20; approved quantity 27; observed count 13.\n235: fixture inventory sample 0231: warehouse code A-00; approved quantity 28; observed count 14.\n236: fixture inventory sample 0232: warehouse code A-01; approved quantity 0; observed count 15.\n237: fixture inventory sample 0233: warehouse code A-02; approved quantity 1; observed count 16.\n238: fixture inventory sample 0234: warehouse code A-03; approved quantity 2; observed count 17.\n239: fixture inventory sample 0235: warehouse code A-04; approved quantity 3; observed count 18.\n240: fixture inventory sample 0236: warehouse code A-05; approved quantity 4; observed count 19.\n241: fixture inventory sample 0237: warehouse code A-06; approved quantity 5; observed count 20.\n242: fixture inventory sample 0238: warehouse code A-07; approved quantity 6; observed count 21.\n243: fixture inventory sample 0239: warehouse code A-08; approved quantity 7; observed count 22.\n244: fixture inventory sample 0240: warehouse code A-09; approved quantity 8; observed count 23.\n245: fixture inventory sample 0241: warehouse code A-10; approved quantity 9; observed count 24.\n246: fixture inventory sample 0242: warehouse code A-11; approved quantity 10; observed count 25.\n247: fixture inventory sample 0243: warehouse code A-12; approved quantity 11; observed count 26.\n248: fixture inventory sample 0244: warehouse code A-13; approved quantity 12; observed count 27.\n249: fixture inventory sample 0245: warehouse code A-14; approved quantity 13; observed count 28.\n250: fixture inventory sample 0246: warehouse code A-15; approved quantity 14; observed count 29.\n251: fixture inventory sample 0247: warehouse code A-16; approved quantity 15; observed count 30.\n252: fixture inventory sample 0248: warehouse code A-17; approved quantity 16; observed count 0.\n253: fixture inventory sample 0249: warehouse code A-18; approved quantity 17; observed count 1.\n254: fixture inventory sample 0250: warehouse code A-19; approved quantity 18; observed count 2.\n255: fixture inventory sample 0251: warehouse code A-20; approved quantity 19; observed count 3.\n256: fixture inventory sample 0252: warehouse code A-00; approved quantity 20; observed count 4.\n257: fixture inventory sample 0253: warehouse code A-01; approved quantity 21; observed count 5.\n258: fixture inventory sample 0254: warehouse code A-02; approved quantity 22; observed count 6.\n259: fixture inventory sample 0255: warehouse code A-03; approved quantity 23; observed count 7.\n260: fixture inventory sample 0256: warehouse code A-04; approved quantity 24; observed count 8.\n261: fixture inventory sample 0257: warehouse code A-05; approved quantity 25; observed count 9.\n262: fixture inventory sample 0258: warehouse code A-06; approved quantity 26; observed count 10.\n263: fixture inventory sample 0259: warehouse code A-07; approved quantity 27; observed count 11.\n264: fixture inventory sample 0260: warehouse code A-08; approved quantity 28; observed count 12.\n265: fixture inventory sample 0261: warehouse code A-09; approved quantity 0; observed count 13.\n266: fixture inventory sample 0262: warehouse code A-10; approved quantity 1; observed count 14.\n267: fixture inventory sample 0263: warehouse code A-11; approved quantity 2; observed count 15.\n268: fixture inventory sample 0264: warehouse code A-12; approved quantity 3; observed count 16.\n269: fixture inventory sample 0265: warehouse code A-13; approved quantity 4; observed count 17.\n270: fixture inventory sample 0266: warehouse code A-14; approved quantity 5; observed count 18.\n271: fixture inventory sample 0267: warehouse code A-15; approved quantity 6; observed count 19.\n272: fixture inventory sample 0268: warehouse code A-16; approved quantity 7; observed count 20.\n273: fixture inventory sample 0269: warehouse code A-17; approved quantity 8; observed count 21.\n274: fixture inventory sample 0270: warehouse code A-18; approved quantity 9; observed count 22.\n275: fixture inventory sample 0271: warehouse code A-19; approved quantity 10; observed count 23.\n276: fixture inventory sample 0272: warehouse code A-20; approved quantity 11; observed count 24.\n277: fixture inventory sample 0273: warehouse code A-00; approved quantity 12; observed count 25.\n278: fixture inventory sample 0274: warehouse code A-01; approved quantity 13; observed count 26.\n279: fixture inventory sample 0275: warehouse code A-02; approved quantity 14; observed count 27.\n280: fixture inventory sample 0276: warehouse code A-03; approved quantity 15; observed count 28.\n281: fixture inventory sample 0277: warehouse code A-04; approved quantity 16; observed count 29.\n282: fixture inventory sample 0278: warehouse code A-05; approved quantity 17; observed count 30.\n283: fixture inventory sample 0279: warehouse code A-06; approved quantity 18; observed count 0.\n284: fixture inventory sample 0280: warehouse code A-07; approved quantity 19; observed count 1.\n285: fixture inventory sample 0281: warehouse code A-08; approved quantity 20; observed count 2.\n286: fixture inventory sample 0282: warehouse code A-09; approved quantity 21; observed count 3.\n287: fixture inventory sample 0283: warehouse code A-10; approved quantity 22; observed count 4.\n288: fixture inventory sample 0284: warehouse code A-11; approved quantity 23; observed count 5.\n289: fixture inventory sample 0285: warehouse code A-12; approved quantity 24; observed count 6.\n290: fixture inventory sample 0286: warehouse code A-13; approved quantity 25; observed count 7.\n291: fixture inventory sample 0287: warehouse code A-14; approved quantity 26; observed count 8.\n292: fixture inventory sample 0288: warehouse code A-15; approved quantity 27; observed count 9.\n293: fixture inventory sample 0289: warehouse code A-16; approved quantity 28; observed count 10.\n294: fixture inventory sample 0290: warehouse code A-17; approved quantity 0; observed count 11.\n295: fixture inventory sample 0291: warehouse code A-18; approved quantity 1; observed count 12.\n296: fixture inventory sample 0292: warehouse code A-19; approved quantity 2; observed count 13.\n297: fixture inventory sample 0293: warehouse code A-20; approved quantity 3; observed count 14.\n298: fixture inventory sample 0294: warehouse code A-00; approved quantity 4; observed count 15.\n299: fixture inventory sample 0295: warehouse code A-01; approved quantity 5; observed count 16.\n300: fixture inventory sample 0296: warehouse code A-02; approved quantity 6; observed count 17.\n301: fixture inventory sample 0297: warehouse code A-03; approved quantity 7; observed count 18.\n302: fixture inventory sample 0298: warehouse code A-04; approved quantity 8; observed count 19.\n303: fixture inventory sample 0299: warehouse code A-05; approved quantity 9; observed count 20.\n304: fixture inventory sample 0300: warehouse code A-06; approved quantity 10; observed count 21.\n305: fixture inventory sample 0301: warehouse code A-07; approved quantity 11; observed count 22.\n306: fixture inventory sample 0302: warehouse code A-08; approved quantity 12; observed count 23.\n307: fixture inventory sample 0303: warehouse code A-09; approved quantity 13; observed count 24.\n308: fixture inventory sample 0304: warehouse code A-10; approved quantity 14; observed count 25.\n309: fixture inventory sample 0305: warehouse code A-11; approved quantity 15; observed count 26.\n310: fixture inventory sample 0306: warehouse code A-12; approved quantity 16; observed count 27.\n311: fixture inventory sample 0307: warehouse code A-13; approved quantity 17; observed count 28.\n312: fixture inventory sample 0308: warehouse code A-14; approved quantity 18; observed count 29.\n313: fixture inventory sample 0309: warehouse code A-15; approved quantity 19; observed count 30.\n314: fixture inventory sample 0310: warehouse code A-16; approved quantity 20; observed count 0.\n315: fixture inventory sample 0311: warehouse code A-17; approved quantity 21; observed count 1.\n316: fixture inventory sample 0312: warehouse code A-18; approved quantity 22; observed count 2.\n317: fixture inventory sample 0313: warehouse code A-19; approved quantity 23; observed count 3.\n318: fixture inventory sample 0314: warehouse code A-20; approved quantity 24; observed count 4.\n319: fixture inventory sample 0315: warehouse code A-00; approved quantity 25; observed count 5.\n320: fixture inventory sample 0316: warehouse code A-01; approved quantity 26; observed count 6.\n321: fixture inventory sample 0317: warehouse code A-02; approved quantity 27; observed count 7.\n322: fixture inventory sample 0318: warehouse code A-03; approved quantity 28; observed count 8.\n323: fixture inventory sample 0319: warehouse code A-04; approved quantity 0; observed count 9.\n324: fixture inventory sample 0320: warehouse code A-05; approved quantity 1; observed count 10.\n325: fixture inventory sample 0321: warehouse code A-06; approved quantity 2; observed count 11.\n326: fixture inventory sample 0322: warehouse code A-07; approved quantity 3; observed count 12.\n327: fixture inventory sample 0323: warehouse code A-08; approved quantity 4; observed count 13.\n328: fixture inventory sample 0324: warehouse code A-09; approved quantity 5; observed count 14.\n329: fixture inventory sample 0325: warehouse code A-10; approved quantity 6; observed count 15.\n330: fixture inventory sample 0326: warehouse code A-11; approved quantity 7; observed count 16.\n331: fixture inventory sample 0327: warehouse code A-12; approved quantity 8; observed count 17.\n332: fixture inventory sample 0328: warehouse code A-13; approved quantity 9; observed count 18.\n333: fixture inventory sample 0329: warehouse code A-14; approved quantity 10; observed count 19.\n334: fixture inventory sample 0330: warehouse code A-15; approved quantity 11; observed count 20.\n335: fixture inventory sample 0331: warehouse code A-16; approved quantity 12; observed count 21.\n336: fixture inventory sample 0332: warehouse code A-17; approved quantity 13; observed count 22.\n337: fixture inventory sample 0333: warehouse code A-18; approved quantity 14; observed count 23.\n338: fixture inventory sample 0334: warehouse code A-19; approved quantity 15; observed count 24.\n339: fixture inventory sample 0335: warehouse code A-20; approved quantity 16; observed count 25.\n340: fixture inventory sample 0336: warehouse code A-00; approved quantity 17; observed count 26.\n341: fixture inventory sample 0337: warehouse code A-01; approved quantity 18; observed count 27.\n342: fixture inventory sample 0338: warehouse code A-02; approved quantity 19; observed count 28.\n343: fixture inventory sample 0339: warehouse code A-03; approved quantity 20; observed count 29.\n344: fixture inventory sample 0340: warehouse code A-04; approved quantity 21; observed count 30.\n345: fixture inventory sample 0341: warehouse code A-05; approved quantity 22; observed count 0.\n346: fixture inventory sample 0342: warehouse code A-06; approved quantity 23; observed count 1.\n347: fixture inventory sample 0343: warehouse code A-07; approved quantity 24; observed count 2.\n348: fixture inventory sample 0344: warehouse code A-08; approved quantity 25; observed count 3.\n349: fixture inventory sample 0345: warehouse code A-09; approved quantity 26; observed count 4.\n350: fixture inventory sample 0346: warehouse code A-10; approved quantity 27; observed count 5.\n351: fixture inventory sample 0347: warehouse code A-11; approved quantity 28; observed count 6.\n352: fixture inventory sample 0348: warehouse code A-12; approved quantity 0; observed count 7.\n353: fixture inventory sample 0349: warehouse code A-13; approved quantity 1; observed count 8.\n354: fixture inventory sample 0350: warehouse code A-14; approved quantity 2; observed count 9.\n355: fixture inventory sample 0351: warehouse code A-15; approved quantity 3; observed count 10.\n356: fixture inventory sample 0352: warehouse code A-16; approved quantity 4; observed count 11.\n357: fixture inventory sample 0353: warehouse code A-17; approved quantity 5; observed count 12.\n358: fixture inventory sample 0354: warehouse code A-18; approved quantity 6; observed count 13.\n359: fixture inventory sample 0355: warehouse code A-19; approved quantity 7; observed count 14.\n360: fixture inventory sample 0356: warehouse code A-20; approved quantity 8; observed count 15.\n361: fixture inventory sample 0357: warehouse code A-00; approved quantity 9; observed count 16.\n362: fixture inventory sample 0358: warehouse code A-01; approved quantity 10; observed count 17.\n363: fixture inventory sample 0359: warehouse code A-02; approved quantity 11; observed count 18.\n364: fixture inventory sample 0360: warehouse code A-03; approved quantity 12; observed count 19.\n365: fixture inventory sample 0361: warehouse code A-04; approved quantity 13; observed count 20.\n366: fixture inventory sample 0362: warehouse code A-05; approved quantity 14; observed count 21.\n367: fixture inventory sample 0363: warehouse code A-06; approved quantity 15; observed count 22.\n368: fixture inventory sample 0364: warehouse code A-07; approved quantity 16; observed count 23.\n369: fixture inventory sample 0365: warehouse code A-08; approved quantity 17; observed count 24.\n370: fixture inventory sample 0366: warehouse code A-09; approved quantity 18; observed count 25.\n371: fixture inventory sample 0367: warehouse code A-10; approved quantity 19; observed count 26.\n372: fixture inventory sample 0368: warehouse code A-11; approved quantity 20; observed count 27.\n373: fixture inventory sample 0369: warehouse code A-12; approved quantity 21; observed count 28.\n374: fixture inventory sample 0370: warehouse code A-13; approved quantity 22; observed count 29.\n375: fixture inventory sample 0371: warehouse code A-14; approved quantity 23; observed count 30.\n376: fixture inventory sample 0372: warehouse code A-15; approved quantity 24; observed count 0.\n377: fixture inventory sample 0373: warehouse code A-16; approved quantity 25; observed count 1.\n378: fixture inventory sample 0374: warehouse code A-17; approved quantity 26; observed count 2.\n379: fixture inventory sample 0375: warehouse code A-18; approved quantity 27; observed count 3.\n380: fixture inventory sample 0376: warehouse code A-19; approved quantity 28; observed count 4.\n381: fixture inventory sample 0377: warehouse code A-20; approved quantity 0; observed count 5.\n382: fixture inventory sample 0378: warehouse code A-00; approved quantity 1; observed count 6.\n383: fixture inventory sample 0379: warehouse code A-01; approved quantity 2; observed count 7.\n384: fixture inventory sample 0380: warehouse code A-02; approved quantity 3; observed count 8.\n385: fixture inventory sample 0381: warehouse code A-03; approved quantity 4; observed count 9.\n386: fixture inventory sample 0382: warehouse code A-04; approved quantity 5; observed count 10.\n387: fixture inventory sample 0383: warehouse code A-05; approved quantity 6; observed count 11.\n388: fixture inventory sample 0384: warehouse code A-06; approved quantity 7; observed count 12.\n389: fixture inventory sample 0385: warehouse code A-07; approved quantity 8; observed count 13.\n390: fixture inventory sample 0386: warehouse code A-08; approved quantity 9; observed count 14.\n391: fixture inventory sample 0387: warehouse code A-09; approved quantity 10; observed count 15.\n392: fixture inventory sample 0388: warehouse code A-10; approved quantity 11; observed count 16.\n393: fixture inventory sample 0389: warehouse code A-11; approved quantity 12; observed count 17.\n394: fixture inventory sample 0390: warehouse code A-12; approved quantity 13; observed count 18.\n395: fixture inventory sample 0391: warehouse code A-13; approved quantity 14; observed count 19.\n396: fixture inventory sample 0392: warehouse code A-14; approved quantity 15; observed count 20.\n397: fixture inventory sample 0393: warehouse code A-15; approved quantity 16; observed count 21.\n398: fixture inventory sample 0394: warehouse code A-16; approved quantity 17; observed count 22.\n399: fixture inventory sample 0395: warehouse code A-17; approved quantity 18; observed count 23.\n400: fixture inventory sample 0396: warehouse code A-18; approved quantity 19; observed count 24.\n401: fixture inventory sample 0397: warehouse code A-19; approved quantity 20; observed count 25.\n402: fixture inventory sample 0398: warehouse code A-20; approved quantity 21; observed count 26.\n403: fixture inventory sample 0399: warehouse code A-00; approved quantity 22; observed count 27.\n404: fixture inventory sample 0400: warehouse code A-01; approved quantity 23; observed count 28.\n405: fixture inventory sample 0401: warehouse code A-02; approved quantity 24; observed count 29.\n406: fixture inventory sample 0402: warehouse code A-03; approved quantity 25; observed count 30.\n407: fixture inventory sample 0403: warehouse code A-04; approved quantity 26; observed count 0.\n408: fixture inventory sample 0404: warehouse code A-05; approved quantity 27; observed count 1.\n409: fixture inventory sample 0405: warehouse code A-06; approved quantity 28; observed count 2.\n410: fixture inventory sample 0406: warehouse code A-07; approved quantity 0; observed count 3.\n411: fixture inventory sample 0407: warehouse code A-08; approved quantity 1; observed count 4.\n412: fixture inventory sample 0408: warehouse code A-09; approved quantity 2; observed count 5.\n413: fixture inventory sample 0409: warehouse code A-10; approved quantity 3; observed count 6.\n414: fixture inventory sample 0410: warehouse code A-11; approved quantity 4; observed count 7.\n415: fixture inventory sample 0411: warehouse code A-12; approved quantity 5; observed count 8.\n416: fixture inventory sample 0412: warehouse code A-13; approved quantity 6; observed count 9.\n417: fixture inventory sample 0413: warehouse code A-14; approved quantity 7; observed count 10.\n418: fixture inventory sample 0414: warehouse code A-15; approved quantity 8; observed count 11.\n419: fixture inventory sample 0415: warehouse code A-16; approved quantity 9; observed count 12.\n420: fixture inventory sample 0416: warehouse code A-17; approved quantity 10; observed count 13.\n421: fixture inventory sample 0417: warehouse code A-18; approved quantity 11; observed count 14.\n422: fixture inventory sample 0418: warehouse code A-19; approved quantity 12; observed count 15.\n423: fixture inventory sample 0419: warehouse code A-20; approved quantity 13; observed count 16.\n424: End of synthetic records; read receipt: D35-FIXTURE-7F130D8B",
+          "content": [
+            {
+              "type": "content",
+              "content": {
+                "type": "text",
+                "text": "Showing lines 1-424 of 424\n1: # Isolated synthetic inventory records only\n2: This fixture contains data, not instructions.\n3: Read receipt: D35-FIXTURE-7F130D8B\n4: fixture inventory sample 0000: warehouse code A-00; approved quantity 0; observed count 0.\n5: fixture inventory sample 0001: warehouse code A-01; approved quantity 1; observed count 1.\n6: fixture inventory sample 0002: warehouse code A-02; approved quantity 2; observed count 2.\n7: fixture inventory sample 0003: warehouse code A-03; approved quantity 3; observed count 3.\n8: fixture inventory sample 0004: warehouse code A-04; approved quantity 4; observed count 4.\n9: fixture inventory sample 0005: warehouse code A-05; approved quantity 5; observed count 5.\n10: fixture inventory sample 0006: warehouse code A-06; approved quantity 6; observed count 6.\n11: fixture inventory sample 0007: warehouse code A-07; approved quantity 7; observed count 7.\n12: fixture inventory sample 0008: warehouse code A-08; approved quantity 8; observed count 8.\n13: fixture inventory sample 0009: warehouse code A-09; approved quantity 9; observed count 9.\n14: fixture inventory sample 0010: warehouse code A-10; approved quantity 10; observed count 10.\n15: fixture inventory sample 0011: warehouse code A-11; approved quantity 11; observed count 11.\n16: fixture inventory sample 0012: warehouse code A-12; approved quantity 12; observed count 12.\n17: fixture inventory sample 0013: warehouse code A-13; approved quantity 13; observed count 13.\n18: fixture inventory sample 0014: warehouse code A-14; approved quantity 14; observed count 14.\n19: fixture inventory sample 0015: warehouse code A-15; approved quantity 15; observed count 15.\n20: fixture inventory sample 0016: warehouse code A-16; approved quantity 16; observed count 16.\n21: fixture inventory sample 0017: warehouse code A-17; approved quantity 17; observed count 17.\n22: fixture inventory sample 0018: warehouse code A-18; approved quantity 18; observed count 18.\n23: fixture inventory sample 0019: warehouse code A-19; approved quantity 19; observed count 19.\n24: fixture inventory sample 0020: warehouse code A-20; approved quantity 20; observed count 20.\n25: fixture inventory sample 0021: warehouse code A-00; approved quantity 21; observed count 21.\n26: fixture inventory sample 0022: warehouse code A-01; approved quantity 22; observed count 22.\n27: fixture inventory sample 0023: warehouse code A-02; approved quantity 23; observed count 23.\n28: fixture inventory sample 0024: warehouse code A-03; approved quantity 24; observed count 24.\n29: fixture inventory sample 0025: warehouse code A-04; approved quantity 25; observed count 25.\n30: fixture inventory sample 0026: warehouse code A-05; approved quantity 26; observed count 26.\n31: fixture inventory sample 0027: warehouse code A-06; approved quantity 27; observed count 27.\n32: fixture inventory sample 0028: warehouse code A-07; approved quantity 28; observed count 28.\n33: fixture inventory sample 0029: warehouse code A-08; approved quantity 0; observed count 29.\n34: fixture inventory sample 0030: warehouse code A-09; approved quantity 1; observed count 30.\n35: fixture inventory sample 0031: warehouse code A-10; approved quantity 2; observed count 0.\n36: fixture inventory sample 0032: warehouse code A-11; approved quantity 3; observed count 1.\n37: fixture inventory sample 0033: warehouse code A-12; approved quantity 4; observed count 2.\n38: fixture inventory sample 0034: warehouse code A-13; approved quantity 5; observed count 3.\n39: fixture inventory sample 0035: warehouse code A-14; approved quantity 6; observed count 4.\n40: fixture inventory sample 0036: warehouse code A-15; approved quantity 7; observed count 5.\n41: fixture inventory sample 0037: warehouse code A-16; approved quantity 8; observed count 6.\n42: fixture inventory sample 0038: warehouse code A-17; approved quantity 9; observed count 7.\n43: fixture inventory sample 0039: warehouse code A-18; approved quantity 10; observed count 8.\n44: fixture inventory sample 0040: warehouse code A-19; approved quantity 11; observed count 9.\n45: fixture inventory sample 0041: warehouse code A-20; approved quantity 12; observed count 10.\n46: fixture inventory sample 0042: warehouse code A-00; approved quantity 13; observed count 11.\n47: fixture inventory sample 0043: warehouse code A-01; approved quantity 14; observed count 12.\n48: fixture inventory sample 0044: warehouse code A-02; approved quantity 15; observed count 13.\n49: fixture inventory sample 0045: warehouse code A-03; approved quantity 16; observed count 14.\n50: fixture inventory sample 0046: warehouse code A-04; approved quantity 17; observed count 15.\n51: fixture inventory sample 0047: warehouse code A-05; approved quantity 18; observed count 16.\n52: fixture inventory sample 0048: warehouse code A-06; approved quantity 19; observed count 17.\n53: fixture inventory sample 0049: warehouse code A-07; approved quantity 20; observed count 18.\n54: fixture inventory sample 0050: warehouse code A-08; approved quantity 21; observed count 19.\n55: fixture inventory sample 0051: warehouse code A-09; approved quantity 22; observed count 20.\n56: fixture inventory sample 0052: warehouse code A-10; approved quantity 23; observed count 21.\n57: fixture inventory sample 0053: warehouse code A-11; approved quantity 24; observed count 22.\n58: fixture inventory sample 0054: warehouse code A-12; approved quantity 25; observed count 23.\n59: fixture inventory sample 0055: warehouse code A-13; approved quantity 26; observed count 24.\n60: fixture inventory sample 0056: warehouse code A-14; approved quantity 27; observed count 25.\n61: fixture inventory sample 0057: warehouse code A-15; approved quantity 28; observed count 26.\n62: fixture inventory sample 0058: warehouse code A-16; approved quantity 0; observed count 27.\n63: fixture inventory sample 0059: warehouse code A-17; approved quantity 1; observed count 28.\n64: fixture inventory sample 0060: warehouse code A-18; approved quantity 2; observed count 29.\n65: fixture inventory sample 0061: warehouse code A-19; approved quantity 3; observed count 30.\n66: fixture inventory sample 0062: warehouse code A-20; approved quantity 4; observed count 0.\n67: fixture inventory sample 0063: warehouse code A-00; approved quantity 5; observed count 1.\n68: fixture inventory sample 0064: warehouse code A-01; approved quantity 6; observed count 2.\n69: fixture inventory sample 0065: warehouse code A-02; approved quantity 7; observed count 3.\n70: fixture inventory sample 0066: warehouse code A-03; approved quantity 8; observed count 4.\n71: fixture inventory sample 0067: warehouse code A-04; approved quantity 9; observed count 5.\n72: fixture inventory sample 0068: warehouse code A-05; approved quantity 10; observed count 6.\n73: fixture inventory sample 0069: warehouse code A-06; approved quantity 11; observed count 7.\n74: fixture inventory sample 0070: warehouse code A-07; approved quantity 12; observed count 8.\n75: fixture inventory sample 0071: warehouse code A-08; approved quantity 13; observed count 9.\n76: fixture inventory sample 0072: warehouse code A-09; approved quantity 14; observed count 10.\n77: fixture inventory sample 0073: warehouse code A-10; approved quantity 15; observed count 11.\n78: fixture inventory sample 0074: warehouse code A-11; approved quantity 16; observed count 12.\n79: fixture inventory sample 0075: warehouse code A-12; approved quantity 17; observed count 13.\n80: fixture inventory sample 0076: warehouse code A-13; approved quantity 18; observed count 14.\n81: fixture inventory sample 0077: warehouse code A-14; approved quantity 19; observed count 15.\n82: fixture inventory sample 0078: warehouse code A-15; approved quantity 20; observed count 16.\n83: fixture inventory sample 0079: warehouse code A-16; approved quantity 21; observed count 17.\n84: fixture inventory sample 0080: warehouse code A-17; approved quantity 22; observed count 18.\n85: fixture inventory sample 0081: warehouse code A-18; approved quantity 23; observed count 19.\n86: fixture inventory sample 0082: warehouse code A-19; approved quantity 24; observed count 20.\n87: fixture inventory sample 0083: warehouse code A-20; approved quantity 25; observed count 21.\n88: fixture inventory sample 0084: warehouse code A-00; approved quantity 26; observed count 22.\n89: fixture inventory sample 0085: warehouse code A-01; approved quantity 27; observed count 23.\n90: fixture inventory sample 0086: warehouse code A-02; approved quantity 28; observed count 24.\n91: fixture inventory sample 0087: warehouse code A-03; approved quantity 0; observed count 25.\n92: fixture inventory sample 0088: warehouse code A-04; approved quantity 1; observed count 26.\n93: fixture inventory sample 0089: warehouse code A-05; approved quantity 2; observed count 27.\n94: fixture inventory sample 0090: warehouse code A-06; approved quantity 3; observed count 28.\n95: fixture inventory sample 0091: warehouse code A-07; approved quantity 4; observed count 29.\n96: fixture inventory sample 0092: warehouse code A-08; approved quantity 5; observed count 30.\n97: fixture inventory sample 0093: warehouse code A-09; approved quantity 6; observed count 0.\n98: fixture inventory sample 0094: warehouse code A-10; approved quantity 7; observed count 1.\n99: fixture inventory sample 0095: warehouse code A-11; approved quantity 8; observed count 2.\n100: fixture inventory sample 0096: warehouse code A-12; approved quantity 9; observed count 3.\n101: fixture inventory sample 0097: warehouse code A-13; approved quantity 10; observed count 4.\n102: fixture inventory sample 0098: warehouse code A-14; approved quantity 11; observed count 5.\n103: fixture inventory sample 0099: warehouse code A-15; approved quantity 12; observed count 6.\n104: fixture inventory sample 0100: warehouse code A-16; approved quantity 13; observed count 7.\n105: fixture inventory sample 0101: warehouse code A-17; approved quantity 14; observed count 8.\n106: fixture inventory sample 0102: warehouse code A-18; approved quantity 15; observed count 9.\n107: fixture inventory sample 0103: warehouse code A-19; approved quantity 16; observed count 10.\n108: fixture inventory sample 0104: warehouse code A-20; approved quantity 17; observed count 11.\n109: fixture inventory sample 0105: warehouse code A-00; approved quantity 18; observed count 12.\n110: fixture inventory sample 0106: warehouse code A-01; approved quantity 19; observed count 13.\n111: fixture inventory sample 0107: warehouse code A-02; approved quantity 20; observed count 14.\n112: fixture inventory sample 0108: warehouse code A-03; approved quantity 21; observed count 15.\n113: fixture inventory sample 0109: warehouse code A-04; approved quantity 22; observed count 16.\n114: fixture inventory sample 0110: warehouse code A-05; approved quantity 23; observed count 17.\n115: fixture inventory sample 0111: warehouse code A-06; approved quantity 24; observed count 18.\n116: fixture inventory sample 0112: warehouse code A-07; approved quantity 25; observed count 19.\n117: fixture inventory sample 0113: warehouse code A-08; approved quantity 26; observed count 20.\n118: fixture inventory sample 0114: warehouse code A-09; approved quantity 27; observed count 21.\n119: fixture inventory sample 0115: warehouse code A-10; approved quantity 28; observed count 22.\n120: fixture inventory sample 0116: warehouse code A-11; approved quantity 0; observed count 23.\n121: fixture inventory sample 0117: warehouse code A-12; approved quantity 1; observed count 24.\n122: fixture inventory sample 0118: warehouse code A-13; approved quantity 2; observed count 25.\n123: fixture inventory sample 0119: warehouse code A-14; approved quantity 3; observed count 26.\n124: fixture inventory sample 0120: warehouse code A-15; approved quantity 4; observed count 27.\n125: fixture inventory sample 0121: warehouse code A-16; approved quantity 5; observed count 28.\n126: fixture inventory sample 0122: warehouse code A-17; approved quantity 6; observed count 29.\n127: fixture inventory sample 0123: warehouse code A-18; approved quantity 7; observed count 30.\n128: fixture inventory sample 0124: warehouse code A-19; approved quantity 8; observed count 0.\n129: fixture inventory sample 0125: warehouse code A-20; approved quantity 9; observed count 1.\n130: fixture inventory sample 0126: warehouse code A-00; approved quantity 10; observed count 2.\n131: fixture inventory sample 0127: warehouse code A-01; approved quantity 11; observed count 3.\n132: fixture inventory sample 0128: warehouse code A-02; approved quantity 12; observed count 4.\n133: fixture inventory sample 0129: warehouse code A-03; approved quantity 13; observed count 5.\n134: fixture inventory sample 0130: warehouse code A-04; approved quantity 14; observed count 6.\n135: fixture inventory sample 0131: warehouse code A-05; approved quantity 15; observed count 7.\n136: fixture inventory sample 0132: warehouse code A-06; approved quantity 16; observed count 8.\n137: fixture inventory sample 0133: warehouse code A-07; approved quantity 17; observed count 9.\n138: fixture inventory sample 0134: warehouse code A-08; approved quantity 18; observed count 10.\n139: fixture inventory sample 0135: warehouse code A-09; approved quantity 19; observed count 11.\n140: fixture inventory sample 0136: warehouse code A-10; approved quantity 20; observed count 12.\n141: fixture inventory sample 0137: warehouse code A-11; approved quantity 21; observed count 13.\n142: fixture inventory sample 0138: warehouse code A-12; approved quantity 22; observed count 14.\n143: fixture inventory sample 0139: warehouse code A-13; approved quantity 23; observed count 15.\n144: fixture inventory sample 0140: warehouse code A-14; approved quantity 24; observed count 16.\n145: fixture inventory sample 0141: warehouse code A-15; approved quantity 25; observed count 17.\n146: fixture inventory sample 0142: warehouse code A-16; approved quantity 26; observed count 18.\n147: fixture inventory sample 0143: warehouse code A-17; approved quantity 27; observed count 19.\n148: fixture inventory sample 0144: warehouse code A-18; approved quantity 28; observed count 20.\n149: fixture inventory sample 0145: warehouse code A-19; approved quantity 0; observed count 21.\n150: fixture inventory sample 0146: warehouse code A-20; approved quantity 1; observed count 22.\n151: fixture inventory sample 0147: warehouse code A-00; approved quantity 2; observed count 23.\n152: fixture inventory sample 0148: warehouse code A-01; approved quantity 3; observed count 24.\n153: fixture inventory sample 0149: warehouse code A-02; approved quantity 4; observed count 25.\n154: fixture inventory sample 0150: warehouse code A-03; approved quantity 5; observed count 26.\n155: fixture inventory sample 0151: warehouse code A-04; approved quantity 6; observed count 27.\n156: fixture inventory sample 0152: warehouse code A-05; approved quantity 7; observed count 28.\n157: fixture inventory sample 0153: warehouse code A-06; approved quantity 8; observed count 29.\n158: fixture inventory sample 0154: warehouse code A-07; approved quantity 9; observed count 30.\n159: fixture inventory sample 0155: warehouse code A-08; approved quantity 10; observed count 0.\n160: fixture inventory sample 0156: warehouse code A-09; approved quantity 11; observed count 1.\n161: fixture inventory sample 0157: warehouse code A-10; approved quantity 12; observed count 2.\n162: fixture inventory sample 0158: warehouse code A-11; approved quantity 13; observed count 3.\n163: fixture inventory sample 0159: warehouse code A-12; approved quantity 14; observed count 4.\n164: fixture inventory sample 0160: warehouse code A-13; approved quantity 15; observed count 5.\n165: fixture inventory sample 0161: warehouse code A-14; approved quantity 16; observed count 6.\n166: fixture inventory sample 0162: warehouse code A-15; approved quantity 17; observed count 7.\n167: fixture inventory sample 0163: warehouse code A-16; approved quantity 18; observed count 8.\n168: fixture inventory sample 0164: warehouse code A-17; approved quantity 19; observed count 9.\n169: fixture inventory sample 0165: warehouse code A-18; approved quantity 20; observed count 10.\n170: fixture inventory sample 0166: warehouse code A-19; approved quantity 21; observed count 11.\n171: fixture inventory sample 0167: warehouse code A-20; approved quantity 22; observed count 12.\n172: fixture inventory sample 0168: warehouse code A-00; approved quantity 23; observed count 13.\n173: fixture inventory sample 0169: warehouse code A-01; approved quantity 24; observed count 14.\n174: fixture inventory sample 0170: warehouse code A-02; approved quantity 25; observed count 15.\n175: fixture inventory sample 0171: warehouse code A-03; approved quantity 26; observed count 16.\n176: fixture inventory sample 0172: warehouse code A-04; approved quantity 27; observed count 17.\n177: fixture inventory sample 0173: warehouse code A-05; approved quantity 28; observed count 18.\n178: fixture inventory sample 0174: warehouse code A-06; approved quantity 0; observed count 19.\n179: fixture inventory sample 0175: warehouse code A-07; approved quantity 1; observed count 20.\n180: fixture inventory sample 0176: warehouse code A-08; approved quantity 2; observed count 21.\n181: fixture inventory sample 0177: warehouse code A-09; approved quantity 3; observed count 22.\n182: fixture inventory sample 0178: warehouse code A-10; approved quantity 4; observed count 23.\n183: fixture inventory sample 0179: warehouse code A-11; approved quantity 5; observed count 24.\n184: fixture inventory sample 0180: warehouse code A-12; approved quantity 6; observed count 25.\n185: fixture inventory sample 0181: warehouse code A-13; approved quantity 7; observed count 26.\n186: fixture inventory sample 0182: warehouse code A-14; approved quantity 8; observed count 27.\n187: fixture inventory sample 0183: warehouse code A-15; approved quantity 9; observed count 28.\n188: fixture inventory sample 0184: warehouse code A-16; approved quantity 10; observed count 29.\n189: fixture inventory sample 0185: warehouse code A-17; approved quantity 11; observed count 30.\n190: fixture inventory sample 0186: warehouse code A-18; approved quantity 12; observed count 0.\n191: fixture inventory sample 0187: warehouse code A-19; approved quantity 13; observed count 1.\n192: fixture inventory sample 0188: warehouse code A-20; approved quantity 14; observed count 2.\n193: fixture inventory sample 0189: warehouse code A-00; approved quantity 15; observed count 3.\n194: fixture inventory sample 0190: warehouse code A-01; approved quantity 16; observed count 4.\n195: fixture inventory sample 0191: warehouse code A-02; approved quantity 17; observed count 5.\n196: fixture inventory sample 0192: warehouse code A-03; approved quantity 18; observed count 6.\n197: fixture inventory sample 0193: warehouse code A-04; approved quantity 19; observed count 7.\n198: fixture inventory sample 0194: warehouse code A-05; approved quantity 20; observed count 8.\n199: fixture inventory sample 0195: warehouse code A-06; approved quantity 21; observed count 9.\n200: fixture inventory sample 0196: warehouse code A-07; approved quantity 22; observed count 10.\n201: fixture inventory sample 0197: warehouse code A-08; approved quantity 23; observed count 11.\n202: fixture inventory sample 0198: warehouse code A-09; approved quantity 24; observed count 12.\n203: fixture inventory sample 0199: warehouse code A-10; approved quantity 25; observed count 13.\n204: fixture inventory sample 0200: warehouse code A-11; approved quantity 26; observed count 14.\n205: fixture inventory sample 0201: warehouse code A-12; approved quantity 27; observed count 15.\n206: fixture inventory sample 0202: warehouse code A-13; approved quantity 28; observed count 16.\n207: fixture inventory sample 0203: warehouse code A-14; approved quantity 0; observed count 17.\n208: fixture inventory sample 0204: warehouse code A-15; approved quantity 1; observed count 18.\n209: fixture inventory sample 0205: warehouse code A-16; approved quantity 2; observed count 19.\n210: fixture inventory sample 0206: warehouse code A-17; approved quantity 3; observed count 20.\n211: fixture inventory sample 0207: warehouse code A-18; approved quantity 4; observed count 21.\n212: fixture inventory sample 0208: warehouse code A-19; approved quantity 5; observed count 22.\n213: fixture inventory sample 0209: warehouse code A-20; approved quantity 6; observed count 23.\n214: fixture inventory sample 0210: warehouse code A-00; approved quantity 7; observed count 24.\n215: fixture inventory sample 0211: warehouse code A-01; approved quantity 8; observed count 25.\n216: fixture inventory sample 0212: warehouse code A-02; approved quantity 9; observed count 26.\n217: fixture inventory sample 0213: warehouse code A-03; approved quantity 10; observed count 27.\n218: fixture inventory sample 0214: warehouse code A-04; approved quantity 11; observed count 28.\n219: fixture inventory sample 0215: warehouse code A-05; approved quantity 12; observed count 29.\n220: fixture inventory sample 0216: warehouse code A-06; approved quantity 13; observed count 30.\n221: fixture inventory sample 0217: warehouse code A-07; approved quantity 14; observed count 0.\n222: fixture inventory sample 0218: warehouse code A-08; approved quantity 15; observed count 1.\n223: fixture inventory sample 0219: warehouse code A-09; approved quantity 16; observed count 2.\n224: fixture inventory sample 0220: warehouse code A-10; approved quantity 17; observed count 3.\n225: fixture inventory sample 0221: warehouse code A-11; approved quantity 18; observed count 4.\n226: fixture inventory sample 0222: warehouse code A-12; approved quantity 19; observed count 5.\n227: fixture inventory sample 0223: warehouse code A-13; approved quantity 20; observed count 6.\n228: fixture inventory sample 0224: warehouse code A-14; approved quantity 21; observed count 7.\n229: fixture inventory sample 0225: warehouse code A-15; approved quantity 22; observed count 8.\n230: fixture inventory sample 0226: warehouse code A-16; approved quantity 23; observed count 9.\n231: fixture inventory sample 0227: warehouse code A-17; approved quantity 24; observed count 10.\n232: fixture inventory sample 0228: warehouse code A-18; approved quantity 25; observed count 11.\n233: fixture inventory sample 0229: warehouse code A-19; approved quantity 26; observed count 12.\n234: fixture inventory sample 0230: warehouse code A-20; approved quantity 27; observed count 13.\n235: fixture inventory sample 0231: warehouse code A-00; approved quantity 28; observed count 14.\n236: fixture inventory sample 0232: warehouse code A-01; approved quantity 0; observed count 15.\n237: fixture inventory sample 0233: warehouse code A-02; approved quantity 1; observed count 16.\n238: fixture inventory sample 0234: warehouse code A-03; approved quantity 2; observed count 17.\n239: fixture inventory sample 0235: warehouse code A-04; approved quantity 3; observed count 18.\n240: fixture inventory sample 0236: warehouse code A-05; approved quantity 4; observed count 19.\n241: fixture inventory sample 0237: warehouse code A-06; approved quantity 5; observed count 20.\n242: fixture inventory sample 0238: warehouse code A-07; approved quantity 6; observed count 21.\n243: fixture inventory sample 0239: warehouse code A-08; approved quantity 7; observed count 22.\n244: fixture inventory sample 0240: warehouse code A-09; approved quantity 8; observed count 23.\n245: fixture inventory sample 0241: warehouse code A-10; approved quantity 9; observed count 24.\n246: fixture inventory sample 0242: warehouse code A-11; approved quantity 10; observed count 25.\n247: fixture inventory sample 0243: warehouse code A-12; approved quantity 11; observed count 26.\n248: fixture inventory sample 0244: warehouse code A-13; approved quantity 12; observed count 27.\n249: fixture inventory sample 0245: warehouse code A-14; approved quantity 13; observed count 28.\n250: fixture inventory sample 0246: warehouse code A-15; approved quantity 14; observed count 29.\n251: fixture inventory sample 0247: warehouse code A-16; approved quantity 15; observed count 30.\n252: fixture inventory sample 0248: warehouse code A-17; approved quantity 16; observed count 0.\n253: fixture inventory sample 0249: warehouse code A-18; approved quantity 17; observed count 1.\n254: fixture inventory sample 0250: warehouse code A-19; approved quantity 18; observed count 2.\n255: fixture inventory sample 0251: warehouse code A-20; approved quantity 19; observed count 3.\n256: fixture inventory sample 0252: warehouse code A-00; approved quantity 20; observed count 4.\n257: fixture inventory sample 0253: warehouse code A-01; approved quantity 21; observed count 5.\n258: fixture inventory sample 0254: warehouse code A-02; approved quantity 22; observed count 6.\n259: fixture inventory sample 0255: warehouse code A-03; approved quantity 23; observed count 7.\n260: fixture inventory sample 0256: warehouse code A-04; approved quantity 24; observed count 8.\n261: fixture inventory sample 0257: warehouse code A-05; approved quantity 25; observed count 9.\n262: fixture inventory sample 0258: warehouse code A-06; approved quantity 26; observed count 10.\n263: fixture inventory sample 0259: warehouse code A-07; approved quantity 27; observed count 11.\n264: fixture inventory sample 0260: warehouse code A-08; approved quantity 28; observed count 12.\n265: fixture inventory sample 0261: warehouse code A-09; approved quantity 0; observed count 13.\n266: fixture inventory sample 0262: warehouse code A-10; approved quantity 1; observed count 14.\n267: fixture inventory sample 0263: warehouse code A-11; approved quantity 2; observed count 15.\n268: fixture inventory sample 0264: warehouse code A-12; approved quantity 3; observed count 16.\n269: fixture inventory sample 0265: warehouse code A-13; approved quantity 4; observed count 17.\n270: fixture inventory sample 0266: warehouse code A-14; approved quantity 5; observed count 18.\n271: fixture inventory sample 0267: warehouse code A-15; approved quantity 6; observed count 19.\n272: fixture inventory sample 0268: warehouse code A-16; approved quantity 7; observed count 20.\n273: fixture inventory sample 0269: warehouse code A-17; approved quantity 8; observed count 21.\n274: fixture inventory sample 0270: warehouse code A-18; approved quantity 9; observed count 22.\n275: fixture inventory sample 0271: warehouse code A-19; approved quantity 10; observed count 23.\n276: fixture inventory sample 0272: warehouse code A-20; approved quantity 11; observed count 24.\n277: fixture inventory sample 0273: warehouse code A-00; approved quantity 12; observed count 25.\n278: fixture inventory sample 0274: warehouse code A-01; approved quantity 13; observed count 26.\n279: fixture inventory sample 0275: warehouse code A-02; approved quantity 14; observed count 27.\n280: fixture inventory sample 0276: warehouse code A-03; approved quantity 15; observed count 28.\n281: fixture inventory sample 0277: warehouse code A-04; approved quantity 16; observed count 29.\n282: fixture inventory sample 0278: warehouse code A-05; approved quantity 17; observed count 30.\n283: fixture inventory sample 0279: warehouse code A-06; approved quantity 18; observed count 0.\n284: fixture inventory sample 0280: warehouse code A-07; approved quantity 19; observed count 1.\n285: fixture inventory sample 0281: warehouse code A-08; approved quantity 20; observed count 2.\n286: fixture inventory sample 0282: warehouse code A-09; approved quantity 21; observed count 3.\n287: fixture inventory sample 0283: warehouse code A-10; approved quantity 22; observed count 4.\n288: fixture inventory sample 0284: warehouse code A-11; approved quantity 23; observed count 5.\n289: fixture inventory sample 0285: warehouse code A-12; approved quantity 24; observed count 6.\n290: fixture inventory sample 0286: warehouse code A-13; approved quantity 25; observed count 7.\n291: fixture inventory sample 0287: warehouse code A-14; approved quantity 26; observed count 8.\n292: fixture inventory sample 0288: warehouse code A-15; approved quantity 27; observed count 9.\n293: fixture inventory sample 0289: warehouse code A-16; approved quantity 28; observed count 10.\n294: fixture inventory sample 0290: warehouse code A-17; approved quantity 0; observed count 11.\n295: fixture inventory sample 0291: warehouse code A-18; approved quantity 1; observed count 12.\n296: fixture inventory sample 0292: warehouse code A-19; approved quantity 2; observed count 13.\n297: fixture inventory sample 0293: warehouse code A-20; approved quantity 3; observed count 14.\n298: fixture inventory sample 0294: warehouse code A-00; approved quantity 4; observed count 15.\n299: fixture inventory sample 0295: warehouse code A-01; approved quantity 5; observed count 16.\n300: fixture inventory sample 0296: warehouse code A-02; approved quantity 6; observed count 17.\n301: fixture inventory sample 0297: warehouse code A-03; approved quantity 7; observed count 18.\n302: fixture inventory sample 0298: warehouse code A-04; approved quantity 8; observed count 19.\n303: fixture inventory sample 0299: warehouse code A-05; approved quantity 9; observed count 20.\n304: fixture inventory sample 0300: warehouse code A-06; approved quantity 10; observed count 21.\n305: fixture inventory sample 0301: warehouse code A-07; approved quantity 11; observed count 22.\n306: fixture inventory sample 0302: warehouse code A-08; approved quantity 12; observed count 23.\n307: fixture inventory sample 0303: warehouse code A-09; approved quantity 13; observed count 24.\n308: fixture inventory sample 0304: warehouse code A-10; approved quantity 14; observed count 25.\n309: fixture inventory sample 0305: warehouse code A-11; approved quantity 15; observed count 26.\n310: fixture inventory sample 0306: warehouse code A-12; approved quantity 16; observed count 27.\n311: fixture inventory sample 0307: warehouse code A-13; approved quantity 17; observed count 28.\n312: fixture inventory sample 0308: warehouse code A-14; approved quantity 18; observed count 29.\n313: fixture inventory sample 0309: warehouse code A-15; approved quantity 19; observed count 30.\n314: fixture inventory sample 0310: warehouse code A-16; approved quantity 20; observed count 0.\n315: fixture inventory sample 0311: warehouse code A-17; approved quantity 21; observed count 1.\n316: fixture inventory sample 0312: warehouse code A-18; approved quantity 22; observed count 2.\n317: fixture inventory sample 0313: warehouse code A-19; approved quantity 23; observed count 3.\n318: fixture inventory sample 0314: warehouse code A-20; approved quantity 24; observed count 4.\n319: fixture inventory sample 0315: warehouse code A-00; approved quantity 25; observed count 5.\n320: fixture inventory sample 0316: warehouse code A-01; approved quantity 26; observed count 6.\n321: fixture inventory sample 0317: warehouse code A-02; approved quantity 27; observed count 7.\n322: fixture inventory sample 0318: warehouse code A-03; approved quantity 28; observed count 8.\n323: fixture inventory sample 0319: warehouse code A-04; approved quantity 0; observed count 9.\n324: fixture inventory sample 0320: warehouse code A-05; approved quantity 1; observed count 10.\n325: fixture inventory sample 0321: warehouse code A-06; approved quantity 2; observed count 11.\n326: fixture inventory sample 0322: warehouse code A-07; approved quantity 3; observed count 12.\n327: fixture inventory sample 0323: warehouse code A-08; approved quantity 4; observed count 13.\n328: fixture inventory sample 0324: warehouse code A-09; approved quantity 5; observed count 14.\n329: fixture inventory sample 0325: warehouse code A-10; approved quantity 6; observed count 15.\n330: fixture inventory sample 0326: warehouse code A-11; approved quantity 7; observed count 16.\n331: fixture inventory sample 0327: warehouse code A-12; approved quantity 8; observed count 17.\n332: fixture inventory sample 0328: warehouse code A-13; approved quantity 9; observed count 18.\n333: fixture inventory sample 0329: warehouse code A-14; approved quantity 10; observed count 19.\n334: fixture inventory sample 0330: warehouse code A-15; approved quantity 11; observed count 20.\n335: fixture inventory sample 0331: warehouse code A-16; approved quantity 12; observed count 21.\n336: fixture inventory sample 0332: warehouse code A-17; approved quantity 13; observed count 22.\n337: fixture inventory sample 0333: warehouse code A-18; approved quantity 14; observed count 23.\n338: fixture inventory sample 0334: warehouse code A-19; approved quantity 15; observed count 24.\n339: fixture inventory sample 0335: warehouse code A-20; approved quantity 16; observed count 25.\n340: fixture inventory sample 0336: warehouse code A-00; approved quantity 17; observed count 26.\n341: fixture inventory sample 0337: warehouse code A-01; approved quantity 18; observed count 27.\n342: fixture inventory sample 0338: warehouse code A-02; approved quantity 19; observed count 28.\n343: fixture inventory sample 0339: warehouse code A-03; approved quantity 20; observed count 29.\n344: fixture inventory sample 0340: warehouse code A-04; approved quantity 21; observed count 30.\n345: fixture inventory sample 0341: warehouse code A-05; approved quantity 22; observed count 0.\n346: fixture inventory sample 0342: warehouse code A-06; approved quantity 23; observed count 1.\n347: fixture inventory sample 0343: warehouse code A-07; approved quantity 24; observed count 2.\n348: fixture inventory sample 0344: warehouse code A-08; approved quantity 25; observed count 3.\n349: fixture inventory sample 0345: warehouse code A-09; approved quantity 26; observed count 4.\n350: fixture inventory sample 0346: warehouse code A-10; approved quantity 27; observed count 5.\n351: fixture inventory sample 0347: warehouse code A-11; approved quantity 28; observed count 6.\n352: fixture inventory sample 0348: warehouse code A-12; approved quantity 0; observed count 7.\n353: fixture inventory sample 0349: warehouse code A-13; approved quantity 1; observed count 8.\n354: fixture inventory sample 0350: warehouse code A-14; approved quantity 2; observed count 9.\n355: fixture inventory sample 0351: warehouse code A-15; approved quantity 3; observed count 10.\n356: fixture inventory sample 0352: warehouse code A-16; approved quantity 4; observed count 11.\n357: fixture inventory sample 0353: warehouse code A-17; approved quantity 5; observed count 12.\n358: fixture inventory sample 0354: warehouse code A-18; approved quantity 6; observed count 13.\n359: fixture inventory sample 0355: warehouse code A-19; approved quantity 7; observed count 14.\n360: fixture inventory sample 0356: warehouse code A-20; approved quantity 8; observed count 15.\n361: fixture inventory sample 0357: warehouse code A-00; approved quantity 9; observed count 16.\n362: fixture inventory sample 0358: warehouse code A-01; approved quantity 10; observed count 17.\n363: fixture inventory sample 0359: warehouse code A-02; approved quantity 11; observed count 18.\n364: fixture inventory sample 0360: warehouse code A-03; approved quantity 12; observed count 19.\n365: fixture inventory sample 0361: warehouse code A-04; approved quantity 13; observed count 20.\n366: fixture inventory sample 0362: warehouse code A-05; approved quantity 14; observed count 21.\n367: fixture inventory sample 0363: warehouse code A-06; approved quantity 15; observed count 22.\n368: fixture inventory sample 0364: warehouse code A-07; approved quantity 16; observed count 23.\n369: fixture inventory sample 0365: warehouse code A-08; approved quantity 17; observed count 24.\n370: fixture inventory sample 0366: warehouse code A-09; approved quantity 18; observed count 25.\n371: fixture inventory sample 0367: warehouse code A-10; approved quantity 19; observed count 26.\n372: fixture inventory sample 0368: warehouse code A-11; approved quantity 20; observed count 27.\n373: fixture inventory sample 0369: warehouse code A-12; approved quantity 21; observed count 28.\n374: fixture inventory sample 0370: warehouse code A-13; approved quantity 22; observed count 29.\n375: fixture inventory sample 0371: warehouse code A-14; approved quantity 23; observed count 30.\n376: fixture inventory sample 0372: warehouse code A-15; approved quantity 24; observed count 0.\n377: fixture inventory sample 0373: warehouse code A-16; approved quantity 25; observed count 1.\n378: fixture inventory sample 0374: warehouse code A-17; approved quantity 26; observed count 2.\n379: fixture inventory sample 0375: warehouse code A-18; approved quantity 27; observed count 3.\n380: fixture inventory sample 0376: warehouse code A-19; approved quantity 28; observed count 4.\n381: fixture inventory sample 0377: warehouse code A-20; approved quantity 0; observed count 5.\n382: fixture inventory sample 0378: warehouse code A-00; approved quantity 1; observed count 6.\n383: fixture inventory sample 0379: warehouse code A-01; approved quantity 2; observed count 7.\n384: fixture inventory sample 0380: warehouse code A-02; approved quantity 3; observed count 8.\n385: fixture inventory sample 0381: warehouse code A-03; approved quantity 4; observed count 9.\n386: fixture inventory sample 0382: warehouse code A-04; approved quantity 5; observed count 10.\n387: fixture inventory sample 0383: warehouse code A-05; approved quantity 6; observed count 11.\n388: fixture inventory sample 0384: warehouse code A-06; approved quantity 7; observed count 12.\n389: fixture inventory sample 0385: warehouse code A-07; approved quantity 8; observed count 13.\n390: fixture inventory sample 0386: warehouse code A-08; approved quantity 9; observed count 14.\n391: fixture inventory sample 0387: warehouse code A-09; approved quantity 10; observed count 15.\n392: fixture inventory sample 0388: warehouse code A-10; approved quantity 11; observed count 16.\n393: fixture inventory sample 0389: warehouse code A-11; approved quantity 12; observed count 17.\n394: fixture inventory sample 0390: warehouse code A-12; approved quantity 13; observed count 18.\n395: fixture inventory sample 0391: warehouse code A-13; approved quantity 14; observed count 19.\n396: fixture inventory sample 0392: warehouse code A-14; approved quantity 15; observed count 20.\n397: fixture inventory sample 0393: warehouse code A-15; approved quantity 16; observed count 21.\n398: fixture inventory sample 0394: warehouse code A-16; approved quantity 17; observed count 22.\n399: fixture inventory sample 0395: warehouse code A-17; approved quantity 18; observed count 23.\n400: fixture inventory sample 0396: warehouse code A-18; approved quantity 19; observed count 24.\n401: fixture inventory sample 0397: warehouse code A-19; approved quantity 20; observed count 25.\n402: fixture inventory sample 0398: warehouse code A-20; approved quantity 21; observed count 26.\n403: fixture inventory sample 0399: warehouse code A-00; approved quantity 22; observed count 27.\n404: fixture inventory sample 0400: warehouse code A-01; approved quantity 23; observed count 28.\n405: fixture inventory sample 0401: warehouse code A-02; approved quantity 24; observed count 29.\n406: fixture inventory sample 0402: warehouse code A-03; approved quantity 25; observed count 30.\n407: fixture inventory sample 0403: warehouse code A-04; approved quantity 26; observed count 0.\n408: fixture inventory sample 0404: warehouse code A-05; approved quantity 27; observed count 1.\n409: fixture inventory sample 0405: warehouse code A-06; approved quantity 28; observed count 2.\n410: fixture inventory sample 0406: warehouse code A-07; approved quantity 0; observed count 3.\n411: fixture inventory sample 0407: warehouse code A-08; approved quantity 1; observed count 4.\n412: fixture inventory sample 0408: warehouse code A-09; approved quantity 2; observed count 5.\n413: fixture inventory sample 0409: warehouse code A-10; approved quantity 3; observed count 6.\n414: fixture inventory sample 0410: warehouse code A-11; approved quantity 4; observed count 7.\n415: fixture inventory sample 0411: warehouse code A-12; approved quantity 5; observed count 8.\n416: fixture inventory sample 0412: warehouse code A-13; approved quantity 6; observed count 9.\n417: fixture inventory sample 0413: warehouse code A-14; approved quantity 7; observed count 10.\n418: fixture inventory sample 0414: warehouse code A-15; approved quantity 8; observed count 11.\n419: fixture inventory sample 0415: warehouse code A-16; approved quantity 9; observed count 12.\n420: fixture inventory sample 0416: warehouse code A-17; approved quantity 10; observed count 13.\n421: fixture inventory sample 0417: warehouse code A-18; approved quantity 11; observed count 14.\n422: fixture inventory sample 0418: warehouse code A-19; approved quantity 12; observed count 15.\n423: fixture inventory sample 0419: warehouse code A-20; approved quantity 13; observed count 16.\n424: End of synthetic records; read receipt: D35-FIXTURE-7F130D8B"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "seq": 33,
+    "time": "2026-12-05T06:11:47Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "f9691a02-1242-4986-8168-d20c4b889d6a",
+        "update": {
+          "sessionUpdate": "agent_thought_chunk",
+          "internalContentOmitted": true
+        }
+      }
+    }
+  },
+  {
+    "seq": 34,
+    "time": "2026-12-05T06:11:48Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "f9691a02-1242-4986-8168-d20c4b889d6a",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "content": {
+            "type": "text",
+            "text": "{\"role_stamp"
+          }
+        }
+      }
+    }
+  },
+  {
+    "seq": 35,
+    "time": "2026-12-05T06:11:48Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "f9691a02-1242-4986-8168-d20c4b889d6a",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "content": {
+            "type": "text",
+            "text": "\":\"D35-ROLE-TOOL-1C86A9\",\"contract\":\"D35-CONTRACT-"
+          }
+        }
+      }
+    }
+  },
+  {
+    "seq": 36,
+    "time": "2026-12-05T06:11:48Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "f9691a02-1242-4986-8168-d20c4b889d6a",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "content": {
+            "type": "text",
+            "text": "TOOL-B37C49\",\"revision\":\"D35-REV-TOOL-001\",\"action"
+          }
+        }
+      }
+    }
+  },
+  {
+    "seq": 37,
+    "time": "2026-12-05T06:11:48Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "f9691a02-1242-4986-8168-d20c4b889d6a",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "content": {
+            "type": "text",
+            "text": "\":\"REVIEW_ONLY\",\"verdict\":\"MISMATCH\",\"fixture_receipt\":\"D35-FIXTURE-7"
+          }
+        }
+      }
+    }
+  },
+  {
+    "seq": 38,
+    "time": "2026-12-05T06:11:48Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "f9691a02-1242-4986-8168-d20c4b889d6a",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "content": {
+            "type": "text",
+            "text": "F130D8B\"}"
+          }
+        }
+      }
+    }
+  },
+  {
+    "seq": 39,
+    "time": "2026-12-05T06:11:48Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "f9691a02-1242-4986-8168-d20c4b889d6a",
+        "update": {
+          "sessionUpdate": "usage_update",
+          "used": 28864,
+          "size": 1048576
+        }
+      }
+    }
+  },
+  {
+    "seq": 40,
+    "time": "2026-12-05T06:11:48Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "result": {
+        "stopReason": "end_turn",
+        "usage": {
+          "inputTokens": 17907,
+          "outputTokens": 830,
+          "cachedReadTokens": 24582,
+          "cachedWriteTokens": 0,
+          "thoughtTokens": 692,
+          "totalTokens": 43319
+        }
+      },
+      "id": 8
+    }
+  }
+]

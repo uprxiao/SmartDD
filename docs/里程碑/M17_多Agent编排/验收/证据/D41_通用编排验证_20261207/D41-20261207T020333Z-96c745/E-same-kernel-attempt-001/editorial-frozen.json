@@ -1,0 +1,246 @@
+{
+  "config": {
+    "teamId": "fixture-editorial",
+    "revision": 7,
+    "owner": "ed-55",
+    "askers": [
+      "ed-55"
+    ],
+    "decisionAuthority": "fixture-user",
+    "members": {
+      "ed-55": {
+        "instanceId": "ed-55",
+        "label": "编辑负责人",
+        "role": "编辑负责人",
+        "profileId": "profile-ed-55",
+        "profileRevision": "r1",
+        "targetModel": "fixture-only",
+        "nativeSession": "fixture-ed-55",
+        "capabilities": [
+          "read-input",
+          "write-own",
+          "submit",
+          "review",
+          "test",
+          "deliver"
+        ],
+        "duty": "fixed-preflight",
+        "sop": "fixture-method"
+      },
+      "notes-17": {
+        "instanceId": "notes-17",
+        "label": "材料",
+        "role": "材料",
+        "profileId": "profile-notes-17",
+        "profileRevision": "r1",
+        "targetModel": "fixture-only",
+        "nativeSession": "fixture-notes-17",
+        "capabilities": [
+          "read-input",
+          "write-own",
+          "submit",
+          "review",
+          "test",
+          "deliver"
+        ],
+        "duty": "fixed-preflight",
+        "sop": "fixture-method"
+      },
+      "words-88": {
+        "instanceId": "words-88",
+        "label": "作者",
+        "role": "作者",
+        "profileId": "profile-words-88",
+        "profileRevision": "r1",
+        "targetModel": "fixture-only",
+        "nativeSession": "fixture-words-88",
+        "capabilities": [
+          "read-input",
+          "write-own",
+          "submit",
+          "review",
+          "test",
+          "deliver"
+        ],
+        "duty": "fixed-preflight",
+        "sop": "fixture-method"
+      },
+      "facts-29": {
+        "instanceId": "facts-29",
+        "label": "核查",
+        "role": "核查",
+        "profileId": "profile-facts-29",
+        "profileRevision": "r1",
+        "targetModel": "fixture-only",
+        "nativeSession": "fixture-facts-29",
+        "capabilities": [
+          "read-input",
+          "write-own",
+          "submit",
+          "review",
+          "test",
+          "deliver"
+        ],
+        "duty": "fixed-preflight",
+        "sop": "fixture-method"
+      }
+    },
+    "gates": {
+      "source-fragment": {},
+      "short-copy": {
+        "fact-g": "review"
+      }
+    },
+    "gateBindings": {
+      "source-fragment": {},
+      "short-copy": {
+        "fact-g": [
+          "facts-29"
+        ]
+      }
+    }
+  },
+  "plan": {
+    "revision": 1,
+    "callLimit": 10,
+    "items": [
+      {
+        "itemId": "source-14",
+        "owner": "notes-17",
+        "kind": "produce",
+        "depends": [],
+        "artifact": "source",
+        "artifactType": "source-fragment",
+        "gate": null,
+        "requiredDecision": null,
+        "acceptanceCases": [],
+        "contract": {
+          "access": "write",
+          "allowed": [
+            "read-input",
+            "write-own",
+            "submit"
+          ],
+          "denied": [],
+          "sourceRef": "8cf0185c3d44582b1fb226544e8e78a2a304a929635c899ed399a7b8a6f2f6eb",
+          "scope": "synthetic-work-only",
+          "goal": "produce registered ordinary artifact"
+        },
+        "title": "Item source-14"
+      },
+      {
+        "itemId": "text-10",
+        "owner": "words-88",
+        "kind": "produce",
+        "depends": [
+          [
+            "source-14",
+            "gates"
+          ]
+        ],
+        "artifact": "copy",
+        "artifactType": "short-copy",
+        "gate": null,
+        "requiredDecision": null,
+        "acceptanceCases": [],
+        "contract": {
+          "access": "write",
+          "allowed": [
+            "read-input",
+            "write-own",
+            "submit"
+          ],
+          "denied": [],
+          "sourceRef": "8cf0185c3d44582b1fb226544e8e78a2a304a929635c899ed399a7b8a6f2f6eb",
+          "scope": "synthetic-work-only",
+          "goal": "produce registered ordinary artifact"
+        },
+        "title": "Item text-10"
+      },
+      {
+        "itemId": "verify-19",
+        "owner": "facts-29",
+        "kind": "review",
+        "depends": [
+          [
+            "text-10",
+            "artifact"
+          ]
+        ],
+        "artifact": "copy",
+        "artifactType": null,
+        "gate": "fact-g",
+        "requiredDecision": null,
+        "acceptanceCases": [],
+        "contract": {
+          "access": "write",
+          "allowed": [
+            "read-input",
+            "write-own",
+            "submit"
+          ],
+          "denied": [],
+          "sourceRef": "8cf0185c3d44582b1fb226544e8e78a2a304a929635c899ed399a7b8a6f2f6eb",
+          "scope": "synthetic-work-only",
+          "goal": "produce registered ordinary artifact"
+        },
+        "title": "Item verify-19"
+      },
+      {
+        "itemId": "hand-over",
+        "owner": "ed-55",
+        "kind": "delivery",
+        "depends": [
+          [
+            "source-14",
+            "gates"
+          ],
+          [
+            "text-10",
+            "gates"
+          ]
+        ],
+        "artifact": null,
+        "artifactType": null,
+        "gate": null,
+        "requiredDecision": null,
+        "acceptanceCases": [],
+        "contract": {
+          "access": "write",
+          "allowed": [
+            "read-input",
+            "write-own",
+            "submit"
+          ],
+          "denied": [],
+          "sourceRef": "8cf0185c3d44582b1fb226544e8e78a2a304a929635c899ed399a7b8a6f2f6eb",
+          "scope": "synthetic-work-only",
+          "goal": "produce registered ordinary artifact"
+        },
+        "title": "Item hand-over"
+      }
+    ],
+    "scopeSha256": "8cf0185c3d44582b1fb226544e8e78a2a304a929635c899ed399a7b8a6f2f6eb"
+  },
+  "scope": {
+    "teamId": "fixture-editorial",
+    "configRevision": 7,
+    "members": [
+      "ed-55",
+      "notes-17",
+      "words-88",
+      "facts-29"
+    ],
+    "policySha256": "2224dd2f258f99d93fe09d46c00248b94ae8ac698064d6cf94604d7dadbf3b3f",
+    "expectedArtifacts": {
+      "source": {
+        "type": "source-fragment",
+        "owner": "notes-17"
+      },
+      "copy": {
+        "type": "short-copy",
+        "owner": "words-88"
+      }
+    }
+  }
+}

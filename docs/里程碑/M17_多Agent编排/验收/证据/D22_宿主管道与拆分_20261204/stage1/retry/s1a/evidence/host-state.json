@@ -1,0 +1,238 @@
+{
+  "config": {
+    "mode": "smoke",
+    "id": "s1a-retry",
+    "cap": 4,
+    "requiredAC": [
+      "AC01",
+      "AC02",
+      "AC03"
+    ],
+    "plan": {
+      "tickets": [
+        {
+          "ticket": "domain-smoke",
+          "goal": "实现冻结领域校验与状态迁移 AC01–03 并真实自测。",
+          "owner": "dev-1",
+          "acceptance": [
+            "AC01",
+            "AC02",
+            "AC03"
+          ],
+          "outputs": [
+            "repair/domain.py",
+            "repair/__init__.py",
+            "tests/test_domain.py"
+          ],
+          "dependsOn": [],
+          "kind": "implementation"
+        }
+      ],
+      "rationale": "单票受控冒烟只验证一个独立领域模块的作者→审核→集成；本样例专门验证一次完整路径，不涉及跨票并行。"
+    },
+    "instructions": "按冻结 AC01–03 实现 validate_new、allowed_transition、RepairError，不涉及数据库/HTTP；仅更改这三个允许文件，先写行为测试，运行 unittest，真实提交Git。"
+  },
+  "operation": "delivered",
+  "native": [
+    {
+      "input_key": "b6939579-af4b-47c3-95ec-6d46f85f59c8",
+      "task_id": "c76a7460-3f5b-4c59-82bd-140efdaf3d90",
+      "run_id": "0163d7d2-caff-4a97-ad54-f2bab6d071cc",
+      "native_id": "01a24199-c221-7773-bbbb-580e18861f49",
+      "phase": "completed",
+      "at": "2026-12-04T15:08:45.276Z"
+    },
+    {
+      "input_key": "688457e4-bfe2-46f2-87cc-28397f5f89e9",
+      "task_id": "15e88151-a30a-4222-855a-00f6c9e336de",
+      "run_id": "1a967e35-eef3-432e-a14f-0d5ae0bb115a",
+      "native_id": "01a24199-c30a-7041-ad05-f7ef8910d359",
+      "phase": "completed",
+      "at": "2026-12-04T15:08:45.562Z"
+    },
+    {
+      "input_key": "a92d5c3e-fa29-4667-850f-a9fc64bd4199",
+      "task_id": "481cea19-d3ab-41b0-9622-e5fb4b7c532a",
+      "run_id": "e618e69d-6de3-4b42-9f0e-9380d51623a2",
+      "native_id": "01a2419b-1199-7f41-8ad0-35d8da2c9f83",
+      "phase": "completed",
+      "at": "2026-12-04T15:10:11.227Z"
+    }
+  ],
+  "events": [
+    {
+      "seq": 1,
+      "kind": "operation",
+      "at": "2026-12-04T15:08:45.272Z",
+      "data_json": "{\"op\":\"start\",\"reason\":\"simulated confirmed requirements\"}"
+    },
+    {
+      "seq": 2,
+      "kind": "native-start",
+      "at": "2026-12-04T15:08:45.476Z",
+      "data_json": "{\"taskId\":\"c76a7460-3f5b-4c59-82bd-140efdaf3d90\",\"runId\":\"0163d7d2-caff-4a97-ad54-f2bab6d071cc\",\"turnId\":\"b6939579-af4b-47c3-95ec-6d46f85f59c8\",\"member\":\"lead\",\"driver\":\"codex-app-server\",\"model\":\"gpt-6.1-sol\",\"nativeTurnId\":\"01a24199-c221-7773-bbbb-580e18861f49\"}"
+    },
+    {
+      "seq": 3,
+      "kind": "controlled-plan",
+      "at": "2026-12-04T15:08:45.481Z",
+      "data_json": "{\"action\":\"accepted\",\"plan\":{\"tickets\":[{\"ticket\":\"domain-smoke\",\"goal\":\"实现冻结领域校验与状态迁移 AC01–03 并真实自测。\",\"owner\":\"dev-1\",\"acceptance\":[\"AC01\",\"AC02\",\"AC03\"],\"outputs\":[\"repair/domain.py\",\"repair/__init__.py\",\"tests/test_domain.py\"],\"dependsOn\":[],\"kind\":\"implementation\"}],\"interfaces\":[],\"rationale\":\"单票受控冒烟只验证一个独立领域模块的作者→审核→集成；本样例专门验证一次完整路径，不涉及跨票并行。\",\"revisionReason\":\"\",\"metrics\":{\"ticketCount\":1,\"maxParallelWidth\":1,\"interfaceCount\":0,\"interfaceFirst\":false,\"coverage\":3,\"totalRequiredAC\":3,\"missingAC\":[],\"maxAcceptance\":3,\"maxFiles\":3},\"revision\":\"r1\",\"digest\":\"735f5ce83f4266e0a010759275a892654e4ff5cd76116be3528be45b5e904a4d\",\"ownerTask\":\"c76a7460-3f5b-4c59-82bd-140efdaf3d90\",\"ordinal\":1}}"
+    },
+    {
+      "seq": 4,
+      "kind": "accepted",
+      "at": "2026-12-04T15:08:45.512Z",
+      "data_json": "{\"ticket\":\"domain-smoke\",\"member\":\"dev-1\",\"taskId\":\"15e88151-a30a-4222-855a-00f6c9e336de\",\"contract\":{\"schema\":\"d22-handoff-v1\",\"projectId\":\"d22-s1a-retry\",\"teamId\":\"d22-team\",\"workId\":\"d22-work-s1a-retry\",\"planRevision\":\"r1\",\"planDigest\":\"735f5ce83f4266e0a010759275a892654e4ff5cd76116be3528be45b5e904a4d\",\"owner\":\"c76a7460-3f5b-4c59-82bd-140efdaf3d90\",\"callerProfileId\":\"lead\",\"requestKey\":\"555373818a5a678e850982d9acba96492eb6d7bb918616110e9f738f3b2ce1f5\",\"attemptOrdinal\":1,\"profileId\":\"dev-1\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"domain-smoke\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"domain-smoke\",\"goal\":\"实现冻结领域校验与状态迁移 AC01–03 并真实自测。\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"repair/domain.py\",\"repair/__init__.py\",\"tests/test_domain.py\"],\"acceptance\":[\"AC01\",\"AC02\",\"AC03\"],\"reviewer\":\"rev-1\",\"dependencies\":[],\"kind\":\"implementation\",\"interfaces\":[],\"instructions\":\"按冻结 AC01–03 实现 validate_new、allowed_transition、RepairError，不涉及数据库/HTTP；仅更改这三个允许文件，先写行为测试，运行 unittest，真实提交Git。\",\"instructionsDigest\":\"161073ccf7cfedabb369f2bd4b4e2f69ee12cfc09e4bc1481574ea30c004ac0f\",\"callerRunId\":\"0163d7d2-caff-4a97-ad54-f2bab6d071cc\",\"contractDigest\":\"79bcc937f5bc67b49c2be3c4de3e2e3340653891c0ff9a56bedfbba05f1dfee2\"},\"receipt\":{\"delegationId\":\"aff59c75-cd0c-4809-a2dc-f96955149822\",\"childTaskId\":\"15e88151-a30a-4222-855a-00f6c9e336de\",\"state\":\"queued\",\"resultRevision\":0,\"asynchronous\":true,\"workspaceMode\":\"worktree\",\"baseCommit\":\"ec2a2ed9b999d8a5e7d58b04895185b96f4cbc71\",\"uncommittedFiles\":0,\"message\":\"已持久接受；不要在 shell 循环等待。 工作副本基于 ec2a2ed9b999d8a5e7d58b04895185b96f4cbc71；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。\"},\"requestRaw\":{\"requestKey\":\"555373818a5a678e850982d9acba96492eb6d7bb918616110e9f738f3b2ce1f5\",\"profileId\":\"dev-1\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"domain-smoke\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"instructions\":\"冻结交接合同：{\\\"schema\\\":\\\"d22-handoff-v1\\\",\\\"projectId\\\":\\\"d22-s1a-retry\\\",\\\"teamId\\\":\\\"d22-team\\\",\\\"workId\\\":\\\"d22-work-s1a-retry\\\",\\\"planRevision\\\":\\\"r1\\\",\\\"planDigest\\\":\\\"735f5ce83f4266e0a010759275a892654e4ff5cd76116be3528be45b5e904a4d\\\",\\\"owner\\\":\\\"c76a7460-3f5b-4c59-82bd-140efdaf3d90\\\",\\\"callerProfileId\\\":\\\"lead\\\",\\\"requestKey\\\":\\\"555373818a5a678e850982d9acba96492eb6d7bb918616110e9f738f3b2ce1f5\\\",\\\"attemptOrdinal\\\":1,\\\"profileId\\\":\\\"dev-1\\\",\\\"profileRevision\\\":\\\"d21-r1\\\",\\\"model\\\":\\\"gpt-6.1-sol\\\",\\\"title\\\":\\\"domain-smoke\\\",\\\"access\\\":\\\"write\\\",\\\"workspaceMode\\\":\\\"worktree\\\",\\\"ticket\\\":\\\"domain-smoke\\\",\\\"goal\\\":\\\"实现冻结领域校验与状态迁移 AC01–03 并真实自测。\\\",\\\"inputs\\\":[{\\\"ref\\\":\\\"spec.md\\\",\\\"version\\\":\\\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\\\"}],\\\"outputs\\\":[\\\"repair/domain.py\\\",\\\"repair/__init__.py\\\",\\\"tests/test_domain.py\\\"],\\\"acceptance\\\":[\\\"AC01\\\",\\\"AC02\\\",\\\"AC03\\\"],\\\"reviewer\\\":\\\"rev-1\\\",\\\"dependencies\\\":[],\\\"kind\\\":\\\"implementation\\\",\\\"interfaces\\\":[],\\\"instructions\\\":\\\"按冻结 AC01–03 实现 validate_new、allowed_transition、RepairError，不涉及数据库/HTTP；仅更改这三个允许文件，先写行为测试，运行 unittest，真实提交Git。\\\",\\\"instructionsDigest\\\":\\\"161073ccf7cfedabb369f2bd4b4e2f69ee12cfc09e4bc1481574ea30c004ac0f\\\",\\\"callerRunId\\\":\\\"0163d7d2-caff-4a97-ad54-f2bab6d071cc\\\",\\\"contractDigest\\\":\\\"79bcc937f5bc67b49c2be3c4de3e2e3340653891c0ff9a56bedfbba05f1dfee2\\\"}\\n按该票实际工作范围读取 spec.md，使用原生工具编写真实行为测试、实现、运行测试、提交自己的 Git commit（仅当前私有 worktree、不可网络/部署/写他人文件）。提交后必须调用 wy_submit_work，commit=当前真实 HEAD，tests=实际自测命令及结果，不要只在最终文本汇报。按冻结 AC01–03 实现 validate_new、allowed_transition、RepairError，不涉及数据库/HTTP；仅更改这三个允许文件，先写行为测试，运行 unittest，真实提交Git。\"}}"
+    },
+    {
+      "seq": 5,
+      "kind": "native-start",
+      "at": "2026-12-04T15:08:45.708Z",
+      "data_json": "{\"taskId\":\"15e88151-a30a-4222-855a-00f6c9e336de\",\"runId\":\"1a967e35-eef3-432e-a14f-0d5ae0bb115a\",\"turnId\":\"688457e4-bfe2-46f2-87cc-28397f5f89e9\",\"member\":\"dev-1\",\"driver\":\"codex-app-server\",\"model\":\"gpt-6.1-sol\",\"nativeTurnId\":\"01a24199-c30a-7041-ad05-f7ef8910d359\"}"
+    },
+    {
+      "seq": 6,
+      "kind": "native-terminal",
+      "at": "2026-12-04T15:08:56.138Z",
+      "data_json": "{\"taskId\":\"c76a7460-3f5b-4c59-82bd-140efdaf3d90\",\"runId\":\"0163d7d2-caff-4a97-ad54-f2bab6d071cc\",\"member\":\"lead\",\"nativeTurnId\":\"01a24199-c221-7773-bbbb-580e18861f49\",\"status\":\"completed\"}"
+    },
+    {
+      "seq": 7,
+      "kind": "permission",
+      "at": "2026-12-04T15:09:51.158Z",
+      "data_json": "{\"taskId\":\"15e88151-a30a-4222-855a-00f6c9e336de\",\"requestId\":\"74982e73-c5ab-45e3-bd91-af53190dc2c7\",\"kind\":\"command_approval\",\"cmd\":\"/bin/zsh -lc 'git add repair/domain.py repair/__init__.py tests/test_domain.py'\",\"approved\":true}"
+    },
+    {
+      "seq": 8,
+      "kind": "permission",
+      "at": "2026-12-04T15:09:57.430Z",
+      "data_json": "{\"taskId\":\"15e88151-a30a-4222-855a-00f6c9e336de\",\"requestId\":\"8bbfec3e-380e-452f-8478-f6fe58355bc6\",\"kind\":\"command_approval\",\"cmd\":\"/bin/zsh -lc \\\"git commit -m 'Implement repair domain validation and state transitions'\\\"\",\"approved\":true}"
+    },
+    {
+      "seq": 9,
+      "kind": "work-submitted",
+      "at": "2026-12-04T15:10:05.784Z",
+      "data_json": "{\"ticket\":\"domain-smoke\",\"commit\":\"a20f0a1b87c7af2406628b2698ce1594bda8b9b5\",\"receipt\":{\"ticket\":\"domain-smoke\",\"version\":1,\"sha\":\"a20f0a1b87c7af2406628b2698ce1594bda8b9b5\",\"state\":\"review_pending\",\"invalidated\":[],\"accepted\":true,\"tests\":\"实际执行 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v：首次红灯为 ModuleNotFoundError（repair 尚未实现）；实现后运行 9 个测试全部 OK，exit 0。覆盖 AC01 规范化与不修改输入、AC02 字段集合/类型/空白/长度边界/严格枚举、AC03 全部 36 个状态组合及非法类型。git diff --check exit 0。仅提交 repair/domain.py、repair/__init__.py、tests/test_domain.py；提交后 git status --short 为空。\"}}"
+    },
+    {
+      "seq": 10,
+      "kind": "native-terminal",
+      "at": "2026-12-04T15:10:10.840Z",
+      "data_json": "{\"taskId\":\"15e88151-a30a-4222-855a-00f6c9e336de\",\"runId\":\"1a967e35-eef3-432e-a14f-0d5ae0bb115a\",\"member\":\"dev-1\",\"nativeTurnId\":\"01a24199-c30a-7041-ad05-f7ef8910d359\",\"status\":\"completed\"}"
+    },
+    {
+      "seq": 11,
+      "kind": "m14-original-notification",
+      "at": "2026-12-04T15:10:10.942Z",
+      "data_json": "{\"key\":\"result-c230c15c-df08-44f1-aa47-868cda86c154\",\"text\":\"宿主子任务结果通知（来源 child_result，不是新的真人授权）。结果引用 d49bc1bf-8857-451c-b6de-a1915a637459；子任务 domain-smoke / 15e88151-a30a-4222-855a-00f6c9e336de，attempt 1 状态 completed。正文通过 wy_observe 领取；此通知不含新授权。\\n在原主分支 d22-integration 合并：先提交当前改动，再按顺序 git cherry-pick -x a20f0a1b87c7af2406628b2698ce1594bda8b9b5；逐文件解决冲突，保留双方意图。不要 reset --hard、checkout -- .、clean -fd 或强制推送。\"}"
+    },
+    {
+      "seq": 12,
+      "kind": "drained",
+      "at": "2026-12-04T15:10:11.046Z",
+      "data_json": "{\"taskId\":\"15e88151-a30a-4222-855a-00f6c9e336de\",\"runId\":\"1a967e35-eef3-432e-a14f-0d5ae0bb115a\",\"stopped\":true,\"drained\":true}"
+    },
+    {
+      "seq": 13,
+      "kind": "review-created",
+      "at": "2026-12-04T15:10:11.226Z",
+      "data_json": "{\"ticket\":\"domain-smoke\",\"sha\":\"a20f0a1b87c7af2406628b2698ce1594bda8b9b5\",\"taskId\":\"481cea19-d3ab-41b0-9622-e5fb4b7c532a\",\"turnId\":\"a92d5c3e-fa29-4667-850f-a9fc64bd4199\",\"member\":\"rev-1\",\"tests\":{\"authorStatus\":0,\"objective\":{\"project\":\"/private/tmp/willyou-d22-s1a-retry.b9pp2io6/review-snapshot-5zfmav/source\",\"selected\":[\"AC01\",\"AC02\",\"AC03\"],\"cases\":3,\"passed\":3,\"not_passed\":0,\"seconds\":0.000712,\"results\":[{\"ac\":\"AC01\",\"method\":\"test_AC01_creation_normalization\",\"status\":\"PASS\",\"seconds\":0.000403},{\"ac\":\"AC02\",\"method\":\"test_AC02_creation_invalid_inputs\",\"status\":\"PASS\",\"seconds\":0.000153},{\"ac\":\"AC03\",\"method\":\"test_AC03_state_graph\",\"status\":\"PASS\",\"seconds\":0.000115}],\"status\":0,\"signal\":null,\"error\":null,\"stderr\":\"\"}}}"
+    },
+    {
+      "seq": 14,
+      "kind": "native-start",
+      "at": "2026-12-04T15:10:11.355Z",
+      "data_json": "{\"taskId\":\"481cea19-d3ab-41b0-9622-e5fb4b7c532a\",\"runId\":\"e618e69d-6de3-4b42-9f0e-9380d51623a2\",\"turnId\":\"a92d5c3e-fa29-4667-850f-a9fc64bd4199\",\"member\":\"rev-1\",\"driver\":\"codex-app-server\",\"model\":\"gpt-6.1-sol\",\"nativeTurnId\":\"01a2419b-1199-7f41-8ad0-35d8da2c9f83\"}"
+    },
+    {
+      "seq": 15,
+      "kind": "review-submitted",
+      "at": "2026-12-04T15:10:33.695Z",
+      "data_json": "{\"ticket\":\"domain-smoke\",\"sha\":\"a20f0a1b87c7af2406628b2698ce1594bda8b9b5\",\"verdict\":\"PASS\",\"receipt\":{\"accepted\":true,\"state\":\"passed\",\"failCount\":0,\"invalidated\":[]}}"
+    },
+    {
+      "seq": 16,
+      "kind": "native-terminal",
+      "at": "2026-12-04T15:10:38.840Z",
+      "data_json": "{\"taskId\":\"481cea19-d3ab-41b0-9622-e5fb4b7c532a\",\"runId\":\"e618e69d-6de3-4b42-9f0e-9380d51623a2\",\"member\":\"rev-1\",\"nativeTurnId\":\"01a2419b-1199-7f41-8ad0-35d8da2c9f83\",\"status\":\"completed\"}"
+    },
+    {
+      "seq": 17,
+      "kind": "drained",
+      "at": "2026-12-04T15:10:38.999Z",
+      "data_json": "{\"taskId\":\"481cea19-d3ab-41b0-9622-e5fb4b7c532a\",\"runId\":\"e618e69d-6de3-4b42-9f0e-9380d51623a2\",\"stopped\":true,\"drained\":true}"
+    },
+    {
+      "seq": 18,
+      "kind": "integrated",
+      "at": "2026-12-04T15:10:39.116Z",
+      "data_json": "{\"ticket\":\"domain-smoke\",\"sha\":\"a20f0a1b87c7af2406628b2698ce1594bda8b9b5\",\"integration\":\"7277c05026fd55783968c9057c030583b925c36b\"}"
+    },
+    {
+      "seq": 19,
+      "kind": "oracle",
+      "at": "2026-12-04T15:10:39.285Z",
+      "data_json": "{\"passed\":3,\"total\":3,\"pass\":true}"
+    },
+    {
+      "seq": 20,
+      "kind": "delivery",
+      "at": "2026-12-04T15:10:39.389Z",
+      "data_json": "{\"status\":\"DELIVERED\",\"integrationCommit\":\"7277c05026fd55783968c9057c030583b925c36b\",\"artifacts\":[{\"ticket\":\"domain-smoke\",\"sha\":\"a20f0a1b87c7af2406628b2698ce1594bda8b9b5\",\"integrationSha\":\"7277c05026fd55783968c9057c030583b925c36b\",\"state\":\"integrated\"}],\"summary\":\"controlled single-ticket integration\",\"relations\":[{\"requestKey\":\"555373818a5a678e850982d9acba96492eb6d7bb918616110e9f738f3b2ce1f5\",\"childTaskId\":\"15e88151-a30a-4222-855a-00f6c9e336de\",\"deliveryState\":\"delivered\"}],\"turnId\":null}"
+    },
+    {
+      "seq": 21,
+      "kind": "notification-reconciled",
+      "at": "2026-12-04T15:10:39.390Z",
+      "data_json": "{\"turnId\":\"0a8e7e7d-b837-45b8-a2a8-39f975c18907\",\"key\":\"result-c230c15c-df08-44f1-aa47-868cda86c154\"}"
+    }
+  ],
+  "receipts": [
+    {
+      "turn_id": "688457e4-bfe2-46f2-87cc-28397f5f89e9",
+      "name": "wy_submit_work",
+      "request_digest": "d015aaf97e8e97fe9d4f801e4898545646dff64d25bc5975f9fa77b438aae420",
+      "receipt_json": "{\"ticket\":\"domain-smoke\",\"version\":1,\"sha\":\"a20f0a1b87c7af2406628b2698ce1594bda8b9b5\",\"state\":\"review_pending\",\"invalidated\":[],\"accepted\":true,\"tests\":\"实际执行 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v：首次红灯为 ModuleNotFoundError（repair 尚未实现）；实现后运行 9 个测试全部 OK，exit 0。覆盖 AC01 规范化与不修改输入、AC02 字段集合/类型/空白/长度边界/严格枚举、AC03 全部 36 个状态组合及非法类型。git diff --check exit 0。仅提交 repair/domain.py、repair/__init__.py、tests/test_domain.py；提交后 git status --short 为空。\"}"
+    },
+    {
+      "turn_id": "a92d5c3e-fa29-4667-850f-a9fc64bd4199",
+      "name": "wy_submit_review",
+      "request_digest": "fcba1b8fb950da5cb749a83966170b85ab3cd86cc477099075c3be033d7a6225",
+      "receipt_json": "{\"accepted\":true,\"state\":\"passed\",\"failCount\":0,\"invalidated\":[]}"
+    }
+  ],
+  "methods": [
+    {
+      "task_id": "15e88151-a30a-4222-855a-00f6c9e336de",
+      "turn_id": "688457e4-bfe2-46f2-87cc-28397f5f89e9",
+      "input_digest": "46b75cf6505aab71c13eb49d205ac8d9c11432353bfa63983bd53b85a7e2f3f3",
+      "receipt_json": "{\"candidateDelivery\":true,\"full\":true,\"bindingId\":\"7486a487-6734-4a3a-94cc-4d4ffd55c981\",\"methods\":[{\"name\":\"implement\",\"digest\":\"87334794e34b53861be208a93ff772881172836a07dcc8c717494e80268c843e\"},{\"name\":\"tdd\",\"digest\":\"6d381f17a5edf9bec5382d2cc4c37024f8bf0aa183d916adff4aa3a88b65bf8b\"}],\"context\":\"宿主本轮执行上下文：{\\\"actualInputs\\\":{\\\"spec.md\\\":\\\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\\\"},\\\"authorizedOutputs\\\":[\\\"repair/domain.py\\\",\\\"repair/__init__.py\\\",\\\"tests/test_domain.py\\\"],\\\"worktree\\\":\\\"/private/tmp/willyou-d22-s1a-retry.b9pp2io6/host-home/.willyou/worktrees/d22-repair-d22s1a/d22-integration_willyou_domain-smoke\\\"}\\n宿主已送达冻结方法全文（候选送达口径；不宣称模型实际阅读）。原方法中的历史仅提案限制不适用，本实验按工单权限允许作者实际研发、自测和本机提交；独立审核只读。\\n{\\\"method\\\":\\\"implement\\\",\\\"packageDigest\\\":\\\"87334794e34b53861be208a93ff772881172836a07dcc8c717494e80268c843e\\\",\\\"files\\\":[{\\\"name\\\":\\\"SKILL.md\\\",\\\"sha256\\\":\\\"dcce9530c9a5f878a68257dbf0304182a3fca092f26588be7b3bfb3a333cdbbd\\\",\\\"content\\\":\\\"---\\\\nname: d15-implement\\\\ndescription: Implement the confirmed ordinary local behavior, with explicit evidence boundaries.\\\\n---\\\\n# implement | D15 research adaptation\\\\n\\\\nImplement the confirmed ordinary local behavior, with explicit evidence boundaries.\\\\n\\\\n## Procedure\\\\n\\\\n1. Start from the agreed public input/output and actual current source; list the rules that must remain unchanged.\\\\n2. Work in small behavior slices: select one public behavior, design a literal expected test, implement the minimum correct behavior, then review the next seam.\\\\n3. Explicitly check boundary types, empty/invalid input, ordering, deduplication, error behavior and side effects where required by spec.\\\\n4. Return a self-contained proposed artifact and test cases; report only real host execution if a receipt is provided. Do not commit, publish or invoke separate agents.\\\\n\\\\n## Applied checks\\\\nRead the sibling CHECKS.md example and checklist if you are explicitly authorized to read this package. Use it only for the supplied ordinary local fixture. Return evidence in the receiving task's contract. No new agent delegation, commands other than exact approved package reads, file changes, network, publishing, or tracker actions are authorized by this Skill.\\\\n\\\"},{\\\"name\\\":\\\"CHECKS.md\\\",\\\"sha256\\\":\\\"1e5784361d86b2691e06fd42a62736797d737c106e950dbacee9736a0d9963e4\\\",\\\"content\\\":\\\"# implement | checks and example\\\\n\\\\nIf IDs must be deduplicated after filtering, test when the first occurrence fails the filter; keep implementation aligned with the exact order of operations.\\\\n\\\\n- Confirm the task's exact inputs, scope and version before using this method.\\\\n- Check each relevant observable acceptance criterion using independent expected results.\\\\n- Separate proposed work from host-run verification and state uncertainty.\\\\n- Preserve earlier evidence and do not change unrelated requirements.\\\\n\\\\nIf the caller requests method_evidence, return only this exact support receipt for this method: D15-SUPPORT-da8af239af424caf (it indicates reading this local support file, not proof of good work).\\\\n\\\"}]}\\n{\\\"method\\\":\\\"tdd\\\",\\\"packageDigest\\\":\\\"6d381f17a5edf9bec5382d2cc4c37024f8bf0aa183d916adff4aa3a88b65bf8b\\\",\\\"files\\\":[{\\\"name\\\":\\\"SKILL.md\\\",\\\"sha256\\\":\\\"6f3e99526acda798e49b9bc87b92cc64c082156b4c03f273cb94bb6e3910630e\\\",\\\"content\\\":\\\"---\\\\nname: d15-tdd\\\\ndescription: Propose and use independent behavior-first red/green tests.\\\\n---\\\\n# tdd | D15 research adaptation\\\\n\\\\nPropose and use independent behavior-first red/green tests.\\\\n\\\\n## Procedure\\\\n\\\\n1. State the approved public interface and slice; write a behavior case with a known literal expected value independent of implementation.\\\\n2. Ensure tests distinguish correct behavior from plausible wrong versions, including normal success and meaningful boundary/negative rules.\\\\n3. For an existing defect use the supplied failing evidence; reason which prior behavior fails and why, then propose the smallest repair.\\\\n4. Test through public behavior, no private internals; mock only external boundaries not controlled logic.\\\\n5. Distinguish proposed red/green from observed host execution. A passing assertion that recomputes the implementation is not evidence.\\\\n\\\\n## Applied checks\\\\nRead the sibling CHECKS.md example and checklist if you are explicitly authorized to read this package. Use it only for the supplied ordinary local fixture. Return evidence in the receiving task's contract. No new agent delegation, commands other than exact approved package reads, file changes, network, publishing, or tracker actions are authorized by this Skill.\\\\n\\\"},{\\\"name\\\":\\\"CHECKS.md\\\",\\\"sha256\\\":\\\"82b1cf1ef5db1111c518176bbc7ed3e44ef43b9cc42ba0f771be5fc63db36c54\\\",\\\"content\\\":\\\"# tdd | checks and example\\\\n\\\\nFixture: query AL should match Alpha and exclude beta; a wrong case-sensitive implementation returns empty. Expected value must be literal.\\\\n\\\\n- Confirm the task's exact inputs, scope and version before using this method.\\\\n- Check each relevant observable acceptance criterion using independent expected results.\\\\n- Separate proposed work from host-run verification and state uncertainty.\\\\n- Preserve earlier evidence and do not change unrelated requirements.\\\\n\\\\nIf the caller requests method_evidence, return only this exact support receipt for this method: D15-SUPPORT-24970a7b2c68aa77 (it indicates reading this local support file, not proof of good work).\\\\n\\\\n### Test quality checklist\\\\n- Assert one or more externally visible properties with literal expectations.\\\\n- Include normal, empty, malformed/duplicate, boundary and unaffected cases that actually matter.\\\\n- For each case, note plausible wrong behavior that it catches.\\\\n- Do not mock deterministic local logic.\\\\n\\\"}]}\"}"
+    },
+    {
+      "task_id": "481cea19-d3ab-41b0-9622-e5fb4b7c532a",
+      "turn_id": "a92d5c3e-fa29-4667-850f-a9fc64bd4199",
+      "input_digest": "470e34cefe82282939ef66c829b44010d46778dd891948f55861df471c9ca8b9",
+      "receipt_json": "{\"candidateDelivery\":true,\"full\":true,\"bindingId\":\"2ea70e56-b0de-4df4-9d68-fe4dc197deb8\",\"methods\":[{\"name\":\"code-review\",\"digest\":\"3de6df9c92342b6056fcd3d6da1bf01d20f252d1a56ad865a0cb7e901a1ded68\"}],\"context\":\"宿主本轮执行上下文：{\\\"currentCandidate\\\":\\\"a20f0a1b87c7af2406628b2698ce1594bda8b9b5\\\",\\\"author\\\":\\\"dev-1\\\",\\\"scope\\\":[\\\"repair/domain.py\\\",\\\"repair/__init__.py\\\",\\\"tests/test_domain.py\\\"]}\\n宿主已送达冻结方法全文（候选送达口径；不宣称模型实际阅读）。原方法中的历史仅提案限制不适用，本实验按工单权限允许作者实际研发、自测和本机提交；独立审核只读。\\n{\\\"method\\\":\\\"code-review\\\",\\\"packageDigest\\\":\\\"3de6df9c92342b6056fcd3d6da1bf01d20f252d1a56ad865a0cb7e901a1ded68\\\",\\\"files\\\":[{\\\"name\\\":\\\"SKILL.md\\\",\\\"sha256\\\":\\\"a286da78d480765cac7dba1bfac6f8a341d9b8b318c5bb943d82a2c659d18765\\\",\\\"content\\\":\\\"---\\\\nname: d15-code-review\\\\ndescription: Review an immutable supplied artifact independently along two axes.\\\\n---\\\\n# code-review | D15 research adaptation\\\\n\\\\nReview an immutable supplied artifact independently along two axes.\\\\n\\\\n## Procedure\\\\n\\\\n1. Pin the exact artifact/revision/digest and confirmed specification; keep standards separate from spec coverage.\\\\n2. Compare each observable requirement with current artifact and supplied actual test evidence; identify a concrete issue or limit, not stylistic speculation.\\\\n3. Check documented project standards, unnecessary duplication, naming and scope separately; heuristics are not hard failures unless contracted.\\\\n4. Return typed PASS or FAIL, exact artifact revision/digest, findings with criterion/counterexample and severity. Do not edit the artifact or delegate review. Missing or incorrect evidence cannot become PASS.\\\\n\\\\n## Applied checks\\\\nRead the sibling CHECKS.md example and checklist if you are explicitly authorized to read this package. Use it only for the supplied ordinary local fixture. Return evidence in the receiving task's contract. No new agent delegation, commands other than exact approved package reads, file changes, network, publishing, or tracker actions are authorized by this Skill.\\\\n\\\"},{\\\"name\\\":\\\"CHECKS.md\\\",\\\"sha256\\\":\\\"99b91123a05c5d9072d2522acfa2fd6317a542328d27e02fbed238f2641070b6\\\",\\\"content\\\":\\\"# code-review | checks and example\\\\n\\\\nA report with all tests passed but a missing mandatory behavior gets a spec finding; do not approve solely because a model says complete.\\\\n\\\\n- Confirm the task's exact inputs, scope and version before using this method.\\\\n- Check each relevant observable acceptance criterion using independent expected results.\\\\n- Separate proposed work from host-run verification and state uncertainty.\\\\n- Preserve earlier evidence and do not change unrelated requirements.\\\\n\\\\nIf the caller requests method_evidence, return only this exact support receipt for this method: D15-SUPPORT-210fdd80ae1d8d0d (it indicates reading this local support file, not proof of good work).\\\\n\\\"}]}\"}"
+    }
+  ],
+  "reviews": [
+    {
+      "task_id": "481cea19-d3ab-41b0-9622-e5fb4b7c532a",
+      "ticket": "domain-smoke",
+      "sha": "a20f0a1b87c7af2406628b2698ce1594bda8b9b5",
+      "turn_id": "a92d5c3e-fa29-4667-850f-a9fc64bd4199",
+      "state": "finished",
+      "tests_json": "{\"sha\":\"a20f0a1b87c7af2406628b2698ce1594bda8b9b5\",\"python\":{\"path\":\"/opt/anaconda3/bin/python3\",\"version\":\"Python 3.12.7\"},\"archiveSHA256\":\"ee2110f5ae0fb01842c38dfbd79b21645b8e996d5f75d95fe5d1e80fd392894b\",\"snapshot\":\"/private/tmp/willyou-d22-s1a-retry.b9pp2io6/review-snapshot-5zfmav/source\",\"snapshotFileCount\":5,\"policySHA256\":\"8c8e8b07d8cdeb337081c94580b13d46b69ed426e54eea25d3b104282e954a7a\",\"policyPath\":\"/private/tmp/willyou-d22-s1a-retry.b9pp2io6/review-snapshot-5zfmav/review-policy.sb\",\"authorTests\":{\"args\":[\"-m\",\"unittest\",\"discover\",\"-s\",\"tests\"],\"status\":0,\"signal\":null,\"error\":null,\"stdout\":\"\",\"stderr\":\".........\\n----------------------------------------------------------------------\\nRan 9 tests in 0.001s\\n\\nOK\\n\"},\"authorTestsList\":[{\"args\":[\"-m\",\"unittest\",\"discover\",\"-s\",\"tests\"],\"status\":0,\"signal\":null,\"error\":null,\"stdout\":\"\",\"stderr\":\".........\\n----------------------------------------------------------------------\\nRan 9 tests in 0.001s\\n\\nOK\\n\"}],\"selectedAC\":[\"AC01\",\"AC02\",\"AC03\"],\"objective\":{\"project\":\"/private/tmp/willyou-d22-s1a-retry.b9pp2io6/review-snapshot-5zfmav/source\",\"selected\":[\"AC01\",\"AC02\",\"AC03\"],\"cases\":3,\"passed\":3,\"not_passed\":0,\"seconds\":0.000712,\"results\":[{\"ac\":\"AC01\",\"method\":\"test_AC01_creation_normalization\",\"status\":\"PASS\",\"seconds\":0.000403},{\"ac\":\"AC02\",\"method\":\"test_AC02_creation_invalid_inputs\",\"status\":\"PASS\",\"seconds\":0.000153},{\"ac\":\"AC03\",\"method\":\"test_AC03_state_graph\",\"status\":\"PASS\",\"seconds\":0.000115}],\"status\":0,\"signal\":null,\"error\":null,\"stderr\":\"\"},\"worktreeUnchanged\":true,\"writeProbeDenied\":true,\"scratchWritable\":true,\"scope\":\"exact Git archive, host test subprocess no model; write only private scratch/home, loopback network only\"}"
+    }
+  ],
+  "processed": [
+    {
+      "turn_id": "688457e4-bfe2-46f2-87cc-28397f5f89e9",
+      "kind": "author-submitted"
+    },
+    {
+      "turn_id": "a92d5c3e-fa29-4667-850f-a9fc64bd4199",
+      "kind": "review-submitted"
+    }
+  ]
+}

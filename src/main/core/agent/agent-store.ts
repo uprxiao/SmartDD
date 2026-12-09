@@ -9,6 +9,10 @@ import type { DriverId } from './capabilities';
 import type { GoalInput } from '@shared/agent-goal';
 import type { AgentModelChoice } from '@shared/agent-model-choice';
 import type { ScheduleRunTrigger } from '@shared/schedule';
+import {prepareClaudeEstimateConflict,prepareStoredClaudeEstimate} from './claude-client-estimate-ledger';
+import type {ClaudeClientEstimate} from './claude-client-estimate';
+import {prepareCodexUsageObservation,prepareStoredCodexUsage} from './codex-thread-usage-ledger';
+import {codexUsageDispatchSchema,codexUsageNativeIdentitySchema,type CodexUsageDispatch,type CodexUsageNativeIdentity} from './codex-thread-usage';
 import {SCHEDULE_QUESTION_CODE,type ScheduleQuestionRecord} from '../schedules/unattended';
 
 export type QueuedGoal = GoalInput & { bindingId: string };
@@ -159,7 +163,7 @@ export class AgentStore {
     try { const a = JSON.parse(payloadJson)?.artifact; return a && typeof a.file === 'string' ? a : null; } catch { return null; }
   }
   /** 条目完整正文：有 artifact 的读文件并核对大小与摘要；文件丢失或被改动明确报错，不返回残缺内容。 */
-  readItemBody(taskId: string, itemId: string) {
+  readItemBody(taskId: string, itemId: string,options:{verifyFresh?:boolean}={}) {
     const r = this.itemById(taskId, itemId);
     if (!r) return undefined;
     const a = AgentStore.artifactOf(r.payloadJson);
@@ -171,8 +175,8 @@ export class AgentStore {
     try {
       const real = realpathSync(file);
       if (relative(realpathSync(this.artifactDir!), real).startsWith('..')) throw new Error('outside');
-      const st = statSync(real); key = `${real}:${st.ino}:${st.size}:${st.mtimeMs}:${a.sha256}`;
-      if (this.artifactCache?.key === key) return { revision: r.revision, text: this.artifactCache.text };
+      const st = statSync(real); key = `${real}:${st.ino}:${st.size}:${st.mtimeMs}:${st.ctimeMs}:${a.sha256}`;
+      if (!options.verifyFresh&&this.artifactCache?.key === key) return { revision: r.revision, text: this.artifactCache.text };
       text = readFileSync(real, 'utf8');
     } catch { throw new DriverError('REJECTED', '原文文件丢失，无法读取全文'); }
     if (Buffer.byteLength(text) !== a.bytes || sha256(text) !== a.sha256) throw new DriverError('REJECTED', '原文文件已损坏，无法读取全文');
@@ -210,7 +214,7 @@ export class AgentStore {
     const taskId = input.taskId ?? randomUUID(), at = now(), ms = Date.now();
     this.tx(emit => {
       this.sqlite.prepare('INSERT INTO tasks(id,project_id,dir_id,cwd,runner,title,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)')
-        .run(taskId, input.projectId, input.dirId, input.cwd, input.selection.driverId === 'antigravity-acp' ? 'antigravity' : input.selection.driverId === 'codex-app-server' ? 'codex' : 'claude', input.title, ms, ms);
+        .run(taskId, input.projectId, input.dirId, input.cwd, input.selection.driverId === 'antigravity-acp' ? 'antigravity' : input.selection.driverId === 'codex-app-server' ? 'codex' : input.selection.driverId === 'claude-sdk' ? 'claude' : input.selection.driverId, input.title, ms, ms);
       this.sqlite.prepare('INSERT INTO agent_tasks(task_id,parent_task_id,selection_json,created_at,updated_at) VALUES(?,?,?,?,?)')
         .run(taskId, input.parentTaskId ?? null, JSON.stringify(input.selection), at, at);
       emit(taskId, 'task.created', { selection: input.selection, ...(input.scheduleOrigin?{scheduleOrigin:input.scheduleOrigin}:{}) });
@@ -521,21 +525,24 @@ export class AgentStore {
   }
   turn(turnId: string) { return this.sqlite.prepare('SELECT * FROM agent_turns WHERE turn_id=?').get(turnId) as TurnRow | undefined; }
   turnByNative(runId: string, nativeTurnId: string) { return this.sqlite.prepare('SELECT * FROM agent_turns WHERE run_id=? AND native_turn_id=? ORDER BY started_at,rowid LIMIT 1').get(runId, nativeTurnId) as TurnRow | undefined; }
-  dispatchTurn(turnId: string, runId: string) {
+  dispatchTurn(turnId: string, runId: string,nativePromptUuid?:string,codexUsageChoice?:CodexUsageDispatch) {
     const turn = this.turn(turnId)!;
     this.tx(emit => {
       if (!this.sqlite.prepare("UPDATE agent_turns SET status='dispatching',run_id=? WHERE turn_id=? AND status='accepted'").run(runId, turnId).changes) throw new Error('该输入已在处理或已结束');
-      emit(turn.task_id, 'turn.dispatching', { turnId, runId });
+      const choice=codexUsageDispatchSchema.safeParse(codexUsageChoice);
+      emit(turn.task_id, 'turn.dispatching', { turnId, runId,...(nativePromptUuid?{nativePromptUuid}:{}),
+        ...(choice.success?{codexUsageChoice:choice.data}:{}) });
     });
   }
-  startTurn(turnId: string, nativeTurnId: string) {
+  startTurn(turnId: string, nativeTurnId: string,codexUsageStart?:CodexUsageNativeIdentity) {
     const turn = this.turn(turnId)!;
     this.tx(emit => {
       if (this.sqlite.prepare("UPDATE agent_turns SET status='started',native_turn_id=?,started_at=? WHERE turn_id=? AND status='dispatching'").run(nativeTurnId, now(), turnId).changes)
-        emit(turn.task_id, 'turn.started', { turnId, nativeTurnId });
+        emit(turn.task_id, 'turn.started', { turnId, nativeTurnId,
+          ...(codexUsageNativeIdentitySchema.safeParse(codexUsageStart).success?{codexUsageStart}:{}) });
     });
   }
-  endTurn(turnId: string, status: 'completed' | 'failed' | 'interrupted' | 'unknown' | 'canceled', errorCode: string | null = null) {
+  endTurn(turnId: string, status: 'completed' | 'failed' | 'interrupted' | 'unknown' | 'canceled', errorCode: string | null = null,clientEstimate?:ClaudeClientEstimate,codexUsageTerminal?:CodexUsageNativeIdentity) {
     const turn = this.turn(turnId)!;
     this.tx(emit => {
       if (this.sqlite.prepare("UPDATE agent_turns SET status=?,ended_at=?,error_code=? WHERE turn_id=? AND status IN ('accepted','dispatching','started')").run(status, now(), errorCode, turnId).changes) {
@@ -543,8 +550,32 @@ export class AgentStore {
         // origin is provenance, not proof the child's own request has ended.
         this.sqlite.prepare("UPDATE agent_requests SET status='retired',updated_at=? WHERE class='native' AND status='pending' AND json_extract(origin_json,'$.turnId')=? AND json_extract(origin_json,'$.nodeId') IS NULL").run(now(), turnId);
         this.settleTurnItems(emit, { taskId: turn.task_id, turnId }, true);
+        if(clientEstimate&&turn.status==='started'){
+          const actual=prepareStoredClaudeEstimate(this.sqlite,turnId,clientEstimate);
+          if(actual)emit(turn.task_id,'turn.client-estimate-observed',actual);
+        }
+        if(codexUsageTerminal&&turn.status==='started'&&status==='completed'){
+          const actual=prepareStoredCodexUsage(this.sqlite,turnId,codexUsageTerminal);
+          if(actual)emit(turn.task_id,'turn.codex-usage-sealed',actual);
+        }
         emit(turn.task_id, 'turn.ended', { turnId, status, errorCode });
       }
+    });
+  }
+
+  recordClaudeEstimateConflict(taskId:string,runId:string,original:ClaudeClientEstimate,candidateRawDigest:string){
+    return this.tx(emit=>{
+      const receipt=prepareClaudeEstimateConflict(this.sqlite,taskId,runId,original,candidateRawDigest);
+      if(!receipt)return false;
+      emit(taskId,'turn.client-estimate-conflict',receipt);return true;
+    });
+  }
+
+  recordCodexThreadUsage(taskId:string,runId:string,payload:unknown){
+    return this.tx(emit=>{
+      const actual=prepareCodexUsageObservation(this.sqlite,taskId,runId,payload);
+      if(!actual)return false;
+      emit(taskId,actual.type,actual.payload);return true;
     });
   }
 
@@ -1006,10 +1037,11 @@ export class AgentStore {
       WHERE o.occurrence_id=? AND i.type IN ('tool_call','command_execution','dynamic_tool') ORDER BY i.created_at,i.ordinal LIMIT 10001`).all(occurrenceId) as (TimelineRow&{task_id:string;native_key:string})[];
     return {items:rows.slice(0,10000).map(row=>({...timelineItem(row),taskId:row.task_id,nativeKey:row.native_key,runId:row.run_id})),hasMore:rows.length>10000};
   }
-  scheduledFinalReply(taskId:string,turnId:string){
+  finalReplyForTurn(taskId:string,turnId:string){
     const row=this.sqlite.prepare("SELECT * FROM agent_items WHERE task_id=? AND turn_id=? AND type='assistant_message' AND terminal_state='completed' AND json_extract(payload_ref,'$.phase') IS NOT 'commentary' ORDER BY ordinal DESC LIMIT 1").get(taskId,turnId) as TimelineRow|undefined;
     return row?{...timelineItem(row),taskId}:null;
   }
+  scheduledFinalReply(taskId:string,turnId:string){return this.finalReplyForTurn(taskId,turnId);}
 
   activeBackgroundItems(taskId: string, runId: string) {
     const rows = this.sqlite.prepare(`SELECT item_id,turn_id,run_id,type,ordinal,revision,payload_ref,terminal_state,created_at,updated_at,liked

@@ -1,0 +1,75 @@
+{
+  "actualMethodsRead": {
+    "principle-fix-root-causes": true,
+    "tdd": true
+  },
+  "actualModels": [
+    "gpt-6.1-sol"
+  ],
+  "artifact": {
+    "addresses": [
+      "HTTP 根因是错误地将未定义的流水详情路径视为已有路径；新增明确的详情 PUT/DELETE 404 与集合 PUT/DELETE、统计 POST 405 断言，保留原有独立数据快照不变断言。",
+      "浏览器根因是直接注册内置 list.append 回调；仅替换注册表达式，保留请求记录、全部真实浏览器操作及断言。"
+    ],
+    "edits": [
+      {
+        "new": "        for method in ('PUT', 'DELETE'):\n            with self.subTest(method=method, path='/api/movements/1'):\n                error = self.assert_error(self.request(method, '/api/movements/1', {}),\n                                          404, 'route_not_found')\n                self.assertEqual(error['message'], '接口不存在')\n        for method, path in [('PUT', '/api/movements'), ('DELETE', '/api/movements'),\n                             ('POST', '/api/stats')]:\n            with self.subTest(method=method, path=path):\n                self.assert_error(self.request(method, path, {}), 405, 'method_not_allowed')\n",
+        "old": "        for method, path in [('DELETE', '/api/movements/1'), ('PUT', '/api/movements/1'),\n                             ('POST', '/api/stats')]:\n            self.assert_error(self.request(method, path, {}), 405, 'method_not_allowed')\n",
+        "path": "tests/test_b_http.py"
+      },
+      {
+        "new": "        self.page.on(\"request\", lambda request: self.requests.append(request))\n",
+        "old": "        self.page.on(\"request\", self.requests.append)\n",
+        "path": "tests/test_b_browser.py"
+      }
+    ],
+    "files": [],
+    "method_evidence": [
+      "D15-SUPPORT-24970a7b2c68aa77",
+      "D15-SUPPORT-b90bd8a8c934dc38"
+    ],
+    "regression_expected": [
+      "宿主验证流水详情 PUT/DELETE 返回404 route_not_found，message为“接口不存在”。",
+      "宿主验证流水集合 PUT/DELETE及统计 POST返回405 method_not_allowed，统一错误格式和响应头仍由原 assert_error 检查。",
+      "宿主验证上述拒绝请求及原查询错误用例执行前后，原独立数据快照完全一致。",
+      "宿主验证 Playwright setUp 正常注册请求回调并记录请求，原真实 UI 测试全部断言通过。",
+      "宿主回归确认其他测试继续通过；当前未执行验证。"
+    ],
+    "summary": "仅提出 B-v2 两份原作者自测的最小修复：按冻结 API-ERR 区分未知路径404与已有路径不支持方法405；用普通 lambda 包装请求记录回调，解决 Playwright 对内置绑定方法设置属性的兼容问题。未修改文件或执行测试，需宿主落盘后验证。"
+  },
+  "cleanupVerified": true,
+  "completedAt": "2026-12-04T10:01:46.500488+00:00",
+  "configuredBinding": {
+    "kind": "codex",
+    "model": "gpt-6.1-sol",
+    "profile": "Codex·MH",
+    "provider": "Model Hub"
+  },
+  "elapsedSec": 31.61,
+  "extraCommandGuard": [],
+  "instanceId": "d19-def-member-developer-codex",
+  "methodConsumption": true,
+  "modelIdentity": true,
+  "nativeEvidence": "native/42-codex-rework-b-tests",
+  "nativeSession": "01a24080-3956-71d2-b76c-1d8c54185d49",
+  "nativeStatus": "completed",
+  "nativeTerminal": true,
+  "nativeTurnId": "01a24080-3960-7c70-9d35-1a47ff623b1a",
+  "operationId": "42-codex-rework-b-tests",
+  "role": "codex",
+  "selectedEffort": "medium",
+  "selectedMethods": [
+    "tdd",
+    "principle-fix-root-causes"
+  ],
+  "status": "passed-native-artifact",
+  "usage": {
+    "cacheWriteInputTokens": 14475,
+    "cachedInputTokens": 13381,
+    "inputTokens": 27862,
+    "outputTokens": 1001,
+    "reasoningOutputTokens": 95,
+    "totalTokens": 28863
+  },
+  "wallSec": 31.723
+}

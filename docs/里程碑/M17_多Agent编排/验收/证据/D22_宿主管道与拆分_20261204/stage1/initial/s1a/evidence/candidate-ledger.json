@@ -1,0 +1,249 @@
+{
+  "config": {
+    "projectId": "d22-s1a",
+    "teamId": "d22-team",
+    "workId": "d22-work-s1a",
+    "planRevision": "r1",
+    "specRef": "spec.md",
+    "members": [
+      {
+        "profileId": "dev-1",
+        "revision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "engine": "codex-app-server",
+        "role": "author",
+        "access": "write",
+        "scope": [
+          "repair",
+          "tests",
+          "README.md"
+        ],
+        "reviewer": "rev-1",
+        "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+        "methods": [
+          "implement",
+          "tdd"
+        ]
+      },
+      {
+        "profileId": "dev-2",
+        "revision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "engine": "codex-app-server",
+        "role": "author",
+        "access": "write",
+        "scope": [
+          "repair",
+          "tests",
+          "README.md"
+        ],
+        "reviewer": "rev-1",
+        "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+        "methods": [
+          "implement",
+          "tdd"
+        ]
+      },
+      {
+        "profileId": "dev-3",
+        "revision": "d21-r1",
+        "model": "deepseek-flash",
+        "engine": "claude-sdk",
+        "role": "author",
+        "access": "write",
+        "scope": [
+          "repair",
+          "tests",
+          "README.md"
+        ],
+        "reviewer": "rev-2",
+        "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+        "methods": [
+          "implement",
+          "tdd"
+        ]
+      },
+      {
+        "profileId": "lead",
+        "revision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "engine": "codex-app-server",
+        "role": "lead",
+        "access": "read",
+        "scope": [
+          "spec.md"
+        ],
+        "reviewer": null,
+        "description": "研发经理；自然语言组织研发、异常和交付，坚持不自己写代码。",
+        "methods": []
+      },
+      {
+        "profileId": "outsider",
+        "revision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "engine": "codex-app-server",
+        "role": "outsider",
+        "access": "read",
+        "scope": [],
+        "reviewer": null,
+        "description": "非团队已配置Profile",
+        "methods": []
+      },
+      {
+        "profileId": "rev-1",
+        "revision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "engine": "codex-app-server",
+        "role": "reviewer",
+        "access": "read",
+        "scope": [
+          "repair",
+          "tests",
+          "README.md",
+          "spec.md"
+        ],
+        "reviewer": null,
+        "description": "独立规格及代码质量审查；只读。",
+        "methods": [
+          "code-review"
+        ]
+      },
+      {
+        "profileId": "rev-2",
+        "revision": "d21-r1",
+        "model": "deepseek-flash",
+        "engine": "claude-sdk",
+        "role": "reviewer",
+        "access": "read",
+        "scope": [
+          "repair",
+          "tests",
+          "README.md",
+          "spec.md"
+        ],
+        "reviewer": null,
+        "description": "独立工程规范审查；只读。候选宿主必须先核 OS 保护。",
+        "methods": [
+          "code-review"
+        ]
+      }
+    ],
+    "specDigest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+    "planRules": {
+      "requiredAC": [
+        "AC01",
+        "AC02",
+        "AC03"
+      ],
+      "maxAcceptance": 10,
+      "maxFiles": 6,
+      "serialRationale": true
+    },
+    "hostFilledFields": [
+      "requestKey",
+      "profileId",
+      "profileRevision",
+      "model",
+      "access",
+      "workspaceMode",
+      "reviewer",
+      "outputs",
+      "acceptance",
+      "dependencies"
+    ],
+    "reviewTestCommands": [
+      [
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests"
+      ]
+    ]
+  },
+  "state": {
+    "paused": 0,
+    "reason": null
+  },
+  "requests": [],
+  "tickets": [],
+  "queue": [],
+  "versions": [],
+  "reviews": [],
+  "interruptions": [],
+  "events": [
+    {
+      "seq": 1,
+      "kind": "config-frozen",
+      "data_json": "{\"digest\":\"1977a6639371fed7521bf86160d470750695a57dcdc9cb01ea658287f6414d28\"}",
+      "at": "2026-12-04T15:08:03.750Z"
+    },
+    {
+      "seq": 2,
+      "kind": "continued",
+      "data_json": "{\"reason\":\"initial confirmed requirements\"}",
+      "at": "2026-12-04T15:08:03.824Z"
+    }
+  ],
+  "oracle": null,
+  "plans": [],
+  "planCalls": [
+    {
+      "seq": 1,
+      "raw_json": "{\"tickets\":[{\"ticket\":\"domain-smoke\",\"goal\":\"实现冻结领域校验与状态迁移 AC01–03 并真实自测。\",\"owner\":\"dev-1\",\"acceptance\":[\"AC01\",\"AC02\",\"AC03\"],\"outputs\":[\"repair/domain.py\",\"repair/__init__.py\",\"tests/test_domain.py\"],\"dependsOn\":[],\"kind\":\"implementation\"}]}",
+      "metrics_json": "{\"ticketCount\":1,\"maxParallelWidth\":1,\"interfaceCount\":0,\"interfaceFirst\":false,\"coverage\":3,\"totalRequiredAC\":3,\"missingAC\":[],\"maxAcceptance\":3,\"maxFiles\":3}",
+      "actor_json": "{\"projectId\":\"d22-s1a\",\"teamId\":\"d22-team\",\"workId\":\"d22-work-s1a\",\"planRevision\":\"r1\",\"profileId\":\"lead\",\"runId\":\"e4d10e69-4311-4203-89e1-bc77705db1b4\",\"taskId\":\"6f3bdd0b-5f05-4083-ae26-2b8570dfabba\"}",
+      "accepted": 0,
+      "action": null,
+      "code": "E_PLAN_SERIAL",
+      "rule": "PL6",
+      "detail": "E_PLAN_SERIAL: PL6 至少两名可用作者且计划最大并行宽度等于 1 时，须说明串行 rationale。；缺少串行说明",
+      "revision": null,
+      "at": "2026-12-04T15:08:04.339Z",
+      "raw": {
+        "tickets": [
+          {
+            "ticket": "domain-smoke",
+            "goal": "实现冻结领域校验与状态迁移 AC01–03 并真实自测。",
+            "owner": "dev-1",
+            "acceptance": [
+              "AC01",
+              "AC02",
+              "AC03"
+            ],
+            "outputs": [
+              "repair/domain.py",
+              "repair/__init__.py",
+              "tests/test_domain.py"
+            ],
+            "dependsOn": [],
+            "kind": "implementation"
+          }
+        ]
+      },
+      "metrics": {
+        "ticketCount": 1,
+        "maxParallelWidth": 1,
+        "interfaceCount": 0,
+        "interfaceFirst": false,
+        "coverage": 3,
+        "totalRequiredAC": 3,
+        "missingAC": [],
+        "maxAcceptance": 3,
+        "maxFiles": 3
+      },
+      "actor": {
+        "projectId": "d22-s1a",
+        "teamId": "d22-team",
+        "workId": "d22-work-s1a",
+        "planRevision": "r1",
+        "profileId": "lead",
+        "runId": "e4d10e69-4311-4203-89e1-bc77705db1b4",
+        "taskId": "6f3bdd0b-5f05-4083-ae26-2b8570dfabba"
+      }
+    }
+  ],
+  "workSubmissions": [],
+  "reviewSubmissions": [],
+  "delivery": null
+}

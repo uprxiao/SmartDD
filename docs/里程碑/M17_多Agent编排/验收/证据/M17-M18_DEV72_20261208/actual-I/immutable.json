@@ -1,0 +1,652 @@
+{
+  "root": "/private/tmp/willyou-a066-dev67b-I-sSOxnG",
+  "physicalData": "/private/tmp/willyou-a066-dev67b-I-sSOxnG/userData",
+  "physicalDB": "/private/tmp/willyou-a066-dev67b-I-sSOxnG/userData/smartdd.db",
+  "physicalDataIdentity": {
+    "device": "16777231",
+    "inode": "436321221"
+  },
+  "dbIdentity": {
+    "device": "16777231",
+    "inode": "436321228"
+  },
+  "closedDbSHA256": "c4c73ecee716c80fcd78339a99e32a806f8705c0f3e1555ca4c9f3672257e08e",
+  "queryOnlyImmutableUnchanged": true,
+  "workerPid": 4053,
+  "cleanupSHA256": "8cbafcf2687f7da8cee60da622c66acc40f0463b2b26d3e4af13588ab9d2baf4",
+  "processAndDBObservation": {
+    "source": "exact own read-only OS ps/lsof verification 2968/3456/4053; no output, exit=1 each",
+    "workerPidExitedConfirmed": true,
+    "lsofNoHolderConfirmed": true
+  },
+  "source": {
+    "sourceManifest": "/private/tmp/willyou-bot-development.g3HVpS/DEV67b-source-manifest.json",
+    "manifestSHA256": "6a2f8909a23f9f58d106d59e3dbbb4833bcc686c7668f244af4ed75ba83e5612",
+    "all349Verified": true,
+    "fixtureSHA256": "76abdd78586ace3ef70590324e5b38d39c42c5b10fe9103ee72e4ae12c3b2b4a",
+    "vitestSHA256": "8f680f91fbc21857bf8b049ca73d26ef2489ee176b6ed2b116560dd383031b17",
+    "logSHA256": "8683580013d5ac96c5d964b7920e74106c7131cfd55e3035fc3b2af2a29eb453"
+  },
+  "integrity": "ok",
+  "foreignKeyViolations": [],
+  "safetySQL": {
+    "activeNative": "SELECT count(*) n FROM capability_runs WHERE ended_at IS NULL",
+    "openOrUnknownTurn": "SELECT count(*) n FROM agent_turns WHERE status IN ('accepted','dispatching','started','unknown')",
+    "unresolvedAdmission": "SELECT count(*) n FROM bot_admissions WHERE state IN ('queued','claimed','unknown')",
+    "unreleasedBudget": "SELECT count(*) n FROM bot_budget_operations WHERE state IN ('reserved','issued','unknown')",
+    "uncertainDelegation": "SELECT count(*) n FROM agent_delegations WHERE delivery_state IN ('queued','running','queued_for_parent')",
+    "nonTerminalWorkRun": "SELECT count(*) n FROM bot_work_runs WHERE ended_at IS NULL",
+    "preparedLaunch": "SELECT count(*) n FROM bot_launch_preparations WHERE state='prepared'",
+    "queueRows": "SELECT count(*) n FROM agent_directory_queue",
+    "secretRows": "SELECT count(*) n FROM app_secrets",
+    "providerRows": "SELECT count(*) n FROM ai_providers",
+    "nativeProbeRows": "SELECT count(*) n FROM bot_native_profile_probes",
+    "secretChanges": "SELECT count(*) n FROM application_secret_changes",
+    "groupConversations": "SELECT count(*) n FROM bot_group_conversations",
+    "groupQuestionAdmissions": "SELECT count(*) n FROM bot_group_question_admissions",
+    "agentCleanup": "SELECT count(*) n FROM agent_pending_cleanup"
+  },
+  "safetyCounts": {
+    "activeNative": 0,
+    "openOrUnknownTurn": 0,
+    "unresolvedAdmission": 0,
+    "unreleasedBudget": 0,
+    "uncertainDelegation": 0,
+    "nonTerminalWorkRun": 0,
+    "preparedLaunch": 0,
+    "queueRows": 0,
+    "secretRows": 0,
+    "providerRows": 0,
+    "nativeProbeRows": 0,
+    "secretChanges": 0,
+    "groupConversations": 0,
+    "groupQuestionAdmissions": 0,
+    "agentCleanup": 0
+  },
+  "counts": {
+    "agent_bindings": 3,
+    "agent_capability_sessions": 8,
+    "agent_commit_provenance": 0,
+    "agent_delegation_attempts": 1,
+    "agent_delegations": 1,
+    "agent_directory_queue": 0,
+    "agent_driver_probes": 0,
+    "agent_events": 147,
+    "agent_goals": 0,
+    "agent_intents": 0,
+    "agent_items": 12,
+    "agent_pending_cleanup": 0,
+    "agent_requests": 0,
+    "agent_resource_refs": 0,
+    "agent_retained_run_identity": 0,
+    "agent_tasks": 3,
+    "agent_transfers": 0,
+    "agent_turn_changes": 0,
+    "agent_turns": 5,
+    "agent_workspaces": 0,
+    "ai_profiles": 2,
+    "bot_actual_results": 1,
+    "bot_admissions": 5,
+    "bot_artifact_versions": 1,
+    "bot_artifacts": 1,
+    "bot_budget_operations": 5,
+    "bot_budget_revisions": 2,
+    "bot_content_objects": 59,
+    "bot_content_operations": 23,
+    "bot_execution_attempts": 1,
+    "bot_group_conversations": 0,
+    "bot_group_message_roots": 0,
+    "bot_group_messages": 0,
+    "bot_group_question_admissions": 0,
+    "bot_handoffs": 1,
+    "bot_instance_revisions": 8,
+    "bot_instances": 8,
+    "bot_launch_clock": 1,
+    "bot_launch_preparations": 2,
+    "bot_member_queue_order": 5,
+    "bot_memories": 1,
+    "bot_memory_proposals": 0,
+    "bot_memory_revisions": 1,
+    "bot_native_profile_probes": 0,
+    "bot_operation_evidence": 1,
+    "bot_plan_heads": 2,
+    "bot_plan_nodes": 1,
+    "bot_plan_revisions": 2,
+    "bot_private_workspaces": 1,
+    "bot_requirement_revisions": 2,
+    "bot_review_receipts": 0,
+    "bot_rule_revisions": 2,
+    "bot_team_execution_snapshots": 1,
+    "bot_team_template_revisions": 1,
+    "bot_team_templates": 1,
+    "bot_teams": 2,
+    "bot_template_revisions": 10,
+    "bot_templates": 10,
+    "bot_work_actor_bindings": 3,
+    "bot_work_confirmations": 2,
+    "bot_work_decisions": 0,
+    "bot_work_events": 72,
+    "bot_work_runs": 1,
+    "bot_work_types": 11,
+    "bot_works": 2,
+    "capability_runs": 5,
+    "project_dirs": 2,
+    "projects": 2,
+    "tasks": 3
+  },
+  "protectedTables": {
+    "agent_bindings": {
+      "count": 3,
+      "sha256": "3be6b6f97e99f2f65af77de99b9d1eee3f544fc6be97f1b81169189238d45c52"
+    },
+    "agent_capability_sessions": {
+      "count": 8,
+      "sha256": "4afa82737862837dd038b42ac79ce36ea31c4fc7365cb7dfcefaf49f632483d1"
+    },
+    "agent_commit_provenance": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_delegation_attempts": {
+      "count": 1,
+      "sha256": "917bf7eb1304580bde1f706002ea83dc5365622f76f4c6345cf4cf7e8b91a2ba"
+    },
+    "agent_delegations": {
+      "count": 1,
+      "sha256": "ecfa30266bdfba8206b0dce73518a325d44241086a85ce9a94c5150043440e45"
+    },
+    "agent_directory_queue": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_driver_probes": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_events": {
+      "count": 147,
+      "sha256": "fbb571c7367d5f0ab6b70cd2a94bc1baf96f4addbe517c9aa44d18a6bf25f08f"
+    },
+    "agent_goals": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_intents": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_items": {
+      "count": 12,
+      "sha256": "c470b83fbf8bf5c3d5ead81646ac97929f4f7a15ffee6336f0d52cef5427d858"
+    },
+    "agent_pending_cleanup": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_requests": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_resource_refs": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_retained_run_identity": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_tasks": {
+      "count": 3,
+      "sha256": "0d621f6ecad9c09eaf8f1e9ab1c9f1228fc11b5ed6e3657e7c0f41f4b244b6a2"
+    },
+    "agent_transfers": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_turn_changes": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_turns": {
+      "count": 5,
+      "sha256": "a25368dcb4f547d509382db2d3a5a40c9fa3d19826ed6efa13581eae1fee3991"
+    },
+    "agent_workspaces": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ai_profiles": {
+      "count": 2,
+      "sha256": "4bc938b375ebf9e1196f211b1868a5975bca644f53c81591f0e41a1877029702"
+    },
+    "bot_actual_results": {
+      "count": 1,
+      "sha256": "91e80267760ffe8fa3e570cbb5753c3bb807cabdc23c998b283cb8ca30cde353"
+    },
+    "bot_admissions": {
+      "count": 5,
+      "sha256": "4770e5a19d45d13d8ced1fe22b6835f5d11e1be1f889523b908c8c3607b78e96"
+    },
+    "bot_artifact_versions": {
+      "count": 1,
+      "sha256": "5ca3015f6683318239a912ff65fefdcdafb8360ec31c48a4bbf0dde06c0b5ac1"
+    },
+    "bot_artifacts": {
+      "count": 1,
+      "sha256": "2d25005ee4c35dc2b62b55f15edd40ffa83e8502a815b8f4f11592b79ff3c642"
+    },
+    "bot_budget_operations": {
+      "count": 5,
+      "sha256": "c8366566586a99fd4b0908a481e2d233586fba48fc7d76ad423d405a5af54e75"
+    },
+    "bot_content_objects": {
+      "count": 59,
+      "sha256": "f71dcd61922b818fb81e57b5a6347951549c6eff26ce990ef7e3259ca97de456"
+    },
+    "bot_content_operations": {
+      "count": 23,
+      "sha256": "3f4e160043882065a74497f31df0991673827a83352ba93e10b5e67ffa1768cf"
+    },
+    "bot_execution_attempts": {
+      "count": 1,
+      "sha256": "14df3e0f3306b043e254bf20b3d0ef826cd973e054ee35388c363c6e5eb5b3b0"
+    },
+    "bot_group_conversations": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_group_message_roots": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_group_messages": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_group_question_admissions": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_handoffs": {
+      "count": 1,
+      "sha256": "39cd5c96c3c76c897ef7c59028ee2ef9d443e55462ad4ff23d3d0145ca34e365"
+    },
+    "bot_instance_revisions": {
+      "count": 8,
+      "sha256": "fdbb55dc7b9601bb1a5b67168203b52739da2e87f7aa7ef23edbba7795c87fda"
+    },
+    "bot_instances": {
+      "count": 8,
+      "sha256": "a5cfe2fcd34235ad05238e37d267babe13881a9cdab0063d89441c61581a1ab2"
+    },
+    "bot_member_queue_order": {
+      "count": 5,
+      "sha256": "2db0848d203e1220f4398be397f5c193c7023dc0a8653ad8f7fc866f92477e59"
+    },
+    "bot_memories": {
+      "count": 1,
+      "sha256": "7849f8f7e0a07f806d828a6508afce0057cf819592e9d4ddd62eb7c79ac7136b"
+    },
+    "bot_memory_proposals": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_memory_revisions": {
+      "count": 1,
+      "sha256": "6bda21de6c9edf7ceba2ceb343e139a4b882c0ebab6674408f6d2c018990a146"
+    },
+    "bot_native_profile_probes": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_operation_evidence": {
+      "count": 1,
+      "sha256": "752d403860fb23727057d14fb9366353cb0b1598b489b3f6d2635b183d96b179"
+    },
+    "bot_plan_heads": {
+      "count": 2,
+      "sha256": "c2fc323219c85bee5551f2ef1cfda29e5e2d6bea6f2d3f67cf0ef1ea199c80bc"
+    },
+    "bot_plan_nodes": {
+      "count": 1,
+      "sha256": "0cd6273b277f31025876b1cf87b7e0043a4219f100cecd69401b230c658ed765"
+    },
+    "bot_plan_revisions": {
+      "count": 2,
+      "sha256": "3da7ceab4a4b1ccb8c8dc6464bb0e43ef6535e329c27cbdcbe039260b4624321"
+    },
+    "bot_private_workspaces": {
+      "count": 1,
+      "sha256": "0645a8f0c44406f380f593bdcc2a7952bbb975b744fe371cf64693cc0ab3a81c"
+    },
+    "bot_requirement_revisions": {
+      "count": 2,
+      "sha256": "9af5a322032c3262cc42cd19c50416bd37d9011371977844a7a94db89413c9c5"
+    },
+    "bot_review_receipts": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_rule_revisions": {
+      "count": 2,
+      "sha256": "f46034eaafc3216fe8cc6b9410554e3979a8de357719754fbeb084bd0483776a"
+    },
+    "bot_team_execution_snapshots": {
+      "count": 1,
+      "sha256": "4230f2d2f8b55cb286e0dee567fd25c3b5a0a141cf5b2050b8f7c27ad194bf73"
+    },
+    "bot_team_template_revisions": {
+      "count": 1,
+      "sha256": "e169f370932914b36b35e6ba1591f79bba7c173e401f16e1a47fac21f619702c"
+    },
+    "bot_team_templates": {
+      "count": 1,
+      "sha256": "eff26fe46dc979ef73076ad693562c960abe25b38034ac39b1380892f106c433"
+    },
+    "bot_teams": {
+      "count": 2,
+      "sha256": "3654f3efd77495e57e4afdcf635f7373a113522c0027fb333eada42f6d7d845c"
+    },
+    "bot_template_revisions": {
+      "count": 10,
+      "sha256": "08e8c10aaec7502b02bc9064b3083fe7423aac283c1fc65a68f4ea3e7b5a17a4"
+    },
+    "bot_templates": {
+      "count": 10,
+      "sha256": "8110c25ce7645f0c42d884a49d05b27dee33f026890f16e2ebc30016f9789838"
+    },
+    "bot_work_actor_bindings": {
+      "count": 3,
+      "sha256": "83d559e025a883351c021303e24d9ca155992d2a59443ce1177359cc06fd77fe"
+    },
+    "bot_work_confirmations": {
+      "count": 2,
+      "sha256": "2b85f3cfebc03f0fd0cced0732676028efdaa71af6bb458410b7db5dbe624c1a"
+    },
+    "bot_work_decisions": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_work_runs": {
+      "count": 1,
+      "sha256": "e425d2fa33fd30622448a3f293ebf4488060d074c8b3b65bfaf57fe278a2705f"
+    },
+    "bot_work_types": {
+      "count": 11,
+      "sha256": "ffa37d85e4a293dadfd4a709900606fa627a36d86191c9c7caf0a3766bd3cfc0"
+    },
+    "bot_works": {
+      "count": 2,
+      "sha256": "6feaa63aa66210226ecbec7a412fec7cfd7ac70b571a3c6e6a73ece0af165683"
+    },
+    "capability_runs": {
+      "count": 5,
+      "sha256": "3a16956ee30dc2ad996fcdd03cfd541a7ee59d06445a54d775e1d87d7e659701"
+    },
+    "project_dirs": {
+      "count": 2,
+      "sha256": "485bcd6753e2a0ad3f89f8227ce4724e482d1bf00938648372257022906fbd76"
+    },
+    "projects": {
+      "count": 2,
+      "sha256": "55a826f1f078dcd897267fe5875ac4cc0901f712a8ceebeeffb3d723eec3528f"
+    },
+    "tasks": {
+      "count": 3,
+      "sha256": "bee4440d647e5dfc462185645d0093c77db51b9fdda22c778fa11f123b5dee86"
+    }
+  },
+  "appendBaseline": {
+    "bot_budget_revisions": {
+      "count": 2,
+      "sha256": "d7a22bf849fdffa4726527cb1898268faa3dbfbe6dbad7c00e5e73e533143651"
+    },
+    "bot_launch_preparations": {
+      "count": 2,
+      "sha256": "b55abd82bc5eaa92d56936469c614d4271605545620df7b750dac8dddabb6908"
+    },
+    "bot_work_events": {
+      "count": 72,
+      "sha256": "1081a47d159e3403034640a7b6190b4002575a40243def37650d3a22da5d5ce6"
+    }
+  },
+  "volatileNotBusinessGrant": [
+    "bot_launch_clock",
+    "ai_tools",
+    "ai_run_configs",
+    "business_host_epochs"
+  ],
+  "profilesWithoutQualification": [
+    {
+      "profile_id": "fixture-qualified",
+      "source": "login",
+      "provider_id": null
+    },
+    {
+      "profile_id": "fixture-unverified",
+      "source": "legacy",
+      "provider_id": null
+    }
+  ],
+  "workIdentities": [
+    {
+      "id": "4fd8a7b9-740c-48c9-8608-eadd1e0dbe42",
+      "project_id": "project",
+      "team_id": "f8c9e870-ce67-4b93-929e-c4e426c98045",
+      "state": "confirmed",
+      "current_revision_id": "1d757f27-d071-4b96-9eba-4586d6cb1572",
+      "confirmation_id": "c56f24b9-fd77-4bc5-b979-d7db496dbc9c"
+    },
+    {
+      "id": "deff92ea-3b1f-4234-a6de-b74df3c31c0d",
+      "project_id": "other",
+      "team_id": "816eb253-3f2a-49dc-b7e3-1f085c7b2946",
+      "state": "accepted",
+      "current_revision_id": "3e6f8ccd-6f01-4a0a-be4f-e26c0550c7c7",
+      "confirmation_id": "85f3c393-dfc3-4b03-ae46-14fab5e8bace"
+    }
+  ],
+  "priorTerminalTurnIdentities": [
+    {
+      "task_id": "bd06a041-4ed7-442c-a2a8-32b46a25e0c0",
+      "turn_id": "fd7750c7-0882-4a70-bdbd-6c06e89bdbd7",
+      "run_id": "2bfeea31-2b09-40c7-92ca-924706737077",
+      "status": "completed"
+    },
+    {
+      "task_id": "ab38d80b-dc58-4e2e-a799-b9238517896c",
+      "turn_id": "f82ee28a-be8c-45dc-b3a7-18bb2521e373",
+      "run_id": "823f2cc4-688f-4235-83bb-835a25c0824b",
+      "status": "completed"
+    },
+    {
+      "task_id": "ab38d80b-dc58-4e2e-a799-b9238517896c",
+      "turn_id": "9bc2adf8-59d8-4bbc-be61-50001aa6384b",
+      "run_id": "3312bcf8-638c-4021-8343-a7d3c16048eb",
+      "status": "completed"
+    },
+    {
+      "task_id": "91c1f316-dda9-493a-9aba-70a8d1afb938",
+      "turn_id": "8606d543-6e82-4ab4-9b8a-e12d88ae6609",
+      "run_id": "d63e9575-a7ab-4e38-a86d-21b0bd70a1c5",
+      "status": "completed"
+    },
+    {
+      "task_id": "ab38d80b-dc58-4e2e-a799-b9238517896c",
+      "turn_id": "ddb8b099-489d-41e9-a28b-572702a91752",
+      "run_id": "8e250917-2b70-49db-af29-e7a8d1d69edd",
+      "status": "completed"
+    }
+  ],
+  "releasedAdmissions": [
+    {
+      "id": "4b9b92ce-914e-40a1-a1f8-1bff0ea54619",
+      "work_id": "4fd8a7b9-740c-48c9-8608-eadd1e0dbe42",
+      "task_id": "bd06a041-4ed7-442c-a2a8-32b46a25e0c0",
+      "turn_id": "fd7750c7-0882-4a70-bdbd-6c06e89bdbd7",
+      "state": "released",
+      "budget_operation_id": "1f439e1c-d764-413d-b964-0bbb5b1a91d7",
+      "run_id": "2bfeea31-2b09-40c7-92ca-924706737077"
+    },
+    {
+      "id": "2d40a158-3d52-4f23-ab69-40d2670f29de",
+      "work_id": "deff92ea-3b1f-4234-a6de-b74df3c31c0d",
+      "task_id": "ab38d80b-dc58-4e2e-a799-b9238517896c",
+      "turn_id": "f82ee28a-be8c-45dc-b3a7-18bb2521e373",
+      "state": "released",
+      "budget_operation_id": "7099eb07-e1db-4e83-be22-e2622650b18b",
+      "run_id": "823f2cc4-688f-4235-83bb-835a25c0824b"
+    },
+    {
+      "id": "b35ff7f9-29d1-40ba-88be-64bfa3ea4fb9",
+      "work_id": "deff92ea-3b1f-4234-a6de-b74df3c31c0d",
+      "task_id": "ab38d80b-dc58-4e2e-a799-b9238517896c",
+      "turn_id": "9bc2adf8-59d8-4bbc-be61-50001aa6384b",
+      "state": "released",
+      "budget_operation_id": "44b21cf8-deef-4367-a611-fb0f58ddbef7",
+      "run_id": "3312bcf8-638c-4021-8343-a7d3c16048eb"
+    },
+    {
+      "id": "2b50915c-adea-4fda-9726-02ebe432f9ec",
+      "work_id": "deff92ea-3b1f-4234-a6de-b74df3c31c0d",
+      "task_id": "91c1f316-dda9-493a-9aba-70a8d1afb938",
+      "turn_id": "8606d543-6e82-4ab4-9b8a-e12d88ae6609",
+      "state": "released",
+      "budget_operation_id": "bfdd1227-266c-4e49-87fd-830b9757098c",
+      "run_id": "d63e9575-a7ab-4e38-a86d-21b0bd70a1c5"
+    },
+    {
+      "id": "ac2e8923-5334-4dfe-8af3-d9c54130c203",
+      "work_id": "deff92ea-3b1f-4234-a6de-b74df3c31c0d",
+      "task_id": "ab38d80b-dc58-4e2e-a799-b9238517896c",
+      "turn_id": "ddb8b099-489d-41e9-a28b-572702a91752",
+      "state": "released",
+      "budget_operation_id": "371802bf-6513-4fde-9494-cab38b4fb20c",
+      "run_id": "8e250917-2b70-49db-af29-e7a8d1d69edd"
+    }
+  ],
+  "actualPriorBudgetReceipts": [
+    {
+      "id": "1f439e1c-d764-413d-b964-0bbb5b1a91d7",
+      "work_id": "4fd8a7b9-740c-48c9-8608-eadd1e0dbe42",
+      "task_id": "bd06a041-4ed7-442c-a2a8-32b46a25e0c0",
+      "turn_id": "fd7750c7-0882-4a70-bdbd-6c06e89bdbd7",
+      "state": "settled",
+      "quote": {
+        "currency": null,
+        "estimateMicros": null,
+        "hardMaximumMicros": null,
+        "hardEnforcement": null,
+        "source": "宿主只核管理回合；供应商计量/硬费用不可核"
+      },
+      "usage": {
+        "originalReceiptId": "m14-turn-terminal:fd7750c7-0882-4a70-bdbd-6c06e89bdbd7:20",
+        "originalDigest": "0cefd60a4dca83f3e89d138640a0f2cef3b7e138a1a10c337731efb05c74534e",
+        "outcome": "issued-terminal",
+        "tokens": null,
+        "estimateMicros": null,
+        "chargedMicros": null,
+        "currency": null,
+        "source": "M14 原回合及原发行身份；只核宿主管理次数，不确认供应商实际费用"
+      }
+    },
+    {
+      "id": "7099eb07-e1db-4e83-be22-e2622650b18b",
+      "work_id": "deff92ea-3b1f-4234-a6de-b74df3c31c0d",
+      "task_id": "ab38d80b-dc58-4e2e-a799-b9238517896c",
+      "turn_id": "f82ee28a-be8c-45dc-b3a7-18bb2521e373",
+      "state": "settled",
+      "quote": {
+        "currency": null,
+        "estimateMicros": null,
+        "hardMaximumMicros": null,
+        "hardEnforcement": null,
+        "source": "宿主只核管理回合；供应商计量/硬费用不可核"
+      },
+      "usage": {
+        "originalReceiptId": "m14-turn-terminal:f82ee28a-be8c-45dc-b3a7-18bb2521e373:20",
+        "originalDigest": "bbd26fdfe3e68cb9a123bbe37b0424f1c4258108fc1520d03a412671dbb5616f",
+        "outcome": "issued-terminal",
+        "tokens": null,
+        "estimateMicros": null,
+        "chargedMicros": null,
+        "currency": null,
+        "source": "M14 原回合及原发行身份；只核宿主管理次数，不确认供应商实际费用"
+      }
+    },
+    {
+      "id": "44b21cf8-deef-4367-a611-fb0f58ddbef7",
+      "work_id": "deff92ea-3b1f-4234-a6de-b74df3c31c0d",
+      "task_id": "ab38d80b-dc58-4e2e-a799-b9238517896c",
+      "turn_id": "9bc2adf8-59d8-4bbc-be61-50001aa6384b",
+      "state": "settled",
+      "quote": {
+        "currency": null,
+        "estimateMicros": null,
+        "hardMaximumMicros": null,
+        "hardEnforcement": null,
+        "source": "宿主只核管理回合；供应商计量/硬费用不可核"
+      },
+      "usage": {
+        "originalReceiptId": "m14-turn-terminal:9bc2adf8-59d8-4bbc-be61-50001aa6384b:58",
+        "originalDigest": "83eef2d128f4863914417c3d218ea437ff902d7d4ea39128c323130acd632856",
+        "outcome": "issued-terminal",
+        "tokens": null,
+        "estimateMicros": null,
+        "chargedMicros": null,
+        "currency": null,
+        "source": "M14 原回合及原发行身份；只核宿主管理次数，不确认供应商实际费用"
+      }
+    },
+    {
+      "id": "bfdd1227-266c-4e49-87fd-830b9757098c",
+      "work_id": "deff92ea-3b1f-4234-a6de-b74df3c31c0d",
+      "task_id": "91c1f316-dda9-493a-9aba-70a8d1afb938",
+      "turn_id": "8606d543-6e82-4ab4-9b8a-e12d88ae6609",
+      "state": "settled",
+      "quote": {
+        "currency": null,
+        "estimateMicros": null,
+        "hardMaximumMicros": null,
+        "hardEnforcement": null,
+        "source": "宿主只核管理回合；供应商计量/硬费用不可核"
+      },
+      "usage": {
+        "originalReceiptId": "m14-turn-terminal:8606d543-6e82-4ab4-9b8a-e12d88ae6609:30",
+        "originalDigest": "111199631685775464f9e9f11295095429b65c6543bdfbd9b87977edf92a7b14",
+        "outcome": "issued-terminal",
+        "tokens": null,
+        "estimateMicros": null,
+        "chargedMicros": null,
+        "currency": null,
+        "source": "M14 原回合及原发行身份；只核宿主管理次数，不确认供应商实际费用"
+      }
+    },
+    {
+      "id": "371802bf-6513-4fde-9494-cab38b4fb20c",
+      "work_id": "deff92ea-3b1f-4234-a6de-b74df3c31c0d",
+      "task_id": "ab38d80b-dc58-4e2e-a799-b9238517896c",
+      "turn_id": "ddb8b099-489d-41e9-a28b-572702a91752",
+      "state": "settled",
+      "quote": {
+        "currency": null,
+        "estimateMicros": null,
+        "hardMaximumMicros": null,
+        "hardEnforcement": null,
+        "source": "宿主只核管理回合；供应商计量/硬费用不可核"
+      },
+      "usage": {
+        "originalReceiptId": "m14-turn-terminal:ddb8b099-489d-41e9-a28b-572702a91752:87",
+        "originalDigest": "d08864dea0b4e2eecc5378c5c5de003b5ddb0ad8a591e3c5465e1f654d66b256",
+        "outcome": "issued-terminal",
+        "tokens": null,
+        "estimateMicros": null,
+        "chargedMicros": null,
+        "currency": null,
+        "source": "M14 原回合及原发行身份；只核宿主管理次数，不确认供应商实际费用"
+      }
+    }
+  ],
+  "safeClosedDB": true,
+  "bootEligible": false
+}

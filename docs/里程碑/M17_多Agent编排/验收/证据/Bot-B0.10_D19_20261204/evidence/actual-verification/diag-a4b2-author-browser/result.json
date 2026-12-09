@@ -1,0 +1,38 @@
+{
+  "mode": "execute",
+  "scope": "exact installed driver and shell executable only; local isolated project; no model credentials, no external network, no new downloads",
+  "selectedBrowser": "/Users/liubu/Library/Caches/ms-playwright/chromium_headless_shell-1208/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+  "selectedBrowserSHA256": "a46b3b1e63163fa2d2437fb6ae967cb5a73b50050bca32f1964e6129b6228244",
+  "selectedDriverSHA256": "6f2e835e57feb7a29ffcd53a4d4eb60224ec264a1e002c3ba6d99999ea29807d",
+  "argv": [
+    "/usr/bin/sandbox-exec",
+    "-f",
+    "/private/tmp/willyou-d19-stock-e5vUJm/qa/diag-a4b2-author-browser/execution.sb",
+    "/opt/anaconda3/bin/python3.12",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/private/tmp/willyou-d19-stock-e5vUJm/source-versions/diagnostic-a4-b2/tests",
+    "-p",
+    "test_b_browser.py",
+    "-v"
+  ],
+  "sandboxProfile": "(version 1)\n(allow default)\n(deny file-read-data (require-all (subpath \"/Users\") (require-not (require-any (literal \"/Users/liubu/Library/Caches/ms-playwright\") (subpath \"/Users/liubu/Library/Caches/ms-playwright/chromium_headless_shell-1208\")))) (subpath \"/Volumes\") (subpath \"/private/var/folders\"))\n(deny file-read-data (require-all (subpath \"/private/tmp\") (require-not (require-any (subpath \"/private/tmp/willyou-d19-stock-e5vUJm/source-versions/diagnostic-a4-b2\") (subpath \"/private/tmp/willyou-d19-stock-e5vUJm/qa/diag-a4b2-author-browser\")))))\n(deny file-write* (require-not (require-any (subpath \"/private/tmp/willyou-d19-stock-e5vUJm/qa/diag-a4b2-author-browser\") (literal \"/dev/null\"))))\n(deny process-exec (require-not (require-any (literal \"/opt/anaconda3/bin/python3.12\") (literal \"/opt/anaconda3/lib/python3.12/site-packages/playwright/driver/node\") (literal \"/Users/liubu/Library/Caches/ms-playwright/chromium_headless_shell-1208/chrome-headless-shell-mac-arm64/chrome-headless-shell\"))))\n(deny network-outbound (require-not (remote ip \"localhost:*\")))\n(deny network-bind (require-not (local ip \"localhost:*\")))\n(deny network-inbound (require-not (local ip \"localhost:*\")))\n",
+  "ownedProcess": {
+    "schema": 1,
+    "state": "running",
+    "pid": 9959,
+    "startedAt": "darwin-proc-v1:1796376871:800241"
+  },
+  "exit": 1,
+  "stdout": "",
+  "stderr": "test_b_browser (test_b_browser.BrowserAcceptance.test_b_browser) ... ERROR\n\n======================================================================\nERROR: test_b_browser (test_b_browser.BrowserAcceptance.test_b_browser)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/tmp/willyou-d19-stock-e5vUJm/source-versions/diagnostic-a4-b2/tests/test_b_browser.py\", line 74, in setUp\n    self.page.on(\"request\", self.requests.append)\n  File \"/opt/anaconda3/lib/python3.12/site-packages/playwright/sync_api/_generated.py\", line 7653, in on\n    return super().on(event=event, f=f)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/anaconda3/lib/python3.12/site-packages/playwright/_impl/_sync_base.py\", line 126, in on\n    self._impl_obj.on(event, self._wrap_handler(f))\n                             ^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/anaconda3/lib/python3.12/site-packages/playwright/_impl/_sync_base.py\", line 121, in _wrap_handler\n    return mapping.wrap_handler(handler)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/anaconda3/lib/python3.12/site-packages/playwright/_impl/_impl_to_api_mapping.py\", line 141, in wrap_handler\n    setattr(handler, IMPL_ATTR, wrapper)\nAttributeError: 'builtin_function_or_method' object has no attribute '_pw_impl_instance_'\n\n----------------------------------------------------------------------\nRan 1 test in 0.426s\n\nFAILED (errors=1)\n",
+  "ownedGroupAfter": {
+    "schema": 5,
+    "state": "stopped",
+    "rootPid": 9959,
+    "rootStartedAt": "darwin-proc-v1:1796376871:800241",
+    "processes": []
+  }
+}

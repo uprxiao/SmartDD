@@ -1,0 +1,467 @@
+{
+  "scope": "DEV16/DEV16a independent actual local integration scheduling/artifact guard replay; no public source or ledger writes, no App, account/key, provider or external network",
+  "environment": {
+    "system": "macOS-26.6.1-arm64-arm-64bit",
+    "arch": "arm64",
+    "ownProcessAllWaited": true,
+    "isolatedHomeTmpCache": true,
+    "resourceCleanup": {
+      "path": "DEV16-A-integration-exact/resource-cleanup.json",
+      "sha256": "fb985a3752c461dbcda15132d350ae3f41f3bdf819c58ff2f1e38ff54b6c4fcf",
+      "bytes": 508
+    },
+    "localGitOnly": true,
+    "actualProviderNativeACL": false
+  },
+  "sourceManifests": {
+    "DEV15": {
+      "path": "DEV16-A-integration-exact/old-source-manifest.json",
+      "sha256": "b43490c9a14da74a80b10ecb78dfd55e18b538056e6c3b6bdcf8a34d532ccf79",
+      "bytes": 46530
+    },
+    "DEV16": {
+      "path": "DEV16-A-integration-exact/source-manifest.json",
+      "sha256": "92d4c94c6feed7970700bf46ef42c9b1c5be78b1b940f1b3001a68d8c9b5cf14",
+      "bytes": 46529
+    },
+    "DEV16a": {
+      "path": "DEV16-A-integration-exact/successor-source-manifest.json",
+      "sha256": "fa5ca685898e002473b0cd9977c1b597e7ca781611e0b515a52728af23b98a03",
+      "bytes": 46529
+    }
+  },
+  "sourceChecks": [
+    {
+      "path": "DEV16-A-integration-exact/freeze-check.json",
+      "sha256": "39e32b27a4b9f3b28ebe43d6df3f0f12d7f9a38f40a243464c21f2f0a0fde7eb",
+      "bytes": 858
+    },
+    {
+      "path": "DEV16-A-integration-exact/successor-check.json",
+      "sha256": "cc781c1a3bb4dd32a7419bc51a0881d74c16a956ce1cac71245ac7ab8a79a1a8",
+      "bytes": 434
+    },
+    {
+      "path": "DEV16-A-integration-exact/post-source-check.json",
+      "sha256": "ef7b1266d9ad71a042eb6d523bab9592db2f2652ed46846b66e53b6d2e8c758f",
+      "bytes": 1231
+    },
+    {
+      "path": "DEV16-A-integration-exact/post-typecheck-source.json",
+      "sha256": "cc6b64c60fabb7ea5b495984a3a1616ed5ff8652512039dc8715f139a8b5be70",
+      "bytes": 162
+    }
+  ],
+  "oldRedExactReproduction": {
+    "parentOldFixtureBaseline": {
+      "path": "DEV16-old-unmerged-red/fixture-baseline.json",
+      "sha256": "c8c7cbed1d3a50c56bdfad487aee72ca17605ad19215b44b12afab06e5730d63",
+      "bytes": 459
+    },
+    "parentOldRaw": {
+      "path": "DEV16-old-unmerged-red/output.txt",
+      "sha256": "4a0b34a7f84a78c02835a2ddf573e776038ea538cafbfe24e28b0236d455175e",
+      "bytes": 21193
+    },
+    "parentOldJson": {
+      "path": "DEV16-old-unmerged-red/vitest.json",
+      "sha256": "a7aa05dbaa63fd9c99cc45d07e6a1ffe8bbfc9169994e54cd343a839582fabad",
+      "bytes": 33968
+    },
+    "independentExactFixture": {
+      "path": "DEV16-A-integration-exact/original-unmerged-exact-fixture.ts",
+      "sha256": "5a21a30927eddb9fff91935771c49d60425bc3867e18582121f89511a8d5ac20",
+      "bytes": 163597
+    },
+    "onlyOldFixtureDelta": {
+      "path": "DEV16-A-integration-exact/old-unmerged-only.diff",
+      "sha256": "b861677e9f288a741d3d42a4488c655ebd3fde3a90818b2a36ef0eac6bfa10e0",
+      "bytes": 1091
+    },
+    "baseline": "DEV15 production unchanged; only omit host pre-FF of exact future source. Independently reproduced original red at M14GitInputAuthority.verify/dispatch -> BotAttemptService.beginDispatch. Product-level integration scheduling defect old, no stated native provider or actual model.",
+    "new": "explicit frozen integration contract now accepts exact local unmerged inputs but publication requires actual ancestry; no old false pass."
+  },
+  "successorTestOnlyDelta": {
+    "manifest": {
+      "path": "DEV16-A-integration-exact/successor-source-manifest.json",
+      "sha256": "fa5ca685898e002473b0cd9977c1b597e7ca781611e0b515a52728af23b98a03",
+      "bytes": 46529
+    },
+    "diff": {
+      "path": "DEV16-A-integration-exact/successor-test-only.diff",
+      "sha256": "f8a056075695bce57994b3ac52e0a064c09a6410b07fb5682d2473873d19b9c2",
+      "bytes": 1885
+    },
+    "onlyPath": "src/main/core/bots/plan-service.test.ts",
+    "exactTwoPrivateHandoffReplacedByPublicHandoffForUser": true,
+    "productionDelta": 0,
+    "newTypeResults": [
+      {
+        "target": "node",
+        "exit": 0,
+        "waited": true,
+        "timeout": false,
+        "elapsedSeconds": 21.85,
+        "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "command": {
+          "path": "DEV16-A-integration-exact/successor-types/node-command.json",
+          "sha256": "c07ece98182fd7810fb6d4b3e57961133bd678617e946f75ba372024df6aae7c",
+          "bytes": 1408
+        },
+        "log": {
+          "path": "DEV16-A-integration-exact/successor-types/node-types.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        }
+      },
+      {
+        "target": "web",
+        "exit": 0,
+        "waited": true,
+        "timeout": false,
+        "elapsedSeconds": 34.8,
+        "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "command": {
+          "path": "DEV16-A-integration-exact/successor-types/web-command.json",
+          "sha256": "531812bee70c30b86307f048fc14b1ae5397d4d5e5c7f0f45ebb6ef4c0efcfd3",
+          "bytes": 1407
+        },
+        "log": {
+          "path": "DEV16-A-integration-exact/successor-types/web-types.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        }
+      }
+    ]
+  },
+  "counts": {
+    "DEV15OldIndependentExactRed": 1,
+    "DEV16ExactSelectedPass": 8,
+    "DEV16ExactSelectedFail": 0,
+    "DEV16aExactAffectedA043Pass": 4,
+    "DEV16aExactAffectedA043Fail": 0,
+    "DEV16aNodeAndWebTypechecksExit0": 2,
+    "newFullFormalCasesCount": 0,
+    "allRunResultsNotWholeContractCounts": true
+  },
+  "cases": [
+    {
+      "id": "M17-A021",
+      "required": "U/I",
+      "layers": "U scoped plan PASS, I PARTIAL actual Git/M14 guard",
+      "wholePass": false,
+      "actual": [
+        "Original plan exact negative unordered overlapping paths src/src/page.ts rejects, original path ../out rejected, explicit true ordered dependency legal.",
+        "Normal downstream actual M14 dispatch remains blocked at old actual HEAD despite preceding artifact and independent controlled review PASS. Original prepared remains, no additional task, zero dispatch-intent.",
+        "After explicit private fixture FF merge of verified SHA, later actual dispatch-intent records canonical repo and exact base; original managed delegate distinct real local worktree binds current source.",
+        "Independent current child guard still rejects physical registered old base even HEAD includes new sources; old/changed receipt base and tampered artifact proof rejected/restore."
+      ],
+      "missing": "No actual provider/native turn or OS write constraint; local data tests do not complete whole multi-layer case.",
+      "evidence": [
+        "final-exact-eight"
+      ]
+    },
+    {
+      "id": "M17-A038",
+      "required": "U/I",
+      "layers": "PARTIAL actual real Git/source receipts and managed delegation",
+      "wholePass": false,
+      "actual": [
+        "Real first candidate commit and exact reviewed report retained; normal follower already prepared but actual old source cannot dispatch.",
+        "Only exact actually integrated current HEAD allows dispatch; real delegateManaged test old source rejects before accepting child, current source creates actual worktree with current content; only scripted lead Instance, no child native.",
+        "M14 resource guard validates candidate physical child initial base, original receipt, exact input SHA; wrong later base or changed artifact gitProof rejected, restoring exact proof revalidates. Explicit integration exception does not relax ordinary followers."
+      ],
+      "missing": "Actual native start timing / true real native child source, actual complete provider-side execution and independent source application; no E/S/Native inference.",
+      "evidence": [
+        "final-exact-eight"
+      ]
+    },
+    {
+      "id": "M17-A043",
+      "required": "U/I",
+      "layers": "PARTIAL actual local Git / immutable integration contracts and controlled semantic evidence; final 28AC missing",
+      "wholePass": false,
+      "actual": [
+        "13 formal plan negatives executed: own/predecessor/unowned/ambiguous missing path, missing local validation/independent review, incomplete input, undeclared integration, wrong integration source (review report), missing write scope of future source, incomplete final criteria, same non-independent final reviewer, wrong final target; each exact diagnostic. Legal explicitly declared contract validated, pre-accept 0 WorkRun.",
+        "Actual Storage private commit: declared future service.txt both absent from Git tree and physical folder. Full original evidence required; wrong deferred identity/incomplete actual output reject; actual untracked present file after original commit rejects deferral, removing it restores exact physically missing qualification. Original handoff includes 冻结可延期合同（非通过）.",
+        "Local-fail: actual FAIL overrides nominal controlled deferral, no independent review reserve. Controlled valid deferral remains WAITING until independent review; future cannot reserve. Correct independently reviewed current storage becomes DEFERRED not PASS; delivery false.",
+        "Actual future branch commit remains genuinely unmerged into source main. Unlike DEV15 which deadlocked integration before merge, DEV16 explicit contract permits integration to start from actual original storage base and exact local source objects. Original handoff contains 明确实际 Git 集成合同 and future:out. True child physical worktree, exact persisted native-dispatch-intent/base + controlled M14 target, actual admission digest positive before merger even future commit not ancestor.",
+        "Prior-to-merge real Git candidate is valid clean commit but production artifact-service/verifyCandidate rejects publication at old ancestry; current integration artifact remains null. Test explicitly merges future exact commit in isolated integrator worktree, verifies actual ancestry, original admission digest unchanged. Same request key actual merge-backed candidate accepted. No host auto-merge.",
+        "Final ordinary QA cannot dispatch before exact integrated source is actually merged to source main. After explicit integration, read all three current files; generic report or actual-test on prior storage target still NOT_EXECUTED/delivery false; exact merged target + controlled independent final evidence yields local PASS/delivery ready. Original storage remains DEFERRED; removing retained evidence blocks delivery.",
+        "DEV16a replays all previous 4 A043 bodies, only two accessor calls changed to public handoffForUser; same text assertions green."
+      ],
+      "missing": "Actual original F2/D22 entire 28 mandatory AC, actual independent real model code/QA testing, system permissions, real native worktree command and provider attempts were not performed. Local fixture uses only two AC, harmless real commits and explicitly controlled semantic evidence / driver / ACL. No whole A043 pass or native qualification.",
+      "evidence": [
+        "old-unmerged-exact-red",
+        "final-exact-eight",
+        "successor-exact-a043"
+      ]
+    },
+    {
+      "id": "M17-A042/A105 + M18-B080",
+      "required": "prior separate U/I/E/S by contract",
+      "layers": "PARTIAL original retained raw authority regression",
+      "wholePass": false,
+      "actual": [
+        "Original DEV15 raw nonzero/zero, actual complete 1.1MB and exact persisted scope, partial native stream unknown, raw changes/recovery and prose completed not Gate pass all exact same current tests green."
+      ],
+      "missing": "No new full formal result/actual native/UI/ACL; prior exact evidence continues separately.",
+      "evidence": [
+        "final-exact-eight"
+      ]
+    }
+  ],
+  "runs": {
+    "old-unmerged-exact-red": {
+      "exit": 1,
+      "waited": true,
+      "timeout": false,
+      "elapsedSeconds": 11.82,
+      "stdoutSha256": "f99dbe8dcd5d045e7104ca870e0f56dad37dfec2e54013ed2400d3cc49f4690a",
+      "shortTmp": "/private/tmp/wy16A-eedmcmaz",
+      "testTimeoutOverrideMs": null,
+      "vitestSha256": "57ff9ea339d11e9128658ba49867040854b729e03cc9f9679c5890c11edcb7dd",
+      "selected": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV10 real local original document, admission and authority boundaries A043: actual isolated Git missing dependency and complete final target proof, full-final (controlled semantic authority)",
+          "status": "failed",
+          "durationMs": 8619.041792,
+          "failureMessages": [
+            "Error: 前置 Git 产物尚未实际集成到本次准确基线：b5fd21a60f8c11c112084c0d7617fe92b674f780\n    at M14GitInputAuthority.verify (/private/tmp/willyou-bot-development.g3HVpS/DEV16-A-integration-exact/old-source/src/main/core/bots/m14-git-input-authority.ts:80:68)\n    at M14GitInputAuthority.dispatch (/private/tmp/willyou-bot-development.g3HVpS/DEV16-A-integration-exact/old-source/src/main/core/bots/m14-git-input-authority.ts:114:68)\n    at sqliteTransaction.<anonymous> (/private/tmp/willyou-bot-development.g3HVpS/DEV16-A-integration-exact/old-source/src/main/core/bots/attempt-service.ts:370:37)\n    at sqliteTransaction (/Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24)\n    at BotAttemptService.beginDispatch (/private/tmp/willyou-bot-development.g3HVpS/DEV16-A-integration-exact/old-source/src/main/core/bots/attempt-service.ts:378:8)\n    at Object.childFor (/private/tmp/willyou-bot-development.g3HVpS/DEV16-A-integration-exact/old-source/src/main/core/bots/plan-service.test.ts:432:55)\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV16-A-integration-exact/old-source/src/main/core/bots/plan-service.test.ts:1180:59\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26"
+          ]
+        }
+      ],
+      "counts": {
+        "numTotalTests": 63,
+        "numPassedTests": 0,
+        "numFailedTests": 1,
+        "numPendingTests": 62,
+        "numTodoTests": 0
+      },
+      "shortTmpLeftovers": [
+        "xcrun_db"
+      ],
+      "shortTmpRemoved": false,
+      "commands": {
+        "path": "DEV16-A-integration-exact/old-unmerged-exact-red/command.json",
+        "sha256": "e4461b0b87aedc5179823d83fc9eee8fe348df49e18a9743e50c93d99e754dfc",
+        "bytes": 2333
+      },
+      "resultEvidence": {
+        "path": "DEV16-A-integration-exact/old-unmerged-exact-red/result.json",
+        "sha256": "fad0c015caf0274cd524b83071670a274298b03b95fe5ea560db0cd309a45313",
+        "bytes": 2638
+      },
+      "stdout": {
+        "path": "DEV16-A-integration-exact/old-unmerged-exact-red/output.txt",
+        "sha256": "f99dbe8dcd5d045e7104ca870e0f56dad37dfec2e54013ed2400d3cc49f4690a",
+        "bytes": 21227
+      },
+      "vitest": {
+        "path": "DEV16-A-integration-exact/old-unmerged-exact-red/vitest.json",
+        "sha256": "57ff9ea339d11e9128658ba49867040854b729e03cc9f9679c5890c11edcb7dd",
+        "bytes": 34021
+      },
+      "fixtureSources": {
+        "src/main/core/bots/plan-service.test.ts": "5a21a30927eddb9fff91935771c49d60425bc3867e18582121f89511a8d5ac20"
+      },
+      "selectedCounts": {
+        "failed": 1
+      }
+    },
+    "final-exact-eight": {
+      "exit": 0,
+      "waited": true,
+      "timeout": false,
+      "elapsedSeconds": 26.8,
+      "stdoutSha256": "556279a4ac7c3b4604319cd627c1001126e05b9172fc95eff69b7683827f9849",
+      "shortTmp": "/private/tmp/wy16A-pew7ob1_",
+      "testTimeoutOverrideMs": null,
+      "vitestSha256": "68739444c7bc03bbd355f1d2e45cf6dce7096ca94a043ba2c050907a6d5e3c5a",
+      "selected": [
+        {
+          "file": "src/main/core/agent/delegation-service.test.ts",
+          "title": "managed Git delegate binds the actual source commit snapshot, never a stale or different source before child creation",
+          "status": "passed",
+          "durationMs": 573.897708,
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV-03 dynamic plan and actual M14 actor association R02/R06: independent writers cannot claim overlapping paths; with an explicit real dependency allowed",
+          "status": "passed",
+          "durationMs": 590.231458,
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV10 real local original document, admission and authority boundaries A021/A038 real integrated Git input through an independent review cannot issue an old base; original prepared attempt waits and actual child admission rechecks",
+          "status": "passed",
+          "durationMs": 7335.8765,
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV10 real local original document, admission and authority boundaries A043: frozen deferral cannot hide own/predecessor/unowned or ambiguous missing files, skipped local review, or incomplete/nonindependent integration criteria",
+          "status": "passed",
+          "durationMs": 801.5134169999983,
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV10 real local original document, admission and authority boundaries A043: actual isolated Git missing dependency and complete final target proof, local-fail (controlled semantic authority)",
+          "status": "passed",
+          "durationMs": 1712.6246659999997,
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV10 real local original document, admission and authority boundaries A043: actual isolated Git missing dependency and complete final target proof, wrong-final (controlled semantic authority)",
+          "status": "passed",
+          "durationMs": 5898.768125000002,
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV10 real local original document, admission and authority boundaries A043: actual isolated Git missing dependency and complete final target proof, full-final (controlled semantic authority)",
+          "status": "passed",
+          "durationMs": 6595.515833000001,
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 original operation authority (real retained M14 rows/bytes; controlled native events) A042/A105/B080: raw nonzero and zero exits stay separate from all business gates, retained completeness and original scope",
+          "status": "passed",
+          "durationMs": 1038.289667000001,
+          "failureMessages": []
+        }
+      ],
+      "counts": {
+        "numTotalTests": 131,
+        "numPassedTests": 8,
+        "numFailedTests": 0,
+        "numPendingTests": 123,
+        "numTodoTests": 0
+      },
+      "shortTmpLeftovers": [
+        "xcrun_db"
+      ],
+      "shortTmpRemoved": false,
+      "commands": {
+        "path": "DEV16-A-integration-exact/final-exact-eight/command.json",
+        "sha256": "4e674f1a770ad9c690b14ee8a18689731ba298d1d5084a49d27cb4403df3819b",
+        "bytes": 2620
+      },
+      "resultEvidence": {
+        "path": "DEV16-A-integration-exact/final-exact-eight/result.json",
+        "sha256": "6c1cb7e4b98feede8688f03085ffe40a6d8f4f317d5d3895c4d7ca015312ee85",
+        "bytes": 3527
+      },
+      "stdout": {
+        "path": "DEV16-A-integration-exact/final-exact-eight/output.txt",
+        "sha256": "556279a4ac7c3b4604319cd627c1001126e05b9172fc95eff69b7683827f9849",
+        "bytes": 32105
+      },
+      "vitest": {
+        "path": "DEV16-A-integration-exact/final-exact-eight/vitest.json",
+        "sha256": "68739444c7bc03bbd355f1d2e45cf6dce7096ca94a043ba2c050907a6d5e3c5a",
+        "bytes": 53471
+      },
+      "fixtureSources": {
+        "src/main/core/bots/plan-service.test.ts": "d55b46c4840cb7d3717560c137a59b806b9551b72f8fa98904b0965b37d1cc0f",
+        "src/main/core/agent/delegation-service.test.ts": "2ce926ce237cd66104725f1f6955c0b826329fdd5631d69a3699cdfa73e035ef"
+      },
+      "selectedCounts": {
+        "passed": 8
+      }
+    },
+    "successor-exact-a043": {
+      "exit": 0,
+      "waited": true,
+      "timeout": false,
+      "elapsedSeconds": 20.72,
+      "stdoutSha256": "b2fc8483013ca1609959b2eb96d0551baca62e92230974a52dcdfe02d0b683e6",
+      "shortTmp": "/private/tmp/wy16A-565iodz1",
+      "testTimeoutOverrideMs": null,
+      "vitestSha256": "81fd48e2518a9366ce57ffcad8fb65d13d68ff5c23c2f2f10f1161835180d2f8",
+      "selected": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV10 real local original document, admission and authority boundaries A043: frozen deferral cannot hide own/predecessor/unowned or ambiguous missing files, skipped local review, or incomplete/nonindependent integration criteria",
+          "status": "passed",
+          "durationMs": 701.6703750000001,
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV10 real local original document, admission and authority boundaries A043: actual isolated Git missing dependency and complete final target proof, local-fail (controlled semantic authority)",
+          "status": "passed",
+          "durationMs": 3100.106875,
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV10 real local original document, admission and authority boundaries A043: actual isolated Git missing dependency and complete final target proof, wrong-final (controlled semantic authority)",
+          "status": "passed",
+          "durationMs": 7919.670208,
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV10 real local original document, admission and authority boundaries A043: actual isolated Git missing dependency and complete final target proof, full-final (controlled semantic authority)",
+          "status": "passed",
+          "durationMs": 6968.6575840000005,
+          "failureMessages": []
+        }
+      ],
+      "counts": {
+        "numTotalTests": 63,
+        "numPassedTests": 4,
+        "numFailedTests": 0,
+        "numPendingTests": 59,
+        "numTodoTests": 0
+      },
+      "shortTmpLeftovers": [
+        "xcrun_db"
+      ],
+      "shortTmpRemoved": false,
+      "commands": {
+        "path": "DEV16-A-integration-exact/successor-exact-a043/command.json",
+        "sha256": "2a4a46e03f39dcbfbe47112c1abaaf77ba245698ef4f456f20afecdc754ac4e1",
+        "bytes": 2278
+      },
+      "resultEvidence": {
+        "path": "DEV16-A-integration-exact/successor-exact-a043/result.json",
+        "sha256": "d82ca64fef2ba963c8e648f0bcec7786ed151239fc39afaec7532e17b7736890",
+        "bytes": 2086
+      },
+      "stdout": {
+        "path": "DEV16-A-integration-exact/successor-exact-a043/output.txt",
+        "sha256": "b2fc8483013ca1609959b2eb96d0551baca62e92230974a52dcdfe02d0b683e6",
+        "bytes": 19471
+      },
+      "vitest": {
+        "path": "DEV16-A-integration-exact/successor-exact-a043/vitest.json",
+        "sha256": "81fd48e2518a9366ce57ffcad8fb65d13d68ff5c23c2f2f10f1161835180d2f8",
+        "bytes": 32417
+      },
+      "fixtureSources": {
+        "src/main/core/bots/plan-service.test.ts": "e7a5b3abbf37a037829b648288205255296922762a3ceca09884009d1af5d76e"
+      },
+      "selectedCounts": {
+        "passed": 4
+      }
+    }
+  },
+  "sourceAssemblyReadOnly": {
+    "DEV16a-index": {
+      "path": "DEV16-A-integration-exact/successor-source/src/main/index.ts",
+      "sha256": "3b5d282ff4968aaf5fc4044ee0a0ef57384a88cb00a3cd004f3d4a7e1302c885",
+      "bytes": 43490
+    },
+    "checked": "Production index lines268-273 instantiates M14GitInputAuthority and attaches attempts.dispatch, artifact.verifyCandidate, evidence.verifyMissing; no actual App or OS execution."
+  }
+}

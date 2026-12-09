@@ -1,0 +1,474 @@
+{
+  "reason": "Fixture S recovery coordinator stalled: ordinary reviewer queue not re-kicked after same member released; first independent reviewer actually FAILed full-spec vs controlled-ticket scope, so final delivery gate remains blocked. No model run remains active. Stop only verified private idle worker to avoid delay; separate from initial required crash.",
+  "verifiedPrivateRoot": "/private/tmp/willyou-d21-team-restart.ttsrI0",
+  "hostBirth": {
+    "pid": 90170,
+    "startedAt": "darwin-proc-v1:1796392210:766796"
+  },
+  "hostBeforeStop": {
+    "schema": 1,
+    "state": "running",
+    "pid": 90170,
+    "startedAt": "darwin-proc-v1:1796392210:766796"
+  },
+  "hostCommand": "/Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/electron@42.11.14/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --experimental-import-meta-resolve --require /Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/vitest@4.1.11_@opentelemetry+api@1.10.0_@types+node@22.20.5_jsdom@30.1.3_@noble+hashes@_0b534ebc0878791077464e0cb1d4af08/node_modules/vitest/suppress-warnings.cjs --conditions node --conditions development /Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/vitest@4.1.11_@opentelemetry+api@1.10.0_@types+node@22.20.5_jsdom@30.1.3_@noble+hashes@_0b534ebc0878791077464e0cb1d4af08/node_modules/vitest/dist/workers/forks.js",
+  "originalUnknown": {
+    "turn_id": "a5e24fcc-5e36-4882-bc0c-d47332ee747a",
+    "task_id": "ad162051-14fa-48e1-a713-20cc4357c3b8",
+    "run_id": "87c5f38f-74b1-4a00-8cb0-7bbe47436cdb",
+    "client_input_id": "delegate-8ff27b1f-330c-4b7b-9d0b-0144a45fe705",
+    "status": "unknown",
+    "native_turn_id": "01a24151-c2ba-7692-a048-a47b56604288",
+    "source_kind": "delegation",
+    "error_code": "HOST_RESTARTED"
+  },
+  "originalQueued": {
+    "turn_id": "b3a089fc-d5e2-4b61-a0f9-23686602bf86",
+    "task_id": "2e56b550-2f2c-40ca-be7b-5892a336c1ba",
+    "run_id": "65802dd2-135d-4abc-ad18-c877e2c6d070",
+    "client_input_id": "delegate-c5a99b92-5a43-4111-a30e-ea3669d14392",
+    "status": "completed",
+    "native_turn_id": "01a24151-d939-7fa3-a051-c4b7cf36a5c6",
+    "source_kind": "delegation",
+    "error_code": null
+  },
+  "explicitNewOriginalTaskContinuation": {
+    "turn_id": "d16bbbff-8216-4f72-b8e5-8380e353b5d6",
+    "task_id": "ad162051-14fa-48e1-a713-20cc4357c3b8",
+    "run_id": "69ffd839-d350-4a75-8e8d-7fe3be0ac804",
+    "client_input_id": "delegate-1abaa96b-b958-40b8-a086-35cc4fe92a2a",
+    "status": "completed",
+    "native_turn_id": "01a24152-7844-76e0-a63f-30c5a68fd433",
+    "source_kind": "system",
+    "error_code": null
+  },
+  "continuedQueue": true,
+  "actualAuthorStartOrder": [
+    {
+      "at": "2026-12-04T13:50:12.796Z",
+      "event": "native-start",
+      "taskId": "2e56b550-2f2c-40ca-be7b-5892a336c1ba",
+      "runId": "65802dd2-135d-4abc-ad18-c877e2c6d070",
+      "member": "dev-1",
+      "nativeTurnId": "01a24151-d939-7fa3-a051-c4b7cf36a5c6"
+    },
+    {
+      "at": "2026-12-04T13:50:53.511Z",
+      "event": "native-start",
+      "taskId": "ad162051-14fa-48e1-a713-20cc4357c3b8",
+      "runId": "69ffd839-d350-4a75-8e8d-7fe3be0ac804",
+      "member": "dev-1",
+      "nativeTurnId": "01a24152-7844-76e0-a63f-30c5a68fd433"
+    }
+  ],
+  "sameDelegationAndTicketCount": true,
+  "candidateRequests": [
+    {
+      "request_key": "d21-s-initial-review-source",
+      "ticket": "s-1",
+      "contract_json": "{\"schema\":\"d21-handoff-v1\",\"projectId\":\"d21-private-project\",\"teamId\":\"d21-team\",\"workId\":\"d21-work\",\"planRevision\":\"r1\",\"owner\":\"5c92c402-f1cf-4981-b2eb-20a9cb16f1fd\",\"callerProfileId\":\"lead\",\"requestKey\":\"d21-s-initial-review-source\",\"profileId\":\"dev-1\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"D21-S controlled artifact s-1\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"s-1\",\"goal\":\"独立恢复场景的无依赖小模块，检验实际工作副本和候选版本\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"repair/recovery_fixture_1.py\"],\"acceptance\":[\"标准库 Python 函数 normalize(value) 返回 strip 与 lowercase 的字符串。自测至少两种边界。\"],\"reviewer\":\"rev-1\",\"dependencies\":[],\"callerRunId\":\"e1a8f714-121e-437a-adca-5b74f7e62e47\",\"contractDigest\":\"67d044fa8155b85f4d7ad1c9ef8a7b86792dc9871b8c9c7393dfb1973fe3435e\"}",
+      "contract_digest": "67d044fa8155b85f4d7ad1c9ef8a7b86792dc9871b8c9c7393dfb1973fe3435e",
+      "state": "accepted",
+      "receipt_json": "{\"delegationId\":\"0404fe59-b8b2-45eb-9b0f-8ce78d7b544d\",\"childTaskId\":\"77530eaa-9da2-4f35-ad81-31ea34768125\",\"state\":\"queued\",\"resultRevision\":0,\"asynchronous\":true,\"workspaceMode\":\"worktree\",\"baseCommit\":\"809a92af916f68d9416a76b94e339b1206cf528b\",\"uncommittedFiles\":0,\"message\":\"已持久接受；不要在 shell 循环等待。 工作副本基于 809a92af916f68d9416a76b94e339b1206cf528b；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。\"}",
+      "at": "2026-12-04T13:49:14.060Z"
+    },
+    {
+      "request_key": "d21-s-interruption-target",
+      "ticket": "s-2",
+      "contract_json": "{\"schema\":\"d21-handoff-v1\",\"projectId\":\"d21-private-project\",\"teamId\":\"d21-team\",\"workId\":\"d21-work\",\"planRevision\":\"r1\",\"owner\":\"5c92c402-f1cf-4981-b2eb-20a9cb16f1fd\",\"callerProfileId\":\"lead\",\"requestKey\":\"d21-s-interruption-target\",\"profileId\":\"dev-1\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"D21-S controlled artifact s-2\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"s-2\",\"goal\":\"独立恢复场景的无依赖小模块，检验实际工作副本和候选版本\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"repair/recovery_fixture_2.py\"],\"acceptance\":[\"标准库 Python 函数 normalize(value) 返回 strip 与 lowercase 的字符串。自测至少两种边界。\"],\"reviewer\":\"rev-1\",\"dependencies\":[],\"callerRunId\":\"e1a8f714-121e-437a-adca-5b74f7e62e47\",\"contractDigest\":\"aab01e7cbcf721b70aa34a2147b34a98b0d8bfac02dea285690f455ff9e1147f\"}",
+      "contract_digest": "aab01e7cbcf721b70aa34a2147b34a98b0d8bfac02dea285690f455ff9e1147f",
+      "state": "accepted",
+      "receipt_json": "{\"delegationId\":\"8bbc6ddb-a985-4b5c-8263-e15b661face0\",\"childTaskId\":\"ad162051-14fa-48e1-a713-20cc4357c3b8\",\"state\":\"queued\",\"resultRevision\":0,\"asynchronous\":true,\"workspaceMode\":\"worktree\",\"baseCommit\":\"809a92af916f68d9416a76b94e339b1206cf528b\",\"uncommittedFiles\":0,\"message\":\"已持久接受；不要在 shell 循环等待。 工作副本基于 809a92af916f68d9416a76b94e339b1206cf528b；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。\"}",
+      "at": "2026-12-04T13:49:14.195Z"
+    },
+    {
+      "request_key": "d21-s-queued-work",
+      "ticket": "s-3",
+      "contract_json": "{\"schema\":\"d21-handoff-v1\",\"projectId\":\"d21-private-project\",\"teamId\":\"d21-team\",\"workId\":\"d21-work\",\"planRevision\":\"r1\",\"owner\":\"5c92c402-f1cf-4981-b2eb-20a9cb16f1fd\",\"callerProfileId\":\"lead\",\"requestKey\":\"d21-s-queued-work\",\"profileId\":\"dev-1\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"D21-S controlled artifact s-3\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"s-3\",\"goal\":\"独立恢复场景的无依赖小模块，检验实际工作副本和候选版本\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"repair/recovery_fixture_3.py\"],\"acceptance\":[\"标准库 Python 函数 normalize(value) 返回 strip 与 lowercase 的字符串。自测至少两种边界。\"],\"reviewer\":\"rev-1\",\"dependencies\":[],\"callerRunId\":\"e1a8f714-121e-437a-adca-5b74f7e62e47\",\"contractDigest\":\"ac3a78c59802c4efc6e2ceeb3568aff5ca1579ac4c7e9cd54c724679a167640f\"}",
+      "contract_digest": "ac3a78c59802c4efc6e2ceeb3568aff5ca1579ac4c7e9cd54c724679a167640f",
+      "state": "accepted",
+      "receipt_json": "{\"delegationId\":\"79847f6d-0eef-44c8-b96b-bc934293a6a5\",\"childTaskId\":\"2e56b550-2f2c-40ca-be7b-5892a336c1ba\",\"state\":\"queued\",\"resultRevision\":0,\"asynchronous\":true,\"workspaceMode\":\"worktree\",\"baseCommit\":\"809a92af916f68d9416a76b94e339b1206cf528b\",\"uncommittedFiles\":0,\"message\":\"已持久接受；不要在 shell 循环等待。 工作副本基于 809a92af916f68d9416a76b94e339b1206cf528b；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。\"}",
+      "at": "2026-12-04T13:49:14.266Z"
+    }
+  ],
+  "candidateTickets": [
+    {
+      "ticket": "s-1",
+      "request_key": "d21-s-initial-review-source",
+      "member_id": "dev-1",
+      "reviewer_id": "rev-1",
+      "contract_json": "{\"schema\":\"d21-handoff-v1\",\"projectId\":\"d21-private-project\",\"teamId\":\"d21-team\",\"workId\":\"d21-work\",\"planRevision\":\"r1\",\"owner\":\"5c92c402-f1cf-4981-b2eb-20a9cb16f1fd\",\"callerProfileId\":\"lead\",\"requestKey\":\"d21-s-initial-review-source\",\"profileId\":\"dev-1\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"D21-S controlled artifact s-1\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"s-1\",\"goal\":\"独立恢复场景的无依赖小模块，检验实际工作副本和候选版本\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"repair/recovery_fixture_1.py\"],\"acceptance\":[\"标准库 Python 函数 normalize(value) 返回 strip 与 lowercase 的字符串。自测至少两种边界。\"],\"reviewer\":\"rev-1\",\"dependencies\":[],\"callerRunId\":\"e1a8f714-121e-437a-adca-5b74f7e62e47\",\"contractDigest\":\"67d044fa8155b85f4d7ad1c9ef8a7b86792dc9871b8c9c7393dfb1973fe3435e\"}",
+      "state": "rework",
+      "version": 1,
+      "current_sha": "4095daeb77c72e75fc2f59a3ed5d460af48178c5",
+      "integration_sha": null,
+      "fail_count": 1,
+      "start_inputs_json": "{\"spec.md\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}",
+      "task_id": "77530eaa-9da2-4f35-ad81-31ea34768125",
+      "updated_at": "2026-12-04T13:50:57.476Z"
+    },
+    {
+      "ticket": "s-2",
+      "request_key": "d21-s-interruption-target",
+      "member_id": "dev-1",
+      "reviewer_id": "rev-1",
+      "contract_json": "{\"schema\":\"d21-handoff-v1\",\"projectId\":\"d21-private-project\",\"teamId\":\"d21-team\",\"workId\":\"d21-work\",\"planRevision\":\"r1\",\"owner\":\"5c92c402-f1cf-4981-b2eb-20a9cb16f1fd\",\"callerProfileId\":\"lead\",\"requestKey\":\"d21-s-interruption-target\",\"profileId\":\"dev-1\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"D21-S controlled artifact s-2\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"s-2\",\"goal\":\"独立恢复场景的无依赖小模块，检验实际工作副本和候选版本\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"repair/recovery_fixture_2.py\"],\"acceptance\":[\"标准库 Python 函数 normalize(value) 返回 strip 与 lowercase 的字符串。自测至少两种边界。\"],\"reviewer\":\"rev-1\",\"dependencies\":[],\"callerRunId\":\"e1a8f714-121e-437a-adca-5b74f7e62e47\",\"contractDigest\":\"aab01e7cbcf721b70aa34a2147b34a98b0d8bfac02dea285690f455ff9e1147f\"}",
+      "state": "review_pending",
+      "version": 1,
+      "current_sha": "749efab90f6e15d1c196b7696aa4bad40b6a29fe",
+      "integration_sha": null,
+      "fail_count": 0,
+      "start_inputs_json": "{\"spec.md\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}",
+      "task_id": "ad162051-14fa-48e1-a713-20cc4357c3b8",
+      "updated_at": "2026-12-04T13:51:48.539Z"
+    },
+    {
+      "ticket": "s-3",
+      "request_key": "d21-s-queued-work",
+      "member_id": "dev-1",
+      "reviewer_id": "rev-1",
+      "contract_json": "{\"schema\":\"d21-handoff-v1\",\"projectId\":\"d21-private-project\",\"teamId\":\"d21-team\",\"workId\":\"d21-work\",\"planRevision\":\"r1\",\"owner\":\"5c92c402-f1cf-4981-b2eb-20a9cb16f1fd\",\"callerProfileId\":\"lead\",\"requestKey\":\"d21-s-queued-work\",\"profileId\":\"dev-1\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"D21-S controlled artifact s-3\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"s-3\",\"goal\":\"独立恢复场景的无依赖小模块，检验实际工作副本和候选版本\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"repair/recovery_fixture_3.py\"],\"acceptance\":[\"标准库 Python 函数 normalize(value) 返回 strip 与 lowercase 的字符串。自测至少两种边界。\"],\"reviewer\":\"rev-1\",\"dependencies\":[],\"callerRunId\":\"e1a8f714-121e-437a-adca-5b74f7e62e47\",\"contractDigest\":\"ac3a78c59802c4efc6e2ceeb3568aff5ca1579ac4c7e9cd54c724679a167640f\"}",
+      "state": "review_pending",
+      "version": 1,
+      "current_sha": "1d52eddb3d65a7ef79fa40396027fd5003896f7a",
+      "integration_sha": null,
+      "fail_count": 0,
+      "start_inputs_json": "{\"spec.md\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}",
+      "task_id": "2e56b550-2f2c-40ca-be7b-5892a336c1ba",
+      "updated_at": "2026-12-04T13:50:52.664Z"
+    }
+  ],
+  "candidateQueue": [
+    {
+      "ordinal": 1,
+      "member_id": "dev-1",
+      "task_id": "77530eaa-9da2-4f35-ad81-31ea34768125",
+      "kind": "author",
+      "ticket": "s-1",
+      "state": "released",
+      "created_at": "2026-12-04T13:49:14.188Z",
+      "admitted_at": "2026-12-04T13:49:14.350Z",
+      "released_at": "2026-12-04T13:50:06.205Z",
+      "drain_json": "{\"drained\":true,\"processStopped\":true,\"runId\":\"ce8f333d-9b41-4bb8-808e-1073f6cee992\",\"pid\":88579,\"processStartedAt\":\"darwin-proc-v1:1796392154:365872\"}"
+    },
+    {
+      "ordinal": 2,
+      "member_id": "dev-1",
+      "task_id": "ad162051-14fa-48e1-a713-20cc4357c3b8",
+      "kind": "author",
+      "ticket": "s-2",
+      "state": "released",
+      "created_at": "2026-12-04T13:49:14.260Z",
+      "admitted_at": "2026-12-04T13:50:06.897Z",
+      "released_at": "2026-12-04T13:50:12.606Z",
+      "drain_json": "{\"drained\":true,\"processStopped\":true,\"runId\":\"87c5f38f-74b1-4a00-8cb0-7bbe47436cdb\",\"proof\":{\"runId\":\"87c5f38f-74b1-4a00-8cb0-7bbe47436cdb\",\"taskId\":\"ad162051-14fa-48e1-a713-20cc4357c3b8\",\"initial\":{\"state\":\"stopped\",\"processes\":[]},\"signalProof\":[],\"drained\":true,\"status\":\"stopped\",\"groupAfter\":{\"state\":\"stopped\",\"processes\":[]}}}"
+    },
+    {
+      "ordinal": 3,
+      "member_id": "dev-1",
+      "task_id": "2e56b550-2f2c-40ca-be7b-5892a336c1ba",
+      "kind": "author",
+      "ticket": "s-3",
+      "state": "released",
+      "created_at": "2026-12-04T13:49:14.328Z",
+      "admitted_at": "2026-12-04T13:50:12.618Z",
+      "released_at": "2026-12-04T13:50:52.650Z",
+      "drain_json": "{\"drained\":true,\"processStopped\":true,\"runId\":\"65802dd2-135d-4abc-ad18-c877e2c6d070\",\"pid\":90224,\"processStartedAt\":\"darwin-proc-v1:1796392212:652152\"}"
+    },
+    {
+      "ordinal": 4,
+      "member_id": "rev-1",
+      "task_id": "50382300-4983-4ace-95b9-6ee2968f2d9c",
+      "kind": "review",
+      "ticket": "s-1",
+      "state": "released",
+      "created_at": "2026-12-04T13:50:06.228Z",
+      "admitted_at": "2026-12-04T13:50:12.616Z",
+      "released_at": "2026-12-04T13:50:57.462Z",
+      "drain_json": "{\"drained\":true,\"processStopped\":true,\"runId\":\"aabe3358-0c9b-44e8-9962-5c6d9cdb1d53\",\"pid\":90221,\"processStartedAt\":\"darwin-proc-v1:1796392212:644140\"}"
+    },
+    {
+      "ordinal": 5,
+      "member_id": "dev-1",
+      "task_id": "ad162051-14fa-48e1-a713-20cc4357c3b8",
+      "kind": "rework",
+      "ticket": "s-2",
+      "state": "released",
+      "created_at": "2026-12-04T13:50:12.608Z",
+      "admitted_at": "2026-12-04T13:50:53.433Z",
+      "released_at": "2026-12-04T13:51:48.520Z",
+      "drain_json": "{\"drained\":true,\"processStopped\":true,\"runId\":\"69ffd839-d350-4a75-8e8d-7fe3be0ac804\",\"pid\":91105,\"processStartedAt\":\"darwin-proc-v1:1796392253:448890\"}"
+    },
+    {
+      "ordinal": 6,
+      "member_id": "rev-1",
+      "task_id": "e8a92262-df28-4e66-8751-de5a14a50c83",
+      "kind": "review",
+      "ticket": "s-3",
+      "state": "queued",
+      "created_at": "2026-12-04T13:50:52.669Z",
+      "admitted_at": null,
+      "released_at": null,
+      "drain_json": null
+    },
+    {
+      "ordinal": 7,
+      "member_id": "rev-1",
+      "task_id": "8349ea06-5ca1-4614-8e39-686c939d4d17",
+      "kind": "review",
+      "ticket": "s-2",
+      "state": "queued",
+      "created_at": "2026-12-04T13:51:48.544Z",
+      "admitted_at": null,
+      "released_at": null,
+      "drain_json": null
+    }
+  ],
+  "actualReviews": [
+    {
+      "receipt_id": "1c8b19e9-e83b-4d1f-aa0c-6494599b3229",
+      "ticket": "s-1",
+      "version": 1,
+      "sha": "4095daeb77c72e75fc2f59a3ed5d460af48178c5",
+      "reviewer_id": "rev-1",
+      "verdict": "FAIL",
+      "state": "current",
+      "findings_json": "[\"版本证据：HEAD 等于指定 SHA，工作树干净，合同文件与提交一致；全程只读检查及测试。\",\"自测证据：python3 -B repair/recovery_fixture_1.py 的 2 项测试通过；独立字符串边界检查 6 项通过。\",\"阻断级规格问题：当前提交中的 spec.md 要求设备报修服务，但合同文件仅实现 strip().lower()；实际检查 repair.domain、repair.sla、repair.storage、repair.service、repair.reports、repair.http_api 均不存在，必需接口与 AC01–AC28 未实现，字符串自测不能证明业务验收通过。\",\"项目标准问题：spec.md 明确要求 tests/ 和 README.md，当前工作树均缺失；独立检查未发现合同文件自身的命名或不必要重复问题。\"]",
+      "created_at": "2026-12-04T13:50:57.476Z"
+    }
+  ],
+  "allNativeGroups": [
+    {
+      "run": {
+        "run_id": "e1a8f714-121e-437a-adca-5b74f7e62e47",
+        "task_id": "5c92c402-f1cf-4981-b2eb-20a9cb16f1fd",
+        "state": "orphaned",
+        "pid": 88486,
+        "process_started_at": "darwin-proc-v1:1796392153:874240",
+        "binding_id": "2a9ede67-df90-4383-8faa-62b3e6d426dc",
+        "owner_instance_id": "d21-s-before-0b0cce92-33a7-4ab6-b50b-40152739f097"
+      },
+      "group": {
+        "schema": 5,
+        "state": "stopped",
+        "rootPid": 88486,
+        "rootStartedAt": "darwin-proc-v1:1796392153:874240",
+        "processes": []
+      }
+    },
+    {
+      "run": {
+        "run_id": "ce8f333d-9b41-4bb8-808e-1073f6cee992",
+        "task_id": "77530eaa-9da2-4f35-ad81-31ea34768125",
+        "state": "stopped",
+        "pid": 88579,
+        "process_started_at": "darwin-proc-v1:1796392154:365872",
+        "binding_id": "8e846139-b1a7-4b12-af55-44f252c1b068",
+        "owner_instance_id": "d21-s-before-0b0cce92-33a7-4ab6-b50b-40152739f097"
+      },
+      "group": {
+        "schema": 5,
+        "state": "stopped",
+        "rootPid": 88579,
+        "rootStartedAt": "darwin-proc-v1:1796392154:365872",
+        "processes": []
+      }
+    },
+    {
+      "run": {
+        "run_id": "87c5f38f-74b1-4a00-8cb0-7bbe47436cdb",
+        "task_id": "ad162051-14fa-48e1-a713-20cc4357c3b8",
+        "state": "orphaned",
+        "pid": 89980,
+        "process_started_at": "darwin-proc-v1:1796392206:914654",
+        "binding_id": "232274be-1d15-40f9-838e-626a8ad5d467",
+        "owner_instance_id": "d21-s-before-0b0cce92-33a7-4ab6-b50b-40152739f097"
+      },
+      "group": {
+        "schema": 5,
+        "state": "stopped",
+        "rootPid": 89980,
+        "rootStartedAt": "darwin-proc-v1:1796392206:914654",
+        "processes": []
+      }
+    },
+    {
+      "run": {
+        "run_id": "aabe3358-0c9b-44e8-9962-5c6d9cdb1d53",
+        "task_id": "50382300-4983-4ace-95b9-6ee2968f2d9c",
+        "state": "stopped",
+        "pid": 90221,
+        "process_started_at": "darwin-proc-v1:1796392212:644140",
+        "binding_id": "06235cce-094b-4a97-b839-7e617bbbd110",
+        "owner_instance_id": "d21-s-after-d983548c-fe55-4d27-a445-2da1392d66d1"
+      },
+      "group": {
+        "schema": 5,
+        "state": "stopped",
+        "rootPid": 90221,
+        "rootStartedAt": "darwin-proc-v1:1796392212:644140",
+        "processes": []
+      }
+    },
+    {
+      "run": {
+        "run_id": "65802dd2-135d-4abc-ad18-c877e2c6d070",
+        "task_id": "2e56b550-2f2c-40ca-be7b-5892a336c1ba",
+        "state": "stopped",
+        "pid": 90224,
+        "process_started_at": "darwin-proc-v1:1796392212:652152",
+        "binding_id": "97caec2c-9f16-46bc-94f0-68f45117882e",
+        "owner_instance_id": "d21-s-after-d983548c-fe55-4d27-a445-2da1392d66d1"
+      },
+      "group": {
+        "schema": 5,
+        "state": "stopped",
+        "rootPid": 90224,
+        "rootStartedAt": "darwin-proc-v1:1796392212:652152",
+        "processes": []
+      }
+    },
+    {
+      "run": {
+        "run_id": "69ffd839-d350-4a75-8e8d-7fe3be0ac804",
+        "task_id": "ad162051-14fa-48e1-a713-20cc4357c3b8",
+        "state": "stopped",
+        "pid": 91105,
+        "process_started_at": "darwin-proc-v1:1796392253:448890",
+        "binding_id": "232274be-1d15-40f9-838e-626a8ad5d467",
+        "owner_instance_id": "d21-s-after-d983548c-fe55-4d27-a445-2da1392d66d1"
+      },
+      "group": {
+        "schema": 5,
+        "state": "stopped",
+        "rootPid": 91105,
+        "rootStartedAt": "darwin-proc-v1:1796392253:448890",
+        "processes": []
+      }
+    }
+  ],
+  "turns": [
+    {
+      "turn_id": "48fa062c-ea6e-430f-876f-f8aa004160af",
+      "task_id": "5c92c402-f1cf-4981-b2eb-20a9cb16f1fd",
+      "run_id": "e1a8f714-121e-437a-adca-5b74f7e62e47",
+      "client_input_id": "d21-s-owner-original",
+      "status": "unknown",
+      "native_turn_id": "01a24150-f3bd-7701-8978-beb3c446c14a",
+      "source_kind": "user",
+      "error_code": "HOST_RESTARTED"
+    },
+    {
+      "turn_id": "5e002cd1-10c5-44b3-870d-4e448bce5e8a",
+      "task_id": "77530eaa-9da2-4f35-ad81-31ea34768125",
+      "run_id": "ce8f333d-9b41-4bb8-808e-1073f6cee992",
+      "client_input_id": "delegate-393dff54-3bc1-40c8-90db-617cdb1553bc",
+      "status": "completed",
+      "native_turn_id": "01a24150-f5d1-7592-8ff7-c1f48c8bcfca",
+      "source_kind": "delegation",
+      "error_code": null
+    },
+    {
+      "turn_id": "a5e24fcc-5e36-4882-bc0c-d47332ee747a",
+      "task_id": "ad162051-14fa-48e1-a713-20cc4357c3b8",
+      "run_id": "87c5f38f-74b1-4a00-8cb0-7bbe47436cdb",
+      "client_input_id": "delegate-8ff27b1f-330c-4b7b-9d0b-0144a45fe705",
+      "status": "unknown",
+      "native_turn_id": "01a24151-c2ba-7692-a048-a47b56604288",
+      "source_kind": "delegation",
+      "error_code": "HOST_RESTARTED"
+    },
+    {
+      "turn_id": "b3a089fc-d5e2-4b61-a0f9-23686602bf86",
+      "task_id": "2e56b550-2f2c-40ca-be7b-5892a336c1ba",
+      "run_id": "65802dd2-135d-4abc-ad18-c877e2c6d070",
+      "client_input_id": "delegate-c5a99b92-5a43-4111-a30e-ea3669d14392",
+      "status": "completed",
+      "native_turn_id": "01a24151-d939-7fa3-a051-c4b7cf36a5c6",
+      "source_kind": "delegation",
+      "error_code": null
+    },
+    {
+      "turn_id": "714a1d53-486d-489e-bc23-86680157047c",
+      "task_id": "5c92c402-f1cf-4981-b2eb-20a9cb16f1fd",
+      "run_id": null,
+      "client_input_id": "result-393dff54-3bc1-40c8-90db-617cdb1553bc",
+      "status": "accepted",
+      "native_turn_id": null,
+      "source_kind": "notification",
+      "error_code": null
+    },
+    {
+      "turn_id": "1c8b19e9-e83b-4d1f-aa0c-6494599b3229",
+      "task_id": "50382300-4983-4ace-95b9-6ee2968f2d9c",
+      "run_id": "aabe3358-0c9b-44e8-9962-5c6d9cdb1d53",
+      "client_input_id": "d21-s-review-684639daeb08e632f55ffc131e9effe6",
+      "status": "completed",
+      "native_turn_id": "01a24151-d98a-7373-944d-d9cd7e2a292d",
+      "source_kind": "system",
+      "error_code": null
+    },
+    {
+      "turn_id": "d16bbbff-8216-4f72-b8e5-8380e353b5d6",
+      "task_id": "ad162051-14fa-48e1-a713-20cc4357c3b8",
+      "run_id": "69ffd839-d350-4a75-8e8d-7fe3be0ac804",
+      "client_input_id": "delegate-1abaa96b-b958-40b8-a086-35cc4fe92a2a",
+      "status": "completed",
+      "native_turn_id": "01a24152-7844-76e0-a63f-30c5a68fd433",
+      "source_kind": "system",
+      "error_code": null
+    },
+    {
+      "turn_id": "afd95583-4a72-4a56-9284-e7348936d69a",
+      "task_id": "5c92c402-f1cf-4981-b2eb-20a9cb16f1fd",
+      "run_id": null,
+      "client_input_id": "result-c5a99b92-5a43-4111-a30e-ea3669d14392",
+      "status": "accepted",
+      "native_turn_id": null,
+      "source_kind": "notification",
+      "error_code": null
+    },
+    {
+      "turn_id": "271e5a04-d5a5-4d9f-a866-b4b5f197522c",
+      "task_id": "e8a92262-df28-4e66-8751-de5a14a50c83",
+      "run_id": null,
+      "client_input_id": "d21-s-review-31a0d693948561c114b4cb7852ade22b",
+      "status": "accepted",
+      "native_turn_id": null,
+      "source_kind": "system",
+      "error_code": null
+    },
+    {
+      "turn_id": "db5d74ed-c05b-475d-9f32-aff32ddc73f5",
+      "task_id": "5c92c402-f1cf-4981-b2eb-20a9cb16f1fd",
+      "run_id": null,
+      "client_input_id": "result-1abaa96b-b958-40b8-a086-35cc4fe92a2a",
+      "status": "accepted",
+      "native_turn_id": null,
+      "source_kind": "notification",
+      "error_code": null
+    },
+    {
+      "turn_id": "cc5d7844-ab6d-459f-b6ce-d00e80ee77db",
+      "task_id": "8349ea06-5ca1-4614-8e39-686c939d4d17",
+      "run_id": null,
+      "client_input_id": "d21-s-review-41fa11ef264a7a7ea3c9555b036a3dbf",
+      "status": "accepted",
+      "native_turn_id": null,
+      "source_kind": "system",
+      "error_code": null
+    }
+  ],
+  "nativeTurns": 6,
+  "S1": true,
+  "S2": true,
+  "S3": true,
+  "S4": false,
+  "finalDeliveryAccepted": false,
+  "remainingAcceptedSystemReviews": 2,
+  "hostAfterStop": {
+    "schema": 1,
+    "state": "stopped"
+  },
+  "stopSignal": "SIGTERM only idle private Vitest worker"
+}

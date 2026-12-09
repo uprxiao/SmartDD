@@ -1,0 +1,129 @@
+{
+  "boundary": "actual Claude native configured offering on existing session credentials (not vendor upstream physical guarantee or formal production Bot acceptance); independent Flash new task, no old requests repeated; estimated cost only",
+  "priorGLM": "D14 direct Model Hub Responses/Chat probes, not native Agent; current both GLM offerings unavailable for all drivers, no selected native profile",
+  "results": [
+    {
+      "cleanupVerified": true,
+      "clientEstimateCapUSD": "0.30",
+      "configuredOffering": "claude-opus-5-5",
+      "elapsedSec": 25.536,
+      "exit": 0,
+      "generationCalls": 1,
+      "label": "opus",
+      "nativeAssistantModels": [
+        "claude-opus-5-5"
+      ],
+      "nativeCostEstimateUSD": 0.0792094,
+      "nativeInitModel": "claude-opus-5-5",
+      "nativeResultSubtype": "success",
+      "nativeUsage": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 7885
+        },
+        "cache_creation_input_tokens": 7885,
+        "cache_read_input_tokens": 7582,
+        "fallback_credit": null,
+        "inference_geo": "",
+        "input_tokens": 2,
+        "iterations": [],
+        "output_tokens": 1913,
+        "output_tokens_details": {
+          "thinking_tokens": 387
+        },
+        "server_tool_use": {
+          "web_fetch_requests": 0,
+          "web_search_requests": 0
+        },
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "noRetry": true,
+      "parsed": null,
+      "profile": "CC·MH",
+      "quality": {},
+      "rawResultError": false,
+      "sessionId": "9ddf00bf-724f-4935-9743-644a2ea800b1",
+      "sessionMatch": true,
+      "skillsCompleted": [
+        "d18-opus-64c6f6:d15-to-spec",
+        "d18-opus-64c6f6:d15-architect"
+      ],
+      "status": "completed",
+      "strictMethodRead": false,
+      "supportReadsCompleted": [
+        "/private/tmp/willyou-d18-ynKycw/runtime/opus/project/.approved-skill-package/skills/d15-to-spec/CHECKS.md",
+        "/private/tmp/willyou-d18-ynKycw/runtime/opus/project/.approved-skill-package/skills/d15-architect/CHECKS.md"
+      ],
+      "supportReceiptMatch": false,
+      "unexpectedToolCalls": []
+    },
+    {
+      "cleanupVerified": true,
+      "clientEstimateCapUSD": "0.20",
+      "configuredOffering": "deepseek-flash",
+      "elapsedSec": 5.117,
+      "exit": 0,
+      "generationCalls": 1,
+      "label": "flash",
+      "nativeAssistantModels": [
+        "deepseek-flash"
+      ],
+      "nativeCostEstimateUSD": 0.061766,
+      "nativeInitModel": "deepseek-flash",
+      "nativeResultSubtype": "success",
+      "nativeUsage": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 9472,
+        "fallback_credit": null,
+        "inference_geo": "",
+        "input_tokens": 5146,
+        "iterations": [],
+        "output_tokens": 1252,
+        "output_tokens_details": {
+          "thinking_tokens": 757
+        },
+        "server_tool_use": {
+          "web_fetch_requests": 0,
+          "web_search_requests": 0
+        },
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "noRetry": true,
+      "parsed": {
+        "code": "def allocate_requests(requests, budget):\n    if isinstance(budget, bool) or not isinstance(budget, int) or budget < 0:\n        raise ValueError(\"budget must be a nonnegative integer\")\n\n    valid = []\n    seen = set()\n    for row in requests:\n        if not isinstance(row, dict):\n            continue\n        rid = row.get(\"id\")\n        units = row.get(\"units\")\n        priority = row.get(\"priority\")\n        if not isinstance(rid, str) or rid == \"\":\n            continue\n        if isinstance(units, bool) or not isinstance(units, int) or units <= 0:\n            continue\n        if priority != \"urgent\" and priority != \"normal\":\n            continue\n        if rid in seen:\n            continue\n        seen.add(rid)\n        valid.append((rid, units, priority))\n\n    ordered = [r for r in valid if r[2] == \"urgent\"]\n    ordered.extend(r for r in valid if r[2] == \"normal\")\n\n    remaining = budget\n    accepted = []\n    unfilled = []\n    for rid, units, _priority in ordered:\n        if units <= remaining:\n            accepted.append(rid)\n            remaining -= units\n        else:\n            unfilled.append(rid)\n\n    return {\n        \"accepted\": accepted,\n        \"unfilled\": unfilled,\n        \"remaining\": remaining,\n    }\n",
+        "method_evidence": [
+          "D15-SUPPORT-da8af239af424caf"
+        ]
+      },
+      "profile": "Claude Code · DeepSeek",
+      "quality": {
+        "businessPass": false,
+        "implementation": {
+          "error": "AssertionError: ('name', '_priority')",
+          "passed": 0,
+          "total": 15,
+          "validAST": false
+        }
+      },
+      "rawResultError": false,
+      "sessionId": "0ca0b632-c867-4871-be69-371b410aece9",
+      "sessionMatch": true,
+      "skillsCompleted": [
+        "d18-flash-e326b7:d15-implement"
+      ],
+      "status": "completed",
+      "strictMethodRead": true,
+      "supportReadsCompleted": [
+        "/private/tmp/willyou-d18-ynKycw/runtime/flash/project/.approved-skill-package/skills/d15-implement/CHECKS.md"
+      ],
+      "supportReceiptMatch": true,
+      "unexpectedToolCalls": []
+    }
+  ]
+}

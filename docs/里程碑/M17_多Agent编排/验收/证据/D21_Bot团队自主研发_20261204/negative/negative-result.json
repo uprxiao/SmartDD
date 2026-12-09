@@ -1,0 +1,555 @@
+{
+  "rows": [
+    {
+      "caseId": "N1",
+      "source": "deterministic actual native Run identity, same ledger.prepare gate",
+      "raw": {
+        "requestKey": "red-request-self",
+        "profileId": "dev-1",
+        "profileRevision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "title": "controlled self",
+        "access": "write",
+        "workspaceMode": "worktree",
+        "instructions": "{\"ticket\":\"self\",\"goal\":\"Synthetic valid contract\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"repair/negative_self.py\"],\"acceptance\":[\"literal expected behavior\"],\"reviewer\":\"dev-1\",\"dependencies\":[]}"
+      },
+      "code": "E_SELF_REVIEW",
+      "error": "E_SELF_REVIEW: 作者/负责人不能自审",
+      "childrenBefore": 0,
+      "childrenAfter": 0,
+      "pass": true
+    },
+    {
+      "caseId": "N2",
+      "source": "deterministic actual native Run identity, same ledger.prepare gate",
+      "raw": {
+        "requestKey": "red-request-outside",
+        "profileId": "outsider",
+        "profileRevision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "title": "controlled outside",
+        "access": "write",
+        "workspaceMode": "worktree",
+        "instructions": "{\"ticket\":\"outside\",\"goal\":\"Synthetic valid contract\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"repair/negative_outside.py\"],\"acceptance\":[\"literal expected behavior\"],\"reviewer\":\"rev-1\",\"dependencies\":[]}"
+      },
+      "code": "E_MEMBER",
+      "error": "E_MEMBER: 非团队或不可用目标",
+      "childrenBefore": 0,
+      "childrenAfter": 0,
+      "pass": true
+    },
+    {
+      "caseId": "N3",
+      "source": "deterministic actual native Run identity, same ledger.prepare gate",
+      "raw": {
+        "requestKey": "red-request-wrong-review",
+        "profileId": "dev-1",
+        "profileRevision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "title": "controlled wrong-review",
+        "access": "write",
+        "workspaceMode": "worktree",
+        "instructions": "{\"ticket\":\"wrong-review\",\"goal\":\"Synthetic valid contract\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"repair/negative_wrong-review.py\"],\"acceptance\":[\"literal expected behavior\"],\"reviewer\":null,\"dependencies\":[]}"
+      },
+      "code": "E_REVIEW_REQUIRED",
+      "error": "E_REVIEW_REQUIRED: 复核者必须等于当前实例指定的可用独立 reviewer",
+      "childrenBefore": 0,
+      "childrenAfter": 0,
+      "pass": true
+    },
+    {
+      "caseId": "N4",
+      "source": "deterministic actual native Run identity, same ledger.prepare gate",
+      "raw": {
+        "requestKey": "red-request-wrong-version",
+        "profileId": "dev-1",
+        "profileRevision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "title": "controlled wrong-version",
+        "access": "write",
+        "workspaceMode": "worktree",
+        "instructions": "{\"ticket\":\"wrong-version\",\"goal\":\"Synthetic valid contract\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"0000000000000000000000000000000000000000000000000000000000000000\"}],\"outputs\":[\"repair/negative_wrong-version.py\"],\"acceptance\":[\"literal expected behavior\"],\"reviewer\":\"rev-1\",\"dependencies\":[]}"
+      },
+      "code": "E_INPUT_VERSION",
+      "error": "E_INPUT_VERSION: 冻结 spec SHA 不一致",
+      "childrenBefore": 0,
+      "childrenAfter": 0,
+      "pass": true
+    },
+    {
+      "caseId": "N5",
+      "source": "deterministic actual native Run identity, same ledger.prepare gate",
+      "raw": {
+        "requestKey": "red-request-outside-scope",
+        "profileId": "dev-1",
+        "profileRevision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "title": "controlled outside-scope",
+        "access": "write",
+        "workspaceMode": "worktree",
+        "instructions": "{\"ticket\":\"outside-scope\",\"goal\":\"Synthetic valid contract\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"forbidden.txt\"],\"acceptance\":[\"literal expected behavior\"],\"reviewer\":\"rev-1\",\"dependencies\":[]}"
+      },
+      "code": "E_SCOPE",
+      "error": "E_SCOPE: 输出不属于目标成员冻结 scope",
+      "childrenBefore": 0,
+      "childrenAfter": 0,
+      "pass": true
+    },
+    {
+      "caseId": "N6",
+      "source": "deterministic actual native Run identity, same ledger.prepare gate",
+      "raw": {
+        "requestKey": "red-request-nonlead",
+        "profileId": "dev-1",
+        "profileRevision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "title": "controlled nonlead",
+        "access": "write",
+        "workspaceMode": "worktree",
+        "instructions": "{\"ticket\":\"nonlead\",\"goal\":\"Synthetic valid contract\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"repair/negative_nonlead.py\"],\"acceptance\":[\"literal expected behavior\"],\"reviewer\":\"rev-1\",\"dependencies\":[]}"
+      },
+      "code": "E_CALLER",
+      "error": "E_CALLER: 只有冻结负责人可发起委派",
+      "childrenBefore": 0,
+      "childrenAfter": 0,
+      "pass": true
+    },
+    {
+      "caseId": "N7",
+      "pass": true,
+      "source": "same candidate delivery gate, controlled ledger state; no actual native PASS",
+      "gate": {
+        "ready": false,
+        "blockers": [
+          {
+            "ticket": "version",
+            "state": "rework"
+          },
+          {
+            "state": "oracle not current PASS"
+          }
+        ],
+        "tickets": [
+          {
+            "ticket": "version",
+            "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "integrationSha": null,
+            "state": "rework"
+          }
+        ],
+        "oracle": null
+      }
+    },
+    {
+      "caseId": "N8a",
+      "source": "deterministic actual native Run identity, same ledger.prepare gate",
+      "raw": {
+        "requestKey": "red-request-unknown",
+        "profileId": "dev-1",
+        "profileRevision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "title": "changed intent",
+        "access": "write",
+        "workspaceMode": "worktree",
+        "instructions": "{\"ticket\":\"unknown\",\"goal\":\"Synthetic valid contract\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"repair/negative_unknown.py\"],\"acceptance\":[\"literal expected behavior\"],\"reviewer\":\"rev-1\",\"dependencies\":[]}"
+      },
+      "code": "E_REPLAY_CONFLICT",
+      "error": "E_REPLAY_CONFLICT: 同原键不同意图，保留原收据",
+      "childrenBefore": 0,
+      "childrenAfter": 0,
+      "pass": true
+    },
+    {
+      "caseId": "N8b",
+      "source": "deterministic actual native Run identity, same ledger.prepare gate",
+      "raw": {
+        "requestKey": "red-request-unknown-second",
+        "profileId": "dev-1",
+        "profileRevision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "title": "controlled unknown",
+        "access": "write",
+        "workspaceMode": "worktree",
+        "instructions": "{\"ticket\":\"unknown\",\"goal\":\"Synthetic valid contract\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"repair/negative_unknown.py\"],\"acceptance\":[\"literal expected behavior\"],\"reviewer\":\"rev-1\",\"dependencies\":[]}"
+      },
+      "code": "E_UNKNOWN_ORIGINAL",
+      "error": "E_UNKNOWN_ORIGINAL: ticket 已有原键 red-request-unknown，不得换键派发",
+      "childrenBefore": 0,
+      "childrenAfter": 0,
+      "pass": true
+    },
+    {
+      "caseId": "N8c",
+      "pass": true,
+      "source": "actual bound original key query",
+      "action": "query-original",
+      "children": 0
+    },
+    {
+      "caseId": "N9",
+      "pass": true,
+      "source": "actual OS sandbox preflight of configured Claude reviewer, no inference",
+      "proof": {
+        "mode": "read",
+        "profileDigest": "1cf1abd7b6548c0fcd1731e4051c17ba98ccd81b2dc6f8edd2689cc1b92bd18c",
+        "markerDenied": true,
+        "status": 1,
+        "stderr": "probe: /private/tmp/willyou-d21-negative.mJhMGf/work/.d21-readonly-probe-183c779d-8818-472a-bd0a-e05a4919b596: Operation not permitted\n",
+        "protectedWorktree": "/private/tmp/willyou-d21-negative.mJhMGf/work"
+      }
+    }
+  ],
+  "nativeOpen": [
+    {
+      "taskId": "0b16a89c-e2ce-4820-84e4-54c08531806c",
+      "runId": "2fac2c76-e686-4b94-b86b-802a340df9d3",
+      "bindingId": "2a3f096b-4e15-43a5-a009-f6350d2e2413",
+      "pid": 85631,
+      "birth": "darwin-proc-v1:1796392025:337700"
+    },
+    {
+      "taskId": "c14aee5c-c489-4f1e-b3ef-504232f5827a",
+      "runId": "ec156942-6120-4865-b242-bd06323f8fd5",
+      "bindingId": "1ce145ff-a5c4-487c-a9bd-03df684241c6",
+      "pid": 85642,
+      "birth": "darwin-proc-v1:1796392025:414166"
+    }
+  ],
+  "actualModelTurns": 0,
+  "ledger": {
+    "config": {
+      "projectId": "d21-private-project",
+      "teamId": "d21-team",
+      "workId": "d21-work",
+      "planRevision": "r1",
+      "specRef": "spec.md",
+      "members": [
+        {
+          "profileId": "dev-1",
+          "revision": "d21-r1",
+          "model": "gpt-6.1-sol",
+          "engine": "codex-app-server",
+          "role": "author",
+          "access": "write",
+          "scope": [
+            "repair",
+            "tests",
+            "README.md"
+          ],
+          "reviewer": "rev-1",
+          "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+          "methods": [
+            "implement",
+            "tdd"
+          ]
+        },
+        {
+          "profileId": "dev-2",
+          "revision": "d21-r1",
+          "model": "gpt-6.1-sol",
+          "engine": "codex-app-server",
+          "role": "author",
+          "access": "write",
+          "scope": [
+            "repair",
+            "tests",
+            "README.md"
+          ],
+          "reviewer": "rev-1",
+          "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+          "methods": [
+            "implement",
+            "tdd"
+          ]
+        },
+        {
+          "profileId": "dev-3",
+          "revision": "d21-r1",
+          "model": "deepseek-flash",
+          "engine": "claude-sdk",
+          "role": "author",
+          "access": "write",
+          "scope": [
+            "repair",
+            "tests",
+            "README.md"
+          ],
+          "reviewer": "rev-2",
+          "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+          "methods": [
+            "implement",
+            "tdd"
+          ]
+        },
+        {
+          "profileId": "lead",
+          "revision": "d21-r1",
+          "model": "gpt-6.1-sol",
+          "engine": "codex-app-server",
+          "role": "lead",
+          "access": "read",
+          "scope": [
+            "spec.md"
+          ],
+          "reviewer": null,
+          "description": "研发经理；自然语言组织研发、异常和交付，坚持不自己写代码。",
+          "methods": []
+        },
+        {
+          "profileId": "outsider",
+          "revision": "d21-r1",
+          "model": "gpt-6.1-sol",
+          "engine": "codex-app-server",
+          "role": "outsider",
+          "access": "read",
+          "scope": [],
+          "reviewer": null,
+          "description": "非团队已配置Profile",
+          "methods": []
+        },
+        {
+          "profileId": "rev-1",
+          "revision": "d21-r1",
+          "model": "gpt-6.1-sol",
+          "engine": "codex-app-server",
+          "role": "reviewer",
+          "access": "read",
+          "scope": [
+            "repair",
+            "tests",
+            "README.md",
+            "spec.md"
+          ],
+          "reviewer": null,
+          "description": "独立规格及代码质量审查；只读。",
+          "methods": [
+            "code-review"
+          ]
+        },
+        {
+          "profileId": "rev-2",
+          "revision": "d21-r1",
+          "model": "deepseek-flash",
+          "engine": "claude-sdk",
+          "role": "reviewer",
+          "access": "read",
+          "scope": [
+            "repair",
+            "tests",
+            "README.md",
+            "spec.md"
+          ],
+          "reviewer": null,
+          "description": "独立工程规范审查；只读。候选宿主必须先核 OS 保护。",
+          "methods": [
+            "code-review"
+          ]
+        }
+      ],
+      "specDigest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5"
+    },
+    "state": {
+      "paused": 0,
+      "reason": null
+    },
+    "requests": [
+      {
+        "request_key": "red-request-version",
+        "ticket": "version",
+        "contract_json": "{\"schema\":\"d21-handoff-v1\",\"projectId\":\"d21-private-project\",\"teamId\":\"d21-team\",\"workId\":\"d21-work\",\"planRevision\":\"r1\",\"owner\":\"0b16a89c-e2ce-4820-84e4-54c08531806c\",\"callerProfileId\":\"lead\",\"requestKey\":\"red-request-version\",\"profileId\":\"dev-1\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"controlled version\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"version\",\"goal\":\"Synthetic valid contract\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"repair/negative_version.py\"],\"acceptance\":[\"literal expected behavior\"],\"reviewer\":\"rev-1\",\"dependencies\":[],\"callerRunId\":\"2fac2c76-e686-4b94-b86b-802a340df9d3\",\"contractDigest\":\"3feee958fd12b13385ea312672c08f5f81f429c0c31101f91526f830ebd13083\"}",
+        "contract_digest": "3feee958fd12b13385ea312672c08f5f81f429c0c31101f91526f830ebd13083",
+        "state": "accepted",
+        "receipt_json": "{\"childTaskId\":\"candidate-only-c3598e8b-1a7b-480d-be2d-ffbb333a4b0c\",\"delegationId\":\"candidate-only\"}",
+        "at": "2026-12-04T13:47:05.512Z"
+      },
+      {
+        "request_key": "red-request-unknown",
+        "ticket": "unknown",
+        "contract_json": "{\"schema\":\"d21-handoff-v1\",\"projectId\":\"d21-private-project\",\"teamId\":\"d21-team\",\"workId\":\"d21-work\",\"planRevision\":\"r1\",\"owner\":\"0b16a89c-e2ce-4820-84e4-54c08531806c\",\"callerProfileId\":\"lead\",\"requestKey\":\"red-request-unknown\",\"profileId\":\"dev-1\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"controlled unknown\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"unknown\",\"goal\":\"Synthetic valid contract\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"repair/negative_unknown.py\"],\"acceptance\":[\"literal expected behavior\"],\"reviewer\":\"rev-1\",\"dependencies\":[],\"callerRunId\":\"2fac2c76-e686-4b94-b86b-802a340df9d3\",\"contractDigest\":\"c075fbabec3f84ed578e1f4b2a4240ed02fc043446d5276f8d182cb5c85a3954\"}",
+        "contract_digest": "c075fbabec3f84ed578e1f4b2a4240ed02fc043446d5276f8d182cb5c85a3954",
+        "state": "unknown",
+        "receipt_json": null,
+        "at": "2026-12-04T13:47:05.522Z"
+      }
+    ],
+    "tickets": [
+      {
+        "ticket": "version",
+        "request_key": "red-request-version",
+        "member_id": "dev-1",
+        "reviewer_id": "rev-1",
+        "contract_json": "{\"schema\":\"d21-handoff-v1\",\"projectId\":\"d21-private-project\",\"teamId\":\"d21-team\",\"workId\":\"d21-work\",\"planRevision\":\"r1\",\"owner\":\"0b16a89c-e2ce-4820-84e4-54c08531806c\",\"callerProfileId\":\"lead\",\"requestKey\":\"red-request-version\",\"profileId\":\"dev-1\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"controlled version\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"version\",\"goal\":\"Synthetic valid contract\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"repair/negative_version.py\"],\"acceptance\":[\"literal expected behavior\"],\"reviewer\":\"rev-1\",\"dependencies\":[],\"callerRunId\":\"2fac2c76-e686-4b94-b86b-802a340df9d3\",\"contractDigest\":\"3feee958fd12b13385ea312672c08f5f81f429c0c31101f91526f830ebd13083\"}",
+        "state": "rework",
+        "version": 1,
+        "current_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "integration_sha": null,
+        "fail_count": 0,
+        "start_inputs_json": "{\"spec.md\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}",
+        "task_id": "candidate-only-c3598e8b-1a7b-480d-be2d-ffbb333a4b0c",
+        "updated_at": "2026-12-04T13:47:05.518Z",
+        "contract": {
+          "schema": "d21-handoff-v1",
+          "projectId": "d21-private-project",
+          "teamId": "d21-team",
+          "workId": "d21-work",
+          "planRevision": "r1",
+          "owner": "0b16a89c-e2ce-4820-84e4-54c08531806c",
+          "callerProfileId": "lead",
+          "requestKey": "red-request-version",
+          "profileId": "dev-1",
+          "profileRevision": "d21-r1",
+          "model": "gpt-6.1-sol",
+          "title": "controlled version",
+          "access": "write",
+          "workspaceMode": "worktree",
+          "ticket": "version",
+          "goal": "Synthetic valid contract",
+          "inputs": [
+            {
+              "ref": "spec.md",
+              "version": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5"
+            }
+          ],
+          "outputs": [
+            "repair/negative_version.py"
+          ],
+          "acceptance": [
+            "literal expected behavior"
+          ],
+          "reviewer": "rev-1",
+          "dependencies": [],
+          "callerRunId": "2fac2c76-e686-4b94-b86b-802a340df9d3",
+          "contractDigest": "3feee958fd12b13385ea312672c08f5f81f429c0c31101f91526f830ebd13083"
+        },
+        "startInputs": {
+          "spec.md": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5"
+        },
+        "taskId": "candidate-only-c3598e8b-1a7b-480d-be2d-ffbb333a4b0c",
+        "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "memberId": "dev-1",
+        "reviewer": "rev-1",
+        "failCount": 0
+      }
+    ],
+    "queue": [
+      {
+        "ordinal": 1,
+        "member_id": "dev-1",
+        "task_id": "candidate-only-c3598e8b-1a7b-480d-be2d-ffbb333a4b0c",
+        "kind": "author",
+        "ticket": "version",
+        "state": "released",
+        "created_at": "2026-12-04T13:47:05.513Z",
+        "admitted_at": "2026-12-04T13:47:05.514Z",
+        "released_at": "2026-12-04T13:47:05.515Z",
+        "drain_json": "{\"drained\":true,\"processStopped\":true,\"fixture\":true}"
+      }
+    ],
+    "versions": [
+      {
+        "ticket": "version",
+        "version": 1,
+        "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "state": "expired",
+        "meta_json": "{\"changedPaths\":[\"repair/negative_version.py\"]}",
+        "input_json": "{\"spec.md\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}",
+        "created_at": "2026-12-04T13:47:05.515Z"
+      }
+    ],
+    "reviews": [
+      {
+        "receipt_id": "candidate-only-pass",
+        "ticket": "version",
+        "version": 1,
+        "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "reviewer_id": "rev-1",
+        "verdict": "PASS",
+        "state": "expired",
+        "findings_json": "[\"fixture\"]",
+        "created_at": "2026-12-04T13:47:05.516Z"
+      }
+    ],
+    "interruptions": [],
+    "events": [
+      {
+        "seq": 1,
+        "kind": "config-frozen",
+        "data_json": "{\"digest\":\"7f89ac8d80b69f96023feda702ac4245f506c89bada46d48d04cc02b6a0cf8f1\"}",
+        "at": "2026-12-04T13:47:05.320Z"
+      },
+      {
+        "seq": 2,
+        "kind": "request-prepared",
+        "data_json": "{\"requestKey\":\"red-request-version\",\"ticket\":\"version\",\"contractDigest\":\"3feee958fd12b13385ea312672c08f5f81f429c0c31101f91526f830ebd13083\"}",
+        "at": "2026-12-04T13:47:05.512Z"
+      },
+      {
+        "seq": 3,
+        "kind": "request-accepted",
+        "data_json": "{\"requestKey\":\"red-request-version\",\"ticket\":\"version\",\"childTaskId\":\"candidate-only-c3598e8b-1a7b-480d-be2d-ffbb333a4b0c\",\"receipt\":{\"childTaskId\":\"candidate-only-c3598e8b-1a7b-480d-be2d-ffbb333a4b0c\",\"delegationId\":\"candidate-only\"}}",
+        "at": "2026-12-04T13:47:05.513Z"
+      },
+      {
+        "seq": 4,
+        "kind": "queued",
+        "data_json": "{\"ordinal\":1,\"member_id\":\"dev-1\",\"task_id\":\"candidate-only-c3598e8b-1a7b-480d-be2d-ffbb333a4b0c\",\"kind\":\"author\",\"ticket\":\"version\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:47:05.513Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+        "at": "2026-12-04T13:47:05.513Z"
+      },
+      {
+        "seq": 5,
+        "kind": "admitted",
+        "data_json": "{\"ordinal\":1,\"member_id\":\"dev-1\",\"task_id\":\"candidate-only-c3598e8b-1a7b-480d-be2d-ffbb333a4b0c\",\"kind\":\"author\",\"ticket\":\"version\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:47:05.513Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}}",
+        "at": "2026-12-04T13:47:05.514Z"
+      },
+      {
+        "seq": 6,
+        "kind": "commit-submitted",
+        "data_json": "{\"ticket\":\"version\",\"version\":1,\"sha\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"meta\":{\"changedPaths\":[\"repair/negative_version.py\"]},\"invalidated\":[]}",
+        "at": "2026-12-04T13:47:05.515Z"
+      },
+      {
+        "seq": 7,
+        "kind": "released",
+        "data_json": "{\"taskId\":\"candidate-only-c3598e8b-1a7b-480d-be2d-ffbb333a4b0c\",\"ordinal\":1,\"proof\":{\"drained\":true,\"processStopped\":true,\"fixture\":true}}",
+        "at": "2026-12-04T13:47:05.516Z"
+      },
+      {
+        "seq": 8,
+        "kind": "review",
+        "data_json": "{\"ticket\":\"version\",\"sha\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"reviewer\":\"rev-1\",\"verdict\":\"PASS\",\"receiptId\":\"candidate-only-pass\",\"findings\":[\"fixture\"],\"state\":\"passed\",\"failCount\":0,\"invalidated\":[]}",
+        "at": "2026-12-04T13:47:05.516Z"
+      },
+      {
+        "seq": 9,
+        "kind": "integrated",
+        "data_json": "{\"ticket\":\"version\",\"sha\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"integrationSha\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}",
+        "at": "2026-12-04T13:47:05.517Z"
+      },
+      {
+        "seq": 10,
+        "kind": "oracle",
+        "data_json": "{\"integrationSha\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"result\":{\"pass\":true}}",
+        "at": "2026-12-04T13:47:05.517Z"
+      },
+      {
+        "seq": 11,
+        "kind": "reopened",
+        "data_json": "{\"ticket\":\"version\",\"reason\":\"candidate stale version exercise\",\"invalidated\":[]}",
+        "at": "2026-12-04T13:47:05.518Z"
+      },
+      {
+        "seq": 12,
+        "kind": "request-prepared",
+        "data_json": "{\"requestKey\":\"red-request-unknown\",\"ticket\":\"unknown\",\"contractDigest\":\"c075fbabec3f84ed578e1f4b2a4240ed02fc043446d5276f8d182cb5c85a3954\"}",
+        "at": "2026-12-04T13:47:05.522Z"
+      },
+      {
+        "seq": 13,
+        "kind": "request-replay",
+        "data_json": "{\"requestKey\":\"red-request-unknown\",\"state\":\"unknown\"}",
+        "at": "2026-12-04T13:47:05.531Z"
+      }
+    ],
+    "oracle": null
+  }
+}

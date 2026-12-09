@@ -1,0 +1,69 @@
+
+ RUN  v4.1.11 /Users/liubu/hx/4.uprxiao/SmartDD
+
+···············································································································································································································································································Preparing worktree (new branch 'bot-candidate')
+······················Preparing worktree (new branch 'historical-candidate')
+·····x····················x·······································································Preparing worktree (new branch 'first-candidate')
+Preparing worktree (new branch 'second-candidate')
+··Preparing worktree (new branch 'branch-local.txt')
+·Preparing worktree (new branch 'branch-local.txt')
+Preparing worktree (new branch 'branch-service.txt')
+Preparing worktree (new branch 'branch-integration.txt')
+·Preparing worktree (new branch 'branch-local.txt')
+Preparing worktree (new branch 'branch-service.txt')
+Preparing worktree (new branch 'branch-integration.txt')
+·····················
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/db/migrations.test.ts > bundled migrations > creates the schema on an empty database and records the hash
+AssertionError: expected [ '__drizzle_migrations', …(168) ] to deeply equal [ '__drizzle_migrations', …(167) ]
+
+- Expected
++ Received
+
+@@ -68,10 +68,11 @@
+    "bot_launch_preparations",
+    "bot_member_queue_order",
+    "bot_memories",
+    "bot_memory_proposals",
+    "bot_memory_revisions",
++   "bot_native_profile_probes",
+    "bot_operation_evidence",
+    "bot_plan_heads",
+    "bot_plan_nodes",
+    "bot_plan_revisions",
+    "bot_private_workspaces",
+
+ ❯ src/main/db/migrations.test.ts:139:24
+    137|     const db = memoryDb();
+    138|     expect(runBundledMigrations(db)).toEqual(ALL);
+    139|     expect(tables(db)).toEqual([
+       |                        ^
+    140|       '__drizzle_migrations',
+    141|       'agent_bindings',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/main/core/bots/plan-service.test.ts > DEV10 real local original document, admission and authority boundaries > R09/A061: a managed author must submit its own clean candidate; ordinary M14 automatic finalization cannot create a new managed Git effect
+Error: 已登记工作副本路径已变化
+ ❯ GitWorkspaces.worktreeCwd src/main/core/agent/git-workspaces.ts:163:40
+    161|   worktreeCwd(workspace: Pick<WorkspaceRow,'path'|'repo_root'>, source…
+    162|     const root = realpathSync(workspace.path);
+    163|     if (root !== workspace.path) throw new DriverError('STATE','已登记工作副…
+       |                                        ^
+    164|     const source = realpathSync(sourceCwd);
+    165|     if (!inside(workspace.repo_root,source)) throw new DriverError('ST…
+ ❯ GitWorkspaces.prepareWorktree src/main/core/agent/git-workspaces.ts:155:29
+ ❯ GitWorkspaces.create src/main/core/agent/git-workspaces.ts:129:14
+ ❯ src/main/core/bots/plan-service.test.ts:1063:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 10 passed (12)
+      Tests  2 failed | 414 passed (416)
+   Start at  09:34:48
+   Duration  69.26s (transform 2.55s, setup 0ms, import 4.32s, tests 106.72s, environment 1.00s)
+
+JSON report written to /private/tmp/willyou-bot-development.g3HVpS/DEV32-targeted/vitest.json

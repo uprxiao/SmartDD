@@ -1,0 +1,174 @@
+{
+  "boundary": "Actual isolated stdio child using production nativeProbeMcpSource and only 127.0.0.1 synthetic endpoint; no supplier or App",
+  "pid": 21021,
+  "actualChildExit": {
+    "code": 0,
+    "signal": null
+  },
+  "port": 64889,
+  "listenerClosed": true,
+  "received": [
+    {
+      "method": "POST",
+      "path": "/native-probe",
+      "localPeer": "127.0.0.1",
+      "authExact": true,
+      "body": {
+        "name": "wy_work_context",
+        "args": {}
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/native-probe",
+      "localPeer": "127.0.0.1",
+      "authExact": true,
+      "body": {
+        "name": "wy_work_input",
+        "args": {
+          "ref": "fixture-source",
+          "offset": 0
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/native-probe",
+      "localPeer": "127.0.0.1",
+      "authExact": true,
+      "body": {
+        "name": "wy_work_submit_fixture",
+        "args": {
+          "contract_ref": "fixture-contract",
+          "role_code": "fixture-role",
+          "delta": 1,
+          "verdict": "mismatch"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/native-probe",
+      "localPeer": "127.0.0.1",
+      "authExact": true,
+      "body": {
+        "name": "wy_work_input",
+        "args": {
+          "ref": "retired-fixture-ref"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/native-probe",
+      "localPeer": "127.0.0.1",
+      "authExact": true,
+      "body": {
+        "name": "wy_work_context",
+        "args": {}
+      }
+    }
+  ],
+  "states": [
+    {
+      "step": "schema/catalog actual",
+      "tools": [
+        {
+          "name": "wy_work_context",
+          "description": "Read the current isolated synthetic inventory contract.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "wy_work_input",
+          "description": "Read the exact current synthetic source bytes by ref, as base64.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "ref": {
+                "type": "string"
+              },
+              "offset": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "ref"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "wy_work_submit_fixture",
+          "description": "Record the current synthetic arithmetic verdict in the private self-test only.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "contract_ref": {
+                "type": "string"
+              },
+              "role_code": {
+                "type": "string"
+              },
+              "delta": {
+                "type": "integer"
+              },
+              "verdict": {
+                "enum": [
+                  "match",
+                  "mismatch"
+                ]
+              }
+            },
+            "required": [
+              "contract_ref",
+              "role_code",
+              "delta",
+              "verdict"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    {
+      "step": "nonobject argument observation",
+      "actualReply": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"fixture\":\"synthetic only\",\"name\":\"wy_work_context\",\"args\":{}}"
+            }
+          ],
+          "isError": false
+        }
+      },
+      "forwarded": [
+        {
+          "method": "POST",
+          "path": "/native-probe",
+          "localPeer": "127.0.0.1",
+          "authExact": true,
+          "body": {
+            "name": "wy_work_context",
+            "args": {}
+          }
+        }
+      ]
+    },
+    {
+      "step": "missing credential env child",
+      "pid": 21022,
+      "code": 2,
+      "signal": null
+    }
+  ]
+}

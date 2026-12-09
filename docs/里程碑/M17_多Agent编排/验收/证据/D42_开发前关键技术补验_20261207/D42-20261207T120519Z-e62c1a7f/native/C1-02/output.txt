@@ -1,0 +1,41 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m$D42_ROOT/source[39m
+
+ [32m✓[39m src/main/core/agent/drivers/antigravity-acp.test.ts[2m > [22mreal Agy reads a projected Skill and resumes the same session with a fresh Skill directory[33m 396[2mms[22m[39m
+ [31m×[39m src/main/core/agent/drivers/antigravity-acp.test.ts[2m > [22mreal agy negotiates ACP, applies model options, resumes and distinguishes a native failure from ordinary text[33m 1252[2mms[22m[39m
+[31m   → expected [] to deeply equal [ StringContaining{…}, …(2) ][39m
+ [2m[90m↓[39m[22m src/main/core/agent/drivers/antigravity-acp.test.ts[2m > [22mreal agy runs the exact goal and settles only after its native completion marker
+ [2m[90m↓[39m[22m src/main/core/agent/drivers/antigravity-acp.test.ts[2m > [22mresumed conversation reports request-scoped upstream auth rejection without claiming configured key expired, and same credentials still work
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/main/core/agent/drivers/antigravity-acp.test.ts[2m > [22mreal agy negotiates ACP, applies model options, resumes and distinguishes a native failure from ordinary text
+[31m[1mAssertionError[22m: expected [] to deeply equal [ StringContaining{…}, …(2) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   StringContaining "first-permission-marker",[39m
+[32m-   StringContaining "second-permission-marker",[39m
+[32m-   StringContaining "third-permission-marker",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m src/main/core/agent/drivers/antigravity-acp.test.ts:[2m239:27[22m[39m
+    [90m237|[39m       await driver.respond(approvals[1].requestKey, { behavior: 'allow…
+    [90m238|[39m       expect(await done).toMatchObject({ status: 'completed', answer: …
+    [90m239|[39m       expect(toolResults).toEqual(['first', 'second', 'third'].map(mar…
+    [90m   |[39m                           [31m^[39m
+    [90m240|[39m     } [35mfinally[39m { [34mrelease[39m()[33m;[39m }
+    [90m241|[39m   } [35mfinally[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[2m | [22m[33m2 skipped[39m[90m (4)[39m
+[2m   Start at [22m 20:08:39
+[2m   Duration [22m 1.81s[2m (transform 55ms, setup 0ms, import 92ms, tests 1.65s, environment 0ms)[22m
+
+JSON report written to $D42_ROOT/native/C1-02/vitest.json

@@ -1,0 +1,34 @@
+{
+  "candidate_disposition": "授权将 18-flash-s2 产出的 inventory/db.py 候选保留为当前工作包待审查输入，供原作者在后续切片中使用；不将原超预算失败操作记为通过，最终仍须经 spec/工程独立评审与宿主实际测试决定。",
+  "candidate_sha256": "8c0f7dfde0e1f9d4777076eb83892d564d83e5fe53a717876aa42564608f8d6f",
+  "decision": "REPLAN",
+  "gate": "所有切片完成后须经 spec/工程独立复审及宿主真实测试通过，未验证前不视为通过。",
+  "next_slices": [
+    {
+      "files": [
+        "inventory/materials.py",
+        "inventory/movements.py"
+      ],
+      "id": "T03-S3",
+      "scope": "实现 create_material、update_material 以及 stock_in、stock_out 原子事务（R07、R08、R09、R11），基于已保留待审的 inventory/db.py 候选输入，使用 low effort、MAX_THINKING_TOKENS=2048 及 output 上限 8192。",
+      "selected_methods": [
+        "implement"
+      ]
+    },
+    {
+      "files": [
+        "inventory/errors.py",
+        "inventory/cli.py",
+        "inventory/__init__.py",
+        "tests/fixtures_ac21.py"
+      ],
+      "id": "T03-S4",
+      "scope": "在 inventory/errors.py 中仅补充缺失的 ClockRegressionError(code=clock_regressed, details={last_occurred_at, now}) 合同（保留 S1 历史且不改其他 S1 功能），并实现 CLI 参数解析（R21）、包公开接口重导出及 AC21 合成跨日测试夹具，使用 low effort、MAX_THINKING_TOKENS=2048 及 output 上限 8192。",
+      "selected_methods": [
+        "implement"
+      ]
+    }
+  ],
+  "reason": "原 18-flash-s2 在 0.60 预算下因 thinking 达 22000 tokens 触发 error_max_budget_usd 终结，不能标为成功或提高预算；但其可见 JSON 中的 inventory/db.py 候选经离线核验语法、函数名及回执完整，可保留为待审输入。同时 S1 的 inventory/errors.py 遗漏 arch-composed-v2 要求的 ClockRegressionError，授权原 flash 作者在 T03-S4 中仅补充该合同且不改其他 S1 功能。后续切片沿用同模型与 0.60 上限，采用 low effort、MAX_THINKING_TOKENS=2048、output 上限 8192 及最小上下文，不自动重放原失败。",
+  "reduced_thinking": true
+}

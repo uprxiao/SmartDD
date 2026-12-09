@@ -35,7 +35,7 @@ export class CodexCatalogReader {
     });
   }
 
-  private async pages(timeoutMs: number) {
+  private async pages(timeoutMs: number, strict: boolean) {
     const models = new Map<string, DriverModel>(), cursors = new Set<string>();
     const deadline = Date.now() + timeoutMs;
     let cursor: string | undefined;
@@ -46,13 +46,20 @@ export class CodexCatalogReader {
       if (!Array.isArray(page?.data)) throw new DriverError('PROTOCOL', 'Codex 模型目录格式无效');
       for (const m of page.data) {
         const id = m?.model ?? m?.id;
-        if (m?.hidden || typeof id !== 'string' || !id || id.length > 256 || models.has(id)) continue;
+        if (m?.hidden) continue;
+        if (typeof id !== 'string' || !id || id.length > 256 || models.has(id)) {
+          if (strict) throw new DriverError('PROTOCOL','当前订阅模型目录存在缺失或歧义的 offering');
+          continue;
+        }
+        if (strict && (models.size >= 200 || !Array.isArray(m.supportedReasoningEfforts) || m.supportedReasoningEfforts.length>12 ||
+          m.supportedReasoningEfforts.some(e=>typeof e?.reasoningEffort!=='string'||!(/^[a-z][a-z0-9_-]{0,23}$/).test(e.reasoningEffort))))
+          throw new DriverError('PROTOCOL','当前订阅模型目录未完整确认');
         const efforts = Array.isArray(m.supportedReasoningEfforts) ? m.supportedReasoningEfforts
           .map(e => e?.reasoningEffort).filter(e => typeof e === 'string' && /^[a-z][a-z0-9_-]{0,23}$/.test(e)).slice(0, 12) : [];
         models.set(id, { id, name: (typeof m.displayName === 'string' ? m.displayName : id).slice(0, 160),
           efforts: [...new Set(efforts)], defaultEffort: typeof m.defaultReasoningEffort === 'string' ? m.defaultReasoningEffort.slice(0, 24) : undefined,
           ...(m.isDefault === true ? { isDefault: true } : {}) });
-        if (models.size === 200) return [...models.values()];
+        if (models.size === 200 && !strict) return [...models.values()];
       }
       cursor = page.nextCursor ?? undefined;
       if (cursor && (typeof cursor !== 'string' || cursors.has(cursor) || cursors.size >= 200)) throw new DriverError('PROTOCOL', 'Codex 模型目录分页无效');
@@ -61,13 +68,13 @@ export class CodexCatalogReader {
     return [...models.values()];
   }
 
-  async read(onFallback?: (models: DriverModel[]) => void, { attempts = 3, timeoutMs = 12_000 } = {}): Promise<CodexCatalogResult> {
+  async read(onFallback?: (models: DriverModel[]) => void, { attempts = 3, timeoutMs = 12_000, strict = false } = {}): Promise<CodexCatalogResult> {
     let fallback: DriverModel[] | undefined;
     for (let attempt = 0; attempt < attempts; attempt++) {
       let models: DriverModel[];
       // Opening a thread can log its own refresh failure before this request.
       this.refreshFailed = false;
-      try { models = await this.pages(timeoutMs); }
+      try { models = await this.pages(timeoutMs,strict); }
       catch (error) { if (fallback) break; throw error; }
       await afterIO(); // stderr and stdout are separate pipes.
       if (!this.refreshFailed) return { models, confirmed: true };

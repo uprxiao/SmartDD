@@ -1,0 +1,161 @@
+diff --git a/prototypes/m6-codex/src/M17OrchestrationPreview.jsx b/prototypes/m6-codex/src/M17OrchestrationPreview.jsx
+index 872ce0cfa..b18cd180e 100644
+--- a/prototypes/m6-codex/src/M17OrchestrationPreview.jsx
++++ b/prototypes/m6-codex/src/M17OrchestrationPreview.jsx
+@@ -194,13 +194,26 @@ function EvidenceView({run,onSelect}){
+     {!past.some(n=>n.attempts.some(a=>a.stale||['failed','unknown'].includes(a.status)))&&<p className="m17-notice">暂无旧证据或失败记录。</p>}
+   </div>
+ }
++function PlanHistoryPreview({run}){
++  const [open,setOpen]=useState(false),[revision,setRevision]=useState(null);
++  const current=run.plan??{revision:run.definition.b12.planRevision,state:'confirmed',tickets:run.nodes.map(n=>({id:n.id,name:n.name,deps:n.deps}))};
++  const rows=[...new Map([...run.planHistory,current].map(p=>[p.revision,p])).values()].sort((a,b)=>b.revision-a.revision);
++  const selected=rows.find(p=>p.revision===revision);
++  return <><button className="m17-quiet" aria-expanded={open} onClick={()=>{setOpen(v=>!v);setRevision(null)}}>计划历史</button>
++    {open&&<section className="m17-config-card" aria-label="原计划修订历史"><b>原计划修订历史</b><p>合成演示 · 原候选及封存合同只读，历史不改变当前状态或权限，不提供重新启动。</p>
++      {rows.map(p=><button key={p.revision} className="m17-worker-row" aria-label={'查看计划 V'+p.revision+'（只读）'} aria-pressed={revision===p.revision} onClick={()=>setRevision(p.revision)}><span>V{p.revision}{p.revision===current.revision?' · 当前版本':''}</span><small>{p.state==='confirmed'?'已封存':p.state==='draft'?'候选':p.state}</small></button>)}
++      {selected&&<div className="m17-config-card"><b>原计划 V{selected.revision}</b>{selected.receipt&&<small>原合成回执 {typeof selected.receipt==='string'?selected.receipt:JSON.stringify(selected.receipt)}</small>}
++        <b>原计划依赖</b>{selected.tickets?.map(t=><div key={t.id}><span>{t.name??t.title??t.id}</span><small>前置：{t.deps?.join('、')||'无任务前置'}</small></div>)}</div>}
++    </section>}
++  </>;
++}
+ function Inspector({run,detail,tab,onTab,onSelect,onBack,update,selectedAttempt,groupMode=false,definitions=[],onArtifact}){
+   const node=findNode(run,detail)??run.archivedTickets.find(t=>t.id===detail),group=groupNode(run);
+   return <aside className="m17-inspector"><nav className="m17-inspector-tabs">{(run.definition.botFirstV11?[['plan','计划',Workflow],['tasks','任务',ListChecks],['members','成员',Users],['evidence','成果',FileText]]:run.botFirst?[['plan','计划',Workflow],['tasks','任务',ListChecks],['members','成员',Users],['evidence','证据',FileText],['overview','概要',LayoutGrid]]:[...(run.teamId?[['members','成员',Users]]:[]),['tasks','任务',ListChecks],['plan','计划',Workflow],['evidence','证据',FileText],['overview','概要',LayoutGrid]]).map(([id,name,Icon])=><button key={id} className={tab===id?'m17-tab-active':''} onClick={()=>onTab(id)}><Icon size={14}/>{name}</button>)}</nav>
+     <div key={tab+':'+(tab==='tasks'?detail??'list':'')} className="m17-inspector-scroll">
+       {tab==='members'&&<>{run.botFirst&&<button className="m17-worker-row" onClick={()=>onSelect('manager-session')}><MessageSquare size={15}/> 负责人协调会话 <ChevronRight size={14}/></button>}<TeamActivities run={run} onSelect={onSelect} grouped={groupMode}/><p className="m17-muted">点击具体工作查看与该 Bot 关联的执行会话。</p></>}
+       {tab==='tasks'&&(detail==='manager-session'&&run.botFirst?<div className="m17-worker-detail"><button className="m17-quiet" onClick={onBack}><ArrowLeft size={14}/> 返回任务</button><ManagerSessionPreview run={run} definitions={definitions}/></div>:node?<WorkerDetail key={node.id+':'+(selectedAttempt??'current')} node={node} run={run} update={update} onBack={onBack} selectedAttempt={selectedAttempt} groupMode={groupMode} definitions={definitions} onArtifact={onArtifact}/>:<><div className="m17-inspector-heading"><h3>{run.definition.botFirstV11?"具体分工与任务":"阶段与任务"}</h3><Pill>{run.definition.botFirstV11?allNodes(run).filter(n=>workerKinds.has(n.kind)).length+" 项":run.nodes.filter(n=>n.state==='passed').length+"/"+run.nodes.length}</Pill></div><div className="m17-stage-list">{run.nodes.filter(n=>!run.definition.botFirstV11||workerKinds.has(n.kind)).map(n=><div key={n.id}><WorkerRow node={n} run={run} onSelect={()=>onSelect(n.id)}/>{n.kind==='group'&&run.tickets.length>0&&<div className="m17-nested-tickets">{run.tickets.map(t=><WorkerRow key={t.id} node={t} run={run} onSelect={()=>onSelect(t.id)}/>)}</div>}</div>)}</div></>)}
+-      {tab==='plan'&&<div className="m17-worker-detail"><h2>{run.botFirst?'本次工作计划':'冻结任务计划'}</h2><p>{run.botFirst?'负责人按确认的业务基线生成 · 已封存': '本次运行的大骨架与实际任务清单分离。'}</p>{run.botFirst&&<button className="m17-quiet" onClick={()=>onSelect('manager-session')}><MessageSquare size={14}/> 查看负责人协调会话</button>}{run.definition.botFirstV12&&<B12GateSummary run={run} onSelect={onSelect}/>} {run.definition.botFirstV11?<div className="pt-plan-phases">{workPlanPhases(run.nodes).map((p,i)=><details key={p.id} className="pt-phase"><summary><span>{i+1}</span><div><b>{p.name}</b><small>{p.nodes.filter(n=>workerKinds.has(n.kind)).length} 项具体任务</small></div><em>{planPhaseState(p)}</em></summary>{p.nodes.filter(n=>workerKinds.has(n.kind)).map(n=><button key={n.id} className="pt-link" onClick={()=>onSelect(n.id)}>{n.name} · {nodeMember(run,n)?.name} <ChevronRight size={12}/>{run.definition.botFirstV12&&<small className="m17-muted">前置：{n.deps.map(id=>findNode(run,id)?.name??id).join('、')||'起点'} · {stateNames[n.state]}</small>}</button>)}</details>)}</div>:groupMode&&<div className="pt-plan-overview">{run.nodes.map((n,i)=><button key={n.id} className="m17-worker-row" onClick={()=>onSelect(n.id)}><small>{i+1}</small><span><b>{n.name}</b><small>{n.deps.length?"前置："+n.deps.map(id=>findNode(run,id)?.name??id).join("、"):"起点"}</small>{run.botFirst&&<small>{nodeMember(run,n)?.name??'宿主'} · {stateNames[n.state]}</small>}</span>{run.botFirst&&<IconFor state={n.state}/>}</button>)}</div>}{run.definition.botFirstV11?null:(!run.botFirst||group)?<PlanSummary run={run} onSelect={onSelect}/>:<p className="m17-muted">本次无需动态研发任务组。</p>}{run.planHistory.length>1&&<p className="m17-notice">保留 {run.planHistory.length} 份已确认修订记录。</p>}</div>}
++      {tab==='plan'&&<div className="m17-worker-detail"><h2>{run.botFirst?'本次工作计划':'冻结任务计划'}</h2><p>{run.botFirst?'负责人按确认的业务基线生成 · 已封存': '本次运行的大骨架与实际任务清单分离。'}</p>{run.botFirst&&<button className="m17-quiet" onClick={()=>onSelect('manager-session')}><MessageSquare size={14}/> 查看负责人协调会话</button>}{run.definition.botFirstV12&&<><PlanHistoryPreview key={run.id} run={run}/><B12GateSummary run={run} onSelect={onSelect}/></>} {run.definition.botFirstV11?<div className="pt-plan-phases">{workPlanPhases(run.nodes).map((p,i)=><details key={p.id} className="pt-phase"><summary><span>{i+1}</span><div><b>{p.name}</b><small>{p.nodes.filter(n=>workerKinds.has(n.kind)).length} 项具体任务</small></div><em>{planPhaseState(p)}</em></summary>{p.nodes.filter(n=>workerKinds.has(n.kind)).map(n=><button key={n.id} className="pt-link" onClick={()=>onSelect(n.id)}>{n.name} · {nodeMember(run,n)?.name} <ChevronRight size={12}/>{run.definition.botFirstV12&&<small className="m17-muted">前置：{n.deps.map(id=>findNode(run,id)?.name??id).join('、')||'起点'} · {stateNames[n.state]}</small>}</button>)}</details>)}</div>:groupMode&&<div className="pt-plan-overview">{run.nodes.map((n,i)=><button key={n.id} className="m17-worker-row" onClick={()=>onSelect(n.id)}><small>{i+1}</small><span><b>{n.name}</b><small>{n.deps.length?"前置："+n.deps.map(id=>findNode(run,id)?.name??id).join("、"):"起点"}</small>{run.botFirst&&<small>{nodeMember(run,n)?.name??'宿主'} · {stateNames[n.state]}</small>}</span>{run.botFirst&&<IconFor state={n.state}/>}</button>)}</div>}{run.definition.botFirstV11?null:(!run.botFirst||group)?<PlanSummary run={run} onSelect={onSelect}/>:<p className="m17-muted">本次无需动态研发任务组。</p>}{run.planHistory.length>1&&<p className="m17-notice">保留 {run.planHistory.length} 份已确认修订记录。</p>}</div>}
+       {tab==='evidence'&&(run.definition.botFirstV11?<div className="m17-worker-detail"><h2>本次工作成果</h2><p>按当前工作和成果版本查看；待复核产物与已确认交付区分。</p>{run.definition.botFirstV12&&<B12GateSummary run={run} onSelect={onSelect} expanded/>}{allNodes(run).filter(n=>workerKinds.has(n.kind)&&n.result?.artifactVersion).map(n=>{const review=findNode(run,run.definition.botFirstV12?(n.id==='work'?'implementation-gate':n.id==='design'?'design-gate':['repro','test-plan'].includes(n.id)?'coverage-gate':n.id==='document'?'document-gate':'__none__'):'dual-check-'+n.id);return <button key={n.id} className="m17-artifact" onClick={()=>onArtifact?.(run,n.id,n.result.artifactVersion,n.result.artifactType)}><FileText size={15}/><span><b>{n.result.artifactType}</b><small>{nodeMember(run,n)?.name} · {review&&review.state!=='passed'?'待复核':n.state==='passed'?'当前版本':'未通过'}{run.definition.botFirstV12&&' · '+(n.kind==='review'?'独立评审':n.evidenceKind==='test'?'独立 QA':n.id==='work'?'作者自测 / 代码':'成果')}</small></span><ChevronRight size={13}/></button>})}<details className="pt-fold"><summary>审核与验证依据</summary><EvidenceView run={run} onSelect={onSelect}/></details></div>:<EvidenceView run={run} onSelect={onSelect}/>)}
+       {tab==='overview'&&<div className="m17-worker-detail"><h2>运行概要</h2><dl><dt>Run</dt><dd>{run.id}</dd><dt>来源 / 模式</dt><dd>{run.source} / {run.mode}</dd><dt>项目</dt><dd>{run.project}</dd><dt>定义修订</dt><dd>{run.revision}</dd><dt>团队快照</dt><dd>{run.teamName}</dd><dt>运行状态</dt><dd>{runStatus(run)}</dd><dt>计划</dt><dd>{group?run.plan?`R${run.plan.revision} · ${run.plan.state==='confirmed'?'已确认':'草案'}`:'待生成':'无任务组'}</dd><dt>基线</dt><dd>{run.baseVersion}</dd><dt>集成版本</dt><dd>{run.integrationVersion??'未形成 / 已失效'}</dd><dt>资源上限</dt><dd>{run.limits.maxWorkers} Worker / {run.limits.maxTickets} Ticket（合成限额）</dd><dt>派发次数</dt><dd>{runFacts(run).dispatches} / {run.limits.maxDispatches??'未设上限'} · {dispatchLimitReached(run)?'不再派发':'未达限制'}</dd><dt>实际用量</dt><dd>未知 · 非 0；无真实账单或硬金额保证</dd><dt>启动凭证</dt><dd>{run.launchRequest?.prepareId??'历史演示无凭证'}</dd><dt>项目验证入口</dt><dd>{run.projectVerification?({ready:'已就绪（合成）',missing:'待准备候选',stale:'待维护/复验',unapproved:'缺授权'}[run.projectVerification.state]):'不适用'}</dd><dt>权限</dt><dd>仅合成；未授予真实权限</dd><dt>策略知悉</dt><dd>{run.approvedWarnings.length?run.approvedWarnings.length+' 项已记录（合成）':'无提示约束需知悉'}</dd><dt>Bot</dt><dd>{run.botOrigin?run.botOrigin.botName+' · 修订 '+run.botOrigin.botRevision+' · 请求 '+run.botOrigin.requestId:'无 · 独立运行'}</dd><dt>历史配置</dt><dd>定义、团队与已确认任务分工使用冻结快照。</dd></dl></div>}
+     </div>
+diff --git a/src/renderer/features/bots/bots-workspace.test.tsx b/src/renderer/features/bots/bots-workspace.test.tsx
+index 2eb520be9..c0700bb92 100644
+--- a/src/renderer/features/bots/bots-workspace.test.tsx
++++ b/src/renderer/features/bots/bots-workspace.test.tsx
+@@ -15,7 +15,7 @@ const m=vi.hoisted(()=>({
+   templates:vi.fn(),templateHistory:vi.fn(),copyTemplate:vi.fn(),updateTemplate:vi.fn(),types:vi.fn(),teamTemplates:vi.fn(),teams:vi.fn(),team:vi.fn(),createTeam:vi.fn(),copySources:vi.fn(),updateMember:vi.fn(),setMemberState:vi.fn(),saveRules:vi.fn(),
+   works:vi.fn(),create:vi.fn(),confirm:vi.fn(),requirements:vi.fn(),planningStatus:vi.fn(),startPlanning:vi.fn(),plan:vi.fn(),launches:vi.fn(),prepare:vi.fn(),receipt:vi.fn(),withdraw:vi.fn(),accept:vi.fn(),
+   memory:vi.fn(),proposals:vi.fn(),registry:vi.fn(),openGroup:vi.fn(),workspace:vi.fn(),openProject:vi.fn(),openTask:vi.fn(),admissions:vi.fn(),frozenMembers:vi.fn(),nodes:vi.fn(),profiles:vi.fn(),generate:vi.fn(),cancel:vi.fn(),groupMessages:vi.fn(),groupSend:vi.fn(),groupReceipt:vi.fn(),nativeProfileStatus:vi.fn(),nativeProfileStart:vi.fn(),nativeProfileReceipt:vi.fn(),
+-  artifacts:vi.fn(),artifact:vi.fn(),artifactHistory:vi.fn(),artifactQuality:vi.fn(),budget:vi.fn(),
++  artifacts:vi.fn(),artifact:vi.fn(),artifactHistory:vi.fn(),artifactQuality:vi.fn(),budget:vi.fn(),planHistory:vi.fn(),planGet:vi.fn(),
+ }));
+ const project={id:'project-ui-test',name:'证据项目',archivedAt:null,dirs:[{id:'dir-ui-test',path:'/fixture-independent/work',isDefault:true}],databases:[],servers:[]} as unknown as ProjectDetail;
+ vi.mock('@renderer/lib/ipc',()=>({rpc:{
+@@ -23,7 +23,7 @@ vi.mock('@renderer/lib/ipc',()=>({rpc:{
+   botTeams:{templates:m.teamTemplates,templateHistory:vi.fn(async()=>[]),list:m.teams,team:m.team,createTeam:m.createTeam,copySources:m.copySources,memberHistory:async()=>[],updateMember:m.updateMember,setMemberState:m.setMemberState,saveRules:m.saveRules},
+   botWorks:{list:m.works,createDraft:m.create,confirmRequirement:m.confirm,requirementHistory:m.requirements,planningStatus:m.planningStatus,startPlanning:m.startPlanning,
+     launchHistory:m.launches,prepare:m.prepare,launchReceipt:m.receipt,withdraw:m.withdraw,accept:m.accept,frozenMembers:m.frozenMembers},
+-  botPlans:{current:m.plan,nodes:m.nodes},botControls:{admissions:m.admissions,budget:m.budget},botMemory:{list:m.memory,proposals:m.proposals},capabilities:{managedList:m.registry},
++  botPlans:{current:m.plan,nodes:m.nodes,history:m.planHistory,get:m.planGet},botControls:{admissions:m.admissions,budget:m.budget},botMemory:{list:m.memory,proposals:m.proposals},capabilities:{managedList:m.registry},
+   botExecution:{artifacts:m.artifacts,artifact:m.artifact,artifactHistory:m.artifactHistory,artifactQuality:m.artifactQuality},
+   botDrafts:{generate:m.generate,cancel:m.cancel},
+   botGroup:{list:m.groupMessages,send:m.groupSend,receipt:m.groupReceipt},
+@@ -60,7 +60,7 @@ beforeEach(()=>{
+   m.copySources.mockResolvedValue([]);m.profiles.mockReturnValue([]);m.nodes.mockResolvedValue([]);m.frozenMembers.mockResolvedValue(null);m.cancel.mockResolvedValue({state:'cancelled'});
+   m.groupMessages.mockResolvedValue({items:[],before:null});m.groupReceipt.mockResolvedValue(null);
+   m.nativeProfileStatus.mockResolvedValue({state:'unverified',detail:'原生资格待核',requestId:null,updatedAt:null,proofDigest:null});m.nativeProfileReceipt.mockResolvedValue(null);
+-  m.artifacts.mockResolvedValue([]);m.artifactHistory.mockResolvedValue([]);m.artifactQuality.mockResolvedValue({state:'STALE',reason:'原件只读',validation:[],gates:[],historicalReviews:[]});
++  m.artifacts.mockResolvedValue([]);m.artifactHistory.mockResolvedValue([]);m.artifactQuality.mockResolvedValue({state:'STALE',reason:'原件只读',validation:[],gates:[],historicalReviews:[]});m.planHistory.mockResolvedValue([]);m.planGet.mockResolvedValue(null);
+   m.budget.mockResolvedValue({policy:{id:id(981),policy:{maxManagedTurns:null,estimateLimit:null,hardMoneyLimit:null}},usedManagedTurns:0,reservedManagedTurns:0,unknownOperations:0});
+ });
+ afterEach(()=>{cleanup();client?.clear();});
+@@ -84,6 +84,41 @@ describe('Bot renderer uses explicit, original scoped IPC inputs (synthetic RPC
+     expect(screen.queryByRole('heading',{name:'Work 预算'})).toBeNull();
+     expect(tabLabels()).toEqual(['计划','任务','成员','成果']);
+   });
++  it('M17 A022 opens immutable plan revisions and original diagnostics without assigning current nodes or actions to history',async()=>{
++    const user=userEvent.setup(),accepted={...confirmed,state:'accepted',run:{id:id(810),version:2,state:'paused'}};
++    const base={workId:accepted.id,requirementRevisionId:accepted.requirement.id,requirementDigest:'b'.repeat(64),configDigest:'c'.repeat(64),
++      source:{actorBindingId:id(811),taskId:id(812),runId:id(813),turnId:id(814),clientRequestId:'original-plan-request'},createdAt:when,sealedAt:when,workRunId:accepted.run.id};
++    const prior={...base,id:id(815),ordinal:1,state:'superseded',digest:'1'.repeat(64),baseRevisionId:null,diagnostics:[],
++      document:{purpose:'原计划',stages:[{id:'phase',title:'原阶段'}],entries:[{kind:'task',id:'x',goal:'原已受理 X',stageId:'phase',dependsOn:[]},{kind:'task',id:'z',goal:'原未发 Z',stageId:'phase',dependsOn:[{itemId:'x'}]}],checks:[]},original:{purpose:'原计划'}};
++    const rejected={...base,id:id(816),ordinal:2,state:'rejected',digest:null,baseRevisionId:prior.id,document:null,original:{goal:'非法修改原未知 Y'},
++      diagnostics:[{code:'issued-node-frozen',path:'entries.y',message:'原未知 Y 的合同不可改'}]};
++    const current={...base,id:id(817),ordinal:3,state:'sealed',digest:'3'.repeat(64),baseRevisionId:prior.id,diagnostics:[],
++      document:{purpose:'当前合法修订',stages:[],entries:[],checks:[]},original:{purpose:'当前合法修订'}};
++    m.works.mockResolvedValue([accepted]);m.plan.mockResolvedValue({candidate:null,sealed:current,latest:current});
++    m.planHistory.mockResolvedValue([current,rejected,prior]);
++    m.planGet.mockImplementation(async input=>input.revisionId===prior.id?prior:input.revisionId===rejected.id?rejected:{...prior,workId:id(818)});
++    mount(<BotGroupWorkspace projectId={project.id} teamId={team.id}/>);
++    expect(await screen.findByText(/当前合法修订/)).toBeTruthy();
++    expect(m.planHistory).not.toHaveBeenCalled();
++    await user.click(screen.getByRole('button',{name:'计划历史'}));
++    const region=await screen.findByRole('region',{name:'原计划修订历史'});
++    await user.click(await within(region).findByRole('button',{name:'查看计划 V1（只读）'}));
++    expect(await within(region).findByText('原未发 Z')).toBeTruthy();
++    expect(within(region).getByText(/前置 x/)).toBeTruthy();
++    expect(m.planGet).toHaveBeenCalledWith({projectId:accepted.projectId,teamId:accepted.teamId,workId:accepted.id,revisionId:prior.id});
++    expect(within(region).getByText(prior.digest)).toBeTruthy();
++    expect(within(region).queryByText(/当前合法修订/)).toBeNull();
++    await user.click(within(region).getByRole('button',{name:'查看计划 V2（只读）'}));
++    expect(await within(region).findByText(/原未知 Y 的合同不可改/)).toBeTruthy();
++    expect(within(region).queryByText('原未发 Z')).toBeNull();
++    await user.click(within(region).getByRole('button',{name:'查看计划 V3（只读）'}));
++    expect(await within(region).findByText('原计划版本暂不可读，不以当前版本代替。')).toBeTruthy();
++    expect(within(region).queryByText('原未发 Z')).toBeNull();
++    expect(m.prepare).not.toHaveBeenCalled();expect(m.accept).not.toHaveBeenCalled();expect(m.startPlanning).not.toHaveBeenCalled();
++    await user.click(screen.getByRole('button',{name:'计划历史'}));
++    expect(screen.queryByRole('region',{name:'原计划修订历史'})).toBeNull();
++    expect(screen.getByText(/当前合法修订/)).toBeTruthy();
++  });
+   it('B027 distinguishes the independently frozen document criterion from author self-validation',async()=>{
+     const authorId=id(982),reviewerId=id(983),accepted={...confirmed,state:'accepted',run:{id:id(984),version:1,state:'paused'}};
+     const decision={binding:{kind:'member-review',authorInstanceId:authorId},target:{node:{itemId:'author'},outputKey:'out'},reviewer:{itemId:'reviewer'},dimensions:['事实准确'],
+diff --git a/src/renderer/features/bots/work-group.tsx b/src/renderer/features/bots/work-group.tsx
+index e1b51cecf..998361725 100644
+--- a/src/renderer/features/bots/work-group.tsx
++++ b/src/renderer/features/bots/work-group.tsx
+@@ -226,6 +226,43 @@ function PlanQualityContract({checks,rules,sealed,members,owners}:{checks:BotPla
+     })}
+   </div>;
+ }
++function PlanRevisionHistory({scope,currentId}:{scope:Parameters<typeof rpc.botPlans.history>[0];currentId?:string}){
++  const [open,setOpen]=useState(false),[selected,setSelected]=useState<string|null>(null);
++  const history=useQuery({queryKey:['bots','plan-history',scope.projectId,scope.teamId,scope.workId],queryFn:()=>rpc.botPlans.history(scope),enabled:open,retry:false});
++  const detail=useQuery({queryKey:['bots','plan-revision',scope.projectId,scope.teamId,scope.workId,selected],queryFn:()=>rpc.botPlans.get({...scope,revisionId:selected!}),enabled:open&&selected!==null,retry:false});
++  const wrongScope=history.data?.some(r=>r.workId!==scope.workId);
++  const shown=detail.data?.id===selected&&detail.data?.workId===scope.workId?detail.data:null;
++  const deps=(values:Parameters<typeof botPlanNodeKey>[0][])=>values.length?'前置 '+values.map(botPlanNodeKey).join(', '):'无任务前置';
++  return <>
++    <Button size="sm" variant="outline" aria-expanded={open} onClick={()=>{setOpen(v=>!v);setSelected(null);}}>计划历史</Button>
++    {open&&<section className="wy-bot-card" aria-label="原计划修订历史">
++      <h3>原计划修订历史</h3><Notice>仅查看原候选、封存合同和诊断；历史不改变当前计划、执行状态或权限，不提供重新启动。</Notice>
++      {history.isLoading&&<Loading/>}
++      {wrongScope?<Notice error>原计划历史归属不符。</Notice>:history.data&&<div className="wy-bot-fields">
++        {!history.data.length&&<Empty title="暂无原计划修订" icon="file"/>}
++        {history.data.map(r=><RowLink key={r.id} active={selected===r.id} label={'查看计划 V'+r.ordinal+'（只读）'} onClick={()=>setSelected(r.id)}>
++          <span><b>V{r.ordinal}{r.id===currentId?' · 当前版本':''}</b><small>{r.id}</small></span><Status value={r.state}/>
++        </RowLink>)}
++      </div>}
++      {selected!==null&&detail.isLoading&&<Loading/>}
++      {selected!==null&&!detail.isLoading&&!shown&&<Notice error>原计划版本暂不可读，不以当前版本代替。</Notice>}
++      {shown&&<div className="wy-bot-review-record">
++        <div className="wy-bot-inline"><h4>原计划 V{shown.ordinal}</h4><Status value={shown.state}/></div>
++        <small>原计划 ID：{shown.id} · 原基础版本：{shown.baseRevisionId??'首次提交'}</small>
++        <small>原需求：{shown.requirementRevisionId} · 原需求摘要：{shown.requirementDigest}</small>
++        <small>原执行配置摘要：{shown.configDigest}</small>
++        <small>原计划摘要：{shown.digest?<code style={{overflowWrap:'anywhere'}}>{shown.digest}</code>:'未核验通过'}</small>
++        <small>原提交键：{shown.source.clientRequestId} · 原 Task/Run/Turn：{shown.source.taskId} / {shown.source.runId} / {shown.source.turnId}</small>
++        {!!shown.diagnostics.length&&<div><h4>原拒绝诊断</h4>{shown.diagnostics.map((d,i)=><Notice key={i} error>{d.code} · {d.path}：{d.message}</Notice>)}</div>}
++        {shown.document&&<div><h4>原计划依赖</h4><p>{shown.document.purpose}</p>{shown.document.stages.map(stage=><div className="wy-bot-review-record" key={stage.id}><b>{stage.title}</b>
++          {shown.document!.entries.filter(e=>e.stageId===stage.id).map(e=><div className="wy-bot-review-record" key={e.id}><b>{e.goal}</b><small>{e.id} · {deps(e.dependsOn)}</small>
++            {e.kind==='group'&&e.tickets.map(t=><div key={t.id}><b>{t.goal}</b><small>{e.id}/{t.id} · {deps(t.dependsOn)}</small></div>)}</div>)}</div>)}</div>}
++        <details><summary>原提交内容（只读）</summary><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{JSON.stringify(shown.original,null,2)}</pre></details>
++      </div>}
++      <ErrorLine error={history.error?.message||detail.error?.message}/>
++    </section>}
++  </>;
++}
+ function PlanningView({work,team,readOnly,onUpdate}:{work:BotWork;team:ProjectTeam;readOnly:boolean;onUpdate:()=>void}){
+   const scope={projectId:work.projectId,teamId:work.teamId,workId:work.id},origin=workScope(work),action=useBotAction();
+   const plan=useQuery({queryKey:['bots','plan',work.id],queryFn:()=>rpc.botPlans.current(scope),refetchInterval:2000,retry:false});
+@@ -246,6 +283,7 @@ function PlanningView({work,team,readOnly,onUpdate}:{work:BotWork;team:ProjectTe
+   const pendingPreparation=originalTurn&&['accepted','dispatching','started'].includes(originalTurn.status);
+   return <section className="wy-bot-work-pane">
+     <div className="wy-bot-inline"><h3>当前计划</h3>{active&&<Status value={active.state}/>}</div>
++    <PlanRevisionHistory scope={scope} currentId={active?.id}/>
+     {plan.data?.latest?.state==='rejected'&&plan.data.latest.id!==active?.id&&<div className="wy-bot-card"><div className="wy-bot-inline"><h3>最近拒绝的候选计划 V{plan.data.latest.ordinal}</h3><Status value="rejected"/></div>
+       <p className="wy-bot-muted">原合法计划不变；此候选未核验通过，不进入派发。</p>{plan.data.latest.diagnostics.map((d,i)=><Notice key={i} error>{d.path}：{d.message}</Notice>)}</div>}
+     {!active&&<div className="wy-bot-card"><Empty title="尚无实际负责人提交的计划" icon="file"><span>确认前只允许准备，宿主核原结果和准入后才建立 Run。</span></Empty>

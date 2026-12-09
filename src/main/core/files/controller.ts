@@ -12,6 +12,8 @@ import { officeLossyCopySchema,type OfficeLossyCopyInput } from '@shared/file-of
 import { FileError, fileScopeSchema, type FileCheckpointInput, type FileDraftResolution, type FileRef, type FileSaveInput, type FileScope, type FileOpenRequest, type RootRequest, type FileSearchRequest, type FileCloseReply, type FileDiagramRequest } from '@shared/files';
 import { fileHtmlEvent, fileViewerUiEvent, fileSearchEvent, fileWatchEvent, fileWorkspaceEvent } from '@shared/events';
 import { createScopedRPCController } from '@shared/ipc/rpc';
+import {botRequirementAttachmentLookupSchema} from '@shared/bot-work';
+import {botArtifactLookupSchema} from '@shared/bot-execution';
 import type { FileService } from './file-service';
 import type { FileRasterRequest } from '@shared/files';
 import type { FileActionTarget, FileCopyInput, FileCopyReceipt, FileExternalOpen } from '@shared/files';
@@ -37,8 +39,12 @@ const agentAttachmentRequest = z.object({
 }).strict();
 type AgentAttachmentRequest = z.infer<typeof agentAttachmentRequest>;
 type LookupAgentAttachment = (request: AgentAttachmentRequest) => Promise<Parameters<FileService['openTaskAttachment']>[2]>;
+type BotAttachmentRequest=z.input<typeof botRequirementAttachmentLookupSchema>;
+type LookupBotAttachment=(request:BotAttachmentRequest)=>Parameters<FileService['openBotRequirementAttachment']>[1];
+type BotArtifactRequest=z.input<typeof botArtifactLookupSchema>;
+type LookupBotArtifact=(request:BotArtifactRequest)=>Parameters<FileService['openBotArtifactDocument']>[1];
 
-export function createFileController(service: FileService, trusted: (event: IpcMainInvokeEvent) => boolean, workspace?: FileWorkspacePersistence, terminal?: FileTerminalService, lookupAgentAttachment?: LookupAgentAttachment) {
+export function createFileController(service: FileService, trusted: (event: IpcMainInvokeEvent) => boolean, workspace?: FileWorkspacePersistence, terminal?: FileTerminalService, lookupAgentAttachment?: LookupAgentAttachment,lookupBotAttachment?:LookupBotAttachment,lookupBotArtifact?:LookupBotArtifact) {
   const owners = new Map<number, Set<string>>();
   const workspaceReaders = new Map<string, { event: IpcMainInvokeEvent; scopes: Set<string> }>();
   const copying = new Set<string>();
@@ -70,6 +76,30 @@ export function createFileController(service: FileService, trusted: (event: IpcM
         service.closeDocument(id, document.ref);
         throw error;
       }
+    },
+    openBotRequirementAttachment:async(event:IpcMainInvokeEvent,raw:BotAttachmentRequest)=>{
+      const id=owner(event),request=botRequirementAttachmentLookupSchema.parse(raw);
+      if(!lookupBotAttachment)throw new FileError('UNSUPPORTED','原需求附件不可用');
+      const source=lookupBotAttachment(request);
+      const frameIsCurrent=()=>owners.get(event.sender.id)?.has(id)&&owner(event)===id;
+      if(!frameIsCurrent())throw new FileError('CANCELLED','附件预览窗口已关闭');
+      const document=await service.openBotRequirementAttachment(id,source);
+      try{
+        if(!frameIsCurrent())throw new FileError('CANCELLED','附件预览窗口已关闭');
+        source.authorize();
+        return document;
+      }catch(error){service.closeDocument(id,document.ref);throw error;}
+    },
+    openBotArtifactDocument:async(event:IpcMainInvokeEvent,raw:BotArtifactRequest)=>{
+      const id=owner(event),request=botArtifactLookupSchema.parse(raw);
+      if(!lookupBotArtifact)throw new FileError('UNSUPPORTED','原封存成果不可用');
+      const source=lookupBotArtifact(request),frameIsCurrent=()=>owners.get(event.sender.id)?.has(id)&&owner(event)===id;
+      if(!frameIsCurrent())throw new FileError('CANCELLED','成果原件预览窗口已关闭');
+      const document=await service.openBotArtifactDocument(id,source);
+      try{
+        if(!frameIsCurrent())throw new FileError('CANCELLED','成果原件预览窗口已关闭');
+        source.authorize();return document;
+      }catch(error){service.closeDocument(id,document.ref);throw error;}
     },
     languageConfiguration: (event: IpcMainInvokeEvent) => { owner(event); return service.languages.configuration(); },
     languageDiscover: (event: IpcMainInvokeEvent) => { owner(event); return discoverLanguageServers(); },

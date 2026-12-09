@@ -1,0 +1,52 @@
+{
+  "exit": 0,
+  "stdout": "PASS  {\n  body: {\n    ok: false,\n    error: {\n      code: 'date_range_invalid',\n      message: '起始日期不能晚于结束日期',\n      field: 'date_from',\n      details: {}\n    }\n  },\n  old: [ '0', '0', '0', '0', '0', '0' ],\n  after: [ '0', '0', '0', '0', '0', '0' ],\n  inline: '起始日期不能晚于结束日期',\n  stale: true,\n  toast: '起始日期不能晚于结束日期',\n  inputFrom: '2026-12-06',\n  inputTo: ''\n}\n",
+  "stderr": "",
+  "app": {
+    "serverStarts": [
+      {
+        "pid": 9497,
+        "url": "http://127.0.0.1:49345",
+        "actualListen": "COMMAND    PID  USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME\npython3.1 9497 liubu    3u  IPv4 0xef1df73df6d9fda5      0t0  TCP 127.0.0.1:49345 (LISTEN)\n",
+        "argv": [
+          "/usr/bin/sandbox-exec",
+          "-f",
+          "/private/tmp/willyou-d19-stock-e5vUJm/qa/diag-a4b2-stats-edge/execution.sb",
+          "/opt/anaconda3/bin/python3.12",
+          "/private/tmp/willyou-d19-stock-e5vUJm/source-versions/diagnostic-a4-b2/app.py",
+          "--db",
+          "/private/tmp/willyou-d19-stock-e5vUJm/qa/diag-a4b2-stats-edge/test.sqlite3",
+          "--port",
+          "49345"
+        ],
+        "birth": {
+          "schema": 1,
+          "state": "running",
+          "pid": 9497,
+          "startedAt": "darwin-proc-v1:1796376852:260575"
+        },
+        "lsofExit": 0,
+        "cleanup": {
+          "pid": 9497,
+          "exit": -15,
+          "stopped": true,
+          "ownedGroupAfter": {
+            "schema": 5,
+            "state": "stopped",
+            "rootPid": 9497,
+            "rootStartedAt": "darwin-proc-v1:1796376852:260575",
+            "processes": []
+          }
+        }
+      }
+    ],
+    "requests": [],
+    "serverLog": "服务已启动 http://127.0.0.1:49345/\n127.0.0.1 - - [04/Dec/2026 17:34:12] \"GET / HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:12] \"GET / HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:12] \"GET /static/app.css HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:12] \"GET /static/app.js HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:12] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:12] \"GET /api/materials?low_only=0&page=1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:12] \"GET /api/stats HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:12] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:12] \"GET /api/overview HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:12] \"GET /api/categories HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:12] \"GET /api/overview HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:12] \"GET /api/stats?date_from=2026-12-06 HTTP/1.1\" 400 -\n",
+    "db": {
+      "integrity": "ok",
+      "errors": [],
+      "materials": [],
+      "movements": []
+    }
+  }
+}

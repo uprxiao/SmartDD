@@ -1,0 +1,57 @@
+
+ RUN  v4.1.11 /Users/liubu/hx/4.uprxiao/SmartDD
+
+······························································································stdout | src/main/core/applications/plugins/__tests__/zentao-runtime.test.ts > standalone Zentao payload in mandatory sandbox with a synthetic HTTP service > reads a 5 MiB attachment beyond one process output budget completely without weakening the per-process quota
+Synthetic budget trace: /private/tmp/wy-dev33ar.KLS90m/willyou-m13-zentao-runtime-RImhcl-budget-5.ndjson
+
+·stdout | src/main/core/applications/plugins/__tests__/zentao-runtime.test.ts > standalone Zentao payload in mandatory sandbox with a synthetic HTTP service > reads a 25 MiB attachment beyond one process output budget completely without weakening the per-process quota
+Synthetic budget trace: /private/tmp/wy-dev33ar.KLS90m/willyou-m13-zentao-runtime-aprcwF-budget-25.ndjson
+
+················································x···························································Preparing worktree (new branch 'bot-candidate')
+··stdout | src/main/core/bots/plan-service.test.ts > DEV10 real local original document, admission and authority boundaries > R09/A061: a managed author must submit its own clean candidate; ordinary M14 automatic finalization cannot create a new managed Git effect
+R09-managed-dirty-git-actual {"outcome":{"allowed":false,"reason":"受管 Work 的 Git 提交须由原获准作者提交精确干净候选；未提交或待核改动保留，不由普通宿主自动提交或重发。"},"head":"1a9e5aa22c121a389cdcaa25e7cbb9d552d83e29","status":"M local.txt","intentCount":0,"sourceHead":"1a9e5aa22c121a389cdcaa25e7cbb9d552d83e29"}
+
+Preparing worktree (new branch 'historical-candidate')
+·Preparing worktree (new branch 'first-candidate')
+Preparing worktree (new branch 'second-candidate')
+··Preparing worktree (new branch 'branch-local.txt')
+·Preparing worktree (new branch 'branch-local.txt')
+Preparing worktree (new branch 'branch-service.txt')
+Preparing worktree (new branch 'branch-integration.txt')
+·Preparing worktree (new branch 'branch-local.txt')
+Preparing worktree (new branch 'branch-service.txt')
+Preparing worktree (new branch 'branch-integration.txt')
+··························································································································································································
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/bots/work-launch.test.ts > DEV-06 actual preparation identity (no real model) > shows the failed original preparation without reissuing it; a distinct Work reply addresses the same task and original display-equivalent role
+AssertionError: expected { …(3) } to deeply equal { …(3) }
+
+- Expected
++ Received
+
+  {
+-   "errorCode": "provider stream interrupted",
++   "errorCode": "original-executor-error",
+    "id": "3a00c125-d0a5-47ba-ab3d-544878689937",
+    "status": "failed",
+  }
+
+ ❯ src/main/core/bots/work-launch.test.ts:415:52
+    413|     expect(f.synthetic.status(scope).originalTurn).toMatchObject({id:o…
+    414|     f.store.endTurn(original.turn_id,'failed','API Error: stream inter…
+    415|     expect(f.synthetic.status(scope).originalTurn).toEqual({id:origina…
+       |                                                    ^
+    416|     expect(f.synthetic.start(scope).taskId).toBe(task);
+    417|     expect(f.store.turns(task)).toHaveLength(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 25 passed (26)
+      Tests  1 failed | 395 passed (396)
+   Start at  10:53:22
+   Duration  302.87s (transform 4.09s, setup 0ms, import 10.59s, tests 288.40s, environment 666ms)
+
+JSON report written to /private/tmp/willyou-bot-development.g3HVpS/DEV33a-regression-pre/vitest.json

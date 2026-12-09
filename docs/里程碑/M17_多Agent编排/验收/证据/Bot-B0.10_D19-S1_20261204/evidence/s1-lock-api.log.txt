@@ -1,0 +1,32 @@
+AC27-api PASS 空库真实启动及监听/概览  
+AC01-api PASS 创建规范化物料  
+AC02 PASS 大小写重复拒绝且数据不变  
+AC03 PASS 同名不同编码允许  
+AC04 PASS 六组非法物料字段无副作用  
+AC05 PASS 编辑稳定ID并保留历史流水  
+AC06 PASS 冲突编辑整次回滚  
+AC07 PASS 禁止直接编辑库存  
+AC08 PASS 关键词/分类交集及非通配符搜索  
+AC09-api PASS 无匹配与恢复全部  
+AC10-api PASS 25行分页20+5  
+AC11 PASS 实际入库10及流水余额时间  
+AC12 PASS 非法入库/不存在/伪造时间无副作用  
+AC13 PASS 成功出库4，余额6  
+AC14 PASS 库存不足的完整语义及无副作用  
+AC15 PASS 等于库存可出库至0  
+AC16-api PASS 流水不可改删，反向新流水纠正  
+AC17-api PASS 同请求键并发只有一条流水（UI另测）  
+AC18-api PASS 阈值相等触发、0关闭、更新同步  
+AC19-api PASS 0库存0阈值不预警  
+AC20-api PASS 流水组合筛选/排序/无结果/非法日期  
+AC22-api PASS 默认UTC含当天30日  
+AC23-api PASS 空统计为零  
+AC24 PASS 改分类后按当前分类归属统计  
+EXTRA-atomic PASS 两个并发出库恰一成功，库存不负  
+AC26 PASS 独立SQLite逐流水余额/非负/唯一性  
+AC28 PASS 相同DB停止重开两次不清空数据  
+AC29 PASS 成功回执后立即停止重开  
+AC21 PASS 独立合成SQLite UTC闭区间及统计  
+AC25 PASS 独立概览三物料17件2预警  
+EXTRA-clock-regression PASS 架构评审新边界：时间回拨时拒绝写入且旧余额流水不变  
+Overall 31 31 fatal []

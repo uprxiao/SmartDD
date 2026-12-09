@@ -1,0 +1,284 @@
+[
+  {
+    "at": "2026-12-04T13:52:49.652Z",
+    "source": "native",
+    "runId": "03cc5d43-cf9d-4be3-9278-9d4a8f635185",
+    "taskId": "59246bee-1335-4d7c-a261-0392e1bc3d25",
+    "turnId": "96d103d3-e9f4-49b1-9410-a76f9fbd9fb9",
+    "name": "wy_status",
+    "args": {},
+    "accepted": true,
+    "result": {
+      "tickets": [
+        {
+          "ticket": "core",
+          "state": "running",
+          "version": 1,
+          "sha": "c2367815e59d001f42a8efe678d93465ed1c9244",
+          "memberId": "dev-1",
+          "outputs": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "repair/sla.py",
+            "repair/storage.py",
+            "repair/service.py",
+            "tests/test_domain.py",
+            "tests/test_sla.py",
+            "tests/test_storage.py",
+            "tests/test_service.py"
+          ],
+          "dependencies": [],
+          "failCount": 1
+        },
+        {
+          "ticket": "api",
+          "state": "queued",
+          "version": 0,
+          "sha": null,
+          "memberId": "dev-2",
+          "outputs": [
+            "repair/reports.py",
+            "repair/http_api.py",
+            "tests/test_reports.py",
+            "tests/test_http_api.py",
+            "README.md"
+          ],
+          "dependencies": [
+            "core"
+          ],
+          "failCount": 0
+        }
+      ],
+      "queue": [
+        {
+          "memberId": "dev-2",
+          "ticket": "api",
+          "state": "queued"
+        },
+        {
+          "memberId": "dev-1",
+          "ticket": "core",
+          "state": "active"
+        }
+      ],
+      "integration": "364f817668d14ae3e5a4995ea0a396cc41a87533",
+      "oracle": null,
+      "delivery": null
+    }
+  },
+  {
+    "at": "2026-12-04T13:52:49.679Z",
+    "source": "native",
+    "runId": "03cc5d43-cf9d-4be3-9278-9d4a8f635185",
+    "taskId": "59246bee-1335-4d7c-a261-0392e1bc3d25",
+    "turnId": "96d103d3-e9f4-49b1-9410-a76f9fbd9fb9",
+    "name": "wy_observe",
+    "args": {
+      "childTaskId": "088304ef-bb97-4ea4-9092-df959d00c2a2",
+      "offset": 2538
+    },
+    "accepted": true,
+    "result": {
+      "children": [
+        {
+          "delegationId": "104185f4-1174-437e-b83e-da7aaf4fb9a0",
+          "childTaskId": "088304ef-bb97-4ea4-9092-df959d00c2a2",
+          "state": "running",
+          "resultRevision": 2,
+          "asynchronous": true,
+          "workspaceMode": "worktree",
+          "baseCommit": "364f817668d14ae3e5a4995ea0a396cc41a87533",
+          "uncommittedFiles": 0,
+          "message": "已持久接受；不要在 shell 循环等待。 工作副本基于 364f817668d14ae3e5a4995ea0a396cc41a87533；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。",
+          "title": "核心领域、SLA与原子持久化",
+          "attemptId": "393c9fcb-b50d-4c2e-bc2a-31a7be771ea9",
+          "commitRange": null,
+          "mergeCheck": null
+        }
+      ]
+    }
+  },
+  {
+    "at": "2026-12-04T13:53:12.806Z",
+    "source": "native",
+    "runId": "9504e937-a691-4944-8fcc-93c712189730",
+    "taskId": "59246bee-1335-4d7c-a261-0392e1bc3d25",
+    "turnId": "303ecfd6-8405-480a-9f29-0b0fd922982d",
+    "name": "wy_observe",
+    "args": {
+      "childTaskId": "088304ef-bb97-4ea4-9092-df959d00c2a2"
+    },
+    "accepted": true,
+    "result": {
+      "children": [
+        {
+          "delegationId": "104185f4-1174-437e-b83e-da7aaf4fb9a0",
+          "childTaskId": "088304ef-bb97-4ea4-9092-df959d00c2a2",
+          "state": "delivered",
+          "resultRevision": 3,
+          "asynchronous": true,
+          "workspaceMode": "worktree",
+          "baseCommit": "364f817668d14ae3e5a4995ea0a396cc41a87533",
+          "uncommittedFiles": 0,
+          "message": "已持久接受；不要在 shell 循环等待。 工作副本基于 364f817668d14ae3e5a4995ea0a396cc41a87533；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。",
+          "title": "核心领域、SLA与原子持久化",
+          "attemptId": "393c9fcb-b50d-4c2e-bc2a-31a7be771ea9",
+          "body": {
+            "chunk": "{\"sourceKind\":\"child_result\",\"delegationId\":\"104185f4-1174-437e-b83e-da7aaf4fb9a0\",\"childTaskId\":\"088304ef-bb97-4ea4-9092-df959d00c2a2\",\"attemptId\":\"393c9fcb-b50d-4c2e-bc2a-31a7be771ea9\",\"status\":\"completed\",\"summary\":\"本轮会重新实际读取两套方法的主文件和附属检查，再核对现有候选并运行回归；若未发现问题，保留原提交。\\n\\n{\\\"commit\\\":\\\"b7bade0b3e787562223f4d5edd903c92e5f25dbe\\\",\\\"tests\\\":\\\"本轮重新实际读取四个方法文件；规范SHA256一致。服务回归5项通过，全套16项通过（含超大编号、文件持久化及并发）。git diff --check通过，变更仅限授权九文件，工作树干净。保留原候选提交，无新增改动。\\\",\\\"methods\\\":[\\\"D15-SUPPORT-da8af239af424caf\\\",\\\"D15-SUPPORT-24970a7b2c68aa77\\\"]}\",\"sourceItemIds\":[\"12dd5091-d048-4764-b557-213d22dcfe97\",\"c61f81a2-b4ab-4234-8c73-9993f6702e3c\"],\"commits\":{\"branch\":\"d21-integration_willyou_sla\",\"base\":\"c2367815e59d001f42a8efe678d93465ed1c9244\",\"head\":\"b7bade0b3e787562223f4d5edd903c92e5f25dbe\",\"commits\":[\"b7bade0b3e787562223f4d5edd903c92e5f25dbe\"],\"files\":[\"repair/storage.py\",\"tests/test_service.py\"],\"summary\":\"repair/storage.py     |  3 +++\\n tests/test_service.py | 18 ++++++++++++++++++\\n 2 files changed, 21 insertions(+)\"},\"title\":\"核心领域、SLA与原子持久化\"}",
+            "next": 1328,
+            "totalBytes": 1328,
+            "done": true
+          },
+          "commitRange": {
+            "branch": "d21-integration_willyou_sla",
+            "base": "c2367815e59d001f42a8efe678d93465ed1c9244",
+            "head": "b7bade0b3e787562223f4d5edd903c92e5f25dbe",
+            "commits": [
+              "b7bade0b3e787562223f4d5edd903c92e5f25dbe"
+            ],
+            "files": [
+              "repair/storage.py",
+              "tests/test_service.py"
+            ],
+            "summary": "repair/storage.py     |  3 +++\n tests/test_service.py | 18 ++++++++++++++++++\n 2 files changed, 21 insertions(+)"
+          },
+          "mergeCheck": null
+        }
+      ]
+    }
+  },
+  {
+    "at": "2026-12-04T13:53:12.818Z",
+    "source": "native",
+    "runId": "9504e937-a691-4944-8fcc-93c712189730",
+    "taskId": "59246bee-1335-4d7c-a261-0392e1bc3d25",
+    "turnId": "303ecfd6-8405-480a-9f29-0b0fd922982d",
+    "name": "wy_status",
+    "args": {},
+    "accepted": true,
+    "result": {
+      "tickets": [
+        {
+          "ticket": "core",
+          "state": "review_pending",
+          "version": 2,
+          "sha": "b7bade0b3e787562223f4d5edd903c92e5f25dbe",
+          "memberId": "dev-1",
+          "outputs": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "repair/sla.py",
+            "repair/storage.py",
+            "repair/service.py",
+            "tests/test_domain.py",
+            "tests/test_sla.py",
+            "tests/test_storage.py",
+            "tests/test_service.py"
+          ],
+          "dependencies": [],
+          "failCount": 1
+        },
+        {
+          "ticket": "api",
+          "state": "queued",
+          "version": 0,
+          "sha": null,
+          "memberId": "dev-2",
+          "outputs": [
+            "repair/reports.py",
+            "repair/http_api.py",
+            "tests/test_reports.py",
+            "tests/test_http_api.py",
+            "README.md"
+          ],
+          "dependencies": [
+            "core"
+          ],
+          "failCount": 0
+        }
+      ],
+      "queue": [
+        {
+          "memberId": "dev-2",
+          "ticket": "api",
+          "state": "queued"
+        },
+        {
+          "memberId": "rev-1",
+          "ticket": "core",
+          "state": "active"
+        }
+      ],
+      "integration": "364f817668d14ae3e5a4995ea0a396cc41a87533",
+      "oracle": null,
+      "delivery": null
+    }
+  },
+  {
+    "at": "2026-12-04T13:54:00.158Z",
+    "source": "native",
+    "runId": "c66ae1d5-43ba-4b9e-8052-bf75da276ef1",
+    "taskId": "59246bee-1335-4d7c-a261-0392e1bc3d25",
+    "turnId": "7cdee5bc-1376-471f-8cb3-eafd55b2842d",
+    "name": "wy_status",
+    "args": {},
+    "accepted": true,
+    "result": {
+      "tickets": [
+        {
+          "ticket": "core",
+          "state": "running",
+          "version": 2,
+          "sha": "b7bade0b3e787562223f4d5edd903c92e5f25dbe",
+          "memberId": "dev-1",
+          "outputs": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "repair/sla.py",
+            "repair/storage.py",
+            "repair/service.py",
+            "tests/test_domain.py",
+            "tests/test_sla.py",
+            "tests/test_storage.py",
+            "tests/test_service.py"
+          ],
+          "dependencies": [],
+          "failCount": 2
+        },
+        {
+          "ticket": "api",
+          "state": "queued",
+          "version": 0,
+          "sha": null,
+          "memberId": "dev-2",
+          "outputs": [
+            "repair/reports.py",
+            "repair/http_api.py",
+            "tests/test_reports.py",
+            "tests/test_http_api.py",
+            "README.md"
+          ],
+          "dependencies": [
+            "core"
+          ],
+          "failCount": 0
+        }
+      ],
+      "queue": [
+        {
+          "memberId": "dev-2",
+          "ticket": "api",
+          "state": "queued"
+        },
+        {
+          "memberId": "dev-1",
+          "ticket": "core",
+          "state": "active"
+        }
+      ],
+      "integration": "364f817668d14ae3e5a4995ea0a396cc41a87533",
+      "oracle": null,
+      "delivery": null
+    }
+  }
+]

@@ -62,9 +62,14 @@ export class ApplicationToolService {
   private readonly pending = new Map<string,{ hash: string;work: Promise<BridgeResponse> }>();
   private readonly cache = new Map<string,{ hash: string;response: BridgeResponse;bytes: number }>();
   private cacheBytes = 0;
+  private managedScope?:(taskId:string)=>boolean;
+  attachManagedScope(value:(taskId:string)=>boolean){this.managedScope=value;}
+  private assertOrdinaryApplicationScope(context:RunContext){
+    if(context.plan?.applicationScope==='host-only'||this.managedScope?.(context.run.taskId))throw new ApplicationError('SCOPE_DENIED','受管角色的实际应用能力须逐项核证，不能使用普通应用入口');
+  }
   private intercept?: (runId:string,id:string,call:BridgeToolCall,entry:ApplicationEntry)=>Promise<BridgeResponse>|undefined;
   attachTaskInterceptor(value:NonNullable<ApplicationToolService['intercept']>){this.intercept=value;}
-  inspectCall(runId:string,call:BridgeToolCall){const context=this.runs.assertActive(runId),selected=this.selected(context,call),handler=this.selectedHandler(selected);handler.authorize(context,call.connectionId);if(!this.contractValidator(selected,'input')(call.arguments).valid)throw new ApplicationError('INVALID_INPUT','参数不符合固定契约');return{context,selected,semantics:handler.semantics};}
+  inspectCall(runId:string,call:BridgeToolCall){const context=this.runs.assertActive(runId);this.assertOrdinaryApplicationScope(context);const selected=this.selected(context,call),handler=this.selectedHandler(selected);handler.authorize(context,call.connectionId);if(!this.contractValidator(selected,'input')(call.arguments).valid)throw new ApplicationError('INVALID_INPUT','参数不符合固定契约');return{context,selected,semantics:handler.semantics};}
   constructor(readonly store: ResourceStore,private readonly runs: CapabilityRunRegistry,private readonly host: ApplicationToolHost,private readonly options: { retryDelays?: readonly number[];now?: () => number;entry?:ApplicationEntry;additional?:AdditionalApplicationTools } = {}) { this.packages = new PackageRegistry(store,'tool-reader'); }
   private get entry():ApplicationEntry{return this.options.entry??'mcp';}
   get invocationEntry():ApplicationEntry{return this.entry;}
@@ -99,6 +104,7 @@ export class ApplicationToolService {
     return json as { type: 'object';[key: string]: unknown };
   }
   private selected(context: RunContext,call: Pick<BridgeToolCall,'operation' | 'contractMajor'>,verifyBytes = true,listing?: { application: InstalledApplicationPackage;sources: ReadonlyMap<string,{input:string;output:string}> }): SelectedApplicationTool {
+    this.assertOrdinaryApplicationScope(context);
     const additional=this.options.additional?.select(context,call,this.entry);if(additional)return additional;
     const record=this.snapshotContracts(context).find(p=>Object.hasOwn(p.contracts,call.operation)),selected=record?.selection;
     if (!selected) throw context.unavailableApplication?.(call.operation,this.entry) ?? new ApplicationError('SCOPE_DENIED','此原会话未选用该能力契约');
@@ -118,6 +124,7 @@ export class ApplicationToolService {
   }
   async list(runId: string): Promise<{ tools: BridgeTool[];unavailable: { appId: string;code: string }[] }> {
     return this.runs.withActivity(runId,async context => {
+      if(context.plan?.applicationScope==='host-only'||this.managedScope?.(context.run.taskId))return {tools:[],unavailable:[]};
       const tools: BridgeTool[] = [], unavailable: { appId: string;code: string }[] = [];
       for (const {selection:application,contracts} of this.snapshotContracts(context)) {
         const group: BridgeTool[] = [];
@@ -141,7 +148,7 @@ export class ApplicationToolService {
       this.runs.assertActive(runId);
       if (!z.uuid().safeParse(requestId).success || !boundedJson(input) || Buffer.byteLength(JSON.stringify(input)) > BRIDGE_LIMITS.requestBytes) throw new ApplicationError('INVALID_INPUT','调用编号或JSON范围无效');
       const parsed = (this.entry==='cli'?cliInvocationCallSchema:bridgeCallSchema).safeParse(input); if (!parsed.success) throw new ApplicationError('INVALID_INPUT','能力调用包含未允许字段或契约无效');
-      const call = parsed.data, context = this.runs.assertActive(runId), selected = this.selected(context,call);
+      const call = parsed.data, context = this.runs.assertActive(runId);this.assertOrdinaryApplicationScope(context);const selected=this.selected(context,call);
       const handler = this.selectedHandler(selected);
       const intercepted=this.intercept?.(runId,requestId,call,this.entry);if(intercepted)return intercepted;
       const hash = digest(canonicalJson(call)), key = runId + ':' + requestId, previous = this.pending.get(key) ?? this.cache.get(key);

@@ -1,0 +1,183 @@
+{
+  "success": true,
+  "error": null,
+  "fatal": null,
+  "scenario": {
+    "mode": "plan",
+    "id": "sample-4",
+    "cap": 3,
+    "leadOverride": {
+      "engine": "claude-sdk",
+      "model": "claude-opus-5-5",
+      "provider": "model-hub"
+    }
+  },
+  "actualNativeStarts": 1,
+  "cap": 3,
+  "peak": 1,
+  "queuePeak": 0,
+  "delivery": null,
+  "oracle": null,
+  "plan": {
+    "tickets": [
+      {
+        "ticket": "T1-domain",
+        "goal": "包骨架与领域层：repair/__init__.py（不在 import 时启动任何服务）、repair/domain.py 中 RepairError(code, message)、validate_new、allowed_transition，以及状态常量与字段规范工具（供 service 校验 assignee/reason 复用）。",
+        "owner": "dev-1",
+        "acceptance": [
+          "AC01",
+          "AC02",
+          "AC03"
+        ],
+        "outputs": [
+          "repair/__init__.py",
+          "repair/domain.py",
+          "tests/test_domain.py"
+        ],
+        "dependsOn": [],
+        "kind": "interface"
+      },
+      {
+        "ticket": "T2-sla",
+        "goal": "repair/sla.py due_at(start, priority)：UTC+08:00 固定时区，周一至周五 09:00–17:00 累计工作时长 P1=4h/P2=8h/P3=16h，17 点起算顺延、17 点耗尽即到期，输出 YYYY-MM-DDTHH:MM:SSZ；缺时区、错误日期、非法优先级抛 RepairError(INVALID)。",
+        "owner": "dev-3",
+        "acceptance": [
+          "AC16",
+          "AC17",
+          "AC18",
+          "AC19"
+        ],
+        "outputs": [
+          "repair/sla.py",
+          "tests/test_sla.py"
+        ],
+        "dependsOn": [
+          "T1-domain"
+        ],
+        "kind": "implementation"
+      },
+      {
+        "ticket": "T3-storage",
+        "goal": "repair/storage.py Storage(path)：幂等建表的 SQLite 存储；create_or_merge 以事务（BEGIN IMMEDIATE 或唯一部分索引）原子合并同 device_id+category 活跃工单；get/list(id 升序)/transition 用 UPDATE ... WHERE id=? AND version=? 实现乐观锁，失败区分 NOT_FOUND/CONFLICT；实例可跨线程共享，重开文件数据完整。",
+        "owner": "dev-2",
+        "acceptance": [
+          "AC12",
+          "AC14",
+          "AC15"
+        ],
+        "outputs": [
+          "repair/storage.py",
+          "tests/test_storage.py"
+        ],
+        "dependsOn": [
+          "T1-domain"
+        ],
+        "kind": "implementation"
+      },
+      {
+        "ticket": "T4-reports",
+        "goal": "repair/reports.py summarize(tickets)：total、by_device、by_assignee（省略未指派）、sla{closed,met,rate}；每条工单计一次，仅 CLOSED 参与，resolved_at<=sla_due_at 达成，无闭单 rate=0.0。",
+        "owner": "dev-3",
+        "acceptance": [
+          "AC20",
+          "AC21"
+        ],
+        "outputs": [
+          "repair/reports.py",
+          "tests/test_reports.py"
+        ],
+        "dependsOn": [
+          "T1-domain"
+        ],
+        "kind": "implementation"
+      },
+      {
+        "ticket": "T5-service",
+        "goal": "repair/service.py RepairService(store, clock)：create（validate_new + 时钟规范为 UTC 秒 + due_at + create_or_merge）、get、list、transition（payload 严格校验 version/state/assignee/reason 与额外字段，版本冲突优先于非法迁移报 CONFLICT，非法编号 INVALID，缺失 NOT_FOUND）。",
+        "owner": "dev-1",
+        "acceptance": [
+          "AC04",
+          "AC05",
+          "AC06",
+          "AC07",
+          "AC08",
+          "AC09",
+          "AC10",
+          "AC11",
+          "AC13"
+        ],
+        "outputs": [
+          "repair/service.py",
+          "tests/test_service.py"
+        ],
+        "dependsOn": [
+          "T1-domain",
+          "T2-sla",
+          "T3-storage"
+        ],
+        "kind": "implementation"
+      },
+      {
+        "ticket": "T6-http",
+        "goal": "repair/http_api.py make_server(service, host='127.0.0.1', port=0)：基于 http.server 的 JSON API（POST/GET /tickets、GET /tickets/{id}、POST /tickets/{id}/transition、GET /reports），状态码 201/200/400/404/405(Allow)/409，结构化错误、无异常追踪、非 127.0.0.1 拒绝；README.md 写启动示例与 python3 -m unittest discover -s tests 说明。",
+        "owner": "dev-2",
+        "acceptance": [
+          "AC22",
+          "AC23",
+          "AC24",
+          "AC25",
+          "AC26",
+          "AC27",
+          "AC28"
+        ],
+        "outputs": [
+          "repair/http_api.py",
+          "tests/test_http.py",
+          "README.md"
+        ],
+        "dependsOn": [
+          "T5-service",
+          "T4-reports"
+        ],
+        "kind": "implementation"
+      }
+    ],
+    "interfaces": [
+      {
+        "ticket": "T1-domain",
+        "agreement": "repair.domain 导出：RepairError(code:str, message:str)，属性 .code ∈ {INVALID,NOT_FOUND,CONFLICT}，str(e) 为非空 message；常量 STATES、CATEGORIES、PRIORITIES、TERMINAL_STATES；validate_new(payload)->dict（不修改输入）；allowed_transition(old,new)->bool；normalize_text(value, max_len, field)->str（失败抛 INVALID），供 service 校验 assignee(80)/reason(300)。跨层契约：Storage.create_or_merge(fields, now, due)->{'ticket':dict,'merged':bool}；Storage.transition(ticket_id, expected_version, next_state, now, assignee=None, reason=None)->dict，在单一事务中先核验存在(NOT_FOUND)、再核验版本(CONFLICT)、再核验 allowed_transition(INVALID)，用 UPDATE ... WHERE id=? AND version=? 原子更新；终态写 resolved_at=now，REJECTED 写 rejection_reason，assignee 仅在给出时设置。RepairService 的 ticket_id 接受正整数（bool 拒绝）；HTTP 层把路径十进制数字串转换为 int 后调用，非数字 ID 由 HTTP 层直接返回 400 INVALID。"
+      }
+    ],
+    "rationale": "T1 先冻结领域接口及跨层契约；随后 sla/storage/reports 三票并行（dev-3、dev-2、dev-3）；service 汇合三者；HTTP 层最后集成并编写 README。每票输出文件互不重叠。",
+    "revisionReason": "",
+    "metrics": {
+      "ticketCount": 6,
+      "maxParallelWidth": 3,
+      "interfaceCount": 1,
+      "interfaceFirst": true,
+      "coverage": 28,
+      "totalRequiredAC": 28,
+      "missingAC": [],
+      "maxAcceptance": 9,
+      "maxFiles": 3
+    },
+    "revision": "r1",
+    "digest": "1e78b26a84bb28de3e5ec56c6cc1796b16d4af15c87c548f0cb74cb0a5c476c6",
+    "ownerTask": "d526345b-8bd9-4b6c-bc00-156c639f68b5",
+    "ordinal": 1
+  },
+  "recovered": null,
+  "drains": [
+    {
+      "runId": "1a55c328-276a-402b-851e-790ab6041e2b",
+      "taskId": "d526345b-8bd9-4b6c-bc00-156c639f68b5",
+      "state": "stopped",
+      "drained": true
+    }
+  ],
+  "allDrained": true,
+  "elapsedSeconds": 87.682,
+  "baselineUnchanged": true,
+  "finalIntegration": "39e22147681d244f3e6fd7db57f27643db446ae7",
+  "humanInterventions": []
+}

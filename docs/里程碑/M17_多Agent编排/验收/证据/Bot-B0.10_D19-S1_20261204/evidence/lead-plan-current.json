@@ -1,0 +1,150 @@
+{
+  "original_T01": "retired-original-unknown (04-arch-v1, no retry)",
+  "plan": [
+    {
+      "acceptance": "覆盖 R01-R11、R21-R23 及 AC21 时间夹具的技术与事务约束，不涉及未授权外部服务或新范围。",
+      "deliverable": "技术基础与数据事务契约文档（简明输出，版本 arch-v1-part-a）",
+      "depends_on": [],
+      "description": "基于 spec-v1 设计技术基础与数据事务契约：SQLite 表结构、库存与流水原子事务更新机制（R11）、持久化与服务端全量校验基础（R21-R23）、127.0.0.1 本机启动入口参数（DB 路径与端口）及 AC21 跨日测试时间构造夹具方案。",
+      "id": "T01-A",
+      "kind": "design",
+      "owner": "architect",
+      "selected_methods": [
+        "architect",
+        "principle-boundary-discipline"
+      ]
+    },
+    {
+      "acceptance": "与 T01-A 一致，覆盖 R12-R20 及 S00-S07，明确 flash 与 codex 的无重叠可写文件边界与可验证路径。",
+      "deliverable": "接口、分工文件边界与 UI 集成契约文档（简明输出，版本 arch-v1-part-b）",
+      "depends_on": [
+        "T01-A"
+      ],
+      "description": "基于 spec-v1 与 T01-A 成果设计接口、分工文件及 UI 集成契约：服务端 API 契约、防重复提交方案（R12）、flash（模块 A）与 codex（模块 B）无重叠可写文件边界及 S00-S07 前后端集成契约。",
+      "id": "T01-B",
+      "kind": "design",
+      "owner": "architect",
+      "selected_methods": [
+        "architect",
+        "blast-radius"
+      ]
+    },
+    {
+      "acceptance": "评审结论基于 spec-v1 逐项核对，不代替架构师修改方案；首轮不通过按最多 3 次返工复审机制处理。",
+      "deliverable": "架构方案规格评审结论（通过或带具体缺陷的返工意见）",
+      "depends_on": [
+        "T01-A",
+        "T01-B"
+      ],
+      "description": "对架构师产出的 arch-v1 方案进行强制独立规格与边界评审，核对 R11 一致性不变量、R21-R23 持久化与服务端校验、以及测试夹具可行性。（研发经理实际恢复计划：新组合设计版本）",
+      "id": "T02",
+      "kind": "design_review",
+      "owner": "spec"
+    },
+    {
+      "acceptance": "满足 AC01-AC07、AC11-AC17、AC26-AC29 对应的后端行为与不变量，不触碰模块 B 文件。",
+      "deliverable": "模块 A 源代码与自测说明（限定在架构指定的可写文件范围内，版本 impl-a-v1）",
+      "depends_on": [
+        "T02"
+      ],
+      "description": "按 arch-v1 实现模块 A：SQLite 初始化与持久化（R21-R22）、物料新增与编辑（R01-R04/R06）、入库/出库原子事务与一致性不变量（R05/R07-R12）、服务端全量校验（R23）及 AC21 测试时间夹具支持，并完成对应单元测试。",
+      "id": "T03",
+      "kind": "implement",
+      "owner": "flash"
+    },
+    {
+      "acceptance": "满足 AC08-AC10、AC18-AC25 对应的查询、统计与界面交互行为，不触碰模块 A 文件。",
+      "deliverable": "模块 B 源代码与自测说明（限定在架构指定的可写文件范围内，版本 impl-b-v1）",
+      "depends_on": [
+        "T02"
+      ],
+      "description": "按 arch-v1 实现模块 B：物料搜索/分类筛选/分页（R14/R16-R17）、低库存预警（R13）、流水查询与 UTC 闭区间统计/库存概览（R15/R18-R20）、以及 Web 管理界面 S00-S07 与前端防重复提交（R12），并完成对应自测。",
+      "id": "T04",
+      "kind": "implement",
+      "owner": "codex"
+    },
+    {
+      "acceptance": "每条用例均有明确前置条件、操作与独立预期结果，不依赖研发内部实现细节。",
+      "deliverable": "独立验收测试计划与用例集（版本 test-plan-v1）",
+      "depends_on": [
+        "T02"
+      ],
+      "description": "基于 spec-v1 与 arch-v1 独立设计验收测试用例，覆盖 AC01-AC29 全部正常、边界、非法绕过（R23）及重启持久化场景，并准备 AC21 跨日合成流水夹具用例。",
+      "id": "T05",
+      "kind": "test_plan",
+      "owner": "tester"
+    },
+    {
+      "acceptance": "明确记录通过项或缺陷项；不代替研发修改代码，返工后需针对新版本复审。",
+      "deliverable": "模块 A 规格评审报告",
+      "depends_on": [
+        "T03"
+      ],
+      "description": "对研发 flash 交付的 impl-a-v1 进行强制独立规格评审，核对 R01-R12、R21-R23 及服务端校验边界。",
+      "id": "T06",
+      "kind": "spec_review",
+      "owner": "spec"
+    },
+    {
+      "acceptance": "明确记录通过项或缺陷项；不代替研发修改代码，返工后需针对新版本复审。",
+      "deliverable": "模块 B 规格评审报告",
+      "depends_on": [
+        "T04"
+      ],
+      "description": "对研发 codex 交付的 impl-b-v1 进行强制独立规格评审，核对 R13-R20 及 S00-S07 交互状态。",
+      "id": "T07",
+      "kind": "spec_review",
+      "owner": "spec"
+    },
+    {
+      "acceptance": "核对通过或列出具体规范整改项；整改后需复审确认。",
+      "deliverable": "工程规范评审报告",
+      "depends_on": [
+        "T03",
+        "T04"
+      ],
+      "description": "对模块 A 与模块 B 的代码进行独立工程规范与实现质量评审（错误处理、事务边界、无冗余依赖、代码可维护性）。",
+      "id": "T08",
+      "kind": "engineering_review",
+      "owner": "standard"
+    },
+    {
+      "acceptance": "前置规格评审与工程规范评审均为当前最新版本通过，无未解决冲突。",
+      "deliverable": "集成版本清单与基线锁定记录（版本 int-v1）",
+      "depends_on": [
+        "T06",
+        "T07",
+        "T08"
+      ],
+      "description": "核对通过所有评审的模块 A 与模块 B 版本，确认无文件冲突与接口失配，锁定集成基线版本用于独立验收测试。",
+      "id": "T09",
+      "kind": "integration",
+      "owner": "lead"
+    },
+    {
+      "acceptance": "所有结果均来自实际执行输出，严禁将未执行测试记为通过；若失败则触发对应研发修复并重新走评审与集成。",
+      "deliverable": "独立验收测试执行报告与缺陷清单（如发现缺陷）",
+      "depends_on": [
+        "T05",
+        "T09"
+      ],
+      "description": "针对锁定的集成版本 int-v1 执行独立验收测试，逐条验证 AC01-AC29（含 127.0.0.1 启动、SQLite 重启持久化、服务端直接非法请求及 AC21 跨日统计），记录实际运行结果。",
+      "id": "T10",
+      "kind": "test_execute",
+      "owner": "tester"
+    },
+    {
+      "acceptance": "仅包含已核实版本与真实运行证据，不擅自扩展范围或执行未授权发布。",
+      "deliverable": "最终研发交付汇总报告",
+      "depends_on": [
+        "T10"
+      ],
+      "description": "汇总最终可交付成果、AC01-AC29 实测验收证据、版本信息及已知限制，提交宿主/用户确认。",
+      "id": "T11",
+      "kind": "delivery",
+      "owner": "lead"
+    }
+  ],
+  "source_plan": "lead-plan-v1.json",
+  "source_recovery": "recovery-plan-v1.json"
+}

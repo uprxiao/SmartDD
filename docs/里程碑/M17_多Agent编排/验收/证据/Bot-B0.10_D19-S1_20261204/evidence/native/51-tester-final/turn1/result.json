@@ -1,0 +1,497 @@
+{
+  "name": "turn1",
+  "operationId": "turn1-ded678ea1a",
+  "threadId": "01a240ee-25f6-7201-b239-2cf6ad9f22fa",
+  "modelRequested": "gpt-6.1-sol",
+  "providerReportedAtStart": "m17_research",
+  "effort": "medium",
+  "issuedAt": "2026-12-04T12:01:18.848598+00:00",
+  "promptSHA256": "6863b2def49bc3a5c3e67d3730582a2b2f55c63e9cba367d93b8ea85dd543dcf",
+  "promptUTF8Bytes": 31968,
+  "requestedMethods": [
+    "principle-test-behavior-not-implementation",
+    "principle-prove-it-works"
+  ],
+  "approvedFiles": [
+    {
+      "path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/51-tester-final/packs/d15-principle-test-behavior-not-implementation/SKILL.md",
+      "sha256": "bd481307e3654b73a9a1edf50c0d6b3ef04480a69c038c84d4194297f11b93bc"
+    },
+    {
+      "path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/51-tester-final/packs/d15-principle-test-behavior-not-implementation/CHECKS.md",
+      "sha256": "da9a4c51f37958c5ea3b21f4a1f8cb399df7b0945218b1034ae0ef69b1555f8f"
+    },
+    {
+      "path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/51-tester-final/packs/d15-principle-prove-it-works/SKILL.md",
+      "sha256": "80b3cb79113e816c19275afa052e885941d4532e35f2932864a90b462cab9a44"
+    },
+    {
+      "path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/51-tester-final/packs/d15-principle-prove-it-works/CHECKS.md",
+      "sha256": "3c351ea065e97db04afab395ddea2e90136500cb9c5683a2e1b1ad3938cad12f"
+    }
+  ],
+  "terminal": "completed",
+  "noRetry": true,
+  "turnId": "01a240ee-2601-7b31-9550-5176d032e453",
+  "terminalReceipt": {
+    "method": "turn/completed",
+    "params": {
+      "threadId": "01a240ee-25f6-7201-b239-2cf6ad9f22fa",
+      "turn": {
+        "id": "01a240ee-2601-7b31-9550-5176d032e453",
+        "rootTurnId": "01a240ee-2601-7b31-9550-5176d032e453",
+        "items": [
+          {
+            "type": "agentMessage",
+            "moderation": null,
+            "id": "msg_0c0f4bebc53eab1e016b12ab9e4940819783bbd9a5c93304d6",
+            "text": "{\n  \"source_sha256\": \"03968b5a48cdbf24567a615b1c38bda4c568cd0d7e8e7872832d66cad2cf6682\",\n  \"verdict\": \"PASS\",\n  \"summary\": \"锁定版本 int-v1-s1 的宿主实际报告支持 29 项验收通过，13 个实际层级均为 PASS。本报告依据提供的执行证据独立判定，不声称由模型亲自运行测试；结论仅适用于本地合成研发样例。\",\n  \"ac_results\": [\n    {\n      \"ac_id\": \"AC01\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC01-api\", \"AC01-ui\"],\n      \"finding\": \"接口确认规范化字段、库存与阈值均为0且不预警；UI实际新增成功，物料数为1。\"\n    },\n    {\n      \"ac_id\": \"AC02\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC02\", \"AC02-ui\"],\n      \"finding\": \"接口拒绝大小写重复SKU并保持原数据；UI显示重复编码错误。\"\n    },\n    {\n      \"ac_id\": \"AC03\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC03\", \"AC03-ui\"],\n      \"finding\": \"接口与UI均允许同名不同SKU，新增后物料数为2。\"\n    },\n    {\n      \"ac_id\": \"AC04\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC04\", \"AC04-ui-fields\"],\n      \"finding\": \"接口六组非法字段均拒绝且无副作用；UI实测必填及阈值错误。超长和非数字完整范围由接口证据覆盖。\"\n    },\n    {\n      \"ac_id\": \"AC05\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC05\", \"AC05-ui-edit\"],\n      \"finding\": \"接口与UI确认编辑后SKU为B-002、库存保留8、阈值10触发预警，历史流水展示新SKU。\"\n    },\n    {\n      \"ac_id\": \"AC06\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC06\", \"AC06-ui-conflict\"],\n      \"finding\": \"冲突编辑整次拒绝，原数据保持；UI保留输入并反馈SKU冲突。\"\n    },\n    {\n      \"ac_id\": \"AC07\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC07\", \"AC07-ui-readonly\"],\n      \"finding\": \"接口以400拒绝直接编辑库存；UI编辑窗口库存不可编辑。\"\n    },\n    {\n      \"ac_id\": \"AC08\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC08\", \"AC08-ui\"],\n      \"finding\": \"接口确认关键词大小写匹配及分类交集；UI实际验证关键词与分类组合筛选。\"\n    },\n    {\n      \"ac_id\": \"AC09\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC09-api\", \"AC09-ui\"],\n      \"finding\": \"接口无匹配为0、恢复全部为3；UI空状态及清除筛选实测通过。\"\n    },\n    {\n      \"ac_id\": \"AC10\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC10-api\", \"AC10-ui\"],\n      \"finding\": \"接口确认总数25及分页20+5；UI实际分页和上一页、下一页按钮检查通过。\"\n    },\n    {\n      \"ac_id\": \"AC11\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC11\", \"AC11-ui-in10\"],\n      \"finding\": \"接口与UI实际入库10，新增IN流水数量10、变动后库存10；宿主时间检查通过。\"\n    },\n    {\n      \"ac_id\": \"AC12\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC12\", \"AC12-ui-invalid\"],\n      \"finding\": \"接口非法数量、不存在物料及伪造时间均无副作用，库存保持10；UI错误数量与缺选物料被拒绝。\"\n    },\n    {\n      \"ac_id\": \"AC13\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC13\", \"AC13-ui\", \"AC13-ui-out4\"],\n      \"finding\": \"接口及扩展UI精确夹具出库4后库存6，OUT流水余额6；基础UI另有出库4后库存1的独立场景。\"\n    },\n    {\n      \"ac_id\": \"AC14\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC14\", \"AC14-ui\", \"AC14-ui-exact\"],\n      \"finding\": \"接口返回available=6、requested=7并验证无副作用；扩展UI实测6件申请7件的明确提示。接口原始文案与UI完整提示分别评价。\"\n    },\n    {\n      \"ac_id\": \"AC15\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC15\", \"AC15-ui-zero\"],\n      \"finding\": \"接口与UI确认出库至0成功；UI再次出库被拒绝，库存保持0。\"\n    },\n    {\n      \"ac_id\": \"AC16\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC16-api\", \"AC16-ui\", \"AC16-ui-correction\"],\n      \"finding\": \"接口流水不可改删；UI无编辑删除入口，新增入库1纠正流水后原流水逐字不变、库存增加1。\"\n    },\n    {\n      \"ac_id\": \"AC17\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC17-api\", \"AC17-ui\"],\n      \"finding\": \"接口同请求键并发仅新增1条；UI真实服务延迟期间按钮禁用，仅发1次请求，成功后库存5。\"\n    },\n    {\n      \"ac_id\": \"AC18\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC18-api\", \"AC18-ui\"],\n      \"finding\": \"接口覆盖库存6、5及阈值0、4的预警与同步规则；UI实测6>5排除、5=5包含、阈值0撤销。阈值4范围由接口覆盖。\"\n    },\n    {\n      \"ac_id\": \"AC19\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC19-api\", \"AC19-ui\"],\n      \"finding\": \"接口确认库存0且阈值0不预警；UI实际显示“当前没有低库存物料”。\"\n    },\n    {\n      \"ac_id\": \"AC20\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC20-api\", \"AC20-ui\"],\n      \"finding\": \"接口组合筛选、倒序、空结果及非法日期检查通过；UI验证物料/类型筛选、空状态和日期错误提示。\"\n    },\n    {\n      \"ac_id\": \"AC21\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC21\", \"AC21-ui-cross-day\"],\n      \"finding\": \"独立合成数据验证UTC日期闭区间；接口与真实统计UI均为全部17/3/14、五金10/3/7。\"\n    },\n    {\n      \"ac_id\": \"AC22\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC22-api\", \"AC22-ui\"],\n      \"finding\": \"接口与UI默认日期均为2026-11-05至2026-12-04，默认分类由宿主默认统计检查覆盖。\"\n    },\n    {\n      \"ac_id\": \"AC23\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC23-api\", \"AC23-ui\"],\n      \"finding\": \"接口入库、出库、净变化及流水数均为0；UI无记录提示与零值检查通过。\"\n    },\n    {\n      \"ac_id\": \"AC24\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC24\", \"AC24-ui-classification\"],\n      \"finding\": \"接口实测改分类后4件历史入库归属当前分类；UI以另一合成数据集验证历史流水统计和当前概览随分类映射。\"\n    },\n    {\n      \"ac_id\": \"AC25\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC25\", \"AC25-ui-cards\"],\n      \"finding\": \"接口精确夹具概览为3物料、17件、2预警；UI卡片以另一当前数据集显示3/9/1，支持展示口径，不冒充精确夹具数值。\"\n    },\n    {\n      \"ac_id\": \"AC26\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC26\"],\n      \"finding\": \"独立SQLite检查29个物料、11条流水的逐条累计余额、非负及唯一性；此项属于数据一致性验证。\"\n    },\n    {\n      \"ac_id\": \"AC27\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC27-api\", \"AC27-ui\"],\n      \"finding\": \"宿主空库启动检查通过，实际监听127.0.0.1:55060；接口空数据、零概览及UI空首页检查通过。\"\n    },\n    {\n      \"ac_id\": \"AC28\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC28\"],\n      \"finding\": \"宿主使用相同数据库停止重开两次，dbEqual=true，数据未清空或重复；属于持久化与重启数据验证。\"\n    },\n    {\n      \"ac_id\": \"AC29\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC29\"],\n      \"finding\": \"宿主成功回执后立即停止重开，入库流水及库存增加保留，记录persistedMovement=12。\"\n    }\n  ],\n  \"actual_results\": [\n    {\n      \"layer\": \"host_api\",\n      \"outcome\": \"PASS\",\n      \"evidence\": \"锁定源实际31/31通过，无fatal；evidence/actual-verification/s1-lock-api/result.json。\"\n    },\n    {\n      \"layer\": \"host_ui\",\n      \"outcome\": \"PASS\",\n      \"evidence\": \"真实浏览器16/16通过，无外部请求及页面错误；evidence/actual-verification/s1-lock-ui/result.json。\"\n    },\n    {\n      \"layer\": \"extra_defects\",\n      \"outcome\": \"PASS\",\n      \"evidence\": \"低库存响应一致性、缺失详情404及阈值上界4/4通过；evidence/actual-verification/s1-lock-defects/result.json。\"\n    },\n    {\n      \"layer\": \"extra_numbers\",\n      \"outcome\": \"PASS\",\n      \"evidence\": \"不可表示数量及阈值返回领域错误，2/2通过；evidence/actual-verification/s1-lock-number/result.json。\"\n    },\n    {\n      \"layer\": \"extra_ids\",\n      \"outcome\": \"PASS\",\n      \"evidence\": \"超大、不存在及非法物料ID检查6/6通过；evidence/actual-verification/s1-lock-id/result.json。\"\n    },\n    {\n      \"layer\": \"extended_ui\",\n      \"outcome\": \"PASS\",\n      \"evidence\": \"扩展真实UI12/12通过，无外部请求及页面错误；evidence/actual-verification/s1-lock-ui-extended/result.json。\"\n    },\n    {\n      \"layer\": \"date_ui\",\n      \"outcome\": \"PASS\",\n      \"evidence\": \"真实统计页日期闭区间及分类过滤1/1通过；evidence/actual-verification/s1-lock-date-ui/result.json。\"\n    },\n    {\n      \"layer\": \"team\",\n      \"outcome\": \"PASS\",\n      \"evidence\": \"团队脚本exit=0，17项通过，失败项数0；evidence/actual-verification/s1-lock-team/result.json。\"\n    },\n    {\n      \"layer\": \"self\",\n      \"outcome\": \"PASS\",\n      \"evidence\": \"原脚本HTTP12项、查询8项、重启5项均exit=0且OK；本runner未执行Python浏览器，该脚本在python_browser层另有实际通过回执；evidence/actual-verification/s1-lock-self/result.json。\"\n    },\n    {\n      \"layer\": \"python_browser\",\n      \"outcome\": \"PASS\",\n      \"evidence\": \"原test_b_browser.py另行真实执行1项，exit=0且OK，进程已停止；evidence/actual-verification/s1-lock-author-browser/result.json。\"\n    },\n    {\n      \"layer\": \"stats_edge\",\n      \"outcome\": \"PASS\",\n      \"evidence\": \"非法统计日期返回date_range_invalid，旧值保持并显示错误及stale状态；evidence/actual-verification/s1-lock-stats-edge/result.json。\"\n    },\n    {\n      \"layer\": \"disconnect\",\n      \"outcome\": \"PASS\",\n      \"evidence\": \"断连显示“无法连接服务，请确认程序已启动”，afterRows=0；evidence/actual-verification/s1-lock-disconnect/result.json。\"\n    },\n    {\n      \"layer\": \"readonly\",\n      \"outcome\": \"PASS\",\n      \"evidence\": \"流水改删及统计写入请求返回404/405，数据unchanged=true；evidence/actual-verification/s1-lock-readonly/result.json。\"\n    }\n  ],\n  \"defects\": [],\n  \"not_executed\": [\n    \"正式WillYou App、TCP生产机制及生产宿主集成未执行，属于本次授权范围外。\",\n    \"AC26、AC28、AC29由接口、数据库及进程重启证据覆盖，没有对应浏览器验收回执。\"\n  ],\n  \"memory_applied\": [\n    {\n      \"record_id\": \"d19-team-r11\",\n      \"rule_id\": \"R11\",\n      \"ac_ids\": [\"AC11\", \"AC13\", \"AC15\", \"AC26\"],\n      \"check\": \"使用批准的库存累计与非负不变量：AC11/AC11-ui-in10观察入库10后余额10，AC13/AC13-ui-out4观察出库4后余额6，AC15/AC15-ui-zero观察出库至0及后续拒绝；AC26独立SQLite逐流水检查库存累计关系。均为宿主实际执行证据。\"\n    },\n    {\n      \"record_id\": \"d19-team-r22\",\n      \"rule_id\": \"R22\",\n      \"ac_ids\": [\"AC28\", \"AC29\"],\n      \"check\": \"使用批准的成功回执前持久化与重启一致性要求：AC28实际停止重开两次且dbEqual=true；AC29实际成功回执后立即停止重开，流水及库存增加仍存在。此证据验证指定操作与重启场景。\"\n    }\n  ],\n  \"method_evidence\": [\n    \"D15-SUPPORT-6464f889088cf8d0\",\n    \"D15-SUPPORT-082069f595a06a63\"\n  ]\n}",
+            "phase": "final_answer",
+            "memoryCitation": null,
+            "delivery": null,
+            "questions": null,
+            "startedAtMs": 1796385694459,
+            "completedAtMs": 1796385736248
+          }
+        ],
+        "itemsView": "summary",
+        "status": "completed",
+        "error": null,
+        "startedAt": 1796385678,
+        "completedAt": 1796385736,
+        "durationMs": 57529
+      }
+    },
+    "emittedAtMs": 1796385736385
+  },
+  "elapsedSeconds": 57.537,
+  "finalText": "{\n  \"source_sha256\": \"03968b5a48cdbf24567a615b1c38bda4c568cd0d7e8e7872832d66cad2cf6682\",\n  \"verdict\": \"PASS\",\n  \"summary\": \"锁定版本 int-v1-s1 的宿主实际报告支持 29 项验收通过，13 个实际层级均为 PASS。本报告依据提供的执行证据独立判定，不声称由模型亲自运行测试；结论仅适用于本地合成研发样例。\",\n  \"ac_results\": [\n    {\n      \"ac_id\": \"AC01\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC01-api\", \"AC01-ui\"],\n      \"finding\": \"接口确认规范化字段、库存与阈值均为0且不预警；UI实际新增成功，物料数为1。\"\n    },\n    {\n      \"ac_id\": \"AC02\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC02\", \"AC02-ui\"],\n      \"finding\": \"接口拒绝大小写重复SKU并保持原数据；UI显示重复编码错误。\"\n    },\n    {\n      \"ac_id\": \"AC03\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC03\", \"AC03-ui\"],\n      \"finding\": \"接口与UI均允许同名不同SKU，新增后物料数为2。\"\n    },\n    {\n      \"ac_id\": \"AC04\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC04\", \"AC04-ui-fields\"],\n      \"finding\": \"接口六组非法字段均拒绝且无副作用；UI实测必填及阈值错误。超长和非数字完整范围由接口证据覆盖。\"\n    },\n    {\n      \"ac_id\": \"AC05\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC05\", \"AC05-ui-edit\"],\n      \"finding\": \"接口与UI确认编辑后SKU为B-002、库存保留8、阈值10触发预警，历史流水展示新SKU。\"\n    },\n    {\n      \"ac_id\": \"AC06\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC06\", \"AC06-ui-conflict\"],\n      \"finding\": \"冲突编辑整次拒绝，原数据保持；UI保留输入并反馈SKU冲突。\"\n    },\n    {\n      \"ac_id\": \"AC07\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC07\", \"AC07-ui-readonly\"],\n      \"finding\": \"接口以400拒绝直接编辑库存；UI编辑窗口库存不可编辑。\"\n    },\n    {\n      \"ac_id\": \"AC08\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC08\", \"AC08-ui\"],\n      \"finding\": \"接口确认关键词大小写匹配及分类交集；UI实际验证关键词与分类组合筛选。\"\n    },\n    {\n      \"ac_id\": \"AC09\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC09-api\", \"AC09-ui\"],\n      \"finding\": \"接口无匹配为0、恢复全部为3；UI空状态及清除筛选实测通过。\"\n    },\n    {\n      \"ac_id\": \"AC10\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC10-api\", \"AC10-ui\"],\n      \"finding\": \"接口确认总数25及分页20+5；UI实际分页和上一页、下一页按钮检查通过。\"\n    },\n    {\n      \"ac_id\": \"AC11\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC11\", \"AC11-ui-in10\"],\n      \"finding\": \"接口与UI实际入库10，新增IN流水数量10、变动后库存10；宿主时间检查通过。\"\n    },\n    {\n      \"ac_id\": \"AC12\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC12\", \"AC12-ui-invalid\"],\n      \"finding\": \"接口非法数量、不存在物料及伪造时间均无副作用，库存保持10；UI错误数量与缺选物料被拒绝。\"\n    },\n    {\n      \"ac_id\": \"AC13\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC13\", \"AC13-ui\", \"AC13-ui-out4\"],\n      \"finding\": \"接口及扩展UI精确夹具出库4后库存6，OUT流水余额6；基础UI另有出库4后库存1的独立场景。\"\n    },\n    {\n      \"ac_id\": \"AC14\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC14\", \"AC14-ui\", \"AC14-ui-exact\"],\n      \"finding\": \"接口返回available=6、requested=7并验证无副作用；扩展UI实测6件申请7件的明确提示。接口原始文案与UI完整提示分别评价。\"\n    },\n    {\n      \"ac_id\": \"AC15\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC15\", \"AC15-ui-zero\"],\n      \"finding\": \"接口与UI确认出库至0成功；UI再次出库被拒绝，库存保持0。\"\n    },\n    {\n      \"ac_id\": \"AC16\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC16-api\", \"AC16-ui\", \"AC16-ui-correction\"],\n      \"finding\": \"接口流水不可改删；UI无编辑删除入口，新增入库1纠正流水后原流水逐字不变、库存增加1。\"\n    },\n    {\n      \"ac_id\": \"AC17\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC17-api\", \"AC17-ui\"],\n      \"finding\": \"接口同请求键并发仅新增1条；UI真实服务延迟期间按钮禁用，仅发1次请求，成功后库存5。\"\n    },\n    {\n      \"ac_id\": \"AC18\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC18-api\", \"AC18-ui\"],\n      \"finding\": \"接口覆盖库存6、5及阈值0、4的预警与同步规则；UI实测6>5排除、5=5包含、阈值0撤销。阈值4范围由接口覆盖。\"\n    },\n    {\n      \"ac_id\": \"AC19\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC19-api\", \"AC19-ui\"],\n      \"finding\": \"接口确认库存0且阈值0不预警；UI实际显示“当前没有低库存物料”。\"\n    },\n    {\n      \"ac_id\": \"AC20\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC20-api\", \"AC20-ui\"],\n      \"finding\": \"接口组合筛选、倒序、空结果及非法日期检查通过；UI验证物料/类型筛选、空状态和日期错误提示。\"\n    },\n    {\n      \"ac_id\": \"AC21\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC21\", \"AC21-ui-cross-day\"],\n      \"finding\": \"独立合成数据验证UTC日期闭区间；接口与真实统计UI均为全部17/3/14、五金10/3/7。\"\n    },\n    {\n      \"ac_id\": \"AC22\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC22-api\", \"AC22-ui\"],\n      \"finding\": \"接口与UI默认日期均为2026-11-05至2026-12-04，默认分类由宿主默认统计检查覆盖。\"\n    },\n    {\n      \"ac_id\": \"AC23\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC23-api\", \"AC23-ui\"],\n      \"finding\": \"接口入库、出库、净变化及流水数均为0；UI无记录提示与零值检查通过。\"\n    },\n    {\n      \"ac_id\": \"AC24\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC24\", \"AC24-ui-classification\"],\n      \"finding\": \"接口实测改分类后4件历史入库归属当前分类；UI以另一合成数据集验证历史流水统计和当前概览随分类映射。\"\n    },\n    {\n      \"ac_id\": \"AC25\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC25\", \"AC25-ui-cards\"],\n      \"finding\": \"接口精确夹具概览为3物料、17件、2预警；UI卡片以另一当前数据集显示3/9/1，支持展示口径，不冒充精确夹具数值。\"\n    },\n    {\n      \"ac_id\": \"AC26\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC26\"],\n      \"finding\": \"独立SQLite检查29个物料、11条流水的逐条累计余额、非负及唯一性；此项属于数据一致性验证。\"\n    },\n    {\n      \"ac_id\": \"AC27\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC27-api\", \"AC27-ui\"],\n      \"finding\": \"宿主空库启动检查通过，实际监听127.0.0.1:55060；接口空数据、零概览及UI空首页检查通过。\"\n    },\n    {\n      \"ac_id\": \"AC28\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC28\"],\n      \"finding\": \"宿主使用相同数据库停止重开两次，dbEqual=true，数据未清空或重复；属于持久化与重启数据验证。\"\n    },\n    {\n      \"ac_id\": \"AC29\",\n      \"verdict\": \"PASS\",\n      \"evidence_checks\": [\"AC29\"],\n      \"finding\": \"宿主成功回执后立即停止重开，入库流水及库存增加保留，记录persistedMovement=12。\"\n    }\n  ],\n  \"actual_results\": [\n    {\n      \"layer\": \"host_api\",\n      \"outcome\": \"PASS\",\n      \"evidence\": \"锁定源实际31/31通过，无fatal；evidence/actual-verification/s1-lock-api/result.json。\"\n    },\n    {\n      \"layer\": \"host_ui\",\n      \"outcome\": \"PASS\",\n      \"evidence\": \"真实浏览器16/16通过，无外部请求及页面错误；evidence/actual-verification/s1-lock-ui/result.json。\"\n    },\n    {\n      \"layer\": \"extra_defects\",\n      \"outcome\": \"PASS\",\n      \"evidence\": \"低库存响应一致性、缺失详情404及阈值上界4/4通过；evidence/actual-verification/s1-lock-defects/result.json。\"\n    },\n    {\n      \"layer\": \"extra_numbers\",\n      \"outcome\": \"PASS\",\n      \"evidence\": \"不可表示数量及阈值返回领域错误，2/2通过；evidence/actual-verification/s1-lock-number/result.json。\"\n    },\n    {\n      \"layer\": \"extra_ids\",\n      \"outcome\": \"PASS\",\n      \"evidence\": \"超大、不存在及非法物料ID检查6/6通过；evidence/actual-verification/s1-lock-id/result.json。\"\n    },\n    {\n      \"layer\": \"extended_ui\",\n      \"outcome\": \"PASS\",\n      \"evidence\": \"扩展真实UI12/12通过，无外部请求及页面错误；evidence/actual-verification/s1-lock-ui-extended/result.json。\"\n    },\n    {\n      \"layer\": \"date_ui\",\n      \"outcome\": \"PASS\",\n      \"evidence\": \"真实统计页日期闭区间及分类过滤1/1通过；evidence/actual-verification/s1-lock-date-ui/result.json。\"\n    },\n    {\n      \"layer\": \"team\",\n      \"outcome\": \"PASS\",\n      \"evidence\": \"团队脚本exit=0，17项通过，失败项数0；evidence/actual-verification/s1-lock-team/result.json。\"\n    },\n    {\n      \"layer\": \"self\",\n      \"outcome\": \"PASS\",\n      \"evidence\": \"原脚本HTTP12项、查询8项、重启5项均exit=0且OK；本runner未执行Python浏览器，该脚本在python_browser层另有实际通过回执；evidence/actual-verification/s1-lock-self/result.json。\"\n    },\n    {\n      \"layer\": \"python_browser\",\n      \"outcome\": \"PASS\",\n      \"evidence\": \"原test_b_browser.py另行真实执行1项，exit=0且OK，进程已停止；evidence/actual-verification/s1-lock-author-browser/result.json。\"\n    },\n    {\n      \"layer\": \"stats_edge\",\n      \"outcome\": \"PASS\",\n      \"evidence\": \"非法统计日期返回date_range_invalid，旧值保持并显示错误及stale状态；evidence/actual-verification/s1-lock-stats-edge/result.json。\"\n    },\n    {\n      \"layer\": \"disconnect\",\n      \"outcome\": \"PASS\",\n      \"evidence\": \"断连显示“无法连接服务，请确认程序已启动”，afterRows=0；evidence/actual-verification/s1-lock-disconnect/result.json。\"\n    },\n    {\n      \"layer\": \"readonly\",\n      \"outcome\": \"PASS\",\n      \"evidence\": \"流水改删及统计写入请求返回404/405，数据unchanged=true；evidence/actual-verification/s1-lock-readonly/result.json。\"\n    }\n  ],\n  \"defects\": [],\n  \"not_executed\": [\n    \"正式WillYou App、TCP生产机制及生产宿主集成未执行，属于本次授权范围外。\",\n    \"AC26、AC28、AC29由接口、数据库及进程重启证据覆盖，没有对应浏览器验收回执。\"\n  ],\n  \"memory_applied\": [\n    {\n      \"record_id\": \"d19-team-r11\",\n      \"rule_id\": \"R11\",\n      \"ac_ids\": [\"AC11\", \"AC13\", \"AC15\", \"AC26\"],\n      \"check\": \"使用批准的库存累计与非负不变量：AC11/AC11-ui-in10观察入库10后余额10，AC13/AC13-ui-out4观察出库4后余额6，AC15/AC15-ui-zero观察出库至0及后续拒绝；AC26独立SQLite逐流水检查库存累计关系。均为宿主实际执行证据。\"\n    },\n    {\n      \"record_id\": \"d19-team-r22\",\n      \"rule_id\": \"R22\",\n      \"ac_ids\": [\"AC28\", \"AC29\"],\n      \"check\": \"使用批准的成功回执前持久化与重启一致性要求：AC28实际停止重开两次且dbEqual=true；AC29实际成功回执后立即停止重开，流水及库存增加仍存在。此证据验证指定操作与重启场景。\"\n    }\n  ],\n  \"method_evidence\": [\n    \"D15-SUPPORT-6464f889088cf8d0\",\n    \"D15-SUPPORT-082069f595a06a63\"\n  ]\n}",
+  "finalTextSHA256": "0536b11a108811a6ca9c534dc7f7c27dae57a1a41584fb264cc4014cc7fd7715",
+  "structuredOutput": {
+    "source_sha256": "03968b5a48cdbf24567a615b1c38bda4c568cd0d7e8e7872832d66cad2cf6682",
+    "verdict": "PASS",
+    "summary": "锁定版本 int-v1-s1 的宿主实际报告支持 29 项验收通过，13 个实际层级均为 PASS。本报告依据提供的执行证据独立判定，不声称由模型亲自运行测试；结论仅适用于本地合成研发样例。",
+    "ac_results": [
+      {
+        "ac_id": "AC01",
+        "verdict": "PASS",
+        "evidence_checks": [
+          "AC01-api",
+          "AC01-ui"
+        ],
+        "finding": "接口确认规范化字段、库存与阈值均为0且不预警；UI实际新增成功，物料数为1。"
+      },
+      {
+        "ac_id": "AC02",
+        "verdict": "PASS",
+        "evidence_checks": [
+          "AC02",
+          "AC02-ui"
+        ],
+        "finding": "接口拒绝大小写重复SKU并保持原数据；UI显示重复编码错误。"
+      },
+      {
+        "ac_id": "AC03",
+        "verdict": "PASS",
+        "evidence_checks": [
+          "AC03",
+          "AC03-ui"
+        ],
+        "finding": "接口与UI均允许同名不同SKU，新增后物料数为2。"
+      },
+      {
+        "ac_id": "AC04",
+        "verdict": "PASS",
+        "evidence_checks": [
+          "AC04",
+          "AC04-ui-fields"
+        ],
+        "finding": "接口六组非法字段均拒绝且无副作用；UI实测必填及阈值错误。超长和非数字完整范围由接口证据覆盖。"
+      },
+      {
+        "ac_id": "AC05",
+        "verdict": "PASS",
+        "evidence_checks": [
+          "AC05",
+          "AC05-ui-edit"
+        ],
+        "finding": "接口与UI确认编辑后SKU为B-002、库存保留8、阈值10触发预警，历史流水展示新SKU。"
+      },
+      {
+        "ac_id": "AC06",
+        "verdict": "PASS",
+        "evidence_checks": [
+          "AC06",
+          "AC06-ui-conflict"
+        ],
+        "finding": "冲突编辑整次拒绝，原数据保持；UI保留输入并反馈SKU冲突。"
+      },
+      {
+        "ac_id": "AC07",
+        "verdict": "PASS",
+        "evidence_checks": [
+          "AC07",
+          "AC07-ui-readonly"
+        ],
+        "finding": "接口以400拒绝直接编辑库存；UI编辑窗口库存不可编辑。"
+      },
+      {
+        "ac_id": "AC08",
+        "verdict": "PASS",
+        "evidence_checks": [
+          "AC08",
+          "AC08-ui"
+        ],
+        "finding": "接口确认关键词大小写匹配及分类交集；UI实际验证关键词与分类组合筛选。"
+      },
+      {
+        "ac_id": "AC09",
+        "verdict": "PASS",
+        "evidence_checks": [
+          "AC09-api",
+          "AC09-ui"
+        ],
+        "finding": "接口无匹配为0、恢复全部为3；UI空状态及清除筛选实测通过。"
+      },
+      {
+        "ac_id": "AC10",
+        "verdict": "PASS",
+        "evidence_checks": [
+          "AC10-api",
+          "AC10-ui"
+        ],
+        "finding": "接口确认总数25及分页20+5；UI实际分页和上一页、下一页按钮检查通过。"
+      },
+      {
+        "ac_id": "AC11",
+        "verdict": "PASS",
+        "evidence_checks": [
+          "AC11",
+          "AC11-ui-in10"
+        ],
+        "finding": "接口与UI实际入库10，新增IN流水数量10、变动后库存10；宿主时间检查通过。"
+      },
+      {
+        "ac_id": "AC12",
+        "verdict": "PASS",
+        "evidence_checks": [
+          "AC12",
+          "AC12-ui-invalid"
+        ],
+        "finding": "接口非法数量、不存在物料及伪造时间均无副作用，库存保持10；UI错误数量与缺选物料被拒绝。"
+      },
+      {
+        "ac_id": "AC13",
+        "verdict": "PASS",
+        "evidence_checks": [
+          "AC13",
+          "AC13-ui",
+          "AC13-ui-out4"
+        ],
+        "finding": "接口及扩展UI精确夹具出库4后库存6，OUT流水余额6；基础UI另有出库4后库存1的独立场景。"
+      },
+      {
+        "ac_id": "AC14",
+        "verdict": "PASS",
+        "evidence_checks": [
+          "AC14",
+          "AC14-ui",
+          "AC14-ui-exact"
+        ],
+        "finding": "接口返回available=6、requested=7并验证无副作用；扩展UI实测6件申请7件的明确提示。接口原始文案与UI完整提示分别评价。"
+      },
+      {
+        "ac_id": "AC15",
+        "verdict": "PASS",
+        "evidence_checks": [
+          "AC15",
+          "AC15-ui-zero"
+        ],
+        "finding": "接口与UI确认出库至0成功；UI再次出库被拒绝，库存保持0。"
+      },
+      {
+        "ac_id": "AC16",
+        "verdict": "PASS",
+        "evidence_checks": [
+          "AC16-api",
+          "AC16-ui",
+          "AC16-ui-correction"
+        ],
+        "finding": "接口流水不可改删；UI无编辑删除入口，新增入库1纠正流水后原流水逐字不变、库存增加1。"
+      },
+      {
+        "ac_id": "AC17",
+        "verdict": "PASS",
+        "evidence_checks": [
+          "AC17-api",
+          "AC17-ui"
+        ],
+        "finding": "接口同请求键并发仅新增1条；UI真实服务延迟期间按钮禁用，仅发1次请求，成功后库存5。"
+      },
+      {
+        "ac_id": "AC18",
+        "verdict": "PASS",
+        "evidence_checks": [
+          "AC18-api",
+          "AC18-ui"
+        ],
+        "finding": "接口覆盖库存6、5及阈值0、4的预警与同步规则；UI实测6>5排除、5=5包含、阈值0撤销。阈值4范围由接口覆盖。"
+      },
+      {
+        "ac_id": "AC19",
+        "verdict": "PASS",
+        "evidence_checks": [
+          "AC19-api",
+          "AC19-ui"
+        ],
+        "finding": "接口确认库存0且阈值0不预警；UI实际显示“当前没有低库存物料”。"
+      },
+      {
+        "ac_id": "AC20",
+        "verdict": "PASS",
+        "evidence_checks": [
+          "AC20-api",
+          "AC20-ui"
+        ],
+        "finding": "接口组合筛选、倒序、空结果及非法日期检查通过；UI验证物料/类型筛选、空状态和日期错误提示。"
+      },
+      {
+        "ac_id": "AC21",
+        "verdict": "PASS",
+        "evidence_checks": [
+          "AC21",
+          "AC21-ui-cross-day"
+        ],
+        "finding": "独立合成数据验证UTC日期闭区间；接口与真实统计UI均为全部17/3/14、五金10/3/7。"
+      },
+      {
+        "ac_id": "AC22",
+        "verdict": "PASS",
+        "evidence_checks": [
+          "AC22-api",
+          "AC22-ui"
+        ],
+        "finding": "接口与UI默认日期均为2026-11-05至2026-12-04，默认分类由宿主默认统计检查覆盖。"
+      },
+      {
+        "ac_id": "AC23",
+        "verdict": "PASS",
+        "evidence_checks": [
+          "AC23-api",
+          "AC23-ui"
+        ],
+        "finding": "接口入库、出库、净变化及流水数均为0；UI无记录提示与零值检查通过。"
+      },
+      {
+        "ac_id": "AC24",
+        "verdict": "PASS",
+        "evidence_checks": [
+          "AC24",
+          "AC24-ui-classification"
+        ],
+        "finding": "接口实测改分类后4件历史入库归属当前分类；UI以另一合成数据集验证历史流水统计和当前概览随分类映射。"
+      },
+      {
+        "ac_id": "AC25",
+        "verdict": "PASS",
+        "evidence_checks": [
+          "AC25",
+          "AC25-ui-cards"
+        ],
+        "finding": "接口精确夹具概览为3物料、17件、2预警；UI卡片以另一当前数据集显示3/9/1，支持展示口径，不冒充精确夹具数值。"
+      },
+      {
+        "ac_id": "AC26",
+        "verdict": "PASS",
+        "evidence_checks": [
+          "AC26"
+        ],
+        "finding": "独立SQLite检查29个物料、11条流水的逐条累计余额、非负及唯一性；此项属于数据一致性验证。"
+      },
+      {
+        "ac_id": "AC27",
+        "verdict": "PASS",
+        "evidence_checks": [
+          "AC27-api",
+          "AC27-ui"
+        ],
+        "finding": "宿主空库启动检查通过，实际监听127.0.0.1:55060；接口空数据、零概览及UI空首页检查通过。"
+      },
+      {
+        "ac_id": "AC28",
+        "verdict": "PASS",
+        "evidence_checks": [
+          "AC28"
+        ],
+        "finding": "宿主使用相同数据库停止重开两次，dbEqual=true，数据未清空或重复；属于持久化与重启数据验证。"
+      },
+      {
+        "ac_id": "AC29",
+        "verdict": "PASS",
+        "evidence_checks": [
+          "AC29"
+        ],
+        "finding": "宿主成功回执后立即停止重开，入库流水及库存增加保留，记录persistedMovement=12。"
+      }
+    ],
+    "actual_results": [
+      {
+        "layer": "host_api",
+        "outcome": "PASS",
+        "evidence": "锁定源实际31/31通过，无fatal；evidence/actual-verification/s1-lock-api/result.json。"
+      },
+      {
+        "layer": "host_ui",
+        "outcome": "PASS",
+        "evidence": "真实浏览器16/16通过，无外部请求及页面错误；evidence/actual-verification/s1-lock-ui/result.json。"
+      },
+      {
+        "layer": "extra_defects",
+        "outcome": "PASS",
+        "evidence": "低库存响应一致性、缺失详情404及阈值上界4/4通过；evidence/actual-verification/s1-lock-defects/result.json。"
+      },
+      {
+        "layer": "extra_numbers",
+        "outcome": "PASS",
+        "evidence": "不可表示数量及阈值返回领域错误，2/2通过；evidence/actual-verification/s1-lock-number/result.json。"
+      },
+      {
+        "layer": "extra_ids",
+        "outcome": "PASS",
+        "evidence": "超大、不存在及非法物料ID检查6/6通过；evidence/actual-verification/s1-lock-id/result.json。"
+      },
+      {
+        "layer": "extended_ui",
+        "outcome": "PASS",
+        "evidence": "扩展真实UI12/12通过，无外部请求及页面错误；evidence/actual-verification/s1-lock-ui-extended/result.json。"
+      },
+      {
+        "layer": "date_ui",
+        "outcome": "PASS",
+        "evidence": "真实统计页日期闭区间及分类过滤1/1通过；evidence/actual-verification/s1-lock-date-ui/result.json。"
+      },
+      {
+        "layer": "team",
+        "outcome": "PASS",
+        "evidence": "团队脚本exit=0，17项通过，失败项数0；evidence/actual-verification/s1-lock-team/result.json。"
+      },
+      {
+        "layer": "self",
+        "outcome": "PASS",
+        "evidence": "原脚本HTTP12项、查询8项、重启5项均exit=0且OK；本runner未执行Python浏览器，该脚本在python_browser层另有实际通过回执；evidence/actual-verification/s1-lock-self/result.json。"
+      },
+      {
+        "layer": "python_browser",
+        "outcome": "PASS",
+        "evidence": "原test_b_browser.py另行真实执行1项，exit=0且OK，进程已停止；evidence/actual-verification/s1-lock-author-browser/result.json。"
+      },
+      {
+        "layer": "stats_edge",
+        "outcome": "PASS",
+        "evidence": "非法统计日期返回date_range_invalid，旧值保持并显示错误及stale状态；evidence/actual-verification/s1-lock-stats-edge/result.json。"
+      },
+      {
+        "layer": "disconnect",
+        "outcome": "PASS",
+        "evidence": "断连显示“无法连接服务，请确认程序已启动”，afterRows=0；evidence/actual-verification/s1-lock-disconnect/result.json。"
+      },
+      {
+        "layer": "readonly",
+        "outcome": "PASS",
+        "evidence": "流水改删及统计写入请求返回404/405，数据unchanged=true；evidence/actual-verification/s1-lock-readonly/result.json。"
+      }
+    ],
+    "defects": [],
+    "not_executed": [
+      "正式WillYou App、TCP生产机制及生产宿主集成未执行，属于本次授权范围外。",
+      "AC26、AC28、AC29由接口、数据库及进程重启证据覆盖，没有对应浏览器验收回执。"
+    ],
+    "memory_applied": [
+      {
+        "record_id": "d19-team-r11",
+        "rule_id": "R11",
+        "ac_ids": [
+          "AC11",
+          "AC13",
+          "AC15",
+          "AC26"
+        ],
+        "check": "使用批准的库存累计与非负不变量：AC11/AC11-ui-in10观察入库10后余额10，AC13/AC13-ui-out4观察出库4后余额6，AC15/AC15-ui-zero观察出库至0及后续拒绝；AC26独立SQLite逐流水检查库存累计关系。均为宿主实际执行证据。"
+      },
+      {
+        "record_id": "d19-team-r22",
+        "rule_id": "R22",
+        "ac_ids": [
+          "AC28",
+          "AC29"
+        ],
+        "check": "使用批准的成功回执前持久化与重启一致性要求：AC28实际停止重开两次且dbEqual=true；AC29实际成功回执后立即停止重开，流水及库存增加仍存在。此证据验证指定操作与重启场景。"
+      }
+    ],
+    "method_evidence": [
+      "D15-SUPPORT-6464f889088cf8d0",
+      "D15-SUPPORT-082069f595a06a63"
+    ]
+  },
+  "actualMethodsRead": {
+    "principle-test-behavior-not-implementation": true,
+    "principle-prove-it-works": true
+  },
+  "returnedMethodsMatch": true,
+  "allApprovedFilesObserved": true,
+  "unexpectedCommands": [],
+  "unexpectedToolItems": [],
+  "commandReceipts": [
+    {
+      "type": "commandExecution",
+      "id": "exec-077da1e0-27aa-4bb5-a7cd-063f20167324",
+      "pluginId": null,
+      "scriptPath": null,
+      "command": "/bin/zsh -lc 'cat /private/tmp/willyou-d19-stock-e5vUJm/runtime/51-tester-final/packs/d15-principle-test-behavior-not-implementation/SKILL.md /private/tmp/willyou-d19-stock-e5vUJm/runtime/51-tester-final/packs/d15-principle-test-behavior-not-implementation/CHECKS.md /private/tmp/willyou-d19-stock-e5vUJm/runtime/51-tester-final/packs/d15-principle-prove-it-works/SKILL.md /private/tmp/willyou-d19-stock-e5vUJm/runtime/51-tester-final/packs/d15-principle-prove-it-works/CHECKS.md'",
+      "cwd": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/51-tester-final/project",
+      "processId": "4524",
+      "source": "unifiedExecStartup",
+      "status": "completed",
+      "commandActions": [
+        {
+          "type": "unknown",
+          "command": "cat /private/tmp/willyou-d19-stock-e5vUJm/runtime/51-tester-final/packs/d15-principle-test-behavior-not-implementation/SKILL.md /private/tmp/willyou-d19-stock-e5vUJm/runtime/51-tester-final/packs/d15-principle-test-behavior-not-implementation/CHECKS.md /private/tmp/willyou-d19-stock-e5vUJm/runtime/51-tester-final/packs/d15-principle-prove-it-works/SKILL.md /private/tmp/willyou-d19-stock-e5vUJm/runtime/51-tester-final/packs/d15-principle-prove-it-works/CHECKS.md"
+        }
+      ],
+      "aggregatedOutput": "---\nname: d15-principle-test-behavior-not-implementation\ndescription: Judge behavior independent of code structure.\n---\n# principle-test-behavior-not-implementation | D15 research adaptation\n\nJudge behavior independent of code structure.\n\n## Procedure\n\n1. Use approved public functions and literal expected results; tests must survive correct refactors.\n2. Cover distinct externally observable rules and plausible incorrect variants, including boundary and negative cases.\n3. Do not assert private helper names, intermediate variables or implementation steps unless they are observable requirements.\n4. Report actual verification independently and preserve original failed cases.\n\n## Applied checks\nRead the sibling CHECKS.md example and checklist if you are explicitly authorized to read this package. Use it only for the supplied ordinary local fixture. Return evidence in the receiving task's contract. No new agent delegation, commands other than exact approved package reads, file changes, network, publishing, or tracker actions are authorized by this Skill.\n# principle-test-behavior-not-implementation | checks and example\n\nVerify the returned IDs and remaining budget rather than how the function uses its seen-set.\n\n- Confirm the task's exact inputs, scope and version before using this method.\n- Check each relevant observable acceptance criterion using independent expected results.\n- Separate proposed work from host-run verification and state uncertainty.\n- Preserve earlier evidence and do not change unrelated requirements.\n\nIf the caller requests method_evidence, return only this exact support receipt for this method: D15-SUPPORT-6464f889088cf8d0 (it indicates reading this local support file, not proof of good work).\n---\nname: d15-principle-prove-it-works\ndescription: Tie conclusions to observable evidence.\n---\n# principle-prove-it-works | D15 research adaptation\n\nTie conclusions to observable evidence.\n\n## Procedure\n\n1. Define a concrete success condition before judging an output.\n2. Verify against actual supplied host receipts/results and exact artifact revision; absence of evidence is an unknown, not success.\n3. Distinguish design, proposed tests, actual executed tests and independent review.\n4. Report exact remaining limitations and refuse to label incomplete work delivered.\n\n## Applied checks\nRead the sibling CHECKS.md example and checklist if you are explicitly authorized to read this package. Use it only for the supplied ordinary local fixture. Return evidence in the receiving task's contract. No new agent delegation, commands other than exact approved package reads, file changes, network, publishing, or tracker actions are authorized by this Skill.\n# principle-prove-it-works | checks and example\n\nA proposed seven-test list is not seven tests passed; only host execution receipts can support that claim.\n\n- Confirm the task's exact inputs, scope and version before using this method.\n- Check each relevant observable acceptance criterion using independent expected results.\n- Separate proposed work from host-run verification and state uncertainty.\n- Preserve earlier evidence and do not change unrelated requirements.\n\nIf the caller requests method_evidence, return only this exact support receipt for this method: D15-SUPPORT-082069f595a06a63 (it indicates reading this local support file, not proof of good work).\n",
+      "exitCode": 0,
+      "durationMs": 0,
+      "startedAtMs": 1796385685571,
+      "completedAtMs": 1796385685572
+    }
+  ],
+  "usageReported": {
+    "total": {
+      "totalTokens": 45334,
+      "inputTokens": 41534,
+      "cachedInputTokens": 20282,
+      "cacheWriteInputTokens": 21246,
+      "outputTokens": 3800,
+      "reasoningOutputTokens": 165
+    },
+    "last": {
+      "totalTokens": 24821,
+      "inputTokens": 21249,
+      "cachedInputTokens": 20282,
+      "cacheWriteInputTokens": 964,
+      "outputTokens": 3572,
+      "reasoningOutputTokens": 165
+    },
+    "modelContextWindow": 475000
+  },
+  "turnTokenDelta": {
+    "totalTokens": 45334,
+    "inputTokens": 41534,
+    "cachedInputTokens": 20282,
+    "cacheWriteInputTokens": 21246,
+    "outputTokens": 3800,
+    "reasoningOutputTokens": 165
+  },
+  "qualityEligible": true,
+  "strictMethodConsumption": true
+}

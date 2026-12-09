@@ -1,0 +1,174 @@
+{
+  "scope": "actual locked-version supplemental browser scenarios; separate synthetic fixtures, API fixture setup only; original host API covers exact AC values including unsupported input bypass",
+  "checks": [
+    {
+      "id": "AC04-ui-fields",
+      "description": "真实字段错误及不新增，超长/非数字的API直接验证另列",
+      "passed": true,
+      "actual": [
+        [
+          "sku",
+          "sku 不能为空"
+        ],
+        [
+          "category",
+          "category 不能为空"
+        ],
+        [
+          "low_threshold",
+          "low_threshold 必须是非负整数"
+        ],
+        [
+          "low_threshold",
+          "low_threshold 必须是非负整数"
+        ]
+      ]
+    },
+    {
+      "id": "AC05-ui-edit",
+      "description": "真实编辑SKU/分类/阈值保留库存及历史流水新SKU",
+      "passed": true,
+      "actual": {
+        "id": 2,
+        "sku": "B-002",
+        "name": "合成螺丝",
+        "category": "紧固件",
+        "low_threshold": 10,
+        "stock": 8,
+        "low_stock": true,
+        "created_at": "2026-12-04 11:59:43",
+        "updated_at": "2026-12-04 11:59:44"
+      }
+    },
+    {
+      "id": "AC06-ui-conflict",
+      "description": "编辑重名SKU冲突原子拒绝且保留输入",
+      "passed": true,
+      "actual": "sku_duplicate"
+    },
+    {
+      "id": "AC07-ui-readonly",
+      "description": "实际编辑窗口库存不可编辑",
+      "passed": true,
+      "actual": "readonly"
+    },
+    {
+      "id": "AC11-ui-in10",
+      "description": "实际入库10，准确反馈及流水",
+      "passed": true,
+      "actual": {
+        "id": 2,
+        "occurred_at": "2026-12-04 11:59:44",
+        "material_id": 3,
+        "sku": "C-003",
+        "name": "合成螺丝",
+        "direction": "IN",
+        "quantity": 10,
+        "stock_after": 10
+      }
+    },
+    {
+      "id": "AC12-ui-invalid",
+      "description": "实际错误数量0/-3/2.5/空，以及缺选物料",
+      "passed": true,
+      "actual": [
+        0,
+        -3,
+        2.5,
+        ""
+      ]
+    },
+    {
+      "id": "AC13-ui-out4",
+      "description": "实际出库4至库存6",
+      "passed": true,
+      "actual": {
+        "id": 3,
+        "material_id": 3,
+        "direction": "OUT",
+        "quantity": 4,
+        "stock_after": 6,
+        "occurred_at": "2026-12-04 11:59:45"
+      }
+    },
+    {
+      "id": "AC14-ui-exact",
+      "description": "实际出库7超过库存6，明确提示及无副作用",
+      "passed": true,
+      "actual": {
+        "available": 6,
+        "requested": 7
+      }
+    },
+    {
+      "id": "AC15-ui-zero",
+      "description": "实际出库6至零并再次出库拒绝",
+      "passed": true,
+      "actual": 0
+    },
+    {
+      "id": "AC16-ui-correction",
+      "description": "实际新增纠正流水1且原流水逐字不变，无行编辑删除",
+      "passed": true,
+      "actual": {
+        "id": 5,
+        "occurred_at": "2026-12-04 11:59:45",
+        "material_id": 3,
+        "sku": "C-003",
+        "name": "合成螺丝",
+        "direction": "IN",
+        "quantity": 1,
+        "stock_after": 1
+      }
+    },
+    {
+      "id": "AC24-ui-classification",
+      "description": "当前分类真实UI筛选映射历史流水及当前概览",
+      "passed": true,
+      "actual": {
+        "紧固件": [
+          "8",
+          "0",
+          "8",
+          "1",
+          "8",
+          "1"
+        ],
+        "五金": [
+          "0",
+          "0",
+          "0",
+          "1",
+          "0",
+          "0"
+        ],
+        "耗材": [
+          "11",
+          "10",
+          "1",
+          "1",
+          "1",
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "AC25-ui-cards",
+      "description": "当前三物料的真实概览卡片口径（另外API精确原 AC25 夹具）",
+      "passed": true,
+      "actual": [
+        "3",
+        "9",
+        "1"
+      ]
+    }
+  ],
+  "passed": 12,
+  "total": 12,
+  "externalRequests": [],
+  "pageErrors": [],
+  "snapshots": [
+    "edited-material.png",
+    "overview.png"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "findings": [
+    "事务边界符合冻结合同：inventory/db.py:57 write_tx 以 BEGIN IMMEDIATE 开启，正常路径 COMMIT，异常路径在 in_transaction 时 ROLLBACK 并原样重抛。",
+    "锁内单次取时与回拨拒绝符合合同：inventory/movements.py:41 _apply 在 write_tx 内先 _last(conn)，再仅调用一次 utc_now_str(clock)，now < last 时抛 ClockRegressionError，由上下文回滚并重抛。",
+    "库存与流水原子且不足无写：不足判断在 UPDATE/INSERT 之前抛出 InsufficientStockError；UPDATE materials 与 INSERT movements 位于同一事务，rowcount 校验失败同样回滚。",
+    "成功响应已持久化语义成立：movement 与 material 在同一事务内读取/构造，仅 COMMIT 成功后返回；COMMIT 失败会异常而非返回成功响应。",
+    "web/idempotency.py 的 run() 对同一 request_id 依据 (route, body_hash) 判定：route 由 '{command} {path}' 构成，route 或 body_hash 任一不同即返回 409 idempotency_conflict；完全匹配则复用/等待同一结果，满足同 ID 同 route、同 body 仅执行一次且冲突返回 409。",
+    "owner 在持有锁时将 status/payload 写回并设置 completed_at；500<=status<600 时删除条目再唤醒等待者，故 5xx 不进入缓存；异常路径同样删除条目并向等待者重抛同一异常，不缓存。",
+    "容量与 TTL：默认 max_entries=1000、ttl_s=600（10 分钟）；_prune 与 _evict_oldest_completed 仅处理 completed_at 非空的条目，pending 条目不会被 TTL 清理或容量驱逐；容量全为 pending 时新 ID 通过 capacity_event 阻塞等待而非提前驱逐。",
+    "canonical 计算剔除 request_id，使用 ensure_ascii=False/allow_nan=True/sort_keys=True/紧凑分隔符后取 SHA-256，与 docstring 约定一致；溢出指数（如 1e999 与 2e999）解析后同为 inf，属同一解析值，不构成不同解析 body 的哈希歧义。",
+    "httpCompleteFailure 明确映射 clock_regressed->503、DuplicateSku/InsufficientStock->409、NotFound->404、Validation->400，其余->500；httpCompleteDispatch 对成功与错误路径均写出 Content-Type、Cache-Control、Content-Length 并写出响应体，HTTP 错误语义明确。"
+  ],
+  "issues": [],
+  "leadPlanSHA256": "0ca975c63433888b3a74fb61551b873aba3fb96422b5cae2418e0ed14aecf469",
+  "limitations": [
+    "未亲测；宿主声明的当前 A-v4 41 PASS、API 31/31、并发与回拨实测为外部证据，仅作参考不构成本人执行结果。",
+    "仅审查所给精确摘录，未提供 _get、utc_now_str、异常类定义、表结构/索引与调用方完整实现。",
+    "未核对 A/B 目标 SHA 与逐文件 sourceSHA256 的打包映射关系，仅按调用方提供值登记。",
+    "未评估旧 43/44 版本或范围外行为。",
+    "仅审阅题面提供的完整方法与标记摘录及 web/idempotency.py 全文；未读取 server.py 其余部分，无法核实 IdempotencyStore 实例化时是否采用默认 1000/600 参数。",
+    "所给 httpCompleteDispatch 摘录未显式出现 Connection: close 或 close_connection 设置，连接关闭依赖 BaseHTTPRequestHandler 默认行为或未展示代码，本次无法独立确认合同中的“连接关闭”要求。",
+    "宿主报告的真实 API 31/31、团队 17/17、原作者自测 25/25 属他方执行证据，非本评审亲测；本评审未运行任何测试，不将其当作本人验证结果。",
+    "未验证跨重启持久去重（冻结合同明确不要求）；B-v3 仅测试改动，未做全文件逐行审查，也未复跑旧 43/44 证据。"
+  ],
+  "scope": "actual same distinct engineering reviewer two short targeted critical engineering scopes; not whole code audit",
+  "scopeReceipts": [
+    {
+      "operation": "48-engineering-a-txn",
+      "path": "evidence/artifacts/48-engineering-a-txn.json",
+      "sha256": "68a24d933983c98be82c1f46e1cebfdd45f506405891f54aaa32e38bfba17808",
+      "verdict": "PASS"
+    },
+    {
+      "operation": "49-engineering-b-idempotency",
+      "path": "evidence/artifacts/49-engineering-b-idempotency.json",
+      "sha256": "40540295df365479405c2789cf589cd49daf4f499f20a07e2a4d28fdf7e72c71",
+      "verdict": "PASS"
+    }
+  ],
+  "target_a_sha256": "396251d7aa74d07857cd7114e85f1b37734fca26d6a364972e8477a0e2f89db5",
+  "target_b_sha256": "f2e248acb79bffa0fb04c434aa7727dc6d9a0696561023b6dec2d3b5f4e228b1",
+  "verdict": "PASS"
+}

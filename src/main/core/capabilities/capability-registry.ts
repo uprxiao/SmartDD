@@ -2,10 +2,10 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, readFileSync, readlinkSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { eq } from 'drizzle-orm';
+import { eq,ne } from 'drizzle-orm';
 import type { AppDb } from '../../db/client';
 import { capabilityRegistry, capabilityRegistryPreferences } from '../../db/schema';
-import type { CapabilityRegistryView, ManagedCapabilityView, SkillCollectionChoices, SkillCollectionMember } from '@shared/managed-capabilities';
+import type { BotMethodRegistryInfo,CapabilityRegistryView, ManagedCapabilityView, SkillCollectionChoices, SkillCollectionMember } from '@shared/managed-capabilities';
 import { discoverCapabilities, type DiscoveryContext } from './discovery';
 import type { DiscoveredCapability } from '@shared/capabilities';
 import { applyMcpNativePolicy, mcpReferenceNames, McpSourceError, parseMcpSource, resolveMcpSource, validateManagedMcpDefinition, type McpSource, type McpNativePolicy } from './mcp-source';
@@ -68,7 +68,7 @@ function managedLink(file:string):boolean {
  */
 export class CapabilityRegistryService {
   private targetIssues=new Map<string,ManagedCapabilityView['targetIssues']>();
-  constructor(private readonly db:AppDb,private readonly contexts:()=>CapabilityScanContext[],private readonly now=()=>Date.now(),private readonly hooks:{revoke?:(id:string)=>void;afterScan?:()=>void;pluginSkills?:()=>PluginSkillSource[]}={}){
+  constructor(private readonly db:AppDb,private readonly contexts:()=>CapabilityScanContext[],private readonly now=()=>Date.now(),private readonly hooks:{revoke?:(id:string)=>void;afterScan?:()=>void;pluginSkills?:()=>PluginSkillSource[];botMethod?:(id:string)=>BotMethodRegistryInfo|null}={}){
     this.db.insert(capabilityRegistryPreferences).values({id:1,autoManage:false}).onConflictDoNothing().run();
   }
   list():CapabilityRegistryView {
@@ -131,7 +131,7 @@ export class CapabilityRegistryService {
     this.db.transaction(()=>{
       // Only a completed scan marks absence. Parsing failures stay visible as
       // their own invalid rows; managed sources are retained as tombstones.
-      this.db.update(capabilityRegistry).set({present:false,scannedAt:at}).run();
+      this.db.update(capabilityRegistry).set({present:false,scannedAt:at}).where(ne(capabilityRegistry.sourceScope,'bot-method')).run();
       for(const item of found.values())this.db.insert(capabilityRegistry).values({...item,managed:false,enabled:true,autoApprove:false,discoveredAt:at})
         .onConflictDoUpdate({target:capabilityRegistry.id,set:item}).run();
       if(this.list().autoManage)this.adoptAvailable(new Set([...found.keys()].filter(id=>!knownIds.has(id))));
@@ -182,14 +182,14 @@ export class CapabilityRegistryService {
   setManaged(id:string,managed:boolean):CapabilityRegistryView {
     if(typeof managed!=='boolean')throw new Error('纳管设置无效');
     const item=this.list().items.find(x=>x.id===id);if(!item)throw new Error('能力已不存在，请重新扫描');
-    if(['plugin','host'].includes(item.sourceScope))throw new Error('此能力由插件或宿主管理');
+    if(['plugin','host','bot-method'].includes(item.sourceScope))throw new Error('此能力由插件或宿主管理');
     if(item.skillTargets||managed&&item.collection&&item.bulkEligible===false)throw new Error('请在集合中选择目标执行器');
     if(managed&&item.status!=='new'&&item.status!=='managed')throw new Error('请先处理来源异常或同名冲突');
     if(!managed)this.hooks.revoke?.(id);
     this.db.update(capabilityRegistry).set({managed,...(!managed?{autoApprove:false,skillTargets:null}:{})}).where(eq(capabilityRegistry.id,id)).run();return this.list();
   }
   setEnabled(id:string,enabled:boolean):CapabilityRegistryView {
-    if(typeof enabled!=='boolean')throw new Error('启用设置无效');const row=this.requireManaged(id);if(row.skillTargets)throw new Error('请在集合中管理完整来源');
+    if(typeof enabled!=='boolean')throw new Error('启用设置无效');const row=this.requireManaged(id);if(row.sourceScope==='bot-method')throw new Error('官方方法随产品维护；请在 Bot 配置中挂载或移除');if(row.skillTargets)throw new Error('请在集合中管理完整来源');
     if(!enabled)this.hooks.revoke?.(id);
     this.db.update(capabilityRegistry).set({enabled}).where(eq(capabilityRegistry.id,row.id)).run();return this.list();
   }
@@ -200,7 +200,7 @@ export class CapabilityRegistryService {
   selected(projectRoot?:string, runner?:Runner):ManagedCapabilityView[]{
     const root=projectRoot?physical(projectRoot):null;
     const all=this.list().items;
-    const applicable=all.filter(x=>x.present&&(!x.projectRoot||x.projectRoot===root)&&!['host','plugin','invalid'].includes(x.status));
+    const applicable=all.filter(x=>x.present&&(!x.projectRoot||x.projectRoot===root)&&x.sourceScope!=='bot-method'&&!['host','plugin','invalid'].includes(x.status));
     return applicable.filter(x=>{
       if (!x.managed || !x.enabled || x.issues.includes('source_disabled')) return false;
       const other=applicable.filter(y=>y.id!==x.id&&y.kind===x.kind&&y.name===x.name);
@@ -232,22 +232,27 @@ export class CapabilityRegistryService {
   private view(row:Row,all:Row[]):ManagedCapabilityView {
     const issues:string[]=JSON.parse(row.issues);
     const sourceScope=row.sourceScope as ManagedCapabilityView['sourceScope'];
+    if(sourceScope==='bot-method'){
+      const method=this.hooks.botMethod?.(row.id),available=!!method?.available&&row.managed&&row.enabled&&row.present&&row.validity==='valid';
+      return {id:row.id,kind:'skill',name:row.name,runner:row.runner as ManagedCapabilityView['runner'],sourceScope,sourcePath:row.sourcePath,sourceLabel:row.sourceLabel,projectRoot:null,
+        version:row.version,managed:row.managed,enabled:row.enabled,autoApprove:false,present:available,status:available?'managed':'invalid',issues:available?[]:['bot_package_unverified'],loaded:'unverified',...(method?{botMethod:{...method,available}}:{})};
+    }
     // Discovery sees SKILL.md files, but a user's plain file or dangling link
     // at the future Codex target must also block adoption. This check is read-only
     // and runs on every view so removing/replacing a target is reflected promptly.
     let targetConflict=false;
-    if(row.kind==='skill'&&row.projectRoot&&!['host','plugin'].includes(sourceScope)){
+    if(row.kind==='skill'&&row.projectRoot&&!['host','plugin','bot-method'].includes(sourceScope)){
       const target=join(row.projectRoot,'.agents/skills',row.name);
       try{lstatSync(target);targetConflict=physical(target)!==physical(dirname(row.sourcePath));}
       catch(error){targetConflict=(error as NodeJS.ErrnoException).code!=='ENOENT';}
       if(targetConflict)issues.push('skill_target_conflict');
     }
     const conflict=targetConflict||all.some(other=>other.id!==row.id&&other.present&&other.kind===row.kind&&other.name===row.name&&
-      !['host','plugin'].includes(other.sourceScope)&&(!row.projectRoot||!other.projectRoot||row.projectRoot===other.projectRoot));
+      !['host','plugin','bot-method'].includes(other.sourceScope)&&(!row.projectRoot||!other.projectRoot||row.projectRoot===other.projectRoot));
     const collection = row.collectionJson ? JSON.parse(row.collectionJson) as SkillCollectionMember | null : null;
     const skillTargets = row.skillTargets ? JSON.parse(row.skillTargets) as Runner[] : undefined;
     const explicit = !!collection && !!skillTargets?.length && row.managed && !targetConflict && !all.some(other=>other.id!==row.id&&other.present&&other.kind===row.kind&&other.name===row.name&&
-      !['host','plugin'].includes(other.sourceScope)&&(!row.projectRoot||!other.projectRoot||row.projectRoot===other.projectRoot)&&(!other.collectionJson||(JSON.parse(other.collectionJson) as SkillCollectionMember|null)?.groupId!==collection.groupId));
+      !['host','plugin','bot-method'].includes(other.sourceScope)&&(!row.projectRoot||!other.projectRoot||row.projectRoot===other.projectRoot)&&(!other.collectionJson||(JSON.parse(other.collectionJson) as SkillCollectionMember|null)?.groupId!==collection.groupId));
     const present=row.present&&(row.kind==='mcp'||existsSync(row.sourcePath));
     const status:ManagedCapabilityView['status']=sourceScope==='host'?'host':sourceScope==='plugin'?'plugin':!present?'missing':conflict&&!explicit?'conflict':row.validity==='invalid'||issues.includes('source_disabled')?'invalid':row.managed?'managed':'new';
     return {id:row.id,kind:row.kind as 'skill'|'mcp',name:row.name,runner:row.runner as ManagedCapabilityView['runner'],sourcePath:row.sourcePath,sourceScope,projectRoot:row.projectRoot,sourceLabel:row.sourceLabel,version:row.version,managed:row.managed,enabled:row.enabled,autoApprove:row.autoApprove,present,status,issues,loaded:'unverified',...(collection?{collection}:{}),...(skillTargets?{skillTargets}:{}),...(row.kind==='mcp'?{targetIssues:this.targetIssues.get(row.id)??{}}:{})};

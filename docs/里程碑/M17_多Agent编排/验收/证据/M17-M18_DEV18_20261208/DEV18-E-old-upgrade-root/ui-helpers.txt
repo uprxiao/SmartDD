@@ -1,0 +1,106 @@
+function expression(fn,...args){const source='('+fn.toString()+')('+args.map(a=>JSON.stringify(a)).join(',')+')';new Function('return '+source);return source;}
+function locate(spec){
+  const text=el=>(el.textContent||'').trim();
+  let els=Array.from(document.querySelectorAll(spec.selector));
+  if(spec.text!==undefined)els=els.filter(el=>spec.prefix?text(el).startsWith(spec.text):text(el)===spec.text);
+  if(spec.label!==undefined)els=els.filter(el=>(el.closest('label')?.querySelector(':scope > span')?.textContent||'').trim()===spec.label);
+  els=els.filter(el=>el.getClientRects().length&&el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0);
+  const el=els[spec.index??0];if(!el)return {found:false,count:els.length};
+  const r=el.getBoundingClientRect(),cx=r.x+r.width/2,cy=r.y+r.height/2,x=cx,y=cy;
+  // A real clickable point in the currently clipped control is enough:
+  // never assign scrollTop or DOM input values.
+  const points=[.5,.22,.78].flatMap(f=>[.5,.25,.75].map(g=>[r.x+r.width*g,r.y+r.height*f]));
+  for(const [x,y] of points){
+    const hit=document.elementFromPoint(x,y);
+    if(x>=1&&x<innerWidth-1&&y>=1&&y<innerHeight-1&&hit&&(el===hit||el.contains(hit))){
+      const style=getComputedStyle(el);let visible=style.visibility==='visible'&&Number(style.opacity)>0;
+      for(let p=el.parentElement;visible&&p;p=p.parentElement)if(Number(getComputedStyle(p).opacity)===0)visible=false;
+      return {found:true,clickable:visible&&!el.disabled,x,y,hover:!visible,count:els.length,text:text(el).slice(0,250),value:el.value,checked:el.checked,tag:el.tagName};
+    }
+  }
+  let scroll=el.parentElement;
+  while(scroll){const s=getComputedStyle(scroll);if(/auto|scroll/.test(s.overflowY)&&scroll.scrollHeight>scroll.clientHeight+1)break;scroll=scroll.parentElement;}
+  scroll=scroll||document.scrollingElement;
+  if(!scroll)return {found:true,clickable:false,reason:'visibility'};
+  const b=scroll.getBoundingClientRect(),left=Math.max(0,b.left),right=Math.min(innerWidth,b.right),top=Math.max(0,b.top),bottom=Math.min(innerHeight,b.bottom);
+  const sx=(left+right)/2,sy=(top+bottom)/2;
+  return {found:true,clickable:false,scroll:{x:sx,y:sy,delta:y<top+46?-Math.max(110,Math.min(600,top-y+100)):y>bottom-46?Math.max(110,Math.min(600,y-bottom+100)):y>sy?Math.min(220,Math.max(75,r.bottom-sy)):-Math.min(220,Math.max(75,sy-r.top))},count:els.length,text:text(el).slice(0,250),reason:'occluded or offscreen'};
+}
+const by=(selector,text,extra={})=>({selector,...(text===undefined?{}:{text}),...extra});
+const button=(text,scope='')=>by(scope+' button',text);
+const field=(label,tag='input',scope='')=>({selector:scope+' label '+tag,label});
+const has=spec=>app.evaluate(expression(locate,spec)).then(x=>x.found);
+async function click(spec){
+  const end=Date.now()+12_000;let last;
+  while(Date.now()<end){
+    last=await app.evaluate(expression(locate,spec));
+    if(last.clickable){
+      await assertOwned();result.inputs.push({instance,kind:'click',spec,actual:last,target:ownedTarget.targetId});
+      await app.cdp('Input.dispatchMouseEvent',{type:'mouseMoved',x:last.x,y:last.y});
+      await app.cdp('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,x:last.x,y:last.y});
+      await app.cdp('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,x:last.x,y:last.y});return last;
+    }
+    if(last.hover){await assertOwned();await app.cdp('Input.dispatchMouseEvent',{type:'mouseMoved',x:last.x,y:last.y});}
+    if(last.scroll?.delta){await assertOwned();await app.cdp('Input.dispatchMouseEvent',{type:'mouseWheel',x:last.scroll.x,y:last.scroll.y,deltaX:0,deltaY:last.scroll.delta});}
+    await pause(120);
+  }
+  throw Error('UI control unavailable '+JSON.stringify(spec)+' last='+JSON.stringify(last));
+}
+async function input(spec,value){
+  await click(spec);
+  const active=await app.evaluate(expression(function(s){const el=document.activeElement;return !!el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA')&&el.matches(s.selector)&&(s.label===undefined||(el.closest('label')?.querySelector(':scope > span')?.textContent||'').trim()===s.label);},spec));
+  assert(active,'actual input focus not acquired');
+  // Chromium background text input: use native editor selectAll command
+  // carried on a real CDP key event, then observe ACTUAL selection first.
+  const selection=()=>app.evaluate('({len:document.activeElement.value.length,start:document.activeElement.selectionStart,end:document.activeElement.selectionEnd})');
+  await app.cdp('Input.dispatchKeyEvent',{type:'rawKeyDown',modifiers:4,key:'a',code:'KeyA',windowsVirtualKeyCode:65,nativeVirtualKeyCode:0,commands:['selectAll']});
+  await app.cdp('Input.dispatchKeyEvent',{type:'keyUp',modifiers:4,key:'a',code:'KeyA',windowsVirtualKeyCode:65,nativeVirtualKeyCode:0});
+  let selected=await selection();
+  if(selected.start!==0||selected.end!==selected.len){
+    // Pure page caret movement; do not write DOM selection/value.
+    await app.cdp('Input.dispatchKeyEvent',{type:'rawKeyDown',key:'Home',code:'Home',windowsVirtualKeyCode:36,commands:['moveToBeginningOfDocument']});
+    await app.cdp('Input.dispatchKeyEvent',{type:'rawKeyDown',modifiers:8,key:'End',code:'End',windowsVirtualKeyCode:35,commands:['moveToEndOfDocumentAndModifySelection']});
+    await app.cdp('Input.dispatchKeyEvent',{type:'keyUp',modifiers:8,key:'End',code:'End',windowsVirtualKeyCode:35});
+    selected=await selection();
+  }
+  assert.equal(selected.start,0,'actual text select start');assert.equal(selected.end,selected.len,'actual text select end');
+  await app.cdp('Input.insertText',{text:value});
+  const got=await app.evaluate(expression(locate,spec));assert.equal(got.value,value);
+}
+async function selectValue(spec,value){
+  const optionInfo=()=>app.evaluate(expression(function(s,v){
+    const options=[...document.querySelectorAll(s.selector)].filter(el=>s.label===undefined||(el.closest('label')?.querySelector(':scope > span')?.textContent||'').trim()===s.label);
+    const el=options[s.index??0];if(!el)return null;
+    return {value:el.value,current:el.selectedIndex,index:[...el.options].findIndex(o=>o.value===v),length:el.options.length,disabled:el.disabled};
+  },spec,value));
+  await app.waitFor('('+expression(function(s,v){const e=[...document.querySelectorAll(s.selector)].find(el=>s.label===undefined||(el.closest('label')?.querySelector(':scope > span')?.textContent||'').trim()===s.label);return !!e&&[...e.options].some(o=>o.value===v);},spec,value)+')',8000);
+  const old=await optionInfo();assert(old&&old.index>=0&&!old.disabled);
+  if(old.value===value)return;
+  await click(spec);
+  const key=async(key,code,windowsVirtualKeyCode)=>{for(const type of ['rawKeyDown','keyUp'])await app.cdp('Input.dispatchKeyEvent',{type,key,code,windowsVirtualKeyCode});};
+  // Actual Chromium select interaction with bounded keyboard navigation. No DOM assignment.
+  await key('Home','Home',36);
+  for(let i=0;i<old.index;i++)await key('ArrowDown','ArrowDown',40);
+  await key('Enter','Enter',13);
+  const first=await optionInfo();if(first?.value===value)return;
+  // Some background Chromium states keep the actual selection but do not expose an open menu.
+  // Dismiss any page control menu and move from the *observed* selected index.
+  await key('Escape','Escape',27);
+  const current=await optionInfo();assert(current&&current.current>=0);
+  const count=current.index-current.current;
+  for(let i=0;i<Math.abs(count);i++)await key(count>0?'ArrowDown':'ArrowUp',count>0?'ArrowDown':'ArrowUp',count>0?40:38);
+  await key('Tab','Tab',9);
+  assert.equal((await optionInfo())?.value,value,'actual select control did not commit target');
+}
+const accessible=(label,scope='')=>by(scope+' button[aria-label='+JSON.stringify(label)+']');
+const tab=text=>by('button[role=tab]',text);
+async function goLibrary(){await click(by('[data-testid=nav-bots]'));await wait(by('[data-testid=bot-library]'));}
+async function goProjectBots(id){await click(by('[data-testid=nav-home]'));const row='[data-testid=sidebar-project][data-project-id='+JSON.stringify(id)+']';
+  await wait(by(row));await click(by(row+' [data-testid=sidebar-project-more]'));await click(by('[data-testid=sidebar-project-bots]'));await expectText('团队');
+}
+async function until(fn,expected,label){
+  let value;const start=Date.now();do{value=await fn();if(expected(value))return value;await pause(100);}while(Date.now()-start<10000);
+  throw Error('actual state timeout '+label+': '+JSON.stringify(value));
+}
+async function wait(spec,ms=12_000){await app.waitFor('('+expression(locate,spec)+').found===true',ms);}
+async function expectText(text){await app.waitFor('document.body.innerText.includes('+JSON.stringify(text)+')',12_000);}

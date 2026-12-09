@@ -1,0 +1,47 @@
+[
+  {
+    "test": "approved sharing/private scope/host data separate",
+    "shared": true,
+    "authoritativeApproval": true,
+    "otherProjectDenied": true
+  },
+  {
+    "test": "actual child exit/recovery after-rename",
+    "exitCode": 81,
+    "visibleBeforeRecovery": "TEAM_V1",
+    "recovered": "committed",
+    "uniqueVersion": true
+  },
+  {
+    "test": "actual child exit/recovery before-commit",
+    "exitCode": 82,
+    "visibleBeforeRecovery": "TEAM_V2",
+    "recovered": "committed",
+    "uniqueVersion": true
+  },
+  {
+    "test": "actual child exit/recovery after-commit",
+    "exitCode": 83,
+    "visibleBeforeRecovery": "TEAM_V4",
+    "recovered": "original receipt",
+    "uniqueVersion": true
+  },
+  {
+    "test": "revocation during recovery leaves prior shared version and denies future private reads",
+    "oldPreserved": true
+  },
+  {
+    "test": "scope first then deduplicate and UTF-8 budget",
+    "maxBytes": 20,
+    "used": 16,
+    "omittedLarge": true
+  },
+  {
+    "test": "candidate forget/retire removes future+historical contents from model reads; retains audit versions",
+    "physicalEraseNotTested": true
+  },
+  {
+    "test": "altered content rejected",
+    "headNotCreated": true
+  }
+]

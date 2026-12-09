@@ -2,29 +2,20 @@
 import { Check, ChevronDown, Lock, PlugZap, Search, Settings } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type Ref, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { navigation } from '@renderer/core/navigation';
 import { AgentIcon } from '@renderer/features/agents/icons';
 import { rpc } from '@renderer/lib/ipc';
 import {
   CLAUDE_LOGIN_EFFORT, CLAUDE_LOGIN_FALLBACK, CLAUDE_LOGIN_UNAVAILABLE, CODEX_LOGIN_EFFORT, CODEX_LOGIN_MODEL,
   claudeSubscriptionDefault, findAgentModel, modelEffortKey, offersCodexLoginDefault, resolveModelEffort,
-  type AgentModelCatalog, type AgentModelChoice, type AgentModelOption, type AgentModelScope,
+  type AgentModelChoice, type AgentModelOption, type AgentModelScope,
 } from '@shared/agent-model-choice';
+import {modelCatalogQuery} from './model-catalog-query';
 import './agent-model-picker.css';
 
 export interface PickerProfile { profileId: string; name: string; kind: string; source: string; models: string[]; defaultModel?: string | null; available: boolean; codexSubscription?: boolean; claudeSubscription?: boolean; extensionSupport?: string; provider?: { name: string; catalog: string | null }; modelOptions?: AgentModelOption[] }
-export function modelCatalogQuery(scope: AgentModelScope | undefined, profileId: string) {
-  return queryOptions({
-    queryKey: ['agent-model-catalog', scope, profileId] as const,
-    queryFn: (): Promise<AgentModelCatalog> => scope ? rpc.agentTasks.modelCatalog(scope, profileId) : Promise.resolve({status:'ready',models:[]}),
-    staleTime: 0, retry: false, refetchIntervalInBackground: true,
-    refetchInterval: query => {
-      const state = query.state.data?.status;
-      return state === 'loading' || state === 'refreshing' ? 180 : false;
-    },
-  });
-}
+export {modelCatalogQuery} from './model-catalog-query';
 const effortLabels = new Map([['low', '低'], ['medium', '中等'], ['high', '高'], ['xhigh', '更高'], ['max', '最高'], ['ultra', 'Ultra']]);
 const effortLabel = (value: string) => effortLabels.get(value) ?? value;
 const modelLabel = (value: string) => value === CODEX_LOGIN_MODEL ? 'GPT-6.2-Sol' : value;

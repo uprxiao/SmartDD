@@ -1,0 +1,137 @@
+{
+  "id": "A03-3",
+  "layer": "ISOLATED_RESEARCH_FIXTURE",
+  "startedNs": "1796609498944028000",
+  "status": "FAIL",
+  "error": "AssertionError('expected rejection MISSING_DELIVERY_GATE')",
+  "traceback": "Traceback (most recent call last):\n  File \"/Users/liubu/hx/4.uprxiao/SmartDD/docs/里程碑/M17_多Agent编排/技研/实验/D41/run_a.py\", line 38, in main\n    SCENARIOS[sid](h)\n  File \"/Users/liubu/hx/4.uprxiao/SmartDD/docs/里程碑/M17_多Agent编排/技研/实验/D41/test_a_addendum.py\", line 25, in delivery_and_qualified_review\n    rejects('MISSING_DELIVERY_GATE',lambda:h.open('missing-final',p))\n  File \"/Users/liubu/hx/4.uprxiao/SmartDD/docs/里程碑/M17_多Agent编排/技研/实验/D41/test_a.py\", line 25, in rejects\n    raise AssertionError(f'expected rejection {code}')\nAssertionError: expected rejection MISSING_DELIVERY_GATE\n",
+  "actual": {
+    "workViews": {
+      "missing-final": {
+        "work": "missing-final",
+        "layer": "FIXTURE_ONLY",
+        "planRevision": 1,
+        "configRevision": 1,
+        "state": "ACTIVE",
+        "items": {
+          "author": {
+            "title": "Item author",
+            "owner": "writer-a",
+            "state": "QUEUED",
+            "native": null,
+            "attemptId": null
+          },
+          "r1": {
+            "title": "Item r1",
+            "owner": "review-a",
+            "state": "WAITING",
+            "native": null,
+            "attemptId": null
+          },
+          "final": {
+            "title": "Item final",
+            "owner": "lead",
+            "state": "QUEUED",
+            "native": null,
+            "attemptId": null
+          }
+        },
+        "currentArtifacts": {},
+        "currentGates": [],
+        "stats": {
+          "reviewPass": 0,
+          "authorSelfTests": 0,
+          "independent": {
+            "PASS": 0,
+            "FAIL": 0,
+            "BLOCKED": 0,
+            "NOT_EXECUTED": 0
+          }
+        },
+        "effects": [
+          {
+            "id": "63858a158a085ac320290134622b9b942fb6d1f6fa834427df46e9fa41a58969",
+            "kind": "dispatch",
+            "item": "author",
+            "body": {
+              "basis": "9338ffbefe77cace06f6987c4acf975c8f14c245bd53aeab1a57e258f30dcc4e",
+              "contract": {
+                "access": "write",
+                "allowed": [
+                  "read-input",
+                  "write-own",
+                  "submit"
+                ],
+                "denied": [],
+                "goal": "produce registered ordinary artifact",
+                "scope": "synthetic-work-only",
+                "sourceRef": "fixture-spec-v1"
+              },
+              "contractDigest": "66bcd2d5c07311d228d88c8fecbb651c42f23e06f31cd6707e6aaf3b34b21ca6",
+              "gateRef": null,
+              "item": "author",
+              "layer": "FIXTURE",
+              "planRevision": 1,
+              "snapshotRevision": 1,
+              "target": {
+                "instanceId": "writer-a",
+                "nativeSession": "session-writer-a-v1",
+                "profileId": "profile-writer-a",
+                "profileRevision": "r1",
+                "targetModel": "fixture-model"
+              },
+              "work": "missing-final"
+            },
+            "status": "pending"
+          },
+          {
+            "id": "4b10848cf19f919f5d3998360965601ab4fe801d93cbcc666b5f2c06be3a28c3",
+            "kind": "dispatch",
+            "item": "final",
+            "body": {
+              "basis": "4e41d1079bd00d5e0dd978af4df4eb2597e6a5b842853afa4bed8be177ea6e45",
+              "contract": {
+                "access": "write",
+                "allowed": [
+                  "read-input",
+                  "write-own",
+                  "submit"
+                ],
+                "denied": [],
+                "goal": "produce registered ordinary artifact",
+                "scope": "synthetic-work-only",
+                "sourceRef": "fixture-spec-v1"
+              },
+              "contractDigest": "66bcd2d5c07311d228d88c8fecbb651c42f23e06f31cd6707e6aaf3b34b21ca6",
+              "gateRef": null,
+              "item": "final",
+              "layer": "FIXTURE",
+              "planRevision": 1,
+              "snapshotRevision": 1,
+              "target": {
+                "instanceId": "lead",
+                "nativeSession": "session-lead-v1",
+                "profileId": "profile-lead",
+                "profileRevision": "r1",
+                "targetModel": "fixture-model"
+              },
+              "work": "missing-final"
+            },
+            "status": "pending"
+          }
+        ],
+        "pendingEvents": 0,
+        "attempts": {},
+        "allArtifacts": {},
+        "allGates": [],
+        "resultHistory": [],
+        "decisions": {},
+        "progress": 0
+      }
+    },
+    "trace": [],
+    "events": [],
+    "evidence": []
+  },
+  "endedNs": "1796609498951825000"
+}

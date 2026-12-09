@@ -1,0 +1,135 @@
+{
+  "boundary": "Isolated candidate SQLite + files; no official API/ACL/schema/native apps or model. No actual artifact capabilities; snapshot proof only identity.",
+  "root": "/tmp/d12-workspace/tmp/d12-bot-k7__6ukc",
+  "passed": 10,
+  "results": [
+    {
+      "id": "T01-same-second-immutable",
+      "passed": true,
+      "observed": [
+        2,
+        3,
+        3
+      ]
+    },
+    {
+      "id": "T02-no-auto-update",
+      "passed": true,
+      "observed": [
+        "a-private",
+        1,
+        1,
+        "B",
+        "old"
+      ]
+    },
+    {
+      "id": "T03-cancel-no-write",
+      "passed": true,
+      "observed": "cancelled"
+    },
+    {
+      "id": "T04-drift-preview",
+      "passed": true,
+      "observed": "stale-preview"
+    },
+    {
+      "id": "T05-transaction-rollback",
+      "passed": true,
+      "observed": "rolled-back"
+    },
+    {
+      "id": "T06-upgrade-preserves-local-fields",
+      "passed": true,
+      "observed": {
+        "new": [
+          "a-private",
+          2,
+          4,
+          "B",
+          "fourth"
+        ],
+        "other": [
+          "c-private",
+          1,
+          1,
+          null,
+          "old"
+        ]
+      }
+    },
+    {
+      "id": "T07-retry-same-or-stale",
+      "passed": true,
+      "observed": [
+        "stale-preview",
+        "no-change"
+      ]
+    },
+    {
+      "id": "T08-frozen-history",
+      "passed": true,
+      "observed": [
+        [
+          "W-new",
+          2,
+          4,
+          "B",
+          "fourth"
+        ],
+        [
+          "W-old",
+          1,
+          1,
+          "B",
+          "old"
+        ]
+      ]
+    },
+    {
+      "id": "T09-reopen",
+      "passed": true,
+      "observed": {
+        "reopen": [
+          "a-private",
+          2,
+          4,
+          "B",
+          "fourth"
+        ],
+        "works": [
+          [
+            "W-new",
+            2,
+            4,
+            "B",
+            "fourth"
+          ],
+          [
+            "W-old",
+            1,
+            1,
+            "B",
+            "old"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "T10-exact-content-identity",
+      "passed": true,
+      "observed": [
+        {
+          "path": "/tmp/d12-workspace/tmp/d12-bot-k7__6ukc/snapshots/V1.md",
+          "digest": "44807cc4d6c2e8c828c3fbba4af767c8d78860414ecedd6f687125706d0fcd80",
+          "version": "V1"
+        },
+        {
+          "path": "/tmp/d12-workspace/tmp/d12-bot-k7__6ukc/snapshots/V2.md",
+          "digest": "6c2d60aa5bc21628f1fa7233cc059485661b3a4ac68b4f6bf3dd920508edc198",
+          "version": "V2"
+        }
+      ]
+    }
+  ]
+}

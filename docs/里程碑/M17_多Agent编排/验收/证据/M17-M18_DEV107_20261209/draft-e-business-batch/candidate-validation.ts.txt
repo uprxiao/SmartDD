@@ -1,0 +1,5 @@
+import {botDraftCandidateSchema,botTeamDraftCandidateSchema} from './src/shared/bot-draft';
+export function normalizeCandidate(kind:'bot'|'team',value:unknown) {
+ const checked=(kind==='bot'?botDraftCandidateSchema:botTeamDraftCandidateSchema).safeParse(value);
+ return checked.success?{ok:true,value:checked.data}:{ok:false};
+}

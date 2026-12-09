@@ -1,0 +1,16 @@
+{
+  "cause": "V1 query matching produces false negatives in query, AND, and unicode-casefold tests. AND inherits the query failure. Receipts do not identify the exact source defect; AST-identical duplicate helpers alone do not establish causation.",
+  "minimal_fix": "Correct the existing query predicate’s matching and Unicode casefold normalization while preserving status conjunction, order, object identity, and nonmutation. The supplied exact V2 receipt confirms all seven tests pass.",
+  "observed_after_pass_count": 7,
+  "observed_before_pass_count": 4,
+  "skill_markers": [
+    "D13-201a1c04b8ef1ac40c37",
+    "D13-873b214d2aef598179ad",
+    "D13-3b31e1d3565a97c404b8"
+  ],
+  "unnecessary_changes_to_avoid": [
+    "Broad refactoring or duplicate-helper removal without causal evidence",
+    "Changing working status filtering",
+    "Weakening acceptance tests"
+  ]
+}

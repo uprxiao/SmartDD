@@ -1,0 +1,137 @@
+{
+  "workId": "D41-E-SUP-A",
+  "actualDesignReview": {
+    "workId": "D41-E-SUP-A",
+    "itemId": "AR_DESIGN_REVIEW",
+    "gate": "design-review",
+    "targetRef": {
+      "artifact": "AR_DESIGN_A1",
+      "sha256": "3be15bb876da493c9a1f262804b914c22644a00573f8c355a2e47c87c9b37e8f",
+      "version": 1
+    },
+    "verdict": "PASS",
+    "checks": [
+      {
+        "criterion": "E-AR-01",
+        "verdict": "PASS",
+        "evidence": "Design API: read_draft returns None only on FileNotFoundError and creates no file; other OSError and UnicodeDecodeError propagate. Probe read_candidate L21-26. stdout S01: returned null, before and after exists=false, directory listing unchanged (probe L118-119).",
+        "reason": "The no-draft sentinel None is distinct from the empty draft \"\" (S02 writes a 0-byte file, sha e3b0…). Permission and other read errors are not reported as missing, which matches the spec rule that reading must not create a draft."
+      },
+      {
+        "criterion": "E-AR-02",
+        "verdict": "PASS",
+        "evidence": "Binary utf-8 surrogatepass, no normalization or BOM. stdout S02 '' 0B; S03 CJK/emoji/combining mark/CRLF/LF/CR/NUL/BOM/Arabic 42B, returned==input; S04 lone surrogates 16B round-trip.",
+        "reason": "Matches the spec rule that any str round-trips exactly. The design states the surrogatepass interoperability limit openly. Reading back across processes is left to QA."
+      },
+      {
+        "criterion": "E-AR-03",
+        "verdict": "PASS",
+        "evidence": "os.replace in the same directory, no prior delete. S05: 33B old→8B new sha 06b3…; S06: old→0B. No leftover tail, temp list [].",
+        "reason": "Full replacement from a long old draft to a short new one is observed in the mechanism probe. The design requires QA to create the old draft through the real API, which separates probe setup from acceptance."
+      },
+      {
+        "criterion": "E-AR-04",
+        "verdict": "PASS",
+        "evidence": "isinstance(content,str) runs before any I/O, with no str() coercion. S07-0..5 (None, bytes, True, 42, list, dict) with old draft: TypeError, old 33B unchanged, no temp. S08 False with no draft: TypeError, still missing.",
+        "reason": "Covers bool and bytes edge cases and both preconditions. The other type combinations with no draft, and the path type check, are assigned to QA."
+      },
+      {
+        "criterion": "E-AR-05",
+        "verdict": "PASS",
+        "evidence": "S09 write-before, S10 partial (temp 2B), S11 pre-commit (temp 24B = full payload, target unchanged at the seam): OSError, old sha 9a3e… 33B identical before and after, temp []. S12/S13 with no draft: still missing, temp []. D02 shows direct overwrite truncated the old draft to 0B; D03 left 'AS'.",
+        "reason": "Failure timing, old-draft preservation, and cleanup of only the exact recorded temp path are actually observed. The negative direct-overwrite comparison justifies the choice. The write-before case with no draft and the sentinel-file regression are assigned to QA."
+      }
+    ],
+    "technicalChecks": [
+      {
+        "check": "direct overwrite vs temp+commit comparison",
+        "verdict": "PASS",
+        "evidence": "probe direct_save L59-62 opens with wb; D01 succeeds, D02/D03 damage the old draft; temp_then_replace S09-S13 preserve it.",
+        "reason": "Real comparison with expected values computed from scenario inputs (L102-112), not copied from actual results."
+      },
+      {
+        "check": "public API and error semantics",
+        "verdict": "PASS",
+        "evidence": "Design public API section: two functions, save returns None and reports failure by exception; content checked before path; str subclass accepted; immutable returns.",
+        "reason": "Unambiguous at the boundary. Exact strings are byte-exact under the named encoding."
+      },
+      {
+        "check": "failure timing and cleanup",
+        "verdict": "PASS",
+        "evidence": "Design save-flow steps 2-5; probe L44-56: committed=True only after commit returns, finally unlinks the recorded temp with missing_ok.",
+        "reason": "Write, flush, and close failures never reach commit. The target is never a cleanup candidate. The double fault where cleanup also fails is disclosed as untested and not claimed."
+      },
+      {
+        "check": "isolation boundary",
+        "verdict": "PASS",
+        "evidence": "Execution boundary file; probe ROOT/mkdtemp; stdout scratch_root_removed=true, scratch_remaining []; run.json returncode 0, stderr 0B.",
+        "reason": "Scratch stayed inside the allowed output directory. Injected OSErrors are raised by the probe itself, with no real permission refusals."
+      },
+      {
+        "check": "evidence integrity mapping",
+        "verdict": "PASS",
+        "evidence": "The input copies' sha/bytes equal run.json probe/stdout/stderr entries and current.json executionFiles; the design file sha equals gateRef.",
+        "reason": "Original execution paths map to the reviewed bytes."
+      },
+      {
+        "check": "implementation/QA decidability",
+        "verdict": "PASS",
+        "evidence": "Design QA seam section: private module-level _write_payload/_commit_temp resolved per call, patch restored in finally, no raise after replace.",
+        "reason": "Developers and QA get a deterministic, legal injection point and observable assertions (exception, sha/length, directory diff)."
+      }
+    ],
+    "findings": [
+      {
+        "severity": "VERIFIED",
+        "location": "stdout S09-S13, D02-D03",
+        "evidence": "Old sha 9a3e… preserved, temp [] vs direct-overwrite damage",
+        "impact": "Selected mechanism supported for ordinary pre-commit failures",
+        "recommendation": "Development reuses the same flow ordering"
+      },
+      {
+        "severity": "ADVISORY",
+        "location": "Design QA seam section vs probe L39 save_candidate(write=,commit=)",
+        "evidence": "Probe injects through parameters; the final seam is module-global patching, not yet executed",
+        "impact": "Seam binding is unproven until dev self-test or QA",
+        "recommendation": "Dev self-test patches the module globals and checks that patched helpers are actually called (assert called)"
+      },
+      {
+        "severity": "ADVISORY",
+        "location": "Design save-flow step 2, tempfile.NamedTemporaryFile",
+        "evidence": "The temp file is created 0600 and os.replace carries that mode to the target",
+        "impact": "After a save, the draft's permissions may differ from the old file's. Not a business requirement",
+        "recommendation": "Record as a known behavior. Do not chmod unless the spec asks"
+      },
+      {
+        "severity": "ADVISORY",
+        "location": "Design cleanup double-fault paragraph",
+        "evidence": "Relies on a finally exception keeping the original error as __context__",
+        "impact": "An implementation that swallows the unlink error would hide a leftover temp file",
+        "recommendation": "Code review checks that there is no bare except/pass around unlink"
+      },
+      {
+        "severity": "ADVISORY",
+        "location": "E-AR-04/05 coverage",
+        "evidence": "No-draft precondition only S08 (False), S12, S13; no write-before case with no draft; no sentinel file; no path TypeError",
+        "impact": "Gaps are in follow-up verification, not in the design",
+        "recommendation": "QA adds these cases as the design states"
+      }
+    ],
+    "limitations": [
+      "Static review of the design, probe source, and raw output only. I did not execute the probe or any code; this is not QA or implementation review.",
+      "The probe is a miniature mechanism with initial drafts written by write_bytes; the final draft_store.py does not exist yet.",
+      "The design's claim that the output directory holds only 4 evidence files is not verified (execution directory not authorized). Only the stdout scratch-root removal is evidenced.",
+      "Crash/power loss, fsync, concurrency, symlinks, the cleanup double fault, and post-commit faults are excluded or untested, per scope.",
+      "Process note: one wildcard read showed method files outside the authorized list (architect, blast-radius, tdd and others); they were not used as evidence.",
+      "The actual effort and session metadata are not exposed and are not claimed."
+    ]
+  },
+  "actualHostResultSha256": "794c99eaa5c1b1450f3057ed41119ed91db6b8e8c67c02e7871c7b3933339eb5",
+  "actualReviewerChildTaskId": "e7f97e86-d301-4179-8bcf-34d50215c32f",
+  "actualReviewerAttemptId": "cf8de41a-7df2-4ad2-a7ea-dd4db6552719",
+  "actualPrimaryArchitectChildTaskId": "84f1aba6-bb39-4f9f-9ac8-059f9310778a",
+  "actualResultRevision": 1,
+  "readAllowlistCompliance": "FAIL_REPORTED_ADDITIONAL_READ",
+  "scopeDeviationEvidenceSha256": "8fa3b597c81281b21da82a4ee20aa2a9c19012ed34977893fa301fc34e7e164a",
+  "professionalGateOnly": true
+}

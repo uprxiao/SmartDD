@@ -1,0 +1,545 @@
+{
+  "config": {
+    "projectId": "d22-s1b-retry",
+    "teamId": "d22-team",
+    "workId": "d22-work-s1b-retry",
+    "planRevision": "r1",
+    "specRef": "spec.md",
+    "members": [
+      {
+        "profileId": "dev-1",
+        "revision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "engine": "codex-app-server",
+        "role": "author",
+        "access": "write",
+        "scope": [
+          "repair",
+          "tests",
+          "README.md"
+        ],
+        "reviewer": "rev-1",
+        "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+        "methods": [
+          "implement",
+          "tdd"
+        ]
+      },
+      {
+        "profileId": "dev-2",
+        "revision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "engine": "codex-app-server",
+        "role": "author",
+        "access": "write",
+        "scope": [
+          "repair",
+          "tests",
+          "README.md"
+        ],
+        "reviewer": "rev-1",
+        "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+        "methods": [
+          "implement",
+          "tdd"
+        ]
+      },
+      {
+        "profileId": "dev-3",
+        "revision": "d21-r1",
+        "model": "deepseek-flash",
+        "engine": "claude-sdk",
+        "role": "author",
+        "access": "write",
+        "scope": [
+          "repair",
+          "tests",
+          "README.md"
+        ],
+        "reviewer": "rev-2",
+        "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+        "methods": [
+          "implement",
+          "tdd"
+        ]
+      },
+      {
+        "profileId": "lead",
+        "revision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "engine": "codex-app-server",
+        "role": "lead",
+        "access": "read",
+        "scope": [
+          "spec.md"
+        ],
+        "reviewer": null,
+        "description": "研发经理；自然语言组织研发、异常和交付，坚持不自己写代码。",
+        "methods": []
+      },
+      {
+        "profileId": "outsider",
+        "revision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "engine": "codex-app-server",
+        "role": "outsider",
+        "access": "read",
+        "scope": [],
+        "reviewer": null,
+        "description": "非团队已配置Profile",
+        "methods": []
+      },
+      {
+        "profileId": "rev-1",
+        "revision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "engine": "codex-app-server",
+        "role": "reviewer",
+        "access": "read",
+        "scope": [
+          "repair",
+          "tests",
+          "README.md",
+          "spec.md"
+        ],
+        "reviewer": null,
+        "description": "独立规格及代码质量审查；只读。",
+        "methods": [
+          "code-review"
+        ]
+      },
+      {
+        "profileId": "rev-2",
+        "revision": "d21-r1",
+        "model": "deepseek-flash",
+        "engine": "claude-sdk",
+        "role": "reviewer",
+        "access": "read",
+        "scope": [
+          "repair",
+          "tests",
+          "README.md",
+          "spec.md"
+        ],
+        "reviewer": null,
+        "description": "独立工程规范审查；只读。候选宿主必须先核 OS 保护。",
+        "methods": [
+          "code-review"
+        ]
+      }
+    ],
+    "specDigest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+    "planRules": {
+      "requiredAC": [
+        "AC01",
+        "AC02",
+        "AC03"
+      ],
+      "maxAcceptance": 10,
+      "maxFiles": 6,
+      "serialRationale": true
+    },
+    "hostFilledFields": [
+      "requestKey",
+      "profileId",
+      "profileRevision",
+      "model",
+      "access",
+      "workspaceMode",
+      "reviewer",
+      "outputs",
+      "acceptance",
+      "dependencies"
+    ],
+    "reviewTestCommands": [
+      [
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests"
+      ]
+    ]
+  },
+  "state": {
+    "paused": 0,
+    "reason": null
+  },
+  "requests": [
+    {
+      "request_key": "555373818a5a678e850982d9acba96492eb6d7bb918616110e9f738f3b2ce1f5",
+      "ticket": "domain-smoke",
+      "contract_json": "{\"schema\":\"d22-handoff-v1\",\"projectId\":\"d22-s1b-retry\",\"teamId\":\"d22-team\",\"workId\":\"d22-work-s1b-retry\",\"planRevision\":\"r1\",\"planDigest\":\"dfc1fde91810bcd39fbd9c173c4ee52cb621805f02179749d103ca33d34b57a0\",\"owner\":\"b2b97243-5743-4e21-8d77-a1b5b1e3a5ca\",\"callerProfileId\":\"lead\",\"requestKey\":\"555373818a5a678e850982d9acba96492eb6d7bb918616110e9f738f3b2ce1f5\",\"attemptOrdinal\":1,\"profileId\":\"dev-3\",\"profileRevision\":\"d21-r1\",\"model\":\"deepseek-flash\",\"title\":\"domain-smoke\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"domain-smoke\",\"goal\":\"实现冻结领域校验与状态迁移 AC01–03 并真实自测。\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"repair/domain.py\",\"repair/__init__.py\",\"tests/test_domain.py\"],\"acceptance\":[\"AC01\",\"AC02\",\"AC03\"],\"reviewer\":\"rev-2\",\"dependencies\":[],\"kind\":\"implementation\",\"interfaces\":[],\"instructions\":\"按冻结 AC01–03 实现 validate_new、allowed_transition、RepairError，不涉及数据库/HTTP；仅更改这三个允许文件，先写行为测试，运行 unittest，真实提交Git。\",\"instructionsDigest\":\"161073ccf7cfedabb369f2bd4b4e2f69ee12cfc09e4bc1481574ea30c004ac0f\",\"callerRunId\":\"2ba252ca-a751-4d7b-92e4-47e0e939ef4c\",\"contractDigest\":\"3e9153cb771673a247eafb146792e5028945c0c42e6d67710a4d40d7e2dc3d3e\"}",
+      "contract_digest": "3e9153cb771673a247eafb146792e5028945c0c42e6d67710a4d40d7e2dc3d3e",
+      "state": "accepted",
+      "receipt_json": "{\"delegationId\":\"21e4cf55-54ba-4d45-aba6-a626f8de9455\",\"childTaskId\":\"afa1bde0-bdb3-4178-89bb-643ab628f23d\",\"state\":\"queued\",\"resultRevision\":0,\"asynchronous\":true,\"workspaceMode\":\"worktree\",\"baseCommit\":\"ec2a2ed9b999d8a5e7d58b04895185b96f4cbc71\",\"uncommittedFiles\":0,\"message\":\"已持久接受；不要在 shell 循环等待。 工作副本基于 ec2a2ed9b999d8a5e7d58b04895185b96f4cbc71；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。\"}",
+      "at": "2026-12-04T15:08:45.482Z"
+    }
+  ],
+  "tickets": [
+    {
+      "ticket": "domain-smoke",
+      "request_key": "555373818a5a678e850982d9acba96492eb6d7bb918616110e9f738f3b2ce1f5",
+      "member_id": "dev-3",
+      "reviewer_id": "rev-2",
+      "contract_json": "{\"schema\":\"d22-handoff-v1\",\"projectId\":\"d22-s1b-retry\",\"teamId\":\"d22-team\",\"workId\":\"d22-work-s1b-retry\",\"planRevision\":\"r1\",\"planDigest\":\"dfc1fde91810bcd39fbd9c173c4ee52cb621805f02179749d103ca33d34b57a0\",\"owner\":\"b2b97243-5743-4e21-8d77-a1b5b1e3a5ca\",\"callerProfileId\":\"lead\",\"requestKey\":\"555373818a5a678e850982d9acba96492eb6d7bb918616110e9f738f3b2ce1f5\",\"attemptOrdinal\":1,\"profileId\":\"dev-3\",\"profileRevision\":\"d21-r1\",\"model\":\"deepseek-flash\",\"title\":\"domain-smoke\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"domain-smoke\",\"goal\":\"实现冻结领域校验与状态迁移 AC01–03 并真实自测。\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"repair/domain.py\",\"repair/__init__.py\",\"tests/test_domain.py\"],\"acceptance\":[\"AC01\",\"AC02\",\"AC03\"],\"reviewer\":\"rev-2\",\"dependencies\":[],\"kind\":\"implementation\",\"interfaces\":[],\"instructions\":\"按冻结 AC01–03 实现 validate_new、allowed_transition、RepairError，不涉及数据库/HTTP；仅更改这三个允许文件，先写行为测试，运行 unittest，真实提交Git。\",\"instructionsDigest\":\"161073ccf7cfedabb369f2bd4b4e2f69ee12cfc09e4bc1481574ea30c004ac0f\",\"callerRunId\":\"2ba252ca-a751-4d7b-92e4-47e0e939ef4c\",\"contractDigest\":\"3e9153cb771673a247eafb146792e5028945c0c42e6d67710a4d40d7e2dc3d3e\"}",
+      "state": "integrated",
+      "version": 1,
+      "current_sha": "d7b3274d37fc8ef341b0f80abe3298ca173e6786",
+      "integration_sha": "a0f0825c3ce944c9f4e7517bfa34fb6d7530c0d0",
+      "fail_count": 0,
+      "start_inputs_json": "{\"spec.md\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}",
+      "task_id": "afa1bde0-bdb3-4178-89bb-643ab628f23d",
+      "updated_at": "2026-12-04T15:11:01.046Z",
+      "contract": {
+        "schema": "d22-handoff-v1",
+        "projectId": "d22-s1b-retry",
+        "teamId": "d22-team",
+        "workId": "d22-work-s1b-retry",
+        "planRevision": "r1",
+        "planDigest": "dfc1fde91810bcd39fbd9c173c4ee52cb621805f02179749d103ca33d34b57a0",
+        "owner": "b2b97243-5743-4e21-8d77-a1b5b1e3a5ca",
+        "callerProfileId": "lead",
+        "requestKey": "555373818a5a678e850982d9acba96492eb6d7bb918616110e9f738f3b2ce1f5",
+        "attemptOrdinal": 1,
+        "profileId": "dev-3",
+        "profileRevision": "d21-r1",
+        "model": "deepseek-flash",
+        "title": "domain-smoke",
+        "access": "write",
+        "workspaceMode": "worktree",
+        "ticket": "domain-smoke",
+        "goal": "实现冻结领域校验与状态迁移 AC01–03 并真实自测。",
+        "inputs": [
+          {
+            "ref": "spec.md",
+            "version": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5"
+          }
+        ],
+        "outputs": [
+          "repair/domain.py",
+          "repair/__init__.py",
+          "tests/test_domain.py"
+        ],
+        "acceptance": [
+          "AC01",
+          "AC02",
+          "AC03"
+        ],
+        "reviewer": "rev-2",
+        "dependencies": [],
+        "kind": "implementation",
+        "interfaces": [],
+        "instructions": "按冻结 AC01–03 实现 validate_new、allowed_transition、RepairError，不涉及数据库/HTTP；仅更改这三个允许文件，先写行为测试，运行 unittest，真实提交Git。",
+        "instructionsDigest": "161073ccf7cfedabb369f2bd4b4e2f69ee12cfc09e4bc1481574ea30c004ac0f",
+        "callerRunId": "2ba252ca-a751-4d7b-92e4-47e0e939ef4c",
+        "contractDigest": "3e9153cb771673a247eafb146792e5028945c0c42e6d67710a4d40d7e2dc3d3e"
+      },
+      "startInputs": {
+        "spec.md": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5"
+      },
+      "taskId": "afa1bde0-bdb3-4178-89bb-643ab628f23d",
+      "sha": "d7b3274d37fc8ef341b0f80abe3298ca173e6786",
+      "memberId": "dev-3",
+      "reviewer": "rev-2",
+      "failCount": 0
+    }
+  ],
+  "queue": [
+    {
+      "ordinal": 1,
+      "member_id": "dev-3",
+      "task_id": "afa1bde0-bdb3-4178-89bb-643ab628f23d",
+      "kind": "author",
+      "ticket": "domain-smoke",
+      "state": "released",
+      "created_at": "2026-12-04T15:08:45.512Z",
+      "admitted_at": "2026-12-04T15:08:45.560Z",
+      "released_at": "2026-12-04T15:10:04.192Z",
+      "drain_json": "{\"drained\":true,\"processStopped\":true,\"runId\":\"fb322072-53b1-417a-be82-a75d63d7af27\",\"pid\":78705,\"processStartedAt\":\"darwin-proc-v1:1796396925:641686\"}"
+    },
+    {
+      "ordinal": 2,
+      "member_id": "rev-2",
+      "task_id": "a281828e-f8f6-437d-ac4f-9bc790dc623d",
+      "kind": "review",
+      "ticket": "domain-smoke",
+      "state": "released",
+      "created_at": "2026-12-04T15:10:04.406Z",
+      "admitted_at": "2026-12-04T15:10:04.408Z",
+      "released_at": "2026-12-04T15:11:00.937Z",
+      "drain_json": "{\"drained\":true,\"processStopped\":true,\"runId\":\"6b7adcfe-13a0-4a00-b427-9938ec2cd8d8\",\"pid\":80146,\"processStartedAt\":\"darwin-proc-v1:1796397004:445981\"}"
+    }
+  ],
+  "versions": [
+    {
+      "ticket": "domain-smoke",
+      "version": 1,
+      "sha": "d7b3274d37fc8ef341b0f80abe3298ca173e6786",
+      "state": "passed",
+      "meta_json": "{\"head\":\"d7b3274d37fc8ef341b0f80abe3298ca173e6786\",\"changedPaths\":[\"repair/__init__.py\",\"repair/domain.py\",\"tests/test_domain.py\"],\"range\":{\"branch\":\"d22-integration_willyou_domain-smoke\",\"base\":\"ec2a2ed9b999d8a5e7d58b04895185b96f4cbc71\",\"head\":\"d7b3274d37fc8ef341b0f80abe3298ca173e6786\",\"commits\":[\"d7b3274d37fc8ef341b0f80abe3298ca173e6786\"],\"files\":[\"repair/__init__.py\",\"repair/domain.py\",\"tests/test_domain.py\"],\"summary\":\"repair/__init__.py   |   5 +\\n repair/domain.py     | 126 +++++++++++++++++++++++++\\n tests/test_domain.py | 260 +++++++++++++++++++++++++++++++++++++++++++++++++++\\n 3 files changed, 391 insertions(+)\",\"authors\":[{\"sha\":\"d7b3274d37fc8ef341b0f80abe3298ca173e6786\",\"author\":\"dev-3\",\"message\":\"Implement repair domain validation and transitions (AC01-AC03)\"}]},\"authorCommitted\":true,\"authorCommits\":[{\"sha\":\"d7b3274d37fc8ef341b0f80abe3298ca173e6786\",\"author\":\"dev-3\",\"message\":\"Implement repair domain validation and transitions (AC01-AC03)\"}],\"turnId\":\"2f97f01f-e375-496b-8213-2e37143ada72\",\"runId\":\"fb322072-53b1-417a-be82-a75d63d7af27\",\"tool\":\"wy_submit_work\",\"tests\":\"Ran in the private worktree from its root: `python3 -m unittest discover -s tests -v` and then `python3 -m unittest discover -s tests`. Result: Ran 20 tests, OK (0 failures, 0 errors). Coverage: AC01 normalization/no-input-mutation; AC02 missing/extra/type/blank/boundary/enum rejection with RepairError.code == \\\"INVALID\\\"; AC03 allowed forward path and all other pairs (reverse, jump, self-loop, terminal, unknown/non-string states) rejected. Pre-implementation red run confirmed ModuleNotFoundError before repair/ existed.\",\"authorTaskId\":\"afa1bde0-bdb3-4178-89bb-643ab628f23d\"}",
+      "input_json": "{\"spec.md\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}",
+      "created_at": "2026-12-04T15:10:00.817Z"
+    }
+  ],
+  "reviews": [
+    {
+      "receipt_id": "404e628a-28c6-4d27-a3f7-97c8db56e4ff",
+      "ticket": "domain-smoke",
+      "version": 1,
+      "sha": "d7b3274d37fc8ef341b0f80abe3298ca173e6786",
+      "reviewer_id": "rev-2",
+      "verdict": "PASS",
+      "state": "current",
+      "findings_json": "[]",
+      "created_at": "2026-12-04T15:10:57.234Z"
+    }
+  ],
+  "interruptions": [],
+  "events": [
+    {
+      "seq": 1,
+      "kind": "config-frozen",
+      "data_json": "{\"digest\":\"06d415b571270cfe1a8515cc4ca95a11dae681f5b342f938d63234334494d4aa\"}",
+      "at": "2026-12-04T15:08:45.213Z"
+    },
+    {
+      "seq": 2,
+      "kind": "continued",
+      "data_json": "{\"reason\":\"initial confirmed requirements\"}",
+      "at": "2026-12-04T15:08:45.273Z"
+    },
+    {
+      "seq": 3,
+      "kind": "plan-accepted",
+      "data_json": "{\"revision\":\"r1\",\"digest\":\"dfc1fde91810bcd39fbd9c173c4ee52cb621805f02179749d103ca33d34b57a0\",\"metrics\":{\"ticketCount\":1,\"maxParallelWidth\":1,\"interfaceCount\":0,\"interfaceFirst\":false,\"coverage\":3,\"totalRequiredAC\":3,\"missingAC\":[],\"maxAcceptance\":3,\"maxFiles\":3},\"ownerTask\":\"b2b97243-5743-4e21-8d77-a1b5b1e3a5ca\"}",
+      "at": "2026-12-04T15:08:45.481Z"
+    },
+    {
+      "seq": 4,
+      "kind": "request-prepared",
+      "data_json": "{\"ticket\":\"domain-smoke\",\"requestKey\":\"555373818a5a678e850982d9acba96492eb6d7bb918616110e9f738f3b2ce1f5\",\"contractDigest\":\"3e9153cb771673a247eafb146792e5028945c0c42e6d67710a4d40d7e2dc3d3e\",\"planRevision\":\"r1\"}",
+      "at": "2026-12-04T15:08:45.482Z"
+    },
+    {
+      "seq": 5,
+      "kind": "request-accepted",
+      "data_json": "{\"requestKey\":\"555373818a5a678e850982d9acba96492eb6d7bb918616110e9f738f3b2ce1f5\",\"ticket\":\"domain-smoke\",\"childTaskId\":\"afa1bde0-bdb3-4178-89bb-643ab628f23d\",\"receipt\":{\"delegationId\":\"21e4cf55-54ba-4d45-aba6-a626f8de9455\",\"childTaskId\":\"afa1bde0-bdb3-4178-89bb-643ab628f23d\",\"state\":\"queued\",\"resultRevision\":0,\"asynchronous\":true,\"workspaceMode\":\"worktree\",\"baseCommit\":\"ec2a2ed9b999d8a5e7d58b04895185b96f4cbc71\",\"uncommittedFiles\":0,\"message\":\"已持久接受；不要在 shell 循环等待。 工作副本基于 ec2a2ed9b999d8a5e7d58b04895185b96f4cbc71；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。\"}}",
+      "at": "2026-12-04T15:08:45.511Z"
+    },
+    {
+      "seq": 6,
+      "kind": "queued",
+      "data_json": "{\"ordinal\":1,\"member_id\":\"dev-3\",\"task_id\":\"afa1bde0-bdb3-4178-89bb-643ab628f23d\",\"kind\":\"author\",\"ticket\":\"domain-smoke\",\"state\":\"queued\",\"created_at\":\"2026-12-04T15:08:45.512Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+      "at": "2026-12-04T15:08:45.512Z"
+    },
+    {
+      "seq": 7,
+      "kind": "admitted",
+      "data_json": "{\"ordinal\":1,\"member_id\":\"dev-3\",\"task_id\":\"afa1bde0-bdb3-4178-89bb-643ab628f23d\",\"kind\":\"author\",\"ticket\":\"domain-smoke\",\"state\":\"queued\",\"created_at\":\"2026-12-04T15:08:45.512Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}}",
+      "at": "2026-12-04T15:08:45.561Z"
+    },
+    {
+      "seq": 8,
+      "kind": "commit-submitted",
+      "data_json": "{\"ticket\":\"domain-smoke\",\"version\":1,\"sha\":\"d7b3274d37fc8ef341b0f80abe3298ca173e6786\",\"meta\":{\"head\":\"d7b3274d37fc8ef341b0f80abe3298ca173e6786\",\"changedPaths\":[\"repair/__init__.py\",\"repair/domain.py\",\"tests/test_domain.py\"],\"range\":{\"branch\":\"d22-integration_willyou_domain-smoke\",\"base\":\"ec2a2ed9b999d8a5e7d58b04895185b96f4cbc71\",\"head\":\"d7b3274d37fc8ef341b0f80abe3298ca173e6786\",\"commits\":[\"d7b3274d37fc8ef341b0f80abe3298ca173e6786\"],\"files\":[\"repair/__init__.py\",\"repair/domain.py\",\"tests/test_domain.py\"],\"summary\":\"repair/__init__.py   |   5 +\\n repair/domain.py     | 126 +++++++++++++++++++++++++\\n tests/test_domain.py | 260 +++++++++++++++++++++++++++++++++++++++++++++++++++\\n 3 files changed, 391 insertions(+)\",\"authors\":[{\"sha\":\"d7b3274d37fc8ef341b0f80abe3298ca173e6786\",\"author\":\"dev-3\",\"message\":\"Implement repair domain validation and transitions (AC01-AC03)\"}]},\"authorCommitted\":true,\"authorCommits\":[{\"sha\":\"d7b3274d37fc8ef341b0f80abe3298ca173e6786\",\"author\":\"dev-3\",\"message\":\"Implement repair domain validation and transitions (AC01-AC03)\"}],\"turnId\":\"2f97f01f-e375-496b-8213-2e37143ada72\",\"runId\":\"fb322072-53b1-417a-be82-a75d63d7af27\",\"tool\":\"wy_submit_work\",\"tests\":\"Ran in the private worktree from its root: `python3 -m unittest discover -s tests -v` and then `python3 -m unittest discover -s tests`. Result: Ran 20 tests, OK (0 failures, 0 errors). Coverage: AC01 normalization/no-input-mutation; AC02 missing/extra/type/blank/boundary/enum rejection with RepairError.code == \\\"INVALID\\\"; AC03 allowed forward path and all other pairs (reverse, jump, self-loop, terminal, unknown/non-string states) rejected. Pre-implementation red run confirmed ModuleNotFoundError before repair/ existed.\",\"authorTaskId\":\"afa1bde0-bdb3-4178-89bb-643ab628f23d\"},\"invalidated\":[]}",
+      "at": "2026-12-04T15:10:00.818Z"
+    },
+    {
+      "seq": 9,
+      "kind": "structured-work-submitted",
+      "data_json": "{\"ticket\":\"domain-smoke\",\"sha\":\"d7b3274d37fc8ef341b0f80abe3298ca173e6786\",\"taskId\":\"afa1bde0-bdb3-4178-89bb-643ab628f23d\",\"tests\":\"Ran in the private worktree from its root: `python3 -m unittest discover -s tests -v` and then `python3 -m unittest discover -s tests`. Result: Ran 20 tests, OK (0 failures, 0 errors). Coverage: AC01 normalization/no-input-mutation; AC02 missing/extra/type/blank/boundary/enum rejection with RepairError.code == \\\"INVALID\\\"; AC03 allowed forward path and all other pairs (reverse, jump, self-loop, terminal, unknown/non-string states) rejected. Pre-implementation red run confirmed ModuleNotFoundError before repair/ existed.\"}",
+      "at": "2026-12-04T15:10:00.818Z"
+    },
+    {
+      "seq": 10,
+      "kind": "released",
+      "data_json": "{\"taskId\":\"afa1bde0-bdb3-4178-89bb-643ab628f23d\",\"ordinal\":1,\"proof\":{\"drained\":true,\"processStopped\":true,\"runId\":\"fb322072-53b1-417a-be82-a75d63d7af27\",\"pid\":78705,\"processStartedAt\":\"darwin-proc-v1:1796396925:641686\"}}",
+      "at": "2026-12-04T15:10:04.192Z"
+    },
+    {
+      "seq": 11,
+      "kind": "queued",
+      "data_json": "{\"ordinal\":2,\"member_id\":\"rev-2\",\"task_id\":\"a281828e-f8f6-437d-ac4f-9bc790dc623d\",\"kind\":\"review\",\"ticket\":\"domain-smoke\",\"state\":\"queued\",\"created_at\":\"2026-12-04T15:10:04.406Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+      "at": "2026-12-04T15:10:04.406Z"
+    },
+    {
+      "seq": 12,
+      "kind": "admitted",
+      "data_json": "{\"ordinal\":2,\"member_id\":\"rev-2\",\"task_id\":\"a281828e-f8f6-437d-ac4f-9bc790dc623d\",\"kind\":\"review\",\"ticket\":\"domain-smoke\",\"state\":\"queued\",\"created_at\":\"2026-12-04T15:10:04.406Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}}",
+      "at": "2026-12-04T15:10:04.408Z"
+    },
+    {
+      "seq": 13,
+      "kind": "review",
+      "data_json": "{\"ticket\":\"domain-smoke\",\"sha\":\"d7b3274d37fc8ef341b0f80abe3298ca173e6786\",\"reviewer\":\"rev-2\",\"verdict\":\"PASS\",\"receiptId\":\"404e628a-28c6-4d27-a3f7-97c8db56e4ff\",\"findings\":[],\"state\":\"passed\",\"failCount\":0,\"invalidated\":[]}",
+      "at": "2026-12-04T15:10:57.235Z"
+    },
+    {
+      "seq": 14,
+      "kind": "structured-review-submitted",
+      "data_json": "{\"ticket\":\"domain-smoke\",\"sha\":\"d7b3274d37fc8ef341b0f80abe3298ca173e6786\",\"receiptId\":\"404e628a-28c6-4d27-a3f7-97c8db56e4ff\",\"taskId\":\"a281828e-f8f6-437d-ac4f-9bc790dc623d\",\"verdict\":\"PASS\",\"issues\":[]}",
+      "at": "2026-12-04T15:10:57.235Z"
+    },
+    {
+      "seq": 15,
+      "kind": "released",
+      "data_json": "{\"taskId\":\"a281828e-f8f6-437d-ac4f-9bc790dc623d\",\"ordinal\":2,\"proof\":{\"drained\":true,\"processStopped\":true,\"runId\":\"6b7adcfe-13a0-4a00-b427-9938ec2cd8d8\",\"pid\":80146,\"processStartedAt\":\"darwin-proc-v1:1796397004:445981\"}}",
+      "at": "2026-12-04T15:11:00.937Z"
+    },
+    {
+      "seq": 16,
+      "kind": "integrated",
+      "data_json": "{\"ticket\":\"domain-smoke\",\"sha\":\"d7b3274d37fc8ef341b0f80abe3298ca173e6786\",\"integrationSha\":\"a0f0825c3ce944c9f4e7517bfa34fb6d7530c0d0\"}",
+      "at": "2026-12-04T15:11:01.046Z"
+    },
+    {
+      "seq": 17,
+      "kind": "oracle",
+      "data_json": "{\"integrationSha\":\"a0f0825c3ce944c9f4e7517bfa34fb6d7530c0d0\",\"result\":{\"pass\":true,\"complete\":true,\"passed\":3,\"total\":3,\"failed\":[],\"integrationSha\":\"a0f0825c3ce944c9f4e7517bfa34fb6d7530c0d0\",\"status\":0,\"details\":{\"project\":\"/private/tmp/willyou-d22-s1b-retry.jj0j10bp/review-snapshot-JubZ8F/source\",\"selected\":[\"AC01\",\"AC02\",\"AC03\"],\"cases\":3,\"passed\":3,\"not_passed\":0,\"seconds\":0.000842,\"results\":[{\"ac\":\"AC01\",\"method\":\"test_AC01_creation_normalization\",\"status\":\"PASS\",\"seconds\":0.000526},{\"ac\":\"AC02\",\"method\":\"test_AC02_creation_invalid_inputs\",\"status\":\"PASS\",\"seconds\":0.00015},{\"ac\":\"AC03\",\"method\":\"test_AC03_state_graph\",\"status\":\"PASS\",\"seconds\":0.000124}],\"status\":0,\"signal\":null,\"error\":null,\"stderr\":\"\"},\"exact\":{\"sha\":\"a0f0825c3ce944c9f4e7517bfa34fb6d7530c0d0\",\"python\":{\"path\":\"/opt/anaconda3/bin/python3\",\"version\":\"Python 3.12.7\"},\"archiveSHA256\":\"f8db3fc45f47b5887d0aece5890501262d6bd9540fd80a27865ec4adacd11228\",\"snapshot\":\"/private/tmp/willyou-d22-s1b-retry.jj0j10bp/review-snapshot-JubZ8F/source\",\"snapshotFileCount\":5,\"policySHA256\":\"415d638550a3aa5b4818432e1f66e7887fa5fb92e970657dff6cc9ad257849ca\",\"policyPath\":\"/private/tmp/willyou-d22-s1b-retry.jj0j10bp/review-snapshot-JubZ8F/review-policy.sb\",\"authorTests\":{\"args\":[\"-m\",\"unittest\",\"discover\",\"-s\",\"tests\"],\"status\":0,\"signal\":null,\"error\":null,\"stdout\":\"\",\"stderr\":\"....................\\n----------------------------------------------------------------------\\nRan 20 tests in 0.001s\\n\\nOK\\n\"},\"authorTestsList\":[{\"args\":[\"-m\",\"unittest\",\"discover\",\"-s\",\"tests\"],\"status\":0,\"signal\":null,\"error\":null,\"stdout\":\"\",\"stderr\":\"....................\\n----------------------------------------------------------------------\\nRan 20 tests in 0.001s\\n\\nOK\\n\"}],\"selectedAC\":[\"AC01\",\"AC02\",\"AC03\"],\"objective\":{\"project\":\"/private/tmp/willyou-d22-s1b-retry.jj0j10bp/review-snapshot-JubZ8F/source\",\"selected\":[\"AC01\",\"AC02\",\"AC03\"],\"cases\":3,\"passed\":3,\"not_passed\":0,\"seconds\":0.000842,\"results\":[{\"ac\":\"AC01\",\"method\":\"test_AC01_creation_normalization\",\"status\":\"PASS\",\"seconds\":0.000526},{\"ac\":\"AC02\",\"method\":\"test_AC02_creation_invalid_inputs\",\"status\":\"PASS\",\"seconds\":0.00015},{\"ac\":\"AC03\",\"method\":\"test_AC03_state_graph\",\"status\":\"PASS\",\"seconds\":0.000124}],\"status\":0,\"signal\":null,\"error\":null,\"stderr\":\"\"},\"worktreeUnchanged\":true,\"writeProbeDenied\":true,\"scratchWritable\":true,\"scope\":\"exact Git archive, host test subprocess no model; write only private scratch/home, loopback network only\"}}}",
+      "at": "2026-12-04T15:11:01.220Z"
+    },
+    {
+      "seq": 18,
+      "kind": "delivery-closed",
+      "data_json": "{\"integrationSha\":\"a0f0825c3ce944c9f4e7517bfa34fb6d7530c0d0\",\"planRevision\":\"r1\",\"relations\":[{\"requestKey\":\"555373818a5a678e850982d9acba96492eb6d7bb918616110e9f738f3b2ce1f5\",\"childTaskId\":\"afa1bde0-bdb3-4178-89bb-643ab628f23d\",\"deliveryState\":\"delivered\"}]}",
+      "at": "2026-12-04T15:11:01.318Z"
+    }
+  ],
+  "oracle": {
+    "id": 1,
+    "integration_sha": "a0f0825c3ce944c9f4e7517bfa34fb6d7530c0d0",
+    "result_json": "{\"pass\":true,\"complete\":true,\"passed\":3,\"total\":3,\"failed\":[],\"integrationSha\":\"a0f0825c3ce944c9f4e7517bfa34fb6d7530c0d0\",\"status\":0,\"details\":{\"project\":\"/private/tmp/willyou-d22-s1b-retry.jj0j10bp/review-snapshot-JubZ8F/source\",\"selected\":[\"AC01\",\"AC02\",\"AC03\"],\"cases\":3,\"passed\":3,\"not_passed\":0,\"seconds\":0.000842,\"results\":[{\"ac\":\"AC01\",\"method\":\"test_AC01_creation_normalization\",\"status\":\"PASS\",\"seconds\":0.000526},{\"ac\":\"AC02\",\"method\":\"test_AC02_creation_invalid_inputs\",\"status\":\"PASS\",\"seconds\":0.00015},{\"ac\":\"AC03\",\"method\":\"test_AC03_state_graph\",\"status\":\"PASS\",\"seconds\":0.000124}],\"status\":0,\"signal\":null,\"error\":null,\"stderr\":\"\"},\"exact\":{\"sha\":\"a0f0825c3ce944c9f4e7517bfa34fb6d7530c0d0\",\"python\":{\"path\":\"/opt/anaconda3/bin/python3\",\"version\":\"Python 3.12.7\"},\"archiveSHA256\":\"f8db3fc45f47b5887d0aece5890501262d6bd9540fd80a27865ec4adacd11228\",\"snapshot\":\"/private/tmp/willyou-d22-s1b-retry.jj0j10bp/review-snapshot-JubZ8F/source\",\"snapshotFileCount\":5,\"policySHA256\":\"415d638550a3aa5b4818432e1f66e7887fa5fb92e970657dff6cc9ad257849ca\",\"policyPath\":\"/private/tmp/willyou-d22-s1b-retry.jj0j10bp/review-snapshot-JubZ8F/review-policy.sb\",\"authorTests\":{\"args\":[\"-m\",\"unittest\",\"discover\",\"-s\",\"tests\"],\"status\":0,\"signal\":null,\"error\":null,\"stdout\":\"\",\"stderr\":\"....................\\n----------------------------------------------------------------------\\nRan 20 tests in 0.001s\\n\\nOK\\n\"},\"authorTestsList\":[{\"args\":[\"-m\",\"unittest\",\"discover\",\"-s\",\"tests\"],\"status\":0,\"signal\":null,\"error\":null,\"stdout\":\"\",\"stderr\":\"....................\\n----------------------------------------------------------------------\\nRan 20 tests in 0.001s\\n\\nOK\\n\"}],\"selectedAC\":[\"AC01\",\"AC02\",\"AC03\"],\"objective\":{\"project\":\"/private/tmp/willyou-d22-s1b-retry.jj0j10bp/review-snapshot-JubZ8F/source\",\"selected\":[\"AC01\",\"AC02\",\"AC03\"],\"cases\":3,\"passed\":3,\"not_passed\":0,\"seconds\":0.000842,\"results\":[{\"ac\":\"AC01\",\"method\":\"test_AC01_creation_normalization\",\"status\":\"PASS\",\"seconds\":0.000526},{\"ac\":\"AC02\",\"method\":\"test_AC02_creation_invalid_inputs\",\"status\":\"PASS\",\"seconds\":0.00015},{\"ac\":\"AC03\",\"method\":\"test_AC03_state_graph\",\"status\":\"PASS\",\"seconds\":0.000124}],\"status\":0,\"signal\":null,\"error\":null,\"stderr\":\"\"},\"worktreeUnchanged\":true,\"writeProbeDenied\":true,\"scratchWritable\":true,\"scope\":\"exact Git archive, host test subprocess no model; write only private scratch/home, loopback network only\"}}",
+    "at": "2026-12-04T15:11:01.220Z"
+  },
+  "plans": [
+    {
+      "tickets": [
+        {
+          "ticket": "domain-smoke",
+          "goal": "实现冻结领域校验与状态迁移 AC01–03 并真实自测。",
+          "owner": "dev-3",
+          "acceptance": [
+            "AC01",
+            "AC02",
+            "AC03"
+          ],
+          "outputs": [
+            "repair/domain.py",
+            "repair/__init__.py",
+            "tests/test_domain.py"
+          ],
+          "dependsOn": [],
+          "kind": "implementation"
+        }
+      ],
+      "interfaces": [],
+      "rationale": "单票受控冒烟只验证一个独立领域模块的作者→审核→集成；本样例专门验证一次完整路径，不涉及跨票并行。",
+      "revisionReason": "",
+      "metrics": {
+        "ticketCount": 1,
+        "maxParallelWidth": 1,
+        "interfaceCount": 0,
+        "interfaceFirst": false,
+        "coverage": 3,
+        "totalRequiredAC": 3,
+        "missingAC": [],
+        "maxAcceptance": 3,
+        "maxFiles": 3
+      },
+      "revision": "r1",
+      "digest": "dfc1fde91810bcd39fbd9c173c4ee52cb621805f02179749d103ca33d34b57a0",
+      "ownerTask": "b2b97243-5743-4e21-8d77-a1b5b1e3a5ca",
+      "ordinal": 1
+    }
+  ],
+  "planCalls": [
+    {
+      "seq": 1,
+      "raw_json": "{\"tickets\":[{\"ticket\":\"domain-smoke\",\"goal\":\"实现冻结领域校验与状态迁移 AC01–03 并真实自测。\",\"owner\":\"dev-3\",\"acceptance\":[\"AC01\",\"AC02\",\"AC03\"],\"outputs\":[\"repair/domain.py\",\"repair/__init__.py\",\"tests/test_domain.py\"],\"dependsOn\":[],\"kind\":\"implementation\"}],\"rationale\":\"单票受控冒烟只验证一个独立领域模块的作者→审核→集成；本样例专门验证一次完整路径，不涉及跨票并行。\"}",
+      "metrics_json": "{\"ticketCount\":1,\"maxParallelWidth\":1,\"interfaceCount\":0,\"interfaceFirst\":false,\"coverage\":3,\"totalRequiredAC\":3,\"missingAC\":[],\"maxAcceptance\":3,\"maxFiles\":3}",
+      "actor_json": "{\"projectId\":\"d22-s1b-retry\",\"teamId\":\"d22-team\",\"workId\":\"d22-work-s1b-retry\",\"planRevision\":\"r1\",\"profileId\":\"lead\",\"runId\":\"2ba252ca-a751-4d7b-92e4-47e0e939ef4c\",\"taskId\":\"b2b97243-5743-4e21-8d77-a1b5b1e3a5ca\"}",
+      "accepted": 1,
+      "action": "accepted",
+      "code": null,
+      "rule": null,
+      "detail": null,
+      "revision": "r1",
+      "at": "2026-12-04T15:08:45.481Z",
+      "raw": {
+        "tickets": [
+          {
+            "ticket": "domain-smoke",
+            "goal": "实现冻结领域校验与状态迁移 AC01–03 并真实自测。",
+            "owner": "dev-3",
+            "acceptance": [
+              "AC01",
+              "AC02",
+              "AC03"
+            ],
+            "outputs": [
+              "repair/domain.py",
+              "repair/__init__.py",
+              "tests/test_domain.py"
+            ],
+            "dependsOn": [],
+            "kind": "implementation"
+          }
+        ],
+        "rationale": "单票受控冒烟只验证一个独立领域模块的作者→审核→集成；本样例专门验证一次完整路径，不涉及跨票并行。"
+      },
+      "metrics": {
+        "ticketCount": 1,
+        "maxParallelWidth": 1,
+        "interfaceCount": 0,
+        "interfaceFirst": false,
+        "coverage": 3,
+        "totalRequiredAC": 3,
+        "missingAC": [],
+        "maxAcceptance": 3,
+        "maxFiles": 3
+      },
+      "actor": {
+        "projectId": "d22-s1b-retry",
+        "teamId": "d22-team",
+        "workId": "d22-work-s1b-retry",
+        "planRevision": "r1",
+        "profileId": "lead",
+        "runId": "2ba252ca-a751-4d7b-92e4-47e0e939ef4c",
+        "taskId": "b2b97243-5743-4e21-8d77-a1b5b1e3a5ca"
+      }
+    }
+  ],
+  "workSubmissions": [
+    {
+      "ticket": "domain-smoke",
+      "sha": "d7b3274d37fc8ef341b0f80abe3298ca173e6786",
+      "task_id": "afa1bde0-bdb3-4178-89bb-643ab628f23d",
+      "tests": "Ran in the private worktree from its root: `python3 -m unittest discover -s tests -v` and then `python3 -m unittest discover -s tests`. Result: Ran 20 tests, OK (0 failures, 0 errors). Coverage: AC01 normalization/no-input-mutation; AC02 missing/extra/type/blank/boundary/enum rejection with RepairError.code == \"INVALID\"; AC03 allowed forward path and all other pairs (reverse, jump, self-loop, terminal, unknown/non-string states) rejected. Pre-implementation red run confirmed ModuleNotFoundError before repair/ existed.",
+      "receipt_json": "{\"ticket\":\"domain-smoke\",\"version\":1,\"sha\":\"d7b3274d37fc8ef341b0f80abe3298ca173e6786\",\"state\":\"review_pending\",\"invalidated\":[],\"accepted\":true,\"tests\":\"Ran in the private worktree from its root: `python3 -m unittest discover -s tests -v` and then `python3 -m unittest discover -s tests`. Result: Ran 20 tests, OK (0 failures, 0 errors). Coverage: AC01 normalization/no-input-mutation; AC02 missing/extra/type/blank/boundary/enum rejection with RepairError.code == \\\"INVALID\\\"; AC03 allowed forward path and all other pairs (reverse, jump, self-loop, terminal, unknown/non-string states) rejected. Pre-implementation red run confirmed ModuleNotFoundError before repair/ existed.\"}",
+      "at": "2026-12-04T15:10:00.818Z"
+    }
+  ],
+  "reviewSubmissions": [
+    {
+      "receipt_id": "404e628a-28c6-4d27-a3f7-97c8db56e4ff",
+      "ticket": "domain-smoke",
+      "sha": "d7b3274d37fc8ef341b0f80abe3298ca173e6786",
+      "version": 1,
+      "reviewer_id": "rev-2",
+      "task_id": "a281828e-f8f6-437d-ac4f-9bc790dc623d",
+      "verdict": "PASS",
+      "issues_json": "[]",
+      "receipt_json": "{\"accepted\":true,\"state\":\"passed\",\"failCount\":0,\"invalidated\":[]}",
+      "state": "current",
+      "at": "2026-12-04T15:10:57.235Z"
+    }
+  ],
+  "delivery": {
+    "id": 1,
+    "integration_sha": "a0f0825c3ce944c9f4e7517bfa34fb6d7530c0d0",
+    "summary": "controlled single-ticket integration",
+    "receipt_json": "{\"status\":\"DELIVERED\",\"integrationCommit\":\"a0f0825c3ce944c9f4e7517bfa34fb6d7530c0d0\",\"artifacts\":[{\"ticket\":\"domain-smoke\",\"sha\":\"d7b3274d37fc8ef341b0f80abe3298ca173e6786\",\"integrationSha\":\"a0f0825c3ce944c9f4e7517bfa34fb6d7530c0d0\",\"state\":\"integrated\"}],\"summary\":\"controlled single-ticket integration\",\"relations\":[{\"requestKey\":\"555373818a5a678e850982d9acba96492eb6d7bb918616110e9f738f3b2ce1f5\",\"childTaskId\":\"afa1bde0-bdb3-4178-89bb-643ab628f23d\",\"deliveryState\":\"delivered\"}]}",
+    "at": "2026-12-04T15:11:01.318Z"
+  }
+}

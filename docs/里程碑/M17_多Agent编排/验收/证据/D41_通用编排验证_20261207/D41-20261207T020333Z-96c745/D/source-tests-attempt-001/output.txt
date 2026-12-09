@@ -1,0 +1,127 @@
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.27.0.tgz
+
+> smartdd@0.1.7 test /Users/liubu/hx/4.uprxiao/SmartDD
+> node scripts/run-tests.mjs src/main/core/ai/provider-service.test.ts src/main/core/ai/codex-model-catalog.test.ts src/main/core/capabilities/skill-projection.test.ts src/main/core/agent/switching.test.ts --reporter=verbose
+
+
+ RUN  v4.1.11 /Users/liubu/hx/4.uprxiao/SmartDD
+
+ ✓ src/main/core/ai/provider-service.test.ts > keeps the Claude effort declared by the Model Hub Messages directory only for the refreshed connection 42ms
+ ✓ src/main/core/ai/provider-service.test.ts > BUGFIX Model Hub Claude effort: persists an explicit capability denial on refresh instead of reviving the known-model fallback 22ms
+ ✓ src/main/core/ai/provider-service.test.ts > keeps a manual model list at launch and checks the protocol without calling a broken model directory 21ms
+ ✓ src/main/core/agent/switching.test.ts > commits an idle executor switch before native exit and sends new input only to the selected executor 47ms
+ ✓ src/main/core/agent/switching.test.ts > restores the existing Codex thread in the background and sends no input until the user continues 52ms
+ ✓ src/main/core/ai/provider-service.test.ts > blocks a manual-model launch on endpoint failure 401 without falling back to its directory 22ms
+ ✓ src/main/core/ai/provider-service.test.ts > blocks a manual-model launch on endpoint failure 403 without falling back to its directory 20ms
+ ✓ src/main/core/ai/provider-service.test.ts > blocks a manual-model launch on endpoint failure 503 without falling back to its directory 21ms
+ ✓ src/main/core/ai/provider-service.test.ts > rejects a stale manual preflight when the Provider key changes while it is in flight 21ms
+ ✓ src/main/core/ai/provider-service.test.ts > switches a manual list to the actual remote directory only on explicit refresh 23ms
+ ✓ src/main/core/agent/switching.test.ts > shares an in-flight background resume when the user sends immediately 46ms
+ ✓ src/main/core/agent/switching.test.ts > retries an unsuccessful background resume on send without losing or replaying the input 48ms
+ ✓ src/main/core/ai/provider-service.test.ts > merges directory changes without losing per-tool checks or selected config identities 23ms
+ ✓ src/main/core/ai/provider-service.test.ts > refreshes without enrolling models and protects agent references until the agent saves its removal 30ms
+ ✓ src/main/core/ai/provider-service.test.ts > discards a late refresh after name editing, including a frozen clock 22ms
+ ✓ src/main/core/ai/provider-service.test.ts > discards a late refresh after key editing, including a frozen clock 21ms
+ ✓ src/main/core/ai/provider-service.test.ts > discards a late refresh after endpoints editing, including a frozen clock 21ms
+ ✓ src/main/core/agent/switching.test.ts > closes an in-flight background resume on switch again without sending a turn 54ms
+ ✓ src/main/core/agent/switching.test.ts > closes an in-flight background resume on stop without sending a turn 47ms
+ ✓ src/main/core/agent/switching.test.ts > closes an in-flight background resume on archive without sending a turn 41ms
+ ✓ src/main/core/ai/provider-service.test.ts > does not revive a deleted Provider or overwrite a newly created same-name Provider 22ms
+ ✓ src/main/core/ai/provider-service.test.ts > does not mistake an edit-then-revert for an unchanged request snapshot 21ms
+ ✓ src/main/core/ai/provider-service.test.ts > serializes same-Provider operations and preserves independent tool results and safe error history 25ms
+ ✓ src/main/core/ai/provider-service.test.ts > rejects forged availability and requires a real check for a custom protocol 21ms
+ ✓ src/main/core/ai/provider-service.test.ts > does not use protocol candidates as compatibility confirmation or retry another Provider key 21ms
+ ✓ src/main/core/agent/switching.test.ts > leaves a Codex profile with no native session unopened until its first input 34ms
+ ✓ src/main/core/agent/switching.test.ts > does not background-resume a binding when the target account has changed 42ms
+ ✓ src/main/core/agent/switching.test.ts > reclaims an unused background process and can still resume when the user returns 43ms
+ ✓ src/main/core/ai/provider-service.test.ts > retains the last directory when unreachable or unauthorized and never decrypts views 20ms
+ ✓ src/main/core/ai/provider-service.test.ts > resets compatibility on identity change and ignores a canceled model check 22ms
+ ✓ src/main/core/ai/provider-service.test.ts > rejects a successful Gemini tool result from a previous endpoint and Key revision 22ms
+ ✓ src/main/core/ai/provider-service.test.ts > does not accept the forged preset label as proof for an arbitrary custom endpoint 19ms
+ ✓ src/main/core/ai/provider-service.test.ts > does not accept the deepseek preset label as proof for an arbitrary custom endpoint 19ms
+ ✓ src/main/core/agent/switching.test.ts > A14/A15: A→B→A preserves task and draft; new B gets full history, returning A resumes and gets only missing B history 40ms
+ ✓ src/main/core/agent/switching.test.ts > A14: a busy task, a stale revision, and a live goal cannot switch; models remain selectable under a goal 28ms
+ ✓ src/main/core/agent/switching.test.ts > A14: a busy selection is persisted, then applied only after the native turn ends 33ms
+ ✓ src/main/core/ai/provider-service.test.ts > cancels requests queued before a credential edit instead of sending them to the new source 21ms
+ ✓ src/main/core/ai/provider-service.test.ts > normalizes empty remote display names before committing and keeps the Provider readable 21ms
+ ✓ src/main/core/ai/provider-service.test.ts > redacts credentials in successful display metadata and rejects credential-bearing model identities without modifying the old directory 22ms
+ ✓ src/main/core/ai/provider-service.test.ts > preserves a model context override through successful refresh, offlining and restoration, without modifying other models 24ms
+ ✓ src/main/core/ai/provider-service.test.ts > rejects invalid and stale context edits and a late refresh cannot overwrite a committed override 22ms
+ ✓ src/main/core/agent/switching.test.ts > A14 saves each profile selection on switch, including an explicit executor default 33ms
+ ✓ src/main/core/agent/switching.test.ts > A14: changing the selection again during shutdown keeps the latest target and does not open a second owner 34ms
+ ✓ src/main/core/agent/switching.test.ts > A07: extension preferences belong to task/profile, not the last selected executor 22ms
+ ✓ src/main/core/agent/switching.test.ts > A18: omissions are explicit and original content survives; unsent/unknown transfers do not claim coverage 39ms
+ ✓ src/main/core/ai/provider-service.test.ts > B21 keeps per-model context edits across ordinary refresh, check, reset, offline/re-online, restarted service and equal model IDs 28ms
+ ✓ src/main/core/ai/provider-service.test.ts > B21 late refresh cannot undo a context edit even at a frozen clock or invalidate an existing runtime connection 21ms
+ ✓ src/main/core/ai/provider-service.test.ts > B21 late check cannot undo a context edit even at a frozen clock or invalidate an existing runtime connection 21ms
+ ✓ src/main/core/ai/provider-service.test.ts > B21 preserves historical manually configured value and does not resurrect it after explicit reset 20ms
+ ✓ src/main/core/ai/provider-service.test.ts > B21 context save validates IDs, stale edit, and illegal quantities transactionally without network 21ms
+ ✓ src/main/core/ai/provider-service.test.ts > B21 preserves a manual value on failed refresh and removes it only with deliberate model removal 21ms
+ ✓ src/main/core/agent/switching.test.ts > A18 describes the first handoff as full even when a fresh target has native startup notices 27ms
+ ✓ src/main/core/agent/switching.test.ts > P2: a 30-round switch favors the newest history and preserves chronological order within the input budget 234ms
+ ✓ src/main/core/agent/switching.test.ts > A14: stop cancels an unapplied switch 31ms
+ ✓ src/main/core/agent/switching.test.ts > A14: stopping cancels background recovery and keeps the selected executor and original input receipt 42ms
+ ✓ src/main/core/agent/switching.test.ts > A14: a restored idle pending selection is applied before accepting a new input under the old selection 21ms
+ ✓ src/main/core/agent/switching.test.ts > A14: validation is repeated immediately before dispatch, so stale configuration never receives the new input 34ms
+ ✓ src/main/core/agent/switching.test.ts > A03: only a published reasoning effort is dispatched; obsolete settings are visibly skipped 43ms
+ ✓ src/main/core/agent/switching.test.ts > BUG handoff: a larger later budget never backfills accepted omissions, but includes fresh external items or revisions 22ms
+ ✓ src/main/core/agent/switching.test.ts > BUG handoff: legacy accepted omission JSON without revisions does not swallow revisions after its through_seq watermark 22ms
+ ✓ src/main/core/agent/switching.test.ts > BUG handoff: pending transfer never settles its covered or omitted source revisions 22ms
+ ✓ src/main/core/agent/switching.test.ts > BUG handoff: unsent transfer never settles its covered or omitted source revisions 20ms
+ ✓ src/main/core/agent/switching.test.ts > BUG handoff: unknown transfer never settles its covered or omitted source revisions 21ms
+ ✓ src/main/core/agent/switching.test.ts > BUG handoff: a known-unsent same-turn payload respects the revised byte budget and cannot be re-used after a newer receipt 22ms
+ ✓ src/main/core/agent/switching.test.ts > BUG handoff: A→B→A→B only moves new history and never backfills the original accepted omission on ordinary B follow-up 53ms
+ ✓ src/main/core/agent/switching.test.ts > BUG handoff: first reply branch binding accounts for omitted copied history (legacy receipts=false) 35ms
+ ✓ src/main/core/agent/switching.test.ts > BUG handoff: first reply branch binding accounts for omitted copied history (legacy receipts=true) 34ms
+ ✓ src/main/core/agent/switching.test.ts > BUG handoff: only actual historical conversation is imported, never pending/canceled prompts, native reasoning or attachment metadata 23ms
+ ✓ src/main/core/agent/switching.test.ts > BUG handoff: budget clamps the separate history payload by the global service cap, current context usage, user bytes and images 0ms
+ ✓ src/main/core/agent/switching.test.ts > BUG handoff service: native append acceptance survives a later, explicitly rejected startTurn without repeating the accepted old history 40ms
+ ✓ src/main/core/agent/switching.test.ts > BUG handoff service: an unknown native append is never replayed to that native id; explicit later input establishes a fresh binding 42ms
+ ✓ src/main/core/agent/switching.test.ts > BUG handoff service: recovery recognizes proven context failure ("'Prompt is too long'") without treating generic 400 as context loss 39ms
+ ✓ src/main/core/agent/switching.test.ts > BUG handoff service: recovery recognizes proven context failure ("'Automatic compaction failed'") without treating generic 400 as context loss 41ms
+ ✓ src/main/core/capabilities/skill-projection.test.ts > M16 A43 unassociated scope at the same physical cwd selects only adopted user skills instead of project skills 388ms
+ ✓ src/main/core/agent/switching.test.ts > BUG handoff service: recovery recognizes proven context failure ("'API Error 400: invalid request'") without treating generic 400 as context loss 40ms
+ ✓ src/main/core/agent/switching.test.ts > BUG handoff service: native busy prevents unsafe native reset after proven context failure 48ms
+ ✓ src/main/core/capabilities/skill-projection.test.ts > discovers Antigravity Skills and keeps the adopted project Skill scoped across executors 157ms
+ ✓ src/main/core/capabilities/skill-projection.test.ts > projects a user Skill into Codex without copying and cancellation removes only its owned link 25ms
+ ✓ src/main/core/capabilities/skill-projection.test.ts > cleans dangling owned links at next scan and keeps the managed source as missing 26ms
+ ✓ src/main/core/capabilities/skill-projection.test.ts > keeps native launch discovery usable after a projected Skill source vanishes before the next registry scan 25ms
+ ✓ src/main/core/agent/switching.test.ts > BUG handoff service: active goal prevents unsafe native reset after proven context failure 47ms
+ ✓ src/main/core/agent/switching.test.ts > BUG handoff service: paused goal prevents unsafe native reset after proven context failure 49ms
+ ✓ src/main/core/capabilities/skill-projection.test.ts > removes an old persistent target when the source CLI disables its Skill, retaining its original file and config 28ms
+ ✓ src/main/core/capabilities/skill-projection.test.ts > does not overwrite or delete a replaced user target, even after cancellation 24ms
+ ✓ src/main/core/capabilities/skill-projection.test.ts > native-login Claude uses a namespaced per-run plugin and never writes its native directory 22ms
+ ✓ src/main/core/agent/switching.test.ts > B17 stop during portable reset keeps the original input queued until the next explicit continuation 60ms
+ ✓ src/main/core/agent/switching.test.ts > B17 bounds portable recovery to one retirement for a queued input even if the replacement has no space 45ms
+ ✓ src/main/core/agent/switching.test.ts > BUG handoff service: 95k/100k occupied native context preflights capacity before sending (oversized current=false) 47ms
+ ✓ src/main/core/capabilities/skill-projection.test.ts > separates simultaneous Claude project plugins and revocation leaves already prepared run intact 82ms
+ ✓ src/main/core/agent/switching.test.ts > BUG handoff service: 95k/100k occupied native context preflights capacity before sending (oversized current=true) 49ms
+ ✓ src/main/core/agent/switching.test.ts > BUG handoff service: readHistory is paginated and bound to the task/current revision with byte-exact UTF-8 chunks 23ms
+ ✓ src/main/core/agent/switching.test.ts > B07 preserves the authoritative omission total through a legacy long-history preview 21ms
+ ✓ src/main/core/agent/switching.test.ts > B21 uses the opening Provider window for an old run and the new window only on a new run 44ms
+ ✓ src/main/core/ai/codex-model-catalog.test.ts > includes only selected model identities in stable order, with safe generic metadata 1ms
+ ✓ src/main/core/ai/codex-model-catalog.test.ts > retains validated model context/modalities/reasoning but not unrelated remote instructions 0ms
+ ✓ src/main/core/ai/codex-model-catalog.test.ts > does not silently substitute a different model if a selected identity is offline/missing/unavailable 0ms
+ ✓ src/main/core/ai/codex-model-catalog.test.ts > publishes the same reasoning fallback before and after Codex loads its catalog 0ms
+ ✓ src/main/core/ai/codex-model-catalog.test.ts > uses the manual context override for both native window fields without changing the effective percentage 0ms
+ ✓ src/main/core/capabilities/skill-projection.test.ts > uses the real Git exclude path, preserves unrelated lines, and removes only its concrete link entry 193ms
+ ✓ src/main/core/capabilities/skill-projection.test.ts > checks all Codex loading roots and refuses a tracked target 175ms
+ × src/main/core/capabilities/skill-projection.test.ts > supports a real worktree exclude location and warns about non-Git project visibility 324ms
+   → Cannot read properties of undefined (reading 'reason')
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/capabilities/skill-projection.test.ts > supports a real worktree exclude location and warns about non-Git project visibility
+TypeError: Cannot read properties of undefined (reading 'reason')
+ ❯ src/main/core/capabilities/skill-projection.test.ts:115:343
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 100 passed (101)
+   Start at  10:24:57
+   Duration  2.88s (transform 423ms, setup 0ms, import 791ms, tests 4.26s, environment 0ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

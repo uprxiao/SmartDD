@@ -1,0 +1,43 @@
+
+ RUN  v4.1.11 /Users/liubu/hx/4.uprxiao/SmartDD
+
+stdout | ../../../../../tmp/d14-host/host.test.ts > D14 A/B regression sibling tasks retain distinct same-model sessions, and raw child completion cannot be interpreted as review pass
+D14_BRIDGE_FACTS {"facts":{"fail_completed_blocks_delivery":true,"same_key_conflict_rejected":true,"old_version_approval_rejected":true,"wrong_native_attempt_actor_and_digest_rejected":true,"pass_text_alone_blocks":true,"explicit_exact_verdict_releases_a":true,"ledger_reopened":true},"digest1":"6cf8e81fb7a87ada938be04abf476294abffe3bda402bb00e8894fa4c095b53b","digest2":"fb7a14079a0ef6d96a7e23893ee42730ad545382e51822b4c8ccf00291e415f7","producerV1":{"taskId":"b18808b9-5802-42a2-8a5c-e57a723113dc","attemptId":"9ec01297-0489-4223-b11e-7f11b513e37f","turnId":"570ae2a1-4519-4c66-bb71-765392134740","runId":"1e141766-6e58-42a7-9402-6f4cf7cba277","bindingId":"a0bcd0ad-1774-48ca-8433-1a19fedb6af1","nativeId":"40d00b0a-1f0a-4bed-aa68-43f746fd7b6b","ordinal":1,"status":"completed","notifiedAt":"2026-12-04T05:49:49.444Z"},"reviewerV1":{"taskId":"4448d7b3-1225-4d5a-906c-42f8358a6ed0","attemptId":"825fff4c-5267-4d24-9216-dcc14e09c7ba","turnId":"3752e334-3208-4e67-8ba6-9a24f1bae7ef","runId":"ef2624e0-1299-41cd-9575-8ee2bdeab451","bindingId":"d487f2c9-ebb8-4a95-8ec6-f973c08fe849","nativeId":"18230da6-1f18-4eb4-af8f-1d8ee45ee620","ordinal":1,"status":"completed","notifiedAt":"2026-12-04T05:49:49.463Z"},"producerV2":{"taskId":"b18808b9-5802-42a2-8a5c-e57a723113dc","attemptId":"5ba5da03-f989-4c22-8eb9-86eb8bdfff72","turnId":"0241d1d2-de94-4241-8cdf-2ebe44f36e82","runId":"3f6314ff-01c1-4290-aad8-f46ad77e5c56","bindingId":"a0bcd0ad-1774-48ca-8433-1a19fedb6af1","nativeId":"40d00b0a-1f0a-4bed-aa68-43f746fd7b6b","ordinal":2,"status":"completed","notifiedAt":"2026-12-04T05:49:50.455Z"},"reviewerV2":{"taskId":"4448d7b3-1225-4d5a-906c-42f8358a6ed0","attemptId":"f19a9745-abe7-496f-9851-a6f3948753ad","turnId":"268221df-5c2c-455d-b4e9-bcfcd18c5189","runId":"26ef7e0a-867f-4e2c-8173-40565f32a61b","bindingId":"d487f2c9-ebb8-4a95-8ec6-f973c08fe849","nativeId":"18230da6-1f18-4eb4-af8f-1d8ee45ee620","ordinal":2,"status":"completed","notifiedAt":"2026-12-04T05:49:50.472Z"},"gate":{"id":"work-1","producer":"bot-A","reviewer":"bot-B","a_task":"b18808b9-5802-42a2-8a5c-e57a723113dc","b_task":"4448d7b3-1225-4d5a-906c-42f8358a6ed0","current_v":2,"state":"delivered"},"verdicts":[{"body":"{\"key\":\"v1-review\",\"work\":\"work-1\",\"artifactDigest\":\"6cf8e81fb7a87ada938be04abf476294abffe3bda402bb00e8894fa4c095b53b\",\"version\":1,\"actorBotId\":\"bot-B\",\"actual\":{\"taskId\":\"4448d7b3-1225-4d5a-906c-42f8358a6ed0\",\"attemptId\":\"825fff4c-5267-4d24-9216-dcc14e09c7ba\",\"turnId\":\"3752e334-3208-4e67-8ba6-9a24f1bae7ef\",\"runId\":\"ef2624e0-1299-41cd-9575-8ee2bdeab451\",\"bindingId\":\"d487f2c9-ebb8-4a95-8ec6-f973c08fe849\",\"nativeId\":\"18230da6-1f18-4eb4-af8f-1d8ee45ee620\",\"ordinal\":1,\"status\":\"completed\",\"notifiedAt\":\"2026-12-04T05:49:49.463Z\"},\"decision\":\"FAIL\",\"issues\":[\"fixture issue: revise blue\"]}"},{"body":"{\"key\":\"v2-review\",\"work\":\"work-1\",\"artifactDigest\":\"fb7a14079a0ef6d96a7e23893ee42730ad545382e51822b4c8ccf00291e415f7\",\"version\":2,\"actorBotId\":\"bot-B\",\"actual\":{\"taskId\":\"4448d7b3-1225-4d5a-906c-42f8358a6ed0\",\"attemptId\":\"f19a9745-abe7-496f-9851-a6f3948753ad\",\"turnId\":\"268221df-5c2c-455d-b4e9-bcfcd18c5189\",\"runId\":\"26ef7e0a-867f-4e2c-8173-40565f32a61b\",\"bindingId\":\"d487f2c9-ebb8-4a95-8ec6-f973c08fe849\",\"nativeId\":\"18230da6-1f18-4eb4-af8f-1d8ee45ee620\",\"ordinal\":2,\"status\":\"completed\",\"notifiedAt\":\"2026-12-04T05:49:50.472Z\"},\"decision\":\"PASS\",\"issues\":[]}"}],"approvals":[{"work":"work-1","v":2,"digest":"fb7a14079a0ef6d96a7e23893ee42730ad545382e51822b4c8ccf00291e415f7","review_attempt":"f19a9745-abe7-496f-9851-a6f3948753ad"}]}
+D14_A_B_FACTS {"producerTaskId":"b18808b9-5802-42a2-8a5c-e57a723113dc","reviewerTaskId":"4448d7b3-1225-4d5a-906c-42f8358a6ed0","producerNative":"40d00b0a-1f0a-4bed-aa68-43f746fd7b6b","reviewerNative":"18230da6-1f18-4eb4-af8f-1d8ee45ee620","model":"test","sameProfile":true,"producerRevision":2,"reviewerRevision":2,"firstVerdict":{"sourceKind":"child_result","delegationId":"db74d134-e74a-4048-a208-14a223b30026","childTaskId":"4448d7b3-1225-4d5a-906c-42f8358a6ed0","attemptId":"825fff4c-5267-4d24-9216-dcc14e09c7ba","status":"completed","summary":"FAIL: V1 must be revised","sourceItemIds":["d3056ab8-d7de-4f55-99e6-4435c0bafde8"],"commits":null,"title":"B reviewer"},"secondVerdict":{"sourceKind":"child_result","delegationId":"db74d134-e74a-4048-a208-14a223b30026","childTaskId":"4448d7b3-1225-4d5a-906c-42f8358a6ed0","attemptId":"f19a9745-abe7-496f-9851-a6f3948753ad","status":"completed","summary":"PASS: V2","sourceItemIds":["9d807b22-27e8-425a-9c6a-efdc8b91dfd3"],"commits":null,"title":"B reviewer"},"attempts":[{"delegation_id":"db74d134-e74a-4048-a208-14a223b30026","ordinal":1,"kind":"initial","notified_at":"2026-12-04T05:49:49.463Z"},{"delegation_id":"db74d134-e74a-4048-a208-14a223b30026","ordinal":2,"kind":"rework","notified_at":"2026-12-04T05:49:50.472Z"},{"delegation_id":"f81adfc5-d9d9-4666-b1ef-840fc095f756","ordinal":1,"kind":"initial","notified_at":"2026-12-04T05:49:49.444Z"},{"delegation_id":"f81adfc5-d9d9-4666-b1ef-840fc095f756","ordinal":2,"kind":"rework","notified_at":"2026-12-04T05:49:50.455Z"}],"replayChangedIntent":"same original receipt","peerDelegation":"not exposed","peerObserve":"rejected","driver":"fixture"}
+
+ ❯ ../../../../../tmp/d14-host/host.test.ts (2 tests | 1 failed) 2634ms
+   ✓ D14 A/B regression sibling tasks retain distinct same-model sessions, and raw child completion cannot be interpreted as review pass  2095ms
+   × D14 candidate process race, committed M14 acceptance, original key reconciliation and stale/stop/revoke protections with two Work and one ordinary task 538ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../../tmp/d14-host/host.test.ts > D14 candidate process race, committed M14 acceptance, original key reconciliation and stale/stop/revoke protections with two Work and one ordinary task
+AssertionError: expected { dispatch: false, pid: 5517, …(2) } to match object { state: 'ACCEPTED', …(2) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "dispatch": false,
+-   "effective": false,
+    "state": "ACCEPTED",
+  }
+
+ ❯ ../../../../../private/tmp/d14-host/host.test.ts:288:39
+    286|   expect(await worker(f,'prepare',e2)).toMatchObject({state:'RETIRED',…
+    287|   await worker(f,'control',{work:'w1',control:'STOPPED',version:2});
+    288|   expect(await worker(f,'prepare',e)).toMatchObject({state:'ACCEPTED',…
+       |                                       ^
+    289|   expect(await worker(f,'prepare',{...e,key:'d14-host-key-3',version:2…
+    290|   await worker(f,'control',{work:'w1',control:'ACTIVE',version:2});
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  13:49:48
+   Duration  2.95s (transform 180ms, setup 0ms, import 236ms, tests 2.63s, environment 0ms)
+
+JSON report written to /tmp/d14-host/results.json

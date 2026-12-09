@@ -1,0 +1,191 @@
+{
+  "success": false,
+  "error": "Error: bounded no-progress {\"plan\":{\"tickets\":[{\"ticket\":\"domain_sla\",\"goal\":\"实现冻结域校验、异常、迁移判断和工作时段SLA算法及作者边界测试；遵守全部可导入接口。\",\"owner\":\"dev-1\",\"acceptance\":[\"AC01\",\"AC02\",\"AC03\",\"AC16\",\"AC17\",\"AC18\",\"AC19\"],\"outputs\":[\"repair/__init__.py\",\"repair/domain.py\",\"repair/sla.py\",\"tests/test_domain_sla.py\"],\"dependsOn\":[],\"kind\":\"implementation\"},{\"ticket\":\"storage\",\"goal\":\"实现SQLite持久化、完整工单、事务原子合并及乐观锁；跨实例并发同秒测试，非法变更原子不变。\",\"owner\":\"dev-2\",\"acceptance\":[\"AC04\",\"AC10\",\"AC11\",\"AC12\",\"AC13\",\"AC14\",\"AC15\"],\"outputs\":[\"repair/storage.py\",\"tests/test_storage.py\"],\"dependsOn\":[\"domain_sla\"],\"kind\":\"implementation\"},{\"ticket\":\"service_reports\",\"goal\":\"实现注入时钟业务服务、严格变更请求验证与报表；覆盖完整状态路径、冲突优先级和时间规范。\",\"owner\":\"dev-1\",\"acceptance\":[\"AC05\",\"AC06\",\"AC07\",\"AC08\",\"AC09\",\"AC20\",\"AC21\"],\"outputs\":[\"repair/service.py\",\"repair/reports.py\",\"tests/test_service_reports.py\"],\"dependsOn\":[\"storage\"],\"kind\":\"implementation\"},{\"ticket\":\"http_delivery\",\"goal\":\"实现仅127.0.0.1的HTTP JSON API，全部路由错误和Allow契约；真实loopback测试、重启持久化及README运行说明。\",\"owner\":\"dev-2\",\"acceptance\":[\"AC22\",\"AC23\",\"AC24\",\"AC25\",\"AC26\",\"AC27\",\"AC28\"],\"outputs\":[\"repair/http_api.py\",\"tests/test_http_api.py\",\"README.md\"],\"dependsOn\":[\"service_reports\"],\"kind\":\"implementation\"}],\"interfaces\":[],\"rationale\":\"按基础域与SLA→存储→服务统计→HTTP交付串行实施，确保每层基于已独立复核集成的真实接口；两个作者按领域专长交替，减少并发接口漂移。每票均含作者行为测试，宿主安排独立复核。\",\"revisionReason\":\"\",\"metrics\":{\"ticketCount\":4,\"maxParallelWidth\":1,\"interfaceCount\":0,\"interfaceFirst\":false,\"coverage\":28,\"totalRequiredAC\":28,\"missingAC\":[],\"maxAcceptance\":7,\"maxFiles\":4},\"revision\":\"r1\",\"digest\":\"87e0bf2ea8448d3190aa913f1bc9e0309bd77946e056dd3630eddd775067dead\",\"ownerTask\":\"25c09241-28d3-493b-bad3-cab5a71d3ba1\",\"ordinal\":1},\"tickets\":[{\"ticket\":\"domain_sla\",\"state\":\"integrated\",\"version\":1,\"sha\":\"acaf22c312a96a3c958d7dfabccbc648489d7b02\",\"memberId\":\"dev-1\",\"dependencies\":[],\"failCount\":0},{\"ticket\":\"storage\",\"state\":\"review_blocked\",\"version\":1,\"sha\":\"a76fb450a6ebc82320bdf3a32316be9528db2c1a\",\"memberId\":\"dev-2\",\"dependencies\":[\"domain_sla\"],\"failCount\":0},{\"ticket\":\"service_reports\",\"state\":\"queued\",\"version\":0,\"sha\":null,\"memberId\":\"dev-1\",\"dependencies\":[\"storage\"],\"failCount\":0},{\"ticket\":\"http_delivery\",\"state\":\"queued\",\"version\":0,\"sha\":null,\"memberId\":\"dev-2\",\"dependencies\":[\"service_reports\"],\"failCount\":0}],\"integration\":\"607144e1b5d10ea3ad1c13c6893a23d1d865813e\",\"oracle\":null,\"delivery\":null}\n    at /Users/liubu/hx/4.uprxiao/SmartDD/docs/里程碑/M17_多Agent编排/技研/实验/D22/host-loop.probe.test.ts:452:21\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20",
+  "fatal": "bounded no-progress {\"plan\":{\"tickets\":[{\"ticket\":\"domain_sla\",\"goal\":\"实现冻结域校验、异常、迁移判断和工作时段SLA算法及作者边界测试；遵守全部可导入接口。\",\"owner\":\"dev-1\",\"acceptance\":[\"AC01\",\"AC02\",\"AC03\",\"AC16\",\"AC17\",\"AC18\",\"AC19\"],\"outputs\":[\"repair/__init__.py\",\"repair/domain.py\",\"repair/sla.py\",\"tests/test_domain_sla.py\"],\"dependsOn\":[],\"kind\":\"implementation\"},{\"ticket\":\"storage\",\"goal\":\"实现SQLite持久化、完整工单、事务原子合并及乐观锁；跨实例并发同秒测试，非法变更原子不变。\",\"owner\":\"dev-2\",\"acceptance\":[\"AC04\",\"AC10\",\"AC11\",\"AC12\",\"AC13\",\"AC14\",\"AC15\"],\"outputs\":[\"repair/storage.py\",\"tests/test_storage.py\"],\"dependsOn\":[\"domain_sla\"],\"kind\":\"implementation\"},{\"ticket\":\"service_reports\",\"goal\":\"实现注入时钟业务服务、严格变更请求验证与报表；覆盖完整状态路径、冲突优先级和时间规范。\",\"owner\":\"dev-1\",\"acceptance\":[\"AC05\",\"AC06\",\"AC07\",\"AC08\",\"AC09\",\"AC20\",\"AC21\"],\"outputs\":[\"repair/service.py\",\"repair/reports.py\",\"tests/test_service_reports.py\"],\"dependsOn\":[\"storage\"],\"kind\":\"implementation\"},{\"ticket\":\"http_delivery\",\"goal\":\"实现仅127.0.0.1的HTTP JSON API，全部路由错误和Allow契约；真实loopback测试、重启持久化及README运行说明。\",\"owner\":\"dev-2\",\"acceptance\":[\"AC22\",\"AC23\",\"AC24\",\"AC25\",\"AC26\",\"AC27\",\"AC28\"],\"outputs\":[\"repair/http_api.py\",\"tests/test_http_api.py\",\"README.md\"],\"dependsOn\":[\"service_reports\"],\"kind\":\"implementation\"}],\"interfaces\":[],\"rationale\":\"按基础域与SLA→存储→服务统计→HTTP交付串行实施，确保每层基于已独立复核集成的真实接口；两个作者按领域专长交替，减少并发接口漂移。每票均含作者行为测试，宿主安排独立复核。\",\"revisionReason\":\"\",\"metrics\":{\"ticketCount\":4,\"maxParallelWidth\":1,\"interfaceCount\":0,\"interfaceFirst\":false,\"coverage\":28,\"totalRequiredAC\":28,\"missingAC\":[],\"maxAcceptance\":7,\"maxFiles\":4},\"revision\":\"r1\",\"digest\":\"87e0bf2ea8448d3190aa913f1bc9e0309bd77946e056dd3630eddd775067dead\",\"ownerTask\":\"25c09241-28d3-493b-bad3-cab5a71d3ba1\",\"ordinal\":1},\"tickets\":[{\"ticket\":\"domain_sla\",\"state\":\"integrated\",\"version\":1,\"sha\":\"acaf22c312a96a3c958d7dfabccbc648489d7b02\",\"memberId\":\"dev-1\",\"dependencies\":[],\"failCount\":0},{\"ticket\":\"storage\",\"state\":\"review_blocked\",\"version\":1,\"sha\":\"a76fb450a6ebc82320bdf3a32316be9528db2c1a\",\"memberId\":\"dev-2\",\"dependencies\":[\"domain_sla\"],\"failCount\":0},{\"ticket\":\"service_reports\",\"state\":\"queued\",\"version\":0,\"sha\":null,\"memberId\":\"dev-1\",\"dependencies\":[\"storage\"],\"failCount\":0},{\"ticket\":\"http_delivery\",\"state\":\"queued\",\"version\":0,\"sha\":null,\"memberId\":\"dev-2\",\"dependencies\":[\"service_reports\"],\"failCount\":0}],\"integration\":\"607144e1b5d10ea3ad1c13c6893a23d1d865813e\",\"oracle\":null,\"delivery\":null}",
+  "scenario": {
+    "mode": "full",
+    "id": "full-natural",
+    "cap": 30,
+    "kill": true
+  },
+  "actualNativeStarts": 9,
+  "cap": 30,
+  "peak": 2,
+  "queuePeak": 3,
+  "delivery": null,
+  "oracle": null,
+  "plan": {
+    "tickets": [
+      {
+        "ticket": "domain_sla",
+        "goal": "实现冻结域校验、异常、迁移判断和工作时段SLA算法及作者边界测试；遵守全部可导入接口。",
+        "owner": "dev-1",
+        "acceptance": [
+          "AC01",
+          "AC02",
+          "AC03",
+          "AC16",
+          "AC17",
+          "AC18",
+          "AC19"
+        ],
+        "outputs": [
+          "repair/__init__.py",
+          "repair/domain.py",
+          "repair/sla.py",
+          "tests/test_domain_sla.py"
+        ],
+        "dependsOn": [],
+        "kind": "implementation"
+      },
+      {
+        "ticket": "storage",
+        "goal": "实现SQLite持久化、完整工单、事务原子合并及乐观锁；跨实例并发同秒测试，非法变更原子不变。",
+        "owner": "dev-2",
+        "acceptance": [
+          "AC04",
+          "AC10",
+          "AC11",
+          "AC12",
+          "AC13",
+          "AC14",
+          "AC15"
+        ],
+        "outputs": [
+          "repair/storage.py",
+          "tests/test_storage.py"
+        ],
+        "dependsOn": [
+          "domain_sla"
+        ],
+        "kind": "implementation"
+      },
+      {
+        "ticket": "service_reports",
+        "goal": "实现注入时钟业务服务、严格变更请求验证与报表；覆盖完整状态路径、冲突优先级和时间规范。",
+        "owner": "dev-1",
+        "acceptance": [
+          "AC05",
+          "AC06",
+          "AC07",
+          "AC08",
+          "AC09",
+          "AC20",
+          "AC21"
+        ],
+        "outputs": [
+          "repair/service.py",
+          "repair/reports.py",
+          "tests/test_service_reports.py"
+        ],
+        "dependsOn": [
+          "storage"
+        ],
+        "kind": "implementation"
+      },
+      {
+        "ticket": "http_delivery",
+        "goal": "实现仅127.0.0.1的HTTP JSON API，全部路由错误和Allow契约；真实loopback测试、重启持久化及README运行说明。",
+        "owner": "dev-2",
+        "acceptance": [
+          "AC22",
+          "AC23",
+          "AC24",
+          "AC25",
+          "AC26",
+          "AC27",
+          "AC28"
+        ],
+        "outputs": [
+          "repair/http_api.py",
+          "tests/test_http_api.py",
+          "README.md"
+        ],
+        "dependsOn": [
+          "service_reports"
+        ],
+        "kind": "implementation"
+      }
+    ],
+    "interfaces": [],
+    "rationale": "按基础域与SLA→存储→服务统计→HTTP交付串行实施，确保每层基于已独立复核集成的真实接口；两个作者按领域专长交替，减少并发接口漂移。每票均含作者行为测试，宿主安排独立复核。",
+    "revisionReason": "",
+    "metrics": {
+      "ticketCount": 4,
+      "maxParallelWidth": 1,
+      "interfaceCount": 0,
+      "interfaceFirst": false,
+      "coverage": 28,
+      "totalRequiredAC": 28,
+      "missingAC": [],
+      "maxAcceptance": 7,
+      "maxFiles": 4
+    },
+    "revision": "r1",
+    "digest": "87e0bf2ea8448d3190aa913f1bc9e0309bd77946e056dd3630eddd775067dead",
+    "ownerTask": "25c09241-28d3-493b-bad3-cab5a71d3ba1",
+    "ordinal": 1
+  },
+  "recovered": null,
+  "drains": [
+    {
+      "runId": "a11f8218-ab68-4caf-a12c-acd10e9c8b70",
+      "taskId": "25c09241-28d3-493b-bad3-cab5a71d3ba1",
+      "state": "stopped",
+      "drained": true
+    },
+    {
+      "runId": "18630595-9d45-4b6b-b183-030b667ec354",
+      "taskId": "49457b9e-32aa-4656-8c09-70666380cc43",
+      "state": "stopped",
+      "drained": true
+    },
+    {
+      "runId": "d02f7aa8-1082-4f08-b437-50d7025a7f95",
+      "taskId": "25c09241-28d3-493b-bad3-cab5a71d3ba1",
+      "state": "stopped",
+      "drained": true
+    },
+    {
+      "runId": "d7631671-cdb7-452c-a984-f04ff4956618",
+      "taskId": "474f7f79-817b-41b2-ba32-bdf11a8682f8",
+      "state": "stopped",
+      "drained": true
+    },
+    {
+      "runId": "7f7f29f2-a364-4ac2-a9b7-8b081d0c995b",
+      "taskId": "25c09241-28d3-493b-bad3-cab5a71d3ba1",
+      "state": "stopped",
+      "drained": true
+    },
+    {
+      "runId": "b6676a0a-11ca-4618-8e46-c4a8d4f907c1",
+      "taskId": "de8265ec-fd58-433b-8587-4d09d9637754",
+      "state": "stopped",
+      "drained": true
+    },
+    {
+      "runId": "6b4d443f-0135-4e9c-8e08-af3fe0695def",
+      "taskId": "25c09241-28d3-493b-bad3-cab5a71d3ba1",
+      "state": "stopped",
+      "drained": true
+    },
+    {
+      "runId": "dba9c92f-0fd8-4aa8-91c1-b0ffcd88b6c2",
+      "taskId": "85d0f999-3bc0-4e93-9ef3-f23c8fcf64cf",
+      "state": "stopped",
+      "drained": true
+    },
+    {
+      "runId": "a9bcb9f1-7f45-46cc-bf2c-e575c18691c2",
+      "taskId": "25c09241-28d3-493b-bad3-cab5a71d3ba1",
+      "state": "stopped",
+      "drained": true
+    }
+  ],
+  "allDrained": true,
+  "elapsedSeconds": 426.426,
+  "baselineUnchanged": true,
+  "finalIntegration": "607144e1b5d10ea3ad1c13c6893a23d1d865813e",
+  "humanInterventions": []
+}

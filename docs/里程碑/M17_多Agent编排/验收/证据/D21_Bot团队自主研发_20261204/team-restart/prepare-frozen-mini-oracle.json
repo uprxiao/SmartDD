@@ -1,0 +1,4 @@
+{
+  "source": "import sys,importlib.util,pathlib,json\nroot=pathlib.Path(sys.argv[1])\nchecks=[]\nfor i in (1,2,3):\n p=root/'repair'/f'recovery_fixture_{i}.py'\n s=importlib.util.spec_from_file_location(f'fixture_{i}',p); m=importlib.util.module_from_spec(s); s.loader.exec_module(m)\n for text,expected in [('  HeLLo  ','hello'),('',''),('  多 Agent  ','多 agent')]:\n  actual=m.normalize(text); checks.append({'file':str(p.relative_to(root)),'input':text,'actual':actual,'expected':expected,'pass':actual==expected})\nprint(json.dumps(checks,ensure_ascii=False))\nsys.exit(0 if all(r['pass'] for r in checks) else 1)",
+  "digest": "0d6de2422fc978d617ac41576cb8eee1e35eb25b1c4009f55013846d53a30ebb"
+}

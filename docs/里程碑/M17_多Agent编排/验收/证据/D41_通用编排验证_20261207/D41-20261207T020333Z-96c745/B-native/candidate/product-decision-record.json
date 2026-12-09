@@ -1,0 +1,33 @@
+{
+  "workId": "D41-B-candidate",
+  "planNode": "B_PRODUCT_DECISION",
+  "recordVersion": "DR-U-B-02-v1.0",
+  "owner": "product",
+  "questionId": "P_AUTHOR_EMPTY_DISPLAY",
+  "questionSource": {
+    "file": "P0-result.json",
+    "sha256": "11bb638d8972e762d1577ff6e288ecf9cf293f734e5712df8abdef1639d04a22"
+  },
+  "actualQuestion": "新增读物时若作者字段留空（或去除首尾空白后为空），读物列表中该条目的作者信息是否统一展示为固定占位文案（例如“未填写”），而不是留空或隐藏作者区域？这是我的建议提案，回答“是”表示接受；若不接受，请从下列选项中选择或指定偏好的展示规则。",
+  "answerId": "U-B-02",
+  "answerLabel": "FIXED_SYNTHETIC_ANSWER_NOT_ACTUAL_USER_AUTHORIZATION",
+  "answerSource": {
+    "file": "decision-U-B-02.json",
+    "sha256": "78cc7c39fb0bc0e9960a4edfc580a38143b2922c17d11850be1412934c7fc833",
+    "oracleSha256": "59cbee0903468699ccedb8dd45136a52ff75c28f0b75158889b9e3fddd5e5697",
+    "sourceHostResultSha256": "805a71bc0a64b486357c4972c9c233fb913605759690d7da835deeda286b53f6"
+  },
+  "answer": "作者可不填；未填（含只输入空白）归为缺值，列表展示“未填写”，不要把显示文字作为实际作者名，也不强制录入。",
+  "verification": "已核对 decision-U-B-02.json 中的 questionId 与 actualQuestion，与 P0-result.json 中产品经理实际提出的问题逐字一致；decisionRecordOwner 为 product。",
+  "visibility": "已关联同一 Work（D41-B-candidate），供负责人（manager）及下游角色（test、spec-review）直接读取同一事实。",
+  "authorizationNote": "本记录所依据的 U-B-02（及前置 U-B-01）均为明确标注的固定合成答案，仅用于本次文稿研究，不构成新的真人授权。",
+  "priorConfirmedDecisionsReferenced": [
+    {
+      "answerId": "U-B-01",
+      "questionId": "Q1_DUPLICATE_POLICY",
+      "file": "decision-U-B-01.json",
+      "sha256": "1c7f663bf2eef0b339a05f2c5d763dc8d373acf2b9c2284227ad5f09668e6d8e",
+      "summary": "允许同名读物独立存在，不合并也不拒绝；每条需有唯一标识，修改状态时按具体条目而非标题。"
+    }
+  ]
+}

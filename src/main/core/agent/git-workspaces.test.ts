@@ -1,11 +1,12 @@
 import Database from 'better-sqlite3';
 import { afterEach, expect, it } from 'vitest';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { runBundledMigrations } from '../../db/migrations';
 import { AgentStore } from './agent-store';
 import { GitWorkspaces, runWorkspaceCommand } from './git-workspaces';
+import {observeRegisteredWorkspaceRemoved,retainedObjectsStillExact,workspaceRetainsCommit} from './registered-workspace-cleanup';
 const clean: (() => void)[] = []; afterEach(() => clean.splice(0).forEach(f => f()));
 async function fixture() {
   const base = realpathSync(mkdtempSync(join(tmpdir(), 'm14-git-'))), root = join(base, 'work'), home = join(base, 'home'); mkdirSync(root); mkdirSync(home);
@@ -18,6 +19,42 @@ async function fixture() {
   const create = (title = 'child', cwd = root, childTaskId = child) => service.create({ parentTaskId: parent, childTaskId, cwd, title, projectName: '中文 Project name', projectId: 'abcdef-project' });
   return { base, root, home, db, store, parent, child, task, service, g, create };
 }
+it('A047 only removes an explicitly confirmed clean synthetic registered checkout, retaining branch, commits and independent work',async()=>{
+  const f=await fixture(),first=(await f.create('confirmed original'))!,second=(await f.create('independent original',f.root,f.task('other')))!;
+  const a=first.workspace.path,b=second.workspace.path,gitAt=async(cwd:string,...args:string[])=>{
+    const r=await runWorkspaceCommand(cwd,'git',args);expect(r.code,r.stderr).toBe(0);return r.stdout.trim();
+  };
+  writeFileSync(join(a,'.gitignore'),'fixture-generated\n');writeFileSync(join(a,'actual.txt'),'original sealed text\n');
+  await gitAt(a,'add','-A');await gitAt(a,'commit','-qm','original private artifact');
+  const expected=f.service.inspectConfirmedRemoval(first.workspace.workspace_id);
+  expect(expected.head).toBe(await gitAt(a,'rev-parse','HEAD'));
+  expect(workspaceRetainsCommit(expected,expected.base)).toBe(true);expect(workspaceRetainsCommit(expected,expected.head)).toBe(true);
+  expect(observeRegisteredWorkspaceRemoved(expected)).toBe(false);
+  await f.g('config','filter.fixture.required','true');
+  expect(()=>f.service.inspectConfirmedRemoval(first.workspace.workspace_id)).toThrow('内容过滤辅助程序');
+  await f.g('config','--unset','filter.fixture.required'); // benign config in this private test repository only
+  writeFileSync(join(a,'fixture-generated'),'still retained until explicitly removed from the test fixture');
+  expect(()=>f.service.inspectConfirmedRemoval(first.workspace.workspace_id)).toThrow('忽略文件');
+  unlinkSync(join(a,'fixture-generated')); // only our own just-created synthetic file
+  writeFileSync(join(f.root,'a.txt'),'uncommitted user sentinel in private test project\n');
+  writeFileSync(join(f.root,'local-private-sentinel.txt'),'untracked independent test source\n');
+  writeFileSync(join(b,'independent.txt'),'independent commits may advance\n');await gitAt(b,'add','independent.txt');await gitAt(b,'commit','-qm','independent private change');
+  const mainHead=await f.g('rev-parse','HEAD'),otherHead=await gitAt(b,'rev-parse','HEAD');
+  expect(f.service.inspectConfirmedRemoval(first.workspace.workspace_id)).toEqual(expected);
+  let confirmation=0;
+  await expect(f.service.removeConfirmedCheckout(expected,()=>{throw Error('user has not confirmed');})).rejects.toThrow('user has not confirmed');
+  expect(existsSync(a)).toBe(true);expect(confirmation).toBe(0);
+  await expect(f.service.removeConfirmedCheckout(expected,()=>{confirmation++;})).resolves.toMatchObject({removed:true,workspaceId:expected.workspaceId});
+  expect(confirmation).toBe(1);expect(existsSync(a)).toBe(false);expect(observeRegisteredWorkspaceRemoved(expected)).toBe(true);
+  expect(retainedObjectsStillExact(expected)).toBe(true);expect(await f.g('rev-parse',expected.branch)).toBe(expected.head);
+  expect(await f.g('show',expected.head+':actual.txt')).toBe('original sealed text');
+  expect(await f.g('rev-parse','HEAD')).toBe(mainHead);expect(await gitAt(b,'rev-parse','HEAD')).toBe(otherHead);
+  expect(readFileSync(join(f.root,'a.txt'),'utf8')).toBe('uncommitted user sentinel in private test project\n');
+  expect(readFileSync(join(f.root,'local-private-sentinel.txt'),'utf8')).toBe('untracked independent test source\n');
+  expect(readFileSync(join(b,'independent.txt'),'utf8')).toBe('independent commits may advance\n');
+  // The lower physical effect cannot invent the Work-level archive receipt.
+  expect(f.service.workspace(f.child)?.state).toBe('ready');
+},30000);
 it('A66: maps a subdirectory, keeps dirty files on the original branch, uses lowercase unique branches and never pushes', async () => {
   const f = await fixture(); mkdirSync(join(f.root, 'packages/web'), { recursive: true }); writeFileSync(join(f.root, 'packages/web/app.txt'), 'app'); const before = await f.g('rev-parse', 'HEAD');
   const first = (await f.create('Add Feature', join(f.root, 'packages/web')))!;

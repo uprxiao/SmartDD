@@ -1,0 +1,75 @@
+NATIVE_SHORTCUT_READY {"seq":1,"pid":83762,"key":"ctrl+grave","expectedAfterDrawer":true}
+{
+  "out": "/private/tmp/willyou-bot-development.g3HVpS/DEV26-E-B035-B036-B/B035-B036-DEV26-actual-1",
+  "steps": [
+    {
+      "id": "B035-fixture-actual-owner-A",
+      "state": "observed-pass"
+    },
+    {
+      "id": "B035-fixture-actual-owner-B",
+      "state": "observed-pass"
+    },
+    {
+      "id": "B035-step4-other-owner-actual-trusted-IPC",
+      "state": "observed-pass"
+    },
+    {
+      "id": "B035-step4-closed-ref-and-B031-last-real-web-tab",
+      "state": "observed-pass"
+    },
+    {
+      "id": "B036-real-native-ctrl-grave-and-physical-PTY",
+      "state": "observed-fail",
+      "message": "Error: actual native shortcut was not observed in bounded gate; stop, no synthetic shortcut substitute"
+    }
+  ],
+  "ipcNegatives": [
+    {
+      "kind": "reject other real owner B page under A",
+      "method": "browser.select",
+      "scope": {
+        "taskId": "ebfd7771-41bd-489f-97f3-1d8804e828b4",
+        "projectId": "97633332-6106-4e31-b21b-49679f81410a"
+      },
+      "originalTestPageId": "7e424ec8-0bb4-4975-b6c4-ad6f984ead18",
+      "actualError": "Error: Error: Error invoking remote method 'browser.select': ApplicationError: 本任务没有这个网页标签",
+      "layer": "I actual trusted renderer IPC / actual BrowserService.workspace",
+      "at": "2026-12-07T22:19:54.866Z"
+    },
+    {
+      "kind": "same real owner A previously closed exact page",
+      "method": "browser.select",
+      "scope": {
+        "taskId": "ebfd7771-41bd-489f-97f3-1d8804e828b4",
+        "projectId": "97633332-6106-4e31-b21b-49679f81410a"
+      },
+      "originalTestPageId": "851156c5-6963-43e8-af48-2795dbf4901c",
+      "actualError": "Error: Error: Error invoking remote method 'browser.select': ApplicationError: 本任务没有这个网页标签",
+      "layer": "I actual trusted renderer IPC / actual BrowserService.workspace",
+      "at": "2026-12-07T22:20:00.016Z"
+    }
+  ],
+  "nativeShortcut": [
+    "observed-fail-timeout"
+  ],
+  "serverClose": {
+    "wasListening": true,
+    "origin": "http://127.0.0.1:56079",
+    "listeningAfter": false
+  },
+  "requests": 2,
+  "exits": [
+    {
+      "label": "DEV26 exact isolated browser/PTY normal exit",
+      "requestError": "Error: Main inspection failed [private-normal-quit;code=-32000;class=unknown;reason=missing-context]",
+      "exit": {
+        "pid": 83762,
+        "code": 0,
+        "signal": null
+      },
+      "rendererErrors": []
+    }
+  ],
+  "businessUnchanged": true
+}

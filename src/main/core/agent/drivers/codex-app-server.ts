@@ -1,12 +1,18 @@
+import { createHash } from 'node:crypto';
+import { describeManagedTransport, managedContextSpecSchema } from '../managed-context';
 // Codex 程序化驱动：本机 codex app-server（stdio JSON-RPC）。每轮在 turn/start 显式下发档位参数，
 // 恢复线程也重新下发，不依赖创建时默认值（技术方案 T1.5 §7.2，V08／V09）。
 import { spawn, type ChildProcess } from 'node:child_process';
 import { isAbsolute, relative, sep } from 'node:path';
 import { CODEX_TIERS, codexSupportsTurnPermissions, type CodexTierParams } from '../permissions';
-import { DriverError, Emitter, requireElicitationCancellation, type AgentDriver, type DriverEvent, type DriverInstance, type DriverOpenOptions, type DriverRequestKind, type TurnInput, type DriverModel } from '../driver';
+import { DriverError, Emitter, requireElicitationCancellation, type AgentDriver, type DriverEvent, type DriverInstance, type DriverOpenOptions, type DriverRequestKind, type TurnInput, type DriverModel,type DriverExecutable,type ManagedSubscriptionTurnChoice,type ManagedSubscriptionTurnPreparation } from '../driver';
 import { JsonlRpcPeer } from '../jsonl-rpc';
 import { redact } from '../../connections/redact';
 import { catalogAccount, CodexCatalogReader, type CatalogObserver } from './codex-catalog';
+import { assertCodexNoProjectSkills,confirmCodexSkillDiscovery,supportsCodexSkillOnlyDiscovery,type CodexSkillDiscoveryExpectation,type CodexSkillDiscoveryReceipt } from '../codex-skill-discovery';
+import {codexUsageVersion} from '../codex-thread-usage';
+import {codexHostOnlyAppsDisabledConfig,codexManagedMcpExpectation,observeCodexManagedMcpCatalog,type CodexManagedMcpExpectation} from '../codex-managed-mcp-catalog';
+import {boundCodexAccount,codexAccountIdentityChanged,codexSubscriptionBindingSchema,readCodexSubscriptionAccount,type CodexSubscriptionBinding,type LiveCodexSubscriptionCatalog} from '../codex-subscription-binding';
 
 const SANDBOX_MODE: Record<CodexTierParams['sandboxPolicy']['type'], string> = { workspaceWrite: 'workspace-write', dangerFullAccess: 'danger-full-access' };
 const REQUEST_KIND: Record<string, DriverRequestKind> = {
@@ -25,15 +31,18 @@ export interface CodexSpawn { (command: string, args: string[], options: { cwd: 
 // The native catalogue may refresh before initialize; use the same WillYou client for both paths.
 const clientInfo = { name: 'willyou', version: '1' };
 const codexEnv = (env: Record<string, string>) => ({ ...env, CODEX_INTERNAL_ORIGINATOR_OVERRIDE: clientInfo.name });
+type PreparedSubscriptionTurn={choice:ManagedSubscriptionTurnChoice;threadId:string;revision:number;mcpRevision?:number};
 
 /** Query an account's model capabilities without creating a native thread or sending input. */
-export async function previewCodexModels(executable: string, cwd: string, env: Record<string, string>, extraArgs: string[], observer: CatalogObserver = {}, signal?: AbortSignal) {
+async function preview(executable: string, cwd: string, env: Record<string, string>, extraArgs: string[], observer: CatalogObserver, signal: AbortSignal|undefined, strictSubscription=false) {
   signal?.throwIfAborted();
-  const child = spawn(executable, ['app-server', ...extraArgs, '-c', 'features.hooks=false', '-c', 'features.plugins=false', '-c', 'features.remote_plugin=false'],
+  const child = spawn(executable, ['app-server', ...extraArgs, '-c', 'features.hooks=false', '-c', 'features.plugins=false', '-c', 'features.remote_plugin=false',
+    ...(strictSubscription?['-c',codexHostOnlyAppsDisabledConfig]:[])],
     { cwd, env: codexEnv(env), stdio: ['pipe', 'pipe', 'pipe'] });
   const closed = new Promise<void>(resolve => child.once('close', () => resolve()));
+  let accountRevision=0;
   const peer = new JsonlRpcPeer(child.stdout, child.stdin, {
-    notification() {},
+    notification(name) {if(strictSubscription&&codexAccountIdentityChanged(name))accountRevision++;},
     request(id) { peer.replyError(id, -32601, '仅查询模型目录'); },
   }, 10_000);
   const catalog = new CodexCatalogReader(peer, child.stderr);
@@ -45,22 +54,45 @@ export async function previewCodexModels(executable: string, cwd: string, env: R
   try {
     await peer.call('initialize', { clientInfo, capabilities: { experimentalApi: true } });
     peer.notify('initialized');
+    if(strictSubscription){
+      const first=await readCodexSubscriptionAccount(peer),revision=accountRevision;
+      if(!first)throw new DriverError('REJECTED','原订阅账号身份或路由尚未核证');
+      const result=await catalog.read(undefined,{attempts:1,strict:true});
+      const last=await readCodexSubscriptionAccount(peer);
+      signal?.throwIfAborted();
+      if(!result.confirmed||first!==last||revision!==accountRevision)throw new DriverError('REJECTED','原订阅账号或当前模型目录未取得一致真实回执');
+      return {...result,accountFingerprint:first};
+    }
     const identity = observer.account && catalogAccount(peer).then(observer.account, () => {});
     const [result] = await Promise.all([catalog.read(observer.fallback), identity]);
     return result;
   } finally {
     signal?.removeEventListener('abort', abort);
     child.stdin.end();
-    const terminate = setTimeout(() => child.kill('SIGTERM'), 250);
-    const force = setTimeout(() => child.kill('SIGKILL'), 900);
+    const terminate = setTimeout(() => child.kill('SIGTERM'), strictSubscription?3000:250);
+    const force = setTimeout(() => child.kill('SIGKILL'), strictSubscription?6000:900);
     let timeout: ReturnType<typeof setTimeout> | undefined;
-    await Promise.race([closed, new Promise<void>(resolve => { timeout = setTimeout(resolve, 1500); })]);
+    await Promise.race([closed, new Promise<void>(resolve => { timeout = setTimeout(resolve, strictSubscription?8000:1500); })]);
     clearTimeout(terminate);
     clearTimeout(force);
     clearTimeout(timeout);
     child.stdout.destroy();
     child.stderr.destroy();
+    if(strictSubscription&&(child.exitCode!==0||child.signalCode!==null))throw new DriverError('EXITED','原订阅目录进程未证实正常收口');
+    if(strictSubscription)signal?.throwIfAborted();
   }
+}
+
+export async function previewCodexModels(executable:string,cwd:string,env:Record<string,string>,extraArgs:string[],observer:CatalogObserver={},signal?:AbortSignal){
+  return preview(executable,cwd,env,extraArgs,observer,signal);
+}
+
+/** Fresh, same-peer account -> exact directory -> account observation. It
+ * neither opens a thread nor sends a turn, and never restores display cache. */
+export async function previewLiveCodexSubscription(executable:string,cwd:string,env:Record<string,string>,extraArgs:string[],signal?:AbortSignal):Promise<LiveCodexSubscriptionCatalog>{
+  const result=await preview(executable,cwd,env,extraArgs,{},signal,true);
+  if(!result.confirmed||!('accountFingerprint' in result)||!result.accountFingerprint)throw new DriverError('REJECTED','当前订阅账号目录不可核');
+  return {accountFingerprint:result.accountFingerprint,models:result.models};
 }
 
 export class CodexAppServerInstance implements DriverInstance {
@@ -76,9 +108,12 @@ export class CodexAppServerInstance implements DriverInstance {
   private readOnly = false;
   private turnCliPermissions?: string;
   private hasTurnEffort = false;
+  private observedUsageProtocol = false;
+  private observesManagedCompaction = false;
   private activeTurn: {
     nativeTurnId: string;
     clientInputId: string;
+    requestAcknowledged: boolean;
     interrupted: boolean;
     interrupt?: Promise<void>;
     finalizedMessages: Set<string>;
@@ -95,23 +130,49 @@ export class CodexAppServerInstance implements DriverInstance {
   private exited = false;
   private stderrTail = '';
   private secrets: string[] = [];
+  private nativeSkillDiscoveryContext?:{expected:CodexSkillDiscoveryExpectation;excludeProject:boolean};
+  private managedMcpExpectation?:CodexManagedMcpExpectation;
+  private managedMcpCatalog?:{threadId:string;catalogDigest:string};
+  private managedMcpChecking=false;
+  private managedMcpObservationRevision=0;
+  private managedMcpHardRevision=0;
+  private subscription?:{binding:CodexSubscriptionBinding;executable:DriverExecutable};
+  private subscriptionRevision=0;
+  private subscriptionConfirmed=false;
+  private subscriptionInvalid=false;
+  private subscriptionPreparing=false;
+  private subscriptionPrepared?:PreparedSubscriptionTurn;
 
   constructor(private readonly spawnFn: CodexSpawn = (c, a, o) => spawn(c, a, { ...o, detached: process.platform !== 'win32', stdio: ['pipe', 'pipe', 'pipe'] }), private readonly closeGraceMs = 5000) {}
 
   on = this.emitter.on.bind(this.emitter);
 
   async open(o: DriverOpenOptions) {
+    const managedContext=o.managedContext&&managedContextSpecSchema.parse(o.managedContext);
     if(o.textOnly)throw new DriverError('UNSUPPORTED','当前 Codex 执行器不能确认纯文本工具与用户指令隔离');
+    if(o.nativeSkillDiscovery&&(managedContext||o.readOnly||!supportsCodexSkillOnlyDiscovery(o.executable.version)))throw new DriverError('REJECTED','普通 Skill 目录发现合同不能用于当前受管、只读或未核执行器');
     if (this.child) throw new DriverError('STATE', '实例已打开');
-    this.modelCache = o.modelCache;
+    if(o.codexSubscriptionBinding){
+      const binding=codexSubscriptionBindingSchema.parse(o.codexSubscriptionBinding);
+      if(!managedContext||o.executable.version!==binding.version||o.model!==binding.model||(o.managedEffort??null)!==binding.requestedEffort||o.tier!=='ask'||o.resumedGoal)
+        throw new DriverError('REJECTED','原受管订阅目标及真实执行器绑定不符');
+      this.subscription={binding,executable:{...o.executable}};
+    }
+    this.managedMcpExpectation=codexManagedMcpExpectation(o);
+    this.modelCache = this.subscription?undefined:o.modelCache;
     this.secrets = Object.entries(o.env).filter(([name]) => /KEY|TOKEN|PASSWORD|SECRET/.test(name)).map(([,value]) => value).filter(Boolean);
     this.cwd = o.cwd; this.readOnly = o.readOnly === true;
+    this.observedUsageProtocol=o.executable.version===codexUsageVersion;
+    this.observesManagedCompaction=!!managedContext&&o.executable.version==='0.173.0';
     this.turnCliPermissions = !this.readOnly && codexSupportsTurnPermissions(o.executable.version) ? o.codexCliPermissions : undefined;
     o.assertStarting?.();
     const extraArgs = [...(o.extraArgs ?? [])];
     const projectContext = o.projectContextMcp;
     if (projectContext) extraArgs.push('-c', `mcp_servers.${projectContext.name}={command=${JSON.stringify(projectContext.command)},args=${JSON.stringify(projectContext.args)},default_tools_approval_mode="approve",startup_timeout_sec=3,required=false}`);
     if (this.readOnly) extraArgs.push('-c', 'features.hooks=false', '-c', 'features.plugins=false', '-c', 'features.remote_plugin=false');
+    // This final explicit override also protects direct managed launches
+    // after a host integration appends its own local MCP registration.
+    if(managedContext)extraArgs.push('-c',codexHostOnlyAppsDisabledConfig);
     const child = this.spawnFn(o.executable.path, ['app-server', ...extraArgs], { cwd: o.cwd, env: codexEnv(o.env) });
     this.child = child;
     child.stderr?.on('data', (b: Buffer) => { const message = redact(b.toString('utf8'), this.secrets); this.stderrTail = (this.stderrTail + message).slice(-2000); this.emitter.emit({ type: 'diagnostic', message: message.slice(0, 4000) }); });
@@ -147,9 +208,8 @@ export class CodexAppServerInstance implements DriverInstance {
       o.assertStarting?.();
       this.rpc!.notify('initialized');
       this.savedCatalog = this.readSavedCatalog(this.rpc!);
-      const instructions = o.hostBusinessInstructions
-        ? this.readDeveloperInstructions(this.rpc!, o.cwd, o.hostBusinessInstructions)
-        : undefined;
+      const staticInstructions=[o.hostBusinessInstructions,managedContext?.instructions].filter(Boolean).join('\n\n');
+      const instructions=staticInstructions?this.readDeveloperInstructions(this.rpc!,o.cwd,staticInstructions):undefined;
       if (o.resumeNativeId && o.recoverGoals) {
         const state = await this.rpc!.call<{ goal?: { objective: string; status: string; createdAt: number; updatedAt: number } | null }>('thread/goal/get', { threadId: o.resumeNativeId });
         if (state.goal?.status === 'active') {
@@ -157,10 +217,12 @@ export class CodexAppServerInstance implements DriverInstance {
           this.emitter.emit({ type: 'diagnostic', message: '恢复前发现原生目标仍在进行，已先暂停；不会因恢复会话自动续轮。' });
         }
       }
-      if (o.skillRoots?.length||o.nativeProjectSkillRoots?.length) {
+      let nativeSkillDiscovery:CodexSkillDiscoveryReceipt|undefined;
+      const verifiedScopeObservation=supportsCodexSkillOnlyDiscovery(o.executable.version)&&o.nativeProjectSkillRoots!==undefined;
+      if (o.skillRoots?.length||o.nativeProjectSkillRoots?.length||o.nativeSkillDiscovery||verifiedScopeObservation) {
         if(o.skillRoots?.length)await this.rpc!.call('skills/extraRoots/set', { extraRoots: o.skillRoots.map(s => s.path) });
         // Updating the extra roots already invalidates the native Skill cache.
-        const listed = await this.rpc!.call<{ data?: { skills?: { name: string; path: string; enabled: boolean }[] }[] }>('skills/list', { cwds: [o.cwd] });
+        const listed = await this.rpc!.call<{ data?: { skills?: { name: string; path: string; enabled: boolean }[] }[] }>('skills/list', { cwds: [o.cwd],...(o.nativeSkillDiscovery||verifiedScopeObservation?{forceReload:true}:{}) });
         const skills = listed.data?.flatMap(d => d.skills ?? []) ?? [];
         for (const root of o.skillRoots??[]) if (skills.filter(s => s.name === root.name && s.enabled).length !== 1 || !skills.some(s => s.name === root.name && s.path === root.path + '/SKILL.md' && s.enabled)) throw new DriverError('REJECTED', `Skill 未按冻结目录加载：${root.name}`);
         if(o.nativeProjectSkillRoots?.length){
@@ -170,26 +232,54 @@ export class CodexAppServerInstance implements DriverInstance {
               throw new DriverError('REJECTED','通用任务检测到原生项目 Skill 仍启用，已停止本次启动以保留原项目作用域');
           }
         }
+        if(verifiedScopeObservation){
+          try{assertCodexNoProjectSkills(o.cwd,listed);}catch(error){throw new DriverError('REJECTED',(error as Error).message);}
+        }
+        if(o.nativeSkillDiscovery){
+          try{nativeSkillDiscovery=confirmCodexSkillDiscovery(o.nativeSkillDiscovery,o.cwd,listed,o.nativeProjectSkillRoots!==undefined);}
+          catch(error){throw new DriverError('REJECTED',(error as Error).message);}
+          this.nativeSkillDiscoveryContext={expected:o.nativeSkillDiscovery,excludeProject:o.nativeProjectSkillRoots!==undefined};
+        }
       }
       // 新线程不带模型打开，响应里的 model 即执行器默认；所选模型随每轮显式发送（模型覆盖对后续轮次持续生效，复核 FR03）。
       const sandbox = !this.readOnly && o.tier !== 'full' && o.codexCliPermissions
         ? { permissions: o.codexCliPermissions }
         : { sandbox: this.readOnly ? 'read-only' : SANDBOX_MODE[tier.sandboxPolicy.type] };
       const developerInstructions = await instructions;
+      if(managedContext&&!developerInstructions)throw new DriverError('REJECTED','无法核对原 developer 指令，受管角色不能回退历史');
       const common = { cwd: o.cwd, approvalPolicy: this.readOnly ? 'never' : tier.approvalPolicy, approvalsReviewer: tier.approvalsReviewer, ...sandbox,
         ...(developerInstructions ? { developerInstructions } : {}) };
+      // Ordinary M14 still learns the native default on first open. A
+      // managed role must apply the explicit frozen model/effort at the
+      // native thread boundary (including resume), not learn a replacement.
+      const exactEffort=this.subscription?.binding.effectiveEffort??o.managedEffort;
+      const managedChoice=managedContext&&o.model?{model:o.model,
+        ...(exactEffort?{config:{model_reasoning_effort:exactEffort}}:{})}:{};
       o.assertStarting?.();
       if (o.beforeThreadOpen) {
         await o.beforeThreadOpen();
         o.assertStarting?.();
       }
+      if(this.subscription){
+        await this.verifySubscriptionAccount(true);o.assertStarting?.();this.assertSubscriptionCurrent();
+      }
       const r = o.resumeNativeId
-        ? await this.rpc!.call<{ thread: { id: string }; model?: string; reasoningEffort?: string | null }>('thread/resume', { threadId: o.resumeNativeId, excludeTurns: true, ...common, ...(o.model ? { model: o.model } : {}) })
-        : await this.rpc!.call<{ thread: { id: string }; model?: string; reasoningEffort?: string | null }>('thread/start', common);
+        ? await this.rpc!.call<{ thread: { id: string }; model?: string; reasoningEffort?: string | null }>('thread/resume', { threadId: o.resumeNativeId, excludeTurns: true, ...common, ...(o.model ? { model: o.model } : {}),...managedChoice })
+        : await this.rpc!.call<{ thread: { id: string }; model?: string; reasoningEffort?: string | null }>('thread/start', { ...common,...managedChoice,...(managedContext&&o.model?{allowProviderModelFallback:false}:{}) });
       o.assertStarting?.();
       if (!r?.thread?.id) throw new DriverError('PROTOCOL', 'thread 响应缺少 id');
+      if(managedContext&&o.resumeNativeId&&r.thread.id!==o.resumeNativeId)throw new DriverError('PROTOCOL','受管角色恢复返回其他原生会话');
+      if(this.subscription)this.assertSubscriptionCurrent();
+      if(managedContext&&o.model&&(r.model!==o.model||(exactEffort&&r.reasoningEffort!==exactEffort)))
+        throw new DriverError('REJECTED','Codex 未确认原受管模型或推理档位；不能进入普通默认配置');
       this.threadId = r.thread.id;
-      for (const name of o.requiredMcpServers ?? []) {
+      if(this.managedMcpExpectation){
+        const seen=await this.requireManagedMcpCatalog(r.thread.id,this.managedMcpExpectation,true,o.assertStarting);
+        if(seen.observationRevision!==this.managedMcpObservationRevision)throw new DriverError('REJECTED','Codex 原专用目录观察已失效');
+        this.managedMcpCatalog={threadId:r.thread.id,catalogDigest:seen.catalogDigest};
+        this.emitter.emit({type:'native',name:'host/managed-codex-mcp-catalog',payload:{schema:1,threadId:r.thread.id,phase:'open',...seen,qualification:'not-established'}});
+        if(seen.observationRevision!==this.managedMcpObservationRevision){this.managedMcpCatalog=undefined;throw new DriverError('REJECTED','Codex 原专用目录观察已失效');}
+      }else for (const name of o.requiredMcpServers ?? []) {
         const deadline = Date.now() + 35_000;
         while (true) {
           o.assertStarting?.();
@@ -203,6 +293,7 @@ export class CodexAppServerInstance implements DriverInstance {
       }
       const projectContextMcpReady = projectContext && await this.checkProjectContext(r.thread.id, projectContext.name);
       o.assertStarting?.();
+      if(this.subscription)this.assertSubscriptionCurrent();
       this.emitter.emit({ type: 'session', nativeId: r.thread.id });
       // Skill 目录：协议探测失败只让 $Skill 菜单为空，不影响会话。
       void this.rpc!.call<{ data?: { skills?: { name: string; description?: string; enabled?: boolean }[] }[] }>('skills/list', { cwds: [o.cwd] }, 15_000)
@@ -214,12 +305,42 @@ export class CodexAppServerInstance implements DriverInstance {
         && typeof r.reasoningEffort === 'string' && r.reasoningEffort
         ? { model: r.model, effort: r.reasoningEffort } : undefined;
       return { nativeId: r.thread.id, confirmed: true, projectContextMcpReady, ...(defaultModel ? { defaultModel } : {}),
-        ...(nativeSelection ? { nativeSelection } : {}), ...(developerInstructions ? { hostBusinessInstructionsInstalled: true } : {}) };
+        ...(nativeSelection ? { nativeSelection } : {}), ...(developerInstructions ? { hostBusinessInstructionsInstalled: true } : {}),
+        ...(nativeSkillDiscovery?{nativeSkillDiscovery}:{}),
+        ...(managedContext?{managedContextTransport:describeManagedTransport(managedContext,'developer-instructions','request-accepted')}: {}) };
     })();
     try {
       return await Promise.race([work, spawnError]);
     } finally {
       o.startupSignal?.removeEventListener('abort', abort);
+    }
+  }
+
+  private async requireManagedMcpCatalog(threadId:string,expected:CodexManagedMcpExpectation,waitForStartup:boolean,assertCurrent?:()=>void){
+    const deadline=Date.now()+(waitForStartup?35_000:10_000);
+    while(true){
+      const revision=this.managedMcpObservationRevision,hardRevision=this.managedMcpHardRevision;
+      if(waitForStartup&&hardRevision!==0)throw new DriverError('REJECTED','Codex 原专用目录发生未确认的启动失败或注册变化；不进入原生回合');
+      const seen=await observeCodexManagedMcpCatalog(threadId,expected,async params=>{
+        assertCurrent?.();const remaining=deadline-Date.now();
+        if(!this.rpc||this.exited||this.threadId!==threadId||remaining<=0)throw new DriverError('REJECTED','Codex 原专用目录观察已失效');
+        return this.rpc.call<unknown>('mcpServerStatus/list',params,Math.min(remaining,10_000));
+      });
+      assertCurrent?.();
+      if(!this.rpc||this.exited||this.threadId!==threadId)throw new DriverError('REJECTED','Codex 原专用目录观察已失效');
+      if(revision!==this.managedMcpObservationRevision){
+        // An initial expected local 'starting' transition is not readiness.
+        // Discard the entire observed page set and obtain a fresh complete
+        // catalogue within the original deadline. Never do this for a
+        // failure, foreign registration, or after a confirmed session.
+        if(waitForStartup&&!this.managedMcpCatalog&&hardRevision===this.managedMcpHardRevision&&Date.now()<deadline){
+          await new Promise(resolve=>setTimeout(resolve,100));continue;
+        }
+        throw new DriverError('REJECTED','Codex 原专用目录在观察期间发生状态变化；不进入原生回合');
+      }
+      if(seen.state==='ready')return {...seen,observationRevision:revision};
+      if(!waitForStartup||Date.now()>=deadline)throw new DriverError('REJECTED','Codex 原专用目录未确认连接；不进入原生回合');
+      await new Promise(resolve=>setTimeout(resolve,100));
     }
   }
 
@@ -295,20 +416,123 @@ export class CodexAppServerInstance implements DriverInstance {
     return result.models;
   }
   async injectHistory(text: string) {
+    if(this.subscription)throw new DriverError('REJECTED','受管订阅会话仅接受原宿主当前交接');
     if (!this.rpc || !this.threadId || this.activeTurn) throw new DriverError('STATE', '历史交接需要空闲会话');
     await this.rpc.call('thread/inject_items', { threadId: this.threadId, items: [{ type: 'message', role: 'user', content: [{ type: 'input_text', text }] }] });
   }
 
+  async verifyNativeSkillDiscovery(){
+    const context=this.nativeSkillDiscoveryContext;
+    if(!context||!this.rpc||this.exited)throw new DriverError('STATE','没有本次实际原生 Skill 发现会话');
+    const listed=await this.rpc.call<unknown>('skills/list',{cwds:[this.cwd],forceReload:true},15000);
+    try{return confirmCodexSkillDiscovery(context.expected,this.cwd,listed,context.excludeProject);}
+    catch(error){throw new DriverError('REJECTED',(error as Error).message);}
+  }
+
+  private assertSubscriptionCurrent(revision?:number){
+    if(!this.subscription||!this.subscriptionConfirmed||this.subscriptionInvalid||this.exited||
+      revision!==undefined&&revision!==this.subscriptionRevision)
+      throw new DriverError('REJECTED','原实际订阅账号已变化或不可核；不发行新的原生请求');
+  }
+  private async verifySubscriptionAccount(initial=false){
+    const bound=this.subscription,peer=this.rpc;
+    if(!bound||!peer||this.subscriptionInvalid||this.exited)throw new DriverError('REJECTED','原实际订阅账号已不可核');
+    if(!initial)this.assertSubscriptionCurrent();
+    const firstRevision=this.subscriptionRevision;let revision=firstRevision;
+    let reason:'account-unverified'|'account-mismatch'|'account-revision-changed'|'native-ended'|'account-read-failed'='account-read-failed';
+    const validate=(account:string|undefined)=>{
+      if(!account){reason='account-unverified';throw Error('unverified account');}
+      if(boundCodexAccount(account,bound.executable)!==bound.binding.accountDigest){reason='account-mismatch';throw Error('different account');}
+      if(this.subscriptionInvalid||this.exited){reason='native-ended';throw Error('invalid native owner');}
+    };
+    try{
+      const account=await readCodexSubscriptionAccount(peer);
+      validate(account);
+      if(initial){
+        // Routing may still publish its initial account notification during
+        // initialization/the first read. The first exact match is only a
+        // candidate, not admission. Require a second same-peer observation
+        // of the original identity and no change across that observation.
+        revision=this.subscriptionRevision;reason='account-read-failed';
+        validate(await readCodexSubscriptionAccount(peer));
+      }
+      if(revision!==this.subscriptionRevision){reason='account-revision-changed';throw Error('account changed');}
+    }catch{
+      this.subscriptionInvalid=true;
+      this.emitter.emit({type:'native',name:'host/codex-subscription-binding',payload:{schema:1,phase:initial?'open':'before-issue',matched:false,reason}});
+      throw new DriverError('REJECTED','原实际订阅账号身份、路由或当前绑定不可核；不会改用其他账号');
+    }
+    this.subscriptionConfirmed=true;
+    this.emitter.emit({type:'native',name:'host/codex-subscription-binding',payload:{schema:1,phase:initial?'open':'before-issue',matched:true,initialObservationHadIdentityNotification:initial&&firstRevision!==revision}});
+    return revision;
+  }
+  private assertSubscriptionChoice(input:ManagedSubscriptionTurnChoice){
+    const b=this.subscription?.binding;
+    if(!b||!input.clientInputId||input.model!==b.model||(input.effort??null)!==b.requestedEffort||input.tier!=='ask')
+      throw new DriverError('REJECTED','原受管回合模型、档位或输入身份已变化');
+  }
+  private assertPreparedSubscription(choice:ManagedSubscriptionTurnChoice){
+    this.assertSubscriptionChoice(choice);const p=this.subscriptionPrepared;
+    if(this.stopPending||this.activeTurn||this.pendingInputId||this.subscriptionPreparing||!p||p.threadId!==this.threadId||p.choice.clientInputId!==choice.clientInputId)
+      throw new DriverError('STATE','原订阅回合未完成当前发行前核验或已停止');
+    this.assertSubscriptionCurrent(p.revision);
+    if(p.mcpRevision!==undefined&&p.mcpRevision!==this.managedMcpObservationRevision)
+      throw new DriverError('REJECTED','原专用工具目录观察已失效');
+  }
+  /** Real account observation belongs before the host's durable issue/budget
+   * gate. The exact input gets a single-use preparation; notifications and
+   * cancellation invalidate it even after the host gate has awaited. */
+  async prepareManagedSubscriptionTurn(input:ManagedSubscriptionTurnChoice):Promise<ManagedSubscriptionTurnPreparation>{
+    this.assertSubscriptionChoice(input);this.assertSubscriptionCurrent();
+    if(!this.threadId||this.activeTurn||this.pendingInputId||this.subscriptionPreparing||this.managedMcpChecking)
+      throw new DriverError('STATE','原订阅会话尚未空闲');
+    this.subscriptionPrepared=undefined;this.stopPending=false;this.subscriptionPreparing=true;
+    const threadId=this.threadId;
+    let prepared:PreparedSubscriptionTurn;
+    try{
+      const revision=await this.verifySubscriptionAccount();
+      const mcpRevision=await this.verifyMcpForNewTurn(false);
+      this.assertSubscriptionCurrent(revision);
+      if(this.stopPending||this.activeTurn||this.pendingInputId||this.threadId!==threadId)throw new DriverError('STATE','原订阅核验期间已停止或回合变化');
+      prepared={choice:{clientInputId:input.clientInputId,model:input.model,effort:input.effort,tier:input.tier},threadId,revision,mcpRevision};this.subscriptionPrepared=prepared;
+    }finally{this.subscriptionPreparing=false;}
+    return {assertCurrent:()=>{
+      if(this.subscriptionPrepared!==prepared)throw new DriverError('STATE','原订阅核验已消费或失效');
+      this.assertPreparedSubscription(input);
+    },discard:()=>{if(this.subscriptionPrepared===prepared)this.subscriptionPrepared=undefined;}};
+  }
+
+  private async verifyMcpForNewTurn(resetStop:boolean){
+    if(!this.managedMcpExpectation)return undefined;
+    const original=this.managedMcpCatalog;
+    if(!original||original.threadId!==this.threadId||this.managedMcpChecking||this.pendingInputId)throw new DriverError('REJECTED','Codex 原专用目录尚未确认或正在核原回合');
+    if(resetStop)this.stopPending=false;
+    this.managedMcpChecking=true;
+    let observedRevision:number|undefined;
+    try{
+      const seen=await this.requireManagedMcpCatalog(original.threadId,this.managedMcpExpectation,false);
+      if(this.stopPending)throw new DriverError('STATE','Codex 原专用目录核验期间已停止；不发行新回合');
+      if(seen.catalogDigest!==original.catalogDigest||seen.observationRevision!==this.managedMcpObservationRevision||this.activeTurn||this.threadId!==original.threadId)throw new DriverError('REJECTED','Codex 原专用工具目录已变化；不进入新回合');
+      observedRevision=seen.observationRevision;
+      this.emitter.emit({type:'native',name:'host/managed-codex-mcp-catalog',payload:{schema:1,threadId:original.threadId,phase:'before-turn',...seen,qualification:'not-established'}});
+    }finally{this.managedMcpChecking=false;}
+    if(this.stopPending)throw new DriverError('STATE','Codex 原专用目录核验期间已停止；不发行新回合');
+    if(observedRevision!==this.managedMcpObservationRevision)throw new DriverError('REJECTED','Codex 原专用目录观察已失效');
+    return observedRevision;
+  }
   async startTurn(input: TurnInput) {
     if (!this.rpc || !this.threadId) throw new DriverError('STATE', '会话尚未打开');
     if (this.activeTurn) throw new DriverError('STATE', '上一轮尚未结束');
+    if(this.subscription){this.assertPreparedSubscription(input);this.subscriptionPrepared=undefined;}
+    else if(this.managedMcpExpectation)await this.verifyMcpForNewTurn(true);
     const tier = CODEX_TIERS[input.tier];
     const sandbox = this.turnCliPermissions && input.tier !== 'full'
       ? { permissions: this.turnCliPermissions }
       : { sandboxPolicy: this.readOnly ? { type: 'readOnly', networkAccess: false } : tier.sandboxPolicy };
     // Omitting effort (or passing null directly) preserves the previous override. The
     // default-mode settings clear it while keeping the thread and its developer context.
-    const clearEffort = this.hasTurnEffort && !input.effort && input.model
+    const actualEffort=this.subscription?.binding.effectiveEffort??input.effort;
+    const clearEffort = !this.subscription&&this.hasTurnEffort && !input.effort && input.model
       ? { mode: 'default', settings: { model: input.model, reasoning_effort: null, developer_instructions: null } }
       : undefined;
     this.stopPending = false;
@@ -319,18 +543,19 @@ export class CodexAppServerInstance implements DriverInstance {
       clientUserMessageId: input.clientInputId,
       approvalPolicy: this.readOnly ? 'never' : tier.approvalPolicy, approvalsReviewer: tier.approvalsReviewer, ...sandbox,
       ...(input.model ? { model: input.model } : {}),
-      ...(input.effort ? { effort: input.effort } : {}),
+      ...(actualEffort ? { effort: actualEffort } : {}),
       ...(clearEffort ? { collaborationMode: clearEffort } : {}),
     });
     const nativeTurnId = r?.turn?.id;
     if (!nativeTurnId) throw new DriverError('PROTOCOL', 'turn/start 响应缺少 turn.id');
-    if (input.effort || clearEffort) this.hasTurnEffort = !!input.effort;
-    this.markStarted(nativeTurnId, input.clientInputId);
+    if (actualEffort || clearEffort) this.hasTurnEffort = !!actualEffort;
+    this.markStarted(nativeTurnId, input.clientInputId,this.threadId,true);
     this.pendingInputId = '';
     return { nativeTurnId };
   }
 
   async setTurnTier(current: TurnInput['tier'], next: TurnInput['tier']) {
+    if(this.subscription)return false;
     const turn = this.activeTurn;
     if (!turn || turn.interrupted || !this.rpc || !this.threadId || this.readOnly || current === 'full' || next === 'full') return false;
     const result = await this.rpc.call<{ status: string }>('turn/settings/update', {
@@ -341,19 +566,49 @@ export class CodexAppServerInstance implements DriverInstance {
     return result?.status === 'applied';
   }
 
-  private markStarted(nativeTurnId: string, clientInputId: string) {
-    if (this.startedTurns.has(nativeTurnId)) return;
+  private markStarted(nativeTurnId: string, clientInputId: string,confirmedThread?:string,acknowledged=false) {
+    if (this.startedTurns.has(nativeTurnId)) {
+      if(acknowledged&&this.activeTurn?.nativeTurnId===nativeTurnId&&this.activeTurn.clientInputId===clientInputId)
+        this.activeTurn.requestAcknowledged=true;
+      return;
+    }
     this.startedTurns.add(nativeTurnId);
-    this.activeTurn = { nativeTurnId, clientInputId, interrupted: false, finalizedMessages: new Set() };
+    this.activeTurn = { nativeTurnId, clientInputId, requestAcknowledged:acknowledged,interrupted: false, finalizedMessages: new Set() };
     const stopPending = this.stopPending;
     this.stopPending = false;
-    this.emitter.emit({ type: 'turn.started', nativeTurnId, clientInputId });
+    this.emitter.emit({ type: 'turn.started', nativeTurnId, clientInputId,
+      ...(this.observedUsageProtocol&&confirmedThread&&confirmedThread===this.threadId&&clientInputId?
+        {codexUsageStart:{nativeThreadId:confirmedThread,clientInputId}}:{}) });
     // 发送即停止：原生开始信号到达后立即中断（技术方案 §3）。
     if (stopPending) void this.sendInterrupt(nativeTurnId);
   }
 
   private onNotification(method: string, params: unknown) {
+    if(this.subscription&&method.startsWith('account/')){
+      // An account notification is invalidation, not another credential or
+      // stable proof. Never forward its raw identity fields into history.
+      if(codexAccountIdentityChanged(method)){
+        this.subscriptionRevision++;
+        if(this.subscriptionConfirmed&&!this.subscriptionInvalid){
+          this.subscriptionInvalid=true;this.subscriptionPrepared=undefined;
+          this.emitter.emit({type:'unusable',reason:'实际原订阅账号状态已变化；停止原运行并重新核证'});
+        }
+      }
+      return;
+    }
     const p = (params ?? {}) as Record<string, any>;
+    if(method==='mcpServer/startupStatus/updated'&&this.managedMcpExpectation&&this.threadId&&
+      (p.threadId===this.threadId||p.threadId==null&&p.name===this.managedMcpExpectation.serverName)){
+      // A ready notification alone is not catalogue proof. Only the exact
+      // local initial starting state can trigger a fresh, bounded open-time
+      // observation; a later restart/failure/foreign/unknown state is hard
+      // invalidation even if an older connected page returns afterwards.
+      const expectedLocal=p.name===this.managedMcpExpectation.serverName&&p.environmentId==null&&p.error==null&&p.failureReason==null;
+      if(!expectedLocal||p.status!=='ready'){
+        this.managedMcpObservationRevision++;
+        if(!(expectedLocal&&p.status==='starting'&&!this.managedMcpCatalog))this.managedMcpHardRevision++;
+      }
+    }
     if (p.item?.type === 'collabAgentToolCall' && (!p.threadId || p.threadId === this.threadId) && p.item.senderThreadId === this.threadId) for (const id of p.item.receiverThreadIds ?? []) if (typeof id === 'string' && id.length <= 128) {
       this.childThreads.add(id); const state = p.item.agentsStates?.[id]?.status;
       if (['pendingInit','running'].includes(state) && !this.finishedChildren.has(id)) this.emitter.emit({ type: 'node.state', nodeId: id, state: 'running' });
@@ -369,12 +624,28 @@ export class CodexAppServerInstance implements DriverInstance {
       else this.emitter.emit({ type: 'diagnostic', message: `忽略未归属主任务的原生线程事件：${method}` });
       return;
     }
+    // The observed 0.173.0 native item represents one compaction lifecycle.
+    // Emit the synchronous managed boundary before general timeline consumers;
+    // the host still requires an independently verified actual capability.
+    if(this.observesManagedCompaction&&(method==='item/started'||method==='item/completed')&&p.item?.type==='contextCompaction'){
+      const turn=this.activeTurn;
+      if(turn?.clientInputId&&this.threadId){
+        if(p.threadId===this.threadId&&p.turnId===turn.nativeTurnId&&typeof p.item.id==='string'&&p.item.id.length>0&&p.item.id.length<=512){
+          const phase=method==='item/started'?'started':'completed';
+          const id=createHash('sha256').update(JSON.stringify([this.threadId,turn.nativeTurnId,p.item.id])).digest('hex');
+          this.emitter.emit({type:'managed-context-discontinuity',nativeSessionId:this.threadId,nativeTurnId:turn.nativeTurnId,
+            nativeEventKey:`codex-compact:${id}:${phase}`,trigger:'unknown',phase,nativeCompactionId:p.item.id});
+        }else if((p.threadId==null||p.threadId===this.threadId)&&(p.turnId==null||p.turnId===turn.nativeTurnId)){
+          this.emitter.emit({type:'unusable',reason:'实际受管原生压缩通知缺少准确线程、回合或 item 身份'});
+        }
+      }
+    }
     this.emitter.emit({ type: 'native', name: method, payload: params });
     switch (method) {
       case 'turn/started': {
         const id = p.turn?.id;
         // 只有宿主正在发起的 turn/start 才认领；原生自行开始的回合（目标续跑）clientInputId 为空。
-        if (typeof id === 'string' && !this.startedTurns.has(id)) { this.markStarted(id, this.pendingInputId); this.pendingInputId = ''; }
+        if (typeof id === 'string' && !this.startedTurns.has(id)) { this.markStarted(id, this.pendingInputId,p.threadId===this.threadId?this.threadId:undefined); this.pendingInputId = ''; }
         break;
       }
       case 'item/agentMessage/delta': {
@@ -413,14 +684,22 @@ export class CodexAppServerInstance implements DriverInstance {
         const id = p.turn?.id; const status = p.turn?.status;
         if (typeof id !== 'string') break;
         const mapped = status === 'completed' ? 'completed' : status === 'interrupted' ? 'interrupted' : 'failed';
+        const active=this.activeTurn;
+        const codexUsageTerminal=this.observedUsageProtocol&&mapped==='completed'&&p.threadId===this.threadId&&this.threadId&&
+          active?.nativeTurnId===id&&active.clientInputId&&active.requestAcknowledged&&!active.interrupted?
+          {nativeThreadId:this.threadId,clientInputId:active.clientInputId}:undefined;
         if (this.activeTurn?.nativeTurnId === id) this.activeTurn = null;
-        this.emitter.emit({ type: 'turn.completed', nativeTurnId: id, status: mapped, ...(mapped === 'failed' ? { error: p.turn?.error ? JSON.stringify(p.turn.error).slice(0, 2000) : String(status) } : {}) });
+        this.emitter.emit({ type: 'turn.completed', nativeTurnId: id, status: mapped, ...(mapped === 'failed' ? { error: p.turn?.error ? JSON.stringify(p.turn.error).slice(0, 2000) : String(status) } : {}),
+          ...(codexUsageTerminal?{codexUsageTerminal}:{}) });
         break;
       }
     }
   }
 
   private onRequest(id: string | number, method: string, params: unknown) {
+    if(this.subscription&&method.startsWith('account/')){
+      this.rpc?.replyError(id,-32601,'受管订阅会话不处理账号或凭据变更');return;
+    }
     const source = params as { threadId?: string } | null;
     if (source?.threadId && this.threadId && source.threadId !== this.threadId && !this.childThreads.has(source.threadId)) { this.rpc?.replyError(id, -32602, '请求不属于当前任务或已登记原生子线程'); return; }
     this.emitter.emit({ type: 'native', name: method, payload: { id, params } });
@@ -446,6 +725,7 @@ export class CodexAppServerInstance implements DriverInstance {
   }
 
   async steer(input: TurnInput) {
+    if(this.subscription)throw new DriverError('REJECTED','受管订阅会话不能绕过原宿主回合准入');
     if (!this.rpc || !this.threadId) throw new DriverError('STATE', '会话尚未打开');
     const t = this.activeTurn;
     if (!t) throw new DriverError('STATE', '当前没有进行中的回合');
@@ -457,11 +737,23 @@ export class CodexAppServerInstance implements DriverInstance {
 
   async command(name: 'compact' | 'review') {
     if (!this.rpc || !this.threadId) throw new DriverError('STATE', '会话尚未打开');
+    if(this.subscription){
+      if(name!=='compact')throw new DriverError('REJECTED','受管订阅会话不发行普通原生审核');
+      if(this.activeTurn||this.pendingInputId||this.subscriptionPreparing||this.subscriptionPrepared)throw new DriverError('STATE','原订阅会话尚未空闲');
+      this.stopPending=false;this.subscriptionPreparing=true;const thread=this.threadId;
+      try{
+        const revision=await this.verifySubscriptionAccount();await this.verifyMcpForNewTurn(false);
+        this.assertSubscriptionCurrent(revision);
+        if(this.stopPending||this.activeTurn||this.pendingInputId||this.threadId!==thread)throw new DriverError('STATE','原订阅手动压缩已停止或会话变化');
+        await this.rpc.call('thread/compact/start',{threadId:thread});return;
+      }finally{this.subscriptionPreparing=false;}
+    }
     if (name === 'compact') await this.rpc.call('thread/compact/start', { threadId: this.threadId });
     else await this.rpc.call('review/start', { threadId: this.threadId, target: { type: 'uncommittedChanges' } });
   }
 
   async configureFutureModel(model: string, effort?: string) {
+    if(this.subscription)throw new DriverError('REJECTED','受管订阅目标只能由原宿主冻结选择');
     if (!this.rpc || !this.threadId) throw new DriverError('STATE', '会话尚未打开');
     try {
       await this.rpc.call('thread/settings/update', { threadId: this.threadId, model,
@@ -473,6 +765,7 @@ export class CodexAppServerInstance implements DriverInstance {
     }
   }
   async goal(op: { kind: 'set'; objective: string } | { kind: 'pause' } | { kind: 'resume' } | { kind: 'clear' }) {
+    if(this.subscription)throw new DriverError('REJECTED','受管订阅会话不自行配置原生目标续跑');
     if (!this.rpc || !this.threadId) throw new DriverError('STATE', '会话尚未打开');
     if (op.kind === 'clear') { await this.rpc.call('thread/goal/clear', { threadId: this.threadId, origin: 'user' }); return; }
     const params = op.kind === 'set' ? { objective: op.objective, status: 'active' } : { status: op.kind === 'pause' ? 'paused' : 'active' };
@@ -510,6 +803,7 @@ export class CodexAppServerInstance implements DriverInstance {
 
   /** 关闭以真实退出为准（复核 CR04）：结束输入后等待；超时依次 SIGTERM、SIGKILL，仍未退出则返回而不冒充已退出（不发 exit）。 */
   async close() {
+    if(this.subscription){this.subscriptionInvalid=true;this.subscriptionPrepared=undefined;}
     const child = this.child;
     if (!child || this.exited) return;
     child.stdin?.end();

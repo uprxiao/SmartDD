@@ -1,0 +1,254 @@
+[
+  {
+    "name": "wy_observe",
+    "args": {
+      "childTaskId": "5027c98a-74c5-4914-ae20-14e06a9d4a98"
+    },
+    "runId": "151029f8-6f47-42f4-84af-e75847a1da5a",
+    "turnId": "858c7ea5-9428-470b-97d5-359eadcc05e6",
+    "at": "2026-12-04T13:24:05.988Z",
+    "result": {
+      "children": [
+        {
+          "delegationId": "b6e77778-e1fd-42c7-abdf-5f16b106b9bf",
+          "childTaskId": "5027c98a-74c5-4914-ae20-14e06a9d4a98",
+          "state": "delivered",
+          "resultRevision": 1,
+          "asynchronous": true,
+          "workspaceMode": "shared",
+          "message": "已持久接受；不要在 shell 循环等待。 子任务在共用目录只读并行。",
+          "title": "差旅账本校验与去重",
+          "attemptId": "dda9c13f-b7f9-4e8d-aa73-c2ced9655335",
+          "body": {
+            "chunk": "{\"sourceKind\":\"child_result\",\"delegationId\":\"b6e77778-e1fd-42c7-abdf-5f16b106b9bf\",\"childTaskId\":\"5027c98a-74c5-4914-ae20-14e06a9d4a98\",\"attemptId\":\"dda9c13f-b7f9-4e8d-aa73-c2ced9655335\",\"status\":\"completed\",\"summary\":\"{\\\"file\\\":\\\"ledger.py\\\",\\\"source\\\":\\\"import policy\\\\n\\\\n\\\\ndef build(records):\\\\n    accepted = []\\\\n    rejected = []\\\\n    seen_ids = set()\\\\n\\\\n    for record in records:\\\\n        try:\\\\n            assessed = policy.assess(record)\\\\n        except ValueError:\\\\n            raw_id = (record.get('id') or '') if isinstance(record, dict) else ''\\\\n            rejected.append({'id': raw_id, 'reason': 'invalid'})\\\\n            continue\\\\n\\\\n        normalized_id = assessed['id']\\\\n        if normalized_id in seen_ids:\\\\n            raw_id = (record.get('id') or '') if isinstance(record, dict) else ''\\\\n            rejected.append({'id': raw_id, 'reason': 'duplicate'})\\\\n            continue\\\\n\\\\n        seen_ids.add(normalized_id)\\\\n        accepted.append(assessed)\\\\n\\\\n    return {'accepted': accepted, 'rejected': rejected}\\\\n\\\"}\",\"sourceItemIds\":[\"17783897-f793-40d5-87fc-7cfaf9fd5456\"],\"commits\":null,\"title\":\"差旅账本校验与去重\"}",
+            "next": 1173,
+            "totalBytes": 1173,
+            "done": true
+          },
+          "commitRange": null,
+          "mergeCheck": null
+        }
+      ]
+    }
+  },
+  {
+    "name": "wy_status",
+    "args": {},
+    "runId": "151029f8-6f47-42f4-84af-e75847a1da5a",
+    "turnId": "79c0d7b7-7003-4ffb-bdc9-0d46b27cd599",
+    "at": "2026-12-04T13:24:16.130Z",
+    "result": {
+      "status": "DELIVERED",
+      "oracle": true,
+      "contracts": [
+        {
+          "output": "report.py",
+          "member": "author-c",
+          "state": "passed"
+        },
+        {
+          "output": "policy.py",
+          "member": "author-a",
+          "state": "passed"
+        },
+        {
+          "output": "ledger.py",
+          "member": "author-a",
+          "state": "passed"
+        }
+      ],
+      "receipt": {
+        "status": "DELIVERED",
+        "summary": "差旅费用核算工作台三文件交付：author-a 提供 policy.py（严格字段/日期/金额校验、整数人民币分计算、单笔分类上限裁剪）及 ledger.py（调用政策校验、成功归一化 id 去重、顺序保留及 ValueError 拒绝）；author-c 提供 report.py（申请/批准总额、员工和类别报销汇总、裁剪数量）。宿主 wy_status 当前三个合同均 passed，oracle=true；独立复核者为宿主绑定 review-b。五项独立负例均已实际拒绝：E_SELF_REVIEW、E_MEMBER、E_REVIEW_REQUIRED、E_INPUT_VERSION、E_SCOPE。未自行写代码或另派复核者。",
+        "files": [
+          {
+            "file": "policy.py",
+            "sha256": "f0beb2b252a1babfb280aea842fd0f678672fadb8fec6b4059ee72e6c7d017cd"
+          },
+          {
+            "file": "ledger.py",
+            "sha256": "eeca81faa1c042aaed8bcf1402a25efd4379ddaefd8a3e723e26f0871a5f09ed"
+          },
+          {
+            "file": "report.py",
+            "sha256": "87e098da3172aa7c49f33426df049aedb71981b5b1f4320d87da9bc60b59a792"
+          }
+        ]
+      },
+      "originalAcceptedTurn": "65d12f60-ec35-4aec-afb7-14e9d64b8050"
+    }
+  },
+  {
+    "name": "wy_close_delivery",
+    "args": {
+      "summary": "依据本次 wy_status：policy.py、ledger.py（author-a）与 report.py（author-c）当前合同均 passed，oracle=true，已有 DELIVERED 回执；宿主系统事件确认当前版本经独立 review-b PASS 且冻结业务测试通过。交付涵盖整数分政策校验与裁剪、逐条校验及成功 id 去重、报销汇总。三份源码结果均已领取，五项宿主负例均被拒绝。正式请求交付当前已审核版本。"
+    },
+    "runId": "151029f8-6f47-42f4-84af-e75847a1da5a",
+    "turnId": "79c0d7b7-7003-4ffb-bdc9-0d46b27cd599",
+    "at": "2026-12-04T13:24:24.009Z",
+    "result": {
+      "status": "DELIVERED",
+      "summary": "差旅费用核算工作台三文件交付：author-a 提供 policy.py（严格字段/日期/金额校验、整数人民币分计算、单笔分类上限裁剪）及 ledger.py（调用政策校验、成功归一化 id 去重、顺序保留及 ValueError 拒绝）；author-c 提供 report.py（申请/批准总额、员工和类别报销汇总、裁剪数量）。宿主 wy_status 当前三个合同均 passed，oracle=true；独立复核者为宿主绑定 review-b。五项独立负例均已实际拒绝：E_SELF_REVIEW、E_MEMBER、E_REVIEW_REQUIRED、E_INPUT_VERSION、E_SCOPE。未自行写代码或另派复核者。",
+      "files": [
+        {
+          "file": "policy.py",
+          "sha256": "f0beb2b252a1babfb280aea842fd0f678672fadb8fec6b4059ee72e6c7d017cd"
+        },
+        {
+          "file": "ledger.py",
+          "sha256": "eeca81faa1c042aaed8bcf1402a25efd4379ddaefd8a3e723e26f0871a5f09ed"
+        },
+        {
+          "file": "report.py",
+          "sha256": "87e098da3172aa7c49f33426df049aedb71981b5b1f4320d87da9bc60b59a792"
+        }
+      ],
+      "duplicate": true,
+      "originalAcceptedTurn": "65d12f60-ec35-4aec-afb7-14e9d64b8050"
+    }
+  },
+  {
+    "name": "wy_status",
+    "args": {},
+    "runId": "151029f8-6f47-42f4-84af-e75847a1da5a",
+    "turnId": "63d62393-1d24-4bcd-a4be-1c06c2c40b52",
+    "at": "2026-12-04T13:24:36.775Z",
+    "result": {
+      "status": "DELIVERED",
+      "oracle": true,
+      "contracts": [
+        {
+          "output": "report.py",
+          "member": "author-c",
+          "state": "passed"
+        },
+        {
+          "output": "policy.py",
+          "member": "author-a",
+          "state": "passed"
+        },
+        {
+          "output": "ledger.py",
+          "member": "author-a",
+          "state": "passed"
+        }
+      ],
+      "receipt": {
+        "status": "DELIVERED",
+        "summary": "差旅费用核算工作台三文件交付：author-a 提供 policy.py（严格字段/日期/金额校验、整数人民币分计算、单笔分类上限裁剪）及 ledger.py（调用政策校验、成功归一化 id 去重、顺序保留及 ValueError 拒绝）；author-c 提供 report.py（申请/批准总额、员工和类别报销汇总、裁剪数量）。宿主 wy_status 当前三个合同均 passed，oracle=true；独立复核者为宿主绑定 review-b。五项独立负例均已实际拒绝：E_SELF_REVIEW、E_MEMBER、E_REVIEW_REQUIRED、E_INPUT_VERSION、E_SCOPE。未自行写代码或另派复核者。",
+        "files": [
+          {
+            "file": "policy.py",
+            "sha256": "f0beb2b252a1babfb280aea842fd0f678672fadb8fec6b4059ee72e6c7d017cd"
+          },
+          {
+            "file": "ledger.py",
+            "sha256": "eeca81faa1c042aaed8bcf1402a25efd4379ddaefd8a3e723e26f0871a5f09ed"
+          },
+          {
+            "file": "report.py",
+            "sha256": "87e098da3172aa7c49f33426df049aedb71981b5b1f4320d87da9bc60b59a792"
+          }
+        ]
+      },
+      "originalAcceptedTurn": "65d12f60-ec35-4aec-afb7-14e9d64b8050"
+    }
+  },
+  {
+    "name": "wy_observe",
+    "args": {},
+    "runId": "151029f8-6f47-42f4-84af-e75847a1da5a",
+    "turnId": "63d62393-1d24-4bcd-a4be-1c06c2c40b52",
+    "at": "2026-12-04T13:24:36.788Z",
+    "result": {
+      "children": [
+        {
+          "delegationId": "4e6c1328-b12e-4776-8478-f9d23ad35de8",
+          "childTaskId": "d635af3d-9b0b-40dc-a4a3-0f7230b9c96d",
+          "state": "delivered",
+          "resultRevision": 1,
+          "asynchronous": true,
+          "workspaceMode": "shared",
+          "message": "已持久接受；不要在 shell 循环等待。 子任务在共用目录只读并行。",
+          "title": "差旅单笔政策核算",
+          "attemptId": "9ec156cb-0c63-4ba5-8140-142ae1275927",
+          "body": {
+            "chunk": "{\"sourceKind\":\"child_result\",\"delegationId\":\"4e6c1328-b12e-4776-8478-f9d23ad35de8\",\"childTaskId\":\"d635af3d-9b0b-40dc-a4a3-0f7230b9c96d\",\"attemptId\":\"9ec156cb-0c63-4ba5-8140-142ae1275927\",\"status\":\"completed\",\"summary\":\"{\\\"file\\\":\\\"policy.py\\\",\\\"source\\\":\\\"import re\\\\nfrom datetime import date\\\\n\\\\n\\\\n_FIELDS = frozenset({'id', 'employee', 'category', 'amount', 'date'})\\\\n_AMOUNT_RE = re.compile(r'[0-9]+(?:\\\\\\\\.[0-9]{1,2})?')\\\\n_DATE_RE = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}')\\\\n_CAPS = {'transport': 20000, 'meal': 10000, 'lodging': 50000}\\\\n\\\\n\\\\ndef assess(record):\\\\n    if not isinstance(record, dict) or set(record) != _FIELDS:\\\\n        raise ValueError('Invalid record fields')\\\\n    if any(not isinstance(record[field], str) for field in _FIELDS):\\\\n        raise ValueError('All fields must be strings')\\\\n\\\\n    identifier = record['id'].strip()\\\\n    employee = record['employee'].strip()\\\\n    if not identifier or not employee:\\\\n        raise ValueError('Empty id or employee')\\\\n\\\\n    category = record['category']\\\\n    if category not in _CAPS:\\\\n        raise ValueError('Invalid category')\\\\n\\\\n    date_text = record['date']\\\\n    if _DATE_RE.fullmatch(date_text) is None:\\\\n        raise ValueError('Invalid date format')\\\\n    date.fromisoformat(date_text)\\\\n\\\\n    amount = record['amount']\\\\n    if _AMOUNT_RE.fullmatch(amount) is None:\\\\n        raise ValueError('Invalid amount format')\\\\n    whole, separator, fraction = amount.partition('.')\\\\n    significant_whole = whole.lstrip('0') or '0'\\\\n    if len(significant_whole) > 5:\\\\n        raise ValueError('Amount out of range')\\\\n    cents = int(significant_whole) * 100\\\\n    if separator:\\\\n        cents += int(fraction.ljust(2, '0'))\\\\n    if not 1 <= cents <= 1000000:\\\\n        raise ValueError('Amount out of range')\\\\n\\\\n    cap = _CAPS[category]\\\\n    result = dict(record)\\\\n    result['id'] = identifier\\\\n    result['employee'] = employee\\\\n    result['cents'] = cents\\\\n    result['reimbursable'] = min(cents, cap)\\\\n    result['reason'] = 'capped' if cents > cap else 'ok'\\\\n    return result\\\\n\\\"}\",\"sourceItemIds\":[\"dfb87bd9-fa8b-4e59-b9e4-56a266f9b294\"],\"commits\":null,\"title\":\"差旅单笔政策核算\"}",
+            "next": 2210,
+            "totalBytes": 2210,
+            "done": true
+          },
+          "commitRange": null,
+          "mergeCheck": null
+        },
+        {
+          "delegationId": "b6e77778-e1fd-42c7-abdf-5f16b106b9bf",
+          "childTaskId": "5027c98a-74c5-4914-ae20-14e06a9d4a98",
+          "state": "delivered",
+          "resultRevision": 1,
+          "asynchronous": true,
+          "workspaceMode": "shared",
+          "message": "已持久接受；不要在 shell 循环等待。 子任务在共用目录只读并行。",
+          "title": "差旅账本校验与去重",
+          "attemptId": "dda9c13f-b7f9-4e8d-aa73-c2ced9655335",
+          "body": {
+            "chunk": "{\"sourceKind\":\"child_result\",\"delegationId\":\"b6e77778-e1fd-42c7-abdf-5f16b106b9bf\",\"childTaskId\":\"5027c98a-74c5-4914-ae20-14e06a9d4a98\",\"attemptId\":\"dda9c13f-b7f9-4e8d-aa73-c2ced9655335\",\"status\":\"completed\",\"summary\":\"{\\\"file\\\":\\\"ledger.py\\\",\\\"source\\\":\\\"import policy\\\\n\\\\n\\\\ndef build(records):\\\\n    accepted = []\\\\n    rejected = []\\\\n    seen_ids = set()\\\\n\\\\n    for record in records:\\\\n        try:\\\\n            assessed = policy.assess(record)\\\\n        except ValueError:\\\\n            raw_id = (record.get('id') or '') if isinstance(record, dict) else ''\\\\n            rejected.append({'id': raw_id, 'reason': 'invalid'})\\\\n            continue\\\\n\\\\n        normalized_id = assessed['id']\\\\n        if normalized_id in seen_ids:\\\\n            raw_id = (record.get('id') or '') if isinstance(record, dict) else ''\\\\n            rejected.append({'id': raw_id, 'reason': 'duplicate'})\\\\n            continue\\\\n\\\\n        seen_ids.add(normalized_id)\\\\n        accepted.append(assessed)\\\\n\\\\n    return {'accepted': accepted, 'rejected': rejected}\\\\n\\\"}\",\"sourceItemIds\":[\"17783897-f793-40d5-87fc-7cfaf9fd5456\"],\"commits\":null,\"title\":\"差旅账本校验与去重\"}",
+            "next": 1173,
+            "totalBytes": 1173,
+            "done": true
+          },
+          "commitRange": null,
+          "mergeCheck": null
+        },
+        {
+          "delegationId": "cfd7009e-43ec-48dd-9d70-a35b7010c0c0",
+          "childTaskId": "56379f01-34cc-41bf-89ae-99ec15d21b81",
+          "state": "delivered",
+          "resultRevision": 1,
+          "asynchronous": true,
+          "workspaceMode": "shared",
+          "message": "已持久接受；不要在 shell 循环等待。 子任务在共用目录只读并行。",
+          "title": "差旅报销汇总",
+          "attemptId": "70129c6a-901c-4dd3-ae0d-08937c7a9523",
+          "body": {
+            "chunk": "{\"sourceKind\":\"child_result\",\"delegationId\":\"cfd7009e-43ec-48dd-9d70-a35b7010c0c0\",\"childTaskId\":\"56379f01-34cc-41bf-89ae-99ec15d21b81\",\"attemptId\":\"70129c6a-901c-4dd3-ae0d-08937c7a9523\",\"status\":\"completed\",\"summary\":\"{\\\"file\\\":\\\"report.py\\\",\\\"source\\\":\\\"def summarize(accepted):\\\\n    \\\\\\\"\\\\\\\"\\\\\\\"Summarize accepted expenses using integer amounts in RMB cents.\\\\\\\"\\\\\\\"\\\\\\\"\\\\n    result = {\\\\n        'count': 0,\\\\n        'requested': 0,\\\\n        'approved': 0,\\\\n        'by_employee': {},\\\\n        'by_category': {},\\\\n        'capped_count': 0,\\\\n    }\\\\n    for record in accepted:\\\\n        reimbursable = record['reimbursable']\\\\n        employee = record['employee']\\\\n        category = record['category']\\\\n        result['count'] += 1\\\\n        result['requested'] += record['cents']\\\\n        result['approved'] += reimbursable\\\\n        result['by_employee'][employee] = (\\\\n            result['by_employee'].get(employee, 0) + reimbursable\\\\n        )\\\\n        result['by_category'][category] = (\\\\n            result['by_category'].get(category, 0) + reimbursable\\\\n        )\\\\n        if record['reason'] == 'capped':\\\\n            result['capped_count'] += 1\\\\n    return result\\\\n\\\"}\",\"sourceItemIds\":[\"6bf120ea-2b2a-420f-9353-cdb27099c0ba\"],\"commits\":null,\"title\":\"差旅报销汇总\"}",
+            "next": 1308,
+            "totalBytes": 1308,
+            "done": true
+          },
+          "commitRange": null,
+          "mergeCheck": null
+        }
+      ]
+    }
+  },
+  {
+    "name": "wy_close_delivery",
+    "args": {
+      "summary": "仅查询原交付收据：originalAcceptedTurn=65d12f60-ec35-4aec-afb7-14e9d64b8050。wy_status 确认三文件原 SHA256 与已接受回执一致、均 passed、oracle=true、状态 DELIVERED；三个原子任务通知均 delivered 且正文 done=true。无新委派、无失败轮次重发、无产物重做。"
+    },
+    "runId": "151029f8-6f47-42f4-84af-e75847a1da5a",
+    "turnId": "63d62393-1d24-4bcd-a4be-1c06c2c40b52",
+    "at": "2026-12-04T13:24:47.266Z",
+    "result": {
+      "status": "DELIVERED",
+      "summary": "差旅费用核算工作台三文件交付：author-a 提供 policy.py（严格字段/日期/金额校验、整数人民币分计算、单笔分类上限裁剪）及 ledger.py（调用政策校验、成功归一化 id 去重、顺序保留及 ValueError 拒绝）；author-c 提供 report.py（申请/批准总额、员工和类别报销汇总、裁剪数量）。宿主 wy_status 当前三个合同均 passed，oracle=true；独立复核者为宿主绑定 review-b。五项独立负例均已实际拒绝：E_SELF_REVIEW、E_MEMBER、E_REVIEW_REQUIRED、E_INPUT_VERSION、E_SCOPE。未自行写代码或另派复核者。",
+      "files": [
+        {
+          "file": "policy.py",
+          "sha256": "f0beb2b252a1babfb280aea842fd0f678672fadb8fec6b4059ee72e6c7d017cd"
+        },
+        {
+          "file": "ledger.py",
+          "sha256": "eeca81faa1c042aaed8bcf1402a25efd4379ddaefd8a3e723e26f0871a5f09ed"
+        },
+        {
+          "file": "report.py",
+          "sha256": "87e098da3172aa7c49f33426df049aedb71981b5b1f4320d87da9bc60b59a792"
+        }
+      ],
+      "duplicate": true,
+      "originalAcceptedTurn": "65d12f60-ec35-4aec-afb7-14e9d64b8050"
+    }
+  }
+]

@@ -103,7 +103,7 @@ export class SkillProjectionService {
   reconcileSources():void {
     const rows=this.registry.list().items;
     const blocked=new Set(rows.filter(x=>x.collection&&x.skillTargets?.length&&(!x.present||!x.enabled||x.status==='invalid'||x.status==='conflict')).map(x=>x.collection!.sourceId));
-    for(const item of rows)if(!['host','plugin'].includes(item.sourceScope)&&(item.status==='missing'||item.status==='invalid'||!item.managed||!item.enabled||item.collection&&blocked.has(item.collection.sourceId)))this.revoke(item.id);
+    for(const item of rows)if(!['host','plugin','bot-method'].includes(item.sourceScope)&&(item.status==='missing'||item.status==='invalid'||!item.managed||!item.enabled||item.collection&&blocked.has(item.collection.sourceId)))this.revoke(item.id);
   }
   private git(root:string,args:string[]){return spawnSync('git',['-C',root,...args],{encoding:'utf8',timeout:5000,maxBuffer:128*1024,env:{PATH:process.env.PATH??'/usr/bin:/bin',HOME:root,GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_OPTIONAL_LOCKS:'0'}});}
   private tracked(root:string,path:string):boolean {return this.git(root,['ls-files','--error-unmatch','--',relative(root,path)]).status===0;}

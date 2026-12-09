@@ -26,7 +26,8 @@ export function SkillsWorkspace(){
     catch(e){setError(rpcErrorMessage(e));}finally{busyRef.current=false;setBusy(false);}
   };
   useEffect(()=>{let live=true;void rpc.capabilities.scanManaged().then(v=>{if(live)client.setQueryData(['managed-capabilities'],v);}).catch(e=>{if(live)setError(rpcErrorMessage(e));});return()=>{live=false;};},[client]);
-  const items=(query.data?.items??[]).filter(x=>x.sourceScope!=='host');
+  const botMethods=(query.data?.items??[]).filter(x=>x.sourceScope==='bot-method');
+  const items=(query.data?.items??[]).filter(x=>x.sourceScope!=='host'&&x.sourceScope!=='bot-method');
   const skillAgents = query.data?.skillAgents ?? [];
   const targets = kind === 'skill' ? skillAgents : mcpAgents;
   const runnerLabel = (runner: string) => skillAgents.find(agent => agent.runner === runner)?.label ?? runner;
@@ -71,6 +72,18 @@ export function SkillsWorkspace(){
       {builtin.data?.skills.map(s=><div className="m13-cap static" key={s.id}><span className="m13-cap-icon"><Sparkles size={16}/></span><span className="m13-cap-main"><b>{s.name}<span className="m10-package-version">{s.current.version}</span></b><small>{s.description}</small><small className="m13-cap-scope">Skill · 随 WillYou 安装到 ~/.agents/skills，所有项目可用</small></span><label className="m13-switch-row"><span>{s.enabled?'已启用':'已停用'}</span><AgentSwitch on={s.enabled} label={(s.enabled?'停用 ':'启用 ')+s.name} disabled={busy} onChange={()=>void act(()=>rpc.capabilities.setBuiltinEnabled(s.id,!s.enabled),s.name+(s.enabled?' 已停用':' 已启用'),{query:{kind:'builtin',id:s.id},kind:s.enabled?'cap-off':'cap-on'})}/></label></div>)}
       {builtin.data&&<div className="m13-cap static"><span className="m13-cap-icon"><Server size={16}/></span><span className="m13-cap-main"><b>WillYou 项目上下文 MCP<span className="m10-package-version">1.0.0</span></b><small>提供当前项目的资源身份与配置路径，宿主专属，不向其他配置迁移。</small><small className="m13-cap-scope">MCP · 每个会话自动提供</small></span><label className="m13-switch-row"><span>{builtin.data.mcpEnabled?'已启用':'已停用'}</span><AgentSwitch on={builtin.data.mcpEnabled} label={(builtin.data.mcpEnabled?'停用 ':'启用 ')+'WillYou 项目上下文 MCP'} disabled={busy} onChange={()=>void act(()=>rpc.capabilities.setBuiltinEnabled('smartdd-project-context',!builtin.data!.mcpEnabled),'WillYou 项目上下文 MCP'+(builtin.data!.mcpEnabled?' 已停用':' 已启用'),{query:{kind:'builtin',id:'smartdd-project-context'},kind:builtin.data!.mcpEnabled?'cap-off':'cap-on'})}/></label></div>}
     </div></section>
+    {!!botMethods.length&&<section className="m13-builtin" data-testid="bot-official-methods">
+      <h2 className="m10-section-title">Bot 官方方法（{botMethods.length}）</h2>
+      <p className="m13-hint">随 WillYou 版本维护完整包。在数字员工的「模型与 Skills」中挂载或移除，按工作选择实际方法；不会自动加入普通 Agent 会话。</p>
+      <div className="m13-cap-list">{botMethods.map(item=><details key={item.id} className="m13-alert info">
+        <summary><b>{item.name}</b>　{item.version??'未知版本'}　<Pill tone={item.botMethod?.available?'ok':'warn'}>{item.botMethod?.available?'包已核验':'包不可用'}</Pill></summary>
+        <p>{item.sourceLabel} · {item.botMethod?.license??'许可待核'}</p>
+        <p>完整包 SHA256：<code>{item.botMethod?.packageDigest??'待核'}</code></p>
+        {item.botMethod?.sourceCommit&&<p>来源修订：<code>{item.botMethod.sourceCommit}</code></p>}
+        {!!item.botMethod&&<ul>{Object.entries(item.botMethod.files).map(([name,hash])=><li key={name}>{name}　<code>{hash}</code></li>)}</ul>}
+        <p>{item.botMethod?.reason??'实际执行器加载、权限和本次使用仍需预检，不等于开通权限。'}</p>
+      </details>)}</div>
+    </section>}
     <h2 className="m10-section-title m13-ext-title">从 CLI 发现</h2>
     <div className="m13-alert info"><Info size={16}/><div><strong>第三方 Provider 下 Codex 原生插件不可用</strong><p>插件自带的 Skill／MCP 可在这里发现并纳管；新建或重启会话后生效。</p></div></div>
     {!!newItems.length&&<div className="m13-discover"><Sparkles size={18}/><div><strong>发现 {newItems.length} 个{scoped?'筛选范围内的':'新'}项</strong><p>纳管后可在支持的执行器中使用。同名冲突等需要处理的项会跳过。</p></div><button className="m10-button primary" disabled={busy} onClick={()=>void act(()=>scoped?rpc.capabilities.adoptSelected(newItems.map(x=>x.id)):rpc.capabilities.adoptAll(),'已纳管无冲突项',{query:{kind:'capability',ids:newItems.map(x=>x.id),management:true},kind:'cap-on',format:(body,result:CapabilityRegistryView)=>{const ids=new Set(newItems.map(x=>x.id)),names=result.items.filter(x=>ids.has(x.id)&&x.managed).map(x=>x.name);return names.length?'已纳管：'+names.join('、')+'；'+body:'没有可纳管的新项';}})}>{scoped?'纳管筛选结果':'一键纳管'}</button></div>}

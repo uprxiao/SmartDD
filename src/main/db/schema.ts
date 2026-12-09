@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { blob, foreignKey, index, integer, primaryKey, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { blob, check, foreignKey, index, integer, primaryKey, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 export const capabilityRegistry = sqliteTable('capability_registry', {
   id: text('id').primaryKey(), kind: text('kind').notNull(), name: text('name').notNull(), runner: text('runner').notNull(),
@@ -589,3 +589,341 @@ export const scheduleWorkbenchDrafts=sqliteTable('schedule_workbench_drafts',{
 export const scheduleWorkbenchRuns=sqliteTable('schedule_workbench_runs',{
   runId:text('run_id').primaryKey().references(()=>scheduleOccurrences.id,{onDelete:'restrict'}),draftId:text('draft_id').notNull().references(()=>scheduleWorkbenchDrafts.id,{onDelete:'restrict'}),requestId:text('request_id').notNull(),kind:text('kind',{enum:['trial','optimization']}).notNull(),draftRevision:integer('draft_revision').notNull(),signature:text('signature').notNull(),snapshot:text('snapshot').notNull(),environment:text('environment',{enum:['directory','worktree']}),previousRunId:text('previous_run_id'),feedback:text('feedback'),semantic:text('semantic').notNull(),createdAt:integer('created_at').notNull()
 },t=>({request:uniqueIndex('schedule_workbench_request').on(t.draftId,t.requestId),history:index('schedule_workbench_history').on(t.draftId,t.createdAt)}));
+
+// ---- M18: explicit Bot configuration and immutable content references ----
+// The original Agent/Profile/Registry tables keep their identities. No Bot
+// tables confer execution authority, or contain a credentials column.
+export const botWorkTypes = sqliteTable('bot_work_types', {
+  id: text('id').primaryKey(), name: text('name').notNull(),
+  normalizedName: text('normalized_name').notNull().unique(), createdAt: integer('created_at').notNull(),
+});
+export const botContentOperations = sqliteTable('bot_content_operations', {
+  id: text('id').primaryKey(), ownerKind: text('owner_kind').notNull(), ownerId: text('owner_id').notNull(),
+  projectId: text('project_id'), state: text('state', { enum: ['prepared', 'committed', 'aborted'] }).notNull(),
+  manifestJson: text('manifest_json').notNull(), createdAt: integer('created_at').notNull(),
+  settledAt: integer('settled_at'),
+}, t => ({ byOwner: index('bot_content_operations_owner_idx').on(t.ownerKind,t.ownerId,t.state) }));
+export const botContentObjects = sqliteTable('bot_content_objects', {
+  id: text('id').primaryKey(), operationId: text('operation_id').notNull().references(() => botContentOperations.id),
+  ownerKind: text('owner_kind').notNull(), ownerId: text('owner_id').notNull(), projectId: text('project_id'),
+  contentKind: text('content_kind').notNull(), digest: text('digest').notNull(), bytes: integer('bytes').notNull(),
+  createdAt: integer('created_at').notNull(),
+}, t => ({ byOwner: index('bot_content_objects_owner_idx').on(t.ownerKind,t.ownerId) }));
+export const botTemplates = sqliteTable('bot_templates', {
+  id: text('id').primaryKey(), originJson: text('origin_json').notNull(),
+  state: text('state', { enum: ['active','archived'] }).notNull().default('active'),
+  // A template is inserted and receives its first revision in the same
+  // transaction. No externally observable template has a missing pointer.
+  currentRevisionId: text('current_revision_id'), createdAt: integer('created_at').notNull(),
+});
+export const botTemplateRevisions = sqliteTable('bot_template_revisions', {
+  id: text('id').primaryKey(), templateId: text('template_id').notNull().references(() => botTemplates.id),
+  revisionNo: integer('revision_no').notNull(), savedAt: integer('saved_at').notNull(),
+  configJson: text('config_json').notNull(), digest: text('digest').notNull(),
+}, t => ({
+  identity: uniqueIndex('bot_template_revisions_version_idx').on(t.templateId,t.revisionNo),
+}));
+
+export const botTeamTemplates=sqliteTable('bot_team_templates',{
+  id:text('id').primaryKey(),originJson:text('origin_json').notNull(),state:text('state',{enum:['active','archived']}).notNull().default('active'),
+  currentRevisionId:text('current_revision_id'),createdAt:integer('created_at').notNull(),
+});
+export const botTeamTemplateRevisions=sqliteTable('bot_team_template_revisions',{
+  id:text('id').primaryKey(),templateId:text('template_id').notNull().references(()=>botTeamTemplates.id),
+  revisionNo:integer('revision_no').notNull(),savedAt:integer('saved_at').notNull(),configJson:text('config_json').notNull(),digest:text('digest').notNull(),
+},t=>({version:uniqueIndex('bot_team_template_version_idx').on(t.templateId,t.revisionNo)}));
+export const botTeams=sqliteTable('bot_teams',{
+  id:text('id').primaryKey(),projectId:text('project_id').notNull().references(()=>projects.id),
+  groupId:text('group_id').notNull().unique(),name:text('name').notNull(),state:text('state',{enum:['active','archived']}).notNull().default('active'),
+  configRevision:integer('config_revision').notNull().default(1),leadInstanceId:text('lead_instance_id'),
+  ruleRevisionId:text('rule_revision_id'),sourceTemplateRevisionId:text('source_template_revision_id').references(()=>botTeamTemplateRevisions.id),
+  createdAt:integer('created_at').notNull(),
+},t=>({activeProject:uniqueIndex('bot_teams_active_project_idx').on(t.projectId).where(sql`state='active'`)}));
+export const botInstances=sqliteTable('bot_instances',{
+  id:text('id').primaryKey(),teamId:text('team_id').notNull().references(()=>botTeams.id),
+  templateId:text('template_id').notNull().references(()=>botTemplates.id),
+  sourceSlotId:text('source_slot_id'),
+  currentRevisionId:text('current_revision_id'),state:text('state',{enum:['active','disabled','archived']}).notNull().default('active'),
+  createdAt:integer('created_at').notNull(),
+},t=>({team:index('bot_instances_team_idx').on(t.teamId),slot:uniqueIndex('bot_instances_source_slot_idx').on(t.teamId,t.sourceSlotId).where(sql`source_slot_id IS NOT NULL`)}));
+export const botInstanceRevisions=sqliteTable('bot_instance_revisions',{
+  id:text('id').primaryKey(),instanceId:text('instance_id').notNull().references(()=>botInstances.id),
+  sourceTemplateRevisionId:text('source_template_revision_id').notNull().references(()=>botTemplateRevisions.id),
+  revisionNo:integer('revision_no').notNull(),savedAt:integer('saved_at').notNull(),configJson:text('config_json').notNull(),
+  reviewJson:text('review_json').notNull(),digest:text('digest').notNull(),
+},t=>({version:uniqueIndex('bot_instance_version_idx').on(t.instanceId,t.revisionNo)}));
+export const botRuleRevisions=sqliteTable('bot_rule_revisions',{
+  id:text('id').primaryKey(),teamId:text('team_id').notNull().references(()=>botTeams.id),
+  revisionNo:integer('revision_no').notNull(),savedAt:integer('saved_at').notNull(),
+  rulesJson:text('rules_json').notNull(),digest:text('digest').notNull(),
+},t=>({version:uniqueIndex('bot_rule_version_idx').on(t.teamId,t.revisionNo)}));
+
+// ---- M17/M18: stable Work, confirmation and original launch ledger ----
+export const botWorks=sqliteTable('bot_works',{
+  id:text('id').primaryKey(),projectId:text('project_id').notNull().references(()=>projects.id),
+  teamId:text('team_id').notNull().references(()=>botTeams.id),
+  entryKind:text('entry_kind',{enum:['group','task']}).notNull(),originId:text('origin_id').notNull(),
+  sourceTaskId:text('source_task_id').references(()=>tasks.id),directoryId:text('directory_id'),
+  createRequestId:text('create_request_id').notNull(),createIntentDigest:text('create_intent_digest').notNull(),
+  state:text('state',{enum:['draft','confirmed','cancelled','accepted']}).notNull().default('draft'),
+  currentRevisionId:text('current_revision_id'),confirmationId:text('confirmation_id'),createdAt:integer('created_at').notNull(),
+},t=>({
+  sourceRequest:uniqueIndex('bot_work_source_request_idx').on(t.entryKind,t.originId,t.createRequestId),
+  originalTask:uniqueIndex('bot_work_original_task_idx').on(t.sourceTaskId).where(sql`source_task_id IS NOT NULL AND state<>'cancelled'`),
+  team:index('bot_work_team_idx').on(t.projectId,t.teamId,t.createdAt),
+  originCheck:check('bot_work_source_check',sql`(entry_kind='group' AND source_task_id IS NULL) OR (entry_kind='task' AND source_task_id=origin_id AND source_task_id IS NOT NULL)`),
+  stateCheck:check('bot_work_confirmation_state_check',sql`(state='draft' AND confirmation_id IS NULL) OR (state IN ('confirmed','accepted') AND confirmation_id IS NOT NULL) OR state='cancelled'`),
+}));
+export const botRequirementRevisions=sqliteTable('bot_requirement_revisions',{
+  id:text('id').primaryKey(),workId:text('work_id').notNull().references(()=>botWorks.id),
+  revisionNo:integer('revision_no').notNull(),savedAt:integer('saved_at').notNull(),
+  contentId:text('content_id').notNull().references(()=>botContentObjects.id),
+  contentJson:text('content_json').notNull(),digest:text('digest').notNull(),
+},t=>({version:uniqueIndex('bot_requirement_version_idx').on(t.workId,t.revisionNo)}));
+export const botWorkConfirmations=sqliteTable('bot_work_confirmations',{
+  id:text('id').primaryKey(),workId:text('work_id').notNull().references(()=>botWorks.id),
+  requirementRevisionId:text('requirement_revision_id').notNull().references(()=>botRequirementRevisions.id),
+  requirementDigest:text('requirement_digest').notNull(),actorRef:text('actor_ref').notNull(),
+  confirmedAt:integer('confirmed_at').notNull(),
+},t=>({version:uniqueIndex('bot_confirmation_revision_idx').on(t.workId,t.requirementRevisionId)}));
+export const botLaunchPreparations=sqliteTable('bot_launch_preparations',{
+  id:text('id').primaryKey(),workId:text('work_id').notNull().references(()=>botWorks.id),
+  originKind:text('origin_kind',{enum:['group','task']}).notNull(),originId:text('origin_id').notNull(),clientRequestId:text('client_request_id').notNull(),
+  intentDigest:text('intent_digest').notNull(),inputJson:text('input_json').notNull(),
+  expectedConfigDigest:text('expected_config_digest'),candidateJson:text('candidate_json'),candidateDigest:text('candidate_digest'),
+  checksJson:text('checks_json').notNull(),preparedAt:integer('prepared_at').notNull(),expiresAt:integer('expires_at').notNull(),
+  state:text('state',{enum:['prepared','accepted','rejected']}).notNull(),receiptId:text('receipt_id').unique(),
+  rejectReason:text('reject_reason'),settledAt:integer('settled_at'),workRunId:text('work_run_id').unique(),
+},t=>({
+  sourceRequest:uniqueIndex('bot_launch_source_request_idx').on(t.originKind,t.originId,t.clientRequestId),
+  onePending:uniqueIndex('bot_launch_work_pending_idx').on(t.workId).where(sql`state='prepared'`),
+  history:index('bot_launch_work_history_idx').on(t.workId,t.preparedAt),
+  stateCheck:check('bot_launch_receipt_state_check',sql`(state='prepared' AND receipt_id IS NULL AND settled_at IS NULL AND reject_reason IS NULL AND work_run_id IS NULL) OR (state='rejected' AND receipt_id IS NOT NULL AND settled_at IS NOT NULL AND reject_reason IS NOT NULL AND work_run_id IS NULL) OR (state='accepted' AND receipt_id IS NOT NULL AND settled_at IS NOT NULL AND reject_reason IS NULL AND work_run_id IS NOT NULL AND candidate_json IS NOT NULL)`),
+  deadline:check('bot_launch_deadline_check',sql`expires_at>prepared_at AND (settled_at IS NULL OR settled_at>=prepared_at)`),
+  snapshot:check('bot_launch_candidate_check',sql`(candidate_json IS NULL AND candidate_digest IS NULL AND expected_config_digest IS NULL) OR (candidate_json IS NOT NULL AND candidate_digest IS NOT NULL AND expected_config_digest IS NOT NULL)`),
+}));
+export const botWorkRuns=sqliteTable('bot_work_runs',{
+  id:text('id').primaryKey(),workId:text('work_id').notNull().references(()=>botWorks.id).unique(),
+  projectId:text('project_id').notNull().references(()=>projects.id),teamId:text('team_id').notNull().references(()=>botTeams.id),
+  launchId:text('launch_id').notNull().references(()=>botLaunchPreparations.id).unique(),launchReceiptId:text('launch_receipt_id').notNull().unique(),
+  confirmationId:text('confirmation_id').notNull().references(()=>botWorkConfirmations.id),
+  requirementRevisionId:text('requirement_revision_id').notNull().references(()=>botRequirementRevisions.id),requirementDigest:text('requirement_digest').notNull(),
+  snapshotId:text('snapshot_id').notNull().unique(),currentPlanRevisionId:text('current_plan_revision_id').notNull(),currentPlanDigest:text('current_plan_digest').notNull(),
+  state:text('state',{enum:['awaiting-continue','running','waiting','paused','blocked','needs-user','unknown','delivered','cancelled','failed']}).notNull(),
+  version:integer('version').notNull(),createdAt:integer('created_at').notNull(),endedAt:integer('ended_at'),
+},t=>({team:index('bot_work_runs_team_idx').on(t.teamId,t.state)}));
+export const botTeamExecutionSnapshots=sqliteTable('bot_team_execution_snapshots',{
+  id:text('id').primaryKey(),workRunId:text('work_run_id').notNull().references(()=>botWorkRuns.id).unique(),
+  teamId:text('team_id').notNull().references(()=>botTeams.id),executionDigest:text('execution_digest').notNull(),
+  snapshotJson:text('snapshot_json').notNull(),digest:text('digest').notNull(),createdAt:integer('created_at').notNull(),
+});
+export const botWorkEvents=sqliteTable('bot_work_events',{
+  seq:integer('seq').primaryKey({autoIncrement:true}),id:text('id').notNull().unique(),
+  workId:text('work_id').notNull().references(()=>botWorks.id),workRunId:text('work_run_id').references(()=>botWorkRuns.id),
+  kind:text('kind').notNull(),authority:text('authority').notNull(),causationId:text('causation_id').notNull(),
+  payloadJson:text('payload_json').notNull(),persistedAt:integer('persisted_at').notNull(),
+},t=>({work:index('bot_work_event_work_idx').on(t.workId,t.seq)}));
+export const botLaunchClock=sqliteTable('bot_launch_clock',{
+  id:integer('id').primaryKey(),lastWall:integer('last_wall').notNull(),lastUptime:integer('last_uptime').notNull(),effectiveTime:integer('effective_time').notNull(),
+},t=>({singleton:check('bot_launch_clock_singleton',sql`id=1 AND last_wall>=0 AND last_uptime>=0 AND effective_time>=last_wall`)}));
+
+// ---- M17: actual native actor association and versioned dynamic plan ----
+export const botWorkActorBindings=sqliteTable('bot_work_actor_bindings',{
+  id:text('id').primaryKey(),workId:text('work_id').notNull().references(()=>botWorks.id),
+  instanceId:text('instance_id').notNull().references(()=>botInstances.id),instanceRevisionId:text('instance_revision_id').notNull().references(()=>botInstanceRevisions.id),
+  taskId:text('task_id').notNull().references(()=>tasks.id).unique(),
+  phase:text('phase',{enum:['preparation','accepted']}).notNull(),workRunId:text('work_run_id').references(()=>botWorkRuns.id),nodeKey:text('node_key'),
+  state:text('state',{enum:['active','revoked']}).notNull().default('active'),createdAt:integer('created_at').notNull(),revokedAt:integer('revoked_at'),
+},t=>({byWork:index('bot_actor_work_idx').on(t.workId,t.state),
+  phase:check('bot_actor_phase_check',sql`(phase='preparation' AND work_run_id IS NULL AND node_key IS NULL) OR (phase='accepted' AND work_run_id IS NOT NULL)`),
+  lifetime:check('bot_actor_lifetime_check',sql`(state='active' AND revoked_at IS NULL) OR (state='revoked' AND revoked_at IS NOT NULL)`),
+}));
+export const botPlanRevisions=sqliteTable('bot_plan_revisions',{
+  id:text('id').primaryKey(),workId:text('work_id').notNull().references(()=>botWorks.id),
+  ordinal:integer('ordinal').notNull(),state:text('state',{enum:['rejected','validated','sealed','superseded']}).notNull(),
+  sourceActorId:text('source_actor_id').notNull().references(()=>botWorkActorBindings.id),
+  sourceTaskId:text('source_task_id').notNull().references(()=>tasks.id),sourceRunId:text('source_run_id').notNull(),sourceTurnId:text('source_turn_id').notNull(),
+  clientRequestId:text('client_request_id').notNull(),intentDigest:text('intent_digest').notNull(),originalJson:text('original_json').notNull(),
+  documentJson:text('document_json'),planDigest:text('plan_digest'),diagnosticsJson:text('diagnostics_json').notNull(),
+  requirementRevisionId:text('requirement_revision_id').notNull().references(()=>botRequirementRevisions.id),requirementDigest:text('requirement_digest').notNull(),
+  configDigest:text('config_digest').notNull(),baseRevisionId:text('base_revision_id'),sealedRunId:text('sealed_run_id').references(()=>botWorkRuns.id),
+  createdAt:integer('created_at').notNull(),sealedAt:integer('sealed_at'),
+},t=>({ordinal:uniqueIndex('bot_plan_ordinal_idx').on(t.workId,t.ordinal),request:uniqueIndex('bot_plan_request_idx').on(t.workId,t.sourceTaskId,t.clientRequestId),
+  work:index('bot_plan_revision_work_idx').on(t.workId,t.state),
+}));
+export const botPlanHeads=sqliteTable('bot_plan_heads',{
+  workId:text('work_id').primaryKey().references(()=>botWorks.id),
+  candidateRevisionId:text('candidate_revision_id').references(()=>botPlanRevisions.id),sealedRevisionId:text('sealed_revision_id').references(()=>botPlanRevisions.id),
+  revision:integer('revision').notNull(),
+});
+export const botPlanNodes=sqliteTable('bot_plan_nodes',{
+  planRevisionId:text('plan_revision_id').notNull().references(()=>botPlanRevisions.id),
+  nodeKey:text('node_key').notNull(),workRunId:text('work_run_id').notNull().references(()=>botWorkRuns.id),
+  instanceId:text('instance_id').notNull().references(()=>botInstances.id),contractJson:text('contract_json').notNull(),
+  contractDigest:text('contract_digest').notNull(),dependenciesJson:text('dependencies_json').notNull(),state:text('state',{enum:['pending','claimed','in-flight','unknown','waiting-gate','complete','blocked','failed','cancelled']}).notNull(),
+  version:integer('version').notNull(),createdAt:integer('created_at').notNull(),
+},t=>({identity:primaryKey({columns:[t.planRevisionId,t.nodeKey]}),run:index('bot_plan_nodes_run_idx').on(t.workRunId,t.state)}));
+
+// ---- M17: versioned handoff, real attempt and original evidence ledgers ----
+export const botExecutionAttempts=sqliteTable('bot_execution_attempts',{
+  id:text('id').primaryKey(),workId:text('work_id').notNull().references(()=>botWorks.id),workRunId:text('work_run_id').notNull().references(()=>botWorkRuns.id),
+  planRevisionId:text('plan_revision_id').notNull().references(()=>botPlanRevisions.id),nodeKey:text('node_key').notNull(),ordinal:integer('ordinal').notNull(),
+  reason:text('reason').notNull(),previousAttemptId:text('previous_attempt_id'),
+  memberId:text('member_id').notNull().references(()=>botInstances.id),memberRevisionId:text('member_revision_id').notNull().references(()=>botInstanceRevisions.id),
+  contractDigest:text('contract_digest').notNull(),inputDigest:text('input_digest').notNull(),inputsJson:text('inputs_json').notNull(),
+  instruction:text('instruction').notNull(),requestKey:text('request_key').notNull().unique(),intentDigest:text('intent_digest').notNull(),
+  sourceActorId:text('source_actor_id').notNull().references(()=>botWorkActorBindings.id),sourceTaskId:text('source_task_id').notNull().references(()=>tasks.id),
+  sourceRunId:text('source_run_id').notNull(),sourceTurnId:text('source_turn_id').notNull(),
+  state:text('state').notNull(),agentTaskId:text('agent_task_id').references(()=>tasks.id),delegationId:text('delegation_id'),agentAttemptId:text('agent_attempt_id'),
+  agentRunId:text('agent_run_id'),agentTurnId:text('agent_turn_id'),terminalJson:text('terminal_json'),
+  createdAt:integer('created_at').notNull(),settledAt:integer('settled_at'),
+},t=>({ordinal:uniqueIndex('bot_attempt_ordinal_idx').on(t.workRunId,t.nodeKey,t.ordinal),member:index('bot_attempt_member_idx').on(t.memberId,t.state)}));
+export const botHandoffs=sqliteTable('bot_handoffs',{
+  id:text('id').primaryKey(),attemptId:text('attempt_id').notNull().references(()=>botExecutionAttempts.id).unique(),
+  workId:text('work_id').notNull().references(()=>botWorks.id),contentId:text('content_id').notNull().references(()=>botContentObjects.id),
+  contentRefJson:text('content_ref_json').notNull(),relativePath:text('relative_path').notNull(),digest:text('digest').notNull(),createdAt:integer('created_at').notNull(),
+});
+export const botArtifacts=sqliteTable('bot_artifacts',{
+  id:text('id').primaryKey(),workId:text('work_id').notNull().references(()=>botWorks.id),workRunId:text('work_run_id').notNull().references(()=>botWorkRuns.id),
+  nodeKey:text('node_key').notNull(),outputKey:text('output_key').notNull(),currentVersionId:text('current_version_id'),createdAt:integer('created_at').notNull(),
+},t=>({identity:uniqueIndex('bot_artifact_identity_idx').on(t.workRunId,t.nodeKey,t.outputKey)}));
+export const botArtifactVersions=sqliteTable('bot_artifact_versions',{
+  id:text('id').primaryKey(),artifactId:text('artifact_id').notNull().references(()=>botArtifacts.id),ordinal:integer('ordinal').notNull(),
+  attemptId:text('attempt_id').notNull().references(()=>botExecutionAttempts.id),authorId:text('author_id').notNull().references(()=>botInstances.id),
+  actorBindingId:text('actor_binding_id').notNull().references(()=>botWorkActorBindings.id),sourceTaskId:text('source_task_id').notNull().references(()=>tasks.id),
+  sourceRunId:text('source_run_id').notNull(),sourceTurnId:text('source_turn_id').notNull(),clientRequestId:text('client_request_id').notNull(),intentDigest:text('intent_digest').notNull(),
+  artifactType:text('artifact_type').notNull(),templateJson:text('template_json').notNull(),contentId:text('content_id').notNull().references(()=>botContentObjects.id),
+  contentRefJson:text('content_ref_json').notNull(),relativePath:text('relative_path').notNull(),digest:text('digest').notNull(),
+  inputsJson:text('inputs_json').notNull(),gitProofJson:text('git_proof_json'),createdAt:integer('created_at').notNull(),
+},t=>({version:uniqueIndex('bot_artifact_version_idx').on(t.artifactId,t.ordinal),request:uniqueIndex('bot_artifact_request_idx').on(t.attemptId,t.clientRequestId),
+  oncePerAttempt:uniqueIndex('bot_artifact_attempt_idx').on(t.artifactId,t.attemptId)}));
+export const botOperationEvidence=sqliteTable('bot_operation_evidence',{
+  id:text('id').primaryKey(),workRunId:text('work_run_id').notNull().references(()=>botWorkRuns.id),attemptId:text('attempt_id').notNull().references(()=>botExecutionAttempts.id),
+  originTaskId:text('origin_task_id').notNull().references(()=>tasks.id),originRunId:text('origin_run_id').notNull(),originTurnId:text('origin_turn_id').notNull(),
+  operationRef:text('operation_ref').notNull(),originalOperationId:text('original_operation_id').notNull(),
+  proofJson:text('proof_json').notNull(),proofDigest:text('proof_digest').notNull(),createdAt:integer('created_at').notNull(),
+},t=>({request:uniqueIndex('bot_evidence_request_idx').on(t.attemptId,t.operationRef),actual:uniqueIndex('bot_evidence_original_idx').on(t.workRunId,t.originalOperationId),attempt:index('bot_evidence_attempt_idx').on(t.attemptId)}));
+export const botReviewReceipts=sqliteTable('bot_review_receipts',{
+  id:text('id').primaryKey(),workRunId:text('work_run_id').notNull().references(()=>botWorkRuns.id),attemptId:text('attempt_id').notNull().references(()=>botExecutionAttempts.id),
+  targetArtifactId:text('target_artifact_id').notNull().references(()=>botArtifacts.id),targetVersionId:text('target_version_id').notNull().references(()=>botArtifactVersions.id),
+  targetDigest:text('target_digest').notNull(),bindingKey:text('binding_key').notNull(),reviewerId:text('reviewer_id').notNull().references(()=>botInstances.id),
+  reportVersionId:text('report_version_id').notNull().references(()=>botArtifactVersions.id),requestId:text('request_id').notNull(),
+  intentDigest:text('intent_digest').notNull(),inputJson:text('input_json').notNull(),dimensionsJson:text('dimensions_json').notNull(),verdict:text('verdict').notNull(),createdAt:integer('created_at').notNull(),
+},t=>({request:uniqueIndex('bot_review_request_idx').on(t.attemptId,t.requestId),one:uniqueIndex('bot_review_attempt_target_idx').on(t.attemptId,t.targetVersionId,t.bindingKey),
+  history:index('bot_review_history_idx').on(t.targetArtifactId,t.bindingKey,t.createdAt)}));
+export const botActualResults=sqliteTable('bot_actual_results',{
+  id:text('id').primaryKey(),workRunId:text('work_run_id').notNull().references(()=>botWorkRuns.id),attemptId:text('attempt_id').notNull().references(()=>botExecutionAttempts.id),
+  taskId:text('task_id').notNull().references(()=>tasks.id),actualAttemptId:text('actual_attempt_id').notNull(),resultRevision:integer('result_revision').notNull(),
+  proofJson:text('proof_json').notNull(),proofDigest:text('proof_digest').notNull(),state:text('state').notNull(),
+  consumerKey:text('consumer_key'),consumerDigest:text('consumer_digest'),consumerReceiptId:text('consumer_receipt_id'),
+  createdAt:integer('created_at').notNull(),consumedAt:integer('consumed_at'),
+},t=>({identity:uniqueIndex('bot_actual_result_identity_idx').on(t.taskId,t.actualAttemptId,t.resultRevision),work:index('bot_actual_result_work_idx').on(t.workRunId,t.state)}));
+
+// ---- M17: stable member admission and explicit host budget receipts ----
+export const botBudgetRevisions=sqliteTable('bot_budget_revisions',{
+  id:text('id').primaryKey(),workId:text('work_id').notNull().references(()=>botWorks.id),ordinal:integer('ordinal').notNull(),
+  policyJson:text('policy_json').notNull(),digest:text('digest').notNull(),reason:text('reason').notNull(),actorRef:text('actor_ref').notNull(),createdAt:integer('created_at').notNull(),
+},t=>({version:uniqueIndex('bot_budget_version_idx').on(t.workId,t.ordinal)}));
+export const botBudgetOperations=sqliteTable('bot_budget_operations',{
+  id:text('id').primaryKey(),workId:text('work_id').notNull().references(()=>botWorks.id),workRunId:text('work_run_id').references(()=>botWorkRuns.id),
+  attemptId:text('attempt_id').references(()=>botExecutionAttempts.id),taskId:text('task_id').notNull().references(()=>tasks.id),turnId:text('turn_id').notNull(),
+  operationKey:text('operation_key').notNull().unique(),intentDigest:text('intent_digest').notNull(),inputJson:text('input_json').notNull(),
+  budgetRevisionId:text('budget_revision_id').references(()=>botBudgetRevisions.id),quoteJson:text('quote_json').notNull(),quoteDigest:text('quote_digest').notNull(),
+  state:text('state',{enum:['reserved','issued','settled','unknown','cancelled']}).notNull(),usageJson:text('usage_json'),usageDigest:text('usage_digest'),
+  createdAt:integer('created_at').notNull(),issuedAt:integer('issued_at'),settledAt:integer('settled_at'),
+},t=>({work:index('bot_budget_operation_work_idx').on(t.workId,t.state)}));
+export const botAdmissions=sqliteTable('bot_admissions',{
+  sequence:integer('sequence').primaryKey({autoIncrement:true}),id:text('id').notNull().unique(),workId:text('work_id').notNull().references(()=>botWorks.id),
+  workRunId:text('work_run_id').references(()=>botWorkRuns.id),attemptId:text('attempt_id').references(()=>botExecutionAttempts.id),
+  memberId:text('member_id').notNull().references(()=>botInstances.id),taskId:text('task_id').notNull().references(()=>tasks.id),turnId:text('turn_id').notNull(),
+  requestJson:text('request_json').notNull(),intentDigest:text('intent_digest').notNull(),state:text('state',{enum:['queued','claimed','unknown','released','cancelled']}).notNull(),
+  reason:text('reason').notNull(),ownerEpoch:text('owner_epoch'),resourceProofJson:text('resource_proof_json'),resourceProofDigest:text('resource_proof_digest'),
+  budgetOperationId:text('budget_operation_id').references(()=>botBudgetOperations.id),runId:text('run_id'),drainProofJson:text('drain_proof_json'),drainProofDigest:text('drain_proof_digest'),
+  createdAt:integer('created_at').notNull(),claimedAt:integer('claimed_at'),releasedAt:integer('released_at'),
+},t=>({turn:uniqueIndex('bot_admission_turn_idx').on(t.taskId,t.turnId),memberActive:uniqueIndex('bot_admission_member_active_idx').on(t.memberId).where(sql`state IN ('claimed','unknown')`),
+  queue:index('bot_admission_queue_idx').on(t.memberId,t.state,t.sequence)}));
+export const botWorkDecisions=sqliteTable('bot_work_decisions',{
+  id:text('id').primaryKey(),workRunId:text('work_run_id').notNull().references(()=>botWorkRuns.id),requestKey:text('request_key').notNull(),intentDigest:text('intent_digest').notNull(),
+  action:text('action').notNull(),inputJson:text('input_json').notNull(),receiptJson:text('receipt_json').notNull(),createdAt:integer('created_at').notNull(),
+},t=>({request:uniqueIndex('bot_decision_request_idx').on(t.workRunId,t.requestKey)}));
+
+// ---- M18: separate owner-scoped, immutable private/team memory ----
+export const botMemories=sqliteTable('bot_memories',{
+  id:text('id').primaryKey(),projectId:text('project_id').notNull().references(()=>projects.id),
+  teamId:text('team_id').notNull().references(()=>botTeams.id),memberId:text('member_id').references(()=>botInstances.id),
+  ownerKind:text('owner_kind',{enum:['private','team']}).notNull(),state:text('state',{enum:['active','stopped']}).notNull(),
+  currentRevisionId:text('current_revision_id'),normalizedTitle:text('normalized_title').notNull(),requestKey:text('request_key').notNull(),
+  intentDigest:text('intent_digest').notNull(),createdAt:integer('created_at').notNull(),
+},t=>({owner:check('bot_memory_owner_check',sql`(owner_kind='private' AND member_id IS NOT NULL) OR (owner_kind='team' AND member_id IS NULL)`),
+  state:check('bot_memory_state_check',sql`state IN ('active','stopped')`),
+  privateTitle:uniqueIndex('bot_memory_private_title_idx').on(t.projectId,t.teamId,t.memberId,t.normalizedTitle).where(sql`owner_kind='private'`),
+  teamTitle:uniqueIndex('bot_memory_team_title_idx').on(t.projectId,t.teamId,t.normalizedTitle).where(sql`owner_kind='team'`),
+  privateRequest:uniqueIndex('bot_memory_private_request_idx').on(t.projectId,t.teamId,t.memberId,t.requestKey).where(sql`owner_kind='private'`),
+  teamRequest:uniqueIndex('bot_memory_team_request_idx').on(t.projectId,t.teamId,t.requestKey).where(sql`owner_kind='team'`)}));
+export const botMemoryRevisions=sqliteTable('bot_memory_revisions',{
+  id:text('id').primaryKey(),memoryId:text('memory_id').notNull().references(()=>botMemories.id),ordinal:integer('ordinal').notNull(),
+  contentId:text('content_id').notNull().references(()=>botContentObjects.id),metadataJson:text('metadata_json').notNull(),sourceJson:text('source_json').notNull(),
+  digest:text('digest').notNull(),createdAt:integer('created_at').notNull(),
+},t=>({version:uniqueIndex('bot_memory_revision_idx').on(t.memoryId,t.ordinal)}));
+export const botMemoryProposals=sqliteTable('bot_memory_proposals',{
+  id:text('id').primaryKey(),projectId:text('project_id').notNull().references(()=>projects.id),teamId:text('team_id').notNull().references(()=>botTeams.id),
+  fromMemberId:text('from_member_id').notNull().references(()=>botInstances.id),memoryId:text('memory_id').notNull().references(()=>botMemories.id),
+  revisionId:text('revision_id').notNull().references(()=>botMemoryRevisions.id),requestKey:text('request_key').notNull(),intentDigest:text('intent_digest').notNull(),
+  state:text('state',{enum:['pending','published','rejected']}).notNull(),createdAt:integer('created_at').notNull(),settledAt:integer('settled_at'),
+  targetMemoryId:text('target_memory_id').references(()=>botMemories.id),targetRevisionId:text('target_revision_id').references(()=>botMemoryRevisions.id),
+},t=>({request:uniqueIndex('bot_memory_proposal_request_idx').on(t.teamId,t.fromMemberId,t.requestKey),
+  state:check('bot_memory_proposal_state_check',sql`(state='pending' AND settled_at IS NULL AND target_memory_id IS NULL AND target_revision_id IS NULL) OR (state='rejected' AND settled_at IS NOT NULL AND target_memory_id IS NULL AND target_revision_id IS NULL) OR (state='published' AND settled_at IS NOT NULL AND target_memory_id IS NOT NULL AND target_revision_id IS NOT NULL)`)}));
+
+export const botGroupMessages=sqliteTable('bot_group_messages',{
+  id:text('id').primaryKey(),projectId:text('project_id').notNull().references(()=>projects.id),
+  teamId:text('team_id').notNull().references(()=>botTeams.id),groupId:text('group_id').notNull(),
+  workId:text('work_id').references(()=>botWorks.id),clientRequestId:text('client_request_id').notNull(),intentDigest:text('intent_digest').notNull(),
+  kind:text('kind',{enum:['question','goal','reply']}).notNull(),recipientInstanceId:text('recipient_instance_id').notNull().references(()=>botInstances.id),
+  recipientRevisionId:text('recipient_revision_id').notNull().references(()=>botInstanceRevisions.id),body:text('body').notNull(),
+  initialRevisionId:text('initial_revision_id').references(()=>botRequirementRevisions.id),sourceTaskId:text('source_task_id').references(()=>tasks.id),
+  sourceTurnId:text('source_turn_id'),state:text('state',{enum:['recorded','blocked','queued','unknown']}).notNull(),detail:text('detail').notNull(),
+  createdAt:integer('created_at').notNull(),updatedAt:integer('updated_at').notNull(),
+},t=>({request:uniqueIndex('bot_group_original_request_idx').on(t.groupId,t.clientRequestId),work:index('bot_group_message_work_idx').on(t.teamId,t.workId,t.createdAt),
+  kind:check('bot_group_kind_check',sql`(kind='question' AND work_id IS NULL AND initial_revision_id IS NULL) OR (kind='goal' AND work_id IS NOT NULL AND initial_revision_id IS NOT NULL) OR (kind='reply' AND work_id IS NOT NULL AND initial_revision_id IS NULL)`),
+  receipt:check('bot_group_receipt_check',sql`(source_task_id IS NULL AND source_turn_id IS NULL AND state<>'queued') OR (source_task_id IS NOT NULL AND source_turn_id IS NOT NULL AND state='queued')`),
+}));
+
+export const botGroupConversations=sqliteTable('bot_group_conversations',{
+  id:text('id').primaryKey(),projectId:text('project_id').notNull().references(()=>projects.id),teamId:text('team_id').notNull().references(()=>botTeams.id),
+  groupId:text('group_id').notNull(),memberId:text('member_id').notNull().references(()=>botInstances.id),memberRevisionId:text('member_revision_id').notNull().references(()=>botInstanceRevisions.id),
+  taskId:text('task_id').notNull().unique().references(()=>tasks.id),rootPath:text('root_path').notNull(),rootDev:text('root_dev').notNull(),rootIno:text('root_ino').notNull(),createdAt:integer('created_at').notNull(),
+},t=>({owner:uniqueIndex('bot_group_conversation_owner_idx').on(t.groupId,t.memberId,t.memberRevisionId)}));
+export const botGroupQuestionAdmissions=sqliteTable('bot_group_question_admissions',{
+  messageId:text('message_id').primaryKey().references(()=>botGroupMessages.id),conversationId:text('conversation_id').notNull().references(()=>botGroupConversations.id),
+  memberId:text('member_id').notNull().references(()=>botInstances.id),taskId:text('task_id').notNull().references(()=>tasks.id),turnId:text('turn_id').notNull().unique(),
+  state:text('state',{enum:['queued','claimed','unknown','released']}).notNull(),ownerEpoch:text('owner_epoch'),proofJson:text('proof_json'),proofDigest:text('proof_digest'),
+  runId:text('run_id'),issuedAt:integer('issued_at'),drainJson:text('drain_json'),drainDigest:text('drain_digest'),createdAt:integer('created_at').notNull(),releasedAt:integer('released_at'),
+},t=>({active:uniqueIndex('bot_group_member_active_idx').on(t.memberId).where(sql`state IN ('claimed','unknown')`),queue:index('bot_group_question_queue_idx').on(t.memberId,t.state,t.createdAt)}));
+// The exact global admission order is assigned transactionally by the
+// two INSERT triggers in 0053, not by wall-clock time or a second scheduler.
+export const botMemberQueueOrder=sqliteTable('bot_member_queue_order',{
+  sequence:integer('sequence').primaryKey({autoIncrement:true}),memberId:text('member_id').notNull().references(()=>botInstances.id),
+  workAdmissionId:text('work_admission_id').unique().references(()=>botAdmissions.id),groupMessageId:text('group_message_id').unique().references(()=>botGroupQuestionAdmissions.messageId),
+  source:text('source',{enum:['actual-accepted','historical-migration']}).notNull(),
+},t=>({member:index('bot_member_queue_order_member_idx').on(t.memberId,t.sequence)}));
+export const botGroupMessageRoots=sqliteTable('bot_group_message_roots',{
+  messageId:text('message_id').primaryKey().references(()=>botGroupMessages.id),directoryId:text('directory_id').notNull().references(()=>projectDirs.id),
+  absolutePath:text('absolute_path').notNull(),device:text('device').notNull(),inode:text('inode').notNull(),
+});
+export const botPrivateWorkspaces=sqliteTable('bot_private_workspaces',{
+  id:text('id').primaryKey(),workRunId:text('work_run_id').notNull().references(()=>botWorkRuns.id),
+  nodeKey:text('node_key').notNull(),memberId:text('member_id').notNull().references(()=>botInstances.id),
+  firstAttemptId:text('first_attempt_id').notNull().references(()=>botExecutionAttempts.id),currentAttemptId:text('current_attempt_id').notNull().references(()=>botExecutionAttempts.id),
+  physicalPath:text('physical_path').notNull().unique(),device:text('device').notNull(),inode:text('inode').notNull(),identityDigest:text('identity_digest').notNull(),createdAt:integer('created_at').notNull(),
+},t=>({node:uniqueIndex('bot_private_workspace_node_idx').on(t.workRunId,t.nodeKey,t.memberId)}));
+
+export const botNativeProfileProbes=sqliteTable('bot_native_profile_probes',{
+  requestId:text('request_id').primaryKey(),profileId:text('profile_id').notNull(),model:text('model').notNull(),effort:text('effort').notNull(),
+  profileDigest:text('profile_digest').notNull(),hostContract:text('host_contract').notNull(),state:text('state').notNull(),stage:text('stage').notNull(),
+  evidenceJson:text('evidence_json'),evidenceDigest:text('evidence_digest'),createdAt:integer('created_at').notNull(),updatedAt:integer('updated_at').notNull(),invalidatedAt:integer('invalidated_at'),invalidationReason:text('invalidation_reason'),
+},t=>({lookup:index('bot_native_profile_probe_lookup_idx').on(t.profileId,t.model,t.effort,t.createdAt),running:uniqueIndex('bot_native_profile_probe_running_idx').on(t.profileId).where(sql`${t.state}='running'`)}));
+
+export const businessHostEpochs=sqliteTable('business_host_epochs',{
+  instanceId:text('instance_id').primaryKey(),ownerPid:integer('owner_pid').notNull(),ownerStartedAt:text('owner_started_at'),
+  gateBinding:text('gate_binding').notNull(),acquiredAt:text('acquired_at').notNull(),
+},t=>({positivePid:check('business_host_epoch_pid_check',sql`${t.ownerPid}>0`)}));

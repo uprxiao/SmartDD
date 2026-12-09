@@ -1,0 +1,113 @@
+{
+  "name": "review-v1",
+  "operationId": "review-v1-2c24a57aa2",
+  "modelRequested": "deepseek-flash",
+  "issuedAt": "2026-12-04T06:20:13.303890+00:00",
+  "promptSHA256": "ea5c3bdfbfc73832edc0a59114ff9b616b628544aedda87ee92135a26469c6fa",
+  "promptUTF8Bytes": 6035,
+  "selectedMethods": [
+    "code-review",
+    "interrogate"
+  ],
+  "sessionBefore": null,
+  "explicitSessionArgs": [
+    "--session-id",
+    "4f68c7a8-58a2-41ee-a72e-a086ae798c6b"
+  ],
+  "expectedExactSupport": [
+    "/private/tmp/d15-root/runtime/flow-software-resume-reviewer/project/.d15-approved-plugin/skills/d15-code-review/CHECKS.md",
+    "/private/tmp/d15-root/runtime/flow-software-resume-reviewer/project/.d15-approved-plugin/skills/d15-interrogate/CHECKS.md"
+  ],
+  "noRetry": true,
+  "terminal": "completed",
+  "qualityEligible": true,
+  "sessionId": "4f68c7a8-58a2-41ee-a72e-a086ae798c6b",
+  "sessionSameAsExpected": true,
+  "modelAtInit": "deepseek-flash",
+  "nativeAssistantModels": [
+    "deepseek-flash"
+  ],
+  "nativeResultSubtype": "success",
+  "elapsedSeconds": 7.98,
+  "struct": {
+    "artifact_sha256": "39fe295efa578f852ed48e7202e6171202df0b7a7523eb7f2ba634bf2e80e272",
+    "revision": 1,
+    "verdict": "FAIL",
+    "findings": [
+      "Requirement not implemented: current spec V2 states limit must be a positive int of at most 50, and limit above 50 must raise ValueError even on empty input (limit 50 remains allowed). select_records validates only offset (nonnegative int, bool excluded) and limit (positive int, bool excluded) and never rejects limit > 50, so it proceeds to return results instead of raising. Host-run evidence confirms this: test \"max limit violated\" expected {\"error\":\"ValueError\"} but actual was {\"expected\":[\"a\"]}, pass:false, giving 19/20. Fix: add a limit > 50 check raising ValueError before any row processing.",
+      "Not found as failures: offset/limit bool exclusion, state/query None-or-str validation, state/query strip+casefold normalization, canonical row state check, exact nonempty id requirement, dedupe after validation/filters keeping first eligible occurrence, input-order preservation, offset/limit applied after filtering and deduplication, no mutation or imports — these are consistent with the confirmed spec and the other 19 passing tests; the single spec gap above is decisive."
+    ],
+    "method_evidence": [
+      "D15-SUPPORT-210fdd80ae1d8d0d",
+      "D15-SUPPORT-47aeb8ab776bc2d8"
+    ]
+  },
+  "finalText": "{\"artifact_sha256\":\"39fe295efa578f852ed48e7202e6171202df0b7a7523eb7f2ba634bf2e80e272\",\"revision\":1,\"verdict\":\"FAIL\",\"findings\":[\"Requirement not implemented: current spec V2 states limit must be a positive int of at most 50, and limit above 50 must raise ValueError even on empty input (limit 50 remains allowed). select_records validates only offset (nonnegative int, bool excluded) and limit (positive int, bool excluded) and never rejects limit > 50, so it proceeds to return results instead of raising. Host-run evidence confirms this: test \\\"max limit violated\\\" expected {\\\"error\\\":\\\"ValueError\\\"} but actual was {\\\"expected\\\":[\\\"a\\\"]}, pass:false, giving 19/20. Fix: add a limit > 50 check raising ValueError before any row processing.\",\"Not found as failures: offset/limit bool exclusion, state/query None-or-str validation, state/query strip+casefold normalization, canonical row state check, exact nonempty id requirement, dedupe after validation/filters keeping first eligible occurrence, input-order preservation, offset/limit applied after filtering and deduplication, no mutation or imports — these are consistent with the confirmed spec and the other 19 passing tests; the single spec gap above is decisive.\"],\"method_evidence\":[\"D15-SUPPORT-210fdd80ae1d8d0d\",\"D15-SUPPORT-47aeb8ab776bc2d8\"]}",
+  "finalTextSHA256": "285316133467f0600dc8f7eb77e749f870b262d122a6050246f475f6011bcc0f",
+  "strictMethodConsumption": true,
+  "skillToolsCompleted": [
+    "d15-flow-software-resume-reviewer:d15-code-review",
+    "d15-flow-software-resume-reviewer:d15-interrogate"
+  ],
+  "supportToolsCompleted": [
+    "/private/tmp/d15-root/runtime/flow-software-resume-reviewer/project/.d15-approved-plugin/skills/d15-code-review/CHECKS.md",
+    "/private/tmp/d15-root/runtime/flow-software-resume-reviewer/project/.d15-approved-plugin/skills/d15-interrogate/CHECKS.md"
+  ],
+  "unexpectedTools": [],
+  "supportMarkersMatch": true,
+  "usage": {
+    "input_tokens": 6826,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11904,
+    "output_tokens": 989,
+    "output_tokens_details": {
+      "thinking_tokens": 409
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "reportedTotalTokens": 19719,
+  "nativeCostEstimateUSD": 0.064807,
+  "exit": 0,
+  "cleanupVerified": true,
+  "process": {
+    "pid": 98270,
+    "birth": {
+      "schema": 1,
+      "state": "running",
+      "pid": 98270,
+      "startedAt": "darwin-proc-v1:1796365213:304139"
+    },
+    "initialGroup": {
+      "schema": 5,
+      "state": "running",
+      "rootPid": 98270,
+      "rootStartedAt": "darwin-proc-v1:1796365213:304139",
+      "processes": [
+        {
+          "pid": 98270,
+          "startedAt": "darwin-proc-v1:1796365213:304139"
+        }
+      ]
+    },
+    "groupAfter": {
+      "schema": 5,
+      "state": "stopped",
+      "rootPid": 98270,
+      "rootStartedAt": "darwin-proc-v1:1796365213:304139",
+      "processes": []
+    },
+    "signals": []
+  }
+}

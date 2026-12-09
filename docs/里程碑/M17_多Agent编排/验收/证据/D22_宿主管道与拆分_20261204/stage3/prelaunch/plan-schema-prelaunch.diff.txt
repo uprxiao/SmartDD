@@ -1,0 +1,11 @@
+--- docs/里程碑/M17_多Agent编排/验收/证据/D22_宿主管道与拆分_20261204/stage3/prelaunch/stage2-plan-ledger-source.mjs.txt	2026-12-04 23:16:59
++++ docs/里程碑/M17_多Agent编排/技研/实验/D22/plan-ledger.mjs	2026-12-04 23:16:59
+@@ -58,7 +58,7 @@
+     acceptance:{...strArray,description:'Frozen acceptance criterion identifiers, ACxx.'},
+     outputs:{...strArray,description:'Exact project-relative files to produce/modify.'},dependsOn:{...strArray,description:'IDs of predecessor tickets in this same plan.'},
+     kind:{type:'string',enum:['interface','implementation']}}}},
+-  interfaces:{type:'array',items:{type:'object',additionalProperties:false,required:['ticket','agreement'],properties:{ticket:string,agreement:string}}},
++  interfaces:{type:'array',description:'Optional declarations; each entry must name an existing ticket whose kind is interface. Omit this array if no such ticket exists. This is a schema rule, not a requirement to choose interface tickets.',items:{type:'object',additionalProperties:false,required:['ticket','agreement'],properties:{ticket:{type:'string',description:'Existing ticket ID with kind=interface (not implementation).'},agreement:string}}},
+   rationale:{type:'string',description:'Reason for this plan structure; serial plans require a reason when PL6 applies.'},
+   revisionReason:{type:'string',description:'Reason for changing an already accepted plan.'}
+ }};

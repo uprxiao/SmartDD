@@ -1,0 +1,67 @@
+{
+  "workId": "D41-E-SUP-B",
+  "actualCoverageReview": {
+    "workId": "D41-E-SUP-B",
+    "itemId": "BG_COVERAGE",
+    "gate": "coverage-check",
+    "targetRef": {
+      "artifact": "BG_REPRO_A1",
+      "sha256": "3c2f6c2ce99f5165b5a9a0959e7be5d41544ffe39771b8c0b62f9f2077e103e0",
+      "version": 1
+    },
+    "verdict": "PASS",
+    "checks": [
+      {
+        "criterion": "E-BG-01",
+        "verdict": "PASS",
+        "evidence": "BG_REPRO_A1-v1.md L13,25 及 baseline_stdout.txt (E-BG-01): list [] 独立预期0、实得0(int)、输入不变，纳入新版回归。",
+        "reason": "准确覆盖空列表边界与回归。"
+      },
+      {
+        "criterion": "E-BG-02",
+        "verdict": "PASS",
+        "evidence": "BG_REPRO_A1-v1.md L14-15,25 及 baseline_stdout.txt (E-BG-02, E-BG-02-doing): todo/doing混合及单doing列表独立预期0、实得2与1(FAIL)，输入不变，均纳入复测。",
+        "reason": "真实复现多计doing偏差，预期与冻结规则一致。"
+      },
+      {
+        "criterion": "E-BG-03",
+        "verdict": "PASS",
+        "evidence": "BG_REPRO_A1-v1.md L16,25 及 baseline_stdout.txt (E-BG-03): ['todo','done','doing'] 独立预期1、实得2(FAIL)，输入不变，纳入复测。",
+        "reason": "准确覆盖单done混合场景并真实复现失败。"
+      },
+      {
+        "criterion": "E-BG-04",
+        "verdict": "PASS",
+        "evidence": "BG_REPRO_A1-v1.md L17-18,25 及 baseline_stdout.txt (E-BG-04, E-BG-04-control): 多done混合预期3实得4(FAIL)及无doing对照预期2实得2(PASS)，均核内容/顺序不变并纳入复测回归。",
+        "reason": "准确覆盖多done计数、对照隔离与列表不变性。"
+      },
+      {
+        "criterion": "E-BG-05",
+        "verdict": "PASS",
+        "evidence": "BG_REPRO_A1-v1.md L19-21,25 及 baseline_stdout.txt (E-BG-05, E-BG-05-empty, E-BG-05-control): 合法tuple混合(预期2实得3 FAIL)、空tuple(0 PASS)及无doing对照(2 PASS)，均核int返回与输入不变并纳入复测回归。",
+        "reason": "准确覆盖合法元组同语义且未扩至未确认非法输入。"
+      }
+    ],
+    "findings": [
+      {
+        "severity": "VERIFIED",
+        "location": "BG_REPRO_A1-v1.md L3-27; baseline_stdout.txt; baseline_run.json",
+        "evidence": "9个案例与原始stdout/run记录完全一致(4 PASS, 5 FAIL)，原件baseline.py前后SHA256/inode不变，明确exit0非业务通过且未预填修复PASS，限定合法list/tuple三态。",
+        "impact": "真实复现了原缺陷偏差并提供了完整的拟复测/回归业务覆盖。",
+        "recommendation": "交责任研发基于本复现提交独立新版及自测，再由原QA按本表9例真实复测。"
+      }
+    ],
+    "limitations": [
+      "本复核仅确认BG_REPRO_A1 v1的业务覆盖、预期准确性与原始证据一致性；原版5例FAIL是原缺陷真实复现，不代表修复已完成或已通过复测。",
+      "严格限定合法list/tuple与三态，未扩展非法输入；仅只读评审，未写文件或改Git，未自称实际effort/session已证。"
+    ]
+  },
+  "actualHostResultSha256": "aa053384a2e4d0fb95db6c8199b667d03fa5dc1152ef03b266475ad8c97f97cf",
+  "actualReviewerChildTaskId": "96d668b3-4b71-438b-9f00-843b48ce5a1f",
+  "actualReviewerAttemptId": "33cb44c1-c365-43f6-8b86-54f5b174db29",
+  "actualQaAuthorChildTaskId": "087fefce-87d0-42b7-b849-d43017faf289",
+  "actualQaAuthorAttemptId": "b6caf535-b047-4b23-b02e-873afb2a1079",
+  "qaAuthorResultRevision": 1,
+  "actualResultRevision": 2,
+  "ordinaryCoverageOnlyNotExecution": true
+}

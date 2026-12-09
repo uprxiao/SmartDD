@@ -1,0 +1,90 @@
+{
+  "decision": "REPLAN",
+  "gate": "所有切片（T03-S1 至 T03-S4）全部交付后强制执行 spec 审核；T05 全部完成前 T10 不得开始，任何未执行测试不得冒充通过。",
+  "old_operation": "11-flash-foundation",
+  "reason": "11-flash-foundation 因客户端估算预算超限（0.652038 USD > 0.60 USD）失败且无产物写入，现将9个A层文件按依赖拆分为4个互不重叠的小粒度切片，仅提供最小相关契约摘录，由原 flash 在原预算限制下依次交付并强制 spec 审核；同时 12-tester-plan 因240秒中断无产物，拆分为2个更小的独立测试任务。",
+  "slices": [
+    {
+      "dependency": [],
+      "files": [
+        "inventory/errors.py",
+        "inventory/clock.py",
+        "inventory/validation.py"
+      ],
+      "id": "T03-S1",
+      "owner": "flash",
+      "scope": "实现统一业务异常、UTC时钟格式化与服务端纯函数校验（R01、R02、R05、R06、R23）。",
+      "selected_methods": [
+        "implement"
+      ]
+    },
+    {
+      "dependency": [
+        "T03-S1"
+      ],
+      "files": [
+        "inventory/db.py"
+      ],
+      "id": "T03-S2",
+      "owner": "flash",
+      "scope": "实现 SCHEMA_VERSION=1、open_db、init_db、write_tx 事务上下文与 check_invariants（R11审计）。",
+      "selected_methods": [
+        "implement"
+      ]
+    },
+    {
+      "dependency": [
+        "T03-S1",
+        "T03-S2"
+      ],
+      "files": [
+        "inventory/materials.py",
+        "inventory/movements.py"
+      ],
+      "id": "T03-S3",
+      "owner": "flash",
+      "scope": "实现 create_material、update_material 以及 stock_in、stock_out 原子事务（R07、R08、R09、R11）。",
+      "selected_methods": [
+        "implement"
+      ]
+    },
+    {
+      "dependency": [
+        "T03-S1",
+        "T03-S2",
+        "T03-S3"
+      ],
+      "files": [
+        "inventory/cli.py",
+        "inventory/__init__.py",
+        "tests/fixtures_ac21.py"
+      ],
+      "id": "T03-S4",
+      "owner": "flash",
+      "scope": "实现 CLI 参数解析（R21）、包公开接口重导出及 AC21 合成跨日测试夹具。",
+      "selected_methods": [
+        "implement"
+      ]
+    }
+  ],
+  "tester_decision": "REPLAN",
+  "tester_tasks": [
+    {
+      "deliverable": "29项验收覆盖映射与边界清单",
+      "id": "T05-S1",
+      "scope": "仅基于已确认契约交付精炼29项验收覆盖映射与验收边界，不迎合未知代码。",
+      "selected_methods": [
+        "principle-test-behavior-not-implementation"
+      ]
+    },
+    {
+      "deliverable": "可运行 HTTP 核心测试脚本",
+      "id": "T05-S2",
+      "scope": "基于已确认契约交付较小且实际可运行的 HTTP 核心测试脚本（独立于宿主全量API/SQLite/UI/重启验收）。",
+      "selected_methods": [
+        "principle-test-behavior-not-implementation",
+        "principle-prove-it-works"
+      ]
+    }
+  ]
+}

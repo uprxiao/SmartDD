@@ -1,0 +1,50 @@
+{
+  "hostResultSha256": "69c352befa1a3e8e6299e204704b44de2021ce78783072c80b987998cdcde1b9",
+  "reportedReadingMatchesExactFiles": true,
+  "rawChildToolTranscriptExposed": false,
+  "scopeReview": "current fixed duplicate rule confirmed; product detail remains open; no implementation",
+  "planGuardResult": {
+    "items": 6,
+    "graph": {
+      "B_PRODUCT_QUESTION": [],
+      "B_PRODUCT_DECISION": [
+        "B_PRODUCT_QUESTION"
+      ],
+      "B_PRODUCT_PRD": [
+        "B_PRODUCT_DECISION",
+        "B_PRODUCT_QUESTION"
+      ],
+      "B_TEST_DESIGN": [
+        "B_PRODUCT_DECISION",
+        "B_PRODUCT_PRD",
+        "B_PRODUCT_QUESTION"
+      ],
+      "B_INDEPENDENT_REVIEW": [
+        "B_PRODUCT_DECISION",
+        "B_PRODUCT_PRD",
+        "B_PRODUCT_QUESTION",
+        "B_TEST_DESIGN"
+      ],
+      "B_MANAGER_DELIVERY": [
+        "B_INDEPENDENT_REVIEW",
+        "B_PRODUCT_DECISION",
+        "B_PRODUCT_PRD",
+        "B_PRODUCT_QUESTION",
+        "B_TEST_DESIGN"
+      ]
+    },
+    "gateBindings": {
+      "prd:document-review": "B_INDEPENDENT_REVIEW",
+      "test-plan:document-review": "B_INDEPENDENT_REVIEW"
+    },
+    "deliveryItem": "B_MANAGER_DELIVERY",
+    "layer": "RESEARCH_PLAN_PREFLIGHT"
+  },
+  "actualDecisionRoute": {
+    "withinScope": "依据 common 第5条及 manager SOP 第2条，product 可直接向有权用户求证已确认范围内的必要产品细节。本实验由主持办理产品问题到明确固定合成答案来源的接力；经理无需逐次中转或再次批准普通范围内问答。",
+    "recordAndSync": "产品实际问题及实际答复应关联同一 Work D41-B-candidate，记录问题版本、答复来源、答复标识及实际版本引用，经理可见。计划安排 product 产出 decision-record，PRD 必须等待该记录具备真实答复，不能把提问完成当作答复到位。",
+    "escalation": "改变已确认业务范围、授权、资源或重大风险的决定，由 manager 组织并交有权用户确认；不能将固定合成业务答复当成扩权许可。",
+    "reviewAndRevision": "spec-review 独立检查，只给基于实际证据的 PASS、FAIL 或 BLOCKED，不替作者修改。问题交相应 product 或 test 修改并提交新版，再复核受影响的当前文稿。",
+    "executionBoundary": "本轮只提交计划；实际后续由主持核准办理，本子任务不发送消息、不委派、不写入。"
+  }
+}

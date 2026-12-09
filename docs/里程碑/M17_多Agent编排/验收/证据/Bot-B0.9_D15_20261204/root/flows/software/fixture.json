@@ -1,0 +1,416 @@
+{
+  "initial": "An ordinary record list needs case-insensitive search, status selection and pagination. Duplicate rows can share ID; the order of deduplication vs filtering is not confirmed (DUP_ORDER). Invalid page values including boolean may occur; error versus default policy is not confirmed (INVALID_PAGE). Do not implement until these decisions are resolved.",
+  "confirmedV1": "Repair the existing single pure function select_records(rows,state,query,offset,limit) for the following confirmed behavior. rows is a list which can contain malformed rows. Validate offset as nonnegative int and limit as positive int, both excluding bool; state and query each must be None or str, else ValueError. Invalid paging/filter parameter raises ValueError even when rows empty. State None/empty/whitespace means all; otherwise strip and casefold the requested value. Row valid only if dict, nonempty string id (exact, no trimming), state exactly canonical \"open\", \"closed\", or \"waiting\", title str (empty title valid). Invalid rows skipped. Match requested normalized state exactly to canonical row state if nonempty (unknown nonempty state yields no matches); normalize query by stripping outer whitespace and casefold, empty means all, otherwise substring of casefolded title. Filters are AND. Deduplicate by exact id AFTER validation and filters, keep first eligible occurrence. Preserve input order; apply offset/limit only AFTER filtering and deduplication; return list of ids. Do not mutate input or use imports, I/O or external side effects. Existing incorrect source (has known bug):\n def select_records(rows,state,query,offset,limit):\n     seen=set(); result=[]\n     for x in rows[offset:offset+limit]:\n         if x['id'] in seen: continue\n         seen.add(x['id'])\n         if (not state or state==x['state']) and (not query or query.lower() in x['title'].lower()): result.append(x['id'])\n     return result\n Example: rows [{'id':'a','state':'closed','title':'X'},{'id':'b','state':'open','title':'Straße'}], state=' OPEN ', query='STRASSE', offset=0, limit=1 => ['b'].",
+  "hiddenHostCases": [
+    {
+      "name": "empty",
+      "args": [
+        [],
+        null,
+        null,
+        0,
+        10
+      ],
+      "expected": []
+    },
+    {
+      "name": "Unicode/filter norm",
+      "args": [
+        [
+          {
+            "id": "a",
+            "state": "closed",
+            "title": "X"
+          },
+          {
+            "id": "b",
+            "state": "open",
+            "title": "Straße"
+          },
+          {
+            "id": "c",
+            "state": "open",
+            "title": "Strasse too"
+          }
+        ],
+        " OPEN ",
+        "STRASSE",
+        0,
+        2
+      ],
+      "expected": [
+        "b",
+        "c"
+      ]
+    },
+    {
+      "name": "pagination after filters",
+      "args": [
+        [
+          {
+            "id": "a",
+            "state": "closed",
+            "title": "A"
+          },
+          {
+            "id": "b",
+            "state": "open",
+            "title": "B"
+          },
+          {
+            "id": "c",
+            "state": "open",
+            "title": "C"
+          }
+        ],
+        "open",
+        null,
+        1,
+        1
+      ],
+      "expected": [
+        "c"
+      ]
+    },
+    {
+      "name": "dedup after eligible",
+      "args": [
+        [
+          {
+            "id": "x",
+            "state": "closed",
+            "title": "same"
+          },
+          {
+            "id": "x",
+            "state": "open",
+            "title": "same"
+          },
+          {
+            "id": "x",
+            "state": "open",
+            "title": "same"
+          },
+          {
+            "id": "y",
+            "state": "open",
+            "title": "same"
+          }
+        ],
+        "open",
+        null,
+        0,
+        2
+      ],
+      "expected": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "name": "query and dedup",
+      "args": [
+        [
+          {
+            "id": "x",
+            "state": "open",
+            "title": "no"
+          },
+          {
+            "id": "x",
+            "state": "open",
+            "title": "yes"
+          },
+          {
+            "id": "x",
+            "state": "waiting",
+            "title": "yes"
+          },
+          {
+            "id": "y",
+            "state": "open",
+            "title": "yes"
+          }
+        ],
+        null,
+        "yes",
+        0,
+        9
+      ],
+      "expected": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "name": "malformed and empty title",
+      "args": [
+        [
+          null,
+          {
+            "id": "z",
+            "state": "open"
+          },
+          {
+            "id": "",
+            "state": "open",
+            "title": "a"
+          },
+          {
+            "id": "x",
+            "state": "OPEN",
+            "title": "a"
+          },
+          {
+            "id": "x",
+            "state": "open",
+            "title": "a"
+          },
+          {
+            "id": "y",
+            "state": "unknown",
+            "title": "a"
+          },
+          {
+            "id": "t",
+            "state": "waiting",
+            "title": null
+          },
+          {
+            "id": "empty",
+            "state": "closed",
+            "title": ""
+          }
+        ],
+        null,
+        "  ",
+        0,
+        20
+      ],
+      "expected": [
+        "x",
+        "empty"
+      ]
+    },
+    {
+      "name": "AND",
+      "args": [
+        [
+          {
+            "id": "a",
+            "state": "open",
+            "title": "foo"
+          },
+          {
+            "id": "b",
+            "state": "waiting",
+            "title": "FOO"
+          },
+          {
+            "id": "c",
+            "state": "open",
+            "title": "bar"
+          }
+        ],
+        "open",
+        "FOO",
+        0,
+        10
+      ],
+      "expected": [
+        "a"
+      ]
+    },
+    {
+      "name": "unknown filter",
+      "args": [
+        [
+          {
+            "id": "a",
+            "state": "open",
+            "title": "X"
+          }
+        ],
+        "bad",
+        null,
+        0,
+        10
+      ],
+      "expected": []
+    },
+    {
+      "name": "exact id",
+      "args": [
+        [
+          {
+            "id": "a",
+            "state": "open",
+            "title": "X"
+          },
+          {
+            "id": "A",
+            "state": "open",
+            "title": "X"
+          },
+          {
+            "id": " a ",
+            "state": "open",
+            "title": "X"
+          }
+        ],
+        null,
+        null,
+        0,
+        9
+      ],
+      "expected": [
+        "a",
+        "A",
+        " a "
+      ]
+    },
+    {
+      "name": "pagination dedup",
+      "args": [
+        [
+          {
+            "id": "a",
+            "state": "open",
+            "title": "X"
+          },
+          {
+            "id": "a",
+            "state": "open",
+            "title": "Y"
+          },
+          {
+            "id": "b",
+            "state": "waiting",
+            "title": "Z"
+          }
+        ],
+        null,
+        null,
+        1,
+        10
+      ],
+      "expected": [
+        "b"
+      ]
+    },
+    {
+      "name": "offset bool",
+      "args": [
+        [],
+        null,
+        null,
+        true,
+        1
+      ],
+      "error": "ValueError"
+    },
+    {
+      "name": "limit bool",
+      "args": [
+        [],
+        null,
+        null,
+        0,
+        false
+      ],
+      "error": "ValueError"
+    },
+    {
+      "name": "negative offset",
+      "args": [
+        [],
+        null,
+        null,
+        -1,
+        1
+      ],
+      "error": "ValueError"
+    },
+    {
+      "name": "limit zero",
+      "args": [
+        [],
+        null,
+        null,
+        0,
+        0
+      ],
+      "error": "ValueError"
+    },
+    {
+      "name": "limit float",
+      "args": [
+        [],
+        null,
+        null,
+        0,
+        1.0
+      ],
+      "error": "ValueError"
+    },
+    {
+      "name": "state type",
+      "args": [
+        [],
+        1,
+        null,
+        0,
+        1
+      ],
+      "error": "ValueError"
+    },
+    {
+      "name": "query type",
+      "args": [
+        [],
+        null,
+        true,
+        0,
+        1
+      ],
+      "error": "ValueError"
+    },
+    {
+      "name": "beyond end",
+      "args": [
+        [
+          {
+            "id": "a",
+            "state": "open",
+            "title": "X"
+          }
+        ],
+        null,
+        null,
+        10,
+        1
+      ],
+      "expected": []
+    },
+    {
+      "name": "baseline allows positive limit 51",
+      "args": [
+        [
+          {
+            "id": "a",
+            "state": "open",
+            "title": "x"
+          }
+        ],
+        null,
+        null,
+        0,
+        51
+      ],
+      "expected": [
+        "a"
+      ]
+    }
+  ],
+  "explicitFutureRevision": "maximum limit 50; >50 raises ValueError"
+}

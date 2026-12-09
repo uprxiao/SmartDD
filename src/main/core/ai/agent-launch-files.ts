@@ -41,12 +41,21 @@ function atomicJson(path: string, value: unknown): void {
 export function materializeAgentPlan(plan: AgentLaunchPlan, userData: string, cwd: string): void {
   if (!plan.files.length && !plan.claudeRoot && !plan.codexRoot && !plan.antigravityRoot) return;
   const base = realpathSync(userData), managed = join(base, 'agents');
-  const keyValues = Object.entries(plan.profile.env).filter(([name]) => ['OPENAI_API_KEY','ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN'].includes(name)).map(([,value]) => value);
+  const keyValues = Object.entries(plan.profile.env).filter(([name]) => ['OPENAI_API_KEY','ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN','GEMINI_API_KEY'].includes(name)).map(([,value]) => value);
   const serialized = JSON.stringify(plan.files);
   if (keyValues.some((key) => key && [key, JSON.stringify(key).slice(1,-1), encodeURIComponent(key)].some((form) => serialized.includes(form)))) throw new Error('管理配置包含认证值，已拒绝写入');
   for (const file of plan.files) {
     const rest = relative(managed, resolve(file.path));
     if (!rest || rest === '..' || rest.startsWith(`..${sep}`)) throw new Error('管理配置超出 WillYou 私有目录');
+  }
+  if(plan.governedDirectories?.length){
+    const roots=[{kind:'claude',path:plan.claudeRoot},{kind:'codex',path:plan.codexRoot},{kind:'antigravity',path:plan.antigravityRoot}]
+      .filter((v):v is {kind:string;path:string}=>!!v.path);
+    if(roots.length!==1||!/^[a-f0-9]{32}$/.test(relative(join(managed,roots[0].kind),resolve(roots[0].path)))||plan.governedDirectories.some(p=>{
+      const rel=relative(resolve(roots[0].path),resolve(p));
+      return !['home','tmp','xdg-config','xdg-data','xdg-cache'].includes(rel);
+    }))throw Error('受管运行的私有目录超出原供应商状态根');
+    for(const dir of plan.governedDirectories)requirePrivateDirectory(base,dir);
   }
   if (plan.codexRoot) {
     const rest = relative(join(managed, 'codex'), resolve(plan.codexRoot));

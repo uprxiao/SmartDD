@@ -1,0 +1,75 @@
+diff --git a/src/main/core/bots/plan-service.test.ts b/src/main/core/bots/plan-service.test.ts
+index 586d8693d..fd09515f9 100644
+--- a/src/main/core/bots/plan-service.test.ts
++++ b/src/main/core/bots/plan-service.test.ts
+@@ -79,7 +79,7 @@ type TaskInput=z.input<typeof import('@shared/bot-plan').botPlanTaskSchema>;
+ type Member=ReturnType<BotTeamService['getTeam']>['members'][number];
+ const md={kind:'generic' as const,version:1 as const};
+ const output=(key='out',artifactType='document',template:TaskInput['outputs'][number]['template']=md,purpose:TaskInput['outputs'][number]['purpose']='deliverable')=>({key,artifactType,template,purpose});
+-function fixture({unconfirmed=false,officialMethod=false,singleLead=false,singleLeadPolicy=true}:{unconfirmed?:boolean;officialMethod?:boolean;singleLead?:boolean;singleLeadPolicy?:boolean}={}){
++function fixture({unconfirmed=false,officialMethod=false,singleLead=false,singleLeadPolicy=true,singleLeadArtifactType='document'}:{unconfirmed?:boolean;officialMethod?:boolean;singleLead?:boolean;singleLeadPolicy?:boolean;singleLeadArtifactType?:string}={}){
+   const root=mkdtempSync(join(tmpdir(),'wy-plan-'));roots.push(root);
+   const dir=join(root,'project');mkdirSync(dir);const db=new Database(join(root,'state.sqlite'));dbs.push(db);db.pragma('foreign_keys=ON');runBundledMigrations(db);
+   db.exec("INSERT INTO projects(id,name,created_at,updated_at) VALUES('project','A',1,2),('other','B',1,2); INSERT INTO ai_profiles(id,name,runner,created_at,updated_at) VALUES('profile','Synthetic fixture','codex',1,2),('wrong-profile','Other synthetic','codex',1,2);");
+@@ -128,7 +128,7 @@ function fixture({unconfirmed=false,officialMethod=false,singleLead=false,single
+   const requirementInput={kind:'requirement' as const,revisionId:work.requirement.id,digest:work.requirement.digest};
+   const task=(id:string,member:Member=author,override:Partial<TaskInput>={}):TaskInput=>({
+     kind:'task',id,stageId:'phase',ownerInstanceId:member.id,roleKey:member.revision.config.roleKeys[0],goal:'Deliver actual governed result',
+-    dependsOn:[],acceptanceCriteriaIds:['AC1','AC2'],inputs:[requirementInput],outputs:[output()],
++    dependsOn:[],acceptanceCriteriaIds:['AC1','AC2'],inputs:[requirementInput],outputs:[output('out',singleLeadArtifactType)],
+     access:{mode:'write',policyRef:singleLead&&singleLeadPolicy?'willyou-host-private-documents-v1':'fixture-only-policy-reference',workspace:'private-work-documents',paths:[]},
+     methods:[],validation:[{key:'check',criterionIds:['AC1','AC2'],expected:'actual evidence is checked'}],
+     failurePolicy:{automaticTransientRetry:1,onBusinessFailure:'rework'},...override,
+@@ -420,8 +420,8 @@ function deferredPlan(f:Pick<ReturnType<typeof fixture>,'task'|'doc'|'author'|'r
+   const binding={kind:'member-review' as const,authorInstanceId:f.author.id},target=ref('one');
+   return {document:f.doc([author,review,future,integration,validator],{delivery:[ref('integrate')],checks:[{binding,target,reviewer:{itemId:'review'},dimensions:['技术','业务']}]}),missing,final};
+ }
+-function executionFixture({withReview=true,officialMethod=false,gitFlow=false,deferredFlow=false,documentFlow=false,textCandidateFlow=false,independentDocumentFlow=false,singleLead=false,singleLeadPolicy=true}:{withReview?:boolean;officialMethod?:boolean;gitFlow?:boolean;deferredFlow?:boolean;documentFlow?:boolean;textCandidateFlow?:boolean;independentDocumentFlow?:boolean;singleLead?:boolean;singleLeadPolicy?:boolean}={}){
+-  const f=fixture({officialMethod,singleLead,singleLeadPolicy});
++function executionFixture({withReview=true,officialMethod=false,gitFlow=false,deferredFlow=false,documentFlow=false,textCandidateFlow=false,independentDocumentFlow=false,singleLead=false,singleLeadPolicy=true,singleLeadArtifactType='document'}:{withReview?:boolean;officialMethod?:boolean;gitFlow?:boolean;deferredFlow?:boolean;documentFlow?:boolean;textCandidateFlow?:boolean;independentDocumentFlow?:boolean;singleLead?:boolean;singleLeadPolicy?:boolean;singleLeadArtifactType?:string}={}){
++  const f=fixture({officialMethod,singleLead,singleLeadPolicy,singleLeadArtifactType});
+   if(withReview)f.teams.updateMember({projectId:f.scope.projectId,teamId:f.scope.teamId,instanceId:f.author.id,expectedRevisionId:f.author.revision.id,
+     config:f.author.revision.config,review:{kind:'required',reviewerInstanceId:f.reviewer.id}});
+   const documentValidation=(criteria:string[],outputKey='out',section='result')=>[{key:'check',criterionIds:criteria,expected:'精确段落核对',documentCheck:{kind:'section-text' as const,outputKey,section,match:'equals' as const,text:'Actual fixture text for '+section}}];
+@@ -2060,14 +2060,16 @@ describe('DEV33 deterministic document Work facts (real host storage; controlled
+ // Controlled native boundary: real host ledgers and sealed text, no actual driver or provider.
+ describe('A005 single original private document completion',()=>{
+   it.each([
+-    {mode:'live',notices:1}, {mode:'recovered',notices:0}, {mode:'paused',notices:0},
+-    {mode:'missing-qualification',notices:0}, {mode:'wrong-policy',notices:0}, {mode:'unknown',notices:0},
+-  ])('preserves the original delivery gate and notice count in $mode',async({mode,notices})=>{
+-    const f=executionFixture({documentFlow:true,withReview:false,singleLead:true,singleLeadPolicy:mode!=='wrong-policy'});
++    {mode:'live',artifactType:'document',notices:1}, {mode:'live-markdown',artifactType:'text/markdown',notices:1},
++    {mode:'live-domain-label',artifactType:'desk-placard',notices:1},
++    {mode:'recovered',artifactType:'text/markdown',notices:0}, {mode:'paused',artifactType:'text/markdown',notices:0},
++    {mode:'missing-qualification',artifactType:'text/markdown',notices:0}, {mode:'wrong-policy',artifactType:'text/markdown',notices:0}, {mode:'unknown',artifactType:'text/markdown',notices:0},
++  ])('preserves the original delivery gate and notice count in $mode',async({mode,artifactType,notices})=>{
++    const f=executionFixture({documentFlow:true,withReview:false,singleLead:true,singleLeadPolicy:mode!=='wrong-policy',singleLeadArtifactType:artifactType});
+     expect(f.team.members).toHaveLength(1);expect(f.team.leadInstanceId).toBe(f.leader.id);
+     expect(f.leader.revision.review.kind).toBe('none');expect(f.team.ruleRevision.rules.rules).toHaveLength(0);
+     const hostRun=f.plans.hostRun(f.runId),node=f.plans.hostNode(f.runId,'one').node;
+-    expect(hostRun.nodes).toHaveLength(1);expect(node.row.instance_id).toBe(f.leader.id);
++    expect(hostRun.nodes).toHaveLength(1);expect(node.row.instance_id).toBe(f.leader.id);expect(node.contract.task.outputs[0]).toMatchObject({artifactType,template:{kind:'generic',version:1}});
+     expect(node.contract.task.access).toEqual({mode:'write',policyRef:mode==='wrong-policy'?'fixture-only-policy-reference':'willyou-host-private-documents-v1',workspace:'private-work-documents',paths:[]});expect(node.contract.task.methods).toEqual([]);expect(node.contract.task.validation[0].documentCheck?.match).toBe('equals');
+     expect(hostRun.plan.document?.checks).toEqual([]);
+     const taskId=f.actor.taskId,originalTask=f.store.task(taskId)!;
+diff --git a/src/main/core/bots/work-runtime.ts b/src/main/core/bots/work-runtime.ts
+index 1ceeff535..c6c4554fe 100644
+--- a/src/main/core/bots/work-runtime.ts
++++ b/src/main/core/bots/work-runtime.ts
+@@ -224,12 +224,14 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
+     const discard=()=>this.discardDirectCompletions(runId),current=this.d.plans.hostRun(runId);
+     const {run,plan,work,nodes}=current,node=nodes[0],task=node?.contract.task;
+     // This notification is limited to a completed, single-owner private text document.
++    // The frozen Markdown template and verified document checks define this scope;
++    // artifactType is the plan's label, not a document-format or authority enum.
+     // A recovery scan has no live signal and must not start another turn.
+     if(run.state!=='running'||run.ended_at!==null||work.row.state!=='accepted'||!work.confirmation||
+       work.confirmation.revisionId!==work.requirement.id||work.confirmation.requirementDigest!==work.requirement.digest||
+       plan.requirementRevisionId!==work.requirement.id||nodes.length!==1||!plan.document||plan.document.checks.length||!task||
+       task.access.workspace!=='private-work-documents'||task.access.policyRef!==documentWorkPolicyId||task.access.mode!=='write'||task.access.paths.length||task.integration||
+-      task.outputs.some(o=>o.artifactType!=='document'||o.template.kind==='implementation')||task.validation.some(v=>!v.documentCheck||v.defer)){
++      task.outputs.some(o=>o.template.kind==='implementation')||task.validation.some(v=>!v.documentCheck||v.defer)){
+       discard();return;
+     }
+     const row=this.d.attempts.latestForNode(runId,node.row.node_key);

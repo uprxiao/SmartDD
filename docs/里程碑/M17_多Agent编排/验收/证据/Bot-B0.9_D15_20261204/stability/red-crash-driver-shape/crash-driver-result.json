@@ -1,0 +1,76 @@
+{
+  "layer": "actual isolated OS host process killed, real fixture agents; not packaged App, no external model",
+  "checks": [
+    {
+      "name": "before-kill actual host and workers exact PID+birth match",
+      "host": {
+        "schema": 1,
+        "state": "running",
+        "pid": 86021,
+        "startedAt": "darwin-proc-v1:1796364931:282173"
+      },
+      "workers": [
+        {
+          "schema": 1,
+          "state": "running",
+          "pid": 86043,
+          "startedAt": "darwin-proc-v1:1796364931:404800"
+        },
+        {
+          "schema": 1,
+          "state": "running",
+          "pid": 86080,
+          "startedAt": "darwin-proc-v1:1796364931:519398"
+        },
+        {
+          "schema": 1,
+          "state": "running",
+          "pid": 86143,
+          "startedAt": "darwin-proc-v1:1796364932:393460"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "name": "crashed original host + fixture groups genuinely stopped; no restarted processes",
+      "exitCode": -9,
+      "groups": [
+        {
+          "schema": 5,
+          "state": "stopped",
+          "rootPid": 86043,
+          "rootStartedAt": "darwin-proc-v1:1796364931:404800",
+          "processes": []
+        },
+        {
+          "schema": 5,
+          "state": "stopped",
+          "rootPid": 86080,
+          "rootStartedAt": "darwin-proc-v1:1796364931:519398",
+          "processes": []
+        },
+        {
+          "schema": 5,
+          "state": "stopped",
+          "rootPid": 86143,
+          "rootStartedAt": "darwin-proc-v1:1796364932:393460",
+          "processes": []
+        }
+      ],
+      "ms": 35,
+      "passed": true
+    }
+  ],
+  "recoveryProcess": {
+    "pid": 86163,
+    "exitCode": 1,
+    "ms": 1188,
+    "status": "failed"
+  },
+  "status": "failed",
+  "error": "AssertionError(\"AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\\n+ actual - expected\\n\\n+ undefined\\n- 'accepted'\\n\\n    at crashRecover (/private/tmp/d15-stability/build/host-study.cjs:18332:10)\\n    at async /private/tmp/d15-stability/build/host-study.cjs:18393:35\")",
+  "cleanup": {
+    "originalEnded": true,
+    "newEnded": true
+  }
+}

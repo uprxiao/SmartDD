@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync,existsSync} from 'node:fs';
+import {join} from 'node:path';
+import {ROOT,sha,readPlan,loadLockedActualEnvironment} from './a001-protocol.mjs';
+import {checkExactLocalPublicRequest} from './a001-fixed-transport.mjs';
+import {packageAndSeedProof,inspectControl,inspectBotNav,inspectSkillsView} from './a001-ui-actions.mjs';
+import {expression,locate,stableHoverPoint,assertFinalStablePoint} from './a001-geometry.mjs';
+const P=readPlan(),a=P.ordinaryA,checks=[];function ok(name,fn){fn();checks.push({name,passed:true});}
+const good={socket:{localAddress:'127.0.0.1',remoteAddress:'127.0.0.1'},headers:{host:'127.0.0.1:3425',authorization:'Bearer magpie-codex'},method:'POST',url:'/v1/responses'};
+ok('exact local public request',()=>assert(checkExactLocalPublicRequest(good)));
+for(const [n,v] of [['different peer',{...good,socket:{...good.socket,remoteAddress:'::1'}}],['other host',{...good,headers:{...good.headers,host:'other'}}],['other token',{...good,headers:{...good.headers,authorization:'other'}}],['proxy or query',{...good,url:'/v1/responses?other=true'}],['other route',{...good,url:'/anything'}]])ok('reject '+n,()=>assert.throws(()=>checkExactLocalPublicRequest(v)));
+ok('real current package and immutable source seed proof',()=>{const r=packageAndSeedProof();assert.equal(r.root,ROOT);assert.equal(r.package.ASAR_SHA256,P.package.ASAR_SHA256);});
+ok('exact actual read-only metadata from independent real native calibration',()=>{const r=loadLockedActualEnvironment();assert(r.actual&&!r.child.includes('access="write"'));});
+for(const [name,fn,args] of [['ordinary selector',inspectControl,['[data-testid="sidebar-agent-task"][data-task-id="'+a.taskId+'"]']],['active composer',inspectControl,['.agent-task-view form.agent-composer textarea']],['Bots nav',inspectBotNav,[]],['Skills dir',inspectSkillsView,[]],['actual layout',locate,[{selector:'.agent-task-view .agent-composer-primary[data-action="send"]'},null]],['actual child historical row',locate,[{selector:'.agent-task-view [data-history-row="00000000-0000-4000-8000-000000000000"] button',text:'查看子任务'},null]]])ok('dynamic CDP compile '+name,()=>assert.equal(typeof new Function('return '+expression(fn,...args)),'function'));
+const code=readFileSync(join(ROOT,'driver/a001-ui-actions.mjs'),'utf8');const calls=[...code.matchAll(/app\.invoke\('([^']+)'/g)].map(x=>x[1]);const allowed=new Set(['agents.list','agents.providers','agents.tools','agentTasks.snapshot','agentTasks.relations','botConfig.templates','botTeams.templates','botTeams.list']);
+ok('IPC names strictly read-only normal APIs',()=>assert(calls.length>=8&&calls.every(n=>allowed.has(n))));
+const ctl={count:1,clickable:true,disabled:false,x:100,y:40,pointerInside:true,tag:'BUTTON',text:'original',title:'original',ariaLabel:null,expanded:null,dataAction:null};let pointer,measures=0;
+const st=await stableHoverPoint({initial:ctl,move:p=>{pointer=p;},measure:()=>{measures++;return {...ctl,x:92,pointerInside:pointer.x===92};},settle:async()=>{}});assert.equal(st.point.x,92);assert(st.relocations===1&&measures>=3);assertFinalStablePoint(st,{...ctl,x:92,pointerInside:true});checks.push({name:'existing stable hover shrink allows only same real control',passed:true});
+await assert.rejects(()=>stableHoverPoint({initial:ctl,move:()=>{},measure:()=>({...ctl,clickable:false}),settle:async()=>{}}));checks.push({name:'obscured actual control stops before press',passed:true});
+const names=['a001-protocol.mjs','a001-fixed-transport.mjs','a001-ui-actions.mjs','a001-geometry.mjs','audit-a001-actual.py','a001-known-local-startup.json','a001-safe-acceptance-plan.json'];
+const report={passed:true,checks,hashes:Object.fromEntries(names.map(f=>[f,sha(readFileSync(join(ROOT,'driver',f)))])),protocolPreflightSHA256:sha(readFileSync(join(ROOT,'evidence/a001-protocol-pure-preflight-final.json'))),auditStaticPreflightSHA256:sha(readFileSync(join(ROOT,'evidence/a001-audit-static-preflight-final.json'))),actualReadonlyCalibrationLocked:true,actualAppOrListenerStartedByThisPreflight:false};
+const target=join(ROOT,'evidence/a001-final-static-preflight.json');assert(!existsSync(target));writeFileSync(target,JSON.stringify(report,null,2)+'\n',{mode:0o600});console.log('PASS',checks.length,sha(readFileSync(target)),report.hashes);

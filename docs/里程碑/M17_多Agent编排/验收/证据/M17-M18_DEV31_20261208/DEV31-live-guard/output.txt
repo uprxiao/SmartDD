@@ -1,0 +1,27 @@
+
+ RUN  v4.1.11 /private/tmp/willyou-bot-development.g3HVpS/DEV31-live-guard/source
+
+(node:42774) [CLAUDE_SDK_CAN_USE_TOOL_SHADOWED] Warning: canUseTool will not be invoked for: mcp__host_fixture__*. Bare allowedTools entries auto-approve the whole tool before the callback is consulted. To gate every tool call, use a PreToolUse hook; or remove the bare names from allowedTools so they fall through to canUseTool. Allow rules from settings files can also shadow the callback but are not visible here.
+(Use `Electron --trace-warnings ...` to show where the warning was created)
+x
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/agent/drivers/managed-provider-live.test.ts > actual approved Model Hub in isolated managed role; current driver, native manual compact and resume, no threshold changes
+Error: Unexpected token 'S', "Submitted "... is not valid JSON
+ ❯ src/main/core/agent/drivers/managed-provider-live.test.ts:208:73
+    206|     expect(events.some(e=>e.hostTransport?.removedEmptySystemMessages>…
+    207|     expect(events.filter(e=>e.hostTransport).every(e=>e.hostTransport.…
+    208|   }catch(e){steps.push({phase,error:clean((e as Error).message)});thro…
+       |                                                                         ^
+    209|   finally{
+    210|     phase='final-close';if(driver)await timeout(driver.close(),20000,'…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  08:58:55
+   Duration  18.76s (transform 249ms, setup 0ms, import 340ms, tests 18.31s, environment 0ms)
+

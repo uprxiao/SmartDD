@@ -1,0 +1,52 @@
+[1208/115003.844767:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/willyou-dev35-recovery-b-mwKvcx/source[39m
+
+[1208/115004.250354:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+[33m[39m[2m[90m-[39m[22m[33m[39m[31mx[39m[33m[39m[31mx[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/dev35-b-recovery-private.test.ts[2m > [22mDEV35 B formal remaining software observations[2m > [22mM17-A032: actual independent review carrier of sealed document rejects unsupported FAIL; unknown original review terminal only queries original receipt, no inflated review count
+[31m[1mAssertionError[22m: expected 'dispatched' to be 'unknown' // Object.is equality[39m
+
+Expected: [32m"unknown"[39m
+Received: [31m"dispatched"[39m
+
+[36m [2m❯[22m src/main/core/bots/dev35-b-recovery-private.test.ts:[2m512:62[22m[39m
+    [90m510|[39m   [34mexpect[39m(rec[33m.[39mrequestKey)[33m.[39m[34mtoBe[39m(oldKey)[33m;[39m[34mexpect[39m(rec[33m.[39mid)[33m.[39m[34mtoBe[39m(r[33m.[39ma[33m.[39mid)[33m;[39m
+    [90m511|[39m   expect(f.instances.reduce((n,i)=>n+i.turns.length,0)).toBe(beforeCal…
+    [90m512|[39m   expect(originalState).toBe('unknown');expect(queriedState).toBe('unk…
+    [90m   |[39m                                                              [31m^[39m
+    [90m513|[39m   expect(queriedReceiptCount).toBe(originalReceiptCount);expect(querie…
+    [90m514|[39m   for(let i=0;i<2;i++){const again=await f.call(id,'wy_work_dispatch_r…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/dev35-b-recovery-private.test.ts[2m > [22mDEV35 B formal remaining software observations[2m > [22mM17-A067: two accepted actual independent children contend for the same last managed-turn slot and an unknown first result retains it
+[31m[1mError[22m: 缺真实宿主成员/资源/预算/权限准入[39m
+[36m [2m❯[22m sqliteTransaction.<anonymous> src/main/core/bots/attempt-service.ts:[2m369:69[22m[39m
+    [90m367|[39m       if(!direct&&row.previous_attempt_id&&this.row(row.previous_attem…
+    [90m368|[39m         [35mthrow[39m [35mnew[39m [33mError[39m([32m'原 M14 任务的受权复用回执尚不可核，不得另建子任务'[39m)[33m;[39m
+    [90m369|[39m       if(!this.authority?.authorizeDispatch(actor,row,direct))throw ne…
+    [90m   |[39m                                                                     [31m^[39m
+    [90m370|[39m       [35mconst[39m gitBase[33m=[39m[35mthis[39m[33m.[39mgitInputs[33m?.[39m[34mdispatch[39m(actor[33m,[39mrow[33m,[39mdirect)[33m??[39m[35mnull[39m[33m;[39m
+    [90m371|[39m       [35mif[39m(direct){
+[90m [2m❯[22m sqliteTransaction ../../../../Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:[2m65:24[22m[39m
+[90m [2m❯[22m BotAttemptService.beginDispatch src/main/core/bots/attempt-service.ts:[2m378:8[22m[39m
+[90m [2m❯[22m src/main/core/bots/host-tools.ts:[2m192:42[22m[39m
+[90m [2m❯[22m ManagedContextController.withEffect src/main/core/agent/managed-context.ts:[2m193:24[22m[39m
+[90m [2m❯[22m effect src/main/core/bots/host-tools.ts:[2m114:54[22m[39m
+[90m [2m❯[22m BotHostTools.call src/main/core/bots/host-tools.ts:[2m189:16[22m[39m
+[90m [2m❯[22m Object.call src/main/core/bots/dev35-b-recovery-private.test.ts:[2m271:20[22m[39m
+[90m [2m❯[22m reserveDispatch src/main/core/bots/dev35-b-recovery-private.test.ts:[2m396:47[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[33m1 skipped[39m[90m (3)[39m
+[2m   Start at [22m 11:50:04
+[2m   Duration [22m 5.63s[2m (transform 705ms, setup 0ms, import 878ms, tests 4.66s, environment 0ms)[22m
+
+JSON report written to /private/tmp/willyou-dev35-recovery-b-mwKvcx/evidence/corrected-observation.json

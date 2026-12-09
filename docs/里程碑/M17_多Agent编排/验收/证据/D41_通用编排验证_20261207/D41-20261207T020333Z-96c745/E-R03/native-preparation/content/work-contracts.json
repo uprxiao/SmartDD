@@ -1,0 +1,49 @@
+{
+  "configurationRevision": "ER0.3-content-unchanged",
+  "totalNativeLimit": 10,
+  "roles": [
+    "ct-lead",
+    "ct-curator",
+    "ct-author",
+    "ct-fact-checker"
+  ],
+  "works": [
+    {
+      "workId": "D41-E-CT-ER03",
+      "snapshotRevision": 304,
+      "scopeRef": "6b87fccc0c0cd9f432d28615554ced7a81bc27f09092f2cd84593e48d503708a",
+      "scopeFile": "scope.md",
+      "expectedArtifacts": {
+        "source-notes": "ct-curator",
+        "copy": "ct-author"
+      },
+      "qualityGates": {
+        "source-notes": {},
+        "copy": {
+          "fact-check": {
+            "kind": "review",
+            "eligible": [
+              "ct-fact-checker"
+            ]
+          }
+        }
+      },
+      "workRules": {},
+      "acceptanceCases": {},
+      "requiredArtifactDeps": {
+        "copy": [
+          "source-notes"
+        ]
+      },
+      "testPreconditions": {},
+      "deliveryOwner": "ct-lead",
+      "planRevision": 1,
+      "allowedKinds": [
+        "produce",
+        "review",
+        "test",
+        "delivery"
+      ]
+    }
+  ]
+}

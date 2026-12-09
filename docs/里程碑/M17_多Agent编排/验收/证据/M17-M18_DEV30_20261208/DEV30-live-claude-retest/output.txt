@@ -1,0 +1,25 @@
+
+ RUN  v4.1.11 /private/tmp/willyou-bot-development.g3HVpS/DEV30-live-claude-retest/source
+
+x
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/agent/drivers/managed-provider-live.test.ts > actual approved Model Hub in isolated managed role; current driver, native manual compact and resume, no threshold changes
+Error: warmup did not complete: API Error: 400 InvokeModelWithResponseStream: operation error Bedrock Runtime: InvokeModelWithResponseStream, https response error StatusCode: 400, RequestID: 9fb155d0-09c8-42a9-a384-4e225a753660, ValidationException: Malformed input request: #/tools: value must contain at least one item. (request id: 202612072346200390448928268d9d6mhuGObts)
+ ❯ src/main/core/agent/drivers/managed-provider-live.test.ts:160:73
+    158|     expect(traffic.filter(x=>x.selected&&x.status===200).every(x=>x.cr…
+    159|     expect(traffic.filter(x=>x.selected&&x.status===200).every(x=>x.na…
+    160|   }catch(e){steps.push({phase,error:clean((e as Error).message)});thro…
+       |                                                                         ^
+    161|   finally{
+    162|     phase='final-close';if(driver)await timeout(driver.close(),20000,'…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  07:46:10
+   Duration  8.45s (transform 220ms, setup 0ms, import 364ms, tests 7.80s, environment 0ms)
+

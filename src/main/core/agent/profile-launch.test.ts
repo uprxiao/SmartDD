@@ -82,3 +82,62 @@ it('A07 D06-72: managed Codex runs with a private HOME so shared personal Skill 
   expect(login.env.HOME).toBe(f.home);
   expect(login.env.GIT_CONFIG_GLOBAL).toBeUndefined();
 });
+
+it.each(['codex','claude','antigravity'] as const)('R34 governed %s provider uses a separate host-owned state and only the actual selected credential',kind=>{
+  const f=fixture();mkdirSync(f.input.userData);
+  writeFileSync(join(f.home,'.gitconfig'),'[user]\nname = OrdinaryFixture\n');
+  mkdirSync(join(f.home,'.ssh'));writeFileSync(join(f.home,'.ssh','config'),'Host ordinary-fixture\n');
+  const provider={id:'p',name:'Fixture',preset:null,endpoints:{responses:'http://127.0.0.1:9/v1',anthropic:'http://127.0.0.1:9',gemini:'http://127.0.0.1:9'},authType:'bearer' as const,hasKey:true,identityRevision:1,models:[{id:'a',name:'a',offline:false,contextWindow:null,availability:{claude:'untested' as const,codex:'untested' as const,antigravity:'untested' as const}}],recommended:{},refreshedAt:null};
+  const cfg={...config,kind,source:'provider' as const,providerId:'p',models:['a'],defaultModel:'a'};
+  const baseEnv={...f.input.baseEnv,RJMODEL_API_KEY:'unrelated-fixture-key',DEEPSEEK_API_KEY:'unrelated-other-fixture-key',SSH_AUTH_SOCK:'/fixture/ordinary-agent',
+    ANTHROPIC_API_KEY:'ordinary-fixture-claude',OPENAI_API_KEY:'ordinary-fixture-openai',GEMINI_API_KEY:'ordinary-fixture-gemini',CLAUDE_AUTOCOMPACT_PCT_OVERRIDE:'8',
+    GIT_CONFIG_GLOBAL:join(f.home,'.gitconfig'),GIT_SSH_COMMAND:'ssh fixture',HTTP_PROXY:'http://127.0.0.1:9'};
+  const input={...f.input,config:cfg,tool:{...tool,kind,executable:kind},provider,key:'SCOPED_FIXTURE_PROVIDER_KEY',baseEnv};
+  const ordinary=resolveProfileLaunch(input),managed=resolveProfileLaunch({...input,governed:true});
+  expect(managed.stateRoot).not.toBe(ordinary.stateRoot);
+  expect(managed.env.HOME).toBe(join(managed.stateRoot,'home'));
+  expect(managed.env.HTTP_PROXY).toBe(baseEnv.HTTP_PROXY);
+  expect(managed.env.GIT_CONFIG_GLOBAL).toBe(process.platform==='win32'?'NUL':'/dev/null');
+  expect(managed.env.SSH_AUTH_SOCK).toBeUndefined();expect(managed.env.GIT_SSH_COMMAND).toBeUndefined();
+  expect(managed.env.RJMODEL_API_KEY).toBeUndefined();expect(managed.env.DEEPSEEK_API_KEY).toBeUndefined();
+  expect(managed.env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE).toBeUndefined();
+  const credentials={codex:'OPENAI_API_KEY',claude:'ANTHROPIC_AUTH_TOKEN',antigravity:'GEMINI_API_KEY'} as const;
+  expect(managed.env[credentials[kind]]).toBe(input.key);
+  for(const other of Object.values(credentials))if(other!==credentials[kind])expect(managed.env[other]).toBeUndefined();
+  expect(JSON.stringify(managed.env)).not.toContain('unrelated-fixture-key');
+  if(kind==='claude'){
+    expect(managed.env.CLAUDE_CONFIG_DIR).toBe(managed.stateRoot);expect(managed.settingSources).toEqual([]);
+    expect(managed.env.CLAUDE_CODE_DISABLE_1M_CONTEXT).toBeUndefined();
+    expect(ordinary.env.CLAUDE_CODE_DISABLE_1M_CONTEXT).toBe('1');
+  }
+  materializeAgentPlan(managed.plan,f.input.userData,f.input.cwd);
+  for(const path of managed.plan.governedDirectories??[])expect(existsSync(path)).toBe(true);
+  expect(existsSync(ordinary.stateRoot)).toBe(false);
+  if(kind==='claude')expect(readFileSync(join(managed.stateRoot,'settings.json'),'utf8')).not.toContain(input.key);
+  expect(readFileSync(join(f.home,'.gitconfig'),'utf8')).toContain('OrdinaryFixture');
+  const outside=join(f.input.userData,'not-original-host-root');
+  expect(()=>materializeAgentPlan({...managed.plan,governedDirectories:[outside]},f.input.userData,f.input.cwd)).toThrow('私有目录');
+  expect(existsSync(outside)).toBe(false);
+});
+
+it('governed selected subscription preserves the explicit login root but never inherits the unrelated API or SSH credentials',()=>{
+  const f=fixture();
+  const value=resolveProfileLaunch({...f.input,governed:true,baseEnv:{...f.input.baseEnv,OPENAI_API_KEY:'wrong-ordinary-key',DEEPSEEK_API_KEY:'other-key',SSH_AUTH_SOCK:'/fixture/socket'}});
+  expect(value.stateRoot).toBe(f.state);expect(value.env.CODEX_HOME).toBe(f.state);
+  expect(value.env.OPENAI_API_KEY).toBeUndefined();expect(value.env.DEEPSEEK_API_KEY).toBeUndefined();expect(value.env.SSH_AUTH_SOCK).toBeUndefined();
+  expect(value.compatibility).toMatchObject({source:'login',governedWorkIsolation:1,extensions:false});
+});
+
+it('closes the separate Codex app/connector surface only for governed launch projections',()=>{
+  const f=fixture(),file=join(f.state,'config.toml');
+  const original='[features]\napps=true\n[mcp_servers.personal_fixture]\ncommand="/usr/bin/true"\n';
+  writeFileSync(file,original);
+  const ordinary=resolveProfileLaunch(f.input);
+  const standalone=resolveProfileLaunch({...f.input,standalone:true});
+  const governed=resolveProfileLaunch({...f.input,governed:true});
+  expect(governed.extraArgs.slice(-2)).toEqual(['-c','features.apps=false']);
+  expect(governed.extraArgs).toContain('mcp_servers={"personal_fixture"={enabled=false}}');
+  expect(ordinary.extraArgs).not.toContain('features.apps=false');
+  expect(standalone.extraArgs).not.toContain('features.apps=false');
+  expect(readFileSync(file,'utf8')).toBe(original);
+});

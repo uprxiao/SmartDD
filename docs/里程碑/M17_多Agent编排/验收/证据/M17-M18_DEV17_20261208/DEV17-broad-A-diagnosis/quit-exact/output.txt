@@ -1,0 +1,67 @@
+[1208/043806.257631:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/willyou-bot-development.g3HVpS/DEV17-broad-A-diagnosis/source[39m
+
+[1208/043806.803790:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+[90mstderr[2m | src/main/quit-flow.test.ts[2m > [22m[2m取消退出保留运行，确认后等 Agent、手动终端和文件监听收尾
+[22m[39m[shutdown] confirmed teardown failed ReferenceError: botDrafts is not defined
+    at eval (eval at <anonymous> [90m(/private/tmp/willyou-bot-development.g3HVpS/DEV17-broad-A-diagnosis/source/[39msrc/main/quit-flow.test.ts:39:25), <anonymous>:69:9[90m)[39m
+    at EventEmitter.cb (eval at <anonymous> [90m(/private/tmp/willyou-bot-development.g3HVpS/DEV17-broad-A-diagnosis/source/[39msrc/main/quit-flow.test.ts:39:25), <anonymous>:90:7[90m)[39m
+[90m    at EventEmitter.emit (node:events:509:28)[39m
+    at [90m/private/tmp/willyou-bot-development.g3HVpS/DEV17-broad-A-diagnosis/source/[39msrc/main/quit-flow.test.ts:44:7
+    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/[4m.pnpm[24m/@vitest+runner@4.1.11/node_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:302:11
+    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/[4m.pnpm[24m/@vitest+runner@4.1.11/node_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:1903:26
+    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/[4m.pnpm[24m/@vitest+runner@4.1.11/node_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2326:20
+    at new Promise (<anonymous>)
+    at runWithCancel (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/[4m.pnpm[24m/@vitest+runner@4.1.11/node_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2323:10)
+    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/[4m.pnpm[24m/@vitest+runner@4.1.11/node_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2305:20
+
+ [31m×[39m src/main/quit-flow.test.ts[2m > [22m取消退出保留运行，确认后等 Agent、手动终端和文件监听收尾[33m 5003[2mms[22m[39m
+[31m   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/main/quit-flow.test.ts[2m > [22m取消退出保留运行，确认后等 Agent、手动终端和文件监听收尾
+[31m[1mError[22m: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m src/main/quit-flow.test.ts:[2m7:1[22m[39m
+    [90m  5|[39m
+    [90m  6|[39m // 复核 1620 CR05：编译 index.ts 中实际注册的 before-quit 回调（不启动 App），确认取消退出时不关闭新…
+    [90m  7|[39m [34mit[39m([32m'取消退出保留运行，确认后等 Agent、手动终端和文件监听收尾'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m   |[39m [31m^[39m
+    [90m  8|[39m   const source = ts.createSourceFile('index.ts', readFileSync('src/mai…
+    [90m  9|[39m   [35mconst[39m callbacks[33m:[39m string[] [33m=[39m [][33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Errors [49m[22m[31m⎯⎯⎯⎯⎯⎯[39m
+[31m[1m
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.[22m[39m
+
+[31m⎯⎯⎯⎯[39m[1m[41m Unhandled Rejection [49m[22m[31m⎯⎯⎯⎯⎯[39m
+[31m[1mTypeError[22m: dialog.showErrorBox is not a function[39m
+[36m [2m❯[22m eval src/main/quit-flow.test.ts:[2m39:25[22m[39m
+    [90m 37|[39m   }[33m;[39m
+    [90m 38|[39m   const js = ts.transpileModule(`const cb = ${callbacks[0]};`, { compi…
+    [90m 39|[39m   app.on('before-quit', new Function(...Object.keys(context), `${js}; …
+    [90m   |[39m                         [31m^[39m
+    [90m 40|[39m   app[33m.[39m[34memit[39m([32m'before-quit'[39m[33m,[39m { [34mpreventDefault[39m() { prevented [33m=[39m [35mtrue[39m[33m;[39m } })[33m;[39m
+    [90m 41|[39m   [34mexpect[39m(prevented)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+[90m [2m❯[22m processTicksAndRejections node:internal/process/task_queues:[2m104:5[22m[39m
+
+[31mThis error originated in "[1msrc/main/quit-flow.test.ts[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe latest test that might've caused the error is "[1m取消退出保留运行，确认后等 Agent、手动终端和文件监听收尾[22m". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.[39m
+[31m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m     Errors [22m [1m[31m1 error[39m[22m
+[2m   Start at [22m 04:38:06
+[2m   Duration [22m 5.35s[2m (transform 67ms, setup 0ms, import 214ms, tests 5.00s, environment 0ms)[22m
+
+JSON report written to /private/tmp/willyou-bot-development.g3HVpS/DEV17-broad-A-diagnosis/quit-exact/vitest.json

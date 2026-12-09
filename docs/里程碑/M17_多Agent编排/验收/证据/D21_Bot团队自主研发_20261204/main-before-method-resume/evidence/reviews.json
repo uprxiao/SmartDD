@@ -1,0 +1,27 @@
+[
+  {
+    "ticket": "core",
+    "reviewer": "rev-1",
+    "sha": "c2367815e59d001f42a8efe678d93465ed1c9244",
+    "response": {
+      "verdict": "FAIL",
+      "sha": "c2367815e59d001f42a8efe678d93465ed1c9244",
+      "findings": [
+        "AC09，中等严重度：实测 RepairService.get(2**63) 和 transition(2**63, {'version':1,'state':'ASSIGNED','assignee':'A'}) 均泄露 OverflowError，未返回约定的 RepairError。positive_integer 接受该正整数，但 storage._fetch 的 SQLite 参数绑定溢出；规范未限制编号上界，不存在的有效正整数编号应返回 NOT_FOUND。",
+        "已核对冻结 spec.md，SHA256 与合同一致；相对基准 364f817668d14ae3e5a4995ea0a396cc41a87533 的精确 diff 仅包含授权九个文件，工作树干净。标准与范围复核未发现额外问题。",
+        "作者测试实际运行15项：6项通过，9项因只读沙箱无法创建临时目录而报错，属于环境限制；文件重开持久化及文件数据库并发尚无法验证，不能声称全套通过。补充内存 SQLite 完整关闭路径通过。"
+      ],
+      "methods": [
+        "D15-SUPPORT-210fdd80ae1d8d0d"
+      ]
+    },
+    "receipt": {
+      "accepted": true,
+      "state": "rework",
+      "failCount": 1,
+      "invalidated": []
+    },
+    "runId": "1892d3f8-c267-4fde-bdf4-30e7e5f77c0d",
+    "turnId": "8220c916-1d41-431f-9735-3977fed92816"
+  }
+]

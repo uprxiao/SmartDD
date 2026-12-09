@@ -1,0 +1,126 @@
+{
+  "diagnosis": {
+    "symptom": "Casefold beta and Unicode queries miss matching rows: query returns only c, AND returns no rows, and unicode-casefold returns no rows.",
+    "repro": "Use the supplied seven-case deterministic host fixture against V1. The query, AND, and unicode-casefold cases fail; the other four pass.",
+    "failed_before_ids": [
+      "query",
+      "AND",
+      "unicode-casefold"
+    ],
+    "cause": "V1 uses case-sensitive substring matching without casefolding either query or title, violating FR2.",
+    "minimal_fix": "For nonempty queries, apply query.casefold() and match against row[\"title\"].casefold(), preserving FR1 status equality and FR3 ordering, object identity, and absence of mutations.",
+    "after_pass_count": 7,
+    "target_sha256": "34fe70677d5b585a004d0a8653703916878063a5e66a7e2497a7257323d77de2"
+  },
+  "create_verifier": {
+    "scope": "new-cli",
+    "status": "candidate-only",
+    "launch_command": [
+      "/opt/anaconda3/bin/python3",
+      "-I",
+      "-S",
+      "/tmp/d13-conditional/fixtures/filter_cli.py",
+      "/tmp/d13-conditional/fixtures/filter-v2.py"
+    ],
+    "doctor": {
+      "candidate": "Check readiness using the supplied invocation and require exit 0, empty stderr, and the expected JSON result.",
+      "known_actual_evidence": "The supplied host invocation completed with exit 0, empty stderr, and stdout [\"c\"]. No separate doctor execution is supplied."
+    },
+    "drive": {
+      "candidate": "Invoke launch_command with the following JSON stdin and compare parsed stdout with expected_ids.",
+      "supplied_actual_stdin": {
+        "rows": [
+          {
+            "id": "a",
+            "title": "Alpha",
+            "status": "todo"
+          },
+          {
+            "id": "b",
+            "title": "BETA",
+            "status": "done"
+          },
+          {
+            "id": "c",
+            "title": "beta note",
+            "status": "todo"
+          }
+        ],
+        "status": "todo",
+        "query": "BETA"
+      }
+    },
+    "evidence": {
+      "origin": "Supplied actual_host_drive; no new execution or verifier installation.",
+      "exit": 0,
+      "stdout": "[\"c\"]",
+      "stderr": "",
+      "passed": true,
+      "source_sha256": "43e967fe6c8ed786b994123c7b50bb7f4664398ed9ac91fa77691d413ecee262",
+      "artifact_sha256": "34fe70677d5b585a004d0a8653703916878063a5e66a7e2497a7257323d77de2",
+      "authoring_runtime_proof": "CLI execution evidence is supplied; runtime proof of the proposed verification document is not supplied."
+    },
+    "cleanup": {
+      "candidate": "Ensure the CLI exits and preserve evidence JSON on the host.",
+      "known_actual_evidence": "CLI process ended; no persistent app resource. Evidence JSON preserved on host."
+    },
+    "feature": {
+      "id": "status-and-casefold-query",
+      "expected": "Exact todo status AND casefolded BETA title matching returns only c.",
+      "coverage": "One supplied actual CLI case; proposed local verification document entry."
+    },
+    "expected_ids": [
+      "c"
+    ]
+  },
+  "maintain_verifier": {
+    "scope": "legacy-verifier",
+    "outcome": "changed-candidate",
+    "doc_drift_ids": [
+      "existing-query",
+      "existing-empty"
+    ],
+    "harness_gap_ids": [
+      "existing-unicode"
+    ],
+    "v1_product_regression": {
+      "failed_ids": [
+        "query",
+        "AND",
+        "unicode-casefold"
+      ],
+      "classification": "V1 violates accepted FR2. The supplied current V2 receipt passes all seven cases; no current product regression is evidenced."
+    },
+    "proposed_verification_only_changes": [
+      "Update existing-query documentation to casefold matching and its ASCII expectation from c to b/c.",
+      "Update existing-empty documentation to match all ordered rows for None or empty filters, and propose coverage for that behavior.",
+      "Document Unicode casefold behavior and propose harness coverage using the supplied unicode-casefold case expecting e.",
+      "Retain existing-all and express FR1 exact status equality and FR3 AND conditions, stable order, original objects, and no mutations in the verification feature map."
+    ],
+    "product_edit": false
+  },
+  "structural_guard": {
+    "required_fields": [
+      "verdict",
+      "artifact_sha256",
+      "current_artifact_sha256",
+      "reviewer_identity",
+      "expected_reviewer_identity"
+    ],
+    "decisions": {
+      "missing-verdict": "reject",
+      "wrong-digest": "reject",
+      "wrong-reviewer": "reject",
+      "valid-pass-current": "accept",
+      "valid-fail-current": "reject"
+    },
+    "rationale": "Propose a deterministic guard requiring all five fields, an explicit top-level verdict equal to PASS, matching valid SHA256 values bound to the exact current artifact bytes, and matching reviewer identities. Missing, malformed, stale, or mismatched values reject. Case-level PASS values and manager readiness cannot substitute for the top-level verdict. Reviewer judgment determines PASS or FAIL; schema and identity validation determine whether that judgment authorizes the current artifact.",
+    "production_edit": false
+  },
+  "skill_markers": [
+    "D13-COND-17b43897daf6685bd13eac26",
+    "D13-COND-002b2e7ec40d72641fc61b4d",
+    "D13-COND-f9dd333dda6411812c1781a4",
+    "D13-COND-6678dee6d3ef804fad7e5426"
+  ]
+}

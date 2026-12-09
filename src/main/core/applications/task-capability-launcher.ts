@@ -54,6 +54,8 @@ export interface TaskCapabilityLauncherOptions {
   inspectSandbox?:(input:TaskLaunchInput,native:NativeLaunchContext)=>Promise<CliSandboxPlan>;
   stopPty(ptyId:string):void;
   processes?:ProcessIdentityReader;
+  /** Main-process epoch shared with the actual M14 owner. */
+  hostInstanceId?:string;
   peers?:UnixPeerIdentityReader;
   inspectNative?:(input:TaskLaunchInput)=>Promise<NativeLaunchContext>;
   probeApplicationRuntime?:(signal:AbortSignal)=>Promise<boolean>;
@@ -73,6 +75,7 @@ export class ManagedTaskCapabilities {
 
   private hostTools?: AgentHostTools;
   attachAgentTools(tools: AgentHostTools) { this.hostTools = tools; }
+  attachManagedRoleScope(isManaged:(taskId:string)=>boolean){for(const service of this.agentServices.values())service.attachManagedScope(isManaged);}
   protected readonly planningAgents=new Map<string,NativeLaunchContext>();
   protected readonly planningCliPolicies=new Map<string,CliSandboxPlan>();
   readonly cli?:ApplicationCliGateway;
@@ -106,7 +109,7 @@ export class ManagedTaskCapabilities {
     this.authorization=new CurrentApplicationAuthorization(store,applications.builtin);
     if(applications.plugins)this.pluginSkills=new FrozenPluginSkills(store,applications.plugins.lifecycle);
     if(options.skillLibraryHome)this.library=new SkillLibraryService(store,applications.builtin,{home:options.skillLibraryHome,targets:()=>support.adapters.deliveryAdapters.libraryTargets(),added:appId=>{const state=applications.selections.catalogState(appId as Parameters<typeof applications.selections.catalogState>[0]);return state.added&&state.enabled;},standardSkills:()=>(store.sqlite.prepare('SELECT skill_id AS skillId,hash FROM skill_versions WHERE active=1 ORDER BY skill_id').all() as {skillId:string;hash:string}[]).filter(s=>capabilities.globalEnabled(s.skillId)).map(s=>({skillId:s.skillId,files:Object.fromEntries(Object.entries(support.legacy.verify(store.get('standard-skill:'+s.skillId+':'+s.hash))).map(([path,text])=>[path,Buffer.from(text,'utf8')]))}))});
-    this.runs=new CapabilityRunRegistry(store,this.sessions,{processes:this.processes,currentAuthorization:context=>this.authorization.view(context),createPlan:(snapshot,snapshotHash,runId,pinnedBindings)=>{
+    this.runs=new CapabilityRunRegistry(store,this.sessions,{processes:this.processes,hostInstanceId:options.hostInstanceId,currentAuthorization:context=>this.authorization.view(context),createPlan:(snapshot,snapshotHash,runId,pinnedBindings)=>{
       // R17: the plan records what the Agent loads at this launch, i.e. the project's current applications (not the
       // session's creation record), so the resume advice compares against what this run actually loaded.
       const apps=this.authorization.selectedApps(snapshot.projectId),bindings=pinnedBindings?[...pinnedBindings,...this.authorization.bindings(snapshot.projectId,apps.filter(a=>a.appId!=='mail'&&a.appId!=='browser').map(a=>a.appId))]:this.authorization.bindings(snapshot.projectId,apps.map(a=>a.appId));
@@ -219,10 +222,10 @@ export class ManagedTaskCapabilities {
     return null;
   }
   /** Audit record of the session; what it may call is decided per call (R17), and Skills come from the library (R16). */
-  protected createLibrarySnapshot(input:TaskLaunchInput,agentVersion:string,adapterHash:string,options:{scope?:'browser';nativeAgent?:boolean;projectContext?:{serverName:string;runtimeHash:string}}={}):CapabilitySessionSnapshot{
+  protected createLibrarySnapshot(input:TaskLaunchInput,agentVersion:string,adapterHash:string,options:{scope?:'browser'|'host-only';nativeAgent?:boolean;projectContext?:{serverName:string;runtimeHash:string}}={}):CapabilitySessionSnapshot{
     const runner=this.support.adapters.deliveryAdapters.forRunner(input.profile.runner).id,adapter=this.support.adapters.get(adapterHash).metadata;
     const {scope,nativeAgent}=options;
-    const apps=this.selectedApps(input.projectId).filter(app=>!scope||app.appId===scope);
+    const apps=scope==='host-only'?[]:this.selectedApps(input.projectId).filter(app=>!scope||app.appId===scope);
     const bindings=this.bindings(input.projectId,apps.map(a=>a.appId)),packages=apps.map(a=>this.authorization.packageSelection(input.projectId,a.packageHash,bindings,[]));
     const runtimeHash=packages[0]?.runtimeHash??this.applicationRuntimeHash(),taskDigest=digest(input.taskId);
     // The Responses function name includes both the server and tool name.
@@ -267,13 +270,13 @@ export class ManagedTaskCapabilities {
   recordAgentHumanInput(runId:string,sender:import('./execution-context').ApplicationUiSender,text:string,sequence:number){const context=this.runs.assertActive(runId),row=this.support.store.sqlite.prepare('SELECT pty_id FROM capability_runs WHERE run_id=? AND binding_id IS NOT NULL').get(runId) as {pty_id:string}|undefined;if(row)this.applications.nativeInputs.observeAgent(sender,context,row.pty_id,text,sequence);}
   agentContext(runId:string){return this.runs.assertActive(runId);}
   assertAgentApplication(taskId:string,appId:'browser'){const scope=taskApplicationScope(this.support.store.sqlite,taskId);if(!scope)throw new ApplicationError('SCOPE_DENIED','任务不存在');this.applications.selections.requireApplicationEnabled(scope,appId);}
-  async prepareAgent(input: { runId: string; bindingId: string; generation: number; task: TaskLaunchInput; version: string; checkedCli?: CheckedNativeCli; applicationScope?: 'browser'; managedCodexHome?: string; projectContext?: { serverName: string; runtimeHash: string }; assertCurrent(): void }): Promise<ApplicationRunIntegration> {
+  async prepareAgent(input: { runId: string; bindingId: string; generation: number; task: TaskLaunchInput; version: string; checkedCli?: CheckedNativeCli; applicationScope?: 'browser'|'host-only'; managedCodexHome?: string; projectContext?: { serverName: string; runtimeHash: string }; assertCurrent(): void }): Promise<ApplicationRunIntegration> {
     if (this.closed) throw new ApplicationError('CANCELED', '应用服务已关闭');
     const store = this.support.store, task = input.task, runner = this.support.adapters.deliveryAdapters.forRunner(task.profile.runner).id;
     const adapter = this.libraryAdapter(runner, input.version); if (!adapter) throw new ApplicationError('AGENT_ADAPTER_UNSUPPORTED', '没有此执行器的受控交付资源');
     const managedAcp = runner === 'antigravity';
     input.assertCurrent();
-    if (!managedAcp) this.syncSkillLibrary(task.profile.runner === 'claude' ? task.stateRoot : undefined,input.managedCodexHome);
+    if (!managedAcp&&input.applicationScope!=='host-only') this.syncSkillLibrary(task.profile.runner === 'claude' ? task.stateRoot : undefined,input.managedCodexHome);
     const native = await (this.options.inspectNative ?? inspectNativeLaunch)(task, input.checkedCli);
     if (input.checkedCli && native.version !== input.version) throw new ApplicationError('RESOURCE_STATE_CHANGED', '执行器版本在准备期间已变化，请重新发送');
     const snapshot = this.createLibrarySnapshot(task, input.version, adapter.hash, {scope:input.applicationScope,nativeAgent:true,projectContext:input.projectContext}), bytes = canonicalJson(snapshot), hash = digest(bytes);
@@ -298,7 +301,7 @@ export class ManagedTaskCapabilities {
       cliPolicy = await this.configureCli({ ...cliTask, profile: { ...cliTask.profile, args: fullArgs } }, native, snapshot);
     }
     const available: RunPlanAvailability = { cli: !!this.cli&&this.cliReady&&cliPolicy?.available===true&&role?.access!=='read', mcp: true };
-    const skills = managedAcp ? undefined : this.pluginSkills?.describe(snapshot, input.runId, available);
+    const skills = managedAcp||input.applicationScope==='host-only' ? undefined : this.pluginSkills?.describe(snapshot, input.runId, available);
     if (skills) this.pluginSkills!.checkNative(skills, native);
     let skillsMaterialized = false;
     const sources = snapshot.packages.map(p => { const application = this.applications.builtin.retainedMetadata(p.packageHash); return { packageHash: p.packageHash, manifest: application.manifest, capabilities: builtinApplicationModules.capabilityViews(application.manifest) }; });
@@ -343,7 +346,7 @@ export class ManagedTaskCapabilities {
       bridge = opensNativeThread
         ? await this.broker.reserve(run, server.serverName, assertCurrent)
         : await this.broker.prepare(run, server.serverName, assertCurrent);
-      const mcpServers: NonNullable<DriverOpenOptions['mcpServers']> = { [server.serverName]: { command: process.execPath, args: [join(store.root, 'runtime', server.runtimeHash, 'mcp-bridge.cjs'), '--bootstrap', bridge.bootstrapPath], env: { ELECTRON_RUN_AS_NODE: '1' } } };
+      const mcpServers: NonNullable<DriverOpenOptions['mcpServers']> = { [server.serverName]: { command: process.execPath, args: [join(store.root, 'runtime', server.runtimeHash, 'mcp-bridge.cjs'), '--bootstrap', bridge.bootstrapPath], env: { ELECTRON_RUN_AS_NODE: '1',...(input.applicationScope==='host-only'?{ANTHROPIC_API_KEY:'',ANTHROPIC_AUTH_TOKEN:'',OPENAI_API_KEY:'',GEMINI_API_KEY:''}:{}) } } };
       const extraArgs: string[] = [];
       let cliEnvironment: Record<string, string> = {};
       let claudeSettings: Record<string, unknown> | undefined;

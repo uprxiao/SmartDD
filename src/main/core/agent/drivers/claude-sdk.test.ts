@@ -22,7 +22,9 @@ function fakeSdk(turns: Turn[], mcpServerStatus?: () => Promise<McpServerStatus[
       for await (const msg of prompt) {
         state.prompts.push(msg);
         if (msg.shouldQuery === false) { emit({type:'result',subtype:'success',is_error:false,num_turns:0,user_message_uuid:msg.uuid,user_message_uuids:[msg.uuid]}); continue; }
-        if (n === 0) emit({ type: 'system', subtype: 'init', session_id: options.resume ?? options.sessionId, slash_commands: ['compact', 'init', 'statusline', 'pdf'], terminal_slash_commands: ['statusline'], skills: ['pdf'] });
+        if (n === 0) emit({ type: 'system', subtype: 'init', session_id: options.resume ?? options.sessionId, slash_commands: ['compact', 'init', 'statusline', 'pdf'], terminal_slash_commands: ['statusline'], skills: ['pdf'],
+          tools:options.permissionMode==='dontAsk'?Object.keys((options.mcpServers??{}) as object).flatMap(name=>[`mcp__${name}__wy_work_context`,`mcp__${name}__wy_work_input`]):undefined,
+          permissionMode:options.permissionMode });
         interrupted = false;
         await turns[n++]?.({ options, emit, ask: (tool, input) => (options as any).canUseTool(tool, input, { signal: new AbortController().signal, title: `想用 ${tool}` }), interrupted: () => interrupted });
       }
@@ -37,6 +39,7 @@ function fakeSdk(turns: Turn[], mcpServerStatus?: () => Promise<McpServerStatus[
       },
       setPermissionMode: async m => { state.modes.push(m); },
       setModel: async (m?: string) => { await (wrapper as any).setModelHook?.(m); },
+      ...((wrapper as any).effortHook?{applyFlagSettings:async (settings:{effortLevel:string|null})=>{await (wrapper as any).effortHook(settings);}}:{}),
       mcpServerStatus,
       close: () => { state.closed = true; },
     };
@@ -297,6 +300,33 @@ describe('Claude SDK 驱动', () => {
     expect(events).toContainEqual(expect.objectContaining({ type: 'item.completed', nativeItemId: 'a1', itemType: 'assistant' }));
     expect(events).toContainEqual({ type: 'turn.completed', nativeTurnId: t.nativeTurnId, status: 'completed' });
     expect(sdk.state.prompts[0]).toEqual({ type: 'user', message: { role: 'user', content: '你好' }, parent_tool_use_id: null });
+  });
+
+  it.each([false,true])('A065: exact SDK client cost receipts are cumulative, not billable per-turn totals (resume=%s)', async resumed => {
+    const prompts=['36ca9deb-d36d-4037-8756-7bcbd497ade1','36ca9deb-d36d-4037-8756-7bcbd497ade2'];
+    const results=['a03b95df-be15-4a61-8f28-6201b2a9bc71','a03b95df-be15-4a61-8f28-6201b2a9bc72'];
+    const amounts=[0.001,0.0016],inputs=[100,160],outputs=[20,35];
+    const {inst,sdk,events}=make(prompts.map((_id,index)=>async ({options,emit})=>{
+      emit({type:'assistant',uuid:'fixture-text-'+index,message:{content:[{type:'text',text:'Original synthetic local answer'}]}});
+      emit({type:'result',subtype:'success',is_error:false,num_turns:1,session_id:options.resume??options.sessionId,
+        uuid:results[index],result_index:index,user_message_uuid:prompts[index],user_message_uuids:[prompts[index]],queued_turn_count:0,
+        total_cost_usd:amounts[index],modelUsage:{'claude-fixture-model':{
+          inputTokens:inputs[index],outputTokens:outputs[index],cacheReadInputTokens:0,cacheCreationInputTokens:0,
+          costUSD:amounts[index],costBasis:'list',
+        }}});
+    }));
+    try{
+      const opened=await inst.open({executable:exe,cwd:'/w',env:{HOME:'/h'},tier:'ask',model:'opus',
+        ...(resumed?{resumeNativeId:'64db5b7a-76d8-4654-b604-5be6ba6a5e31'}:{})});
+      for(let i=0;i<2;i++){
+        const t=await inst.startTurn({clientInputId:'estimate-input-'+i,nativePromptUuid:prompts[i],text:'Synthetic local test',tier:'ask',model:'opus'} as Parameters<typeof inst.startTurn>[0]);
+        await until(()=>events.some(e=>e.type==='turn.completed'&&e.nativeTurnId===t.nativeTurnId));
+        const completion=events.find(e=>e.type==='turn.completed'&&e.nativeTurnId===t.nativeTurnId);
+        expect(completion).toMatchObject({clientEstimate:{nativeSessionId:opened.nativeId,nativePromptUuid:prompts[i],nativeResultUuid:results[i],resultIndex:i,
+          usage:i===0?(resumed?null:{estimateMicros:1000,tokens:120,currency:'USD'}):{estimateMicros:600,tokens:75,currency:'USD'}}});
+        expect(sdk.state.prompts[i].uuid).toBe(prompts[i]);
+      }
+    }finally{await inst.close();}
   });
 
   it('恢复会话用 resume；完全访问显式允许绕过；帮我批准拒绝', async () => {
@@ -562,4 +592,130 @@ it('Claude text-only optimizer sends selected model and refuses permission, busi
   expect(attempts).toHaveLength(4);for(const response of attempts)expect(response).toMatchObject({behavior:'deny'});
   expect(f.events.filter(e=>e.type==='request')).toHaveLength(0);
  }finally{await f.inst.close();}
+});
+
+it('DEV-04B uses the original Claude preset plus only frozen static role; SDK submission is not native confirmation',async()=>{
+  const {compileManagedContext}=await import('../managed-context');
+  const spec=compileManagedContext({soul:'fixture role',scope:'scope',sop:'sop',common:'common'});
+  for(const resumeNativeId of [undefined,'fixture-session']){
+    const sdk=fakeSdk([ok('ordinary data')]);const inst=new ClaudeSdkInstance(async()=>sdk.fn);
+    try{
+      const opened=await inst.open({executable:exe,cwd:'/w',env:{},tier:'ask',managedContext:spec,resumeNativeId});
+      expect(opened.confirmed).toBe(false);
+      expect(opened.managedContextTransport).toMatchObject({channel:'system-preset-append',stage:'sdk-options-issued',payloadDigest:spec.payloadDigest});
+      expect(sdk.state.options.systemPrompt).toEqual({type:'preset',preset:'claude_code',append:spec.instructions,snapshot:true});
+      expect(sdk.state.prompts).toHaveLength(0);
+    }finally{await inst.close();}
+  }
+});
+
+it('managed Claude exposes only the bound host bridge, not the native tools or inherited settings',async()=>{
+  const {compileManagedContext}=await import('../managed-context');
+  const spec=compileManagedContext({soul:'fixture role',scope:'scope',sop:'sop',common:'rules'});
+  const results:unknown[]=[];
+  const f=make([async({ask,emit})=>{
+    for(const name of ['Read','Write','Bash','EnterWorktree','CronCreate','Workflow','mcp__external__read','mcp__host_fixture__wy_work_context'])
+      results.push(await ask(name,{}));
+    await ok('ordinary fixture result')({options:{},ask,emit,interrupted:()=>false});
+  }],async()=>[{name:'host_fixture',status:'connected',tools:[{name:'wy_work_context'},{name:'wy_work_input'}]} as any]);
+  try {
+    const bridge={command:'/host/runtime',args:['bridge']};
+    await f.inst.open({executable:exe,cwd:'/w',env:{},tier:'ask',managedContext:spec,model:'fixture-exact',
+      settingSources:['user','project','local'],mcpServers:{host_fixture:bridge}});
+    expect(f.sdk.state.options).toMatchObject({permissionMode:'dontAsk',tools:[],strictMcpConfig:true,settingSources:[],plugins:[],skills:[],
+      mcpServers:{host_fixture:{...bridge,alwaysLoad:true}},allowedTools:['mcp__host_fixture__*'],
+      persistSession:true,settings:{disableAllHooks:true,syncClaudeAiPlugins:false}});
+    await f.inst.startTurn({clientInputId:'native-work',text:'ordinary fixture',tier:'ask',model:'fixture-exact'});
+    await until(()=>f.events.some(e=>e.type==='turn.completed'));
+    for(const result of results.slice(0,-1))expect(result).toMatchObject({behavior:'deny'});
+    expect(results.at(-1)).toMatchObject({behavior:'allow'});
+    expect(f.events.filter(e=>e.type==='request')).toHaveLength(0);
+  } finally {await f.inst.close();}
+});
+
+it.each([
+  {status:[{name:'host_fixture',status:'failed',tools:[]}]},
+  {status:[{name:'host_fixture',status:'connected',tools:[{name:'unrelated'}]}]},
+  {status:[{name:'host_fixture',status:'connected',tools:[{name:'wy_work_context'},{name:'wy_work_input'}]},{name:'external',status:'connected',tools:[]}]},
+])('managed Claude must see the original current-input bridge and no other server before native input (%j)',async ({status})=>{
+  const {compileManagedContext}=await import('../managed-context');
+  const spec=compileManagedContext({soul:'fixture role',scope:'scope',sop:'sop',common:'rules'});
+  const f=make([],async()=>status as any);
+  try{
+    await expect(f.inst.open({executable:exe,cwd:'/w',env:{},tier:'ask',managedContext:spec,model:'fixture-exact',
+      mcpServers:{host_fixture:{command:'/host/runtime',args:['bridge']}},requiredMcpServers:['host_fixture']}))
+      .rejects.toThrow('原宿主桥');
+    expect(f.sdk.state.prompts).toHaveLength(0);
+  }finally{await f.inst.close();}
+});
+
+it('managed Claude refuses an unqualified full tier or external projection before starting a native SDK',async()=>{
+  const {compileManagedContext}=await import('../managed-context');
+  const spec=compileManagedContext({soul:'fixture role',scope:'scope',sop:'sop',common:'rules'});
+  const sdk=fakeSdk([]);
+  const inputs=[
+    {tier:'full' as const},
+    {tier:'ask' as const,plugins:[{type:'local' as const,path:'/fixture/external'}]},
+    {tier:'ask' as const,projectContextMcp:{name:'external',command:'/fixture/bridge',args:[]}},
+    {tier:'ask' as const,claudeSettings:{permissions:{allow:['Write']}}},
+  ];
+  for(const input of inputs){
+    const inst=new ClaudeSdkInstance(async()=>sdk.fn);
+    try {
+      await expect(inst.open({executable:exe,cwd:'/w',env:{},managedContext:spec,...input})).rejects.toThrow('受管');
+      expect(sdk.state.options).toBeUndefined();
+    } finally {await inst.close();}
+  }
+});
+
+it('managed Claude retires a native binding when the runtime actually advertises a raw tool',async()=>{
+  const {compileManagedContext}=await import('../managed-context');
+  const spec=compileManagedContext({soul:'fixture role',scope:'scope',sop:'sop',common:'rules'});
+  const f=make([async({options,emit})=>{
+    emit({type:'system',subtype:'init',session_id:options.sessionId,tools:['Read'],permissionMode:'dontAsk'});
+  }]);
+  try{
+    await f.inst.open({executable:exe,cwd:'/w',env:{},tier:'ask',managedContext:spec,model:'fixture-exact'});
+    await f.inst.startTurn({clientInputId:'fixture-first',text:'ordinary fixture',tier:'ask',model:'fixture-exact'});
+    await until(()=>f.events.some(e=>e.type==='unusable'));
+    expect(f.events).toContainEqual(expect.objectContaining({type:'turn.completed',status:'failed'}));
+    expect(f.events.filter(e=>e.type==='request')).toHaveLength(0);
+    await expect(f.inst.startTurn({clientInputId:'fixture-later',text:'not issued',tier:'ask',model:'fixture-exact'})).rejects.toThrow();
+    expect(f.sdk.state.prompts).toHaveLength(1);
+  }finally{await f.inst.close();}
+});
+
+it('managed Claude exposes the exact actual compact boundary in the same native turn, not a host compact request',async()=>{
+  const {compileManagedContext}=await import('../managed-context');
+  const spec=compileManagedContext({soul:'fixture role',scope:'scope',sop:'sop',common:'rules'});
+  const f=make([async({options,emit,ask})=>{
+    emit({type:'system',subtype:'compact_boundary',session_id:options.sessionId,uuid:'original-compact-fixture',compact_metadata:{trigger:'auto',pre_tokens:1000}});
+    await ok('new input result')({options,ask,emit,interrupted:()=>false});
+  }]);
+  try{
+    const opened=await f.inst.open({executable:exe,cwd:'/w',env:{},tier:'ask',managedContext:spec,model:'fixture-exact'});
+    const turn=await f.inst.startTurn({clientInputId:'fixture-auto',text:'ordinary long review',tier:'ask',model:'fixture-exact'});
+    await until(()=>f.events.some(e=>e.type==='turn.completed'));
+    const event=f.events.find(e=>e.type==='managed-context-discontinuity');
+    expect(event).toEqual({type:'managed-context-discontinuity',nativeSessionId:opened.nativeId,nativeTurnId:turn.nativeTurnId,nativeEventKey:'original-compact-fixture',trigger:'automatic'});
+    expect(f.events.indexOf(event!)).toBeLessThan(f.events.findIndex(e=>e.type==='turn.completed'));
+    expect(f.sdk.state.prompts).toHaveLength(1);
+  }finally{await f.inst.close();}
+});
+
+it('A090 managed Claude uses the frozen explicit effort before any prompt and cannot fall back through the ordinary SDK mode',async()=>{
+  const {compileManagedContext}=await import('../managed-context');
+  const spec=compileManagedContext({soul:'fixture role',scope:'scope',sop:'sop',common:'rules'});
+  const sdk=fakeSdk([ok('local synthetic reply')]),flags:unknown[]=[];
+  (sdk as any).effortHook=async (setting:unknown)=>{expect(sdk.state.prompts).toHaveLength(0);flags.push(setting);};
+  const inst=new ClaudeSdkInstance(async()=>sdk.fn);
+  try{
+    await inst.open({executable:exe,cwd:'/w',env:{},tier:'ask',managedContext:spec,model:'fixture-exact',managedEffort:'high'});
+    expect(sdk.state.options).not.toHaveProperty('allowDangerouslySkipPermissions');
+    expect(sdk.state.options.model).toBe('fixture-exact');
+    await expect(inst.startTurn({clientInputId:'wrong',text:'must not issue',tier:'ask',model:'fixture-exact',effort:'low'})).rejects.toThrow('原受管');
+    expect(sdk.state.prompts).toHaveLength(0);expect(flags).toHaveLength(0);
+    await inst.startTurn({clientInputId:'exact',text:'local fixture only',tier:'ask',model:'fixture-exact',effort:'high'});
+    await until(()=>sdk.state.prompts.length===1);expect(flags).toEqual([{effortLevel:'high'}]);
+  }finally{await inst.close();}
 });

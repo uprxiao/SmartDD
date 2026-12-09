@@ -1,0 +1,99 @@
+{"kind": "ENVIRONMENT", "materialVersion": "D39-TECH-PREP-01-EXP-v1", "python": "3.12.7 | packaged by Anaconda, Inc. | (main, Oct  4 2024, 08:22:19) [Clang 14.0.6 ]", "runs": 3, "sqliteRuntime": "3.45.3", "transport": "in-process synthetic requests; no HTTP server"}
+{"cleanup": "automatic", "kind": "TEMP_DIRECTORY", "path": "/private/tmp/willyou-d39-feasibility.k_1bb32t/tmp/d39-sqlite-exp-4p310suj"}
+{"kind": "SETUP", "run": 1, "settings": {"busyTimeoutMs": 15000, "journalMode": "delete", "synchronous": 2}, "snapshot": {"acceptedOrder": [{"acceptedSeq": 1, "id": 1}, {"acceptedSeq": 2, "id": 2}, {"acceptedSeq": 3, "id": 3}], "event": {"capacity": 1, "id": 1, "startsAt": "2026-01-01T09:00", "state": "closed", "title": "合成活动"}, "registrations": [{"eventId": 1, "id": 1, "participant": "A", "status": "confirmed"}, {"eventId": 1, "id": 2, "participant": "B", "status": "waiting"}, {"eventId": 1, "id": 3, "participant": "C", "status": "waiting"}], "stats": {"cancelled": 0, "confirmed": 1, "remaining": 0, "waiting": 2}}}
+{"action": "request_start", "eventId": 1, "kind": "TRACE", "ns": 646265597812250, "registrationId": 1, "run": 1, "seq": 1, "worker": "first"}
+{"action": "request_start", "eventId": 1, "kind": "TRACE", "ns": 646265597848583, "registrationId": 1, "run": 1, "seq": 2, "worker": "second"}
+{"action": "begin_call", "kind": "TRACE", "ns": 646265598217416, "run": 1, "seq": 3, "worker": "first"}
+{"action": "sql_trace", "kind": "TRACE", "ns": 646265598220791, "run": 1, "seq": 4, "sql": "BEGIN IMMEDIATE", "worker": "first"}
+{"action": "transaction_acquired", "kind": "TRACE", "ns": 646265598234875, "run": 1, "seq": 5, "worker": "first"}
+{"action": "begin_call", "kind": "TRACE", "ns": 646265598241625, "run": 1, "seq": 6, "worker": "second"}
+{"action": "sql_trace", "kind": "TRACE", "ns": 646265598245166, "run": 1, "seq": 7, "sql": "BEGIN IMMEDIATE", "worker": "second"}
+{"action": "second_begin_trace", "kind": "TRACE", "ns": 646265598246375, "run": 1, "seq": 8, "worker": "second"}
+{"action": "overlap_observed", "kind": "TRACE", "ns": 646265598251208, "run": 1, "seq": 9, "worker": "first"}
+{"action": "sql_trace", "kind": "TRACE", "ns": 646265598289375, "run": 1, "seq": 10, "sql": "SELECT * FROM registrations WHERE event_id = 1 AND id = 1", "worker": "first"}
+{"action": "sql_trace", "kind": "TRACE", "ns": 646265598302583, "run": 1, "seq": 11, "sql": "\n        UPDATE registrations SET status = 'cancelled'\n        WHERE event_id = 1 AND id = 1 AND status = 'confirmed'\n        ", "worker": "first"}
+{"action": "sql_trace", "kind": "TRACE", "ns": 646265598381583, "run": 1, "seq": 12, "sql": "\n            SELECT id FROM registrations\n            WHERE event_id = 1 AND status = 'waiting'\n            ORDER BY accepted_seq ASC, id ASC\n            LIMIT 1\n            ", "worker": "first"}
+{"action": "sql_trace", "kind": "TRACE", "ns": 646265598390250, "run": 1, "seq": 13, "sql": "\n                UPDATE registrations SET status = 'confirmed'\n                WHERE event_id = 1 AND id = 2 AND status = 'waiting'\n                ", "worker": "first"}
+{"action": "sql_trace", "kind": "TRACE", "ns": 646265598395375, "run": 1, "seq": 14, "sql": "SELECT * FROM registrations WHERE event_id = 1 AND id = 1", "worker": "first"}
+{"action": "commit_call", "kind": "TRACE", "ns": 646265598398416, "run": 1, "seq": 15, "worker": "first"}
+{"action": "sql_trace", "kind": "TRACE", "ns": 646265598399833, "run": 1, "seq": 16, "sql": "COMMIT", "worker": "first"}
+{"action": "commit_return", "kind": "TRACE", "ns": 646265598722708, "run": 1, "seq": 17, "worker": "first"}
+{"action": "response", "kind": "TRACE", "ns": 646265598723916, "response": {"body": {"changed": true, "promotedId": 2, "registration": {"eventId": 1, "id": 1, "participant": "A", "status": "cancelled"}}, "statusCode": 200}, "rowChanges": 2, "run": 1, "seq": 18, "worker": "first"}
+{"action": "request_end", "kind": "TRACE", "ns": 646265598737291, "run": 1, "seq": 19, "worker": "first"}
+{"action": "transaction_acquired", "kind": "TRACE", "ns": 646265599776583, "run": 1, "seq": 20, "worker": "second"}
+{"action": "sql_trace", "kind": "TRACE", "ns": 646265599811166, "run": 1, "seq": 21, "sql": "SELECT * FROM registrations WHERE event_id = 1 AND id = 1", "worker": "second"}
+{"action": "commit_call", "kind": "TRACE", "ns": 646265599817208, "run": 1, "seq": 22, "worker": "second"}
+{"action": "sql_trace", "kind": "TRACE", "ns": 646265599818958, "run": 1, "seq": 23, "sql": "COMMIT", "worker": "second"}
+{"action": "commit_return", "kind": "TRACE", "ns": 646265599822583, "run": 1, "seq": 24, "worker": "second"}
+{"action": "response", "kind": "TRACE", "ns": 646265599823333, "response": {"body": {"changed": false, "promotedId": null, "registration": {"eventId": 1, "id": 1, "participant": "A", "status": "cancelled"}}, "statusCode": 200}, "rowChanges": 0, "run": 1, "seq": 25, "worker": "second"}
+{"action": "request_end", "kind": "TRACE", "ns": 646265599835000, "run": 1, "seq": 26, "worker": "second"}
+{"errors": {}, "kind": "RESPONSES", "responses": {"first": {"body": {"changed": true, "promotedId": 2, "registration": {"eventId": 1, "id": 1, "participant": "A", "status": "cancelled"}}, "statusCode": 200}, "second": {"body": {"changed": false, "promotedId": null, "registration": {"eventId": 1, "id": 1, "participant": "A", "status": "cancelled"}}, "statusCode": 200}}, "run": 1}
+{"kind": "AFTER_CANCEL", "run": 1, "snapshot": {"acceptedOrder": [{"acceptedSeq": 1, "id": 1}, {"acceptedSeq": 2, "id": 2}, {"acceptedSeq": 3, "id": 3}], "event": {"capacity": 1, "id": 1, "startsAt": "2026-01-01T09:00", "state": "closed", "title": "合成活动"}, "registrations": [{"eventId": 1, "id": 1, "participant": "A", "status": "cancelled"}, {"eventId": 1, "id": 2, "participant": "B", "status": "confirmed"}, {"eventId": 1, "id": 3, "participant": "C", "status": "waiting"}], "stats": {"cancelled": 1, "confirmed": 1, "remaining": 0, "waiting": 1}}}
+{"kind": "ALL_CONNECTIONS_CLOSED", "run": 1}
+{"kind": "REOPENED_DATABASE", "run": 1, "snapshot": {"acceptedOrder": [{"acceptedSeq": 1, "id": 1}, {"acceptedSeq": 2, "id": 2}, {"acceptedSeq": 3, "id": 3}], "event": {"capacity": 1, "id": 1, "startsAt": "2026-01-01T09:00", "state": "closed", "title": "合成活动"}, "registrations": [{"eventId": 1, "id": 1, "participant": "A", "status": "cancelled"}, {"eventId": 1, "id": 2, "participant": "B", "status": "confirmed"}, {"eventId": 1, "id": 3, "participant": "C", "status": "waiting"}], "stats": {"cancelled": 1, "confirmed": 1, "remaining": 0, "waiting": 1}}}
+{"kind": "RUN_PASS", "run": 1, "scope": "fixed overlapping cancellation, FIFO, closed state, SQLite reopen"}
+{"kind": "SETUP", "run": 2, "settings": {"busyTimeoutMs": 15000, "journalMode": "delete", "synchronous": 2}, "snapshot": {"acceptedOrder": [{"acceptedSeq": 1, "id": 1}, {"acceptedSeq": 2, "id": 2}, {"acceptedSeq": 3, "id": 3}], "event": {"capacity": 1, "id": 1, "startsAt": "2026-01-01T09:00", "state": "closed", "title": "合成活动"}, "registrations": [{"eventId": 1, "id": 1, "participant": "A", "status": "confirmed"}, {"eventId": 1, "id": 2, "participant": "B", "status": "waiting"}, {"eventId": 1, "id": 3, "participant": "C", "status": "waiting"}], "stats": {"cancelled": 0, "confirmed": 1, "remaining": 0, "waiting": 2}}}
+{"action": "request_start", "eventId": 1, "kind": "TRACE", "ns": 646265600747041, "registrationId": 1, "run": 2, "seq": 1, "worker": "first"}
+{"action": "request_start", "eventId": 1, "kind": "TRACE", "ns": 646265600770708, "registrationId": 1, "run": 2, "seq": 2, "worker": "second"}
+{"action": "begin_call", "kind": "TRACE", "ns": 646265600823458, "run": 2, "seq": 3, "worker": "first"}
+{"action": "sql_trace", "kind": "TRACE", "ns": 646265600825458, "run": 2, "seq": 4, "sql": "BEGIN IMMEDIATE", "worker": "first"}
+{"action": "transaction_acquired", "kind": "TRACE", "ns": 646265600832500, "run": 2, "seq": 5, "worker": "first"}
+{"action": "begin_call", "kind": "TRACE", "ns": 646265600837125, "run": 2, "seq": 6, "worker": "second"}
+{"action": "sql_trace", "kind": "TRACE", "ns": 646265600839500, "run": 2, "seq": 7, "sql": "BEGIN IMMEDIATE", "worker": "second"}
+{"action": "second_begin_trace", "kind": "TRACE", "ns": 646265600840250, "run": 2, "seq": 8, "worker": "second"}
+{"action": "overlap_observed", "kind": "TRACE", "ns": 646265600844458, "run": 2, "seq": 9, "worker": "first"}
+{"action": "sql_trace", "kind": "TRACE", "ns": 646265600868458, "run": 2, "seq": 10, "sql": "SELECT * FROM registrations WHERE event_id = 1 AND id = 1", "worker": "first"}
+{"action": "sql_trace", "kind": "TRACE", "ns": 646265600880291, "run": 2, "seq": 11, "sql": "\n        UPDATE registrations SET status = 'cancelled'\n        WHERE event_id = 1 AND id = 1 AND status = 'confirmed'\n        ", "worker": "first"}
+{"action": "sql_trace", "kind": "TRACE", "ns": 646265600961583, "run": 2, "seq": 12, "sql": "\n            SELECT id FROM registrations\n            WHERE event_id = 1 AND status = 'waiting'\n            ORDER BY accepted_seq ASC, id ASC\n            LIMIT 1\n            ", "worker": "first"}
+{"action": "sql_trace", "kind": "TRACE", "ns": 646265600971666, "run": 2, "seq": 13, "sql": "\n                UPDATE registrations SET status = 'confirmed'\n                WHERE event_id = 1 AND id = 2 AND status = 'waiting'\n                ", "worker": "first"}
+{"action": "sql_trace", "kind": "TRACE", "ns": 646265600977291, "run": 2, "seq": 14, "sql": "SELECT * FROM registrations WHERE event_id = 1 AND id = 1", "worker": "first"}
+{"action": "commit_call", "kind": "TRACE", "ns": 646265600980208, "run": 2, "seq": 15, "worker": "first"}
+{"action": "sql_trace", "kind": "TRACE", "ns": 646265600981500, "run": 2, "seq": 16, "sql": "COMMIT", "worker": "first"}
+{"action": "commit_return", "kind": "TRACE", "ns": 646265601144666, "run": 2, "seq": 17, "worker": "first"}
+{"action": "response", "kind": "TRACE", "ns": 646265601145458, "response": {"body": {"changed": true, "promotedId": 2, "registration": {"eventId": 1, "id": 1, "participant": "A", "status": "cancelled"}}, "statusCode": 200}, "rowChanges": 2, "run": 2, "seq": 18, "worker": "first"}
+{"action": "request_end", "kind": "TRACE", "ns": 646265601156291, "run": 2, "seq": 19, "worker": "first"}
+{"action": "transaction_acquired", "kind": "TRACE", "ns": 646265602364166, "run": 2, "seq": 20, "worker": "second"}
+{"action": "sql_trace", "kind": "TRACE", "ns": 646265602381333, "run": 2, "seq": 21, "sql": "SELECT * FROM registrations WHERE event_id = 1 AND id = 1", "worker": "second"}
+{"action": "commit_call", "kind": "TRACE", "ns": 646265602386666, "run": 2, "seq": 22, "worker": "second"}
+{"action": "sql_trace", "kind": "TRACE", "ns": 646265602388125, "run": 2, "seq": 23, "sql": "COMMIT", "worker": "second"}
+{"action": "commit_return", "kind": "TRACE", "ns": 646265602391666, "run": 2, "seq": 24, "worker": "second"}
+{"action": "response", "kind": "TRACE", "ns": 646265602392291, "response": {"body": {"changed": false, "promotedId": null, "registration": {"eventId": 1, "id": 1, "participant": "A", "status": "cancelled"}}, "statusCode": 200}, "rowChanges": 0, "run": 2, "seq": 25, "worker": "second"}
+{"action": "request_end", "kind": "TRACE", "ns": 646265602402916, "run": 2, "seq": 26, "worker": "second"}
+{"errors": {}, "kind": "RESPONSES", "responses": {"first": {"body": {"changed": true, "promotedId": 2, "registration": {"eventId": 1, "id": 1, "participant": "A", "status": "cancelled"}}, "statusCode": 200}, "second": {"body": {"changed": false, "promotedId": null, "registration": {"eventId": 1, "id": 1, "participant": "A", "status": "cancelled"}}, "statusCode": 200}}, "run": 2}
+{"kind": "AFTER_CANCEL", "run": 2, "snapshot": {"acceptedOrder": [{"acceptedSeq": 1, "id": 1}, {"acceptedSeq": 2, "id": 2}, {"acceptedSeq": 3, "id": 3}], "event": {"capacity": 1, "id": 1, "startsAt": "2026-01-01T09:00", "state": "closed", "title": "合成活动"}, "registrations": [{"eventId": 1, "id": 1, "participant": "A", "status": "cancelled"}, {"eventId": 1, "id": 2, "participant": "B", "status": "confirmed"}, {"eventId": 1, "id": 3, "participant": "C", "status": "waiting"}], "stats": {"cancelled": 1, "confirmed": 1, "remaining": 0, "waiting": 1}}}
+{"kind": "ALL_CONNECTIONS_CLOSED", "run": 2}
+{"kind": "REOPENED_DATABASE", "run": 2, "snapshot": {"acceptedOrder": [{"acceptedSeq": 1, "id": 1}, {"acceptedSeq": 2, "id": 2}, {"acceptedSeq": 3, "id": 3}], "event": {"capacity": 1, "id": 1, "startsAt": "2026-01-01T09:00", "state": "closed", "title": "合成活动"}, "registrations": [{"eventId": 1, "id": 1, "participant": "A", "status": "cancelled"}, {"eventId": 1, "id": 2, "participant": "B", "status": "confirmed"}, {"eventId": 1, "id": 3, "participant": "C", "status": "waiting"}], "stats": {"cancelled": 1, "confirmed": 1, "remaining": 0, "waiting": 1}}}
+{"kind": "RUN_PASS", "run": 2, "scope": "fixed overlapping cancellation, FIFO, closed state, SQLite reopen"}
+{"kind": "SETUP", "run": 3, "settings": {"busyTimeoutMs": 15000, "journalMode": "delete", "synchronous": 2}, "snapshot": {"acceptedOrder": [{"acceptedSeq": 1, "id": 1}, {"acceptedSeq": 2, "id": 2}, {"acceptedSeq": 3, "id": 3}], "event": {"capacity": 1, "id": 1, "startsAt": "2026-01-01T09:00", "state": "closed", "title": "合成活动"}, "registrations": [{"eventId": 1, "id": 1, "participant": "A", "status": "confirmed"}, {"eventId": 1, "id": 2, "participant": "B", "status": "waiting"}, {"eventId": 1, "id": 3, "participant": "C", "status": "waiting"}], "stats": {"cancelled": 0, "confirmed": 1, "remaining": 0, "waiting": 2}}}
+{"action": "request_start", "eventId": 1, "kind": "TRACE", "ns": 646265603283041, "registrationId": 1, "run": 3, "seq": 1, "worker": "first"}
+{"action": "request_start", "eventId": 1, "kind": "TRACE", "ns": 646265603304083, "registrationId": 1, "run": 3, "seq": 2, "worker": "second"}
+{"action": "begin_call", "kind": "TRACE", "ns": 646265603355583, "run": 3, "seq": 3, "worker": "first"}
+{"action": "sql_trace", "kind": "TRACE", "ns": 646265603357958, "run": 3, "seq": 4, "sql": "BEGIN IMMEDIATE", "worker": "first"}
+{"action": "transaction_acquired", "kind": "TRACE", "ns": 646265603365000, "run": 3, "seq": 5, "worker": "first"}
+{"action": "begin_call", "kind": "TRACE", "ns": 646265603369625, "run": 3, "seq": 6, "worker": "second"}
+{"action": "sql_trace", "kind": "TRACE", "ns": 646265603371500, "run": 3, "seq": 7, "sql": "BEGIN IMMEDIATE", "worker": "second"}
+{"action": "second_begin_trace", "kind": "TRACE", "ns": 646265603372125, "run": 3, "seq": 8, "worker": "second"}
+{"action": "overlap_observed", "kind": "TRACE", "ns": 646265603376375, "run": 3, "seq": 9, "worker": "first"}
+{"action": "sql_trace", "kind": "TRACE", "ns": 646265603401250, "run": 3, "seq": 10, "sql": "SELECT * FROM registrations WHERE event_id = 1 AND id = 1", "worker": "first"}
+{"action": "sql_trace", "kind": "TRACE", "ns": 646265603412166, "run": 3, "seq": 11, "sql": "\n        UPDATE registrations SET status = 'cancelled'\n        WHERE event_id = 1 AND id = 1 AND status = 'confirmed'\n        ", "worker": "first"}
+{"action": "sql_trace", "kind": "TRACE", "ns": 646265603488416, "run": 3, "seq": 12, "sql": "\n            SELECT id FROM registrations\n            WHERE event_id = 1 AND status = 'waiting'\n            ORDER BY accepted_seq ASC, id ASC\n            LIMIT 1\n            ", "worker": "first"}
+{"action": "sql_trace", "kind": "TRACE", "ns": 646265603497333, "run": 3, "seq": 13, "sql": "\n                UPDATE registrations SET status = 'confirmed'\n                WHERE event_id = 1 AND id = 2 AND status = 'waiting'\n                ", "worker": "first"}
+{"action": "sql_trace", "kind": "TRACE", "ns": 646265603502541, "run": 3, "seq": 14, "sql": "SELECT * FROM registrations WHERE event_id = 1 AND id = 1", "worker": "first"}
+{"action": "commit_call", "kind": "TRACE", "ns": 646265603505333, "run": 3, "seq": 15, "worker": "first"}
+{"action": "sql_trace", "kind": "TRACE", "ns": 646265603506666, "run": 3, "seq": 16, "sql": "COMMIT", "worker": "first"}
+{"action": "commit_return", "kind": "TRACE", "ns": 646265603732333, "run": 3, "seq": 17, "worker": "first"}
+{"action": "response", "kind": "TRACE", "ns": 646265603733083, "response": {"body": {"changed": true, "promotedId": 2, "registration": {"eventId": 1, "id": 1, "participant": "A", "status": "cancelled"}}, "statusCode": 200}, "rowChanges": 2, "run": 3, "seq": 18, "worker": "first"}
+{"action": "request_end", "kind": "TRACE", "ns": 646265603743375, "run": 3, "seq": 19, "worker": "first"}
+{"action": "transaction_acquired", "kind": "TRACE", "ns": 646265604895333, "run": 3, "seq": 20, "worker": "second"}
+{"action": "sql_trace", "kind": "TRACE", "ns": 646265604916208, "run": 3, "seq": 21, "sql": "SELECT * FROM registrations WHERE event_id = 1 AND id = 1", "worker": "second"}
+{"action": "commit_call", "kind": "TRACE", "ns": 646265604920833, "run": 3, "seq": 22, "worker": "second"}
+{"action": "sql_trace", "kind": "TRACE", "ns": 646265604921916, "run": 3, "seq": 23, "sql": "COMMIT", "worker": "second"}
+{"action": "commit_return", "kind": "TRACE", "ns": 646265604925041, "run": 3, "seq": 24, "worker": "second"}
+{"action": "response", "kind": "TRACE", "ns": 646265604925625, "response": {"body": {"changed": false, "promotedId": null, "registration": {"eventId": 1, "id": 1, "participant": "A", "status": "cancelled"}}, "statusCode": 200}, "rowChanges": 0, "run": 3, "seq": 25, "worker": "second"}
+{"action": "request_end", "kind": "TRACE", "ns": 646265604934333, "run": 3, "seq": 26, "worker": "second"}
+{"errors": {}, "kind": "RESPONSES", "responses": {"first": {"body": {"changed": true, "promotedId": 2, "registration": {"eventId": 1, "id": 1, "participant": "A", "status": "cancelled"}}, "statusCode": 200}, "second": {"body": {"changed": false, "promotedId": null, "registration": {"eventId": 1, "id": 1, "participant": "A", "status": "cancelled"}}, "statusCode": 200}}, "run": 3}
+{"kind": "AFTER_CANCEL", "run": 3, "snapshot": {"acceptedOrder": [{"acceptedSeq": 1, "id": 1}, {"acceptedSeq": 2, "id": 2}, {"acceptedSeq": 3, "id": 3}], "event": {"capacity": 1, "id": 1, "startsAt": "2026-01-01T09:00", "state": "closed", "title": "合成活动"}, "registrations": [{"eventId": 1, "id": 1, "participant": "A", "status": "cancelled"}, {"eventId": 1, "id": 2, "participant": "B", "status": "confirmed"}, {"eventId": 1, "id": 3, "participant": "C", "status": "waiting"}], "stats": {"cancelled": 1, "confirmed": 1, "remaining": 0, "waiting": 1}}}
+{"kind": "ALL_CONNECTIONS_CLOSED", "run": 3}
+{"kind": "REOPENED_DATABASE", "run": 3, "snapshot": {"acceptedOrder": [{"acceptedSeq": 1, "id": 1}, {"acceptedSeq": 2, "id": 2}, {"acceptedSeq": 3, "id": 3}], "event": {"capacity": 1, "id": 1, "startsAt": "2026-01-01T09:00", "state": "closed", "title": "合成活动"}, "registrations": [{"eventId": 1, "id": 1, "participant": "A", "status": "cancelled"}, {"eventId": 1, "id": 2, "participant": "B", "status": "confirmed"}, {"eventId": 1, "id": 3, "participant": "C", "status": "waiting"}], "stats": {"cancelled": 1, "confirmed": 1, "remaining": 0, "waiting": 1}}}
+{"kind": "RUN_PASS", "run": 3, "scope": "fixed overlapping cancellation, FIFO, closed state, SQLite reopen"}
+{"completedRuns": 3, "kind": "LOCAL_EXPERIMENT_PASS", "limitation": "Not full application, HTTP, process restart, or contract acceptance", "materialVersion": "D39-TECH-PREP-01-EXP-v1"}

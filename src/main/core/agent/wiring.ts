@@ -13,7 +13,7 @@ import { TurnDiffs } from './turn-diffs';
 // M14 统一 Agent 工作区的主进程装配：配置档案解析、本机程序发现、托管文件落盘与事件推送。
 import { randomUUID } from 'node:crypto';
 import { basename, join } from 'node:path';
-import { nativeExecutableIdentity, withShellProxy } from '../ai/runner-detect';
+import { nativeExecutableIdentity, withShellProxy,detectExactCodexCli } from '../ai/runner-detect';
 import { claudeAccountSignature, type AgentToolService } from '../ai/agent-tools';
 import type BetterSqlite3 from 'better-sqlite3';
 import { codeAgentKindSchema, type CodeAgentTool, type RunConfigView } from '@shared/ai-agents';
@@ -25,6 +25,7 @@ import type { McpProjectionService } from '../capabilities/mcp-projection';
 import { MCP_CAPABILITY, type CapabilityService } from '../capabilities/capability-service';
 import { discoverCapabilities, type NativeDiscoveryDetails } from '../capabilities/discovery';
 import { skillAdapter } from '../capabilities/skill-adapters';
+import { assertCodexSkillDiscoveryCurrent,freezeCodexSkillDiscovery,supportsCodexSkillOnlyDiscovery } from './codex-skill-discovery';
 import type { ProcessIdentityReader } from '../applications/process-identity';
 import { materializeAgentPlan } from '../ai/agent-launch-files';
 import { AgentStore, sha256, type StoredEvent } from './agent-store';
@@ -36,7 +37,8 @@ import { DRIVERS } from './registry';
 import type { DriverId } from './capabilities';
 import { canConfigureGoal } from '@shared/agent-goal';
 import { DriverError, type DriverOpenOptions } from './driver';
-import { previewCodexModels } from './drivers/codex-app-server';
+import { previewCodexModels,previewLiveCodexSubscription } from './drivers/codex-app-server';
+import {bindCodexSubscriptionTarget,codexSubscriptionBindingVersion,type CodexSubscriptionBinding} from './codex-subscription-binding';
 import { previewClaudeModels } from './drivers/claude-sdk';
 import { antigravityArgs, previewAntigravityModels } from './drivers/antigravity-acp';
 import { claudeCatalogScope, SubscriptionCatalogs, subscriptionCatalogScope } from './subscription-catalog';
@@ -102,6 +104,16 @@ export function createAgentWorkspace(d: AgentWorkspaceDeps) {
   }
   const runs = new AgentRunService({ store, drivers: DRIVERS, processes: d.processes, host: d.host });
   const modelCatalogs = new SubscriptionCatalogs(d.sqlite);
+  // Current host only; a display-cache row from another process or a previous
+  // account is never promoted into a live subscription target observation.
+  const subscriptionTargets=new Map<string,{binding:CodexSubscriptionBinding;checkedAt:number;assertCurrent():void}>();
+  const subscriptionTargetKey=(profileId:string,model:string,effort:string|null)=>JSON.stringify([profileId,model,effort]);
+  const currentSubscriptionBinding=(target:{profileId:string;model:string;effort:string|null})=>{
+    const key=subscriptionTargetKey(target.profileId,target.model,target.effort),entry=subscriptionTargets.get(key);
+    if(!entry)return null;
+    try{if(recoveryAbort.signal.aborted||Date.now()-entry.checkedAt>=5*60_000)throw Error('expired target observation');entry.assertCurrent();return entry.binding;}
+    catch{subscriptionTargets.delete(key);return null;}
+  };
   const catalogAccountId = (account: string, path: string, version: string | null) => sha256(JSON.stringify([account, path, version]));
   const recoveryAbort = new AbortController();
   const reconcileRecoveredRun = async (runId: string) => {
@@ -123,7 +135,8 @@ export function createAgentWorkspace(d: AgentWorkspaceDeps) {
     return c;
   };
   const detect = createNativeCliDetector();
-  const resolveLaunch: LaunchResolver = async ({ taskId, profileId, cwd, model, carryExtensions }) => {
+  const resolveNativeLaunch = async ({ taskId, profileId, cwd, model, effort,carryExtensions, qualification }:Parameters<LaunchResolver>[0]&{qualification?:true}):ReturnType<LaunchResolver> => {
+    if(qualification&&taskId)throw new DriverError('REJECTED','原生资格验证不能借用实际业务任务');
     const resolveStarted = performance.now();
     if (taskId) await runs.recoverPreviousNativeNodes(recoveryAbort.signal, reconcileRecoveredRun, taskId);
     const recoveryDone = performance.now();
@@ -135,15 +148,18 @@ export function createAgentWorkspace(d: AgentWorkspaceDeps) {
     const connection = provider ? d.providers.runtimeConnection(provider.id, kind) : undefined;
     const base = d.baseEnv();
     const standalone = !!taskId && store.task(taskId)?.project_id === null;
-    const input = { config: c, tool, provider, key: connection?.target.key, cwd, userData: d.userData, runId: randomUUID(), baseEnv: base, model, carryExtensions, standalone };
+    const governed=qualification===true||!!taskId&&tasks.isHostManagedTask(taskId);
+    const boundSubscription=governed&&kind==='codex'&&c.source==='login';
+    if(boundSubscription&&(!c.available||c.loggedOut||tool.login!=='subscription'||!model))throw new DriverError('REJECTED','原受管 Codex 订阅或明确目标不可核');
+    const input = { config: c, tool, provider, key: connection?.target.key, cwd, userData: d.userData, runId: randomUUID(), baseEnv: base, model, carryExtensions:governed?false:carryExtensions, standalone,governed };
     let launch = resolveProfileLaunch(input);
     const old = taskId ? store.bindingLaunch(taskId, profileId) : undefined;
     const withoutExtensions = (x: Record<string, unknown>) => Object.fromEntries(Object.entries(x).filter(([k]) => k !== 'extensions'));
-    if (old && old.frozen.cwd === canonicalPath(cwd) && old.frozen.stateRoot === canonicalPath(launch.stateRoot) && JSON.stringify(withoutExtensions(old.frozen.compatibility)) === JSON.stringify(withoutExtensions(launch.compatibility))) {
+    if (!governed&&old && old.frozen.cwd === canonicalPath(cwd) && old.frozen.stateRoot === canonicalPath(launch.stateRoot) && JSON.stringify(withoutExtensions(old.frozen.compatibility)) === JSON.stringify(withoutExtensions(launch.compatibility))) {
       launch = resolveProfileLaunch({ ...input, carryExtensions: old.frozen.compatibility.extensions !== false });
     }
     const probeStarted = performance.now();
-    const probe = await probeAndRecord(store, launch.driverId, { env: base, executable: launch.command, detect, inspectCodexProtocol: launch.driverId === 'codex-app-server' });
+    const probe = await probeAndRecord(store, launch.driverId, { env: boundSubscription?launch.env:base, executable: launch.command, detect:boundSubscription?detectExactCodexCli:detect, inspectCodexProtocol: launch.driverId === 'codex-app-server' });
     if (taskId) store.tx(emit => emit(taskId, 'run.launch_preflight', {
       driverId: launch.driverId, recoveryMs: Math.round(recoveryDone - resolveStarted),
       configurationMs: Math.round(probeStarted - recoveryDone), probeMs: Math.round(performance.now() - probeStarted),
@@ -152,24 +168,52 @@ export function createAgentWorkspace(d: AgentWorkspaceDeps) {
     connection?.assertCurrent();
     const expectedConfig = JSON.stringify({ kind: c.kind, source: c.source, providerId: c.providerId, toolId: c.toolId, models: c.models, defaultModel: c.defaultModel });
     const expectedCwd = canonicalPath(cwd), expectedStateRoot = canonicalPath(launch.stateRoot);
+    let assertSubscriptionScope:undefined|(()=>void);
     const assertCurrent = () => {
       connection?.assertCurrent();
       if (canonicalPath(cwd) !== expectedCwd || canonicalPath(launch.stateRoot) !== expectedStateRoot) throw new DriverError('REJECTED', '工作目录或配置根的物理身份已变化，请重新选择');
       const current = config(profileId);
       if (JSON.stringify({ kind: current.kind, source: current.source, providerId: current.providerId, toolId: current.toolId, models: current.models, defaultModel: current.defaultModel }) !== expectedConfig) throw new DriverError('REJECTED', '配置已变化，原选择预检失效，请重新选择或发送');
+      assertSubscriptionScope?.();
     };
     assertCurrent();
     materializeAgentPlan(launch.plan, d.userData, cwd);
     // D06-79: a Finder/Dock launch gets neither the login-shell PATH nor its proxy variables; give the CLI both.
     const env = withShellProxy(probe.shellPath ? { ...launch.env, PATH: probe.shellPath } : launch.env, probe.shellProxy);
+    let codexSubscriptionBinding:CodexSubscriptionBinding|undefined;
+    if(boundSubscription){
+      const executable={path:probe.realpath,version:probe.version};
+      if(executable.version!==codexSubscriptionBindingVersion||tool.version!==executable.version)throw new DriverError('UNSUPPORTED','当前受管订阅的实际 Codex 版本未核');
+      const scopeFor=(profile:RunConfigView,currentTool:CodeAgentTool,projection:ReturnType<typeof resolveProfileLaunch>)=>sha256(JSON.stringify([
+        subscriptionCatalogScope(profile.id,projection,currentTool,cwd).key,
+        nativeExecutableIdentity(projection.command),Object.entries(projection.env).sort(([a],[b])=>a.localeCompare(b)),
+      ]));
+      const initialScope=scopeFor(c,tool,launch);
+      const key=subscriptionTargetKey(profileId,model!,effort??null);subscriptionTargets.delete(key);
+      assertSubscriptionScope=()=>{
+        const current=config(profileId),currentTool=d.agents.tools().find(t=>t.id===current.toolId);
+        if(!current.available||current.loggedOut||!currentTool?.installed||currentTool.login!=='subscription'||currentTool.version!==executable.version||
+          (currentTool.customPath??currentTool.executable)!==launch.command||realpathSync(launch.command)!==executable.path)
+          throw new DriverError('REJECTED','原订阅配置、执行器或本机登录已变化');
+        const projection=resolveProfileLaunch({...input,config:current,tool:currentTool,baseEnv:d.baseEnv()});
+        if(scopeFor(current,currentTool,projection)!==initialScope)throw new DriverError('REJECTED','原订阅账号配置或物理状态根已变化，须重核');
+      };
+      assertCurrent();
+      const live=await previewLiveCodexSubscription(executable.path,cwd,env,launch.extraArgs,recoveryAbort.signal);
+      assertCurrent();
+      codexSubscriptionBinding=bindCodexSubscriptionTarget({profileId,scopeDigest:initialScope,executable,model:model!,effort:effort??null,catalog:live});
+      launch={...launch,compatibility:{...launch.compatibility,codexSubscriptionBinding}};
+      if(subscriptionTargets.size>=64)subscriptionTargets.delete(subscriptionTargets.keys().next().value!);
+      subscriptionTargets.set(key,{binding:codexSubscriptionBinding,checkedAt:Date.now(),assertCurrent});
+    }
     const modelsWithoutImageInput = kind === 'codex' && provider
       ? new Set(provider.models.filter(model => model.codex && !model.codex.inputModalities.includes('image')).map(model => model.id))
       : undefined;
     const contextWindows = provider ? Object.fromEntries(provider.models.map(model => [model.id,
       kind === 'codex' ? effectiveContextWindow(model) : knownContextWindow(model)])) : {};
-    const scope = kind === 'codex' && c.source === 'login' ? subscriptionCatalogScope(profileId, launch, tool, cwd) : undefined;
+    const scope = !boundSubscription&&kind === 'codex' && c.source === 'login' ? subscriptionCatalogScope(profileId, launch, tool, cwd) : undefined;
     const bindAccount = (account: string) => catalogAccountId(account, probe.realpath!, probe.version);
-    return { driverId: launch.driverId, executable: { path: probe.realpath, version: probe.version }, env, stateRoot: launch.stateRoot, compatibility: launch.compatibility, model: launch.model, extraArgs: launch.extraArgs, settingSources: launch.settingSources, nativeProjectSkillRoots:launch.nativeProjectSkillRoots, capabilities: probe.capabilities, modelsWithoutImageInput, contextWindows, assertCurrent,
+    return { driverId: launch.driverId, executable: { path: probe.realpath, version: probe.version }, env, stateRoot: launch.stateRoot, compatibility: launch.compatibility, model: launch.model, extraArgs: launch.extraArgs, settingSources: launch.settingSources, nativeProjectSkillRoots:launch.nativeProjectSkillRoots, capabilities: probe.capabilities, modelsWithoutImageInput, contextWindows, assertCurrent,codexSubscriptionBinding,
       modelCache: scope && {
         read: account => modelCatalogs.modelsForRun(scope.key, bindAccount(account), () => {
           void readSubscriptionCatalog(c, tool, cwd).catch(() => {});
@@ -186,21 +230,39 @@ export function createAgentWorkspace(d: AgentWorkspaceDeps) {
         materializeAgentPlan(actual.plan, d.userData, cwd);
         const supportsMcp = probe.capabilities.mcp.state === 'enabled';
         const delivery = supportsMcp ? business?.agentDelivery(kind, probe.version!, true) : undefined;
+        if(governed&&!delivery)throw new DriverError('UNSUPPORTED','原受管会话缺已验证宿主专用桥，不能回退普通原生业务入口');
         if (supportsMcp && business && !delivery) {
           store.addHostItem(taskId,null,'system_notice',{code:'businessCapabilitiesUnverified',detail:'当前执行器版本的业务 Skill／MCP／CLI 交付尚未验证，本轮可继续对话和写代码。'});
         }
-        const applicationScope = standalone&&delivery?'browser':delivery === 'browser' ? delivery : undefined;
+        const applicationScope = governed?'host-only' as const:standalone&&delivery?'browser':delivery === 'browser' ? delivery : undefined;
         const role = store.sqlite.prepare('SELECT access FROM agent_delegations WHERE child_task_id=?').get(taskId) as { access: string } | undefined;
         const home = base.HOME ?? homedir();
         const runRoot = join(d.userData, 'agents', 'runs', context.runId);
-        const projectResourcesAllowed = !standalone&&kind !== 'antigravity' && role?.access !== 'read';
-        const extensionsAllowed = kind !== 'antigravity' && role?.access !== 'read' && delivery === 'verified';
+        const projectResourcesAllowed = !governed&&!standalone&&kind !== 'antigravity' && role?.access !== 'read';
+        const extensionsAllowed = !governed&&kind !== 'antigravity' && role?.access !== 'read' && delivery === 'verified';
         const skillAdapterForRun = skillAdapter(kind);
-        const skillsAllowed = role?.access !== 'read' && probe.capabilities.skills.state === 'enabled'
-          && (extensionsAllowed || skillAdapterForRun?.isolatedHome);
+        // Exact native directory discovery has its own narrower evidence.
+        // It never upgrades the application adapter's MCP/CLI grades, a
+        // read-only delegation or a governed Work to additional authority.
+        const codexSkillOnly=!extensionsAllowed&&!governed&&kind==='codex'&&role?.access!=='read'&&
+          supportsCodexSkillOnlyDiscovery(probe.version)&&!!d.skillProjection&&!!d.capabilityRegistry;
+        const selectedCodexSkills=()=>d.capabilityRegistry!.selected(cwd,'codex').filter(x=>x.kind==='skill'&&(!standalone||x.sourceScope==='user'));
+        const originalCodexSkills=codexSkillOnly&&probe.capabilities.skills.state==='enabled'?selectedCodexSkills():[];
+        const skillsAllowed = !governed&&role?.access !== 'read' && probe.capabilities.skills.state === 'enabled'
+          && (extensionsAllowed || skillAdapterForRun?.isolatedHome || codexSkillOnly);
         const skills = skillsAllowed ? d.skillProjection?.prepare({
           runner: kind, home: actual.env.HOME ?? home, stateRoot: actual.stateRoot, cwd, runRoot, globalOnly:standalone, nativeLogin: c.source === 'login', nativeUserSkills: actual.settingSources?.includes('user'), nativeArgs:actual.extraArgs,
         }) : undefined;
+        if(codexSkillOnly&&(originalCodexSkills.length&&!skills||!originalCodexSkills.length&&skills?.references.length))
+          throw new DriverError('REJECTED','已选普通 Skill 目录在准备时变化');
+        const nativeSkillDiscovery=codexSkillOnly&&originalCodexSkills.length&&skills?(()=>{
+          try{const expected=freezeCodexSkillDiscovery(originalCodexSkills,skills);assertCodexSkillDiscoveryCurrent(expected,selectedCodexSkills());return expected;}
+          catch(error){throw new DriverError('REJECTED','已选普通 Skill 原目录未能安全核对：'+(error as Error).message);}
+        })():undefined;
+        const assertNativeSkillDiscoveryCurrent=nativeSkillDiscovery?()=>{
+          try{assertCodexSkillDiscoveryCurrent(nativeSkillDiscovery,selectedCodexSkills());}
+          catch(error){throw new DriverError('REJECTED',(error as Error).message);}
+        }:undefined;
         const skillPlugin = skills?.args[0] === '--plugin-dir' ? skills.args[1] : undefined;
         if (skills?.issues.length) store.addHostItem(taskId, null, 'system_notice', {
           code: 'managedSkillUnavailable', detail: skills.issues.map(issue => issue.reason).join('；'),
@@ -275,7 +337,8 @@ export function createAgentWorkspace(d: AgentWorkspaceDeps) {
             claudeMcp: projected?.claude,
             plugins: skillPlugin ? [...(result?.plugins ?? []), { type: 'local' as const, path: skillPlugin }] : result?.plugins,
             skillRoots: skills?.privateRoots.length ? skills.privateRoots : result?.skillRoots,
-            managedSkills: skills?.references,
+            managedSkills: codexSkillOnly&&!nativeSkillDiscovery?undefined:skills?.references,
+            nativeSkillDiscovery,assertNativeSkillDiscoveryCurrent,
           };
         } catch (error) {
           projectRuntime?.release();
@@ -284,6 +347,7 @@ export function createAgentWorkspace(d: AgentWorkspaceDeps) {
       },
     };
   };
+  const resolveLaunch:LaunchResolver=resolveNativeLaunch;
   const tasks = new AgentTaskService({
     store, runs, resolveLaunch, profileDriver: id => {
       const profile = config(id);
@@ -338,7 +402,7 @@ export function createAgentWorkspace(d: AgentWorkspaceDeps) {
   } });
   const delegationProfile = (id: string) => { const c = config(id), provider = c.providerId ? d.agents.providers().find(p => p.id === c.providerId) : undefined; return { profileId: id, driverId: driverForKind(c.kind), name: c.name, models: c.models, available: c.available, trustedRead: c.kind === 'codex' && c.source === 'provider', revision: sha256(JSON.stringify({ config: c, providerRevision: provider?.identityRevision })) }; };
   const delegations = new DelegationService({ store, runs, tasks, git, profile: delegationProfile, profiles: () => d.agents.configs().filter(c => c.source !== 'legacy' && c.available).map(c => delegationProfile(c.id)),
-    roots: taskId => { const own=scheduledWorkspaceForTask(store.sqlite,taskId,d.baseEnv().HOME??homedir());if(own)return [own.path];const w = git.workspace(taskId); if (w?.state === 'ready') return [w.path]; const roots = (store.sqlite.prepare('SELECT path FROM project_dirs').all() as { path: string }[]).map(r => r.path); const task = store.task(taskId); return task?.project_id ? roots : task ? [task.cwd] : []; },
+    roots: taskId => { if(git.hasHostTextArtifactClaim(taskId))return [];const own=scheduledWorkspaceForTask(store.sqlite,taskId,d.baseEnv().HOME??homedir());if(own)return [own.path];const w = git.workspace(taskId); if (w?.state === 'ready') return [w.path]; const roots = (store.sqlite.prepare('SELECT path FROM project_dirs').all() as { path: string }[]).map(r => r.path); const task = store.task(taskId); return task?.project_id ? roots : task ? [task.cwd] : []; },
     project: id => id ? (store.sqlite.prepare('SELECT id,name FROM projects WHERE id=?').get(id) as { id: string; name: string } | undefined) ?? { id, name: 'project' } : { id: 'unscoped', name: 'project' },
     drained: async runId => { if (!await runs.drainNativeGroup(runId)) return false; if (store.run(runId)?.state === 'orphaned') await business?.recoverAgentRun(runId); const processes = store.sqlite.prepare("SELECT 1 FROM capability_run_processes WHERE run_id=? AND state NOT IN ('exited','canceled')").get(runId); const activities = store.sqlite.prepare("SELECT 1 FROM capability_run_activities WHERE run_id=? AND state='active'").get(runId); return !processes && !activities; },
   });
@@ -476,6 +540,6 @@ export function createAgentWorkspace(d: AgentWorkspaceDeps) {
     const launch=resolveProfileLaunch({config:c,tool,provider,key:connection?.target.key,cwd:d.userData,userData:d.userData,runId:randomUUID(),baseEnv:d.baseEnv()});
     return{available:true,compatibility:sha256(JSON.stringify({driver:launch.driverId,profile:launch.compatibility})),kind:c.kind,providerBacked:c.source==='provider',models:c.models,modelOptions:providerModelOptions(provider,c),defaultModel:launch.model??c.defaultModel??undefined};
   };
-  return { store, runs, tasks, profiles, scheduleProfile, terminals, homeSkillCatalog, isCodexSubscription: (profileId: string) => isCodexSubscription(config(profileId)), modelCatalog, applicationRuns: applicationRunsForAgent(store,runs,tasks,d.processes,d.host.instanceId), git, delegations, requests, diffs, projectResources, projectCwd: (projectId: string, dirId: string) => { projectResources.assertProjectWritable(projectId); return registeredProjectCwd(d.sqlite, projectId, dirId); },applicationReference:(sender:import('../applications/execution-context').ApplicationUiSender,taskId:string,source:import('@shared/application-terminal').ApplicationTerminalSource)=>{if(!business)throw new Error('业务服务不可用');return business.agentReference(sender,taskId,source);},plugins:(taskId:string)=>{if(!store.task(taskId))throw new Error('任务不存在');return business?.taskPlugins(taskId)??[];}, openHomeTerminal:(projectId:string,dirId:string,size?:{cols:number;rows:number})=>{if(!terminals)throw new Error('终端不可用');const cwd=registeredProjectCwd(d.sqlite,projectId,dirId),terminalKey='home-shell-'+sha256(projectId+dirId+cwd).slice(0,32);return{...terminals.openAt(terminalKey,cwd,size,projectId),terminalKey};}, get links(){return links;}, attachBrowser:(browser:import('../browser/service').BrowserService)=>attachAgentBrowserRequests({store,requests,browser,context:runId=>{if(!business)throw new Error('应用运行通道不可用');return business.agentContext(runId);},enabled:taskId=>{if(!business)throw new Error('应用通道不可用');business.assertAgentApplication(taskId,'browser');}}), attachFiles:(sources:SourceResolver)=>{links=new MessageLinks(store,sources,d.baseEnv().HOME??homedir());}, attachBusiness: (value: ManagedTaskCapabilities) => { business = value;tasks.attachHumanRecorder((runId,sender,text,sequence)=>value.recordAgentHumanInput(runId,sender,text,sequence)); value.attachAgentTools(delegations);value.attachAgentRequests(store,requests,(taskId,id,text)=>tasks.enqueueHost(taskId,id,text,'notification',true)); }, closeAll: async () => { recoveryAbort.abort(); await tasks.closePrewarms(); await runs.waitForPreviousRecoveries(); unsubscribeLive(); liveOutput.close(); await requests.close(); await delegations.close(); terminals?.closeAll(); await runs.closeAll(); await projectResources.close(); await diffs.close(); } };
+  return { store, runs, tasks, profiles, scheduleProfile, resolveQualificationLaunch:(input:{profileId:string;cwd:string;runId:string;model:string;effort?:string|null})=>resolveNativeLaunch({...input,carryExtensions:false,qualification:true}), currentSubscriptionBinding, terminals, homeSkillCatalog, isCodexSubscription: (profileId: string) => isCodexSubscription(config(profileId)), modelCatalog, applicationRuns: applicationRunsForAgent(store,runs,tasks,d.processes,d.host.instanceId), git, delegations, requests, diffs, projectResources, projectCwd: (projectId: string, dirId: string) => { projectResources.assertProjectWritable(projectId); return registeredProjectCwd(d.sqlite, projectId, dirId); },applicationReference:(sender:import('../applications/execution-context').ApplicationUiSender,taskId:string,source:import('@shared/application-terminal').ApplicationTerminalSource)=>{if(!business)throw new Error('业务服务不可用');return business.agentReference(sender,taskId,source);},plugins:(taskId:string)=>{if(!store.task(taskId))throw new Error('任务不存在');return business?.taskPlugins(taskId)??[];}, openHomeTerminal:(projectId:string,dirId:string,size?:{cols:number;rows:number})=>{if(!terminals)throw new Error('终端不可用');const cwd=registeredProjectCwd(d.sqlite,projectId,dirId),terminalKey='home-shell-'+sha256(projectId+dirId+cwd).slice(0,32);return{...terminals.openAt(terminalKey,cwd,size,projectId),terminalKey};}, get links(){return links;}, attachBrowser:(browser:import('../browser/service').BrowserService)=>attachAgentBrowserRequests({store,requests,browser,context:runId=>{if(!business)throw new Error('应用运行通道不可用');return business.agentContext(runId);},enabled:taskId=>{if(!business)throw new Error('应用通道不可用');business.assertAgentApplication(taskId,'browser');}}), attachFiles:(sources:SourceResolver)=>{links=new MessageLinks(store,sources,d.baseEnv().HOME??homedir());}, attachBusiness: (value: ManagedTaskCapabilities) => { business = value;tasks.attachHumanRecorder((runId,sender,text,sequence)=>value.recordAgentHumanInput(runId,sender,text,sequence)); value.attachAgentTools(delegations);value.attachAgentRequests(store,requests,(taskId,id,text)=>tasks.enqueueHost(taskId,id,text,'notification',true)); }, closeAll: async () => { recoveryAbort.abort(); await tasks.closePrewarms(); await runs.waitForPreviousRecoveries(); unsubscribeLive(); liveOutput.close(); await requests.close(); await delegations.close(); terminals?.closeAll(); await runs.closeAll(); await projectResources.close(); await diffs.close(); } };
 }
 export type AgentWorkspace = ReturnType<typeof createAgentWorkspace>;

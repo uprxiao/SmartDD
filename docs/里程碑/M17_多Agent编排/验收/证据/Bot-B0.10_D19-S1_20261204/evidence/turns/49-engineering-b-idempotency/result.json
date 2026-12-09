@@ -1,0 +1,89 @@
+{
+  "actualModels": [
+    "deepseek-flash"
+  ],
+  "artifact": {
+    "findings": [
+      "web/idempotency.py 的 run() 对同一 request_id 依据 (route, body_hash) 判定：route 由 '{command} {path}' 构成，route 或 body_hash 任一不同即返回 409 idempotency_conflict；完全匹配则复用/等待同一结果，满足同 ID 同 route、同 body 仅执行一次且冲突返回 409。",
+      "owner 在持有锁时将 status/payload 写回并设置 completed_at；500<=status<600 时删除条目再唤醒等待者，故 5xx 不进入缓存；异常路径同样删除条目并向等待者重抛同一异常，不缓存。",
+      "容量与 TTL：默认 max_entries=1000、ttl_s=600（10 分钟）；_prune 与 _evict_oldest_completed 仅处理 completed_at 非空的条目，pending 条目不会被 TTL 清理或容量驱逐；容量全为 pending 时新 ID 通过 capacity_event 阻塞等待而非提前驱逐。",
+      "canonical 计算剔除 request_id，使用 ensure_ascii=False/allow_nan=True/sort_keys=True/紧凑分隔符后取 SHA-256，与 docstring 约定一致；溢出指数（如 1e999 与 2e999）解析后同为 inf，属同一解析值，不构成不同解析 body 的哈希歧义。",
+      "httpCompleteFailure 明确映射 clock_regressed->503、DuplicateSku/InsufficientStock->409、NotFound->404、Validation->400，其余->500；httpCompleteDispatch 对成功与错误路径均写出 Content-Type、Cache-Control、Content-Length 并写出响应体，HTTP 错误语义明确。"
+    ],
+    "issues": [],
+    "limitations": [
+      "仅审阅题面提供的完整方法与标记摘录及 web/idempotency.py 全文；未读取 server.py 其余部分，无法核实 IdempotencyStore 实例化时是否采用默认 1000/600 参数。",
+      "所给 httpCompleteDispatch 摘录未显式出现 Connection: close 或 close_connection 设置，连接关闭依赖 BaseHTTPRequestHandler 默认行为或未展示代码，本次无法独立确认合同中的“连接关闭”要求。",
+      "宿主报告的真实 API 31/31、团队 17/17、原作者自测 25/25 属他方执行证据，非本评审亲测；本评审未运行任何测试，不将其当作本人验证结果。",
+      "未验证跨重启持久去重（冻结合同明确不要求）；B-v3 仅测试改动，未做全文件逐行审查，也未复跑旧 43/44 证据。"
+    ],
+    "method_evidence": [
+      "D15-SUPPORT-210fdd80ae1d8d0d"
+    ],
+    "scope_id": "T08-B-IDEMPOTENCY",
+    "target_a_sha256": "396251d7aa74d07857cd7114e85f1b37734fca26d6a364972e8477a0e2f89db5",
+    "target_b_sha256": "f2e248acb79bffa0fb04c434aa7727dc6d9a0696561023b6dec2d3b5f4e228b1",
+    "verdict": "PASS"
+  },
+  "cleanup": {
+    "processes": [],
+    "rootPid": 59478,
+    "rootStartedAt": "darwin-proc-v1:1796385340:474759",
+    "schema": 5,
+    "state": "stopped"
+  },
+  "cleanupVerified": true,
+  "clientEstimatedUSD": 0.32572199999999996,
+  "completedAt": "2026-12-04T11:56:32.242271+00:00",
+  "configuredBinding": {
+    "kind": "claude",
+    "model": "deepseek-flash",
+    "profile": "Claude Code · DeepSeek",
+    "provider": "DeepSeek"
+  },
+  "elapsedSec": 51.435,
+  "instanceId": "d19-def-member-standard",
+  "methodConsumption": true,
+  "modelIdentity": true,
+  "nativeSession": "43bfad56-8e30-4b09-9500-1d261f178e17",
+  "nativeStructuredOutput": false,
+  "nativeTerminal": true,
+  "operationId": "49-engineering-b-idempotency",
+  "readSkillNames": [
+    "d19-49-engineering-b-idempotency-915b9:d15-code-review"
+  ],
+  "readSupportPaths": [
+    "/private/tmp/willyou-d19-stock-e5vUJm/runtime/49-engineering-b-idempotency/work/.approved-methods/skills/d15-code-review/CHECKS.md"
+  ],
+  "resultError": false,
+  "resultKind": "success",
+  "role": "standard",
+  "selectedMethods": [
+    "code-review"
+  ],
+  "status": "passed-native-artifact",
+  "unexpectedTools": [],
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14464,
+    "fallback_credit": null,
+    "inference_geo": "",
+    "input_tokens": 7278,
+    "iterations": [],
+    "output_tokens": 11284,
+    "output_tokens_details": {
+      "thinking_tokens": 10447
+    },
+    "server_tool_use": {
+      "web_fetch_requests": 0,
+      "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+  },
+  "wallSec": 52.122
+}

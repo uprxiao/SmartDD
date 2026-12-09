@@ -90,6 +90,7 @@ class TestPtys extends EventEmitter implements PtyHost{
  nativePid(id:string){return this.live.get(id)??null;}
  kill(id:string){const pid=this.live.get(id);if(pid){reader.identities.delete(pid);this.live.delete(id);this.emit('exit',id,0);}}
 }
+const sharedM14Epoch='b50b5af6-92dc-41c6-9c61-a270c92957d1';
 beforeEach(async({task})=>{
  sandboxPaths=[];codexFreshnessProbe=undefined;codexFreshnessReads=[];pluginWrites=[];pluginUrls=[];codexRequests=[];codexStarted=[];codexStopped=[];codexStartFailure=false;cliPolicyAvailable=true;const withPlugins=task.suite?.name==='M13 P1 plugins through production task startup',withClaudeCandidate=task.suite?.name==='M13 Claude CLI through indexed production resource';const withCli=withPlugins||withClaudeCandidate||['M11 S5 CLI delivery through the production task entry','M11 R1.0 library launch through the production task entry'].includes(task.suite?.name??'');
  fixtureBridgeExits=[];expectedDisposeError=undefined;applicationRuntimeAvailable=true;argMax=1048576;root=realpathSync(mkdtempSync(join(tmpdir(),'willyou-m10-launch-')));home=join(root,'home');cwd=join(root,'project');mkdirSync(home);mkdirSync(cwd);mkdirSync(join(cwd,'.git'));mkdirSync(join(home,'.claude'));
@@ -104,7 +105,7 @@ beforeEach(async({task})=>{
  // M13's automatic builtin onboarding is exercised by builtin-plugin-preferences and App tests.
  // Reset only this private fixture's non-tested onboarding rows, retaining the real recovered service.
  sqlite.exec("DELETE FROM application_project_bindings WHERE app_id IN ('mail','browser'); DELETE FROM application_binding_slot_revisions WHERE app_id IN ('mail','browser'); DELETE FROM application_project_settings WHERE app_id IN ('mail','browser'); UPDATE application_catalog_state SET added=0,enabled=0,revision=0 WHERE app_id IN ('mail','browser');");
- managed=await ManagedTaskCapabilities.open(support,capabilities,applications,{helper:join(root,'unused-helper'),processes:reader,...(task.suite?.name==='M13 standard library in independent Claude state'?{skillLibraryHome:home}:{}),...(withCli?{cliPath:realpathSync(resolve('out/native/willyou-app')),inspectSandbox:async(input:TaskLaunchInput,native:NativeLaunchContext)=>{sandboxPaths.push(input.environment.PATH);return withClaudeCandidate?inspectClaudeCliSandbox(input,native,()=>({known:true,empty:true,hash:digest('synthetic-managed-empty-source')})):cliPolicyAvailable?fixtureCliPolicy:{available:false as const,reason:'controlled-unverified-policy',source:'unverified-effective-policy',digest:null};}}:{}),peers:{read:async()=>withCli?{schema:2,state:'running',uid:process.getuid!(),peer:{pid:32001,startedAt:'darwin-proc-v1:300:32001',executable:realpathSync(resolve('out/native/willyou-app'))},ancestors:[{pid:32001,startedAt:'darwin-proc-v1:300:32001',ppid:31000+ptys.launches.length},{pid:31000+ptys.launches.length,startedAt:'darwin-proc-v1:300:'+(31000+ptys.launches.length),ppid:1}]}:null},probeApplicationRuntime:async()=>applicationRuntimeAvailable,...(withPlugins?{prepareCodexServer:prepareSyntheticCodexServer}:{}),stopPty:id=>ptys.kill(id),pollMs:20,...(task.name===codexFreshnessCase?{
+ managed=await ManagedTaskCapabilities.open(support,capabilities,applications,{helper:join(root,'unused-helper'),processes:reader,...(task.name.includes('[M17 shared native host]')?{hostInstanceId:sharedM14Epoch}:{}),...(task.suite?.name==='M13 standard library in independent Claude state'?{skillLibraryHome:home}:{}),...(withCli?{cliPath:realpathSync(resolve('out/native/willyou-app')),inspectSandbox:async(input:TaskLaunchInput,native:NativeLaunchContext)=>{sandboxPaths.push(input.environment.PATH);return withClaudeCandidate?inspectClaudeCliSandbox(input,native,()=>({known:true,empty:true,hash:digest('synthetic-managed-empty-source')})):cliPolicyAvailable?fixtureCliPolicy:{available:false as const,reason:'controlled-unverified-policy',source:'unverified-effective-policy',digest:null};}}:{}),peers:{read:async()=>withCli?{schema:2,state:'running',uid:process.getuid!(),peer:{pid:32001,startedAt:'darwin-proc-v1:300:32001',executable:realpathSync(resolve('out/native/willyou-app'))},ancestors:[{pid:32001,startedAt:'darwin-proc-v1:300:32001',ppid:31000+ptys.launches.length},{pid:31000+ptys.launches.length,startedAt:'darwin-proc-v1:300:'+(31000+ptys.launches.length),ppid:1}]}:null},probeApplicationRuntime:async()=>applicationRuntimeAvailable,...(withPlugins?{prepareCodexServer:prepareSyntheticCodexServer}:{}),stopPty:id=>ptys.kill(id),pollMs:20,...(task.name===codexFreshnessCase?{
   // Only process metadata/requirements transport is synthetic U input. Real policy inspector reads private files.
   inspectNative:async(input:TaskLaunchInput)=>({command:input.profile.command,version:'0.166.0',inventory:[],userSkillConfig:[]}),
   inspectSandbox:async(input:TaskLaunchInput,native:NativeLaunchContext)=>{
@@ -1019,6 +1020,21 @@ it('M14: a new agent run uses its own frozen capability source without requiring
     await managed.runs.withActivity(runId,async own=>{expect(own.run.taskId).toBe(taskId);});live=false;expect(()=>managed.runs.assertActive(runId)).toThrow('retired');
   });
   expect(()=>managed.runs.assertActive(runId)).toThrow();
+  // A managed role's bridge is host-only, even when the same actual project
+  // has an enabled application. Dynamic project authorization must not
+  // repopulate ordinary tools or Skills.
+  const hostTask=store.createTask({projectId,dirId:null,cwd,title:'M17 host-only fixture',selection:{driverId:'codex-app-server',profileId:'fixture',tier:'ask'}});
+  const hostBinding=store.createBinding({task_id:hostTask,driver_id:'codex-app-server',profile_id:'fixture',continuation_hash:digest('host-only-native'),cwd_identity:cwd,state_root:join(home,'.codex')});
+  const hostRun=randomUUID();store.insertRun({runId:hostRun,taskId:hostTask,projectId,bindingId:hostBinding,generation:1,driverId:'codex-app-server',owner:{instanceId:randomUUID(),pid:process.pid,startedAt:reader.read(process.pid)?.startedAt??null},launchPlanHash:digest('M17-host-only-launch')});
+  const hostIntegration=await managed.prepareAgent({runId:hostRun,bindingId:hostBinding,generation:1,version:'0.169.0',applicationScope:'host-only',assertCurrent:()=>{},
+    task:{projectId,taskId:hostTask,profile:profiles.resolve(codexId),cwd,home,stateRoot:join(home,'.codex'),claudeConfigExplicit:false,mode:'new',sessionId:null,previous:null,newTask:true,signal:new AbortController().signal,environment:{HOME:home,PATH:process.env.PATH??'/usr/bin:/bin'}}});
+  expect(Object.keys(hostIntegration.mcpServers??{})).toHaveLength(1);await hostIntegration.beforeFork();await hostIntegration.cancelBeforeFork();
+  await managed.runs.withTaskOperation(hostRun,{operationId:randomUUID(),callHash:digest('host-only-call'),signal:new AbortController().signal,assertCurrent:()=>{}},async()=>{
+    const context=managed.runs.assertActive(hostRun);
+    expect(context.plan).toMatchObject({applicationScope:'host-only',allowed:[],applications:[],skills:[],grades:{mcp:true,cli:false}});
+    expect(context.snapshot.packages).toEqual([]);
+    expect(context.unavailableApplication?.('smartdd_mail_draft_create_v1','mcp')).toMatchObject({code:'ENTRY_NOT_ACTIVE'});
+  });
 });
 
 it('M14 E12: production builtin draft write waits durably, then uses its retained task scope after the original owner exits',async()=>{
@@ -1038,4 +1054,21 @@ it('M14 E12: production builtin draft write waits durably, then uses its retaine
     const row=sqlite.prepare('SELECT operation_id FROM application_invocations WHERE run_id=? AND request_id=?').get(runId,id) as {operation_id:string};expect(row.operation_id).toBe((store.request(requestId) as any).operation_id);
     await expect(requests.respond(taskId,requestId,1,{choice:'allow'})).rejects.toThrow();expect(sqlite.prepare('SELECT count(*) AS n FROM mail_drafts').get()).toEqual({n:1});
   }finally{await requests.close();reader.identities.delete(59001);if(managed.runs.get(runId).state==='active'){await managed.runs.stop(runId,'fixture-finished');await integration.exited();}}
+});
+
+
+it('[M17 shared native host] real M14 host epoch survives production broker adoption; wrong original owner is refused before fork',async()=>{
+  writeFileSync(profiles.resolve(codexId).command,'#!/bin/sh\ncase "$1" in --version) echo "codex-cli 0.169.0";; *) exit 70;; esac\n',{mode:0o700});
+  const store=new AgentStore(sqlite),make=(owner:string)=>{
+    const taskId=store.createTask({projectId,dirId:null,cwd,title:'Original host epoch fixture',selection:{driverId:'codex-app-server',profileId:'fixture',tier:'ask'}}),bindingId=store.createBinding({task_id:taskId,driver_id:'codex-app-server',profile_id:'fixture',continuation_hash:digest(taskId),cwd_identity:cwd,state_root:join(home,'.codex')}),runId=randomUUID();
+    store.insertRun({runId,taskId,projectId,bindingId,generation:1,driverId:'codex-app-server',owner:{instanceId:owner,pid:process.pid,startedAt:reader.read(process.pid)?.startedAt??null},launchPlanHash:digest('host-epoch')});
+    return {runId,bindingId,taskId};
+  };
+  const prepare=(r:ReturnType<typeof make>)=>managed.prepareAgent({runId:r.runId,bindingId:r.bindingId,generation:1,version:'0.169.0',applicationScope:'host-only',assertCurrent:()=>{},task:{projectId,taskId:r.taskId,profile:profiles.resolve(codexId),cwd,home,stateRoot:join(home,'.codex'),claudeConfigExplicit:false,mode:'new',sessionId:null,previous:null,newTask:true,signal:new AbortController().signal,environment:{HOME:home,PATH:'/usr/bin:/bin'}}});
+  expect(managed.runs.instanceId).toBe(sharedM14Epoch);
+  const wrong=make(randomUUID());await expect(prepare(wrong)).rejects.toThrow(/同一实际宿主世代/);expect(sqlite.prepare('SELECT count(*) n FROM capability_run_processes WHERE run_id=?').get(wrong.runId)).toEqual({n:0});
+  store.finishRun(wrong.runId,wrong.taskId,'failed','EXPECTED_WRONG_OWNER');
+  const right=make(sharedM14Epoch),integration=await prepare(right);expect(store.run(right.runId)).toMatchObject({owner_instance_id:sharedM14Epoch,owner_pid:process.pid,owner_started_at:reader.read(process.pid)?.startedAt});
+  expect(Object.keys(integration.mcpServers??{})).toHaveLength(1);expect(Object.values(integration.mcpServers??{})[0].env).toMatchObject({ELECTRON_RUN_AS_NODE:'1',ANTHROPIC_AUTH_TOKEN:'',ANTHROPIC_API_KEY:''});
+  await integration.beforeFork();await integration.cancelBeforeFork();
 });

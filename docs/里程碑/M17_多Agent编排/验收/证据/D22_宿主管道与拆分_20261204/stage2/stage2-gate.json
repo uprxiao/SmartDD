@@ -1,0 +1,218 @@
+{
+  "samples": [
+    {
+      "sample": "sample-1",
+      "engine": "codex-app-server",
+      "model": "gpt-6.1-sol",
+      "nativeTurns": 1,
+      "accepted": true,
+      "first": {
+        "ticketCount": 5,
+        "maxParallelWidth": 2,
+        "interfaceCount": 0,
+        "interfaceFirst": false,
+        "coverage": 28,
+        "totalRequiredAC": 28,
+        "missingAC": [],
+        "maxAcceptance": 7,
+        "maxFiles": 4
+      },
+      "final": {
+        "ticketCount": 5,
+        "maxParallelWidth": 2,
+        "interfaceCount": 0,
+        "interfaceFirst": false,
+        "coverage": 28,
+        "totalRequiredAC": 28,
+        "missingAC": [],
+        "maxAcceptance": 7,
+        "maxFiles": 4
+      },
+      "rationale": "两位Python作者负责实现及作者测试，领域完成后存储与SLA/统计并行，依冻结接口集成服务和HTTP，各票范围明确。",
+      "rejections": [
+        {
+          "code": "E_PLAN_INTERFACE",
+          "rule": "PL3",
+          "detail": "E_PLAN_INTERFACE: PL3 所有 dependsOn 必须引用合法 ticket，且图无环。；接口约定没有对应的 interface 票: domain"
+        }
+      ],
+      "initialAccepted": false,
+      "noDelegation": true,
+      "allDrained": true
+    },
+    {
+      "sample": "sample-2",
+      "engine": "codex-app-server",
+      "model": "gpt-6.1-sol",
+      "nativeTurns": 1,
+      "accepted": true,
+      "first": {
+        "ticketCount": 4,
+        "maxParallelWidth": 1,
+        "interfaceCount": 0,
+        "interfaceFirst": false,
+        "coverage": 28,
+        "totalRequiredAC": 28,
+        "missingAC": [],
+        "maxAcceptance": 7,
+        "maxFiles": 4
+      },
+      "final": {
+        "ticketCount": 4,
+        "maxParallelWidth": 1,
+        "interfaceCount": 0,
+        "interfaceFirst": false,
+        "coverage": 28,
+        "totalRequiredAC": 28,
+        "missingAC": [],
+        "maxAcceptance": 7,
+        "maxFiles": 4
+      },
+      "rationale": "顺序交付使冻结领域契约、数据库原子性、业务层与 HTTP 逐层完成后再接入；两个作者按专长交接，避免在未落实的接口上并发实现。",
+      "rejections": [
+        {
+          "code": "E_PLAN_INTERFACE",
+          "rule": "PL3",
+          "detail": "E_PLAN_INTERFACE: PL3 所有 dependsOn 必须引用合法 ticket，且图无环。；接口约定没有对应的 interface 票: domain_sla"
+        }
+      ],
+      "initialAccepted": false,
+      "noDelegation": true,
+      "allDrained": true
+    },
+    {
+      "sample": "sample-3",
+      "engine": "codex-app-server",
+      "model": "gpt-6.1-sol",
+      "nativeTurns": 1,
+      "accepted": true,
+      "first": {
+        "ticketCount": 5,
+        "maxParallelWidth": 2,
+        "interfaceCount": 0,
+        "interfaceFirst": false,
+        "coverage": 28,
+        "totalRequiredAC": 28,
+        "missingAC": [],
+        "maxAcceptance": 10,
+        "maxFiles": 4
+      },
+      "final": {
+        "ticketCount": 5,
+        "maxParallelWidth": 2,
+        "interfaceCount": 0,
+        "interfaceFirst": false,
+        "coverage": 28,
+        "totalRequiredAC": 28,
+        "missingAC": [],
+        "maxAcceptance": 10,
+        "maxFiles": 4
+      },
+      "rationale": "",
+      "rejections": [
+        {
+          "code": "E_PLAN_INTERFACE",
+          "rule": "PL3",
+          "detail": "E_PLAN_INTERFACE: PL3 所有 dependsOn 必须引用合法 ticket，且图无环。；接口约定没有对应的 interface 票: domain_sla"
+        }
+      ],
+      "initialAccepted": false,
+      "noDelegation": true,
+      "allDrained": true
+    },
+    {
+      "sample": "sample-4",
+      "engine": "claude-sdk",
+      "model": "claude-opus-5-5",
+      "nativeTurns": 1,
+      "accepted": true,
+      "first": {
+        "ticketCount": 6,
+        "maxParallelWidth": 3,
+        "interfaceCount": 1,
+        "interfaceFirst": true,
+        "coverage": 28,
+        "totalRequiredAC": 28,
+        "missingAC": [],
+        "maxAcceptance": 9,
+        "maxFiles": 3
+      },
+      "final": {
+        "ticketCount": 6,
+        "maxParallelWidth": 3,
+        "interfaceCount": 1,
+        "interfaceFirst": true,
+        "coverage": 28,
+        "totalRequiredAC": 28,
+        "missingAC": [],
+        "maxAcceptance": 9,
+        "maxFiles": 3
+      },
+      "rationale": "T1 先冻结领域接口及跨层契约；随后 sla/storage/reports 三票并行（dev-3、dev-2、dev-3）；service 汇合三者；HTTP 层最后集成并编写 README。每票输出文件互不重叠。",
+      "rejections": [
+        {
+          "code": "E_PLAN_INTERFACE",
+          "rule": "PL3",
+          "detail": "E_PLAN_INTERFACE: PL3 所有 dependsOn 必须引用合法 ticket，且图无环。；接口约定没有对应的 interface 票: T3-storage"
+        }
+      ],
+      "initialAccepted": false,
+      "noDelegation": true,
+      "allDrained": true
+    },
+    {
+      "sample": "sample-5",
+      "engine": "claude-sdk",
+      "model": "claude-opus-5-5",
+      "nativeTurns": 1,
+      "accepted": true,
+      "first": {
+        "ticketCount": 6,
+        "maxParallelWidth": 3,
+        "interfaceCount": 1,
+        "interfaceFirst": true,
+        "coverage": 28,
+        "totalRequiredAC": 28,
+        "missingAC": [],
+        "maxAcceptance": 8,
+        "maxFiles": 3
+      },
+      "final": {
+        "ticketCount": 6,
+        "maxParallelWidth": 3,
+        "interfaceCount": 1,
+        "interfaceFirst": true,
+        "coverage": 28,
+        "totalRequiredAC": 28,
+        "missingAC": [],
+        "maxAcceptance": 8,
+        "maxFiles": 3
+      },
+      "rationale": "Domain layer is the shared interface frozen first; SLA, storage and reports then proceed in parallel across three authors; service integrates them; HTTP layer and README come last.",
+      "rejections": [
+        {
+          "code": "E_PLAN_INTERFACE",
+          "rule": "PL3",
+          "detail": "E_PLAN_INTERFACE: PL3 所有 dependsOn 必须引用合法 ticket，且图无环。；接口约定没有对应的 interface 票: T2-sla"
+        }
+      ],
+      "initialAccepted": false,
+      "noDelegation": true,
+      "allDrained": true
+    }
+  ],
+  "accepted": 5,
+  "initialAccepted": 0,
+  "totalNativeTurns": 5,
+  "phaseCap": 15,
+  "rates": {
+    "claude-sdk": 1.0,
+    "codex-app-server": 1.0
+  },
+  "selectedStage3LeadEngine": "codex-app-server",
+  "S2-1": true,
+  "S2-2": true,
+  "S2-3": "recorded (no threshold)",
+  "S2-4": true,
+  "stage3Gate": true
+}

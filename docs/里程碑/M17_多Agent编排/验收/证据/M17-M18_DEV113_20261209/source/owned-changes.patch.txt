@@ -1,0 +1,425 @@
+diff --git a/src/main/core/agent/agent-run-service.test.ts b/src/main/core/agent/agent-run-service.test.ts
+index b6c85e9d1..ecd55188a 100644
+--- a/src/main/core/agent/agent-run-service.test.ts
++++ b/src/main/core/agent/agent-run-service.test.ts
+@@ -1,4 +1,4 @@
+-import { compileManagedContext,describeManagedTransport,type ManagedContextCapability } from './managed-context';
++import { compileManagedContext,describeManagedTransport,ManagedContextController,type ManagedContextCapability } from './managed-context';
+ import Database from 'better-sqlite3';
+ import { mkdtempSync, rmSync, realpathSync, mkdirSync, writeFileSync, renameSync } from 'node:fs';
+ import {assertManagedCapabilityMatches,observeManagedNativeLaunch,type ManagedRunLaunchContext} from './managed-launch';
+@@ -930,6 +930,106 @@ describe('DEV-04B AgentRunService managed transport (scripted native driver only
+       expect(f.service.active(run.runId)?.closing??true).toBe(true);
+     }finally{await f.service.close(run.runId).catch(()=>{});}
+   });
++  it('DEV113 R35 phased compaction holds current reads and effects until all observed boundaries complete and discards old full-read receipts',async()=>{
++    const f=setup(),x=exact(f),capability={...x.capability,notification:{kind:'verified' as const,evidence:sha256('synthetic phased notification fixture')}};
++    const run=await f.service.open({...x.input,managedContext:{...x.input.managedContext!,capability}});
++    try{
++      const turn=f.store.acceptTurn({taskId:f.taskId,clientInputId:'review-fixture',text:'review current materials',sourceKind:'system'}).turn;
++      const started=await f.service.dispatch(run.runId,turn.turn_id,{clientInputId:'review-fixture',text:'review current materials',...x.choice},async()=>true);
++      if(!started)throw Error('原受管测试回合未分派');
++      const identity={taskId:f.taskId,bindingId:run.bindingId,generation:run.generation,runId:run.runId,turnId:turn.turn_id,nativeSessionId:'native-1',nativeTurnId:started.nativeTurnId};
++      const bytes=Buffer.from('synthetic exact current material'),input={ref:'source',digest:sha256(bytes.toString('utf8')),mime:'text/plain',bytes};
++      const gate=new ManagedContextController(f.store,{capability:()=>capability,staticRole:()=>spec,transport:()=>f.service.active(run.runId)?.managedContext?.transport,
++        current:()=>({ref:'current',digest:sha256('current review'),markdown:'current review',inputs:[{ref:input.ref,digest:input.digest,mime:input.mime}]}),
++        readInput:()=>input,authorize:()=>{const live=f.service.active(run.runId);return !!live&&!live.closing&&!live.managedContextCompacting;}});
++      const holdAtInvalidation:boolean[]=[];
++      f.service.attachManagedContextInvalidation(({event})=>{
++        holdAtInvalidation.push(f.service.active(run.runId)?.managedContextCompacting===true);
++        gate.invalidate(identity,'known-native-event',event.nativeEventKey);
++      });
++      const event=(nativeCompactionId:string,phase:'started'|'completed')=>({type:'managed-context-discontinuity' as const,nativeSessionId:identity.nativeSessionId,nativeTurnId:identity.nativeTurnId,
++        nativeEventKey:`${nativeCompactionId}:${phase}`,trigger:'unknown' as const,nativeCompactionId,phase});
++      const native=f.instances.at(-1)!;
++      gate.readCurrent(identity);const original=gate.readInput(identity,input.ref);
++      native.emit(event('first','started'));
++      expect(f.service.active(run.runId)?.managedContextCompacting).toBe(true);
++      expect(()=>gate.readCurrent(identity)).toThrow('授权未验证');
++      expect(()=>gate.readInput(identity,input.ref)).toThrow('授权未验证');
++      expect(()=>gate.beforeEffect(identity,'submit-fixture')).toThrow('授权未验证');
++      native.emit(event('second','started'));
++      native.emit(event('first','completed'));
++      expect(f.service.active(run.runId)?.managedContextCompacting).toBe(true);
++      native.emit(event('second','completed'));
++      expect(f.service.active(run.runId)?.managedContextCompacting).toBe(false);
++      expect(holdAtInvalidation).toEqual([true,true,true,true]);
++      expect(()=>gate.beforeEffect(identity,'submit-fixture')).toThrow('重新读取');
++      gate.readCurrent(identity);
++      expect(()=>gate.reuseInput(identity,input.ref,original.receiptId,original.digest)).toThrow('有效原全文');
++      gate.readInput(identity,input.ref);
++      native.emit(event('first','started'));native.emit(event('first','completed'));
++      expect(f.service.active(run.runId)?.managedContextCompacting).toBe(false);
++      expect(holdAtInvalidation).toHaveLength(4);
++      expect(gate.beforeEffect(identity,'submit-fixture')).toBeTruthy();
++      const receipts=(f.db.prepare("SELECT payload FROM agent_events WHERE event_type='managed_context.native_discontinuity' ORDER BY seq").pluck().all() as string[]).map(s=>JSON.parse(s));
++      expect(receipts.map(r=>[r.nativeCompactionId,r.phase])).toEqual([['first','started'],['second','started'],['first','completed'],['second','completed']]);
++    }finally{await f.service.close(run.runId).catch(()=>{});}
++  });
++  it('DEV113 R35 an incomplete phased compaction retains the actual terminal result and stops further dispatch',async()=>{
++    const f=setup(),x=exact(f);
++    const run=await f.service.open({...x.input,managedContext:{...x.input.managedContext!,capability:{...x.capability,notification:{kind:'verified',evidence:sha256('synthetic phased notification')}}}});
++    f.service.attachManagedContextInvalidation(vi.fn());
++    try{
++      const turn=f.store.acceptTurn({taskId:f.taskId,clientInputId:'review-fixture',text:'review current materials',sourceKind:'system'}).turn;
++      const started=await f.service.dispatch(run.runId,turn.turn_id,{clientInputId:'review-fixture',text:'review current materials',...x.choice},async()=>true);
++      if(!started)throw Error('原受管测试回合未分派');
++      const native=f.instances.at(-1)!;
++      native.emit({type:'managed-context-discontinuity',nativeSessionId:'native-1',nativeTurnId:started.nativeTurnId,nativeEventKey:'original-start',trigger:'unknown',nativeCompactionId:'original',phase:'started'});
++      native.emit({type:'turn.completed',nativeTurnId:started.nativeTurnId,status:'completed'});
++      expect(f.store.turn(turn.turn_id)?.status).toBe('completed');
++      expect(f.service.active(run.runId)?.closing??true).toBe(true);
++      const p=f.db.prepare("SELECT payload FROM agent_events WHERE event_type='managed_context.native_discontinuity_incomplete'").pluck().get() as string;
++      expect(JSON.parse(p)).toMatchObject({turnId:turn.turn_id,nativeTurnId:started.nativeTurnId,nativeCompactionIds:['original']});
++      const next=f.store.acceptTurn({taskId:f.taskId,clientInputId:'next',text:'next review',sourceKind:'system'}).turn,issue=vi.fn(async()=>true);
++      await expect(f.service.dispatch(run.runId,next.turn_id,{clientInputId:'next',text:'next review',...x.choice},issue)).rejects.toThrow();
++      expect(issue).not.toHaveBeenCalled();expect(native.turns).toHaveLength(1);
++    }finally{await f.service.close(run.runId).catch(()=>{});}
++  });
++  it('DEV113 R35 identical native event key with a different turn is a conflict rather than a duplicate',async()=>{
++    const f=setup(),x=exact(f),invalidate=vi.fn();
++    f.service.attachManagedContextInvalidation(invalidate);
++    const run=await f.service.open({...x.input,managedContext:{...x.input.managedContext!,capability:{...x.capability,notification:{kind:'verified',evidence:sha256('synthetic notification fixture')}}}});
++    try{
++      const turn=f.store.acceptTurn({taskId:f.taskId,clientInputId:'review-fixture',text:'original',sourceKind:'system'}).turn;
++      const started=await f.service.dispatch(run.runId,turn.turn_id,{clientInputId:'review-fixture',text:'original',...x.choice},async()=>true);
++      if(!started)throw Error('原受管测试回合未分派');
++      const event={type:'managed-context-discontinuity' as const,nativeSessionId:'native-1',nativeTurnId:started.nativeTurnId,nativeEventKey:'original-event',trigger:'automatic' as const};
++      const native=f.instances.at(-1)!;
++      native.emit(event);expect(invalidate).toHaveBeenCalledTimes(1);
++      native.emit({...event,nativeTurnId:'conflicting-turn'});
++      expect(invalidate).toHaveBeenCalledTimes(1);expect(f.service.active(run.runId)?.closing??true).toBe(true);
++    }finally{await f.service.close(run.runId).catch(()=>{});}
++  });
++  it.each(['verified','none'] as const)('DEV113 R35 completion-only and late start do not re-open a consumed boundary or grant notification authority (%s)',async kind=>{
++    const f=setup(),x=exact(f),invalidate=vi.fn();
++    f.service.attachManagedContextInvalidation(invalidate);
++    const notification=kind==='verified'?{kind,evidence:sha256('synthetic notification fixture')} as const:{kind} as const;
++    const run=await f.service.open({...x.input,managedContext:{...x.input.managedContext!,capability:{...x.capability,notification}}});
++    try{
++      const turn=f.store.acceptTurn({taskId:f.taskId,clientInputId:'review-fixture',text:'original',sourceKind:'system'}).turn;
++      const started=await f.service.dispatch(run.runId,turn.turn_id,{clientInputId:'review-fixture',text:'original',...x.choice},async()=>true);
++      if(!started)throw Error('原受管测试回合未分派');
++      const event={type:'managed-context-discontinuity' as const,nativeSessionId:'native-1',nativeTurnId:started.nativeTurnId,trigger:'unknown' as const,nativeCompactionId:'one-boundary'};
++      const native=f.instances.at(-1)!;
++      native.emit({...event,phase:'completed',nativeEventKey:'completed-key'});
++      native.emit({...event,phase:'started',nativeEventKey:'late-start-key'});
++      native.emit({...event,phase:'completed',nativeEventKey:'completed-key'});
++      expect(f.service.active(run.runId)?.managedContextCompacting??false).toBe(false);
++      expect(invalidate).toHaveBeenCalledTimes(kind==='verified'?1:0);
++      const receipts=(f.db.prepare("SELECT payload FROM agent_events WHERE event_type='managed_context.native_discontinuity' ORDER BY seq").pluck().all() as string[]).map(s=>JSON.parse(s));
++      if(kind==='verified')expect(receipts).toMatchObject([{phase:'completed'},{phase:'started',lateStart:true}]);
++      else expect(receipts).toHaveLength(0);
++    }finally{await f.service.close(run.runId).catch(()=>{});}
++  });
+   it('separates the exact native profile fingerprint from per-task scope; an old scope capability never authorizes the new directory',async()=>{
+     const f=setup(),x=exact(f),other=join(x.base.cwd,'other-isolated-work');mkdirSync(other);
+     const scoped=observeManagedNativeLaunch({...x.base,cwd:other});
+diff --git a/src/main/core/agent/agent-run-service.ts b/src/main/core/agent/agent-run-service.ts
+index fb40a7b72..eef84386b 100644
+--- a/src/main/core/agent/agent-run-service.ts
++++ b/src/main/core/agent/agent-run-service.ts
+@@ -82,6 +82,8 @@ const LIFECYCLE_NOTICES = new Set([
+   'system/hook_started', 'system/hook_progress', 'system/hook_response',
+ ]);
+ interface ActiveRun {
++  managedContextCompacting?:boolean;
++  managedContextCompactions?:Map<string,{startKey?:string;completionKey?:string}>;
+   boundCodexSubscription?:boolean;
+   futureModelChoice?: { model: string; effort?: string };
+   turnTier?: Tier;
+@@ -535,13 +537,17 @@ export class AgentRunService {
+         if(run.managedContext?.capability.notification.kind!=='verified'||run.closing||this.runs.get(run.runId)!==run)return;
+         const turn=run.turnId&&store.turn(run.turnId),binding=store.binding(run.bindingId);
+         try{
++          const phase=e.phase,compactionId=e.nativeCompactionId;
+           if(!binding?.native_confirmed_at||binding.native_id!==e.nativeSessionId||
+-            !e.nativeEventKey||e.nativeEventKey.length>512||!this.managedContextInvalidation)
++            !e.nativeEventKey||e.nativeEventKey.length>512||!this.managedContextInvalidation||
++            ((phase!==undefined||compactionId!==undefined)&&
++              ((phase!=='started'&&phase!=='completed')||typeof compactionId!=='string'||!compactionId||compactionId.length>512)))
+             throw Error('受管原生压缩通知身份或失效入口不可核');
+           const previous=store.sqlite.prepare("SELECT payload FROM agent_events WHERE task_id=? AND event_type='managed_context.native_discontinuity' AND json_extract(payload,'$.nativeEventKey')=? ORDER BY seq LIMIT 1").pluck().get(run.taskId,e.nativeEventKey);
+           if(typeof previous==='string'){
+-            const old=JSON.parse(previous) as {bindingId?:string;nativeSessionId?:string;trigger?:string};
+-            if(old.bindingId!==run.bindingId||old.nativeSessionId!==e.nativeSessionId||old.trigger!==e.trigger)
++            const old=JSON.parse(previous) as {bindingId?:string;nativeSessionId?:string;nativeTurnId?:string;trigger?:string;phase?:string;nativeCompactionId?:string};
++            if(old.bindingId!==run.bindingId||old.nativeSessionId!==e.nativeSessionId||old.nativeTurnId!==e.nativeTurnId||
++              old.trigger!==e.trigger||old.phase!==phase||old.nativeCompactionId!==compactionId)
+               throw Error('原生压缩通知原键与先前实际收据冲突');
+             return; // An already consumed native event must not erase a subsequent valid read.
+           }
+@@ -550,12 +556,32 @@ export class AgentRunService {
+             if(terminal)return; // Late notice for a provably ended turn of this exact run.
+             throw Error('受管原生压缩通知不属于当前实际回合');
+           }
+-          // Synchronous authority invalidation, not a best-effort UI/live
+-          // notification. No later host tool can consume the old read receipt.
+-          this.managedContextInvalidation({taskId:run.taskId,runId:run.runId,turnId:turn.turn_id,event:e});
+-          store.tx(emit=>emit(run.taskId,'managed_context.native_discontinuity',{runId:run.runId,bindingId:run.bindingId,generation:run.generation,
+-            turnId:turn.turn_id,nativeSessionId:e.nativeSessionId,nativeTurnId:e.nativeTurnId,nativeEventKey:e.nativeEventKey,trigger:e.trigger}));
++          const record=(lateStart=false)=>store.tx(emit=>emit(run.taskId,'managed_context.native_discontinuity',{runId:run.runId,bindingId:run.bindingId,generation:run.generation,
++            turnId:turn.turn_id,nativeSessionId:e.nativeSessionId,nativeTurnId:e.nativeTurnId,nativeEventKey:e.nativeEventKey,trigger:e.trigger,
++            ...(phase?{phase,nativeCompactionId:compactionId,...(lateStart?{lateStart:true}:{})}:{})}));
++          if(phase&&compactionId){
++            const progress=run.managedContextCompactions??=new Map();
++            const boundary=progress.get(compactionId)??{};
++            if(phase==='started'?boundary.startKey:boundary.completionKey)throw Error('同一原生压缩边界出现不同事件原键');
++            if(phase==='started'&&boundary.completionKey){
++              // A late start cannot reopen an already completed boundary or
++              // discard a subsequent valid read.
++              record(true);progress.set(compactionId,{...boundary,startKey:e.nativeEventKey});return;
++            }
++            // Hold both reads and effects through the synchronous invalidation
++            // and durable observation. Completion releases only this boundary.
++            run.managedContextCompacting=true;
++            this.managedContextInvalidation({taskId:run.taskId,runId:run.runId,turnId:turn.turn_id,event:e});
++            record();
++            progress.set(compactionId,{...boundary,...(phase==='started'?{startKey:e.nativeEventKey}:{completionKey:e.nativeEventKey})});
++            run.managedContextCompacting=[...progress.values()].some(b=>!!b.startKey&&!b.completionKey);
++          }else{
++            // Single-boundary adapters retain the same synchronous behavior.
++            this.managedContextInvalidation({taskId:run.taskId,runId:run.runId,turnId:turn.turn_id,event:e});
++            record();
++          }
+         }catch(error){
++          run.managedContextCompacting=true;
+           void this.close(run.runId).catch(()=>{});
+           store.addHostItem(run.taskId,run.turnId,'error',{message:'受管原生上下文保续确认失败，已停止本次运行：'+(error as Error).message});
+         }
+@@ -701,6 +727,15 @@ export class AgentRunService {
+             run.driverId==='codex-app-server'&&run.version===codexUsageVersion&&turns.length===1&&run.turnId===turn.turn_id&&
+               turn.native_turn_id===e.nativeTurnId?e.codexUsageTerminal:undefined);
+           if (run.turnId && turns.some(t => t.turn_id === run.turnId)) {
++            const incomplete=[...(run.managedContextCompactions??[])].filter(([,boundary])=>boundary.startKey&&!boundary.completionKey).map(([id])=>id);
++            run.managedContextCompactions?.clear();
++            if(incomplete.length){
++              // Preserve the native terminal fact above, but do not reuse
++              // this carrier when its compaction lifecycle did not finish.
++              store.tx(emit=>emit(run.taskId,'managed_context.native_discontinuity_incomplete',{runId:run.runId,bindingId:run.bindingId,generation:run.generation,
++                turnId:run.turnId,nativeTurnId:e.nativeTurnId,nativeCompactionIds:incomplete}));
++              void this.close(run.runId).catch(()=>{});
++            }
+             run.turnId = null;
+             run.turnTier = undefined;
+             if (run.userStop?.turnId) {
+@@ -880,6 +915,7 @@ export class AgentRunService {
+   }
+ 
+   private assertIdleRunCurrent(run: ActiveRun) {
++    if(run.managedContextCompacting)throw new DriverError('STATE','原受管原生上下文边界尚未确认收口');
+     try { run.assertCurrent?.();run.integration?.assertNativeSkillDiscoveryCurrent?.(); }
+     catch (error) {
+       if (!this.busy(run.runId)) void this.close(run.runId).catch(() => {});
+diff --git a/src/main/core/agent/driver.ts b/src/main/core/agent/driver.ts
+index aa44d55f6..78204ad6a 100644
+--- a/src/main/core/agent/driver.ts
++++ b/src/main/core/agent/driver.ts
+@@ -121,7 +121,8 @@ export type DriverEvent =
+   | { type: 'activity'; nativeTurnId: string; activity: import('@shared/agent-activity').AgentActivityUpdate }
+   /** Adapter-observed actual native boundary; it only invalidates managed
+    * reads when the exact capability has a verified notification channel. */
+-  | { type: 'managed-context-discontinuity'; nativeSessionId:string;nativeTurnId:string;nativeEventKey:string;trigger:'manual'|'automatic'|'unknown' }
++  | ({ type: 'managed-context-discontinuity'; nativeSessionId:string;nativeTurnId:string;nativeEventKey:string;trigger:'manual'|'automatic'|'unknown' } &
++      ({phase?:never;nativeCompactionId?:never}|{phase:'started'|'completed';nativeCompactionId:string}))
+   | { type: 'turn.completed'; nativeTurnId: string; status: TurnStatus; error?: string; clientEstimate?:ClaudeClientEstimate; codexUsageTerminal?:CodexUsageNativeIdentity }
+   | { type:'client-estimate-conflict';original:ClaudeClientEstimate;candidateRawDigest:string }
+   /** 所有原生通知原样保留，供时间线（阶段 2）与诊断使用；不在此处解释。 */
+diff --git a/src/main/core/agent/drivers/codex-app-server.test.ts b/src/main/core/agent/drivers/codex-app-server.test.ts
+index 7d6acbce9..45c44528a 100644
+--- a/src/main/core/agent/drivers/codex-app-server.test.ts
++++ b/src/main/core/agent/drivers/codex-app-server.test.ts
+@@ -720,6 +720,53 @@ it('configures a subsequent Goal turn via thread settings without an extra turn'
+ });
+ 
+ describe('DEV-04B managed static transport (fake protocol only)',()=>{
++  it.each([{managed:true,version:'0.173.0',expected:true},{managed:false,version:'0.173.0',expected:false},{managed:true,version:'0.169.0',expected:false}])(
++    'DEV113 native compaction observation is bound to the supported managed host turn ($managed/$version)',async({managed,version,expected})=>{
++    const {compileManagedContext}=await import('../managed-context');
++    const spec=compileManagedContext({soul:'fixture role',scope:'scope',sop:'sop',common:'rules'});
++    const f=setup((m,s)=>{if(m.method!=='config/read')return false;s.reply(m.id,{config:{developer_instructions:'native base'}});return true;});
++    try{
++      await f.inst.open({executable:{...exe,version},cwd:'/w',env:{},tier:'ask',...(managed?{managedContext:spec}:{})});
++      const {nativeTurnId}=await f.inst.startTurn({clientInputId:'host-review',text:'Review synthetic material',tier:'ask'});
++      const item={type:'contextCompaction',id:'original-compact-item'};
++      const send=(method:string,threadId:string,turnId:string,body:object=item)=>f.server.notify(method,{threadId,turnId,item:body});
++      send('item/started','foreign-thread',nativeTurnId);
++      send('item/started','thr-1','old-native-turn');
++      send('item/completed','thr-1',nativeTurnId,{type:'agentMessage',id:'ordinary',text:'ordinary item'});
++      for(const method of ['item/started','item/started','item/completed','item/completed','item/started'])
++        send(method,'thr-1',nativeTurnId);
++      f.server.notify('turn/completed',{threadId:'thr-1',turn:{id:nativeTurnId,status:'completed'}});
++      f.server.notify('turn/started',{threadId:'thr-1',turn:{id:'unowned-manual-turn'}});
++      send('item/started','thr-1','unowned-manual-turn');
++      send('item/completed','thr-1','unowned-manual-turn');
++      f.server.notify('turn/completed',{threadId:'thr-1',turn:{id:'unowned-manual-turn',status:'completed'}});
++      await until(()=>f.events.some(e=>e.type==='turn.completed'&&e.nativeTurnId==='unowned-manual-turn'));
++      const boundaries=f.events.filter(e=>e.type==='managed-context-discontinuity');
++      if(!expected){expect(boundaries).toHaveLength(0);return;}
++      expect(boundaries.map(e=>e.phase)).toEqual(['started','started','completed','completed','started']);
++      for(const e of boundaries)expect(e).toMatchObject({nativeSessionId:'thr-1',nativeTurnId,nativeCompactionId:item.id,trigger:'unknown'});
++      expect(boundaries[0].nativeEventKey).toBe(boundaries[1].nativeEventKey);
++      expect(boundaries[0].nativeEventKey).toBe(boundaries[4].nativeEventKey);
++      expect(boundaries[2].nativeEventKey).toBe(boundaries[3].nativeEventKey);
++      expect(boundaries[0].nativeEventKey).not.toBe(boundaries[2].nativeEventKey);
++      // The synchronous gate notification precedes general listeners.
++      const raw=f.events.find(e=>e.type==='native'&&e.name==='item/started'&&(e.payload as any).turnId===nativeTurnId&&(e.payload as any).threadId==='thr-1');
++      expect(raw).toBeDefined();expect(f.events.indexOf(boundaries[0])).toBeLessThan(f.events.indexOf(raw!));
++    }finally{await f.inst.close();}
++  });
++  it('DEV113 malformed native compaction identity on an active supported managed turn retires the carrier',async()=>{
++    const {compileManagedContext}=await import('../managed-context');
++    const f=setup((m,s)=>{if(m.method!=='config/read')return false;s.reply(m.id,{config:{developer_instructions:'native base'}});return true;});
++    try{
++      await f.inst.open({executable:{...exe,version:'0.173.0'},cwd:'/w',env:{},tier:'ask',managedContext:compileManagedContext({soul:'fixture role',scope:'scope',sop:'sop',common:'rules'})});
++      const {nativeTurnId}=await f.inst.startTurn({clientInputId:'host-review',text:'Review synthetic material',tier:'ask'});
++      f.server.notify('item/started',{threadId:'thr-1',turnId:nativeTurnId,item:{type:'contextCompaction'}});
++      f.server.notify('turn/completed',{threadId:'thr-1',turn:{id:nativeTurnId,status:'interrupted'}});
++      await until(()=>f.events.some(e=>e.type==='turn.completed'));
++      expect(f.events.filter(e=>e.type==='managed-context-discontinuity')).toHaveLength(0);
++      expect(f.events.some(e=>e.type==='unusable')).toBe(true);
++    }finally{await f.inst.close();}
++  });
+   it('keeps original developer instructions and frozen role on start and resume',async()=>{
+     const {compileManagedContext}=await import('../managed-context');
+     const spec=compileManagedContext({soul:'role fixture',scope:'scope',sop:'sop',common:'common'});
+diff --git a/src/main/core/agent/drivers/codex-app-server.ts b/src/main/core/agent/drivers/codex-app-server.ts
+index 4b2b00802..933aaf421 100644
+--- a/src/main/core/agent/drivers/codex-app-server.ts
++++ b/src/main/core/agent/drivers/codex-app-server.ts
+@@ -1,3 +1,4 @@
++import { createHash } from 'node:crypto';
+ import { describeManagedTransport, managedContextSpecSchema } from '../managed-context';
+ // Codex 程序化驱动：本机 codex app-server（stdio JSON-RPC）。每轮在 turn/start 显式下发档位参数，
+ // 恢复线程也重新下发，不依赖创建时默认值（技术方案 T1.5 §7.2，V08／V09）。
+@@ -108,6 +109,7 @@ export class CodexAppServerInstance implements DriverInstance {
+   private turnCliPermissions?: string;
+   private hasTurnEffort = false;
+   private observedUsageProtocol = false;
++  private observesManagedCompaction = false;
+   private activeTurn: {
+     nativeTurnId: string;
+     clientInputId: string;
+@@ -161,6 +163,7 @@ export class CodexAppServerInstance implements DriverInstance {
+     this.secrets = Object.entries(o.env).filter(([name]) => /KEY|TOKEN|PASSWORD|SECRET/.test(name)).map(([,value]) => value).filter(Boolean);
+     this.cwd = o.cwd; this.readOnly = o.readOnly === true;
+     this.observedUsageProtocol=o.executable.version===codexUsageVersion;
++    this.observesManagedCompaction=!!managedContext&&o.executable.version==='0.173.0';
+     this.turnCliPermissions = !this.readOnly && codexSupportsTurnPermissions(o.executable.version) ? o.codexCliPermissions : undefined;
+     o.assertStarting?.();
+     const extraArgs = [...(o.extraArgs ?? [])];
+@@ -621,6 +624,22 @@ export class CodexAppServerInstance implements DriverInstance {
+       else this.emitter.emit({ type: 'diagnostic', message: `忽略未归属主任务的原生线程事件：${method}` });
+       return;
+     }
++    // The observed 0.173.0 native item represents one compaction lifecycle.
++    // Emit the synchronous managed boundary before general timeline consumers;
++    // the host still requires an independently verified actual capability.
++    if(this.observesManagedCompaction&&(method==='item/started'||method==='item/completed')&&p.item?.type==='contextCompaction'){
++      const turn=this.activeTurn;
++      if(turn?.clientInputId&&this.threadId){
++        if(p.threadId===this.threadId&&p.turnId===turn.nativeTurnId&&typeof p.item.id==='string'&&p.item.id.length>0&&p.item.id.length<=512){
++          const phase=method==='item/started'?'started':'completed';
++          const id=createHash('sha256').update(JSON.stringify([this.threadId,turn.nativeTurnId,p.item.id])).digest('hex');
++          this.emitter.emit({type:'managed-context-discontinuity',nativeSessionId:this.threadId,nativeTurnId:turn.nativeTurnId,
++            nativeEventKey:`codex-compact:${id}:${phase}`,trigger:'unknown',phase,nativeCompactionId:p.item.id});
++        }else if((p.threadId==null||p.threadId===this.threadId)&&(p.turnId==null||p.turnId===turn.nativeTurnId)){
++          this.emitter.emit({type:'unusable',reason:'实际受管原生压缩通知缺少准确线程、回合或 item 身份'});
++        }
++      }
++    }
+     this.emitter.emit({ type: 'native', name: method, payload: params });
+     switch (method) {
+       case 'turn/started': {
+diff --git a/src/main/core/bots/context-runtime.ts b/src/main/core/bots/context-runtime.ts
+index bab55b036..93df44dfe 100644
+--- a/src/main/core/bots/context-runtime.ts
++++ b/src/main/core/bots/context-runtime.ts
+@@ -105,7 +105,9 @@ export class BotContextRuntime implements ManagedContextAuthority,AttemptAuthori
+   authorize(identity:ManagedContextIdentity,action:string){
+     try{
+       const actor=this.actor(identity);
+-      const run=this.host.runs.active(actor.runId);run?.assertCurrent?.();
++      const run=this.host.runs.active(actor.runId);
++      if(!run||run.closing||run.managedContextCompacting)return false;
++      run.assertCurrent?.();
+       const current=this.native?.currentCapability(actor,this.role(actor.taskId));
+       return !!current&&!!run?.managedContext&&botCanonicalDigest(current)===botCanonicalDigest(run.managedContext.capability)&&
+         this.host.admissions.currentEffect(actor.taskId,actor.turnId,actor.runId)&&this.native?.authorize(actor,action)===true;
+diff --git a/src/main/core/bots/group-conversation.ts b/src/main/core/bots/group-conversation.ts
+index e10502bd0..c85579e02 100644
+--- a/src/main/core/bots/group-conversation.ts
++++ b/src/main/core/bots/group-conversation.ts
+@@ -218,7 +218,8 @@ export class BotGroupConversationService implements ManagedContextAuthority{
+   }
+   transport(i:ManagedContextIdentity){this.live(i);return this.d.runs.active(i.runId)?.managedContext?.transport;}
+   authorize(i:ManagedContextIdentity,action:string){
+-    try{const r=this.live(i);this.d.runs.active(i.runId)?.assertCurrent?.();return (action==='read-current'||action==='read-input')&&r.o.proof_digest===botCanonicalDigest(r.q)&&this.native?.authorize(r.target,i,action)===true;}catch{return false;}
++    try{const r=this.live(i),run=this.d.runs.active(i.runId);if(!run||run.managedContextCompacting)return false;
++      run.assertCurrent?.();return (action==='read-current'||action==='read-input')&&r.o.proof_digest===botCanonicalDigest(r.q)&&this.native?.authorize(r.target,i,action)===true;}catch{return false;}
+   }
+   private input(i:ManagedContextIdentity):ManagedContextInput{const m=this.live(i).m,bytes=Buffer.from(m.body,'utf8');return {ref:'group-question:'+m.id,digest:sha(bytes),mime:'text/plain',bytes,fullReadRequired:true};}
+   current(i:ManagedContextIdentity){const {ref,digest,mime,fullReadRequired}=this.input(i),markdown='# 当前普通群问答（非 Work）\n只读取本次原用户输入，不执行任何项目动作。\n'+JSON.stringify({ref,digest,mime},null,2);return {ref:'group-context:'+i.turnId,digest:sha(markdown),markdown,inputs:[{ref,digest,mime,fullReadRequired}]};}
+diff --git a/src/main/core/bots/missing-output-supplement-regression.test.ts b/src/main/core/bots/missing-output-supplement-regression.test.ts
+index 258ca6d51..0dc9b463d 100644
+--- a/src/main/core/bots/missing-output-supplement-regression.test.ts
++++ b/src/main/core/bots/missing-output-supplement-regression.test.ts
+@@ -318,7 +318,7 @@ function fixture(){
+   expect(prepared.state).toBe('prepared');const a=launches.acceptWork(settleInput(prepared,w));expect(a.state).toBe('accepted');
+   return {input,prepared,a,runId:a.run!.id,original};
+  }
+- return {db,store,works,author,runs,tasks,actors,plans,attempts,repo,quality,budget,admissions,privateWorkspaces,results,control,qualify,draft,confirm,task,doc,source,call,readAll,count,actualStarted,start,submit,finish,admission,accepted,native};
++ return {db,store,works,author,runs,tasks,actors,plans,attempts,repo,quality,budget,admissions,privateWorkspaces,results,control,qualify,draft,confirm,task,doc,source,call,readAll,count,actualStarted,start,submit,finish,admission,accepted,native,runtime};
+ }
+ function capabilityMatches(cap:Parameters<NativeProfileQualificationService['verifyHostOnlyProjection']>[5],o:Parameters<NativeProfileQualificationService['verifyHostOnlyProjection']>[6]){
+  return cap.driverId===o.target.driverId&&cap.version===o.target.version&&cap.configurationDigest===o.target.configurationDigest&&cap.executableDigest===o.target.executableDigest;
+@@ -433,6 +433,36 @@ function childBudget(f:F,w:ReturnType<F['draft']>,childId:string){
+  return f.budget.summary(w.id).operations.filter(o=>o.input.taskId===childId);
+ }
+ 
++it('DEV113 R35 actual HostTools and Work authority hold synthetic phased native context before the next plan effect',async()=>{
++ const f=fixture();await f.qualify();
++ f.runs.attachManagedContextInvalidation(({taskId,runId,turnId,event})=>{
++  const identity=f.runtime.identity({taskId,runId,turnId});
++  expect(identity).toMatchObject({nativeSessionId:event.nativeSessionId,nativeTurnId:event.nativeTurnId});
++  f.runtime.context.invalidate(identity,'known-native-event',event.nativeEventKey);
++ });
++ const draft=f.draft({title:'R35 controlled context fixture'}),lead=await f.start(draft),w=f.confirm(draft);
++ const source=f.source(lead),identity=f.runtime.identity(source),run=f.runs.active(source.runId)!;
++ expect(run.managedContext?.capability.notification.kind).toBe('verified');
++ const read=await f.readAll(lead),prior=read.current.inputs.find((i:any)=>i.required!==false);
++ expect(prior).toBeTruthy();
++ const native=run.instance as ControlledClaude,counts=()=>f.count('bot_plan_revisions'),before=counts();
++ const event={type:'managed-context-discontinuity' as const,nativeSessionId:identity.nativeSessionId,nativeTurnId:identity.nativeTurnId,trigger:'unknown' as const,nativeCompactionId:'controlled-context-item'};
++ const planInput={workId:w.id,clientRequestId:randomUUID(),document:f.doc(w)};
++ native.events.emit({...event,nativeEventKey:'controlled-context-start',phase:'started'});
++ expect(f.runs.active(source.runId)?.managedContextCompacting).toBe(true);
++ await expect(f.call(lead,'wy_work_context')).rejects.toThrow('授权未验证');
++ await expect(f.call(lead,'wy_work_input',{ref:prior.ref,offset:0})).rejects.toThrow('授权未验证');
++ await expect(f.call(lead,'wy_work_submit_plan',planInput)).rejects.toThrow('授权未验证');
++ expect(counts()).toBe(before);
++ native.events.emit({...event,nativeEventKey:'controlled-context-complete',phase:'completed'});
++ await expect(f.call(lead,'wy_work_submit_plan',planInput)).rejects.toThrow('重新读取');
++ expect(counts()).toBe(before);
++ await f.readAll(lead);
++ native.events.emit({...event,nativeEventKey:'controlled-context-start',phase:'started'});
++ expect(await f.call(lead,'wy_work_submit_plan',planInput)).toMatchObject({state:'validated'});
++ expect(counts()).toBe(before+1);
++});
++
+ it('A028 green: exact trusted decision and one bounded old-task missing-output supplement, actual controlled document verification',async()=>{
+  const f=fixture();await f.qualify();
+  expect(f.count('bot_native_profile_probes')).toBe(0);
+diff --git a/src/main/index.ts b/src/main/index.ts
+index fe97f74d8..7f3db942e 100644
+--- a/src/main/index.ts
++++ b/src/main/index.ts
+@@ -339,7 +339,7 @@ async function main(): Promise<void> {
+       const identity=group?botGroupConversations.identity(taskId,runId,turnId):botRuntime.identity({taskId,runId,turnId});
+       if(identity.nativeSessionId!==event.nativeSessionId||identity.nativeTurnId!==event.nativeTurnId)
+         throw Error('原受管角色身份与实际压缩通知不符');
+-      gate.invalidate(identity,'known-native-event',event.nativeEventKey);
++      if(!gate.invalidate(identity,'known-native-event',event.nativeEventKey))gate.forgetRun(runId);
+     }catch(error){
+       gate.forgetRun(runId);
+       throw error;

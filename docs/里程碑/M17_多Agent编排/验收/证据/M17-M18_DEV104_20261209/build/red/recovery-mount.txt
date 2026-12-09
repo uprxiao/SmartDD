@@ -1,0 +1,11 @@
+LibreOffice official DMG verified: LibreOffice_26.2.4.2_MacOS_aarch64.dmg
+hdiutil: attach failed - 设备未配置
+
+Traceback (most recent call last):
+  File "/private/tmp/willyou-bot-development.g3HVpS/DEV06-package-source/scripts/files/prepare-libreoffice.py", line 220, in <module>
+    prepare(parser.parse_args())
+  File "/private/tmp/willyou-bot-development.g3HVpS/DEV06-package-source/scripts/files/prepare-libreoffice.py", line 168, in prepare
+    subprocess.run(['/usr/bin/hdiutil', 'attach', '-readonly', '-nobrowse', '-mountpoint', str(mount), str(archive)], check=True, capture_output=True, timeout=60)
+  File "/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/usr/bin/hdiutil', 'attach', '-readonly', '-nobrowse', '-mountpoint', '/private/tmp/wy104buildtmp.JhcTOI/willyou-lo-mount-scfcbwe4', '/private/tmp/willyou-bot-development.g3HVpS/DEV06-package-source/release/engine-cache/libreoffice/LibreOffice_26.2.4.2_MacOS_aarch64.dmg']' returned non-zero exit status 1.

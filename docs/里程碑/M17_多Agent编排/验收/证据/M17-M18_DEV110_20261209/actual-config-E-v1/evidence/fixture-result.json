@@ -1,0 +1,265 @@
+{
+  "kind": "non-accepted configuration seed, controlled metadata, not real provider/native proof",
+  "root": "/private/tmp/willyou-dev110-b006-config.nWgWij",
+  "data": "/private/tmp/willyou-dev110-b006-config.nWgWij/userData",
+  "database": "/private/tmp/willyou-dev110-b006-config.nWgWij/userData/smartdd.db",
+  "pid": 82170,
+  "tool": {
+    "id": "tool-codex",
+    "path": "/Users/liubu/.local/bin/codex",
+    "realpath": "/Users/liubu/.local/lib/node_modules/@openai/codex/bin/codex.js",
+    "version": "0.173.0",
+    "login": "none",
+    "actualAppMustRedetect": true
+  },
+  "names": {
+    "profileA": "DEV110 合成配置 A · Slate",
+    "profileB": "DEV110 合成配置 B · Moss",
+    "template": "DEV110 独立配置目标观察"
+  },
+  "models": {
+    "original": "dev110-original-slate",
+    "fallback": "dev110-fallback-honey",
+    "selected": "dev110-explicit-moss",
+    "pending": "dev110-pending-cloud",
+    "originalEffort": "high",
+    "selectedEffort": "medium"
+  },
+  "providers": [
+    {
+      "id": "8d31a6b1-56c7-4020-9db0-fae666ecf86a",
+      "name": "DEV110 配置 A · 合成元数据",
+      "preset": "magpie",
+      "endpoints": {
+        "responses": "http://127.0.0.1:3425/v1"
+      },
+      "authType": "bearer",
+      "keyHint": null,
+      "hasKey": true,
+      "identityRevision": 1,
+      "models": [
+        {
+          "id": "dev110-original-slate",
+          "name": "Slate 原目标",
+          "contextWindow": null,
+          "offline": false,
+          "availability": {
+            "claude": "untested",
+            "codex": "available"
+          },
+          "codex": {
+            "reasoningLevels": [
+              "low",
+              "high"
+            ],
+            "defaultReasoning": "low",
+            "inputModalities": [
+              "text"
+            ],
+            "supportVerbosity": false
+          }
+        }
+      ],
+      "recommended": {
+        "codex": "dev110-original-slate"
+      },
+      "refreshedAt": null
+    },
+    {
+      "id": "58e0f553-ad74-4181-83c4-a51c33184b7b",
+      "name": "DEV110 配置 B · 合成元数据",
+      "preset": "magpie",
+      "endpoints": {
+        "responses": "http://127.0.0.1:3425/v1"
+      },
+      "authType": "bearer",
+      "keyHint": null,
+      "hasKey": true,
+      "identityRevision": 1,
+      "models": [
+        {
+          "id": "dev110-fallback-honey",
+          "name": "Honey 默认对照",
+          "contextWindow": null,
+          "offline": false,
+          "availability": {
+            "claude": "untested",
+            "codex": "available"
+          },
+          "codex": {
+            "reasoningLevels": [
+              "medium"
+            ],
+            "defaultReasoning": "medium",
+            "inputModalities": [
+              "text"
+            ],
+            "supportVerbosity": false
+          }
+        },
+        {
+          "id": "dev110-explicit-moss",
+          "name": "Moss 明确新目标",
+          "contextWindow": null,
+          "offline": false,
+          "availability": {
+            "claude": "untested",
+            "codex": "available"
+          },
+          "codex": {
+            "reasoningLevels": [
+              "low",
+              "medium"
+            ],
+            "defaultReasoning": "low",
+            "inputModalities": [
+              "text"
+            ],
+            "supportVerbosity": false
+          }
+        },
+        {
+          "id": "dev110-pending-cloud",
+          "name": "Cloud 待核对照",
+          "contextWindow": null,
+          "offline": false,
+          "availability": {
+            "claude": "untested",
+            "codex": "untested"
+          },
+          "codex": {
+            "reasoningLevels": [
+              "low"
+            ],
+            "defaultReasoning": "low",
+            "inputModalities": [
+              "text"
+            ],
+            "supportVerbosity": false
+          }
+        }
+      ],
+      "recommended": {
+        "codex": "dev110-fallback-honey"
+      },
+      "refreshedAt": null
+    }
+  ],
+  "profiles": [
+    {
+      "id": "a28ca6bd-c935-4070-949a-94ee98424fd1",
+      "name": "DEV110 合成配置 A · Slate",
+      "toolId": "tool-codex",
+      "kind": "codex",
+      "source": "provider",
+      "providerId": "8d31a6b1-56c7-4020-9db0-fae666ecf86a",
+      "models": [
+        "dev110-original-slate"
+      ],
+      "defaultModel": "dev110-original-slate",
+      "homeVisible": true,
+      "isDefault": true,
+      "loggedOut": false,
+      "nameCustomized": true,
+      "order": 0,
+      "available": true,
+      "legacyReason": null
+    },
+    {
+      "id": "cdba4519-6c2a-45a4-aa42-61a834f5448a",
+      "name": "DEV110 合成配置 B · Moss",
+      "toolId": "tool-codex",
+      "kind": "codex",
+      "source": "provider",
+      "providerId": "58e0f553-ad74-4181-83c4-a51c33184b7b",
+      "models": [
+        "dev110-fallback-honey",
+        "dev110-explicit-moss",
+        "dev110-pending-cloud"
+      ],
+      "defaultModel": "dev110-fallback-honey",
+      "homeVisible": true,
+      "isDefault": false,
+      "loggedOut": false,
+      "nameCustomized": true,
+      "order": 1,
+      "available": true,
+      "legacyReason": null
+    }
+  ],
+  "template": {
+    "id": "36bc0633-5d80-4114-85c8-7f5e28565a65",
+    "initialRevisionId": "b387be04-3aaa-449c-9ad3-8f658a176db3",
+    "digest": "6046537af37b6bfc19e8b66110d95896d61afc891cd62d389a46bab140ee8997",
+    "config": {
+      "name": "DEV110 独立配置目标观察",
+      "description": "独立合成配置目录验收初态；不会执行模型或项目任务。",
+      "workTypeIds": [],
+      "roleKeys": [
+        "fixture-reviewer"
+      ],
+      "model": {
+        "kind": "profile",
+        "profileId": "a28ca6bd-c935-4070-949a-94ee98424fd1",
+        "model": "dev110-original-slate",
+        "effort": "high"
+      },
+      "skills": [],
+      "avatar": {
+        "kind": "initials",
+        "color": "#167d68"
+      },
+      "soul": "仅用于观察合成配置。",
+      "scope": "只读观察本轮模型目标与档位；无项目或执行授权。",
+      "sop": "只验证配置版本与目标保持，不调用工具、模型或网络。"
+    },
+    "origin": {
+      "kind": "local"
+    }
+  },
+  "officialTemplateIds": [
+    "0e4a766b-0ba7-50a8-8e1d-2bd487c2694e",
+    "61dd0c1f-cb36-53ba-8ccd-6ca2bcdaf3d9",
+    "fe542946-2e44-504f-823e-575c1c46cc48",
+    "567bf6ac-be27-5247-a7df-dec9fcc325c6",
+    "9cd79dea-5f40-591d-8f56-ae6384e35f67",
+    "964d7298-4ab7-56b7-8919-d443de1324c5"
+  ],
+  "counts": {
+    "app_secrets": 0,
+    "bot_native_profile_probes": 0,
+    "bot_works": 0,
+    "bot_work_runs": 0,
+    "bot_execution_attempts": 0,
+    "bot_admissions": 0,
+    "bot_launch_preparations": 0,
+    "bot_budget_operations": 0,
+    "tasks": 0,
+    "agent_tasks": 0,
+    "agent_turns": 0,
+    "capability_runs": 0,
+    "agent_delegations": 0,
+    "ai_providers": 2,
+    "ai_profiles": 2,
+    "ai_run_configs": 2,
+    "ai_tools": 1,
+    "bot_templates": 7,
+    "bot_team_templates": 1
+  },
+  "cipherCalls": {
+    "available": 0,
+    "encrypt": 0,
+    "decrypt": 0
+  },
+  "actualCalls": 0,
+  "credentialFilesRead": 0,
+  "providerRequests": 0,
+  "managedQualification": false,
+  "originalAppActionsExecuted": 0,
+  "expectedModel": {
+    "kind": "profile",
+    "profileId": "cdba4519-6c2a-45a4-aa42-61a834f5448a",
+    "model": "dev110-explicit-moss",
+    "effort": "medium"
+  }
+}

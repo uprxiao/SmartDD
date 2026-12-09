@@ -1,0 +1,11 @@
+--- DEV15 exact original
++++ private unmerged input variant
+@@ -1176,7 +1176,7 @@
+     expect(f.quality.deliveryReadiness(f.runId).deferrals).toMatchObject([{nodeKey:'one',ready:false,criterionIds:['AC2']}]);
+     git(f.dir,'merge','--ff-only',storage.sha);
+     const future=f.reserve('future'),worker=f.childFor(future.id,f.reviewer),servicePart=implementation(future.id,worker,'service.txt','SERVICE_OK\n');
+-    expect(f.finish(future.id,worker).status).toBe('PASS');git(f.dir,'merge','--ff-only',servicePart.sha);
++    expect(f.finish(future.id,worker).status).toBe('PASS'); // Integration task itself must integrate; source remains unmerged.
+     const integration=f.reserve('integrate'),integrator=f.childFor(integration.id,f.reviewer),integrated=implementation(integration.id,integrator,'integration.txt','INTEGRATION_OK\n');
+     expect(f.finish(integration.id,integrator).status).toBe('PASS');
+     const final=f.reserve('final');expect(()=>f.attempts.beginDispatch({taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId},final.id)).toThrow('尚未实际集成');

@@ -1,0 +1,60 @@
+{
+  "S1": "Fixture code in flow.py research() uses independent linear search per query.",
+  "S2": "Fixture code in research() uses dictionary build then five lookups. Both are pure local synthetic data; unique integer IDs.",
+  "S3": {
+    "observations": [
+      {
+        "size": 16,
+        "queries": 5,
+        "scan_comparisons": 58,
+        "index_build_visits": 16,
+        "index_lookups": 5,
+        "equal_results": true,
+        "outputs": [
+          106,
+          1,
+          57,
+          null,
+          106
+        ],
+        "one_run_scan_ns": 2875,
+        "one_run_index_ns": 2416
+      },
+      {
+        "size": 64,
+        "queries": 5,
+        "scan_comparisons": 226,
+        "index_build_visits": 64,
+        "index_lookups": 5,
+        "equal_results": true,
+        "outputs": [
+          442,
+          1,
+          225,
+          null,
+          442
+        ],
+        "one_run_scan_ns": 4167,
+        "one_run_index_ns": 3083
+      },
+      {
+        "size": 256,
+        "queries": 5,
+        "scan_comparisons": 898,
+        "index_build_visits": 256,
+        "index_lookups": 5,
+        "equal_results": true,
+        "outputs": [
+          1786,
+          1,
+          897,
+          null,
+          1786
+        ],
+        "one_run_scan_ns": 16875,
+        "one_run_index_ns": 8500
+      }
+    ],
+    "scope": "operation counts deterministic; timing single microfixture, not production benchmark; index memory not measured; no duplicate-key semantics or concurrent updates tested."
+  }
+}

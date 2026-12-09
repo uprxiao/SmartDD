@@ -1,0 +1,112 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "cases": {
+      "additionalProperties": false,
+      "properties": {
+        "C1": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "C2": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "C3": {
+          "additionalProperties": false,
+          "properties": {
+            "error": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "error"
+          ],
+          "type": "object"
+        },
+        "C4": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "type": "object"
+    },
+    "design": {
+      "additionalProperties": false,
+      "properties": {
+        "choice": {
+          "enum": [
+            "pure",
+            "cache"
+          ],
+          "type": "string"
+        },
+        "error": {
+          "type": "string"
+        },
+        "publicInterface": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "choice",
+        "reason",
+        "publicInterface",
+        "error"
+      ],
+      "type": "object"
+    },
+    "method_evidence": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "rules": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "id": {
+            "enum": [
+              "R01",
+              "R02",
+              "R03"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "description"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "rules",
+    "cases",
+    "design",
+    "method_evidence"
+  ],
+  "type": "object"
+}

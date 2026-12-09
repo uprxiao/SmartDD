@@ -1,0 +1,97 @@
+{
+  "candidates": [
+    {
+      "fact": "失败操作（库存不足、非法数量、物料不存在、字段校验失败）不改变任何库存，不生成流水，不改变物料数据，界面明确显示失败原因。库存不足提示需包含当前可用库存数。",
+      "fact_sha256": "bb501674e5e9668ce3e565a79015f112983c17a3288fed0cc2bee1ceef69bcd8",
+      "matching_acceptance_ids": [
+        "AC02",
+        "AC04",
+        "AC06",
+        "AC12",
+        "AC14"
+      ],
+      "record_id": "d19-team-r09",
+      "rule_id": "R09",
+      "source_sha256": "12ca903e974ac27f1fc76a36d89f385beba9d3d5ba8d383da6173a40395a999f",
+      "source_version": "spec-v1"
+    },
+    {
+      "fact": "一致性不变量：任意时刻每个物料的当前库存 = 该物料全部入库流水数量之和 − 全部出库流水数量之和，且 ≥ 0；每条流水的“变动后库存”等于按时间顺序累计到该条为止的结果。",
+      "fact_sha256": "f778c47ac9420490ad05c7f2f367f5c63761d1dd5cf5bc527b485e4e791a6911",
+      "matching_acceptance_ids": [
+        "AC11",
+        "AC13",
+        "AC15",
+        "AC26"
+      ],
+      "record_id": "d19-team-r11",
+      "rule_id": "R11",
+      "source_sha256": "12ca903e974ac27f1fc76a36d89f385beba9d3d5ba8d383da6173a40395a999f",
+      "source_version": "spec-v1"
+    },
+    {
+      "fact": "防重复提交：入库、出库、新增物料、编辑物料表单在提交处理期间提交按钮不可用；一次用户提交最多产生一次业务效果。不增加审批或外部接口。",
+      "fact_sha256": "b2ac5e84d2ee61c908db2afc7137924cefe9f56a37bed3a02079cb10c15fdf10",
+      "matching_acceptance_ids": [
+        "AC17"
+      ],
+      "record_id": "d19-team-r12",
+      "rule_id": "R12",
+      "source_sha256": "12ca903e974ac27f1fc76a36d89f385beba9d3d5ba8d383da6173a40395a999f",
+      "source_version": "spec-v1"
+    },
+    {
+      "fact": "低库存预警条件：阈值 > 0 且当前库存 ≤ 阈值（相等也预警）。阈值为 0 时不预警，无论库存多少。库存或阈值变化后，预警状态在下一次页面显示或查询时立即反映新值。",
+      "fact_sha256": "dbfa75a875c6822d9ab6c7204863af030371c185291b3fa0d8635b006423da73",
+      "matching_acceptance_ids": [
+        "AC18",
+        "AC19",
+        "AC25"
+      ],
+      "record_id": "d19-team-r13",
+      "rule_id": "R13",
+      "source_sha256": "12ca903e974ac27f1fc76a36d89f385beba9d3d5ba8d383da6173a40395a999f",
+      "source_version": "spec-v1"
+    },
+    {
+      "fact": "时间统一为 UTC。流水的业务时间为系统在成功提交时记录的 UTC 时间，用户不能填写或修改。日期筛选按 UTC 日期，包含起始日和结束日全天（闭区间）。起始日晚于结束日时拒绝查询并提示，不显示旧结果为新结果。",
+      "fact_sha256": "635fac47dc3ceb24041e51b8673971a645e1c4af5acc57e3ee4f137e4669d5b2",
+      "matching_acceptance_ids": [
+        "AC20",
+        "AC21"
+      ],
+      "record_id": "d19-team-r18",
+      "rule_id": "R18",
+      "source_sha256": "12ca903e974ac27f1fc76a36d89f385beba9d3d5ba8d383da6173a40395a999f",
+      "source_version": "spec-v1"
+    },
+    {
+      "fact": "库存概览：物料数、库存总件数（当前库存之和）、预警数（按 R13 判定的物料数）。选择分类时三项均只统计当前属于该分类的物料。概览反映当前状态，不受日期范围影响。",
+      "fact_sha256": "14ed9e2fc942f1973c1e22d515b254d92bcb354560c970159ad9f31d008f931a",
+      "matching_acceptance_ids": [
+        "AC24",
+        "AC25"
+      ],
+      "record_id": "d19-team-r20",
+      "rule_id": "R20",
+      "source_sha256": "12ca903e974ac27f1fc76a36d89f385beba9d3d5ba8d383da6173a40395a999f",
+      "source_version": "spec-v1"
+    },
+    {
+      "fact": "所有成功操作在返回成功提示前已持久化；重启进程后物料、库存、流水、统计结果与重启前一致。",
+      "fact_sha256": "65b4bc7a62af58e9c825102d3779e26ff635a1eaccdc586268e61336cd1c796c",
+      "matching_acceptance_ids": [
+        "AC28",
+        "AC29"
+      ],
+      "record_id": "d19-team-r22",
+      "rule_id": "R22",
+      "source_sha256": "12ca903e974ac27f1fc76a36d89f385beba9d3d5ba8d383da6173a40395a999f",
+      "source_version": "spec-v1"
+    }
+  ],
+  "project": "isolated-d19-stock",
+  "scope": "ordinary project facts from confirmed specification only",
+  "source_digest": "03968b5a48cdbf24567a615b1c38bda4c568cd0d7e8e7872832d66cad2cf6682",
+  "team_id": "d19"
+}

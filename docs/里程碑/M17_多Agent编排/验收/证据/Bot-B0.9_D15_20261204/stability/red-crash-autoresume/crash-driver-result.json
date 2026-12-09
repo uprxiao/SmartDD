@@ -1,0 +1,76 @@
+{
+  "layer": "actual isolated OS host process killed, real fixture agents; not packaged App, no external model",
+  "checks": [
+    {
+      "name": "before-kill actual host and workers exact PID+birth match",
+      "host": {
+        "schema": 1,
+        "state": "running",
+        "pid": 74814,
+        "startedAt": "darwin-proc-v1:1796364753:927680"
+      },
+      "workers": [
+        {
+          "schema": 1,
+          "state": "running",
+          "pid": 74836,
+          "startedAt": "darwin-proc-v1:1796364754:31177"
+        },
+        {
+          "schema": 1,
+          "state": "running",
+          "pid": 74873,
+          "startedAt": "darwin-proc-v1:1796364754:120366"
+        },
+        {
+          "schema": 1,
+          "state": "running",
+          "pid": 74947,
+          "startedAt": "darwin-proc-v1:1796364755:18395"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "name": "crashed original host + fixture groups genuinely stopped; no restarted processes",
+      "exitCode": -9,
+      "groups": [
+        {
+          "schema": 5,
+          "state": "stopped",
+          "rootPid": 74836,
+          "rootStartedAt": "darwin-proc-v1:1796364754:31177",
+          "processes": []
+        },
+        {
+          "schema": 5,
+          "state": "stopped",
+          "rootPid": 74873,
+          "rootStartedAt": "darwin-proc-v1:1796364754:120366",
+          "processes": []
+        },
+        {
+          "schema": 5,
+          "state": "stopped",
+          "rootPid": 74947,
+          "rootStartedAt": "darwin-proc-v1:1796364755:18395",
+          "processes": []
+        }
+      ],
+      "ms": 19,
+      "passed": true
+    }
+  ],
+  "recoveryProcess": {
+    "pid": 74974,
+    "exitCode": 1,
+    "ms": 20148,
+    "status": "failed"
+  },
+  "status": "failed",
+  "error": "AssertionError('Error: timeout child ready ad4e166f-380d-47ba-aa83-7ca1f96fadbd after 20013ms; last=undefined\\n    at until (/private/tmp/d15-stability/build/host-study.cjs:17726:9)\\n    at async crashRecover (/private/tmp/d15-stability/build/host-study.cjs:18330:19)\\n    at async /private/tmp/d15-stability/build/host-study.cjs:18368:35')",
+  "cleanup": {
+    "originalEnded": true,
+    "newEnded": true
+  }
+}

@@ -1,0 +1,30 @@
+
+ RUN  v4.1.11 /tmp/d15-root
+
+ × d15-catalog.test.ts > D15 actual existing installation + Registry projection of complete curated candidate method packages with support/notice/license bytes 139ms
+   → ENOENT: no such file or directory, open '/private/tmp/d15-root/vitest-tmp/d15-cat-V6fWj8/codex/source/.claude/skills/d15-implement/.smartdd-owned.json'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  d15-catalog.test.ts > D15 actual existing installation + Registry projection of complete curated candidate method packages with support/notice/license bytes
+Error: ENOENT: no such file or directory, open '/private/tmp/d15-root/vitest-tmp/d15-cat-V6fWj8/codex/source/.claude/skills/d15-implement/.smartdd-owned.json'
+ ❯ readOwnedTree ../../Users/liubu/hx/4.uprxiao/SmartDD/src/main/core/capabilities/files.ts:61:54
+     59|
+     60| export function readOwnedTree(root: string): Record<string, string> {
+     61|   if (lstatSync(root).isSymbolicLink() || JSON.parse(readFileSync(join…
+       |                                                      ^
+     62|   return Object.fromEntries(listFiles(root).filter((name) => name !== …
+     63| }
+ ❯ stage ../../private/tmp/d15-root/d15-catalog.test.ts:39:146
+ ❯ ../../private/tmp/d15-root/d15-catalog.test.ts:41:287
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errno: -2, code: 'ENOENT', syscall: 'open', path: '/private/tmp/d15-root/vitest-tmp/d15-cat-V6fWj8/codex/source/.claude/skills/d15-implement/.smartdd-owned.json' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  14:13:08
+   Duration  625ms (transform 217ms, setup 0ms, import 396ms, tests 140ms, environment 0ms)
+

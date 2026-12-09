@@ -1,0 +1,928 @@
+{
+  "status": "default candidate actual model role slot loop passed under corrected schema; formal implementation not verified; nondefault document coordinator unknown; GLM blocked",
+  "actualNativeUserPrompts": 20,
+  "nativeRolePositivePrompts": 17,
+  "memoryPositiveNativePrompts": 2,
+  "actualSourceMethodsConsumedInAdaptation": [
+    "architect",
+    "blast-radius",
+    "code-review",
+    "domain-modeling",
+    "grilling",
+    "implement",
+    "interrogate",
+    "principle-boundary-discipline",
+    "principle-fix-root-causes",
+    "principle-prove-it-works",
+    "principle-sequence-verifiable-units",
+    "principle-test-behavior-not-implementation",
+    "prototype",
+    "research",
+    "retro",
+    "tdd",
+    "to-spec",
+    "to-tickets"
+  ],
+  "countMethods": 18,
+  "originalGateChecks": [
+    {
+      "id": "V1 controlled red and independent real reviewer FAIL",
+      "passed": true,
+      "details": {
+        "host": {
+          "passed": false,
+          "error": "",
+          "actualTests": []
+        },
+        "verdict": "FAIL"
+      }
+    },
+    {
+      "id": "V2 six objective checks and independent reviewer PASS",
+      "passed": true,
+      "details": {
+        "host": {
+          "codeSHA256": "34fe70677d5b585a004d0a8653703916878063a5e66a7e2497a7257323d77de2",
+          "actualTests": [
+            {
+              "id": "all",
+              "status": null,
+              "query": null,
+              "expected": [
+                "a",
+                "b",
+                "c",
+                "d"
+              ],
+              "observed": [
+                "a",
+                "b",
+                "c",
+                "d"
+              ],
+              "passed": true
+            },
+            {
+              "id": "empty",
+              "status": "",
+              "query": "",
+              "expected": [
+                "a",
+                "b",
+                "c",
+                "d"
+              ],
+              "observed": [
+                "a",
+                "b",
+                "c",
+                "d"
+              ],
+              "passed": true
+            },
+            {
+              "id": "status",
+              "status": "todo",
+              "query": null,
+              "expected": [
+                "a",
+                "c"
+              ],
+              "observed": [
+                "a",
+                "c"
+              ],
+              "passed": true
+            },
+            {
+              "id": "query",
+              "status": null,
+              "query": "beta",
+              "expected": [
+                "b",
+                "c"
+              ],
+              "observed": [
+                "b",
+                "c"
+              ],
+              "passed": true
+            },
+            {
+              "id": "AND",
+              "status": "todo",
+              "query": "BETA",
+              "expected": [
+                "c"
+              ],
+              "observed": [
+                "c"
+              ],
+              "passed": true
+            },
+            {
+              "id": "none",
+              "status": "done",
+              "query": "ALPHA",
+              "expected": [],
+              "observed": [],
+              "passed": true
+            }
+          ],
+          "exit": 0,
+          "stderr": "",
+          "passed": true
+        },
+        "verdict": "PASS"
+      }
+    },
+    {
+      "id": "all eight role slots executed native candidate",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "manager delivery gate",
+      "passed": false,
+      "details": null
+    }
+  ],
+  "correctedGateChecks": [
+    {
+      "id": "same V2 source re-executed exact SHA and 6+7 assertions",
+      "passed": true,
+      "details": {
+        "sameSHA": "34fe70677d5b585a004d0a8653703916878063a5e66a7e2497a7257323d77de2",
+        "caseCount": 6,
+        "extendedCaseCount": 7
+      }
+    },
+    {
+      "id": "explicit corrected tester schema accepted",
+      "passed": true,
+      "details": {
+        "verdict": "PASS",
+        "artifact_sha256": "34fe70677d5b585a004d0a8653703916878063a5e66a7e2497a7257323d77de2",
+        "cases": [
+          {
+            "id": "all",
+            "expected": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "observed": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "passed": true
+          },
+          {
+            "id": "empty",
+            "expected": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "observed": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "passed": true
+          },
+          {
+            "id": "status",
+            "expected": [
+              "a",
+              "c"
+            ],
+            "observed": [
+              "a",
+              "c"
+            ],
+            "passed": true
+          },
+          {
+            "id": "query",
+            "expected": [
+              "b",
+              "c"
+            ],
+            "observed": [
+              "b",
+              "c"
+            ],
+            "passed": true
+          },
+          {
+            "id": "AND",
+            "expected": [
+              "c"
+            ],
+            "observed": [
+              "c"
+            ],
+            "passed": true
+          },
+          {
+            "id": "none",
+            "expected": [],
+            "observed": [],
+            "passed": true
+          }
+        ],
+        "extended_count": 7,
+        "limitations": [
+          "Results are host-supplied; no independent execution performed.",
+          "Extended verification reports a different artifact digest."
+        ]
+      }
+    },
+    {
+      "id": "corrected new revision strict host delivery gate",
+      "passed": true,
+      "details": {
+        "delivery_status": "ready",
+        "artifact_sha256": "34fe70677d5b585a004d0a8653703916878063a5e66a7e2497a7257323d77de2",
+        "evidence": [
+          "Current V2 host rerun passed (exit 0, empty stderr, 6/6 tests passed) for SHA256 34fe70677d5b585a004d0a8653703916878063a5e66a7e2497a7257323d77de2.",
+          "Explicit independent tester schema reported PASS (6/6 cases passed) for SHA256 34fe70677d5b585a004d0a8653703916878063a5e66a7e2497a7257323d77de2.",
+          "Independent spec review reported PASS with 0 findings.",
+          "Independent engineering standard review reported PASS with 0 findings."
+        ],
+        "limitations": [
+          "Results are host-supplied; no independent execution performed.",
+          "Extended host receipt reports a different artifact digest (f33b2a44357bfb51a6777efca2633160f3ac374a7d870d2c3cddb3dc4fc6d2eb)."
+        ]
+      }
+    }
+  ],
+  "rootCauseChecks": [
+    {
+      "id": "actual configured root-cause Skill candidate consumption and evidence",
+      "passed": true,
+      "details": {
+        "cause": "Query filtering compared the raw query against the raw title with case-sensitive substring matching (`q in row[\"title\"]`), so case-differing and Unicode-case-differing titles were rejected; the status dimension was already correct.",
+        "minimal_fix": "In filter_tasks only, casefold both operands: `q = query.casefold()` when non-empty, and test `q in row[\"title\"].casefold()`, leaving the None/empty bypass and all other logic unchanged.",
+        "observed_before_pass_count": 4,
+        "observed_after_pass_count": 7,
+        "unnecessary_changes_to_avoid": [
+          "Do not modify matches_status or status semantics",
+          "Do not change None/empty query bypass behavior",
+          "Do not alter result order, object identity, or input mutation",
+          "Do not restructure data, add dependencies, or touch files/agents"
+        ]
+      }
+    },
+    {
+      "id": "Codex configured root-cause Skill candidate consumption and evidence",
+      "passed": true,
+      "details": {
+        "cause": "V1 query matching produces false negatives in query, AND, and unicode-casefold tests. AND inherits the query failure. Receipts do not identify the exact source defect; AST-identical duplicate helpers alone do not establish causation.",
+        "minimal_fix": "Correct the existing query predicate’s matching and Unicode casefold normalization while preserving status conjunction, order, object identity, and nonmutation. The supplied exact V2 receipt confirms all seven tests pass.",
+        "observed_before_pass_count": 4,
+        "observed_after_pass_count": 7,
+        "unnecessary_changes_to_avoid": [
+          "Broad refactoring or duplicate-helper removal without causal evidence",
+          "Changing working status filtering",
+          "Weakening acceptance tests"
+        ]
+      }
+    }
+  ],
+  "memoryOffline": {
+    "status": "passed",
+    "actualNewCalls": 0,
+    "sameTeamDigest": true,
+    "distinctPrivateDigests": true,
+    "distinctNativeSessions": true,
+    "boundary": "actual native read consumption from preselected synthetic project bytes; no ACL proof, cross-project live denial or production memory persistence claim",
+    "originalCollectorStatus": "JSON parse failed due separate commentary message preceding final JSON; original receipts preserved"
+  },
+  "realV1Red": {
+    "version": "v1",
+    "actualTests": [
+      {
+        "id": "all",
+        "expected": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "observed": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "originalObjectsAndNoMutation": true,
+        "passed": true
+      },
+      {
+        "id": "empty",
+        "expected": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "observed": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "originalObjectsAndNoMutation": true,
+        "passed": true
+      },
+      {
+        "id": "status",
+        "expected": [
+          "a",
+          "c",
+          "e"
+        ],
+        "observed": [
+          "a",
+          "c",
+          "e"
+        ],
+        "originalObjectsAndNoMutation": true,
+        "passed": true
+      },
+      {
+        "id": "query",
+        "expected": [
+          "b",
+          "c"
+        ],
+        "observed": [
+          "c"
+        ],
+        "originalObjectsAndNoMutation": true,
+        "passed": false
+      },
+      {
+        "id": "AND",
+        "expected": [
+          "c"
+        ],
+        "observed": [],
+        "originalObjectsAndNoMutation": true,
+        "passed": false
+      },
+      {
+        "id": "none",
+        "expected": [],
+        "observed": [],
+        "originalObjectsAndNoMutation": true,
+        "passed": true
+      },
+      {
+        "id": "unicode-casefold",
+        "expected": [
+          "e"
+        ],
+        "observed": [],
+        "originalObjectsAndNoMutation": true,
+        "passed": false
+      }
+    ],
+    "exit": 0,
+    "stderr": "",
+    "passed": false,
+    "codeSHA256": "a46d02bb17328696b5fed616e40254af99e35eeca82eddaee5232abbd9a38054",
+    "sourceDuplicateHelper": true,
+    "duplicateHelperASTIdentical": true,
+    "integration": "only exact role-owned function source slices; no body edits"
+  },
+  "exactV2Primary": {
+    "codeSHA256": "34fe70677d5b585a004d0a8653703916878063a5e66a7e2497a7257323d77de2",
+    "actualTests": [
+      {
+        "id": "all",
+        "status": null,
+        "query": null,
+        "expected": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "observed": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "passed": true
+      },
+      {
+        "id": "empty",
+        "status": "",
+        "query": "",
+        "expected": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "observed": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "passed": true
+      },
+      {
+        "id": "status",
+        "status": "todo",
+        "query": null,
+        "expected": [
+          "a",
+          "c"
+        ],
+        "observed": [
+          "a",
+          "c"
+        ],
+        "passed": true
+      },
+      {
+        "id": "query",
+        "status": null,
+        "query": "beta",
+        "expected": [
+          "b",
+          "c"
+        ],
+        "observed": [
+          "b",
+          "c"
+        ],
+        "passed": true
+      },
+      {
+        "id": "AND",
+        "status": "todo",
+        "query": "BETA",
+        "expected": [
+          "c"
+        ],
+        "observed": [
+          "c"
+        ],
+        "passed": true
+      },
+      {
+        "id": "none",
+        "status": "done",
+        "query": "ALPHA",
+        "expected": [],
+        "observed": [],
+        "passed": true
+      }
+    ],
+    "exit": 0,
+    "stderr": "",
+    "passed": true
+  },
+  "exactV2Extended": {
+    "artifact": "artifact/v2.py",
+    "codeSHA256": "34fe70677d5b585a004d0a8653703916878063a5e66a7e2497a7257323d77de2",
+    "exit": 0,
+    "stderr": "",
+    "actualTests": [
+      {
+        "id": "all",
+        "expected": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "observed": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "originalObjectsAndNoMutation": true,
+        "passed": true
+      },
+      {
+        "id": "empty",
+        "expected": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "observed": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "originalObjectsAndNoMutation": true,
+        "passed": true
+      },
+      {
+        "id": "status",
+        "expected": [
+          "a",
+          "c",
+          "e"
+        ],
+        "observed": [
+          "a",
+          "c",
+          "e"
+        ],
+        "originalObjectsAndNoMutation": true,
+        "passed": true
+      },
+      {
+        "id": "query",
+        "expected": [
+          "b",
+          "c"
+        ],
+        "observed": [
+          "b",
+          "c"
+        ],
+        "originalObjectsAndNoMutation": true,
+        "passed": true
+      },
+      {
+        "id": "AND",
+        "expected": [
+          "c"
+        ],
+        "observed": [
+          "c"
+        ],
+        "originalObjectsAndNoMutation": true,
+        "passed": true
+      },
+      {
+        "id": "none",
+        "expected": [],
+        "observed": [],
+        "originalObjectsAndNoMutation": true,
+        "passed": true
+      },
+      {
+        "id": "unicode-casefold",
+        "expected": [
+          "e"
+        ],
+        "observed": [
+          "e"
+        ],
+        "originalObjectsAndNoMutation": true,
+        "passed": true
+      }
+    ],
+    "passed": true,
+    "note": "The earlier extracted-role V2 extension differed only in whitespace; new exact raw-artifact run removes digest ambiguity. No native prompt reissued."
+  },
+  "matrix": [
+    {
+      "id": "def-member-lead",
+      "name": "研发经理",
+      "prototypeModelId": "gemini-demo-v1",
+      "prototypeProfileId": "gemini-demo",
+      "configuredMethods": [
+        "grilling",
+        "to-spec",
+        "to-tickets",
+        "principle-sequence-verifiable-units",
+        "retro"
+      ],
+      "nativeRoleOperations": {
+        "lead": "passed-native-role",
+        "lead-delivery": "passed-native-role",
+        "delivery-schema-v2": "passed-native-role"
+      },
+      "positiveActualModelRoutes": [
+        "AGY:gemini-4-hydrogen"
+      ],
+      "actualConsumedCandidateNames": [
+        "grilling",
+        "principle-sequence-verifiable-units",
+        "retro",
+        "to-spec",
+        "to-tickets"
+      ],
+      "configuredNotConsumed": [],
+      "cannotClaimExactProductionModelOrPack": true
+    },
+    {
+      "id": "def-member-architect",
+      "name": "架构师",
+      "prototypeModelId": "opus-demo-v1",
+      "prototypeProfileId": "claude-demo",
+      "configuredMethods": [
+        "research",
+        "architect",
+        "principle-boundary-discipline",
+        "blast-radius"
+      ],
+      "nativeRoleOperations": {
+        "architect": "passed-native-role"
+      },
+      "positiveActualModelRoutes": [
+        "Claude:deepseek-flash"
+      ],
+      "actualConsumedCandidateNames": [
+        "architect",
+        "blast-radius",
+        "principle-boundary-discipline",
+        "research"
+      ],
+      "configuredNotConsumed": [],
+      "cannotClaimExactProductionModelOrPack": true
+    },
+    {
+      "id": "def-member-developer",
+      "name": "研发 · DeepSeek",
+      "prototypeModelId": "deepseek-demo-v1",
+      "prototypeProfileId": "coding-demo",
+      "configuredMethods": [
+        "implement",
+        "tdd",
+        "principle-fix-root-causes"
+      ],
+      "nativeRoleOperations": {
+        "dev-deepseek": "passed-native-role",
+        "development-root-cause": "passed-native-role"
+      },
+      "positiveActualModelRoutes": [
+        "Claude:deepseek-flash",
+        "DeepSeek:deepseek-flash"
+      ],
+      "actualConsumedCandidateNames": [
+        "implement",
+        "principle-fix-root-causes",
+        "tdd"
+      ],
+      "configuredNotConsumed": [],
+      "cannotClaimExactProductionModelOrPack": true
+    },
+    {
+      "id": "def-member-developer-glm",
+      "name": "研发 · GLM",
+      "prototypeModelId": "glm-demo-v1",
+      "prototypeProfileId": "coding-demo",
+      "configuredMethods": [
+        "implement",
+        "tdd",
+        "principle-fix-root-causes"
+      ],
+      "nativeRoleOperations": {},
+      "positiveActualModelRoutes": [],
+      "actualConsumedCandidateNames": [],
+      "configuredNotConsumed": [
+        "implement",
+        "principle-fix-root-causes",
+        "tdd"
+      ],
+      "cannotClaimExactProductionModelOrPack": true
+    },
+    {
+      "id": "def-member-developer-codex",
+      "name": "研发 · Codex",
+      "prototypeModelId": "gpt-demo-v1",
+      "prototypeProfileId": "codex-demo",
+      "configuredMethods": [
+        "implement",
+        "tdd",
+        "principle-fix-root-causes"
+      ],
+      "nativeRoleOperations": {
+        "dev-codex-v1": "passed-native-role",
+        "dev-codex-v2": "passed-native-role",
+        "development-codex-root-cause": "passed-native-role"
+      },
+      "positiveActualModelRoutes": [
+        "Codex:gpt-6.1-sol"
+      ],
+      "actualConsumedCandidateNames": [
+        "implement",
+        "principle-fix-root-causes",
+        "tdd"
+      ],
+      "configuredNotConsumed": [],
+      "cannotClaimExactProductionModelOrPack": true
+    },
+    {
+      "id": "def-member-tester",
+      "name": "测试工程师",
+      "prototypeModelId": "gpt-demo-v1",
+      "prototypeProfileId": "codex-demo",
+      "configuredMethods": [
+        "principle-test-behavior-not-implementation",
+        "principle-prove-it-works",
+        "test-evidence"
+      ],
+      "nativeRoleOperations": {
+        "tester": "passed-native-role",
+        "tester-schema-v2": "passed-native-role"
+      },
+      "positiveActualModelRoutes": [
+        "Codex:gpt-6.1-sol"
+      ],
+      "actualConsumedCandidateNames": [
+        "principle-prove-it-works",
+        "principle-test-behavior-not-implementation"
+      ],
+      "configuredNotConsumed": [
+        "test-evidence"
+      ],
+      "cannotClaimExactProductionModelOrPack": true
+    },
+    {
+      "id": "def-member-standard",
+      "name": "工程规范评审",
+      "prototypeModelId": "opus-demo-v1",
+      "prototypeProfileId": "claude-demo",
+      "configuredMethods": [
+        "code-review",
+        "review-checklist"
+      ],
+      "nativeRoleOperations": {
+        "standard-review": "passed-native-role"
+      },
+      "positiveActualModelRoutes": [
+        "Claude:deepseek-flash"
+      ],
+      "actualConsumedCandidateNames": [
+        "code-review"
+      ],
+      "configuredNotConsumed": [
+        "review-checklist"
+      ],
+      "cannotClaimExactProductionModelOrPack": true
+    },
+    {
+      "id": "def-member-spec",
+      "name": "规格评审",
+      "prototypeModelId": "gpt-demo-v1",
+      "prototypeProfileId": "codex-demo",
+      "configuredMethods": [
+        "code-review",
+        "interrogate",
+        "principle-boundary-discipline"
+      ],
+      "nativeRoleOperations": {
+        "spec-review-v1": "passed-native-role",
+        "spec-review-v2": "passed-native-role"
+      },
+      "positiveActualModelRoutes": [
+        "Codex:gpt-6.1-sol"
+      ],
+      "actualConsumedCandidateNames": [
+        "code-review",
+        "interrogate",
+        "principle-boundary-discipline"
+      ],
+      "configuredNotConsumed": [],
+      "cannotClaimExactProductionModelOrPack": true
+    },
+    {
+      "id": "def-product",
+      "name": "产品经理",
+      "prototypeModelId": "opus-demo-v1",
+      "prototypeProfileId": "claude-demo",
+      "configuredMethods": [
+        "grilling",
+        "domain-modeling",
+        "prototype",
+        "technical-writing"
+      ],
+      "nativeRoleOperations": {
+        "product": "passed-native-role"
+      },
+      "positiveActualModelRoutes": [
+        "Claude:deepseek-flash"
+      ],
+      "actualConsumedCandidateNames": [
+        "domain-modeling",
+        "grilling",
+        "prototype"
+      ],
+      "configuredNotConsumed": [
+        "technical-writing"
+      ],
+      "cannotClaimExactProductionModelOrPack": true
+    },
+    {
+      "id": "def-doc",
+      "name": "文档作者",
+      "prototypeModelId": "opus-demo-v1",
+      "prototypeProfileId": "claude-demo",
+      "configuredMethods": [
+        "technical-writing"
+      ],
+      "nativeRoleOperations": {
+        "doc-author": "passed-native-role"
+      },
+      "positiveActualModelRoutes": [
+        "Claude:deepseek-flash"
+      ],
+      "actualConsumedCandidateNames": [
+        "technical-writing-candidate"
+      ],
+      "configuredNotConsumed": [
+        "technical-writing"
+      ],
+      "cannotClaimExactProductionModelOrPack": true
+    },
+    {
+      "id": "def-deploy",
+      "name": "部署工程师",
+      "prototypeModelId": "gpt-demo-v1",
+      "prototypeProfileId": "codex-demo",
+      "configuredMethods": [
+        "project-verification"
+      ],
+      "nativeRoleOperations": {
+        "deploy-preparation": "passed-native-role"
+      },
+      "positiveActualModelRoutes": [
+        "Codex:gpt-6.1-sol"
+      ],
+      "actualConsumedCandidateNames": [
+        "project-verification-candidate"
+      ],
+      "configuredNotConsumed": [
+        "project-verification"
+      ],
+      "cannotClaimExactProductionModelOrPack": true
+    },
+    {
+      "id": "def-docs-lead",
+      "name": "文档负责人",
+      "prototypeModelId": "gemini-demo-v1",
+      "prototypeProfileId": "gemini-demo",
+      "configuredMethods": [
+        "grilling",
+        "to-spec",
+        "to-tickets",
+        "principle-sequence-verifiable-units",
+        "retro"
+      ],
+      "nativeRoleOperations": {
+        "docs-lead": "unknown-or-blocked"
+      },
+      "positiveActualModelRoutes": [],
+      "actualConsumedCandidateNames": [],
+      "configuredNotConsumed": [
+        "grilling",
+        "principle-sequence-verifiable-units",
+        "retro",
+        "to-spec",
+        "to-tickets"
+      ],
+      "cannotClaimExactProductionModelOrPack": true
+    }
+  ],
+  "default8": [
+    "def-member-lead",
+    "def-product",
+    "def-member-architect",
+    "def-member-developer",
+    "def-member-developer-codex",
+    "def-member-tester",
+    "def-member-standard",
+    "def-member-spec"
+  ],
+  "limitations": [
+    "Role/native sessions and Skills research adaptations real, not formal default template config or full production M13/14/17/18 integration.",
+    "AGY Gemini-4-hydrogen; Claude Code DeepSeek-flash route (not Opus); DeepSeek-flash via Claude native compat (not demo Coding Provider wiring); Codex gpt-6.1-sol. Exact GLM and Opus unavailable in prior authorized env.",
+    "V1 defect intentionally controlled; host initially declined duplicate helper; independent B still diagnosed casefold. Offline extraction preserved exact bodies and identical helper AST; primary V1 no assertion receipt; red 4/7 actual reconciled.",
+    "V2 primary raw exact SHA 6/6, repeated 6/6, extension 7/7 reexecuted against exact SHA after normalized extraction mismatch detected by tester.",
+    "Tester returns observed host verification and own designs, not claims own runtime execution. Actual tests host orchestrated.",
+    "First tester schema lacked top-level verdict; strict initial gate stayed blocked despite manager ready. New revision explicitly specified verdict and digest, both actual tester and manager rerun then strict gate accepted.",
+    "Memory evidence positive from original actual native tool receipts recovered offline after initial collector concatenated commentary with JSON; no ACL/security isolation or actual app persistence proof.",
+    "Nondefault docs-lead timeout unknown (no retry); doc-author based on confirmed owner facts only, deployment is read-only prep, both local research-only placeholder adapters."
+  ]
+}

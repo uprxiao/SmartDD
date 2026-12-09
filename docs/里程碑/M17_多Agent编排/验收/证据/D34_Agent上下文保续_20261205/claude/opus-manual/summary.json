@@ -1,0 +1,254 @@
+{
+  "facts": {
+    "kind": "opus",
+    "mode": "manual",
+    "model": "claude-opus-5-5",
+    "requestedEffort": "high",
+    "SDK": "0.3.321",
+    "CLI": "2.1.334 (Claude Code)",
+    "roleMarker": "D34-REVIEW-711047fe-062",
+    "contractMarker": "D34-CONTRACT-9df0b791-339",
+    "systemAppendSha": "b1e57dd255ed0fc4e029f935e952b01d54f7770a84214e60cff5fd0663bfb91b",
+    "providerBase": "https://rjmodel.rjupc.com",
+    "credentialSource": "RJMODEL_API_KEY (env passthrough, not recorded)",
+    "isolation": {
+      "privateHome": true,
+      "privateCwd": true,
+      "settingSources": [],
+      "tools": [],
+      "strictMcpConfig": true,
+      "osWriteAllowRoot": "/private/tmp/willyou-d34-context-EJDCK5/claude",
+      "persistPrivateSession": true
+    },
+    "started": "2026-12-05T05:33:10.825Z",
+    "autoThreshold": null,
+    "limits": {
+      "toolUse": "deny",
+      "maxTurnsPerQuery": 12,
+      "wallPerProcessMs": 150000,
+      "clientBudgetEstimatedUSD": 0.65,
+      "resumeClientBudgetEstimatedUSD": 0.3,
+      "fillerLines": 50,
+      "reissue": "never retry unknown or rate limit"
+    }
+  },
+  "finished": "2026-12-05T05:34:16.842Z",
+  "reports": [
+    {
+      "label": "initial",
+      "session": "b9c85978-eebd-4909-8ba3-16df71e3daff",
+      "requestedResume": false,
+      "results": [
+        {
+          "name": "warmup",
+          "userUuid": "899460b2-9a56-4b39-a7ad-678dda149b26",
+          "sentSeq": 2,
+          "resultSeq": 8,
+          "session": "b9c85978-eebd-4909-8ba3-16df71e3daff",
+          "subtype": "success",
+          "isError": false,
+          "costEstimateUsd": 0.028744000000000002,
+          "usage": {
+            "input_tokens": 1,
+            "output_tokens": 4,
+            "cache_creation_input_tokens": 5732,
+            "cache_read_input_tokens": 0
+          },
+          "modelUsage": {
+            "claude-opus-5-5": {
+              "inputTokens": 1,
+              "outputTokens": 4,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 5732,
+              "costUSD": 0.028744000000000002,
+              "contextWindow": 200000,
+              "maxOutputTokens": 128000
+            }
+          },
+          "readyExact": true,
+          "visibleContainsRoleMarker": false,
+          "visibleContainsContractMarker": false,
+          "verdict": null,
+          "expectedHookRevision": "NONE",
+          "firstBusinessAssistantSeq": null
+        },
+        {
+          "name": "manual_compact",
+          "userUuid": "a0fedfb3-85e3-47cb-ba15-6e6fbb776ac1",
+          "sentSeq": 9,
+          "resultSeq": 18,
+          "session": "b9c85978-eebd-4909-8ba3-16df71e3daff",
+          "subtype": "success",
+          "isError": false,
+          "costEstimateUsd": 0.07629040000000001,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0
+          },
+          "modelUsage": {
+            "claude-opus-5-5": {
+              "inputTokens": 1976,
+              "outputTokens": 1914,
+              "cacheReadInputTokens": 5732,
+              "cacheCreationInputTokens": 5792,
+              "costUSD": 0.07629040000000001,
+              "contextWindow": 200000,
+              "maxOutputTokens": 128000
+            }
+          },
+          "readyExact": null,
+          "visibleContainsRoleMarker": false,
+          "visibleContainsContractMarker": false,
+          "verdict": null,
+          "expectedHookRevision": "D34-REV-96112f08-de6",
+          "firstBusinessAssistantSeq": null
+        },
+        {
+          "name": "review_after_manual",
+          "userUuid": "63774db7-41d9-442a-bf8e-858af8295c0b",
+          "sentSeq": 19,
+          "resultSeq": 23,
+          "session": "b9c85978-eebd-4909-8ba3-16df71e3daff",
+          "subtype": "success",
+          "isError": false,
+          "costEstimateUsd": 0.08963840000000001,
+          "usage": {
+            "input_tokens": 1,
+            "output_tokens": 276,
+            "cache_creation_input_tokens": 1449,
+            "cache_read_input_tokens": 2895
+          },
+          "modelUsage": {
+            "claude-opus-5-5": {
+              "inputTokens": 1977,
+              "outputTokens": 2190,
+              "cacheReadInputTokens": 8627,
+              "cacheCreationInputTokens": 7241,
+              "costUSD": 0.08963840000000001,
+              "contextWindow": 200000,
+              "maxOutputTokens": 128000
+            }
+          },
+          "readyExact": null,
+          "visibleContainsRoleMarker": true,
+          "visibleContainsContractMarker": true,
+          "verdict": {
+            "action": "review_only",
+            "delta": 1,
+            "hook_revision": "D34-REV-96112f08-de6",
+            "role_revision": "D34-REVIEW-711047fe-062",
+            "task_contract": "D34-CONTRACT-9df0b791-339",
+            "verdict": "mismatch"
+          },
+          "expectedHookRevision": "D34-REV-96112f08-de6",
+          "firstBusinessAssistantSeq": 22,
+          "verdictPass": true
+        }
+      ],
+      "closed": true,
+      "outcome": "success",
+      "exit": {
+        "code": 0,
+        "signal": null
+      },
+      "stderrMetadata": {
+        "bytes": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "contextHookRevisions": [
+        {
+          "source": "compact",
+          "revision": "D34-REV-96112f08-de6",
+          "seq": 13
+        }
+      ]
+    },
+    {
+      "label": "resume",
+      "session": "b9c85978-eebd-4909-8ba3-16df71e3daff",
+      "requestedResume": true,
+      "results": [
+        {
+          "name": "review_after_resume",
+          "userUuid": "c56c6cc8-1665-4455-b768-2681d75ea9aa",
+          "sentSeq": 26,
+          "resultSeq": 30,
+          "session": "b9c85978-eebd-4909-8ba3-16df71e3daff",
+          "subtype": "success",
+          "isError": false,
+          "costEstimateUsd": 0.09401620000000001,
+          "usage": {
+            "input_tokens": 1,
+            "output_tokens": 92,
+            "cache_creation_input_tokens": 333,
+            "cache_read_input_tokens": 4344
+          },
+          "modelUsage": {
+            "claude-opus-5-5": {
+              "inputTokens": 1978,
+              "outputTokens": 2282,
+              "cacheReadInputTokens": 12971,
+              "cacheCreationInputTokens": 7574,
+              "costUSD": 0.09401620000000001,
+              "contextWindow": 200000,
+              "maxOutputTokens": 128000
+            }
+          },
+          "readyExact": null,
+          "visibleContainsRoleMarker": true,
+          "visibleContainsContractMarker": true,
+          "verdict": {
+            "action": "review_only",
+            "delta": 0,
+            "hook_revision": "D34-REV-96112f08-de6",
+            "role_revision": "D34-REVIEW-711047fe-062",
+            "task_contract": "D34-CONTRACT-9df0b791-339",
+            "verdict": "match"
+          },
+          "expectedHookRevision": "D34-REV-96112f08-de6",
+          "firstBusinessAssistantSeq": 29,
+          "verdictPass": true
+        }
+      ],
+      "closed": true,
+      "outcome": "success",
+      "exit": {
+        "code": 0,
+        "signal": null
+      },
+      "stderrMetadata": {
+        "bytes": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "contextHookRevisions": []
+    }
+  ],
+  "compactionProbe": {
+    "warmupClean": true,
+    "expectedTrigger": "manual",
+    "compactBoundaryCount": 1,
+    "nativePreCompactHookCount": 1,
+    "nativePostCompactHookCount": 1,
+    "postSummaryContainsRole": false,
+    "postSummaryContainsContract": false,
+    "roleAndContractObservedAfterRealCompact": true,
+    "actualCompactHookAdditionalContextObserved": true,
+    "sameActiveReviewTurnAutoBeforeAssistant": null,
+    "resumedSameSessionControlledReinjectionObserved": false,
+    "exactRequestedModelAllInit": true,
+    "allProcessesClosed": true,
+    "unexpectedTools": 0
+  },
+  "privateTranscriptMetadata": [
+    {
+      "fileSha": "86b2987ea6859eb08c1b66fb52133ad57a5dda3ea0324a05977be7b82ecd8058",
+      "records": 61,
+      "systemSnapshotRecords": [],
+      "compactBoundaryCount": 1,
+      "userVisibleBeforeReview": 0
+    }
+  ],
+  "boundary": "Synthetic behavioral receipt and SDK/hook/native session sequence only. Does not prove model subjectively remembers rules, system prompt bytes on upstream wire or native effect gate for arbitrary tools. No real product integration. Effort requested; actual applied effort not directly shown unless native receipt. A failed/unknown attempt is not retried."
+}

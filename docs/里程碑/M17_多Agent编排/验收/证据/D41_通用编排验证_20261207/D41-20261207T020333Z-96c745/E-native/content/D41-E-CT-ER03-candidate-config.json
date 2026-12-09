@@ -1,0 +1,117 @@
+{
+  "teamId": "D41-E-content-ER03",
+  "owner": "ct-lead",
+  "askers": [
+    "ct-lead"
+  ],
+  "decisionAuthority": "D41-actual-user-approved-synthetic-entry",
+  "members": {
+    "ct-lead": {
+      "instanceId": "ct-lead",
+      "label": "内容负责人",
+      "role": "content-manager",
+      "profileId": "0a5af576-e4e7-47d6-bf4d-3536890ecfde",
+      "profileRevision": "8fe0366f0d367dc163737e190482cd1b38b12c8cb77704fad6f5c9c6d92ba40d",
+      "targetModel": "gpt-6.1-sol",
+      "profileName": "Codex·MH",
+      "configuredEffort": "unverified",
+      "capabilities": [
+        "deliver",
+        "question",
+        "read-input",
+        "submit"
+      ],
+      "nativeSession": "research-logical-slot:D41-E-content/ct-lead",
+      "nativeSessionMeaning": "candidate only; actual host child/attempt bound separately by source receipt",
+      "trustedReadReported": true,
+      "duty": "experiment configured content-manager",
+      "sop": "content-manager.md"
+    },
+    "ct-curator": {
+      "instanceId": "ct-curator",
+      "label": "资料整理员",
+      "role": "source-curator",
+      "profileId": "0a5af576-e4e7-47d6-bf4d-3536890ecfde",
+      "profileRevision": "8fe0366f0d367dc163737e190482cd1b38b12c8cb77704fad6f5c9c6d92ba40d",
+      "targetModel": "gpt-6.1-sol",
+      "profileName": "Codex·MH",
+      "configuredEffort": "unverified",
+      "capabilities": [
+        "read-input",
+        "submit"
+      ],
+      "nativeSession": "research-logical-slot:D41-E-content/ct-curator",
+      "nativeSessionMeaning": "candidate only; actual host child/attempt bound separately by source receipt",
+      "trustedReadReported": true,
+      "duty": "experiment configured source-curator",
+      "sop": "source-curator.md"
+    },
+    "ct-author": {
+      "instanceId": "ct-author",
+      "label": "内容作者",
+      "role": "content-author",
+      "profileId": "0a5af576-e4e7-47d6-bf4d-3536890ecfde",
+      "profileRevision": "8fe0366f0d367dc163737e190482cd1b38b12c8cb77704fad6f5c9c6d92ba40d",
+      "targetModel": "gpt-6.1-sol",
+      "profileName": "Codex·MH",
+      "configuredEffort": "unverified",
+      "capabilities": [
+        "read-input",
+        "submit"
+      ],
+      "nativeSession": "research-logical-slot:D41-E-content/ct-author",
+      "nativeSessionMeaning": "candidate only; actual host child/attempt bound separately by source receipt",
+      "trustedReadReported": true,
+      "duty": "experiment configured content-author",
+      "sop": "content-author.md"
+    },
+    "ct-fact-checker": {
+      "instanceId": "ct-fact-checker",
+      "label": "独立事实核查员",
+      "role": "fact-review",
+      "profileId": "0a5af576-e4e7-47d6-bf4d-3536890ecfde",
+      "profileRevision": "8fe0366f0d367dc163737e190482cd1b38b12c8cb77704fad6f5c9c6d92ba40d",
+      "targetModel": "gpt-6.1-sol",
+      "profileName": "Codex·MH",
+      "configuredEffort": "unverified",
+      "capabilities": [
+        "read-input",
+        "review",
+        "submit"
+      ],
+      "nativeSession": "research-logical-slot:D41-E-content/ct-fact-checker",
+      "nativeSessionMeaning": "candidate only; actual host child/attempt bound separately by source receipt",
+      "trustedReadReported": true,
+      "duty": "experiment configured fact-review",
+      "sop": "fact-review.md"
+    }
+  },
+  "roleConfigRevision": "ER0.3-content-unchanged",
+  "revision": 304,
+  "gates": {
+    "source-notes": {},
+    "copy": {
+      "fact-check": "review"
+    }
+  },
+  "gateBindings": {
+    "source-notes": {},
+    "copy": {
+      "fact-check": [
+        "ct-fact-checker"
+      ]
+    }
+  },
+  "workRules": {
+    "approvedArtifacts": {
+      "ct_source_notes": {
+        "type": "source-notes",
+        "owner": "ct-curator"
+      },
+      "ct_copy": {
+        "type": "copy",
+        "owner": "ct-author"
+      }
+    }
+  }
+}

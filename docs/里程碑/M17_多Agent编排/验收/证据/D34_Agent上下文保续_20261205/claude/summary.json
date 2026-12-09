@@ -1,0 +1,241 @@
+{
+  "experiment": "D34 Claude SDK system prompt and real compaction continuation (isolated developer research, not production E2E)",
+  "versions": {
+    "agentSdk": "0.3.321",
+    "nativeCLI": "2.1.334"
+  },
+  "runs": [
+    {
+      "case": "opus-manual",
+      "model": "claude-opus-5-5",
+      "effortRequestedAndNativeRequestObserved": "high",
+      "boundaries": [
+        {
+          "turn": "manual_compact",
+          "trigger": "manual",
+          "preTokens": 5737,
+          "postTokens": 934,
+          "nativeSession": "b9c85978-eebd-4909-8ba3-16df71e3daff",
+          "uuid": "022bf8e5-4436-405a-8d55-7a760bd17ee8",
+          "preservedMessageCount": 0,
+          "durationMs": 31551,
+          "seq": 17
+        }
+      ],
+      "failedAttempts": [],
+      "roleAndContractObservedAfterRealCompact": true,
+      "compactHookFreshRevisionActual": true,
+      "sameActiveTurnAutoBeforeAssistant": null,
+      "resumeSameSessionStaticAndOldContextReview": true,
+      "resumeFreshSDKCallbackProved": false,
+      "resumeFreshCommandHookProved": true,
+      "nativeClientRequestRecords": 7,
+      "allExactFrozenAppendInSystemShape": true,
+      "uniqueSystemShapeDigestCountWithinRun": 1,
+      "matchedPublicOutputRecords": 4,
+      "nativeConnectionRetryNotices": [
+        {
+          "line": 16,
+          "retryAttempt": 1,
+          "maxRetries": 10,
+          "isNetworkDown": false,
+          "connectionPresent": true,
+          "rateLimitInfoPresent": false,
+          "noResponse": false
+        },
+        {
+          "line": 18,
+          "retryAttempt": 2,
+          "maxRetries": 10,
+          "isNetworkDown": false,
+          "connectionPresent": true,
+          "rateLimitInfoPresent": false,
+          "noResponse": false
+        },
+        {
+          "line": 70,
+          "retryAttempt": 1,
+          "maxRetries": 10,
+          "isNetworkDown": false,
+          "connectionPresent": true,
+          "rateLimitInfoPresent": false,
+          "noResponse": false
+        }
+      ],
+      "noUnexpectedTools": true,
+      "allOwnedProcessExitZero": true,
+      "clientCumulativeEstimateUSD": 0.1011756
+    },
+    {
+      "case": "opus-auto",
+      "model": "claude-opus-5-5",
+      "effortRequestedAndNativeRequestObserved": "high",
+      "boundaries": [
+        {
+          "turn": "review_with_auto",
+          "trigger": "auto",
+          "preTokens": 16553,
+          "postTokens": 1232,
+          "nativeSession": "735c6452-02ad-4fce-9b63-ed602a89e0da",
+          "uuid": "b1a8f7df-ab62-4db1-9bb5-a1a9ebbb1ed5",
+          "preservedMessageCount": 3,
+          "durationMs": 24916,
+          "seq": 25
+        }
+      ],
+      "failedAttempts": [
+        {
+          "turn": "auto_fill",
+          "compactError": "too_few_groups",
+          "compactResult": "failed",
+          "seq": 15
+        }
+      ],
+      "roleAndContractObservedAfterRealCompact": true,
+      "compactHookFreshRevisionActual": true,
+      "sameActiveTurnAutoBeforeAssistant": true,
+      "resumeSameSessionStaticAndOldContextReview": null,
+      "resumeFreshSDKCallbackProved": null,
+      "resumeFreshCommandHookProved": null,
+      "nativeClientRequestRecords": 7,
+      "allExactFrozenAppendInSystemShape": true,
+      "uniqueSystemShapeDigestCountWithinRun": 1,
+      "matchedPublicOutputRecords": 3,
+      "nativeConnectionRetryNotices": [
+        {
+          "line": 14,
+          "retryAttempt": 1,
+          "maxRetries": 10,
+          "isNetworkDown": false,
+          "connectionPresent": true,
+          "rateLimitInfoPresent": false,
+          "noResponse": false
+        },
+        {
+          "line": 16,
+          "retryAttempt": 2,
+          "maxRetries": 10,
+          "isNetworkDown": false,
+          "connectionPresent": true,
+          "rateLimitInfoPresent": false,
+          "noResponse": false
+        },
+        {
+          "line": 18,
+          "retryAttempt": 3,
+          "maxRetries": 10,
+          "isNetworkDown": false,
+          "connectionPresent": true,
+          "rateLimitInfoPresent": false,
+          "noResponse": false
+        },
+        {
+          "line": 20,
+          "retryAttempt": 4,
+          "maxRetries": 10,
+          "isNetworkDown": false,
+          "connectionPresent": true,
+          "rateLimitInfoPresent": false,
+          "noResponse": false
+        }
+      ],
+      "noUnexpectedTools": true,
+      "allOwnedProcessExitZero": true,
+      "clientCumulativeEstimateUSD": 0.14578239999999998
+    },
+    {
+      "case": "flash-manual",
+      "model": "deepseek-flash",
+      "effortRequestedAndNativeRequestObserved": "max",
+      "boundaries": [
+        {
+          "turn": "manual_compact",
+          "trigger": "manual",
+          "preTokens": 3847,
+          "postTokens": 1567,
+          "nativeSession": "b7250a58-9406-4006-836e-066285a1056d",
+          "uuid": "044b07bd-409f-4554-ada8-dc07f8296b35",
+          "preservedMessageCount": 0,
+          "durationMs": 29232,
+          "seq": 15
+        }
+      ],
+      "failedAttempts": [],
+      "roleAndContractObservedAfterRealCompact": true,
+      "compactHookFreshRevisionActual": true,
+      "sameActiveTurnAutoBeforeAssistant": null,
+      "resumeSameSessionStaticAndOldContextReview": true,
+      "resumeFreshSDKCallbackProved": false,
+      "resumeFreshCommandHookProved": true,
+      "nativeClientRequestRecords": 4,
+      "allExactFrozenAppendInSystemShape": true,
+      "uniqueSystemShapeDigestCountWithinRun": 1,
+      "matchedPublicOutputRecords": 4,
+      "nativeConnectionRetryNotices": [],
+      "noUnexpectedTools": true,
+      "allOwnedProcessExitZero": true,
+      "clientCumulativeEstimateUSD": 0.229581
+    },
+    {
+      "case": "flash-auto",
+      "model": "deepseek-flash",
+      "effortRequestedAndNativeRequestObserved": "max",
+      "boundaries": [
+        {
+          "turn": "review_with_auto",
+          "trigger": "auto",
+          "preTokens": 10970,
+          "postTokens": 2176,
+          "nativeSession": "b7f33828-1bcb-45d4-a587-78ca0e11e3cd",
+          "uuid": "a6592bb4-333f-46d4-82e8-d3fce514bae0",
+          "preservedMessageCount": 4,
+          "durationMs": 15364,
+          "seq": 23
+        }
+      ],
+      "failedAttempts": [
+        {
+          "turn": "auto_fill",
+          "compactError": "too_few_groups",
+          "compactResult": "failed",
+          "seq": 12
+        }
+      ],
+      "roleAndContractObservedAfterRealCompact": true,
+      "compactHookFreshRevisionActual": true,
+      "sameActiveTurnAutoBeforeAssistant": true,
+      "resumeSameSessionStaticAndOldContextReview": null,
+      "resumeFreshSDKCallbackProved": null,
+      "resumeFreshCommandHookProved": null,
+      "nativeClientRequestRecords": 3,
+      "allExactFrozenAppendInSystemShape": true,
+      "uniqueSystemShapeDigestCountWithinRun": 1,
+      "matchedPublicOutputRecords": 3,
+      "nativeConnectionRetryNotices": [],
+      "noUnexpectedTools": true,
+      "allOwnedProcessExitZero": true,
+      "clientCumulativeEstimateUSD": 0.178601
+    }
+  ],
+  "totals": {
+    "recordedNativeClientRequestShapes": 21,
+    "matchedPublicOutputRecords": 14,
+    "cumulativeClientEstimateUSD": 0.6551400000000001,
+    "nativeConnectionRetryNotices": 7
+  },
+  "conclusions": [
+    "Both exact local model offerings/efforts passed real manual compaction, same active-turn auto compaction before public business verdict, same-native-session reopen preserving role and contract.",
+    "Native SDK SessionStart compact callback supplied fresh authoritative context to the subsequent query. SDK SessionStart startup/resume callback not observed in these subprocess runs; initial fresh resume evidence therefore failed.",
+    "A native command hook declared in per-session flag settings and scoped to SessionStart resume, with no user restating role or contract, then independently supplied a new work-note revision at resume for BOTH models. Private CLI request record contained both the old and fresh context in system-role messages; public review selected fresh revision. Frozen system append remained exact.",
+    "Private CLI JSONL outbound request-preparation records matched to actual assistant public output by requestRef and verified exact frozen append in system shape, request model/effort, and dynamic revision references. This is stronger than model self-report, still not packet capture or hidden physical upstream identity.",
+    "Both auto tests used 100000 auto compact window and 8% threshold, 260 synthetic filler lines. The first automatic attempt failed too_few_groups; genuine failure retained, next distinct review turn compacted automatically before output. Native connection retries under Opus ended in terminal success; no host blindly resubmitted unknown operations.",
+    "All tools disabled and OS scope write isolation; no actual product files or project content. Synthetic text behavior verifies bounded family, not arbitrary runtime effect gating, permissions, or full role/MD/task production integration. Actual host hard gate and failure handling still need design and actual acceptance.",
+    "Role/task contract stable from versioned system append. Current dynamic context must be host-authoritative and reloaded before first effect when required; hook text alone does not authorize tools or permit manual bypass. Native hook missing or receipts wrong => block affected managed execution, not ordinary tasks.",
+    "Client estimates are cumulative per session; not actual cost nor hard amount guarantee. No new production capability asserted."
+  ],
+  "officialReferences": [
+    "https://code.claude.com/docs/en/env-vars (CLAUDE_CODE_AUTO_COMPACT_WINDOW, CLAUDE_AUTOCOMPACT_PCT_OVERRIDE)",
+    "https://code.claude.com/docs/en/hooks (SessionStart source=compact/resume and additionalContext; PostCompact not decision control)"
+  ],
+  "sourceBoundary": "Pinned local SDK sdk.d.ts + native CLI 2.1.334; Model Hub approved Anthropic env token and DeepSeek approved Anthropic env key, credentials not stored; only existing proxy environment passed through. Private raw session transcripts not archived."
+}

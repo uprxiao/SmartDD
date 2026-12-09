@@ -1,3 +1,4 @@
+import { describeManagedTransport, managedContextSpecSchema } from '../managed-context';
 import { canConfigureGoal, type GoalInput } from '@shared/agent-goal';
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -25,6 +26,7 @@ const capabilitiesSchema = z.object({
   agentCapabilities: z.object({
     mcpCapabilities: z.object({}).passthrough().optional(),
     sessionCapabilities: z.object({ resume: z.object({}).optional() }).optional(),
+    _meta:z.object({antigravity:z.object({systemPrompt:z.object({append:z.boolean().optional()}).optional()}).optional()}).optional(),
   }).optional(),
 });
 const valueSchema = z.object({ value: z.string(), name: z.string().optional() });
@@ -127,13 +129,21 @@ class AntigravityInstance implements DriverInstance {
   private history?: string;
   private geminiDirectory?: string;
   private tier: TurnInput['tier'] = 'ask';
+  private managed=false;
+  private managedChoice?:{model:string;effort:string|null};
   private relayDiagnostics?:Awaited<ReturnType<typeof startGeminiResponseRelay>>['diagnostics'];
   private readonly requests = new Map<string, { id: string | number; options: Permission['options'] }>();
 
   on(listener: Parameters<DriverInstance['on']>[0]) { return this.events.on(listener); }
 
   async open(options: DriverOpenOptions) {
+    const managedContext=options.managedContext&&managedContextSpecSchema.parse(options.managedContext);
+    if(managedContext&&(options.tier!=='ask'||options.claudeMcp||options.hostBusinessCli||options.codexCliPermissions||
+      options.skillRoots?.length||options.plugins?.length||options.projectContextMcp||options.browserMcp||
+      options.extraArgs?.some(arg=>/^--(?:dangerously-skip-permissions|no-sandbox)(?:=|$)/.test(arg)||arg==='--sandbox=false')))
+      throw new DriverError('REJECTED','受管 Antigravity 不允许普通原生完全权限或外部能力投射');
     if (this.opening || this.process) throw new DriverError('STATE', 'Antigravity 会话已经启动');
+    this.managed=!!managedContext;this.managedChoice=managedContext&&options.model?{model:options.model,effort:options.managedEffort??null}:undefined;
     if (options.readOnly) throw new DriverError('UNSUPPORTED', 'Antigravity 尚无已验证的只读执行能力');
     options.assertStarting?.();
     const args = [...(options.extraArgs ?? ['acp'])];
@@ -179,6 +189,7 @@ class AntigravityInstance implements DriverInstance {
       options.assertStarting?.();
       const init = capabilitiesSchema.safeParse(await process.peer.call('initialize', initializeOptions));
       if (!init.success) throw new DriverError('UNSUPPORTED', 'Antigravity 未确认可用的 ACP v1 协议');
+      if(managedContext&&init.data.agentCapabilities?._meta?.antigravity?.systemPrompt?.append!==true)throw new DriverError('UNSUPPORTED','当前 ACP 未声明原生会话静态系统 append 通道');
       if (!options.env.GEMINI_API_KEY || !init.data.authMethods.some(method => method.id === authMethod)) {
         throw new DriverError('UNSUPPORTED', '当前 Antigravity 会话无法使用供应商 Gemini API Key');
       }
@@ -192,7 +203,8 @@ class AntigravityInstance implements DriverInstance {
       const previous = options.resumeNativeId && sessionIdSchema.parse(options.resumeNativeId);
       const reply = await process.peer.call<{ sessionId?: string; configOptions?: unknown[] }>(
         previous ? 'session/resume' : 'session/new',
-        { cwd: options.cwd, mcpServers, ...(previous ? { sessionId: previous } : {}) },
+        { cwd: options.cwd, mcpServers, ...(previous ? { sessionId: previous } : {}),
+          ...(managedContext?{_meta:{antigravity:{systemPrompt:{append:managedContext.instructions}}}}:{}) },
       );
       this.session = sessionIdSchema.parse(reply.sessionId ?? previous);
       if (previous && previous !== this.session) throw new DriverError('PROTOCOL', 'Antigravity 恢复返回了其他会话');
@@ -209,8 +221,17 @@ class AntigravityInstance implements DriverInstance {
       this.updateConfig(reply.configOptions);
       const model = this.option('model');
       if (options.model) await this.selectModel(options.model);
+      if(this.managedChoice?.effort){
+        const effort=this.option('thought_level');
+        if(!effort||!configValues(effort).includes(this.managedChoice.effort))
+          throw new DriverError('REJECTED','Antigravity 未公布原受管推理档位，不能使用默认档位');
+        await this.select(effort,this.managedChoice.effort);
+      }
+      const actualModel=this.option('model')?.currentValue,actualEffort=this.option('thought_level')?.currentValue;
       this.events.emit({ type: 'session', nativeId: this.session });
-      return { nativeId: this.session, confirmed: true, defaultModel: options.model ?? model?.currentValue };
+      return { nativeId: this.session, confirmed: true, defaultModel: options.model ?? model?.currentValue,
+        ...(this.managedChoice&&actualModel&&actualEffort?{nativeSelection:{model:actualModel,effort:actualEffort}}:{}),
+        ...(managedContext?{managedContextTransport:describeManagedTransport(managedContext,'session-system-append','request-accepted')}: {}) };
     } catch (error) {
       relay?.close();
       await this.process?.close();
@@ -226,6 +247,10 @@ class AntigravityInstance implements DriverInstance {
   async inspectModels(ids: readonly string[]): Promise<DriverModel[]> {
     const catalog = this.option('model');
     if (!catalog) return [];
+    if(this.managed){
+      const choice=this.managedChoice,effort=this.option('thought_level');
+      return choice&&catalog.currentValue===choice.model&&ids.includes(choice.model)?[{id:choice.model,name:choice.model,efforts:effort?configValues(effort):[],defaultEffort:effort?.currentValue,isDefault:true}]:[];
+    }
     const allowed = new Set(configValues(catalog));
     const results: DriverModel[] = [];
     for (const id of ids) {
@@ -240,6 +265,9 @@ class AntigravityInstance implements DriverInstance {
 
   async startTurn(input: TurnInput) {
     if (!this.process || !this.session || this.turn) throw new DriverError('STATE', 'Antigravity 会话尚未就绪');
+    if(this.managed&&(!this.managedChoice||input.model!==this.managedChoice.model||(input.effort??null)!==this.managedChoice.effort))
+      throw new DriverError('REJECTED','原受管 Antigravity 模型或档位与冻结配置不同');
+    if(this.managed&&input.tier!=='ask')throw new DriverError('REJECTED','受管 Antigravity 权限档位不得扩大');
     const goal = input.goal;
     if (goal && !this.goalSupported) throw new DriverError('UNSUPPORTED', '当前 Gemini 会话未公布 /goal');
     if (goal && input.images?.length) throw new DriverError('REJECTED', '目标命令不能带附件');
@@ -248,6 +276,7 @@ class AntigravityInstance implements DriverInstance {
     const availableEfforts = effort ? configValues(effort) : [];
     const requestedEffort = input.effort;
     const effortUnavailable = !!requestedEffort && !availableEfforts.includes(requestedEffort);
+    if(this.managed&&effortUnavailable)throw new DriverError('REJECTED','原受管 Antigravity 档位当前不可用，未发送原生提示');
     if (effort && requestedEffort && !effortUnavailable) await this.select(effort, requestedEffort);
     // agy concatenates all prompt blocks before extracting the objective.
     const text = goal?.kind === 'set' ? `/goal ${goal.objective}`
@@ -277,7 +306,7 @@ class AntigravityInstance implements DriverInstance {
   }
 
   async setTurnTier(_current: TurnInput['tier'], next: TurnInput['tier']) {
-    if (!this.turn || this.turn.cancelling || next === 'auto') return false;
+    if (!this.turn || this.turn.cancelling || this.managed || next === 'auto') return false;
     this.tier = next;
     return true;
   }
@@ -439,6 +468,14 @@ class AntigravityInstance implements DriverInstance {
     }
     this.confirmGoalActivity(this.turn!);
     const { toolCall, options } = result.data;
+    if(this.managed){
+      // The authoritative Work bridge checks each scoped business operation.
+      // ACP native tool approval is not that authorization. Do not forward
+      // an unknown raw permission prompt or auto-approve it on a managed run.
+      const deny=options.find(option=>option.kind==='reject_once');
+      peer.reply(id,{outcome:deny?{outcome:'selected',optionId:deny.optionId}:{outcome:'cancelled'}});
+      return;
+    }
     const allow = options.find(option => option.kind === 'allow_once');
     if (this.tier === 'full' && allow) {
       peer.reply(id, { outcome: { outcome: 'selected', optionId: allow.optionId } });

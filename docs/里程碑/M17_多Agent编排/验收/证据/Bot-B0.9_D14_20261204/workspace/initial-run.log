@@ -1,0 +1,48 @@
+
+ RUN  v4.1.11 /tmp/d14-workspace
+
+ × bridge.test.ts > D14 actual two-project Work/Attempt bridge: files, browser persistence, real user PTYs, and owner-scoped historical memory 107ms
+   → expected { tabs: [ { …(8) } ] } to match object { Object (tabs) }
+(8 matching properties omitted from actual)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  bridge.test.ts > D14 actual two-project Work/Attempt bridge: files, browser persistence, real user PTYs, and owner-scoped historical memory
+AssertionError: expected { tabs: [ { …(8) } ] } to match object { Object (tabs) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "tabs": [
+      {
+-       "id": "7c7db66e-6375-4276-bbb4-9b89c178bea0",
++       "active": true,
++       "browserPageId": "7c7db66e-6375-4276-bbb4-9b89c178bea0",
++       "index": 0,
++       "kind": "tab",
++       "pageId": "7c7db66e-6375-4276-bbb4-9b89c178bea0",
++       "profileId": "project-ee01a80283b80bcbfeedafb9",
++       "title": "新标签页",
++       "url": "about:blank",
+      },
+    ],
+  }
+
+ ❯ ../../private/tmp/d14-workspace/bridge.test.ts:100:77
+     98|    const ba=browser.workspace.create(a().task_id),bb=browser.workspace…
+     99|    const aid=ba.activeId!,bid=bb.activeId!;expect(aid).not.toBe(bid);e…
+    100|    expect(await browser.execute(scope('work-A','attempt-A'),'tab list'…
+       |                                                                             ^
+    101|    expect(await browser.execute(scope('work-B','attempt-B'),'tab list'…
+    102|    await expect(browser.execute(scope('work-A','attempt-A'),'tab list'…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  13:49:21
+   Duration  1.26s (transform 761ms, setup 0ms, import 1.07s, tests 108ms, environment 0ms)
+

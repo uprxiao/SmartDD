@@ -1,0 +1,111 @@
+[1208/074736.161359:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /Users/liubu/hx/4.uprxiao/SmartDD
+
+[1208/074736.418890:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+--------------------------------xxx--
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/agent/drivers/claude-sdk.test.ts > managed Claude must see the original current-input bridge and no other server before native input ({"status":[{"name":"host_fixture","status":"failed","tools":[]}]})
+AssertionError: promise resolved "{ …(5) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "browserMcpReady": undefined,
++   "confirmed": false,
++   "managedContextTransport": {
++     "channel": "system-preset-append",
++     "contractVersion": 1,
++     "payloadDigest": "1bfef2ec7e4638a3ff29e8cfd1c5be1a04c2271c1743bb4e4be3b444ad73a59f",
++     "roleBundleDigest": "c20869134d0c44a14c4d987c433b9b9893d653216f59ffc669b9920b4ab560ca",
++     "stage": "sdk-options-issued",
++   },
++   "nativeId": "45f98194-c186-4291-a78e-2c7b5cf6a42e",
++   "projectContextMcpReady": undefined,
+  }
+
+ ❯ src/main/core/agent/drivers/claude-sdk.test.ts:617:112
+    615|   try{
+    616|     await expect(f.inst.open({executable:exe,cwd:'/w',env:{},tier:'ask…
+    617|       mcpServers:{host_fixture:{command:'/host/runtime',args:['bridge'…
+       |                                                                                                                ^
+    618|       .rejects.toThrow('原宿主桥');
+    619|     expect(f.sdk.state.prompts).toHaveLength(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/main/core/agent/drivers/claude-sdk.test.ts > managed Claude must see the original current-input bridge and no other server before native input ({"status":[{"name":"host_fixture","status":"connected","tools":[{"name":"unrelated"}]}]})
+AssertionError: promise resolved "{ …(5) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "browserMcpReady": undefined,
++   "confirmed": false,
++   "managedContextTransport": {
++     "channel": "system-preset-append",
++     "contractVersion": 1,
++     "payloadDigest": "1bfef2ec7e4638a3ff29e8cfd1c5be1a04c2271c1743bb4e4be3b444ad73a59f",
++     "roleBundleDigest": "c20869134d0c44a14c4d987c433b9b9893d653216f59ffc669b9920b4ab560ca",
++     "stage": "sdk-options-issued",
++   },
++   "nativeId": "d143b842-ac82-4887-addc-edca94839119",
++   "projectContextMcpReady": undefined,
+  }
+
+ ❯ src/main/core/agent/drivers/claude-sdk.test.ts:617:112
+    615|   try{
+    616|     await expect(f.inst.open({executable:exe,cwd:'/w',env:{},tier:'ask…
+    617|       mcpServers:{host_fixture:{command:'/host/runtime',args:['bridge'…
+       |                                                                                                                ^
+    618|       .rejects.toThrow('原宿主桥');
+    619|     expect(f.sdk.state.prompts).toHaveLength(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/main/core/agent/drivers/claude-sdk.test.ts > managed Claude must see the original current-input bridge and no other server before native input ({"status":[{"name":"host_fixture","status":"connected","tools":[{"name":"wy_work_context"},{"name":"wy_work_input"}]},{"name":"external","status":"connected","tools":[]}]})
+AssertionError: promise resolved "{ …(5) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "browserMcpReady": undefined,
++   "confirmed": false,
++   "managedContextTransport": {
++     "channel": "system-preset-append",
++     "contractVersion": 1,
++     "payloadDigest": "1bfef2ec7e4638a3ff29e8cfd1c5be1a04c2271c1743bb4e4be3b444ad73a59f",
++     "roleBundleDigest": "c20869134d0c44a14c4d987c433b9b9893d653216f59ffc669b9920b4ab560ca",
++     "stage": "sdk-options-issued",
++   },
++   "nativeId": "2ad04a55-891f-487e-8ba1-2d326b1c5152",
++   "projectContextMcpReady": undefined,
+  }
+
+ ❯ src/main/core/agent/drivers/claude-sdk.test.ts:617:112
+    615|   try{
+    616|     await expect(f.inst.open({executable:exe,cwd:'/w',env:{},tier:'ask…
+    617|       mcpServers:{host_fixture:{command:'/host/runtime',args:['bridge'…
+       |                                                                                                                ^
+    618|       .rejects.toThrow('原宿主桥');
+    619|     expect(f.sdk.state.prompts).toHaveLength(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 34 skipped (37)
+   Start at  07:47:36
+   Duration  403ms (transform 163ms, setup 0ms, import 239ms, tests 24ms, environment 0ms)
+

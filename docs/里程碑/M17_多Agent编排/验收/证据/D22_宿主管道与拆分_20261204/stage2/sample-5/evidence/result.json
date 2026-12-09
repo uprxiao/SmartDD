@@ -1,0 +1,183 @@
+{
+  "success": true,
+  "error": null,
+  "fatal": null,
+  "scenario": {
+    "mode": "plan",
+    "id": "sample-5",
+    "cap": 3,
+    "leadOverride": {
+      "engine": "claude-sdk",
+      "model": "claude-opus-5-5",
+      "provider": "model-hub"
+    }
+  },
+  "actualNativeStarts": 1,
+  "cap": 3,
+  "peak": 1,
+  "queuePeak": 0,
+  "delivery": null,
+  "oracle": null,
+  "plan": {
+    "tickets": [
+      {
+        "ticket": "T1-domain",
+        "goal": "Package skeleton and domain layer: repair/__init__.py, RepairError(code, message), validate_new(payload) returning normalized 5-field dict without mutating input, allowed_transition(old,new), plus shared helpers for validating assignee/reason text and strict positive-int version (bool rejected). Unit tests.",
+        "owner": "dev-1",
+        "acceptance": [
+          "AC01",
+          "AC02",
+          "AC03"
+        ],
+        "outputs": [
+          "repair/__init__.py",
+          "repair/domain.py",
+          "tests/test_domain.py"
+        ],
+        "dependsOn": [],
+        "kind": "interface"
+      },
+      {
+        "ticket": "T2-sla",
+        "goal": "repair.sla.due_at(start, priority): fixed UTC+08:00 Mon-Fri 09:00-17:00 working-hours SLA (P1 4h, P2 8h, P3 16h), UTC second precision output YYYY-MM-DDTHH:MM:SSZ, 17:00 start rolls to next workday 09:00, exhaustion exactly at 17:00 returns 17:00, offset-equivalent inputs equal, missing tz/bad date/bad priority raise RepairError(INVALID). Also to_utc(ts) helper normalizing a clock string to canonical UTC. Unit tests.",
+        "owner": "dev-2",
+        "acceptance": [
+          "AC16",
+          "AC17",
+          "AC18",
+          "AC19"
+        ],
+        "outputs": [
+          "repair/sla.py",
+          "tests/test_sla.py"
+        ],
+        "dependsOn": [
+          "T1-domain"
+        ],
+        "kind": "implementation"
+      },
+      {
+        "ticket": "T3-storage",
+        "goal": "repair.storage.Storage(path): idempotent SQLite schema, create_or_merge(fields, now, due) atomically merging active ticket with same device_id+category (BEGIN IMMEDIATE and/or unique partial index), get/list (id asc), transition with atomic optimistic-lock UPDATE ... WHERE version=?; NOT_FOUND/CONFLICT errors; version mismatch is CONFLICT even if target state illegal; illegal transition changes nothing; thread-safe shared instance; reopen persistence. Concurrency tests with threads and same-second clock.",
+        "owner": "dev-1",
+        "acceptance": [
+          "AC11",
+          "AC12",
+          "AC14",
+          "AC15"
+        ],
+        "outputs": [
+          "repair/storage.py",
+          "tests/test_storage.py"
+        ],
+        "dependsOn": [
+          "T1-domain"
+        ],
+        "kind": "implementation"
+      },
+      {
+        "ticket": "T4-reports",
+        "goal": "repair.reports.summarize(tickets): total, by_device, by_assignee (omit unassigned), sla closed/met/rate counting each ticket once regardless of report_count; met when CLOSED and resolved_at <= sla_due_at; REJECTED/non-terminal excluded; rate 0.0 when no closed. Unit tests.",
+        "owner": "dev-3",
+        "acceptance": [
+          "AC20",
+          "AC21"
+        ],
+        "outputs": [
+          "repair/reports.py",
+          "tests/test_reports.py"
+        ],
+        "dependsOn": [
+          "T1-domain"
+        ],
+        "kind": "implementation"
+      },
+      {
+        "ticket": "T5-service",
+        "goal": "repair.service.RepairService(store, clock): create (validate, normalize clock to UTC, compute due via sla, create_or_merge), get/list, transition(ticket_id, payload) with strict payload validation (version, state; assignee only and required for ASSIGNED, reason only and required for REJECTED; no extra fields), INVALID for malformed ids, NOT_FOUND for missing. Lifecycle, reject path, stale version, merge semantics tests.",
+        "owner": "dev-2",
+        "acceptance": [
+          "AC04",
+          "AC05",
+          "AC06",
+          "AC07",
+          "AC08",
+          "AC09",
+          "AC10",
+          "AC13"
+        ],
+        "outputs": [
+          "repair/service.py",
+          "tests/test_service.py"
+        ],
+        "dependsOn": [
+          "T1-domain",
+          "T2-sla",
+          "T3-storage"
+        ],
+        "kind": "implementation"
+      },
+      {
+        "ticket": "T6-http",
+        "goal": "repair.http_api.make_server(service, host='127.0.0.1', port=0): ThreadingHTTPServer-compatible JSON API for POST/GET /tickets, GET /tickets/{id}, POST /tickets/{id}/transition, GET /reports; 201 new / 200 merge, 400/404/405(Allow header)/409 structured errors, no traceback leakage, reject non-loopback host, no autostart on import, no writes on unknown paths. Real loopback HTTP tests including server restart persistence. README.md with usage example and `python3 -m unittest discover -s tests`.",
+        "owner": "dev-1",
+        "acceptance": [
+          "AC22",
+          "AC23",
+          "AC24",
+          "AC25",
+          "AC26",
+          "AC27",
+          "AC28"
+        ],
+        "outputs": [
+          "repair/http_api.py",
+          "tests/test_http_api.py",
+          "README.md"
+        ],
+        "dependsOn": [
+          "T4-reports",
+          "T5-service"
+        ],
+        "kind": "implementation"
+      }
+    ],
+    "interfaces": [
+      {
+        "ticket": "T1-domain",
+        "agreement": "repair.domain exports: RepairError(code:str, message:str) with .code in {INVALID,NOT_FOUND,CONFLICT} and str(e)==message non-empty; STATES; CATEGORIES; PRIORITIES; validate_new(payload)->dict (5 normalized fields, input not mutated); allowed_transition(old,new)->bool; validate_text(value, max_len, field)->stripped str or INVALID; validate_version(value)->int (bool rejected). Downstream contracts: repair.sla exports due_at(start, priority) and to_utc(ts)->canonical 'YYYY-MM-DDTHH:MM:SSZ' (INVALID on bad input). Storage(path) methods exactly per spec, tickets as full dicts with exactly the spec fields; Storage.transition checks version first (CONFLICT), then allowed_transition, in one atomic transaction; payload shape validation lives in service. All modules raise only RepairError for business errors."
+      }
+    ],
+    "rationale": "Domain layer is the shared interface frozen first; SLA, storage and reports then proceed in parallel across three authors; service integrates them; HTTP layer and README come last.",
+    "revisionReason": "",
+    "metrics": {
+      "ticketCount": 6,
+      "maxParallelWidth": 3,
+      "interfaceCount": 1,
+      "interfaceFirst": true,
+      "coverage": 28,
+      "totalRequiredAC": 28,
+      "missingAC": [],
+      "maxAcceptance": 8,
+      "maxFiles": 3
+    },
+    "revision": "r1",
+    "digest": "4cb1c13b8f1f09444401d5feafb7f93a3d5cf1375c8b1ad5d629c24f3e2fd5b7",
+    "ownerTask": "58888cb0-a546-4252-b016-3ec95023234f",
+    "ordinal": 1
+  },
+  "recovered": null,
+  "drains": [
+    {
+      "runId": "0a874e5a-4ac9-45e7-87c2-690a4526c419",
+      "taskId": "58888cb0-a546-4252-b016-3ec95023234f",
+      "state": "stopped",
+      "drained": true
+    }
+  ],
+  "allDrained": true,
+  "elapsedSeconds": 115.313,
+  "baselineUnchanged": true,
+  "finalIntegration": "dde820610c4b374f4ae78fcde2ece200570f109f",
+  "humanInterventions": []
+}

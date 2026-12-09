@@ -1,0 +1,49 @@
+[1208/051718.966433:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/willyou-bot-development.g3HVpS/DEV21-E-B034-A081-B/fixture-source[39m
+
+[1208/051719.372546:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+2026-12-08 05:17:21.159 xcodebuild[78881:52324507]  DVTFilePathFSEvents: Failed to start fs event stream.
+2026-12-08 05:17:21.343 xcodebuild[78881:52324506] [MT] DVTDeveloperPaths: Failed to get length of DARWIN_USER_CACHE_DIR from confstr(3), error = Error Domain=NSPOSIXErrorDomain Code=5 "Input/output error". Using NSCachesDirectory instead.
+ [31m×[39m src/main/core/bots/dev21-historical-artifact-fixture.test.ts[2m > [22mDEV21 E precondition — actual independent local Git worktrees and immutable artifact versions, all native rows controlled and drained[33m 3087[2mms[22m[39m
+[31m   → [
+  {
+    "expected": "object",
+    "code": "invalid_type",
+    "path": [],
+    "message": "Invalid input: expected object, received function"
+  }
+][39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/dev21-historical-artifact-fixture.test.ts[2m > [22mDEV21 E precondition — actual independent local Git worktrees and immutable artifact versions, all native rows controlled and drained
+[31m[1mZodError[22m: [
+  {
+    "expected": "object",
+    "code": "invalid_type",
+    "path": [],
+    "message": "Invalid input: expected object, received function"
+  }
+][39m
+[36m [2m❯[22m BotActorService.resolve src/main/core/bots/actor-service.ts:[2m112:37[22m[39m
+    [90m110|[39m   // confers no action authority without the current native run+turn p…
+    [90m111|[39m   [34mresolve[39m(rawSource[33m:[39m[33mBotPlanActor[39m)[33m:[39m[33mActualBotActor[39m{
+    [90m112|[39m     const source=botPlanActorSchema.parse(rawSource),row=this.binding(…
+    [90m   |[39m                                     [31m^[39m
+    [90m113|[39m     [35mif[39m([33m![39mrow)[35mthrow[39m [35mnew[39m [33mError[39m([32m'当前原生任务不是受管 Work 成员'[39m)[33m;[39m
+    [90m114|[39m     const work=this.scope(row);this.validateBinding(row,work.project_i…
+[90m [2m❯[22m BotAttemptService.reserveReattempt src/main/core/bots/attempt-service.ts:[2m332:29[22m[39m
+[90m [2m❯[22m src/main/core/bots/dev21-historical-artifact-fixture.test.ts:[2m321:27[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ _zod: { def: [ { expected: 'object', code: 'invalid_type', path: [], message: 'Invalid input: expected object, received function' } ], constr: 'Function<ZodError>', traits: { constructor: 'Function<Set>', has: 'Function<has>', add: 'Function<add>', delete: 'Function<delete>', difference: 'Function<difference>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', intersection: 'Function<intersection>', isSubsetOf: 'Function<isSubsetOf>', isSupersetOf: 'Function<isSupersetOf>', isDisjointFrom: 'Function<isDisjointFrom>', size: 2, symmetricDifference: 'Function<symmetricDifference>', union: 'Function<union>', values: 'Function<values>', keys: 'Function<values>' }, message: '[\n  {\n    "expected": "object",\n    "code": "invalid_type",\n    "path": [],\n    "message": "Invalid input: expected object, received function"\n  }\n]' }, issues: [ { expected: 'object', code: 'invalid_type', path: [], message: 'Invalid input: expected object, received function' } ], format: 'Function<anonymous>', flatten: 'Function<anonymous>', addIssue: 'Function<anonymous>', addIssues: 'Function<anonymous>', isEmpty: false }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m   Start at [22m 05:17:19
+[2m   Duration [22m 4.12s[2m (transform 740ms, setup 0ms, import 909ms, tests 3.09s, environment 0ms)[22m
+
+JSON report written to /private/tmp/willyou-bot-development.g3HVpS/DEV21-E-B034-A081-B/fixture-result.json

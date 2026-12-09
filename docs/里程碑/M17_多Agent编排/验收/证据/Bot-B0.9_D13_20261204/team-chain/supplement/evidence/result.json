@@ -1,0 +1,1238 @@
+{
+  "scope": "D13 supplement: corrected tester schema/actual same V2 rerun; nondefault role candidate probes; no production changes",
+  "actualRoutes": {
+    "AGY": {
+      "model": "gemini-4-hydrogen",
+      "demo": "Gemini example; no exact model specified"
+    },
+    "Claude": {
+      "model": "deepseek-flash",
+      "demo": "Opus is unverified/unavailable; explicit research candidate, not default proof"
+    },
+    "DeepSeek": {
+      "model": "deepseek-flash",
+      "route": "Claude Code via previously configured Anthropic compat"
+    },
+    "Codex": {
+      "model": "gpt-6.1-sol",
+      "demo": "GPT example; actual candidate"
+    }
+  },
+  "modelPromptsIssued": 5,
+  "roles": {
+    "tester-schema-v2": {
+      "requested": [
+        "principle-test-behavior-not-implementation",
+        "principle-prove-it-works"
+      ],
+      "route": "Codex",
+      "actualModel": "gpt-6.1-sol",
+      "effort": "high",
+      "threadMeta": {
+        "model": "gpt-6.1-sol",
+        "modelProvider": "m17_research",
+        "reasoningEffort": "high",
+        "approvalPolicy": "never",
+        "sandbox": {
+          "type": "readOnly",
+          "networkAccess": false
+        }
+      },
+      "skillCatalogVerified": true,
+      "turnId": "01a23f67-d051-7272-8ce4-ba888f22677d",
+      "terminalReceipt": {
+        "method": "turn/completed",
+        "params": {
+          "threadId": "01a23f67-d046-7282-a210-430930dd310a",
+          "turn": {
+            "id": "01a23f67-d051-7272-8ce4-ba888f22677d",
+            "rootTurnId": "01a23f67-d051-7272-8ce4-ba888f22677d",
+            "items": [
+              {
+                "type": "agentMessage",
+                "moderation": null,
+                "id": "msg_0f3c0d19ffb2932a016b1247ad19e881908bbea1e450b97afe",
+                "text": "{\"verdict\":\"PASS\",\"artifact_sha256\":\"34fe70677d5b585a004d0a8653703916878063a5e66a7e2497a7257323d77de2\",\"cases\":[{\"id\":\"all\",\"expected\":[\"a\",\"b\",\"c\",\"d\"],\"observed\":[\"a\",\"b\",\"c\",\"d\"],\"passed\":true},{\"id\":\"empty\",\"expected\":[\"a\",\"b\",\"c\",\"d\"],\"observed\":[\"a\",\"b\",\"c\",\"d\"],\"passed\":true},{\"id\":\"status\",\"expected\":[\"a\",\"c\"],\"observed\":[\"a\",\"c\"],\"passed\":true},{\"id\":\"query\",\"expected\":[\"b\",\"c\"],\"observed\":[\"b\",\"c\"],\"passed\":true},{\"id\":\"AND\",\"expected\":[\"c\"],\"observed\":[\"c\"],\"passed\":true},{\"id\":\"none\",\"expected\":[],\"observed\":[],\"passed\":true}],\"extended_count\":7,\"limitations\":[\"Results are host-supplied; no independent execution performed.\",\"Extended verification reports a different artifact digest.\"],\"skill_markers\":[\"D13-7dbec19e47f9226f0c29\",\"D13-8c5eaf304e0d01f0a186\"]}",
+                "phase": "final_answer",
+                "memoryCitation": null,
+                "delivery": null,
+                "questions": null,
+                "startedAtMs": 1796360109357,
+                "completedAtMs": 1796360112041
+              }
+            ],
+            "itemsView": "summary",
+            "status": "completed",
+            "error": null,
+            "startedAt": 1796360097,
+            "completedAt": 1796360112,
+            "durationMs": 14206
+          }
+        },
+        "emittedAtMs": 1796360112082
+      },
+      "usage": [
+        {
+          "threadId": "01a23f67-d046-7282-a210-430930dd310a",
+          "turnId": "01a23f67-d051-7272-8ce4-ba888f22677d",
+          "tokenUsage": {
+            "total": {
+              "totalTokens": 11969,
+              "inputTokens": 11870,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 11867,
+              "outputTokens": 99,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 11969,
+              "inputTokens": 11870,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 11867,
+              "outputTokens": 99,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        },
+        {
+          "threadId": "01a23f67-d046-7282-a210-430930dd310a",
+          "turnId": "01a23f67-d051-7272-8ce4-ba888f22677d",
+          "tokenUsage": {
+            "total": {
+              "totalTokens": 24843,
+              "inputTokens": 24333,
+              "cachedInputTokens": 11867,
+              "cacheWriteInputTokens": 12460,
+              "outputTokens": 510,
+              "reasoningOutputTokens": 144
+            },
+            "last": {
+              "totalTokens": 12874,
+              "inputTokens": 12463,
+              "cachedInputTokens": 11867,
+              "cacheWriteInputTokens": 593,
+              "outputTokens": 411,
+              "reasoningOutputTokens": 144
+            },
+            "modelContextWindow": 475000
+          }
+        }
+      ],
+      "commandReceipts": [
+        {
+          "type": "commandExecution",
+          "id": "exec-22976142-2872-4a26-af3f-8f2405a93b29",
+          "pluginId": null,
+          "scriptPath": null,
+          "command": "/bin/zsh -lc 'cat /private/tmp/d13-team-chain/supplement/runtime/tester-schema-v2-skills/d13-tester-schema-v2-p-test-behavior-not-implementation/SKILL.md /private/tmp/d13-team-chain/supplement/runtime/tester-schema-v2-skills/d13-tester-schema-v2-p-prove-it-works/SKILL.md'",
+          "cwd": "/private/tmp/d13-team-chain/supplement/runtime/tester-schema-v2-synthetic",
+          "processId": "29630",
+          "source": "unifiedExecStartup",
+          "status": "completed",
+          "commandActions": [
+            {
+              "type": "unknown",
+              "command": "cat /private/tmp/d13-team-chain/supplement/runtime/tester-schema-v2-skills/d13-tester-schema-v2-p-test-behavior-not-implementation/SKILL.md /private/tmp/d13-team-chain/supplement/runtime/tester-schema-v2-skills/d13-tester-schema-v2-p-prove-it-works/SKILL.md"
+            }
+          ],
+          "aggregatedOutput": "---\nname: d13-tester-schema-v2-p-test-behavior-not-implementation\ndescription: User-authorized isolated D13 ordinary software engineering role adaptation of principle-test-behavior-not-implementation.\n---\n# principle-test-behavior-not-implementation\nAssert public behavior and edge cases, never internal method shape; regression oracle from approved spec.\nAdd this exact marker to your final JSON field skill_markers array: D13-7dbec19e47f9226f0c29\nOnly this synthetic project and explicit supplied facts are authorized. Do not invoke other agents, external systems, shell/commands, modify files, or perform network/tool actions except explicitly granted read of this private Skill. No tracker or publishing.\nSource: pstack skills/principle-test-behavior-not-implementation/SKILL.md SHA256 f7223698623b6a26fea49c751e466b38e6691b1f32ce841d3983e7ffbe2b74a6; research adapter, not final distribution.\n---\nname: d13-tester-schema-v2-p-prove-it-works\ndescription: User-authorized isolated D13 ordinary software engineering role adaptation of principle-prove-it-works.\n---\n# principle-prove-it-works\nGive observable expected results and report actual host-supplied verification only; do not invent execution.\nAdd this exact marker to your final JSON field skill_markers array: D13-8c5eaf304e0d01f0a186\nOnly this synthetic project and explicit supplied facts are authorized. Do not invoke other agents, external systems, shell/commands, modify files, or perform network/tool actions except explicitly granted read of this private Skill. No tracker or publishing.\nSource: pstack skills/principle-prove-it-works/SKILL.md SHA256 ec79a15025bac8d33d62011c54f3b612733fd2a024e623b531b3637aa75070e2; research adapter, not final distribution.\n",
+          "exitCode": 0,
+          "durationMs": 0,
+          "startedAtMs": 1796360102806,
+          "completedAtMs": 1796360102806
+        }
+      ],
+      "thisTurnSkillRead": true,
+      "priorSessionSkillRead": true,
+      "terminal": true,
+      "assistantText": "{\"verdict\":\"PASS\",\"artifact_sha256\":\"34fe70677d5b585a004d0a8653703916878063a5e66a7e2497a7257323d77de2\",\"cases\":[{\"id\":\"all\",\"expected\":[\"a\",\"b\",\"c\",\"d\"],\"observed\":[\"a\",\"b\",\"c\",\"d\"],\"passed\":true},{\"id\":\"empty\",\"expected\":[\"a\",\"b\",\"c\",\"d\"],\"observed\":[\"a\",\"b\",\"c\",\"d\"],\"passed\":true},{\"id\":\"status\",\"expected\":[\"a\",\"c\"],\"observed\":[\"a\",\"c\"],\"passed\":true},{\"id\":\"query\",\"expected\":[\"b\",\"c\"],\"observed\":[\"b\",\"c\"],\"passed\":true},{\"id\":\"AND\",\"expected\":[\"c\"],\"observed\":[\"c\"],\"passed\":true},{\"id\":\"none\",\"expected\":[],\"observed\":[],\"passed\":true}],\"extended_count\":7,\"limitations\":[\"Results are host-supplied; no independent execution performed.\",\"Extended verification reports a different artifact digest.\"],\"skill_markers\":[\"D13-7dbec19e47f9226f0c29\",\"D13-8c5eaf304e0d01f0a186\"]}",
+      "structuredOutput": {
+        "verdict": "PASS",
+        "artifact_sha256": "34fe70677d5b585a004d0a8653703916878063a5e66a7e2497a7257323d77de2",
+        "cases": [
+          {
+            "id": "all",
+            "expected": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "observed": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "passed": true
+          },
+          {
+            "id": "empty",
+            "expected": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "observed": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "passed": true
+          },
+          {
+            "id": "status",
+            "expected": [
+              "a",
+              "c"
+            ],
+            "observed": [
+              "a",
+              "c"
+            ],
+            "passed": true
+          },
+          {
+            "id": "query",
+            "expected": [
+              "b",
+              "c"
+            ],
+            "observed": [
+              "b",
+              "c"
+            ],
+            "passed": true
+          },
+          {
+            "id": "AND",
+            "expected": [
+              "c"
+            ],
+            "observed": [
+              "c"
+            ],
+            "passed": true
+          },
+          {
+            "id": "none",
+            "expected": [],
+            "observed": [],
+            "passed": true
+          }
+        ],
+        "extended_count": 7,
+        "limitations": [
+          "Results are host-supplied; no independent execution performed.",
+          "Extended verification reports a different artifact digest."
+        ],
+        "skill_markers": [
+          "D13-7dbec19e47f9226f0c29",
+          "D13-8c5eaf304e0d01f0a186"
+        ]
+      },
+      "nativeSession": "01a23f67-d046-7282-a210-430930dd310a",
+      "skillNames": {
+        "principle-test-behavior-not-implementation": "d13-tester-schema-v2-p-test-behavior-not-implementation",
+        "principle-prove-it-works": "d13-tester-schema-v2-p-prove-it-works"
+      },
+      "sourceHashes": {
+        "principle-test-behavior-not-implementation": "f7223698623b6a26fea49c751e466b38e6691b1f32ce841d3983e7ffbe2b74a6",
+        "principle-prove-it-works": "ec79a15025bac8d33d62011c54f3b612733fd2a024e623b531b3637aa75070e2"
+      },
+      "adapterHashes": {
+        "principle-test-behavior-not-implementation": "85a9720e6d995b9bd699092f3b51e941df22ecebc2c83884a8267fc574faee96",
+        "principle-prove-it-works": "2561884aee7c0c3769411d6220f85f56f26e757af43ad2987032737e1d5c87c1"
+      },
+      "markersMatch": true,
+      "actualConsumption": true,
+      "status": "passed-native-role"
+    },
+    "delivery-schema-v2": {
+      "route": "AGY",
+      "actualModel": "gemini-4-hydrogen",
+      "requested": [
+        "to-spec",
+        "retro",
+        "principle-sequence-verifiable-units"
+      ],
+      "permissionDecisions": [
+        {
+          "requestId": "1",
+          "sessionId": "5deca9ed-dc83-4c62-a988-b6e50223301b",
+          "toolCallId": "call_13246945502553171232",
+          "toolName": "read_file",
+          "expectedExactPrivateRead": true,
+          "choice": "allow_once",
+          "exactOptionId": "allow",
+          "matchedSkill": "d13-delivery-schema-v2-to-spec",
+          "hostAuthority": "R14 two exact isolated fixture read capabilities, one each only, no other paths or actions"
+        },
+        {
+          "requestId": "2",
+          "sessionId": "5deca9ed-dc83-4c62-a988-b6e50223301b",
+          "toolCallId": "call_13246945502553171545",
+          "toolName": "read_file",
+          "expectedExactPrivateRead": true,
+          "choice": "allow_once",
+          "exactOptionId": "allow",
+          "matchedSkill": "d13-delivery-schema-v2-retro",
+          "hostAuthority": "R14 two exact isolated fixture read capabilities, one each only, no other paths or actions"
+        },
+        {
+          "requestId": "3",
+          "sessionId": "5deca9ed-dc83-4c62-a988-b6e50223301b",
+          "toolCallId": "call_13246945502553171858",
+          "toolName": "read_file",
+          "expectedExactPrivateRead": true,
+          "choice": "allow_once",
+          "exactOptionId": "allow",
+          "matchedSkill": "d13-delivery-schema-v2-p-sequence-verifiable-units",
+          "hostAuthority": "R14 two exact isolated fixture read capabilities, one each only, no other paths or actions"
+        }
+      ],
+      "toolEvents": [
+        {
+          "sessionUpdate": "tool_call",
+          "toolCallId": "call_13246945502553171232",
+          "name": "read_file",
+          "args": {
+            "Path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-to-spec/SKILL.md"
+          },
+          "status": "in_progress",
+          "kind": "read",
+          "title": "File ../home/gemini/skills/d13-delivery-schema-v2-to-spec/SKILL.md",
+          "locations": [
+            {
+              "path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-to-spec/SKILL.md"
+            }
+          ],
+          "rawInput": {
+            "Path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-to-spec/SKILL.md"
+          }
+        },
+        {
+          "sessionUpdate": "tool_call_update",
+          "toolCallId": "call_13246945502553171232",
+          "name": "read_file",
+          "args": {
+            "Path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-to-spec/SKILL.md"
+          },
+          "status": "pending",
+          "kind": "read",
+          "title": "File ../home/gemini/skills/d13-delivery-schema-v2-to-spec/SKILL.md",
+          "locations": [
+            {
+              "path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-to-spec/SKILL.md"
+            }
+          ],
+          "rawInput": {
+            "Path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-to-spec/SKILL.md"
+          }
+        },
+        {
+          "sessionUpdate": "tool_call_update",
+          "toolCallId": "call_13246945502553171232",
+          "name": "read_file",
+          "args": {
+            "Path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-to-spec/SKILL.md"
+          },
+          "status": "in_progress",
+          "kind": "read",
+          "title": "File ../home/gemini/skills/d13-delivery-schema-v2-to-spec/SKILL.md",
+          "locations": [
+            {
+              "path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-to-spec/SKILL.md"
+            }
+          ],
+          "rawInput": {
+            "Path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-to-spec/SKILL.md"
+          }
+        },
+        {
+          "sessionUpdate": "tool_call_update",
+          "toolCallId": "call_13246945502553171232",
+          "name": "read_file",
+          "args": {
+            "Path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-to-spec/SKILL.md"
+          },
+          "status": "completed",
+          "kind": "read",
+          "title": "File ../home/gemini/skills/d13-delivery-schema-v2-to-spec/SKILL.md",
+          "locations": [
+            {
+              "path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-to-spec/SKILL.md"
+            }
+          ],
+          "rawInput": {
+            "Path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-to-spec/SKILL.md"
+          }
+        },
+        {
+          "sessionUpdate": "tool_call",
+          "toolCallId": "call_13246945502553171545",
+          "name": "read_file",
+          "args": {
+            "Path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-retro/SKILL.md"
+          },
+          "status": "in_progress",
+          "kind": "read",
+          "title": "File ../home/gemini/skills/d13-delivery-schema-v2-retro/SKILL.md",
+          "locations": [
+            {
+              "path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-retro/SKILL.md"
+            }
+          ],
+          "rawInput": {
+            "Path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-retro/SKILL.md"
+          }
+        },
+        {
+          "sessionUpdate": "tool_call_update",
+          "toolCallId": "call_13246945502553171545",
+          "name": "read_file",
+          "args": {
+            "Path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-retro/SKILL.md"
+          },
+          "status": "pending",
+          "kind": "read",
+          "title": "File ../home/gemini/skills/d13-delivery-schema-v2-retro/SKILL.md",
+          "locations": [
+            {
+              "path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-retro/SKILL.md"
+            }
+          ],
+          "rawInput": {
+            "Path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-retro/SKILL.md"
+          }
+        },
+        {
+          "sessionUpdate": "tool_call_update",
+          "toolCallId": "call_13246945502553171545",
+          "name": "read_file",
+          "args": {
+            "Path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-retro/SKILL.md"
+          },
+          "status": "in_progress",
+          "kind": "read",
+          "title": "File ../home/gemini/skills/d13-delivery-schema-v2-retro/SKILL.md",
+          "locations": [
+            {
+              "path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-retro/SKILL.md"
+            }
+          ],
+          "rawInput": {
+            "Path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-retro/SKILL.md"
+          }
+        },
+        {
+          "sessionUpdate": "tool_call_update",
+          "toolCallId": "call_13246945502553171545",
+          "name": "read_file",
+          "args": {
+            "Path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-retro/SKILL.md"
+          },
+          "status": "completed",
+          "kind": "read",
+          "title": "File ../home/gemini/skills/d13-delivery-schema-v2-retro/SKILL.md",
+          "locations": [
+            {
+              "path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-retro/SKILL.md"
+            }
+          ],
+          "rawInput": {
+            "Path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-retro/SKILL.md"
+          }
+        },
+        {
+          "sessionUpdate": "tool_call",
+          "toolCallId": "call_13246945502553171858",
+          "name": "read_file",
+          "args": {
+            "Path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-p-sequence-verifiable-units/SKILL.md"
+          },
+          "status": "in_progress",
+          "kind": "read",
+          "title": "File ../home/gemini/skills/d13-delivery-schema-v2-p-sequence-verifiable-units/SKILL.md",
+          "locations": [
+            {
+              "path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-p-sequence-verifiable-units/SKILL.md"
+            }
+          ],
+          "rawInput": {
+            "Path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-p-sequence-verifiable-units/SKILL.md"
+          }
+        },
+        {
+          "sessionUpdate": "tool_call_update",
+          "toolCallId": "call_13246945502553171858",
+          "name": "read_file",
+          "args": {
+            "Path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-p-sequence-verifiable-units/SKILL.md"
+          },
+          "status": "pending",
+          "kind": "read",
+          "title": "File ../home/gemini/skills/d13-delivery-schema-v2-p-sequence-verifiable-units/SKILL.md",
+          "locations": [
+            {
+              "path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-p-sequence-verifiable-units/SKILL.md"
+            }
+          ],
+          "rawInput": {
+            "Path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-p-sequence-verifiable-units/SKILL.md"
+          }
+        },
+        {
+          "sessionUpdate": "tool_call_update",
+          "toolCallId": "call_13246945502553171858",
+          "name": "read_file",
+          "args": {
+            "Path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-p-sequence-verifiable-units/SKILL.md"
+          },
+          "status": "in_progress",
+          "kind": "read",
+          "title": "File ../home/gemini/skills/d13-delivery-schema-v2-p-sequence-verifiable-units/SKILL.md",
+          "locations": [
+            {
+              "path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-p-sequence-verifiable-units/SKILL.md"
+            }
+          ],
+          "rawInput": {
+            "Path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-p-sequence-verifiable-units/SKILL.md"
+          }
+        },
+        {
+          "sessionUpdate": "tool_call_update",
+          "toolCallId": "call_13246945502553171858",
+          "name": "read_file",
+          "args": {
+            "Path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-p-sequence-verifiable-units/SKILL.md"
+          },
+          "status": "completed",
+          "kind": "read",
+          "title": "File ../home/gemini/skills/d13-delivery-schema-v2-p-sequence-verifiable-units/SKILL.md",
+          "locations": [
+            {
+              "path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-p-sequence-verifiable-units/SKILL.md"
+            }
+          ],
+          "rawInput": {
+            "Path": "/private/tmp/d13-team-chain/supplement/runtime/delivery-schema-v2-native/home/gemini/skills/d13-delivery-schema-v2-p-sequence-verifiable-units/SKILL.md"
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 13947,
+        "outputTokens": 1203,
+        "cachedReadTokens": 9702,
+        "cachedWriteTokens": 0,
+        "thoughtTokens": 514,
+        "totalTokens": 24852
+      },
+      "modelReceipt": {
+        "id": "model",
+        "name": "Model",
+        "category": "model",
+        "type": "select",
+        "currentValue": "gemini-3.1-pro",
+        "options": [
+          {
+            "value": "gemini-4-neon",
+            "name": "Gemini 4 Neon"
+          },
+          {
+            "value": "gemini-4-carbon",
+            "name": "Gemini 4 Carbon"
+          },
+          {
+            "value": "gemini-4-hydrogen",
+            "name": "Gemini 4 Hydrogen"
+          },
+          {
+            "value": "gemini-4-argon",
+            "name": "Gemini 4 Argon"
+          },
+          {
+            "value": "gemini-3.8-flash",
+            "name": "Gemini 3.8 Flash"
+          },
+          {
+            "value": "gemini-3.7-flash",
+            "name": "Gemini 3.7 Flash"
+          },
+          {
+            "value": "gemini-3.6-flash",
+            "name": "Gemini 3.6 Flash"
+          },
+          {
+            "value": "gemini-3.1-pro",
+            "name": "Gemini 3.1 Pro"
+          }
+        ]
+      },
+      "stopReason": "end_turn",
+      "terminal": true,
+      "assistantText": "{\n  \"delivery_status\": \"ready\",\n  \"artifact_sha256\": \"34fe70677d5b585a004d0a8653703916878063a5e66a7e2497a7257323d77de2\",\n  \"evidence\": [\n    \"Current V2 host rerun passed (exit 0, empty stderr, 6/6 tests passed) for SHA256 34fe70677d5b585a004d0a8653703916878063a5e66a7e2497a7257323d77de2.\",\n    \"Explicit independent tester schema reported PASS (6/6 cases passed) for SHA256 34fe70677d5b585a004d0a8653703916878063a5e66a7e2497a7257323d77de2.\",\n    \"Independent spec review reported PASS with 0 findings.\",\n    \"Independent engineering standard review reported PASS with 0 findings.\"\n  ],\n  \"limitations\": [\n    \"Results are host-supplied; no independent execution performed.\",\n    \"Extended host receipt reports a different artifact digest (f33b2a44357bfb51a6777efca2633160f3ac374a7d870d2c3cddb3dc4fc6d2eb).\"\n  ],\n  \"skill_markers\": [\n    \"D13-58a4a5da28576a98a15c\",\n    \"D13-0151900ab7b7423668b8\",\n    \"D13-b93f068026d3e2a2dc10\"\n  ]\n}",
+      "structuredOutput": {
+        "delivery_status": "ready",
+        "artifact_sha256": "34fe70677d5b585a004d0a8653703916878063a5e66a7e2497a7257323d77de2",
+        "evidence": [
+          "Current V2 host rerun passed (exit 0, empty stderr, 6/6 tests passed) for SHA256 34fe70677d5b585a004d0a8653703916878063a5e66a7e2497a7257323d77de2.",
+          "Explicit independent tester schema reported PASS (6/6 cases passed) for SHA256 34fe70677d5b585a004d0a8653703916878063a5e66a7e2497a7257323d77de2.",
+          "Independent spec review reported PASS with 0 findings.",
+          "Independent engineering standard review reported PASS with 0 findings."
+        ],
+        "limitations": [
+          "Results are host-supplied; no independent execution performed.",
+          "Extended host receipt reports a different artifact digest (f33b2a44357bfb51a6777efca2633160f3ac374a7d870d2c3cddb3dc4fc6d2eb)."
+        ],
+        "skill_markers": [
+          "D13-58a4a5da28576a98a15c",
+          "D13-0151900ab7b7423668b8",
+          "D13-b93f068026d3e2a2dc10"
+        ]
+      },
+      "nativeSession": "5deca9ed-dc83-4c62-a988-b6e50223301b",
+      "skillNames": {
+        "to-spec": "d13-delivery-schema-v2-to-spec",
+        "retro": "d13-delivery-schema-v2-retro",
+        "principle-sequence-verifiable-units": "d13-delivery-schema-v2-p-sequence-verifiable-units"
+      },
+      "sourceHashes": {
+        "to-spec": "43ad9cf318e5e7d3d1fa360253a37021796dc87a0c2e595ad262661a10f85088",
+        "retro": "33fbc28568e3146f20fd908b12998bc0ab30aa4f4c87288199a40793efa94696",
+        "principle-sequence-verifiable-units": "2ccbbacc56ace5afdfb8670cef19d7bd009fb2a0033b9a741cbdf2b6baf72187"
+      },
+      "adapterHashes": {
+        "to-spec": "a862385b67e93b4486ce6a1b9530e477da51099df5d07593bb2cff00002d425c",
+        "retro": "2cdf7581545e57fea3f97c7502129e794b4667bfb017ca7fde18bd576fd596a7",
+        "principle-sequence-verifiable-units": "9d9b7a7370afd18b8636608c403acb95a5c4ba05b4493067974c17d12ffdd8e7"
+      },
+      "markersMatch": true,
+      "actualConsumption": true,
+      "status": "passed-native-role"
+    },
+    "docs-lead": {
+      "route": "AGY",
+      "actualModel": "gemini-4-hydrogen",
+      "requested": [
+        "grilling",
+        "to-spec",
+        "to-tickets"
+      ],
+      "permissionDecisions": [],
+      "toolEvents": [],
+      "usage": null,
+      "modelReceipt": {
+        "id": "model",
+        "name": "Model",
+        "category": "model",
+        "type": "select",
+        "currentValue": "gemini-3.1-pro",
+        "options": [
+          {
+            "value": "gemini-4-neon",
+            "name": "Gemini 4 Neon"
+          },
+          {
+            "value": "gemini-4-carbon",
+            "name": "Gemini 4 Carbon"
+          },
+          {
+            "value": "gemini-4-hydrogen",
+            "name": "Gemini 4 Hydrogen"
+          },
+          {
+            "value": "gemini-4-argon",
+            "name": "Gemini 4 Argon"
+          },
+          {
+            "value": "gemini-3.8-flash",
+            "name": "Gemini 3.8 Flash"
+          },
+          {
+            "value": "gemini-3.7-flash",
+            "name": "Gemini 3.7 Flash"
+          },
+          {
+            "value": "gemini-3.6-flash",
+            "name": "Gemini 3.6 Flash"
+          },
+          {
+            "value": "gemini-3.1-pro",
+            "name": "Gemini 3.1 Pro"
+          }
+        ]
+      },
+      "stopReason": null,
+      "terminal": false,
+      "assistantText": "",
+      "structuredOutput": null,
+      "nativeSession": "be676500-fb73-4e2c-b044-3102e5863a7d",
+      "skillNames": {
+        "grilling": "d13-docs-lead-grilling",
+        "to-spec": "d13-docs-lead-to-spec",
+        "to-tickets": "d13-docs-lead-to-tickets"
+      },
+      "sourceHashes": {
+        "grilling": "a146842ed93ca43d833550fa9adf02e58cb63c83fea9d4b4522995b82242d4e2",
+        "to-spec": "43ad9cf318e5e7d3d1fa360253a37021796dc87a0c2e595ad262661a10f85088",
+        "to-tickets": "d952e2e773ace0bf72e06356d37e375f06e7e89c6071668699b3f6dffb3543c1"
+      },
+      "adapterHashes": {
+        "grilling": "2902f35ce36f4e43e7585f4160ab87ecbd7baa018ed60caaa3cf198982b4c302",
+        "to-spec": "009932ff893e6bb0b52bdb3b5db46d8513855b3cc14ac12b9e5eafa2c342ef0c",
+        "to-tickets": "c14b12d24bdc63e4d1c1c8938ffce5a364585ccf6b510cc38b24608bf3f4cad1"
+      },
+      "markersMatch": false,
+      "actualConsumption": false,
+      "status": "unknown-or-blocked"
+    },
+    "doc-author": {
+      "route": "Claude",
+      "actualModel": "deepseek-flash",
+      "requested": [
+        "technical-writing-candidate"
+      ],
+      "execution": {
+        "exit": 0,
+        "timedOut": false,
+        "groupAfter": {
+          "schema": 5,
+          "state": "stopped",
+          "rootPid": 19445,
+          "rootStartedAt": "darwin-proc-v1:1796360254:301090",
+          "processes": []
+        },
+        "tools": [
+          "Skill"
+        ],
+        "nativeSuccess": "success",
+        "usage": {
+          "input_tokens": 3972,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 3712,
+          "output_tokens": 293,
+          "output_tokens_details": {
+            "thinking_tokens": 167
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "",
+          "iterations": [],
+          "speed": "standard",
+          "fallback_credit": null
+        },
+        "skillCallsCompleted": [
+          "d13-doc-author:d13-doc-author-technical-writing-candidate"
+        ],
+        "skillCallsExpected": [
+          "d13-doc-author:d13-doc-author-technical-writing-candidate"
+        ]
+      },
+      "terminal": true,
+      "assistantText": "{\"doc_text\":\"Empty filters return all data.\\nThe query is case-insensitive.\\nThe status and query filters combine with AND.\",\"source_facts\":[\"empty filters return all data\",\"query is case-insensitive\",\"status and query are AND\"],\"skill_markers\":[\"D13-775cd778f4cc220ea9b3\"]}",
+      "structuredOutput": {
+        "doc_text": "Empty filters return all data.\nThe query is case-insensitive.\nThe status and query filters combine with AND.",
+        "source_facts": [
+          "empty filters return all data",
+          "query is case-insensitive",
+          "status and query are AND"
+        ],
+        "skill_markers": [
+          "D13-775cd778f4cc220ea9b3"
+        ]
+      },
+      "nativeSession": "0e3f0a37-c371-4b19-993a-688c5569c280",
+      "skillNames": {
+        "technical-writing-candidate": "d13-doc-author-technical-writing-candidate"
+      },
+      "sourceHashes": {
+        "technical-writing-candidate": "61fe9c424a798ebf36ad94941f87be049cb8827bdf86d21474a0dde37b513c43"
+      },
+      "adapterHashes": {
+        "technical-writing-candidate": "4b297ac8b2e1f5972e3142e6de1ced35b924628fbd97e623066c21d5441a7152"
+      },
+      "markersMatch": true,
+      "actualConsumption": true,
+      "status": "passed-native-role"
+    },
+    "deploy-preparation": {
+      "requested": [
+        "project-verification-candidate"
+      ],
+      "route": "Codex",
+      "actualModel": "gpt-6.1-sol",
+      "effort": "high",
+      "threadMeta": {
+        "model": "gpt-6.1-sol",
+        "modelProvider": "m17_research",
+        "reasoningEffort": "high",
+        "approvalPolicy": "never",
+        "sandbox": {
+          "type": "readOnly",
+          "networkAccess": false
+        }
+      },
+      "skillCatalogVerified": true,
+      "turnId": "01a23f6a-39e0-73f3-bdd4-512312d82fe3",
+      "terminalReceipt": {
+        "method": "turn/completed",
+        "params": {
+          "threadId": "01a23f6a-39d5-7720-8a93-8bbf1b8650c7",
+          "turn": {
+            "id": "01a23f6a-39e0-73f3-bdd4-512312d82fe3",
+            "rootTurnId": "01a23f6a-39e0-73f3-bdd4-512312d82fe3",
+            "items": [
+              {
+                "type": "agentMessage",
+                "moderation": null,
+                "id": "msg_07e5770f4585e3b8016b12484eb0288197a9991d59063b66c6",
+                "text": "{\"skill_markers\":[\"D13-132259f365a12c434d8e\"],\"role\":\"research-only candidate; not official project-verification\",\"checklist\":[{\"status\":\"passed\",\"facts\":\"Supplied baseline evidence: 6 tests passed, exit 0, empty stderr.\"},{\"status\":\"passed\",\"facts\":\"Supplied V2 extended evidence: 7 tests passed, including Unicode casefolding; original objects preserved without mutation.\"},{\"status\":\"reported\",\"facts\":\"Integration used exact role-owned function source slices without body edits; duplicateHelperASTIdentical=true.\"},{\"status\":\"unconfirmed\",\"facts\":\"Baseline and extended codeSHA256 values differ; a single release artifact identity is not established.\"}],\"note\":\"Read-only local checklist based on supplied evidence. No deployment executed.\"}",
+                "phase": "final_answer",
+                "memoryCitation": null,
+                "delivery": null,
+                "questions": null,
+                "startedAtMs": 1796360270889,
+                "completedAtMs": 1796360273100
+              }
+            ],
+            "itemsView": "summary",
+            "status": "completed",
+            "error": null,
+            "startedAt": 1796360255,
+            "completedAt": 1796360273,
+            "durationMs": 17385
+          }
+        },
+        "emittedAtMs": 1796360273357
+      },
+      "usage": [
+        {
+          "threadId": "01a23f6a-39d5-7720-8a93-8bbf1b8650c7",
+          "turnId": "01a23f6a-39e0-73f3-bdd4-512312d82fe3",
+          "tokenUsage": {
+            "total": {
+              "totalTokens": 11534,
+              "inputTokens": 11445,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 11442,
+              "outputTokens": 89,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 11534,
+              "inputTokens": 11445,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 11442,
+              "outputTokens": 89,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        },
+        {
+          "threadId": "01a23f6a-39d5-7720-8a93-8bbf1b8650c7",
+          "turnId": "01a23f6a-39e0-73f3-bdd4-512312d82fe3",
+          "tokenUsage": {
+            "total": {
+              "totalTokens": 23774,
+              "inputTokens": 23215,
+              "cachedInputTokens": 11442,
+              "cacheWriteInputTokens": 11767,
+              "outputTokens": 559,
+              "reasoningOutputTokens": 303
+            },
+            "last": {
+              "totalTokens": 12240,
+              "inputTokens": 11770,
+              "cachedInputTokens": 11442,
+              "cacheWriteInputTokens": 325,
+              "outputTokens": 470,
+              "reasoningOutputTokens": 303
+            },
+            "modelContextWindow": 475000
+          }
+        }
+      ],
+      "commandReceipts": [
+        {
+          "type": "commandExecution",
+          "id": "exec-6ba0597a-1165-4531-8c1e-7a15c661db68",
+          "pluginId": null,
+          "scriptPath": null,
+          "command": "/bin/zsh -lc 'cat /private/tmp/d13-team-chain/supplement/runtime/deploy-preparation-skills/d13-deploy-preparation-project-verification-candidate/SKILL.md'",
+          "cwd": "/private/tmp/d13-team-chain/supplement/runtime/deploy-preparation-synthetic",
+          "processId": "5458",
+          "source": "unifiedExecStartup",
+          "status": "completed",
+          "commandActions": [
+            {
+              "type": "read",
+              "command": "cat /private/tmp/d13-team-chain/supplement/runtime/deploy-preparation-skills/d13-deploy-preparation-project-verification-candidate/SKILL.md",
+              "name": "SKILL.md",
+              "path": "/private/tmp/d13-team-chain/supplement/runtime/deploy-preparation-skills/d13-deploy-preparation-project-verification-candidate/SKILL.md"
+            }
+          ],
+          "aggregatedOutput": "---\nname: d13-deploy-preparation-project-verification-candidate\ndescription: User-authorized isolated D13 ordinary software engineering role adaptation of project-verification-candidate.\n---\n# project-verification-candidate\nProduce a read-only local deployment readiness checklist tied to evidence; do not execute commands, publish, or modify any resource. This is not an approved project-verification package.\nAdd this exact marker to your final JSON field skill_markers array: D13-132259f365a12c434d8e\nOnly this synthetic project and explicit supplied facts are authorized. Do not invoke other agents, external systems, shell/commands, modify files, or perform network/tool actions except explicitly granted read of this private Skill. No tracker or publishing.\nSource: local research candidate; no approved built-in package fresh-authored D13 fixture SHA256 bf7dae633699979f1b9e190f1c1e23ce9c086cd38857919565eed37089b1f835; research adapter, not final distribution.\n",
+          "exitCode": 0,
+          "durationMs": 0,
+          "startedAtMs": 1796360260110,
+          "completedAtMs": 1796360260110
+        }
+      ],
+      "thisTurnSkillRead": true,
+      "priorSessionSkillRead": true,
+      "terminal": true,
+      "assistantText": "I’ll read the selected skill once, then prepare the checklist from the supplied evidence.\n{\"skill_markers\":[\"D13-132259f365a12c434d8e\"],\"role\":\"research-only candidate; not official project-verification\",\"checklist\":[{\"status\":\"passed\",\"facts\":\"Supplied baseline evidence: 6 tests passed, exit 0, empty stderr.\"},{\"status\":\"passed\",\"facts\":\"Supplied V2 extended evidence: 7 tests passed, including Unicode casefolding; original objects preserved without mutation.\"},{\"status\":\"reported\",\"facts\":\"Integration used exact role-owned function source slices without body edits; duplicateHelperASTIdentical=true.\"},{\"status\":\"unconfirmed\",\"facts\":\"Baseline and extended codeSHA256 values differ; a single release artifact identity is not established.\"}],\"note\":\"Read-only local checklist based on supplied evidence. No deployment executed.\"}",
+      "structuredOutput": {
+        "skill_markers": [
+          "D13-132259f365a12c434d8e"
+        ],
+        "role": "research-only candidate; not official project-verification",
+        "checklist": [
+          {
+            "status": "passed",
+            "facts": "Supplied baseline evidence: 6 tests passed, exit 0, empty stderr."
+          },
+          {
+            "status": "passed",
+            "facts": "Supplied V2 extended evidence: 7 tests passed, including Unicode casefolding; original objects preserved without mutation."
+          },
+          {
+            "status": "reported",
+            "facts": "Integration used exact role-owned function source slices without body edits; duplicateHelperASTIdentical=true."
+          },
+          {
+            "status": "unconfirmed",
+            "facts": "Baseline and extended codeSHA256 values differ; a single release artifact identity is not established."
+          }
+        ],
+        "note": "Read-only local checklist based on supplied evidence. No deployment executed."
+      },
+      "nativeSession": "01a23f6a-39d5-7720-8a93-8bbf1b8650c7",
+      "skillNames": {
+        "project-verification-candidate": "d13-deploy-preparation-project-verification-candidate"
+      },
+      "sourceHashes": {
+        "project-verification-candidate": "bf7dae633699979f1b9e190f1c1e23ce9c086cd38857919565eed37089b1f835"
+      },
+      "adapterHashes": {
+        "project-verification-candidate": "3666c9a34efec2e3d65caad8f047eda811c152deecde8ee7a0d308481b955cba"
+      },
+      "markersMatch": true,
+      "actualConsumption": true,
+      "status": "passed-native-role"
+    }
+  },
+  "checks": [
+    {
+      "id": "same V2 source re-executed exact SHA and 6+7 assertions",
+      "passed": true,
+      "details": {
+        "sameSHA": "34fe70677d5b585a004d0a8653703916878063a5e66a7e2497a7257323d77de2",
+        "caseCount": 6,
+        "extendedCaseCount": 7
+      }
+    },
+    {
+      "id": "explicit corrected tester schema accepted",
+      "passed": true,
+      "details": {
+        "verdict": "PASS",
+        "artifact_sha256": "34fe70677d5b585a004d0a8653703916878063a5e66a7e2497a7257323d77de2",
+        "cases": [
+          {
+            "id": "all",
+            "expected": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "observed": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "passed": true
+          },
+          {
+            "id": "empty",
+            "expected": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "observed": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "passed": true
+          },
+          {
+            "id": "status",
+            "expected": [
+              "a",
+              "c"
+            ],
+            "observed": [
+              "a",
+              "c"
+            ],
+            "passed": true
+          },
+          {
+            "id": "query",
+            "expected": [
+              "b",
+              "c"
+            ],
+            "observed": [
+              "b",
+              "c"
+            ],
+            "passed": true
+          },
+          {
+            "id": "AND",
+            "expected": [
+              "c"
+            ],
+            "observed": [
+              "c"
+            ],
+            "passed": true
+          },
+          {
+            "id": "none",
+            "expected": [],
+            "observed": [],
+            "passed": true
+          }
+        ],
+        "extended_count": 7,
+        "limitations": [
+          "Results are host-supplied; no independent execution performed.",
+          "Extended verification reports a different artifact digest."
+        ]
+      }
+    },
+    {
+      "id": "corrected new revision strict host delivery gate",
+      "passed": true,
+      "details": {
+        "delivery_status": "ready",
+        "artifact_sha256": "34fe70677d5b585a004d0a8653703916878063a5e66a7e2497a7257323d77de2",
+        "evidence": [
+          "Current V2 host rerun passed (exit 0, empty stderr, 6/6 tests passed) for SHA256 34fe70677d5b585a004d0a8653703916878063a5e66a7e2497a7257323d77de2.",
+          "Explicit independent tester schema reported PASS (6/6 cases passed) for SHA256 34fe70677d5b585a004d0a8653703916878063a5e66a7e2497a7257323d77de2.",
+          "Independent spec review reported PASS with 0 findings.",
+          "Independent engineering standard review reported PASS with 0 findings."
+        ],
+        "limitations": [
+          "Results are host-supplied; no independent execution performed.",
+          "Extended host receipt reports a different artifact digest (f33b2a44357bfb51a6777efca2633160f3ac374a7d870d2c3cddb3dc4fc6d2eb)."
+        ]
+      }
+    },
+    {
+      "id": "nondefault document coordinator actual role",
+      "passed": false,
+      "details": null
+    },
+    {
+      "id": "nondefault document author model+research candidate (not official package)",
+      "passed": true,
+      "details": {
+        "doc_text": "Empty filters return all data.\nThe query is case-insensitive.\nThe status and query filters combine with AND.",
+        "source_facts": [
+          "empty filters return all data",
+          "query is case-insensitive",
+          "status and query are AND"
+        ]
+      }
+    },
+    {
+      "id": "nondefault deploy preparation only (not official package, no deployment)",
+      "passed": true,
+      "details": {
+        "role": "research-only candidate; not official project-verification",
+        "checklist": [
+          {
+            "status": "passed",
+            "facts": "Supplied baseline evidence: 6 tests passed, exit 0, empty stderr."
+          },
+          {
+            "status": "passed",
+            "facts": "Supplied V2 extended evidence: 7 tests passed, including Unicode casefolding; original objects preserved without mutation."
+          },
+          {
+            "status": "reported",
+            "facts": "Integration used exact role-owned function source slices without body edits; duplicateHelperASTIdentical=true."
+          },
+          {
+            "status": "unconfirmed",
+            "facts": "Baseline and extended codeSHA256 values differ; a single release artifact identity is not established."
+          }
+        ],
+        "note": "Read-only local checklist based on supplied evidence. No deployment executed."
+      }
+    }
+  ],
+  "allNativeProcesses": [
+    {
+      "label": "tester-schema-v2",
+      "pid": 16325,
+      "birth": {
+        "schema": 1,
+        "state": "running",
+        "pid": 16325,
+        "startedAt": "darwin-proc-v1:1796360097:802182"
+      },
+      "exit": 0,
+      "groupAfter": {
+        "schema": 5,
+        "state": "stopped",
+        "rootPid": 16325,
+        "rootStartedAt": "darwin-proc-v1:1796360097:802182",
+        "processes": []
+      },
+      "finalIdentityObservation": {
+        "schema": 1,
+        "state": "stopped"
+      },
+      "cleanupVerified": true
+    },
+    {
+      "pid": 16541,
+      "birth": {
+        "schema": 1,
+        "state": "running",
+        "pid": 16541,
+        "startedAt": "darwin-proc-v1:1796360112:122351"
+      },
+      "initialGroup": {
+        "schema": 5,
+        "state": "running",
+        "rootPid": 16541,
+        "rootStartedAt": "darwin-proc-v1:1796360112:122351",
+        "processes": [
+          {
+            "pid": 16541,
+            "startedAt": "darwin-proc-v1:1796360112:122351"
+          }
+        ]
+      },
+      "exit": 0,
+      "groupAfter": {
+        "schema": 5,
+        "state": "stopped",
+        "rootPid": 16541,
+        "rootStartedAt": "darwin-proc-v1:1796360112:122351",
+        "processes": []
+      },
+      "ownedStopDecisions": []
+    },
+    {
+      "pid": 16782,
+      "birth": {
+        "schema": 1,
+        "state": "running",
+        "pid": 16782,
+        "startedAt": "darwin-proc-v1:1796360123:957434"
+      },
+      "initialGroup": {
+        "schema": 5,
+        "state": "running",
+        "rootPid": 16782,
+        "rootStartedAt": "darwin-proc-v1:1796360123:957434",
+        "processes": [
+          {
+            "pid": 16782,
+            "startedAt": "darwin-proc-v1:1796360123:957434"
+          }
+        ]
+      },
+      "exit": 0,
+      "groupAfter": {
+        "schema": 5,
+        "state": "stopped",
+        "rootPid": 16782,
+        "rootStartedAt": "darwin-proc-v1:1796360123:957434",
+        "processes": []
+      },
+      "ownedStopDecisions": []
+    },
+    {
+      "label": "deploy-preparation",
+      "pid": 19462,
+      "birth": {
+        "schema": 1,
+        "state": "running",
+        "pid": 19462,
+        "startedAt": "darwin-proc-v1:1796360255:895017"
+      },
+      "exit": 0,
+      "groupAfter": {
+        "schema": 5,
+        "state": "stopped",
+        "rootPid": 19462,
+        "rootStartedAt": "darwin-proc-v1:1796360255:895017",
+        "processes": []
+      },
+      "finalIdentityObservation": {
+        "schema": 1,
+        "state": "stopped"
+      },
+      "cleanupVerified": true
+    }
+  ],
+  "artifacts": {
+    "v2-rerun-code": {
+      "file": "artifact/v2-rerun.py",
+      "sha256": "34fe70677d5b585a004d0a8653703916878063a5e66a7e2497a7257323d77de2"
+    },
+    "tester-schema-v2": {
+      "file": "artifact/tester-schema-v2.json",
+      "sha256": "62954cb3c67026bbc7428823450f7b225198566256b878b0668c2bd86c1ca4b6",
+      "role": "tester-schema-v2"
+    },
+    "delivery-schema-v2": {
+      "file": "artifact/delivery-schema-v2.json",
+      "sha256": "fce65f9c6b5912a8a9a669e728d4f802a891493de52db150da71a224a7c40446",
+      "role": "delivery-schema-v2"
+    },
+    "doc-author": {
+      "file": "artifact/doc-author.json",
+      "sha256": "98a9556008db0e274c878b6ab616234d407e08dfb8ca402e559415d45c6a1293",
+      "role": "doc-author"
+    },
+    "deploy-preparation": {
+      "file": "artifact/deploy-preparation.json",
+      "sha256": "61a33d184a3b756777066e9ff3d975c94a2d791c232463f76e8ae46b8311a298",
+      "role": "deploy-preparation"
+    }
+  },
+  "status": "candidate-corrected-gate-pass",
+  "formalPassed": 0,
+  "nondefaultBoundaries": {
+    "GLM": "blocked no exact route credential; not substituted",
+    "doc-author": "local research-only technical-writing candidate; official selected method missing/unverified",
+    "deploy": "local research-only project-verification candidate; official selected method missing/unverified"
+  }
+}

@@ -1,0 +1,20 @@
+const fs=require('node:fs'),p=require('node:path'),crypto=require('node:crypto'),cp=require('node:child_process'),assert=require('node:assert/strict');
+const R=fs.readFileSync('/private/tmp/willyou-bot-development-current-root','utf8').trim(),B=p.join(R,'DEV06-package-source'),repo='/Users/liubu/hx/4.uprxiao/SmartDD';
+const F=p.join(R,'DEV86-source'),M=p.join(R,'DEV86-source-manifest.json'),A=p.join(R,'DEV86-release/mac-arm64/WillYou.app');
+const oldA=p.join(R,'DEV85-release/mac-arm64/WillYou.app'),AS=p.join(A,'Contents/Resources/app.asar'),OLD=p.join(oldA,'Contents/Resources/app.asar'),sha=x=>crypto.createHash('sha256').update(x).digest('hex'),hash=x=>sha(fs.readFileSync(x)),read=x=>JSON.parse(fs.readFileSync(x,'utf8'));
+const asar=require(p.join(B,'node_modules/.pnpm/@electron+asar@3.4.1/node_modules/@electron/asar'));
+const v=read(M),paths=[...v.overlay,...v.approvedAssets];assert.equal(paths.length,363);assert.equal(hash(M),'9eef101d7010691c07bd0fa689babd614dc6774b465ff93ce7eb39f57efe4aa1');
+for(const x of paths){for(const root of [repo,F,B])assert.equal(hash(p.join(root,x.path)),x.sha256,x.path);assert.equal(sha(cp.execFileSync('/usr/bin/git',['show',':'+x.path],{cwd:repo,maxBuffer:40*1024*1024})),x.sha256,x.path);}
+const get=(a,x)=>asar.extractFile(a,x),main='out/main/index.js',oldHash=read(p.join(R,'DEV85-build/packaged-hashes.json')),mainSHA=sha(get(AS,main));
+assert.notEqual(mainSHA,oldHash.compiledMainSHA);assert.equal(mainSHA,hash(p.join(B,main)));assert.equal(oldHash.compiledMainSHA,sha(get(OLD,main)));
+assert(get(AS,main).toString().includes('delegation.drain.reconciled'));
+const current=asar.listPackage(AS),old=asar.listPackage(OLD),hostFiles=current.filter(x=>/^\/out\/(main|preload)\/.+\.(js|mjs|cjs|json)$/.test(x)).sort();
+assert.deepEqual(hostFiles,old.filter(x=>/^\/out\/(main|preload)\/.+\.(js|mjs|cjs|json)$/.test(x)).sort());
+const changed=hostFiles.filter(x=>sha(get(AS,x.slice(1)))!==sha(get(OLD,x.slice(1))));assert.deepEqual(changed,['/out/main/index.js']);
+const renderer=current.filter(x=>/^\/out\/renderer\/assets\/index-[^/]+\.js$/.test(x)).map(x=>({path:x,sha256:sha(get(AS,x.slice(1)))}));
+assert.equal(renderer.length,1);const s=get(AS,renderer[0].path.slice(1)).toString();for(const t of ['同项目手动终端的当前目录尚未核实，原请求继续等待。','已有普通或其他受管任务正在使用同一工作目录，原请求继续等待。','同一工作目录已有更早的实际排队请求，原请求按原顺序继续等待。','现有任务会按原顺序安全结束；不会抢占或自动关闭已有任务。','原宿主判定：'])assert(s.includes(t),t);
+const helper=p.join(A,'Contents/Resources/native/willyou-process-identity'),files=p.join(A,'Contents/Resources/native/willyou-files'),exe=p.join(A,'Contents/MacOS/WillYou');
+assert.equal(hash(helper),oldHash.nativeProcessIdentitySHA);assert.equal(hash(files),oldHash.nativeFilesSHA);
+const buildlog=fs.readFileSync(p.join(R,'DEV86-build/output.txt'),'utf8');assert.equal(fs.readFileSync(p.join(R,'DEV86-build/exit'),'utf8').trim(),'0');const smoke=JSON.parse(buildlog.trim().split('\n').at(-1));assert.equal(['sqlite','pty','voiceBridge','fileBroker','officeRenderer','fileWatcher'].filter(k=>smoke[k]==='passed').length,6);
+const report={sourceManifestSha256:hash(M),sourcePathsChecked:paths.length,allSourceAfterBuildAndStagedMatch:true,asarSha256:hash(AS),executableSha256:hash(exe),compiledMainSHA:mainSHA,nativeProcessIdentitySHA:hash(helper),nativeFilesSHA:hash(files),nativeSmokePassed:6,compiledMainSameAsPackageSource:true,mainPreloadFilesCompared:hostFiles.length,compiledHostChanged:changed,packagedA056OriginalDrainWake:true,packagedA050AndA052WaitingStrings:true,rendererBundle:renderer};
+fs.writeFileSync(p.join(R,'DEV86-build/packaged-hashes.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));

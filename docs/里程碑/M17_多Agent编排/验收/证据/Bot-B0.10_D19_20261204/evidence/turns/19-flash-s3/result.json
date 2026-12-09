@@ -1,0 +1,108 @@
+{
+  "actualModels": [
+    "deepseek-flash"
+  ],
+  "artifact": {
+    "files": [
+      {
+        "content": "\"\"\"物料新增与编辑（R04）。\"\"\"\nimport sqlite3\nfrom . import db, validation\nfrom .clock import utc_now_str\nfrom .errors import DuplicateSkuError, NotFoundError\n\nCOLS = \"id, sku, name, category, low_threshold, stock, created_at, updated_at\"\n\n\ndef _mat(row):\n    return {\"id\": row[0], \"sku\": row[1], \"name\": row[2], \"category\": row[3],\n            \"low_threshold\": row[4], \"stock\": row[5],\n            \"created_at\": row[6], \"updated_at\": row[7]}\n\n\ndef _get(conn, material_id):\n    row = conn.execute(\"SELECT \" + COLS + \" FROM materials WHERE id = ?\", (material_id,)).fetchone()\n    return None if row is None else _mat(row)\n\n\ndef _taken(conn, sku_key, exclude_id=None):\n    if exclude_id is None:\n        row = conn.execute(\"SELECT 1 FROM materials WHERE sku_key = ?\", (sku_key,)).fetchone()\n    else:\n        row = conn.execute(\"SELECT 1 FROM materials WHERE sku_key = ? AND id <> ?\",\n                           (sku_key, exclude_id)).fetchone()\n    return row is not None\n\n\ndef _dup(sku):\n    return DuplicateSkuError(\"duplicate_sku\", \"该 SKU 已存在，请更换后重试\",\n                             field=\"sku\", details={\"sku\": sku})\n\n\ndef _nf(material_id):\n    return NotFoundError(\"material_not_found\", \"物料不存在\",\n                         field=\"material_id\", details={\"material_id\": material_id})\n\n\ndef _fields(sku, name, category, low_threshold):\n    sku_value, sku_key = validation.clean_sku(sku)\n    name_value = validation.clean_text(name, \"name\", 100)\n    category_value = validation.clean_text(category, \"category\", 50)\n    threshold = validation.parse_threshold(low_threshold)\n    return sku_value, sku_key, name_value, category_value, threshold\n\n\ndef _conflict(exc):\n    m = str(exc).upper()\n    return \"UNIQUE\" in m and \"SKU\" in m\n\n\ndef create_material(conn, sku, name, category, low_threshold=None, *, clock=None):\n    \"\"\"新增物料，初始库存固定为 0；返回物料字典。\"\"\"\n    sku_v, sku_key, name_v, cat_v, threshold = _fields(sku, name, category, low_threshold)\n    try:\n        with db.write_tx(conn):\n            if _taken(conn, sku_key):\n                raise _dup(sku_v)\n            now = utc_now_str(clock)\n            cur = conn.execute(\n                \"INSERT INTO materials (sku, sku_key, name, category, low_threshold, \"\n                \"stock, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 0, ?, ?)\",\n                (sku_v, sku_key, name_v, cat_v, threshold, now, now))\n            material = _get(conn, cur.lastrowid)\n    except sqlite3.IntegrityError as exc:\n        if _conflict(exc):\n            raise _dup(sku_v) from exc\n        raise\n    return material\n\n\ndef update_material(conn, material_id, sku, name, category, low_threshold=None, *, clock=None):\n    \"\"\"编辑 SKU/名称/分类/低库存阈值，不触碰库存；返回更新后物料字典。\"\"\"\n    mid = validation.parse_id(material_id)\n    sku_v, sku_key, name_v, cat_v, threshold = _fields(sku, name, category, low_threshold)\n    try:\n        with db.write_tx(conn):\n            if _get(conn, mid) is None:\n                raise _nf(mid)\n            if _taken(conn, sku_key, exclude_id=mid):\n                raise _dup(sku_v)\n            now = utc_now_str(clock)\n            conn.execute(\n                \"UPDATE materials SET sku = ?, sku_key = ?, name = ?, category = ?, \"\n                \"low_threshold = ?, updated_at = ? WHERE id = ?\",\n                (sku_v, sku_key, name_v, cat_v, threshold, now, mid))\n            material = _get(conn, mid)\n    except sqlite3.IntegrityError as exc:\n        if _conflict(exc):\n            raise _dup(sku_v) from exc\n        raise\n    return material\n",
+        "path": "inventory/materials.py"
+      },
+      {
+        "content": "\"\"\"入库/出库原子事务（R07、R08、R09、R11、R18）。\"\"\"\nfrom . import db, validation\nfrom .clock import utc_now_str\nfrom .errors import InsufficientStockError, InventoryError, NotFoundError, ValidationError\n\ntry:\n    from .errors import ClockRegressionError\nexcept ImportError:  # errors.py 尚未导出该子类时的本地兼容定义\n    class ClockRegressionError(InventoryError):\n        \"\"\"服务端时钟回拨。\"\"\"\n\nMAX_STOCK = 2 ** 63 - 1\nCOLS = \"id, sku, name, category, low_threshold, stock, created_at, updated_at\"\n\n\ndef _mat(row):\n    return {\"id\": row[0], \"sku\": row[1], \"name\": row[2], \"category\": row[3],\n            \"low_threshold\": row[4], \"stock\": row[5],\n            \"created_at\": row[6], \"updated_at\": row[7]}\n\n\ndef _get(conn, material_id):\n    row = conn.execute(\"SELECT \" + COLS + \" FROM materials WHERE id = ?\", (material_id,)).fetchone()\n    return None if row is None else _mat(row)\n\n\ndef _last(conn):\n    row = conn.execute(\"SELECT MAX(occurred_at) FROM movements\").fetchone()\n    return None if row is None else row[0]\n\n\ndef _nf(material_id):\n    return NotFoundError(\"material_not_found\", \"物料不存在\",\n                         field=\"material_id\", details={\"material_id\": material_id})\n\n\ndef _clock_regressed(last, now):\n    return ClockRegressionError(\"clock_regressed\", \"系统时钟异常，请稍后重试\",\n                                details={\"last_occurred_at\": last, \"now\": now})\n\n\ndef _apply(conn, material_id, quantity, direction, clock):\n    mid = validation.parse_id(material_id)\n    qty = validation.parse_positive_int(quantity)\n    with db.write_tx(conn):\n        last = _last(conn)\n        now = utc_now_str(clock)\n        if last is not None and now < last:\n            raise _clock_regressed(last, now)\n        row = conn.execute(\"SELECT stock FROM materials WHERE id = ?\", (mid,)).fetchone()\n        if row is None:\n            raise _nf(mid)\n        stock = row[0]\n        if direction == \"IN\":\n            new_stock = stock + qty\n            if new_stock > MAX_STOCK:\n                raise ValidationError(\"quantity_too_large\", \"入库后库存数量超出允许范围\",\n                                      field=\"quantity\", details={\"stock\": stock, \"quantity\": qty})\n        else:\n            if qty > stock:\n                raise InsufficientStockError(\"insufficient_stock\",\n                                             f\"库存不足，当前可用库存 {stock} 件\",\n                                             field=\"quantity\",\n                                             details={\"available\": stock, \"requested\": qty})\n            new_stock = stock - qty\n        cur = conn.execute(\n            \"UPDATE materials SET stock = ?, updated_at = ? WHERE id = ? AND stock = ?\",\n            (new_stock, now, mid, stock))\n        if cur.rowcount != 1:\n            raise RuntimeError(\"物料库存更新冲突\")\n        cur = conn.execute(\n            \"INSERT INTO movements (material_id, direction, quantity, stock_after, occurred_at) \"\n            \"VALUES (?, ?, ?, ?, ?)\", (mid, direction, qty, new_stock, now))\n        movement = {\"id\": cur.lastrowid, \"material_id\": mid, \"direction\": direction,\n                    \"quantity\": qty, \"stock_after\": new_stock, \"occurred_at\": now}\n        material = _get(conn, mid)\n    return {\"movement\": movement, \"material\": material}\n\n\ndef stock_in(conn, material_id, quantity, *, clock=None):\n    return _apply(conn, material_id, quantity, \"IN\", clock)\n\n\ndef stock_out(conn, material_id, quantity, *, clock=None):\n    return _apply(conn, material_id, quantity, \"OUT\", clock)\n",
+        "path": "inventory/movements.py"
+      }
+    ],
+    "method_evidence": [
+      "D15-SUPPORT-da8af239af424caf"
+    ],
+    "rules_implemented": [
+      "R04：新增库存固定 0；编辑仅改 SKU/名称/分类/阈值，不提供库存参数；SKU 冲突整次拒绝",
+      "R05：数量经 parse_positive_int 服务端校验，非正整数拒绝",
+      "R07：入出库在单个写事务内完成，库存与流水同提交或同回滚",
+      "R08：出库数量大于库存时拒绝且无副作用",
+      "R09：库存不足消息包含当前可用库存数；所有失败不产生库存/流水变化",
+      "R11：UPDATE 以旧库存为条件并断言 rowcount==1，保证累计库存与流水一致",
+      "R18：在事务内一次取 UTC 时刻，material.updated_at 与 movement.occurred_at 同值；发生时钟回拨时抛 clock_regressed",
+      "R22：仅在 db.write_tx 正常 COMMIT 后返回结果",
+      "R23：全部校验在服务端执行，不依赖前端"
+    ],
+    "self_test_expected": [
+      "create_material 成功时返回 stock=0 且 created_at 与 updated_at 相同",
+      "create_material 使用已存在 sku_key 时抛 DuplicateSkuError（code=duplicate_sku），materials 行数不变",
+      "update_material 修改名称/分类/阈值后 stock 保持不变，updated_at 更新",
+      "update_material 将 SKU 改为其他物料已占用值时抛 DuplicateSkuError，原记录字段完全不变",
+      "stock_in 成功后 materials.stock 增加 q，返回 movement.stock_after 等于新库存，occurred_at 等于同一时刻",
+      "stock_in 数量为 0、负数、小数、布尔或空值时抛 ValidationError（code=quantity_invalid），movements 无新行",
+      "stock_in 结果超过 2**63-1 时抛 ValidationError（code=quantity_too_large），无副作用",
+      "stock_out 数量等于当前库存时成功且库存归 0",
+      "stock_out 数量大于库存时抛 InsufficientStockError，message 含可用库存数，movement 未写入",
+      "对不存在物料执行 stock_in/stock_out 抛 NotFoundError，movements 无新行",
+      "注入早于 MAX(occurred_at) 的时钟时抛 ClockRegressionError（code=clock_regressed），库存与流水均无变化",
+      "事务内任一步异常后重新查询：materials.stock 与 movements 计数均保持操作前状态"
+    ],
+    "summary": "按短合同提交 inventory/materials.py 与 inventory/movements.py：create_material/update_material 使用 validation 校验并走 db.write_tx；stock_in/stock_out 在 BEGIN IMMEDIATE 事务内依次完成时钟回拨检查、物料存在性、库存计算、带旧库存条件的 UPDATE 与流水 INSERT，失败整体回滚。仅提出源码与预期，未由本模型运行任何测试。",
+    "test_files": []
+  },
+  "cleanup": {
+    "processes": [],
+    "rootPid": 92411,
+    "rootStartedAt": "darwin-proc-v1:1796375984:970417",
+    "schema": 5,
+    "state": "stopped"
+  },
+  "cleanupVerified": true,
+  "clientEstimatedUSD": 0.5510909999999999,
+  "completedAt": "2026-12-04T09:21:02.870267+00:00",
+  "configuredBinding": {
+    "kind": "claude",
+    "model": "deepseek-flash",
+    "profile": "Claude Code · DeepSeek",
+    "provider": "DeepSeek"
+  },
+  "elapsedSec": 77.57,
+  "instanceId": "d19-def-member-developer",
+  "methodConsumption": true,
+  "modelIdentity": true,
+  "nativeSession": "924db057-a11d-4397-b24c-754a3f901d50",
+  "nativeStructuredOutput": false,
+  "nativeTerminal": true,
+  "operationId": "19-flash-s3",
+  "readSkillNames": [
+    "d19-19-flash-s3-0099e:d15-implement"
+  ],
+  "readSupportPaths": [
+    "/private/tmp/willyou-d19-stock-e5vUJm/runtime/19-flash-s3/work/.approved-methods/skills/d15-implement/CHECKS.md"
+  ],
+  "resultError": false,
+  "resultKind": "success",
+  "role": "flash",
+  "selectedMethods": [
+    "implement"
+  ],
+  "status": "passed-native-artifact",
+  "unexpectedTools": [],
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 31872,
+    "fallback_credit": null,
+    "inference_geo": "",
+    "input_tokens": 8636,
+    "iterations": [],
+    "output_tokens": 19679,
+    "output_tokens_details": {
+      "thinking_tokens": 15781
+    },
+    "server_tool_use": {
+      "web_fetch_requests": 0,
+      "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+  },
+  "wallSec": 78.149
+}

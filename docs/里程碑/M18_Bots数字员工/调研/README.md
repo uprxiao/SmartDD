@@ -27,3 +27,7 @@
 | [ChatWorkersActivity](https://github.com/stablyai/orca/blob/3a8b411f4d40a1e4d3922b70dd44461efd9f5b6e/src/renderer/src/components/bots/ChatWorkersActivity.tsx)、[WorkerActivityRow](https://github.com/stablyai/orca/blob/3a8b411f4d40a1e4d3922b70dd44461efd9f5b6e/src/renderer/src/components/bots/WorkerActivityRow.tsx)、[BotGroupItemsPanel](https://github.com/stablyai/orca/blob/3a8b411f4d40a1e4d3922b70dd44461efd9f5b6e/src/renderer/src/components/bots/BotGroupItemsPanel.tsx) | Worker 活动/状态/工作区可查，点击可打开实际 Worker，群右栏可聚合事项；未证实 Orca 的群成员/Worker 一律在固定右侧抽屉显示，WillYou 右侧详情是本次产品候选。 |
 
 WillYou 可复用现有 M14 `src/renderer/features/agent-tasks/agent-relations.tsx` 单 Agent/委派入口及任务/子任务关系、原型 `M14TaskArea.jsx` 的活动行、队列、实际子任务会话导航思路；项目行真实实现位置 `src/renderer/lib/layout/sidebar-projects.tsx`。依据 [M17 R24/R27 与 Q01/Q02](../../M17_多Agent编排/需求.md) 继续设计统一呈现，不新造第二套会话状态。未改生产/原型。
+
+## 2026-12-07 能用 Bot 与 DeepSeek Super-agent
+
+[联合架构对照](../../M17_多Agent编排/调研/NengyongBot与DeepSeek_Super-agent架构对照_20261207.md) 中的岗位职责、SOP 修订候选、独立聊天与任务、需要用户决定及真实工作状态，是 M18 配置和 View 的参考输入。调研非开发或变更授权；不因此引入自动 OKR、固定 Flow、全局共享记忆或替换现有 Driver。

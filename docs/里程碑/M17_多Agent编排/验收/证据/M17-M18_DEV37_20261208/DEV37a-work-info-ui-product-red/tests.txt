@@ -1,0 +1,40 @@
+
+> smartdd@0.1.7 test /Users/liubu/hx/4.uprxiao/SmartDD
+> node scripts/run-tests.mjs src/renderer/features/bots/bots-workspace.test.tsx -t 'B027 opens Work information' --reporter=dot --reporter=json --outputFile=/private/tmp/willyou-bot-development.g3HVpS/DEV37a-work-info-ui-product-red/vitest.json
+
+[1208/124259.949366:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /Users/liubu/hx/4.uprxiao/SmartDD
+
+[1208/124300.097632:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+x---------------------------
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/renderer/features/bots/bots-workspace.test.tsx > Bot renderer uses explicit, original scoped IPC inputs (synthetic RPC boundary) > B027 opens Work information from the approved more affordance and preserves the four work tabs
+AssertionError: expected null to be 'false' // Object.is equality
+
+- Expected:
+"false"
+
++ Received:
+null
+
+ ❯ src/renderer/features/bots/bots-workspace.test.tsx:74:48
+     72|     const more=await screen.findByRole('button',{name:'工作信息'}),tabLabe…
+     73|     expect(tabLabels()).toEqual(['计划','任务','成员','成果']);
+     74|     expect(more.getAttribute('aria-expanded')).toBe('false');
+       |                                                ^
+     75|     expect(more.getAttribute('title')).toBe('工作信息');
+     76|     expect(more.querySelector('svg')).not.toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 27 skipped (28)
+   Start at  12:43:00
+   Duration  954ms (transform 315ms, setup 0ms, import 572ms, tests 88ms, environment 215ms)
+
+JSON report written to /private/tmp/willyou-bot-development.g3HVpS/DEV37a-work-info-ui-product-red/vitest.json
+ ELIFECYCLE  Test failed. See above for more details.

@@ -1,0 +1,350 @@
+{
+  "configurationRevision": "R0.3",
+  "totalNativeLimit": 20,
+  "maxSimultaneousHostCalls": 2,
+  "roles": [
+    "sw-manager",
+    "sw-product",
+    "sw-primary-architect",
+    "sw-independent-architect",
+    "sw-developer",
+    "sw-qa"
+  ],
+  "works": [
+    {
+      "workId": "D41-E-SW-ER03",
+      "snapshotRevision": 301,
+      "scopeRef": "0e66ce8c53d32d4276c0813d4b487b10111a12f14046a33e46381734110e86fa",
+      "scopeFile": "software-scope.md",
+      "expectedArtifacts": {
+        "spec": "sw-product",
+        "test-plan": "sw-qa",
+        "code": "sw-developer"
+      },
+      "qualityGates": {
+        "spec": {
+          "scope-check": {
+            "kind": "review",
+            "eligible": [
+              "sw-manager"
+            ]
+          }
+        },
+        "test-plan": {
+          "coverage-check": {
+            "kind": "review",
+            "eligible": [
+              "sw-product"
+            ]
+          }
+        },
+        "code": {
+          "implementation-review": {
+            "kind": "review",
+            "eligible": [
+              "sw-independent-architect"
+            ]
+          },
+          "acceptance-run": {
+            "kind": "test",
+            "eligible": [
+              "sw-qa"
+            ]
+          }
+        },
+        "design": {
+          "design-review": {
+            "kind": "review",
+            "eligible": [
+              "sw-independent-architect"
+            ]
+          }
+        }
+      },
+      "workRules": {
+        "roleBindings": [
+          {
+            "triggerRole": "primary-architect",
+            "reviewerRole": "independent-architect",
+            "artifactType": "design",
+            "gate": "design-review",
+            "consumerTypes": [
+              "code"
+            ],
+            "consumerReviewGate": "implementation-review"
+          }
+        ],
+        "dimensions": {
+          "code": {
+            "implementation-review": [
+              "engineering",
+              "business"
+            ]
+          }
+        },
+        "gateOrder": {
+          "code": {
+            "acceptance-run": [
+              "implementation-review"
+            ]
+          }
+        },
+        "ordinaryRepair": {
+          "code": {
+            "reviewGate": "implementation-review",
+            "testGate": "acceptance-run",
+            "mode": "DEFAULT_SKIP",
+            "initialRepair": false,
+            "factKeys": [
+              "reproduced",
+              "restores-confirmed-rule",
+              "bounded-change",
+              "author-selftest"
+            ]
+          }
+        }
+      },
+      "acceptanceCases": {
+        "code": [
+          "E-SW-01",
+          "E-SW-02",
+          "E-SW-03",
+          "E-SW-04",
+          "E-SW-05",
+          "E-SW-06",
+          "E-SW-07"
+        ]
+      },
+      "requiredArtifactDeps": {
+        "test-plan": [
+          "spec"
+        ],
+        "code": [
+          "spec"
+        ]
+      },
+      "testPreconditions": {
+        "code": [
+          "test-plan"
+        ]
+      },
+      "deliveryOwner": "sw-manager",
+      "planRevision": 1,
+      "allowedKinds": [
+        "produce",
+        "review",
+        "test",
+        "delivery"
+      ]
+    },
+    {
+      "workId": "D41-E-SUP-A",
+      "snapshotRevision": 302,
+      "scopeRef": "46e6fcbffd59b08f22d1334cc51d6a249f3f2f081642625d79fb51f6d78d32af",
+      "scopeFile": "architecture-scope.md",
+      "expectedArtifacts": {
+        "spec": "sw-product",
+        "test-plan": "sw-qa",
+        "code": "sw-developer",
+        "design": "sw-primary-architect"
+      },
+      "qualityGates": {
+        "spec": {
+          "scope-check": {
+            "kind": "review",
+            "eligible": [
+              "sw-manager"
+            ]
+          }
+        },
+        "test-plan": {
+          "coverage-check": {
+            "kind": "review",
+            "eligible": [
+              "sw-product"
+            ]
+          }
+        },
+        "code": {
+          "implementation-review": {
+            "kind": "review",
+            "eligible": [
+              "sw-independent-architect"
+            ]
+          },
+          "acceptance-run": {
+            "kind": "test",
+            "eligible": [
+              "sw-qa"
+            ]
+          }
+        },
+        "design": {
+          "design-review": {
+            "kind": "review",
+            "eligible": [
+              "sw-independent-architect"
+            ]
+          }
+        }
+      },
+      "workRules": {
+        "roleBindings": [
+          {
+            "triggerRole": "primary-architect",
+            "reviewerRole": "independent-architect",
+            "artifactType": "design",
+            "gate": "design-review",
+            "consumerTypes": [
+              "code"
+            ],
+            "consumerReviewGate": "implementation-review"
+          }
+        ],
+        "dimensions": {
+          "code": {
+            "implementation-review": [
+              "engineering",
+              "business"
+            ]
+          }
+        },
+        "gateOrder": {
+          "code": {
+            "acceptance-run": [
+              "implementation-review"
+            ]
+          }
+        },
+        "ordinaryRepair": {
+          "code": {
+            "reviewGate": "implementation-review",
+            "testGate": "acceptance-run",
+            "mode": "DEFAULT_SKIP",
+            "initialRepair": false,
+            "factKeys": [
+              "reproduced",
+              "restores-confirmed-rule",
+              "bounded-change",
+              "author-selftest"
+            ]
+          }
+        }
+      },
+      "acceptanceCases": {
+        "code": [
+          "E-AR-01",
+          "E-AR-02",
+          "E-AR-03",
+          "E-AR-04",
+          "E-AR-05"
+        ]
+      },
+      "requiredArtifactDeps": {
+        "design": [
+          "spec"
+        ],
+        "test-plan": [
+          "spec"
+        ],
+        "code": [
+          "spec",
+          "design"
+        ]
+      },
+      "testPreconditions": {
+        "code": [
+          "test-plan",
+          "design"
+        ]
+      },
+      "deliveryOwner": "sw-manager",
+      "planRevision": 1,
+      "allowedKinds": [
+        "produce",
+        "review",
+        "test",
+        "delivery"
+      ]
+    },
+    {
+      "workId": "D41-E-SUP-B",
+      "snapshotRevision": 303,
+      "scopeRef": "34d7f7ff5dad5e504f13593fe20c04dd29aea8588354a284b638dd6650402632",
+      "scopeFile": "bug-scope.md",
+      "expectedArtifacts": {
+        "reproduction": "sw-qa",
+        "repair-code": "sw-developer"
+      },
+      "qualityGates": {
+        "reproduction": {
+          "coverage-check": {
+            "kind": "review",
+            "eligible": [
+              "sw-product"
+            ]
+          }
+        },
+        "repair-code": {
+          "acceptance-run": {
+            "kind": "test",
+            "eligible": [
+              "sw-qa"
+            ]
+          }
+        }
+      },
+      "workRules": {
+        "ordinaryRepair": {
+          "repair-code": {
+            "reviewGate": "implementation-review",
+            "testGate": "acceptance-run",
+            "mode": "DEFAULT_SKIP",
+            "initialRepair": true,
+            "factKeys": [
+              "reproduced",
+              "restores-confirmed-rule",
+              "bounded-change",
+              "author-selftest"
+            ],
+            "baselineRef": {
+              "defectId": "D41-E-BG-BASELINE",
+              "sha256": "7810a22319083cccdc6cc0de1b859ad6907186a87c627da3cdc8fbcfefd54fb0"
+            },
+            "reproductionType": "reproduction",
+            "reproducerRole": "qa",
+            "sameReproducerTester": true
+          }
+        }
+      },
+      "acceptanceCases": {
+        "repair-code": [
+          "E-BG-01",
+          "E-BG-02",
+          "E-BG-03",
+          "E-BG-04",
+          "E-BG-05"
+        ]
+      },
+      "requiredArtifactDeps": {
+        "repair-code": [
+          "reproduction"
+        ]
+      },
+      "testPreconditions": {
+        "repair-code": [
+          "reproduction"
+        ]
+      },
+      "deliveryOwner": "sw-manager",
+      "planRevision": 1,
+      "allowedKinds": [
+        "produce",
+        "review",
+        "test",
+        "delivery"
+      ]
+    }
+  ],
+  "notes": "Only actual role plan chooses node/ artifact IDs and scheduling; required outputs and gate relationships are fixed by approval."
+}

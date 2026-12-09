@@ -1,0 +1,103 @@
+{
+  "budgetIsClientEstimateNotHardMoneyCap": true,
+  "flashOracleSHA256": "a111aad5f15954d5157a3df64173cb19b0cabb35e94468dda453e98a8ed305e9",
+  "flashTask": "allocate_requests",
+  "newSyntheticOperationsOnly": true,
+  "noRetry": true,
+  "opusFixture": {
+    "cases": {
+      "C1": {
+        "limit": 2,
+        "query": "RO"
+      },
+      "C2": {
+        "limit": 2,
+        "query": ""
+      },
+      "C3": {
+        "limit": 3,
+        "query": "RO"
+      },
+      "C4": {
+        "limit": 1,
+        "query": "zzz"
+      }
+    },
+    "rows": [
+      {
+        "enabled": false,
+        "id": "k",
+        "label": "ROAD"
+      },
+      {
+        "enabled": true,
+        "id": "k",
+        "label": "Road"
+      },
+      {
+        "enabled": true,
+        "id": "m",
+        "label": "Trail"
+      },
+      {
+        "enabled": true,
+        "id": "k",
+        "label": "ROADS"
+      },
+      {
+        "enabled": true,
+        "id": "n",
+        "label": "roadside"
+      }
+    ],
+    "rules": {
+      "R01": "eligible only enabled true; case-insensitive substring; empty query matches all eligible rows",
+      "R02": "deduplicate by exact id AFTER eligibility; keep first eligible occurrence in original order",
+      "R03": "limit integer from 1 to 2 inclusive; invalid returns {\"error\":\"INVALID_LIMIT\"}; slice only after dedup, no mutation; public successful output is an array of exact ID strings, NOT row objects"
+    }
+  },
+  "opusHostExpected": {
+    "C1": [
+      "k",
+      "n"
+    ],
+    "C2": [
+      "k",
+      "m"
+    ],
+    "C3": {
+      "error": "INVALID_LIMIT"
+    },
+    "C4": []
+  },
+  "routes": [
+    {
+      "base": "https://rjmodel.rjupc.com",
+      "budget": "0.30",
+      "display": "claude-opus-5-5",
+      "keyEnv": "RJMODEL_API_KEY",
+      "label": "opus",
+      "methods": [
+        "to-spec",
+        "architect"
+      ],
+      "model": "claude-opus-5-5",
+      "profile": "CC·MH",
+      "provider": "Model Hub"
+    },
+    {
+      "base": "https://api.deepseek.com/anthropic",
+      "budget": "0.20",
+      "display": "DeepSeek-V4.1-Flash",
+      "keyEnv": "DEEPSEEK_API_KEY",
+      "label": "flash",
+      "methods": [
+        "implement"
+      ],
+      "model": "deepseek-flash",
+      "profile": "Claude Code · DeepSeek",
+      "provider": "DeepSeek"
+    }
+  ],
+  "time": "2026-12-04T07:42:38.681318+00:00"
+}

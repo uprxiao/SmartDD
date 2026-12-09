@@ -1,0 +1,137 @@
+{
+  "actualMethodsRead": {
+    "code-review": true,
+    "interrogate": true,
+    "principle-boundary-discipline": true
+  },
+  "actualModels": [
+    "gpt-6.1-sol"
+  ],
+  "artifact": {
+    "checks": [
+      {
+        "finding": "固定评审 arch-composed-v1，目标摘要逐字回填；依据为所给 spec-v1，规格摘要为 12ca903e974ac27f1fc76a36d89f385beba9d3d5ba8d383da6173a40395a999f。",
+        "rule": "版本与评审依据"
+      },
+      {
+        "finding": "文本约定文本去空白、字段长度、名称可重复、sku_key 唯一及阈值空白默认 0；当前组合版已明确 casefold 和前导零处理。属于设计覆盖，尚无运行验证。",
+        "rule": "R01、R02、R06；AC01–AC04"
+      },
+      {
+        "finding": "稳定 material_id、历史流水 JOIN 当前物料、整次编辑事务及 HTTP 拒绝 stock 字段覆盖要求。恢复后的 update_material 签名明确要求传 low_threshold 关键字，交接应以当前组合版为准。",
+        "rule": "R03、R04；AC05–AC07"
+      },
+      {
+        "finding": "正整数校验明确排除 bool 和 float；存在性、库存不足检查位于写事务内；库存更新与流水插入共同提交或回滚；流水禁止修改删除。出库不足的 UI 文案使用 available 和 requested，覆盖 AC14。",
+        "rule": "R05、R07–R10；AC11–AC16"
+      },
+      {
+        "finding": "普通顺序下事务设计覆盖库存总和一致性，但按时间逐条累计的不变量存在 SPEC-01 的明确反例，不能交付通过。",
+        "rule": "R11；AC26"
+      },
+      {
+        "finding": "设计包含提交锁、按钮禁用和进程内 request_id 去重，并计划并发验证。按已给产品确认，跨重启去重不属于当前验收要求；缓存机制尚未实测。",
+        "rule": "R12；AC17"
+      },
+      {
+        "finding": "预警谓词明确为阈值大于 0 且库存小于等于阈值，实时查询覆盖阈值 0 排除及相等预警。空集合预警聚合另见 SPEC-02。",
+        "rule": "R13；AC18、AC19、AC25"
+      },
+      {
+        "finding": "casefold 加 instr 覆盖包含搜索，分类条件取交集；每页 20 条及物料页空状态、清除筛选、分页禁用规则已说明。尚无浏览器执行证据。",
+        "rule": "R14、R16、R17；AC08–AC10"
+      },
+      {
+        "finding": "流水组合筛选、时间倒序、20 条分页、日期合法性及逆序拒绝均有合同；界面约定逆序时不发请求并清空列表。清除筛选及分页状态仍需由宿主核对实际实现。",
+        "rule": "R15–R18；AC20"
+      },
+      {
+        "finding": "跨日夹具可通过 A 的公开函数和注入时钟按序构造。独立推算 11 月全部分类为 17/3/14，五金为 10/3/7；默认日期为 2026-11-05 至 2026-12-04。统计 JOIN 当前分类覆盖改分类后的历史归属。以上均为推算。",
+        "rule": "R18、R19；AC21–AC24"
+      },
+      {
+        "finding": "概览按当前分类且不受日期影响；AC25 可推算为 3/17/2。空库三项为 0 的合同被 Q8 的 NULL 聚合破坏，见 SPEC-02。",
+        "rule": "R20；AC24、AC25、AC27"
+      },
+      {
+        "finding": "入口支持 --db、--port，固定绑定 127.0.0.1；初始化不导入业务数据；事务约定 COMMIT 成功后返回，WAL 与 synchronous=FULL 支持持久化目标。当前仅有重启测试计划，重复启动及成功后立即终止恢复均未获得实际回执。",
+        "rule": "R21、R22；AC27–AC29"
+      },
+      {
+        "finding": "服务端校验、未知字段拒绝及直接非法请求快照检查已有设计。缺失必填字段的 HTTP 错误映射仍需核对实现，确保必需关键字的缺失被转为字段校验错误。",
+        "rule": "R23；AC04、AC07、AC12"
+      },
+      {
+        "finding": "A、B 文件所有权明确，采用标准库和本地静态资源；重复文件清单及已被组合版解决的旧未决项不构成额外阻塞。本次未修改成果、委派评审或访问业务文件。",
+        "rule": "项目标准与授权边界"
+      }
+    ],
+    "issues": [
+      {
+        "evidence": "方案以 (occurred_at, id) 为权威顺序，却明确没有时钟回拨防护。逻辑反例：先入库 5，时间 12:00:01，stock_after=5；时钟回拨后出库 1，时间 12:00:00，stock_after=4。两笔按现有事务规则均可成功，当前库存为 4。按规定时间顺序累计，出库记录先出现，累计值为 -1，与其 stock_after=4 不符；最后的入库记录 stock_after=5 也不等于当前库存 4，违反 R11 和 AC26。写锁、不可变触发器及事后审计均不能防止该结果。",
+        "expected": "每次成功提交后，每条流水的变动后库存均等于按时间顺序累计的结果，最后一条流水的变动后库存等于当前库存。",
+        "id": "SPEC-01",
+        "path": "choices[3]、transactions[1-5]、part_a_unresolved[3]",
+        "repair": "由架构师在 inventory/movements.py 的事务合同中明确时钟回拨处理，确保成功写入的时间顺序与库存累计一致，同时满足 R18 的服务端 UTC 时间规则和 R10 的流水不可变规则。将上述注入时钟反例交宿主验证，并保留同秒排序及 AC21 夹具验证。",
+        "rule_id": "R11",
+        "severity": "blocking"
+      },
+      {
+        "evidence": "Q8 对库存总量使用 COALESCE，但预警数直接使用 SUM(low_threshold>0 AND stock<=low_threshold)。SQLite 在空库或分类无匹配行时，该 SUM 返回 NULL，因此所列 SQL 得到 (0,0,NULL)。API-11 未约定将此 NULL 转为 0，与 AC27 及 S07 要求概览三项均为 0 冲突。",
+        "expected": "空库及分类无匹配物料时，概览返回 material_count=0、stock_total=0、low_count=0，均为数值。",
+        "id": "SPEC-02",
+        "path": "query_rules[7]（Q8）、api_contracts[10]（API-11）",
+        "repair": "将 web/queries.py 的预警聚合明确为 COALESCE(SUM(low_threshold>0 AND stock<=low_threshold),0)，同步 API-11 输出合同；由宿主通过 HTTP 核对空库、无匹配分类和 AC25 的概览结果。",
+        "rule_id": "R20",
+        "severity": "major"
+      }
+    ],
+    "limitations": [
+      "评审仅基于用户提供的当前精确版本文本和规格；未读取源代码、数据库或组合版引用的其他文件。",
+      "未执行任何业务测试，未取得宿主落盘、HTTP、浏览器、并发或重启验证回执；设计覆盖及推算结果均不代表测试通过。",
+      "摘要按用户给定值固定，未独立计算；两项缺陷修订后应提交新版本摘要复审，旧证据不能作为新版本通过依据。"
+    ],
+    "method_evidence": [
+      "D15-SUPPORT-210fdd80ae1d8d0d",
+      "D15-SUPPORT-47aeb8ab776bc2d8",
+      "D15-SUPPORT-5c092f2964988f61"
+    ],
+    "target_sha256": "20422838bc8515f2721e8b48cd1a3b83eb9fe6e5eac4c06857d75e6fbab06541",
+    "verdict": "FAIL"
+  },
+  "cleanupVerified": true,
+  "completedAt": "2026-12-04T09:02:19.718785+00:00",
+  "configuredBinding": {
+    "kind": "codex",
+    "model": "gpt-6.1-sol",
+    "profile": "Codex·MH",
+    "provider": "Model Hub"
+  },
+  "elapsedSec": 147.605,
+  "extraCommandGuard": [],
+  "instanceId": "d19-def-member-spec",
+  "methodConsumption": true,
+  "modelIdentity": true,
+  "nativeEvidence": "native/08-design-review-v1",
+  "nativeSession": "01a24048-0793-7a23-b277-badf33d7c61f",
+  "nativeStatus": "completed",
+  "nativeTerminal": true,
+  "nativeTurnId": "01a24048-079d-79d0-a831-217e4236c9eb",
+  "operationId": "08-design-review-v1",
+  "role": "spec",
+  "selectedMethods": [
+    "code-review",
+    "interrogate",
+    "principle-boundary-discipline"
+  ],
+  "status": "passed-native-artifact",
+  "usage": {
+    "cacheWriteInputTokens": 37065,
+    "cachedInputTokens": 35602,
+    "inputTokens": 72673,
+    "outputTokens": 6029,
+    "reasoningOutputTokens": 3674,
+    "totalTokens": 78702
+  },
+  "wallSec": 147.697
+}

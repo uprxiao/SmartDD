@@ -1,0 +1,32 @@
+{
+  "leadReceiptSHA256": "67acecf02b90d36885a32f005a4bd4e13b376200047e7d45ac0742d6c1186310",
+  "scope": "historical count reconciliation only, native receipt unchanged",
+  "leadRetrospectiveAsReturned": [
+    "历史执行共提交 49 次（含初始提交），发生返工：T01-B 1 次、T03 3 次、T04 2 次。",
+    "原生失败记录 6 项：11-flash-foundation (terminal-not-accepted)、12-tester-plan (unknown)、13-codex-service (unknown)、18-flash-s2 (terminal-not-accepted)、43-spec-b-v3 (unknown)、44-engineering-review (terminal-not-accepted)。",
+    "作用域评审 4 项均通过（PASS）：T07-SERVICE (46-spec-b-service)、T07-UI-TEST (47-spec-b-ui-test)、T08-A-TXN (48-engineering-a-txn)、T08-B-IDEMPOTENCY (49-engineering-b-idempotency)。",
+    "改进建议：针对 T03（3次返工）与 T04（2次返工），建议在进入下游测试或评审前，先锁定单一版本摘要并完成前置依赖核验，避免版本不一致或未知状态导致的重复返工。"
+  ],
+  "asProvidedInPrompt": {
+    "priorSubmissionsBeforeOwn52": 49,
+    "ledgerOpsFailureCount": 6,
+    "initialPreDAGUnknownNotInOps": "04-arch-v1"
+  },
+  "completeHostChecked": {
+    "totalIncluding52": 50,
+    "nativeStrictArtifacts": 43,
+    "nativeUnknown": 4,
+    "nativeTerminalNotAccepted": 3,
+    "nativeNonSuccess": 7,
+    "allActualFailureOperations": [
+      "04-arch-v1",
+      "11-flash-foundation",
+      "12-tester-plan",
+      "13-codex-service",
+      "18-flash-s2",
+      "43-spec-b-v3",
+      "44-engineering-review"
+    ]
+  },
+  "rootOfDifference": "lead input counted preceding calls and only DAG ops non-success list; original 04 pre-DAG unknown was not in that list. No effect on exact lock digest, actual review, T10 acceptance or delivery status. Production final reports must aggregate pre-DAG/normal/recovery/final native ledger once with snapshot time."
+}

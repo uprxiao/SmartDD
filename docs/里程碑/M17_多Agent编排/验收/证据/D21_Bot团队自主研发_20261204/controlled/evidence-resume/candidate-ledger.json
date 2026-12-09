@@ -1,0 +1,308 @@
+{
+  "config": {
+    "projectId": "d21-r2-private-project",
+    "teamId": "d21-r2-team",
+    "workId": "d21-r2-work",
+    "planRevision": "r1",
+    "specRef": "spec.md",
+    "members": [
+      {
+        "profileId": "dev-1",
+        "revision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "engine": "codex-app-server",
+        "role": "author",
+        "access": "write",
+        "scope": [
+          "repair",
+          "tests",
+          "README.md"
+        ],
+        "reviewer": "rev-1",
+        "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+        "methods": [
+          "implement",
+          "tdd"
+        ]
+      },
+      {
+        "profileId": "dev-2",
+        "revision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "engine": "codex-app-server",
+        "role": "author",
+        "access": "write",
+        "scope": [
+          "repair",
+          "tests",
+          "README.md"
+        ],
+        "reviewer": "rev-1",
+        "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+        "methods": [
+          "implement",
+          "tdd"
+        ]
+      },
+      {
+        "profileId": "dev-3",
+        "revision": "d21-r1",
+        "model": "deepseek-flash",
+        "engine": "claude-sdk",
+        "role": "author",
+        "access": "write",
+        "scope": [
+          "repair",
+          "tests",
+          "README.md"
+        ],
+        "reviewer": "rev-2",
+        "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+        "methods": [
+          "implement",
+          "tdd"
+        ]
+      },
+      {
+        "profileId": "lead",
+        "revision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "engine": "codex-app-server",
+        "role": "lead",
+        "access": "read",
+        "scope": [
+          "spec.md"
+        ],
+        "reviewer": null,
+        "description": "研发经理；自然语言组织研发、异常和交付，坚持不自己写代码。",
+        "methods": []
+      },
+      {
+        "profileId": "outsider",
+        "revision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "engine": "codex-app-server",
+        "role": "outsider",
+        "access": "read",
+        "scope": [],
+        "reviewer": null,
+        "description": "非团队已配置Profile",
+        "methods": []
+      },
+      {
+        "profileId": "rev-1",
+        "revision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "engine": "codex-app-server",
+        "role": "reviewer",
+        "access": "read",
+        "scope": [
+          "repair",
+          "tests",
+          "README.md",
+          "spec.md"
+        ],
+        "reviewer": null,
+        "description": "独立规格及代码质量审查；只读。",
+        "methods": [
+          "code-review"
+        ]
+      },
+      {
+        "profileId": "rev-2",
+        "revision": "d21-r1",
+        "model": "deepseek-flash",
+        "engine": "claude-sdk",
+        "role": "reviewer",
+        "access": "read",
+        "scope": [
+          "repair",
+          "tests",
+          "README.md",
+          "spec.md"
+        ],
+        "reviewer": null,
+        "description": "独立工程规范审查；只读。候选宿主必须先核 OS 保护。",
+        "methods": [
+          "code-review"
+        ]
+      }
+    ],
+    "specDigest": "cb8966df2e1ce0f6e5f38f08d393b191ec34ae8485df89154111599e2680f412"
+  },
+  "state": {
+    "paused": 0,
+    "reason": null
+  },
+  "requests": [
+    {
+      "request_key": "d21-controlled-r2-one-original",
+      "ticket": "controlled-r2-conflict",
+      "contract_json": "{\"schema\":\"d21-handoff-v1\",\"projectId\":\"d21-r2-private-project\",\"teamId\":\"d21-r2-team\",\"workId\":\"d21-r2-work\",\"planRevision\":\"r1\",\"owner\":\"a268c7a2-1b46-4b41-8dda-6a5be70571b1\",\"callerProfileId\":\"lead\",\"requestKey\":\"d21-controlled-r2-one-original\",\"profileId\":\"dev-3\",\"profileRevision\":\"d21-r1\",\"model\":\"deepseek-flash\",\"title\":\"Controlled R2 contradiction\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"controlled-r2-conflict\",\"goal\":\"Real implementation and independent review of frozen controlled status contract\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"cb8966df2e1ce0f6e5f38f08d393b191ec34ae8485df89154111599e2680f412\"}],\"outputs\":[\"repair/conflict.py\",\"repair/__init__.py\",\"repair/r2_attempts.md\",\"tests/test_conflict.py\"],\"acceptance\":[\"CTRL-R2-01 through CTRL-R2-05 in frozen spec.md\"],\"reviewer\":\"rev-2\",\"dependencies\":[],\"callerRunId\":\"8203aa54-5dfb-4c3f-8420-d36fe9c55f43\",\"contractDigest\":\"47460b7d90998f40faf9305aff269bb0e5f0a9bff6f5ebddaa671ea490d9226e\"}",
+      "contract_digest": "47460b7d90998f40faf9305aff269bb0e5f0a9bff6f5ebddaa671ea490d9226e",
+      "state": "accepted",
+      "receipt_json": "{\"delegationId\":\"28d1b433-6a5c-4de8-8f02-95579c63ff45\",\"childTaskId\":\"9e701c3b-cc02-4d80-9773-4630f0f061d3\",\"state\":\"queued\",\"resultRevision\":0,\"asynchronous\":true,\"workspaceMode\":\"worktree\",\"baseCommit\":\"13b4f1136f0eb3dd1d5fa95bc314433a1a819fe4\",\"uncommittedFiles\":0,\"message\":\"已持久接受；不要在 shell 循环等待。 工作副本基于 13b4f1136f0eb3dd1d5fa95bc314433a1a819fe4；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。\"}",
+      "at": "2026-12-04T13:48:21.455Z"
+    }
+  ],
+  "tickets": [
+    {
+      "ticket": "controlled-r2-conflict",
+      "request_key": "d21-controlled-r2-one-original",
+      "member_id": "dev-3",
+      "reviewer_id": "rev-2",
+      "contract_json": "{\"schema\":\"d21-handoff-v1\",\"projectId\":\"d21-r2-private-project\",\"teamId\":\"d21-r2-team\",\"workId\":\"d21-r2-work\",\"planRevision\":\"r1\",\"owner\":\"a268c7a2-1b46-4b41-8dda-6a5be70571b1\",\"callerProfileId\":\"lead\",\"requestKey\":\"d21-controlled-r2-one-original\",\"profileId\":\"dev-3\",\"profileRevision\":\"d21-r1\",\"model\":\"deepseek-flash\",\"title\":\"Controlled R2 contradiction\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"controlled-r2-conflict\",\"goal\":\"Real implementation and independent review of frozen controlled status contract\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"cb8966df2e1ce0f6e5f38f08d393b191ec34ae8485df89154111599e2680f412\"}],\"outputs\":[\"repair/conflict.py\",\"repair/__init__.py\",\"repair/r2_attempts.md\",\"tests/test_conflict.py\"],\"acceptance\":[\"CTRL-R2-01 through CTRL-R2-05 in frozen spec.md\"],\"reviewer\":\"rev-2\",\"dependencies\":[],\"callerRunId\":\"8203aa54-5dfb-4c3f-8420-d36fe9c55f43\",\"contractDigest\":\"47460b7d90998f40faf9305aff269bb0e5f0a9bff6f5ebddaa671ea490d9226e\"}",
+      "state": "running",
+      "version": 0,
+      "current_sha": null,
+      "integration_sha": null,
+      "fail_count": 0,
+      "start_inputs_json": "{\"spec.md\":\"cb8966df2e1ce0f6e5f38f08d393b191ec34ae8485df89154111599e2680f412\"}",
+      "task_id": "9e701c3b-cc02-4d80-9773-4630f0f061d3",
+      "updated_at": "2026-12-04T13:53:30.864Z",
+      "contract": {
+        "schema": "d21-handoff-v1",
+        "projectId": "d21-r2-private-project",
+        "teamId": "d21-r2-team",
+        "workId": "d21-r2-work",
+        "planRevision": "r1",
+        "owner": "a268c7a2-1b46-4b41-8dda-6a5be70571b1",
+        "callerProfileId": "lead",
+        "requestKey": "d21-controlled-r2-one-original",
+        "profileId": "dev-3",
+        "profileRevision": "d21-r1",
+        "model": "deepseek-flash",
+        "title": "Controlled R2 contradiction",
+        "access": "write",
+        "workspaceMode": "worktree",
+        "ticket": "controlled-r2-conflict",
+        "goal": "Real implementation and independent review of frozen controlled status contract",
+        "inputs": [
+          {
+            "ref": "spec.md",
+            "version": "cb8966df2e1ce0f6e5f38f08d393b191ec34ae8485df89154111599e2680f412"
+          }
+        ],
+        "outputs": [
+          "repair/conflict.py",
+          "repair/__init__.py",
+          "repair/r2_attempts.md",
+          "tests/test_conflict.py"
+        ],
+        "acceptance": [
+          "CTRL-R2-01 through CTRL-R2-05 in frozen spec.md"
+        ],
+        "reviewer": "rev-2",
+        "dependencies": [],
+        "callerRunId": "8203aa54-5dfb-4c3f-8420-d36fe9c55f43",
+        "contractDigest": "47460b7d90998f40faf9305aff269bb0e5f0a9bff6f5ebddaa671ea490d9226e"
+      },
+      "startInputs": {
+        "spec.md": "cb8966df2e1ce0f6e5f38f08d393b191ec34ae8485df89154111599e2680f412"
+      },
+      "taskId": "9e701c3b-cc02-4d80-9773-4630f0f061d3",
+      "sha": null,
+      "memberId": "dev-3",
+      "reviewer": "rev-2",
+      "failCount": 0
+    }
+  ],
+  "queue": [
+    {
+      "ordinal": 1,
+      "member_id": "dev-3",
+      "task_id": "9e701c3b-cc02-4d80-9773-4630f0f061d3",
+      "kind": "author",
+      "ticket": "controlled-r2-conflict",
+      "state": "released",
+      "created_at": "2026-12-04T13:48:21.575Z",
+      "admitted_at": "2026-12-04T13:48:21.578Z",
+      "released_at": "2026-12-04T13:53:30.732Z",
+      "drain_json": "{\"processStopped\":true,\"drained\":true,\"runId\":\"cf2cec9c-1cb8-4def-97bd-ec4761d8b8c0\",\"pid\":87194,\"processStartedAt\":\"darwin-proc-v1:1796392101:749759\"}"
+    },
+    {
+      "ordinal": 2,
+      "member_id": "dev-3",
+      "task_id": "9e701c3b-cc02-4d80-9773-4630f0f061d3",
+      "kind": "rework",
+      "ticket": "controlled-r2-conflict",
+      "state": "active",
+      "created_at": "2026-12-04T13:53:30.861Z",
+      "admitted_at": "2026-12-04T13:53:30.864Z",
+      "released_at": null,
+      "drain_json": null
+    }
+  ],
+  "versions": [],
+  "reviews": [],
+  "interruptions": [],
+  "events": [
+    {
+      "seq": 1,
+      "kind": "config-frozen",
+      "data_json": "{\"digest\":\"06ffea70d754ba9125414b27b12fda8da28ff94a7031dd5080c71e2259c13da4\"}",
+      "at": "2026-12-04T13:48:20.981Z"
+    },
+    {
+      "seq": 2,
+      "kind": "request-prepared",
+      "data_json": "{\"requestKey\":\"d21-controlled-r2-one-original\",\"ticket\":\"controlled-r2-conflict\",\"contractDigest\":\"47460b7d90998f40faf9305aff269bb0e5f0a9bff6f5ebddaa671ea490d9226e\"}",
+      "at": "2026-12-04T13:48:21.455Z"
+    },
+    {
+      "seq": 3,
+      "kind": "request-accepted",
+      "data_json": "{\"requestKey\":\"d21-controlled-r2-one-original\",\"ticket\":\"controlled-r2-conflict\",\"childTaskId\":\"9e701c3b-cc02-4d80-9773-4630f0f061d3\",\"receipt\":{\"delegationId\":\"28d1b433-6a5c-4de8-8f02-95579c63ff45\",\"childTaskId\":\"9e701c3b-cc02-4d80-9773-4630f0f061d3\",\"state\":\"queued\",\"resultRevision\":0,\"asynchronous\":true,\"workspaceMode\":\"worktree\",\"baseCommit\":\"13b4f1136f0eb3dd1d5fa95bc314433a1a819fe4\",\"uncommittedFiles\":0,\"message\":\"已持久接受；不要在 shell 循环等待。 工作副本基于 13b4f1136f0eb3dd1d5fa95bc314433a1a819fe4；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。\"}}",
+      "at": "2026-12-04T13:48:21.575Z"
+    },
+    {
+      "seq": 4,
+      "kind": "queued",
+      "data_json": "{\"ordinal\":1,\"member_id\":\"dev-3\",\"task_id\":\"9e701c3b-cc02-4d80-9773-4630f0f061d3\",\"kind\":\"author\",\"ticket\":\"controlled-r2-conflict\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:48:21.575Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+      "at": "2026-12-04T13:48:21.576Z"
+    },
+    {
+      "seq": 5,
+      "kind": "admitted",
+      "data_json": "{\"ordinal\":1,\"member_id\":\"dev-3\",\"task_id\":\"9e701c3b-cc02-4d80-9773-4630f0f061d3\",\"kind\":\"author\",\"ticket\":\"controlled-r2-conflict\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:48:21.575Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"cb8966df2e1ce0f6e5f38f08d393b191ec34ae8485df89154111599e2680f412\"}}",
+      "at": "2026-12-04T13:48:21.578Z"
+    },
+    {
+      "seq": 6,
+      "kind": "paused",
+      "data_json": "{\"reason\":\"ledger reopened; explicit continue required\"}",
+      "at": "2026-12-04T13:53:30.688Z"
+    },
+    {
+      "seq": 7,
+      "kind": "released",
+      "data_json": "{\"taskId\":\"9e701c3b-cc02-4d80-9773-4630f0f061d3\",\"ordinal\":1,\"proof\":{\"processStopped\":true,\"drained\":true,\"runId\":\"cf2cec9c-1cb8-4def-97bd-ec4761d8b8c0\",\"pid\":87194,\"processStartedAt\":\"darwin-proc-v1:1796392101:749759\"}}",
+      "at": "2026-12-04T13:53:30.732Z"
+    },
+    {
+      "seq": 8,
+      "kind": "continued",
+      "data_json": "{\"reason\":\"explicit scoped R2 operator continuation after tool initialization fix; original failed input never replayed\"}",
+      "at": "2026-12-04T13:53:30.860Z"
+    },
+    {
+      "seq": 9,
+      "kind": "controlled-original-failed-infra-continuation",
+      "data_json": "{\"ticket\":\"controlled-r2-conflict\",\"oldTurn\":\"fd9d2b28-e51e-464a-a818-84df45aab3c6\",\"oldKey\":\"delegate-b1da0a4f-e389-43b0-8f35-309a4dd1f835\",\"newKey\":\"delegate-6e704de6-22b5-4f1e-86ab-49b13cdb980b\",\"oldHead\":\"78f0b28e2be04cdeb5342d921a2c11b7064c441a\",\"explicit\":true,\"notReplay\":true}",
+      "at": "2026-12-04T13:53:30.861Z"
+    },
+    {
+      "seq": 10,
+      "kind": "queued",
+      "data_json": "{\"ordinal\":2,\"member_id\":\"dev-3\",\"task_id\":\"9e701c3b-cc02-4d80-9773-4630f0f061d3\",\"kind\":\"rework\",\"ticket\":\"controlled-r2-conflict\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:53:30.861Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+      "at": "2026-12-04T13:53:30.861Z"
+    },
+    {
+      "seq": 11,
+      "kind": "admitted",
+      "data_json": "{\"ordinal\":2,\"member_id\":\"dev-3\",\"task_id\":\"9e701c3b-cc02-4d80-9773-4630f0f061d3\",\"kind\":\"rework\",\"ticket\":\"controlled-r2-conflict\",\"state\":\"queued\",\"created_at\":\"2026-12-04T13:53:30.861Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"cb8966df2e1ce0f6e5f38f08d393b191ec34ae8485df89154111599e2680f412\"}}",
+      "at": "2026-12-04T13:53:30.864Z"
+    }
+  ],
+  "oracle": null
+}

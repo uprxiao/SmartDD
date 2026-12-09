@@ -1,0 +1,115 @@
+diff --git a/src/main/core/bots/plan-service.test.ts b/src/main/core/bots/plan-service.test.ts
+index fd09515f9..f40c7459f 100644
+--- a/src/main/core/bots/plan-service.test.ts
++++ b/src/main/core/bots/plan-service.test.ts
+@@ -2156,3 +2156,61 @@ describe('A005 single original private document completion',()=>{
+     }finally{await runtime.close();await delegations.close();await runs.closeAll();}
+   });
+ });
++
++describe('M17 A036 original committed delegation result wake',()=>{
++  it('reconciles the exact managed Work after the durable result notification, not an unrelated or rolled-back notification',async()=>{
++    const f=executionFixture({withReview:false}),attempt=f.reserve('one'),parent=f.actor.taskId;
++    expect(f.attempts.beginDispatch({taskId:parent,runId:f.actor.runId,turnId:f.actor.turnId},attempt.id).mayIssueNative).toBe(true);
++    const selection={driverId:'codex-app-server' as const,profileId:'profile',model:'sample',effort:'high',tier:'ask' as const};
++    const createChild=(managed:boolean,requestKey:string)=>{
++      const taskId=f.store.createTask({projectId:'project',dirId:'dir',cwd:f.dir,parentTaskId:parent,title:'Local receipt fixture',selection});
++      const delegationId=randomUUID(),agentAttemptId=randomUUID(),turn=f.store.acceptTurn({taskId,clientInputId:'delegate-'+agentAttemptId,text:'Original local receipt fixture',sourceKind:'delegation'}).turn;
++      f.db.prepare("INSERT INTO agent_delegations(delegation_id,parent_task_id,child_task_id,parent_run_id,target_json,access,request_key,delivery_state,created_at,updated_at) VALUES(?,?,?,?,?,'write',?,'running',?,?)")
++        .run(delegationId,parent,taskId,f.actor.runId,JSON.stringify({managed}),requestKey,'2026-12-07','2026-12-07');
++      f.db.prepare("INSERT INTO agent_delegation_attempts(attempt_id,delegation_id,ordinal,kind,input_ref,child_turn_id,created_at) VALUES(?,?,1,'initial',?,?,?)")
++        .run(agentAttemptId,delegationId,'{}',turn.turn_id,'2026-12-07');
++      return {taskId,delegationId,agentAttemptId,turn};
++    };
++    const original=createChild(true,attempt.requestKey);
++    expect(f.attempts.reconcileDelegation(attempt.id).actual.taskId).toBe(original.taskId);
++    f.store.endTurn(original.turn.turn_id,'failed','TIMEOUT');
++    // An ordinary/unbound child is not a managed Work, even if its parent
++    // still has a historical Work binding when its result is delivered.
++    const ordinary=createChild(false,'ordinary-receipt-fixture');
++    f.store.endTurn(ordinary.turn.turn_id,'failed','TIMEOUT');
++    const unrelated=f.store.createTask({projectId:'project',dirId:'dir',cwd:f.dir,title:'Unrelated local notification',selection});
++    const seen:string[]=[];
++    class WakeObserver extends BotHostWorkRuntime {
++      override reconcile(workId:string){seen.push(workId);}
++    }
++    // The unit tests routing; the full actual M14/Host result-accounting
++    // integration is independently exercised by the A036 retry fixture.
++    const runtime=new WakeObserver({store:f.store} as ConstructorParameters<typeof BotHostWorkRuntime>[0]);
++    const commit=(c:typeof original,rollback=false)=>f.store.tx(()=>{
++      f.db.prepare('UPDATE agent_delegations SET result_revision=1,delivery_state=? WHERE delegation_id=?').run('failed',c.delegationId);
++      f.db.prepare('UPDATE agent_delegation_attempts SET notified_at=? WHERE attempt_id=?').run('2026-12-07',c.agentAttemptId);
++      f.store.addHostItem(parent,null,'notification',{sourceKind:'child_result',delegationId:c.delegationId,childTaskId:c.taskId,attemptId:c.agentAttemptId,status:'failed',summary:'Original local terminal',sourceItemIds:[],commits:null,title:'Local receipt fixture'});
++      const notification=f.store.acceptTurn({taskId:parent,clientInputId:'result-'+c.agentAttemptId,text:'Original local result notification',sourceKind:'notification'});
++      if(rollback)throw Error('fixture rollback before receipt commit');
++      return notification;
++    });
++    try{
++      f.store.acceptTurn({taskId:parent,clientInputId:'ordinary-system-note',text:'Ordinary local system note',sourceKind:'system'});
++      f.store.acceptTurn({taskId:parent,clientInputId:'ordinary-notification',text:'Ordinary local notification',sourceKind:'notification'});
++      f.store.acceptTurn({taskId:parent,clientInputId:'result-missing-original',text:'Unrelated local result label',sourceKind:'notification'});
++      commit(ordinary);
++      f.store.acceptTurn({taskId:unrelated,clientInputId:'result-'+original.agentAttemptId,text:'Unrelated local notification',sourceKind:'notification'});
++      expect(()=>commit(original,true)).toThrow('fixture rollback before receipt commit');
++      expect(f.store.turnByClientInput(parent,'result-'+original.agentAttemptId)).toBeUndefined();
++      await Promise.resolve();
++      expect(seen).toEqual([]);
++      const accepted=commit(original);
++      expect(accepted.duplicate).toBe(false);
++      await Promise.resolve();
++      expect(seen).toEqual([f.work.id]);
++      expect(f.store.acceptTurn({taskId:parent,clientInputId:'result-'+original.agentAttemptId,text:'Original local result notification',sourceKind:'notification'}).duplicate).toBe(true);
++      await Promise.resolve();
++      expect(seen).toEqual([f.work.id]);
++    }finally{await runtime.close();}
++  });
++});
+diff --git a/src/main/core/bots/work-runtime.ts b/src/main/core/bots/work-runtime.ts
+index c6c4554fe..aa6cec2e9 100644
+--- a/src/main/core/bots/work-runtime.ts
++++ b/src/main/core/bots/work-runtime.ts
+@@ -1,5 +1,5 @@
+ import {z} from 'zod';
+-import type {AgentStore} from '../agent/agent-store';
++import type {AgentStore,StoredEvent} from '../agent/agent-store';
+ import type {AgentRunService} from '../agent/agent-run-service';
+ import type {AgentTaskService} from '../agent/agent-task-service';
+ import type {DelegationService} from '../agent/delegation-service';
+@@ -32,6 +32,7 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
+       attempts:BotAttemptService;budget:BotBudgetService;quality:BotQualityService;results:BotResultService;memory:BotMemoryService;memoryAuthority:BotMemoryRuntimeAuthority},
+     private readonly native?:WorkControlAuthority){
+     this.unsubscribe=d.store.subscribe(e=>{
++      if(e.type==='turn.accepted'){this.queueCommittedDelegationResult(e);return;}
+       if(!['turn.ended','run.ended','delegation.changed','directory.released','bot.admission.released'].includes(e.type))return;
+       const bindings=z.array(z.object({work_id:z.string(),instance_id:z.string()})).parse(this.db.prepare('SELECT work_id,instance_id FROM bot_work_actor_bindings WHERE task_id=?').all(e.taskId));
+       if(e.type==='turn.ended'&&bindings.length){
+@@ -53,6 +54,29 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
+     });
+   }
+   private get db(){return this.d.store.sqlite;}
++  private queueCommittedDelegationResult(e:StoredEvent){
++    // AgentStore notifies only after the outer result transaction commits.
++    // A failed child need not emit delegation.changed at notification start.
++    // Wake the original receipt reconciliation, not another M14 dispatch.
++    const parsed=z.object({turnId:z.string(),clientInputId:z.string(),sourceKind:z.literal('notification')}).safeParse(e.payload);
++    if(!parsed.success||!parsed.data.clientInputId.startsWith('result-'))return;
++    const {turnId,clientInputId}=parsed.data,turn=this.d.store.turn(turnId);
++    if(!turn||turn.task_id!==e.taskId||turn.client_input_id!==clientInputId||turn.source_kind!=='notification')return;
++    const owner=z.string().optional().parse(this.db.prepare(`
++      SELECT parent.work_id
++      FROM agent_delegation_attempts a
++      JOIN agent_delegations d ON d.delegation_id=a.delegation_id
++      JOIN agent_turns original ON original.turn_id=a.child_turn_id AND original.task_id=d.child_task_id
++      JOIN agent_tasks child_task ON child_task.task_id=d.child_task_id AND child_task.parent_task_id=d.parent_task_id
++      JOIN bot_work_actor_bindings parent ON parent.task_id=d.parent_task_id AND parent.phase='accepted' AND parent.node_key IS NULL
++      JOIN bot_work_actor_bindings child ON child.task_id=d.child_task_id AND child.phase='accepted' AND child.node_key IS NOT NULL
++        AND child.work_id=parent.work_id AND child.work_run_id=parent.work_run_id
++      WHERE d.parent_task_id=? AND a.attempt_id=? AND a.notified_at IS NOT NULL
++        AND d.result_revision>0 AND json_extract(d.target_json,'$.managed')=1
++        AND original.source_kind='delegation' AND original.status NOT IN ('accepted','dispatching','started')
++    `).pluck().get(e.taskId,clientInputId.slice('result-'.length)));
++    if(owner)this.queue(owner);
++  }
+   attachControl(control:BotWorkControl){if(this.control)throw new Error('实际工作处置已经接线');this.control=control;}
+   async close(){this.closed=true;this.unsubscribe();this.liveDirectCompletions.clear();await Promise.allSettled([...this.operations]);}
+   private workId(runId:string){return this.d.plans.hostRun(runId).run.work_id;}

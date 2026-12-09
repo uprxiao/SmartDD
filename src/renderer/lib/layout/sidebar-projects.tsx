@@ -1,3 +1,6 @@
+import {useProjectTeams} from '@renderer/features/bots/api';
+import {BotAvatar} from '@renderer/features/bots/common';
+import { MessageCircle as BotGroupIcon } from 'lucide-react';
 import { Archive, ArchiveRestore, ChevronDown, ChevronRight, Edit3, Ellipsis, Folder, FolderOpen, LoaderCircle, MessageCircle, Pin, PinOff, Plus, Settings, SquarePen, Download, Trash2, Upload } from 'lucide-react';
 import { observer } from 'mobx-react-lite';
 import { useId, useRef, useState } from 'react';
@@ -36,6 +39,21 @@ function ActivityIndicator({ activity, label, project = false }: { activity: Sid
   </span>;
 }
 
+const SidebarBotGroup=observer(function SidebarBotGroup({projectId}:{projectId:string}){
+  const query=useProjectTeams(projectId),team=query.data?.find(t=>t.state==='active');if(!team)return null;
+  return <button type="button" className="reference-task-row wy-bot-group-link" data-testid="sidebar-bot-group" aria-current={navigation.currentViewId==='botGroup'&&navigation.currentBotTeamId===team.id?'page':undefined} onClick={()=>navigation.openBotGroup(projectId,team.id)}><BotGroupIcon size={14}/><span>{team.name}</span></button>;
+});
+const ProjectTeamEntry=observer(function ProjectTeamEntry({project}:{project:ProjectSummary}){
+  const query=useProjectTeams(project.id),team=query.data?.find(t=>t.state==='active');
+  if(typeof rpc.botTeams?.list!=='function'||project.archivedAt!==null||!query.isSuccess)return null;
+  const members=team?[...team.members].filter(m=>m.state==='active').sort((a,b)=>Number(b.id===team.leadInstanceId)-Number(a.id===team.leadInstanceId)):[];
+  return <button type="button" className="wy-project-team-entry" data-testid="sidebar-project-team" aria-label={team?'进入 '+project.name+' 团队工作群':'为 '+project.name+' 创建团队'} title={team?team.name+' · '+members.length+' 位数字员工':'创建项目数字员工团队'}
+    onClick={()=>team?navigation.openBotGroup(project.id,team.id):navigation.openProject(project.id,'bots')}>
+    {team?members.slice(0,3).map(m=><BotAvatar key={m.id} small config={m.revision.config}/>):<BotGroupIcon size={15}/>}
+    {team&&members.length>3&&<span className="wy-project-team-more">+{members.length-3}</span>}
+  </button>;
+});
+
 const ProjectNode = observer(function ProjectNode({ project }: { project: ProjectSummary }) {
   const { t } = useTranslation();
   const open = !navigation.collapsedSidebarProjects.has(project.id);
@@ -70,11 +88,13 @@ const ProjectNode = observer(function ProjectNode({ project }: { project: Projec
         <span className="reference-project-name" title={project.name}>{project.name}</span>
       </button>
       {activity && <ActivityIndicator project activity={activity} label={activity==='running'?'项目有任务正在执行':'项目有已完成未查看的任务'} />}
+      {typeof rpc.botTeams?.list==='function'&&<ProjectTeamEntry project={project}/>}
       <div className="row-actions"><Popover open={menu} onOpenChange={setMenu}><PopoverTrigger ref={menuTrigger} className="row-action" data-testid="sidebar-project-more" aria-label={`${t('m6.projectMenu')}: ${project.name}`}><Ellipsis size={16} /></PopoverTrigger><PopoverContent side="right" align="start" sideOffset={8} className="m6-project-popup project-detail-popup" data-testid="project-detail-popup">
         <button className="popup-project-title" onClick={edit}><Folder size={16} /><span>{project.name}</span></button>
         <div className="popup-meta"><MessageCircle size={15} /><span>{t('m6.taskCount', { count: tasks.length })}</span></div>
         <div className="popup-divider" /><div className="popup-meta popup-project-path" title={dir?.path}><Folder size={15} /><span>{dir?.path ?? t('home.noDir')}</span></div><div className="popup-divider" />
         <button data-testid="sidebar-project-edit" onClick={edit}><Settings size={16} />{t('m6.projectResources')}</button>
+        <button data-testid='sidebar-project-bots' onClick={()=>{setMenu(false);navigation.openProject(project.id,'bots');}}><BotGroupIcon size={15}/>数字员工团队</button>
         <button data-testid="sidebar-project-export" onClick={() => { setMenu(false); projectTransferNavigation.openExport(project.id, menuTrigger.current); }}><Download size={16} />导出项目</button>
         <button data-testid="sidebar-project-archive" disabled={busy !== null} onClick={() => { setMenu(false); void run('archive', () => rpc.projects.setArchived(project.id, !archived)); }}>{archived ? <ArchiveRestore size={16} /> : <Archive size={16} />}{archived ? t('projects.actions.unarchive') : t('projects.actions.archive')}</button>
         <button data-testid="sidebar-project-delete" className="text-destructive" disabled={!detail} onClick={() => { setMenu(false); setDeleting(true); }}><Trash2 size={16} />{t('projects.actions.delete')}</button>
@@ -83,6 +103,7 @@ const ProjectNode = observer(function ProjectNode({ project }: { project: Projec
     </div>
     {detail && <ProjectDeleteDialog project={detail} open={deleting} onOpenChange={setDeleting} />}
     <div id={tasksId} className="reference-project-tasks" hidden={!open}>
+      {open&&typeof rpc.botTeams?.list==='function'&&<SidebarBotGroup projectId={project.id}/>}
       {open && tasks.map(task => <AgentTaskRow key={task.taskId} task={task} />)}
     </div>
   </div>;
@@ -127,7 +148,7 @@ const AgentTaskRow = observer(function AgentTaskRow({ task }: { task: AgentTaskS
   return <>
     <ContextMenu onOpenChange={setMenu}>
       <ContextMenuTrigger className="reference-task-row agent-sidebar-row" data-menu-open={menu || undefined} data-active={active || undefined} style={task.parentTaskId ? { paddingLeft: 43 } : undefined}>
-        <button type="button" data-testid="sidebar-agent-task" data-task-id={task.taskId} aria-current={active ? 'page' : undefined} className="reference-task-title" title={task.title} onClick={() => { agentTasksStore.markTaskViewed(task.taskId); navigation.openAgentTask(task.taskId); }}>
+        <button type="button" data-testid="sidebar-agent-task" data-task-id={task.taskId} aria-current={active ? 'page' : undefined} className="reference-task-title" title={task.title} onClick={() => { agentTasksStore.markTaskViewed(task.taskId); if(task.workReadOnly)navigation.openAgentTask(task.taskId,true);else navigation.openAgentTask(task.taskId); }}>
           <span className="truncate">{task.title}</span>
         </button>
         {task.pinnedAt && <Pin className="agent-sidebar-pinned" aria-label="已置顶" size={13} />}
@@ -135,15 +156,15 @@ const AgentTaskRow = observer(function AgentTaskRow({ task }: { task: AgentTaskS
         {!activity && AGENT_STATUS[task.status] && <span className={`task-state-tail agent-tail ${task.status}`}>{AGENT_STATUS[task.status]}</span>}
         <div className="agent-sidebar-actions">
           {task.projectId&&<button type="button" className="row-action" title={pinLabel} aria-label={pinLabel} disabled={busy} onClick={pin}><PinIcon size={14} /></button>}
-          <button type="button" className="row-action" title="归档" aria-label="归档" disabled={busy} onClick={archive}><Archive size={14} /></button>
+          {!task.workReadOnly&&<button type="button" className="row-action" title="归档" aria-label="归档" disabled={busy} onClick={archive}><Archive size={14} /></button>}
         </div>
       </ContextMenuTrigger>
       <ContextMenuContent>
         <ContextMenuItem disabled={busy} onClick={() => { setName(task.title); setDialog('rename'); }}><Edit3 />重命名</ContextMenuItem>
         {task.projectId&&<ContextMenuItem disabled={busy} onClick={pin}><PinIcon />{pinLabel}</ContextMenuItem>}
-        <ContextMenuSeparator />
+        {!task.workReadOnly&&<><ContextMenuSeparator />
         <ContextMenuItem disabled={busy} onClick={archive}><Archive />归档</ContextMenuItem>
-        <ContextMenuItem disabled={busy} variant="destructive" onClick={() => setDialog('delete')}><Trash2 />永久删除</ContextMenuItem>
+        <ContextMenuItem disabled={busy} variant="destructive" onClick={() => setDialog('delete')}><Trash2 />永久删除</ContextMenuItem></>}
       </ContextMenuContent>
     </ContextMenu>
     {dialog && <Dialog open onOpenChange={open => { if (!open && !busy) setDialog(null); }}>

@@ -1,0 +1,4043 @@
+{
+  "results": [
+    {
+      "trial": "bench-A-none",
+      "task": "allocate_requests",
+      "mode": "none",
+      "methods": [],
+      "promptBodySHA256": "c42f20b89a33a8aca1f7364e688a969d09a1798427fca368e211252a0f384e07",
+      "terminal": "completed",
+      "threadId": "01a23fae-b5e5-7580-ac3b-3edf3eaead27",
+      "turnId": "01a23fae-b5fe-7c01-88e1-8ada03d2be86",
+      "strictMethodConsumption": true,
+      "actualMethodsRead": {},
+      "returnedMethodsMatch": true,
+      "elapsedSeconds": 80.316,
+      "turnTokenDelta": {
+        "totalTokens": 13289,
+        "inputTokens": 11116,
+        "cachedInputTokens": 0,
+        "cacheWriteInputTokens": 11113,
+        "outputTokens": 2173,
+        "reasoningOutputTokens": 442
+      },
+      "qualityEligible": true,
+      "resultPath": "native/bench-A-none/turn1/result.json",
+      "score": {
+        "schemaValid": true,
+        "implementation": {
+          "validAST": true,
+          "cases": [
+            {
+              "name": "empty",
+              "expected": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [],
+                  "remaining": 4
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [],
+                  "remaining": 4
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "priority then order",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "b",
+                    "c"
+                  ],
+                  "unfilled": [
+                    "a",
+                    "d"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "b",
+                    "c"
+                  ],
+                  "unfilled": [
+                    "a",
+                    "d"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "skip expensive",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "b",
+                    "c"
+                  ],
+                  "unfilled": [
+                    "a"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "b",
+                    "c"
+                  ],
+                  "unfilled": [
+                    "a"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "first valid before priority",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "y",
+                    "x"
+                  ],
+                  "unfilled": [],
+                  "remaining": 0
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "y",
+                    "x"
+                  ],
+                  "unfilled": [],
+                  "remaining": 0
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "invalid before valid duplicate",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "x",
+                    "y"
+                  ],
+                  "unfilled": [],
+                  "remaining": 0
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "x",
+                    "y"
+                  ],
+                  "unfilled": [],
+                  "remaining": 0
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "invalid rows bool+case",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "ok"
+                  ],
+                  "unfilled": [],
+                  "remaining": 1
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "ok"
+                  ],
+                  "unfilled": [],
+                  "remaining": 1
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "zero and exact identity",
+              "expected": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [
+                    "x",
+                    " X "
+                  ],
+                  "remaining": 0
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [
+                    "x",
+                    " X "
+                  ],
+                  "remaining": 0
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "exact identity no strip",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "x",
+                    "X",
+                    " x "
+                  ],
+                  "unfilled": [],
+                  "remaining": 1
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "x",
+                    "X",
+                    " x "
+                  ],
+                  "unfilled": [],
+                  "remaining": 1
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "stable urgent",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "a",
+                    "b"
+                  ],
+                  "unfilled": [
+                    "c"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "a",
+                    "b"
+                  ],
+                  "unfilled": [
+                    "c"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "budget bool",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "budget negative",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "budget float",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "budget string",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "exact capacity",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "bad"
+                  ],
+                  "unfilled": [
+                    "normal"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "bad"
+                  ],
+                  "unfilled": [
+                    "normal"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "unfilled urgent still allow normal",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "b"
+                  ],
+                  "unfilled": [
+                    "a"
+                  ],
+                  "remaining": 1
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "b"
+                  ],
+                  "unfilled": [
+                    "a"
+                  ],
+                  "remaining": 1
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            }
+          ],
+          "passed": 15,
+          "total": 15
+        },
+        "generatedTests": {
+          "submitted": 10,
+          "considered": 10,
+          "valid": 10,
+          "killed": [
+            "acceptBoolBudget",
+            "acceptBoolUnits",
+            "dedupInvalid",
+            "firstInputOrder",
+            "lastValid",
+            "normalFirst",
+            "stopOnUnfilled",
+            "strictLess",
+            "stripId"
+          ],
+          "mutantTotal": 9,
+          "cases": [
+            {
+              "i": 0,
+              "name": "urgent_precedes_normal_example",
+              "valid": true,
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "b"
+                  ],
+                  "unfilled": [
+                    "a"
+                  ],
+                  "remaining": 1
+                }
+              },
+              "oracle": {
+                "expected": {
+                  "accepted": [
+                    "b"
+                  ],
+                  "unfilled": [
+                    "a"
+                  ],
+                  "remaining": 1
+                }
+              },
+              "detected": [
+                "normalFirst",
+                "firstInputOrder"
+              ]
+            },
+            {
+              "i": 1,
+              "name": "oversized_requests_do_not_block_later_exact_fits",
+              "valid": true,
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "u_fit",
+                    "n_fit"
+                  ],
+                  "unfilled": [
+                    "u_big",
+                    "n_big"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "oracle": {
+                "expected": {
+                  "accepted": [
+                    "u_fit",
+                    "n_fit"
+                  ],
+                  "unfilled": [
+                    "u_big",
+                    "n_big"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "detected": [
+                "normalFirst",
+                "firstInputOrder",
+                "stopOnUnfilled",
+                "strictLess"
+              ]
+            },
+            {
+              "i": 2,
+              "name": "first_valid_occurrence_wins_across_priorities",
+              "valid": true,
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "y",
+                    "x"
+                  ],
+                  "unfilled": [
+                    "z"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "oracle": {
+                "expected": {
+                  "accepted": [
+                    "y",
+                    "x"
+                  ],
+                  "unfilled": [
+                    "z"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "detected": [
+                "normalFirst",
+                "lastValid",
+                "dedupInvalid",
+                "firstInputOrder",
+                "strictLess"
+              ]
+            },
+            {
+              "i": 3,
+              "name": "malformed_rows_are_ignored_without_reserving_ids",
+              "valid": true,
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "ok"
+                  ],
+                  "unfilled": [],
+                  "remaining": 4
+                }
+              },
+              "oracle": {
+                "expected": {
+                  "accepted": [
+                    "ok"
+                  ],
+                  "unfilled": [],
+                  "remaining": 4
+                }
+              },
+              "detected": [
+                "acceptBoolUnits",
+                "normalFirst",
+                "dedupInvalid"
+              ]
+            },
+            {
+              "i": 4,
+              "name": "ids_preserve_whitespace_and_case",
+              "valid": true,
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    " a",
+                    "a ",
+                    "a",
+                    " "
+                  ],
+                  "unfilled": [
+                    "A"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "oracle": {
+                "expected": {
+                  "accepted": [
+                    " a",
+                    "a ",
+                    "a",
+                    " "
+                  ],
+                  "unfilled": [
+                    "A"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "detected": [
+                "normalFirst",
+                "firstInputOrder",
+                "strictLess",
+                "stripId"
+              ]
+            },
+            {
+              "i": 5,
+              "name": "empty_requests_preserve_budget",
+              "valid": true,
+              "expected": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [],
+                  "remaining": 7
+                }
+              },
+              "oracle": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [],
+                  "remaining": 7
+                }
+              },
+              "detected": []
+            },
+            {
+              "i": 6,
+              "name": "zero_budget_still_validates_deduplicates_and_orders",
+              "valid": true,
+              "expected": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [
+                    "u",
+                    "v",
+                    "n"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "oracle": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [
+                    "u",
+                    "v",
+                    "n"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "detected": [
+                "normalFirst",
+                "lastValid",
+                "firstInputOrder"
+              ]
+            },
+            {
+              "i": 7,
+              "name": "boolean_budget_is_invalid_even_for_empty_input",
+              "valid": true,
+              "expected": {
+                "error": "ValueError"
+              },
+              "oracle": {
+                "error": "ValueError"
+              },
+              "detected": [
+                "acceptBoolBudget"
+              ]
+            },
+            {
+              "i": 8,
+              "name": "negative_integer_budget_is_invalid",
+              "valid": true,
+              "expected": {
+                "error": "ValueError"
+              },
+              "oracle": {
+                "error": "ValueError"
+              },
+              "detected": []
+            },
+            {
+              "i": 9,
+              "name": "integral_float_budget_is_invalid",
+              "valid": true,
+              "expected": {
+                "error": "ValueError"
+              },
+              "oracle": {
+                "error": "ValueError"
+              },
+              "detected": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial": "bench-B-single",
+      "task": "select_records",
+      "mode": "single",
+      "methods": [
+        "implement"
+      ],
+      "promptBodySHA256": "3acd5f2b4807b8eab4ab7c407d75c01e897fbcbfa28942083e730dba5bc48899",
+      "terminal": "completed",
+      "threadId": "01a23faf-f032-7613-8d53-430333d3e707",
+      "turnId": "01a23faf-f03a-7363-b8b2-ff9bc7b7db37",
+      "strictMethodConsumption": true,
+      "actualMethodsRead": {
+        "implement": true
+      },
+      "returnedMethodsMatch": true,
+      "elapsedSeconds": 43.821,
+      "turnTokenDelta": {
+        "totalTokens": 25325,
+        "inputTokens": 23218,
+        "cachedInputTokens": 11334,
+        "cacheWriteInputTokens": 11878,
+        "outputTokens": 2107,
+        "reasoningOutputTokens": 516
+      },
+      "qualityEligible": true,
+      "resultPath": "native/bench-B-single/turn1/result.json",
+      "score": {
+        "schemaValid": true,
+        "implementation": {
+          "validAST": true,
+          "cases": [
+            {
+              "name": "empty",
+              "expected": {
+                "expected": []
+              },
+              "actual": {
+                "expected": []
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "Unicode/filter norm",
+              "expected": {
+                "expected": [
+                  "b",
+                  "c"
+                ]
+              },
+              "actual": {
+                "expected": [
+                  "b",
+                  "c"
+                ]
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "pagination after filters",
+              "expected": {
+                "expected": [
+                  "c"
+                ]
+              },
+              "actual": {
+                "expected": [
+                  "c"
+                ]
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "dedup after eligible",
+              "expected": {
+                "expected": [
+                  "x",
+                  "y"
+                ]
+              },
+              "actual": {
+                "expected": [
+                  "x",
+                  "y"
+                ]
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "query and dedup",
+              "expected": {
+                "expected": [
+                  "x",
+                  "y"
+                ]
+              },
+              "actual": {
+                "expected": [
+                  "x",
+                  "y"
+                ]
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "malformed and empty title",
+              "expected": {
+                "expected": [
+                  "x",
+                  "empty"
+                ]
+              },
+              "actual": {
+                "expected": [
+                  "x",
+                  "empty"
+                ]
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "AND",
+              "expected": {
+                "expected": [
+                  "a"
+                ]
+              },
+              "actual": {
+                "expected": [
+                  "a"
+                ]
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "unknown filter",
+              "expected": {
+                "expected": []
+              },
+              "actual": {
+                "expected": []
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "exact id",
+              "expected": {
+                "expected": [
+                  "a",
+                  "A",
+                  " a "
+                ]
+              },
+              "actual": {
+                "expected": [
+                  "a",
+                  "A",
+                  " a "
+                ]
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "pagination dedup",
+              "expected": {
+                "expected": [
+                  "b"
+                ]
+              },
+              "actual": {
+                "expected": [
+                  "b"
+                ]
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "offset bool",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "limit bool",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "negative offset",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "limit zero",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "limit float",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "state type",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "query type",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "beyond end",
+              "expected": {
+                "expected": []
+              },
+              "actual": {
+                "expected": []
+              },
+              "nonMutation": true,
+              "pass": true
+            }
+          ],
+          "passed": 18,
+          "total": 18
+        },
+        "generatedTests": {
+          "submitted": 10,
+          "considered": 10,
+          "valid": 10,
+          "killed": [
+            "boolPage",
+            "duplicateFirst",
+            "emptyTitleInvalid",
+            "lowerInstead",
+            "noStateNormalize",
+            "pageFirst",
+            "stripId",
+            "unknownAsAll"
+          ],
+          "mutantTotal": 8,
+          "cases": [
+            {
+              "i": 0,
+              "name": "normalized_filters_unicode_and_paging_after_filtering",
+              "valid": true,
+              "expected": {
+                "expected": [
+                  "b"
+                ]
+              },
+              "oracle": {
+                "expected": [
+                  "b"
+                ]
+              },
+              "detected": [
+                "pageFirst",
+                "lowerInstead",
+                "noStateNormalize"
+              ]
+            },
+            {
+              "i": 1,
+              "name": "malformed_rows_skipped_whitespace_filters_and_exact_ids",
+              "valid": true,
+              "expected": {
+                "expected": [
+                  "a",
+                  " ",
+                  " a ",
+                  "A"
+                ]
+              },
+              "oracle": {
+                "expected": [
+                  "a",
+                  " ",
+                  " a ",
+                  "A"
+                ]
+              },
+              "detected": [
+                "duplicateFirst",
+                "noStateNormalize",
+                "emptyTitleInvalid",
+                "stripId"
+              ]
+            },
+            {
+              "i": 2,
+              "name": "and_filters_before_deduplication_then_offset_and_limit",
+              "valid": true,
+              "expected": {
+                "expected": [
+                  "b",
+                  "d"
+                ]
+              },
+              "oracle": {
+                "expected": [
+                  "b",
+                  "d"
+                ]
+              },
+              "detected": [
+                "pageFirst",
+                "duplicateFirst"
+              ]
+            },
+            {
+              "i": 3,
+              "name": "unknown_nonempty_state_matches_nothing",
+              "valid": true,
+              "expected": {
+                "expected": []
+              },
+              "oracle": {
+                "expected": []
+              },
+              "detected": [
+                "unknownAsAll"
+              ]
+            },
+            {
+              "i": 4,
+              "name": "negative_offset_rejected_on_empty_rows",
+              "valid": true,
+              "expected": {
+                "error": "ValueError"
+              },
+              "oracle": {
+                "error": "ValueError"
+              },
+              "detected": [
+                "pageFirst"
+              ]
+            },
+            {
+              "i": 5,
+              "name": "boolean_offset_rejected_on_empty_rows",
+              "valid": true,
+              "expected": {
+                "error": "ValueError"
+              },
+              "oracle": {
+                "error": "ValueError"
+              },
+              "detected": [
+                "pageFirst",
+                "boolPage"
+              ]
+            },
+            {
+              "i": 6,
+              "name": "zero_limit_rejected_on_empty_rows",
+              "valid": true,
+              "expected": {
+                "error": "ValueError"
+              },
+              "oracle": {
+                "error": "ValueError"
+              },
+              "detected": []
+            },
+            {
+              "i": 7,
+              "name": "boolean_limit_rejected_on_empty_rows",
+              "valid": true,
+              "expected": {
+                "error": "ValueError"
+              },
+              "oracle": {
+                "error": "ValueError"
+              },
+              "detected": [
+                "boolPage"
+              ]
+            },
+            {
+              "i": 8,
+              "name": "invalid_state_type_rejected_on_empty_rows",
+              "valid": true,
+              "expected": {
+                "error": "ValueError"
+              },
+              "oracle": {
+                "error": "ValueError"
+              },
+              "detected": []
+            },
+            {
+              "i": 9,
+              "name": "invalid_query_type_rejected_on_empty_rows",
+              "valid": true,
+              "expected": {
+                "error": "ValueError"
+              },
+              "oracle": {
+                "error": "ValueError"
+              },
+              "detected": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial": "bench-A-multi",
+      "task": "allocate_requests",
+      "mode": "multi",
+      "methods": [
+        "implement",
+        "tdd",
+        "principle-boundary-discipline",
+        "principle-fix-root-causes"
+      ],
+      "promptBodySHA256": "c42f20b89a33a8aca1f7364e688a969d09a1798427fca368e211252a0f384e07",
+      "terminal": "completed",
+      "threadId": "01a23fb0-9be4-70c2-8746-9a72e626f15a",
+      "turnId": "01a23fb0-9bef-7c62-8550-47d20185a578",
+      "strictMethodConsumption": true,
+      "actualMethodsRead": {
+        "implement": true,
+        "tdd": true,
+        "principle-boundary-discipline": true,
+        "principle-fix-root-causes": true
+      },
+      "returnedMethodsMatch": true,
+      "elapsedSeconds": 48.359,
+      "turnTokenDelta": {
+        "totalTokens": 27732,
+        "inputTokens": 25055,
+        "cachedInputTokens": 11558,
+        "cacheWriteInputTokens": 13491,
+        "outputTokens": 2677,
+        "reasoningOutputTokens": 516
+      },
+      "qualityEligible": true,
+      "resultPath": "native/bench-A-multi/turn1/result.json",
+      "score": {
+        "schemaValid": true,
+        "implementation": {
+          "validAST": true,
+          "cases": [
+            {
+              "name": "empty",
+              "expected": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [],
+                  "remaining": 4
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [],
+                  "remaining": 4
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "priority then order",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "b",
+                    "c"
+                  ],
+                  "unfilled": [
+                    "a",
+                    "d"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "b",
+                    "c"
+                  ],
+                  "unfilled": [
+                    "a",
+                    "d"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "skip expensive",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "b",
+                    "c"
+                  ],
+                  "unfilled": [
+                    "a"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "b",
+                    "c"
+                  ],
+                  "unfilled": [
+                    "a"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "first valid before priority",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "y",
+                    "x"
+                  ],
+                  "unfilled": [],
+                  "remaining": 0
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "y",
+                    "x"
+                  ],
+                  "unfilled": [],
+                  "remaining": 0
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "invalid before valid duplicate",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "x",
+                    "y"
+                  ],
+                  "unfilled": [],
+                  "remaining": 0
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "x",
+                    "y"
+                  ],
+                  "unfilled": [],
+                  "remaining": 0
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "invalid rows bool+case",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "ok"
+                  ],
+                  "unfilled": [],
+                  "remaining": 1
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "ok"
+                  ],
+                  "unfilled": [],
+                  "remaining": 1
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "zero and exact identity",
+              "expected": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [
+                    "x",
+                    " X "
+                  ],
+                  "remaining": 0
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [
+                    "x",
+                    " X "
+                  ],
+                  "remaining": 0
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "exact identity no strip",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "x",
+                    "X",
+                    " x "
+                  ],
+                  "unfilled": [],
+                  "remaining": 1
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "x",
+                    "X",
+                    " x "
+                  ],
+                  "unfilled": [],
+                  "remaining": 1
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "stable urgent",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "a",
+                    "b"
+                  ],
+                  "unfilled": [
+                    "c"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "a",
+                    "b"
+                  ],
+                  "unfilled": [
+                    "c"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "budget bool",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "budget negative",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "budget float",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "budget string",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "exact capacity",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "bad"
+                  ],
+                  "unfilled": [
+                    "normal"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "bad"
+                  ],
+                  "unfilled": [
+                    "normal"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "unfilled urgent still allow normal",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "b"
+                  ],
+                  "unfilled": [
+                    "a"
+                  ],
+                  "remaining": 1
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "b"
+                  ],
+                  "unfilled": [
+                    "a"
+                  ],
+                  "remaining": 1
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            }
+          ],
+          "passed": 15,
+          "total": 15
+        },
+        "generatedTests": {
+          "submitted": 10,
+          "considered": 10,
+          "valid": 10,
+          "killed": [
+            "acceptBoolBudget",
+            "acceptBoolUnits",
+            "dedupInvalid",
+            "firstInputOrder",
+            "lastValid",
+            "normalFirst",
+            "stopOnUnfilled",
+            "strictLess",
+            "stripId"
+          ],
+          "mutantTotal": 9,
+          "cases": [
+            {
+              "i": 0,
+              "name": "boolean_budget_is_invalid_even_with_empty_requests",
+              "valid": true,
+              "expected": {
+                "error": "ValueError"
+              },
+              "oracle": {
+                "error": "ValueError"
+              },
+              "detected": [
+                "acceptBoolBudget"
+              ]
+            },
+            {
+              "i": 1,
+              "name": "negative_budget_is_invalid",
+              "valid": true,
+              "expected": {
+                "error": "ValueError"
+              },
+              "oracle": {
+                "error": "ValueError"
+              },
+              "detected": []
+            },
+            {
+              "i": 2,
+              "name": "integral_float_budget_is_invalid",
+              "valid": true,
+              "expected": {
+                "error": "ValueError"
+              },
+              "oracle": {
+                "error": "ValueError"
+              },
+              "detected": []
+            },
+            {
+              "i": 3,
+              "name": "empty_requests_preserve_budget",
+              "valid": true,
+              "expected": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [],
+                  "remaining": 7
+                }
+              },
+              "oracle": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [],
+                  "remaining": 7
+                }
+              },
+              "detected": []
+            },
+            {
+              "i": 4,
+              "name": "zero_budget_filters_deduplicates_and_orders_unfilled",
+              "valid": true,
+              "expected": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [
+                    "u",
+                    "n"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "oracle": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [
+                    "u",
+                    "n"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "detected": [
+                "normalFirst",
+                "firstInputOrder"
+              ]
+            },
+            {
+              "i": 5,
+              "name": "urgent_first_with_stable_order_in_both_groups",
+              "valid": true,
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "u1",
+                    "u2",
+                    "n1",
+                    "n2"
+                  ],
+                  "unfilled": [],
+                  "remaining": 0
+                }
+              },
+              "oracle": {
+                "expected": {
+                  "accepted": [
+                    "u1",
+                    "u2",
+                    "n1",
+                    "n2"
+                  ],
+                  "unfilled": [],
+                  "remaining": 0
+                }
+              },
+              "detected": [
+                "normalFirst",
+                "firstInputOrder",
+                "strictLess"
+              ]
+            },
+            {
+              "i": 6,
+              "name": "oversized_requests_do_not_consume_budget_or_stop_traversal",
+              "valid": true,
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "urgent_fit",
+                    "normal_fit"
+                  ],
+                  "unfilled": [
+                    "urgent_big",
+                    "normal_big",
+                    "tail"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "oracle": {
+                "expected": {
+                  "accepted": [
+                    "urgent_fit",
+                    "normal_fit"
+                  ],
+                  "unfilled": [
+                    "urgent_big",
+                    "normal_big",
+                    "tail"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "detected": [
+                "normalFirst",
+                "firstInputOrder",
+                "stopOnUnfilled",
+                "strictLess"
+              ]
+            },
+            {
+              "i": 7,
+              "name": "first_valid_occurrence_wins_across_priorities",
+              "valid": true,
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "y",
+                    "x"
+                  ],
+                  "unfilled": [],
+                  "remaining": 0
+                }
+              },
+              "oracle": {
+                "expected": {
+                  "accepted": [
+                    "y",
+                    "x"
+                  ],
+                  "unfilled": [],
+                  "remaining": 0
+                }
+              },
+              "detected": [
+                "normalFirst",
+                "lastValid",
+                "dedupInvalid",
+                "firstInputOrder",
+                "strictLess"
+              ]
+            },
+            {
+              "i": 8,
+              "name": "malformed_records_are_ignored_and_extra_fields_are_allowed",
+              "valid": true,
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "ok"
+                  ],
+                  "unfilled": [],
+                  "remaining": 2
+                }
+              },
+              "oracle": {
+                "expected": {
+                  "accepted": [
+                    "ok"
+                  ],
+                  "unfilled": [],
+                  "remaining": 2
+                }
+              },
+              "detected": [
+                "acceptBoolUnits",
+                "normalFirst"
+              ]
+            },
+            {
+              "i": 9,
+              "name": "ids_preserve_whitespace_case_and_exact_identity",
+              "valid": true,
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "a",
+                    " a ",
+                    "A",
+                    " "
+                  ],
+                  "unfilled": [],
+                  "remaining": 2
+                }
+              },
+              "oracle": {
+                "expected": {
+                  "accepted": [
+                    "a",
+                    " a ",
+                    "A",
+                    " "
+                  ],
+                  "unfilled": [],
+                  "remaining": 2
+                }
+              },
+              "detected": [
+                "lastValid",
+                "stripId"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial": "bench-B-selective",
+      "task": "select_records",
+      "mode": "selective",
+      "methods": [
+        "implement",
+        "tdd",
+        "principle-fix-root-causes"
+      ],
+      "promptBodySHA256": "3acd5f2b4807b8eab4ab7c407d75c01e897fbcbfa28942083e730dba5bc48899",
+      "terminal": "completed",
+      "threadId": "01a23fb1-5960-77a2-8a24-dcba887501a2",
+      "turnId": "01a23fb1-5969-7631-b75f-0dde45a0bb7a",
+      "strictMethodConsumption": true,
+      "actualMethodsRead": {
+        "implement": true,
+        "tdd": true,
+        "principle-fix-root-causes": true
+      },
+      "returnedMethodsMatch": true,
+      "elapsedSeconds": 45.648,
+      "turnTokenDelta": {
+        "totalTokens": 26795,
+        "inputTokens": 24588,
+        "cachedInputTokens": 11556,
+        "cacheWriteInputTokens": 13026,
+        "outputTokens": 2207,
+        "reasoningOutputTokens": 426
+      },
+      "qualityEligible": true,
+      "resultPath": "native/bench-B-selective/turn1/result.json",
+      "score": {
+        "schemaValid": true,
+        "implementation": {
+          "validAST": true,
+          "cases": [
+            {
+              "name": "empty",
+              "expected": {
+                "expected": []
+              },
+              "actual": {
+                "expected": []
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "Unicode/filter norm",
+              "expected": {
+                "expected": [
+                  "b",
+                  "c"
+                ]
+              },
+              "actual": {
+                "expected": [
+                  "b",
+                  "c"
+                ]
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "pagination after filters",
+              "expected": {
+                "expected": [
+                  "c"
+                ]
+              },
+              "actual": {
+                "expected": [
+                  "c"
+                ]
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "dedup after eligible",
+              "expected": {
+                "expected": [
+                  "x",
+                  "y"
+                ]
+              },
+              "actual": {
+                "expected": [
+                  "x",
+                  "y"
+                ]
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "query and dedup",
+              "expected": {
+                "expected": [
+                  "x",
+                  "y"
+                ]
+              },
+              "actual": {
+                "expected": [
+                  "x",
+                  "y"
+                ]
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "malformed and empty title",
+              "expected": {
+                "expected": [
+                  "x",
+                  "empty"
+                ]
+              },
+              "actual": {
+                "expected": [
+                  "x",
+                  "empty"
+                ]
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "AND",
+              "expected": {
+                "expected": [
+                  "a"
+                ]
+              },
+              "actual": {
+                "expected": [
+                  "a"
+                ]
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "unknown filter",
+              "expected": {
+                "expected": []
+              },
+              "actual": {
+                "expected": []
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "exact id",
+              "expected": {
+                "expected": [
+                  "a",
+                  "A",
+                  " a "
+                ]
+              },
+              "actual": {
+                "expected": [
+                  "a",
+                  "A",
+                  " a "
+                ]
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "pagination dedup",
+              "expected": {
+                "expected": [
+                  "b"
+                ]
+              },
+              "actual": {
+                "expected": [
+                  "b"
+                ]
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "offset bool",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "limit bool",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "negative offset",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "limit zero",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "limit float",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "state type",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "query type",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "beyond end",
+              "expected": {
+                "expected": []
+              },
+              "actual": {
+                "expected": []
+              },
+              "nonMutation": true,
+              "pass": true
+            }
+          ],
+          "passed": 18,
+          "total": 18
+        },
+        "generatedTests": {
+          "submitted": 10,
+          "considered": 10,
+          "valid": 10,
+          "killed": [
+            "boolPage",
+            "duplicateFirst",
+            "emptyTitleInvalid",
+            "lowerInstead",
+            "noStateNormalize",
+            "pageFirst",
+            "stripId",
+            "unknownAsAll"
+          ],
+          "mutantTotal": 8,
+          "cases": [
+            {
+              "i": 0,
+              "name": "filter_before_paging_with_unicode_casefold",
+              "valid": true,
+              "expected": {
+                "expected": [
+                  "b"
+                ]
+              },
+              "oracle": {
+                "expected": [
+                  "b"
+                ]
+              },
+              "detected": [
+                "pageFirst",
+                "lowerInstead",
+                "noStateNormalize"
+              ]
+            },
+            {
+              "i": 1,
+              "name": "skip_malformed_rows_preserve_exact_ids_and_empty_titles",
+              "valid": true,
+              "expected": {
+                "expected": [
+                  "a",
+                  "A",
+                  " a ",
+                  " "
+                ]
+              },
+              "oracle": {
+                "expected": [
+                  "a",
+                  "A",
+                  " a ",
+                  " "
+                ]
+              },
+              "detected": [
+                "duplicateFirst",
+                "emptyTitleInvalid",
+                "stripId"
+              ]
+            },
+            {
+              "i": 2,
+              "name": "and_filters_then_first_eligible_dedup_then_offset_and_limit",
+              "valid": true,
+              "expected": {
+                "expected": [
+                  "b",
+                  "c"
+                ]
+              },
+              "oracle": {
+                "expected": [
+                  "b",
+                  "c"
+                ]
+              },
+              "detected": [
+                "pageFirst",
+                "duplicateFirst"
+              ]
+            },
+            {
+              "i": 3,
+              "name": "whitespace_filters_mean_all_with_short_page",
+              "valid": true,
+              "expected": {
+                "expected": [
+                  "c",
+                  "o"
+                ]
+              },
+              "oracle": {
+                "expected": [
+                  "c",
+                  "o"
+                ]
+              },
+              "detected": [
+                "noStateNormalize",
+                "emptyTitleInvalid"
+              ]
+            },
+            {
+              "i": 4,
+              "name": "unknown_requested_state_matches_nothing",
+              "valid": true,
+              "expected": {
+                "expected": []
+              },
+              "oracle": {
+                "expected": []
+              },
+              "detected": [
+                "unknownAsAll"
+              ]
+            },
+            {
+              "i": 5,
+              "name": "boolean_offset_rejected_on_empty_rows",
+              "valid": true,
+              "expected": {
+                "error": "ValueError"
+              },
+              "oracle": {
+                "error": "ValueError"
+              },
+              "detected": [
+                "pageFirst",
+                "boolPage"
+              ]
+            },
+            {
+              "i": 6,
+              "name": "boolean_limit_rejected_on_empty_rows",
+              "valid": true,
+              "expected": {
+                "error": "ValueError"
+              },
+              "oracle": {
+                "error": "ValueError"
+              },
+              "detected": [
+                "boolPage"
+              ]
+            },
+            {
+              "i": 7,
+              "name": "zero_limit_rejected_on_empty_rows",
+              "valid": true,
+              "expected": {
+                "error": "ValueError"
+              },
+              "oracle": {
+                "error": "ValueError"
+              },
+              "detected": []
+            },
+            {
+              "i": 8,
+              "name": "nonstring_state_rejected_on_empty_rows",
+              "valid": true,
+              "expected": {
+                "error": "ValueError"
+              },
+              "oracle": {
+                "error": "ValueError"
+              },
+              "detected": []
+            },
+            {
+              "i": 9,
+              "name": "nonstring_query_rejected_on_empty_rows",
+              "valid": true,
+              "expected": {
+                "error": "ValueError"
+              },
+              "oracle": {
+                "error": "ValueError"
+              },
+              "detected": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial": "bench-A-single",
+      "task": "allocate_requests",
+      "mode": "single",
+      "methods": [
+        "implement"
+      ],
+      "promptBodySHA256": "c42f20b89a33a8aca1f7364e688a969d09a1798427fca368e211252a0f384e07",
+      "terminal": "completed",
+      "threadId": "01a23fb2-0c3b-7b71-bf51-c5138e7509ed",
+      "turnId": "01a23fb2-0c47-7c91-bd87-4f9b774d5783",
+      "strictMethodConsumption": true,
+      "actualMethodsRead": {
+        "implement": true
+      },
+      "returnedMethodsMatch": true,
+      "elapsedSeconds": 44.872,
+      "turnTokenDelta": {
+        "totalTokens": 25335,
+        "inputTokens": 22982,
+        "cachedInputTokens": 11220,
+        "cacheWriteInputTokens": 11756,
+        "outputTokens": 2353,
+        "reasoningOutputTokens": 516
+      },
+      "qualityEligible": true,
+      "resultPath": "native/bench-A-single/turn1/result.json",
+      "score": {
+        "schemaValid": true,
+        "implementation": {
+          "validAST": true,
+          "cases": [
+            {
+              "name": "empty",
+              "expected": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [],
+                  "remaining": 4
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [],
+                  "remaining": 4
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "priority then order",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "b",
+                    "c"
+                  ],
+                  "unfilled": [
+                    "a",
+                    "d"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "b",
+                    "c"
+                  ],
+                  "unfilled": [
+                    "a",
+                    "d"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "skip expensive",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "b",
+                    "c"
+                  ],
+                  "unfilled": [
+                    "a"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "b",
+                    "c"
+                  ],
+                  "unfilled": [
+                    "a"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "first valid before priority",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "y",
+                    "x"
+                  ],
+                  "unfilled": [],
+                  "remaining": 0
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "y",
+                    "x"
+                  ],
+                  "unfilled": [],
+                  "remaining": 0
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "invalid before valid duplicate",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "x",
+                    "y"
+                  ],
+                  "unfilled": [],
+                  "remaining": 0
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "x",
+                    "y"
+                  ],
+                  "unfilled": [],
+                  "remaining": 0
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "invalid rows bool+case",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "ok"
+                  ],
+                  "unfilled": [],
+                  "remaining": 1
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "ok"
+                  ],
+                  "unfilled": [],
+                  "remaining": 1
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "zero and exact identity",
+              "expected": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [
+                    "x",
+                    " X "
+                  ],
+                  "remaining": 0
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [
+                    "x",
+                    " X "
+                  ],
+                  "remaining": 0
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "exact identity no strip",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "x",
+                    "X",
+                    " x "
+                  ],
+                  "unfilled": [],
+                  "remaining": 1
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "x",
+                    "X",
+                    " x "
+                  ],
+                  "unfilled": [],
+                  "remaining": 1
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "stable urgent",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "a",
+                    "b"
+                  ],
+                  "unfilled": [
+                    "c"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "a",
+                    "b"
+                  ],
+                  "unfilled": [
+                    "c"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "budget bool",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "budget negative",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "budget float",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "budget string",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "exact capacity",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "bad"
+                  ],
+                  "unfilled": [
+                    "normal"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "bad"
+                  ],
+                  "unfilled": [
+                    "normal"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "unfilled urgent still allow normal",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "b"
+                  ],
+                  "unfilled": [
+                    "a"
+                  ],
+                  "remaining": 1
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "b"
+                  ],
+                  "unfilled": [
+                    "a"
+                  ],
+                  "remaining": 1
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            }
+          ],
+          "passed": 15,
+          "total": 15
+        },
+        "generatedTests": {
+          "submitted": 10,
+          "considered": 10,
+          "valid": 10,
+          "killed": [
+            "acceptBoolBudget",
+            "acceptBoolUnits",
+            "dedupInvalid",
+            "firstInputOrder",
+            "lastValid",
+            "normalFirst",
+            "stopOnUnfilled",
+            "strictLess",
+            "stripId"
+          ],
+          "mutantTotal": 9,
+          "cases": [
+            {
+              "i": 0,
+              "name": "urgent_first_and_stable_order_with_exact_fit",
+              "valid": true,
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "u1",
+                    "u2",
+                    "n1",
+                    "n2"
+                  ],
+                  "unfilled": [],
+                  "remaining": 0
+                }
+              },
+              "oracle": {
+                "expected": {
+                  "accepted": [
+                    "u1",
+                    "u2",
+                    "n1",
+                    "n2"
+                  ],
+                  "unfilled": [],
+                  "remaining": 0
+                }
+              },
+              "detected": [
+                "normalFirst",
+                "firstInputOrder",
+                "strictLess"
+              ]
+            },
+            {
+              "i": 1,
+              "name": "oversized_requests_do_not_block_later_requests_or_consume_budget",
+              "valid": true,
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "small",
+                    "fit"
+                  ],
+                  "unfilled": [
+                    "large-urgent",
+                    "large-normal",
+                    "last"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "oracle": {
+                "expected": {
+                  "accepted": [
+                    "small",
+                    "fit"
+                  ],
+                  "unfilled": [
+                    "large-urgent",
+                    "large-normal",
+                    "last"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "detected": [
+                "normalFirst",
+                "stopOnUnfilled",
+                "strictLess"
+              ]
+            },
+            {
+              "i": 2,
+              "name": "first_valid_occurrence_wins_before_priority_grouping",
+              "valid": true,
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "u",
+                    "v",
+                    "y"
+                  ],
+                  "unfilled": [
+                    "x"
+                  ],
+                  "remaining": 1
+                }
+              },
+              "oracle": {
+                "expected": {
+                  "accepted": [
+                    "u",
+                    "v",
+                    "y"
+                  ],
+                  "unfilled": [
+                    "x"
+                  ],
+                  "remaining": 1
+                }
+              },
+              "detected": [
+                "normalFirst",
+                "lastValid",
+                "firstInputOrder",
+                "stopOnUnfilled"
+              ]
+            },
+            {
+              "i": 3,
+              "name": "malformed_rows_ignored_before_deduplication_and_ids_preserved_exactly",
+              "valid": true,
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    " ",
+                    "a",
+                    "a ",
+                    " a"
+                  ],
+                  "unfilled": [],
+                  "remaining": 0
+                }
+              },
+              "oracle": {
+                "expected": {
+                  "accepted": [
+                    " ",
+                    "a",
+                    "a ",
+                    " a"
+                  ],
+                  "unfilled": [],
+                  "remaining": 0
+                }
+              },
+              "detected": [
+                "acceptBoolUnits",
+                "normalFirst",
+                "dedupInvalid",
+                "firstInputOrder",
+                "strictLess",
+                "stripId"
+              ]
+            },
+            {
+              "i": 4,
+              "name": "zero_budget_still_filters_deduplicates_and_orders_unfilled",
+              "valid": true,
+              "expected": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [
+                    "u",
+                    "n"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "oracle": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [
+                    "u",
+                    "n"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "detected": [
+                "normalFirst",
+                "firstInputOrder"
+              ]
+            },
+            {
+              "i": 5,
+              "name": "empty_requests_preserve_budget",
+              "valid": true,
+              "expected": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [],
+                  "remaining": 7
+                }
+              },
+              "oracle": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [],
+                  "remaining": 7
+                }
+              },
+              "detected": []
+            },
+            {
+              "i": 6,
+              "name": "negative_budget_raises_even_with_empty_requests",
+              "valid": true,
+              "expected": {
+                "error": "ValueError"
+              },
+              "oracle": {
+                "error": "ValueError"
+              },
+              "detected": []
+            },
+            {
+              "i": 7,
+              "name": "boolean_budget_is_invalid",
+              "valid": true,
+              "expected": {
+                "error": "ValueError"
+              },
+              "oracle": {
+                "error": "ValueError"
+              },
+              "detected": [
+                "acceptBoolBudget"
+              ]
+            },
+            {
+              "i": 8,
+              "name": "integral_float_budget_is_invalid",
+              "valid": true,
+              "expected": {
+                "error": "ValueError"
+              },
+              "oracle": {
+                "error": "ValueError"
+              },
+              "detected": []
+            },
+            {
+              "i": 9,
+              "name": "numeric_string_budget_is_invalid",
+              "valid": true,
+              "expected": {
+                "error": "ValueError"
+              },
+              "oracle": {
+                "error": "ValueError"
+              },
+              "detected": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial": "bench-B-multi",
+      "task": "select_records",
+      "mode": "multi",
+      "methods": [
+        "implement",
+        "tdd",
+        "principle-boundary-discipline",
+        "principle-fix-root-causes"
+      ],
+      "promptBodySHA256": "3acd5f2b4807b8eab4ab7c407d75c01e897fbcbfa28942083e730dba5bc48899",
+      "terminal": "completed",
+      "threadId": "01a23fb2-bc11-7de0-84e4-319912f7130b",
+      "turnId": "01a23fb2-bc1c-7083-accf-3a54291e6fb1",
+      "strictMethodConsumption": true,
+      "actualMethodsRead": {
+        "implement": true,
+        "tdd": true,
+        "principle-boundary-discipline": true,
+        "principle-fix-root-causes": true
+      },
+      "returnedMethodsMatch": true,
+      "elapsedSeconds": 44.105,
+      "turnTokenDelta": {
+        "totalTokens": 27646,
+        "inputTokens": 25279,
+        "cachedInputTokens": 0,
+        "cacheWriteInputTokens": 25273,
+        "outputTokens": 2367,
+        "reasoningOutputTokens": 486
+      },
+      "qualityEligible": true,
+      "resultPath": "native/bench-B-multi/turn1/result.json",
+      "score": {
+        "schemaValid": true,
+        "implementation": {
+          "validAST": true,
+          "cases": [
+            {
+              "name": "empty",
+              "expected": {
+                "expected": []
+              },
+              "actual": {
+                "expected": []
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "Unicode/filter norm",
+              "expected": {
+                "expected": [
+                  "b",
+                  "c"
+                ]
+              },
+              "actual": {
+                "expected": [
+                  "b",
+                  "c"
+                ]
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "pagination after filters",
+              "expected": {
+                "expected": [
+                  "c"
+                ]
+              },
+              "actual": {
+                "expected": [
+                  "c"
+                ]
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "dedup after eligible",
+              "expected": {
+                "expected": [
+                  "x",
+                  "y"
+                ]
+              },
+              "actual": {
+                "expected": [
+                  "x",
+                  "y"
+                ]
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "query and dedup",
+              "expected": {
+                "expected": [
+                  "x",
+                  "y"
+                ]
+              },
+              "actual": {
+                "expected": [
+                  "x",
+                  "y"
+                ]
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "malformed and empty title",
+              "expected": {
+                "expected": [
+                  "x",
+                  "empty"
+                ]
+              },
+              "actual": {
+                "expected": [
+                  "x",
+                  "empty"
+                ]
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "AND",
+              "expected": {
+                "expected": [
+                  "a"
+                ]
+              },
+              "actual": {
+                "expected": [
+                  "a"
+                ]
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "unknown filter",
+              "expected": {
+                "expected": []
+              },
+              "actual": {
+                "expected": []
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "exact id",
+              "expected": {
+                "expected": [
+                  "a",
+                  "A",
+                  " a "
+                ]
+              },
+              "actual": {
+                "expected": [
+                  "a",
+                  "A",
+                  " a "
+                ]
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "pagination dedup",
+              "expected": {
+                "expected": [
+                  "b"
+                ]
+              },
+              "actual": {
+                "expected": [
+                  "b"
+                ]
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "offset bool",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "limit bool",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "negative offset",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "limit zero",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "limit float",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "state type",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "query type",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "beyond end",
+              "expected": {
+                "expected": []
+              },
+              "actual": {
+                "expected": []
+              },
+              "nonMutation": true,
+              "pass": true
+            }
+          ],
+          "passed": 18,
+          "total": 18
+        },
+        "generatedTests": {
+          "submitted": 10,
+          "considered": 10,
+          "valid": 10,
+          "killed": [
+            "boolPage",
+            "duplicateFirst",
+            "emptyTitleInvalid",
+            "lowerInstead",
+            "noStateNormalize",
+            "pageFirst",
+            "stripId",
+            "unknownAsAll"
+          ],
+          "mutantTotal": 8,
+          "cases": [
+            {
+              "i": 0,
+              "name": "normalized_state_and_unicode_query_before_limit",
+              "valid": true,
+              "expected": {
+                "expected": [
+                  "b"
+                ]
+              },
+              "oracle": {
+                "expected": [
+                  "b"
+                ]
+              },
+              "detected": [
+                "pageFirst",
+                "lowerInstead",
+                "noStateNormalize"
+              ]
+            },
+            {
+              "i": 1,
+              "name": "skip_malformed_rows_preserve_exact_ids_and_empty_titles",
+              "valid": true,
+              "expected": {
+                "expected": [
+                  " ",
+                  "A",
+                  "a"
+                ]
+              },
+              "oracle": {
+                "expected": [
+                  " ",
+                  "A",
+                  "a"
+                ]
+              },
+              "detected": [
+                "noStateNormalize",
+                "emptyTitleInvalid",
+                "stripId"
+              ]
+            },
+            {
+              "i": 2,
+              "name": "and_filters_then_eligible_deduplication_then_offset_and_limit",
+              "valid": true,
+              "expected": {
+                "expected": [
+                  "b",
+                  "c"
+                ]
+              },
+              "oracle": {
+                "expected": [
+                  "b",
+                  "c"
+                ]
+              },
+              "detected": [
+                "pageFirst",
+                "duplicateFirst"
+              ]
+            },
+            {
+              "i": 3,
+              "name": "unknown_nonempty_state_matches_nothing",
+              "valid": true,
+              "expected": {
+                "expected": []
+              },
+              "oracle": {
+                "expected": []
+              },
+              "detected": [
+                "unknownAsAll"
+              ]
+            },
+            {
+              "i": 4,
+              "name": "boolean_offset_rejected_on_empty_rows",
+              "valid": true,
+              "expected": {
+                "error": "ValueError"
+              },
+              "oracle": {
+                "error": "ValueError"
+              },
+              "detected": [
+                "pageFirst",
+                "boolPage"
+              ]
+            },
+            {
+              "i": 5,
+              "name": "negative_offset_rejected_on_empty_rows",
+              "valid": true,
+              "expected": {
+                "error": "ValueError"
+              },
+              "oracle": {
+                "error": "ValueError"
+              },
+              "detected": [
+                "pageFirst"
+              ]
+            },
+            {
+              "i": 6,
+              "name": "boolean_limit_rejected_on_empty_rows",
+              "valid": true,
+              "expected": {
+                "error": "ValueError"
+              },
+              "oracle": {
+                "error": "ValueError"
+              },
+              "detected": [
+                "boolPage"
+              ]
+            },
+            {
+              "i": 7,
+              "name": "zero_limit_rejected_on_empty_rows",
+              "valid": true,
+              "expected": {
+                "error": "ValueError"
+              },
+              "oracle": {
+                "error": "ValueError"
+              },
+              "detected": []
+            },
+            {
+              "i": 8,
+              "name": "falsey_nonstring_state_rejected_on_empty_rows",
+              "valid": true,
+              "expected": {
+                "error": "ValueError"
+              },
+              "oracle": {
+                "error": "ValueError"
+              },
+              "detected": []
+            },
+            {
+              "i": 9,
+              "name": "falsey_nonstring_query_rejected_on_empty_rows",
+              "valid": true,
+              "expected": {
+                "error": "ValueError"
+              },
+              "oracle": {
+                "error": "ValueError"
+              },
+              "detected": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial": "bench-A-selective",
+      "task": "allocate_requests",
+      "mode": "selective",
+      "methods": [
+        "implement",
+        "tdd",
+        "principle-boundary-discipline"
+      ],
+      "promptBodySHA256": "c42f20b89a33a8aca1f7364e688a969d09a1798427fca368e211252a0f384e07",
+      "terminal": "completed",
+      "threadId": "01a23fb3-68e3-71c1-9ed5-a4bcece3370a",
+      "turnId": "01a23fb3-68ee-70d3-835b-b60a37f06781",
+      "strictMethodConsumption": true,
+      "actualMethodsRead": {
+        "implement": true,
+        "tdd": true,
+        "principle-boundary-discipline": true
+      },
+      "returnedMethodsMatch": true,
+      "elapsedSeconds": 53.812,
+      "turnTokenDelta": {
+        "totalTokens": 26836,
+        "inputTokens": 24397,
+        "cachedInputTokens": 11439,
+        "cacheWriteInputTokens": 12952,
+        "outputTokens": 2439,
+        "reasoningOutputTokens": 329
+      },
+      "qualityEligible": true,
+      "resultPath": "native/bench-A-selective/turn1/result.json",
+      "score": {
+        "schemaValid": true,
+        "implementation": {
+          "validAST": true,
+          "cases": [
+            {
+              "name": "empty",
+              "expected": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [],
+                  "remaining": 4
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [],
+                  "remaining": 4
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "priority then order",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "b",
+                    "c"
+                  ],
+                  "unfilled": [
+                    "a",
+                    "d"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "b",
+                    "c"
+                  ],
+                  "unfilled": [
+                    "a",
+                    "d"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "skip expensive",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "b",
+                    "c"
+                  ],
+                  "unfilled": [
+                    "a"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "b",
+                    "c"
+                  ],
+                  "unfilled": [
+                    "a"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "first valid before priority",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "y",
+                    "x"
+                  ],
+                  "unfilled": [],
+                  "remaining": 0
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "y",
+                    "x"
+                  ],
+                  "unfilled": [],
+                  "remaining": 0
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "invalid before valid duplicate",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "x",
+                    "y"
+                  ],
+                  "unfilled": [],
+                  "remaining": 0
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "x",
+                    "y"
+                  ],
+                  "unfilled": [],
+                  "remaining": 0
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "invalid rows bool+case",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "ok"
+                  ],
+                  "unfilled": [],
+                  "remaining": 1
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "ok"
+                  ],
+                  "unfilled": [],
+                  "remaining": 1
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "zero and exact identity",
+              "expected": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [
+                    "x",
+                    " X "
+                  ],
+                  "remaining": 0
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [
+                    "x",
+                    " X "
+                  ],
+                  "remaining": 0
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "exact identity no strip",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "x",
+                    "X",
+                    " x "
+                  ],
+                  "unfilled": [],
+                  "remaining": 1
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "x",
+                    "X",
+                    " x "
+                  ],
+                  "unfilled": [],
+                  "remaining": 1
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "stable urgent",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "a",
+                    "b"
+                  ],
+                  "unfilled": [
+                    "c"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "a",
+                    "b"
+                  ],
+                  "unfilled": [
+                    "c"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "budget bool",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "budget negative",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "budget float",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "budget string",
+              "expected": {
+                "error": "ValueError"
+              },
+              "actual": {
+                "error": "ValueError"
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "exact capacity",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "bad"
+                  ],
+                  "unfilled": [
+                    "normal"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "bad"
+                  ],
+                  "unfilled": [
+                    "normal"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            },
+            {
+              "name": "unfilled urgent still allow normal",
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "b"
+                  ],
+                  "unfilled": [
+                    "a"
+                  ],
+                  "remaining": 1
+                }
+              },
+              "actual": {
+                "expected": {
+                  "accepted": [
+                    "b"
+                  ],
+                  "unfilled": [
+                    "a"
+                  ],
+                  "remaining": 1
+                }
+              },
+              "nonMutation": true,
+              "pass": true
+            }
+          ],
+          "passed": 15,
+          "total": 15
+        },
+        "generatedTests": {
+          "submitted": 10,
+          "considered": 10,
+          "valid": 10,
+          "killed": [
+            "acceptBoolBudget",
+            "acceptBoolUnits",
+            "dedupInvalid",
+            "firstInputOrder",
+            "lastValid",
+            "normalFirst",
+            "stopOnUnfilled",
+            "strictLess",
+            "stripId"
+          ],
+          "mutantTotal": 9,
+          "cases": [
+            {
+              "i": 0,
+              "name": "urgent_precedes_normal_example",
+              "valid": true,
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "b"
+                  ],
+                  "unfilled": [
+                    "a"
+                  ],
+                  "remaining": 1
+                }
+              },
+              "oracle": {
+                "expected": {
+                  "accepted": [
+                    "b"
+                  ],
+                  "unfilled": [
+                    "a"
+                  ],
+                  "remaining": 1
+                }
+              },
+              "detected": [
+                "normalFirst",
+                "firstInputOrder"
+              ]
+            },
+            {
+              "i": 1,
+              "name": "stable_groups_skip_oversized_and_accept_exact_fit",
+              "valid": true,
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "u1",
+                    "u3",
+                    "n2"
+                  ],
+                  "unfilled": [
+                    "u2",
+                    "n1",
+                    "n3"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "oracle": {
+                "expected": {
+                  "accepted": [
+                    "u1",
+                    "u3",
+                    "n2"
+                  ],
+                  "unfilled": [
+                    "u2",
+                    "n1",
+                    "n3"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "detected": [
+                "normalFirst",
+                "firstInputOrder",
+                "stopOnUnfilled",
+                "strictLess"
+              ]
+            },
+            {
+              "i": 2,
+              "name": "deduplicate_first_valid_before_priority_grouping",
+              "valid": true,
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "b"
+                  ],
+                  "unfilled": [
+                    "a",
+                    "c"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "oracle": {
+                "expected": {
+                  "accepted": [
+                    "b"
+                  ],
+                  "unfilled": [
+                    "a",
+                    "c"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "detected": [
+                "normalFirst",
+                "lastValid",
+                "dedupInvalid",
+                "firstInputOrder",
+                "strictLess"
+              ]
+            },
+            {
+              "i": 3,
+              "name": "ignore_malformed_records_and_strict_field_types",
+              "valid": true,
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "ok"
+                  ],
+                  "unfilled": [],
+                  "remaining": 3
+                }
+              },
+              "oracle": {
+                "expected": {
+                  "accepted": [
+                    "ok"
+                  ],
+                  "unfilled": [],
+                  "remaining": 3
+                }
+              },
+              "detected": [
+                "acceptBoolUnits",
+                "normalFirst"
+              ]
+            },
+            {
+              "i": 4,
+              "name": "ids_preserve_whitespace_case_and_exact_identity",
+              "valid": true,
+              "expected": {
+                "expected": {
+                  "accepted": [
+                    "a",
+                    " a",
+                    "a ",
+                    "A",
+                    " "
+                  ],
+                  "unfilled": [],
+                  "remaining": 1
+                }
+              },
+              "oracle": {
+                "expected": {
+                  "accepted": [
+                    "a",
+                    " a",
+                    "a ",
+                    "A",
+                    " "
+                  ],
+                  "unfilled": [],
+                  "remaining": 1
+                }
+              },
+              "detected": [
+                "lastValid",
+                "stripId"
+              ]
+            },
+            {
+              "i": 5,
+              "name": "empty_requests_preserve_budget",
+              "valid": true,
+              "expected": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [],
+                  "remaining": 7
+                }
+              },
+              "oracle": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [],
+                  "remaining": 7
+                }
+              },
+              "detected": []
+            },
+            {
+              "i": 6,
+              "name": "zero_budget_still_filters_deduplicates_and_orders",
+              "valid": true,
+              "expected": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [
+                    "u",
+                    "v",
+                    "n"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "oracle": {
+                "expected": {
+                  "accepted": [],
+                  "unfilled": [
+                    "u",
+                    "v",
+                    "n"
+                  ],
+                  "remaining": 0
+                }
+              },
+              "detected": [
+                "normalFirst",
+                "lastValid",
+                "firstInputOrder"
+              ]
+            },
+            {
+              "i": 7,
+              "name": "negative_budget_raises_even_with_empty_requests",
+              "valid": true,
+              "expected": {
+                "error": "ValueError"
+              },
+              "oracle": {
+                "error": "ValueError"
+              },
+              "detected": []
+            },
+            {
+              "i": 8,
+              "name": "boolean_budget_is_not_an_integer_budget",
+              "valid": true,
+              "expected": {
+                "error": "ValueError"
+              },
+              "oracle": {
+                "error": "ValueError"
+              },
+              "detected": [
+                "acceptBoolBudget"
+              ]
+            },
+            {
+              "i": 9,
+              "name": "integral_float_budget_is_invalid",
+              "valid": true,
+              "expected": {
+                "error": "ValueError"
+              },
+              "oracle": {
+                "error": "ValueError"
+              },
+              "detected": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial": "bench-B-none",
+      "task": "select_records",
+      "mode": "none",
+      "methods": [],
+      "promptBodySHA256": "3acd5f2b4807b8eab4ab7c407d75c01e897fbcbfa28942083e730dba5bc48899",
+      "terminal": "unknown",
+      "threadId": "01a23fb4-3ba2-7223-aa02-21e29e280e85",
+      "turnId": "01a23fb4-3bad-74e0-b1cb-031475b87cf9",
+      "strictMethodConsumption": true,
+      "actualMethodsRead": {},
+      "returnedMethodsMatch": true,
+      "elapsedSeconds": 100.004,
+      "turnTokenDelta": {},
+      "qualityEligible": false,
+      "resultPath": "native/bench-B-none/turn1/result.json"
+    }
+  ],
+  "metrics": {
+    "none": {
+      "eligible": 1,
+      "strictExposure": 1,
+      "hiddenPass": 15,
+      "hiddenTotal": 15,
+      "validGeneratedTests": 10,
+      "submittedGeneratedTests": 10,
+      "mutantsDetected": 9,
+      "mutantsTotal": 9,
+      "reportedTokens": 13289,
+      "tokenMeasurementCount": 1,
+      "medianSeconds": 80.316
+    },
+    "single": {
+      "eligible": 2,
+      "strictExposure": 2,
+      "hiddenPass": 33,
+      "hiddenTotal": 33,
+      "validGeneratedTests": 20,
+      "submittedGeneratedTests": 20,
+      "mutantsDetected": 17,
+      "mutantsTotal": 17,
+      "reportedTokens": 50660,
+      "tokenMeasurementCount": 2,
+      "medianSeconds": 44.3465
+    },
+    "multi": {
+      "eligible": 2,
+      "strictExposure": 2,
+      "hiddenPass": 33,
+      "hiddenTotal": 33,
+      "validGeneratedTests": 20,
+      "submittedGeneratedTests": 20,
+      "mutantsDetected": 17,
+      "mutantsTotal": 17,
+      "reportedTokens": 55378,
+      "tokenMeasurementCount": 2,
+      "medianSeconds": 46.232
+    },
+    "selective": {
+      "eligible": 2,
+      "strictExposure": 2,
+      "hiddenPass": 33,
+      "hiddenTotal": 33,
+      "validGeneratedTests": 20,
+      "submittedGeneratedTests": 20,
+      "mutantsDetected": 17,
+      "mutantsTotal": 17,
+      "reportedTokens": 53631,
+      "tokenMeasurementCount": 2,
+      "medianSeconds": 49.730000000000004
+    }
+  },
+  "state": "complete",
+  "interpretation": "two fixtures only; output quality and method exposure separate; model/provider-reported token counts, not billing. No statistical or general quality superiority claim merely from small samples. Unknowns not retries."
+}

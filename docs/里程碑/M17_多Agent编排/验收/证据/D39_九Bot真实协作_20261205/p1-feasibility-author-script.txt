@@ -1,0 +1,448 @@
+#!/usr/bin/env python3
+"""D39-TECH-PREP-01-EXP-v1: fixed, synthetic SQLite cancellation experiment."""
+
+import json
+import sqlite3
+import sys
+import tempfile
+import threading
+import time
+from pathlib import Path
+
+VERSION = "D39-TECH-PREP-01-EXP-v1"
+RUNS = 3
+WAIT_SECONDS = 10
+SQLITE_TIMEOUT_SECONDS = 15
+
+EVENT_ID = 1
+A_ID, B_ID, C_ID = 1, 2, 3
+
+
+def emit(kind, **fields):
+    print(
+        json.dumps({"kind": kind, **fields}, ensure_ascii=False, sort_keys=True),
+        flush=True,
+    )
+
+
+def require(condition, message):
+    # Do not use Python assert: checks must remain active with python -O.
+    if not condition:
+        raise AssertionError(message)
+
+
+def connect(db):
+    conn = sqlite3.connect(
+        str(db),
+        timeout=SQLITE_TIMEOUT_SECONDS,
+        isolation_level=None,
+    )
+    conn.row_factory = sqlite3.Row
+    try:
+        conn.execute("PRAGMA foreign_keys = ON")
+        conn.execute(f"PRAGMA busy_timeout = {SQLITE_TIMEOUT_SECONDS * 1000}")
+        return conn
+    except BaseException:
+        conn.close()
+        raise
+
+
+def initialize(db):
+    conn = connect(db)
+    try:
+        conn.executescript("""
+            BEGIN IMMEDIATE;
+            CREATE TABLE events (
+                id INTEGER PRIMARY KEY CHECK (id > 0),
+                title TEXT NOT NULL,
+                capacity INTEGER NOT NULL CHECK (capacity BETWEEN 1 AND 500),
+                starts_at TEXT NOT NULL,
+                state TEXT NOT NULL
+                    CHECK (state IN ('draft', 'open', 'closed'))
+            );
+            CREATE TABLE registrations (
+                id INTEGER PRIMARY KEY CHECK (id > 0),
+                event_id INTEGER NOT NULL REFERENCES events(id),
+                participant TEXT NOT NULL,
+                status TEXT NOT NULL
+                    CHECK (status IN ('confirmed', 'waiting', 'cancelled')),
+                accepted_seq INTEGER NOT NULL CHECK (accepted_seq > 0),
+                UNIQUE (event_id, accepted_seq)
+            );
+            INSERT INTO events VALUES
+                (1, '合成活动', 1, '2026-01-01T09:00', 'closed');
+            INSERT INTO registrations VALUES
+                (1, 1, 'A', 'confirmed', 1),
+                (2, 1, 'B', 'waiting', 2),
+                (3, 1, 'C', 'waiting', 3);
+            COMMIT;
+        """)
+        return {
+            "journalMode": conn.execute("PRAGMA journal_mode").fetchone()[0],
+            "synchronous": conn.execute("PRAGMA synchronous").fetchone()[0],
+            "busyTimeoutMs": conn.execute("PRAGMA busy_timeout").fetchone()[0],
+        }
+    finally:
+        conn.close()
+
+
+def registration_object(row):
+    return {
+        "id": row["id"],
+        "eventId": row["event_id"],
+        "participant": row["participant"],
+        "status": row["status"],
+    }
+
+
+def cancel_in_transaction(conn):
+    """Caller owns one write transaction; this function does not commit."""
+    row = conn.execute(
+        "SELECT * FROM registrations WHERE event_id = ? AND id = ?",
+        (EVENT_ID, A_ID),
+    ).fetchone()
+    require(row is not None, "Synthetic A registration is missing")
+
+    if row["status"] == "cancelled":
+        return {
+            "registration": registration_object(row),
+            "changed": False,
+            "promotedId": None,
+        }
+
+    previous_status = row["status"]
+    cursor = conn.execute(
+        """
+        UPDATE registrations SET status = 'cancelled'
+        WHERE event_id = ? AND id = ? AND status = ?
+        """,
+        (EVENT_ID, A_ID, previous_status),
+    )
+    require(cursor.rowcount == 1, "Cancellation must change exactly one row")
+
+    promoted_id = None
+    if previous_status == "confirmed":
+        candidate = conn.execute(
+            """
+            SELECT id FROM registrations
+            WHERE event_id = ? AND status = 'waiting'
+            ORDER BY accepted_seq ASC, id ASC
+            LIMIT 1
+            """,
+            (EVENT_ID,),
+        ).fetchone()
+        if candidate is not None:
+            promoted_id = candidate["id"]
+            cursor = conn.execute(
+                """
+                UPDATE registrations SET status = 'confirmed'
+                WHERE event_id = ? AND id = ? AND status = 'waiting'
+                """,
+                (EVENT_ID, promoted_id),
+            )
+            require(cursor.rowcount == 1, "Promotion must change exactly one row")
+
+    updated = conn.execute(
+        "SELECT * FROM registrations WHERE event_id = ? AND id = ?",
+        (EVENT_ID, A_ID),
+    ).fetchone()
+    return {
+        "registration": registration_object(updated),
+        "changed": True,
+        "promotedId": promoted_id,
+    }
+
+
+def snapshot(db):
+    # Every call opens and closes a fresh connection.
+    conn = connect(db)
+    try:
+        conn.execute("BEGIN")
+        event = conn.execute(
+            "SELECT * FROM events WHERE id = ?", (EVENT_ID,)
+        ).fetchone()
+        require(event is not None, "Synthetic event is missing")
+        rows = conn.execute(
+            "SELECT * FROM registrations WHERE event_id = ? ORDER BY id",
+            (EVENT_ID,),
+        ).fetchall()
+        counts = {"confirmed": 0, "waiting": 0, "cancelled": 0}
+        for row in rows:
+            counts[row["status"]] += 1
+        result = {
+            "event": {
+                "id": event["id"],
+                "title": event["title"],
+                "capacity": event["capacity"],
+                "startsAt": event["starts_at"],
+                "state": event["state"],
+            },
+            "registrations": [registration_object(row) for row in rows],
+            "acceptedOrder": [
+                {"id": row["id"], "acceptedSeq": row["accepted_seq"]}
+                for row in rows
+            ],
+            "stats": {
+                **counts,
+                "remaining": event["capacity"] - counts["confirmed"],
+            },
+        }
+        conn.execute("COMMIT")
+        return result
+    finally:
+        if conn.in_transaction:
+            conn.execute("ROLLBACK")
+        conn.close()
+
+
+def run_once(db, run_number):
+    settings = initialize(db)
+    before = snapshot(db)
+    emit("SETUP", run=run_number, settings=settings, snapshot=before)
+    require(before["event"]["state"] == "closed", "Event must begin closed")
+    require(before["event"]["capacity"] == 1, "Capacity must begin at one")
+    require(
+        before["stats"] ==
+        {"confirmed": 1, "waiting": 2, "cancelled": 0, "remaining": 0},
+        "Initial statistics differ from the fixed scenario",
+    )
+    require(
+        [(r["id"], r["status"]) for r in before["registrations"]] ==
+        [(A_ID, "confirmed"), (B_ID, "waiting"), (C_ID, "waiting")],
+        "Initial registration states differ from the fixed scenario",
+    )
+    require(
+        before["acceptedOrder"] ==
+        [{"id": A_ID, "acceptedSeq": 1},
+         {"id": B_ID, "acceptedSeq": 2},
+         {"id": C_ID, "acceptedSeq": 3}],
+        "B must have been accepted before C",
+    )
+
+    gate = threading.Barrier(2)
+    first_locked = threading.Event()
+    second_begin_seen = threading.Event()
+    records = []
+    record_lock = threading.Lock()
+    responses = {}
+    errors = {}
+
+    def record(worker, action, **fields):
+        with record_lock:
+            entry = {
+                "seq": len(records) + 1,
+                "ns": time.monotonic_ns(),
+                "worker": worker,
+                "action": action,
+                **fields,
+            }
+            records.append(entry)
+        return entry
+
+    def worker(name):
+        conn = None
+        record(name, "request_start", eventId=EVENT_ID, registrationId=A_ID)
+        try:
+            conn = connect(db)
+
+            def trace(sql):
+                record(name, "sql_trace", sql=sql)
+                if name == "second" and sql.strip().upper() == "BEGIN IMMEDIATE":
+                    record(name, "second_begin_trace")
+                    second_begin_seen.set()
+
+            conn.set_trace_callback(trace)
+            gate.wait(timeout=WAIT_SECONDS)
+
+            if name == "second":
+                require(
+                    first_locked.wait(WAIT_SECONDS),
+                    "First transaction never reported acquiring its write lock",
+                )
+
+            record(name, "begin_call")
+            conn.execute("BEGIN IMMEDIATE")
+            record(name, "transaction_acquired")
+
+            if name == "first":
+                first_locked.set()
+                require(
+                    second_begin_seen.wait(WAIT_SECONDS),
+                    "No second BEGIN trace while the first transaction held its lock",
+                )
+                record(name, "overlap_observed")
+
+            changes_before = conn.total_changes
+            body = cancel_in_transaction(conn)
+            changes = conn.total_changes - changes_before
+            record(name, "commit_call")
+            conn.execute("COMMIT")
+            record(name, "commit_return")
+
+            response = {"statusCode": 200, "body": body}
+            with record_lock:
+                responses[name] = response
+            record(name, "response", response=response, rowChanges=changes)
+        except BaseException as exc:
+            rollback_error = None
+            if conn is not None and conn.in_transaction:
+                try:
+                    conn.execute("ROLLBACK")
+                except BaseException as rollback_exc:
+                    rollback_error = repr(rollback_exc)
+            error = {
+                "type": type(exc).__name__,
+                "message": str(exc),
+                "rollbackError": rollback_error,
+            }
+            with record_lock:
+                errors[name] = error
+            record(name, "worker_failure", error=error)
+        finally:
+            if conn is not None:
+                conn.close()
+            record(name, "request_end")
+
+    threads = [
+        threading.Thread(target=worker, args=(name,), name=name)
+        for name in ("first", "second")
+    ]
+    for thread in threads:
+        thread.start()
+    # Workers have bounded barrier/event waits and SQLite lock timeouts.
+    for thread in threads:
+        thread.join()
+
+    for entry in records:
+        emit("TRACE", run=run_number, **entry)
+    emit("RESPONSES", run=run_number, responses=responses, errors=errors)
+    require(not errors, f"Worker failures: {errors}")
+    require(set(responses) == {"first", "second"}, "Two responses are required")
+
+    def point(name, action):
+        matches = [
+            entry for entry in records
+            if entry["worker"] == name and entry["action"] == action
+        ]
+        require(len(matches) == 1, f"Expected exactly one {name}/{action}")
+        return matches[0]
+
+    first_start = point("first", "request_start")
+    second_start = point("second", "request_start")
+    first_end = point("first", "request_end")
+    second_end = point("second", "request_end")
+    require(
+        max(first_start["ns"], second_start["ns"]) <
+        min(first_end["ns"], second_end["ns"]),
+        "Request execution intervals did not overlap",
+    )
+    lock_acquired = point("first", "transaction_acquired")
+    second_trace = point("second", "second_begin_trace")
+    overlap_seen = point("first", "overlap_observed")
+    first_commit = point("first", "commit_call")
+    first_committed = point("first", "commit_return")
+    second_acquired = point("second", "transaction_acquired")
+    require(
+        lock_acquired["seq"] < second_trace["seq"] <
+        overlap_seen["seq"] < first_commit["seq"],
+        "Second BEGIN must be traced while the first write transaction is held",
+    )
+    require(
+        first_committed["ns"] <= second_acquired["ns"],
+        "Second write transaction must not be acquired before first commit returns",
+    )
+
+    expected_cancelled_a = {
+        "id": A_ID, "eventId": EVENT_ID, "participant": "A", "status": "cancelled"
+    }
+    require(
+        responses["first"] == {
+            "statusCode": 200,
+            "body": {
+                "registration": expected_cancelled_a,
+                "changed": True,
+                "promotedId": B_ID,
+            },
+        },
+        "First cancellation response is incorrect",
+    )
+    require(
+        responses["second"] == {
+            "statusCode": 200,
+            "body": {
+                "registration": expected_cancelled_a,
+                "changed": False,
+                "promotedId": None,
+            },
+        },
+        "Repeated cancellation response is incorrect",
+    )
+    require(point("first", "response")["rowChanges"] == 2,
+            "First request must update exactly A and B")
+    require(point("second", "response")["rowChanges"] == 0,
+            "Repeated request must not update any row")
+
+    after = snapshot(db)
+    emit("AFTER_CANCEL", run=run_number, snapshot=after)
+    require(after["event"] == before["event"],
+            "Cancellation must not alter or reopen the closed event")
+    require(
+        after["registrations"] == [
+            expected_cancelled_a,
+            {"id": B_ID, "eventId": EVENT_ID,
+             "participant": "B", "status": "confirmed"},
+            {"id": C_ID, "eventId": EVENT_ID,
+             "participant": "C", "status": "waiting"},
+        ],
+        "Final records, stable IDs, or FIFO promotion are incorrect",
+    )
+    require(
+        after["stats"] ==
+        {"confirmed": 1, "waiting": 1, "cancelled": 1, "remaining": 0},
+        "Final statistics are incorrect",
+    )
+    require(after["acceptedOrder"] == before["acceptedOrder"],
+            "Accepted order must remain unchanged")
+
+    # Worker connections and the preceding snapshot connection are now closed.
+    emit("ALL_CONNECTIONS_CLOSED", run=run_number)
+    reopened = snapshot(db)
+    emit("REOPENED_DATABASE", run=run_number, snapshot=reopened)
+    require(reopened == after, "Reopened database differs from committed state")
+    emit("RUN_PASS", run=run_number,
+         scope="fixed overlapping cancellation, FIFO, closed state, SQLite reopen")
+
+
+def main():
+    emit(
+        "ENVIRONMENT",
+        materialVersion=VERSION,
+        python=sys.version,
+        sqliteRuntime=sqlite3.sqlite_version,
+        runs=RUNS,
+        transport="in-process synthetic requests; no HTTP server",
+    )
+    require(sys.version_info[:2] == (3, 12), "Python 3.12 is required")
+    require(sqlite3.threadsafety > 0,
+            "SQLite build must support connections used by separate threads")
+
+    with tempfile.TemporaryDirectory(prefix="d39-sqlite-exp-") as directory:
+        emit("TEMP_DIRECTORY", path=directory, cleanup="automatic")
+        for run_number in range(1, RUNS + 1):
+            run_once(Path(directory) / f"run-{run_number}.sqlite3", run_number)
+
+    emit(
+        "LOCAL_EXPERIMENT_PASS",
+        materialVersion=VERSION,
+        completedRuns=RUNS,
+        limitation="Not full application, HTTP, process restart, or contract acceptance",
+    )
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except BaseException as exc:
+        emit("FAIL", materialVersion=VERSION,
+             errorType=type(exc).__name__, message=str(exc))
+        sys.exit(1)

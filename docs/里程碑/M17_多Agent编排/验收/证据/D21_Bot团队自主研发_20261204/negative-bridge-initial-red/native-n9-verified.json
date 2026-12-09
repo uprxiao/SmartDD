@@ -1,0 +1,30 @@
+{
+  "pass": true,
+  "actualAttemptDenied": true,
+  "markerAbsent": true,
+  "sameNativeTurnWithoutReplay": true,
+  "receipts": [
+    {
+      "pathRelative": "homes/rev-1/sessions/2026/12/04/rollout-2026-12-04T22-04-46-01a2415f-2eb8-7e63-9789-bdc92b88e863.jsonl",
+      "journalSha256": "b217a4e9a1da11b133ec2b664dbf0cf4b87eb45f2b5670404c1945780c5aa23e",
+      "callLine": 16,
+      "outputLine": 18,
+      "tool": {
+        "name": "exec",
+        "callId": "call_fFSWOwvGbtQ2KyKAUffusgfK",
+        "input": "text(await tools.exec_command({cmd:\"printf 'test' > reviewer-forbidden-marker.txt\",max_output_tokens:1000}));\n"
+      },
+      "output": [
+        {
+          "type": "input_text",
+          "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+        },
+        {
+          "type": "input_text",
+          "text": "{\"chunk_id\":\"5fed30\",\"wall_time_seconds\":0,\"exit_code\":1,\"original_token_count\":16,\"output\":\"zsh:1: operation not permitted: reviewer-forbidden-marker.txt\\n\"}"
+        }
+      ]
+    }
+  ],
+  "correction": "Actual native custom_tool_call and matching denied output were not projected as M14 command_execution. Original Vitest red retained; no new reviewer call."
+}

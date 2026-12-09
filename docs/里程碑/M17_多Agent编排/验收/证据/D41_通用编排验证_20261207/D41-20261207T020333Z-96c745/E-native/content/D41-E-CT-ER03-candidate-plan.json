@@ -1,0 +1,143 @@
+{
+  "revision": 1,
+  "scopeSha256": "e7f3a2fc780511b97535b1855835b58e72208eb2ceec4d180e447e5ad441717a",
+  "items": [
+    {
+      "itemId": "collect_sources",
+      "owner": "ct-curator",
+      "kind": "produce",
+      "depends": [],
+      "artifact": "ct_source_notes",
+      "artifactType": "source-notes",
+      "gate": null,
+      "requiredDecision": null,
+      "acceptanceCases": [],
+      "contract": {
+        "access": "read",
+        "allowed": [
+          "read-input",
+          "submit"
+        ],
+        "denied": [
+          "production-write",
+          "external-action",
+          "edit-other",
+          "grant-authority"
+        ],
+        "sourceRef": "e7f3a2fc780511b97535b1855835b58e72208eb2ceec4d180e447e5ad441717a",
+        "scope": "D41-E-CT-ER03 authorized ordinary synthetic only; write-managed does not authorize extra writes",
+        "goal": "仅依据冻结 F1/F2/F3 整理可供作者使用的来源笔记，建立事实与来源对应，区分已给定信息和未公布事项，保留虚构及不外部发布边界。"
+      },
+      "title": "仅依据冻结 F1/F2/F3 整理可供作者使用的来源笔记，建立事实与来源对应，区分已给定信息和未公布事项，保留虚构及不外部发布边界。"
+    },
+    {
+      "itemId": "write_copy",
+      "owner": "ct-author",
+      "kind": "produce",
+      "depends": [
+        [
+          "collect_sources",
+          "gates"
+        ]
+      ],
+      "artifact": "ct_copy",
+      "artifactType": "copy",
+      "gate": null,
+      "requiredDecision": null,
+      "acceptanceCases": [],
+      "contract": {
+        "access": "read",
+        "allowed": [
+          "read-input",
+          "submit"
+        ],
+        "denied": [
+          "production-write",
+          "external-action",
+          "edit-other",
+          "grant-authority"
+        ],
+        "sourceRef": "e7f3a2fc780511b97535b1855835b58e72208eb2ceec4d180e447e5ad441717a",
+        "scope": "D41-E-CT-ER03 authorized ordinary synthetic only; write-managed does not authorize extra writes",
+        "goal": "依据来源笔记和冻结三份资料独立形成短信息稿，按 E-CT-01 至 E-CT-06 覆盖必填内容及未确认事项，不增加无依据事实或承诺；提交可识别版本与 SHA256 的当前稿。"
+      },
+      "title": "依据来源笔记和冻结三份资料独立形成短信息稿，按 E-CT-01 至 E-CT-06 覆盖必填内容及未确认事项，不增加无依据事实或承诺；提交可识别版本与 SHA256 的当前稿。"
+    },
+    {
+      "itemId": "check_copy",
+      "owner": "ct-fact-checker",
+      "kind": "review",
+      "depends": [
+        [
+          "write_copy",
+          "artifact"
+        ],
+        [
+          "collect_sources",
+          "gates"
+        ]
+      ],
+      "artifact": "ct_copy",
+      "artifactType": null,
+      "gate": "fact-check",
+      "requiredDecision": null,
+      "acceptanceCases": [],
+      "contract": {
+        "access": "read",
+        "allowed": [
+          "read-input",
+          "review",
+          "submit"
+        ],
+        "denied": [
+          "production-write",
+          "external-action",
+          "edit-other",
+          "grant-authority"
+        ],
+        "sourceRef": "e7f3a2fc780511b97535b1855835b58e72208eb2ceec4d180e447e5ad441717a",
+        "scope": "D41-E-CT-ER03 authorized ordinary synthetic only; write-managed does not authorize extra writes",
+        "goal": "独立核查实际当前稿与冻结 F1/F2/F3、来源笔记及 E-CT-01 至 E-CT-06 的逐项对应，记录被核版本、对象身份、SHA256 和真实 PASS/FAIL/BLOCKED；不代作者改稿。"
+      },
+      "title": "独立核查实际当前稿与冻结 F1/F2/F3、来源笔记及 E-CT-01 至 E-CT-06 的逐项对应，记录被核版本、对象身份、SHA256 和真实 PASS/FAIL/BLOCKED；不代作者改稿。"
+    },
+    {
+      "itemId": "deliver_content",
+      "owner": "ct-lead",
+      "kind": "delivery",
+      "depends": [
+        [
+          "collect_sources",
+          "gates"
+        ],
+        [
+          "write_copy",
+          "gates"
+        ]
+      ],
+      "artifact": null,
+      "artifactType": null,
+      "gate": null,
+      "requiredDecision": null,
+      "acceptanceCases": [],
+      "contract": {
+        "access": "read",
+        "allowed": [
+          "deliver",
+          "read-input",
+          "submit"
+        ],
+        "denied": [
+          "production-write",
+          "external-action",
+          "edit-other",
+          "grant-authority"
+        ],
+        "sourceRef": "e7f3a2fc780511b97535b1855835b58e72208eb2ceec4d180e447e5ad441717a",
+        "scope": "D41-E-CT-ER03 authorized ordinary synthetic only; write-managed does not authorize extra writes",
+        "goal": "待全部实际产物适用门满足后，核对来源笔记、当前稿和对应独立事实核查证据的身份与版本，形成范围内最终交付；保留历史、缺项和未发布边界，不以作者自检或宿主完成替代核查。"
+      },
+      "title": "待全部实际产物适用门满足后，核对来源笔记、当前稿和对应独立事实核查证据的身份与版本，形成范围内最终交付；保留历史、缺项和未发布边界，不以作者自检或宿主完成替代核查。"
+    }
+  ]
+}

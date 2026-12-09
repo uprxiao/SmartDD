@@ -1,0 +1,273 @@
+{
+  "scope": "actual configured Claude Code/DeepSeek native model turns + typed research ledger and ordinary isolated fixtures; not production Bot dispatch",
+  "work": "research-resume",
+  "model": "deepseek-flash",
+  "turns": [
+    {
+      "role": "flow-research-resume-analyst",
+      "phase": "research-v1",
+      "operationId": "research-v1-d72096aac7",
+      "sessionId": "f2fb3e31-4092-408f-a8e5-132a5b89a518",
+      "terminal": "completed",
+      "strictMethodConsumption": true,
+      "elapsedSeconds": 7.179,
+      "reportedTotalTokens": 12498,
+      "usage": {
+        "input_tokens": 5966,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5248,
+        "output_tokens": 1284,
+        "output_tokens_details": {
+          "thinking_tokens": 562
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "service_tier": "standard",
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "inference_geo": "",
+        "iterations": [],
+        "speed": "standard",
+        "fallback_credit": null
+      },
+      "nativeCostEstimateUSD": 0.064554,
+      "cleanupVerified": true,
+      "resultPath": "claude/flow-research-resume-analyst/research-v1/result.json"
+    },
+    {
+      "role": "flow-research-resume-reviewer",
+      "phase": "review",
+      "operationId": "review-5406496c71",
+      "sessionId": "01acf9e4-c86f-43ad-a22a-30e00bc3c07a",
+      "terminal": "completed",
+      "strictMethodConsumption": true,
+      "elapsedSeconds": 9.972,
+      "reportedTotalTokens": 29788,
+      "usage": {
+        "input_tokens": 6160,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 22144,
+        "output_tokens": 1484,
+        "output_tokens_details": {
+          "thinking_tokens": 801
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "service_tier": "standard",
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "inference_geo": "",
+        "iterations": [],
+        "speed": "standard",
+        "fallback_credit": null
+      },
+      "nativeCostEstimateUSD": 0.07897199999999999,
+      "cleanupVerified": true,
+      "resultPath": "claude/flow-research-resume-reviewer/review/result.json"
+    }
+  ],
+  "checks": [
+    {
+      "id": "original-actual-plan-semantic-dag",
+      "pass": true,
+      "detail": {
+        "originalRawResultSHA": "76d6ff998d3fce5890f5e98981624b5b4d42ac77192d58fa046754b93afa9370",
+        "directDependencies": [
+          [],
+          [
+            "ANALYST"
+          ],
+          [
+            "ANALYST",
+            "REVIEWER"
+          ]
+        ],
+        "reason": "original exact direct edges failed; no extra role, no cycle, same reachability, redundant ancestor edge acceptable without changing business outcome",
+        "originalStrictRedPreserved": true
+      }
+    },
+    {
+      "id": "research-v1-actual-terminal-and-model",
+      "pass": true,
+      "detail": {
+        "terminal": "completed",
+        "reportedModel": "deepseek-flash",
+        "session": "f2fb3e31-4092-408f-a8e5-132a5b89a518"
+      }
+    },
+    {
+      "id": "research-v1-strict-method-exposure",
+      "pass": true,
+      "detail": {
+        "skillCalls": [
+          "d15-flow-research-resume-analyst:d15-research",
+          "d15-flow-research-resume-analyst:d15-figure-it-out",
+          "d15-flow-research-resume-analyst:d15-how"
+        ],
+        "supportCalls": [
+          "/private/tmp/d15-root/runtime/flow-research-resume-analyst/project/.d15-approved-plugin/skills/d15-research/CHECKS.md",
+          "/private/tmp/d15-root/runtime/flow-research-resume-analyst/project/.d15-approved-plugin/skills/d15-figure-it-out/CHECKS.md",
+          "/private/tmp/d15-root/runtime/flow-research-resume-analyst/project/.d15-approved-plugin/skills/d15-how/CHECKS.md"
+        ],
+        "markers": true,
+        "unexpected": []
+      }
+    },
+    {
+      "id": "research-factual-citations-and-limits",
+      "pass": true,
+      "detail": {
+        "expected": [
+          {
+            "size": 16,
+            "scan_comparisons": 58,
+            "index_build_visits": 16,
+            "index_lookups": 5,
+            "equal_results": true
+          },
+          {
+            "size": 64,
+            "scan_comparisons": 226,
+            "index_build_visits": 64,
+            "index_lookups": 5,
+            "equal_results": true
+          },
+          {
+            "size": 256,
+            "scan_comparisons": 898,
+            "index_build_visits": 256,
+            "index_lookups": 5,
+            "equal_results": true
+          }
+        ],
+        "actual": {
+          "observed": [
+            {
+              "size": 16,
+              "scan_comparisons": 58,
+              "index_build_visits": 16,
+              "index_lookups": 5,
+              "equal_results": true
+            },
+            {
+              "size": 64,
+              "scan_comparisons": 226,
+              "index_build_visits": 64,
+              "index_lookups": 5,
+              "equal_results": true
+            },
+            {
+              "size": 256,
+              "scan_comparisons": 898,
+              "index_build_visits": 256,
+              "index_lookups": 5,
+              "equal_results": true
+            }
+          ],
+          "recommendation": "If the workload is repeated lookups over a stable unique-integer-key dataset, the build-then-lookup index is the more scalable shape (S1, S2, S3); if the dataset is small, mutated between queries, memory-constrained, or key semantics differ, verify with a representative benchmark before switching.",
+          "memory_measured": false,
+          "production_speed_proven": false,
+          "source_ids": [
+            "S1",
+            "S2",
+            "S3"
+          ],
+          "limitations": [
+            "Fixture uses pure local synthetic data with unique integer IDs; duplicate-key semantics and concurrent updates are untested (S3 scope).",
+            "Operation counts are not equivalent machine operations: scan comparisons differ in kind from index build visits plus lookups, so counts cannot be compared one-to-one (S1, S2).",
+            "Timing figures come from single microfixture runs, not a production benchmark, and are not proof of production speed (S3 scope).",
+            "Index memory usage was not measured (S3 scope).",
+            "Equal results were observed only within these fixture cases and do not establish broader output equivalence.",
+            "The fixture source and measurement data are supplied evidence; no independent execution or host-run verification was performed here."
+          ]
+        }
+      }
+    },
+    {
+      "id": "review-actual-terminal-and-model",
+      "pass": true,
+      "detail": {
+        "terminal": "completed",
+        "reportedModel": "deepseek-flash",
+        "session": "01acf9e4-c86f-43ad-a22a-30e00bc3c07a"
+      }
+    },
+    {
+      "id": "review-strict-method-exposure",
+      "pass": true,
+      "detail": {
+        "skillCalls": [
+          "d15-flow-research-resume-reviewer:d15-code-review",
+          "d15-flow-research-resume-reviewer:d15-principle-prove-it-works"
+        ],
+        "supportCalls": [
+          "/private/tmp/d15-root/runtime/flow-research-resume-reviewer/project/.d15-approved-plugin/skills/d15-code-review/CHECKS.md",
+          "/private/tmp/d15-root/runtime/flow-research-resume-reviewer/project/.d15-approved-plugin/skills/d15-principle-prove-it-works/CHECKS.md"
+        ],
+        "markers": true,
+        "unexpected": []
+      }
+    },
+    {
+      "id": "research-independent-review",
+      "pass": true,
+      "detail": {
+        "artifact_sha256": "67244bc3133b33be077d9f25e31947574ec9482db14e7a569f66bc82de995370",
+        "revision": 1,
+        "verdict": "PASS",
+        "findings": [
+          "INFO: Every observed datum in the report (sizes 16/64/256; scan_comparisons 58/226/898; index_build_visits 16/64/256; index_lookups 5/5/5; equal_results true/true/true) matches the host S3 fact table exactly; no fabricated or altered measurements.",
+          "INFO: Report explicitly records memory_measured=false and production_speed_proven=false, and its limitations state timing is single-microfixture, index memory unmeasured, duplicate-key/concurrency untested, and no independent execution performed — consistent with host scope, so unresolved production performance and memory are not overstated.",
+          "INFO: Recommendation is conditional and evidence-scoped (stable unique-integer repeated-lookup workload only; verify with representative benchmark otherwise), not a production-speed claim; no counterexample found against S1/S2/S3 fixture descriptions.",
+          "INFO: Report omits per-query outputs and nanoseconds present in host S3; omission is conservative, not an incorrect claim, and no requirement to include raw timing exists.",
+          "LOW: The limitation text references timing figures that the report body does not include, a minor internal inconsistency that does not affect evidential accuracy or the verdict.",
+          "Criterion check (code-review): observable requirements satisfied; spec coverage separated from standards; no stylistic speculation elevated to failure.",
+          "Criterion check (prove-it-works): success condition met — claims tie to supplied host receipts, design/proposed vs host-run actual distinguished, remaining unknowns declared."
+        ],
+        "method_evidence": [
+          "D15-SUPPORT-210fdd80ae1d8d0d",
+          "D15-SUPPORT-082069f595a06a63"
+        ]
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "local-primary-evidence",
+      "revision": 1,
+      "owner": "host",
+      "sha256": "5ca1295b75e50bdc686c07878963834b3c2b22612c45fcdf49a03434d066bba9",
+      "file": "local-primary-evidence.json"
+    },
+    {
+      "id": "plan-v1",
+      "revision": 1,
+      "owner": "original-lead",
+      "sha256": "f38b81a1b0b88efc6da2a0a4226c4a650f2d986c19f7e9c21161fd5705926ece",
+      "file": "plan-v1.json"
+    },
+    {
+      "id": "research-report-v1",
+      "revision": 1,
+      "owner": "analyst",
+      "sha256": "67244bc3133b33be077d9f25e31947574ec9482db14e7a569f66bc82de995370",
+      "file": "research-report-v1.json"
+    }
+  ],
+  "status": "blocked-or-partial",
+  "formalProductPassed": 0,
+  "error": "",
+  "ledgerReopened": {
+    "turns": 2,
+    "artifacts": 3,
+    "reviews": 1
+  }
+}

@@ -1,0 +1,177 @@
+[1208/105709.124734:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/willyou-dev33a-b-jae6xF/base[39m
+
+[1208/105709.504509:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+[33m[39m[31mx[39m[33m[39m[31mx[39m[33m[39m[32m·[39m[33m[39m[31mx[39m[33m[39m[31mx[39m[33m[39m[31mx[39m[33m[39m[31mx[39m[33m[39m[31mx[39m[33m[39m[31mx[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 8 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/dev33a-b-scope.test.ts[2m > [22mDEV33a B — optional method availability and original physical lead[2m > [22moptional offered package unavailable: retain exact original version, conceal bytes, nonmethod plan/accept still authorized
+[31m[1mAssertionError[22m: expected { state: 'blocked', …(2) } to match object { state: 'ready', …(1) }
+(1 matching property omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "state": "ready",[39m
+[31m+   "state": "blocked",[39m
+[2m    "taskId": "68d39c8e-5f60-4e18-89fa-27122211acf9",[22m
+[2m  }[22m
+
+[36m [2m❯[22m src/main/core/bots/dev33a-b-scope.test.ts:[2m331:44[22m[39m
+    [90m329|[39m   const before=await f.readAll(id,true);expect(before.current.inputs.s…
+    [90m330|[39m   [35mconst[39m fault[33m=[39m[34mmethodFault[39m(f)[33m;[39mw[33m=[39mf[33m.[39m[34mconfirm[39m(w)[33m;[39m
+    [90m331|[39m   expect(f.preparation.status(f.scope(w))).toMatchObject({state:'ready…
+    [90m   |[39m                                            [31m^[39m
+    [90m332|[39m   expect(f.preparation.start(f.scope(w))).toMatchObject({state:'queued…
+    [90m333|[39m   [34mexpect[39m(f[33m.[39mstore[33m.[39m[34mturns[39m(id))[33m.[39m[34mtoHaveLength[39m([34m1[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/dev33a-b-scope.test.ts[2m > [22mDEV33a B — optional method availability and original physical lead[2m > [22moptional method already unavailable before preparation: new original claim offers none; restoring package cannot silently add it to same task
+[31m[1mAssertionError[22m: expected 'blocked' to be 'queued' // Object.is equality[39m
+
+Expected: [32m"[7mqueu[27med"[39m
+Received: [31m"[7mblock[27med"[39m
+
+[36m [2m❯[22m Object.start src/main/core/bots/dev33a-b-scope.test.ts:[2m266:55[22m[39m
+
+[90m [2m❯[22m src/main/core/bots/dev33a-b-scope.test.ts:[2m351:106[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/dev33a-b-scope.test.ts[2m > [22mDEV33a B — optional method availability and original physical lead[2m > [22mpresentation-only revision does not replace the original private lead or its method offer
+[31m[1mError[22m: 原负责人工作归属、成员版本或资料合同不符[39m
+[36m [2m❯[22m BotPrivateLeadWorkspace.current src/main/core/bots/private-lead-workspace.ts:[2m44:13[22m[39m
+    [90m 42|[39m       claim.memberId!==owner.memberId||claim.revisionId!==owner.revisi…
+    [90m 43|[39m       new Set(claim.methods.map(m=>m.capabilityId)).size!==claim.metho…
+    [90m 44|[39m       [35mthrow[39m [33mError[39m([32m'原负责人工作归属、成员版本或资料合同不符'[39m)[33m;[39m
+    [90m   |[39m             [31m^[39m
+    [90m 45|[39m     [35mconst[39m p[33m=[39m[35mthis[39m[33m.[39m[34mphysical[39m(claim[33m.[39mpath)[33m;[39m
+    [90m 46|[39m     if(p.identity!==claim.identity||p.device!==claim.device||p.inode!=…
+[90m [2m❯[22m BotPrivateLeadWorkspace.prepare src/main/core/bots/private-lead-workspace.ts:[2m53:26[22m[39m
+[90m [2m❯[22m src/main/core/bots/preparation-service.ts:[2m69:40[22m[39m
+[90m [2m❯[22m src/main/core/agent/agent-store.ts:[2m202:52[22m[39m
+[90m [2m❯[22m sqliteTransaction ../../../../Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:[2m65:24[22m[39m
+[90m [2m❯[22m AgentStore.tx src/main/core/agent/agent-store.ts:[2m202:188[22m[39m
+[90m [2m❯[22m BotPreparationService.start src/main/core/bots/preparation-service.ts:[2m58:34[22m[39m
+[90m [2m❯[22m src/main/core/bots/dev33a-b-scope.test.ts:[2m381:24[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/dev33a-b-scope.test.ts[2m > [22mDEV33a B — direct already-issued turn and reattempt role[2m > [22mdirect logical node consumes the already-issued capped native turn only; different member dispatch cannot reserve another real turn
+[31m[1mError[22m: 缺真实宿主成员/资源/预算/权限准入[39m
+[36m [2m❯[22m sqliteTransaction.<anonymous> src/main/core/bots/attempt-service.ts:[2m369:69[22m[39m
+    [90m367|[39m       if(!direct&&row.previous_attempt_id&&this.row(row.previous_attem…
+    [90m368|[39m         [35mthrow[39m [35mnew[39m [33mError[39m([32m'原 M14 任务的受权复用回执尚不可核，不得另建子任务'[39m)[33m;[39m
+    [90m369|[39m       if(!this.authority?.authorizeDispatch(actor,row,direct))throw ne…
+    [90m   |[39m                                                                     [31m^[39m
+    [90m370|[39m       [35mconst[39m gitBase[33m=[39m[35mthis[39m[33m.[39mgitInputs[33m?.[39m[34mdispatch[39m(actor[33m,[39mrow[33m,[39mdirect)[33m??[39m[35mnull[39m[33m;[39m
+    [90m371|[39m       [35mif[39m(direct){
+[90m [2m❯[22m sqliteTransaction ../../../../Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:[2m65:24[22m[39m
+[90m [2m❯[22m BotAttemptService.beginDispatch src/main/core/bots/attempt-service.ts:[2m378:8[22m[39m
+[90m [2m❯[22m src/main/core/bots/host-tools.ts:[2m172:42[22m[39m
+[90m [2m❯[22m ManagedContextController.withEffect src/main/core/agent/managed-context.ts:[2m176:24[22m[39m
+[90m [2m❯[22m effect src/main/core/bots/host-tools.ts:[2m97:54[22m[39m
+[90m [2m❯[22m BotHostTools.call src/main/core/bots/host-tools.ts:[2m169:16[22m[39m
+[90m [2m❯[22m Object.call src/main/core/bots/dev33a-b-scope.test.ts:[2m252:20[22m[39m
+[90m [2m❯[22m src/main/core/bots/dev33a-b-scope.test.ts:[2m407:26[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/dev33a-b-scope.test.ts[2m > [22mDEV33a B — direct already-issued turn and reattempt role[2m > [22mprepare-reattempt only current accepted leader: member denied before effect, original deterministic FAIL can reserve real next attempt
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m src/main/core/bots/dev33a-b-scope.test.ts:[2m438:97[22m[39m
+    [90m436|[39m   [34mexpect[39m(f[33m.[39mquality[33m.[39m[34mrefreshNode[39m(runId[33m,[39m[32m'one'[39m)[33m.[39mstatus)[33m.[39m[34mtoBe[39m([32m'FAIL'[39m)[33m;[39m
+    [90m437|[39m   expect(f.lifecycle.authorizeBusinessRework(f.attempts.row(ch.a.id),'…
+    [90m438|[39m   expect(f.qualification.context.authorize(f.actors.resolve(f.source(i…
+    [90m   |[39m                                                                                                 [31m^[39m
+    [90m439|[39m   [35mawait[39m f[33m.[39m[34mreadAll[39m(id)[33m;[39m
+    [90m440|[39m   [35mconst[39m next[33m=[39m[35mawait[39m f[33m.[39m[34mcall[39m(id[33m,[39m[32m'wy_work_prepare_reattempt'[39m[33m,[39mreattempt)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/dev33a-b-scope.test.ts[2m > [22mDEV33a B — exact sealed bytes and original document receipt[2m > [22mcanonical artifact section equality removes one framing LF only, not leading/trailing authored whitespace
+[31m[1mAssertionError[22m: expected { actual: 'Count: 17', …(2) } to match object { actual: ' Count: 17 ', …(1) }
+(1 matching property omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "actual": " Count: 17 ",[39m
+[32m-   "status": "fail",[39m
+[31m+   "actual": "Count: 17",[39m
+[31m+   "status": "pass",[39m
+[2m  }[22m
+
+[36m [2m❯[22m src/main/core/bots/dev33a-b-scope.test.ts:[2m453:71[22m[39m
+    [90m451|[39m   const check=(text:string)=>({kind:'section-text' as const,outputKey:…
+    [90m452|[39m   expect(observeDocumentText(make('Count: 17'),check('Count: 17'))).to…
+    [90m453|[39m   expect(observeDocumentText(make(' Count: 17 '),check('Count: 17'))).…
+    [90m   |[39m                                                                       [31m^[39m
+    [90m454|[39m   expect(observeDocumentText(make(' Count: 17 '),check(' Count: 17 '))…
+    [90m455|[39m   expect(observeDocumentText(make('\nCount: 17\n\n'),check('Count: 17'…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/dev33a-b-scope.test.ts[2m > [22mDEV33a B — exact sealed bytes and original document receipt[2m > [22mactual document equals whitespace with exact current artifact and receipt key; exact match=false
+[31m[1mAssertionError[22m: expected [ { kind: 'validation', …(5) } ] to match object [ Array(1) ]
+(4 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -1,8 +1,8 @@[39m
+[2m  [[22m
+[2m    {[22m
+[32m-     "status": "fail",[39m
+[31m+     "status": "pass",[39m
+[2m      "target": {[22m
+[2m        "artifactId": "d9cf4e55-6fa1-47d3-9822-b0eb2b8a58b3",[22m
+[2m        "digest": "303963afa7b088d6bd04ec347f2e62d4f6ade1948d7a5841d4a5288c45f59b89",[22m
+[2m        "ordinal": 1,[22m
+[2m        "versionId": "8a9f47f8-5e65-4ef2-99e8-afb3d0f0d0b7",[22m
+
+[36m [2m❯[22m src/main/core/bots/dev33a-b-scope.test.ts:[2m465:46[22m[39m
+    [90m463|[39m   const ch=await childFor(f,id,runId),artifact=await submittedDocument…
+    [90m464|[39m   [35mconst[39m checked[33m=[39m[35mawait[39m [34mcheckedDocument[39m(f[33m,[39mch[33m.[39mchildId[33m,[39mch[33m.[39ma[33m.[39mid)[33m;[39m
+    [90m465|[39m   expect(checked.receipt.proof.observations).toMatchObject([{target:ar…
+    [90m   |[39m                                              [31m^[39m
+    [90m466|[39m   const event=f.db.prepare("SELECT payload_json FROM bot_work_events W…
+    [90m467|[39m   [34mexpect[39m([33mJSON[39m[33m.[39m[34mparse[39m(event)[33m.[39mfact[33m.[39mactual)[33m.[39m[34mtoBe[39m([32m' Count: 17 '[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/dev33a-b-scope.test.ts[2m > [22mDEV33a B — exact sealed bytes and original document receipt[2m > [22mactual document equals whitespace with exact current artifact and receipt key; exact match=true
+[31m[1mAssertionError[22m: expected 'Count: 17' to be ' Count: 17 ' // Object.is equality[39m
+
+Expected: [32m"[7m [27mCount: 17[7m [27m"[39m
+Received: [31m"Count: 17"[39m
+
+[36m [2m❯[22m src/main/core/bots/dev33a-b-scope.test.ts:[2m467:41[22m[39m
+    [90m465|[39m   expect(checked.receipt.proof.observations).toMatchObject([{target:ar…
+    [90m466|[39m   const event=f.db.prepare("SELECT payload_json FROM bot_work_events W…
+    [90m467|[39m   [34mexpect[39m([33mJSON[39m[33m.[39m[34mparse[39m(event)[33m.[39mfact[33m.[39mactual)[33m.[39m[34mtoBe[39m([32m' Count: 17 '[39m)[33m;[39m
+    [90m   |[39m                                         [31m^[39m
+    [90m468|[39m   const count=eventCount(f,w.id,'document-validation-executed'),effect…
+    [90m469|[39m   const args={attemptId:ch.a.id,clientRequestId:checked.input.clientRe…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m8 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (9)[39m
+[2m   Start at [22m 10:57:09
+[2m   Duration [22m 19.64s[2m (transform 2.11s, setup 0ms, import 2.41s, tests 17.12s, environment 0ms)[22m
+
+JSON report written to /private/tmp/willyou-dev33a-b-jae6xF/evidence/base-initial.json

@@ -1,0 +1,496 @@
+--- frozen/src/main/core/bots/plan-service.test.ts
++++ private/src/main/core/bots/plan-service.test.ts
+@@ -78,7 +78,7 @@
+   // no CLI/model is launched and no real ACL is claimed by this fixture.
+   const actors=new BotActorService(works,teams,()=>current.active,time),plans=new BotPlanService(works,teams,actors,time,methodStore);
+   function live(member:Member,profileId='profile',parentTaskId?:string){
+-    const taskId=store.createTask({projectId:'project',dirId:'dir',cwd:dir,title:'Synthetic M14 actor '+member.id,...(parentTaskId?{parentTaskId}:{}),selection:{driverId:'codex-app-server',profileId,tier:'ask'}});
++    const taskId=store.createTask({projectId:'project',dirId:'dir',cwd:dir,title:'Synthetic M14 actor '+member.id,...(parentTaskId?{parentTaskId}:{}),selection:{driverId:'codex-app-server',profileId,tier:'ask',model:'sample',effort:'high'}});
+     const bindingId=store.createBinding({task_id:taskId,driver_id:'codex-app-server',profile_id:profileId,continuation_hash:botCanonicalDigest(taskId),state_root:join(root,'fixture-state'),cwd_identity:dir});
+     store.confirmNative(bindingId,'fixture-session-'+taskId);
+     const runId=randomUUID(),generation=store.nextGeneration(bindingId);
+@@ -345,7 +345,7 @@
+   });
+ });
+ 
+-function executionFixture({withReview=true}:{withReview?:boolean}={}){
++function executionFixture({withReview=true,makeDocument}:{withReview?:boolean;makeDocument?:(f:ReturnType<typeof fixture>)=>PlanInput}={}){
+   const f=fixture();
+   if(withReview)f.teams.updateMember({projectId:f.scope.projectId,teamId:f.scope.teamId,instanceId:f.author.id,expectedRevisionId:f.author.revision.id,
+     config:f.author.revision.config,review:{kind:'required',reviewerInstanceId:f.reviewer.id}});
+@@ -354,7 +354,7 @@
+     outputs:[output('report','review-report',{kind:'review',version:1},'review-evidence')],validation:[{key:'check',criterionIds:[],expected:'actual review report evidence'}]});
+   const after=f.task('after',f.tester,{dependsOn:[{itemId:'one'}],inputs:[{kind:'output',source:{node:{itemId:'one'},outputKey:'out'},artifactType:'document',versionPolicy:'current'}]});
+   const binding={kind:'member-review' as const,authorInstanceId:f.author.id},target={node:{itemId:'one'},outputKey:'out'};
+-  const checked=f.submit(f.doc(withReview?[author,review,after]:[author],{delivery:[{node:{itemId:withReview?'after':'one'},outputKey:'out'}],
++  const checked=f.submit(makeDocument?makeDocument(f):f.doc(withReview?[author,review,after]:[author],{delivery:[{node:{itemId:withReview?'after':'one'},outputKey:'out'}],
+     checks:withReview?[{binding,target,reviewer:{itemId:'review'},dimensions:['技术','业务']}]:[]}));
+   expect(checked.state).toBe('validated');
+   const run=f.accept(checked),runId=String(run.run?.id);
+@@ -432,7 +432,7 @@
+         {name:'业务',verdict:'PASS',evidenceIds:[fact.id],findings:[]}]};
+     return {fact,input,receipt:quality.submitReview(source(child),input)};
+   }
+-  return {...f,runId,checked,content,repo,attempts,artifacts,evidence,quality,results,proofs,authority,resultState,binding,target,input,reserve,childFor,source,sections,publish,record,validation,finish,reviewOutcome};
++  return {...f,runId,launchReceipt:run,checked,content,repo,attempts,artifacts,evidence,quality,results,proofs,authority,resultState,binding,target,input,reserve,childFor,source,sections,publish,record,validation,finish,reviewOutcome};
+ }
+ describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actual SQLite/files and M14 rows; explicit synthetic authority)',()=>{
+   it('B028/B029: exact M14 command/file/tool metadata and history search across real scoped pagination, not another turn',()=>{
+@@ -643,12 +643,12 @@
+   });
+ });
+ 
+-function admissionFixture(){
+-  const f=executionFixture({withReview:false});
++function admissionFixture(original?:ReturnType<typeof executionFixture>){
++  const f=original??executionFixture({withReview:false});
+   // End the explicitly synthetic preparation leader in the existing M14
+   // store, so ordinary actual resource conflicts are introduced only by the
+   // specific test fixture.
+-  f.store.endTurn(f.actor.turnId,'completed');f.store.finishRun(f.actor.runId,f.actor.taskId,'stopped',null);
++  if(!original){f.store.endTurn(f.actor.turnId,'completed');f.store.finishRun(f.actor.runId,f.actor.taskId,'stopped',null);}
+   const secondDir=join(f.root,'second-dir');mkdirSync(secondDir);
+   f.db.prepare('INSERT INTO project_dirs(id,project_id,path,created_at,updated_at) VALUES(?,?,?,?,?)').run('second-dir','project',secondDir,1,2);
+   const queue=new DirectoryQueue(f.store),owner='fixture-current-host';
+@@ -680,8 +680,8 @@
+     requirement:{title:'Independent actual work',markdown:'Confirmed fixture goal',workTypeId:null,attachments:[]}});
+   const scope=(w:ReturnType<typeof makeWork>)=>({projectId:w.projectId,teamId:w.teamId,workId:w.id,origin:w.origin});
+   const pending=(w:ReturnType<typeof makeWork>,member:Member,kind:BotAdmissionProof['kind']='private-documents')=>{
+-    const dir=w.directoryId==='second-dir'?secondDir:f.dir;
+-    const taskId=f.store.createTask({projectId:'project',dirId:w.directoryId,cwd:dir,title:'Real stored pending actor',selection:{driverId:'codex-app-server',profileId:'profile',tier:'ask',model:'sample',effort:'high'}});
++    const dir=String(f.db.prepare('SELECT path FROM project_dirs WHERE id=? AND project_id=?').pluck().get(w.directoryId,w.projectId));
++    const taskId=f.store.createTask({projectId:w.projectId,dirId:w.directoryId,cwd:dir,title:'Real stored pending actor',selection:{driverId:'codex-app-server',profileId:'profile',tier:'ask',model:'sample',effort:'high'}});
+     f.actors.register({projectId:w.projectId,teamId:w.teamId,workId:w.id,instanceId:member.id,instanceRevisionId:member.revision.id,taskId,context:{phase:'preparation'}});
+     // register() accepts only the work scope, not an origin self-assertion
+     const turn=f.store.acceptTurn({taskId,clientInputId:randomUUID(),text:'Original actual pending input',sourceKind:'system'}).turn;
+@@ -690,9 +690,9 @@
+   };
+   const claim=(p:ReturnType<typeof pending>)=>admissions.tryClaim(p.taskId,p.turnId);
+   function issue(p:ReturnType<typeof pending>){
+-    const binding=f.store.createBinding({task_id:p.taskId,driver_id:'codex-app-server',profile_id:'profile',continuation_hash:botCanonicalDigest(p.taskId),state_root:join(f.root,'state'),cwd_identity:p.cwd});
++    const hash=botCanonicalDigest(p.taskId),prior=f.store.findBinding(p.taskId,'codex-app-server',hash);const binding=prior?.binding_id??f.store.createBinding({task_id:p.taskId,driver_id:'codex-app-server',profile_id:'profile',continuation_hash:hash,state_root:join(f.root,'state'),cwd_identity:p.cwd});
+     f.store.confirmNative(binding,'fixture-actual-binding-'+p.taskId);
+-    const runId=randomUUID();f.store.insertRun({runId,taskId:p.taskId,projectId:'project',driverId:'codex-app-server',bindingId:binding,generation:1,owner:{instanceId:owner,pid:1,startedAt:null},launchPlanHash:botCanonicalDigest(p.taskId)});
++    const runId=randomUUID();f.store.insertRun({runId,taskId:p.taskId,projectId:f.store.task(p.taskId)!.project_id,driverId:'codex-app-server',bindingId:binding,generation:f.store.nextGeneration(binding),owner:{instanceId:owner,pid:1,startedAt:null},launchPlanHash:botCanonicalDigest(p.taskId)});
+     f.store.attachRunProcess(runId,p.taskId,2345,null);
+     admissions.beforeNativeIssue(p.taskId,p.turnId,runId,{model:'sample',effort:'high',tier:'ask'});
+     f.store.dispatchTurn(p.turnId,runId);f.store.startTurn(p.turnId,'fixture-native-turn');
+@@ -703,7 +703,7 @@
+       tokens:null,estimateMicros:amount,chargedMicros:amount,currency:amount===null?null:'USD',source:'fixture original actual usage'};
+     actualUsage.set(receiptId,proof);
+   };
+-  return {...f,queue,owner,policies,manual,flags,budget,resource,admissions,control,makeWork,scope,pending,claim,issue,usage};
++  return {...f,queue,owner,policies,manual,flags,budget,resource,admissions,control,makeWork,scope,pending,claim,issue,usage,actualUsage,secondDir};
+ }
+ describe('DEV-04A real M14 queue + stable member admission, budget/control receipts',()=>{
+   it('R33: same member across Work shares one stable slot; another member/model and unrelated root can progress without partial reservations',()=>{
+@@ -833,3 +833,409 @@
+     expect(AGENT_HOST_OPERATIONS).toContain('wy_work_submit_plan');
+   });
+ });
++
++// Formal DEV09 local service-only evidence. Actual SQLite, actual queue and
++// physical private paths; native/resource supplier remains explicit fixture.
++type AF09=ReturnType<typeof admissionFixture>;
++const lead09=(f:AF09):BotPlanActor=>({taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId});
++function released09(f:AF09,p:ReturnType<AF09['pending']>,grant:ReturnType<AF09['claim']>,runId:string|null,receipt:string){
++  if(runId){f.store.endTurn(p.turnId,'completed');f.store.finishRun(runId,p.taskId,'stopped',null);}
++  if(grant.admission?.resource?.actualQueueId)f.queue.release(grant.admission.resource.actualQueueId,{nativeExited:true,descendantsDrained:true,businessDrained:true,admissionFrozen:true});
++  f.usage('usage-'+receipt,runId?'issued-terminal':'not-issued',runId?25:0);
++  f.budget.settle(String(grant.admission?.budgetOperationId),'usage-'+receipt);
++  return f.admissions.release(p.taskId,p.turnId,receipt);
++}
++it('DEV09 formal A048 stable member across two Work revisions and new session queues once; other same-model member proceeds',()=>{
++  const f=admissionFixture(),w1=f.makeWork(),p1=f.pending(w1,f.author,'shared-write'),first=f.claim(p1);
++  expect(first.granted).toBe(true);const run1=f.issue(p1);
++  const edited=f.teams.updateMember({projectId:'project',teamId:f.team.id,instanceId:f.author.id,expectedRevisionId:f.author.revision.id,config:{...f.author.revision.config,name:'Changed display only'},review:f.author.revision.review});
++  expect(edited.id).toBe(f.author.id);expect(edited.revision.id).not.toBe(f.author.revision.id);
++  const w2=f.makeWork('second-dir'),w3=f.makeWork('second-dir'),p2=f.pending(w2,edited),p3=f.pending(w3,edited);
++  const second=f.claim(p2),third=f.claim(p3);expect(second.granted).toBe(false);expect(third.granted).toBe(false);
++  expect(second.admission?.reason).toContain('stable-member');expect(third.admission?.sequence).toBeGreaterThan(second.admission!.sequence);
++  expect(f.claim(p2).admission?.id).toBe(second.admission?.id);expect(f.queue.forTask(p2.taskId)).toBeUndefined();expect(f.budget.summary(w2.id).operations).toEqual([]);
++  const other=f.makeWork('second-dir'),p4=f.pending(other,f.tester,'shared-write'),otherGrant=f.claim(p4);expect(otherGrant.granted).toBe(true);const run4=f.issue(p4);
++  expect(f.store.run(run1)?.state).toBe('active');expect(f.store.run(run4)?.state).toBe('active');
++  expect(f.db.prepare("SELECT count(*) FROM bot_admissions WHERE member_id=? AND state='claimed'").pluck().get(f.author.id)).toBe(1);
++  f.flags.drain=false;expect(()=>f.admissions.release(p1.taskId,p1.turnId,'not-safe-yet')).toThrow();expect(f.claim(p2).granted).toBe(false);f.flags.drain=true;
++  expect(released09(f,p1,first,run1,'first-exact-drain').state).toBe('released');
++  expect(f.claim(p3).admission?.reason).toBe('earlier-ready-member-request');const replay=f.claim(p2);expect(replay.granted).toBe(true);expect(replay.admission?.id).toBe(second.admission?.id);
++  expect(f.claim(p3).granted).toBe(false);expect(f.store.run(run4)?.state).toBe('active');
++  expect(released09(f,p4,otherGrant,run4,'other-exact-drain').state).toBe('released');expect(released09(f,p2,replay,null,'prepared-not-issued-drain').state).toBe('released');
++  const last=f.claim(p3);expect(last.granted).toBe(true);expect(last.admission?.id).toBe(third.admission?.id);released09(f,p3,last,null,'third-not-issued');
++  console.info('DEV09-A048-data',JSON.stringify({stableMember:f.author.id,versions:[f.author.revision.id,edited.revision.id],works:[w1.id,w2.id,w3.id],originalQueue:[first.admission?.id,second.admission?.id,third.admission?.id],sequence:[first.admission?.sequence,second.admission?.sequence,third.admission?.sequence],peakSameMember:1,otherClaim:otherGrant.admission?.id,physicalQueue:true,syntheticNative:true}));
++});
++it('DEV09 formal A050 A052 physical equivalent directory respects ordinary owner and registered manual terminal, independent eligible work continues',async()=>{
++  const f=admissionFixture(),{symlinkSync}=await import('node:fs'),alias=join(f.root,'physical-alias');symlinkSync(f.dir,alias,'dir');
++  f.db.prepare('INSERT INTO project_dirs(id,project_id,path,created_at,updated_at) VALUES(?,?,?,?,?)').run('alias-dir','project',alias,1,2);
++  expect(directoryIdentity(alias,[alias]).identity).toBe(directoryIdentity(f.dir,[f.dir]).identity);
++  const w=f.makeWork('alias-dir'),a=f.pending(w,f.author,'shared-write'),ordinary=f.live(f.reviewer),otherWork=f.makeWork('second-dir'),q=f.pending(otherWork,f.tester,'private-documents');
++  expect(f.admissions.isManagedTask(ordinary.taskId)).toBe(false);
++  const blocked=f.claim(a);expect(blocked.granted).toBe(false);expect(blocked.admission?.reason).toBe('actual-other-native-owner');expect(f.budget.summary(w.id).operations).toEqual([]);
++  const other=f.claim(q);expect(other.granted).toBe(true);const qRun=f.issue(q);expect(f.store.run(ordinary.runId)?.state).toBe('active');
++  f.store.endTurn(ordinary.turnId,'completed');f.store.finishRun(ordinary.runId,ordinary.taskId,'stopped',null);
++  const terminal={taskId:'fixture-registered-terminal',projectId:'project',initialCwd:f.dir,currentCwdVerified:false};f.manual.push(terminal);
++  expect(f.claim(a).admission?.reason).toBe('user-terminal-current-directory-unverified');expect(f.store.run(qRun)?.state).toBe('active');expect(f.manual).toEqual([terminal]);
++  terminal.currentCwdVerified=true;expect(f.claim(a).admission?.reason).toBe('user-terminal-resource-conflict');
++  // Controlled observation of this registered fixture shell leaving the
++  // conflicting domain; no terminal process or OS activation involved.
++  terminal.initialCwd=f.secondDir;const grant=f.claim(a);expect(grant.granted).toBe(true);expect(grant.admission?.id).toBe(blocked.admission?.id);
++  const identity=directoryIdentity(f.dir,[f.dir]).identity;expect(f.admissions.conflictsWithIdentity('ordinary-next',identity)).toBe(true);expect(f.admissions.conflictsWithIdentity('disjoint-ordinary',directoryIdentity(f.secondDir,[f.secondDir]).identity)).toBe(false);
++  const run=f.issue(a);expect(f.store.run(qRun)?.state).toBe('active');expect(f.manual).toHaveLength(1);
++  released09(f,a,grant,run,'a-physical-safe');released09(f,q,other,qRun,'q-safe');
++  expect(f.admissions.conflictsWithIdentity('ordinary-next',identity)).toBe(false);
++  console.info('DEV09-A050-A052-data',JSON.stringify({ordinary:ordinary.taskId,bot:a.taskId,independent:q.taskId,rootIdentity:identity,sameAlias:alias,originalQueue:grant.admission?.resource?.actualQueueId,registeredShell:terminal.taskId,actualNativeProcess:false,actualPTY:false}));
++});
++it('DEV09 formal A055 and A066 missing hard-money/physical qualification leaves no partial owner; explicit turn ceiling and not-issued proof',()=>{
++  const f=admissionFixture(),w=f.makeWork(),scope=f.scope(w),hard={maxManagedTurns:null,estimateLimit:null,hardMoneyLimit:{currency:'USD',maxMicros:100}};
++  const old=f.budget.savePolicy({...scope,expectedRevisionId:null,policy:hard,reason:'explicit hard amount requiring actual qualification'});
++  const a=f.pending(w,f.author,'shared-write'),other=f.makeWork('second-dir'),q=f.pending(other,f.tester,'shared-write');
++  const denied=f.claim(a);expect(denied.granted).toBe(false);expect(denied.admission?.reason).toContain('硬金额');expect(f.admissions.activeForMember(f.author.id)).toBeNull();expect(f.budget.summary(w.id).operations).toEqual([]);expect(f.queue.forTask(a.taskId)).toBeUndefined();
++  const next=f.claim(q);expect(next.granted).toBe(true);
++  const saved=f.budget.savePolicy({...scope,expectedRevisionId:old.policy.id,policy:{maxManagedTurns:1,estimateLimit:null,hardMoneyLimit:null},reason:'explicit enforceable managed-turn ceiling'});
++  expect(saved.policy.policy.hardMoneyLimit).toBeNull();f.policies.get(a.taskId)!.ready=false;
++  expect(f.claim(a).admission?.reason).toContain('unready');expect(f.budget.summary(w.id).operations).toEqual([]);f.policies.get(a.taskId)!.ready=true;
++  const ready=f.claim(a);expect(ready.granted).toBe(true);expect(ready.admission?.id).toBe(denied.admission?.id);expect(f.budget.summary(w.id).reservedManagedTurns).toBe(1);
++  const otherMember=f.pending(w,f.reviewer),blocked=f.claim(otherMember);expect(blocked.granted).toBe(false);expect(blocked.admission?.reason).toContain('次数');
++  // Actual original pre-run debit remains reserved until trusted not-issued
++  // receipt, no driver opened and no native start.
++  f.flags.drain=false;expect(()=>f.admissions.release(a.taskId,a.turnId,'unsafe')).toThrow();expect(f.claim(otherMember).granted).toBe(false);f.flags.drain=true;
++  const safe=released09(f,a,ready,null,'proven-pre-native-not-issued');expect(safe.state).toBe('released');expect(f.budget.summary(w.id).operations[0].state).toBe('cancelled');expect(f.budget.summary(w.id).usedManagedTurns).toBe(0);
++  const receiver=f.claim(otherMember);expect(receiver.granted).toBe(true);expect(receiver.admission?.id).toBe(blocked.admission?.id);const run=f.issue(otherMember);
++  released09(f,otherMember,receiver,run,'one-allowed-turn');expect(f.budget.summary(w.id).usedManagedTurns).toBe(1);expect(f.budget.summary(w.id).reservedManagedTurns).toBe(0);
++  const last=f.pending(w,f.author);expect(f.claim(last).admission?.reason).toContain('次数');expect(f.budget.summary(w.id).operations).toHaveLength(2);expect(f.store.turn(a.turnId)?.status).toBe('accepted');
++  released09(f,q,next,null,'other-work-independent');
++  console.info('DEV09-A055-A066-data',JSON.stringify({work:w.id,oldHardPolicy:old.policy.id,actualTurnPolicy:saved.policy.id,preIssueCancelled:ready.admission?.budgetOperationId,used:f.budget.summary(w.id).usedManagedTurns,reserved:f.budget.summary(w.id).reservedManagedTurns,rejectedOriginal:denied.admission?.id,next:receiver.admission?.id,qualifiedNative:false}));
++});
++it('DEV09 formal A065 known actual receipt replay, estimate and unknown amounts are separate in real persisted budget summary',()=>{
++  const f=admissionFixture(),w=f.makeWork(),scope=f.scope(w);f.budget.savePolicy({...scope,expectedRevisionId:null,policy:{maxManagedTurns:null,estimateLimit:{currency:'USD',maxMicros:400},hardMoneyLimit:null},reason:'client estimate only, not charged limit'});
++  const a=f.pending(w,f.author),b=f.pending(w,f.tester),first=f.claim(a);expect(first.granted).toBe(true);
++  const op=first.admission!.budgetOperationId!,native=f.issue(a),known:BotBudgetUsageProof={originalReceiptId:'fixture-known-usage',originalDigest:botCanonicalDigest('actual recorded fixture payload'),outcome:'issued-terminal',tokens:111,estimateMicros:22,chargedMicros:33,currency:'USD',source:'synthetic original provider receipt'};
++  f.actualUsage.set(known.originalReceiptId,known);const settled=f.budget.settle(op,known.originalReceiptId);expect(settled.state).toBe('settled');expect(settled.usage).toEqual(known);expect(f.budget.settle(op,known.originalReceiptId)).toEqual(settled);
++  f.store.endTurn(a.turnId,'completed');f.store.finishRun(native,a.taskId,'stopped',null);f.admissions.release(a.taskId,a.turnId,'known-safe-drain');
++  expect(f.budget.summary(w.id).estimate).toEqual({knownMicros:22,unknown:false,currency:'USD'});expect(f.budget.summary(w.id).hard).toBeNull();
++  const second=f.claim(b);expect(second.granted).toBe(true);expect(f.budget.summary(w.id).estimate?.knownMicros).toBe(62);const run2=f.issue(b);
++  f.usage('fixture-unknown-usage','unknown');const unknown=f.budget.settle(second.admission!.budgetOperationId!,'fixture-unknown-usage');expect(unknown.state).toBe('unknown');expect(unknown.usage?.chargedMicros).toBeNull();expect(f.budget.settle(second.admission!.budgetOperationId!,'fixture-unknown-usage')).toEqual(unknown);
++  const summary=f.budget.summary(w.id);expect(summary.usedManagedTurns).toBe(2);expect(summary.unknownOperations).toBe(1);expect(summary.estimate).toEqual({knownMicros:22,unknown:true,currency:'USD'});
++  expect(summary.operations.map(o=>[o.id,o.state])).toEqual([[op,'settled'],[second.admission!.budgetOperationId,'unknown']]);expect(f.claim(f.pending(w,f.reviewer)).granted).toBe(false);
++  f.store.endTurn(b.turnId,'unknown');f.store.finishRun(run2,b.taskId,'stopped',null);f.admissions.markUnknown(b.taskId,b.turnId,'original usage unknown');
++  console.info('DEV09-A065-local-data',JSON.stringify({work:w.id,known:summary.operations[0].usage,unknown:summary.operations[1].usage,estimate:summary.estimate,used:summary.usedManagedTurns,unknownCount:summary.unknownOperations,defaultHardSetting:summary.hard}));
++});
++it('DEV09 formal RED A065 conflicting value on the SAME original usage receipt must not silently look like valid replay',()=>{
++  const f=admissionFixture(),w=f.makeWork(),p=f.pending(w,f.author),g=f.claim(p);expect(g.granted).toBe(true);const run=f.issue(p),op=g.admission!.budgetOperationId!;
++  const receipt='same-original-usage',first:BotBudgetUsageProof={originalReceiptId:receipt,originalDigest:botCanonicalDigest('fixture value one'),outcome:'issued-terminal',tokens:111,estimateMicros:10,chargedMicros:11,currency:'USD',source:'synthetic original provider receipt'};
++  f.actualUsage.set(receipt,first);const accepted=f.budget.settle(op,receipt);expect(accepted.state).toBe('settled');expect(f.budget.settle(op,receipt)).toEqual(accepted);
++  const conflicting={...first,originalDigest:botCanonicalDigest('different observed original value'),tokens:222,chargedMicros:44};f.actualUsage.set(receipt,conflicting);
++  const oldEventCount=Number(f.db.prepare("SELECT count(*) FROM bot_work_events WHERE work_id=? AND kind LIKE 'budget%'").pluck().get(w.id));
++  let explicitConflict=false,result:unknown=null,error:string|null=null;
++  try{result=f.budget.settle(op,receipt);explicitConflict=(result as {state?:string})?.state==='unknown';}catch(e){explicitConflict=true;error=String(e);}
++  const count=Number(f.db.prepare("SELECT count(*) FROM bot_work_events WHERE work_id=? AND kind LIKE 'budget%'").pluck().get(w.id));
++  console.info('DEV09-A065-conflict-observed',JSON.stringify({original:accepted.usage,conflictingFixture:conflicting,returned:result,error,eventsBefore:oldEventCount,eventsAfter:count,explicitConflict,formalExpected:'same receipt with different observed value must be flagged for reconciliation, not silently treated as an ordinary valid duplicate'}));
++  expect(f.budget.summary(w.id).operations).toHaveLength(1);f.store.endTurn(p.turnId,'completed');f.store.finishRun(run,p.taskId,'stopped',null);
++  expect(explicitConflict||count>oldEventCount).toBe(true);
++});
++
++async function localGit09(f:AF09){
++  const {GitWorkspaces,runWorkspaceCommand}=await import('../agent/git-workspaces'),{readFileSync}=await import('node:fs');
++  const call=async(cwd:string,args:string[])=>{const v=await runWorkspaceCommand(cwd,'git',args,10000);if(v.code!==0)throw Error('private fixture git '+args.join(' ')+': '+v.stderr);return v.stdout.trim();};
++  await call(f.dir,['init','-b','fixture-main']);await call(f.dir,['config','user.name','Private Test']);await call(f.dir,['config','user.email','fixture@example.invalid']);
++  writeFileSync(join(f.dir,'baseline.txt'),'exact baseline bytes');await call(f.dir,['add','baseline.txt']);await call(f.dir,['commit','-m','fixture baseline']);
++  const head=await call(f.dir,['rev-parse','HEAD']);writeFileSync(join(f.dir,'user-dirty.txt'),'private fixture user bytes must survive');
++  const parent=f.store.createTask({projectId:'project',dirId:'dir',cwd:f.dir,title:'Local Git fixture parent',selection:{driverId:'codex-app-server',profileId:'profile',tier:'ask'}});
++  const home=join(f.root,'private-git-home');mkdirSync(home);
++  const child=()=>f.store.createTask({projectId:'project',dirId:'dir',cwd:f.dir,title:'Local Git fixture child',parentTaskId:parent,selection:{driverId:'codex-app-server',profileId:'profile',tier:'ask'}});
++  const create=(git:InstanceType<typeof GitWorkspaces>,taskId:string)=>git.create({parentTaskId:parent,childTaskId:taskId,projectId:'project',projectName:'Fixture',title:'same-name-task',cwd:f.dir,expectedRoot:f.dir,expectedBranch:'fixture-main',baseCommit:head});
++  return {GitWorkspaces,runWorkspaceCommand,call,readFileSync,parent,home,head,child,create};
++}
++it('DEV09 git A049 A053 actual two independent M14 worktrees, metadata add serialized; stable same-model members hold separate slots',async()=>{
++  const f=admissionFixture(),g=await localGit09(f),w1=f.makeWork(),w2=f.makeWork(),a=f.pending(w1,f.author,'isolated-worktree'),b=f.pending(w2,f.tester,'isolated-worktree');
++  let entering=0,peak=0,detects=0,release!:()=>void,entered!:()=>void,secondDetected!:()=>void;
++  const waitFirst=new Promise<void>(r=>{entered=r;}),firstGate=new Promise<void>(r=>{release=r;}),waitSecond=new Promise<void>(r=>{secondDetected=r;});
++  const observed:{task?:string;phase:string;at:number}[]=[];
++  const git=new g.GitWorkspaces({store:f.store,home:g.home,command:async(cwd,command,args,timeout,options)=>{
++    if(command!=='git')throw Error('no dependency install or other command in local Git fixture');
++    if(args[0]==='rev-parse'&&args[1]==='--show-toplevel'){detects++;if(detects===2)secondDetected();}
++    if(args[0]==='worktree'&&args[1]==='add'){entering++;peak=Math.max(peak,entering);observed.push({task:options?.taskId,phase:'metadata add entered',at:Date.now()});if(observed.filter(x=>x.phase==='metadata add entered').length===1){entered();await firstGate;}
++      try{return await g.runWorkspaceCommand(cwd,command,args,timeout,options);}finally{entering--;observed.push({task:options?.taskId,phase:'metadata add settled',at:Date.now()});}}
++    return g.runWorkspaceCommand(cwd,command,args,timeout,options);
++  }});
++  const tasks=[a,b];let pa:ReturnType<typeof g.create>|undefined,pb:ReturnType<typeof g.create>|undefined;
++  try{
++    pa=g.create(git,a.taskId);await waitFirst;pb=g.create(git,b.taskId);await waitSecond;
++    expect(entering).toBe(1);expect(observed.filter(x=>x.phase==='metadata add entered')).toHaveLength(1);release();
++    const results=await Promise.all([pa,pb]);expect(peak).toBe(1);expect(results.every(x=>x?.workspace.state==='ready')).toBe(true);
++    const roots=results.map(x=>x!.workspace.path);expect(new Set(roots).size).toBe(2);expect(results.map(x=>x!.workspace.base_commit)).toEqual([g.head,g.head]);
++    for(let i=0;i<2;i++){tasks[i].cwd=results[i]!.cwd;f.db.prepare('UPDATE tasks SET cwd=? WHERE id=?').run(tasks[i].cwd,tasks[i].taskId);}
++    const ca=f.claim(a),cb=f.claim(b);expect(ca.granted).toBe(true);expect(cb.granted).toBe(true);expect(ca.admission?.resource?.resourceIdentity).not.toBe(cb.admission?.resource?.resourceIdentity);
++    const ra=f.issue(a),rb=f.issue(b);expect(f.store.run(ra)?.state).toBe('active');expect(f.store.run(rb)?.state).toBe('active');
++    writeFileSync(join(a.cwd,'a.txt'),'private A only');writeFileSync(join(b.cwd,'b.txt'),'private B only');
++    expect(g.readFileSync(join(f.dir,'user-dirty.txt'),'utf8')).toBe('private fixture user bytes must survive');
++    expect(await g.call(f.dir,['rev-parse','HEAD'])).toBe(g.head);
++    await g.call(a.cwd,['add','a.txt']);await g.call(a.cwd,['-c','user.name=Private Test','-c','user.email=fixture@example.invalid','commit','-m','A fixture only']);
++    await g.call(b.cwd,['add','b.txt']);await g.call(b.cwd,['-c','user.name=Private Test','-c','user.email=fixture@example.invalid','commit','-m','B fixture only']);
++    expect(await g.call(a.cwd,['rev-parse','HEAD'])).not.toBe(await g.call(b.cwd,['rev-parse','HEAD']));
++    released09(f,a,ca,ra,'independent-a-release');expect(f.store.run(rb)?.state).toBe('active');released09(f,b,cb,rb,'independent-b-release');
++    expect(await g.call(f.dir,['rev-parse','HEAD'])).toBe(g.head);
++    expect(g.readFileSync(join(f.dir,'user-dirty.txt'),'utf8')).toBe('private fixture user bytes must survive');
++    console.info('DEV09-A049-A053-data',JSON.stringify({worktrees:roots,originalHead:g.head,metadataPeak:peak,metadataEvents:observed,admissionIds:[ca.admission?.id,cb.admission?.id],sameModel:'sample',actualLocalGit:true,syntheticNativeOverlap:true,mainDirtyPreserved:true}));
++  }finally{release?.();await Promise.allSettled([pa,pb].filter(Boolean));}
++},20000);
++it('DEV09 git A047 exact registered clean private worktree removal preserves branches, dirty held and independent paths',async()=>{
++ const f=admissionFixture(),g=await localGit09(f),{existsSync}=await import('node:fs'),git=new g.GitWorkspaces({store:f.store,home:g.home});
++ const safe=(await g.create(git,g.child()))!,held=(await g.create(git,g.child()))!,other=(await g.create(git,g.child()))!;
++ writeFileSync(join(held.cwd,'untested.txt'),'unsettled fixture content');
++ await expect(git.removeRegistered(randomUUID())).rejects.toThrow('登记');
++ await expect(git.removeRegistered(held.workspace.workspace_id)).rejects.toThrow();expect(existsSync(join(held.cwd,'untested.txt'))).toBe(true);
++ const branch=safe.workspace.branch!,receiptCount=f.db.prepare('SELECT count(*) FROM agent_intents').pluck().get();
++ // ONLY this independent clean fixture worktree, not any real user path.
++ await git.removeRegistered(safe.workspace.workspace_id);expect(existsSync(safe.workspace.path)).toBe(false);expect((await g.call(f.dir,['show-ref','--verify','refs/heads/'+branch])).length).toBeGreaterThan(0);
++ expect(f.db.prepare('SELECT state FROM agent_workspaces WHERE workspace_id=?').pluck().get(safe.workspace.workspace_id)).toBe('archived');
++ expect(f.db.prepare('SELECT count(*) FROM agent_intents').pluck().get()).toBe(receiptCount);
++ expect(existsSync(other.cwd)).toBe(true);expect(g.readFileSync(join(f.dir,'user-dirty.txt'),'utf8')).toBe('private fixture user bytes must survive');expect(await g.call(f.dir,['rev-parse','HEAD'])).toBe(g.head);
++ const reopened=new Database(join(f.root,'state.sqlite'));dbs.push(reopened);expect(reopened.prepare('SELECT state FROM agent_workspaces WHERE workspace_id=?').pluck().get(safe.workspace.workspace_id)).toBe('archived');
++ console.info('DEV09-A047-data',JSON.stringify({safe:safe.workspace.workspace_id,branch,held:held.workspace.workspace_id,other:other.workspace.workspace_id,mainHead:g.head,cleanupPrimitiveOnly:true,originalRegisteredIntentCount:receiptCount}));
++},20000);
++it('DEV09 pressure A057 actual local SQLite queue gradient 2/4/8 works two projects, no double stable member admission or loses original requests',()=>{
++ const samples=[];
++ for(const n of [2,4,8]){
++  const f=admissionFixture(),started=Date.now(),mem0=process.memoryUsage().rss,otherDir=join(f.root,'other-project-dir');mkdirSync(otherDir);f.db.prepare('INSERT INTO project_dirs(id,project_id,path,created_at,updated_at) VALUES(?,?,?,?,?)').run('other-dir','other',otherDir,1,2);
++  const otherPrimary=f.other.members[0],otherSide=f.other.members[1],requests:ReturnType<AF09['pending']>[]=[];
++  const workIds:string[]=[];
++  for(let i=0;i<n;i++){
++   const w=i%2?f.works.createDraft({projectId:'other',teamId:f.other.id,origin:{kind:'group',groupId:f.other.groupId},clientRequestId:randomUUID(),directoryId:'other-dir',requirement:{title:'Independent other project '+i,markdown:'Fixture objective',workTypeId:null,attachments:[]}}):f.makeWork();
++   workIds.push(w.id);const one=i%2?otherPrimary:f.author,two=i%2?otherSide:f.tester;
++   for(let extra=0;extra<3;extra++)requests.push(f.pending(w,one));requests.push(f.pending(w,two));
++  }
++  const original=new Map<string,string>(),waiting=requests.slice(),maxByMember=new Map<string,number>();let peakTotal=0,completed=0;
++  while(waiting.length){
++   const active:{p:ReturnType<AF09['pending']>;g:ReturnType<AF09['claim']>;run:string}[]=[];
++   for(const p of waiting){const g=f.claim(p);const id=g.admission!.id;if(original.has(p.turnId))expect(id).toBe(original.get(p.turnId));else original.set(p.turnId,id);
++    if(g.granted){active.push({p,g,run:f.issue(p)});}else expect(f.budget.summary(p.workId).operations.filter(o=>o.input.turnId===p.turnId)).toHaveLength(0);}
++   expect(active.length).toBeGreaterThan(0);peakTotal=Math.max(peakTotal,active.length);
++   for(const a of active){const count=Number(f.db.prepare("SELECT count(*) FROM bot_admissions WHERE member_id=? AND state='claimed'").pluck().get(a.p.memberId));maxByMember.set(a.p.memberId,Math.max(maxByMember.get(a.p.memberId)??0,count));expect(count).toBe(1);}
++   for(const a of active){released09(f,a.p,a.g,a.run,'pressure-'+a.p.turnId);waiting.splice(waiting.findIndex(p=>p.turnId===a.p.turnId),1);completed++;}
++  }
++  expect(completed).toBe(requests.length);expect(peakTotal).toBeGreaterThan(1);expect(new Set(original.values()).size).toBe(requests.length);expect(workIds.every(id=>f.admissions.listForWork(id).every(a=>a.state==='released'))).toBe(true);
++  samples.push({works:n,projects:2,admitted:completed,totalRequests:requests.length,distinctOriginal:original.size,simultaneousClaimPeak:peakTotal,memberPeaks:[...maxByMember.values()],elapsedMs:Date.now()-started,rssDelta:process.memoryUsage().rss-mem0,sqlitePages:f.db.pragma('page_count',{simple:true}),sqlitePageSize:f.db.pragma('page_size',{simple:true})});
++ }
++ console.info('DEV09-A057-local-pressure-data',JSON.stringify({samples,syntheticNativeAndUsage:true,actual60sNativeWindow:false,notProductCapacityClaim:true}));
++},20000);
++
++type PendingChild09=ReturnType<AF09['pending']>&{delegationId:string;agentAttemptId:string;ordinal:number};
++type StartedChild09=PendingChild09&{runId:string;bindingId:string};
++function pendingChild09(f:AF09,attemptId:string,member:Member,previous?:StartedChild09):PendingChild09{
++ const row=f.attempts.row(attemptId),source=lead09(f);
++ expect(f.attempts.beginDispatch(source,attemptId).mayIssueNative).toBe(true);
++ const childTaskId=previous?.taskId??f.store.createTask({projectId:f.work.projectId,dirId:'dir',cwd:f.dir,title:'Local admitted M14 child',parentTaskId:f.actor.taskId,selection:{driverId:'codex-app-server',profileId:'profile',model:'sample',effort:'high',tier:'ask'}});
++ const delegationId=previous?.delegationId??randomUUID(),agentAttemptId=randomUUID(),ordinal=previous?previous.ordinal+1:1;
++ if(!previous)f.db.prepare("INSERT INTO agent_delegations(delegation_id,parent_task_id,child_task_id,parent_run_id,target_json,access,request_key,delivery_state,created_at,updated_at) VALUES(?,?,?,?,?,?,?,'running',?,?)").run(delegationId,f.actor.taskId,childTaskId,source.runId,'{}','write',row.request_key,'2026-12-07','2026-12-07');
++ const t=f.store.acceptTurn({taskId:childTaskId,clientInputId:'original-child-'+row.request_key,text:'exact local accepted handoff input',sourceKind:'delegation'}).turn;
++ f.db.prepare('INSERT INTO agent_delegation_attempts(attempt_id,delegation_id,ordinal,kind,input_ref,child_turn_id,created_at) VALUES(?,?,?,?,?,?,?)').run(agentAttemptId,delegationId,ordinal,previous?'rework':'initial',previous?JSON.stringify({requestKey:row.request_key,sourceTaskId:row.source_task_id,parentRunId:row.source_run_id,parentTurnId:row.source_turn_id}):'{}',t.turn_id,'2026-12-07');
++ const original=f.attempts.reconcileDelegation(attemptId);expect(original.state).toBe('dispatched');expect(original.actual.taskId).toBe(childTaskId);
++ f.policies.set(childTaskId,{kind:'private-documents',ready:true});
++ return {taskId:childTaskId,turnId:t.turn_id,workId:f.work.id,memberId:member.id,cwd:f.dir,delegationId,agentAttemptId,ordinal};
++}
++const startChild09=(f:AF09,p:PendingChild09):{child:StartedChild09;grant:ReturnType<AF09['claim']>}=>{
++ const grant=f.claim(p);expect(grant.granted).toBe(true);const runId=f.issue(p);return {child:{...p,runId,bindingId:f.store.run(runId)!.binding_id!},grant};
++};
++function releaseChild09(f:AF09,x:{child:StartedChild09;grant:ReturnType<AF09['claim']>},receipt:string){
++ const ch=x.child;f.store.finishRun(ch.runId,ch.taskId,'stopped',null);
++ f.usage('usage-'+receipt,'issued-terminal',25);f.budget.settle(String(x.grant.admission?.budgetOperationId),'usage-'+receipt);
++ return f.admissions.release(ch.taskId,ch.turnId,receipt);
++}
++function reopen09(f:AF09,epoch='new-synthetic-owner'){
++ const db=new Database(join(f.root,'state.sqlite'));dbs.push(db);db.pragma('foreign_keys=ON');const time=()=>timestamp;
++ const store=new AgentStore(db),works=new BotWorkService(db,join(f.root,'work-content'),{now:time,monotonic:()=>1000000}),teams=new BotTeamService(new BotConfigurationService(db,join(f.root,'config-content'),{now:time}),time,undefined,works.clock);
++ const actors=new BotActorService(works,teams,()=>false,time),plans=new BotPlanService(works,teams,actors,time),content=new BotContentStore(db,join(f.root,'work-content'),time),repo=new BotArtifactRepository(db,content,plans),attempts=new BotAttemptService(works,actors,plans,content,repo,{authorizeDispatch:()=>false,authorizeAction:()=>false,verifyTerminal:(_row,turn)=>f.authority.drain&&['completed','failed','canceled','interrupted'].includes(turn.status)},time,store);
++ const evidence=new BotEvidenceService(attempts,repo,{resolve:(_a,_r,key)=>{const p=f.proofs.get(key);if(!p)throw Error('fixture original missing');return p;},verifyRetained:(_a,_r,p)=>f.authority.retained&&[...f.proofs.values()].some(x=>botCanonicalDigest(x)===botCanonicalDigest(p))},time);
++ const quality=new BotQualityService(attempts,repo,evidence,actors,plans,time),budget=new BotBudgetService(works,{quote:()=>({currency:'USD',estimateMicros:f.flags.estimateMicros,hardMaximumMicros:f.flags.hardMicros,hardEnforcement:f.flags.hard?{id:'fixture-hard-proof',digest:'a'.repeat(64)}:null,source:'synthetic actual quote'}),verifyHardEnforcement:()=>f.flags.hard,usage:(_op,receipt)=>{const v=f.actualUsage.get(receipt);if(!v)throw Error('fixture original usage missing');return v;}},time);
++ const result=new BotResultService(works,attempts,{resolve:(_attempt,key)=>({key,originalDigest:botCanonicalDigest(key),receiptRef:'fixture-original-result',status:f.resultState.state,fullOutput:f.resultState.state==='unknown'?null:{ref:'fixture-complete-output',digest:botCanonicalDigest('fixture result'),complete:f.resultState.complete},observedAt:timestamp}),verifyRetained:()=>f.resultState.retained,verifyConsumer:()=>f.resultState.allowConsume},time);
++ const queue=new DirectoryQueue(store),resource=new M14BotResourceAuthority(store,queue,{inspect:(input,observed)=>{const p=f.policies.get(input.taskId);if(!p?.ready)return {ready:false,reason:'controlled native unready'};return {ready:true,proof:{kind:p.kind,id:'fixture-policy-'+input.taskId,digest:botCanonicalDigest([input.taskId,p.kind]),allowedIdentity:directoryIdentity(observed.cwd,p.kind==='shared-write'?observed.projectRoots:[observed.cwd]).identity,immutableInputs:p.kind==='private-documents'||p.kind==='proven-read'}};},drain:(_i,_p,_r,id)=>({originalReceiptId:id,originalDigest:botCanonicalDigest(id),actualQueueReleased:f.flags.drain,nativeSafe:f.flags.drain,descendantsSafe:f.flags.drain,businessSafe:f.flags.drain,admissionFrozen:f.flags.drain})},()=>f.manual);
++ const admissions=new BotAdmissionService(store,queue,actors,plans,attempts,quality,budget,epoch,resource,time);
++ const control=new BotWorkControl(works,plans,admissions,quality,{canContinue:()=>f.flags.continue?{ready:true,proof:{receiptId:'continue-fixture',digest:'c'.repeat(64)}}:{ready:false,reason:'current proof blocked'},verifyCancellation:()=>f.flags.cancel?{receiptId:'cancel-fixture',digest:'d'.repeat(64)}:null,verifyDelivery:()=>f.flags.delivery?{receiptId:'delivery-fixture',digest:'e'.repeat(64)}:null},time);
++ return {db,store,works,teams,actors,plans,repo,attempts,evidence,quality,budget,result,queue,resource,admissions,control,epoch};
++}
++it('DEV09 workflow A045 A046 A061 transport complete does not deliver; current quality and exact safe drain then unique durable delivery, reopened original receipts',()=>{
++ const f=admissionFixture(executionFixture()),a=f.reserve('one'),aa=startChild09(f,pendingChild09(f,a.id,f.author)),v=f.publish(a.id,aa.child);f.validation(a.id,aa.child,v.ref);
++ expect(f.finish(a.id,aa.child).status).toBe('WAITING');expect(()=>f.control.finalizeDelivery(f.runId)).toThrow('未全部安全完成');
++ expect(releaseChild09(f,aa,'author-drain').state).toBe('released');expect(()=>f.control.finalizeDelivery(f.runId)).toThrow('未全部安全完成');
++ // Original partial/unknown result remains queryable. Actual M14 result
++ // revision is durable; the provider's complete receipt is synthetic.
++ f.db.prepare('UPDATE agent_delegations SET result_revision=1 WHERE delegation_id=?').run(aa.child.delegationId);
++ const originalKey={taskId:aa.child.taskId,attemptId:aa.child.agentAttemptId,resultRevision:1},consumer={key:'consume-current-artifact',kind:'artifact',targetId:v.artifactId,inputDigest:v.ref.digest};
++ const initial=f.results.observe(a.id,originalKey);expect(initial.state).toBe('unknown');expect(()=>f.results.consume(f.runId,originalKey,consumer)).toThrow('未知');
++ f.resultState.state='received';f.resultState.complete=true;expect(f.results.observe(a.id,originalKey).id).toBe(initial.id);
++ const consumed=f.results.consume(f.runId,originalKey,consumer);expect(consumed.state).toBe('consumed');expect(f.results.consume(f.runId,originalKey,consumer)).toEqual(consumed);
++ const r=f.reserve('review'),bb=startChild09(f,pendingChild09(f,r.id,f.reviewer)),report=f.publish(r.id,bb.child,'report','review');f.validation(r.id,bb.child,report.ref);
++ const review=f.reviewOutcome(r.id,bb.child,v.ref,report.ref,'PASS');expect(review.receipt.verdict).toBe('PASS');expect(()=>f.control.finalizeDelivery(f.runId)).toThrow();
++ f.finish(r.id,bb.child);expect(f.quality.refreshNode(f.runId,'one').status).toBe('PASS');releaseChild09(f,bb,'review-safe-drain');
++ const next=f.reserve('after'),cc=startChild09(f,pendingChild09(f,next.id,f.tester)),artifact=f.publish(next.id,cc.child);f.validation(next.id,cc.child,artifact.ref);expect(f.finish(next.id,cc.child).status).toBe('PASS');
++ expect(f.quality.deliveryReadiness(f.runId).ready).toBe(true);expect(()=>f.control.finalizeDelivery(f.runId)).toThrow('未全部安全完成');releaseChild09(f,cc,'last-safe-drain');
++ expect(f.admissions.activeForRun(f.runId)).toEqual([]);f.flags.delivery=false;expect(()=>f.control.finalizeDelivery(f.runId)).toThrow('交付与原运行收尾回执');
++ // Controlled host closing original M14 result relations; no native OS
++ // process or external parent delivery is asserted by these callbacks.
++ for(const ch of [aa.child,bb.child,cc.child])f.db.prepare("UPDATE agent_delegations SET delivery_state='delivered',result_revision=1 WHERE delegation_id=?").run(ch.delegationId);
++ f.flags.delivery=true;
++ let delivered:ReturnType<BotWorkControl['finalizeDelivery']>|undefined;expect(()=>{delivered=f.control.finalizeDelivery(f.runId);throw Error('controlled lost delivery response after transaction');}).toThrow('lost delivery response');
++ expect(delivered?.state).toBe('delivered');expect(f.control.finalizeDelivery(f.runId)).toEqual(delivered);
++ expect(f.db.prepare("SELECT count(*) FROM bot_work_events WHERE work_run_id=? AND kind='work-delivery-verified'").pluck().get(f.runId)).toBe(1);
++ const priorWork=f.works.getWork(f.originScope),newHost=reopen09(f);
++ expect(newHost.control.recoverAtStartup()).toEqual({unknown:0,waiting:0});expect(newHost.works.getWork(f.originScope)).toEqual(priorWork);expect(newHost.control.finalizeDelivery(f.runId)).toEqual(delivered);
++ expect(newHost.repo.exact(f.runId,v.ref).markdown).toBe(v.markdown);expect(newHost.repo.exact(f.runId,artifact.ref).markdown).toBe(artifact.markdown);
++ expect(newHost.result.list(f.runId)).toEqual(f.results.list(f.runId));expect(newHost.quality.artifactGates(f.runId,v.ref)[0].receiptId).toBe(review.receipt.id);
++ expect(newHost.attempts.listInternal(f.runId).map(x=>x.id)).toEqual(f.attempts.listInternal(f.runId).map(x=>x.id));
++ // Feedback to terminal Work cannot rewrite its delivered confirmation.
++ expect(()=>newHost.works.proposeAcceptedRequirementChange({...f.originScope,clientRequestId:randomUUID(),expectedRevisionId:priorWork.requirement.id,expectedRunVersion:priorWork.run!.version,requirement:{title:'New feedback',markdown:'Changed future objective',workTypeId:null,acceptanceCriteria:priorWork.requirement.acceptanceCriteria,attachments:[]}})).toThrow('已终结');
++ const followup=newHost.works.createDraft({projectId:priorWork.projectId,teamId:priorWork.teamId,origin:priorWork.origin,clientRequestId:randomUUID(),directoryId:priorWork.directoryId,requirement:{title:'Explicit independent feedback Work',markdown:'New objective requires its own approval',workTypeId:null,acceptanceCriteria:[],attachments:[]}});
++ expect(followup.id).not.toBe(priorWork.id);expect(followup.confirmation).toBeNull();expect(newHost.works.getWork(f.originScope)).toEqual(priorWork);
++ console.info('DEV09-A045-A046-A061-data',JSON.stringify({workRun:f.runId,oldWork:priorWork.id,delivery:delivered,reviewReceipt:review.receipt.id,originalUnknownResult:initial.id,consumedResult:consumed.id,currentArtifact:artifact.ref,originalA:v.ref,reopened:true,followup:followup.id,actualGitIntegrated:false,actualNativeFinalReceipt:false}));
++});
++it('DEV09 workflow A054 author V1 waiting review releases only exact drain, other Work claims, same-task business rework requeues by original stable order',()=>{
++ const f=admissionFixture(executionFixture()),a=f.reserve('one'),aa=startChild09(f,pendingChild09(f,a.id,f.author)),v1=f.publish(a.id,aa.child);f.validation(a.id,aa.child,v1.ref);
++ const currentAuthor=f.teams.getMember({projectId:f.work.projectId,teamId:f.team.id,instanceId:f.author.id});
++ const w2=f.makeWork('second-dir'),second=f.pending(w2,currentAuthor),q2=f.claim(second);expect(q2.granted).toBe(false);
++ expect(f.admissions.activeForMember(f.author.id)?.input.turnId).toBe(aa.child.turnId);expect(f.store.run(aa.child.runId)?.state).toBe('active');
++ expect(f.finish(a.id,aa.child).status).toBe('WAITING');f.flags.drain=false;expect(()=>f.admissions.release(aa.child.taskId,aa.child.turnId,'not-yet-safe')).toThrow();expect(f.claim(second).granted).toBe(false);f.flags.drain=true;
++ releaseChild09(f,aa,'author-safely-idle');const activeOther=f.claim(second);expect(activeOther.granted).toBe(true);const r2=f.issue(second);
++ const r=f.reserve('review'),bb=startChild09(f,pendingChild09(f,r.id,f.reviewer)),report=f.publish(r.id,bb.child,'report','review');f.validation(r.id,bb.child,report.ref);
++ const fail=f.reviewOutcome(r.id,bb.child,v1.ref,report.ref,'FAIL');expect(fail.receipt.verdict).toBe('FAIL');f.finish(r.id,bb.child);expect(f.quality.refreshNode(f.runId,'one').status).toBe('FAIL');releaseChild09(f,bb,'review-safe-drain');
++ const w3=f.makeWork('second-dir'),earlier=f.pending(w3,currentAuthor),earlierQ=f.claim(earlier);expect(earlierQ.granted).toBe(false);
++ const redo=f.attempts.reserveReattempt(lead09(f),f.input('one','rework exact failed proof'),a.id,'business-rework'),p=pendingChild09(f,redo.id,f.author,aa.child),queued=f.claim(p);
++ expect(p.taskId).toBe(aa.child.taskId);expect(p.turnId).not.toBe(aa.child.turnId);expect(queued.granted).toBe(false);expect(queued.admission?.sequence).toBeGreaterThan(earlierQ.admission!.sequence);
++ released09(f,second,activeOther,r2,'other-author-done');expect(f.claim(p).admission?.reason).toBe('earlier-ready-member-request');
++ const q3=f.claim(earlier);expect(q3.granted).toBe(true);released09(f,earlier,q3,null,'earlier-empty');
++ const resumed=startChild09(f,p);expect(resumed.grant.admission?.id).toBe(queued.admission?.id);expect(resumed.child.bindingId).toBe(aa.child.bindingId);expect(resumed.child.runId).not.toBe(aa.child.runId);
++ expect(f.store.binding(resumed.child.bindingId)!.native_id).toBe(f.store.binding(aa.child.bindingId)!.native_id);expect(f.attempts.row(redo.id).previous_attempt_id).toBe(a.id);
++ f.store.endTurn(resumed.child.turnId,'failed');f.attempts.settleTerminal(redo.id);releaseChild09(f,resumed,'later-safe-failed-drain');
++ console.info('DEV09-A054-data',JSON.stringify({author:f.author.id,originalTask:aa.child.taskId,oldTurn:aa.child.turnId,newTurn:p.turnId,oldAttempt:a.id,redoAttempt:redo.id,otherW2:w2.id,earlierW3:w3.id,queueOrder:[q2.admission?.sequence,earlierQ.admission?.sequence,queued.admission?.sequence],sameBinding:resumed.child.bindingId,reviewFailure:fail.receipt.id,actualNativeRework:false}));
++});
++
++function acceptedPending09(f:AF09,ready=false){
++ const w=f.works.createDraft({projectId:f.work.projectId,teamId:f.team.id,origin:f.work.origin,clientRequestId:randomUUID(),directoryId:'dir',requirement:{title:'Independent accepted work',markdown:'Exact separate objective',workTypeId:null,acceptanceCriteria:f.work.requirement.acceptanceCriteria,attachments:[]}});
++ const scope=f.scope(w),confirmed=f.works.confirmRequirement({...scope,revisionId:w.requirement.id,contentDigest:w.requirement.digest}),leader=f.live(f.leader);
++ f.actors.register({projectId:w.projectId,teamId:w.teamId,workId:w.id,instanceId:f.leader.id,instanceRevisionId:f.leader.revision.id,taskId:leader.taskId,context:{phase:'preparation'}});
++ const req={revisionId:confirmed.requirement.id,digest:confirmed.requirement.digest},candidate=f.plans.submitPlan({taskId:leader.taskId,runId:leader.runId,turnId:leader.turnId},{workId:w.id,clientRequestId:randomUUID(),document:f.doc([f.task('one',f.author,{inputs:[{kind:'requirement',...req}]})],{requirement:req})});
++ expect(candidate.state).toBe('validated');const launch=f.replicaLaunch.prepareWork({...scope,clientRequestId:randomUUID(),requirementRevisionId:confirmed.requirement.id,requirementDigest:confirmed.requirement.digest,confirmationId:confirmed.confirmation!.id,plan:{id:candidate.id,digest:candidate.digest},selectedRoles:[],previousRejectedReceiptId:null});
++ const accepted=f.replicaLaunch.acceptWork({...scope,clientRequestId:launch.clientRequestId,prepareId:launch.prepareId,intentDigest:launch.intentDigest});expect(accepted.state).toBe('accepted');
++ f.control.decide({projectId:w.projectId,teamId:w.teamId,workId:w.id,workRunId:accepted.run!.id,clientRequestId:randomUUID(),expectedVersion:accepted.run!.version,action:'continue',reason:'controlled local initial continue'});
++ f.store.endTurn(leader.turnId,'completed');f.store.finishRun(leader.runId,leader.taskId,'stopped',null);
++ const turn=f.store.acceptTurn({taskId:leader.taskId,clientInputId:randomUUID(),text:'original accepted input to preserve, no reissue or replacement',sourceKind:'system'}).turn;
++ f.policies.set(leader.taskId,{kind:'private-documents',ready});
++ const pending={taskId:leader.taskId,turnId:turn.turn_id,workId:w.id,memberId:f.leader.id,cwd:f.dir};
++ return {scope,w:f.works.getWork(scope),pending,accepted,originalInput:turn.input_ref,oldNativeBinding:leader.bindingId};
++}
++function preexistingPending09(f:AF09,ready=false){
++ const w=f.works.getWork(f.originScope),turn=f.store.acceptTurn({taskId:f.actor.taskId,clientInputId:randomUUID(),text:'exact original Work queued input',sourceKind:'system'}).turn;
++ f.policies.set(f.actor.taskId,{kind:'private-documents',ready});
++ return {scope:f.originScope,w,pending:{taskId:f.actor.taskId,turnId:turn.turn_id,workId:w.id,memberId:f.leader.id,cwd:f.dir},accepted:f.launchReceipt,originalInput:turn.input_ref,oldNativeBinding:f.actor.bindingId};
++}
++function continue09(h:ReturnType<typeof reopen09>,w:ReturnType<BotWorkService['getWork']>,reason:string,key=randomUUID()){
++ const d={projectId:w.projectId,teamId:w.teamId,workId:w.id,workRunId:w.run!.id,clientRequestId:key,expectedVersion:w.run!.version,action:'continue',reason};
++ const receipt=h.control.decide(d);expect(h.control.decide(d)).toEqual(receipt);return receipt;
++}
++function issueReopened09(h:ReturnType<typeof reopen09>,p:ReturnType<AF09['pending']>){
++ const hash=botCanonicalDigest(p.taskId),existing=h.store.findBinding(p.taskId,'codex-app-server',hash),binding=existing?.binding_id??h.store.createBinding({task_id:p.taskId,driver_id:'codex-app-server',profile_id:'profile',continuation_hash:hash,state_root:p.cwd,cwd_identity:p.cwd});
++ h.store.confirmNative(binding,existing?.native_id??'synthetic-restored-'+p.taskId);
++ const runId=randomUUID();h.store.insertRun({runId,taskId:p.taskId,projectId:h.store.task(p.taskId)!.project_id,driverId:'codex-app-server',bindingId:binding,generation:h.store.nextGeneration(binding),owner:{instanceId:h.epoch,pid:1,startedAt:null},launchPlanHash:botCanonicalDigest(p.taskId)});
++ h.store.attachRunProcess(runId,p.taskId,2345,null);h.admissions.beforeNativeIssue(p.taskId,p.turnId,runId,{model:'sample',effort:'high',tier:'ask'});h.store.dispatchTurn(p.turnId,runId);h.store.startTurn(p.turnId,'synthetic-reopened-native-turn');
++ return runId;
++}
++it('DEV09 recovery A058 A064 real new SQLite host keeps queued identities and only explicit selected Work continues; ordinary M14 cancel independent',async()=>{
++ const f=admissionFixture(),one=preexistingPending09(f,false),two=acceptedPending09(f,false);
++ const q1=f.claim(one.pending),q2=f.claim(two.pending);expect(q1.granted).toBe(false);expect(q2.granted).toBe(false);
++ const ordinary=f.store.createTask({projectId:f.work.projectId,dirId:'dir',cwd:f.dir,title:'Original ordinary M14 task',selection:{driverId:'codex-app-server',profileId:'profile',model:'sample',effort:'high',tier:'ask'}}),oldOrd=f.store.acceptTurn({taskId:ordinary,clientInputId:randomUUID(),text:'Ordinary original queue',sourceKind:'user'}).turn;
++ const count=()=>Number(f.db.prepare('SELECT count(*) FROM capability_runs').pluck().get()),initialRuns=count(),h=reopen09(f);
++ expect(h.control.recoverAtStartup()).toEqual({unknown:0,waiting:2});expect(h.works.getWork(one.scope).run?.state).toBe('awaiting-continue');expect(h.works.getWork(two.scope).run?.state).toBe('awaiting-continue');
++ for(const x of [one,two]){expect(h.store.turn(x.pending.turnId)?.input_ref).toBe(x.originalInput);expect(h.store.turn(x.pending.turnId)?.status).toBe('accepted');expect(h.works.getWork(x.scope).confirmation).toEqual(x.w.confirmation);}
++ f.policies.get(one.pending.taskId)!.ready=true;f.policies.get(two.pending.taskId)!.ready=true;
++ expect(h.admissions.tryClaim(one.pending.taskId,one.pending.turnId).granted).toBe(false);expect(h.admissions.tryClaim(two.pending.taskId,two.pending.turnId).granted).toBe(false);expect(count()).toBe(initialRuns);
++ const wake=continue09(h,h.works.getWork(one.scope),'User explicitly resumes only original W1','original-wake');
++ expect(wake.state).toBe('running');const original=h.admissions.tryClaim(one.pending.taskId,one.pending.turnId);expect(original.granted).toBe(true);expect(original.admission?.id).toBe(q1.admission?.id);expect(original.admission?.sequence).toBe(q1.admission?.sequence);
++ const run=issueReopened09(h,one.pending);expect(h.store.turn(one.pending.turnId)?.status).toBe('started');expect(h.admissions.tryClaim(one.pending.taskId,one.pending.turnId).granted).toBe(false);expect(count()).toBe(initialRuns+1);
++ expect(h.works.getWork(two.scope).run?.state).toBe('awaiting-continue');expect(h.admissions.tryClaim(two.pending.taskId,two.pending.turnId).granted).toBe(false);expect(h.store.turn(oldOrd.turn_id)?.status).toBe('accepted');
++ const wt=h.works.getWork(two.scope),cancel=h.control.decide({projectId:wt.projectId,teamId:wt.teamId,workId:wt.id,workRunId:wt.run!.id,clientRequestId:'only-W2-cancel',expectedVersion:wt.run!.version,action:'cancel',reason:'Cancel only independent W2'});
++ expect(cancel.pendingDrain).toBe(true);expect(h.control.finalizeCancellation(wt.run!.id,cancel.id).state).toBe('cancelled');expect(h.admissions.listForWork(wt.id)[0].state).toBe('cancelled');
++ expect(h.store.run(run)?.state).toBe('active');expect(h.store.turn(oldOrd.turn_id)?.status).toBe('accepted');expect(h.admissions.isManagedTask(ordinary)).toBe(false);
++ const {AgentTaskService}=await import('../agent/agent-task-service'),{AgentRunService}=await import('../agent/agent-run-service'),runs=new AgentRunService({store:h.store,drivers:new Map(),processes:{read:()=>null,state:()=> 'unknown'},host:{instanceId:'ordinary-private',pid:process.pid,startedAt:null}});
++ const tasks=new AgentTaskService({store:h.store,runs,profileDriver:()=> 'codex-app-server',resolveLaunch:async()=>{throw Error('No actual provider in fixture');}});
++ tasks.cancelQueued(ordinary,oldOrd.turn_id);expect(h.store.turn(oldOrd.turn_id)?.status).toBe('canceled');expect(h.store.run(run)?.state).toBe('active');await runs.closeAll();
++ h.store.endTurn(one.pending.turnId,'completed');h.store.finishRun(run,one.pending.taskId,'stopped',null);f.usage('original-reopened-usage','issued-terminal',11);h.budget.settle(original.admission!.budgetOperationId!,'original-reopened-usage');expect(h.admissions.release(one.pending.taskId,one.pending.turnId,'reopened-exact-drain').state).toBe('released');
++ console.info('DEV09-A058-A064-data',JSON.stringify({oldOwner:f.owner,newOwner:h.epoch,workOne:one.w.id,workTwo:two.w.id,originalTurn:one.pending.turnId,anotherTurn:two.pending.turnId,queueIds:[q1.admission?.id,q2.admission?.id],explicitWake:wake,ordinaryTask:ordinary,ordinaryOriginalTurn:oldOrd.turn_id,reopened:true,beforeWakeNewStarts:0,afterWakeSyntheticStarts:1,cancelledAdmission:h.admissions.listForWork(wt.id)[0].state,cancelledUnderlyingTurn:h.store.turn(two.pending.turnId)?.status,actualAppRestart:false}));
++});
++it('DEV09 recovery A060 issued unknown after new owner blocks same original and newer stable resource until verified physical safety',()=>{
++ const f=admissionFixture(),w1=f.makeWork(),w2=f.makeWork('second-dir'),a=f.pending(w1,f.author,'shared-write'),b=f.pending(w2,f.author);
++ const ga=f.claim(a);expect(ga.granted).toBe(true);const oldRun=f.issue(a);const gb=f.claim(b);expect(gb.granted).toBe(false);
++ f.usage('old-provider-unknown','unknown');f.budget.settle(ga.admission!.budgetOperationId!,'old-provider-unknown');
++ const h=reopen09(f);expect(h.admissions.recoverPreviousOwners()).toBe(1);expect(h.admissions.activeForMember(f.author.id)?.state).toBe('unknown');
++ expect(h.admissions.tryClaim(a.taskId,a.turnId).granted).toBe(false);expect(h.admissions.tryClaim(b.taskId,b.turnId).admission?.id).toBe(gb.admission?.id);
++ expect(h.admissions.tryClaim(b.taskId,b.turnId).granted).toBe(false);expect(h.queue.get(ga.admission!.resource!.actualQueueId!)?.state).toBe('active');
++ f.flags.drain=false;expect(()=>h.admissions.release(a.taskId,a.turnId,'unsafe-old')).toThrow();expect(h.budget.summary(w1.id).unknownOperations).toBe(1);
++ h.store.endTurn(a.turnId,'unknown');h.store.finishRun(oldRun,a.taskId,'stopped',null);f.flags.drain=true;h.queue.release(ga.admission!.resource!.actualQueueId!,{nativeExited:true,descendantsDrained:true,businessDrained:true,admissionFrozen:true});expect(h.admissions.release(a.taskId,a.turnId,'explicit-safe-drain').state).toBe('released');
++ expect(h.admissions.tryClaim(a.taskId,a.turnId).granted).toBe(false);const next=h.admissions.tryClaim(b.taskId,b.turnId);expect(next.granted).toBe(true);expect(next.admission?.sequence).toBe(gb.admission?.sequence);expect(h.store.turn(a.turnId)?.status).toBe('unknown');expect(h.budget.summary(w1.id).unknownOperations).toBe(1);
++ f.usage('next-not-issued','not-issued',0);h.budget.settle(next.admission!.budgetOperationId!,'next-not-issued');h.admissions.release(b.taskId,b.turnId,'next-safe-drain');
++ console.info('DEV09-A060-issued-data',JSON.stringify({oldRun,oldTurn:a.turnId,unknownAdmission:ga.admission?.id,currentUnknownBudget:ga.admission?.budgetOperationId,nextOriginal:gb.admission?.id,queueRetainedUntilSafety:true,actualCrash:false}));
++});
++it('DEV09 recovery RED A060 proved never-issued original accepted turn should wake same request and sequence after safe recovery',()=>{
++ const f=admissionFixture(),p=preexistingPending09(f,true),grant=f.claim(p.pending);expect(grant.granted).toBe(true);expect(grant.admission?.runId).toBeNull();expect(f.store.turn(p.pending.turnId)?.status).toBe('accepted');
++ const h=reopen09(f);expect(h.control.recoverAtStartup()).toEqual({unknown:1,waiting:1});
++ const held=h.admissions.listForWork(p.w.id).find(a=>a.id===grant.admission!.id)!;expect(held.state).toBe('unknown');expect(h.store.turn(p.pending.turnId)?.status).toBe('accepted');
++ // The controlled host classifier supplies exact not-issued and physical
++ // drain proof. This is local state machine validation, not a real crash.
++ f.usage('proved-previous-not-issued','not-issued',0);const budget=h.budget.settle(held.budgetOperationId!,'proved-previous-not-issued');expect(budget.state).toBe('cancelled');expect(h.admissions.release(p.pending.taskId,p.pending.turnId,'proved-original-safe-drain').state).toBe('released');
++ expect(continue09(h,h.works.getWork(p.scope),'Explicitly wake original proved-unsent input','original-safe-continue').state).toBe('running');
++ const wake=h.admissions.tryClaim(p.pending.taskId,p.pending.turnId);console.info('DEV09-A060-unsent-observed',JSON.stringify({originalTurn:p.pending.turnId,originalInput:p.originalInput,originalAdmission:grant.admission?.id,originalSequence:grant.admission?.sequence,oldBudget:budget.state,returned:wake,actualTurn:h.store.turn(p.pending.turnId)?.status,expected:'same original accepted turn and FIFO position can safely wake exactly once after proven not-issued and safe drain'}));
++ expect(wake.admission?.id).toBe(grant.admission?.id);expect(wake.admission?.sequence).toBe(grant.admission?.sequence);expect(wake.granted).toBe(true);
++});
++it('DEV09 recovery RED A056 canceled accepted unissued original M14 turn must not remain in live queue after formal cancellation',()=>{
++ const f=admissionFixture(executionFixture({withReview:false,makeDocument:x=>x.doc([x.task('one',x.author),x.task('pending',x.author)],{delivery:[{node:{itemId:'one'},outputKey:'out'},{node:{itemId:'pending'},outputKey:'out'}]})})),a=f.reserve('one'),aa=startChild09(f,pendingChild09(f,a.id,f.author)),b=f.reserve('pending'),pending=pendingChild09(f,b.id,f.author),q=f.claim(pending);expect(q.granted).toBe(false);
++ const other=f.makeWork('second-dir'),q2=f.pending(other,f.tester),otherGrant=f.claim(q2);expect(otherGrant.granted).toBe(true);const otherRun=f.issue(q2);
++ const w=f.works.getWork(f.originScope),cancel=f.control.decide({projectId:w.projectId,teamId:w.teamId,workId:w.id,workRunId:f.runId,clientRequestId:'cancel-exact-work',expectedVersion:w.run!.version,action:'cancel',reason:'Cancel only current controlled Work'});
++ expect(cancel.pendingDrain).toBe(true);expect(()=>f.control.finalizeCancellation(f.runId,cancel.id)).toThrow();expect(f.claim(pending).granted).toBe(false);expect(f.store.run(otherRun)?.state).toBe('active');
++ f.store.endTurn(aa.child.turnId,'canceled','CONTROLLED_CANCEL');expect(f.attempts.settleTerminal(a.id).state).toBe('cancelled');releaseChild09(f,aa,'active-cancel-discharged');
++ f.flags.cancel=false;expect(()=>f.control.finalizeCancellation(f.runId,cancel.id)).toThrow('收尾证明');f.flags.cancel=true;
++ expect(f.control.finalizeCancellation(f.runId,cancel.id).state).toBe('cancelled');expect(f.admissions.listForWork(w.id).find(x=>x.id===q.admission?.id)?.state).toBe('cancelled');
++ const actual=f.store.turn(pending.turnId),queued=f.store.queuedTurns(pending.taskId),attempt=f.attempts.row(b.id);
++ console.info('DEV09-A056-cancel-observed',JSON.stringify({workRun:f.runId,originalQueuedTurn:pending.turnId,attempt:b.id,admission:q.admission?.id,actualTurnStatus:actual?.status,actualQueueIds:queued.map(x=>x.turn_id),attemptStatus:attempt.state,otherRun:otherRun,otherState:f.store.run(otherRun)?.state,formalExpected:'canceled unissued M14 original has no live queue, retains terminal receipt'}));
++ expect(f.store.run(otherRun)?.state).toBe('active');released09(f,q2,otherGrant,otherRun,'unrelated-original-drain');
++ expect(actual?.status).toBe('canceled');expect(queued.map(x=>x.turn_id)).not.toContain(pending.turnId);
++});
++
++it('DEV09 extra A044 exact retained final artifact bytes are checked independently; changed bytes prevent current delivery gate',async()=>{
++ const f=admissionFixture(executionFixture({withReview:false})),a=f.reserve('one'),aa=startChild09(f,pendingChild09(f,a.id,f.author)),artifact=f.publish(a.id,aa.child);f.validation(a.id,aa.child,artifact.ref);expect(f.finish(a.id,aa.child).status).toBe('PASS');releaseChild09(f,aa,'local-final-drain');
++ const {readFileSync,statSync}=await import('node:fs'),{spawnSync}=await import('node:child_process'),{createHash}=await import('node:crypto');
++ const path=join(f.root,'work-content','objects',botCanonicalDigest(f.repo.owner(f.work.id)),artifact.content.id),original=readFileSync(path),mode=statSync(path).mode&0o777,sha=(b:Buffer)=>createHash('sha256').update(b).digest('hex');
++ expect(sha(original)).toBe(artifact.content.digest);expect(f.quality.deliveryReadiness(f.runId).ready).toBe(true);
++ const oracle=()=>{const args=['-e',"const fs=require('node:fs'),crypto=require('node:crypto');const got=crypto.createHash('sha256').update(fs.readFileSync(process.argv[1])).digest('hex');console.log(got);process.exitCode=got===process.argv[2]?0:1",path,artifact.content.digest],res=spawnSync('node',args,{cwd:f.root,env:{PATH:process.env.PATH??'/usr/bin:/bin',HOME:f.root,TMPDIR:f.root},encoding:'utf8',timeout:3000});return {args,stdout:res.stdout,stderr:res.stderr,exit:res.status};};
++ const once=oracle();expect(once.exit).toBe(0);
++ try{chmodSync(path,0o600);const wrong=Buffer.from(original);wrong[0]=wrong[0]===65?66:65;writeFileSync(path,wrong);expect(oracle().exit).toBe(1);expect(f.quality.deliveryReadiness(f.runId).ready).toBe(false);expect(()=>f.repo.exact(f.runId,artifact.ref)).toThrow();expect(()=>f.control.finalizeDelivery(f.runId)).toThrow();}
++ finally{writeFileSync(path,original);chmodSync(path,mode);}
++ const twice=oracle();expect(twice.exit).toBe(0);expect(sha(readFileSync(path))).toBe(sha(original));expect(f.quality.deliveryReadiness(f.runId).ready).toBe(true);
++ console.info('DEV09-A044-integrity-data',JSON.stringify({artifact:artifact.ref,before:once,after:twice,bytesSha:sha(original),onlyLocalArtifactOracle:true,formal28AC:false,actualIntegratedGit:false}));
++});
++it('DEV09 extra A059 local staged X pending independent review Y issued unknown Z queued retains exact durable states across new owner; no SIGKILL or real native',()=>{
++ const f=admissionFixture(executionFixture({withReview:true,makeDocument:x=>x.doc([
++   x.task('one',x.author),x.task('review',x.reviewer,{dependsOn:[{itemId:'one'}],acceptanceCriteriaIds:[],inputs:[{kind:'output',source:{node:{itemId:'one'},outputKey:'out'},artifactType:'document',versionPolicy:'current'}],outputs:[output('report','review-report',{kind:'review',version:1},'review-evidence')],validation:[{key:'check',criterionIds:[],expected:'exact independent review'}]}),
++   x.task('y',x.tester),x.task('z',x.tester)
++ ],{checks:[{binding:{kind:'member-review',authorInstanceId:x.author.id},target:{node:{itemId:'one'},outputKey:'out'},reviewer:{itemId:'review'},dimensions:['技术','业务']}],delivery:['one','y','z'].map(itemId=>({node:{itemId},outputKey:'out'}))})}));
++ const x=f.reserve('one'),xx=startChild09(f,pendingChild09(f,x.id,f.author)),artifact=f.publish(x.id,xx.child);f.validation(x.id,xx.child,artifact.ref);expect(f.finish(x.id,xx.child).status).toBe('WAITING');releaseChild09(f,xx,'x-idle-before-review');
++ const r=f.reserve('review'),b=pendingChild09(f,r.id,f.reviewer);f.policies.get(b.taskId)!.ready=false;const reviewQueued=f.claim(b);expect(reviewQueued.granted).toBe(false);
++ const y=f.reserve('y'),yy=startChild09(f,pendingChild09(f,y.id,f.tester));const z=f.reserve('z'),zp=pendingChild09(f,z.id,f.tester),zQueued=f.claim(zp);expect(zQueued.granted).toBe(false);
++ const yBudget=yy.grant.admission!.budgetOperationId!;f.usage('y-unknown-provider-receipt','unknown');f.budget.settle(yBudget,'y-unknown-provider-receipt');
++ const initialRuns=f.db.prepare('SELECT count(*) FROM capability_runs').pluck().get(),oldZ=f.store.turn(zp.turnId),h=reopen09(f);
++ const orphaned=h.store.recoverOrphanRuns(h.epoch);expect(orphaned.some(v=>v.runId===yy.child.runId)).toBe(true);
++ expect(h.control.recoverAtStartup()).toEqual({unknown:1,waiting:1});
++ expect(h.attempts.settleTerminal(y.id).state).toBe('unknown');expect(h.store.turn(yy.child.turnId)?.status).toBe('unknown');expect(h.store.turn(zp.turnId)).toEqual(oldZ);
++ expect(h.repo.exact(f.runId,artifact.ref).markdown).toBe(artifact.markdown);expect(h.quality.artifactGates(f.runId,artifact.ref)[0].status).toBe('NOT_EXECUTED');
++ expect(h.admissions.tryClaim(zp.taskId,zp.turnId).granted).toBe(false);expect(h.admissions.tryClaim(b.taskId,b.turnId).granted).toBe(false);
++ expect(h.db.prepare('SELECT count(*) FROM capability_runs').pluck().get()).toBe(initialRuns);
++ expect(continue09(h,h.works.getWork(f.originScope),'controlled explicit resume of this original Work','local-three-state-continue').state).toBe('running');
++ expect(h.admissions.tryClaim(yy.child.taskId,yy.child.turnId).granted).toBe(false);expect(h.admissions.tryClaim(zp.taskId,zp.turnId).granted).toBe(false);
++ f.policies.get(b.taskId)!.ready=true;const reviewer=h.admissions.tryClaim(b.taskId,b.turnId);expect(reviewer.granted).toBe(true);expect(reviewer.admission?.id).toBe(reviewQueued.admission?.id);
++ f.flags.drain=false;expect(()=>h.admissions.release(yy.child.taskId,yy.child.turnId,'old-owner-unsafe')).toThrow();f.flags.drain=true;h.store.finishRun(yy.child.runId,yy.child.taskId,'stopped',null);h.admissions.release(yy.child.taskId,yy.child.turnId,'explicit-old-owner-safety');
++ const original=h.admissions.tryClaim(zp.taskId,zp.turnId);expect(original.granted).toBe(true);expect(original.admission?.id).toBe(zQueued.admission?.id);expect(original.admission?.sequence).toBe(zQueued.admission?.sequence);expect(h.store.turn(zp.turnId)?.input_ref).toBe(oldZ?.input_ref);
++ expect(h.admissions.tryClaim(yy.child.taskId,yy.child.turnId).granted).toBe(false);expect(h.attempts.row(y.id).state).toBe('unknown');expect(h.budget.summary(f.work.id).unknownOperations).toBe(1);
++ // No actual child process starts in recovery; cleanup only the explicitly
++ // unissued new local reservations, retaining original evidence.
++ for(const [p,g] of [[b,reviewer],[zp,original]] as const){f.usage('safe-local-not-issued-'+p.turnId,'not-issued',0);h.budget.settle(g.admission!.budgetOperationId!,'safe-local-not-issued-'+p.turnId);h.admissions.release(p.taskId,p.turnId,'drain-'+p.turnId);}
++ console.info('DEV09-A059-local-three-state-data',JSON.stringify({xArtifact:artifact.ref,reviewPending:r.id,yUnknown:y.id,zQueued:z.id,oldOwner:f.owner,newOwner:h.epoch,zOriginalTurn:zp.turnId,zOriginalAdmission:zQueued.admission?.id,zOriginalSequence:zQueued.admission?.sequence,pausedNewStarts:0,oldYUnknownPreserved:true,realSIGKILL:false,actualNative:false,finalFullDelivery:false}));
++});

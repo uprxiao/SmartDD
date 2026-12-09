@@ -13,7 +13,7 @@ const commandPreview = vi.hoisted(() => vi.fn());
 const diagrams = vi.hoisted(() => ({ messageDiagram: vi.fn(), cancelDiagram: vi.fn() }));
 vi.mock('@renderer/lib/ipc', () => ({ rpc: { agentTasks: Object.assign(mocks, { attachmentImage: imageRead, commandPreview }), files: diagrams }, events: { on: mocks.on } }));
 vi.mock('@renderer/core/agent-tasks-store', () => ({ agentTasksStore: { refresh: vi.fn() } }));
-vi.mock('@renderer/core/navigation', () => ({ navigation: { newTask: vi.fn(), openAgentTask:vi.fn(), setAgentTaskReadOnly:vi.fn() } }));
+vi.mock('@renderer/core/navigation', () => ({ navigation: { newTask: vi.fn(), openAgentTask:vi.fn(), openBotGroup:vi.fn(), setAgentTaskReadOnly:vi.fn() } }));
 vi.mock('@renderer/lib/hooks/useAppSettingsKey', () => ({ useAppSettingsKey: () => ({ value: { fullConfirmed: true }, update: vi.fn() }) }));
 vi.mock('@renderer/features/agents/ui', () => ({ AgentDialog: ({title,children,footer}: {title:string;children:React.ReactNode;footer:React.ReactNode}) => <div role="dialog" aria-label={title}>{children}{footer}</div> }));
 vi.mock('./agent-terminal', () => ({ AgentTerminalDrawer: ({ onClose }: { onClose: () => void }) => <div data-testid="mock-terminal"><button type="button" onClick={onClose}>mock-close-terminal</button></div> }));
@@ -56,6 +56,38 @@ const fixtureTurn = (turn_id: string, status: string, order = 0) => {
 };
 const fixtureItem = (turnId: string, ordinal: number, type: string, payload: any, terminal: string | null = 'completed', revision = 1) =>
   ({ ...item(type, payload), turnId, ordinal, itemId: 'fixture-' + ordinal, runId: 'run', terminal, revision });
+it('B028/R24 keeps the actual unarchived Work-owned source history read-only and navigates to its exact team',async()=>{
+  mocks.snapshot.mockResolvedValue(snapshot({projectId:'original-project',workReadOnly:true,workSourceTeamId:'original-team',archivedAt:null,
+    status:'completed',items:[fixtureItem('original-turn',1,'user_message',{text:'原验收输入'}),fixtureItem('original-turn',2,'assistant_message',{text:'原验收回执'})],turns:[fixtureTurn('original-turn','completed')]}));
+  render(<AgentTaskView taskId="task"/>);
+  expect(await screen.findByText('原验收回执')).toBeTruthy();
+  expect(screen.getByText('受团队 Work 管理 · 只读')).toBeTruthy();
+  expect(screen.getByRole<HTMLTextAreaElement>('textbox',{name:'团队工作原会话输入'}).disabled).toBe(true);
+  expect(screen.queryByRole('button',{name:'编辑消息'})).toBeNull();
+  expect(screen.queryByRole('button',{name:'恢复'})).toBeNull();
+  expect(screen.queryByTestId('task-permission')).toBeNull();
+  expect(screen.getByRole('button',{name:'复制回复'})).toBeTruthy();
+  expect(navigation.setAgentTaskReadOnly).toHaveBeenLastCalledWith('task',true);
+  const route=screen.getByRole('button',{name:'查看团队工作'});
+  expect(route.getAttribute('title')).toBe('查看团队工作');expect(route.querySelector('svg[aria-hidden="true"]')).toBeTruthy();
+  expect(route.querySelector('.agent-head-label')?.textContent).toBe('查看团队工作');
+  fireEvent.click(route);
+  expect(navigation.openBotGroup).toHaveBeenCalledExactlyOnceWith('original-project','original-team','task');
+  expect(mocks.submit).not.toHaveBeenCalled();expect(mocks.saveDraft).not.toHaveBeenCalled();
+});
+it('B028: an internal managed Task is read-only without a false source-team action, and an ordinary task stays editable',async()=>{
+  mocks.snapshot.mockResolvedValue(snapshot({workReadOnly:true,workSourceTeamId:null,status:'completed',items:[item('assistant_message',{text:'原内部成员回执'})]}));
+  const view=render(<AgentTaskView taskId="task"/>);
+  expect(await screen.findByText('原内部成员回执')).toBeTruthy();
+  expect(screen.getByRole<HTMLTextAreaElement>('textbox',{name:'团队工作原会话输入'}).disabled).toBe(true);
+  expect(screen.queryByRole('button',{name:'查看团队工作'})).toBeNull();
+  view.unmount();
+  mocks.snapshot.mockResolvedValue(snapshot({items:[item('assistant_message',{text:'独立普通会话'})]}));
+  render(<AgentTaskView taskId="task"/>);
+  expect(await screen.findByText('独立普通会话')).toBeTruthy();
+  expect(screen.getByRole<HTMLTextAreaElement>('textbox').disabled).toBe(false);
+  expect(navigation.setAgentTaskReadOnly).toHaveBeenLastCalledWith('task',false);
+});
 function publishTaskUpdates(initial: ReturnType<typeof snapshot>) {
   let state = initial;
   let publish!: (event: { taskId: string; seq: number }) => void;

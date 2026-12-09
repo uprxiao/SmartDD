@@ -15,7 +15,7 @@ import { BrowserCheckpointCard } from '@renderer/features/browser/checkpoint-car
 // 视觉以共享原型 prototypes/m6-codex/?preview=m14 为准，逐项对齐在原型评审基线上继续。
 import MarkdownIt, { type Token } from 'markdown-it';
 import { installAgentCjkStrong } from './agent-markdown-cjk';
-import { Archive, MoreHorizontal, Plug, PanelBottom, PanelRight, Brain, ChevronRight, CircleAlert, CircleStop, Clock3, Copy, FilePenLine, FileSearch, GitBranch, Globe, Image as ImageIcon, Info, List, Loader2, Network, Pencil, SquareTerminal, Target, ThumbsUp, Trash2, TriangleAlert, WifiOff, Wrench, X } from 'lucide-react';
+import { Archive, MoreHorizontal, Plug, PanelBottom, PanelRight, Brain, ChevronRight, CircleAlert, CircleStop, Clock3, Copy, FilePenLine, FileSearch, GitBranch, Globe, Image as ImageIcon, Info, List, Loader2, MessageCircle, Network, Pencil, SquareTerminal, Target, ThumbsUp, Trash2, TriangleAlert, WifiOff, Wrench, X } from 'lucide-react';
 import { AgentTerminalDrawer } from './agent-terminal';
 import { AgentCommandDetails } from './agent-command-details';
 import { NativeChildTimeline } from './native-child-timeline';
@@ -1130,11 +1130,11 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
     draftLeaseActive.current = true;
     return () => { draftLeaseActive.current = false; };
   }, [taskId]);
-  const isArchived = Boolean(snap?.archivedAt);
+  const isHistoryReadOnly = !!snap?.archivedAt || snap?.workReadOnly===true;
   useEffect(() => {
-    const paths = isArchived ? [] : chips.flatMap(chip => chip.data?.storedPath ? [chip.data.storedPath] : []);
+    const paths = isHistoryReadOnly ? [] : chips.flatMap(chip => chip.data?.storedPath ? [chip.data.storedPath] : []);
     void holdDraftAttachments(paths).catch(error => toast.error(rpcErrorMessage(error)));
-  }, [chips, isArchived, holdDraftAttachments]);
+  }, [chips, isHistoryReadOnly, holdDraftAttachments]);
   const removedWhilePreparing = useRef(new Set<string>());
   const [sending, setSending] = useState(false);
   const [stopRequested, setStopRequested] = useState(false);
@@ -1252,7 +1252,7 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
   const draftInit = useRef(false);
   const [draftReady, setDraftReady] = useState(false);
   const adoptDraft = useCallback(async (s: Snapshot) => {
-    if (draftInit.current || s.archivedAt) return;
+    if (draftInit.current || s.archivedAt || s.workReadOnly) return;
     draftInit.current = true;
     draftRev.current = s.draft?.revision ?? 0;
     try {
@@ -1609,12 +1609,12 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
   const insertDraftRef=useRef<(value:string)=>void>(()=>{});
   insertDraftRef.current=value=>{const start=textarea.current?.selectionStart??textRef.current.length,end=textarea.current?.selectionEnd??start,next=textRef.current.slice(0,start)+value+textRef.current.slice(end);textRef.current=next;setText(next);saveDraft(next);requestAnimationFrame(()=>{textarea.current?.focus();textarea.current?.setSelectionRange(start+value.length,start+value.length);});};
   useEffect(() => {
-    if (snap) navigation.setAgentTaskReadOnly(taskId,!!snap.archivedAt);
-  }, [taskId,snap?.archivedAt]);
+    if (snap?.taskId===taskId) navigation.setAgentTaskReadOnly(taskId,!!snap.archivedAt||snap.workReadOnly===true);
+  }, [taskId,snap?.taskId,snap?.archivedAt,snap?.workReadOnly]);
   const requests = [...(snap?.requests ?? []) as TimelineRequest[], ...childRequests].filter(r => r.status === 'pending' || r.status === 'approved_pending_bind');
   // 回合确实在等的请求：本任务自己的原生请求（命令／文件／权限审批、计划、提问）。宿主业务请求不占回合（需求 R01），子任务请求属于子任务。
   const blocking = requests.find(r => !r.ownerTaskId && r.kind !== 'host_business');
-  const composerReady = draftReady && snap?.taskId === taskId && !snap.archivedAt && !navigation.agentTaskReadOnly && !requests.length;
+  const composerReady = draftReady && snap?.taskId === taskId && !snap.archivedAt && !snap.workReadOnly && !navigation.agentTaskReadOnly && !requests.length;
   const composerProject = snap?.projectId ?? null;
   useEffect(()=>{
     if (!composerReady) return;
@@ -1842,7 +1842,7 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
       chipsRef.current = restored; setChips(restored);
       saveDraft(value.text); textarea.current?.focus();
     }),
-    continuation: itemId => !snap.archivedAt && !stopping && !working && !requests.length && lastLimit?.itemId === itemId && groups.findLast(group => group.turnId)?.turnId === lastLimit.turnId
+    continuation: itemId => !snap.archivedAt && !snap.workReadOnly && !stopping && !working && !requests.length && lastLimit?.itemId === itemId && groups.findLast(group => group.turnId)?.turnId === lastLimit.turnId
       ? () => followUp('continue:' + itemId, '继续') : undefined,
   };
   const setSelection = async (patch: { tier?: string; model?: string | null; effort?: string | null; carryExtensions?: boolean }) => {
@@ -1854,7 +1854,7 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
   const effectivePermission = snap.run?.busy
     ? agentPermissionSchema.safeParse(snap.run.tier).data ?? selectedPermission
     : selectedPermission;
-  const archived = !!snap.archivedAt;
+  const archived = !!snap.archivedAt, managed = snap.workReadOnly===true, readOnly = archived || managed;
   const parentId=relations?.parentTaskId ?? taskId;
   const family=relations?.parentTaskId ? parentRelations : relations;
   const lineage=panelsFor({kind:'task',taskId:parentId});
@@ -1903,14 +1903,15 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
   const taskHeader = <header className="agent-task-head" aria-label="当前任务">
     {titlebarTarget && snap.projectId && <TaskProjectBreadcrumb projectId={snap.projectId} />}
     <h1 title={snap.title}>{snap.title}</h1>
-    {(archived || composerStopping || STATUS_LABEL[snap.status]) && <span className={`agent-status ${snap.status}`}>{archived ? '已归档 · 只读' : composerStopping ? '正在停止…' : backgroundOnly && snap.status === 'working' ? '后台运行中' : goalWorking ? '目标进行中' : STATUS_LABEL[snap.status]}</span>}
-    {!archived && working && composerAction !== 'stop' && <button type="button" className="agent-head-btn agent-header-stop"
+    {(readOnly || composerStopping || STATUS_LABEL[snap.status]) && <span className={`agent-status ${snap.status}`}>{managed ? '受团队 Work 管理 · 只读' : archived ? '已归档 · 只读' : composerStopping ? '正在停止…' : backgroundOnly && snap.status === 'working' ? '后台运行中' : goalWorking ? '目标进行中' : STATUS_LABEL[snap.status]}</span>}
+    {!readOnly && working && composerAction !== 'stop' && <button type="button" className="agent-head-btn agent-header-stop"
       title={stopLabel} aria-label={stopLabel} onClick={() => void stop()}><ComposerStopIcon /></button>}
     <span className="push" />
     {lineageToggle}
-    {archived ? <>
+    {readOnly ? <>
       <button type="button" className="agent-head-btn" title="运行诊断" aria-label="运行诊断" onClick={()=>setDiagnosticsOpen(true)}><List size={15}/></button>
-      <button type="button" className="agent-head-btn" onClick={()=>void restore()}>恢复</button>
+      {managed&&snap.projectId&&snap.workSourceTeamId&&<button type="button" className="agent-head-btn agent-work-source-btn" aria-label="查看团队工作" title="查看团队工作" onClick={()=>navigation.openBotGroup(snap.projectId!,snap.workSourceTeamId!,taskId)}><MessageCircle size={15} aria-hidden/><span className="agent-head-label">查看团队工作</span></button>}
+      {archived&&!managed&&<button type="button" className="agent-head-btn" onClick={()=>void restore()}>恢复</button>}
       {!panelControlsInTitlebar && <button type="button" className="agent-head-btn" title={panelOpen ? panelTitle : '打开差异面板'} aria-pressed={panelOpen} onClick={()=>{
         if (panelOpen) { panels.maximized = false; navigation.toggleFilePanel(); }
         else panels.open('diff');
@@ -1924,6 +1925,7 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
         navigation.toggleFilePanel();
       }}><PanelRight size={15}/></button>}
       {moreMenu && <div className="agent-head-menu">
+        {snap.projectId&&!snap.parentTaskId&&<button type="button" data-testid="agent-to-bot-team" onClick={()=>{setMoreMenu(false);const projectId=snap.projectId!;void rpc.botTeams.list({projectId}).then(teams=>{const team=teams.find(t=>t.state==='active');if(team)navigation.openBotGroup(projectId,team.id,taskId);else navigation.openProject(projectId,'bots');}).catch(error=>toast.error(rpcErrorMessage(error)));}}>交给数字员工团队</button>}
         <button type="button" data-testid="agent-terminal-toggle" onClick={()=>{panels.terminalDrawer();setMoreMenu(false);}}>底部终端</button>
         <button type="button" onClick={()=>{setMoreMenu(false);setDiagnosticsOpen(true);}}>运行诊断</button>
         <button type="button" data-testid="agent-archive" onClick={()=>{setMoreMenu(false);void archive();}}>归档任务</button>
@@ -1931,9 +1933,9 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
     </>}
   </header>;
 
-  return <RelationsScope.Provider value={relations}><ArchivedScope.Provider value={archived}><RunInTerminal.Provider value={archived ? null : code=>{setTerminalOpen(true);void rpc.agentTasks.pasteToTerminal(taskId,code).then(()=>toast.message('已送入终端输入行，按回车执行')).catch(e=>toast.error(rpcErrorMessage(e)));}}><TaskScope.Provider value={taskId}><section className="agent-task-view agent-task-layout" aria-label="统一任务区"><NativeProcessScope.Provider value={openNativeProcess}><div className="agent-task-main">
+  return <RelationsScope.Provider value={relations}><ArchivedScope.Provider value={readOnly}><RunInTerminal.Provider value={readOnly ? null : code=>{setTerminalOpen(true);void rpc.agentTasks.pasteToTerminal(taskId,code).then(()=>toast.message('已送入终端输入行，按回车执行')).catch(e=>toast.error(rpcErrorMessage(e)));}}><TaskScope.Provider value={taskId}><section className="agent-task-view agent-task-layout" aria-label="统一任务区"><NativeProcessScope.Provider value={openNativeProcess}><div className="agent-task-main">
     {titlebarTarget === undefined ? taskHeader : titlebarTarget && createPortal(taskHeader, titlebarTarget)}
-    <AgentRelations taskId={taskId} value={relations} readOnly={archived} reload={() => { loadRelations(); void reload(); }} />
+    <AgentRelations taskId={taskId} value={relations} readOnly={readOnly} reload={() => { loadRelations(); void reload(); }} />
     <div className="agent-scroll" ref={scroller} onWheel={event => {
       const el = event.currentTarget;
       // A wheel pressed against the very top may not generate a scroll event.
@@ -1959,29 +1961,29 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
         return <TurnRows key={group.key} group={group} stopping={active && !!stopping} liveChildIds={liveChildIds} now={now}
           coveredChildren={coveredChildren}
           childAnchor={childSummary?.anchorItemId}
-          childrenCard={childSummary && <AgentChildSummary taskId={taskId} value={childSummary.value} readOnly={archived} reload={() => void reload()} />}
-          showActivity={active && !archived && !stopping && snap.status === 'working'}/>;
+          childrenCard={childSummary && <AgentChildSummary taskId={taskId} value={childSummary.value} readOnly={readOnly} reload={() => void reload()} />}
+          showActivity={active && !readOnly && !stopping && snap.status === 'working'}/>;
       })}
-      {!archived && backgroundOnly && <section className="agent-background-work" aria-label="后台工作">
+      {!readOnly && backgroundOnly && <section className="agent-background-work" aria-label="后台工作">
         <header><Clock3 size={14} aria-hidden/><b>后台仍在运行</b><span>{backgroundLabel}</span></header>
         {backgroundWork.filter(item => item.type === 'command_execution' || !byItemId.has(item.itemId)).map(item =>
           <WorkItem key={item.itemId} it={byItemId.get(item.itemId) ?? item} now={now}/>)}
       </section>}
-      {!archived && queuedChildResultCount > 0 && <div className="agent-starting-phase" role="status"><Clock3 size={14} aria-hidden/><span>{queuedChildResultCount} 条子任务结果待交接</span></div>}
-      {!archived && queuedOtherHostCount > 0 && <div className="agent-starting-phase" role="status"><Clock3 size={14} aria-hidden/><span>{queuedOtherHostCount} 条宿主内部消息待处理</span></div>}
-      {!archived && snap.goal && <GoalRow goal={snap.goal} driverId={snap.selection.driverId} working={goalWorking} liveSeconds={goalLiveSeconds} pending={!!snap.goalPending} canResumeWaiting={canResumeWaiting} onOp={op => void goalOp(op)} />}
-      {!archived && snap.goalPending && <div className="agent-goal pending" data-testid="agent-goal-pending"><Target size={14} /><div className="agent-goal-body"><b>{snap.goalPending.kind === 'set' ? snap.goalPending.objective : '清除目标'}</b><small>{snap.goalPending.queued ? '目标命令排队中' : '已发给执行器，等待确认'}</small></div></div>}
-      {!archived && !snap.goalPending && snap.goalUnknown && <div className="agent-goal" data-testid="agent-goal-unknown"><Target size={14} /><div className="agent-goal-body"><b>{snap.goalUnknown.kind === 'set' ? snap.goalUnknown.objective : '清除目标'}</b><small>状态未知 · 执行器的回复无法识别</small></div><div className="agent-goal-actions"><button type="button" onClick={() => void goalOp('clear')}>清除</button></div></div>}
+      {!readOnly && queuedChildResultCount > 0 && <div className="agent-starting-phase" role="status"><Clock3 size={14} aria-hidden/><span>{queuedChildResultCount} 条子任务结果待交接</span></div>}
+      {!readOnly && queuedOtherHostCount > 0 && <div className="agent-starting-phase" role="status"><Clock3 size={14} aria-hidden/><span>{queuedOtherHostCount} 条宿主内部消息待处理</span></div>}
+      {!readOnly && snap.goal && <GoalRow goal={snap.goal} driverId={snap.selection.driverId} working={goalWorking} liveSeconds={goalLiveSeconds} pending={!!snap.goalPending} canResumeWaiting={canResumeWaiting} onOp={op => void goalOp(op)} />}
+      {!readOnly && snap.goalPending && <div className="agent-goal pending" data-testid="agent-goal-pending"><Target size={14} /><div className="agent-goal-body"><b>{snap.goalPending.kind === 'set' ? snap.goalPending.objective : '清除目标'}</b><small>{snap.goalPending.queued ? '目标命令排队中' : '已发给执行器，等待确认'}</small></div></div>}
+      {!readOnly && !snap.goalPending && snap.goalUnknown && <div className="agent-goal" data-testid="agent-goal-unknown"><Target size={14} /><div className="agent-goal-body"><b>{snap.goalUnknown.kind === 'set' ? snap.goalUnknown.objective : '清除目标'}</b><small>状态未知 · 执行器的回复无法识别</small></div><div className="agent-goal-actions"><button type="button" onClick={() => void goalOp('clear')}>清除</button></div></div>}
       {snap.selection.pendingSwitch && <div className="agent-limited">本轮和已有排队输入结束后切换到 {profiles.find(p => p.profileId === snap.selection.pendingSwitch?.profileId)?.name ?? snap.selection.pendingSwitch.profileId}</div>}
       <div ref={setMailSlot} className="agent-mail-slot"/>
     </TimelineActionScope.Provider></div></div>
     <div className="agent-bottom">
-      {!archived && draftConflict !== null && <div className="agent-limit-card agent-draft-conflict" role="alert">
+      {!readOnly && draftConflict !== null && <div className="agent-limit-card agent-draft-conflict" role="alert">
         <TriangleAlert size={16} aria-hidden/><div><b>草稿已在别处更新</b><small>当前文字和附件仍保留在输入框，请选择要保留的草稿。</small></div>
         <button type="button" className="agent-inline-action" disabled={resolvingDraft || sending} onClick={() => setConfirmOtherDraft(true)}>用另一份</button>
         <button type="button" className="agent-inline-action" disabled={resolvingDraft || sending} onClick={() => void resolveDraft(false)}>保留当前</button>
       </div>}
-      {!archived && stopping && <div className={`agent-stop-banner${canForceStop ? ' unresponsive' : ''}`}>
+      {!readOnly && stopping && <div className={`agent-stop-banner${canForceStop ? ' unresponsive' : ''}`}>
         {canForceStop ? <TriangleAlert size={14} aria-hidden /> : <CircleStop size={14} aria-hidden />}
         <div role="status"><b>{stopping.closing ? '正在关闭执行器，等待退出…' : canForceStop ? 'Agent 未响应停止' : '正在停止…'}</b>
           <span className="elapsed">（已等待 {stopElapsed} 秒）</span>
@@ -1989,12 +1991,12 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
         </div>
         {canForceStop && <button type="button" className="agent-force-stop" onClick={() => void rpc.agentTasks.forceStop(taskId, stopping.runId, stopping.requestedAt).catch(e => toast.error(rpcErrorMessage(e)))}>强制停止</button>}
       </div>}
-      {!archived && snap.portableRecovery && <div className="agent-offline-notice" role="status">
+      {!readOnly && snap.portableRecovery && <div className="agent-offline-notice" role="status">
         <Loader2 size={15} className="spin" aria-hidden />
         {snap.portableRecovery.phase==='closing' ? '正在安全恢复会话' : '等待安全恢复会话'}
         {snap.portableRecovery.reasons.length > 0 && <span> · {snap.portableRecovery.reasons.join('；')}</span>}
       </div>}
-      {!archived && queuedUserTotal > 0 && <div className="agent-queue" aria-label="排队消息">
+      {!readOnly && queuedUserTotal > 0 && <div className="agent-queue" aria-label="排队消息">
         {queuedUsers.map(q => <div key={q.turnId} className="agent-queue-entry">
           <div className="agent-queue-row"><Clock3 size={14}/><span className="agent-queue-text" title={q.text}>{q.text || '附件消息'}{q.attachmentCount > 0 && <small> · {q.attachmentCount} 个附件</small>}</span>
             {q.acceptedAt && <time dateTime={q.acceptedAt}>{new Date(q.acceptedAt).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</time>}
@@ -2011,7 +2013,7 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
         </div>)}
         {queuedUserTotal > queuedUsers.length && <small>另有 {queuedUserTotal - queuedUsers.length} 条排队</small>}
       </div>}
-      {archived ? <div className="agent-composer agent-archive-composer"><textarea rows={3} disabled aria-label="已归档任务输入" placeholder="恢复后可以继续此会话" /></div> : <>
+      {readOnly ? <div className="agent-composer agent-archive-composer"><textarea rows={3} disabled aria-label={managed?"团队工作原会话输入":"已归档任务输入"} placeholder={managed?"此为原会话，只读；请从团队工作操作":"恢复后可以继续此会话"} /></div> : <>
         <TaskOfflineNotice />
         {/* 2026-11-20 对齐 T3：请求面板在输入框上方，输入框与模型／档位／执行器入口始终保留（A72）。 */}
         {requests.length > 0 && <RequestPanel requests={requests} focusRequestId={scheduledRequest} more={Math.max(0, (snap.requestsTotal ?? snap.requests.length) - snap.requests.length) + childRequestsMore} driverId={snap.selection.driverId} cwd={snap.cwd} visiblePlans={visiblePlans} mailSlot={mailSlot} onStop={r => void rpc.agentTasks.stop(r.ownerTaskId ?? taskId).then(reload).catch(e => toast.error(rpcErrorMessage(e)))} onRespond={async (r, result) => { await rpc.agentTasks.respond(r.ownerTaskId ?? taskId, r.requestId, r.revision, result); void reload(); }} />}
@@ -2086,7 +2088,7 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
           </div>
         </form></>}
     </div>
-    {!archived && terminalOpen && <AgentTerminalDrawer taskId={taskId} onClose={() => setTerminalOpen(false)} />}
+    {!readOnly && terminalOpen && <AgentTerminalDrawer taskId={taskId} onClose={() => setTerminalOpen(false)} />}
     {diagnosticsOpen && <AgentDialog title="运行诊断" onClose={()=>setDiagnosticsOpen(false)}>
       <div data-testid="agent-run-diagnostics">
         <TimelineActionScope.Provider value={timelineActions}>
@@ -2096,7 +2098,7 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
         {hasOlder && <button type="button" className="m10-button" disabled={loadingOlder} onClick={()=>void loadOlder()}>加载更早的诊断记录</button>}
       </div>
     </AgentDialog>}
-    {!archived && editingUserMessage !== null && <UserMessageEditor initial={editingUserMessage} hasDraft={text.length > 0}
+    {!readOnly && editingUserMessage !== null && <UserMessageEditor initial={editingUserMessage} hasDraft={text.length > 0}
       blocked={sending || resolvingDraft || draftConflict !== null}
       onClose={() => setEditingUserMessage(null)}
       onApply={value => {
@@ -2110,14 +2112,14 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
           textarea.current?.setSelectionRange(value.length, value.length);
         });
       }} />}
-    {!archived && draftConflict !== null && confirmOtherDraft && <AgentDialog title="用另一份草稿？" onClose={() => { if (!resolvingDraft) setConfirmOtherDraft(false); }} footer={<>
+    {!readOnly && draftConflict !== null && confirmOtherDraft && <AgentDialog title="用另一份草稿？" onClose={() => { if (!resolvingDraft) setConfirmOtherDraft(false); }} footer={<>
       <button type="button" className="m10-button" disabled={resolvingDraft} onClick={() => setConfirmOtherDraft(false)}>取消</button>
       <button type="button" className="m10-button primary" disabled={resolvingDraft} onClick={() => void resolveDraft(true)}>确认替换</button>
     </>}>
       <p>将替换输入框中尚未保存的文字和附件。</p>
     </AgentDialog>}
-    {!archived&&pluginsOpen&&<AgentDialog title='项目插件' sub='业务操作仍按当前档位和插件最高档位裁定；等待中的请求会重新核对版本与账号。' onClose={()=>setPluginsOpen(false)} footer={<button type='button' className='m10-button' onClick={()=>{setPluginsOpen(false);if(snap.projectId)navigation.openProject(snap.projectId,'applications');else toast.message('先关联项目以配置插件');}}>管理项目插件</button>}>{plugins.length?<ul>{plugins.map(p=><li key={p.id}>{p.name}</li>)}</ul>:<p>当前任务没有可用的项目插件</p>}</AgentDialog>}
-    {!archived && confirmFull && <AgentDialog title="使用完全访问权限？" onClose={() => setConfirmFull(false)} footer={<><button className="m10-button" onClick={() => setConfirmFull(false)}>取消</button><button className="m10-button primary" data-testid="agent-confirm-full" onClick={() => { void permissionPref.update({ fullConfirmed: true }); setConfirmFull(false); void setSelection({ tier: 'full' }); }}>继续使用完全访问</button></>}>
+    {!readOnly&&pluginsOpen&&<AgentDialog title='项目插件' sub='业务操作仍按当前档位和插件最高档位裁定；等待中的请求会重新核对版本与账号。' onClose={()=>setPluginsOpen(false)} footer={<button type='button' className='m10-button' onClick={()=>{setPluginsOpen(false);if(snap.projectId)navigation.openProject(snap.projectId,'applications');else toast.message('先关联项目以配置插件');}}>管理项目插件</button>}>{plugins.length?<ul>{plugins.map(p=><li key={p.id}>{p.name}</li>)}</ul>:<p>当前任务没有可用的项目插件</p>}</AgentDialog>}
+    {!readOnly && confirmFull && <AgentDialog title="使用完全访问权限？" onClose={() => setConfirmFull(false)} footer={<><button className="m10-button" onClick={() => setConfirmFull(false)}>取消</button><button className="m10-button primary" data-testid="agent-confirm-full" onClick={() => { void permissionPref.update({ fullConfirmed: true }); setConfirmFull(false); void setSelection({ tier: 'full' }); }}>继续使用完全访问</button></>}>
       <p className="m13-perm-warn">{snap.selection.driverId === 'antigravity-acp' ? ANTIGRAVITY_FULL_ACCESS_WARNING : FULL_ACCESS_WARNING}</p>
       <div className="m13-note">{FULL_ACCESS_NOTE}</div>
     </AgentDialog>}
@@ -2126,7 +2128,7 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
       <NativeProcess key={activeProcess.itemId} item={activeProcess} onClose={()=>setNativeProcess(current=>current?.itemId===activeProcess.itemId?null:current)} />
     </NativeProcessPane> : showLineage && family && <aside className="agent-task-aux">
       <AgentLineage parentId={parentId} title={family.taskTitle} parentArchived={relations?.parentTaskId ? relations.parentArchived : archived}
-        currentId={taskId} value={family} close={()=>{lineage.setLineage(false);}} reload={loadRelations} readOnly={archived} />
+        currentId={taskId} value={family} close={()=>{lineage.setLineage(false);}} reload={loadRelations} readOnly={readOnly} />
     </aside>}
   </NativeProcessScope.Provider></section></TaskScope.Provider></RunInTerminal.Provider></ArchivedScope.Provider></RelationsScope.Provider>;
 });

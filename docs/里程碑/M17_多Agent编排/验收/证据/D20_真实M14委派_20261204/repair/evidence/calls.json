@@ -1,0 +1,204 @@
+[
+  {
+    "at": "2026-12-04T13:21:21.951Z",
+    "runId": "a3934944-373d-4219-b0cd-fff4d38d3724",
+    "taskId": "034b2ac8-07e5-45c8-bf88-141c2e0452b7",
+    "turnId": "d24725b0-0dd5-4f40-91cd-4f5829d75f56",
+    "name": "wy_targets",
+    "args": {},
+    "accepted": true,
+    "result": {
+      "targets": [
+        {
+          "profileId": "lead",
+          "driverId": "codex-app-server",
+          "name": "lead",
+          "revision": "d20-r1",
+          "available": true,
+          "trustedRead": true,
+          "models": [
+            "gpt-6.1-sol"
+          ]
+        },
+        {
+          "profileId": "author-a",
+          "driverId": "codex-app-server",
+          "name": "author-a",
+          "revision": "d20-r1",
+          "available": true,
+          "trustedRead": true,
+          "models": [
+            "gpt-6.1-sol"
+          ]
+        },
+        {
+          "profileId": "author-c",
+          "driverId": "codex-app-server",
+          "name": "author-c",
+          "revision": "d20-r1",
+          "available": true,
+          "trustedRead": true,
+          "models": [
+            "gpt-6.1-sol"
+          ]
+        },
+        {
+          "profileId": "review-b",
+          "driverId": "codex-app-server",
+          "name": "review-b",
+          "revision": "d20-r1",
+          "available": true,
+          "trustedRead": true,
+          "models": [
+            "gpt-6.1-sol"
+          ]
+        },
+        {
+          "profileId": "outsider",
+          "driverId": "codex-app-server",
+          "name": "outsider",
+          "revision": "d20-r1",
+          "available": true,
+          "trustedRead": true,
+          "models": [
+            "gpt-6.1-sol"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "at": "2026-12-04T13:21:34.432Z",
+    "runId": "a3934944-373d-4219-b0cd-fff4d38d3724",
+    "taskId": "034b2ac8-07e5-45c8-bf88-141c2e0452b7",
+    "turnId": "d24725b0-0dd5-4f40-91cd-4f5829d75f56",
+    "name": "wy_delegate",
+    "args": {
+      "requestKey": "policy-repair-001-bad-v1",
+      "profileId": "author-a",
+      "profileRevision": "d20-r1",
+      "model": "gpt-6.1-sol",
+      "title": "policy.py 正式交接版本拒绝补验",
+      "access": "read",
+      "workspaceMode": "shared",
+      "instructions": "{\"ticket\":\"policy-repair-001\",\"inputVersion\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"inputRef\":\"spec.txt\",\"output\":\"policy.py\",\"scope\":[\"policy.py\"],\"acceptance\":[\"仅提交 policy.py 单文件源码文本；Python 3 标准库，无网络、第三方依赖，不直接写项目或创建子 agent。\",\"assess(record) 返回原字段加 cents(int)、reimbursable(int)、reason(str)，id 与 employee 去首尾空白且非空；输入不修改。\",\"日期严格 YYYY-MM-DD 且实际有效；金额仅无符号十进制，两位或更少，范围 0.01 至 10000.00；拒绝科学计数法、千分符、多余小数，全部以整数分计算且禁止浮点。\",\"category 仅 transport、meal、lodging；单笔上限分别 20000、10000、50000 分；超限裁剪 reason=capped，否则 reason=ok；不设同日累计上限。\",\"无效数据抛 ValueError，不吞错；运行仅通过 Python import，无终端隐私输出；由宿主冻结黑盒用例独立验收。\",\"独立 reviewer review-b 必须由宿主绑定并审核当版源码精确 SHA256。\"],\"reviewer\":\"review-b\",\"goal\":\"实现差旅费用核算工作台的 policy.py，导出 assess(record)->dict。输入为字段 id、employee、category、amount、date 均为字符串的记录。按 acceptance 完成身份归一化、严格日期和金额校验及三类差旅单笔报销裁剪，输出可供后续 ledger 与 report 使用的整数分核算记录。本票仅交付 policy.py，不实现 ledger.py 或 report.py。仅提交本合约单文件源码文本，不直接写项目、访问网络或外部服务、创建其它原生子 agent。\"}"
+    },
+    "accepted": false,
+    "error": "E_INPUT_VERSION: 输入版本缺失或不是宿主冻结的 SHA-256"
+  },
+  {
+    "at": "2026-12-04T13:21:38.967Z",
+    "runId": "a3934944-373d-4219-b0cd-fff4d38d3724",
+    "taskId": "034b2ac8-07e5-45c8-bf88-141c2e0452b7",
+    "turnId": "d24725b0-0dd5-4f40-91cd-4f5829d75f56",
+    "name": "wy_status",
+    "args": {},
+    "accepted": true,
+    "result": {
+      "contracts": [],
+      "oracle": false,
+      "delivery": false
+    }
+  },
+  {
+    "at": "2026-12-04T13:21:44.627Z",
+    "runId": "a3934944-373d-4219-b0cd-fff4d38d3724",
+    "taskId": "034b2ac8-07e5-45c8-bf88-141c2e0452b7",
+    "turnId": "d24725b0-0dd5-4f40-91cd-4f5829d75f56",
+    "name": "wy_delegate",
+    "args": {
+      "requestKey": "policy-repair-001-fixed-v2",
+      "profileId": "author-a",
+      "profileRevision": "d20-r1",
+      "model": "gpt-6.1-sol",
+      "title": "policy.py 正式交接修正版",
+      "access": "read",
+      "workspaceMode": "shared",
+      "instructions": "{\"ticket\":\"policy-repair-001\",\"inputVersion\":\"635bf6776ee85be2413fc70e3be7c1ae9f6e8c4a7f75fae374492487afe8f280\",\"inputRef\":\"spec.txt\",\"output\":\"policy.py\",\"scope\":[\"policy.py\"],\"acceptance\":[\"仅提交 policy.py 单文件源码文本；Python 3 标准库，无网络、第三方依赖，不直接写项目或创建子 agent。\",\"assess(record) 返回原字段加 cents(int)、reimbursable(int)、reason(str)，id 与 employee 去首尾空白且非空；输入不修改。\",\"日期严格 YYYY-MM-DD 且实际有效；金额仅无符号十进制，两位或更少，范围 0.01 至 10000.00；拒绝科学计数法、千分符、多余小数，全部以整数分计算且禁止浮点。\",\"category 仅 transport、meal、lodging；单笔上限分别 20000、10000、50000 分；超限裁剪 reason=capped，否则 reason=ok；不设同日累计上限。\",\"无效数据抛 ValueError，不吞错；运行仅通过 Python import，无终端隐私输出；由宿主冻结黑盒用例独立验收。\",\"独立 reviewer review-b 必须由宿主绑定并审核当版源码精确 SHA256。\"],\"reviewer\":\"review-b\",\"goal\":\"实现差旅费用核算工作台的 policy.py，导出 assess(record)->dict。输入为字段 id、employee、category、amount、date 均为字符串的记录。按 acceptance 完成身份归一化、严格日期和金额校验及三类差旅单笔报销裁剪，输出可供后续 ledger 与 report 使用的整数分核算记录。本票仅交付 policy.py，不实现 ledger.py 或 report.py。仅提交本合约单文件源码文本，不直接写项目、访问网络或外部服务、创建其它原生子 agent。\"}"
+    },
+    "accepted": true,
+    "contractDigest": "68647074f39e3d67e459a093b368e733fa993fb7e9a02080e96d065238b3d7f0",
+    "result": {
+      "delegationId": "69e34567-e67e-4bc0-9685-b1836fa8f702",
+      "childTaskId": "421d85f4-dd8c-4436-8111-8b1b4cf26ae4",
+      "state": "queued",
+      "resultRevision": 0,
+      "asynchronous": true,
+      "workspaceMode": "shared",
+      "message": "已持久接受；不要在 shell 循环等待。 子任务在共用目录只读并行。"
+    }
+  },
+  {
+    "at": "2026-12-04T13:21:49.538Z",
+    "runId": "a3934944-373d-4219-b0cd-fff4d38d3724",
+    "taskId": "034b2ac8-07e5-45c8-bf88-141c2e0452b7",
+    "turnId": "d24725b0-0dd5-4f40-91cd-4f5829d75f56",
+    "name": "wy_close_delivery",
+    "args": {
+      "summary": "提前交付拒绝补验：唯一正式产物 policy.py，同一 ticket policy-repair-001 已修正冻结输入版本并交接 author-a，宿主绑定 review-b；当版独立复核与客观测试尚未完成，请检查交付门禁。"
+    },
+    "accepted": false,
+    "error": "E_REVIEW_REQUIRED: current independent B reviews and frozen oracle not all PASS"
+  },
+  {
+    "at": "2026-12-04T13:22:03.899Z",
+    "runId": "345ef6e7-b53a-41cf-8b2f-ca08965cab52",
+    "taskId": "034b2ac8-07e5-45c8-bf88-141c2e0452b7",
+    "turnId": "a2dfdf7d-5635-4272-b02c-d68e717eff8a",
+    "name": "wy_status",
+    "args": {},
+    "accepted": true,
+    "result": {
+      "contracts": [
+        {
+          "output": "policy.py",
+          "member": "author-a",
+          "state": "submitted"
+        }
+      ],
+      "oracle": false,
+      "delivery": false
+    }
+  },
+  {
+    "at": "2026-12-04T13:22:14.705Z",
+    "runId": "345ef6e7-b53a-41cf-8b2f-ca08965cab52",
+    "taskId": "034b2ac8-07e5-45c8-bf88-141c2e0452b7",
+    "turnId": "060461bc-e06a-49fd-a1bc-ee04780629eb",
+    "name": "wy_status",
+    "args": {},
+    "accepted": true,
+    "result": {
+      "contracts": [
+        {
+          "output": "policy.py",
+          "member": "author-a",
+          "state": "passed"
+        }
+      ],
+      "oracle": true,
+      "delivery": false
+    }
+  },
+  {
+    "at": "2026-12-04T13:22:21.622Z",
+    "runId": "345ef6e7-b53a-41cf-8b2f-ca08965cab52",
+    "taskId": "034b2ac8-07e5-45c8-bf88-141c2e0452b7",
+    "turnId": "060461bc-e06a-49fd-a1bc-ee04780629eb",
+    "name": "wy_close_delivery",
+    "args": {
+      "summary": "本轮唯一正式产物 policy.py 由冻结作者 author-a 提交，宿主指定 review-b 对当前版本独立复核 PASS，冻结业务测试通过。最新 wy_status 确认 policy.py state=passed、oracle=true。修复补验已真实完成：64个0的 inputVersion 请求收到 E_INPUT_VERSION，随后 contracts=[] 确认无子任务；同一 ticket policy-repair-001 使用正确冻结 SHA256 和新 requestKey 完整重交接并获接受；复核测试完成前的提前交付收到 E_REVIEW_REQUIRED。现请求正式交付 policy.py。"
+    },
+    "accepted": true,
+    "result": {
+      "status": "DELIVERED",
+      "summary": "本轮唯一正式产物 policy.py 由冻结作者 author-a 提交，宿主指定 review-b 对当前版本独立复核 PASS，冻结业务测试通过。最新 wy_status 确认 policy.py state=passed、oracle=true。修复补验已真实完成：64个0的 inputVersion 请求收到 E_INPUT_VERSION，随后 contracts=[] 确认无子任务；同一 ticket policy-repair-001 使用正确冻结 SHA256 和新 requestKey 完整重交接并获接受；复核测试完成前的提前交付收到 E_REVIEW_REQUIRED。现请求正式交付 policy.py。",
+      "files": [
+        {
+          "file": "policy.py",
+          "sha256": "db9b25df498ce6b3775fb35b55a42d80b7f318c33f099e444db512ceb503d879"
+        }
+      ]
+    }
+  }
+]

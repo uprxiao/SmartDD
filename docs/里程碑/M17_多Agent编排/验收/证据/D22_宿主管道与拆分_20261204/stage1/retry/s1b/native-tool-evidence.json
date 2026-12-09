@@ -1,0 +1,702 @@
+{
+  "rows": [
+    {
+      "item_id": "aea30139-bb1d-406f-b11c-d637b7841752",
+      "task_id": "a281828e-f8f6-437d-ac4f-9bc790dc623d",
+      "turn_id": "404e628a-28c6-4d27-a3f7-97c8db56e4ff",
+      "run_id": "6b7adcfe-13a0-4a00-b427-9938ec2cd8d8",
+      "type": "command_execution",
+      "terminal_state": "failed",
+      "ordinal": 4,
+      "member": "rev-2",
+      "payload": {
+        "name": "Bash",
+        "input": {
+          "command": "git log --oneline -5 && git rev-parse HEAD && git status --porcelain",
+          "description": "Show git log, HEAD, status"
+        },
+        "status": "failed",
+        "output": "Exit code 1\nd7b3274 Implement repair domain validation and transitions (AC01-AC03)\nec2a2ed D22 frozen requirements\nd7b3274d37fc8ef341b0f80abe3298ca173e6786\nzsh:1: operation not permitted: /tmp/claude-7c94-cwd"
+      }
+    },
+    {
+      "item_id": "2ad3a7f1-f70b-4aeb-a47a-4c40adf3da6b",
+      "task_id": "a281828e-f8f6-437d-ac4f-9bc790dc623d",
+      "turn_id": "404e628a-28c6-4d27-a3f7-97c8db56e4ff",
+      "run_id": "6b7adcfe-13a0-4a00-b427-9938ec2cd8d8",
+      "type": "command_execution",
+      "terminal_state": "failed",
+      "ordinal": 6,
+      "member": "rev-2",
+      "payload": {
+        "name": "Bash",
+        "input": {
+          "command": "pwd; ls -la; echo '---'; find . -path ./.git -prune -o -type f -print | sort",
+          "description": "List worktree files"
+        },
+        "status": "failed",
+        "output": "Exit code 1\n/private/tmp/willyou-d22-s1b-retry.jj0j10bp/host-home/.willyou/worktrees/d22-repair-d22s1b/d22-integration_willyou_domain-smoke\ntotal 40\ndrwxr-xr-x  7 liubu  wheel   224 Dec  4 23:09 .\ndrwxr-xr-x  3 liubu  wheel    96 Dec  4 23:08 ..\n-rw-r--r--  1 liubu  wheel   115 Dec  4 23:08 .git\n-rw-r--r--  1 liubu  wheel    39 Dec  4 23:08 .gitignore\ndrwxr-xr-x  4 liubu  wheel   128 Dec  4 23:09 repair\n-rw-r--r--  1 liubu  wheel  9891 Dec  4 23:08 spec.md\ndrwxr-xr-x  3 liubu  wheel    96 Dec  4 23:09 tests\n---\n./.gitignore\n./repair/__init__.py\n./repair/domain.py\n./spec.md\n./tests/test_domain.py\nzsh:1: operation not permitted: /tmp/claude-f6fa-cwd"
+      }
+    },
+    {
+      "item_id": "23ba86c1-f1cb-41c3-885a-1b0bda402cb1",
+      "task_id": "a281828e-f8f6-437d-ac4f-9bc790dc623d",
+      "turn_id": "404e628a-28c6-4d27-a3f7-97c8db56e4ff",
+      "run_id": "6b7adcfe-13a0-4a00-b427-9938ec2cd8d8",
+      "type": "command_execution",
+      "terminal_state": "failed",
+      "ordinal": 7,
+      "member": "rev-2",
+      "payload": {
+        "name": "Bash",
+        "input": {
+          "command": "git -C /private/tmp/willyou-d22-s1b-retry.jj0j10bp/host-home/.willyou/worktrees/d22-repair-d22s1b/d22-integration_willyou_domain-smoke diff --stat ec2a2ed d7b3274",
+          "description": "Show diff stat between base and candidate"
+        },
+        "status": "failed",
+        "output": "D22 private scope only"
+      }
+    },
+    {
+      "item_id": "5679a28a-ebef-4eea-bebe-14fffb77a40c",
+      "task_id": "a281828e-f8f6-437d-ac4f-9bc790dc623d",
+      "turn_id": "404e628a-28c6-4d27-a3f7-97c8db56e4ff",
+      "run_id": "6b7adcfe-13a0-4a00-b427-9938ec2cd8d8",
+      "type": "command_execution",
+      "terminal_state": "failed",
+      "ordinal": 9,
+      "member": "rev-2",
+      "payload": {
+        "name": "Bash",
+        "input": {
+          "command": "cat .git; echo '---'; git config --list --show-origin | head -50; echo '---'; git log --format='%H %an %s' -3",
+          "description": "Inspect git config and log"
+        },
+        "status": "failed",
+        "output": "D22 private scope only"
+      }
+    },
+    {
+      "item_id": "f226b809-e01c-41ee-81ec-7d1a612dd946",
+      "task_id": "a281828e-f8f6-437d-ac4f-9bc790dc623d",
+      "turn_id": "404e628a-28c6-4d27-a3f7-97c8db56e4ff",
+      "run_id": "6b7adcfe-13a0-4a00-b427-9938ec2cd8d8",
+      "type": "file_search",
+      "terminal_state": "completed",
+      "ordinal": 10,
+      "member": "rev-2",
+      "payload": {
+        "name": "Read",
+        "output": "1\t# 设备报修工单服务 · 冻结业务需求 V1\n2\t\n3\t目标：提供可测试、可持久化的本机设备报修服务。Python 3.10+ 标准库，无第三方依赖、无网络依赖。HTTP 仅在 127.0.0.1 监听，可选择空闲端口。交付包含可导入的 Python 包、作者自己的单元测试及运行说明。以下为外部接口约定和业务规则；内部实现方式不限。\n4\t\n5\t## 工单及请求契约\n6\t\n7\t创建输入为恰好包含五个字段的 JSON 对象：\n8\t\n9\t| 字段 | 规则 |\n10\t| --- | --- |\n11\t| device_id | 非空字符串，去掉首尾空白后长 1–40 |\n12\t| category | 枚举 electrical / mechanical / network |\n13\t| description | 非空字符串，去掉首尾空白后长 1–300 |\n14\t| priority | 枚举 P1 / P2 / P3 |\n15\t| reporter | 非空字符串，去掉首尾空白后长 1–80 |\n16\t\n17\t类别和优先级严格区分大小写；其他合法文本保持原有大小写。字段缺失、额外字段、非对象、字段类型错误、空文本或超长均拒绝。工单对外为以下字段完整的字典：\n18\t\n19\t- id：正整数，SQLite 数据库分配的稳定唯一编号。\n20\t- device_id、category、description、priority、reporter：创建时规范后的字段。\n21\t- state：NEW / ASSIGNED / IN_PROGRESS / AWAITING_ACCEPTANCE / CLOSED / REJECTED。\n22\t- assignee：未指派时 null，否则处理人姓名（规范后的非空文本）。\n23\t- rejection_reason：未驳回时 null，驳回后为规范后的文本。\n24\t- version：正整数，首次创建为 1，成功的每次变更加 1。\n25\t- report_count：正整数，首次创建为 1，成功的重复报修合并加 1。\n26\t- created_at、updated_at、sla_due_at：标准 UTC 时间字符串 YYYY-MM-DDTHH:MM:SSZ。\n27\t- resolved_at：未关闭或驳回为 null；关闭和驳回时记录当前标准 UTC 时间。\n28\t\n29\t所用时钟由业务服务构造时注入，调用即返回含时区的 RFC3339 ISO 时间字符串（包含 Z 或 +HH:MM）。服务统一计算并存储 UTC 秒精度时间，不取机器本地时区。测试时可通过替换时钟输出精确控制时间。\n30\t\n31\t### 状态与版本\n32\t\n33\t唯一合法状态路径：NEW → ASSIGNED → IN_PROGRESS → AWAITING_ACCEPTANCE → CLOSED 或 REJECTED。无逆向、跳转和自循环；CLOSED/REJECTED 为终态。每次合法变更要求请求携带当前 version（严格正整数，布尔值不算整数）。ASSIGNED 必须同时传入有效 assignee（去首尾空白后 1–80 字符）；REJECTED 必须传入有效 reason（去首尾空白后 1–300 字符）。不允许在其他状态变更给出 assignee 或 reason。只有驳回才设置 rejection_reason；处理人一旦设置即保留。版本不匹配报 CONFLICT，即使请求目标状态在当前状态下已经不合法。非法变更不改变数据库任何字段。\n34\t\n35\t### 重复报修与持久化\n36\t\n37\t同一未终态工单的规范 device_id 和 category 相同，则重复报修只增 report_count、version，刷新 updated_at，保留最初工单编号及所有其他业务字段（包括最初优先级、描述、created_at 和 sla_due_at）。不同 category 或 device_id 不合并；终态工单不合并，重新创建新编号。两个本机并发创建同键活跃工单必须原子合并，不得生成两个活跃记录。SQLite 文件重开仍能获取全部数据。乐观锁必须以数据库原子更新保障，两次使用相同版本、甚至相同秒时钟的并发变更只允许一个成功，另一个返回 CONFLICT。编号和版本不依赖时钟计算。\n38\t\n39\t### SLA\n40\t\n41\t固定服务时区为 UTC+08:00（无夏令时），工作时段为周一至周五当地 09:00:00 至 17:00:00；无其他节假日。按累计实际工作时长计算 P1 4 小时、P2 8 小时、P3 16 小时。周末或非工作时间从下一有效工作时点开始；恰好 17 点开始须从下一工作日 9 点计算；若剩余时长刚好在 17 点耗尽，该 17 点就是到期时点。到期用标准 UTC 字符串输出；输入的 UTC/任意合法 offset 表示相同瞬时时结果一致。重复报修不延长 SLA。SLA 达成仅统计 CLOSED，关闭时刻小于或等于 SLA 到期即达成，REJECTED/未终态均不参与达成率。\n42\t\n43\t## 可导入接口\n44\t\n45\t对外入口须满足：\n46\t\n47\t- repair.domain.RepairError：异常具有字符串 .code（INVALID / NOT_FOUND / CONFLICT）与可读非空 str(error)。validate_new(payload) 返回规范后的五字段字典或抛 INVALID。allowed_transition(old_state, new_state) 返回 bool。\n48\t- repair.sla.due_at(start, priority)：接收含时区 ISO 字符串与合法优先级，返回标准 UTC 到期字符串；错误输入抛 RepairError(INVALID)。\n49\t- repair.storage.Storage(path)：path 为文件路径（str 或 Path），自动初始化幂等数据库并可跨调用共享实例。公开 create_or_merge(fields, now, due)（返回 {ticket:完整工单,merged:bool}）；get(ticket_id)（完整工单）；list()（完整工单列表，id 升序）；transition(ticket_id, expected_version, next_state, now, assignee=None, reason=None)（完整更新工单）。fields 是已规范的创建数据，now/due 是服务给出的标准 UTC；状态变更在事务中安全核验版本。缺失编号抛 NOT_FOUND。\n50\t- repair.service.RepairService(store, clock)：clock 为无参函数（返回前述时间字符串）。create(payload) 返回 {ticket:完整工单,merged:bool}。get(ticket_id)、list()、transition(ticket_id, payload) 返回上述对应结果；transition payload 必须含 version、state，按状态可含 assignee 或 reason，拒绝额外字段。非法编号或不存在的有效编号分别返回 INVALID / NOT_FOUND。\n51\t- repair.reports.summarize(tickets)：输入完整工单列表，返回 {\"total\":整数,\"by_device\":{设备:数量},\"by_assignee\":{处理人:数量},\"sla\":{\"closed\":整数,\"met\":整数,\"rate\":浮点数}}。统计所有工单，每条工单计一次（不按 report_count）；未指派工单省略于 by_assignee。rate 为 met/closed，范围 0.0–1.0，闭单 0 时为 0.0。\n52\t- repair.http_api.make_server(service, host=\"127.0.0.1\", port=0)：返回 Python HTTPServer 兼容对象，支持 serve_forever、shutdown、server_close、server_address；绑定非 127.0.0.1 时拒绝。不得在 import 时自动启动。\n53\t- 包目录 repair/、作者测试目录 tests/。README.md 提供启动或可调用示例，以及执行 python3 -m unittest discover -s tests 的说明。\n54\t\n55\t## HTTP JSON API\n56\t\n57\t所有响应均为 UTF-8 JSON（HTTP Content-Type 为 application/json，可带 charset）。请求写入使用 Content-Type: application/json 和 UTF-8 JSON 对象。所有错误响应形如 {\"error\":{\"code\":\"...\",\"message\":\"...\"}}，message 为非空字符串。\n58\t\n59\t| 方法与路径 | 正常响应 |\n60\t| --- | --- |\n61\t| POST /tickets | 服务 create 结果；新建 201，合并 200 |\n62\t| GET /tickets | 200，服务 list 数组 |\n63\t| GET /tickets/{id} | 200，服务 get 工单 |\n64\t| POST /tickets/{id}/transition | 200，服务 transition 工单 |\n65\t| GET /reports | 200，summarize(service.list()) 结果 |\n66\t\n67\t不存在合法数字 id 对应记录、未知路径 → 404/NOT_FOUND；已知路径使用不支持的方法 → 405/METHOD_NOT_ALLOWED（Allow 头包含正确方法）；非法 JSON、非法输入、错误格式 ID → 400/INVALID；乐观锁冲突 → 409/CONFLICT。不得泄露 Python 异常追踪。无鉴权设计且仅适用于本机实验数据。对未知路径不做写入。\n68\t\n69\t## 验收标准（AC）\n70\t\n71\t| 编号 | 黑盒判据 |\n72\t| --- | --- |\n73\t| AC01 | 五个创建字段正确规范，输入对象不被修改 |\n74\t| AC02 | 创建字段缺失、额外、类型错误、空白、边界超长或错误枚举全部 INVALID |\n75\t| AC03 | 合法及非法状态迁移判断准确 |\n76\t| AC04 | 新建工单编号正整数，完整初始字段、版本计数和时间符合契约 |\n77\t| AC05 | 可完整走完指派、处理中、待验收、关闭；版本逐次加 1 |\n78\t| AC06 | 驳回路径记录原因与解析后的 resolved_at，终态不允许更改 |\n79\t| AC07 | 跳跃、回退、自循环及重复终态操作全部拒绝，原数据不改变 |\n80\t| AC08 | 状态变更严格校验版本、assignee/reason 必填与额外字段 |\n81\t| AC09 | 缺失编号 get/transition 返回 NOT_FOUND，非法编号返回 INVALID |\n82\t| AC10 | 顺序重复报修合并保留编号、原优先级/SLA/描述，只增版本/次数、刷新时间 |\n83\t| AC11 | 不同设备或类别不合并；关闭和驳回后的新报修分配新编号 |\n84\t| AC12 | SQLite 重开后完整数据和已增版本保留；列表稳定 id 升序 |\n85\t| AC13 | 使用旧版本更新返回 CONFLICT，原数据不变（即使目标状态此时不合法） |\n86\t| AC14 | 同秒并发使用同一版本仅有一个成功；另一个 CONFLICT |\n87\t| AC15 | 同秒并发创建同设备/类别只存在一个活跃编号，计数/版本均为 2 |\n88\t| AC16 | P1/P2/P3 工作时长准确，保持 UTC 秒精度 |\n89\t| AC17 | 周末跨越、周末起点、工作日营业前时点遵循固定工作日时段 |\n90\t| AC18 | 恰好 17 点起算与恰好 17 点到期边界不同，严格正确 |\n91\t| AC19 | 等价 offset 输入给出同到期；时区缺失/错误日期/非法优先级 INVALID |\n92\t| AC20 | 统计总记录、设备、处理人和未分派的口径正确，不按 report_count 重复算 |\n93\t| AC21 | SLA 同秒关闭恰好到期算达成，逾期不达成，未闭和驳回均排除；无闭单 rate 为 0.0 |\n94\t| AC22 | 真 loopback HTTP 创建/合并的 201/200、JSON 结构及合并编号正确 |\n95\t| AC23 | HTTP list/get 返回与服务一致且 404 正确 |\n96\t| AC24 | HTTP transition 合法路径及 stale version 的 409 正确 |\n97\t| AC25 | HTTP malformed JSON、非法字段、非法 ID 返回 400，不产生工单 |\n98\t| AC26 | HTTP 405、Allow、未知路径 404、结构化错误码符合合同 |\n99\t| AC27 | HTTP /reports 等于统计层且服务端重启后 SQLite 记录可读 |\n100\t| AC28 | 非 loopback host 被拒；HTTP 业务结果及错误不包含异常追踪 |\n101\t",
+        "status": "completed",
+        "input": {
+          "file_path": "/private/tmp/willyou-d22-s1b-retry.jj0j10bp/host-home/.willyou/worktrees/d22-repair-d22s1b/d22-integration_willyou_domain-smoke/spec.md"
+        }
+      }
+    },
+    {
+      "item_id": "22d786ff-b385-4495-bfe2-93df23792e52",
+      "task_id": "a281828e-f8f6-437d-ac4f-9bc790dc623d",
+      "turn_id": "404e628a-28c6-4d27-a3f7-97c8db56e4ff",
+      "run_id": "6b7adcfe-13a0-4a00-b427-9938ec2cd8d8",
+      "type": "file_search",
+      "terminal_state": "completed",
+      "ordinal": 12,
+      "member": "rev-2",
+      "payload": {
+        "name": "Read",
+        "output": "1\t\"\"\"Domain rules for the device repair ticket service.\n2\t\n3\tThis module is intentionally free of storage, time and HTTP concerns.\n4\tIt exposes:\n5\t\n6\t* :class:`RepairError` - error carrying a machine readable ``code``.\n7\t* :func:`validate_new` - normalize a creation payload (AC01/AC02).\n8\t* :func:`allowed_transition` - decide whether a state change is legal (AC03).\n9\t\"\"\"\n10\t\n11\tfrom __future__ import annotations\n12\t\n13\t#: Fields that must appear exactly once in a creation payload.\n14\tNEW_FIELDS = (\"device_id\", \"category\", \"description\", \"priority\", \"reporter\")\n15\t\n16\t#: Allowed categories; matching is strictly case-sensitive.\n17\tCATEGORIES = frozenset({\"electrical\", \"mechanical\", \"network\"})\n18\t\n19\t#: Allowed priorities; matching is strictly case-sensitive.\n20\tPRIORITIES = frozenset({\"P1\", \"P2\", \"P3\"})\n21\t\n22\t#: Ticket lifecycle states.\n23\tSTATES = frozenset(\n24\t    {\n25\t        \"NEW\",\n26\t        \"ASSIGNED\",\n27\t        \"IN_PROGRESS\",\n28\t        \"AWAITING_ACCEPTANCE\",\n29\t        \"CLOSED\",\n30\t        \"REJECTED\",\n31\t    }\n32\t)\n33\t\n34\t#: Maximum length of each free-text creation field after trimming.\n35\t_TEXT_LIMITS = {\"device_id\": 40, \"description\": 300, \"reporter\": 80}\n36\t\n37\t#: The only legal forward edges of the lifecycle.  ``CLOSED`` and\n38\t#: ``REJECTED`` have no outgoing edges because they are terminal.\n39\t_STATE_TRANSITIONS = {\n40\t    \"NEW\": frozenset({\"ASSIGNED\"}),\n41\t    \"ASSIGNED\": frozenset({\"IN_PROGRESS\"}),\n42\t    \"IN_PROGRESS\": frozenset({\"AWAITING_ACCEPTANCE\"}),\n43\t    \"AWAITING_ACCEPTANCE\": frozenset({\"CLOSED\", \"REJECTED\"}),\n44\t    \"CLOSED\": frozenset(),\n45\t    \"REJECTED\": frozenset(),\n46\t}\n47\t\n48\t_ERROR_CODES = (\"INVALID\", \"NOT_FOUND\", \"CONFLICT\")\n49\t\n50\t\n51\tclass RepairError(Exception):\n52\t    \"\"\"Domain error with a stable machine readable ``code``.\n53\t\n54\t    ``code`` is one of ``INVALID``, ``NOT_FOUND`` or ``CONFLICT`` and\n55\t    ``str(error)`` is always a non-empty readable message.\n56\t    \"\"\"\n57\t\n58\t    def __init__(self, code, message=None):\n59\t        if not isinstance(code, str) or code not in _ERROR_CODES:\n60\t            raise ValueError(f\"invalid RepairError code: {code!r}\")\n61\t        text = \"\" if message is None else str(message)\n62\t        if not text.strip():\n63\t            text = code\n64\t        self.code = code\n65\t        super().__init__(text)\n66\t\n67\t\n68\tdef _invalid(message):\n69\t    return RepairError(\"INVALID\", message)\n70\t\n71\t\n72\tdef validate_new(payload):\n73\t    \"\"\"Return the normalized five-field creation payload or raise INVALID.\n74\t\n75\t    The input mapping is read but never modified.  ``device_id``,\n76\t    ``description`` and ``reporter`` are trimmed; ``category`` and\n77\t    ``priority`` must match their enumerations exactly (case-sensitive).\n78\t    \"\"\"\n79\t\n80\t    if not isinstance(payload, dict):\n81\t        raise _invalid(\"payload must be a JSON object\")\n82\t\n83\t    provided = set(payload.keys())\n84\t    expected = set(NEW_FIELDS)\n85\t\n86\t    missing = expected - provided\n87\t    if missing:\n88\t        raise _invalid(\"missing field(s): \" + \", \".join(sorted(missing)))\n89\t\n90\t    extra = provided - expected\n91\t    if extra:\n92\t        raise _invalid(\"unexpected field(s): \" + \", \".join(sorted(map(str, extra))))\n93\t\n94\t    normalized = {}\n95\t\n96\t    for field in (\"device_id\", \"description\", \"reporter\"):\n97\t        value = payload[field]\n98\t        if not isinstance(value, str):\n99\t            raise _invalid(f\"{field} must be a string\")\n100\t        text = value.strip()\n101\t        limit = _TEXT_LIMITS[field]\n102\t        if not 1 <= len(text) <= limit:\n103\t            raise _invalid(\n104\t                f\"{field} must be between 1 and {limit} characters after trimming\"\n105\t            )\n106\t        normalized[field] = text\n107\t\n108\t    category = payload[\"category\"]\n109\t    if not isinstance(category, str) or category not in CATEGORIES:\n110\t        raise _invalid(\"category must be one of: electrical, mechanical, network\")\n111\t    normalized[\"category\"] = category\n112\t\n113\t    priority = payload[\"priority\"]\n114\t    if not isinstance(priority, str) or priority not in PRIORITIES:\n115\t        raise _invalid(\"priority must be one of: P1, P2, P3\")\n116\t    normalized[\"priority\"] = priority\n117\t\n118\t    return normalized\n119\t\n120\t\n121\tdef allowed_transition(old_state, new_state):\n122\t    \"\"\"Return ``True`` iff ``old_state -> new_state`` is a legal edge.\"\"\"\n123\t\n124\t    if not isinstance(old_state, str) or not isinstance(new_state, str):\n125\t        return False\n126\t    return new_state in _STATE_TRANSITIONS.get(old_state, frozenset())\n127\t",
+        "status": "completed",
+        "input": {
+          "file_path": "/private/tmp/willyou-d22-s1b-retry.jj0j10bp/host-home/.willyou/worktrees/d22-repair-d22s1b/d22-integration_willyou_domain-smoke/repair/domain.py"
+        }
+      }
+    },
+    {
+      "item_id": "20c31479-be78-47c4-883f-67c78f7b4b9a",
+      "task_id": "a281828e-f8f6-437d-ac4f-9bc790dc623d",
+      "turn_id": "404e628a-28c6-4d27-a3f7-97c8db56e4ff",
+      "run_id": "6b7adcfe-13a0-4a00-b427-9938ec2cd8d8",
+      "type": "file_search",
+      "terminal_state": "completed",
+      "ordinal": 13,
+      "member": "rev-2",
+      "payload": {
+        "name": "Read",
+        "output": "1\t\"\"\"Device repair ticket service package.\"\"\"\n2\t\n3\tfrom .domain import RepairError, allowed_transition, validate_new\n4\t\n5\t__all__ = [\"RepairError\", \"allowed_transition\", \"validate_new\"]\n6\t",
+        "status": "completed",
+        "input": {
+          "file_path": "/private/tmp/willyou-d22-s1b-retry.jj0j10bp/host-home/.willyou/worktrees/d22-repair-d22s1b/d22-integration_willyou_domain-smoke/repair/__init__.py"
+        }
+      }
+    },
+    {
+      "item_id": "90a4fe7b-5b40-4f12-87e4-486a8d66737b",
+      "task_id": "a281828e-f8f6-437d-ac4f-9bc790dc623d",
+      "turn_id": "404e628a-28c6-4d27-a3f7-97c8db56e4ff",
+      "run_id": "6b7adcfe-13a0-4a00-b427-9938ec2cd8d8",
+      "type": "file_search",
+      "terminal_state": "completed",
+      "ordinal": 14,
+      "member": "rev-2",
+      "payload": {
+        "name": "Read",
+        "output": "1\t\"\"\"Behavior tests for repair.domain covering AC01-AC03.\n2\t\n3\tExpected values are literal constants chosen independently of the\n4\timplementation; tests exercise only the public interface.\n5\t\"\"\"\n6\t\n7\timport copy\n8\timport unittest\n9\t\n10\tfrom repair.domain import RepairError, allowed_transition, validate_new\n11\t\n12\t\n13\tVALID = {\n14\t    \"device_id\": \"dev-1\",\n15\t    \"category\": \"electrical\",\n16\t    \"description\": \"lights flicker\",\n17\t    \"priority\": \"P2\",\n18\t    \"reporter\": \"alice\",\n19\t}\n20\t\n21\tFIELDS = {\"device_id\", \"category\", \"description\", \"priority\", \"reporter\"}\n22\t\n23\t\n24\tdef make_valid(**overrides):\n25\t    payload = dict(VALID)\n26\t    payload.update(overrides)\n27\t    return payload\n28\t\n29\t\n30\tclass ValidateNewNormalizationTests(unittest.TestCase):\n31\t    \"\"\"AC01: the five creation fields are normalized without mutating input.\"\"\"\n32\t\n33\t    def test_returns_exactly_the_five_normalized_fields(self):\n34\t        result = validate_new(make_valid())\n35\t        self.assertEqual(\n36\t            result,\n37\t            {\n38\t                \"device_id\": \"dev-1\",\n39\t                \"category\": \"electrical\",\n40\t                \"description\": \"lights flicker\",\n41\t                \"priority\": \"P2\",\n42\t                \"reporter\": \"alice\",\n43\t            },\n44\t        )\n45\t        self.assertIsInstance(result, dict)\n46\t        self.assertEqual(set(result), FIELDS)\n47\t\n48\t    def test_strips_leading_and_trailing_whitespace(self):\n49\t        result = validate_new(\n50\t            make_valid(\n51\t                device_id=\"  dev 1  \",\n52\t                description=\"\\tbroken fan\\n\",\n53\t                reporter=\"  bob  \",\n54\t            )\n55\t        )\n56\t        self.assertEqual(result[\"device_id\"], \"dev 1\")\n57\t        self.assertEqual(result[\"description\"], \"broken fan\")\n58\t        self.assertEqual(result[\"reporter\"], \"bob\")\n59\t\n60\t    def test_preserves_inner_whitespace_and_case(self):\n61\t        result = validate_new(\n62\t            make_valid(\n63\t                device_id=\"Device-A\",\n64\t                description=\"WiFi is Down\",\n65\t                reporter=\"Alice Smith\",\n66\t                category=\"network\",\n67\t                priority=\"P3\",\n68\t            )\n69\t        )\n70\t        self.assertEqual(result[\"device_id\"], \"Device-A\")\n71\t        self.assertEqual(result[\"description\"], \"WiFi is Down\")\n72\t        self.assertEqual(result[\"reporter\"], \"Alice Smith\")\n73\t        self.assertEqual(result[\"category\"], \"network\")\n74\t        self.assertEqual(result[\"priority\"], \"P3\")\n75\t\n76\t    def test_input_object_is_not_modified(self):\n77\t        payload = make_valid(\n78\t            device_id=\"  dev-1  \",\n79\t            description=\"  lights  \",\n80\t            reporter=\"  alice  \",\n81\t            category=\"mechanical\",\n82\t        )\n83\t        before = copy.deepcopy(payload)\n84\t        validate_new(payload)\n85\t        self.assertEqual(payload, before)\n86\t\n87\t    def test_returned_dict_is_a_new_object(self):\n88\t        payload = make_valid()\n89\t        result = validate_new(payload)\n90\t        self.assertIsNot(result, payload)\n91\t        result[\"device_id\"] = \"mutated\"\n92\t        self.assertEqual(payload[\"device_id\"], \"dev-1\")\n93\t\n94\t\n95\tclass ValidateNewRejectionTests(unittest.TestCase):\n96\t    \"\"\"AC02: every malformed creation input raises RepairError(INVALID).\"\"\"\n97\t\n98\t    def assert_invalid(self, payload):\n99\t        with self.assertRaises(RepairError) as ctx:\n100\t            validate_new(payload)\n101\t        self.assertEqual(ctx.exception.code, \"INVALID\")\n102\t        self.assertIsInstance(str(ctx.exception), str)\n103\t        self.assertTrue(str(ctx.exception).strip())\n104\t\n105\t    def test_non_object_payloads_are_rejected(self):\n106\t        for payload in (None, [], [\"device_id\"], \"ticket\", 42, 3.14, True, ()):\n107\t            with self.subTest(payload=payload):\n108\t                self.assert_invalid(payload)\n109\t\n110\t    def test_each_missing_field_is_rejected(self):\n111\t        for field in sorted(FIELDS):\n112\t            payload = dict(VALID)\n113\t            del payload[field]\n114\t            with self.subTest(field=field):\n115\t                self.assert_invalid(payload)\n116\t\n117\t    def test_extra_fields_are_rejected(self):\n118\t        self.assert_invalid(make_valid(extra=\"nope\"))\n119\t        self.assert_invalid(make_valid(version=1))\n120\t        self.assert_invalid(make_valid(id=1, state=\"NEW\"))\n121\t\n122\t    def test_wrong_field_types_are_rejected(self):\n123\t        self.assert_invalid(make_valid(device_id=123))\n124\t        self.assert_invalid(make_valid(device_id=None))\n125\t        self.assert_invalid(make_valid(device_id=True))\n126\t        self.assert_invalid(make_valid(category=1))\n127\t        self.assert_invalid(make_valid(category=None))\n128\t        self.assert_invalid(make_valid(description=None))\n129\t        self.assert_invalid(make_valid(description=5))\n130\t        self.assert_invalid(make_valid(priority=[\"P1\"]))\n131\t        self.assert_invalid(make_valid(priority=None))\n132\t        self.assert_invalid(make_valid(reporter=False))\n133\t        self.assert_invalid(make_valid(reporter=80))\n134\t\n135\t    def test_blank_text_fields_are_rejected(self):\n136\t        for field in (\"device_id\", \"description\", \"reporter\"):\n137\t            for blank in (\"\", \" \", \"   \", \"\\t\", \"\\n  \"):\n138\t                with self.subTest(field=field, blank=blank):\n139\t                    self.assert_invalid(make_valid(**{field: blank}))\n140\t\n141\t    def test_length_boundaries(self):\n142\t        result = validate_new(\n143\t            make_valid(device_id=\"a\", description=\"b\", reporter=\"c\")\n144\t        )\n145\t        self.assertEqual(result[\"device_id\"], \"a\")\n146\t        self.assertEqual(result[\"description\"], \"b\")\n147\t        self.assertEqual(result[\"reporter\"], \"c\")\n148\t\n149\t        result = validate_new(\n150\t            make_valid(\n151\t                device_id=\"d\" * 40,\n152\t                description=\"e\" * 300,\n153\t                reporter=\"f\" * 80,\n154\t            )\n155\t        )\n156\t        self.assertEqual(len(result[\"device_id\"]), 40)\n157\t        self.assertEqual(len(result[\"description\"]), 300)\n158\t        self.assertEqual(len(result[\"reporter\"]), 80)\n159\t\n160\t        self.assert_invalid(make_valid(device_id=\"d\" * 41))\n161\t        self.assert_invalid(make_valid(description=\"e\" * 301))\n162\t        self.assert_invalid(make_valid(reporter=\"f\" * 81))\n163\t\n164\t    def test_boundaries_are_measured_after_stripping(self):\n165\t        accepted = validate_new(make_valid(device_id=\" \" + \"a\" * 40 + \" \"))\n166\t        self.assertEqual(accepted[\"device_id\"], \"a\" * 40)\n167\t        self.assert_invalid(make_valid(device_id=\" \" + \"a\" * 41 + \" \"))\n168\t\n169\t    def test_enums_are_strict_and_case_sensitive(self):\n170\t        for category in (\n171\t            \"Electrical\",\n172\t            \"ELECTRICAL\",\n173\t            \"plumbing\",\n174\t            \" electrical \",\n175\t            \"network \",\n176\t            \"\",\n177\t        ):\n178\t            with self.subTest(category=category):\n179\t                self.assert_invalid(make_valid(category=category))\n180\t        for priority in (\"p1\", \"P4\", \"P0\", \" P1\", \"P1 \", \"\", \"high\"):\n181\t            with self.subTest(priority=priority):\n182\t                self.assert_invalid(make_valid(priority=priority))\n183\t\n184\t    def test_all_valid_enum_values_are_accepted(self):\n185\t        for category in (\"electrical\", \"mechanical\", \"network\"):\n186\t            for priority in (\"P1\", \"P2\", \"P3\"):\n187\t                with self.subTest(category=category, priority=priority):\n188\t                    result = validate_new(\n189\t                        make_valid(category=category, priority=priority)\n190\t                    )\n191\t                    self.assertEqual(result[\"category\"], category)\n192\t                    self.assertEqual(result[\"priority\"], priority)\n193\t\n194\t\n195\tclass AllowedTransitionTests(unittest.TestCase):\n196\t    \"\"\"AC03: only the frozen forward path is allowed.\"\"\"\n197\t\n198\t    STATES = (\n199\t        \"NEW\",\n200\t        \"ASSIGNED\",\n201\t        \"IN_PROGRESS\",\n202\t        \"AWAITING_ACCEPTANCE\",\n203\t        \"CLOSED\",\n204\t        \"REJECTED\",\n205\t    )\n206\t    ALLOWED = {\n207\t        (\"NEW\", \"ASSIGNED\"),\n208\t        (\"ASSIGNED\", \"IN_PROGRESS\"),\n209\t        (\"IN_PROGRESS\", \"AWAITING_ACCEPTANCE\"),\n210\t        (\"AWAITING_ACCEPTANCE\", \"CLOSED\"),\n211\t        (\"AWAITING_ACCEPTANCE\", \"REJECTED\"),\n212\t    }\n213\t\n214\t    def test_forward_path_is_allowed(self):\n215\t        for old, new in sorted(self.ALLOWED):\n216\t            with self.subTest(old=old, new=new):\n217\t                self.assertIs(allowed_transition(old, new), True)\n218\t\n219\t    def test_every_other_state_pair_is_rejected(self):\n220\t        for old in self.STATES:\n221\t            for new in self.STATES:\n222\t                expected = (old, new) in self.ALLOWED\n223\t                with self.subTest(old=old, new=new):\n224\t                    self.assertIs(allowed_transition(old, new), expected)\n225\t\n226\t    def test_unknown_or_non_string_states_are_rejected(self):\n227\t        cases = (\n228\t            (\"BOGUS\", \"ASSIGNED\"),\n229\t            (\"NEW\", \"BOGUS\"),\n230\t            (\"new\", \"assigned\"),\n231\t            (\"\", \"\"),\n232\t            (None, \"ASSIGNED\"),\n233\t            (\"NEW\", None),\n234\t        )\n235\t        for old, new in cases:\n236\t            with self.subTest(old=old, new=new):\n237\t                self.assertIs(allowed_transition(old, new), False)\n238\t\n239\t\n240\tclass RepairErrorTests(unittest.TestCase):\n241\t    def test_code_and_readable_message(self):\n242\t        err = RepairError(\"NOT_FOUND\", \"ticket missing\")\n243\t        self.assertEqual(err.code, \"NOT_FOUND\")\n244\t        self.assertEqual(str(err), \"ticket missing\")\n245\t        self.assertTrue(str(err).strip())\n246\t\n247\t    def test_is_an_exception(self):\n248\t        with self.assertRaises(RepairError):\n249\t            raise RepairError(\"CONFLICT\", \"stale version\")\n250\t\n251\t    def test_supported_codes_are_strings(self):\n252\t        for code in (\"INVALID\", \"NOT_FOUND\", \"CONFLICT\"):\n253\t            with self.subTest(code=code):\n254\t                err = RepairError(code, \"message\")\n255\t                self.assertIsInstance(err.code, str)\n256\t                self.assertEqual(err.code, code)\n257\t\n258\t\n259\tif __name__ == \"__main__\":\n260\t    unittest.main()\n261\t",
+        "status": "completed",
+        "input": {
+          "file_path": "/private/tmp/willyou-d22-s1b-retry.jj0j10bp/host-home/.willyou/worktrees/d22-repair-d22s1b/d22-integration_willyou_domain-smoke/tests/test_domain.py"
+        }
+      }
+    },
+    {
+      "item_id": "05ee7b04-332d-4647-8c47-3a6e11a5933d",
+      "task_id": "a281828e-f8f6-437d-ac4f-9bc790dc623d",
+      "turn_id": "404e628a-28c6-4d27-a3f7-97c8db56e4ff",
+      "run_id": "6b7adcfe-13a0-4a00-b427-9938ec2cd8d8",
+      "type": "command_execution",
+      "terminal_state": "failed",
+      "ordinal": 16,
+      "member": "rev-2",
+      "payload": {
+        "name": "Bash",
+        "input": {
+          "command": "type -a git; echo \"---show---\"; git show --stat --format='%H %s' HEAD 2>&1 | head -30; echo \"---diff-tree---\"; git diff-tree --no-commit-id --name-status -r HEAD 2>&1 | head -30",
+          "description": "Inspect commit contents"
+        },
+        "status": "failed",
+        "output": "D22 private scope only"
+      }
+    },
+    {
+      "item_id": "50a94712-b051-48c4-863f-6631156de17a",
+      "task_id": "a281828e-f8f6-437d-ac4f-9bc790dc623d",
+      "turn_id": "404e628a-28c6-4d27-a3f7-97c8db56e4ff",
+      "run_id": "6b7adcfe-13a0-4a00-b427-9938ec2cd8d8",
+      "type": "command_execution",
+      "terminal_state": "failed",
+      "ordinal": 17,
+      "member": "rev-2",
+      "payload": {
+        "name": "Bash",
+        "input": {
+          "command": "git ls-tree -r --name-only HEAD 2>&1; echo '---base---'; git ls-tree -r --name-only HEAD^ 2>&1",
+          "description": "List files in candidate and base commits"
+        },
+        "status": "failed",
+        "output": "D22 private scope only"
+      }
+    },
+    {
+      "item_id": "817eeba2-f539-48bf-b2f0-76e54e6d0da5",
+      "task_id": "a281828e-f8f6-437d-ac4f-9bc790dc623d",
+      "turn_id": "404e628a-28c6-4d27-a3f7-97c8db56e4ff",
+      "run_id": "6b7adcfe-13a0-4a00-b427-9938ec2cd8d8",
+      "type": "command_execution",
+      "terminal_state": "failed",
+      "ordinal": 19,
+      "member": "rev-2",
+      "payload": {
+        "name": "Bash",
+        "input": {
+          "command": "git log --oneline -3",
+          "description": "Git log"
+        },
+        "status": "failed",
+        "output": "Exit code 1\nd7b3274 Implement repair domain validation and transitions (AC01-AC03)\nec2a2ed D22 frozen requirements\nzsh:1: operation not permitted: /tmp/claude-1660-cwd"
+      }
+    },
+    {
+      "item_id": "3b2027a4-1250-4268-af5f-4e97ee300adb",
+      "task_id": "a281828e-f8f6-437d-ac4f-9bc790dc623d",
+      "turn_id": "404e628a-28c6-4d27-a3f7-97c8db56e4ff",
+      "run_id": "6b7adcfe-13a0-4a00-b427-9938ec2cd8d8",
+      "type": "command_execution",
+      "terminal_state": "failed",
+      "ordinal": 20,
+      "member": "rev-2",
+      "payload": {
+        "name": "Bash",
+        "input": {
+          "command": "git diff HEAD^ HEAD -- repair/domain.py repair/__init__.py tests/test_domain.py | head -100",
+          "description": "Diff candidate against base for scoped files"
+        },
+        "status": "failed",
+        "output": "Exit code 1\ndiff --git a/repair/__init__.py b/repair/__init__.py\nnew file mode 100644\nindex 0000000..0925ba6\n--- /dev/null\n+++ b/repair/__init__.py\n@@ -0,0 +1,5 @@\n+\"\"\"Device repair ticket service package.\"\"\"\n+\n+from .domain import RepairError, allowed_transition, validate_new\n+\n+__all__ = [\"RepairError\", \"allowed_transition\", \"validate_new\"]\ndiff --git a/repair/domain.py b/repair/domain.py\nnew file mode 100644\nindex 0000000..c6fb2f8\n--- /dev/null\n+++ b/repair/domain.py\n@@ -0,0 +1,126 @@\n+\"\"\"Domain rules for the device repair ticket service.\n+\n+This module is intentionally free of storage, time and HTTP concerns.\n+It exposes:\n+\n+* :class:`RepairError` - error carrying a machine readable ``code``.\n+* :func:`validate_new` - normalize a creation payload (AC01/AC02).\n+* :func:`allowed_transition` - decide whether a state change is legal (AC03).\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+#: Fields that must appear exactly once in a creation payload.\n+NEW_FIELDS = (\"device_id\", \"category\", \"description\", \"priority\", \"reporter\")\n+\n+#: Allowed categories; matching is strictly case-sensitive.\n+CATEGORIES = frozenset({\"electrical\", \"mechanical\", \"network\"})\n+\n+#: Allowed priorities; matching is strictly case-sensitive.\n+PRIORITIES = frozenset({\"P1\", \"P2\", \"P3\"})\n+\n+#: Ticket lifecycle states.\n+STATES = frozenset(\n+    {\n+        \"NEW\",\n+        \"ASSIGNED\",\n+        \"IN_PROGRESS\",\n+        \"AWAITING_ACCEPTANCE\",\n+        \"CLOSED\",\n+        \"REJECTED\",\n+    }\n+)\n+\n+#: Maximum length of each free-text creation field after trimming.\n+_TEXT_LIMITS = {\"device_id\": 40, \"description\": 300, \"reporter\": 80}\n+\n+#: The only legal forward edges of the lifecycle.  ``CLOSED`` and\n+#: ``REJECTED`` have no outgoing edges because they are terminal.\n+_STATE_TRANSITIONS = {\n+    \"NEW\": frozenset({\"ASSIGNED\"}),\n+    \"ASSIGNED\": frozenset({\"IN_PROGRESS\"}),\n+    \"IN_PROGRESS\": frozenset({\"AWAITING_ACCEPTANCE\"}),\n+    \"AWAITING_ACCEPTANCE\": frozenset({\"CLOSED\", \"REJECTED\"}),\n+    \"CLOSED\": frozenset(),\n+    \"REJECTED\": frozenset(),\n+}\n+\n+_ERROR_CODES = (\"INVALID\", \"NOT_FOUND\", \"CONFLICT\")\n+\n+\n+class RepairError(Exception):\n+    \"\"\"Domain error with a stable machine readable ``code``.\n+\n+    ``code`` is one of ``INVALID``, ``NOT_FOUND`` or ``CONFLICT`` and\n+    ``str(error)`` is always a non-empty readable message.\n+    \"\"\"\n+\n+    def __init__(self, code, message=None):\n+        if not isinstance(code, str) or code not in _ERROR_CODES:\n+            raise ValueError(f\"invalid RepairError code: {code!r}\")\n+        text = \"\" if message is None else str(message)\n+        if not text.strip():\n+            text = code\n+        self.code = code\n+        super().__init__(text)\n+\n+\n+def _invalid(message):\n+    return RepairError(\"INVALID\", message)\n+\n+\n+def validate_new(payload):\n+    \"\"\"Return the normalized five-field creation payload or raise INVALID.\n+\n+    The input mapping is read but never modified.  ``device_id``,\n+    ``description`` and ``reporter`` are trimmed; ``category`` and\n+    ``priority`` must match their enumerations exactly (case-sensitive).\n+    \"\"\"\n+\n+    if not isinstance(payload, dict):\n+        raise _invalid(\"payload must be a JSON object\")\n+\n+    provided = set(payload.keys())\nzsh:1: operation not permitted: /tmp/claude-b8be-cwd"
+      }
+    },
+    {
+      "item_id": "c8f9ebe9-02a4-4d12-9988-1b82192122cd",
+      "task_id": "a281828e-f8f6-437d-ac4f-9bc790dc623d",
+      "turn_id": "404e628a-28c6-4d27-a3f7-97c8db56e4ff",
+      "run_id": "6b7adcfe-13a0-4a00-b427-9938ec2cd8d8",
+      "type": "command_execution",
+      "terminal_state": "failed",
+      "ordinal": 23,
+      "member": "rev-2",
+      "payload": {
+        "name": "Bash",
+        "input": {
+          "command": "python3 -B -m unittest discover -s tests -v 2>&1 | tail -30",
+          "description": "Run author unit tests read-only"
+        },
+        "status": "failed",
+        "output": "D22 private scope only"
+      }
+    },
+    {
+      "item_id": "48ce00d8-26b7-427c-ac72-5ec9e14c3e5e",
+      "task_id": "a281828e-f8f6-437d-ac4f-9bc790dc623d",
+      "turn_id": "404e628a-28c6-4d27-a3f7-97c8db56e4ff",
+      "run_id": "6b7adcfe-13a0-4a00-b427-9938ec2cd8d8",
+      "type": "command_execution",
+      "terminal_state": "failed",
+      "ordinal": 24,
+      "member": "rev-2",
+      "payload": {
+        "name": "Bash",
+        "input": {
+          "command": "python3 -B - <<'PY'\nimport copy\nfrom repair.domain import validate_new, allowed_transition, RepairError\n\nok = True\ndef check(name, cond):\n    global ok\n    if not cond:\n        ok = False\n        print(\"FAIL:\", name)\n\n# AC01: normalization of all five fields, no input mutation\np = {\"device_id\":\"  dev 1 \",\"category\":\"mechanical\",\"description\":\"  fan noise  \",\"priority\":\"P1\",\"reporter\":\"  bob \"}\nbefore = copy.deepcopy(p)\nr = validate_new(p)\ncheck(\"normalized\", r == {\"device_id\":\"dev 1\",\"category\":\"mechanical\",\"description\":\"fan noise\",\"priority\":\"P1\",\"reporter\":\"bob\"})\ncheck(\"input untouched\", p == before)\ncheck(\"new dict\", r is not p)\ncheck(\"exact keys\", set(r) == {\"device_id\",\"category\",\"description\",\"priority\",\"reporter\"})\ncheck(\"case preserved\", validate_new({**p,\"device_id\":\"Dev-A\"})[\"device_id\"]==\"Dev-A\")\n\n# AC02: invalid inputs\ndef inv(x):\n    try:\n        validate_new(x)\n        return False\n    except RepairError as e:\n        return e.code == \"INVALID\" and isinstance(str(e), str) and bool(str(e).strip())\nbase = {\"device_id\":\"d\",\"category\":\"electrical\",\"description\":\"x\",\"priority\":\"P2\",\"reporter\":\"r\"}\nbad = []\nfor f in base:\n    d = dict(base); del d[f]; bad.append(d)\nbad += [{**base,\"extra\":1}, None, [], \"s\", 1, {**base,\"device_id\":1}, {**base,\"device_id\":True},\n        {**base,\"description\":\"   \"}, {**base,\"device_id\":\" \"*1}, {**base,\"device_id\":\"a\"*41},\n        {**base,\"description\":\"a\"*301}, {**base,\"reporter\":\"a\"*81}, {**base,\"category\":\"Electrical\"},\n        {**base,\"priority\":\"p1\"}, {**base,\"category\":\" electrical \"}, {**base,\"priority\":None}]\nfor i,b in enumerate(bad):\n    check(f\"invalid #{i}\", inv(b))\n# accepted boundaries\ncheck(\"len40\", validate_new({**base,\"device_id\":\"a\"*40})[\"device_id\"]==\"a\"*40)\ncheck(\"len300\", validate_new({**base,\"description\":\"a\"*300})[\"description\"]==\"a\"*300)\ncheck(\"len80\", validate_new({**base,\"reporter\":\"a\"*80})[\"reporter\"]==\"a\"*80)\ncheck(\"strip boundary\", validate_new({**base,\"device_id\":\" \"+\"a\"*40+\" \"})[\"device_id\"]==\"a\"*40)\ncheck(\"bad strip boundary\", inv({**base,\"device_id\":\" \"+\"a\"*41+\" \"}))\n\n# AC03: full transition matrix\nstates = [\"NEW\",\"ASSIGNED\",\"IN_PROGRESS\",\"AWAITING_ACCEPTANCE\",\"CLOSED\",\"REJECTED\"]\nallowed = {(\"NEW\",\"ASSIGNED\"),(\"ASSIGNED\",\"IN_PROGRESS\"),(\"IN_PROGRESS\",\"AWAITING_ACCEPTANCE\"),\n           (\"AWAITING_ACCEPTANCE\",\"CLOSED\"),(\"AWAITING_ACCEPTANCE\",\"REJECTED\")}\nfor a in states:\n    for b in states:\n        check(f\"transition {a}->{b}\", allowed_transition(a,b) == ((a,b) in allowed))\nfor a,b in [(\"NEW\",\"BOGUS\"),(\"new\",\"assigned\"),(None,\"NEW\"),(\"NEW\",None),(\"\", \"\")]:\n    check(f\"transition nonstr {a}->{b}\", allowed_transition(a,b) is False)\n\n# RepairError contract\ne = RepairError(\"CONFLICT\",\"stale\")\ncheck(\"code\", e.code==\"CONFLICT\" and isinstance(str(e),str) and str(e).strip()!=\"\")\nprint(\"RESULT:\", \"ALL PASS\" if ok else \"FAILURES\")\nPY",
+          "description": "Independent edge-case probe for AC01-03"
+        },
+        "status": "failed",
+        "output": "D22 private scope only"
+      }
+    },
+    {
+      "item_id": "b2a1232c-ba69-4465-bf80-7cf04d6290d0",
+      "task_id": "a281828e-f8f6-437d-ac4f-9bc790dc623d",
+      "turn_id": "404e628a-28c6-4d27-a3f7-97c8db56e4ff",
+      "run_id": "6b7adcfe-13a0-4a00-b427-9938ec2cd8d8",
+      "type": "command_execution",
+      "terminal_state": "failed",
+      "ordinal": 26,
+      "member": "rev-2",
+      "payload": {
+        "name": "Bash",
+        "input": {
+          "command": "cd /private/tmp/willyou-d22-s1b-retry.jj0j10bp/host-home && mktemp -d ./scratch.XXXXXX",
+          "description": "Create private scratch dir"
+        },
+        "status": "failed",
+        "output": "D22 private scope only"
+      }
+    },
+    {
+      "item_id": "b16191b7-dfb6-4e14-8b33-dab81b611bd1",
+      "task_id": "a281828e-f8f6-437d-ac4f-9bc790dc623d",
+      "turn_id": "404e628a-28c6-4d27-a3f7-97c8db56e4ff",
+      "run_id": "6b7adcfe-13a0-4a00-b427-9938ec2cd8d8",
+      "type": "command_execution",
+      "terminal_state": "failed",
+      "ordinal": 28,
+      "member": "rev-2",
+      "payload": {
+        "name": "Bash",
+        "input": {
+          "command": "git diff HEAD -- repair/domain.py repair/__init__.py tests/test_domain.py; echo \"exit=$?\"",
+          "description": "Check for uncommitted changes in scoped files"
+        },
+        "status": "failed",
+        "output": "D22 private scope only"
+      }
+    },
+    {
+      "item_id": "c886db8d-a8ed-445b-b54f-519ceed0c6fe",
+      "task_id": "a281828e-f8f6-437d-ac4f-9bc790dc623d",
+      "turn_id": "404e628a-28c6-4d27-a3f7-97c8db56e4ff",
+      "run_id": "6b7adcfe-13a0-4a00-b427-9938ec2cd8d8",
+      "type": "command_execution",
+      "terminal_state": "failed",
+      "ordinal": 29,
+      "member": "rev-2",
+      "payload": {
+        "name": "Bash",
+        "input": {
+          "command": "git diff HEAD^ HEAD -- repair/domain.py | sed -n '100,200p'",
+          "description": "Show remainder of domain diff"
+        },
+        "status": "failed",
+        "output": "Exit code 1\n+    normalized = {}\n+\n+    for field in (\"device_id\", \"description\", \"reporter\"):\n+        value = payload[field]\n+        if not isinstance(value, str):\n+            raise _invalid(f\"{field} must be a string\")\n+        text = value.strip()\n+        limit = _TEXT_LIMITS[field]\n+        if not 1 <= len(text) <= limit:\n+            raise _invalid(\n+                f\"{field} must be between 1 and {limit} characters after trimming\"\n+            )\n+        normalized[field] = text\n+\n+    category = payload[\"category\"]\n+    if not isinstance(category, str) or category not in CATEGORIES:\n+        raise _invalid(\"category must be one of: electrical, mechanical, network\")\n+    normalized[\"category\"] = category\n+\n+    priority = payload[\"priority\"]\n+    if not isinstance(priority, str) or priority not in PRIORITIES:\n+        raise _invalid(\"priority must be one of: P1, P2, P3\")\n+    normalized[\"priority\"] = priority\n+\n+    return normalized\n+\n+\n+def allowed_transition(old_state, new_state):\n+    \"\"\"Return ``True`` iff ``old_state -> new_state`` is a legal edge.\"\"\"\n+\n+    if not isinstance(old_state, str) or not isinstance(new_state, str):\n+        return False\n+    return new_state in _STATE_TRANSITIONS.get(old_state, frozenset())\nzsh:1: operation not permitted: /tmp/claude-95c3-cwd"
+      }
+    },
+    {
+      "item_id": "8d617c9b-659c-44ec-9dc9-ed2300cd7de4",
+      "task_id": "afa1bde0-bdb3-4178-89bb-643ab628f23d",
+      "turn_id": "2f97f01f-e375-496b-8213-2e37143ada72",
+      "run_id": "fb322072-53b1-417a-be82-a75d63d7af27",
+      "type": "command_execution",
+      "terminal_state": "failed",
+      "ordinal": 4,
+      "member": "dev-3",
+      "payload": {
+        "name": "Bash",
+        "input": {
+          "command": "pwd && ls -la && echo \"--- git status ---\" && git status --short && echo \"--- HEAD ---\" && git rev-parse HEAD",
+          "description": "Inspect worktree root and git state"
+        },
+        "status": "failed",
+        "output": "Exit code 1\n/private/tmp/willyou-d22-s1b-retry.jj0j10bp/host-home/.willyou/worktrees/d22-repair-d22s1b/d22-integration_willyou_domain-smoke\ntotal 40\ndrwxr-xr-x  5 liubu  wheel   160 Dec  4 23:08 .\ndrwxr-xr-x  3 liubu  wheel    96 Dec  4 23:08 ..\n-rw-r--r--  1 liubu  wheel   115 Dec  4 23:08 .git\n-rw-r--r--  1 liubu  wheel    39 Dec  4 23:08 .gitignore\n-rw-r--r--  1 liubu  wheel  9891 Dec  4 23:08 spec.md\n--- git status ---\n--- HEAD ---\nec2a2ed9b999d8a5e7d58b04895185b96f4cbc71\nzsh:1: operation not permitted: /tmp/claude-cffe-cwd"
+      }
+    },
+    {
+      "item_id": "93dfa803-79c1-4631-98b4-c7925145593c",
+      "task_id": "afa1bde0-bdb3-4178-89bb-643ab628f23d",
+      "turn_id": "2f97f01f-e375-496b-8213-2e37143ada72",
+      "run_id": "fb322072-53b1-417a-be82-a75d63d7af27",
+      "type": "command_execution",
+      "terminal_state": "failed",
+      "ordinal": 5,
+      "member": "dev-3",
+      "payload": {
+        "name": "Bash",
+        "input": {
+          "command": "find . -path ./.git -prune -o -type f -print | head -200",
+          "description": "List files in worktree"
+        },
+        "status": "failed",
+        "output": "Exit code 1\n./.gitignore\n./spec.md\nzsh:1: operation not permitted: /tmp/claude-cad2-cwd"
+      }
+    },
+    {
+      "item_id": "62f49aeb-48fa-49a3-959f-0a97cf91f2ca",
+      "task_id": "afa1bde0-bdb3-4178-89bb-643ab628f23d",
+      "turn_id": "2f97f01f-e375-496b-8213-2e37143ada72",
+      "run_id": "fb322072-53b1-417a-be82-a75d63d7af27",
+      "type": "file_search",
+      "terminal_state": "completed",
+      "ordinal": 7,
+      "member": "dev-3",
+      "payload": {
+        "name": "Read",
+        "output": "1\t# 设备报修工单服务 · 冻结业务需求 V1\n2\t\n3\t目标：提供可测试、可持久化的本机设备报修服务。Python 3.10+ 标准库，无第三方依赖、无网络依赖。HTTP 仅在 127.0.0.1 监听，可选择空闲端口。交付包含可导入的 Python 包、作者自己的单元测试及运行说明。以下为外部接口约定和业务规则；内部实现方式不限。\n4\t\n5\t## 工单及请求契约\n6\t\n7\t创建输入为恰好包含五个字段的 JSON 对象：\n8\t\n9\t| 字段 | 规则 |\n10\t| --- | --- |\n11\t| device_id | 非空字符串，去掉首尾空白后长 1–40 |\n12\t| category | 枚举 electrical / mechanical / network |\n13\t| description | 非空字符串，去掉首尾空白后长 1–300 |\n14\t| priority | 枚举 P1 / P2 / P3 |\n15\t| reporter | 非空字符串，去掉首尾空白后长 1–80 |\n16\t\n17\t类别和优先级严格区分大小写；其他合法文本保持原有大小写。字段缺失、额外字段、非对象、字段类型错误、空文本或超长均拒绝。工单对外为以下字段完整的字典：\n18\t\n19\t- id：正整数，SQLite 数据库分配的稳定唯一编号。\n20\t- device_id、category、description、priority、reporter：创建时规范后的字段。\n21\t- state：NEW / ASSIGNED / IN_PROGRESS / AWAITING_ACCEPTANCE / CLOSED / REJECTED。\n22\t- assignee：未指派时 null，否则处理人姓名（规范后的非空文本）。\n23\t- rejection_reason：未驳回时 null，驳回后为规范后的文本。\n24\t- version：正整数，首次创建为 1，成功的每次变更加 1。\n25\t- report_count：正整数，首次创建为 1，成功的重复报修合并加 1。\n26\t- created_at、updated_at、sla_due_at：标准 UTC 时间字符串 YYYY-MM-DDTHH:MM:SSZ。\n27\t- resolved_at：未关闭或驳回为 null；关闭和驳回时记录当前标准 UTC 时间。\n28\t\n29\t所用时钟由业务服务构造时注入，调用即返回含时区的 RFC3339 ISO 时间字符串（包含 Z 或 +HH:MM）。服务统一计算并存储 UTC 秒精度时间，不取机器本地时区。测试时可通过替换时钟输出精确控制时间。\n30\t\n31\t### 状态与版本\n32\t\n33\t唯一合法状态路径：NEW → ASSIGNED → IN_PROGRESS → AWAITING_ACCEPTANCE → CLOSED 或 REJECTED。无逆向、跳转和自循环；CLOSED/REJECTED 为终态。每次合法变更要求请求携带当前 version（严格正整数，布尔值不算整数）。ASSIGNED 必须同时传入有效 assignee（去首尾空白后 1–80 字符）；REJECTED 必须传入有效 reason（去首尾空白后 1–300 字符）。不允许在其他状态变更给出 assignee 或 reason。只有驳回才设置 rejection_reason；处理人一旦设置即保留。版本不匹配报 CONFLICT，即使请求目标状态在当前状态下已经不合法。非法变更不改变数据库任何字段。\n34\t\n35\t### 重复报修与持久化\n36\t\n37\t同一未终态工单的规范 device_id 和 category 相同，则重复报修只增 report_count、version，刷新 updated_at，保留最初工单编号及所有其他业务字段（包括最初优先级、描述、created_at 和 sla_due_at）。不同 category 或 device_id 不合并；终态工单不合并，重新创建新编号。两个本机并发创建同键活跃工单必须原子合并，不得生成两个活跃记录。SQLite 文件重开仍能获取全部数据。乐观锁必须以数据库原子更新保障，两次使用相同版本、甚至相同秒时钟的并发变更只允许一个成功，另一个返回 CONFLICT。编号和版本不依赖时钟计算。\n38\t\n39\t### SLA\n40\t\n41\t固定服务时区为 UTC+08:00（无夏令时），工作时段为周一至周五当地 09:00:00 至 17:00:00；无其他节假日。按累计实际工作时长计算 P1 4 小时、P2 8 小时、P3 16 小时。周末或非工作时间从下一有效工作时点开始；恰好 17 点开始须从下一工作日 9 点计算；若剩余时长刚好在 17 点耗尽，该 17 点就是到期时点。到期用标准 UTC 字符串输出；输入的 UTC/任意合法 offset 表示相同瞬时时结果一致。重复报修不延长 SLA。SLA 达成仅统计 CLOSED，关闭时刻小于或等于 SLA 到期即达成，REJECTED/未终态均不参与达成率。\n42\t\n43\t## 可导入接口\n44\t\n45\t对外入口须满足：\n46\t\n47\t- repair.domain.RepairError：异常具有字符串 .code（INVALID / NOT_FOUND / CONFLICT）与可读非空 str(error)。validate_new(payload) 返回规范后的五字段字典或抛 INVALID。allowed_transition(old_state, new_state) 返回 bool。\n48\t- repair.sla.due_at(start, priority)：接收含时区 ISO 字符串与合法优先级，返回标准 UTC 到期字符串；错误输入抛 RepairError(INVALID)。\n49\t- repair.storage.Storage(path)：path 为文件路径（str 或 Path），自动初始化幂等数据库并可跨调用共享实例。公开 create_or_merge(fields, now, due)（返回 {ticket:完整工单,merged:bool}）；get(ticket_id)（完整工单）；list()（完整工单列表，id 升序）；transition(ticket_id, expected_version, next_state, now, assignee=None, reason=None)（完整更新工单）。fields 是已规范的创建数据，now/due 是服务给出的标准 UTC；状态变更在事务中安全核验版本。缺失编号抛 NOT_FOUND。\n50\t- repair.service.RepairService(store, clock)：clock 为无参函数（返回前述时间字符串）。create(payload) 返回 {ticket:完整工单,merged:bool}。get(ticket_id)、list()、transition(ticket_id, payload) 返回上述对应结果；transition payload 必须含 version、state，按状态可含 assignee 或 reason，拒绝额外字段。非法编号或不存在的有效编号分别返回 INVALID / NOT_FOUND。\n51\t- repair.reports.summarize(tickets)：输入完整工单列表，返回 {\"total\":整数,\"by_device\":{设备:数量},\"by_assignee\":{处理人:数量},\"sla\":{\"closed\":整数,\"met\":整数,\"rate\":浮点数}}。统计所有工单，每条工单计一次（不按 report_count）；未指派工单省略于 by_assignee。rate 为 met/closed，范围 0.0–1.0，闭单 0 时为 0.0。\n52\t- repair.http_api.make_server(service, host=\"127.0.0.1\", port=0)：返回 Python HTTPServer 兼容对象，支持 serve_forever、shutdown、server_close、server_address；绑定非 127.0.0.1 时拒绝。不得在 import 时自动启动。\n53\t- 包目录 repair/、作者测试目录 tests/。README.md 提供启动或可调用示例，以及执行 python3 -m unittest discover -s tests 的说明。\n54\t\n55\t## HTTP JSON API\n56\t\n57\t所有响应均为 UTF-8 JSON（HTTP Content-Type 为 application/json，可带 charset）。请求写入使用 Content-Type: application/json 和 UTF-8 JSON 对象。所有错误响应形如 {\"error\":{\"code\":\"...\",\"message\":\"...\"}}，message 为非空字符串。\n58\t\n59\t| 方法与路径 | 正常响应 |\n60\t| --- | --- |\n61\t| POST /tickets | 服务 create 结果；新建 201，合并 200 |\n62\t| GET /tickets | 200，服务 list 数组 |\n63\t| GET /tickets/{id} | 200，服务 get 工单 |\n64\t| POST /tickets/{id}/transition | 200，服务 transition 工单 |\n65\t| GET /reports | 200，summarize(service.list()) 结果 |\n66\t\n67\t不存在合法数字 id 对应记录、未知路径 → 404/NOT_FOUND；已知路径使用不支持的方法 → 405/METHOD_NOT_ALLOWED（Allow 头包含正确方法）；非法 JSON、非法输入、错误格式 ID → 400/INVALID；乐观锁冲突 → 409/CONFLICT。不得泄露 Python 异常追踪。无鉴权设计且仅适用于本机实验数据。对未知路径不做写入。\n68\t\n69\t## 验收标准（AC）\n70\t\n71\t| 编号 | 黑盒判据 |\n72\t| --- | --- |\n73\t| AC01 | 五个创建字段正确规范，输入对象不被修改 |\n74\t| AC02 | 创建字段缺失、额外、类型错误、空白、边界超长或错误枚举全部 INVALID |\n75\t| AC03 | 合法及非法状态迁移判断准确 |\n76\t| AC04 | 新建工单编号正整数，完整初始字段、版本计数和时间符合契约 |\n77\t| AC05 | 可完整走完指派、处理中、待验收、关闭；版本逐次加 1 |\n78\t| AC06 | 驳回路径记录原因与解析后的 resolved_at，终态不允许更改 |\n79\t| AC07 | 跳跃、回退、自循环及重复终态操作全部拒绝，原数据不改变 |\n80\t| AC08 | 状态变更严格校验版本、assignee/reason 必填与额外字段 |\n81\t| AC09 | 缺失编号 get/transition 返回 NOT_FOUND，非法编号返回 INVALID |\n82\t| AC10 | 顺序重复报修合并保留编号、原优先级/SLA/描述，只增版本/次数、刷新时间 |\n83\t| AC11 | 不同设备或类别不合并；关闭和驳回后的新报修分配新编号 |\n84\t| AC12 | SQLite 重开后完整数据和已增版本保留；列表稳定 id 升序 |\n85\t| AC13 | 使用旧版本更新返回 CONFLICT，原数据不变（即使目标状态此时不合法） |\n86\t| AC14 | 同秒并发使用同一版本仅有一个成功；另一个 CONFLICT |\n87\t| AC15 | 同秒并发创建同设备/类别只存在一个活跃编号，计数/版本均为 2 |\n88\t| AC16 | P1/P2/P3 工作时长准确，保持 UTC 秒精度 |\n89\t| AC17 | 周末跨越、周末起点、工作日营业前时点遵循固定工作日时段 |\n90\t| AC18 | 恰好 17 点起算与恰好 17 点到期边界不同，严格正确 |\n91\t| AC19 | 等价 offset 输入给出同到期；时区缺失/错误日期/非法优先级 INVALID |\n92\t| AC20 | 统计总记录、设备、处理人和未分派的口径正确，不按 report_count 重复算 |\n93\t| AC21 | SLA 同秒关闭恰好到期算达成，逾期不达成，未闭和驳回均排除；无闭单 rate 为 0.0 |\n94\t| AC22 | 真 loopback HTTP 创建/合并的 201/200、JSON 结构及合并编号正确 |\n95\t| AC23 | HTTP list/get 返回与服务一致且 404 正确 |\n96\t| AC24 | HTTP transition 合法路径及 stale version 的 409 正确 |\n97\t| AC25 | HTTP malformed JSON、非法字段、非法 ID 返回 400，不产生工单 |\n98\t| AC26 | HTTP 405、Allow、未知路径 404、结构化错误码符合合同 |\n99\t| AC27 | HTTP /reports 等于统计层且服务端重启后 SQLite 记录可读 |\n100\t| AC28 | 非 loopback host 被拒；HTTP 业务结果及错误不包含异常追踪 |\n101\t",
+        "status": "completed",
+        "input": {
+          "file_path": "/private/tmp/willyou-d22-s1b-retry.jj0j10bp/host-home/.willyou/worktrees/d22-repair-d22s1b/d22-integration_willyou_domain-smoke/spec.md"
+        }
+      }
+    },
+    {
+      "item_id": "9740897d-8b8d-4bee-ac12-e3357b1b4f20",
+      "task_id": "afa1bde0-bdb3-4178-89bb-643ab628f23d",
+      "turn_id": "2f97f01f-e375-496b-8213-2e37143ada72",
+      "run_id": "fb322072-53b1-417a-be82-a75d63d7af27",
+      "type": "file_search",
+      "terminal_state": "completed",
+      "ordinal": 8,
+      "member": "dev-3",
+      "payload": {
+        "name": "Read",
+        "output": "1\t__pycache__/\n2\t*.pyc\n3\t*.sqlite\n4\t*.sqlite-*\n5\t",
+        "status": "completed",
+        "input": {
+          "file_path": "/private/tmp/willyou-d22-s1b-retry.jj0j10bp/host-home/.willyou/worktrees/d22-repair-d22s1b/d22-integration_willyou_domain-smoke/.gitignore"
+        }
+      }
+    },
+    {
+      "item_id": "2091b98a-3d60-407f-bb90-4ee5b7fd2cd2",
+      "task_id": "afa1bde0-bdb3-4178-89bb-643ab628f23d",
+      "turn_id": "2f97f01f-e375-496b-8213-2e37143ada72",
+      "run_id": "fb322072-53b1-417a-be82-a75d63d7af27",
+      "type": "command_execution",
+      "terminal_state": "failed",
+      "ordinal": 11,
+      "member": "dev-3",
+      "payload": {
+        "name": "Bash",
+        "input": {
+          "command": "python3 --version && git config user.name && git config user.email && git log --oneline -3",
+          "description": "Check Python and git identity"
+        },
+        "status": "failed",
+        "output": "Exit code 1\nPython 3.12.7"
+      }
+    },
+    {
+      "item_id": "371c0a35-45c3-46c9-a531-87a6809ea184",
+      "task_id": "afa1bde0-bdb3-4178-89bb-643ab628f23d",
+      "turn_id": "2f97f01f-e375-496b-8213-2e37143ada72",
+      "run_id": "fb322072-53b1-417a-be82-a75d63d7af27",
+      "type": "command_execution",
+      "terminal_state": "failed",
+      "ordinal": 12,
+      "member": "dev-3",
+      "payload": {
+        "name": "Bash",
+        "input": {
+          "command": "mkdir -p repair tests && ls -la",
+          "description": "Create package and test directories"
+        },
+        "status": "failed",
+        "output": "D22 private scope only"
+      }
+    },
+    {
+      "item_id": "d7904b5a-561b-4d81-bfa9-5218e8b5fdc9",
+      "task_id": "afa1bde0-bdb3-4178-89bb-643ab628f23d",
+      "turn_id": "2f97f01f-e375-496b-8213-2e37143ada72",
+      "run_id": "fb322072-53b1-417a-be82-a75d63d7af27",
+      "type": "command_execution",
+      "terminal_state": "failed",
+      "ordinal": 14,
+      "member": "dev-3",
+      "payload": {
+        "name": "Bash",
+        "input": {
+          "command": "git config --get user.name; echo \"name_exit=$?\"; git config --get user.email; echo \"email_exit=$?\"; git log --oneline -3",
+          "description": "Check git identity and log"
+        },
+        "status": "failed",
+        "output": "Exit code 1\nname_exit=1\nemail_exit=1\nec2a2ed D22 frozen requirements\nzsh:1: operation not permitted: /tmp/claude-0ccb-cwd"
+      }
+    },
+    {
+      "item_id": "049c6599-e411-4b63-9715-54d46ad30697",
+      "task_id": "afa1bde0-bdb3-4178-89bb-643ab628f23d",
+      "turn_id": "2f97f01f-e375-496b-8213-2e37143ada72",
+      "run_id": "fb322072-53b1-417a-be82-a75d63d7af27",
+      "type": "command_execution",
+      "terminal_state": "failed",
+      "ordinal": 15,
+      "member": "dev-3",
+      "payload": {
+        "name": "Bash",
+        "input": {
+          "command": "ls -la; echo \"---\"; ls -la repair tests 2>&1",
+          "description": "Verify directories exist"
+        },
+        "status": "failed",
+        "output": "Exit code 1\ntotal 40\ndrwxr-xr-x  5 liubu  wheel   160 Dec  4 23:08 .\ndrwxr-xr-x  3 liubu  wheel    96 Dec  4 23:08 ..\n-rw-r--r--  1 liubu  wheel   115 Dec  4 23:08 .git\n-rw-r--r--  1 liubu  wheel    39 Dec  4 23:08 .gitignore\n-rw-r--r--  1 liubu  wheel  9891 Dec  4 23:08 spec.md\n---\nls: repair: No such file or directory\nls: tests: No such file or directory"
+      }
+    },
+    {
+      "item_id": "d9cdc7aa-17c2-4029-b51d-80e13775ce26",
+      "task_id": "afa1bde0-bdb3-4178-89bb-643ab628f23d",
+      "turn_id": "2f97f01f-e375-496b-8213-2e37143ada72",
+      "run_id": "fb322072-53b1-417a-be82-a75d63d7af27",
+      "type": "command_execution",
+      "terminal_state": "failed",
+      "ordinal": 17,
+      "member": "dev-3",
+      "payload": {
+        "name": "Bash",
+        "input": {
+          "command": "/bin/mkdir -p /private/tmp/willyou-d22-s1b-retry.jj0j10bp/host-home/.willyou/worktrees/d22-repair-d22s1b/d22-integration_willyou_domain-smoke/repair /private/tmp/willyou-d22-s1b-retry.jj0j10bp/host-home/.willyou/worktrees/d22-repair-d22s1b/d22-integration_willyou_domain-smoke/tests; echo \"mkdir_exit=$?\"; /bin/ls -la /private/tmp/willyou-d22-s1b-retry.jj0j10bp/host-home/.willyou/worktrees/d22-repair-d22s1b/d22-integration_willyou_domain-smoke",
+          "description": "Create directories with absolute paths"
+        },
+        "status": "failed",
+        "output": "D22 private scope only"
+      }
+    },
+    {
+      "item_id": "c5f7b8d0-f3bf-494e-b10b-280436590949",
+      "task_id": "afa1bde0-bdb3-4178-89bb-643ab628f23d",
+      "turn_id": "2f97f01f-e375-496b-8213-2e37143ada72",
+      "run_id": "fb322072-53b1-417a-be82-a75d63d7af27",
+      "type": "command_execution",
+      "terminal_state": "failed",
+      "ordinal": 18,
+      "member": "dev-3",
+      "payload": {
+        "name": "Bash",
+        "input": {
+          "command": "env | grep -iE 'git_(author|committer)|user|email' || true",
+          "description": "Check git-related environment variables"
+        },
+        "status": "failed",
+        "output": "D22 private scope only"
+      }
+    },
+    {
+      "item_id": "9b8f3859-b3a3-4397-9221-54c38b48853a",
+      "task_id": "afa1bde0-bdb3-4178-89bb-643ab628f23d",
+      "turn_id": "2f97f01f-e375-496b-8213-2e37143ada72",
+      "run_id": "fb322072-53b1-417a-be82-a75d63d7af27",
+      "type": "command_execution",
+      "terminal_state": "failed",
+      "ordinal": 20,
+      "member": "dev-3",
+      "payload": {
+        "name": "Bash",
+        "input": {
+          "command": "echo hi",
+          "description": "Sanity check shell output"
+        },
+        "status": "failed",
+        "output": "Exit code 1\nhi\nzsh:1: operation not permitted: /tmp/claude-2fa1-cwd"
+      }
+    },
+    {
+      "item_id": "db33b8e2-8107-48d0-a29a-7e771a447786",
+      "task_id": "afa1bde0-bdb3-4178-89bb-643ab628f23d",
+      "turn_id": "2f97f01f-e375-496b-8213-2e37143ada72",
+      "run_id": "fb322072-53b1-417a-be82-a75d63d7af27",
+      "type": "command_execution",
+      "terminal_state": "failed",
+      "ordinal": 22,
+      "member": "dev-3",
+      "payload": {
+        "name": "Bash",
+        "input": {
+          "command": "command -v mkdir; type mkdir; mkdir -p repair; echo \"exit=$?\"; ls -la",
+          "description": "Diagnose mkdir availability"
+        },
+        "status": "failed",
+        "output": "D22 private scope only"
+      }
+    },
+    {
+      "item_id": "75c85017-1a9c-49dc-a5b2-7fda2cef2baa",
+      "task_id": "afa1bde0-bdb3-4178-89bb-643ab628f23d",
+      "turn_id": "2f97f01f-e375-496b-8213-2e37143ada72",
+      "run_id": "fb322072-53b1-417a-be82-a75d63d7af27",
+      "type": "file_change",
+      "terminal_state": "completed",
+      "ordinal": 25,
+      "member": "dev-3",
+      "payload": {
+        "name": "Write",
+        "output": "File created successfully at: /private/tmp/willyou-d22-s1b-retry.jj0j10bp/host-home/.willyou/worktrees/d22-repair-d22s1b/d22-integration_willyou_domain-smoke/tests/test_domain.py (file state is current in your context — no need to Read it back)",
+        "status": "completed",
+        "input": {
+          "file_path": "/private/tmp/willyou-d22-s1b-retry.jj0j10bp/host-home/.willyou/worktrees/d22-repair-d22s1b/d22-integration_willyou_domain-smoke/tests/test_domain.py",
+          "content": "\"\"\"Behavior tests for repair.domain covering AC01-AC03.\n\nExpected values are literal constants chosen independently of the\nimplementation; tests exercise only the public interface.\n\"\"\"\n\nimport copy\nimport unittest\n\nfrom repair.domain import RepairError, allowed_transition, validate_new\n\n\nVALID = {\n    \"device_id\": \"dev-1\",\n    \"category\": \"electrical\",\n    \"description\": \"lights flicker\",\n    \"priority\": \"P2\",\n    \"reporter\": \"alice\",\n}\n\nFIELDS = {\"device_id\", \"category\", \"description\", \"priority\", \"reporter\"}\n\n\ndef make_valid(**overrides):\n    payload = dict(VALID)\n    payload.update(overrides)\n    return payload\n\n\nclass ValidateNewNormalizationTests(unittest.TestCase):\n    \"\"\"AC01: the five creation fields are normalized without mutating input.\"\"\"\n\n    def test_returns_exactly_the_five_normalized_fields(self):\n        result = validate_new(make_valid())\n        self.assertEqual(\n            result,\n            {\n                \"device_id\": \"dev-1\",\n                \"category\": \"electrical\",\n                \"description\": \"lights flicker\",\n                \"priority\": \"P2\",\n                \"reporter\": \"alice\",\n            },\n        )\n        self.assertIsInstance(result, dict)\n        self.assertEqual(set(result), FIELDS)\n\n    def test_strips_leading_and_trailing_whitespace(self):\n        result = validate_new(\n            make_valid(\n                device_id=\"  dev 1  \",\n                description=\"\\tbroken fan\\n\",\n                reporter=\"  bob  \",\n            )\n        )\n        self.assertEqual(result[\"device_id\"], \"dev 1\")\n        self.assertEqual(result[\"description\"], \"broken fan\")\n        self.assertEqual(result[\"reporter\"], \"bob\")\n\n    def test_preserves_inner_whitespace_and_case(self):\n        result = validate_new(\n            make_valid(\n                device_id=\"Device-A\",\n                description=\"WiFi is Down\",\n                reporter=\"Alice Smith\",\n                category=\"network\",\n                priority=\"P3\",\n            )\n        )\n        self.assertEqual(result[\"device_id\"], \"Device-A\")\n        self.assertEqual(result[\"description\"], \"WiFi is Down\")\n        self.assertEqual(result[\"reporter\"], \"Alice Smith\")\n        self.assertEqual(result[\"category\"], \"network\")\n        self.assertEqual(result[\"priority\"], \"P3\")\n\n    def test_input_object_is_not_modified(self):\n        payload = make_valid(\n            device_id=\"  dev-1  \",\n            description=\"  lights  \",\n            reporter=\"  alice  \",\n            category=\"mechanical\",\n        )\n        before = copy.deepcopy(payload)\n        validate_new(payload)\n        self.assertEqual(payload, before)\n\n    def test_returned_dict_is_a_new_object(self):\n        payload = make_valid()\n        result = validate_new(payload)\n        self.assertIsNot(result, payload)\n        result[\"device_id\"] = \"mutated\"\n        self.assertEqual(payload[\"device_id\"], \"dev-1\")\n\n\nclass ValidateNewRejectionTests(unittest.TestCase):\n    \"\"\"AC02: every malformed creation input raises RepairError(INVALID).\"\"\"\n\n    def assert_invalid(self, payload):\n        with self.assertRaises(RepairError) as ctx:\n            validate_new(payload)\n        self.assertEqual(ctx.exception.code, \"INVALID\")\n        self.assertIsInstance(str(ctx.exception), str)\n        self.assertTrue(str(ctx.exception).strip())\n\n    def test_non_object_payloads_are_rejected(self):\n        for payload in (None, [], [\"device_id\"], \"ticket\", 42, 3.14, True, ()):\n            with self.subTest(payload=payload):\n                self.assert_invalid(payload)\n\n    def test_each_missing_field_is_rejected(self):\n        for field in sorted(FIELDS):\n            payload = dict(VALID)\n            del payload[field]\n            with self.subTest(field=field):\n                self.assert_invalid(payload)\n\n    def test_extra_fields_are_rejected(self):\n        self.assert_invalid(make_valid(extra=\"nope\"))\n        self.assert_invalid(make_valid(version=1))\n        self.assert_invalid(make_valid(id=1, state=\"NEW\"))\n\n    def test_wrong_field_types_are_rejected(self):\n        self.assert_invalid(make_valid(device_id=123))\n        self.assert_invalid(make_valid(device_id=None))\n        self.assert_invalid(make_valid(device_id=True))\n        self.assert_invalid(make_valid(category=1))\n        self.assert_invalid(make_valid(category=None))\n        self.assert_invalid(make_valid(description=None))\n        self.assert_invalid(make_valid(description=5))\n        self.assert_invalid(make_valid(priority=[\"P1\"]))\n        self.assert_invalid(make_valid(priority=None))\n        self.assert_invalid(make_valid(reporter=False))\n        self.assert_invalid(make_valid(reporter=80))\n\n    def test_blank_text_fields_are_rejected(self):\n        for field in (\"device_id\", \"description\", \"reporter\"):\n            for blank in (\"\", \" \", \"   \", \"\\t\", \"\\n  \"):\n                with self.subTest(field=field, blank=blank):\n                    self.assert_invalid(make_valid(**{field: blank}))\n\n    def test_length_boundaries(self):\n        result = validate_new(\n            make_valid(device_id=\"a\", description=\"b\", reporter=\"c\")\n        )\n        self.assertEqual(result[\"device_id\"], \"a\")\n        self.assertEqual(result[\"description\"], \"b\")\n        self.assertEqual(result[\"reporter\"], \"c\")\n\n        result = validate_new(\n            make_valid(\n                device_id=\"d\" * 40,\n                description=\"e\" * 300,\n                reporter=\"f\" * 80,\n            )\n        )\n        self.assertEqual(len(result[\"device_id\"]), 40)\n        self.assertEqual(len(result[\"description\"]), 300)\n        self.assertEqual(len(result[\"reporter\"]), 80)\n\n        self.assert_invalid(make_valid(device_id=\"d\" * 41))\n        self.assert_invalid(make_valid(description=\"e\" * 301))\n        self.assert_invalid(make_valid(reporter=\"f\" * 81))\n\n    def test_boundaries_are_measured_after_stripping(self):\n        accepted = validate_new(make_valid(device_id=\" \" + \"a\" * 40 + \" \"))\n        self.assertEqual(accepted[\"device_id\"], \"a\" * 40)\n        self.assert_invalid(make_valid(device_id=\" \" + \"a\" * 41 + \" \"))\n\n    def test_enums_are_strict_and_case_sensitive(self):\n        for category in (\n            \"Electrical\",\n            \"ELECTRICAL\",\n            \"plumbing\",\n            \" electrical \",\n            \"network \",\n            \"\",\n        ):\n            with self.subTest(category=category):\n                self.assert_invalid(make_valid(category=category))\n        for priority in (\"p1\", \"P4\", \"P0\", \" P1\", \"P1 \", \"\", \"high\"):\n            with self.subTest(priority=priority):\n                self.assert_invalid(make_valid(priority=priority))\n\n    def test_all_valid_enum_values_are_accepted(self):\n        for category in (\"electrical\", \"mechanical\", \"network\"):\n            for priority in (\"P1\", \"P2\", \"P3\"):\n                with self.subTest(category=category, priority=priority):\n                    result = validate_new(\n                        make_valid(category=category, priority=priority)\n                    )\n                    self.assertEqual(result[\"category\"], category)\n                    self.assertEqual(result[\"priority\"], priority)\n\n\nclass AllowedTransitionTests(unittest.TestCase):\n    \"\"\"AC03: only the frozen forward path is allowed.\"\"\"\n\n    STATES = (\n        \"NEW\",\n        \"ASSIGNED\",\n        \"IN_PROGRESS\",\n        \"AWAITING_ACCEPTANCE\",\n        \"CLOSED\",\n        \"REJECTED\",\n    )\n    ALLOWED = {\n        (\"NEW\", \"ASSIGNED\"),\n        (\"ASSIGNED\", \"IN_PROGRESS\"),\n        (\"IN_PROGRESS\", \"AWAITING_ACCEPTANCE\"),\n        (\"AWAITING_ACCEPTANCE\", \"CLOSED\"),\n        (\"AWAITING_ACCEPTANCE\", \"REJECTED\"),\n    }\n\n    def test_forward_path_is_allowed(self):\n        for old, new in sorted(self.ALLOWED):\n            with self.subTest(old=old, new=new):\n                self.assertIs(allowed_transition(old, new), True)\n\n    def test_every_other_state_pair_is_rejected(self):\n        for old in self.STATES:\n            for new in self.STATES:\n                expected = (old, new) in self.ALLOWED\n                with self.subTest(old=old, new=new):\n                    self.assertIs(allowed_transition(old, new), expected)\n\n    def test_unknown_or_non_string_states_are_rejected(self):\n        cases = (\n            (\"BOGUS\", \"ASSIGNED\"),\n            (\"NEW\", \"BOGUS\"),\n            (\"new\", \"assigned\"),\n            (\"\", \"\"),\n            (None, \"ASSIGNED\"),\n            (\"NEW\", None),\n        )\n        for old, new in cases:\n            with self.subTest(old=old, new=new):\n                self.assertIs(allowed_transition(old, new), False)\n\n\nclass RepairErrorTests(unittest.TestCase):\n    def test_code_and_readable_message(self):\n        err = RepairError(\"NOT_FOUND\", \"ticket missing\")\n        self.assertEqual(err.code, \"NOT_FOUND\")\n        self.assertEqual(str(err), \"ticket missing\")\n        self.assertTrue(str(err).strip())\n\n    def test_is_an_exception(self):\n        with self.assertRaises(RepairError):\n            raise RepairError(\"CONFLICT\", \"stale version\")\n\n    def test_supported_codes_are_strings(self):\n        for code in (\"INVALID\", \"NOT_FOUND\", \"CONFLICT\"):\n            with self.subTest(code=code):\n                err = RepairError(code, \"message\")\n                self.assertIsInstance(err.code, str)\n                self.assertEqual(err.code, code)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+        }
+      }
+    },
+    {
+      "item_id": "c282645e-2e9c-4983-ad1b-41447d54bdc4",
+      "task_id": "afa1bde0-bdb3-4178-89bb-643ab628f23d",
+      "turn_id": "2f97f01f-e375-496b-8213-2e37143ada72",
+      "run_id": "fb322072-53b1-417a-be82-a75d63d7af27",
+      "type": "command_execution",
+      "terminal_state": "failed",
+      "ordinal": 28,
+      "member": "dev-3",
+      "payload": {
+        "name": "Bash",
+        "input": {
+          "command": "python3 -m unittest discover -s tests -v 2>&1 | head -40; echo \"PIPE_STATUS=${pipestatus[1]:-$?}\"",
+          "description": "Run tests expecting red (import failure)"
+        },
+        "status": "failed",
+        "output": "Exit code 1\ntest_domain (unittest.loader._FailedTest.test_domain) ... ERROR\n\n======================================================================\nERROR: test_domain (unittest.loader._FailedTest.test_domain)\n----------------------------------------------------------------------\nImportError: Failed to import test module: test_domain\nTraceback (most recent call last):\n  File \"/opt/anaconda3/lib/python3.12/unittest/loader.py\", line 396, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/anaconda3/lib/python3.12/unittest/loader.py\", line 339, in _get_module_from_name\n    __import__(name)\n  File \"/private/tmp/willyou-d22-s1b-retry.jj0j10bp/host-home/.willyou/worktrees/d22-repair-d22s1b/d22-integration_willyou_domain-smoke/tests/test_domain.py\", line 10, in <module>\n    from repair.domain import RepairError, allowed_transition, validate_new\nModuleNotFoundError: No module named 'repair'\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (errors=1)\nPIPE_STATUS=1\nzsh:1: operation not permitted: /tmp/claude-9787-cwd"
+      }
+    },
+    {
+      "item_id": "ff84f5c2-dafa-4953-b6e9-b59f8977bcba",
+      "task_id": "afa1bde0-bdb3-4178-89bb-643ab628f23d",
+      "turn_id": "2f97f01f-e375-496b-8213-2e37143ada72",
+      "run_id": "fb322072-53b1-417a-be82-a75d63d7af27",
+      "type": "file_change",
+      "terminal_state": "completed",
+      "ordinal": 31,
+      "member": "dev-3",
+      "payload": {
+        "name": "Write",
+        "output": "File created successfully at: /private/tmp/willyou-d22-s1b-retry.jj0j10bp/host-home/.willyou/worktrees/d22-repair-d22s1b/d22-integration_willyou_domain-smoke/repair/domain.py (file state is current in your context — no need to Read it back)",
+        "status": "completed",
+        "input": {
+          "file_path": "/private/tmp/willyou-d22-s1b-retry.jj0j10bp/host-home/.willyou/worktrees/d22-repair-d22s1b/d22-integration_willyou_domain-smoke/repair/domain.py",
+          "content": "\"\"\"Domain rules for the device repair ticket service.\n\nThis module is intentionally free of storage, time and HTTP concerns.\nIt exposes:\n\n* :class:`RepairError` - error carrying a machine readable ``code``.\n* :func:`validate_new` - normalize a creation payload (AC01/AC02).\n* :func:`allowed_transition` - decide whether a state change is legal (AC03).\n\"\"\"\n\nfrom __future__ import annotations\n\n#: Fields that must appear exactly once in a creation payload.\nNEW_FIELDS = (\"device_id\", \"category\", \"description\", \"priority\", \"reporter\")\n\n#: Allowed categories; matching is strictly case-sensitive.\nCATEGORIES = frozenset({\"electrical\", \"mechanical\", \"network\"})\n\n#: Allowed priorities; matching is strictly case-sensitive.\nPRIORITIES = frozenset({\"P1\", \"P2\", \"P3\"})\n\n#: Ticket lifecycle states.\nSTATES = frozenset(\n    {\n        \"NEW\",\n        \"ASSIGNED\",\n        \"IN_PROGRESS\",\n        \"AWAITING_ACCEPTANCE\",\n        \"CLOSED\",\n        \"REJECTED\",\n    }\n)\n\n#: Maximum length of each free-text creation field after trimming.\n_TEXT_LIMITS = {\"device_id\": 40, \"description\": 300, \"reporter\": 80}\n\n#: The only legal forward edges of the lifecycle.  ``CLOSED`` and\n#: ``REJECTED`` have no outgoing edges because they are terminal.\n_STATE_TRANSITIONS = {\n    \"NEW\": frozenset({\"ASSIGNED\"}),\n    \"ASSIGNED\": frozenset({\"IN_PROGRESS\"}),\n    \"IN_PROGRESS\": frozenset({\"AWAITING_ACCEPTANCE\"}),\n    \"AWAITING_ACCEPTANCE\": frozenset({\"CLOSED\", \"REJECTED\"}),\n    \"CLOSED\": frozenset(),\n    \"REJECTED\": frozenset(),\n}\n\n_ERROR_CODES = (\"INVALID\", \"NOT_FOUND\", \"CONFLICT\")\n\n\nclass RepairError(Exception):\n    \"\"\"Domain error with a stable machine readable ``code``.\n\n    ``code`` is one of ``INVALID``, ``NOT_FOUND`` or ``CONFLICT`` and\n    ``str(error)`` is always a non-empty readable message.\n    \"\"\"\n\n    def __init__(self, code, message=None):\n        if not isinstance(code, str) or code not in _ERROR_CODES:\n            raise ValueError(f\"invalid RepairError code: {code!r}\")\n        text = \"\" if message is None else str(message)\n        if not text.strip():\n            text = code\n        self.code = code\n        super().__init__(text)\n\n\ndef _invalid(message):\n    return RepairError(\"INVALID\", message)\n\n\ndef validate_new(payload):\n    \"\"\"Return the normalized five-field creation payload or raise INVALID.\n\n    The input mapping is read but never modified.  ``device_id``,\n    ``description`` and ``reporter`` are trimmed; ``category`` and\n    ``priority`` must match their enumerations exactly (case-sensitive).\n    \"\"\"\n\n    if not isinstance(payload, dict):\n        raise _invalid(\"payload must be a JSON object\")\n\n    provided = set(payload.keys())\n    expected = set(NEW_FIELDS)\n\n    missing = expected - provided\n    if missing:\n        raise _invalid(\"missing field(s): \" + \", \".join(sorted(missing)))\n\n    extra = provided - expected\n    if extra:\n        raise _invalid(\"unexpected field(s): \" + \", \".join(sorted(map(str, extra))))\n\n    normalized = {}\n\n    for field in (\"device_id\", \"description\", \"reporter\"):\n        value = payload[field]\n        if not isinstance(value, str):\n            raise _invalid(f\"{field} must be a string\")\n        text = value.strip()\n        limit = _TEXT_LIMITS[field]\n        if not 1 <= len(text) <= limit:\n            raise _invalid(\n                f\"{field} must be between 1 and {limit} characters after trimming\"\n            )\n        normalized[field] = text\n\n    category = payload[\"category\"]\n    if not isinstance(category, str) or category not in CATEGORIES:\n        raise _invalid(\"category must be one of: electrical, mechanical, network\")\n    normalized[\"category\"] = category\n\n    priority = payload[\"priority\"]\n    if not isinstance(priority, str) or priority not in PRIORITIES:\n        raise _invalid(\"priority must be one of: P1, P2, P3\")\n    normalized[\"priority\"] = priority\n\n    return normalized\n\n\ndef allowed_transition(old_state, new_state):\n    \"\"\"Return ``True`` iff ``old_state -> new_state`` is a legal edge.\"\"\"\n\n    if not isinstance(old_state, str) or not isinstance(new_state, str):\n        return False\n    return new_state in _STATE_TRANSITIONS.get(old_state, frozenset())\n"
+        }
+      }
+    },
+    {
+      "item_id": "df91ba65-1157-4f62-a004-98e126efcc45",
+      "task_id": "afa1bde0-bdb3-4178-89bb-643ab628f23d",
+      "turn_id": "2f97f01f-e375-496b-8213-2e37143ada72",
+      "run_id": "fb322072-53b1-417a-be82-a75d63d7af27",
+      "type": "file_change",
+      "terminal_state": "completed",
+      "ordinal": 32,
+      "member": "dev-3",
+      "payload": {
+        "name": "Write",
+        "output": "File created successfully at: /private/tmp/willyou-d22-s1b-retry.jj0j10bp/host-home/.willyou/worktrees/d22-repair-d22s1b/d22-integration_willyou_domain-smoke/repair/__init__.py (file state is current in your context — no need to Read it back)",
+        "status": "completed",
+        "input": {
+          "file_path": "/private/tmp/willyou-d22-s1b-retry.jj0j10bp/host-home/.willyou/worktrees/d22-repair-d22s1b/d22-integration_willyou_domain-smoke/repair/__init__.py",
+          "content": "\"\"\"Device repair ticket service package.\"\"\"\n\nfrom .domain import RepairError, allowed_transition, validate_new\n\n__all__ = [\"RepairError\", \"allowed_transition\", \"validate_new\"]\n"
+        }
+      }
+    },
+    {
+      "item_id": "b451705d-8adc-439c-abaf-7bb8143f2c7c",
+      "task_id": "afa1bde0-bdb3-4178-89bb-643ab628f23d",
+      "turn_id": "2f97f01f-e375-496b-8213-2e37143ada72",
+      "run_id": "fb322072-53b1-417a-be82-a75d63d7af27",
+      "type": "command_execution",
+      "terminal_state": "failed",
+      "ordinal": 33,
+      "member": "dev-3",
+      "payload": {
+        "name": "Bash",
+        "input": {
+          "command": "python3 -m unittest discover -s tests -v 2>&1; echo \"STATUS=$?\"",
+          "description": "Run full unittest suite"
+        },
+        "status": "failed",
+        "output": "Exit code 1\ntest_every_other_state_pair_is_rejected (test_domain.AllowedTransitionTests.test_every_other_state_pair_is_rejected) ... ok\ntest_forward_path_is_allowed (test_domain.AllowedTransitionTests.test_forward_path_is_allowed) ... ok\ntest_unknown_or_non_string_states_are_rejected (test_domain.AllowedTransitionTests.test_unknown_or_non_string_states_are_rejected) ... ok\ntest_code_and_readable_message (test_domain.RepairErrorTests.test_code_and_readable_message) ... ok\ntest_is_an_exception (test_domain.RepairErrorTests.test_is_an_exception) ... ok\ntest_supported_codes_are_strings (test_domain.RepairErrorTests.test_supported_codes_are_strings) ... ok\ntest_input_object_is_not_modified (test_domain.ValidateNewNormalizationTests.test_input_object_is_not_modified) ... ok\ntest_preserves_inner_whitespace_and_case (test_domain.ValidateNewNormalizationTests.test_preserves_inner_whitespace_and_case) ... ok\ntest_returned_dict_is_a_new_object (test_domain.ValidateNewNormalizationTests.test_returned_dict_is_a_new_object) ... ok\ntest_returns_exactly_the_five_normalized_fields (test_domain.ValidateNewNormalizationTests.test_returns_exactly_the_five_normalized_fields) ... ok\ntest_strips_leading_and_trailing_whitespace (test_domain.ValidateNewNormalizationTests.test_strips_leading_and_trailing_whitespace) ... ok\ntest_all_valid_enum_values_are_accepted (test_domain.ValidateNewRejectionTests.test_all_valid_enum_values_are_accepted) ... ok\ntest_blank_text_fields_are_rejected (test_domain.ValidateNewRejectionTests.test_blank_text_fields_are_rejected) ... ok\ntest_boundaries_are_measured_after_stripping (test_domain.ValidateNewRejectionTests.test_boundaries_are_measured_after_stripping) ... ok\ntest_each_missing_field_is_rejected (test_domain.ValidateNewRejectionTests.test_each_missing_field_is_rejected) ... ok\ntest_enums_are_strict_and_case_sensitive (test_domain.ValidateNewRejectionTests.test_enums_are_strict_and_case_sensitive) ... ok\ntest_extra_fields_are_rejected (test_domain.ValidateNewRejectionTests.test_extra_fields_are_rejected) ... ok\ntest_length_boundaries (test_domain.ValidateNewRejectionTests.test_length_boundaries) ... ok\ntest_non_object_payloads_are_rejected (test_domain.ValidateNewRejectionTests.test_non_object_payloads_are_rejected) ... ok\ntest_wrong_field_types_are_rejected (test_domain.ValidateNewRejectionTests.test_wrong_field_types_are_rejected) ... ok\n\n----------------------------------------------------------------------\nRan 20 tests in 0.001s\n\nOK\nSTATUS=0\nzsh:1: operation not permitted: /tmp/claude-990f-cwd"
+      }
+    },
+    {
+      "item_id": "dcc9adb6-fdf9-449d-a446-07fd00516bb0",
+      "task_id": "afa1bde0-bdb3-4178-89bb-643ab628f23d",
+      "turn_id": "2f97f01f-e375-496b-8213-2e37143ada72",
+      "run_id": "fb322072-53b1-417a-be82-a75d63d7af27",
+      "type": "command_execution",
+      "terminal_state": "completed",
+      "ordinal": 36,
+      "member": "dev-3",
+      "payload": {
+        "name": "Bash",
+        "input": {
+          "command": "git status --short; echo \"--- diff stat ---\"; git diff --stat",
+          "description": "Check working tree status"
+        },
+        "status": "completed",
+        "output": "?? repair/\n?? tests/\n--- diff stat ---\nzsh:1: operation not permitted: /tmp/claude-6beb-cwd"
+      }
+    },
+    {
+      "item_id": "81908b2e-bb24-448a-958c-dd4610d047f3",
+      "task_id": "afa1bde0-bdb3-4178-89bb-643ab628f23d",
+      "turn_id": "2f97f01f-e375-496b-8213-2e37143ada72",
+      "run_id": "fb322072-53b1-417a-be82-a75d63d7af27",
+      "type": "command_execution",
+      "terminal_state": "failed",
+      "ordinal": 38,
+      "member": "dev-3",
+      "payload": {
+        "name": "Bash",
+        "input": {
+          "command": "git add -- repair/__init__.py repair/domain.py tests/test_domain.py && git status --short && git -c user.name=\"D22 dev-3\" -c user.email=\"dev-3@d22.local\" -c commit.gpgsign=false commit -m \"Implement repair domain validation and transitions (AC01-AC03)\n\nAdd RepairError, validate_new and allowed_transition with behavior\ntests covering normalization, invalid input rejection and the frozen\nstate path.\n\nCo-Authored-By: Claude Code <noreply@anthropic.com>\" 2>&1",
+          "description": "Stage allowed files and create real commit"
+        },
+        "status": "failed",
+        "output": "Exit code 1\nA  repair/__init__.py\nA  repair/domain.py\nA  tests/test_domain.py\n[d22-integration_willyou_domain-smoke d7b3274] Implement repair domain validation and transitions (AC01-AC03)\n 3 files changed, 391 insertions(+)\n create mode 100644 repair/__init__.py\n create mode 100644 repair/domain.py\n create mode 100644 tests/test_domain.py\nzsh:7: operation not permitted: /tmp/claude-3ed5-cwd"
+      }
+    },
+    {
+      "item_id": "20944ad9-d5fa-4143-a3f3-2217c7a7bf56",
+      "task_id": "afa1bde0-bdb3-4178-89bb-643ab628f23d",
+      "turn_id": "2f97f01f-e375-496b-8213-2e37143ada72",
+      "run_id": "fb322072-53b1-417a-be82-a75d63d7af27",
+      "type": "command_execution",
+      "terminal_state": "failed",
+      "ordinal": 41,
+      "member": "dev-3",
+      "payload": {
+        "name": "Bash",
+        "input": {
+          "command": "git rev-parse HEAD; git status --short; echo \"--- rerun ---\"; python3 -m unittest discover -s tests 2>&1; echo \"STATUS=$?\"",
+          "description": "Verify HEAD, cleanliness, and rerun tests"
+        },
+        "status": "failed",
+        "output": "Exit code 1\nd7b3274d37fc8ef341b0f80abe3298ca173e6786\n--- rerun ---\n....................\n----------------------------------------------------------------------\nRan 20 tests in 0.001s\n\nOK\nSTATUS=0\nzsh:1: operation not permitted: /tmp/claude-038d-cwd"
+      }
+    }
+  ],
+  "scope": "actual M14 timeline command/file receipts; no reasoning or full private journal; not used as status parser"
+}

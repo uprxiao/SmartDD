@@ -1,0 +1,18 @@
+{
+  "scope": "实验宿主产品代理与原始回执核对；不增加用户业务范围，不修改模型原始设计",
+  "inputA": "arch-part-a-v1-recovered.json",
+  "originalBInput": "arch-part-a-v1.json (sanitizer omitted 4 signatures)",
+  "exactAFunctionSignatures": [
+    "create_material(conn, *, sku, name, category, low_threshold=None, clock=None) -> dict",
+    "update_material(conn, material_id, *, sku, name, category, low_threshold, clock=None) -> dict",
+    "stock_in(conn, material_id, quantity, *, clock=None) -> dict",
+    "stock_out(conn, material_id, quantity, *, clock=None) -> dict"
+  ],
+  "resolution": [
+    "B 真实输出明确指出 A 的 signature 丢失，并给了暂定调用；原始 native result 文本已逐字恢复，下游必须使用精确签名，尤其 update_material 必须传 low_threshold 关键字。两份原始成果均保留，组合版交由独立规格评审确认。",
+    "产品代理确认本次范围内 R12 针对一次正在进行的 UI 提交，进程内幂等缓存重启后失效属于已知边界，不声称跨重启 exactly-once，不加数据库字段。",
+    "SKU 唯一及搜索采用 casefold；阈值空白按 AC01 默认0；整数字符串前导零可接受。S05 基础分页和不分页选项列表是普通交互细节。",
+    "系统时钟回拨和 R11 权威顺序及任何技术合同不一致交独立规格评审，宿主不代替架构师解决。"
+  ],
+  "executionEntryDerivedFromB": "app.py --db <独立SQLite路径> --port <端口>，固定127.0.0.1，GET /；B原 startup 字段用完整中文说明，角色源码路径由 file_contracts 提取"
+}

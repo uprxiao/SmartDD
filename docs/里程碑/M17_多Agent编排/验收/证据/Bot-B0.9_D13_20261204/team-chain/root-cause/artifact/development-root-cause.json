@@ -1,0 +1,17 @@
+{
+  "cause": "Query filtering compared the raw query against the raw title with case-sensitive substring matching (`q in row[\"title\"]`), so case-differing and Unicode-case-differing titles were rejected; the status dimension was already correct.",
+  "minimal_fix": "In filter_tasks only, casefold both operands: `q = query.casefold()` when non-empty, and test `q in row[\"title\"].casefold()`, leaving the None/empty bypass and all other logic unchanged.",
+  "observed_after_pass_count": 7,
+  "observed_before_pass_count": 4,
+  "skill_markers": [
+    "D13-9f042c3b7193584736ae",
+    "D13-0f8c11745506f780ad18",
+    "D13-cd1d19b70d1b2829841c"
+  ],
+  "unnecessary_changes_to_avoid": [
+    "Do not modify matches_status or status semantics",
+    "Do not change None/empty query bypass behavior",
+    "Do not alter result order, object identity, or input mutation",
+    "Do not restructure data, add dependencies, or touch files/agents"
+  ]
+}

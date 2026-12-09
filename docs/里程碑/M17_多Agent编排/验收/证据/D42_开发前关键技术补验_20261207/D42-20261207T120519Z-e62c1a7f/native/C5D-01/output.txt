@@ -1,0 +1,48 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m$D42_ROOT/source[39m
+
+[90mstdout[2m | src/main/core/agent/drivers/antigravity-acp-d42-reproject-observe.test.ts[2m > [22m[2mD42 C5 diagnostic: distinguish restored inventory from explicit file and fresh session controls
+[22m[39mD42-C5D SAME_SESSION_REPROJECT {"result":{"status":"completed","answer":"fixture done"},"sameNativeId":true,"requests":[{"latest":"{\"parts\":[{\"text\":\"The following is a <SYSTEM_MESSAGE> not actually sent by the user. It is provided by the system as important information to pay attention to.\\n\\n<SYSTEM_MESSAGE>\\n[Message] timestamp=2026-12-07T12:19:11Z sender=system priority=MESSAGE_PRIORITY_LOW content=[Notice] All your subagents and background tasks have been stopped due to server restart. If you want a subagent to continue working, it needs to be revived by sending it a new message. If resuming work, please check on status and restart as needed.\\n</SYSTEM_MESSAGE>\"}],\"role\":\"user\"}","advertised":true,"nameInSystem":true,"newRootInSystem":true,"driftInSystem":false,"systemChars":18331}],"approvals":[],"toolEvents":[],"frozenBytesMatch":true}
+
+[90mstdout[2m | src/main/core/agent/drivers/antigravity-acp-d42-reproject-observe.test.ts[2m > [22m[2mD42 C5 diagnostic: distinguish restored inventory from explicit file and fresh session controls
+[22m[39mD42-C5D EXPLICIT_READ_CONTROL {"result":{"status":"completed","answer":"fixture read"},"requests":[{"latest":"{\"parts\":[{\"text\":\"<USER_REQUEST>\\nD42-EXPLICIT-READ-FROZEN use the permitted file\\n</USER_REQUEST>\\n<ADDITIONAL_METADATA>\\nThe current local time is: 2026-12-07T20:19:11+08:00.\\n</ADDITIONAL_METADATA>\"}],\"role\":\"user\"}","advertised":true,"nameInSystem":true,"newRootInSystem":true,"driftInSystem":false,"systemChars":18331},{"latest":"{\"parts\":[{\"functionResponse\":{\"id\":\"6dad748b-b889-48e1-91fc-df54da3b6f3a\",\"name\":\"read_file\",\"response\":{\"output\":\"Showing lines 1-6 of 6\\n1: ---\\n2: name: willyou-test-projection\\n3: description: WY-FIXTURE-DESCRIPTION-903\\n4: ---\\n5: \\n6: WY-FIXTURE-INSTRUCTION-903\"}}}],\"role\":\"model\"}","advertised":true,"nameInSystem":true,"newRootInSystem":true,"driftInSystem":false,"systemChars":18331}],"approvals":[],"toolEvents":[{"sessionUpdate":"tool_call","toolCallId":"6dad748b-b889-48e1-91fc-df54da3b6f3a","name":"read_file","args":{"EndLine":6,"Path":"$D42_ROOT/native/C5D-01/tmp/willyou-agy-skill-test-MYWx7T/run-two/agy-gemini/skills/willyou-test-projection/SKILL.md","StartLine":1},"status":"in_progress","kind":"read","title":"File ../run-two/agy-gemini/skills/willyou-test-projection/SKILL.md","locations":[{"path":"$D42_ROOT/native/C5D-01/tmp/willyou-agy-skill-test-MYWx7T/run-two/agy-gemini/skills/willyou-test-projection/SKILL.md"}],"rawInput":{"EndLine":6,"Path":"$D42_ROOT/native/C5D-01/tmp/willyou-agy-skill-test-MYWx7T/run-two/agy-gemini/skills/willyou-test-projection/SKILL.md","StartLine":1}},{"sessionUpdate":"tool_call_update","toolCallId":"6dad748b-b889-48e1-91fc-df54da3b6f3a","name":"read_file","args":{"EndLine":6,"Path":"$D42_ROOT/native/C5D-01/tmp/willyou-agy-skill-test-MYWx7T/run-two/agy-gemini/skills/willyou-test-projection/SKILL.md","StartLine":1},"status":"completed","kind":"read","title":"File ../run-two/agy-gemini/skills/willyou-test-projection/SKILL.md","locations":[{"path":"$D42_ROOT/native/C5D-01/tmp/willyou-agy-skill-test-MYWx7T/run-two/agy-gemini/skills/willyou-test-projection/SKILL.md"}],"rawInput":{"EndLine":6,"Path":"$D42_ROOT/native/C5D-01/tmp/willyou-agy-skill-test-MYWx7T/run-two/agy-gemini/skills/willyou-test-projection/SKILL.md","StartLine":1},"rawOutput":"Showing lines 1-6 of 6\n1: ---\n2: name: willyou-test-projection\n3: description: WY-FIXTURE-DESCRIPTION-903\n4: ---\n5: \n6: WY-FIXTURE-INSTRUCTION-903","content":[{"type":"content","content":{"type":"text","text":"Showing lines 1-6 of 6\n1: ---\n2: name: willyou-test-projection\n3: description: WY-FIXTURE-DESCRIPTION-903\n4: ---\n5: \n6: WY-FIXTURE-INSTRUCTION-903"}}]}]}
+
+[90mstdout[2m | src/main/core/agent/drivers/antigravity-acp-d42-reproject-observe.test.ts[2m > [22m[2mD42 C5 diagnostic: distinguish restored inventory from explicit file and fresh session controls
+[22m[39mD42-C5D FRESH_SESSION_CONTROL {"result":{"status":"completed","answer":"fixture read"},"differentNativeId":true,"requests":[{"latest":"{\"parts\":[{\"text\":\"explicit-probe-fresh: read my frozen fixture\"}],\"role\":\"user\"}","advertised":false,"nameInSystem":false,"newRootInSystem":false,"driftInSystem":false,"systemChars":661},{"latest":"{\"parts\":[{\"text\":\"<USER_REQUEST>\\nexplicit-probe-fresh: read my frozen fixture\\n</USER_REQUEST>\\n<ADDITIONAL_METADATA>\\nThe current local time is: 2026-12-07T20:19:12+08:00.\\n</ADDITIONAL_METADATA>\\n<USER_SETTINGS_CHANGE>\\nThe user changed setting `Model Selection` from None to Gemini 4 Carbon (Low). No need to comment on this change if the user doesn't ask about it. If reporting what model you are, please use a human readable name instead of the exact string.\\n</USER_SETTINGS_CHANGE>\"}],\"role\":\"user\"}","advertised":true,"nameInSystem":true,"newRootInSystem":true,"driftInSystem":false,"systemChars":18349},{"latest":"{\"parts\":[{\"functionResponse\":{\"id\":\"aab7fd81-7d87-4292-b2b4-5232501e7a48\",\"name\":\"read_file\",\"response\":{\"output\":\"Showing lines 1-6 of 6\\n1: ---\\n2: name: willyou-test-projection\\n3: description: WY-FIXTURE-DESCRIPTION-903\\n4: ---\\n5: \\n6: WY-FIXTURE-INSTRUCTION-903\"}}}],\"role\":\"model\"}","advertised":true,"nameInSystem":true,"newRootInSystem":true,"driftInSystem":false,"systemChars":18349}],"approvals":[],"toolEvents":[{"sessionUpdate":"tool_call","toolCallId":"aab7fd81-7d87-4292-b2b4-5232501e7a48","name":"read_file","args":{"EndLine":6,"Path":"$D42_ROOT/native/C5D-01/tmp/willyou-agy-skill-test-MYWx7T/run-three/agy-gemini/skills/willyou-test-projection/SKILL.md","StartLine":1},"status":"in_progress","kind":"read","title":"File ../run-three/agy-gemini/skills/willyou-test-projection/SKILL.md","locations":[{"path":"$D42_ROOT/native/C5D-01/tmp/willyou-agy-skill-test-MYWx7T/run-three/agy-gemini/skills/willyou-test-projection/SKILL.md"}],"rawInput":{"EndLine":6,"Path":"$D42_ROOT/native/C5D-01/tmp/willyou-agy-skill-test-MYWx7T/run-three/agy-gemini/skills/willyou-test-projection/SKILL.md","StartLine":1}},{"sessionUpdate":"tool_call_update","toolCallId":"aab7fd81-7d87-4292-b2b4-5232501e7a48","name":"read_file","args":{"EndLine":6,"Path":"$D42_ROOT/native/C5D-01/tmp/willyou-agy-skill-test-MYWx7T/run-three/agy-gemini/skills/willyou-test-projection/SKILL.md","StartLine":1},"status":"completed","kind":"read","title":"File ../run-three/agy-gemini/skills/willyou-test-projection/SKILL.md","locations":[{"path":"$D42_ROOT/native/C5D-01/tmp/willyou-agy-skill-test-MYWx7T/run-three/agy-gemini/skills/willyou-test-projection/SKILL.md"}],"rawInput":{"EndLine":6,"Path":"$D42_ROOT/native/C5D-01/tmp/willyou-agy-skill-test-MYWx7T/run-three/agy-gemini/skills/willyou-test-projection/SKILL.md","StartLine":1},"rawOutput":"Showing lines 1-6 of 6\n1: ---\n2: name: willyou-test-projection\n3: description: WY-FIXTURE-DESCRIPTION-903\n4: ---\n5: \n6: WY-FIXTURE-INSTRUCTION-903","content":[{"type":"content","content":{"type":"text","text":"Showing lines 1-6 of 6\n1: ---\n2: name: willyou-test-projection\n3: description: WY-FIXTURE-DESCRIPTION-903\n4: ---\n5: \n6: WY-FIXTURE-INSTRUCTION-903"}}]}],"frozenBytesMatch":true}
+
+ [31m×[39m src/main/core/agent/drivers/antigravity-acp-d42-reproject-observe.test.ts[2m > [22mD42 C5 diagnostic: distinguish restored inventory from explicit file and fresh session controls[33m 1060[2mms[22m[39m
+[31m   → expected { status: 'completed', …(3) } to match object { status: 'completed', …(1) }
+(2 matching properties omitted from actual)[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/main/core/agent/drivers/antigravity-acp-d42-reproject-observe.test.ts[2m > [22mD42 C5 diagnostic: distinguish restored inventory from explicit file and fresh session controls
+[31m[1mAssertionError[22m: expected { status: 'completed', …(3) } to match object { status: 'completed', …(1) }
+(2 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "answer": "fixture read",[39m
+[31m+   "answer": "fixture done",[39m
+[2m    "status": "completed",[22m
+[2m  }[22m
+
+[36m [2m❯[22m src/main/core/agent/drivers/antigravity-acp-d42-reproject-observe.test.ts:[2m176:30[22m[39m
+    [90m174|[39m       // Original C5 expected behavior retained: a fresh session or di…
+    [90m175|[39m       // cannot make the same-native-session Skill re-advertisement PA…
+    [90m176|[39m       expect(restoredResult).toMatchObject({ status: 'completed', answ…
+    [90m   |[39m                              [31m^[39m
+    [90m177|[39m       expect(actual.some(request => request.latest.includes('explicit-…
+    [90m178|[39m       expect(actual.some(request => request.latest.includes('functionR…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m   Start at [22m 20:19:10
+[2m   Duration [22m 1.30s[2m (transform 73ms, setup 0ms, import 151ms, tests 1.06s, environment 0ms)[22m
+
+JSON report written to $D42_ROOT/native/C5D-01/vitest.json

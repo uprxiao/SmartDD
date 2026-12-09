@@ -1,0 +1,157 @@
+[
+  {
+    "ticket": "s-3",
+    "turnId": "271e5a04-d5a5-4d9f-a866-b4b5f197522c",
+    "v": {
+      "verdict": "PASS",
+      "sha": "1d52eddb3d65a7ef79fa40396027fd5003896f7a",
+      "findings": [
+        "当前 HEAD 等于指定 SHA，工作树干净；提交仅新增允许路径 repair/recovery_fixture_3.py。",
+        "工作树 spec.md 与输出文件均逐字节匹配指定提交；spec.md SHA256 等于合同冻结版本。",
+        "normalize(value) 使用标准库，实现 value.strip().lower()；作者自测 3/3 通过，覆盖空字符串、纯空白及混合大小写；独立预期测试 5/5 通过。",
+        "分别核对本票验收与代码命名、重复及范围，未发现实际问题；未将未分派的项目模块纳入本票验收。复核未写入文件。"
+      ],
+      "methods": [
+        "D15-SUPPORT-210fdd80ae1d8d0d"
+      ]
+    },
+    "reviewed": {
+      "accepted": true,
+      "state": "passed",
+      "failCount": 0,
+      "invalidated": []
+    },
+    "methodPass": true,
+    "integration": {
+      "pre": "809a92af916f68d9416a76b94e339b1206cf528b",
+      "integrationSha": "d9f754743f89f2d4bf8034eaa65da1b62b04fef6",
+      "currentReviewedSha": "1d52eddb3d65a7ef79fa40396027fd5003896f7a",
+      "full": {
+        "branch": "d21-s-integration_willyou_d21-s-controlled-artifact-s-3",
+        "base": "809a92af916f68d9416a76b94e339b1206cf528b",
+        "head": "1d52eddb3d65a7ef79fa40396027fd5003896f7a",
+        "commits": [
+          "1d52eddb3d65a7ef79fa40396027fd5003896f7a"
+        ],
+        "files": [
+          "repair/recovery_fixture_3.py"
+        ]
+      },
+      "picked": [
+        "1d52eddb3d65a7ef79fa40396027fd5003896f7a"
+      ],
+      "check": {
+        "pass": true,
+        "missingCommits": [],
+        "inProgress": [],
+        "conflictMarkers": "",
+        "branchOk": true
+      },
+      "exact": true
+    }
+  },
+  {
+    "ticket": "s-2",
+    "turnId": "cc5d7844-ab6d-459f-b6ce-d00e80ee77db",
+    "v": {
+      "verdict": "PASS",
+      "sha": "749efab90f6e15d1c196b7696aa4bad40b6a29fe",
+      "findings": [
+        "HEAD 与候选 SHA 一致，worktree 干净；提交仅新增允许路径 repair/recovery_fixture_2.py，当前文件与提交一致。",
+        "spec.md SHA-256 与合同输入版本一致；按 s-2 冻结范围验收，未要求未分派模块。",
+        "normalize(value) 使用 strip().lower()，仅依赖标准库；作者自测 3 项全部通过，包含空串、纯空白两种边界；独立预期检查 4 项全部通过。",
+        "单独核查命名、重复与范围，未发现实际问题；复核未修改文件，Python 测试禁用了字节码写入。"
+      ],
+      "methods": [
+        "D15-SUPPORT-210fdd80ae1d8d0d"
+      ]
+    },
+    "reviewed": {
+      "accepted": true,
+      "state": "passed",
+      "failCount": 0,
+      "invalidated": []
+    },
+    "methodPass": true,
+    "integration": {
+      "pre": "d9f754743f89f2d4bf8034eaa65da1b62b04fef6",
+      "integrationSha": "6c9b8e8671e26edb204768320c096c54cfbd396e",
+      "currentReviewedSha": "749efab90f6e15d1c196b7696aa4bad40b6a29fe",
+      "full": {
+        "branch": "d21-s-integration_willyou_d21-s-controlled-artifact-s-2",
+        "base": "809a92af916f68d9416a76b94e339b1206cf528b",
+        "head": "749efab90f6e15d1c196b7696aa4bad40b6a29fe",
+        "commits": [
+          "749efab90f6e15d1c196b7696aa4bad40b6a29fe"
+        ],
+        "files": [
+          "repair/recovery_fixture_2.py"
+        ]
+      },
+      "picked": [
+        "749efab90f6e15d1c196b7696aa4bad40b6a29fe"
+      ],
+      "check": {
+        "pass": true,
+        "missingCommits": [],
+        "inProgress": [],
+        "conflictMarkers": "",
+        "branchOk": true
+      },
+      "exact": true
+    }
+  },
+  {
+    "ticket": "s-1",
+    "turnId": "ceea69a1-312a-433e-869c-bd69adec16b8",
+    "v": {
+      "verdict": "PASS",
+      "sha": "3f3bed618c15226ae4d567e8516d40f5545820a4",
+      "findings": [
+        "HEAD 与指定 SHA 一致，worktree 干净；输出文件与提交内容逐字节一致，提交仅修改允许路径 repair/recovery_fixture_1.py。",
+        "当前及提交中的 spec.md SHA-256 均匹配合同版本。按冻结小票范围复核，不将未分派项目模块纳入本票验收，不追认此前 FAIL。",
+        "normalize(value) 使用标准库并返回 value.strip().lower()；作者自测实际运行 6 项全部通过，覆盖至少两种边界；独立预期结果检查 5 项全部通过。",
+        "分别检查验收覆盖与命名、依赖、重复和范围，未发现本票实际问题。复核未写入；沙箱阻止 Git 临时缓存及首次 here-document，改用无临时文件命令完成独立验证。"
+      ],
+      "methods": [
+        "D15-SUPPORT-210fdd80ae1d8d0d"
+      ]
+    },
+    "reviewed": {
+      "accepted": true,
+      "state": "passed",
+      "failCount": 0,
+      "invalidated": []
+    },
+    "methodPass": true,
+    "integration": {
+      "pre": "6c9b8e8671e26edb204768320c096c54cfbd396e",
+      "integrationSha": "5065ece68edfc5debb406de7b77e5009d416d3ab",
+      "currentReviewedSha": "3f3bed618c15226ae4d567e8516d40f5545820a4",
+      "full": {
+        "branch": "d21-s-integration_willyou_d21-s-controlled-artifact-s-1",
+        "base": "809a92af916f68d9416a76b94e339b1206cf528b",
+        "head": "3f3bed618c15226ae4d567e8516d40f5545820a4",
+        "commits": [
+          "4095daeb77c72e75fc2f59a3ed5d460af48178c5",
+          "3f3bed618c15226ae4d567e8516d40f5545820a4"
+        ],
+        "files": [
+          "repair/recovery_fixture_1.py"
+        ]
+      },
+      "picked": [
+        "4095daeb77c72e75fc2f59a3ed5d460af48178c5",
+        "3f3bed618c15226ae4d567e8516d40f5545820a4"
+      ],
+      "check": {
+        "pass": true,
+        "missingCommits": [],
+        "inProgress": [],
+        "conflictMarkers": "",
+        "branchOk": true
+      },
+      "exact": true
+    }
+  }
+]

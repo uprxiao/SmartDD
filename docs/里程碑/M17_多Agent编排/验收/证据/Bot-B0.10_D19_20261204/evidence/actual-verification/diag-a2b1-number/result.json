@@ -1,0 +1,202 @@
+{
+  "passed": 0,
+  "total": 2,
+  "checks": [
+    {
+      "id": "DEF-quantity-nonfinite",
+      "description": "服务端验证不能表示的数字数量，返回领域错误而非内部错误",
+      "passed": false,
+      "error": "AssertionError: ('HTTP', 500, 'expected', [400], {'ok': False, 'error': {'code': 'internal_error', 'message': '服务器内部错误', 'field': None, 'details': {}}})",
+      "trace": "Traceback (most recent call last):\n  File \"/private/tmp/willyou-d19-stock-e5vUJm/harness/qa_common.py\", line 27, in check\n    try:r=fn();result={'id':id,'description':desc,'passed':True,'actual':r}\n          ^^^^\n  File \"/private/tmp/willyou-d19-stock-e5vUJm/harness/additional_number_verify.py\", line 18, in <lambda>\n    ch.check('DEF-quantity-nonfinite','服务端验证不能表示的数字数量，返回领域错误而非内部错误',lambda:verify('/api/stock-in','{\"request_id\":\"num-quantity-001\",\"material_id\":'+str(m['id'])+',\"quantity\":1e400}','quantity_invalid'))\n                                                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/tmp/willyou-d19-stock-e5vUJm/harness/additional_number_verify.py\", line 17, in verify\n    err=check_err(request(path,body),errcode,http=(400,));eq((listm(c)['total'],ledger(c)['total']),n);return err\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/tmp/willyou-d19-stock-e5vUJm/harness/host_api_verify.py\", line 49, in check_err\n    x=status(r,list(http));eq(x['ok'],False)\n      ^^^^^^^^^^^^^^^^^^^^\nAssertionError: ('HTTP', 500, 'expected', [400], {'ok': False, 'error': {'code': 'internal_error', 'message': '服务器内部错误', 'field': None, 'details': {}}})\n",
+      "elapsedSeconds": 0.006
+    },
+    {
+      "id": "DEF-threshold-nonfinite",
+      "description": "服务端验证不能表示的阈值，返回领域错误而非内部错误",
+      "passed": false,
+      "error": "UnicodeEncodeError: 'latin-1' codec can't encode characters in position 56-57: Body ('合成') is not valid Latin-1. Use body.encode('utf-8') if you want to send it encoded in UTF-8.",
+      "trace": "Traceback (most recent call last):\n  File \"/private/tmp/willyou-d19-stock-e5vUJm/harness/qa_common.py\", line 27, in check\n    try:r=fn();result={'id':id,'description':desc,'passed':True,'actual':r}\n          ^^^^\n  File \"/private/tmp/willyou-d19-stock-e5vUJm/harness/additional_number_verify.py\", line 19, in <lambda>\n    ch.check('DEF-threshold-nonfinite','服务端验证不能表示的阈值，返回领域错误而非内部错误',lambda:verify('/api/materials','{\"request_id\":\"num-threshold-01\",\"sku\":\"NUM-02\",\"name\":\"合成\",\"category\":\"数字边界\",\"low_threshold\":1e400}','threshold_invalid'))\n                                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/tmp/willyou-d19-stock-e5vUJm/harness/additional_number_verify.py\", line 17, in verify\n    err=check_err(request(path,body),errcode,http=(400,));eq((listm(c)['total'],ledger(c)['total']),n);return err\n                  ^^^^^^^^^^^^^^^^^^\n  File \"/private/tmp/willyou-d19-stock-e5vUJm/harness/additional_number_verify.py\", line 12, in request\n    conn.request('POST',path,body=body,headers={'Content-Type':'application/json'})\nUnicodeEncodeError: 'latin-1' codec can't encode characters in position 56-57: Body ('合成') is not valid Latin-1. Use body.encode('utf-8') if you want to send it encoded in UTF-8.\n",
+      "elapsedSeconds": 0.002
+    }
+  ],
+  "rawRequests": [
+    {
+      "path": "/api/stock-in",
+      "json": "{\"request_id\":\"num-quantity-001\",\"material_id\":1,\"quantity\":1e400}",
+      "status": 500,
+      "response": {
+        "ok": false,
+        "error": {
+          "code": "internal_error",
+          "message": "服务器内部错误",
+          "field": null,
+          "details": {}
+        }
+      }
+    }
+  ],
+  "fatal": [],
+  "scope": "additional independent synthetic boundary, app untouched",
+  "app": {
+    "serverStarts": [
+      {
+        "pid": 6662,
+        "url": "http://127.0.0.1:63935",
+        "actualListen": "COMMAND    PID  USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME\npython3.1 6662 liubu    3u  IPv4 0x4d87945e13aed2f6      0t0  TCP 127.0.0.1:63935 (LISTEN)\n",
+        "argv": [
+          "/usr/bin/sandbox-exec",
+          "-f",
+          "/private/tmp/willyou-d19-stock-e5vUJm/qa/diag-a2b1-number/execution.sb",
+          "/opt/anaconda3/bin/python3.12",
+          "/private/tmp/willyou-d19-stock-e5vUJm/source-versions/diagnostic-a2-b1/app.py",
+          "--db",
+          "/private/tmp/willyou-d19-stock-e5vUJm/qa/diag-a2b1-number/test.sqlite3",
+          "--port",
+          "63935"
+        ],
+        "birth": {
+          "schema": 1,
+          "state": "running",
+          "pid": 6662,
+          "startedAt": "darwin-proc-v1:1796376706:442758"
+        },
+        "lsofExit": 0,
+        "cleanup": {
+          "pid": 6662,
+          "exit": -15,
+          "stopped": true,
+          "ownedGroupAfter": {
+            "schema": 5,
+            "state": "stopped",
+            "rootPid": 6662,
+            "rootStartedAt": "darwin-proc-v1:1796376706:442758",
+            "processes": []
+          }
+        }
+      }
+    ],
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/api/materials",
+        "body": {
+          "request_id": "0709b8a26a424170bd2330ab56886c6c",
+          "sku": "NUM-01",
+          "name": "合成",
+          "category": "数字边界"
+        },
+        "status": 201,
+        "response": {
+          "ok": true,
+          "material": {
+            "id": 1,
+            "sku": "NUM-01",
+            "name": "合成",
+            "category": "数字边界",
+            "low_threshold": 0,
+            "stock": 0,
+            "created_at": "2026-12-04 09:31:46",
+            "updated_at": "2026-12-04 09:31:46"
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [
+            {
+              "id": 1,
+              "sku": "NUM-01",
+              "name": "合成",
+              "category": "数字边界",
+              "low_threshold": 0,
+              "stock": 0,
+              "low_stock": false,
+              "created_at": "2026-12-04 09:31:46",
+              "updated_at": "2026-12-04 09:31:46"
+            }
+          ],
+          "page": 1,
+          "page_size": 20,
+          "total": 1,
+          "total_pages": 1,
+          "ok": true
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/movements",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [],
+          "page": 1,
+          "page_size": 20,
+          "total": 0,
+          "total_pages": 0,
+          "ok": true
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [
+            {
+              "id": 1,
+              "sku": "NUM-01",
+              "name": "合成",
+              "category": "数字边界",
+              "low_threshold": 0,
+              "stock": 0,
+              "low_stock": false,
+              "created_at": "2026-12-04 09:31:46",
+              "updated_at": "2026-12-04 09:31:46"
+            }
+          ],
+          "page": 1,
+          "page_size": 20,
+          "total": 1,
+          "total_pages": 1,
+          "ok": true
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/movements",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [],
+          "page": 1,
+          "page_size": 20,
+          "total": 0,
+          "total_pages": 0,
+          "ok": true
+        }
+      }
+    ],
+    "serverLog": "服务已启动 http://127.0.0.1:63935/\n127.0.0.1 - - [04/Dec/2026 17:31:46] \"GET / HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:31:46] \"POST /api/materials HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:31:46] \"GET /api/materials HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:31:46] \"GET /api/movements HTTP/1.1\" 200 -\nTraceback (most recent call last):\n  File \"/private/tmp/willyou-d19-stock-e5vUJm/source-versions/diagnostic-a2-b1/web/server.py\", line 125, in _dispatch\n    status, payload, content_type = self._route(\n                                    ^^^^^^^^^^^^\n  File \"/private/tmp/willyou-d19-stock-e5vUJm/source-versions/diagnostic-a2-b1/web/server.py\", line 164, in _route\n    status, payload = self._write(conn, path, match)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/tmp/willyou-d19-stock-e5vUJm/source-versions/diagnostic-a2-b1/web/server.py\", line 255, in _write\n    canonical = json.dumps(\n                ^^^^^^^^^^^\n  File \"/opt/anaconda3/lib/python3.12/json/__init__.py\", line 238, in dumps\n    **kw).encode(obj)\n          ^^^^^^^^^^^\n  File \"/opt/anaconda3/lib/python3.12/json/encoder.py\", line 200, in encode\n    chunks = self.iterencode(o, _one_shot=True)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/anaconda3/lib/python3.12/json/encoder.py\", line 258, in iterencode\n    return _iterencode(o, 0)\n           ^^^^^^^^^^^^^^^^^\nValueError: Out of range float values are not JSON compliant: inf\n127.0.0.1 - - [04/Dec/2026 17:31:46] \"POST /api/stock-in HTTP/1.1\" 500 -\n127.0.0.1 - - [04/Dec/2026 17:31:46] \"GET /api/materials HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:31:46] \"GET /api/movements HTTP/1.1\" 200 -\n",
+    "db": {
+      "integrity": "ok",
+      "errors": [],
+      "materials": [
+        {
+          "id": 1,
+          "sku": "NUM-01",
+          "sku_key": "num-01",
+          "name": "合成",
+          "category": "数字边界",
+          "low_threshold": 0,
+          "stock": 0
+        }
+      ],
+      "movements": []
+    }
+  }
+}

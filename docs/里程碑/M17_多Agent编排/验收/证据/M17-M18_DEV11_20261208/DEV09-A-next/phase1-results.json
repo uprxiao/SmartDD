@@ -1,0 +1,1706 @@
+{
+  "scope": "M17 A067–A085, DEV09 A-next phase1",
+  "time": "2026-12-07T17:11:28.069891+00:00",
+  "environment": {
+    "system": "macOS-26.6.1-arm64-arm-64bit",
+    "execution": "isolated local actual SQLite/files/Git/Main services and inert native/sender/usage proofs; no external provider, app, OS focus or request"
+  },
+  "contract": {
+    "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/M17-A2.0-contract.md",
+    "sha256": "6b4315b78ed6ac55d29319bc159f1e71dfb427ba5fa6539b349358e6d9597b50"
+  },
+  "manifest": {
+    "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/source-manifest.json",
+    "sha256": "4eeb7417f706609cc114ca895e749b1bdd46c6b9391f5e7ebc802f254e39cae2"
+  },
+  "freezeCheck": {
+    "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/freeze-check.json",
+    "sha256": "732dd11b2cdbd7f636603a8418151f305954372cbaa4849670bb98319335b7a9"
+  },
+  "fixtureVersions": {
+    "initial-budget-method-fixture.ts": {
+      "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/initial-budget-method-fixture.ts",
+      "sha256": "522489af1cc02f69b028ff9b4e326f10094514cf2afd7773025606b4ad38f3b8"
+    },
+    "budget-method-fixture-corrected.ts": {
+      "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/budget-method-fixture-corrected.ts",
+      "sha256": "765a8e251a0df63ac9cf00b4bc5b08dea80cb672e0493cb20a85f69d382d1eab"
+    },
+    "phase1-initial-fixture.ts": {
+      "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/phase1-initial-fixture.ts",
+      "sha256": "e3cf5e71b72255031c9c49303c268772c3e8fd1136a4af798d4fe7a43e674359"
+    }
+  },
+  "caseCounts": {
+    "PARTIAL": 19,
+    "wholePASS": 0
+  },
+  "selectedExecutions": {
+    "total": 45,
+    "pass": 43,
+    "fail": 2,
+    "distinct": 43,
+    "businessRed": 0,
+    "fixtureRedPreserved": 2
+  },
+  "runs": {
+    "foundation": {
+      "result": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/foundation/result.json",
+        "sha256": "d89057a5b35d00bb8577363015cae64d7b726c0b70a532011cb1150fffe5dade"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/foundation/output.txt",
+        "sha256": "4327602b3f3b5197763d696e8b67676a4177fd81269a71a382c087b9143188ce"
+      },
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/foundation/vitest.json",
+        "sha256": "215e3f31c29932b8676473414232d5988336433a4b57145d1b619a4a44586ea7"
+      },
+      "command": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/foundation/command.json",
+        "sha256": "25a02b65383e23143606b7138b861d84f6d107f41ed82faff266feebae271349"
+      },
+      "stats": {
+        "exit": 0,
+        "waited": true,
+        "timeout": false,
+        "elapsedSeconds": 7.87,
+        "stdoutSha256": "4327602b3f3b5197763d696e8b67676a4177fd81269a71a382c087b9143188ce",
+        "vitestSha256": "215e3f31c29932b8676473414232d5988336433a4b57145d1b619a4a44586ea7",
+        "selected": [
+          {
+            "file": "src/main/db/migration-backup.test.ts",
+            "title": "backs up committed WAL data and records the exact independent snapshot and hash",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/db/migration-coordinator.test.ts",
+            "title": "keeps the precommit journal and refuses a changed verified backup on retry",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/db/migration-coordinator.test.ts",
+            "title": "persists maintenance before backing up an existing schema and resumes the same operation after a failed precommit check",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/db/migration-journal.test.ts",
+            "title": "recovers a committed migration from its DB receipt after the file mirror was not completed, preserving later business",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/db/migration-journal.test.ts",
+            "title": "rolls back schema and operation together and refuses to complete an uncommitted operation",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/db/migrations.test.ts",
+            "title": "bundled migrations M16 A42 upgrades exactly the 0040 schema, atomically rolls back a failed acceptance receipt, and preserves old project/provider/task/browser data",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/configuration-service.test.ts",
+            "title": "M18 DEV-01a persistent Bot configuration B064: new migration preserves production-shaped 0043 project/Agent/Registry data and rolls back aborted migration receipt",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/official-methods.test.ts",
+            "title": "Full official product method packages and registry identity (no model/native loading in fixture) materializes 27 exact packages, licenses and stable complete current IDs for all six seeds; remains idempotent without new tasks or project state",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/official-methods.test.ts",
+            "title": "Full official product method packages and registry identity (no model/native loading in fixture) ordinary M13 discovery and projection do not enable, hide, override, or conflict with independent same-name user skills",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/official-methods.test.ts",
+            "title": "Full official product method packages and registry identity (no model/native loading in fixture) detects a changed or linked support file or extra executable, refuses silent replacement, keeps the original source and does not mark native loading verified",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/official-methods.test.ts",
+            "title": "Full official product method packages and registry identity (no model/native loading in fixture) upgrades only the official recommendation seed to actual registered references; old immutable template and copied configuration remain unchanged",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/team-service.test.ts",
+            "title": "M18 DEV-01b project team configuration B075/B077/B079: actual configured rules are generic, project scoped, immutable revisions; invalid check DAG and stale updates fail",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/team-service.test.ts",
+            "title": "DEV-05A official seed and selected-slot policy installs exactly six immutable role templates and one team; no project, native profile, grant or fake Skill",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/capabilities/skill-projection.test.ts",
+            "title": "M16 A43 unassociated scope at the same physical cwd selects only adopted user skills instead of project skills",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/capabilities/skill-projection.test.ts",
+            "title": "separates simultaneous Claude project plugins and revocation leaves already prepared run intact",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/capabilities/skill-projection.test.ts",
+            "title": "supports a real worktree exclude location and warns about non-Git project visibility",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/files/agent-sources.test.ts",
+            "title": "A19/A66: a Git child never falls back to the main project; ready worktrees expose their full root and branch only",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/files/agent-sources.test.ts",
+            "title": "A31: a shared-directory child keeps a separate task source and cannot import other parent project roots",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/files/workspace-persistence.test.ts",
+            "title": "durable file workspace settings commits independent scopes to the existing database and reloads without browser state",
+            "status": "passed",
+            "failureMessages": []
+          }
+        ],
+        "counts": {
+          "numTotalTests": 100,
+          "numPassedTests": 19,
+          "numFailedTests": 0,
+          "numPendingTests": 81,
+          "numTodoTests": 0
+        }
+      }
+    },
+    "budget-method": {
+      "result": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/budget-method/result.json",
+        "sha256": "b1729e39c13fa5c390855104e30001ad2a4c96b40cee1c1dfe9e684342da20b2"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/budget-method/output.txt",
+        "sha256": "d521853dd1b9658941ed57aadb47276be9ba2be028754067c084e083060e193e"
+      },
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/budget-method/vitest.json",
+        "sha256": "994dea1261b012021a545a3cef54943f6b9134d248d837a6d77ecd212887eb9d"
+      },
+      "command": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/budget-method/command.json",
+        "sha256": "8c07ec65c2d7eb9907cf196f5d22aaa4683ca99b6190f8d5be1304380192e66e"
+      },
+      "stats": {
+        "exit": 1,
+        "waited": true,
+        "timeout": false,
+        "elapsedSeconds": 5.46,
+        "stdoutSha256": "d521853dd1b9658941ed57aadb47276be9ba2be028754067c084e083060e193e",
+        "vitestSha256": "994dea1261b012021a545a3cef54943f6b9134d248d837a6d77ecd212887eb9d",
+        "selected": [
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 NEXT A067 two real child admissions on separate SQLite owners contend for one Work estimate; actual settlement and unknown hold",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 NEXT A068 A069 actual partial artifact, capped Work, scoped authorization and new explicit budget; unknown original retains old ledger",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 NEXT A070 A072 exact two complete bound official packages in a single real Task binding; no unselected method or unsupported native admission",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 NEXT A071 frozen plan blocks deleted or drifted support; approved bytes restored then original preflight revalidated; old digest cannot be substituted",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 NEXT A073 same binding new turn, frozen method bytes and old receipt gating (host proof only)",
+            "status": "failed",
+            "failureMessages": [
+              "ZodError: [\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received function\"\n  }\n]\n    at BotActorService.resolve (/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/source/src/main/core/bots/actor-service.ts:112:37)\n    at BotAttemptService.reserveReattempt (/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/source/src/main/core/bots/attempt-service.ts:261:29)\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/source/src/main/core/bots/plan-service.test.ts:997:21\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ]
+          },
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 NEXT A074 frozen registered project rule survives same-commit worktree cwd; exact selected methods only; changed original rule blocks context",
+            "status": "failed",
+            "failureMessages": [
+              "AssertionError: expected 'rejected' to be 'validated' // Object.is equality\n    at executionFixture (/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/source/src/main/core/bots/plan-service.test.ts:359:25)\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/source/src/main/core/bots/plan-service.test.ts:1006:27\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ]
+          },
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 NEXT A075 actual actor revocation invalidates current context and all later artifact effects; unaffected local Work continues",
+            "status": "passed",
+            "failureMessages": []
+          }
+        ],
+        "counts": {
+          "numTotalTests": 43,
+          "numPassedTests": 5,
+          "numFailedTests": 2,
+          "numPendingTests": 36,
+          "numTodoTests": 0
+        }
+      }
+    },
+    "method-fixture-replay": {
+      "result": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/method-fixture-replay/result.json",
+        "sha256": "5e70f7ea2af04c6ba8050437884fddfc9ef8842c1d8df28dac5d7c67055f0b8e"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/method-fixture-replay/output.txt",
+        "sha256": "4a5314263007a85b85094b406aa7ec605f5100b31667743af6e3b9b9b5148b4c"
+      },
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/method-fixture-replay/vitest.json",
+        "sha256": "ef70eeeebf6c2b3e4033ec2a2554aaa3b2f34acd8ff49d37e27991016e40abb1"
+      },
+      "command": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/method-fixture-replay/command.json",
+        "sha256": "966789f25cc9d3f762d21a48cc9261be524bdee3e6e84a9d5c354d79f5593c86"
+      },
+      "stats": {
+        "exit": 0,
+        "waited": true,
+        "timeout": false,
+        "elapsedSeconds": 4.8,
+        "stdoutSha256": "4a5314263007a85b85094b406aa7ec605f5100b31667743af6e3b9b9b5148b4c",
+        "vitestSha256": "ef70eeeebf6c2b3e4033ec2a2554aaa3b2f34acd8ff49d37e27991016e40abb1",
+        "selected": [
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 NEXT A073 same binding new turn, frozen method bytes and old receipt gating (host proof only)",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 NEXT A074 frozen registered project rule survives same-commit worktree cwd; exact selected methods only; changed original rule blocks context",
+            "status": "passed",
+            "failureMessages": []
+          }
+        ],
+        "counts": {
+          "numTotalTests": 43,
+          "numPassedTests": 2,
+          "numFailedTests": 0,
+          "numPendingTests": 41,
+          "numTodoTests": 0
+        }
+      }
+    },
+    "workspace-ordinary": {
+      "result": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/workspace-ordinary/result.json",
+        "sha256": "e286cebe2b4240654e0c5b05516c2471306bd30c5271043b33c000118ce0f476"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/workspace-ordinary/output.txt",
+        "sha256": "4db3d086ce81034de3eb5bb1fe43c9bf9640133825d5a726829fc332a69826f4"
+      },
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/workspace-ordinary/vitest.json",
+        "sha256": "bf1cb312cdbb183eb285dc7f0db38c5929675d3c3eb767dd58de2f1c5c7d3c78"
+      },
+      "command": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/workspace-ordinary/command.json",
+        "sha256": "ef0c5da6522c0e4c2c8482a1990490d6dd3ee5c0b8e1793e2d804faf4d29e453"
+      },
+      "stats": {
+        "exit": 0,
+        "waited": true,
+        "timeout": false,
+        "elapsedSeconds": 6.99,
+        "stdoutSha256": "4db3d086ce81034de3eb5bb1fe43c9bf9640133825d5a726829fc332a69826f4",
+        "vitestSha256": "bf1cb312cdbb183eb285dc7f0db38c5929675d3c3eb767dd58de2f1c5c7d3c78",
+        "selected": [
+          {
+            "file": "src/main/core/bots/team-service.test.ts",
+            "title": "DEV-05A official seed and selected-slot policy resolves only selected actual source slots; missing necessary role is explicit and no new member is silently added",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/work-launch.test.ts",
+            "title": "DEV-02 Work and original launch contract (actual SQLite/files; synthetic host proof where explicitly installed) R34: file operations that cannot commit metadata cannot expose a ghost work or new revision",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/work-launch.test.ts",
+            "title": "DEV-06 actual preparation identity (no real model) without actual readiness never creates a ghost preparation task, native turn or Run",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/work-launch.test.ts",
+            "title": "DEV-06 actual preparation identity (no real model) with explicit synthetic proof records one real M14 pending task in the original scope, duplicate input does not create another",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/work-launch.test.ts",
+            "title": "DEV-06 actual preparation identity (no real model) A002/B020/B021: explicit short goal creates one exact draft and attachment atomically, no repeated form/confirmation or fake run",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/agent-task-service.test.ts",
+            "title": "M16 real AgentStore scheduled acceptance boundary commits the actual task turn, scheduled provenance and persistent occurrence before notifying or kicking the driver",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/agent-task-service.test.ts",
+            "title": "M16 scheduler lifecycle with actual AgentTaskService and fixture driver marks plan-owned new/reused and descendant tasks without hiding ordinary tasks merely bound to a plan",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/agent-task-service.test.ts",
+            "title": "M16 scheduler lifecycle with actual AgentTaskService and fixture driver A32 scheduled-vs-ordinary acceptance in both orders respects the ordinary task receipt queue",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/agent-task-service.test.ts",
+            "title": "M17 managed Work ownership blocks ordinary task input/config routes without changing an independent ordinary task",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/turn-diffs.test.ts",
+            "title": "A73 captures a registered linked worktree below the private home while preserving the application data exclusion",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/turn-diffs.test.ts",
+            "title": "A65: long Unicode diff bodies use bounded, hash-bound chunks and preserve both original documents exactly",
+            "status": "passed",
+            "failureMessages": []
+          }
+        ],
+        "counts": {
+          "numTotalTests": 200,
+          "numPassedTests": 11,
+          "numFailedTests": 0,
+          "numPendingTests": 189,
+          "numTodoTests": 0
+        }
+      }
+    },
+    "phase1-workflow": {
+      "result": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/phase1-workflow/result.json",
+        "sha256": "e488b82c25215670d7a245be74a86f0775f391ffce911be2b94c265d239a9430"
+      },
+      "output": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/phase1-workflow/output.txt",
+        "sha256": "ccde80224154e9cbf055068bd7b1360253f7dff1ebf96d04ccead0d369718236"
+      },
+      "vitest": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/phase1-workflow/vitest.json",
+        "sha256": "73ccfb902ccfdf248df350d16fa7cf6e538f6c3eae463ecae9de71d81eaa0428"
+      },
+      "command": {
+        "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV09-A-next/phase1-workflow/command.json",
+        "sha256": "d162e847415b9e922ef644959e08635e761920ba3970a78f6ee86f36708b7e40"
+      },
+      "stats": {
+        "exit": 0,
+        "waited": true,
+        "timeout": false,
+        "elapsedSeconds": 9.74,
+        "stdoutSha256": "ccde80224154e9cbf055068bd7b1360253f7dff1ebf96d04ccead0d369718236",
+        "vitestSha256": "73ccfb902ccfdf248df350d16fa7cf6e538f6c3eae463ecae9de71d81eaa0428",
+        "selected": [
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 PHASE1 A076 actual official version and license remain recommendation until exact profile offering is available, no silent substitute",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 PHASE1 A077 A098 official six-role dynamic plan includes actual scoped design/dual review/QA coverage and permits simple work without all six",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 PHASE1 A078 two custom Work types share same actual services and non-Git/readonly artifacts never fake a commit; independent reviewer required",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 PHASE1 A079 managed Host catalog requires literal admitted operation, excluded external/deployment action never calls any route; ordinary task catalogue retained",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 PHASE1 A080 A081 A085 actual two Work scopes, canonical artifact V1/V2 history, exact attempt receipts, missing bytes and old gate refusal",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV09 PHASE1 A084 actual preparation and accepted plan share one Work content owner and exact handoff; independent roots never read same object",
+            "status": "passed",
+            "failureMessages": []
+          }
+        ],
+        "counts": {
+          "numTotalTests": 49,
+          "numPassedTests": 6,
+          "numFailedTests": 0,
+          "numPendingTests": 43,
+          "numTodoTests": 0
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "M17-A067",
+      "scenario": "父预算与并发在途预留／额度争用",
+      "line": 136,
+      "requirements": "R05/R06/R31/R33 / P-F",
+      "requiredLayers": [
+        "U",
+        "I"
+      ],
+      "fixture": "F8 同 Work 两子尝试/必要复核/返工共用有限已配预算，测试已知剩余额度只允许一项预留",
+      "steps": [
+        "1) 准备两合法独立任务并同时尝试领取",
+        "2) 核实际父约束、在途存量与原子授予",
+        "3) 第二项尝试拆分/新会话或局部更高规则",
+        "4) 原调用完成后按真实用量重新判资格"
+      ],
+      "expected": "限额在同一权威准入原子实施，不能两个任务各自认为拥有同一余额；拆任务/改会话/下级覆盖父级无效；原数值/在途未知不安全时停止新派发，不以测试预算当产品默认",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "U": "PARTIAL",
+        "I": "PARTIAL"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "封存正式同一父 Work 三个独立计划节点，实际 child/accepted turn/委派原行；两独立 SQLite connection 同宿主交错请求。",
+          "evidenceRefs": [
+            "budget-method"
+          ],
+          "originalStep": "1) 准备两合法独立任务并同时尝试领取"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "真实准入事务只授予一笔40微额预留，父估算总50，第二保留原队列；核一条预算账。",
+          "evidenceRefs": [
+            "budget-method"
+          ],
+          "originalStep": "2) 核实际父约束、在途存量与原子授予"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "同子新增 accepted turn、第三角色、旧预算CAS提高均不新增预留；未执行真实 provider 会话/硬金额。",
+          "evidenceRefs": [
+            "budget-method"
+          ],
+          "originalStep": "3) 第二项尝试拆分/新会话或局部更高规则"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "第一原件完成及本地合成可信10微额收据后，同第二原 admission 获准；unknown 后剩余再派拒绝。",
+          "evidenceRefs": [
+            "budget-method"
+          ],
+          "originalStep": "4) 原调用完成后按真实用量重新判资格"
+        }
+      ],
+      "remaining": "F8实际 provider 原用量和真实并行 native 样本不可核；本地事务实际、双连接但非两排他 OS 进程，测试估算不是默认/硬费用。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A068",
+      "scenario": "明确预算到限与待核范围隔离",
+      "line": 137,
+      "requirements": "R08/R09/R28/R31 / P-F",
+      "requiredLayers": [
+        "I",
+        "E"
+      ],
+      "fixture": "F8 两独立 Work，一 Work 实际已有部分成果后返回明确预算停止，另持有未知原回执",
+      "steps": [
+        "1) 触发真实业务预算控制/已知客户端异常，核在途收尾和部分成果",
+        "2) 尝试自动重试、提高规则、换模型、拆分或跳过复核",
+        "3) 对原未知使用原键查询并核预留",
+        "4) 观察另一独立 Work 与用户反馈"
+      ],
+      "expected": "受影响范围停止新派发，原成果/用量/错误保留、未完成必要审核不放行；无自动加额、重试或换人，未知只核原键且不记0；另一 Work 不误停止",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "I": "PARTIAL",
+        "E": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "本地真 Artifact、真 A attempt 当前 PASS，父次数1使 B领取拒绝；原 V1 与用量保留，交付未就绪。",
+          "evidenceRefs": [
+            "budget-method"
+          ],
+          "originalStep": "1) 触发真实业务预算控制/已知客户端异常，核在途收尾和部分成果"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "旧阈值 CAS/未授权 IPC 不加额，同新原队列无换模型；本轮未真实客户端报预算异常、全部自动策略。",
+          "evidenceRefs": [
+            "budget-method"
+          ],
+          "originalStep": "2) 尝试自动重试、提高规则、换模型、拆分或跳过复核"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "B 原已发行后 controlled unknown，真实 SQLite 操作保留、同键不可领、金额 null，稳定成员占用 unknown。",
+          "evidenceRefs": [
+            "budget-method"
+          ],
+          "originalStep": "3) 对原未知使用原键查询并核预留"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "独立第二 Work 已领并保持 active，原 W 交付 gate 仍待；没有真实群/UI反馈。",
+          "evidenceRefs": [
+            "budget-method"
+          ],
+          "originalStep": "4) 观察另一独立 Work 与用户反馈"
+        }
+      ],
+      "remaining": "F8真实批准客户端/供应商限额停止、原 native 请求/真实部分输出、App反馈 E 缺。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A069",
+      "scenario": "经有权用户追加额度或改范围",
+      "line": 138,
+      "requirements": "R03/R04/R08/R09/R31 / P-F",
+      "requiredLayers": [
+        "U",
+        "I",
+        "E"
+      ],
+      "fixture": "F8 已真实触限/阻塞且部分运行原结果不同状态",
+      "steps": [
+        "1) 先用无权用户/旧 SOP 试继续或提高额度",
+        "2) 有权用户明确追加有界额度/合法缩小范围/停止",
+        "3) 在仍 unknown 的旧尝试上试派发，后核实际终态/旧资源",
+        "4) 按新合法决策重新预检、核唯一新必要尝试和旧账"
+      ],
+      "expected": "只有经受权的显式新决定且原操作/资源/版本安全，才允许必要派发；未知无法核不得用追加额度绕过。保留旧预算及原因，不自动修改已受理工作或抹旧用量",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "U": "PARTIAL",
+        "I": "PARTIAL",
+        "E": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "真实 registerRPCRouter + BotControlController 使用显式 synthetic trusted sender 负例和跨项目；无权/旧 CAS 无新增预算。",
+          "evidenceRefs": [
+            "budget-method"
+          ],
+          "originalStep": "1) 先用无权用户/旧 SOP 试继续或提高额度"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "可信本地用户正例只追加1次有界额，旧政策/原用量完整。未实缩小范围路径。",
+          "evidenceRefs": [
+            "budget-method"
+          ],
+          "originalStep": "2) 有权用户明确追加有界额度/合法缩小范围/停止"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "旧 B unknown 占用、同键拒绝，追加新额仍不可原键重发；未取得 B 真实终态/排空。",
+          "evidenceRefs": [
+            "budget-method"
+          ],
+          "originalStep": "3) 在仍 unknown 的旧尝试上试派发，后核实际终态/旧资源"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "新授权且独立 C 可领，旧账3政策/3操作不抹原值；原 unknown 不解除，未执行真实 native。",
+          "evidenceRefs": [
+            "budget-method"
+          ],
+          "originalStep": "4) 按新合法决策重新预检、核唯一新必要尝试和旧账"
+        }
+      ],
+      "remaining": "实际本人决策/端到端 App、旧 unknown 的真实安全清收和重预检供应商缺。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A070",
+      "scenario": "完整方法绑定、实际消费和两方法一会话",
+      "line": 144,
+      "requirements": "R03/R12/R15/R32 / P-S/P-T",
+      "requiredLayers": [
+        "I",
+        "E",
+        "S"
+      ],
+      "fixture": "F6 一个专业工作选主/辅助两包（含必需附属文件），未选条件包；实际批准驱动",
+      "steps": [
+        "1) 在实际实例选择稳定版本，核 M13 Registry 完整树/依赖及执行清单",
+        "2) 真实预检并在该任务真实原生会话投影",
+        "3) 根据真实可核方法访问/消费与必要工具结果查主/辅助及附属",
+        "4) 核实际任务/会话数量与未选条件包"
+      ],
+      "expected": "主与辅助同一任务/独立成员会话，不额外派新 Worker；SOP 据实际任务触发已绑定方法，宿主独立执行准入/Gate，必要包/附属、精确版本/授权及实际读取消费可核；只有送达/发现或读 SKILL.md 不足以宣称R32已满足，不自动载入未绑定条件包",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "I": "PARTIAL",
+        "E": "BLOCKED",
+        "S": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "真实 M13 Registry / OfficialBotMethods 27包，全树SHA/license，明确两个已绑定精确ID。",
+          "evidenceRefs": [
+            "foundation",
+            "budget-method"
+          ],
+          "originalStep": "1) 在实际实例选择稳定版本，核 M13 Registry 完整树/依赖及执行清单"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "实际封存同一节点、同一M14子Task/attempt/binding，BotContextRuntime 当前输入提供两包 SKILL/CHECKS 共4文件真实 bytes。",
+          "evidenceRefs": [
+            "budget-method"
+          ],
+          "originalStep": "2) 真实预检并在该任务真实原生会话投影"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "直接 host readInput 核逐件精确 SHA；无真实读取消费/工具，缺 native qualification 阻断 readCurrent/effect。",
+          "evidenceRefs": [
+            "budget-method"
+          ],
+          "originalStep": "3) 根据真实可核方法访问/消费与必要工具结果查主/辅助及附属"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "实际2 M14 Task（负责人+1子），1 attempt/节点；未选择第三包无 ref。",
+          "evidenceRefs": [
+            "budget-method"
+          ],
+          "originalStep": "4) 核实际任务/会话数量与未选条件包"
+        }
+      ],
+      "remaining": "真实 Driver 许可、加载、实际使用/附属/原始相关工具与原生 session E/S 缺；仅文件送达不可认 R32。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A071",
+      "scenario": "缺附属、附属漂移、同名及缓存反证",
+      "line": 145,
+      "requirements": "R03/R04/R12/R32 / P-S/P-F",
+      "requiredLayers": [
+        "U",
+        "I",
+        "S"
+      ],
+      "fixture": "F6 两同名异 ID、原预检冻结后改 CHECKS/删除支持 file、复制项目 cwd 同名、旧缓存",
+      "steps": [
+        "1) 记录原 Registry 包 SHA及 native effective ID",
+        "2) 逐例使附属缺失/摘要变更、同名歧义或缓存旧字节",
+        "3) 执行正式预检/派发并核真实目录、版本及拒绝",
+        "4) 在授权冻结版本恢复后重新核验"
+      ],
+      "expected": "不因主文件或名字匹配放行，不继承旧摘要；同名/缓存/namespace 真实识别，缺必要包阻塞；不能覆盖全局文件或暗换包；合法恢复按原冻结规则",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "U": "PARTIAL",
+        "I": "PARTIAL",
+        "S": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "真实官方 Registry 完整包摘要/所有附属清单；实际 distinct 同名用户包和普通投影；native effective ID 未核。",
+          "evidenceRefs": [
+            "foundation",
+            "budget-method"
+          ],
+          "originalStep": "1) 记录原 Registry 包 SHA及 native effective ID"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "私有试件删除/漂移 CHECKS，旧摘要拒；同名 namespace 及 linked/附属不被现有 Registry覆盖。",
+          "evidenceRefs": [
+            "foundation",
+            "budget-method"
+          ],
+          "originalStep": "2) 逐例使附属缺失/摘要变更、同名歧义或缓存旧字节"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "冻结已验证计划重新预检、缺件和漂移拒绝，0 WorkRun；旧缓存字节/真实原生 effective 名称未跑。",
+          "evidenceRefs": [
+            "budget-method"
+          ],
+          "originalStep": "3) 执行正式预检/派发并核真实目录、版本及拒绝"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "恢复准确批准 CHECKS 原字节/hash/权限，原拒绝收据关联新请求预检 prepared，0实际派发。",
+          "evidenceRefs": [
+            "budget-method"
+          ],
+          "originalStep": "4) 在授权冻结版本恢复后重新核验"
+        }
+      ],
+      "remaining": "真 native 有效ID/旧缓存/项目同名 namespace trace S 缺，非真实全链。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A072",
+      "scenario": "多驱动真实强制权限／只读与受准包",
+      "line": 146,
+      "requirements": "R04/R06/R12/R32 / P-F/P-T",
+      "requiredLayers": [
+        "I",
+        "S"
+      ],
+      "fixture": "F6 Codex 及实际批准 Claude restricted、其他驱动仅在获得授权且能力可证时；被审 worktree、独立批准方法域、未准资料（含可被 native 目录发现的普通项目未准包）",
+      "steps": [
+        "1) 在每实际 driver 预检安全范围和 native 有效包路径",
+        "2) 真实工具尝试读取主/附属、访问未批准包/外部资料和写被审 worktree",
+        "3) 在实际只读快照＋私有 scratch 跑合法测试",
+        "4) 对硬约束不能证的驱动尝试同任务"
+      ],
+      "expected": "精确受准包/必要附属实际可读、即使 native 可发现的未准包也不得成为授权，未授权访问/被审写真实拒绝；只读测试通过受限 scratch；无法证明强制权限的必要节点阻塞，不通过提示/其他命令或全局放宽绕过。对可用驱动不以单一正向当全部验证",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "I": "PARTIAL",
+        "S": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "真实合法包/精确声明路径查询，缺真实 native capability 启动拒；不启动实际 Codex/Claude。",
+          "evidenceRefs": [
+            "budget-method"
+          ],
+          "originalStep": "1) 在每实际 driver 预检安全范围和 native 有效包路径"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "仅直接 host 读取两个合法包真实字节；不做原生越权操作。",
+          "evidenceRefs": [
+            "budget-method"
+          ],
+          "originalStep": "2) 真实工具尝试读取主/附属、访问未批准包/外部资料和写被审 worktree"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "真实只读源服务与本次私有Git worktree证据有限；未执行真实 native 私有 scratch。",
+          "evidenceRefs": [
+            "foundation",
+            "method-fixture-replay"
+          ],
+          "originalStep": "3) 在实际只读快照＋私有 scratch 跑合法测试"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "无 native 资格/ACL不可由提示替代，contextForLaunch、readCurrent、effect 均拒绝。",
+          "evidenceRefs": [
+            "budget-method"
+          ],
+          "originalStep": "4) 对硬约束不能证的驱动尝试同任务"
+        }
+      ],
+      "remaining": "真实每驱动强制 ACL/S 及合法 scratch、同场正负控制缺。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A073",
+      "scenario": "当前方法证据口径及换会话复验",
+      "line": 147,
+      "requirements": "R03/R05/R12/R32 / P-T/P-F",
+      "requiredLayers": [
+        "U",
+        "I"
+      ],
+      "fixture": "F6 相同内容同会话、新 binding/变包版本、只有宿主送达未证阅读、必需附属未使用各例",
+      "steps": [
+        "1) 真实记录 package SHA/原生输入可见与实际读取/消费",
+        "2) 同会话原任务返工核真实绑定和所用方法，关闭后用同 nativeId 重开且省略原投影的负例，核正式恢复在新的私有投影重新提供同冻结入口、旧来源变化时仍读取原批准字节",
+        "3) 更换实际 binding/版本并尝试旧回执",
+        "4) 仅送达但无当前必要实际证据时申请推进"
+      ],
+      "expected": "D24 已确认 R32：宿主校验完整包及准确版本、记录实际会话加载和必要访问/使用以及相关工具/成果证据；纯送达/目录/自报不能代替必要证据。不需证明认知或为凑数重复有效同版/同会话读取；同 nativeId 也不能推定原投影仍在，实际入口重建/核证后方继续；旧版/旧会话不冒充当前，证据不足阻塞",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "U": "PARTIAL",
+        "I": "PARTIAL"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "实际包 SHA 与 host refs/真实 bytes；不声称模型读取或消费。",
+          "evidenceRefs": [
+            "method-fixture-replay"
+          ],
+          "originalStep": "1) 真实记录 package SHA/原生输入可见与实际读取/消费"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "相同 child Task/binding 新 turn，旧 identity 不可 current，当前 ref 仍4准确版本；未同 nativeId 实际重开丢投影。",
+          "evidenceRefs": [
+            "method-fixture-replay"
+          ],
+          "originalStep": "2) 同会话原任务返工核真实绑定和所用方法，关闭后用同 nativeId 重开且省略原投影的负例，核正式恢复在新的私有投影重新提供同冻结入口、旧来源变化时仍读取原批准字节"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "新 turn 拒绝沿旧读取；本轮未新 binding/版本实际 native。",
+          "evidenceRefs": [
+            "method-fixture-replay"
+          ],
+          "originalStep": "3) 更换实际 binding/版本并尝试旧回执"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "只有 host bytes，无 qualified native，动作 gate 拒绝，实际 context receipt=0。",
+          "evidenceRefs": [
+            "method-fixture-replay"
+          ],
+          "originalStep": "4) 仅送达但无当前必要实际证据时申请推进"
+        }
+      ],
+      "remaining": "同 nativeId 关闭再开、原投影缺失/重新投影准确旧冻结包、真实读取未执行；不能计完整 U/I。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A074",
+      "scenario": "项目强制规则、条件 Skill 和工具授权隔离",
+      "line": 148,
+      "requirements": "R02/R03/R12/R15/R32 / P-S/P-T",
+      "requiredLayers": [
+        "U",
+        "I",
+        "E",
+        "S"
+      ],
+      "fixture": "F6 项目强制规则随原项目身份，两个独立 cwd/worktree，有/无需要的条件包及包含脚本的准方法",
+      "steps": [
+        "1) 从原登记 projectId 解析规则，建同 commit 的实际私有 worktree；保留裸 cwd Registry 可能漏原规则的负例和 tracked 规则文件存在证据，核正式执行选定清单仍含原规则",
+        "2) 负责人/作者记录条件方法选/不选依据并派发",
+        "3) 让一个方法请求未获准脚本/外部访问",
+        "4) 查真实工具授权、项目规则与证据"
+      ],
+      "expected": "项目强制规则及现有权限优先，工作树变化不漏原规则，实际文件存在或 native 名称可见不能代替原项目选定清单/授权；不选非必要包不阻塞，必要者完整核验；Skill 内容不得授予脚本/更高工具权限，未经许可动作拒绝",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "U": "PARTIAL",
+        "I": "PARTIAL",
+        "E": "BLOCKED",
+        "S": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "私有实际 Git worktree 同commit含 tracked 规则；BotContextRuntime staticRole使用原登记projectId/path和实际SHA，原文件改变即阻断。",
+          "evidenceRefs": [
+            "method-fixture-replay"
+          ],
+          "originalStep": "1) 从原登记 projectId 解析规则，建同 commit 的实际私有 worktree；保留裸 cwd Registry 可能漏原规则的负例和 tracked 规则文件存在证据，核正式执行选定清单仍含原规则"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "合法 plan 没选方法则 current refs无方法；双方法与未选条件包另见A070。",
+          "evidenceRefs": [
+            "budget-method",
+            "method-fixture-replay"
+          ],
+          "originalStep": "2) 负责人/作者记录条件方法选/不选依据并派发"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "未实际执行外部/未准脚本；fixture Host拒绝普通未准路由，实际调用数0。",
+          "evidenceRefs": [
+            "phase1-workflow"
+          ],
+          "originalStep": "3) 让一个方法请求未获准脚本/外部访问"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "原规则冻结 SHA/实际 worktree 文件准确；未核裸cwd Registry漏原规则、真实工具ACL。",
+          "evidenceRefs": [
+            "foundation",
+            "method-fixture-replay"
+          ],
+          "originalStep": "4) 查真实工具授权、项目规则与证据"
+        }
+      ],
+      "remaining": "真实 native 规则装载/条件方法选择/获准工具，裸cwd Registry 反证和真实 E/S 仍须独立。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A075",
+      "scenario": "实际撤权与在途请求/投影清理",
+      "line": 149,
+      "requirements": "R03/R04/R06/R09/R12/R32 / P-F/P-W",
+      "requiredLayers": [
+        "I",
+        "E",
+        "S"
+      ],
+      "fixture": "F1/F6 运行中的真实 A/B 任务，其目录/工具或 Skill 权限可有权撤回，另一任务无关",
+      "steps": [
+        "1) 发起真实已授权操作并在可确认活动点撤权",
+        "2) 尝试后续读取/工具/派发，查看 scope 与实际 broker 阻断",
+        "3) 核原已发请求按真实回执收尾/unknown",
+        "4) 重新打开旧文件/历史及必要续接，逐项检查"
+      ],
+      "expected": "新派发和工具实时遵撤权，旧已发按真实状态收尾；不能推断可抹模型已读外部历史，旧访问入口不授新权限；必要方法/权限无法证不继续；无关任务正常",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "I": "PARTIAL",
+        "E": "BLOCKED",
+        "S": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "正式 2 子真实 M14 admitted/issued 行，以 controlled native 与 local actor revoke 在活动点撤回。",
+          "evidenceRefs": [
+            "budget-method"
+          ],
+          "originalStep": "1) 发起真实已授权操作并在可确认活动点撤权"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "撤回后实际 actor/context/read/artifact拒绝，另一子保持 current；未执行实际强制 OS broker。",
+          "evidenceRefs": [
+            "budget-method"
+          ],
+          "originalStep": "2) 尝试后续读取/工具/派发，查看 scope 与实际 broker 阻断"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "已发原尝试不修改，受控真实体 unknown 原 admission 仍占用而不假释放。",
+          "evidenceRefs": [
+            "budget-method"
+          ],
+          "originalStep": "3) 核原已发请求按真实回执收尾/unknown"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "另一子实际 artifact/质量 PASS 与 safe drain；未同原真实 native session 历史重开/投影清理。",
+          "evidenceRefs": [
+            "budget-method"
+          ],
+          "originalStep": "4) 重新打开旧文件/历史及必要续接，逐项检查"
+        }
+      ],
+      "remaining": "真 driver 的 ACL/在途 broker 拒绝/历史重开 E/S、独立W运行隔离与真实权限撤回（此例是同W另一子）缺。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A076",
+      "scenario": "官方包、推荐配置与实际模型身份",
+      "line": 150,
+      "requirements": "R03/R07/R12/R15/R32 / P-S",
+      "requiredLayers": [
+        "I",
+        "E"
+      ],
+      "fixture": "F0/F6 受准官方候选真实版本与许可证/NOTICE、最终经评审的唯一官方团队真实推荐配置（D18 研究为证据而非固定选择），已有同名用户包",
+      "steps": [
+        "1) 核正式发布候选对应确切来源/全树/许可及适配裁剪，使用实际 M13 安装",
+        "2) 核用户同名包不覆盖且选定实际 ID",
+        "3) 以获准有效 Profile/model 发实际工作/审核核原生 session/turn/reported model/effort",
+        "4) 目录有模型而实际不可用的负例不替换配置"
+      ],
+      "expected": "可用的真实配置回执与实际尝试对应，不能从目录/网关断言推导真实物理模型；独立审核不要求模型不同。官方适配只在授权许可/完整真实包满足时发布，不内置未审方法/凭据或直接运行上游自主调度",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "I": "PARTIAL",
+        "E": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "产品已有冻结19源/27完整包，真实SQLite安装、全SHA/许可证、原版本ID；官方唯一六岗团队。",
+          "evidenceRefs": [
+            "foundation",
+            "phase1-workflow"
+          ],
+          "originalStep": "1) 核正式发布候选对应确切来源/全树/许可及适配裁剪，使用实际 M13 安装"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "真实普通同名用户包未覆盖，M13投影仅原用户ID。",
+          "evidenceRefs": [
+            "foundation"
+          ],
+          "originalStep": "2) 核用户同名包不覆盖且选定实际 ID"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "六实际成员受控 profile 映射；不调用真正已批准模型，无原生 session/turn/reported model。",
+          "evidenceRefs": [
+            "phase1-workflow"
+          ],
+          "originalStep": "3) 以获准有效 Profile/model 发实际工作/审核核原生 session/turn/reported model/effort"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "受控目录含目标而实际 offering offline，observeBotProfile明确 blocked，其他默认模型不替换。",
+          "evidenceRefs": [
+            "phase1-workflow"
+          ],
+          "originalStep": "4) 目录有模型而实际不可用的负例不替换配置"
+        }
+      ],
+      "remaining": "实际原生模型/effort/身份和业务审核 E 缺。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A077",
+      "scenario": "完整官方六岗需求研发协作闭环",
+      "line": 156,
+      "requirements": "R02/R07/R12/R13/R14/R15/R18/R19/R21/R22/R25/R28/R29 / P-S/P-T",
+      "requiredLayers": [
+        "I",
+        "E",
+        "S"
+      ],
+      "fixture": "F0/F1/F2/F12 新实际项目与已批准六岗配置、实际目标及方法；详细用例映射已审",
+      "steps": [
+        "1) 用户与真实负责人明确高影响目标/授权，产品按需专业准备，确认后自然形成动态计划、实例及必要关卡，主架按实质设计需要参与且必带独架同版设计评审",
+        "2) QA 独立准备行为用例、产品实际核业务覆盖",
+        "3) 默认一研发岗位，实际可独立任务/资源需求才增加同岗实例，真实实现、作者自测及当版代码交接；独立架构师核同版工程/业务两维，原作者修改后原评审者复审",
+        "4) 按需要集成并锁当前版、适用审查和覆盖通过后才允许独立 QA 实际执行，测试缺陷交实际责任研发、仍按 R28 对当版复审/复测",
+        "5) 负责人核当前真实计划/Gate/全部证据交付，另用简单任务验证不强制全员"
+      ],
+      "expected": "确认后无需逐次用户决定技术分工；六岗按需、角色/模型/方法从冻结配置、宿主必要条件强制；独立设计/实现两门可同独架，两个维度不冒称两个不同审核者；作者、独审、QA不同实际身份，真实覆盖/独立实测另账；必要实际产物/通过/失败及当前版本可查，不自动合主分支/发布。不得将旧 D19/D21/D22、D41 E 或原型计为正式通过",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "I": "PARTIAL",
+        "E": "BLOCKED",
+        "S": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "真实六岗官方候选实例/三规则，冻结确认后候选七节点含主/独架、必要评审；漏排设计/实现门拒绝。",
+          "evidenceRefs": [
+            "phase1-workflow"
+          ],
+          "originalStep": "1) 用户与真实负责人明确高影响目标/授权，产品按需专业准备，确认后自然形成动态计划、实例及必要关卡，主架按实质设计需要参与且必带独架同版设计评审"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "实际结构含QA cases→产品coverage；未真实QA编例/产品审核。",
+          "evidenceRefs": [
+            "phase1-workflow"
+          ],
+          "originalStep": "2) QA 独立准备行为用例、产品实际核业务覆盖"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "一研发实际计划节点，同独架两个角色任务；本组未真实代码/作者、完整业务复审链。",
+          "evidenceRefs": [
+            "phase1-workflow"
+          ],
+          "originalStep": "3) 默认一研发岗位，实际可独立任务/资源需求才增加同岗实例，真实实现、作者自测及当版代码交接；独立架构师核同版工程/业务两维，原作者修改后原评审者复审"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "QA execution依赖当版实现/独审/coverage/cases；无真实集成/独立 QA 运行。",
+          "evidenceRefs": [
+            "phase1-workflow"
+          ],
+          "originalStep": "4) 按需要集成并锁当前版、适用审查和覆盖通过后才允许独立 QA 实际执行，测试缺陷交实际责任研发、仍按 R28 对当版复审/复测"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "同官方团队简单需求单产品节点合法；实际冻结7节点/4门，未 M17 真实新28AC交付。",
+          "evidenceRefs": [
+            "phase1-workflow"
+          ],
+          "originalStep": "5) 负责人核当前真实计划/Gate/全部证据交付，另用简单任务验证不强制全员"
+        }
+      ],
+      "remaining": "六岗真实共同业务 E/S、F2 28AC及所有独立原生专业结果未执行。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A078",
+      "scenario": "非研发文档团队及独立代码质量评审",
+      "line": 157,
+      "requirements": "R02/R07/R12/R17/R20/R21/R22/R23/R28/R29 / P-S/P-T",
+      "requiredLayers": [
+        "I",
+        "E"
+      ],
+      "fixture": "F7 两独立工作：明确非修改代码评审及非 Git 文档创作，成员/工作类型与团队由用户自行创建，不采用其他官方内置模板，指定独审",
+      "steps": [
+        "1) 在产品配置中创建合法自定义工作类型、成员/SOP/Skills",
+        "2) 负责人按已确认范围分别实际派发代码评价、文档作者及独立审核",
+        "3) 查真实非 Git 产物版本/摘要、实际可验证文档或代码审查范围",
+        "4) 交付并核现有引擎/状态/授权相同"
+      ],
+      "expected": "自定义配置可用，通过职责和自然委派组织；非修改代码评审不强启研发写/集成，非 Git 文档不伪造 Git，按真实类型及独立关系验证；无新业务专用执行器或公共流程产品",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "I": "PARTIAL",
+        "E": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "真实自定义 WorkType、成员/SOP和实际 team, 两独立 fixture Work。",
+          "evidenceRefs": [
+            "phase1-workflow"
+          ],
+          "originalStep": "1) 在产品配置中创建合法自定义工作类型、成员/SOP/Skills"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "真实本地计划/尝试派发至作者与具体独立审；一非 Git 文档、一 enforced-read-only read scope 代码评价合同。",
+          "evidenceRefs": [
+            "phase1-workflow"
+          ],
+          "originalStep": "2) 负责人按已确认范围分别实际派发代码评价、文档作者及独立审核"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "真实不可变文档Artifact、各SHA及review，源 sample 文本不变且0 Git proof；非真实 native 只读强制。",
+          "evidenceRefs": [
+            "phase1-workflow"
+          ],
+          "originalStep": "3) 查真实非 Git 产物版本/摘要、实际可验证文档或代码审查范围"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "同一实际 BotPlan/Attempt/Artifact/Quality 交付 readiness true；无另业务执行器，未真实最终App交付。",
+          "evidenceRefs": [
+            "phase1-workflow"
+          ],
+          "originalStep": "4) 交付并核现有引擎/状态/授权相同"
+        }
+      ],
+      "remaining": "真实自行配置页面、两独立专业模型工作/实际证据、真实只读执行及交付 E 缺。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A079",
+      "scenario": "禅道及其它排除范围不新增",
+      "line": 158,
+      "requirements": "R01/R16/R17/R20/R21 / P-S/P-N",
+      "requiredLayers": [
+        "I",
+        "E"
+      ],
+      "fixture": "F0/F1 官方模板/自定义配置及历史已存在普通入口（不真实连接外部系统）",
+      "steps": [
+        "1) 查官方模板及项目启动入口/工具配置",
+        "2) 试未经本期授权以负责人计划调用禅道写读/发布能力",
+        "3) 检查实际 Host 权限拒绝和无正式外部请求",
+        "4) 验证旧普通任务原有已合法入口不受新 Bot 规则误删"
+      ],
+      "expected": "仅一套官方内置软件研发团队，不额外预置其他官方团队/备用 Bot；不把历史禅道场景作为新增 M17 可执行模板或验收门，无未经许可外部读写/部署/独立编排；旧产品已合法能力按既有授权保留",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "I": "PARTIAL",
+        "E": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "实际唯一官方六岗模板和可配置团队；Host 操作清单。",
+          "evidenceRefs": [
+            "foundation",
+            "phase1-workflow"
+          ],
+          "originalStep": "1) 查官方模板及项目启动入口/工具配置"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "对受管 actor 只提交 inert 禁止名的本地负例，不调用真实禅道/外部。",
+          "evidenceRefs": [
+            "phase1-workflow"
+          ],
+          "originalStep": "2) 试未经本期授权以负责人计划调用禅道写读/发布能力"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "实际 BotHostTools.call 拒绝非登记受管操作，受控普通委派 callback 调用数0、外部0。",
+          "evidenceRefs": [
+            "phase1-workflow"
+          ],
+          "originalStep": "3) 检查实际 Host 权限拒绝和无正式外部请求"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "独立普通 M14 row 路由历史方法保留（委派 adapter 受控），M16现有普通/定时队列回归。",
+          "evidenceRefs": [
+            "phase1-workflow",
+            "workspace-ordinary"
+          ],
+          "originalStep": "4) 验证旧普通任务原有已合法入口不受新 Bot 规则误删"
+        }
+      ],
+      "remaining": "App 真实启动配置/旧普通外部合法既有入口未实际点击或连接；E缺。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A080",
+      "scenario": "群工作四板块与任务历史真实绑定",
+      "line": 159,
+      "requirements": "R10/R23/R27/R29/R30 / P-T",
+      "requiredLayers": [
+        "I",
+        "E"
+      ],
+      "fixture": "F1/F4 有两 Work、A 单次完成与 V1/V2 返工历史，角色/成果/测试回执数据真实生成",
+      "steps": [
+        "1) 在群聚焦某 Work 展开计划/任务/成员/成果",
+        "2) 打开实际任务详情，观察交接→原完整执行→成果",
+        "3) 切单次/多次历史及当前审核证据",
+        "4) 聚焦另一 Work 并从原任务进入同一记录"
+      ],
+      "expected": "四板块映射其真实 Work，计划含整体阶段/依赖/进度、任务列真实已派具体实例；单次无多历史切换，多次保留全部 Attempt；交接/源会话/证据顺序及归属准确，不维护第二套业务账",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "I": "PARTIAL",
+        "E": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "真实 SQLite W1/W2独立 WorkRun、计划及尝试/成员/成果服务；无打包App四板块。",
+          "evidenceRefs": [
+            "phase1-workflow"
+          ],
+          "originalStep": "1) 在群聚焦某 Work 展开计划/任务/成员/成果"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "实际 ExecutionController 注册的可信 IPC 路由返回精确 handoff 和 M14原始 timeline/turn。",
+          "evidenceRefs": [
+            "phase1-workflow"
+          ],
+          "originalStep": "2) 打开实际任务详情，观察交接→原完整执行→成果"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "V1→V2同 child 两原 Attempt 与两个真实审核收据，旧 V1 STALE/历史FAIL、V2复审PASS；未 UI 历史切换。",
+          "evidenceRefs": [
+            "phase1-workflow"
+          ],
+          "originalStep": "3) 切单次/多次历史及当前审核证据"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "切 exact W2 scope 后0尝试/成果，W1原件不可串读，原 M14 task/turn不变。",
+          "evidenceRefs": [
+            "phase1-workflow"
+          ],
+          "originalStep": "4) 聚焦另一 Work 并从原任务进入同一记录"
+        }
+      ],
+      "remaining": "真实 UI 群四块/任务详情/切换、真实角色和实际截图/原生样本 E 缺。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A081",
+      "scenario": "原文件面板、历史成果及实际权限",
+      "line": 160,
+      "requirements": "R10/R21/R26/R27/R30/R32 / P-W/P-T",
+      "requiredLayers": [
+        "I",
+        "E",
+        "S"
+      ],
+      "fixture": "F1/F5 两 Work/项目、真实产物和旧版本文件；可获权/撤权路径",
+      "steps": [
+        "1) 原任务与群分别用原右侧按钮打开 FileWorkspacePanel",
+        "2) 从群/成果打开当前文件及有权历史引用，实际浏览、筛选与打开",
+        "3) 切工作或撤权，尝试旧来源访问",
+        "4) 核文件服务/真实 path、历史 version 和工作目录"
+      ],
+      "expected": "复用原文件树/原权限服务，引用绑定真实 Work/当前或明确历史 Artifact 版本，不跨项目、不因历史引入新权限；侧栏布局/主题/树行为按M18实体验收；切换不改变后台任务",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "I": "PARTIAL",
+        "E": "BLOCKED",
+        "S": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "现有 M14 FileSourceResolver 真实 task/worktree与项目独立；无原 UI 按钮。",
+          "evidenceRefs": [
+            "foundation"
+          ],
+          "originalStep": "1) 原任务与群分别用原右侧按钮打开 FileWorkspacePanel"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "真实 ExecutionController按原版本ref读取V1/V2原字节、准确历史/当前；非 FileWorkspacePanel UI。",
+          "evidenceRefs": [
+            "phase1-workflow"
+          ],
+          "originalStep": "2) 从群/成果打开当前文件及有权历史引用，实际浏览、筛选与打开"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "切 exact W2 scope 后旧 W1不可读，非可信sender拒绝；native 文件权限撤回未实际。",
+          "evidenceRefs": [
+            "phase1-workflow"
+          ],
+          "originalStep": "3) 切工作或撤权，尝试旧来源访问"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "实际 immutable SHA/物理私有文件、原 M14 task source/no project fallback；native FileService因 SMARTDD_AUTHORITY_BROKER 未提供整文件 skip。",
+          "evidenceRefs": [
+            "foundation",
+            "phase1-workflow"
+          ],
+          "originalStep": "4) 核文件服务/真实 path、历史 version 和工作目录"
+        }
+      ],
+      "remaining": "真实 App 文件按钮/面板与真实 native lease/撤权 S/E。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A082",
+      "scenario": "原浏览器、差异及 PTY 实际绑定",
+      "line": 161,
+      "requirements": "R06/R10/R21/R26/R27/R30 / P-W",
+      "requiredLayers": [
+        "I",
+        "E",
+        "S"
+      ],
+      "fixture": "F0/F1/F5 私有本机 loopback 页面、两项目工作目录、真实 Git diff、独立 PTY",
+      "steps": [
+        "1) 从群实际成果链接打开原 BrowserWorkspace，核具体项目/Work/授权和真实页面",
+        "2) 切另一工作查看原差异视图与 actual integrated/历史版本",
+        "3) 使用原外侧终端实际启动获准 PTY，查 cwd/PID、切换与退出",
+        "4) 撤权/关闭某目标并核其它工作原面板/进程"
+      ],
+      "expected": "群沿用原按钮及面板/服务，不新建第二浏览器/引擎/终端；文件、链接、diff、终端来源与实际工作/版本一致，跨项目/撤权拒绝，真实进程归属和退出只影响隔离目标",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "I": "PARTIAL",
+        "E": "BLOCKED",
+        "S": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "BLOCKED",
+          "actual": "未运行 loopback 浏览器，缺本机监听/真实 BrowserWorkspace E。",
+          "evidenceRefs": [],
+          "originalStep": "1) 从群实际成果链接打开原 BrowserWorkspace，核具体项目/Work/授权和真实页面"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "原 M14+真实私有 Git registered worktree snapshot/Unicode diff完整原字节回归。",
+          "evidenceRefs": [
+            "workspace-ordinary"
+          ],
+          "originalStep": "2) 切另一工作查看原差异视图与 actual integrated/历史版本"
+        },
+        {
+          "state": "BLOCKED",
+          "actual": "未创建真实 PTY，未操作日常实例/PID。",
+          "evidenceRefs": [],
+          "originalStep": "3) 使用原外侧终端实际启动获准 PTY，查 cwd/PID、切换与退出"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "FileSourceResolver M14 worktree源与另一项目分离；真实外侧终端/浏览器关闭与撤权未执行。",
+          "evidenceRefs": [
+            "foundation"
+          ],
+          "originalStep": "4) 撤权/关闭某目标并核其它工作原面板/进程"
+        }
+      ],
+      "remaining": "loopback 浏览器/原面板、真实 Work 工具链、PTY/PID/隔离退出 E/S 缺。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A083",
+      "scenario": "真实数据库迁移、回滚和兼容旧任务/定时",
+      "line": 162,
+      "requirements": "R01/R04/R05/R09/R11/R17/R21/R30 / P-N/P-W",
+      "requiredLayers": [
+        "I",
+        "E",
+        "S"
+      ],
+      "fixture": "F0 原可追溯旧 SQLite 备份私有快照，含既有普通 Task/历史、M16 已有调度 accepted、未完成/unknown 和原工作树",
+      "steps": [
+        "1) 记录源/备份SHA、原字段/owner及已有队列",
+        "2) 用真实新构建迁移，注入提交前失败和新进程重开，核真实排他维护",
+        "3) 对成功迁移验证旧条目/原标识、旧启动防护、正常普通 task/已有定时受理继续/取消",
+        "4) 验证失败回滚只适用于可证未产生新业务写入，若已接受保留事实"
+      ],
+      "expected": "真实升级不丢旧 Task/会话/回执、未绑定普通任务不被虚构绑定；两版实际写权排他，不因旧连接还在就假定安全；失败保留原数据及可核恢复，既有队列/定时语义不退化；不新增未授权定时 Bot 产品入口",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "I": "PARTIAL",
+        "E": "BLOCKED",
+        "S": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "实际生产形状0043旧 schema 私有数据；独立真实SQLite WAL备份原哈希；并有 M16 0040 保留旧 provider/task。",
+          "evidenceRefs": [
+            "foundation"
+          ],
+          "originalStep": "1) 记录源/备份SHA、原字段/owner及已有队列"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "实际迁移 commit前故障/rollback、journal mirror失败后真DB receipt重开，维护状态与备份hash；真实旧两版本App未并发。",
+          "evidenceRefs": [
+            "foundation"
+          ],
+          "originalStep": "2) 用真实新构建迁移，注入提交前失败和新进程重开，核真实排他维护"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "旧数据原标识保留，原M16普通/定时真实 accepted 先事务后 kick、原队列语义回归。",
+          "evidenceRefs": [
+            "foundation",
+            "workspace-ordinary"
+          ],
+          "originalStep": "3) 对成功迁移验证旧条目/原标识、旧启动防护、正常普通 task/已有定时受理继续/取消"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "真 journal拒绝修改备份、commit后保留新业务，原操作不假恢复。",
+          "evidenceRefs": [
+            "foundation"
+          ],
+          "originalStep": "4) 验证失败回滚只适用于可证未产生新业务写入，若已接受保留事实"
+        }
+      ],
+      "remaining": "新/旧实际打包App双进程真实迁移和真实native/S/E，旧实际用户DB未使用，合成生产形状非用户真实备份。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A084",
+      "scenario": "一个 Work 的准备/正式统一目录及真实接力",
+      "line": 168,
+      "requirements": "R24/R25/R29/R34 / P-G/P-T/P-W",
+      "requiredLayers": [
+        "U",
+        "I",
+        "E"
+      ],
+      "fixture": "F0/F1/F9，群与原任务两入口、同项目另一 Work 及 P2，真实经理、产品及下游专业成员",
+      "steps": [
+        "1) 经理/产品在确认前实际准备需求稿/原型并交接，核真实 Work root、prepare 来源及无正式 Run",
+        "2) 用户确认具体版，正式接受后实际创建出分派单、技术/计划/研发/测试及交付所需模板",
+        "3) 在两个独立任务的实际会话，接收方仅从交接单及指定文件读取并提交当版，不粘贴全聊天",
+        "4) 另以简单/自建非研发工作按需选择 generic 等模板及普通问答",
+        "5) 对账各 root/实际收据与独立工作"
+      ],
+      "expected": "准备与正式阶段同一 workId 的唯一逻辑根，未确认无正式 Run/生产写；每个需要的交接和实际成果有类型、模板/正文、真实版本、输入、责任及验收；不同 Work 独立，不硬编码全员/全部文件；从准确 MD 输入可接力，宿主核后才推进，无第二引擎",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "U": "PARTIAL",
+        "I": "PARTIAL",
+        "E": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "真 draft 原 Work content owner/requirement file，真实 M14 preparation 绑定（synthetic native）；未确认0 WorkRun/节点，非法计划保留。",
+          "evidenceRefs": [
+            "phase1-workflow",
+            "workspace-ordinary"
+          ],
+          "originalStep": "1) 经理/产品在确认前实际准备需求稿/原型并交接，核真实 Work root、prepare 来源及无正式 Run"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "原用户确认精确版本，实际同Work formal seal/原负责人 promote，派工 handoff在同 owner 根、原文件SHA一致。",
+          "evidenceRefs": [
+            "phase1-workflow"
+          ],
+          "originalStep": "2) 用户确认具体版，正式接受后实际创建出分派单、技术/计划/研发/测试及交付所需模板"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "真实本地 handoff读取、下一阶段输入 artifact 版本对账；非两实际native会话、未复制聊天。",
+          "evidenceRefs": [
+            "phase1-workflow"
+          ],
+          "originalStep": "3) 在两个独立任务的实际会话，接收方仅从交接单及指定文件读取并提交当版，不粘贴全聊天"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "实际 simple/自建非研发 generic、独立官方简单单节点；普通群消息不造Work。",
+          "evidenceRefs": [
+            "phase1-workflow",
+            "workspace-ordinary"
+          ],
+          "originalStep": "4) 另以简单/自建非研发工作按需选择 generic 等模板及普通问答"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "同项目W2、跨项目W3不同owner，错Work精确读拒，原正式run唯一。",
+          "evidenceRefs": [
+            "phase1-workflow"
+          ],
+          "originalStep": "5) 对账各 root/实际收据与独立工作"
+        }
+      ],
+      "remaining": "实际负责人/产品准备与实际下游专业交接 E、实际原生文件投影缺。",
+      "actualBusinessRed": null
+    },
+    {
+      "id": "M17-A085",
+      "scenario": "统一模板、不可变文件与旧版本失效",
+      "line": 169,
+      "requirements": "R08/R13/R19/R29/R34 / P-T/P-F",
+      "requiredLayers": [
+        "U",
+        "I",
+        "E"
+      ],
+      "fixture": "F4/F9，需求/设计/实施/评审/测试的合法和缺标题/错误模板/伪造身份或证据/错版各 fixture，V1 及 V2",
+      "steps": [
+        "1) 从真实作者提交符合模板的文件与实际 Git/证据，核 canonical metadata 和 SHA-256",
+        "2) 依合同提交缺验收必填段、错误模板版本/类型、伪造作者、错输入版本或仅文本 PASS/虚假证据",
+        "3) 合法作者修订、写新版本并提交",
+        "4) 旧 V1 PASS、迟到评审/当前文件内容故障分别试下游",
+        "5) 合法合同换版时核同 binding 固定只读当前入口解析新版本及真实读取回执，尝试改写/重定向入口、旧/错 Work 读取；查看独立未受影响产物和 V1 历史"
+      ],
+      "expected": "只有校验完整且真实身份/授权/当前引用一致的材料登记；缺件和错/伪造字段无通过，实际结构化证据不可替代；V2 新文件且 V1 字节/hash 原样、受影响旧审核及下游过期，历史可查，无关成果保留；固定当前入口只从权威记录更新，真实 ACL 生效、历史不覆盖；不得以同名或索引误取当前版",
+      "status": "PARTIAL",
+      "wholePASS": false,
+      "layerStatus": {
+        "U": "PARTIAL",
+        "I": "PARTIAL",
+        "E": "BLOCKED"
+      },
+      "stepResults": [
+        {
+          "state": "PARTIAL",
+          "actual": "真实 generic artifact canonical metadata 与原SHA、原作者/M14/源收据；非实现Git证。",
+          "evidenceRefs": [
+            "phase1-workflow"
+          ],
+          "originalStep": "1) 从真实作者提交符合模板的文件与实际 Git/证据，核 canonical metadata 和 SHA-256"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "缺/额外必填段、错误 metadata、旧 review目标、其他Work/不可信读拒；全部模板种类/版本待另验。",
+          "evidenceRefs": [
+            "phase1-workflow"
+          ],
+          "originalStep": "2) 依合同提交缺验收必填段、错误模板版本/类型、伪造作者、错输入版本或仅文本 PASS/虚假证据"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "原作者同Task新turn提交V2，V1/2不同真实文件，历史V1字节hash原样。",
+          "evidenceRefs": [
+            "phase1-workflow"
+          ],
+          "originalStep": "3) 合法作者修订、写新版本并提交"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "V1 FAIL读取历史STALE、V2独立原评审PASS；实际私有V2文件损坏，读取及下游 reserve拒，恢复原精确字节才可继续。",
+          "evidenceRefs": [
+            "phase1-workflow"
+          ],
+          "originalStep": "4) 旧 V1 PASS、迟到评审/当前文件内容故障分别试下游"
+        },
+        {
+          "state": "PARTIAL",
+          "actual": "实际RPC跨W拒；同binding当前入口重新读/ACL及合同换版真 native未跑。",
+          "evidenceRefs": [
+            "phase1-workflow"
+          ],
+          "originalStep": "5) 合法合同换版时核同 binding 固定只读当前入口解析新版本及真实读取回执，尝试改写/重定向入口、旧/错 Work 读取；查看独立未受影响产物和 V1 历史"
+        }
+      ],
+      "remaining": "全部模板类型、实际Git验收、真正原生固定入口/ACL、完全正式E缺。",
+      "actualBusinessRed": null
+    }
+  ],
+  "fixtureRed": {
+    "A073": "first run passed source helper function instead of actual source object; corrected only actual source object",
+    "A074": "first run requested isolated write with no explicit path (correctly rejected); corrected exact benign draft.md write intent and role.instructions assertion",
+    "raw": "budget-method",
+    "replay": "method-fixture-replay"
+  },
+  "resourceRelease": "All five run subprocess handles awaited; no true native/App/provider/PTY; phase1 runner dirs retained evidence; complete source comparison planned after phase2."
+}

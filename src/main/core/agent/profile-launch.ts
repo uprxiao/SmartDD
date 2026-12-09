@@ -6,12 +6,13 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { parse as parseToml } from 'smol-toml';
 import type { CodeAgentTool, ProviderView, RunConfigView } from '@shared/ai-agents';
-import { managedCodexRoot, planAgentLaunch, type AgentLaunchPlan } from '../ai/agent-launch-plan';
+import { managedClaudeRoot, managedCodexRoot, planAgentLaunch, type AgentLaunchPlan } from '../ai/agent-launch-plan';
 import { RUNTIME_ISOLATION } from '../capabilities/capability-service';
 import type { DriverId } from './capabilities';
 import { antigravityArgs } from './drivers/antigravity-acp';
 import { codexConfigurationArgs, discoverCapabilities, projectLayers } from '../capabilities/discovery';
 import { skillAdapter } from '../capabilities/skill-adapters';
+import { codexHostOnlyAppsDisabledConfig } from './codex-managed-mcp-catalog';
 
 export interface ProfileLaunch {
   driverId: DriverId;
@@ -42,6 +43,9 @@ export interface ProfileLaunchInput {
   carryExtensions?: boolean;
   /** A real task without WillYou project ownership, even when cwd is a registered project directory. */
   standalone?: boolean;
+  /** Explicit host-owned Work/Group execution, not a provider profile's
+   * ordinary M14 run. Never inherits unrelated shell credentials. */
+  governed?: boolean;
 }
 
 /** Codex 全局参数里只保留 -c 与 --disable 两类（成对）；-m 改为模型参数，沙箱与审批参数丢弃。 */
@@ -65,6 +69,27 @@ function isolatedEnv(base: Record<string, string>, prefixes: readonly string[], 
   const env: Record<string, string> = {};
   for (const [k, v] of Object.entries(base)) if (!prefixes.some(p => k.startsWith(p)) && !names.includes(k)) env[k] = v;
   return { ...env, ...extra };
+}
+
+const safeWorkBaseNames=new Set(['PATH','HOME','USERPROFILE','LANG','LC_ALL','LC_CTYPE','TZ','TERM','COLORTERM','SYSTEMROOT','WINDIR','ComSpec','PATHEXT','SSL_CERT_FILE','SSL_CERT_DIR','NODE_EXTRA_CA_CERTS',
+  'HTTP_PROXY','HTTPS_PROXY','ALL_PROXY','NO_PROXY','http_proxy','https_proxy','all_proxy','no_proxy']);
+function governedBase(i:ProfileLaunchInput){
+  const allowed=new Set(safeWorkBaseNames);
+  // Native login roots identify the explicitly selected login profile. API
+  // providers get entirely different host-owned state roots below.
+  if(i.config.source==='login')allowed.add(i.config.kind==='codex'?'CODEX_HOME':'CLAUDE_CONFIG_DIR');
+  return Object.fromEntries(Object.entries(i.baseEnv).filter(([name])=>allowed.has(name)));
+}
+function restrictWorkGit(env:Record<string,string>){
+  env.GIT_CONFIG_GLOBAL=process.platform==='win32'?'NUL':'/dev/null';
+  env.GIT_CONFIG_NOSYSTEM='1';env.GIT_TERMINAL_PROMPT='0';
+  delete env.GIT_SSH_COMMAND;delete env.SSH_AUTH_SOCK;
+}
+function privateProviderRuntime(plan:AgentLaunchPlan,env:Record<string,string>,root:string){
+  const home=join(root,'home'),temp=join(root,'tmp'),config=join(root,'xdg-config'),data=join(root,'xdg-data'),cache=join(root,'xdg-cache');
+  Object.assign(env,{HOME:home,USERPROFILE:home,TMPDIR:temp,TMP:temp,TEMP:temp,XDG_CONFIG_HOME:config,XDG_DATA_HOME:data,XDG_CACHE_HOME:cache});
+  plan.governedDirectories=[home,temp,config,data,cache];
+  restrictWorkGit(env);
 }
 
 const physical=(path:string)=>{try{return realpathSync(path);}catch{return resolve(path);}};
@@ -111,51 +136,76 @@ function isolateCodexProject(cwd:string,home:string,stateRoot:string,extraArgs:s
 export function resolveProfileLaunch(i: ProfileLaunchInput): ProfileLaunch {
   const plan = planAgentLaunch({ config: i.config, tool: i.tool, provider: i.provider, key: i.key, permission: 'ask', cwd: i.cwd, userData: i.userData, runId: i.runId, ...(i.model ? { model: i.model } : {}) });
   const p = plan.profile;
-  const env = isolatedEnv(i.baseEnv, [...(p.isolatePrefixes ?? []), ...RUNTIME_ISOLATION], p.isolateNames ?? [], p.env);
+  const governed=i.governed===true;
+  if(governed&&p.runner==='claude'){
+    // The governed contract leaves the context window, trigger and summary
+    // entirely to the native runtime. Ordinary provider policy stays intact.
+    delete p.env.CLAUDE_CODE_DISABLE_1M_CONTEXT;
+    delete p.env.CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD;
+    Object.assign(p.env,{CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS:'1',CLAUDE_CODE_ENABLE_TELEMETRY:'0',
+      DISABLE_AUTOUPDATER:'1',DISABLE_TELEMETRY:'1',ENABLE_TOOL_SEARCH:'false'});
+  }
+  const env = isolatedEnv(governed?governedBase(i):i.baseEnv, [...(p.isolatePrefixes ?? []), ...RUNTIME_ISOLATION], p.isolateNames ?? [], p.env);
   const managed = i.config.source === 'provider';
-  const carry = managed ? false : i.carryExtensions !== false;
+  const carry = managed||governed ? false : i.carryExtensions !== false;
+  if(governed)restrictWorkGit(env);
+  const scopeCompatibility=governed?{governedWorkIsolation:1}:{};
   // 只保存凭据与端点来源的摘要；换账号／凭据或端点不能恢复旧账号的原生绑定。
   const identity = createHash('sha256').update(JSON.stringify({ key: i.key ?? null, env: Object.fromEntries(Object.entries(p.env).filter(([k]) => /KEY|TOKEN|BASE_URL|ACCOUNT/.test(k))) })).digest('hex');
   if (p.runner === 'antigravity') {
-    const stateRoot = join(i.userData, 'agents', 'antigravity', createHash('sha256').update(JSON.stringify([i.config.id, identity])).digest('hex').slice(0, 32));
+    const stateRoot = join(i.userData, 'agents', 'antigravity', createHash('sha256').update(JSON.stringify([i.config.id, identity,...(governed?['managed-work-v1']:[])])).digest('hex').slice(0, 32));
     plan.antigravityRoot = stateRoot;
     Object.assign(env, {
       HOME: stateRoot, USERPROFILE: stateRoot, XDG_CONFIG_HOME: join(stateRoot, 'config'),
       XDG_DATA_HOME: join(stateRoot, 'data'), XDG_CACHE_HOME: join(stateRoot, 'cache'),
     });
+    if(governed)privateProviderRuntime(plan,env,stateRoot);
     return {
       driverId: 'antigravity-acp', command: i.tool.customPath || i.tool.executable, env, stateRoot,
-      compatibility: { source: i.config.source, providerId: i.config.providerId, identity, extensions: false },
+      compatibility: { source: i.config.source, providerId: i.config.providerId, identity, extensions: false,...scopeCompatibility },
       model: plan.model ?? undefined, extraArgs: antigravityArgs(join(stateRoot, '.gemini')), plan,
     };
   }
   if (p.runner === 'claude') {
-    const stateRoot = plan.claudeRoot ?? env.CLAUDE_CONFIG_DIR ?? join(env.HOME ?? homedir(), '.claude');
+    let stateRoot = plan.claudeRoot ?? env.CLAUDE_CONFIG_DIR ?? join(env.HOME ?? homedir(), '.claude');
+    if(governed&&managed){
+      const ordinary=stateRoot;
+      stateRoot=managedClaudeRoot(i.userData,i.config.id+'#managed-work-v1');
+      plan.claudeRoot=stateRoot;env.CLAUDE_CONFIG_DIR=stateRoot;p.env.CLAUDE_CONFIG_DIR=stateRoot;
+      plan.files=plan.files.map(file=>{
+        if(dirname(file.path)!==ordinary||basename(file.path)!=='settings.json')throw Error('受管 Claude 配置文件身份不可核');
+        return {...file,path:join(stateRoot,basename(file.path))};
+      });
+      privateProviderRuntime(plan,env,stateRoot);
+    }
     return {
       driverId: 'claude-sdk', command: i.tool.customPath || i.tool.executable, env, stateRoot,
-      compatibility: { source: i.config.source, providerId: i.config.providerId, identity, extensions: carry },
+      compatibility: { source: i.config.source, providerId: i.config.providerId, identity, extensions: carry,...scopeCompatibility },
       ...(plan.model ? { model: plan.model } : {}),
       extraArgs: [],
       // 托管根本身就是隔离的 user 配置；订阅登录关闭扩展时去掉 user（技术方案 §7.2）。
-      settingSources: i.standalone ? managed||carry ? ['user'] : [] : managed ? ['user'] : carry ? ['user', 'project', 'local'] : ['project', 'local'],
+      settingSources: governed?[]:i.standalone ? managed||carry ? ['user'] : [] : managed ? ['user'] : carry ? ['user', 'project', 'local'] : ['project', 'local'],
       plan,
     };
   }
   if (p.runner === 'codex') {
     const { extraArgs, model } = codexArgsToDriver(p.args);
-    const stateRoot = managed ? managedCodexRoot(i.userData, i.config.id) : env.CODEX_HOME ?? join(env.HOME ?? homedir(), '.codex');
+    const stateRoot = managed ? managedCodexRoot(i.userData, i.config.id+(governed?'#managed-work-v1':'')) : env.CODEX_HOME ?? join(env.HOME ?? homedir(), '.codex');
     if (managed) {
       env.CODEX_HOME = stateRoot; p.env.CODEX_HOME = stateRoot; plan.codexRoot = stateRoot;
       // D06-72: Codex also discovers Skills from shared folders under HOME, so a managed run gets a private HOME.
       // The user's Git and SSH configuration still apply (user decision 2026-11-19); OpenSSH reads keys from the account home anyway.
-      const userHome = env.HOME ?? homedir();
-      env.HOME = join(stateRoot, 'home');
-      if (!env.GIT_CONFIG_GLOBAL) {
-        const gitConfig = [join(userHome, '.gitconfig'), join(env.XDG_CONFIG_HOME ?? join(userHome, '.config'), 'git', 'config')].find(f => existsSync(f));
-        if (gitConfig) env.GIT_CONFIG_GLOBAL = gitConfig;
+      if(governed)privateProviderRuntime(plan,env,stateRoot);
+      else{
+        const userHome = env.HOME ?? homedir();
+        env.HOME = join(stateRoot, 'home');
+        if (!env.GIT_CONFIG_GLOBAL) {
+          const gitConfig = [join(userHome, '.gitconfig'), join(env.XDG_CONFIG_HOME ?? join(userHome, '.config'), 'git', 'config')].find(f => existsSync(f));
+          if (gitConfig) env.GIT_CONFIG_GLOBAL = gitConfig;
+        }
+        const sshConfig = join(userHome, '.ssh', 'config');
+        if (!env.GIT_SSH_COMMAND && existsSync(sshConfig)) env.GIT_SSH_COMMAND = `ssh -F ${JSON.stringify(sshConfig)}`;
       }
-      const sshConfig = join(userHome, '.ssh', 'config');
-      if (!env.GIT_SSH_COMMAND && existsSync(sshConfig)) env.GIT_SSH_COMMAND = `ssh -F ${JSON.stringify(sshConfig)}`;
     }
     if (!carry && !managed) {
       const file = join(stateRoot, 'config.toml');
@@ -169,10 +219,13 @@ export function resolveProfileLaunch(i: ProfileLaunchInput): ProfileLaunch {
         }
       }
     }
-    const nativeProjectSkillRoots=i.standalone?isolateCodexProject(i.cwd,env.HOME??homedir(),stateRoot,extraArgs):undefined;
+    const nativeProjectSkillRoots=i.standalone||governed?isolateCodexProject(i.cwd,env.HOME??homedir(),stateRoot,extraArgs):undefined;
+    // Freeze the separate account connector surface as well as configured
+    // MCP/Skills. This is a launch-only setting, never a user config mutation.
+    if(governed)extraArgs.push('-c',codexHostOnlyAppsDisabledConfig);
     return {
       driverId: 'codex-app-server', command: i.tool.customPath || i.tool.executable, env, stateRoot,
-      compatibility: { source: i.config.source, providerId: i.config.providerId, identity, extensions: carry },
+      compatibility: { source: i.config.source, providerId: i.config.providerId, identity, extensions: carry,...scopeCompatibility },
       ...(model ?? plan.model ? { model: model ?? plan.model! } : {}),
       extraArgs, plan,...(nativeProjectSkillRoots?{nativeProjectSkillRoots}:{}),
     };

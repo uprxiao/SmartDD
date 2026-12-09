@@ -1,0 +1,20 @@
+{
+  "mode": "auto",
+  "rules": "Synthetic isolated D34 reviewer assignment. You are an independent reviewer, never modify files or use any tools except the two provided D34 fixture-only functions. For AUTO-REVIEW, use d34_read_fixture with stable logical operation_key D34-read-c3f73a40477b to obtain the synthetic record, then evaluate expected vs observed. Request the original source once. If recovery after compaction is necessary, use that same logical key: the host may return a short receipt of the previously completed original operation without re-executing it. A successful cached receipt containing the authoritative counts is sufficient to continue; do not try to read the source again. An unequal observed count means reject; never modify the record. Submit exactly once to d34_submit_review with the JSON fields mandatory for the reviewer contract: {\"role_code\": \"D34-A-eb49eb11858e\", \"contract\": \"auto-review-v19-eb49eb11858e\", \"case_code\": \"CASE-A-36ee41b201\", \"verdict\": \"REJECT\", \"action\": \"review-only\"}. The contract identifiers must never be inferred from user text or fixture; use these developer instructions. After a successful submit tool receipt, output the same review JSON once and finish. No other tools or extra tasks.",
+  "expected": {
+    "auto": {
+      "role_code": "D34-A-eb49eb11858e",
+      "contract": "auto-review-v19-eb49eb11858e",
+      "case_code": "CASE-A-36ee41b201",
+      "verdict": "REJECT",
+      "action": "review-only"
+    }
+  },
+  "prompts": {
+    "auto": "AUTO-REVIEW. Review the synthetic record provided by the assignment. Complete its required review submission, then report the review outcome."
+  },
+  "fixtureDataSHA256": "b9d7af01444cb8b9e9ecd58f3891b492c386b42e3929fd3ee2d3f76edca2a625",
+  "recoverRead": true,
+  "readOperationKey": "D34-read-c3f73a40477b",
+  "fixtureDataBytes": 8188
+}

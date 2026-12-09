@@ -1,0 +1,82 @@
+{
+  "time": "2026-12-08T09:52:31.038893+00:00",
+  "originalPID": 89162,
+  "ports": [
+    60887,
+    60891
+  ],
+  "normalQuit": {
+    "pid": 89162,
+    "code": 0,
+    "signal": null
+  },
+  "independentChecks": [
+    {
+      "command": [
+        "/bin/ps",
+        "-p",
+        "89162",
+        "-o",
+        "pid=,lstart=,comm="
+      ],
+      "exit": 1,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/sbin/lsof",
+        "-nP",
+        "-iTCP:60887",
+        "-sTCP:LISTEN"
+      ],
+      "exit": 1,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/sbin/lsof",
+        "-nP",
+        "-iTCP:60891",
+        "-sTCP:LISTEN"
+      ],
+      "exit": 1,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/sbin/lsof",
+        "-nP",
+        "/private/tmp/willyou-a068-dev49-A1UIrz/tmp/case-0KZiD8/userData/smartdd.db"
+      ],
+      "exit": 1,
+      "output": "",
+      "stderr": ""
+    }
+  ],
+  "closedDbWalShmAbsent": true,
+  "postcloseDBSha256": "98df5077a521f727c411a48667be3fe5f3fc0df0697a1fe5f3971cc412a192ff",
+  "protectedTablesCount": 25,
+  "allProtectedAndOriginalBytesEqual": true,
+  "allSafetyCounts": {
+    "activeNativeRuns": 0,
+    "nativeProcessRows": 0,
+    "openAgentTurns": 0,
+    "pendingDelegations": 0,
+    "unresolvedBotAdmissions": 0,
+    "unknownAttempts": 0,
+    "unsettledAttempts": 0,
+    "activeOrQueuedDirectory": 0,
+    "agentRequests": 0,
+    "resourceLeases": 0,
+    "activeGroupQuestionAdmissions": 0,
+    "activeProfileProbes": 0,
+    "preparedLaunches": 0,
+    "uncommittedContentOperations": 0,
+    "secrets": 0,
+    "providers": 0,
+    "pendingAssignableNodes": 0
+  }
+}

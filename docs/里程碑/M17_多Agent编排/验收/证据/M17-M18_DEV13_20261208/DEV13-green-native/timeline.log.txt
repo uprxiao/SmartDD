@@ -1,0 +1,48 @@
+
+ RUN  v4.1.11 /Users/liubu/hx/4.uprxiao/SmartDD
+
+ ✓ src/main/core/agent/timeline.test.ts > BUGFIX-B02 canonical streamed assistant items > bounds unconfirmed UTF-8 text without severing a code point and lets the authoritative final replace it 4ms
+ ✓ src/main/core/agent/timeline.test.ts > BUGFIX-B02 canonical streamed assistant items > keeps the received prefix when the native terminal item has no body 0ms
+ ✓ src/main/core/agent/timeline.test.ts > BUGFIX-B02 canonical streamed assistant items > correlates Claude text blocks with distinct SDK snapshot UUIDs, including repeated snapshots and child frames 1ms
+ ✓ src/main/core/agent/timeline.test.ts > BUGFIX-B02 canonical streamed assistant items > separates Antigravity progress before tools and the final assistant message 0ms
+ ✓ src/main/core/agent/timeline.test.ts > Claude 后台工作和命令进度 > keeps an asynchronously launched Agent running through the parent result until the native outcome 1ms
+ ✓ src/main/core/agent/timeline.test.ts > Claude 后台工作和命令进度 > records liveness without inventing output and settles a background Bash from its final native result 0ms
+ ✓ src/main/core/agent/timeline.test.ts > Claude 后台工作和命令进度 > keeps foreground stdout with a launch-like prefix in the final command result 1ms
+ ✓ src/main/core/agent/timeline.test.ts > 回合活动的原生事件回放 > Claude 从压缩开始到完成只更新一条记录，后续压缩使用新记录 0ms
+ ✓ src/main/core/agent/timeline.test.ts > 回合活动的原生事件回放 > Codex 同一原生条目原位更新，停止时结束仍在压缩的记录 1ms
+ ✓ src/main/core/agent/timeline.test.ts > 回合活动的原生事件回放 > Codex 断流重试保持一条记录，真正恢复或限流失败后原位结算 1ms
+ ✓ src/main/core/agent/timeline.test.ts > 回合活动的原生事件回放 > Claude 只按主回合输出结束重试，流中断也会收尾 0ms
+ ✓ src/main/core/agent/timeline.test.ts > 回合活动的原生事件回放 > Claude 重试保留等待时长与 HTTP 状态，恢复后仍可看到此前无响应多久 1ms
+ ✓ src/main/core/agent/timeline.test.ts > 回合活动的原生事件回放 > Claude 恢复后的重试行保留此前等待时长 0ms
+ ✓ src/main/core/agent/timeline.test.ts > 回合活动的原生事件回放 > Claude 将停止后报告的压缩失败更新为中断 0ms
+ ✓ src/main/core/agent/timeline.test.ts > 回合活动的原生事件回放 > 其他驱动可以用同一活动契约，只结算本轮已经开始的活动 0ms
+ ✓ src/main/core/agent/timeline.test.ts > keeps Antigravity effort fallback in the diagnostics for the affected turn 0ms
+ ✓ src/main/core/agent/timeline.test.ts > Claude 投影 > 在工具前实时显示 Claude 进度，空快照和重复快照保留同一条完整记录 1ms
+ ✓ src/main/core/agent/timeline.test.ts > Claude 投影 > 单个可读思考块实时保留在思考详情，子 Agent 增量不会串入主任务 0ms
+ ✓ src/main/core/agent/timeline.test.ts > Claude 投影 > 中断时保存最后已收到的文字，并在下一轮清空块关联 0ms
+ ✓ src/main/core/agent/timeline.test.ts > Claude 投影 > 文本、思考、工具调用与结果配对；结果失败标失败 0ms
+ ✓ src/main/core/agent/timeline.test.ts > Claude 投影 > ExitPlanMode 成为计划条目 0ms
+ ✓ src/main/core/agent/timeline.test.ts > Claude 投影 > 待办：只有成功结果才改清单，失败保留原状态（RR03） 0ms
+ ✓ src/main/core/agent/timeline.test.ts > Claude 投影 > 执行出错的结果成为错误条目；用户中断不算错误 0ms
+ ✓ src/main/core/agent/timeline.test.ts > Claude 投影 > A59: Claude 钩子结果更新同一条提示，不发布原始 stdout 或迟到的进度 0ms
+ ✓ src/main/core/agent/timeline.test.ts > Codex 投影 > 命令开始时为运行中，完成后同一条目带输出与退出码 0ms
+ ✓ src/main/core/agent/timeline.test.ts > Codex 投影 > 原生 plan 条目按普通回答显示并保留 nativeType；turn/plan/updated 归待办 0ms
+ ✓ src/main/core/agent/timeline.test.ts > Codex 投影 > 拒绝的文件改动标失败；用户消息由宿主记录，不重复投影 0ms
+ ✓ src/main/core/agent/timeline.test.ts > Codex 投影 > 告警与错误通知 0ms
+ ✓ src/main/core/agent/timeline.test.ts > Codex 投影 > A59: 钩子、MCP 启动和自动审批的终态修订原条目 0ms
+ ✓ src/main/core/agent/timeline.test.ts > Codex 投影 > A59: 原生文件搜索保留工作条目，未知条目类型报警一次 0ms
+ ✓ src/main/core/agent/timeline.test.ts > Codex 投影 > BUGFIX imageView: 原生查看图片条目按实际图片路径和 ID 保留，不误报或按类型丢弃后续图片 1ms
+ ✓ src/main/core/agent/timeline.test.ts > 复核 1755 投影回归 > A60 projects an exhausted Codex quota window from the current turn without exposing quota meters 2ms
+ ✓ src/main/core/agent/timeline.test.ts > 复核 1755 投影回归 > A60 maps the Codex terminal output limit without relabeling other or context errors 0ms
+ ✓ src/main/core/agent/timeline.test.ts > 复核 1755 投影回归 > A60 marks Codex retries that ended on HTTP 429 as a rate limit (D06-63) 0ms
+ ✓ src/main/core/agent/timeline.test.ts > 复核 1755 投影回归 > NR08：Claude 额度拒绝与输出上限标为受限并保留重置时间 0ms
+ ✓ src/main/core/agent/timeline.test.ts > 复核 1755 投影回归 > NR11：子 Agent 已有结果后，迟到的内部消息不把节点改回运行中 0ms
+ ✓ src/main/core/agent/timeline.test.ts > DEV13 managed actual operation receipts > retains the original native command output past the former 16000-character preview and does not silently promote a nonzero exit 1ms
+ ✓ src/main/core/agent/timeline.test.ts > DEV13 managed actual operation receipts > keeps original managed Claude text tool results and marks a non-text or missing result incomplete 0ms
+
+ Test Files  1 passed (1)
+      Tests  38 passed (38)
+   Start at  02:04:35
+   Duration  249ms (transform 105ms, setup 0ms, import 121ms, tests 20ms, environment 0ms)
+
+JSON report written to /private/tmp/willyou-bot-development.g3HVpS/DEV13-green-native/timeline.json

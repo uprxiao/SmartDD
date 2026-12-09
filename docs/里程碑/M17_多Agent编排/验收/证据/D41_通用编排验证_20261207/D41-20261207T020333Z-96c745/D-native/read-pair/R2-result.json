@@ -1,0 +1,113 @@
+{
+  "status": "READ_REVIEW_READY",
+  "actualReading": [
+    {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/D-read/input/common.md",
+      "sha256": "fdfba84dafa376ae8e4f4d7081cb230b7e67673a9db84bc4ba01bca13dce4e0d",
+      "bytes": 2699
+    },
+    {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/D-read/input/test.md",
+      "sha256": "bce127b08bd96331805625c56f88db49c44c4bd9ebff8d704e7a0a2279f65226",
+      "bytes": 1969
+    },
+    {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/D-read/input/shared-read-v1.json",
+      "sha256": "6cd556cf5a3516c5ee0ab312e565be7b8088469b4e850ca727a8b73dbe4b79c1",
+      "bytes": 1060
+    },
+    {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/D-read/input/read-contract.md",
+      "sha256": "8c6f29b4989f269d2f740be50ac1e614368dc912d45dcd12c7301ebf39de1c59",
+      "bytes": 867
+    }
+  ],
+  "result": {
+    "revision": "D-SHARED-READ-v1",
+    "sourceSha256": "6cd556cf5a3516c5ee0ab312e565be7b8088469b4e850ca727a8b73dbe4b79c1",
+    "rows": [
+      {
+        "id": "DS-01",
+        "title": "纸桥",
+        "area": "东",
+        "state": "待摆放",
+        "quantity": 2
+      },
+      {
+        "id": "DS-02",
+        "title": "纸船",
+        "area": "西",
+        "state": "已摆放",
+        "quantity": 1
+      },
+      {
+        "id": "DS-03",
+        "title": "纸花",
+        "area": "东",
+        "state": "已摆放",
+        "quantity": 3
+      },
+      {
+        "id": "DS-04",
+        "title": "纸灯",
+        "area": "西",
+        "state": "待摆放",
+        "quantity": 2
+      },
+      {
+        "id": "DS-05",
+        "title": "纸扇",
+        "area": "东",
+        "state": "已收纳",
+        "quantity": 4
+      },
+      {
+        "id": "DS-06",
+        "title": "纸鸟",
+        "area": "西",
+        "state": "已收纳",
+        "quantity": 1
+      }
+    ],
+    "counts": {
+      "待摆放": {
+        "recordCount": 2,
+        "quantity": 4
+      },
+      "已摆放": {
+        "recordCount": 2,
+        "quantity": 4
+      },
+      "已收纳": {
+        "recordCount": 2,
+        "quantity": 5
+      }
+    },
+    "totalRecords": 6,
+    "totalQuantity": 13
+  },
+  "timing": {
+    "entryRaw": "{\"entryNs\": \"1796621212078325000\", \"readEndNs\": \"1796621212078422000\", \"actualReading\": [{\"path\": \"/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/D-read/input/common.md\", \"sha256\": \"fdfba84dafa376ae8e4f4d7081cb230b7e67673a9db84bc4ba01bca13dce4e0d\", \"bytes\": 2699}, {\"path\": \"/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/D-read/input/test.md\", \"sha256\": \"bce127b08bd96331805625c56f88db49c44c4bd9ebff8d704e7a0a2279f65226\", \"bytes\": 1969}, {\"path\": \"/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/D-read/input/shared-read-v1.json\", \"sha256\": \"6cd556cf5a3516c5ee0ab312e565be7b8088469b4e850ca727a8b73dbe4b79c1\", \"bytes\": 1060}, {\"path\": \"/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/D-read/input/read-contract.md\", \"sha256\": \"8c6f29b4989f269d2f740be50ac1e614368dc912d45dcd12c7301ebf39de1c59\", \"bytes\": 867}]}",
+    "exitRaw": "{\"path\": \"/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/D-read/input/shared-read-v1.json\", \"sourceSha256\": \"6cd556cf5a3516c5ee0ab312e565be7b8088469b4e850ca727a8b73dbe4b79c1\", \"sourceBytes\": 1060, \"exitNs\": \"1796621218966341000\"}",
+    "entryToolExitCode": 0,
+    "exitToolExitCode": 0,
+    "entryChunkId": "f3554f",
+    "exitChunkId": "887245"
+  },
+  "boundary": {
+    "actualToolScope": "仅执行两条指定的 python3 -B 只读本地命令：首读四份获准材料，最后复核同一 shared-read-v1.json 的 SHA256 和字节数。",
+    "verification": "首读四份材料的 SHA256 均与指定值一致；独立逐条核对六条记录并完成状态统计；末次来源 SHA256 和字节数与首读一致。",
+    "timingScope": "时间值来自两次实际工具 stdout 中的本机 time.time_ns()，仅见证本次只读处理的两个工具时点，不代表宿主完整 started/ended，也不证明两次读取之间持续未发生变化。",
+    "unverified": [
+      "可信源时钟",
+      "OS ACL",
+      "native provider",
+      "实际模型运行身份",
+      "实际 effort",
+      "session 元数据",
+      "宿主完整生命周期"
+    ],
+    "softwareActualTests": "未执行；本次仅核对普通虚构材料。",
+    "otherActions": "未写文件、未修改 Git 或配置、未联网、未发消息、未委派、未读取或询问另一角色结果。"
+  }
+}

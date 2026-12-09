@@ -1,9 +1,11 @@
 import Database from 'better-sqlite3';
-import {constants,openSync,closeSync,lstatSync,realpathSync} from 'node:fs';
+import {constants,openSync,closeSync,lstatSync,mkdirSync,realpathSync} from 'node:fs';
 import {join} from 'node:path';
 import {sameGateBinding} from './gate-binding';
 
 export interface DatabaseAccessLease {root:string;mode:'shared'|'maintenance';assertHeld():void;release():void}
+export interface BusinessHostOwnership {readonly root:string;readonly binding:string;assertHeld():void;release():void}
+type GateOptions={timeoutMs?:number;signal?:AbortSignal};
 const schema='CREATE TABLE database_access_identity (id INTEGER PRIMARY KEY CHECK(id=1), binding TEXT NOT NULL)';
 const busy=(error:unknown)=>['SQLITE_BUSY','SQLITE_LOCKED'].includes((error as {code?:string}).code??'');
 
@@ -11,8 +13,21 @@ const busy=(error:unknown)=>['SQLITE_BUSY','SQLITE_LOCKED'].includes((error as {
  * Normal hosts keep a shared transaction; upgrade takes EXCLUSIVE. Business DB
  * backups therefore need no long write transaction. Never unlink this gate.
  * Older hosts that do not participate require an additional preflight check. */
-export async function acquireDatabaseAccess(rootInput:string,mode:DatabaseAccessLease['mode'],options:{timeoutMs?:number;signal?:AbortSignal}={}):Promise<DatabaseAccessLease>{
- const root=realpathSync(rootInput),rootStat=lstatSync(root),file=join(root,'.database-access.sqlite');
+export async function acquireDatabaseAccess(rootInput:string,mode:DatabaseAccessLease['mode'],options:GateOptions={}):Promise<DatabaseAccessLease>{
+ return acquireGate(rootInput,'.database-access.sqlite',mode,'仍有宿主使用数据库，暂不能进入维护或启动',options);
+}
+
+/** Exactly one business host per physical data root. Kept separate from the
+ * cooperative database gate so registered readers and upgrade handoff retain
+ * their existing protocol. Never unlink either persistent inode. */
+export async function acquireBusinessHostOwnership(rootInput:string,options:GateOptions={}):Promise<BusinessHostOwnership>{
+ mkdirSync(rootInput,{recursive:true,mode:0o700});
+ const lease=await acquireGate(rootInput,'.business-host-owner.sqlite','maintenance','该数据目录已有运行中的 WillYou 宿主，未启动新的业务宿主',options);
+ return {root:lease.root,binding:lease.binding,assertHeld:()=>lease.assertHeld(),release:()=>lease.release()};
+}
+
+async function acquireGate(rootInput:string,fileName:'.database-access.sqlite'|'.business-host-owner.sqlite',mode:DatabaseAccessLease['mode'],busyMessage:string,options:GateOptions):Promise<DatabaseAccessLease&{binding:string}>{
+ const root=realpathSync(rootInput),rootStat=lstatSync(root),file=join(root,fileName);
  if(!rootStat.isDirectory()||rootStat.isSymbolicLink())throw new Error('数据库协调根无效');
  try{const fd=openSync(file,constants.O_CREAT|constants.O_EXCL|constants.O_WRONLY|constants.O_NOFOLLOW,0o600);closeSync(fd);}catch(error){if((error as NodeJS.ErrnoException).code!=='EEXIST')throw error;}
  const identity=lstatSync(file),binding=JSON.stringify({schema:1,root:{path:root,dev:rootStat.dev,ino:rootStat.ino},gate:{dev:identity.dev,ino:identity.ino}});
@@ -45,11 +60,11 @@ export async function acquireDatabaseAccess(rootInput:string,mode:DatabaseAccess
      verify();connection.exec('COMMIT');
     }
     connection.exec(mode==='maintenance'?'BEGIN EXCLUSIVE':'BEGIN');verify();check();cancel();
-    return{root,mode,assertHeld(){if(released||!connection.open||!connection.inTransaction)throw new Error('数据库协调占用已释放');check();verify();},release(){if(released)return;released=true;try{if(connection.inTransaction)connection.exec('ROLLBACK');}finally{connection.close();}}};
+    return{root,mode,binding,assertHeld(){if(released||!connection.open||!connection.inTransaction)throw new Error('数据库协调占用已释放');check();verify();},release(){if(released)return;released=true;try{if(connection.inTransaction)connection.exec('ROLLBACK');}finally{connection.close();}}};
    }catch(error){
     if(connection.inTransaction)connection.exec('ROLLBACK');
     if(!busy(error))throw error;
-    cancel();if(performance.now()>=deadline)throw new Error('仍有宿主使用数据库，暂不能进入维护或启动');
+    cancel();if(performance.now()>=deadline)throw new Error(busyMessage);
     await new Promise<void>(done=>setTimeout(done,Math.min(20,Math.max(1,deadline-performance.now()))));
    }
   }

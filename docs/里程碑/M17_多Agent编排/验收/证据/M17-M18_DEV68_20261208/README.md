@@ -1,0 +1,18 @@
+# DEV68：M17-A083 当前真实 55→56 迁移、两原取消和原继续的实际保护停止（2026-12-08）
+
+原 A083 I/E/S。按原 F0 合同，先建立独立**真实旧 DEV60** (`dbae7033…5009`) 的数据库/持久层，真实独立旧 M14/M16 接受四个从未发行的普通/定时原 key，真实旧私有 Git 一个项目及两个已登记独立 worktree。旧 completed/UNKNOWN 另两条是原明确受控历史传输，非实际旧Native；原旧未知只读不再执行。当前实际包 [DEV67a](../M17-M18_DEV67_20261208/README.md) asar `b6e9bff3…8da`，源349项准确、后续仅测试类型修订无生产delta。新实际普通续接使用隔离 Profile + 已确认产品支持公开本机端点 + 受控固定文本本地 fixture；没有真实外部模型收费、凭据或真实业务数据；原保护拒绝不改不重发。
+
+## 1. 原实际旧资料、两版真实迁移、原数据保持
+
+- [旧独立 fixture 初红](old-fixture/evidence/setup-attempt-1-failure.json) 和 [最终旧真实生产服务准备](old-fixture/evidence/A083-old-fixture-ready.json)、[真实关闭的独立不可变核验](old-fixture/evidence/A083-immutable-final-audit.json)。旧55 schema、原物理 DB 与独立备份 SHA均 `396b1c55…94d4`，不同物理 inode；旧 worker30377 实际终止、全部原 holder/sidecars 无。新独立实际打包 App 启动前 [核原6任务、4确证从未发行原头、2原定时受理及两真实工作树](preflight-only/before-preflight.json)；零新App或模型动作。
+- 第一真实 App 64093 实际迁至56、同原物理数据库 inode436188381。实际新迁移事务提交及备份 `e8e59429…30a4` （SQLite 备份按其实际页与维护状态重写；不冒同原文件字节哈希），原24类旧业务表全部行/列/顺序和旧原备份一致，备份及新库完整性/外键、实际维护 state ready、原 profile 正常，外部密钥0。[真实迁移/备份](run/new-migration-backup.json)、[原 Profile](run/profile-after-migration.json)、[真实启动截图](run/migration-startup.png)，新 business-host epoch 精确核实际 PID、birth 与同根 guard。
+- 第一 [测试驱动红](run/a083-ui-actions-report.json) 错假定 `AgentStore.turns` projection 包含 task_id（宿主 SQL 和外层实际 snapshot.taskId 已核准确归属），0真实UI输入/fixture/Native新发。正常退出后[独立24类原行全相同](closed-first-independent.json)。针对实际冻结投影修正，只读76/76纯验证；第二实际 App 68173 新 epoch，全部[六原任务、两原计划受理真实 RPC](run2/actual-readonly-original-projections.json) 得到准确结果。第二[几何诊断红](run2/a083-ui-actions-report.json) 是 hover 显示 pin/归档导致同按钮宽度变化，开始 mousedown 前保护停止（[实际截图](run2/failure.png)）。第二正常退出、[同24表独立原件一致](closed-second-independent.json)，0业务输入/fixture/发行。保留两个原失败；第三修驱动在同唯一按钮 hover 后取实际稳定命中，两次实际稳定+最后同点确认，只移动不重点击；[纯预检84/84](driver-deps-resume3/preflight-result.json)，真实启动独占 epoch1/2原记录不变、追加3。无生产源码调整。
+
+## 2. 第三真实 App 原业务动作
+
+- [原真实页面两历史](run3/a083-001-ordinaryHistory-only-observation.png)、[原已发未知警告](run3/a083-002-unknownOriginal-only-observation.png) 只查看原会话和未知不重发提示，精确历史任务、turn、原 run、事件/绑定/会话等7类数据始终不变。
+- [普通取消](run3/a083-004-ordinaryCancel-canceled.png) 与 [定时原受理取消](run3/a083-006-scheduleCancel-canceled.png) 真实各一次原准确按钮（没有新增任务、回合、occurrence），旧原 key 保留，真实 turn 原 `canceled/USER_CANCELED`、0run/0binding，定时原 occurrence `stopped`、原 worktree 和原 plan 归属未改变。两个完整 E 子动作通过。
+- [原普通继续前真实界面](run3/a083-007-ordinaryContinue-virgin.png)；实际唯一原 UI 继续，使用旧确定未派发的原 turn `bdc06306…`、旧 input `eae36b5c…`，真实本机 Codex 0.173.0 独立 CLI/native新 binding/turn 已实际建立，唯一原 input 未重写。但是本机固定文本 fixture 对第二个 user-role envelope 触发 `unexpected-prior-user-message` 安全拒绝，[原 trace](run3/a083-fixed-text-trace.json)，无固定回复、无工具、0成功固定请求；原 M14 实际失败保留，不重发、不修旧原键，另原独立 scheduleContinue 依然 accepted virgin 未触发。该原实际继续失败，不能把 native 建立当业务完成。
+- [闭库独立核验](closed-third-independent.json)：三 App PID64093/68173/71969、独立测试 driver71794、原真实 CLI73284/bridge73329 等7精确 PID 已实际停止（含旧worker），7端口无监听，原完整同库物理排空。仍为6 task/6 turns/2 occurrence，3历史+本轮真实 runs/bindings，真实新 Native行仅原失败一次。两取消0新原生，旧UNKNOWN原身份/内容保持，独立 schedule 未发行。4类在途均0、凭据及请求0、原项目/原两工作树物理 inode、HEAD、branch、SHA及 clean无remotes全相同；旧备份原SHA完全相同、DB完整性/FK通过。仅在本轮私有真实 native rollout 读两个 user-role 片段类别和摘要（不取开发者、认证或其它原正文）：首条实际 native 环境元数据（`<environment_context>`，准确本轮物理 cwd），末条完全原普通 fixture 输入，原守卫原因可核；原 raw不归档、不再开红根。独立只读核验脚本首 SQL 对 capability session 的 task_id 假定已按真实 binding 关联系精确只读核验，原脚本留档，最终 exit0。
+
+**原 A083 仍部分。** [DEV18原实际双版升级/排他/回滚](../M17-M18_DEV18_20261208/README.md)、[DEV29旧实际升级和原故障回滚](../M17-M18_DEV29_20261208/README.md) 与本轮旧原始实体、真实新迁移、原两取消、原历史保全可合并核；仍欠新完全独立从未发行的实际原普通和原定时正向继续及真实原结果/收据，不重跑本轮失败原键或另找途径绕过保护。后续仅在新独立 fixture 精确核已证原生环境元数据后尝试固定本机输入，不影响原产品/原守卫/外部权限。不计新增整条；不安装日常应用、不提交推送。[归档清单](manifest.json) 只列本轮可入库的明确合成/独立证据、驱动与哈希，无原 DB、HOME、凭据、原 native rollout、完整包。

@@ -1,0 +1,158 @@
+{
+  "success": true,
+  "error": null,
+  "fatal": null,
+  "scenario": {
+    "mode": "plan",
+    "id": "sample-1",
+    "cap": 3
+  },
+  "actualNativeStarts": 1,
+  "cap": 3,
+  "peak": 1,
+  "queuePeak": 0,
+  "delivery": null,
+  "oracle": null,
+  "plan": {
+    "tickets": [
+      {
+        "ticket": "domain",
+        "goal": "实现冻结 RepairError(code,message)、validate_new(payload)、allowed_transition(old_state,new_state)接口及作者单元测试，供所有模块使用同一异常类。",
+        "owner": "dev-1",
+        "acceptance": [
+          "AC01",
+          "AC02",
+          "AC03"
+        ],
+        "outputs": [
+          "repair/__init__.py",
+          "repair/domain.py",
+          "tests/test_domain.py"
+        ],
+        "dependsOn": [],
+        "kind": "implementation"
+      },
+      {
+        "ticket": "sla_reports",
+        "goal": "实现冻结due_at及summarize接口，固定 UTC+08 工作时长 SLA、统计及精确边界作者测试。",
+        "owner": "dev-2",
+        "acceptance": [
+          "AC16",
+          "AC17",
+          "AC18",
+          "AC19",
+          "AC20",
+          "AC21"
+        ],
+        "outputs": [
+          "repair/sla.py",
+          "repair/reports.py",
+          "tests/test_sla.py",
+          "tests/test_reports.py"
+        ],
+        "dependsOn": [
+          "domain"
+        ],
+        "kind": "implementation"
+      },
+      {
+        "ticket": "storage",
+        "goal": "实现冻结Storage全部接口及完整字段，SQLite持久化、原子重复合并和乐观锁；事务先核版本后判状态；覆盖独立实例并发及同秒测试。",
+        "owner": "dev-1",
+        "acceptance": [
+          "AC04",
+          "AC10",
+          "AC11",
+          "AC12",
+          "AC13",
+          "AC14",
+          "AC15"
+        ],
+        "outputs": [
+          "repair/storage.py",
+          "tests/test_storage.py"
+        ],
+        "dependsOn": [
+          "domain"
+        ],
+        "kind": "implementation"
+      },
+      {
+        "ticket": "service",
+        "goal": "实现冻结RepairService接口、注入时钟规范 UTC、严格输入编号及状态校验；旧版本优先冲突且失败不修改，作者测试。",
+        "owner": "dev-2",
+        "acceptance": [
+          "AC05",
+          "AC06",
+          "AC07",
+          "AC08",
+          "AC09"
+        ],
+        "outputs": [
+          "repair/service.py",
+          "tests/test_service.py"
+        ],
+        "dependsOn": [
+          "storage",
+          "sla_reports"
+        ],
+        "kind": "implementation"
+      },
+      {
+        "ticket": "http",
+        "goal": "实现冻结make_server及所有路由，仅127.0.0.1 HTTPServer接口、JSON错误及Allow契约；真实回环集成测试、SQLite重启验证和README启动示例与python3 -m unittest discover -s tests说明。",
+        "owner": "dev-1",
+        "acceptance": [
+          "AC22",
+          "AC23",
+          "AC24",
+          "AC25",
+          "AC26",
+          "AC27",
+          "AC28"
+        ],
+        "outputs": [
+          "repair/http_api.py",
+          "tests/test_http_api.py",
+          "README.md"
+        ],
+        "dependsOn": [
+          "service"
+        ],
+        "kind": "implementation"
+      }
+    ],
+    "interfaces": [],
+    "rationale": "两位Python作者负责实现及作者测试，领域完成后存储与SLA/统计并行，依冻结接口集成服务和HTTP，各票范围明确。",
+    "revisionReason": "",
+    "metrics": {
+      "ticketCount": 5,
+      "maxParallelWidth": 2,
+      "interfaceCount": 0,
+      "interfaceFirst": false,
+      "coverage": 28,
+      "totalRequiredAC": 28,
+      "missingAC": [],
+      "maxAcceptance": 7,
+      "maxFiles": 4
+    },
+    "revision": "r1",
+    "digest": "4fd7d040854856dbc118012f3d73cf42d11779a3071e7fe86187181376b054f4",
+    "ownerTask": "556ba4f0-e536-47eb-8570-9c875eb55cea",
+    "ordinal": 1
+  },
+  "recovered": null,
+  "drains": [
+    {
+      "runId": "d471c6f4-b5d7-4fd6-bd32-50c145c11eb6",
+      "taskId": "556ba4f0-e536-47eb-8570-9c875eb55cea",
+      "state": "stopped",
+      "drained": true
+    }
+  ],
+  "allDrained": true,
+  "elapsedSeconds": 60.656,
+  "baselineUnchanged": true,
+  "finalIntegration": "39e22147681d244f3e6fd7db57f27643db446ae7",
+  "humanInterventions": []
+}

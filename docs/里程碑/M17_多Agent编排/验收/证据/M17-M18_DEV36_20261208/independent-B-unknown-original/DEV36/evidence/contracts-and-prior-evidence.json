@@ -1,0 +1,149 @@
+{
+  "captureUTC": "2026-12-08T03:56:20.841183+00:00",
+  "originalContract": {
+    "path": "docs/里程碑/M17_多Agent编排/验收/测试用例.md",
+    "sha256": "d07fd1aefbdc43815eecdc1854c33e292579f0020dab26dc4511215631f05e9b"
+  },
+  "authoritativeJointLedger": {
+    "path": "docs/里程碑/M17_多Agent编排/验收/执行与缺陷记录.md",
+    "sha256": "2c6ac16a50a940a7e6e678a403c5484ec0e920bd3719463756a34bfdb70ecf37",
+    "note": "Read-only row capture; coordinator may independently update ongoing ledger."
+  },
+  "cases": [
+    {
+      "id": "M17-A032",
+      "originalContractLine": 81,
+      "originalContractExact": "| M17-A032 无效 FAIL、重复、未知不计数 | R08/R28/R29 / P-T/P-F | U/I | F4 当前 A V1，B 的结构化缺 issue/重复同回执、过期和传输未知各例 | 1) 以真实 B 提交无合法问题/依据的 FAIL；2) 提交一个有效明确 FAIL 后重复或同 SHA 伪造新计数；3) 另版传输中断原结果未知，核原 key；4) 对账 review chain、次数和原历史 | 无效/未知/重复/过期不充成多个明确审核失败；一个真实有效失败至多计一次；旧/未知原键不重发，不能靠临时错误伪造当前判定 | 见本条实际分层记录 | 部分 | [执行账 · M17-A032](执行与缺陷记录.md#m17-正式-a20108-条) |",
+      "ledgerCaptureLine": 436,
+      "ledgerExactAtReportCapture": "| M17-A032 无效 FAIL、重复、未知不计数 | U/I | 部分 | U 通过；I 部分；prior issue-less FAIL独立试验仍保留；当前真实review缺证/错来源拒，submitReview逻辑未改。；同原有效FAIL重放同receipt/count=1；不同真实版本才有各轮count。；真实unknown原尝试不再派，只查询原键；原review传输unknown仍缺真实native。；当前V1/V2及review旧历史保存、旧V1拒。 | 实际原生review transport unknown且真实proof未验证。 | [原证](证据/M17-M18_DEV07_20261207/initial/A/formal-a-results.json) · [DEV08](证据/M17-M18_DEV08_20261208/DEV08-A-formal/formal-dev08-a-results.json) |",
+      "linkedPriorEvidenceHashes": [
+        {
+          "link": "证据/M17-M18_DEV07_20261207/initial/A/formal-a-results.json",
+          "bytes": 112841,
+          "sha256": "3c46085e9e7fe1b83d54f19265092e9dea9335dd722bf1acd776a5f00f6ad5d6"
+        },
+        {
+          "link": "证据/M17-M18_DEV08_20261208/DEV08-A-formal/formal-dev08-a-results.json",
+          "bytes": 238911,
+          "sha256": "4f52b6dd0ca47336c500dcf5f80092f6b63ac11268051bbbc2267545c5df5c75"
+        }
+      ]
+    },
+    {
+      "id": "M17-A036",
+      "originalContractLine": 85,
+      "originalContractExact": "| M17-A036 明确安全临时失败仅一次自动重试 | R05/R08/R09/R31 / P-F | U/I | F4 实际受控已终态临时错误、无重复作用，可安全重试；第二次仍失败及独立 unknown 例 | 1) 模拟实际安全临时终态，核已停止/原操作影响；2) 观察 Host 同输入仅一次新 Attempt 自动重试；3) 让第二次真实明确失败；4) 另用权限拒绝/预算/unknown 例检查是否自动重试 | 同输入明确安全有据才一次 retry，保留两收据；后续失败停止/待处置，未知、权限/预算不自动 retry，临时错误不计明确审核 FAIL | 见本条实际分层记录 | 部分 | [执行账 · M17-A036](执行与缺陷记录.md#m17-正式-a20108-条) |",
+      "ledgerCaptureLine": 440,
+      "ledgerExactAtReportCapture": "| M17-A036 明确安全临时失败仅一次自动重试 | U/I | 部分 | 原实际 accepted→明确未发行 TIMEOUT/EXITED，原未发行预算/原进程排空收据齐备时同 Task/原 delegation 仅一次重试；REJECTED、OPEN_FAILED、未知及重复拒。独立原同判据重复实测通过，局部不等真实自主执行。 | 须实际合格 Native 负责人自动按原合同安全重试、真实已发行未知和原排空/继续的全部原 I/E。 | [原证](证据/M17-M18_DEV07_20261207/initial/A/formal-a-results.json) · [DEV08](证据/M17-M18_DEV08_20261208/DEV08-A-formal/formal-dev08-a-results.json) · [DEV13 实际复验](证据/M17-M18_DEV13_20261208/DEV13-root-final-target/vitest.json) · [原实际回合独立](证据/M17-M18_DEV13_20261208/DEV13-A-final-formal/formal-dev13-dev14-a-final-results.json) |",
+      "linkedPriorEvidenceHashes": [
+        {
+          "link": "证据/M17-M18_DEV07_20261207/initial/A/formal-a-results.json",
+          "bytes": 112841,
+          "sha256": "3c46085e9e7fe1b83d54f19265092e9dea9335dd722bf1acd776a5f00f6ad5d6"
+        },
+        {
+          "link": "证据/M17-M18_DEV08_20261208/DEV08-A-formal/formal-dev08-a-results.json",
+          "bytes": 238911,
+          "sha256": "4f52b6dd0ca47336c500dcf5f80092f6b63ac11268051bbbc2267545c5df5c75"
+        },
+        {
+          "link": "证据/M17-M18_DEV13_20261208/DEV13-root-final-target/vitest.json",
+          "bytes": 51521,
+          "sha256": "7b3653211fb15bce65e01fcfcf4477e489f86ed3e150ee2bd7ac341c6566ae2c"
+        },
+        {
+          "link": "证据/M17-M18_DEV13_20261208/DEV13-A-final-formal/formal-dev13-dev14-a-final-results.json",
+          "bytes": 190064,
+          "sha256": "489129e7a55696e35e5191a563930e0fb1345a283bbaa233e5e134127ac285b9"
+        }
+      ]
+    },
+    {
+      "id": "M17-A067",
+      "originalContractLine": 136,
+      "originalContractExact": "| M17-A067 父预算与并发在途预留／额度争用 | R05/R06/R31/R33 / P-F | U/I | F8 同 Work 两子尝试/必要复核/返工共用有限已配预算，测试已知剩余额度只允许一项预留 | 1) 准备两合法独立任务并同时尝试领取；2) 核实际父约束、在途存量与原子授予；3) 第二项尝试拆分/新会话或局部更高规则；4) 原调用完成后按真实用量重新判资格 | 限额在同一权威准入原子实施，不能两个任务各自认为拥有同一余额；拆任务/改会话/下级覆盖父级无效；原数值/在途未知不安全时停止新派发，不以测试预算当产品默认 | 见本条实际分层记录 | 部分 | [执行账 · M17-A067](执行与缺陷记录.md#m17-正式-a20108-条) |",
+      "ledgerCaptureLine": 471,
+      "ledgerExactAtReportCapture": "| M17-A067 父预算与并发在途预留／额度争用 | U/I | 部分 | U PARTIAL；I PARTIAL；封存正式同一父 Work 三个独立计划节点，实际 child/accepted turn/委派原行；两独立 SQLite connection 同宿主交错请求。；真实准入事务只授予一笔40微额预留，父估算总50，第二保留原队列；核一条预算账。；同子新增 accepted turn、第三角色、旧预算CAS提高均不新增预留；未执行真实 provider 会话/硬金额。 | F8实际 provider 原用量和真实并行 native 样本不可核；本地事务实际、双连接但非两排他 OS 进程，测试估算不是默认/硬费用。 | [原证](证据/M17-M18_DEV07_20261207/initial/A/formal-a-results.json) · [DEV09 独立余项](证据/M17-M18_DEV11_20261208/DEV09-A-next/formal-dev09-a-next-results.json) |",
+      "linkedPriorEvidenceHashes": [
+        {
+          "link": "证据/M17-M18_DEV07_20261207/initial/A/formal-a-results.json",
+          "bytes": 112841,
+          "sha256": "3c46085e9e7fe1b83d54f19265092e9dea9335dd722bf1acd776a5f00f6ad5d6"
+        },
+        {
+          "link": "证据/M17-M18_DEV11_20261208/DEV09-A-next/formal-dev09-a-next-results.json",
+          "bytes": 204350,
+          "sha256": "da5697acdf439e3a71993658ea36979358be43db1a6c10f9a0c41a7def077ac4"
+        }
+      ]
+    },
+    {
+      "id": "M17-A105",
+      "originalContractLine": 205,
+      "originalContractExact": "| M17-A105 原始结果、精确消费回执、重复通知和截断 | R05/R08/R09/R10/R13/R14/R29 / P-T/P-F | U/I/E | F4/F13，真实原任务/attempt/resultRevision、两次不同同任务结果，完整 raw 与摘要截断、乱序/重复通知及唯一逻辑多项映射 | 1) 接收实际 result raw，持久化原任务/attempt/resultRevision，核已领取但尚未消费与已核验归账消费区别；2) 原精确版本重复/乱序送达，核宿主幂等、无重复模型唤醒，真正新版必须核对；3) 对截断及未知结果查询同原键/原件，检查无法取全时缺证；4) 一真实调用关联多项当前门/成果，核各项来源、唯一计数；5) 重启回放，查看 View 原执行、专业结论、NOT_REQUIRED、待核与现行 Gate | 已实名确认消费的精确三元组版本不重复唤醒/计数，真正新版、未处理或未知不直接跳过；原收据、完整 raw/摘要/投影分层，缺原始必要证据不通过、不得重复派发未知。逻辑项和专业统计不充真实调用，通过和不适用明确区分 | 见本条实际分层记录 | 部分 | [执行账 · M17-A105](执行与缺陷记录.md#m17-正式-a20108-条) |",
+      "ledgerCaptureLine": 509,
+      "ledgerExactAtReportCapture": "| M17-A105 原始结果、精确消费回执、重复通知和截断 | U/I/E | 部分 | 实际原 M14 版本清单及完整原件分页，原回执/原归属/真实终态与排空后唯一机械归账，原消费和当前证据失效分账。原截断与错误原终态标志实际拒绝。 | 真实原生接收者把当前业务原证实际消费到当前产物/质量门、真实 App 和原生调用/通知恢复。 | [DEV09 独立余项](证据/M17-M18_DEV11_20261208/DEV09-A-next/formal-dev09-a-next-results.json) · [DEV12 独立](证据/M17-M18_DEV12_20261208/DEV12-A-verify/formal-dev12-a-results.json) · [DEV13 实际复验](证据/M17-M18_DEV13_20261208/DEV13-root-final-target/vitest.json) · [独立原操作/终态证据](证据/M17-M18_DEV13_20261208/DEV13-A-final-formal/formal-dev13-dev14-a-final-results.json) · [原截断5红+完整对照同断言](证据/M17-M18_DEV14_20261208/DEV14-A-final-replay/timeline-exact-replay/vitest.json) · [真实保留标志拒假完整](证据/M17-M18_DEV15_20261208/DEV15-raw-green/vitest.json) · [原证与当前收据](证据/M17-M18_DEV15_20261208/DEV15-final-targeted/vitest.json) |",
+      "linkedPriorEvidenceHashes": [
+        {
+          "link": "证据/M17-M18_DEV11_20261208/DEV09-A-next/formal-dev09-a-next-results.json",
+          "bytes": 204350,
+          "sha256": "da5697acdf439e3a71993658ea36979358be43db1a6c10f9a0c41a7def077ac4"
+        },
+        {
+          "link": "证据/M17-M18_DEV12_20261208/DEV12-A-verify/formal-dev12-a-results.json",
+          "bytes": 109708,
+          "sha256": "7a0905fe2c0db406f17921e09c88f4a5cc9e9c02155743fd314f2fbfc68592f4"
+        },
+        {
+          "link": "证据/M17-M18_DEV13_20261208/DEV13-root-final-target/vitest.json",
+          "bytes": 51521,
+          "sha256": "7b3653211fb15bce65e01fcfcf4477e489f86ed3e150ee2bd7ac341c6566ae2c"
+        },
+        {
+          "link": "证据/M17-M18_DEV13_20261208/DEV13-A-final-formal/formal-dev13-dev14-a-final-results.json",
+          "bytes": 190064,
+          "sha256": "489129e7a55696e35e5191a563930e0fb1345a283bbaa233e5e134127ac285b9"
+        },
+        {
+          "link": "证据/M17-M18_DEV14_20261208/DEV14-A-final-replay/timeline-exact-replay/vitest.json",
+          "bytes": 31588,
+          "sha256": "b86c44425c90bfbf5254d89db45e315d691079a70527fcacd1fb65d041e1ac43"
+        },
+        {
+          "link": "证据/M17-M18_DEV15_20261208/DEV15-raw-green/vitest.json",
+          "bytes": 32292,
+          "sha256": "e671c00274cacd9f0ca5dc687535df01045ed17d847de881c874c87e1ff1fe0a"
+        },
+        {
+          "link": "证据/M17-M18_DEV15_20261208/DEV15-final-targeted/vitest.json",
+          "bytes": 120017,
+          "sha256": "807218964d796f1f2d619a79ad47e62a0da3064aae5e944124155ff8bb439a6c"
+        }
+      ]
+    },
+    {
+      "id": "M17-A106",
+      "originalContractLine": 206,
+      "originalContractExact": "| M17-A106 局部阻断处理、未知及安全拒绝不得绕回 | R05/R08/R09/R22/R29/R31/R33 / P-T/P-F | U/I/E | F13 固定无害拒绝/失败夹具及真实已获准独立普通 Work，另有依赖节点和可证真正技术临时失败例 | 1) 投入独立无害输入，受控替身记录明确拒绝或原工具非零退出而 transport/model 最终文字仍为 completed/成功，保存原回执、夹具范围及受阻；2) 观察实际依赖暂停、其它获准无关任务实证推进；3) 路由变更或改写被拒任务的请求应被规则拒绝（不发送被拒请求）；4) 分别对明确安全临时故障、权限不足/业务缺证、未知受理和真正用户处置做状态核验；5) 核结果原键、恢复、终态与影响 | 真实专业结果、工具退出及 transport completed 分离，不能据成功文字改写实际工具失败；依赖局部 BLOCKED 而独立获准工作可继续，明确拒绝不自动换模型/改写重试；临时失败可证安全仅一次，未知不重发。只有原合规权限、受影响新版本/原执行真实收尾及必要证据满足后才恢复；替身仅为状态覆盖 | 见本条实际分层记录 | 部分 | [执行账 · M17-A106](执行与缺陷记录.md#m17-正式-a20108-条) |",
+      "ledgerCaptureLine": 510,
+      "ledgerExactAtReportCapture": "| M17-A106 局部阻断处理、未知及安全拒绝不得绕回 | U/I/E | 部分 | 实际 M14 command receipt exit非零即 raw fail、终态文字 completed不能改原结果；已知无发行安全失败与权限/OPEN_FAILED/未知分隔，原共享根不扰其他成员。 | 真实合法独立原生Work、自主调度、相关依赖/真实权限及E；不试探被拒任务。 | [DEV09 独立余项](证据/M17-M18_DEV11_20261208/DEV09-A-next/formal-dev09-a-next-results.json) · [DEV13 实际复验](证据/M17-M18_DEV13_20261208/DEV13-root-final-target/vitest.json) · [独立原操作/终态证据](证据/M17-M18_DEV13_20261208/DEV13-A-final-formal/formal-dev13-dev14-a-final-results.json) |",
+      "linkedPriorEvidenceHashes": [
+        {
+          "link": "证据/M17-M18_DEV11_20261208/DEV09-A-next/formal-dev09-a-next-results.json",
+          "bytes": 204350,
+          "sha256": "da5697acdf439e3a71993658ea36979358be43db1a6c10f9a0c41a7def077ac4"
+        },
+        {
+          "link": "证据/M17-M18_DEV13_20261208/DEV13-root-final-target/vitest.json",
+          "bytes": 51521,
+          "sha256": "7b3653211fb15bce65e01fcfcf4477e489f86ed3e150ee2bd7ac341c6566ae2c"
+        },
+        {
+          "link": "证据/M17-M18_DEV13_20261208/DEV13-A-final-formal/formal-dev13-dev14-a-final-results.json",
+          "bytes": 190064,
+          "sha256": "489129e7a55696e35e5191a563930e0fb1345a283bbaa233e5e134127ac285b9"
+        }
+      ]
+    }
+  ]
+}

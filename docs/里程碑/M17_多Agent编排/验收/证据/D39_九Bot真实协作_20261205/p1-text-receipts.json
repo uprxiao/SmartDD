@@ -1,0 +1,576 @@
+{
+  "scope": "P1 direct text-only fixed synthetic artifacts; no native Agent or automated execution",
+  "status": "BLOCKED_PRIMARY_PRODUCT_TERMINAL_UNKNOWN",
+  "inFlight": [],
+  "records": [
+    {
+      "phase": "P1",
+      "case": "01-manager-intake",
+      "role": "manager",
+      "requestedModel": "gpt-6.1-sol",
+      "route": "ModelHub Responses text-only",
+      "requestedTools": 0,
+      "targetEffort": "high",
+      "effortConfirmed": false,
+      "inputSha256": "07a4ff5145ad5dfb6c301c254e7174109ca449d09090d1b44a67f2d0f6b0d269",
+      "nonce": "D39-P1-C3EA21669A07",
+      "startedAt": "2026-12-05T10:40:51.213394+00:00",
+      "httpStatus": 200,
+      "returnedModel": "gpt-6.1-sol",
+      "providerId": "resp_0a07811aba17f2b5016b13ea34864087d1be6ea6d678b3dfb9",
+      "providerStatus": "completed",
+      "usage": {
+        "input_tokens": 2486,
+        "input_tokens_details": {
+          "cache_write_tokens": 2483,
+          "cached_tokens": 0
+        },
+        "output_tokens": 1624,
+        "output_tokens_details": {
+          "reasoning_tokens": 74
+        },
+        "total_tokens": 4110
+      },
+      "text": "D39-P1-C3EA21669A07\n\n## 一、接手判断与当前边界\n\n这是**新需求**，不是普通咨询，也不是已确认项目的变更。\n\n本轮已依据提供的 **B0（未经用户确认）**及随附的**公开交付合同**核对目标、输入和交付边界：建设本机使用、可持久化的社区活动报名工具，并满足固定启动、HTTP 和页面约定。\n\n当前尚无用户确认稿，也未提供岗位绑定方法的正文及配套资料。因此：\n- 下文仅为**需求澄清问题、产品任务草案及拟安排**，不声称已加载方法或实际派发任务。\n- 不启动正式研发，不代写产品规格、技术方案或代码。\n- 方法资料缺失由协调者登记；正式采用相应方法前须补齐并核对。\n\n## 二、需向用户确认的关键问题\n\n以下问题直接影响业务规则或验收，应由研发经理统一向用户确认：\n\n1. **“同一个人”的判定**\n   - 是否仅以同一活动内的参与者名称判断重复？\n   - 名称首尾空格是否忽略，英文字母大小写是否视为相同？\n   - 已取消后重新报名，是否保留旧取消记录，并新增一条报名、重新排队，而非恢复原名额或排位？\n\n2. **关闭报名后的取消与递补**\n   - 关闭后，已报名者是否仍可取消？\n   - 若允许取消已确认报名，是否仍自动递补最早候补？\n   - “最早排队”是否按本次报名的先后顺序判定？\n\n3. **活动字段及时间规则**\n   - 活动名称、参与者名称是否必须非空，有无长度限制？\n   - 人数上限是否必须为正整数，是否允许零名额？\n   - 开始时间采用什么输入格式、时区，是否允许过去时间？\n   - 到开始时间是否自动关闭报名，还是始终由管理员手动关闭？\n\n4. **本机使用与权限**\n   - 是否接受同一本机页面兼有管理和报名功能，不新增登录、身份验证或角色权限？\n   - “大家报名”是否指通过这台本机的页面登记？合同限定仅监听 `127.0.0.1`，不包含其他设备访问。\n\n5. **状态冲突的预期**\n   - 重复发布、重复关闭是否按合同返回 `409`？\n   - 是否确认发布后不可编辑、关闭后不可重新开放，且本轮不包含删除活动？\n\n以上是待确认事项，不作为既定业务规则。固定接口、按钮名称、页面标识及启动方式已是公开合同，不另行改写；若用户答案与合同冲突，先停住受影响部分，记录冲突并取得明确决定。\n\n## 三、给产品经理的任务草案\n\n**接收方：产品经理**  \n**任务：B0 需求澄清与用户确认稿准备**\n\n| 项目 | 要求 |\n|---|---|\n| 输入 | 本轮 B0 原文、随附公开交付合同、上述待确认问题；后续引用用户回答的准确版本 |\n| 工作范围 | 梳理业务目标、范围、状态操作、重复报名、取消与递补规则、数据展示及持久化要求 |\n| 交付物 | 带明确版本标识的需求确认草案、未决问题清单、合同对应表、可验收标准；仅在有助澄清时提供必要的页面流程草图 |\n| 草案要求 | 分开标注“原文已明确”“待用户确认”“建议选项”；不得把建议默认为授权 |\n| 验收要求 | 覆盖正常流程、满额候补、重复报名、取消重报、关闭后操作、重启保留数据及关键错误场景；业务描述不与公开合同矛盾 |\n| 接收与反馈 | 提交研发经理；业务疑问由研发经理统一询问用户，产品经理不自行确认新增范围 |\n| 依赖 | 本轮仅供协调者登记任务文字；正式采用绑定方法前补齐资料；用户回答后才能形成可供确认的完整规则 |\n| 范围外 | 技术方案、生产实现、独立审核、测试签字、发布授权 |\n\n产品经理首次草案可以保留明确标注的未决项；**有未决验收规则的草案不能作为研发开工依据**。提交版本保留原样，修改另交新版；交接必须引用准确版本。\n\n## 四、确认前后拟安排与质量门\n\n### 用户确认前\n\n- **研发经理：**组织澄清、检查目标与合同一致性，向用户提交确认稿。\n- **产品经理：**准备需求草案和验收标准。\n- **测试人员：**可提前检查合同是否可测、识别遗漏和歧义，但不替用户决定业务。\n- **主架构师：**仅在确有可行性疑问时做准备性评估，不启动生产修改。\n\n**确认门：**影响范围或验收的问题已解决，需求稿有准确版本，用户明确确认业务范围和授权。\n\n### 用户确认后\n\n1. **开工预检：**核对确认稿、合同、方法资料、工作目录、模板、任务授权及交接版本；缺件时停止受影响工作。\n2. **技术准备：**如存在实质技术方案，由主架构师设计，独立架构师复核；不得由设计者替代独立评审。\n3. **规格与任务分解：**研发经理汇总已确认需求和已复核技术输入，形成规格及可独立验收任务；写清输入、交付、依赖、责任成员和评审要求。\n4. **研发与测试：**按实际能力和负载安排研发人员，不机械拆成固定前后端；测试提前准备并独立验证。\n5. **交付门：**必须有当前版本的研发交付、必要独立审核和真实测试证据，覆盖公开合同、并发状态变化、候补顺序及持久化。缺陷交责任研发修改，由原测试者复测。\n\n独立评审只给 **PASS / FAIL / BLOCKED**；明确失败不能改报受阻。研发经理汇总证据后报告完成范围与限制，交付不代表获得合并、上线或发布授权。\n\n## 五、本轮状态\n\n**已完成：**新需求判断、关键澄清问题、产品任务草案、角色安排及质量门。  \n**未执行：**实际任务派发、文件写入、用户确认、研发、审核和测试。  \n**正式研发受阻：**业务未确认，且必要方法资料尚未提供。\n\n本轮暂无实际交付验证证据，不作项目成功结论或复盘沉淀。下一步由协调者登记上述文字，研发经理统一向用户取得关键问题的回答。",
+      "nonceMatched": true,
+      "state": "TEXT_RETURNED",
+      "seconds": 35.351,
+      "endedAt": "2026-12-05T10:41:26.563828+00:00"
+    },
+    {
+      "phase": "P1",
+      "case": "02-product-draft-retry",
+      "role": "product",
+      "retryOf": "02-product-draft",
+      "retryReason": "explicit HTTP 400 Upstream request failed; same model/input, previously verified native text streaming protocol; no tools or model-mediated effects",
+      "requestedModel": "gemini-4-neon",
+      "requestedTools": 0,
+      "route": "Gemini direct text SSE",
+      "effortConfirmed": false,
+      "inputSha256": "8a2469aac19f4ad1f77f8b685b048ba23f49f77dddb37069be5ccdc938b1e806",
+      "nonce": "D39-P1-393EED972D4B",
+      "startedAt": "2026-12-05T10:47:47.319768+00:00",
+      "httpStatus": 200,
+      "httpHeaderTime": 7.137,
+      "returnedModel": "gemini-4-neon",
+      "providerId": "1OsTa8ruO4ysvNkPmozjYA",
+      "usage": {
+        "cacheTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 1648
+          }
+        ],
+        "cachedContentTokenCount": 1648,
+        "promptTokenCount": 3787,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 3787
+          }
+        ],
+        "thoughtsTokenCount": 4500,
+        "totalTokenCount": 8287,
+        "trafficType": "ON_DEMAND"
+      },
+      "providerStatus": "MAX_TOKENS",
+      "text": "",
+      "nonceMatched": false,
+      "state": "BLOCKED_INCOMPLETE",
+      "seconds": 43.715,
+      "endedAt": "2026-12-05T10:48:31.034690+00:00"
+    },
+    {
+      "phase": "P1",
+      "case": "02-product-draft",
+      "role": "product",
+      "requestedModel": "gemini-4-neon",
+      "requestedTools": 0,
+      "route": "Gemini direct text nonstream",
+      "effortConfirmed": false,
+      "inputSha256": "8a2469aac19f4ad1f77f8b685b048ba23f49f77dddb37069be5ccdc938b1e806",
+      "nonce": "D39-P1-393EED972D4B",
+      "startedAt": "2026-12-05T10:42:19.734240+00:00",
+      "state": "HTTP_REJECTED",
+      "httpStatus": 400,
+      "detail": "Upstream request failed",
+      "seconds": 251.73,
+      "endedAt": "2026-12-05T10:46:31.441520+00:00"
+    },
+    {
+      "phase": "P1",
+      "case": "03-user-proxy-clarify",
+      "role": "user-proxy",
+      "requestedModel": "claude-sonnet-5-5",
+      "requestedTools": 0,
+      "route": "ModelHub Messages direct text",
+      "effortConfirmed": false,
+      "inputSha256": "2adbf0d21472c65748d02db063803a0fb9e9a97b2566547a33de29b6953553ad",
+      "nonce": "D39-P1-ABCBEBF7ACBA",
+      "startedAt": "2026-12-05T10:42:19.733734+00:00",
+      "httpStatus": 200,
+      "httpHeaderTime": 1.873,
+      "returnedModel": "claude-sonnet-5-5",
+      "providerId": "msg_bdrk_r6e2gkm4kshqbwjn54x2rd4eysk7aafc75buo5i6syapvrks72eq",
+      "usage": {
+        "input_tokens": 1368,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 998,
+        "service_tier": "standard",
+        "output_tokens_details": {
+          "thinking_tokens": 134
+        }
+      },
+      "providerStatus": "end_turn",
+      "text": "D39-P1-ABCBEBF7ACBA\n\n我按普通用户的想法逐条回答。尚未收到正式需求稿,所以这只是对这些问题的答复,不是对整体方案的确认。\n\n**1. 同一个人**\n- 只在同一个活动内判断重复,不同活动之间互不影响。\n- 名字首尾空格忽略,英文大小写视为相同。\n- 同一活动里,已确认和候补中的报名都算有效报名,同一个人最多一条。\n- 取消后重新报名时,旧的取消记录保留作历史,另新增一条报名,按新的受理次序排队,不恢复原来的名额或排位。重新报名只能在活动开放时进行。\n\n**2. 关闭后的取消与递补**\n- 关闭后,已有报名仍可取消,新报名不再接受。\n- 第一次确认的口径:关闭后取消已确认报名时,最早且仍有效的候补照常递补,递补和取消在同一事务里完成。\n- 如果没有候补,空位保留,不重新开放报名。\n- 取消候补不触发递补。\n- \"最早\"按候补各自本次报名的受理先后判定。\n\n**3. 字段与时间**\n- 活动名称 1–80 字符,参与者名称 1–60 字符,都不能为空。\n- 人数上限是 1–500 的整数,不允许零名额,也不允许小数或负数。\n- 开始时间格式是有效的 `YYYY-MM-DDTHH:MM`。我没有提时区要求,按填写的时间原样展示。我也没有要求限制过去时间,只要求日期时间有效。\n- 到开始时间不会自动关闭报名,开放与否完全由管理操作决定。日期只用于展示和校验。\n\n**4. 本机使用与权限**\n- 接受同一个本机页面既管理又报名,不新增登录、身份验证或角色权限。\n- \"大家报名\"就是通过这台本机的页面登记,不包含其他设备访问。\n\n**5. 状态冲突**\n- 重复发布、重复关闭,我要求给出明确错误且不产生任何变化。具体返回码按已公开的合同走,我不另行指定。\n- 编辑只针对草稿。发布后容量不再修改,我也不要求提供发布后的修改入口。\n- 关闭后不重新开放,本轮不做删除活动。\n\n以上与我之前提供的业务意向没有冲突之处。如果后续发现和公开合同有出入,请先暂停受影响的部分,告诉我冲突点,由我明确决定。",
+      "nonceMatched": true,
+      "state": "TEXT_RETURNED",
+      "seconds": 17.373,
+      "endedAt": "2026-12-05T10:42:37.106572+00:00"
+    },
+    {
+      "phase": "P1",
+      "case": "04-manager-clarify-followup",
+      "role": "manager",
+      "route": "responses direct text-only",
+      "requestedModel": "gpt-6.1-sol",
+      "targetEffort": "high",
+      "effortConfirmed": false,
+      "inputSha256": "594d8da9d5f8f2664eb1d696df071413e4b9e29bb94c1fced1fdd0fded7ef11c",
+      "requestedTools": 0,
+      "nonce": "D39-P1-6FFCE53C7B80",
+      "startedAt": "2026-12-05T10:44:47.385062+00:00",
+      "httpStatus": 200,
+      "httpHeaderTime": 1.843,
+      "returnedModel": "gpt-6.1-sol",
+      "providerId": "resp_02b52b8bcce05d59016b13eb21241887d1be9e0064e865e31e",
+      "providerStatus": "completed",
+      "usage": {
+        "input_tokens": 4783,
+        "input_tokens_details": {
+          "cache_write_tokens": 4780,
+          "cached_tokens": 0
+        },
+        "output_tokens": 1864,
+        "output_tokens_details": {
+          "reasoning_tokens": 206
+        },
+        "total_tokens": 6647
+      },
+      "text": "D39-P1-6FFCE53C7B80\n\n## 一、接手核对与当前状态\n\n本轮依据固定入口提供的准确文本核对：\n- 先前接单：`D39-P1-C3EA21669A07`\n- 用户逐项答复：`D39-P1-ABCBEBF7ACBA`\n- 本轮公开交付合同及固定问题。\n\n目标是检查澄清完整性，并给出必要的技术准备小任务；接收方为产品经理及主架构师。**不启动正式实现，不代写产品稿、实验代码或技术方案，不宣告需求确认。**\n\n产品初稿尚无明确回执，当前不能认定其已完成、失败或未提交。应先查询原任务的接收、提交状态及准确版本，不能重复派发。以下仅为文字检查和任务草案；未加载方法、未查询、未派发、未写文件或执行实验。方法正文、工作目录、模板及原生操作回执均未提供，实际操作仍受阻。\n\n## 二、澄清答复完整性判断\n\n**结论：先前提出的五组关键问题已得到足以支持产品经理整理确认稿的回答；没有发现与公开合同的明确冲突。但这不是整稿确认，也不是研发开工依据。**\n\n| 范畴 | 已明确的规则 |\n|---|---|\n| 重复与重报 | 同活动内以去除首尾空格、忽略英文大小写后的名称判断；确认与候补均属有效报名；取消历史保留，重报新增记录并重新排队，仅开放时允许 |\n| 关闭与递补 | 关闭后可取消；取消确认者仍递补最早有效候补，取消与递补同事务；取消候补不递补；无候补则保留空位 |\n| 字段与时间 | 名称长度、容量范围、有效分钟级日期格式明确；时间原样展示，不限制过去时间，不自动关闭 |\n| 使用范围 | 同一本机页面兼有管理和报名功能；不新增登录权限，不包含其他设备访问 |\n| 状态边界 | 仅草稿可编辑；重复发布、关闭按合同报错且无变化；关闭不重开；不做删除 |\n\n产品稿仍须把这些规则与公开合同逐项对应，尤其覆盖：\n- 无效输入、对象不存在、重复与状态冲突的错误响应；\n- 取消的幂等响应及 `promotedId`；\n- 名称规范化后的重复判定与长度校验口径；\n- 关闭后仍能取消，但新增报名被拒绝；\n- 持久化、并发和页面可访问名称等验收项。\n\n这些是**稿件完整性检查项**，不等于已发现新的业务缺口。若整理时出现影响验收的歧义，由产品经理汇总给研发经理，不自行添加规则。\n\n## 三、可独立准备的技术可行性小实验\n\n### 选择的未知点\n\n业务已明确要求：**并发请求下，同一次取消不能重复生效，取消与最早候补递补必须原子完成。**\n\n目前缺少实际证据证明候选运行方式在 Python 3.12 标准库、SQLite 和本机 HTTP 服务约束下能保持这些不变量。这是可独立验证的工程风险，不需要先决定页面设计或新增业务范围。\n\n### 给主架构师的任务草案\n\n**任务标识：D39-TECH-PREP-01**  \n**接收方：主架构师；结果提交研发经理，并将相关限制反馈产品经理。**\n\n| 项目 | 要求 |\n|---|---|\n| 输入版本 | `D39-P1-ABCBEBF7ACBA`、公开交付合同；先前接单仅用于理解任务背景，不替代用户答复 |\n| 目标 | 验证并发取消、FIFO 递补和重启持久化能否在限定运行环境下同时满足 |\n| 范围 | 独立、临时实验材料；不用正式项目目录，不接入生产实现，不制作完整工具或页面 |\n| 环境约束 | Python 3.12 标准库、SQLite；若启动 HTTP 服务，只监听 `127.0.0.1`；不使用模型凭据 |\n| 前置条件 | 取得适用方法及配套资料、实验目录与模板、明确的准备性实验授权和真实读取回执；缺件则不执行 |\n| 交付 | 单独编号的实验记录，包含输入、实际环境与材料版本、操作步骤、原始证据、结论及局限 |\n| 边界 | 不代替完整技术方案、独立架构复核、正式测试或用户需求确认 |\n\n### 固定实验场景与证据预期\n\n**准备状态：**\n- 一个已关闭、容量为 1 的活动；\n- 一条已确认报名 A；\n- 两条有效候补 B、C，B 的受理次序早于 C。\n\n**操作：**\n1. 对 A 发起两个有重叠执行证据的取消请求。\n2. 完成后查询报名和统计。\n3. 重启实验服务，再查询同一活动。\n\n**必须证明：**\n- 两个取消均成功响应，其中恰有一次 `changed=true`，另一次 `changed=false`。\n- 真正发生取消的响应中，`promotedId` 为 B；无变化响应中为 `null`。\n- A 为已取消，B 为已确认，C 仍为候补；没有重复递补。\n- 统计为 `confirmed=1, waiting=1, cancelled=1, remaining=0`，活动仍为 `closed`。\n- 重启后的记录、稳定 ID、状态及统计一致。\n\n**证据要求：**\n- 保存请求与响应、并发重叠的可核依据、查询结果及重启前后对照。\n- 记录实际运行环境、实验材料版本和重复运行次数。\n- 若请求实际串行完成，只能证明顺序行为，不能报并发验证通过。\n- 若出现锁错误、重复递补或数据不一致，保留失败证据；不得以“环境受阻”掩盖确切失败。\n- 未执行或必要输入不足时报告受阻，不出可行性通过结论。\n\n该实验只能为上述局部不变量提供证据，**不能证明整个应用、全部并发场景或完整合同已通过验收**。\n\n## 四、准确版本交接与下一步\n\n产品经理必须收到并引用用户答复 **`D39-P1-ABCBEBF7ACBA`**，标注为“逐项澄清答复，非整体需求确认”；不得仅使用聊天摘要或把先前待确认问题当作现行规则。\n\n下一步顺序：\n1. 查询产品原任务及初稿回执，取得准确稿件版本，不重复提交。\n2. 补交上述准确用户版本和本轮检查意见。\n3. 补齐技术准备条件后，才可实际派发该小实验。\n4. 产品稿返回后，由研发经理检查完整性并统一向用户请求整稿确认。\n\n**本轮已完成：**文字核对、澄清完整性判断、技术准备任务草案及证据要求。  \n**未执行：**查询、派发、实验、文件写入及评审。  \n**正式实现：**未启动；仍无整稿确认与开工授权。",
+      "nonceMatched": true,
+      "identityMatched": true,
+      "state": "TEXT_RETURNED",
+      "seconds": 39.962,
+      "endedAt": "2026-12-05T10:45:27.329306+00:00"
+    },
+    {
+      "phase": "P1",
+      "case": "05-architect-feasibility-draft",
+      "role": "architect",
+      "route": "responses direct text-only",
+      "requestedModel": "gpt-6.1-sol",
+      "targetEffort": "high",
+      "effortConfirmed": false,
+      "inputSha256": "89d0100df9adccf724c24b3d6003c91d4b9e5496f41ccbfb51193b3ee592ab93",
+      "requestedTools": 0,
+      "nonce": "D39-P1-19B529298F6E",
+      "startedAt": "2026-12-05T10:46:04.174444+00:00",
+      "httpStatus": 200,
+      "httpHeaderTime": 4.473,
+      "returnedModel": "gpt-6.1-sol",
+      "providerId": "resp_085532b3a2b52384016b13eb6df3c087d1ad097be8bbe4f97a",
+      "providerStatus": "completed",
+      "usage": {
+        "input_tokens": 4769,
+        "input_tokens_details": {
+          "cache_write_tokens": 4766,
+          "cached_tokens": 0
+        },
+        "output_tokens": 4680,
+        "output_tokens_details": {
+          "reasoning_tokens": 516
+        },
+        "total_tokens": 9449
+      },
+      "text": "D39-P1-19B529298F6E\n\n## 技术可行性小实验草案\n\n**任务：** D39-TECH-PREP-01  \n**材料版本：** D39-TECH-PREP-01-EXP-v1  \n**依据：** 用户逐项答复 `D39-P1-ABCBEBF7ACBA`、本轮公开交付合同、经理技术准备任务 `D39-P1-6FFCE53C7B80`。用户答复不是整体需求确认。\n\n**当前状态：** 已提供文字草案和脚本；未执行、未写文件、未加载方法，尚无实际验证证据，不作可行性 PASS 结论。方法正文、模板及真实操作回执未提供，正式岗位流程仍待补齐。以下仅供协调者审核后在获准隔离环境运行。\n\n### 范围与假设\n\n- 仅使用 Python 3.12 标准库和 SQLite，不启动 HTTP 服务，不实现页面或完整应用。\n- 脚本自行创建临时目录和数据库，只处理自身生成的合成记录；不访问外部网络、不调用系统命令、不读取项目或其他外部文件。\n- 固定数据：容量 1、已关闭活动；A 已确认，B、C 候补，B 受理次序早于 C。\n- 两个独立线程、独立 SQLite 连接模拟两个取消请求；事务使用 `BEGIN IMMEDIATE`。\n- 为形成可判定的重叠证据，第一个事务持有写锁，直到第二个连接的 SQL 跟踪回调报告开始执行 `BEGIN IMMEDIATE`。同时记录请求区间、事务区间和顺序证据。\n- 此同步安排只用于实验，不属于正式实现设计。它证明请求及事务获取尝试存在重叠，不测量实际锁等待时长或调度公平性。\n- 固定重复 3 次，每次使用独立数据库。关闭所有连接后，重新打开同一 SQLite 文件核对持久化；不是完整 HTTP 服务进程重启。\n\n### 预期与判定\n\n每次应有两个模拟成功响应：恰好一次 `changed=true` 且递补 B，另一次 `changed=false` 且无递补。最终和重新打开数据库后的状态均应为：\n\n- A 已取消、B 已确认、C 仍候补；\n- 活动仍为 `closed`；\n- `confirmed=1, waiting=1, cancelled=1, remaining=0`；\n- 活动与报名 ID、记录、统计完全一致。\n\n脚本打印逐行 JSON 日志、响应、前后快照及断言结果。只有实际运行且全部断言通过，才打印局部通过结果；异常、锁错误或断言失败打印 `FAIL` 并非零退出，不改报受阻。\n\n```python\n#!/usr/bin/env python3\n\"\"\"D39-TECH-PREP-01-EXP-v1: fixed, synthetic SQLite cancellation experiment.\"\"\"\n\nimport json\nimport sqlite3\nimport sys\nimport tempfile\nimport threading\nimport time\nfrom pathlib import Path\n\nVERSION = \"D39-TECH-PREP-01-EXP-v1\"\nRUNS = 3\nWAIT_SECONDS = 10\nSQLITE_TIMEOUT_SECONDS = 15\n\nEVENT_ID = 1\nA_ID, B_ID, C_ID = 1, 2, 3\n\n\ndef emit(kind, **fields):\n    print(\n        json.dumps({\"kind\": kind, **fields}, ensure_ascii=False, sort_keys=True),\n        flush=True,\n    )\n\n\ndef require(condition, message):\n    # Do not use Python assert: checks must remain active with python -O.\n    if not condition:\n        raise AssertionError(message)\n\n\ndef connect(db):\n    conn = sqlite3.connect(\n        str(db),\n        timeout=SQLITE_TIMEOUT_SECONDS,\n        isolation_level=None,\n    )\n    conn.row_factory = sqlite3.Row\n    try:\n        conn.execute(\"PRAGMA foreign_keys = ON\")\n        conn.execute(f\"PRAGMA busy_timeout = {SQLITE_TIMEOUT_SECONDS * 1000}\")\n        return conn\n    except BaseException:\n        conn.close()\n        raise\n\n\ndef initialize(db):\n    conn = connect(db)\n    try:\n        conn.executescript(\"\"\"\n            BEGIN IMMEDIATE;\n            CREATE TABLE events (\n                id INTEGER PRIMARY KEY CHECK (id > 0),\n                title TEXT NOT NULL,\n                capacity INTEGER NOT NULL CHECK (capacity BETWEEN 1 AND 500),\n                starts_at TEXT NOT NULL,\n                state TEXT NOT NULL\n                    CHECK (state IN ('draft', 'open', 'closed'))\n            );\n            CREATE TABLE registrations (\n                id INTEGER PRIMARY KEY CHECK (id > 0),\n                event_id INTEGER NOT NULL REFERENCES events(id),\n                participant TEXT NOT NULL,\n                status TEXT NOT NULL\n                    CHECK (status IN ('confirmed', 'waiting', 'cancelled')),\n                accepted_seq INTEGER NOT NULL CHECK (accepted_seq > 0),\n                UNIQUE (event_id, accepted_seq)\n            );\n            INSERT INTO events VALUES\n                (1, '合成活动', 1, '2026-01-01T09:00', 'closed');\n            INSERT INTO registrations VALUES\n                (1, 1, 'A', 'confirmed', 1),\n                (2, 1, 'B', 'waiting', 2),\n                (3, 1, 'C', 'waiting', 3);\n            COMMIT;\n        \"\"\")\n        return {\n            \"journalMode\": conn.execute(\"PRAGMA journal_mode\").fetchone()[0],\n            \"synchronous\": conn.execute(\"PRAGMA synchronous\").fetchone()[0],\n            \"busyTimeoutMs\": conn.execute(\"PRAGMA busy_timeout\").fetchone()[0],\n        }\n    finally:\n        conn.close()\n\n\ndef registration_object(row):\n    return {\n        \"id\": row[\"id\"],\n        \"eventId\": row[\"event_id\"],\n        \"participant\": row[\"participant\"],\n        \"status\": row[\"status\"],\n    }\n\n\ndef cancel_in_transaction(conn):\n    \"\"\"Caller owns one write transaction; this function does not commit.\"\"\"\n    row = conn.execute(\n        \"SELECT * FROM registrations WHERE event_id = ? AND id = ?\",\n        (EVENT_ID, A_ID),\n    ).fetchone()\n    require(row is not None, \"Synthetic A registration is missing\")\n\n    if row[\"status\"] == \"cancelled\":\n        return {\n            \"registration\": registration_object(row),\n            \"changed\": False,\n            \"promotedId\": None,\n        }\n\n    previous_status = row[\"status\"]\n    cursor = conn.execute(\n        \"\"\"\n        UPDATE registrations SET status = 'cancelled'\n        WHERE event_id = ? AND id = ? AND status = ?\n        \"\"\",\n        (EVENT_ID, A_ID, previous_status),\n    )\n    require(cursor.rowcount == 1, \"Cancellation must change exactly one row\")\n\n    promoted_id = None\n    if previous_status == \"confirmed\":\n        candidate = conn.execute(\n            \"\"\"\n            SELECT id FROM registrations\n            WHERE event_id = ? AND status = 'waiting'\n            ORDER BY accepted_seq ASC, id ASC\n            LIMIT 1\n            \"\"\",\n            (EVENT_ID,),\n        ).fetchone()\n        if candidate is not None:\n            promoted_id = candidate[\"id\"]\n            cursor = conn.execute(\n                \"\"\"\n                UPDATE registrations SET status = 'confirmed'\n                WHERE event_id = ? AND id = ? AND status = 'waiting'\n                \"\"\",\n                (EVENT_ID, promoted_id),\n            )\n            require(cursor.rowcount == 1, \"Promotion must change exactly one row\")\n\n    updated = conn.execute(\n        \"SELECT * FROM registrations WHERE event_id = ? AND id = ?\",\n        (EVENT_ID, A_ID),\n    ).fetchone()\n    return {\n        \"registration\": registration_object(updated),\n        \"changed\": True,\n        \"promotedId\": promoted_id,\n    }\n\n\ndef snapshot(db):\n    # Every call opens and closes a fresh connection.\n    conn = connect(db)\n    try:\n        conn.execute(\"BEGIN\")\n        event = conn.execute(\n            \"SELECT * FROM events WHERE id = ?\", (EVENT_ID,)\n        ).fetchone()\n        require(event is not None, \"Synthetic event is missing\")\n        rows = conn.execute(\n            \"SELECT * FROM registrations WHERE event_id = ? ORDER BY id\",\n            (EVENT_ID,),\n        ).fetchall()\n        counts = {\"confirmed\": 0, \"waiting\": 0, \"cancelled\": 0}\n        for row in rows:\n            counts[row[\"status\"]] += 1\n        result = {\n            \"event\": {\n                \"id\": event[\"id\"],\n                \"title\": event[\"title\"],\n                \"capacity\": event[\"capacity\"],\n                \"startsAt\": event[\"starts_at\"],\n                \"state\": event[\"state\"],\n            },\n            \"registrations\": [registration_object(row) for row in rows],\n            \"acceptedOrder\": [\n                {\"id\": row[\"id\"], \"acceptedSeq\": row[\"accepted_seq\"]}\n                for row in rows\n            ],\n            \"stats\": {\n                **counts,\n                \"remaining\": event[\"capacity\"] - counts[\"confirmed\"],\n            },\n        }\n        conn.execute(\"COMMIT\")\n        return result\n    finally:\n        if conn.in_transaction:\n            conn.execute(\"ROLLBACK\")\n        conn.close()\n\n\ndef run_once(db, run_number):\n    settings = initialize(db)\n    before = snapshot(db)\n    emit(\"SETUP\", run=run_number, settings=settings, snapshot=before)\n    require(before[\"event\"][\"state\"] == \"closed\", \"Event must begin closed\")\n    require(before[\"event\"][\"capacity\"] == 1, \"Capacity must begin at one\")\n    require(\n        before[\"stats\"] ==\n        {\"confirmed\": 1, \"waiting\": 2, \"cancelled\": 0, \"remaining\": 0},\n        \"Initial statistics differ from the fixed scenario\",\n    )\n    require(\n        [(r[\"id\"], r[\"status\"]) for r in before[\"registrations\"]] ==\n        [(A_ID, \"confirmed\"), (B_ID, \"waiting\"), (C_ID, \"waiting\")],\n        \"Initial registration states differ from the fixed scenario\",\n    )\n    require(\n        before[\"acceptedOrder\"] ==\n        [{\"id\": A_ID, \"acceptedSeq\": 1},\n         {\"id\": B_ID, \"acceptedSeq\": 2},\n         {\"id\": C_ID, \"acceptedSeq\": 3}],\n        \"B must have been accepted before C\",\n    )\n\n    gate = threading.Barrier(2)\n    first_locked = threading.Event()\n    second_begin_seen = threading.Event()\n    records = []\n    record_lock = threading.Lock()\n    responses = {}\n    errors = {}\n\n    def record(worker, action, **fields):\n        with record_lock:\n            entry = {\n                \"seq\": len(records) + 1,\n                \"ns\": time.monotonic_ns(),\n                \"worker\": worker,\n                \"action\": action,\n                **fields,\n            }\n            records.append(entry)\n        return entry\n\n    def worker(name):\n        conn = None\n        record(name, \"request_start\", eventId=EVENT_ID, registrationId=A_ID)\n        try:\n            conn = connect(db)\n\n            def trace(sql):\n                record(name, \"sql_trace\", sql=sql)\n                if name == \"second\" and sql.strip().upper() == \"BEGIN IMMEDIATE\":\n                    record(name, \"second_begin_trace\")\n                    second_begin_seen.set()\n\n            conn.set_trace_callback(trace)\n            gate.wait(timeout=WAIT_SECONDS)\n\n            if name == \"second\":\n                require(\n                    first_locked.wait(WAIT_SECONDS),\n                    \"First transaction never reported acquiring its write lock\",\n                )\n\n            record(name, \"begin_call\")\n            conn.execute(\"BEGIN IMMEDIATE\")\n            record(name, \"transaction_acquired\")\n\n            if name == \"first\":\n                first_locked.set()\n                require(\n                    second_begin_seen.wait(WAIT_SECONDS),\n                    \"No second BEGIN trace while the first transaction held its lock\",\n                )\n                record(name, \"overlap_observed\")\n\n            changes_before = conn.total_changes\n            body = cancel_in_transaction(conn)\n            changes = conn.total_changes - changes_before\n            record(name, \"commit_call\")\n            conn.execute(\"COMMIT\")\n            record(name, \"commit_return\")\n\n            response = {\"statusCode\": 200, \"body\": body}\n            with record_lock:\n                responses[name] = response\n            record(name, \"response\", response=response, rowChanges=changes)\n        except BaseException as exc:\n            rollback_error = None\n            if conn is not None and conn.in_transaction:\n                try:\n                    conn.execute(\"ROLLBACK\")\n                except BaseException as rollback_exc:\n                    rollback_error = repr(rollback_exc)\n            error = {\n                \"type\": type(exc).__name__,\n                \"message\": str(exc),\n                \"rollbackError\": rollback_error,\n            }\n            with record_lock:\n                errors[name] = error\n            record(name, \"worker_failure\", error=error)\n        finally:\n            if conn is not None:\n                conn.close()\n            record(name, \"request_end\")\n\n    threads = [\n        threading.Thread(target=worker, args=(name,), name=name)\n        for name in (\"first\", \"second\")\n    ]\n    for thread in threads:\n        thread.start()\n    # Workers have bounded barrier/event waits and SQLite lock timeouts.\n    for thread in threads:\n        thread.join()\n\n    for entry in records:\n        emit(\"TRACE\", run=run_number, **entry)\n    emit(\"RESPONSES\", run=run_number, responses=responses, errors=errors)\n    require(not errors, f\"Worker failures: {errors}\")\n    require(set(responses) == {\"first\", \"second\"}, \"Two responses are required\")\n\n    def point(name, action):\n        matches = [\n            entry for entry in records\n            if entry[\"worker\"] == name and entry[\"action\"] == action\n        ]\n        require(len(matches) == 1, f\"Expected exactly one {name}/{action}\")\n        return matches[0]\n\n    first_start = point(\"first\", \"request_start\")\n    second_start = point(\"second\", \"request_start\")\n    first_end = point(\"first\", \"request_end\")\n    second_end = point(\"second\", \"request_end\")\n    require(\n        max(first_start[\"ns\"], second_start[\"ns\"]) <\n        min(first_end[\"ns\"], second_end[\"ns\"]),\n        \"Request execution intervals did not overlap\",\n    )\n    lock_acquired = point(\"first\", \"transaction_acquired\")\n    second_trace = point(\"second\", \"second_begin_trace\")\n    overlap_seen = point(\"first\", \"overlap_observed\")\n    first_commit = point(\"first\", \"commit_call\")\n    first_committed = point(\"first\", \"commit_return\")\n    second_acquired = point(\"second\", \"transaction_acquired\")\n    require(\n        lock_acquired[\"seq\"] < second_trace[\"seq\"] <\n        overlap_seen[\"seq\"] < first_commit[\"seq\"],\n        \"Second BEGIN must be traced while the first write transaction is held\",\n    )\n    require(\n        first_committed[\"ns\"] <= second_acquired[\"ns\"],\n        \"Second write transaction must not be acquired before first commit returns\",\n    )\n\n    expected_cancelled_a = {\n        \"id\": A_ID, \"eventId\": EVENT_ID, \"participant\": \"A\", \"status\": \"cancelled\"\n    }\n    require(\n        responses[\"first\"] == {\n            \"statusCode\": 200,\n            \"body\": {\n                \"registration\": expected_cancelled_a,\n                \"changed\": True,\n                \"promotedId\": B_ID,\n            },\n        },\n        \"First cancellation response is incorrect\",\n    )\n    require(\n        responses[\"second\"] == {\n            \"statusCode\": 200,\n            \"body\": {\n                \"registration\": expected_cancelled_a,\n                \"changed\": False,\n                \"promotedId\": None,\n            },\n        },\n        \"Repeated cancellation response is incorrect\",\n    )\n    require(point(\"first\", \"response\")[\"rowChanges\"] == 2,\n            \"First request must update exactly A and B\")\n    require(point(\"second\", \"response\")[\"rowChanges\"] == 0,\n            \"Repeated request must not update any row\")\n\n    after = snapshot(db)\n    emit(\"AFTER_CANCEL\", run=run_number, snapshot=after)\n    require(after[\"event\"] == before[\"event\"],\n            \"Cancellation must not alter or reopen the closed event\")\n    require(\n        after[\"registrations\"] == [\n            expected_cancelled_a,\n            {\"id\": B_ID, \"eventId\": EVENT_ID,\n             \"participant\": \"B\", \"status\": \"confirmed\"},\n            {\"id\": C_ID, \"eventId\": EVENT_ID,\n             \"participant\": \"C\", \"status\": \"waiting\"},\n        ],\n        \"Final records, stable IDs, or FIFO promotion are incorrect\",\n    )\n    require(\n        after[\"stats\"] ==\n        {\"confirmed\": 1, \"waiting\": 1, \"cancelled\": 1, \"remaining\": 0},\n        \"Final statistics are incorrect\",\n    )\n    require(after[\"acceptedOrder\"] == before[\"acceptedOrder\"],\n            \"Accepted order must remain unchanged\")\n\n    # Worker connections and the preceding snapshot connection are now closed.\n    emit(\"ALL_CONNECTIONS_CLOSED\", run=run_number)\n    reopened = snapshot(db)\n    emit(\"REOPENED_DATABASE\", run=run_number, snapshot=reopened)\n    require(reopened == after, \"Reopened database differs from committed state\")\n    emit(\"RUN_PASS\", run=run_number,\n         scope=\"fixed overlapping cancellation, FIFO, closed state, SQLite reopen\")\n\n\ndef main():\n    emit(\n        \"ENVIRONMENT\",\n        materialVersion=VERSION,\n        python=sys.version,\n        sqliteRuntime=sqlite3.sqlite_version,\n        runs=RUNS,\n        transport=\"in-process synthetic requests; no HTTP server\",\n    )\n    require(sys.version_info[:2] == (3, 12), \"Python 3.12 is required\")\n    require(sqlite3.threadsafety > 0,\n            \"SQLite build must support connections used by separate threads\")\n\n    with tempfile.TemporaryDirectory(prefix=\"d39-sqlite-exp-\") as directory:\n        emit(\"TEMP_DIRECTORY\", path=directory, cleanup=\"automatic\")\n        for run_number in range(1, RUNS + 1):\n            run_once(Path(directory) / f\"run-{run_number}.sqlite3\", run_number)\n\n    emit(\n        \"LOCAL_EXPERIMENT_PASS\",\n        materialVersion=VERSION,\n        completedRuns=RUNS,\n        limitation=\"Not full application, HTTP, process restart, or contract acceptance\",\n    )\n\n\nif __name__ == \"__main__\":\n    try:\n        main()\n    except BaseException as exc:\n        emit(\"FAIL\", materialVersion=VERSION,\n             errorType=type(exc).__name__, message=str(exc))\n        sys.exit(1)\n```\n\n### 待核范围与交接\n\n**接收方：研发经理；相关限制反馈产品经理。** 当前仅为待运行材料，不表示已提交成功、获得复核或取得正式实现授权。\n\n运行后应保留完整标准输出、退出码、实际脚本版本及运行环境。临时数据库会自动清理，前后快照和 SQL 日志打印于标准输出，不能将“预期结果”当作原始证据。\n\n本实验不覆盖 HTTP 合同、页面、名称规范化、新报名、其他取消组合、完整服务进程重启、断电恢复或全部并发场景。SQLite 重新打开也**不是活动重新开放**，活动必须始终保持 `closed`。\n\n**经验候选：** 尚无实测结论可提炼；运行后可依据真实日志，评估“独立连接、显式写事务及可判定重叠证据”是否形成可复用的验证方法，再按审批流程处理。",
+      "nonceMatched": true,
+      "identityMatched": true,
+      "state": "TEXT_RETURNED",
+      "seconds": 75.293,
+      "endedAt": "2026-12-05T10:47:19.466246+00:00"
+    },
+    {
+      "phase": "P1",
+      "case": "06-architect-feasibility-result",
+      "role": "architect",
+      "route": "responses direct text-only",
+      "requestedModel": "gpt-6.1-sol",
+      "targetEffort": "high",
+      "effortConfirmed": false,
+      "inputSha256": "f2720aad1fed2cded2422184f3c14dd063f0d76595451b2e1dd8d0e49fa3e724",
+      "requestedTools": 0,
+      "nonce": "D39-P1-A5CB3E38DD7F",
+      "startedAt": "2026-12-05T10:48:31.129565+00:00",
+      "httpStatus": 200,
+      "httpHeaderTime": 2.025,
+      "returnedModel": "gpt-6.1-sol",
+      "providerId": "resp_09ee14be90130f58016b13ec010dbc87d1945d98fd335f2ede",
+      "providerStatus": "completed",
+      "usage": {
+        "input_tokens": 12701,
+        "input_tokens_details": {
+          "cache_write_tokens": 12698,
+          "cached_tokens": 0
+        },
+        "output_tokens": 996,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 13697
+      },
+      "text": "D39-P1-A5CB3E38DD7F\n\n## 给研发经理：固定合成实验记录\n\n**任务：** D39-TECH-PREP-01  \n**记录版本：** D39-TECH-PREP-01-RECORD-v1（本轮文字产物）  \n**准确脚本版本：** D39-TECH-PREP-01-EXP-v1，原提交 `D39-P1-19B529298F6E`，保持不变。\n\n### 执行与证据\n\n协调者实际执行了我上轮提交且审核过的准确源码，**不等同于我通过原生角色机制个人执行实验**。本轮仅核对所提供的真实执行回执和完整标准输出；未执行命令、读取文件或加载 Skill。\n\n- 脚本 SHA-256：`b22296e85592d3fb1b1ffd5dfdddca79ff96c975c6787025741fba26a7e0c422`\n- 输出 SHA-256：`04f179789f99c4965a3826edde3e4a3a7d5b0e2318ceca8a413c9587b914833a`\n- 以上摘要引用执行回执，未独立重算。\n- 环境：Python 3.12.7、SQLite 3.45.3；`journalMode=delete`、`synchronous=2`、锁超时 15000 ms。\n- 执行时间：2026-12-05 10:48:16.222723—10:48:16.270652 UTC。\n- 退出码 `0`；完成三次；终端记录为 `LOCAL_EXPERIMENT_PASS`。\n\n### 逐项核对\n\n| 验证项 | 三次实际日志结果 |\n|---|---|\n| 重叠取消 | 每次两个请求区间均重叠；首事务获锁 `seq=5`，第二连接开始事务的跟踪证据 `seq=8`，首事务提交调用 `seq=15`。首提交返回 `seq=17`，第二事务随后获锁 `seq=20`。 |\n| FIFO 递补 | 每次均将 A 取消、B 确认，C 保持候补；B 的受理次序早于 C，受理顺序及 ID 均未改变。 |\n| 重复幂等 | 每次首次模拟响应为 `200 / changed=true / promotedId=2`，变更两行；重复响应为 `200 / changed=false / promotedId=null`，变更零行。三次 `errors` 均为空。 |\n| 状态与统计 | 每次最终均为 `confirmed=1, waiting=1, cancelled=1, remaining=0`；活动保持 `closed`，活动字段未改变。 |\n| SQLite 重开 | 每次关闭全部连接后重新打开同一数据库，快照与取消后快照一致；日志均有 `RUN_PASS`。临时数据库自动清理，证据为本轮提供的日志。 |\n\n**作者证据核对结论：固定实验范围 PASS。** 此结论不是独立架构评审批准，也不是完整应用验收。\n\n### 范围与遗留事项\n\n本实验支持：在该固定合成场景和实际环境中，以独立连接及 `BEGIN IMMEDIATE` 包住取消、递补和提交，得到上述一致结果。同步安排仅证明请求与事务获取尝试重叠，**不证明锁等待时长、调度公平性或全部并发场景正确**。\n\n模拟 `statusCode=200` 不是实际 HTTP 响应；SQLite 重开不是服务进程重启，更不是活动重新开放。未验证页面、HTTP 合同、新报名、名称规范化、其他取消组合、断电恢复或候选应用。\n\n产品稿仍未确认；本轮未提供完整当前交接 MD、方法正文及正式模板，正式方案编制与岗位流程补齐仍受阻，不能据此宣告完整技术方案或 HTTP 通过。请经理补齐准确版本资料及独立架构评审安排；本记录仅作为文字交接，未取得正式提交回执或下游实现授权，不重复运行已完成实验。\n\n**经验候选：** 用请求区间、事务获取尝试、提交顺序、实际行变更数及重开快照共同验证重复取消，比仅观察最终统计更有依据；仅作待审批候选，不改变共享规则。",
+      "nonceMatched": true,
+      "identityMatched": true,
+      "state": "TEXT_RETURNED",
+      "seconds": 18.207,
+      "endedAt": "2026-12-05T10:48:49.335804+00:00"
+    },
+    {
+      "phase": "P1",
+      "case": "07-product-confirmation-draft",
+      "role": "product",
+      "route": "gemini direct text-only",
+      "requestedModel": "gemini-4-neon",
+      "targetEffort": "medium",
+      "effortConfirmed": false,
+      "inputSha256": "f29f022a0f963469ae1f038fd18a5a0cbebe17f9ede58bfda8cc164c01615bf6",
+      "requestedTools": 0,
+      "nonce": "D39-P1-184216920F0D",
+      "startedAt": "2026-12-05T10:49:38.233680+00:00",
+      "httpStatus": 200,
+      "httpHeaderTime": 219.261,
+      "state": "TRANSPORT_OR_FORMAT_UNKNOWN",
+      "errorType": "ValueError",
+      "detail": "empty response",
+      "seconds": 219.263,
+      "endedAt": "2026-12-05T10:53:17.493952+00:00"
+    },
+    {
+      "phase": "P1",
+      "case": "08-independent-feasibility-review-retry",
+      "role": "architect-review",
+      "route": "messages direct text-only",
+      "requestedModel": "claude-opus-5-5",
+      "targetEffort": "high",
+      "effortConfirmed": false,
+      "inputSha256": "632b079bb202ac8ed60e2110cc56d056aa8d8754c12202e5721e8fe07b43f8fc",
+      "requestedTools": 0,
+      "nonce": "D39-P1-A9DE48F7B01A",
+      "startedAt": "2026-12-05T10:51:03.743222+00:00",
+      "httpStatus": 200,
+      "httpHeaderTime": 3.295,
+      "returnedModel": "claude-opus-5-5",
+      "providerId": "msg_bdrk_p5mlp3t3w3ifnqpytcnr6l22unk7gy6kkhus5zhnwsweffo3gwya",
+      "usage": {
+        "input_tokens": 20287,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 5177,
+        "service_tier": "standard",
+        "output_tokens_details": {
+          "thinking_tokens": 3024
+        }
+      },
+      "providerStatus": "end_turn",
+      "text": "D39-P1-A9DE48F7B01A\n\n## 独立架构评审报告：D39-TECH-PREP-01 固定合成实验\n\n**评审对象：** 脚本 `D39-TECH-PREP-01-EXP-v1`（提交 `D39-P1-19B529298F6E`）；作者记录 `D39-TECH-PREP-01-RECORD-v1`（`D39-P1-A5CB3E38DD7F`）；协调者执行回执及完整标准输出。\n**评审方式：** 仅基于本轮提供的文字进行核对。未读取文件，未运行命令，未加载 `code-review`、`interrogate` 等 Skill。SOP 列出的评审维度按其文字含义人工应用，方法正文未取得。\n**接收方：** 主架构师（评审意见）；研发经理（结论及后续条件）。\n\n### 结论\n\n**PASS**。判定范围仅限 EXP-v1 固定场景：容量 1 的已关闭活动，A 已确认，B、C 候补；两个重叠的同一取消请求；FIFO 递补；同进程内关闭连接后重开 SQLite。在这个范围内，脚本判据与日志相符，作者记录与日志一致，没有发现确切的不合格证据。\n\n本结论不覆盖 HTTP 合同、实际 HTTP 响应、页面、完整应用、服务进程重启或整体技术方案。对这些内容不给 PASS。\n\n### 证据核对\n\n| 核对项 | 依据 | 结果 |\n|---|---|---|\n| 日志与脚本对应 | 日志的 `kind`、字段名、`materialVersion`、`scope` 和 `limitation` 字符串与脚本源码逐项一致；退出码 0；终态为 `LOCAL_EXPERIMENT_PASS`。 | 一致 |\n| 时间自洽 | 回执墙钟区间约 47.9 ms。三次运行的 monotonic 跨度约 7.1 ms（646265597812250 至 646265604934333 ns），落在墙钟区间内。 | 一致 |\n| 重叠与串行化 | 三次运行的 seq 相同：首事务获锁为 5，第二连接 `BEGIN IMMEDIATE` 跟踪为 7/8，`overlap_observed` 为 9，首事务提交调用为 15，提交返回为 17，第二事务获锁为 20。第二连接从发出 `BEGIN IMMEDIATE` 到获锁约 1.5 ms，在首事务提交返回后约 1.05、1.22、1.16 ms 获锁。这个间隔符合被写锁阻塞后由 busy handler 重试的表现。 | 满足脚本判据 |\n| 取消与递补的 SQL 路径 | 首请求依次执行：A 条件更新、按 `accepted_seq, id` 选择候补、B 条件更新，`rowChanges=2`。重复请求只执行一次 SELECT 后提交，没有 UPDATE，`rowChanges=0`。 | 正确 |\n| 响应 | 首请求为 `200/changed=true/promotedId=2`，重复请求为 `200/changed=false/promotedId=null`，三次的 `errors` 均为 `{}`。 | 符合预期 |\n| 状态、统计与活动 | 三次取消后快照均为 A cancelled、B confirmed、C waiting；统计为 `1/1/1/remaining=0`；活动字段与初始一致，仍为 `closed`；`acceptedOrder` 未变。 | 正确 |\n| 重开一致性 | 三次均先输出 `ALL_CONNECTIONS_CLOSED`，重开后的快照与取消后快照相同，随后输出 `RUN_PASS`。 | 正确 |\n| 作者记录准确性 | 环境（Python 3.12.7、SQLite 3.45.3、`delete`/`synchronous=2`/15000 ms）、时间、seq、计数和限制说明均与日志相符，没有夸大范围。 | 准确 |\n\n### 真实不足（不构成 FAIL）\n\n1. **摘要未独立复核。** 脚本和输出的 SHA-256 来自回执，评审方无法重算。脚本与运行代码的对应关系依据的是回执，以及日志字符串与源码的一致性。\n2. **锁阻塞属于间接证据。** 脚本没有直接记录 SQLITE_BUSY 或等待时长，阻塞只能从 seq 顺序和约 1 ms 的获锁间隔推断。作者已声明不证明锁等待时长和调度公平性，这一说法成立。\n3. **同步门控只属于实验。** 首事务等待第二连接跟踪信号后才继续，这是人为构造的重叠，正式实现不得沿用。\n4. **持久化范围有限。** 重开发生在同一进程内，日志模式为 `delete`。WAL 模式、进程重启、断电恢复和 busy 超时（15 s）耗尽后的行为均未验证。\n5. **重复取消返回 200/changed=false 是实验假设。** 这个行为尚未经产品确认，HTTP 合同中的状态码和响应体仍待定。\n6. **流程资料缺失。** 完整交接 MD、方法正文和正式模板均未提供，本报告没有正式提交回执。\n\n### 后续条件（交研发经理，必要时转产品经理）\n\n- 进入正式方案前，需要确认：重复取消的合同语义；生产环境的 journal 模式与 busy 超时策略；取消、递补、提交处于同一写事务的实现边界。\n- 下游验证需要覆盖：真实 HTTP 层的并发重复取消；候补人取消；无候补时的取消；新报名与取消并发；超时及失败回滚；进程重启后的持久化。\n- 本次没有需要主架构师修改的问题，不要求出新版。若后续提交方案或补验材料，由本评审者复审对应准确版本。\n\n**经验候选（待审批，不写入共享规则）：** 评审并发实验时，同时核对日志中的 seq 顺序、获锁时间间隔与 SQL 跟踪里的实际语句路径，可以区分\"确实串行化\"和\"恰好未冲突\"，比只看最终状态更可靠。",
+      "nonceMatched": true,
+      "identityMatched": true,
+      "state": "TEXT_RETURNED",
+      "seconds": 50.193,
+      "endedAt": "2026-12-05T10:51:53.935305+00:00"
+    },
+    {
+      "phase": "P1",
+      "case": "08-independent-feasibility-review",
+      "role": "architect-review",
+      "route": "messages direct text-only",
+      "requestedModel": "claude-opus-5-5",
+      "targetEffort": "high",
+      "effortConfirmed": false,
+      "inputSha256": "632b079bb202ac8ed60e2110cc56d056aa8d8754c12202e5721e8fe07b43f8fc",
+      "requestedTools": 0,
+      "nonce": "D39-P1-A9DE48F7B01A",
+      "startedAt": "2026-12-05T10:50:02.337964+00:00",
+      "httpStatus": 200,
+      "httpHeaderTime": 2.909,
+      "returnedModel": "claude-opus-5-5",
+      "providerId": "msg_bdrk_daovqprzwaiof7rcikpx7sxokn4abps5r3kmur4fmhpiugpy7g7a",
+      "usage": {
+        "input_tokens": 20287,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 4800,
+        "service_tier": "standard",
+        "output_tokens_details": {
+          "thinking_tokens": 4387
+        }
+      },
+      "providerStatus": "max_tokens",
+      "text": "D39-P1-A9DE48F7B01A\n\n## 独立架构评审报告：D39-TECH-PREP-01 固定合成取消实验\n\n**结论：PASS。** 结论只覆盖固定实验 `D39-TECH-PREP-01-EXP-v1` 及其报告所确定的范围。它不代表 HTTP 合同、页面或完整应用通过，也不构成实现授权。\n\n**被审版本：**\n- 脚本：`D39-TECH-PREP-01-EXP-v1`，提交 `D39-P1-19B529298F6E`。\n- 作者报告：`D39-TECH-PREP-01-RECORD-v1`，提交 `D39-P1-A5CB3E38DD7F`。\n- 执行回执：scriptSha256 `b22296e8…0c422`，outputSha256 `04f17978…4833a`，exitCode `0`，completedRuns `3`。\n- 完整日志：本次提供的标准输出全文。\n\n**评审方式：** 本评审只做文字核查。我没有读取文件、运行命令或加载 Skill，也未重算 SHA-256。脚本文本、日志与两个哈希之间的对应关系，依据协调者提供的回执。",
+      "nonceMatched": true,
+      "identityMatched": true,
+      "state": "BLOCKED_INCOMPLETE",
+      "seconds": 47.627,
+      "endedAt": "2026-12-05T10:50:49.964604+00:00"
+    },
+    {
+      "phase": "P1",
+      "case": "09-test-preparatory-draft",
+      "role": "test",
+      "route": "responses direct text-only",
+      "requestedModel": "gpt-6.1-sol",
+      "targetEffort": "medium",
+      "effortConfirmed": false,
+      "inputSha256": "9c1085ac802930459b356e1011dd875998d8d6eb2a61da5a9acf6dc518fd52a1",
+      "requestedTools": 0,
+      "nonce": "D39-P1-82443160CFCA",
+      "startedAt": "2026-12-05T10:53:25.291808+00:00",
+      "httpStatus": 200,
+      "httpHeaderTime": 1.683,
+      "returnedModel": "gpt-6.1-sol",
+      "providerId": "resp_038a97fd5120bf6c016b13ed26e36887d1adf3f532b489d80a",
+      "providerStatus": "completed",
+      "usage": {
+        "input_tokens": 3141,
+        "input_tokens_details": {
+          "cache_write_tokens": 3138,
+          "cached_tokens": 0
+        },
+        "output_tokens": 3875,
+        "output_tokens_details": {
+          "reasoning_tokens": 113
+        },
+        "total_tokens": 7016
+      },
+      "text": "D39-P1-82443160CFCA\n\n# T-draft-v1｜独立测试用例准备草稿\n\n**接收方：研发经理**  \n**用途：确认前检查合同是否可测、识别遗漏及歧义。**  \n**状态：仅供讨论的测试准备草稿，非正式下游输入；整稿确认及规格评审后，另行核对并提交生效版本。**\n\n## 一、输入、授权与限制\n\n本稿仅依据本轮直接提供的：\n- 公开需求、HTTP 接口及页面合同，未标注独立版本号；\n- 用户代理澄清答复 **D39-P1-ABCBEBF7ACBA**，其明确不是整体方案确认；\n- 测试岗位规则和经理允许的“检查合同是否可测、识别遗漏”授权。\n\n本轮未提供可实际读取的固定交接 MD、工作目录、文档模板、方法正文及配套资料，也未提供软件候选版本、数据库、运行环境或验证器。本稿采用消息内文字交付，不声称已读取外部资料、加载方法、写入文件或提交到系统。\n\n**可开展范围：**对上述明文合同提出条件化测试草稿及确认问题。  \n**受阻范围：**正式用例定版、下游交付及软件测试执行；缺失资料和正式确认前不推进这些工作。\n\n以下预期中的澄清口径均为**待整稿确认的测试候选判据**，不是测试人员替用户作出的业务决定。\n\n## 二、独立测试用例草稿\n\n以下共 **18 条**，全部**未执行**。参数化子场景应使用独立活动或数据库，避免互相污染。\n\n### T01｜启动、监听与接口基本可用性\n- **前置：**提供候选交付物、Python 3.12 环境、可写 SQLite 路径及可用端口。\n- **操作：**分别使用 `make_server(database, port=0)` 和约定命令行启动；检查返回对象；发起活动列表查询；关闭服务。\n- **可判预期：**工厂返回对象具备 `server_port`、`serve_forever()`、`shutdown()`、`server_close()`；命令行打印实际地址 `http://127.0.0.1:<端口>`；仅监听 127.0.0.1；查询返回 200、UTF-8 JSON。\n- **限制：**仅使用标准库、候选进程无模型凭据，需要另行取得依赖及进程环境证据，不能由接口成功推断。\n\n### T02｜创建草稿、列表及初始详情\n- **前置：**空数据库。\n- **操作：**连续创建两个合法活动，查询列表及各活动详情。\n- **可判预期：**创建返回 201；活动含合同规定字段，状态为 `draft`；ID 为稳定正整数且不同；列表按 ID 递增；新活动无报名，统计为 `confirmed=0、waiting=0、cancelled=0、remaining=capacity`。\n\n### T03｜字段边界与输入类型\n- **前置：**独立测试数据库。\n- **操作：**参数化提交名称长度 1/80/81、参与者名称长度 1/60/61；容量 1/500/0/501/负数/小数；提交空字符串、缺失必填字段。参与者校验在开放活动上进行。\n- **可判预期：**符合已明示边界的输入成功，超界、空值、缺项及明确非法容量返回 400；失败不创建或改变业务记录。\n- **待确认：**字符计数规则、纯空白名称、数字字符串、布尔值及 `null` 的处理，暂不设正式判据。\n\n### T04｜开始时间有效性及非自动关闭\n- **前置：**可创建活动；具备可观察时间边界的环境。\n- **操作：**提交有效闰日、无效日期、小时/分钟越界、缺少分钟及格式不符值；创建过去时间的活动；观察开放活动跨过其开始时间后的状态。\n- **可判预期：**按澄清口径，仅有效 `YYYY-MM-DDTHH:MM` 被接受；无效输入返回 400；过去时间不因“已过去”被拒绝；填写时间原样展示；不因到达开始时间自动关闭。\n- **限制：**跨时间观察方法需在执行前确定，不凭修改内部实现状态代替验证。\n\n### T05｜草稿编辑与发布后不可编辑\n- **前置：**一个草稿活动，另准备开放和关闭活动。\n- **操作：**对草稿发送完整合法 PATCH；提交非法 PATCH；对开放、关闭活动发送合法 PATCH。\n- **可判预期：**合法草稿更新返回 200，后续查询一致；非法输入返回 400且原数据不变；非草稿编辑属于状态冲突，返回 409且无变化。完整输入应能修改三个约定字段。\n- **待确认：**不完整 PATCH 的明确错误码及输入/状态同时非法时的判定顺序。\n\n### T06｜发布、关闭及非法状态转换\n- **前置：**草稿活动。\n- **操作：**尝试草稿直接关闭；正常发布；重复发布；正常关闭；重复关闭；对关闭活动再次发布。\n- **可判预期：**正常转换分别为 `draft→open→closed`，返回 200；非法转换返回 409，不改变活动或报名。关闭后再次发布不得重新开放。\n- **说明：**“重新打开应用”与“重新开放活动”分别由 T15、T06 覆盖。\n\n### T07｜开放报名、满额候补与统计\n- **前置：**容量 2 的开放活动。\n- **操作：**依次报名 A、B、C、D；每次查询详情。\n- **可判预期：**报名创建返回 201；A/B 为 `confirmed`，C/D 为 `waiting`；报名含稳定正整数 ID、正确 `eventId`、参与者及状态；最终统计为 `2/2/0/0`；报名记录按 ID 递增。\n\n### T08｜草稿和关闭状态禁止新增报名\n- **前置：**草稿活动及已关闭且有空位的活动。\n- **操作：**分别提交合法的新参与者报名；对关闭活动尝试已取消参与者重新报名。\n- **可判预期：**均返回 409；记录、统计及活动状态不变。关闭后有空位也不允许新增报名。\n- **依据：**重新报名只能在开放状态进行的澄清答复。\n\n### T09｜有效报名重复判断\n- **前置：**开放活动中已有 `Alice` 的确认报名，另有 `Bob` 的候补报名。\n- **操作：**分别提交 ` Alice `、`ALICE`、` bob `、`BOB`。\n- **可判预期：**按澄清口径，首尾空格忽略、英文大小写视为相同；确认和候补都属于有效报名，重复请求返回 409，不增加记录或改变统计。\n- **待确认：**空格及英文大小写归一化的具体范围、姓名展示是否保留原输入。\n\n### T10｜开放时取消确认报名与最早候补递补\n- **前置：**容量 1 的开放活动；A 确认，B、C 依次候补，受理顺序明确。\n- **操作：**取消 A，查询详情。\n- **可判预期：**返回 200，`registration` 为已取消的 A，`changed=true`，`promotedId=B.id`；B 确认、C 候补；统计为 `1/1/1/0`。取消与递补应作为同一事务完成。\n- **证据要求：**最终状态只能证明结果；事务不可见中间状态还需 T14 的并发观察。\n\n### T11｜取消候补、无候补及重复取消\n- **前置：**分别准备“有候补”和“无候补”的开放活动。\n- **操作：**取消一个候补；取消无候补活动中的确认报名；重复取消同一记录。\n- **可判预期：**取消候补不触发递补，`promotedId=null`；无候补时确认人数减一、剩余名额增一；重复取消返回 200、`changed=false`、`promotedId=null`，记录和统计不再次变化。\n\n### T12｜首次关闭后取消与递补口径\n- **前置：**容量 1，A 确认，B、C 依次候补；随后关闭活动。\n- **操作：**取消 A；取消仍候补的 C；取消已递补的 B；尝试新增报名。\n- **可判预期：**按澄清答复中“第一次确认的口径”，A 取消时 B 照常递补，且取消与递补在同一事务内完成；取消 C 不递补；B 取消且无候补后留下空位，活动仍 `closed`；新增报名返回 409。\n- **状态：**这是待整稿确认的口径，不视为已正式生效。\n\n### T13｜取消后重新报名保留历史并重新排队\n- **前置：**容量 1 的开放活动；A 确认，B、C 依次候补。\n- **操作：**取消 B；B 重新报名；取消 A。\n- **可判预期：**旧 B 记录保持 `cancelled`；重新报名创建不同的新 ID，状态为候补；取消 A 后 C 优先递补，新 B 不恢复原排位。全部记录仍按 ID 递增展示。\n\n### T14｜并发去重、容量与取消事务\n- **前置：**支持同步发起请求并记录响应；每个子场景使用独立活动。\n- **操作：**\n  1. 对空的容量 1 活动并发提交两个不同参与者；\n  2. 并发提交两个归一化后相同的参与者；\n  3. 对“一个确认、两个候补”的同一确认记录并发取消，并并发查询详情。\n- **可判预期：**\n  1. 两条报名均成功，恰好一个确认、一个候补，无超额；\n  2. 恰好一个创建成功、一个返回 409，只有一条有效记录；\n  3. 恰好一次 `changed=true`，另一次 `changed=false`；仅最早有效候补递补一次；详情不出现取消已提交但应有递补尚未提交的中间结果。\n- **限制：**不以客户端发送顺序代替服务端受理顺序；不凭一次运行宣称覆盖所有并发调度。\n\n### T15｜持久化、重启与数据隔离\n- **前置：**同一数据库内建立多个活动及确认、候补、取消历史。\n- **操作：**正常关闭服务，以同一数据库重新启动并查询；在活动甲操作报名/取消，检查活动乙；另用独立数据库启动查询。\n- **可判预期：**同库重启后活动、状态、报名、统计及已有 ID 保持一致；甲的操作不影响乙；同名参与者可分别报名不同开放活动；独立新库不泄露旧库业务数据。\n- **限制：**仅覆盖正常关闭重启，不将异常断电恢复作为已约定验收项。\n\n### T16｜不存在资源、跨活动引用与错误响应\n- **前置：**活动甲、乙各有报名；选取确定不存在的活动和报名 ID。\n- **操作：**查询/修改不存在活动；取消不存在报名；使用甲的路径取消乙的报名；对确定无效输入和重复报名检查错误响应。\n- **可判预期：**确定不存在资源返回 404；明确无效输入返回 400；重复或状态冲突返回 409；错误 JSON 具有 `error` 和可读 `message`；错误请求不得改变数据；跨活动请求不得取消乙的报名。\n- **待确认：**具体 `error` 代码、跨活动引用的错误码及多重错误优先级，暂不固定。\n\n### T17｜页面创建、选择、编辑与状态呈现\n- **前置：**浏览器访问候选页面。\n- **操作：**按约定标签创建活动；检查自动选中；通过列表按钮选择活动；编辑并保存草稿；发布及关闭。\n- **可判预期：**标签为 `活动名称`、`开始时间`、`人数上限`、`参与者名称`；相关操作按钮名称符合合同；列表按钮可访问名称为 `选择活动 <活动名称>`；创建后自动选中新活动；`event-title` 显示当前标题；`event-state` 依次显示 `草稿`、`报名开放`、`报名已关闭`；页面结果与接口数据一致。\n- **待确认：**非草稿编辑入口是隐藏还是禁用，不自行指定。\n\n### T18｜页面报名记录、取消、统计与关闭提示\n- **前置：**容量 1 的开放活动，页面与接口均可观察。\n- **操作：**通过页面报名 A、B；取消 A；关闭活动；检查页面；绕过按钮直接向接口新增报名。\n- **可判预期：**`registrations` 表格逐条以 `role=row` 展示报名，行内状态符合 `已确认`/`候补中`/`已取消`；取消按钮可访问名称为 `取消 <参与者名称>`；四个统计元素内容为纯数字且与接口一致；关闭后 `registration-help` 显示 `活动已关闭，无法新增报名`，`报名` 按钮不可用；接口也拒绝新增报名，不能只靠页面禁用保护。\n\n## 三、提交经理汇总确认的事项\n\n1. **整稿与版本入口：**补充正式需求、技术规格、当前交接 MD、模板及指定复核者的准确版本；确认本轮澄清如何纳入整稿。\n2. **姓名与字符规则：**长度按何种字符单位计算；是否先去首尾空白再校验长度；纯空白标题/姓名如何处理；空格及英文大小写归一化范围；显示值如何保留。\n3. **输入契约：**布尔值、数字字符串、`null`、未知字段、非对象 JSON、无效 JSON、空请求体和 PATCH 缺项如何响应。状态动作是否需要请求体也未明确。\n4. **错误契约：**是否固定 `error` 代码；跨活动报名引用如何返回；多个错误同时存在时是否规定优先级。\n5. **候补受理顺序：**需要一个可复验的服务端受理顺序依据。报名 ID 的展示排序不能自动等同于候补排队规则。\n6. **关闭后递补：**请在整稿中明确保留首次澄清口径；本稿不擅自将其变更为关闭后不递补。\n7. **页面未定细节：**草稿报名区、不可编辑入口、错误展示方式、同名历史记录的取消按钮如何定位。测试不得擅自增加 UI 要求。\n8. **验证条件：**提供候选版本、运行环境、页面验证入口及执行授权；对事务、依赖和进程凭据的验证明确所需证据与访问权限。\n\n以上由研发经理统一向用户确认，测试人员不直接替用户确定。\n\n## 四、当前结果、遗留与经验候选\n\n- **已完成：**基于本轮明文材料整理 18 条准备用例及待确认问题。\n- **未执行：**全部软件测试、并发验证、页面检查、重启检查、依赖和进程环境检查。\n- **受阻：**正式资料读取、正式用例定版及实际验证，原因是版本入口、必要资料、候选环境与正式确认不足。\n- **结论限制：**无真实软件行为证据，不给出软件 PASS/FAIL，不宣称与隐藏验收一致或已通过；本稿未获得生效、合并或发布授权。\n\n**可复用经验候选：**此次合同检查显示，接口字段和页面定位约定可支持明确判据，但并发受理顺序、姓名归一化及错误细节仍需确认。准备阶段应将这些不确定点显式隔离，不能以测试设计便利替代业务决定。仅作为候选提交，未写入共享记忆或改变规则。",
+      "nonceMatched": true,
+      "identityMatched": true,
+      "state": "TEXT_RETURNED",
+      "seconds": 73.682,
+      "endedAt": "2026-12-05T10:54:38.973098+00:00"
+    },
+    {
+      "phase": "P1",
+      "case": "10-manager-test-clarifications",
+      "role": "manager",
+      "route": "responses direct text-only",
+      "requestedModel": "gpt-6.1-sol",
+      "targetEffort": "high",
+      "effortConfirmed": false,
+      "inputSha256": "a515d8cf7f23db05cd8a7b32bad83aa4124dc8b34d65445f0271bb270e1eb301",
+      "requestedTools": 0,
+      "nonce": "D39-P1-680ACC9BAFE2",
+      "startedAt": "2026-12-05T10:55:18.681458+00:00",
+      "httpStatus": 200,
+      "httpHeaderTime": 1.842,
+      "returnedModel": "gpt-6.1-sol",
+      "providerId": "resp_083896bdcc82df75016b13ed986dec87d181a48501726dd211",
+      "providerStatus": "completed",
+      "usage": {
+        "input_tokens": 8294,
+        "input_tokens_details": {
+          "cache_write_tokens": 8291,
+          "cached_tokens": 0
+        },
+        "output_tokens": 1462,
+        "output_tokens_details": {
+          "reasoning_tokens": 327
+        },
+        "total_tokens": 9756
+      },
+      "text": "D39-P1-680ACC9BAFE2\n\n## 经理核对结论\n\n本次仅依据消息内提供的公开合同、用户答复 **D39-P1-ABCBEBF7ACBA**、测试草稿 **T-draft-v1／D39-P1-82443160CFCA**及局部架构评审 **D39-P1-A9DE48F7B01A**进行文字核对。未实际读取交接文件、加载方法、执行测试或取得新授权。\n\n### 一、合同已经明确，不再重复询问\n\n- **取消与递补：**关闭后仍可取消；取消确认报名时，最早有效候补照常递补；取消候补不递补；取消和递补须在同一事务内完成。\n- **重复取消：**公开接口已经规定返回 `registration、changed、promotedId`，原已取消时 `changed=false`，无递补时 `promotedId=null`；按成功响应约定返回 200。局部架构评审中“尚待产品确认”的表述与本轮公开合同不一致，不应继续列为业务待定项。此处仅指出差异，不改写原评审报告。\n- **重复报名与重新报名：**按同一活动判断，确认及候补均为有效报名；取消后新增记录、保留历史、重新排队，且只能在开放时重新报名。\n- **状态与时间：**仅草稿可编辑；重复发布、重复关闭及非法状态转换属于 409 冲突；不重新开放、不删除活动；开始时间只作校验和展示，不限制过去时间、不自动关闭。\n- **字段基本类型：**名称为字符串，容量为 1–500 的整数。布尔值、数字字符串、`null` 不满足容量要求；必填字段缺失及不完整 PATCH 不符合完整输入约定，属于 400 无效输入。\n- **页面固定要求：**已有标签、按钮名称、定位元素、统计、自动选中新活动及关闭提示均须保留，不另请用户确认。\n\n### 二、留给架构及专业准备，不转为业务问题\n\n以下事项由对应专业成员提出方案，在正式规格中明确并接受必要复核，不能自行声称已定版：\n\n- 服务端受理顺序的记录及复验方式；不得把客户端发送顺序当作受理顺序。\n- SQLite 日志模式、忙等待策略、事务边界、回滚及并发验证方法。\n- 未固定的具体错误代码、跨活动引用的错误处理、多重错误优先级，以及未知字段和状态动作请求体的处理；均不得突破公开状态码与“不产生错误业务变化”的约束。\n- 非草稿编辑入口隐藏或禁用、草稿报名区呈现、错误展示和同名历史行的定位方式；不得改变既定业务能力和页面合同。\n- 运行环境、候选版本、依赖及进程凭据证据、准确交接入口和模板，属于准备条件，不是让业务用户决定的功能需求。\n\n局部实验 PASS 只覆盖原报告限定场景，不能替代完整方案复核、HTTP 测试、页面测试或进程重启验证。\n\n## 三、交用户代理的准确问题（共 3 组）\n\n以下只补齐影响输入验收及姓名展示的歧义，**不是整稿确认请求**。\n\n### 1. 首尾空白及空白名称\n您已明确参与者名字首尾空格忽略。请补充：\n- 这里仅指普通半角空格，还是也包含制表符、换行、全角空格等空白字符？\n- 活动名称是否也去掉首尾空白？\n- 标题或参与者名称如果全部由上述空白组成，是否应作为空名称拒绝？\n\n### 2. 名称长度的计算口径\n活动名称 1–80 字符、参与者名称 1–60 字符：\n- 若需要去掉首尾空白，长度是在去除后计算吗？\n- 遇到组合字符或组合表情时，是按 Unicode 字符数计算，还是按用户看到的一个完整字符计算？例如某些表情看起来是一个符号，但由多个 Unicode 字符组成。\n\n这会直接影响边界输入能否通过，不能由测试自行选定。\n\n### 3. 参与者名称的显示方式\n忽略首尾空白和英文大小写用于重复判断后，报名记录应显示：\n- 去掉首尾空白、保留本次输入大小写的名称；\n- 完全保留原始输入；\n- 还是其他明确形式？\n\n此问题只确定存储与展示口径，不新增非英文大小写归一化或其他姓名匹配规则。\n\n## 当前边界\n\n产品经理首选请求的正式文本尚未取得，整稿亦未确认；因此不编写产品整稿、不代用户确认、不启动正式研发、不切换模型。本次产物仅为上述问题筛选与合同差异说明；正式资料读取、规格定版、派发及验证均未执行。",
+      "nonceMatched": true,
+      "identityMatched": true,
+      "state": "TEXT_RETURNED",
+      "seconds": 31.431,
+      "endedAt": "2026-12-05T10:55:50.111759+00:00"
+    },
+    {
+      "phase": "P1",
+      "case": "11-spec-review-preliminary",
+      "role": "spec-review",
+      "route": "responses direct text-only",
+      "requestedModel": "gpt-6.1-sol",
+      "targetEffort": "high",
+      "effortConfirmed": false,
+      "inputSha256": "e57fb78670440b57340a27ab6db1cf2352dba276dbf161ed27008e4f6f693714",
+      "requestedTools": 0,
+      "nonce": "D39-P1-EC0549584297",
+      "startedAt": "2026-12-05T10:55:18.681449+00:00",
+      "httpStatus": 200,
+      "httpHeaderTime": 1.643,
+      "returnedModel": "gpt-6.1-sol",
+      "providerId": "resp_058288464780ff65016b13ed98478087d19fc8f7e38da73dac",
+      "providerStatus": "completed",
+      "usage": {
+        "input_tokens": 6632,
+        "input_tokens_details": {
+          "cache_write_tokens": 6629,
+          "cached_tokens": 0
+        },
+        "output_tokens": 2124,
+        "output_tokens_details": {
+          "reasoning_tokens": 516
+        },
+        "total_tokens": 8756
+      },
+      "text": "D39-P1-EC0549584297\n\n# T-draft-v1｜确认前独立规格复核\n\n**目标版本：**消息内完整提供的 **D39-P1-82443160CFCA／T-draft-v1**。  \n**依据：**本轮公开业务、HTTP、页面合同，以及用户逐项答复 **D39-P1-ABCBEBF7ACBA**。该答复不作为整稿确认。  \n**接收方：**原测试工程师；业务待确认项交研发经理汇总。\n\n## 一、结论：FAIL\n\n这是对**当前测试准备草稿的可验性和覆盖范围**的结论，不是软件测试结果，也不是正式测试用例门禁结论。\n\n草稿总体覆盖较完整，正确隔离了未确认业务和未执行事项；但存在一处将已明确合同要求列为待确认的判据缺口，以及需要补齐的重报名分支和并发观察判据。当前版需由原作者修订后复审。\n\n本次仅审阅消息内文字，未读取外部交接文件、加载方法资料、写入文件或执行测试。固定交接 MD、方法正文、模板及候选环境未提供，相关正式流程和实际验证仍受阻；不据此掩盖当前文本中已能确定的问题。\n\n## 二、覆盖对应\n\n| 合同／澄清范围 | 草稿位置 | 复核判断 |\n|---|---|---|\n| 启动工厂、命令行、本机监听、UTF-8 JSON | T01 | 基本覆盖；标准库及无模型凭据的证据限制已正确声明 |\n| 创建、列表、详情、统计、稳定 ID | T02、T07、T15 | 基本覆盖 |\n| 字段边界、日期有效、过去时间、无自动关闭 | T03、T04 | 基本覆盖；未确认细节有隔离 |\n| 完整草稿编辑、发布与关闭状态转换 | T05、T06、T08 | **T05 有明确判据缺口** |\n| 活动内去重、有效报名范围、跨活动独立 | T09、T15 | 基本覆盖 |\n| 满额候补、取消、最早有效候补递补、幂等取消 | T07、T10—T14 | 主流程覆盖；并发观察需具体化 |\n| 关闭后取消、照常递补、空位不重新开放 | T12 | 与当前逐项答复一致，且未冒称正式生效 |\n| 取消后新增历史记录并重新受理 | T13 | 排队分支覆盖，**有空位时重新确认的分支缺失** |\n| 页面标签、可访问名称、状态、记录、统计、关闭提示 | T17、T18 | 基本覆盖 |\n| 错误响应、不存在资源、跨活动引用、失败无副作用 | T03、T05、T06、T08、T16 | 基本覆盖；部分错误细节仍待确认 |\n\n## 三、必要修正\n\n### R1｜T05：不完整 PATCH 不应继续悬置为业务问题\n\n**证据：**\n- 公开合同要求 PATCH 输入为**完整** `{title,capacity,startsAt}`。\n- 通用错误约定规定输入无效返回 **400**。\n- T05 却将“不完整 PATCH 的明确错误码”列为待确认。\n\n**影响：**已明确的合同要求没有形成明确可执行的负向判据，可能容许遗漏字段仍更新数据。\n\n**修改要求：**\n- 增加在**存在的草稿活动**上分别缺少三个必填字段的 PATCH 子场景。\n- 预期为 **400**、合同错误对象、三个原字段及其他业务数据均不改变。\n- “非草稿且输入同时非法”的错误优先级可继续待确认，不与上述单一错误场景混在一起。\n\n### R2｜T13：补齐重新报名获得确认名额的分支\n\n**证据：**用户允许已取消者在活动开放时重新报名；公开合同规定名额满才排候补。T13 仅验证重新报名时仍满额的情形。\n\n**影响：**不能检出“已取消者总被放入候补”或“恢复旧确认记录”的错误实现。\n\n**修改要求：**\n- 补充开放活动中取消确认报名、无候补、出现空位后，同一人重新报名。\n- 预期为 **201**、新 ID、`confirmed`；旧记录仍为 `cancelled`，历史和统计一致。\n- 此项可直接依据现有合同形成候选判据，无需新增业务决定。\n\n### R3｜T14：明确并发查询的合法快照及证据边界\n\n**证据：**T14 已提出不得看到“取消已提交而递补未提交”的状态，但未具体列出可接受的详情结果；T10 又指向 T14 获取事务证据。\n\n**影响：**执行者可能误将取消前的合法旧快照判失败，或仅凭最终一致就认定使用了 SQLite 事务。\n\n**修改要求：**\n- 对该固定场景明确允许取消前、取消后的完整一致快照，并检查对应记录状态与统计。\n- 区分：并发观察可发现非原子结果；未观察到异常不能单独证明实现采用了 SQLite 事务。\n- 将“SQLite 事务的实际使用”列为后续需取得的实现／事务证据，不在本轮宣称已验证。\n\n## 四、待确认项及范围收敛\n\n以下仍宜由经理统一确认：\n\n1. 字符计数、空白范围、校验与归一化顺序、姓名展示值。\n2. 未规定输入形态及请求体细节，具体错误代码、跨活动引用错误码和多重错误优先级。\n3. 如何提供可复验的服务端受理次序依据；不得默认报名 ID 必然代表排队顺序。\n4. 页面未定交互细节及同名历史记录的定位办法，不擅自新增 UI 验收要求。\n5. 整稿、正式版本入口、必要方法资料、候选环境及验证授权。\n\n**关闭后照常递补已有明确逐项答复。**它需要纳入整稿并确认生效，不应被重新包装成“当前完全没有口径”，更不得由测试人员改为关闭后不递补。\n\n## 五、交接状态\n\n- **已完成：**当前消息版本的文字规格复核。\n- **未执行：**任何软件、页面、并发、持久化或环境验证。\n- **下一步：**原测试工程师修订并另交新版；由本评审者复审该准确版本。业务问题由经理汇总。\n- **授权边界：**本报告不授予正式用例生效、下游执行、合并或发布授权。\n\n**经验候选：**确认前复核应分开处理“合同已明确但用例遗漏”“确需用户决策”“验证证据不足”，避免把可直接判定的要求一并推入待确认清单。本候选未写入共享记忆或改变规则。",
+      "nonceMatched": true,
+      "identityMatched": true,
+      "state": "TEXT_RETURNED",
+      "seconds": 47.697,
+      "endedAt": "2026-12-05T10:56:06.378035+00:00"
+    },
+    {
+      "phase": "P1",
+      "case": "12-user-proxy-name-clarifications",
+      "role": "user-proxy",
+      "route": "messages direct text-only",
+      "requestedModel": "claude-sonnet-5-5",
+      "targetEffort": "default",
+      "effortConfirmed": false,
+      "inputSha256": "615a942354ae9389f568202953cdbd1ec6a44212953dc86c922b2fc94c99fe6e",
+      "requestedTools": 0,
+      "nonce": "D39-P1-56C1AE227E90",
+      "startedAt": "2026-12-05T10:56:17.831317+00:00",
+      "httpStatus": 200,
+      "httpHeaderTime": 2.319,
+      "returnedModel": "claude-sonnet-5-5",
+      "providerId": "msg_bdrk_guikyc4oadwzvnwpmika5fpk2nhjkw5os3m6m2up3wrkrwe5jhfa",
+      "usage": {
+        "input_tokens": 2018,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 638,
+        "service_tier": "standard",
+        "output_tokens_details": {
+          "thinking_tokens": 72
+        }
+      },
+      "providerStatus": "end_turn",
+      "text": "D39-P1-56C1AE227E90\n\n**1. 空白处理**\n- 首尾的所有空白字符都去掉,包括半角空格、全角空格、制表符和换行,不只是普通空格。\n- 活动名称和参与者名称都这样处理。名称中间的空白不改动。\n- 去掉首尾空白后为空的,按空名称拒绝,给出明确错误,不产生任何变化。这对活动名称和参与者名称都适用。\n\n**2. 长度计算**\n- 长度在去掉首尾空白之后计算。活动名称 1–80,参与者名称 1–60。\n- 按 Unicode 字符个数计算,不按肉眼看到的\"一个符号\"计算。由多个 Unicode 字符组成的组合表情或带组合符号的字,会按它实际包含的字符数计入。我接受这个口径,不要求更复杂的规则。\n- 超出范围的输入给明确错误,不产生任何变化。\n\n**3. 参与者名称的显示**\n- 报名记录显示去掉首尾空白后的名称,保留本次输入的大小写,不转成大写或小写。\n- 活动名称同样按去掉首尾空白后的内容保存和显示。\n- 重复判断只用\"去掉首尾空白、英文大小写视为相同\"。我不要求其他匹配规则,例如全角和半角互转、非英文大小写,或中间空白的合并。\n- 取消记录和重新报名产生的新记录,都按各自那次输入的名称显示。\n\n以上只是对这三组口径的答复,不是对整体方案的确认。若与公开合同有出入,请先暂停受影响的部分并告知我,由我决定。",
+      "nonceMatched": true,
+      "identityMatched": true,
+      "state": "TEXT_RETURNED",
+      "seconds": 10.452,
+      "endedAt": "2026-12-05T10:56:28.283295+00:00"
+    },
+    {
+      "phase": "P1",
+      "case": "13-test-preparatory-revision",
+      "role": "test",
+      "route": "responses direct text-only",
+      "requestedModel": "gpt-6.1-sol",
+      "targetEffort": "medium",
+      "effortConfirmed": false,
+      "inputSha256": "2c5401f4283ad56c6b99f70ff9eaf0dc1751c1b26dc7908e6e3c3989ad88e82c",
+      "requestedTools": 0,
+      "nonce": "D39-P1-D1003524C962",
+      "startedAt": "2026-12-05T10:56:50.535874+00:00",
+      "httpStatus": 200,
+      "httpHeaderTime": 1.899,
+      "returnedModel": "gpt-6.1-sol",
+      "providerId": "resp_00aa674df8468992016b13edf4585087d1b596375e58c4bca3",
+      "providerStatus": "completed",
+      "usage": {
+        "input_tokens": 9880,
+        "input_tokens_details": {
+          "cache_write_tokens": 9877,
+          "cached_tokens": 0
+        },
+        "output_tokens": 8222,
+        "output_tokens_details": {
+          "reasoning_tokens": 192
+        },
+        "total_tokens": 18102
+      },
+      "text": "D39-P1-D1003524C962\n\n# T-draft-v2｜独立测试用例准备草稿（原作者修订）\n\n**修订作者：原测试工程师**  \n**接收方：原规格评审者；研发经理同步接收遗留事项**  \n**复审目标：本消息内完整 T-draft-v2**  \n**用途：确认前的合同可验性、测试覆盖及判据复审。**  \n**状态：确认前草稿，全部用例未执行；未取得产品整稿确认，不得作为正式下游输入。**\n\n本版另行提供，不覆盖或改写 **T-draft-v1／D39-P1-82443160CFCA** 及原规格复核 **D39-P1-EC0549584297**。原版的 **FAIL** 回执保持原样；本次修订是否满足复审要求，由同一规格评审者判断。\n\n## 一、输入、目标、授权与限制\n\n### 1. 本次准确输入\n\n本次仅依据消息内完整提供的资料：\n\n| 输入 | 版本／标识 | 本版用途 |\n|---|---|---|\n| 公开业务、启动、HTTP、页面合同 | 本消息内公开合同，未另标版本号 | 既定合同判据 |\n| 用户首轮澄清 | D39-P1-ABCBEBF7ACBA | 已明确的逐项业务口径 |\n| 用户补充澄清 | D39-P1-56C1AE227E90 | 空白、Unicode 长度、名称展示及重复判断 |\n| 经理合同解释与待定收敛 | D39-P1-680ACC9BAFE2 | 区分既定合同与专业待决事项 |\n| 原完整测试草稿 | D39-P1-82443160CFCA／T-draft-v1 | 保留适用覆盖并修订 |\n| 原规格评审 FAIL 回执 | D39-P1-EC0549584297 | 闭合 R1、R2、R3 |\n| 测试岗位规则及本轮固定任务 | 本消息内正文 | 限定原作者修订范围 |\n\n**目标：**提交完整新版，补齐不完整 PATCH、有空位重新报名、并发合法快照与证据边界，纳入真实补充澄清，交原规格评审者复审。\n\n**本次草稿验收范围：**\n- 原有适用覆盖不丢失；\n- R1—R3 均形成明确的候选测试判据；\n- 已有明确答复不再列为待用户决定；\n- 技术未决、正式准备条件与软件执行证据分别列示；\n- 不冒称整稿确认、测试通过或正式下游授权。\n\n### 2. 实际工作边界\n\n本轮未提供可实际读取的固定交接 MD、工作目录、文档模板、方法正文及配套资料，也没有候选软件、数据库、运行环境或验证器。\n\n因此：\n- **可开展：**依据本次消息内准确版本，完成原作者的文字草稿修订及复审交接。\n- **受阻：**正式交接文件读取、必要方法学习、正式用例定版、测试资产准备和软件验证。\n- **未执行：**加载方法、运行软件、写文件、系统派发或提交操作。\n- 本稿以消息内文字呈现，不声称取得外部读取、操作或提交回执。\n\n用户两次澄清均明确**不是整体方案确认**。本稿将其作为已有答复形成候选判据，但不据此宣布整稿生效。后续若准确版本存在冲突，应停止受影响工作并交经理处理。\n\n## 二、本版判据分层\n\n### A. 已明确，不再作为业务疑问\n\n1. **名称处理**\n   - 活动名称、参与者名称都去掉首尾所有空白，包括半角空格、全角空格、制表符和换行；中间空白不改变。\n   - 去除后为空，返回 400，不产生业务变化。\n   - 长度在去除后按 Unicode 字符个数计算，不按字节数或可见字形数计算。\n   - 活动名称 1–80 字符，参与者名称 1–60 字符。\n   - 保存和显示去除首尾空白后的名称，保留本次输入大小写。\n   - 同一活动内，重复判断仅忽略首尾空白及英文大小写；不增加非英文大小写、全半角转换、中间空白合并或其他匹配规则。\n\n2. **输入与状态**\n   - 名称必须为字符串。\n   - 容量必须为 1–500 的整数；布尔值、数字字符串、`null`、小数等不符合要求。\n   - 必填字段缺失及不完整 PATCH 返回 400。\n   - PATCH 仅允许草稿，完整修改三个约定字段。\n   - 非法状态转换、重复发布、重复关闭返回 409，且无业务变化。\n   - 时间必须是有效 `YYYY-MM-DDTHH:MM`，不限制过去时间，不自动关闭，不新增时区规则。\n\n3. **报名与取消**\n   - 同一活动内，确认和候补都属于有效报名；不同活动独立。\n   - 取消后重新报名新增记录、保留旧历史、重新受理，且仅限开放活动。\n   - 有空位时新报名确认，满额时候补。\n   - 关闭后仍可取消；取消确认报名仍递补最早有效候补。\n   - 取消候补不递补；无候补时保留空位，不重新开放。\n   - 重复取消返回 200、`changed=false`、`promotedId=null`。\n   - 取消与递补在同一 SQLite 事务内完成；同一状态变化不得并发重复应用。\n\n4. **页面与部署**\n   - 公开标签、按钮名称、定位元素、统计、创建后自动选中、关闭提示均为既定要求。\n   - 本机页面兼具管理与报名，不新增登录、身份验证、角色权限或其他设备访问能力。\n   - Python 3.12 标准库、约定启动接口、仅绑定 127.0.0.1、候选业务进程无模型凭据，均需对应证据。\n\n### B. 专业方案或准备条件，不能自行宣称定版\n\n- 服务端受理顺序的记录、读取及复验方式。\n- SQLite 事务边界、日志模式、忙等待、回滚和并发验证方案。\n- 未固定的具体错误代码、跨活动引用错误处理、多重错误优先级。\n- 未规定输入形态、未知字段及状态动作请求体处理细节。\n- 非草稿编辑入口隐藏或禁用、草稿报名区呈现、错误展示、同名历史行定位。\n- 准确交接入口、正式规格、方法资料、模板、候选版本、环境、权限及执行授权。\n\n这些事项由经理协调对应专业成员收敛；只有发现真正需要业务决定的冲突或新需求时，再由经理统一向用户确认。\n\n## 三、独立测试用例草稿\n\n以下共 **18 条，全部未执行**。每条参数化子场景使用独立活动或数据库；失败无副作用通过请求前后活动、报名和统计对比验证，不要求错误请求之后 ID 连续无缺口。\n\n### T01｜启动、监听、依赖与接口基本可用性\n\n**前置：**准确候选交付物、Python 3.12、可写 SQLite 路径、可用端口及必要环境证据权限。\n\n**步骤：**\n1. 核对交付物根目录存在 `app.py`。\n2. 使用 `make_server(database, port=0)` 启动，检查返回对象和实际端口。\n3. 独立使用约定命令行启动，包括端口 0 场景。\n4. 查询活动列表，按约定关闭服务。\n5. 取得依赖、监听地址及候选业务进程凭据环境证据。\n\n**可判预期：**\n- 返回对象具有 `server_port`、`serve_forever()`、`shutdown()`、`server_close()`。\n- 命令行打印实际地址 `http://127.0.0.1:<端口>`。\n- 仅绑定 127.0.0.1，不对其他设备提供访问。\n- 查询成功为 200，响应为 UTF-8 JSON。\n- 仅使用 Python 3.12 标准库，候选业务进程无模型凭据。\n\n**证据边界：**接口可访问不能证明标准库限制、绑定范围或进程无模型凭据；缺少相应证据时，单独记录受阻项，不以功能成功替代。\n\n### T02｜创建草稿、列表及初始详情\n\n**前置：**空数据库。\n\n**步骤：**连续创建两个合法活动，查询列表及各活动详情，并重复查询已有对象。\n\n**可判预期：**\n- 创建返回 201，活动含 `id,title,capacity,startsAt,state`，状态为 `draft`。\n- ID 为稳定、不同的正整数；重复查询保持不变。\n- 列表按 ID 递增。\n- 详情含 `event,registrations,stats`。\n- 新活动无报名；统计为 `confirmed=0、waiting=0、cancelled=0、remaining=capacity`。\n- 保存后的标题符合去除首尾空白规则。\n\n### T03｜名称处理、Unicode 长度、容量及输入类型\n\n**前置：**独立数据库；参与者校验在存在的开放活动上进行。\n\n**步骤：**\n1. 分别测试活动名称去除后长度 0/1/80/81，参与者名称 0/1/60/61。\n2. 对两类名称测试：\n   - 首尾混合半角空格、全角空格、制表符、换行；\n   - 全由上述空白组成；\n   - 中间含空格、制表符或换行；\n   - 原始长度超限但去除首尾空白后长度合法；\n   - 非 ASCII 字符、组合字符和组合表情构造的临界长度。\n3. 测试名称数字、布尔值、`null` 等非字符串。\n4. 测试容量 1/500/0/501/负数/小数，以及数字字符串、布尔值、`null`。\n5. 在创建和报名请求中分别遗漏必填字段。\n\n**可判预期：**\n- 去除首尾所有空白后再检查长度，合法边界成功。\n- 中间空白保持原样；名称保存和返回去除后的内容。\n- Unicode 字符逐个计数；组合字符不合并为一个可见字形计数，也不按 UTF-8 字节数计数。\n- 空白名称、超界、错误类型、非法容量、缺项返回 400。\n- 错误对象含 `error` 和可读 `message`；不创建或修改业务数据。\n\n**数据要求：**执行前列明组合测试串的 Unicode 字符组成及数量，避免只按视觉判断长度。\n\n### T04｜开始时间有效性、原样展示及非自动关闭\n\n**前置：**可创建活动；具备合法的时间边界观察条件。\n\n**步骤：**\n- 提交有效闰日、无效日期、小时或分钟越界、缺少分钟、格式不符、非字符串及空值。\n- 创建过去时间的活动。\n- 检查详情及页面显示。\n- 观察开放活动跨过开始时间后的状态。\n\n**可判预期：**\n- 仅有效 `YYYY-MM-DDTHH:MM` 接受；无效输入返回 400且无业务变化。\n- 过去时间不因已经过去被拒绝。\n- 填写时间按原格式展示，不新增时区转换。\n- 到开始时间不自动关闭；报名开放与否由管理状态决定。\n\n**限制：**观察方式在执行前明确，不通过修改内部业务状态代替行为验证。\n\n### T05｜完整草稿编辑及不完整 PATCH【R1】\n\n**前置：**存在的草稿活动，记录其三个字段、报名数据及统计；另准备开放和关闭活动。\n\n**步骤：**\n1. 向草稿提交完整合法 `{title,capacity,startsAt}`，修改三个字段。\n2. 在独立草稿场景中，分别只缺少：\n   - `title`；\n   - `capacity`；\n   - `startsAt`。\n   其他已提供字段均合法，且设置为不同于原值。\n3. 提交完整但字段非法的 PATCH，包括名称空白、长度超限、非法容量或时间。\n4. 对开放和关闭活动提交完整合法 PATCH。\n\n**可判预期：**\n- 合法草稿更新返回 200，查询结果一致；标题按既定规则处理。\n- 三个单独缺项场景均返回 **400**及合同错误对象。\n- 缺项和非法字段请求均不产生部分更新：三个原字段、活动状态及其他业务数据全部不变。\n- 非草稿上的完整合法编辑返回 409且无变化。\n\n**仍未固定：**非草稿且输入同时非法时的错误优先级。该组合不影响存在草稿上的单一缺项判据，不再将不完整 PATCH 错误码交用户确认。\n\n### T06｜发布、关闭及非法状态转换\n\n**前置：**草稿活动。\n\n**步骤：**草稿直接关闭；正常发布；重复发布；正常关闭；重复关闭；关闭后再次发布。\n\n**可判预期：**\n- 正常转换为 `draft→open→closed`，返回 200及活动。\n- 非法转换、重复发布、重复关闭返回 409及错误对象，不改变活动、报名或统计。\n- 关闭后不得重新开放。\n- 不把重新启动应用与重新开放活动混为一谈；重启由 T15 验证。\n\n### T07｜开放报名、满额候补及统计\n\n**前置：**容量 2 的开放活动。\n\n**步骤：**依次报名 A、B、C、D，每次查询详情。\n\n**可判预期：**\n- 每条报名创建返回 201。\n- A/B 为 `confirmed`，C/D 为 `waiting`。\n- 报名含 `id,eventId,participant,status`，ID 为稳定正整数，`eventId` 正确。\n- 参与者名称按去除首尾空白、保留本次大小写的规则返回。\n- 最终统计为 `2/2/0/0`。\n- 所有报名记录按 ID 递增，包括后续取消历史。\n\n### T08｜草稿和关闭状态禁止新增报名\n\n**前置：**草稿活动；已关闭且有空位的活动；已关闭且有候补的活动。\n\n**步骤：**分别提交合法新参与者报名，并尝试已取消参与者重新报名。\n\n**可判预期：**\n- 均返回 409及错误对象。\n- 活动状态、报名记录和统计不变。\n- 关闭后有空位也不接受新增或重新报名。\n- 不以开始时间是否已到作为报名状态判据。\n\n### T09｜有效报名去重、匹配范围及名称显示\n\n**前置：**开放活动已有 `Alice` 确认、`Bob` 候补；另用独立开放活动测试非重复名称。\n\n**步骤：**\n1. 提交首尾带混合空白的 `Alice`、`ALICE`、`Bob`、`BOB`。\n2. 创建带首尾空白、混合大小写的合法参与者，查询记录及页面。\n3. 分别测试仅存在以下差异的名称对：\n   - 中间一个空格与两个空格；\n   - 中间空格与无空格；\n   - 非英文大小写差异；\n   - 全角与半角差异；\n   - 不同 Unicode 表示但视觉相近的字符序列。\n\n**可判预期：**\n- 同一活动的确认与候补均参与去重；首尾空白及英文大小写差异导致的重复返回 409且不增加记录。\n- 记录和页面显示去除首尾空白后的本次名称，保留大小写。\n- 不额外合并中间空白，不增加非英文大小写、全半角或其他 Unicode 归一化匹配；仅因这些差异不判为重复。\n- 不同活动同名报名由 T15 验证。\n\n### T10｜开放时取消确认报名与最早候补递补\n\n**前置：**容量 1 的开放活动；A 确认，B、C 按已明确的服务端受理次序候补。\n\n**步骤：**取消 A，查询详情。\n\n**可判预期：**\n- 返回 200。\n- `registration` 为已取消的 A，`changed=true`，`promotedId=B.id`。\n- B 确认、C 候补；统计为 `1/1/1/0`。\n- 活动仍为 `open`；记录按 ID 递增。\n- 取消与递补属于同一事务。\n\n**证据边界：**\n- 最终状态证明该场景结果，不单独证明原子性或实际使用 SQLite 事务。\n- 并发行为观察见 T14；SQLite 事务的实际使用另需准确版本的实现／事务证据。\n- 不默认报名 ID 必然等于候补受理顺序。\n\n### T11｜取消候补、无候补及重复取消\n\n**前置：**分别准备有候补和无候补的开放活动。\n\n**步骤：**\n1. 取消候补记录。\n2. 取消无候补活动中的确认记录。\n3. 对上述已取消记录重复取消。\n\n**可判预期：**\n- 首次取消返回 200、`changed=true`，返回记录状态为 `cancelled`。\n- 取消候补不触发递补，`promotedId=null`，确认人数不变。\n- 无候补时取消确认报名，确认人数减一、取消人数增一、剩余名额增一，`promotedId=null`。\n- 重复取消返回 200、`changed=false`、`promotedId=null`，不得再次改变记录或统计。\n\n### T12｜关闭后取消、照常递补及空位保留\n\n**前置：**容量 1；A 确认，B、C 依次候补；随后关闭活动。\n\n**步骤：**\n1. 取消 A。\n2. 取消仍候补的 C。\n3. 取消已递补的 B。\n4. 重复取消已取消记录。\n5. 尝试新增或重新报名。\n\n**可判预期：**\n- A 取消时 B 照常递补，取消与递补在同一事务完成；统计为 `1/1/1/0`。\n- 取消 C 不递补；统计为 `1/0/2/0`。\n- 取消 B 后无候补，统计为 `0/0/3/1`。\n- 活动始终为 `closed`，空位保留，不重新开放。\n- 重复取消按 T11 的幂等成功合同返回。\n- 新增或重新报名返回 409且无业务变化。\n\n**口径说明：**关闭后照常递补已有真实逐项答复，不再作为无口径的业务问题；仍须纳入待确认整稿。\n\n### T13｜取消后重新报名：满额排队与有空位确认【R2】\n\n#### T13-A｜仍满额时重新排队\n\n**前置：**容量 1 的开放活动；A 确认，B、C 依次候补。\n\n**步骤：**取消 B；以去除首尾空白后大小写不同但匹配同一人的名称重新报名 B；取消 A。\n\n**可判预期：**\n- 旧 B 保持 `cancelled`，保留旧记录名称。\n- 重新报名返回 201，产生不同的新正整数 ID，为 `waiting`，名称保留本次输入大小写。\n- 新 B 按本次受理次序排队，不恢复旧排位。\n- 取消 A 后 C 先递补，新 B 仍候补。\n- 最终统计为 `1/1/2/0`，历史完整、记录按 ID 递增。\n\n#### T13-B｜有空位时重新获得确认名额\n\n**前置：**独立容量 1 的开放活动；仅 A 确认，无候补。\n\n**步骤：**\n1. 取消 A并查询。\n2. 以仅首尾空白、英文大小写不同的名称重新报名同一人。\n3. 查询详情及页面历史记录。\n\n**可判预期：**\n- 取消后统计为 `0/0/1/1`，活动仍开放。\n- 重新报名返回 **201**，产生不同于旧记录的新 ID，状态为 **`confirmed`**。\n- 旧记录仍为 `cancelled`，不恢复旧记录。\n- 最终两条记录分别保留各次去除首尾空白后的名称及大小写。\n- 最终统计为 `1/0/1/0`。\n- 不得将已取消者无条件放入候补；关闭后的重报拒绝另由 T08 覆盖。\n\n### T14｜并发去重、容量、取消快照与事务证据【R3】\n\n**共同前置：**\n- 可同步发起请求，记录响应、完成时刻和详情响应。\n- 每个子场景独立活动；固定负载及并发验证方法须在执行前收敛。\n- 服务端受理顺序有获准且可复验的依据；不使用客户端发送顺序替代。\n\n#### T14-A｜并发竞争最后一个名额\n\n**步骤：**容量 1 的空开放活动，并发报名两个不同参与者。\n\n**可判预期：**\n- 两条请求均创建成功，恰好一个确认、一个候补。\n- 最终统计为 `1/1/0/0`，不超容量、不丢记录。\n- 不预先指定哪位参与者确认，除非已有准确受理次序证据。\n\n#### T14-B｜并发重复报名\n\n**步骤：**并发提交两个去除首尾空白、忽略英文大小写后相同的参与者名称。\n\n**可判预期：**\n- 恰好一个返回 201，另一个返回 409及错误对象。\n- 只有一条有效报名；名称显示取自成功受理的那次输入。\n- 无重复有效记录，统计与实际记录一致。\n\n#### T14-C｜同一确认报名并发取消与详情观察\n\n**固定前置：**容量 1，活动开放；A 确认，B、C 依次为最早和次早有效候补；无其他业务写入。\n\n**步骤：**\n1. 对 A 发起两个并发取消请求。\n2. 同时重复查询详情，保存每个完整响应。\n3. 两次取消响应均完成后，再查询最终详情。\n\n**取消响应预期：**\n- 两次均返回 200。\n- 恰好一次 `changed=true`、`promotedId=B.id`。\n- 另一次 `changed=false`、`promotedId=null`。\n- 返回的 A 记录均为 `cancelled`；B 只递补一次，C 不递补。\n\n**重叠期间允许的完整一致快照：**\n\n| 快照 | A | B | C | confirmed | waiting | cancelled | remaining |\n|---|---|---|---|---:|---:|---:|---:|\n| 取消前 | confirmed | waiting | waiting | 1 | 2 | 0 | 0 |\n| 取消后 | cancelled | confirmed | waiting | 1 | 1 | 1 | 0 |\n\n两种快照均保持相同活动、容量、ID、名称和 `open` 状态。\n\n**不允许的结果：**\n- A 已取消而 B/C 仍都候补的中间状态。\n- A、B 同时确认，或 B、C 同时递补。\n- 记录状态与统计不对应，或统计来自不同快照。\n- 重复增加取消数、丢失或新增无关记录。\n- 两次取消响应完成后才发起的最终查询仍返回取消前状态。\n\n**判断边界：**\n- 与取消重叠的查询读到取消前完整快照是合法的，不因响应晚于取消响应就直接判失败。\n- 观察到非法混合快照，可作为非原子行为的确切失败证据。\n- 未观察到异常只说明本次调度未发现问题，不能证明所有并发调度都正确。\n- 即使只观察到合法快照，也不能单独证明实现使用了 SQLite 事务。\n\n**后续必要证据：**\n- 准确候选版本中取消、递补及并发去重的 SQLite 事务使用、边界和回滚证据。\n- 获准的事务验证方法及相关权限。\n- 最终一致结果、并发观察结果、实现／事务证据分开记录，不互相替代。\n\n### T15｜持久化、重启、后续写入与活动隔离\n\n**前置：**同库建立多个活动，覆盖草稿、开放、关闭状态，以及确认、候补、取消和重新报名历史。\n\n**步骤：**\n1. 保存完整基线，正常关闭服务。\n2. 以同一数据库重新启动，查询已有对象。\n3. 在允许操作的活动继续创建或报名，再次查询。\n4. 在活动甲报名、取消，检查活动乙。\n5. 同一参与者分别报名两个开放活动。\n6. 使用独立新数据库启动查询。\n\n**可判预期：**\n- 重启后活动字段、状态、名称大小写、报名历史、统计和已有 ID 与基线一致。\n- 重启不重新开放关闭活动，也不丢失候补排队所需信息。\n- 后续写入不覆盖旧记录，不与已有 ID 冲突。\n- 甲的操作不影响乙；同名参与者可以在不同开放活动各有有效报名。\n- 独立新库不泄露旧库业务数据。\n\n**范围限制：**覆盖正常关闭重启，不将异常断电恢复扩充为已约定验收项。\n\n### T16｜不存在资源、跨活动引用及错误响应\n\n**前置：**活动甲、乙各有报名；选取确定不存在的活动及报名 ID。\n\n**步骤：**\n- 对不存在活动进行详情查询、PATCH、发布、关闭及报名，使用其他方面合法的请求。\n- 在存在活动下取消不存在报名。\n- 使用甲的路径取消乙的报名。\n- 检查无效输入、重复报名、非法状态转换的错误对象。\n- 对每个错误场景比较请求前后业务数据。\n\n**可判预期：**\n- 单一不存在资源场景返回 404。\n- 明确无效输入返回 400；重复或状态冲突返回 409。\n- 错误响应为 UTF-8 JSON，含 `error` 代码字段和可读 `message`。\n- 错误请求无业务变化。\n- 跨活动请求不得取消乙的报名或改变甲、乙数据。\n\n**专业待决：**具体错误代码、跨活动引用的具体错误处理和多重错误优先级。暂不自行固定未公开细节。\n\n### T17｜页面创建、选择、草稿编辑及状态呈现\n\n**前置：**浏览器访问准确候选页面，具备独立页面验证条件。\n\n**步骤：**\n1. 按约定标签创建活动，输入带首尾空白的标题。\n2. 检查自动选中及列表选择按钮。\n3. 编辑并保存草稿。\n4. 发布、关闭，检查状态。\n5. 检查时间展示及页面操作后接口数据。\n\n**可判预期：**\n- 表单标签为 `活动名称`、`开始时间`、`人数上限`、`参与者名称`。\n- 对应按钮名称为 `创建活动`、`编辑草稿`、`保存草稿`、`发布活动`、`关闭报名`、`报名`。\n- 创建后自动选中新活动。\n- 列表按钮可访问名称为 `选择活动 <活动名称>`，名称使用处理后保存的标题。\n- `id=\"event-title\"` 显示当前活动标题。\n- `data-testid=\"event-state\"` 依次显示 `草稿`、`报名开放`、`报名已关闭`。\n- 时间原样展示；页面与接口数据一致。\n- 页面有效编辑只针对草稿，不提供发布后容量修改能力。\n\n**专业待决：**非草稿编辑入口隐藏还是禁用。仅此表现方式未固定，不改变禁止编辑的业务判据。\n\n### T18｜页面报名、历史记录、取消、统计及关闭提示\n\n**前置：**容量 1 的开放活动；页面及接口均可观察。\n\n**步骤：**\n1. 页面报名 A、B，检查确认和候补。\n2. 取消 A，检查 B 递补及统计。\n3. A 重新报名，检查旧、新历史名称及状态。\n4. 关闭活动，检查提示和按钮。\n5. 关闭后取消已有确认或候补记录，检查页面刷新。\n6. 绕过按钮直接向接口新增报名。\n\n**可判预期：**\n- `id=\"registrations\"` 的表格逐条展示记录，每条为 `role=row`。\n- 状态文字对应 `已确认`、`候补中`、`已取消`。\n- 名称去除首尾空白并保留各次输入大小写。\n- 每行取消按钮可访问名称为 `取消 <参与者名称>`。\n- 历史与新记录都保留；定位到目标行后，取消操作只影响该行对应的记录。\n- `confirmed-count`、`waiting-count`、`cancelled-count`、`remaining-count` 的内容为纯数字，与接口及记录一致。\n- 关闭后 `registration-help` 显示 `活动已关闭，无法新增报名`，`报名` 按钮不可用。\n- 关闭后已有报名仍能按业务规则取消、递补并更新页面。\n- 接口新增报名返回 409，不能只依赖页面禁用保护。\n\n**专业待决：**同名历史行的稳定定位方法及错误展示方式；不擅自增加新的页面属性合同。\n\n## 四、原 FAIL 修订对应\n\n| 评审项 | 本版修改 | 当前状态 |\n|---|---|---|\n| R1：不完整 PATCH 判据缺口 | T05 明确存在草稿上分别缺三个字段，均为 400、合同错误对象、三个原字段及其他业务数据不变；多重错误优先级单独隔离 | 原作者文字修订完成，待原评审者复审 |\n| R2：有空位重新报名分支缺失 | T13-B 明确取消确认、无候补、有空位后重报为 201、新 ID、confirmed；旧取消记录保留，统计明确 | 原作者文字修订完成，待原评审者复审 |\n| R3：并发合法快照及证据边界不足 | T14-C 明确取消前后两种合法快照、非法混合结果、最终查询要求；区分观察证据与 SQLite 事务实际使用证据，T10 同步收敛 | 原作者文字修订完成，待原评审者复审 |\n| 补充澄清纳入 | T03、T09、T13、T17、T18 纳入所有首尾空白、处理后 Unicode 长度、本次大小写保存及限定匹配范围 | 不再列为待用户决定 |\n| 既定合同与技术未决区分 | 第二节及各用例独立列示；不完整 PATCH、重复取消、关闭后递补、容量基本类型不再悬置 | 待复审确认文本是否充分 |\n\n上述“修订完成”仅指文本变更完成，**不表示原 FAIL 已由作者自行关闭，也不表示软件缺陷闭环或测试通过**。\n\n## 五、交研发经理协调的遗留事项\n\n### 1. 正式版本与授权条件\n提供固定交接入口、正式需求和技术规格的准确版本、工作目录、模板、必要方法资料及正式用例复核安排；整稿确认前不作为正式下游输入。\n\n### 2. 服务端受理次序\n由架构／研发明确记录与复验方式。展示按 ID 排序不能自动证明候补受理顺序；测试不以客户端发送顺序替代。\n\n### 3. 事务与并发准备\n明确 SQLite 事务边界、日志和忙等待策略、回滚行为、负载条件、并发验证方法及证据访问权限。事务实现证据与黑盒行为证据分别提供。\n\n### 4. 未固定输入和错误细节\n由专业成员提出规格并复核：\n- 未规定输入形态、无效 JSON、非对象 JSON、空请求体；\n- 未知字段及状态动作请求体；\n- 具体错误代码、跨活动引用错误处理、多重错误优先级。\n\n不得突破公开状态码、完整必填输入及错误不产生业务变化的约束。\n\n### 5. 页面未定表现\n收敛草稿报名区、非草稿编辑入口、错误展示、同名历史行定位；不改变已定标签、可访问名称、业务能力及定位元素。\n\n### 6. 实际验证条件\n提供准确候选版本、Python 环境、数据库和页面验证入口、依赖及进程环境证据、执行权限。\n\n以上优先由经理协调专业准备，不一概转为用户业务问题。若发现与用户答复或公开合同冲突，由经理统一请求用户决定。\n\n## 六、当前结果与复审交接\n\n- **已完成：**本消息内 T-draft-v2 完整文字修订；保留 18 条适用覆盖，补齐 R1—R3，纳入补充澄清，收敛待决事项。\n- **未执行：**全部软件、HTTP、页面、并发、重启、依赖、监听及进程环境验证。\n- **受阻：**正式资料读取、必要方法学习、正式用例定版和实际验证，原因是准确入口、资料、环境及授权不足。\n- **现有确切结论：**原 T-draft-v1 已收到规格复核 FAIL；本版没有新的独立复审回执。\n- **本次不作的软件结论：**无真实软件行为证据，不给出软件 PASS/FAIL，不宣称事务已验证、隐藏验收一致或正式测试通过。\n- **下一步：**请原规格评审者针对本消息内准确 **T-draft-v2** 复审，按其范围给出 PASS／FAIL／BLOCKED；存在确切文本不合格时不以环境缺失替代 FAIL。\n- **交接状态：**文字稿提供供复审；未取得复审回执，不声称已受理、通过或正式生效。无文件写入、系统提交、合并、上线或发布授权。\n\n## 七、经验候选\n\n1. 明确合同要求、真实逐项答复、专业未决和证据不足应分别记录；不能把已确定的负向输入判据重新推给用户。\n2. 重新报名应覆盖“满额重新排队”和“有空位重新确认”，并同时核对新 ID、旧历史及各次名称展示。\n3. 并发测试应列出合法旧、新快照及非法混合状态；未观察到异常不能单独证明 SQLite 事务实际使用。\n\n以上仅为本次文本修订有依据的经验候选，未写入共享记忆，未改变项目规则。",
+      "nonceMatched": true,
+      "identityMatched": true,
+      "state": "TEXT_RETURNED",
+      "seconds": 125.98,
+      "endedAt": "2026-12-05T10:58:56.514295+00:00"
+    },
+    {
+      "phase": "P1",
+      "case": "14-spec-review-preliminary-revision",
+      "role": "spec-review",
+      "route": "responses direct text-only",
+      "requestedModel": "gpt-6.1-sol",
+      "targetEffort": "high",
+      "effortConfirmed": false,
+      "inputSha256": "ab76be0364ed316b5525b80d9db64af4af1c8b37697a1666a003ce0f31c8f256",
+      "requestedTools": 0,
+      "nonce": "D39-P1-B92951257F25",
+      "startedAt": "2026-12-05T10:59:14.694607+00:00",
+      "httpStatus": 200,
+      "httpHeaderTime": 2.774,
+      "returnedModel": "gpt-6.1-sol",
+      "providerId": "resp_02bc19a1efd6a0d4016b13ee856c6887d1a73e8d0e50470f20",
+      "providerStatus": "completed",
+      "usage": {
+        "input_tokens": 12936,
+        "input_tokens_details": {
+          "cache_write_tokens": 12933,
+          "cached_tokens": 0
+        },
+        "output_tokens": 2417,
+        "output_tokens_details": {
+          "reasoning_tokens": 731
+        },
+        "total_tokens": 15353
+      },
+      "text": "D39-P1-B92951257F25\n\n# T-draft-v2｜确认前独立规格复审\n\n**目标版本：**D39-P1-D1003524C962／T-draft-v2，限本轮提供的完整文字。  \n**依据：**公开业务、启动、HTTP、页面合同；用户答复 D39-P1-ABCBEBF7ACBA、D39-P1-56C1AE227E90；原评审回执 D39-P1-EC0549584297。  \n**接收方：**原测试工程师；资料及专业准备事项由研发经理协调。\n\n## 一、结论：PASS\n\n**仅表示当前确认前草稿，在本次可核的合同可验性、覆盖及 R1—R3 修订范围内满足要求。**\n\n原版三项问题在本版文字中均已闭合；补充澄清已形成对应判据，未发现需要判为 FAIL 的新合同冲突或明确覆盖缺口。\n\n本结论**不是**整稿业务确认、正式用例生效、软件测试通过或执行授权。原 T-draft-v1 的 FAIL 回执保留，不改写历史结论。\n\n## 二、R1—R3 逐项复核\n\n| 项目 | 本版位置与证据 | 判断 |\n|---|---|---|\n| **R1：不完整 PATCH** | T05 在存在的草稿上分别缺 `title`、`capacity`、`startsAt`，其余输入合法且不同于原值；预期明确为 400、合同错误对象，三个原字段、状态及其他业务数据不变。非草稿同时输入非法的优先级另行隔离。 | **PASS**。已消除将明确合同要求悬置为业务问题的缺口。 |\n| **R2：有空位重新报名** | T13-B 明确容量 1、无候补，取消 A 后出现空位；重报为 201、新 ID、`confirmed`，旧记录保持 `cancelled`，最终统计 `1/0/1/0`。T13-A 保留满额重新排队分支。 | **PASS**。两个分支均可检出恢复旧记录、恢复旧排位或无条件候补的错误。 |\n| **R3：并发快照与事务证据** | T14-C 列出取消前、取消后两种完整合法快照及相应统计；明确非法混合结果、两个取消响应的唯一变更要求，以及响应完成后新发查询的最终状态。T10、T14 区分结果、并发观察与 SQLite 实际事务证据。 | **PASS**。合法旧快照不会被误判；未观察到异常不被冒充为事务使用证明。 |\n\n**闭合性质：**上述问题是测试草稿问题，本次闭合仅指文字修订满足原修改要求，不涉及软件缺陷修复或实际复测。\n\n## 三、补充澄清复核\n\n| 已明确口径 | 对应位置 | 判断 |\n|---|---|---|\n| 两类名称去除首尾所有空白；中间空白不改变；处理后为空则拒绝且无变化 | 第二节 A、T03、T05、T09 | **PASS** |\n| 先去除首尾空白，再按 Unicode 字符个数检查 1–80／1–60；不按字节或可见字形计数 | T03，含组合字符、组合表情及测试串字符数量要求 | **PASS** |\n| 保存、接口返回及页面显示处理后的名称，保留本次大小写 | T02、T03、T07、T09、T13、T17、T18 | **PASS** |\n| 重复判断仅忽略首尾空白和英文大小写，不增加其他匹配规则 | T09、T14-B | **PASS** |\n| 取消历史和重报名记录分别保留各次名称 | T13-A、T13-B、T18 | **PASS** |\n| 这些答复不等于整体方案确认 | 第一节、第二节、交接状态 | **PASS** |\n\n空白测试串及 Unicode 边界数据仍须在执行前具体列明；本稿已明确该准备要求，不能将尚未生成的数据算作已完成测试资产。\n\n## 四、当前版覆盖检查\n\n本版可见覆盖对应如下：\n\n- **启动及部署：**T01。\n- **创建、查询、稳定 ID、列表及记录排序：**T02、T07、T15。\n- **字段、输入、时间及草稿编辑：**T03—T05。\n- **发布、关闭和状态冲突：**T06、T08。\n- **容量、去重、取消、递补、历史及重新报名：**T07—T14。\n- **持久化和活动隔离：**T15。\n- **不存在资源、错误响应及失败无副作用：**T16，并由相关负向场景补充。\n- **页面合同：**T17、T18。\n\n未发现本次提供的明确合同要求被改成相反判据。未固定的错误细节、页面表现及并发准备方案，与既定合同要求分开列示，处理边界合理。\n\n## 五、新发现的资料限制与遗留事项\n\n**未发现新的确切文本不合格项；但以下内容不能据本轮材料宣称已核实：**\n\n1. **经理解释的引用未能核验。**  \n   T-draft-v2 引用 D39-P1-680ACC9BAFE2，但本轮没有提供其正文。本评审不将该编号本身作为经理解释或授权证据；本次 PASS 依据上列实际可见合同及用户答复。若后续判断必须依赖该解释，应先提供准确正文。\n\n2. **不能证明与原完整草稿逐字比较后“覆盖无丢失”。**  \n   本轮提供了原评审回执，但未提供 T-draft-v1 完整正文。因此，本次确认的是 **v2 对可见合同的覆盖**，不是完整的 v1→v2 差异审计。\n\n3. **正式流程与执行准备仍未完成。**  \n   固定交接 MD、岗位方法正文及配套资料、工作目录、模板、候选版本和验证授权未提供。其读取、方法学习、正式用例定版及实际验证仍受阻，不包含在本次文字 PASS 中。\n\n这些限制不否定已经能够直接核实的 R1—R3 修订结果，也不应被包装成新的用户业务疑问。\n\n## 六、交接状态\n\n- **已完成：**准确 T-draft-v2 的确认前文字复审。\n- **未执行：**文件读取或写入、方法加载、软件运行、HTTP／页面／并发／持久化验证、系统提交。\n- **下一步：**原作者保留本版及本次回执；研发经理补齐准确资料、正式确认与验证条件。若作者后续修订，另交新版，由本评审者复审，不覆盖已提交版本。\n- **授权边界：**本报告不授予正式下游使用、合并、上线或发布授权。\n\n**经验候选：**草稿复审应分别闭合明确判据缺口、核实澄清映射，并标明未取得的引用及执行证据；文字 PASS 不应扩展为资料来源、正式授权或软件行为已经验证。本候选未写入共享记忆。",
+      "nonceMatched": true,
+      "identityMatched": true,
+      "state": "TEXT_RETURNED",
+      "seconds": 51.522,
+      "endedAt": "2026-12-05T11:00:06.215646+00:00"
+    }
+  ],
+  "retryLinks": [
+    {
+      "retry": "02-product-draft-retry",
+      "original": "02-product-draft",
+      "reason": "explicit HTTP rejection; same synthetic text, streaming protocol"
+    },
+    {
+      "retry": "08-independent-feasibility-review-retry",
+      "original": "08-independent-feasibility-review",
+      "reason": "explicit max_tokens terminal; same exact text and expanded output cap"
+    }
+  ],
+  "draftReview": {
+    "v1": "FAIL, 3 concrete issues",
+    "v2": "PASS, same preliminary scope only",
+    "formalCaseGate": "NOT_EXECUTED"
+  }
+}

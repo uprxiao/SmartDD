@@ -1,0 +1,20 @@
+--- DEV16 original
++++ DEV16a public API fixture
+@@ -1171,7 +1171,7 @@
+       f.record(id,child,[{kind:'author-self-test',key:'check',target:a.ref,status:'pass',changeFact:null,detail:'actual local committed read: '+body.trim()},
+         {kind:'change-fact',key:'new',target:a.ref,status:'pass',changeFact:'new',detail:'actual private fixture new file '+path}]);return {a,root,sha};
+     }
+-    const a=f.reserve('one');expect(f.attempts.handoff(f.attempts.row(a.id)).markdown).toContain('冻结可延期合同（非通过）');
++    const a=f.reserve('one');expect(f.attempts.handoffForUser(f.runId,a.id).markdown).toContain('冻结可延期合同（非通过）');
+     const author=f.childFor(a.id,f.author),storage=implementation(a.id,author,'local.txt','STORAGE_OK\n');
+     expect(existsSync(join(storage.root,'service.txt'))).toBe(false);expect(git(storage.root,'ls-tree','HEAD','--','service.txt')).toBe('');
+     const requested=deferredPlan(f).missing,observation={kind:'validation-deferred' as const,key:'deferred-ac',status:'blocked' as const,target:storage.a.ref,
+@@ -1200,7 +1200,7 @@
+     // Unlike an ordinary dependent writer, the explicit integration task
+     // must itself be allowed to receive both exact unmerged source commits.
+     // Only its actually merged candidate can be published.
+-    const integration=f.reserve('integrate'),handoff=f.attempts.handoff(f.attempts.row(integration.id)).markdown;
++    const integration=f.reserve('integrate'),handoff=f.attempts.handoffForUser(f.runId,integration.id).markdown;
+     expect(handoff).toContain('明确实际 Git 集成合同');expect(handoff).toContain('future:out');
+     const integrator=f.childFor(integration.id,f.reviewer),integrated=implementation(integration.id,integrator,'integration.txt','INTEGRATION_OK\n',servicePart.sha);
+     expect(f.finish(integration.id,integrator).status).toBe('PASS');

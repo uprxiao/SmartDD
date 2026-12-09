@@ -1,5 +1,7 @@
+import { compileManagedContext,describeManagedTransport,ManagedContextController,type ManagedContextCapability } from './managed-context';
 import Database from 'better-sqlite3';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, realpathSync, mkdirSync, writeFileSync, renameSync } from 'node:fs';
+import {assertManagedCapabilityMatches,observeManagedNativeLaunch,type ManagedRunLaunchContext} from './managed-launch';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -11,16 +13,21 @@ import { evaluateCapabilities, type DriverId } from './capabilities';
 import type { ProcessIdentityReader } from '../applications/process-identity';
 import { applicationRunsForAgent } from './application-runs';
 import type { AgentTaskService } from './agent-task-service';
+import {ClaudeClientEstimateObserver} from './claude-client-estimate';
+import {readClaudeEstimateForTurn} from './claude-client-estimate-ledger';
+import {readCodexUsageForTurn} from './codex-thread-usage-ledger';
+import {normalizeCodexUsage} from './codex-thread-usage';
 
 // M14-A04 启动门闩与实际 owner、A13 新绑定、A16 发送前失败与接收未知、A64 运行身份接口（阶段 1：U／I 层）。
 class ScriptedInstance implements DriverInstance {
   readonly emitter = new Emitter();
   opened?: DriverOpenOptions; turns: TurnInput[] = []; responses: [string, unknown][] = []; closed = false; interrupted = 0;
   startError?: Error; nativeId = 'native-1'; confirmed = true;
+  setTurnTier?: DriverInstance['setTurnTier'];
   constructor(readonly driverId: DriverId) {}
   on = this.emitter.on.bind(this.emitter);
   emit = this.emitter.emit.bind(this.emitter);
-  async open(o: DriverOpenOptions) { this.opened = o; this.emit({ type: 'process', pid: 777 }); const id = o.resumeNativeId ?? this.nativeId; if (this.confirmed) this.emit({ type: 'session', nativeId: id }); return { nativeId: id, confirmed: this.confirmed }; }
+  async open(o: DriverOpenOptions) { this.opened = o; this.emit({ type: 'process', pid: 777 }); const id = o.resumeNativeId ?? this.nativeId; if (this.confirmed) this.emit({ type: 'session', nativeId: id }); return { nativeId: id, confirmed: this.confirmed,...(o.managedContext?{managedContextTransport:describeManagedTransport(o.managedContext,'developer-instructions','request-accepted')}: {}) }; }
   async startTurn(t: TurnInput) { if (this.startError) throw this.startError; this.turns.push(t); const id = `nt-${this.turns.length}`; this.emit({ type: 'turn.started', nativeTurnId: id, clientInputId: t.clientInputId }); return { nativeTurnId: id }; }
   async respond(k: string, r: unknown) { this.responses.push([k, r]); }
   async interrupt() { this.interrupted++; }
@@ -42,7 +49,144 @@ function setup() {
   return { db, store, service, instances, taskId, base };
 }
 
+function codexMeteringFixture(){
+  const f=setup();
+  class NativeUsageCarrier extends ScriptedInstance {
+    async startTurn(t:TurnInput){
+      this.turns.push(t);const nativeTurnId='usage-'+this.turns.length;
+      this.emit({type:'turn.started',nativeTurnId,clientInputId:t.clientInputId,
+        codexUsageStart:{nativeThreadId:this.opened?.resumeNativeId??this.nativeId,clientInputId:t.clientInputId}});
+      return {nativeTurnId};
+    }
+  }
+  const drivers=(f.service as any).deps.drivers as Map<DriverId,AgentDriver>;
+  drivers.set('codex-app-server',{id:'codex-app-server',command:'controlled-only',create:()=>{
+    const carrier=new NativeUsageCarrier('codex-app-server');f.instances.push(carrier);return carrier;
+  }});
+  const base={...f.base,executable:{...f.base.executable,version:'0.173.0'}};
+  const counters=(n:number)=>({totalTokens:n,inputTokens:n,outputTokens:0,cachedInputTokens:0,reasoningOutputTokens:0});
+  const sample=(nativeTurnId:string,last:number,total:number,threadId='native-1')=>({threadId,turnId:nativeTurnId,
+    tokenUsage:{last:counters(last),total:counters(total),modelContextWindow:10000}});
+  return {...f,base,counters,sample};
+}
+describe('A065 exact Codex native metering observations (controlled carrier, real lifecycle/store)',()=>{
+  it('normalizes bounded original counters and leaves optional writes unknown',()=>{
+    const f=codexMeteringFixture(),p=f.sample('t',11,23);
+    expect(normalizeCodexUsage(p)).toMatchObject({nativeThreadId:'native-1',nativeTurnId:'t',sample:{last:{totalTokens:11,cacheWriteInputTokens:null},total:{totalTokens:23,cacheWriteInputTokens:null}}});
+    expect(normalizeCodexUsage({...p,tokenUsage:{...p.tokenUsage,last:{...p.tokenUsage.last,totalTokens:-1}}})).toBeNull();
+    expect(normalizeCodexUsage({...p,tokenUsage:{...p.tokenUsage,total:{...p.tokenUsage.total,totalTokens:Number.MAX_SAFE_INTEGER+1}}})).toBeNull();
+    expect(normalizeCodexUsage({...p,turnId:''})).toBeNull();
+    expect(normalizeCodexUsage({...p,tokenUsage:{...p.tokenUsage,unrecognized:true}})).toBeNull();
+  });
+  it('records multi-frame cumulative deltas once and keeps late conflicts scoped to original dependent receipts',async()=>{
+    const f=codexMeteringFixture(),h=await f.service.open(f.base),c=f.instances[0],observed:ReturnType<typeof readCodexUsageForTurn>[]=[];
+    const unsub=f.store.subscribe(e=>{
+      if(e.type==='turn.ended')observed.push(readCodexUsageForTurn(f.db,f.taskId,(e.payload as {turnId:string}).turnId,h.runId,e.seq));
+    });
+    const run=async(clientInputId:string,frames:[number,number][])=>{
+      const t=await f.service.submit(h.runId,{clientInputId,text:'inert usage fixture',model:'fixture-model'});
+      for(const [last,total] of frames){
+        const payload=f.sample(t.nativeTurnId!,last,total);
+        c.emit({type:'native',name:'thread/tokenUsage/updated',payload});
+        c.emit({type:'native',name:'thread/tokenUsage/updated',payload});
+      }
+      c.emit({type:'turn.completed',nativeTurnId:t.nativeTurnId!,status:'completed',codexUsageTerminal:{nativeThreadId:'native-1',clientInputId}});
+      return t;
+    };
+    try{
+      const a=await run('usage-first',[[11,11],[12,23]]),b=await run('usage-second',[[4,27],[3,30]]);
+      expect(observed.map(v=>[v?.tokens,v?.payload.baseline,v?.payload.samples.length])).toEqual([[23,'fresh-zero',2],[7,'previous-endpoint',2]]);
+      expect(observed[1]?.payload.previous?.digest).toBe(observed[0]?.payload.digest);
+      expect(observed.every(v=>v&&v.seq<v.terminalSeq&&v.payload.dispatchSeq<v.payload.startedSeq&&v.payload.startedSeq<v.seq)).toBe(true);
+      const replay=f.sample(a.nativeTurnId!,12,23);
+      c.emit({type:'native',name:'thread/tokenUsage/updated',payload:replay});
+      expect(f.db.prepare("SELECT count(*) FROM agent_events WHERE event_type='turn.codex-usage-observed'").pluck().get()).toBe(4);
+      for(let n=0;n<2;n++)c.emit({type:'native',name:'thread/tokenUsage/updated',payload:f.sample(a.nativeTurnId!,1,24)});
+      expect(f.db.prepare("SELECT count(*) FROM agent_events WHERE event_type='turn.codex-usage-conflict'").pluck().get()).toBe(1);
+      for(const [idx,t] of [[0,a],[1,b]] as const){
+        expect(readCodexUsageForTurn(f.db,f.taskId,t.turnId,h.runId,observed[idx]!.terminalSeq)).toMatchObject({tokens:null,status:'conflicted',payload:{digest:observed[idx]!.payload.digest}});
+        expect(f.store.turn(t.turnId)?.status).toBe('completed');
+      }
+    }finally{unsub();await f.service.closeAll();}
+  });
+  it('never invents a resumed baseline or missing increments, and only a clean new endpoint restores later attribution',async()=>{
+    const f=codexMeteringFixture(),first=await f.service.open(f.base);await f.service.close(first.runId);
+    const h=await f.service.open(f.base),c=f.instances[1];expect(h.bindingId).toBe(first.bindingId);
+    expect(c.opened?.resumeNativeId).toBe('native-1');
+    const run=async(id:string,values:[number,number][],options:{foreign?:boolean;missingTerminal?:boolean}={})=>{
+      const t=await f.service.submit(h.runId,{clientInputId:id,text:'inert usage fixture',model:'fixture-model'});
+      if(options.foreign)c.emit({type:'native',name:'thread/tokenUsage/updated',payload:f.sample(t.nativeTurnId!,99,99,'other-thread')});
+      for(const [last,total] of values)c.emit({type:'native',name:'thread/tokenUsage/updated',payload:f.sample(t.nativeTurnId!,last,total)});
+      c.emit({type:'turn.completed',nativeTurnId:t.nativeTurnId!,status:'completed',...(!options.missingTerminal?{codexUsageTerminal:{nativeThreadId:'native-1',clientInputId:id}}:{})});
+      const terminal=f.db.prepare("SELECT seq FROM agent_events WHERE task_id=? AND event_type='turn.ended' AND json_extract(payload,'$.turnId')=?").pluck().get(f.taskId,t.turnId) as number;
+      return readCodexUsageForTurn(f.db,f.taskId,t.turnId,h.runId,terminal);
+    };
+    try{
+      const a=await run('resumed-a',[[5,105],[7,112]],{foreign:true});expect(a).toMatchObject({tokens:null,status:'unknown',payload:{end:{totalTokens:112},baseline:'unproven'}});
+      const b=await run('resumed-b',[[3,115],[4,119]]);expect(b).toMatchObject({tokens:7,status:'known',payload:{baseline:'previous-endpoint'}});
+      const c0=await run('gap',[[5,124],[4,130]]);expect(c0).toMatchObject({tokens:null,status:'unknown',payload:{end:null}});
+      const d=await run('new-anchor',[[2,132]]);expect(d).toMatchObject({tokens:null,status:'unknown',payload:{end:{totalTokens:132}}});
+      const e=await run('no-native-terminal',[[3,135]],{missingTerminal:true});expect(e).toBeNull();
+      const f0=await run('after-unsealed',[[2,137]]);expect(f0).toMatchObject({tokens:null,status:'unknown',payload:{baseline:'unproven'}});
+    }finally{await f.service.closeAll();}
+  });
+});
+
 describe('运行服务', () => {
+  it('A065 journals the original Claude result before its durable terminal, retaining replays and later disagreement without changing the original turn',async()=>{
+    const f=setup(),session='00000000-0000-4000-8000-000000000001';
+    class OriginalEstimateCarrier extends ScriptedInstance {
+      nativeId=session;
+      async startTurn(t:TurnInput){this.turns.push(t);const nativeTurnId=session+':'+this.turns.length;
+        this.emit({type:'turn.started',nativeTurnId,clientInputId:t.clientInputId});return {nativeTurnId};}
+    }
+    const svcDrivers=(f.service as any).deps.drivers as Map<DriverId,AgentDriver>;
+    svcDrivers.set('claude-sdk',{id:'claude-sdk',command:'controlled-only',create:()=>{
+      const carrier=new OriginalEstimateCarrier('claude-sdk');f.instances.push(carrier);return carrier;
+    }});
+    const h=await f.service.open({...f.base,driverId:'claude-sdk',profileId:'cc',tier:'ask'}),carrier=f.instances[0];
+    const observer=new ClaudeClientEstimateObserver(true);
+    const observedOnTerminal:ReturnType<typeof readClaudeEstimateForTurn>[]=[];
+    const unsubscribe=f.store.subscribe(e=>{
+      if(e.type==='turn.ended'&&e.taskId===f.taskId){
+        const turnId=(e.payload as {turnId:string}).turnId;
+        observedOnTerminal.push(readClaudeEstimateForTurn(f.db,f.taskId,turnId,h.runId,e.seq));
+      }
+    });
+    const run=async(n:number,input:number,output:number,cost:number)=>{
+      const result=await f.service.submit(h.runId,{clientInputId:'estimate-'+n,text:'controlled SDK receipt'});
+      const prompt=carrier.turns.at(-1)?.nativePromptUuid;expect(prompt).toMatch(/^[0-9a-f-]{36}$/);
+      const frame={type:'result',subtype:'success',is_error:false,session_id:session,uuid:'00000000-0000-4000-8000-'+String(n+100).padStart(12,'0'),
+        user_message_uuid:prompt,result_index:n-1,queued_turn_count:0,num_turns:1,total_cost_usd:cost,
+        modelUsage:{fixture:{inputTokens:input,outputTokens:output,cacheReadInputTokens:0,cacheCreationInputTokens:0,costUSD:cost,costBasis:'managed'}}};
+      const receipt=observer.observe(frame,session,prompt);if(receipt.kind!=='observed')throw Error('missing original SDK receipt');
+      carrier.emit({type:'turn.completed',nativeTurnId:result.nativeTurnId!,status:'completed',clientEstimate:receipt.receipt});
+      return {result,prompt,frame,receipt:receipt.receipt};
+    };
+    try{
+      const a=await run(1,100,20,0.001),b=await run(2,150,45,0.0016);
+      expect(a.prompt).not.toBe(b.prompt);
+      expect(observedOnTerminal.map(v=>v?.usage)).toEqual([{estimateMicros:1000,tokens:120,currency:'USD'},{estimateMicros:600,tokens:75,currency:'USD'}]);
+      expect(observedOnTerminal.every(v=>v?.valid&&v.seq<v.terminalSeq&&v.payload.dispatchSeq<v.payload.startedSeq&&v.payload.startedSeq<v.seq)).toBe(true);
+      expect(observedOnTerminal[0]?.payload.observation.nativePromptUuid).toBe(a.prompt);
+      expect(observedOnTerminal[1]?.payload.observation.nativePromptUuid).toBe(b.prompt);
+      const replay=await f.service.submit(h.runId,{clientInputId:'estimate-1',text:'controlled SDK receipt'});
+      expect(replay).toMatchObject({duplicate:true,turnId:a.result.turnId});
+      carrier.emit({type:'turn.completed',nativeTurnId:a.result.nativeTurnId!,status:'completed',clientEstimate:a.receipt});
+      expect(f.db.prepare("SELECT count(*) FROM agent_events WHERE event_type='turn.client-estimate-observed'").pluck().get()).toBe(2);
+      const competing={...a.frame,total_cost_usd:0.002,modelUsage:{fixture:{...a.frame.modelUsage.fixture,costUSD:0.002}}};
+      const collision=observer.observe(competing,session);
+      if(collision.kind!=='conflict')throw Error('missing conflicting original');
+      for(let i=0;i<2;i++)carrier.emit({type:'client-estimate-conflict',original:collision.original,candidateRawDigest:collision.candidateRawDigest});
+      expect(f.db.prepare("SELECT count(*) FROM agent_events WHERE event_type='turn.client-estimate-conflict'").pluck().get()).toBe(1);
+      for(const [n,original] of [[0,a],[1,b]] as const){
+        const old=observedOnTerminal[n]!;
+        expect(readClaudeEstimateForTurn(f.db,f.taskId,original.result.turnId,h.runId,old.terminalSeq)).toMatchObject({valid:true,conflicted:true,usage:null});
+        expect(readClaudeEstimateForTurn(f.db,f.taskId,original.result.turnId,h.runId,old.terminalSeq+1)).toBeNull();
+        expect(f.store.turn(original.result.turnId)?.status).toBe('completed');
+      }
+    }finally{unsubscribe();await f.service.closeAll();}
+  });
   it('BUGFIX-B02 journals the complete cumulative Codex draft, replaces it in place, and retains an interrupted reply', async () => {
     const f = setup(), run = await f.service.open(f.base), instance = f.instances[0];
     const submit = (clientInputId: string) => f.service.submit(run.runId, { clientInputId, text: 'fixture' });
@@ -252,6 +396,35 @@ describe('运行服务', () => {
     expect(row('completed-earlier')).toMatchObject({ revision: 1, terminal_state: 'completed' });
     await restarted.recoverPreviousNativeNodes(signal);
     expect(row('left-open')).toMatchObject({ revision: 2, terminal_state: 'failed' });
+  });
+
+  it('R33: observes only a fully stopped previous exact native owner and every recorded process',async()=>{
+    const f=setup(),run=await f.service.open(f.base),root={pid:777,startedAt:'darwin-proc-v1:777:1'},bridge={pid:778,startedAt:'darwin-proc-v1:778:2'};
+    f.store.recoverOrphanRuns('new-host');
+    f.db.prepare("UPDATE capability_runs SET state='stopped',error_code='HOST_INTERRUPTED' WHERE run_id=?").run(run.runId);
+    for(const [kind,identity] of [['cli',root],['bridge',bridge]] as const)
+      f.db.prepare("INSERT INTO capability_run_processes(process_id,run_id,kind,launch_key,state,pid,process_started_at,attached_at,ended_at) VALUES(?,?,?,?,?,?,?,?,?)")
+        .run(kind,run.runId,kind,'fixture-'+kind,'exited',identity.pid,identity.startedAt,'2026-12-08','2026-12-08');
+    const ownedGroup=vi.fn<NonNullable<ProcessIdentityReader['ownedGroup']>>().mockReturnValue({state:'stopped',processes:[]});
+    const states=vi.fn<NonNullable<ProcessIdentityReader['states']>>().mockReturnValue(['stopped','stopped']);
+    const restarted=new AgentRunService({store:f.store,drivers:new Map(),processes:{read:()=>null,state:()=> 'unknown',ownedGroup,states},
+      host:{instanceId:'new-host',pid:process.pid,startedAt:null}});
+    const observe=()=>restarted.observeStoppedPreviousNativeOwner(run.runId,f.taskId);
+    ownedGroup.mockReturnValueOnce(null);expect(observe()).toBeNull();
+    ownedGroup.mockReturnValueOnce({state:'running',processes:[bridge]});expect(observe()).toBeNull();
+    states.mockReturnValueOnce(['stopped','unknown']);expect(observe()).toBeNull();
+    states.mockReturnValueOnce(['stopped','running']);expect(observe()).toBeNull();
+    states.mockReturnValueOnce(['stopped']);expect(observe()).toBeNull();
+    f.db.prepare("UPDATE capability_run_processes SET state='unknown' WHERE process_id='bridge'").run();expect(observe()).toBeNull();
+    f.db.prepare("UPDATE capability_run_processes SET state='exited',process_started_at='other-birth' WHERE process_id='cli'").run();expect(observe()).toBeNull();
+    f.db.prepare("UPDATE capability_run_processes SET process_started_at=? WHERE process_id='cli'").run(root.startedAt);
+    f.db.prepare("UPDATE capability_run_processes SET state='exited' WHERE process_id='bridge'").run();
+    expect(observe()).toEqual({runId:run.runId,taskId:f.taskId,ownerInstanceId:'host-1',root,groupState:'stopped',processes:[{kind:'cli',...root},{kind:'bridge',...bridge}]});
+    expect(ownedGroup).toHaveBeenLastCalledWith(root);
+    expect(states).toHaveBeenLastCalledWith([{kind:'cli',...root},{kind:'bridge',...bridge}]);
+    expect(restarted.observeStoppedPreviousNativeOwner(run.runId,'different-task')).toBeNull();
+    f.db.prepare("UPDATE capability_runs SET owner_instance_id='new-host' WHERE run_id=?").run(run.runId);expect(observe()).toBeNull();
+    expect(f.store.run(run.runId)?.state).toBe('stopped');
   });
 
   it('A15/A33: ordinary bindings keep the phase-3 identity, while a read role cannot resume a writable native binding', async () => {
@@ -565,5 +738,306 @@ describe('运行服务', () => {
     await expect(service.open(base)).rejects.toThrow('任务已归档');
     db.exec("INSERT INTO tasks(id,cwd,runner,title,created_at,updated_at) VALUES('legacy','/w','claude','旧任务',1,1)");
     await expect(service.open({ ...base, taskId: 'legacy' })).rejects.toThrow('不是新任务');
+  });
+});
+
+describe('DEV-04B AgentRunService managed transport (scripted native driver only)',()=>{
+  const spec=compileManagedContext({soul:'fixture core',scope:'scope',sop:'sop',common:'rules'});
+  const roots:string[]=[];
+  afterEach(()=>{for(const root of roots.splice(0))rmSync(root,{recursive:true,force:true});});
+  function exact(f:ReturnType<typeof setup>,overrides:Partial<OpenRunInput>={}){
+    const root=realpathSync(mkdtempSync(join(tmpdir(),'wy-native-launch-')));roots.push(root);
+    const path=join(root,'owned-executable');writeFileSync(path,'#!/bin/sh\nexit 0\n',{mode:0o700});
+    const stateRoot=join(root,'state');mkdirSync(stateRoot);
+    const base:OpenRunInput={...f.base,...overrides,executable:{path,version:overrides.executable?.version??f.base.executable.version},cwd:root,stateRoot,model:'fixture-model',managedEffort:'high'};
+    f.db.prepare('UPDATE tasks SET cwd=? WHERE id=?').run(root,base.taskId);
+    const selected=f.store.task(base.taskId)!;
+    expect(f.store.updateSelection(base.taskId,{driverId:base.driverId,profileId:base.profileId,model:base.model,effort:base.managedEffort,tier:base.tier},selected.selection_revision).ok).toBe(true);
+    const observation=observeManagedNativeLaunch(base);
+    const capability:ManagedContextCapability={proofId:'synthetic',proofDigest:sha256('synthetic'),driverId:base.driverId,executableDigest:observation.executableDigest,version:base.executable.version,
+      configurationDigest:observation.configurationDigest,channel:'developer-instructions',continuity:'native-persistent',staticProof:sha256('role'),manualCompressionProof:sha256('manual'),automaticCompressionProof:sha256('auto'),
+      currentReadProof:sha256('read'),effectBoundaryProof:sha256('effect'),frozenRestoreProof:sha256('restore'),notification:{kind:'none'}};
+    const verified=vi.fn<NonNullable<ManagedRunLaunchContext['verifyEffectiveLaunch']>>(()=>true);
+    const input:OpenRunInput={...base,managedContext:{spec,capability,verifyEffectiveLaunch:verified}};
+    const choice={model:observation.model,effort:observation.effort??undefined,tier:observation.tier};
+    return {base,input,capability,observation,verified,choice,root,path};
+  }
+  it('keeps managed role distinct from ordinary native history and requires host dispatch receipt',async()=>{
+    const f=setup();const ordinary=await f.service.open(f.base);await f.service.close(ordinary.runId);
+    const x=exact(f),run=await f.service.open(x.input);
+    try{
+      expect(run.bindingId).not.toBe(ordinary.bindingId);
+      expect(f.instances.at(-1)?.opened?.managedContext?.roleBundleDigest).toBe(spec.roleBundleDigest);
+      expect(x.verified).toHaveBeenCalledTimes(1);
+      const queued=f.store.acceptTurn({taskId:f.taskId,clientInputId:'host-test',text:'read fixed current context',sourceKind:'system'});
+      const input={clientInputId:'host-test',text:'read fixed current context',...x.choice};
+      await expect(f.service.dispatch(run.runId,queued.turn.turn_id,input)).rejects.toThrow('原宿主准入');
+      await expect(f.service.dispatch(run.runId,queued.turn.turn_id,{...input,context:'not static'},async()=>true)).rejects.toThrow('历史');
+      expect(f.instances.at(-1)?.turns).toHaveLength(0);
+      expect(await f.service.dispatch(run.runId,queued.turn.turn_id,input,async()=>false)).toBeNull();
+      expect(f.instances.at(-1)?.turns).toHaveLength(0);
+      expect(await f.service.dispatch(run.runId,queued.turn.turn_id,input,async()=>true)).toMatchObject({nativeTurnId:'nt-1'});
+    }finally{await f.service.close(run.runId);}
+  });
+  it('rejects unverified native version and incompatible actual role channel',async()=>{
+    const f=setup(),x=exact(f);
+    await expect(f.service.open({...x.input,managedContext:{...x.input.managedContext!,capability:{...x.capability,version:'other-version'}}})).rejects.toThrow('能力凭据');
+    expect(f.instances).toHaveLength(0);
+    await expect(f.service.open({...x.input,managedContext:{...x.input.managedContext!,capability:{...x.capability,channel:'session-system-append'}}})).rejects.toThrow('通道');
+  });
+  it('R35/A094 a fourth independent registered fixture adapter declares its actual tier and common context; no vendor fallback or undeclared grant',async()=>{
+    const f=setup(),id='independent-text-fixture' as DriverId,instances:ScriptedInstance[]=[];
+    const declared={...evaluateCapabilities('codex-app-server','0.169.0').capabilities};
+    const make=(permissions:boolean)=>new AgentRunService({store:f.store,drivers:new Map([[id,{id,command:'fixture-only',
+      ...(permissions?{permissions:{supportedTiers:['ask'] as const},capabilities:()=>declared}:{}),
+      create:()=>{const i=new ScriptedInstance(id);instances.push(i);return i;}}]]),
+      processes:{read:pid=>({pid,startedAt:'fixture-native-process'}),state:()=> 'running'},host:{instanceId:'fixture-host',pid:process.pid,startedAt:null}});
+    const taskId=f.store.createTask({projectId:'p1',dirId:null,cwd:'/fixture',title:'Independent fixture',selection:{driverId:id,profileId:'fixture-profile',tier:'ask'}});
+    const x=exact(f,{taskId,driverId:id,profileId:'fixture-profile',executable:{path:'/fixture/driver',version:'1.0.0'}});
+    await expect(make(false).open(x.input)).rejects.toThrow('权限档位');expect(instances).toHaveLength(0);
+    const service=make(true);await expect(service.open({...x.input,tier:'full'})).rejects.toThrow('权限档位');expect(instances).toHaveLength(0);
+    const run=await service.open(x.input);
+    try{
+      expect(run.driverId).toBe(id);expect(f.store.task(taskId)?.selection_json).toContain(id);
+      expect(service.active(run.runId)?.managedContext?.transport?.roleBundleDigest).toBe(spec.roleBundleDigest);
+      const turn=f.store.acceptTurn({taskId,clientInputId:'fixture-current',text:'read current contract',sourceKind:'system'});
+      const input={clientInputId:'fixture-current',text:'read current contract',...x.choice};
+      await expect(service.dispatch(run.runId,turn.turn.turn_id,input)).rejects.toThrow('原宿主准入');
+      expect(await service.dispatch(run.runId,turn.turn.turn_id,input,async()=>true)).toMatchObject({nativeTurnId:'nt-1'});
+    }finally{await service.close(run.runId);}
+  });
+
+  // Original DEV27a red assertions retained; only the now-required exact
+  // launch/authority fixture is supplied for the positive control.
+  it('A088 does not open or persist a native run with a wrong executable byte digest',async()=>{
+    const f=setup(),x=exact(f);
+    await expect(f.service.open({...x.input,managedContext:{...x.input.managedContext!,capability:{...x.capability,executableDigest:sha256('other bytes')}}})).rejects.toThrow('凭据');
+    expect(f.instances).toHaveLength(0);expect(f.db.prepare('SELECT count(*) n FROM capability_runs').pluck().get()).toBe(0);
+  });
+  it('A088 does not open a same-version executable with a wrong concrete configuration digest',async()=>{
+    const f=setup(),x=exact(f);
+    await expect(f.service.open({...x.input,managedContext:{...x.input.managedContext!,capability:{...x.capability,configurationDigest:sha256('another actual configuration')}}})).rejects.toThrow('凭据');
+    expect(f.instances).toHaveLength(0);expect(f.db.prepare('SELECT count(*) n FROM capability_runs').pluck().get()).toBe(0);
+  });
+  it('A088 cannot use the ordinary submit helper to accept a new managed input before the real host gate',async()=>{
+    const f=setup(),x=exact(f),run=await f.service.open(x.input);
+    try{await expect(f.service.submit(run.runId,{clientInputId:'wrong-entry',text:'ordinary input'})).rejects.toThrow('受管');expect(f.store.queuedTurns(f.taskId)).toHaveLength(0);}
+    finally{await f.service.close(run.runId);}
+  });
+  it('A088 does not call the durable issuance callback on an unqualified changed model or tier',async()=>{
+    const f=setup(),x=exact(f),run=await f.service.open(x.input);
+    try{
+      const q=f.store.acceptTurn({taskId:f.taskId,clientInputId:'qualified-original',text:'original input',sourceKind:'system'}),gate=vi.fn(async()=>true);
+      const input={clientInputId:'qualified-original',text:'original input',...x.choice};
+      for(const bad of [{model:'other-model',tier:'full' as const},{model:'other-model'},{effort:'low'},{tier:'full' as const}]){
+        await expect(f.service.dispatch(run.runId,q.turn.turn_id,{...input,...bad},gate)).rejects.toThrow();
+        expect(gate).not.toHaveBeenCalled();expect(f.store.turn(q.turn.turn_id)?.status).toBe('accepted');expect(f.instances[0].turns).toHaveLength(0);
+      }
+      expect(await f.service.dispatch(run.runId,q.turn.turn_id,input,gate)).toMatchObject({nativeTurnId:'nt-1'});
+    }finally{await f.service.close(run.runId);}
+  });
+  it('A088 binds private physical roots, launch arguments, exact environment and selected model/effort; receipt never includes raw env',async()=>{
+    const f=setup(),x=exact(f,{env:{PATH:'/bin',FIXTURE_LOCAL_SENTINEL:'synthetic-private-value'}});
+    const other=join(x.root,'other');mkdirSync(other);
+    for(const delta of [{cwd:other},{stateRoot:other},{extraArgs:['fixture-flag']},{settingSources:['project'] as const},
+      {env:{...x.input.env,FIXTURE_LOCAL_SENTINEL:'changed'}},{profileId:'other-profile'},{model:'other-model'},{managedEffort:'low'}])
+      expect(observeManagedNativeLaunch({...x.input,...delta}).configurationDigest).not.toBe(x.observation.configurationDigest);
+    const run=await f.service.open(x.input);
+    try{
+      const event=f.db.prepare("SELECT payload FROM agent_events WHERE event_type='managed_context.launch_observed'").pluck().get() as string;
+      expect(event).not.toContain('synthetic-private-value');expect(JSON.parse(event)).toMatchObject({executableDigest:x.observation.executableDigest,configurationDigest:x.observation.configurationDigest,effectiveConfigurationDigest:f.service.active(run.runId)?.managedEffectiveLaunch?.effectiveConfigurationDigest});
+    }finally{await f.service.close(run.runId);}
+  });
+  it('A088 refuses missing or false final effective authority and cancels the private launch before native open',async()=>{
+    const f=setup(),x=exact(f);
+    await expect(f.service.open({...x.input,managedContext:{spec,capability:x.capability}})).rejects.toThrow('尚未核证');
+    expect(f.instances).toHaveLength(0);
+    const cancel=vi.fn(async()=>{}),verify=vi.fn<NonNullable<ManagedRunLaunchContext['verifyEffectiveLaunch']>>((_obs,options)=>{expect(options.env.PRIVATE_BRIDGE).toBe('synthetic-bridge');return false;});
+    await expect(f.service.open({...x.input,managedContext:{spec,capability:x.capability,verifyEffectiveLaunch:verify},integrate:async()=>({env:{PRIVATE_BRIDGE:'synthetic-bridge'},cancelBeforeFork:cancel})})).rejects.toThrow('尚未核证');
+    expect(verify).toHaveBeenCalledTimes(1);expect(cancel).toHaveBeenCalledTimes(1);
+    expect(f.instances[0].opened).toBeUndefined();expect(f.db.prepare("SELECT count(*) FROM agent_events WHERE event_type='managed_context.launch_observed'").pluck().get()).toBe(0);
+  });
+  it('A088 refuses post-observation reconfiguration of actual final arguments by a host adapter',async()=>{
+    const f=setup(),x=exact(f);
+    await expect(f.service.open({...x.input,managedContext:{spec,capability:x.capability,verifyEffectiveLaunch:(_obs,options)=>{options.env.FIXTURE_DRIFT='changed';return true;}}})).rejects.toThrow('核证期间已变化');
+    expect(f.instances[0].opened).toBeUndefined();
+  });
+  it('A088 same-version executable replacement between qualification and open cannot start a different physical file',async()=>{
+    const f=setup(),x=exact(f),replacement=join(x.root,'replacement');
+    writeFileSync(replacement,'#!/bin/sh\nexit 1\n',{mode:0o700});
+    await expect(f.service.open({...x.input,integrate:async()=>({beforeFork:async()=>{renameSync(replacement,x.path);}})})).rejects.toThrow('凭据');
+    expect(x.verified).not.toHaveBeenCalled();expect(f.instances[0].opened).toBeUndefined();
+  });
+  it('A088 does not accept an actual driver acknowledgement that reports another model or effort',async()=>{
+    const f=setup(),x=exact(f),drivers=(f.service as unknown as {deps:{drivers:Map<DriverId,AgentDriver>}}).deps.drivers;
+    drivers.set('codex-app-server',{id:'codex-app-server',command:'fixture-only',create:()=>{
+      const i=new ScriptedInstance('codex-app-server'),original=i.open.bind(i);
+      i.open=async o=>({...await original(o),nativeSelection:{model:'fixture-model',effort:'low'}});
+      f.instances.push(i);return i;
+    }});
+    await expect(f.service.open(x.input)).rejects.toThrow('实际模型/档位');
+    expect(f.instances[0].opened).toBeDefined();expect(f.instances[0].turns).toHaveLength(0);
+    expect(f.db.prepare("SELECT count(*) FROM agent_events WHERE event_type='run.session_ready'").pluck().get()).toBe(0);
+  });
+  it('A088 open run rechecks physical executable and original stored choice before any new issuance',async()=>{
+    for(const drift of ['physical','selection'] as const){
+      const f=setup(),x=exact(f),run=await f.service.open(x.input);
+      const turn=f.store.acceptTurn({taskId:f.taskId,clientInputId:'original',text:'original',sourceKind:'system'}).turn;
+      const gate=vi.fn(async()=>true);
+      if(drift==='physical')writeFileSync(x.path,'different physical bytes');else{const s=f.store.task(f.taskId)!;expect(f.store.updateSelection(f.taskId,{effort:'low'},s.selection_revision).ok).toBe(true);}
+      await expect(f.service.dispatch(run.runId,turn.turn_id,{clientInputId:'original',text:'original',...x.choice},gate)).rejects.toThrow('凭据');
+      expect(gate).not.toHaveBeenCalled();expect(f.store.turn(turn.turn_id)?.status).toBe('accepted');expect(f.instances[0].turns).toHaveLength(0);
+      await f.service.close(run.runId).catch(()=>{});
+    }
+  });
+  it('A088 exact same managed binding resumes while ordinary history/goal/steer and permission-change paths do not bypass',async()=>{
+    const f=setup(),x=exact(f),first=await f.service.open(x.input);
+    await f.service.close(first.runId);const second=await f.service.open(x.input),instance=f.instances.at(-1)!;
+    try{
+      expect(second.bindingId).toBe(first.bindingId);expect(instance.opened?.resumeNativeId).toBe('native-1');
+      await expect(f.service.injectHistory(second.runId,'old data')).rejects.toThrow('受管');
+      await expect(f.service.command(second.runId,'compact')).rejects.toThrow('受管');
+      await expect(f.service.configureGoalModel(second.runId,'other')).rejects.toThrow('受管');
+      expect(f.service.goalAvailable(second.runId)).toBe(false);
+      const turn=f.store.acceptTurn({taskId:f.taskId,clientInputId:'exact',text:'exact',sourceKind:'system'}).turn;
+      await f.service.dispatch(second.runId,turn.turn_id,{clientInputId:'exact',text:'exact',...x.choice},async()=>true);
+      instance.setTurnTier=vi.fn(async()=>true);
+      await expect(f.service.steer(second.runId,turn.turn_id,{clientInputId:'steer',text:'not allowed'})).rejects.toThrow('受管');
+      await f.service.changeTurnTier(second.runId,'full');expect(instance.setTurnTier).not.toHaveBeenCalled();
+      instance.emit({type:'request',requestKey:'managed-fixture-approval',kind:'command_approval',payload:{command:'fixture-only'}});
+      const req=f.db.prepare('SELECT request_id,revision FROM agent_requests').get() as {request_id:string;revision:number};
+      await expect(f.service.respond(req.request_id,{taskId:f.taskId,runId:second.runId,generation:second.generation,revision:req.revision},{decision:'accept'})).rejects.toThrow('原工作授权入口');
+      expect(instance.responses).toHaveLength(0);expect(f.store.request(req.request_id)?.status).toBe('pending');
+    }finally{await f.service.close(second.runId);}
+  });
+  it('R35 verified native discontinuity synchronously invalidates only its actual session and turn',async()=>{
+    const f=setup(),x=exact(f),invalidate=vi.fn();
+    f.service.attachManagedContextInvalidation(invalidate);
+    const run=await f.service.open({...x.input,managedContext:{...x.input.managedContext!,capability:{...x.capability,notification:{kind:'verified',evidence:sha256('synthetic notification fixture')}}}});
+    try{
+      const turn=f.store.acceptTurn({taskId:f.taskId,clientInputId:'compaction-fixture',text:'ordinary review',sourceKind:'system'}).turn;
+      const started=await f.service.dispatch(run.runId,turn.turn_id,{clientInputId:'compaction-fixture',text:'ordinary review',...x.choice},async()=>true);
+      if(!started)throw Error('原受管测试回合未分派');
+      const event={type:'managed-context-discontinuity' as const,nativeSessionId:'native-1',nativeTurnId:started.nativeTurnId,nativeEventKey:'original-event',trigger:'automatic' as const};
+      f.instances.at(-1)!.emit(event);
+      expect(invalidate).toHaveBeenCalledExactlyOnceWith({taskId:f.taskId,runId:run.runId,turnId:turn.turn_id,event});
+      expect(f.db.prepare("SELECT count(*) FROM agent_events WHERE event_type='managed_context.native_discontinuity'").pluck().get()).toBe(1);
+      f.instances.at(-1)!.emit(event); // Same actual event after the valid read is refreshed.
+      expect(invalidate).toHaveBeenCalledTimes(1);
+      expect(f.db.prepare("SELECT count(*) FROM agent_events WHERE event_type='managed_context.native_discontinuity'").pluck().get()).toBe(1);
+      f.instances.at(-1)!.emit({...event,nativeEventKey:'unverified-event',nativeTurnId:'other-turn'});
+      expect(invalidate).toHaveBeenCalledTimes(1);
+      expect(f.service.active(run.runId)?.closing??true).toBe(true);
+    }finally{await f.service.close(run.runId).catch(()=>{});}
+  });
+  it('DEV113 R35 phased compaction holds current reads and effects until all observed boundaries complete and discards old full-read receipts',async()=>{
+    const f=setup(),x=exact(f),capability={...x.capability,notification:{kind:'verified' as const,evidence:sha256('synthetic phased notification fixture')}};
+    const run=await f.service.open({...x.input,managedContext:{...x.input.managedContext!,capability}});
+    try{
+      const turn=f.store.acceptTurn({taskId:f.taskId,clientInputId:'review-fixture',text:'review current materials',sourceKind:'system'}).turn;
+      const started=await f.service.dispatch(run.runId,turn.turn_id,{clientInputId:'review-fixture',text:'review current materials',...x.choice},async()=>true);
+      if(!started)throw Error('原受管测试回合未分派');
+      const identity={taskId:f.taskId,bindingId:run.bindingId,generation:run.generation,runId:run.runId,turnId:turn.turn_id,nativeSessionId:'native-1',nativeTurnId:started.nativeTurnId};
+      const bytes=Buffer.from('synthetic exact current material'),input={ref:'source',digest:sha256(bytes.toString('utf8')),mime:'text/plain',bytes};
+      const gate=new ManagedContextController(f.store,{capability:()=>capability,staticRole:()=>spec,transport:()=>f.service.active(run.runId)?.managedContext?.transport,
+        current:()=>({ref:'current',digest:sha256('current review'),markdown:'current review',inputs:[{ref:input.ref,digest:input.digest,mime:input.mime}]}),
+        readInput:()=>input,authorize:()=>{const live=f.service.active(run.runId);return !!live&&!live.closing&&!live.managedContextCompacting;}});
+      const holdAtInvalidation:boolean[]=[];
+      f.service.attachManagedContextInvalidation(({event})=>{
+        holdAtInvalidation.push(f.service.active(run.runId)?.managedContextCompacting===true);
+        gate.invalidate(identity,'known-native-event',event.nativeEventKey);
+      });
+      const event=(nativeCompactionId:string,phase:'started'|'completed')=>({type:'managed-context-discontinuity' as const,nativeSessionId:identity.nativeSessionId,nativeTurnId:identity.nativeTurnId,
+        nativeEventKey:`${nativeCompactionId}:${phase}`,trigger:'unknown' as const,nativeCompactionId,phase});
+      const native=f.instances.at(-1)!;
+      gate.readCurrent(identity);const original=gate.readInput(identity,input.ref);
+      native.emit(event('first','started'));
+      expect(f.service.active(run.runId)?.managedContextCompacting).toBe(true);
+      expect(()=>gate.readCurrent(identity)).toThrow('授权未验证');
+      expect(()=>gate.readInput(identity,input.ref)).toThrow('授权未验证');
+      expect(()=>gate.beforeEffect(identity,'submit-fixture')).toThrow('授权未验证');
+      native.emit(event('second','started'));
+      native.emit(event('first','completed'));
+      expect(f.service.active(run.runId)?.managedContextCompacting).toBe(true);
+      native.emit(event('second','completed'));
+      expect(f.service.active(run.runId)?.managedContextCompacting).toBe(false);
+      expect(holdAtInvalidation).toEqual([true,true,true,true]);
+      expect(()=>gate.beforeEffect(identity,'submit-fixture')).toThrow('重新读取');
+      gate.readCurrent(identity);
+      expect(()=>gate.reuseInput(identity,input.ref,original.receiptId,original.digest)).toThrow('有效原全文');
+      gate.readInput(identity,input.ref);
+      native.emit(event('first','started'));native.emit(event('first','completed'));
+      expect(f.service.active(run.runId)?.managedContextCompacting).toBe(false);
+      expect(holdAtInvalidation).toHaveLength(4);
+      expect(gate.beforeEffect(identity,'submit-fixture')).toBeTruthy();
+      const receipts=(f.db.prepare("SELECT payload FROM agent_events WHERE event_type='managed_context.native_discontinuity' ORDER BY seq").pluck().all() as string[]).map(s=>JSON.parse(s));
+      expect(receipts.map(r=>[r.nativeCompactionId,r.phase])).toEqual([['first','started'],['second','started'],['first','completed'],['second','completed']]);
+    }finally{await f.service.close(run.runId).catch(()=>{});}
+  });
+  it('DEV113 R35 an incomplete phased compaction retains the actual terminal result and stops further dispatch',async()=>{
+    const f=setup(),x=exact(f);
+    const run=await f.service.open({...x.input,managedContext:{...x.input.managedContext!,capability:{...x.capability,notification:{kind:'verified',evidence:sha256('synthetic phased notification')}}}});
+    f.service.attachManagedContextInvalidation(vi.fn());
+    try{
+      const turn=f.store.acceptTurn({taskId:f.taskId,clientInputId:'review-fixture',text:'review current materials',sourceKind:'system'}).turn;
+      const started=await f.service.dispatch(run.runId,turn.turn_id,{clientInputId:'review-fixture',text:'review current materials',...x.choice},async()=>true);
+      if(!started)throw Error('原受管测试回合未分派');
+      const native=f.instances.at(-1)!;
+      native.emit({type:'managed-context-discontinuity',nativeSessionId:'native-1',nativeTurnId:started.nativeTurnId,nativeEventKey:'original-start',trigger:'unknown',nativeCompactionId:'original',phase:'started'});
+      native.emit({type:'turn.completed',nativeTurnId:started.nativeTurnId,status:'completed'});
+      expect(f.store.turn(turn.turn_id)?.status).toBe('completed');
+      expect(f.service.active(run.runId)?.closing??true).toBe(true);
+      const p=f.db.prepare("SELECT payload FROM agent_events WHERE event_type='managed_context.native_discontinuity_incomplete'").pluck().get() as string;
+      expect(JSON.parse(p)).toMatchObject({turnId:turn.turn_id,nativeTurnId:started.nativeTurnId,nativeCompactionIds:['original']});
+      const next=f.store.acceptTurn({taskId:f.taskId,clientInputId:'next',text:'next review',sourceKind:'system'}).turn,issue=vi.fn(async()=>true);
+      await expect(f.service.dispatch(run.runId,next.turn_id,{clientInputId:'next',text:'next review',...x.choice},issue)).rejects.toThrow();
+      expect(issue).not.toHaveBeenCalled();expect(native.turns).toHaveLength(1);
+    }finally{await f.service.close(run.runId).catch(()=>{});}
+  });
+  it('DEV113 R35 identical native event key with a different turn is a conflict rather than a duplicate',async()=>{
+    const f=setup(),x=exact(f),invalidate=vi.fn();
+    f.service.attachManagedContextInvalidation(invalidate);
+    const run=await f.service.open({...x.input,managedContext:{...x.input.managedContext!,capability:{...x.capability,notification:{kind:'verified',evidence:sha256('synthetic notification fixture')}}}});
+    try{
+      const turn=f.store.acceptTurn({taskId:f.taskId,clientInputId:'review-fixture',text:'original',sourceKind:'system'}).turn;
+      const started=await f.service.dispatch(run.runId,turn.turn_id,{clientInputId:'review-fixture',text:'original',...x.choice},async()=>true);
+      if(!started)throw Error('原受管测试回合未分派');
+      const event={type:'managed-context-discontinuity' as const,nativeSessionId:'native-1',nativeTurnId:started.nativeTurnId,nativeEventKey:'original-event',trigger:'automatic' as const};
+      const native=f.instances.at(-1)!;
+      native.emit(event);expect(invalidate).toHaveBeenCalledTimes(1);
+      native.emit({...event,nativeTurnId:'conflicting-turn'});
+      expect(invalidate).toHaveBeenCalledTimes(1);expect(f.service.active(run.runId)?.closing??true).toBe(true);
+    }finally{await f.service.close(run.runId).catch(()=>{});}
+  });
+  it.each(['verified','none'] as const)('DEV113 R35 completion-only and late start do not re-open a consumed boundary or grant notification authority (%s)',async kind=>{
+    const f=setup(),x=exact(f),invalidate=vi.fn();
+    f.service.attachManagedContextInvalidation(invalidate);
+    const notification=kind==='verified'?{kind,evidence:sha256('synthetic notification fixture')} as const:{kind} as const;
+    const run=await f.service.open({...x.input,managedContext:{...x.input.managedContext!,capability:{...x.capability,notification}}});
+    try{
+      const turn=f.store.acceptTurn({taskId:f.taskId,clientInputId:'review-fixture',text:'original',sourceKind:'system'}).turn;
+      const started=await f.service.dispatch(run.runId,turn.turn_id,{clientInputId:'review-fixture',text:'original',...x.choice},async()=>true);
+      if(!started)throw Error('原受管测试回合未分派');
+      const event={type:'managed-context-discontinuity' as const,nativeSessionId:'native-1',nativeTurnId:started.nativeTurnId,trigger:'unknown' as const,nativeCompactionId:'one-boundary'};
+      const native=f.instances.at(-1)!;
+      native.emit({...event,phase:'completed',nativeEventKey:'completed-key'});
+      native.emit({...event,phase:'started',nativeEventKey:'late-start-key'});
+      native.emit({...event,phase:'completed',nativeEventKey:'completed-key'});
+      expect(f.service.active(run.runId)?.managedContextCompacting??false).toBe(false);
+      expect(invalidate).toHaveBeenCalledTimes(kind==='verified'?1:0);
+      const receipts=(f.db.prepare("SELECT payload FROM agent_events WHERE event_type='managed_context.native_discontinuity' ORDER BY seq").pluck().all() as string[]).map(s=>JSON.parse(s));
+      if(kind==='verified')expect(receipts).toMatchObject([{phase:'completed'},{phase:'started',lateStart:true}]);
+      else expect(receipts).toHaveLength(0);
+    }finally{await f.service.close(run.runId).catch(()=>{});}
+  });
+  it('separates the exact native profile fingerprint from per-task scope; an old scope capability never authorizes the new directory',async()=>{
+    const f=setup(),x=exact(f),other=join(x.base.cwd,'other-isolated-work');mkdirSync(other);
+    const scoped=observeManagedNativeLaunch({...x.base,cwd:other});
+    expect(scoped.profileRuntimeFingerprint).toBe(x.observation.profileRuntimeFingerprint);
+    expect(scoped.configurationDigest).not.toBe(x.observation.configurationDigest);
+    expect(observeManagedNativeLaunch({...x.base,managedEffort:'different'}).profileRuntimeFingerprint).not.toBe(x.observation.profileRuntimeFingerprint);
+    expect(observeManagedNativeLaunch({...x.base,env:{...x.base.env,UNRELATED_NATIVE_SETTING:'changed'}}).profileRuntimeFingerprint).not.toBe(x.observation.profileRuntimeFingerprint);
+    expect(observeManagedNativeLaunch({...x.base,readOnly:true}).profileRuntimeFingerprint).not.toBe(x.observation.profileRuntimeFingerprint);
+    expect(()=>assertManagedCapabilityMatches(x.capability,scoped)).toThrow('凭据');
   });
 });

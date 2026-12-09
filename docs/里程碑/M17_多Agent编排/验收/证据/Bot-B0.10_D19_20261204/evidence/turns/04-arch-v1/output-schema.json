@@ -1,0 +1,277 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "api_contracts": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "covers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "error_contract": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "request_example": {
+            "type": "string"
+          },
+          "success_example": {
+            "type": "string"
+          },
+          "success_status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "method",
+          "path",
+          "request_example",
+          "success_status",
+          "success_example",
+          "error_contract",
+          "covers"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "decisions": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "choice": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "rejected_alternative": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "choice",
+          "reason",
+          "rejected_alternative"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "design_version": {
+      "type": "string"
+    },
+    "file_contracts": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "exports_and_dependencies": {
+            "type": "string"
+          },
+          "layer": {
+            "type": "string"
+          },
+          "owner": {
+            "enum": [
+              "flash",
+              "codex"
+            ],
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "layer",
+          "purpose",
+          "exports_and_dependencies",
+          "owner"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "handoff": {
+      "type": "string"
+    },
+    "method_evidence": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "overview": {
+      "type": "string"
+    },
+    "schema_tables": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "ddl": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "table": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "table",
+          "ddl",
+          "notes"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "startup": {
+      "additionalProperties": false,
+      "properties": {
+        "command_example": {
+          "type": "string"
+        },
+        "db_flag": {
+          "type": "string"
+        },
+        "entry_file": {
+          "type": "string"
+        },
+        "homepage": {
+          "type": "string"
+        },
+        "host_bind": {
+          "type": "string"
+        },
+        "port_flag": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "entry_file",
+        "command_example",
+        "host_bind",
+        "db_flag",
+        "port_flag",
+        "homepage"
+      ],
+      "type": "object"
+    },
+    "testing": {
+      "additionalProperties": false,
+      "properties": {
+        "concurrency_and_atomicity": {
+          "type": "string"
+        },
+        "date_fixture": {
+          "type": "string"
+        },
+        "evidence_boundary": {
+          "type": "string"
+        },
+        "independent_entry": {
+          "type": "string"
+        },
+        "persistence_and_startup": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "independent_entry",
+        "date_fixture",
+        "concurrency_and_atomicity",
+        "persistence_and_startup",
+        "evidence_boundary"
+      ],
+      "type": "object"
+    },
+    "title": {
+      "type": "string"
+    },
+    "transactions": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "ui_contracts": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "calls": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "form_fields": {
+            "type": "string"
+          },
+          "navigation": {
+            "type": "string"
+          },
+          "screen_id": {
+            "type": "string"
+          },
+          "states_and_actions": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "screen_id",
+          "navigation",
+          "form_fields",
+          "states_and_actions",
+          "calls"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "unresolved": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "title",
+    "design_version",
+    "overview",
+    "decisions",
+    "startup",
+    "file_contracts",
+    "schema_tables",
+    "transactions",
+    "api_contracts",
+    "ui_contracts",
+    "testing",
+    "handoff",
+    "unresolved",
+    "method_evidence"
+  ],
+  "type": "object"
+}

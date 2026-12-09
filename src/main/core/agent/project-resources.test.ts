@@ -600,3 +600,23 @@ it('notifies dependent resources only after a permanent single-task deletion com
  f.tasks.unarchive(target);await f.resources.removeTask(target);expect(removed).toHaveBeenCalledExactlyOnceWith(target);expect(removed.mock.results[0].value).toEqual({deleted:true,siblingPresent:true});
  await expect(f.resources.removeTask(target)).rejects.toThrow(/任务不存在/);expect(removed).toHaveBeenCalledTimes(1);
 });
+
+it('M18 preserves an original M14 task and its group work history before permanent removal',async()=>{
+  const f=fixture(),project=f.makeProject('bot-original-task'),taskId=f.create(project,'Original input');
+  const {BotConfigurationService}=await import('../bots/configuration-service');
+  const {BotTeamService}=await import('../bots/team-service');
+  const {BotWorkService}=await import('../bots/work-service');
+  f.db.prepare('INSERT INTO ai_profiles(id,name,runner,created_at,updated_at) VALUES(?,?,?,?,?)').run('bot-source-profile','Synthetic profile','codex',1,2);
+  const config=new BotConfigurationService(f.db,join(f.root,'bot-content'));
+  const bot=config.createTemplate({config:{name:'Lead',description:'Fixture',avatar:{kind:'initials',color:'#435645'},workTypeIds:[],roleKeys:['lead'],
+    model:{kind:'profile',profileId:'bot-source-profile',model:'fixture',effort:'high'},skills:[],soul:'受权目标',scope:'受权项目',sop:'核证'}});
+  const teams=new BotTeamService(config),slot={slotId:randomUUID(),templateId:bot.id,templateRevisionId:bot.revision.id};
+  const team=teams.createTeam({projectId:project.project.id,name:'Team',source:{kind:'custom',slots:[slot],leadSlotId:slot.slotId}});
+  const works=new BotWorkService(f.db,join(f.root,'bot-work-content'));
+  const work=works.createDraft({projectId:project.project.id,teamId:team.id,origin:{kind:'task',taskId},directoryId:project.project.dirs[0].id,clientRequestId:'explicit transfer',
+    requirement:{title:'Original task transfer',markdown:'Confirmed input is still a draft.',workTypeId:null,attachments:[]}});
+  await expect(f.resources.removeTask(taskId)).rejects.toThrow('保留原会话');
+  expect(f.store.task(taskId)?.title).toBe('Original input');expect(f.tasks.taskBlockers(taskId,true)).toContain('原任务关联团队工作历史，请保留原会话');
+  expect(works.getWork({projectId:work.projectId,teamId:work.teamId,workId:work.id,origin:work.origin})).toEqual(work);
+  expect(f.db.pragma('foreign_key_check')).toEqual([]);
+});

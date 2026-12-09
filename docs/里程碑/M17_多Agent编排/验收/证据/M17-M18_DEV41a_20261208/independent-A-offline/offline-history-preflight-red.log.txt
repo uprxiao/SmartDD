@@ -1,0 +1,39 @@
+Error: in prepare, no such column: result_revision
+  SELECT id,state,result_revision,task_id,turn_id,run_id,drain_proof_digest FROM
+                  ^--- error here
+node:internal/errors:983
+  const err = new Error(message);
+              ^
+
+Error: Command failed: /usr/bin/sqlite3 -readonly -json file:/private/tmp/willyou-dev36a-project-audit-cVyknf/actual/isolated-app-data/smartdd.db?mode=ro&immutable=1 SELECT id,state,result_revision,task_id,turn_id,run_id,drain_proof_digest FROM bot_admissions WHERE work_id='5167604a-07e0-4582-9339-a0bdb5eda763' ORDER BY rowid
+Error: in prepare, no such column: result_revision
+  SELECT id,state,result_revision,task_id,turn_id,run_id,drain_proof_digest FROM
+                  ^--- error here
+
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at rows (file:///private/tmp/willyou-dev40b-shelf-prep-WDEmc9/old-profile-audit.mjs:16:217)
+    at sql (file:///private/tmp/willyou-dev40b-shelf-prep-WDEmc9/offline-history-driver.preflight-red.mjs:17:201)
+    at get (file:///private/tmp/willyou-dev40b-shelf-prep-WDEmc9/offline-history-driver.preflight-red.mjs:17:253)
+    at dbGroups (file:///private/tmp/willyou-dev40b-shelf-prep-WDEmc9/offline-history-driver.preflight-red.mjs:18:1271)
+    at file:///private/tmp/willyou-dev40b-shelf-prep-WDEmc9/offline-history-driver.preflight-red.mjs:22:145
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25) {
+  status: 1,
+  signal: null,
+  output: [
+    null,
+    '',
+    'Error: in prepare, no such column: result_revision\n' +
+      '  SELECT id,state,result_revision,task_id,turn_id,run_id,drain_proof_digest FROM\n' +
+      '                  ^--- error here\n'
+  ],
+  pid: 63957,
+  stdout: '',
+  stderr: 'Error: in prepare, no such column: result_revision\n' +
+    '  SELECT id,state,result_revision,task_id,turn_id,run_id,drain_proof_digest FROM\n' +
+    '                  ^--- error here\n'
+}
+
+Node.js v22.23.1

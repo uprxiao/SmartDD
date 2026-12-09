@@ -1,0 +1,94 @@
+{
+  "case": "M17-A019",
+  "required": [
+    "U",
+    "I",
+    "E"
+  ],
+  "oldActualProofPath": "docs/里程碑/M17_多Agent编排/验收/证据/M17-M18_DEV07_20261207/retest/A/formal-a-fixes-results.json",
+  "oldActualProofSHA256": "edcbdb78471821c4cc487d726a6c7877fc928043ef309e5dfea99ff54f322226",
+  "oldSteps": [
+    {
+      "actual": "真实 plan service 提交一层合法组含规格/前置/当前输出，及单票方案。真实组展平依赖与 exact 输出通过。",
+      "evidenceRefs": [
+        "old-group-plan",
+        "old-single",
+        "g3-a019-reopen"
+      ],
+      "state": "PASS",
+      "originalStep": "1) 提交候选含前置/规格及必要产物的组"
+    },
+    {
+      "actual": "封存前调用真正 attempts.reserve：无正式 WorkRun 拒绝，node/Run/attempt=0、原 leader Task仍1；无原生派发。",
+      "evidenceRefs": [
+        "g3-a019-reopen"
+      ],
+      "state": "PASS",
+      "originalStep": "2) 未封存时试派发"
+    },
+    {
+      "actual": "实际 SQLite 受理封存，重复 accept 完整不可变 receipt、同 Run identity/live projection，第二实际 DB connection 原回执重放节点与依赖不增（3节点，0额外尝试）；受理 readiness synthetic。",
+      "evidenceRefs": [
+        "g3-a019-reopen",
+        "g3-a019-merge"
+      ],
+      "state": "PASS",
+      "originalStep": "3) 完成宿主校验、封存并重复同回执"
+    },
+    {
+      "actual": "非法递归 group/跨 group引用拒，0展开。实际两子节点原 artifact/ref/验证+terminal 的受控门，先完整一个及另一个未 terminal均拒 merge；两者 current exact artifacts 才生成唯一合并 attempt，replay 不新增。native evidence/authority 为 synthetic。",
+      "evidenceRefs": [
+        "old-group-negative",
+        "g3-a019-merge"
+      ],
+      "state": "PASS",
+      "originalStep": "4) 尝试递归/跨组自行新增并观察汇合"
+    }
+  ],
+  "newLocalI": {
+    "source": "DEV72 exact 349 input files",
+    "receipt": "26c4f3743e9f6321d4bba1563c1a98ebcdd764a3363ab50ac9bf51f48e90716d",
+    "threeOriginalTickets": 3,
+    "earlyMergeGuard": 3,
+    "uniqueOriginalReplay": true,
+    "controlledCarrierOnly": true,
+    "actualDelivery": true
+  },
+  "newActualE": {
+    "result": "07154d98a2199c76603d8f8ae8b85d0228c8683ebd98b9c08946759af7dbfdea",
+    "independentClosure": "14124d5aa83d26a34d08f0af01d0143eaa723d4c3f197c8fc95f4fbf8b387cd8",
+    "actualObservations": 5,
+    "realInputs": 22,
+    "protected": 68,
+    "safeCounts": 15,
+    "normalExit": {
+      "pid": 24699,
+      "code": 0,
+      "signal": null
+    }
+  },
+  "originalStepsAdjudicated": [
+    {
+      "step": 1,
+      "pass": true,
+      "basis": "prior true structure/group & single, new true Host/SQLite candidate and actual App group/single visible"
+    },
+    {
+      "step": 2,
+      "pass": true,
+      "basis": "prior normal candidate unsealed no dispatch, new independent group/single 0 formal WorkRun/Task in actual App"
+    },
+    {
+      "step": 3,
+      "pass": true,
+      "basis": "actual Host same receipt once, actual App closed/reopened same frozen three nodes and history, all original business unchanged"
+    },
+    {
+      "step": 4,
+      "pass": true,
+      "basis": "prior illegal recursive/cross group validation rejected, new actual three normal dependency wait observations then two exact sealed result and receipt, unique actual join and delivery, actual App original three artifacts and merged handoff"
+    }
+  ],
+  "independentReview": "closure_design final review: original U/I/E explicitly satisfied; no separate S or actual natural supplier requirement, do not use for A018/A077 or real role permissions",
+  "boundary": "F1/F2 controlled local source and host result; no actual vendor/model/native qualification/software business suite claim, no source UI change relevant to group except unrelated DEV76 accounting; actual package DEV72."
+}

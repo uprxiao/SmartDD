@@ -18,6 +18,7 @@ export const workStatus=r=>r.botFirst&&runStatus(r).startsWith('已完成')?'已
 export const needsAttention=r=>!r.userAccepted&&(workStatus(r).includes('你')||runNeedsAttention(r));
 export function workProgress(run){
  const nodes=allNodes(run),done=nodes.filter(n=>n.state==='passed').length;
+ if(run.definition.botFirstV12){const tasks=nodes.filter(n=>workerKinds.has(n.kind)),gates=nodes.filter(n=>n.kind==='quality');return (runStatus(run).startsWith('已完成')?'合成已交付 · ':'')+'专业任务 '+tasks.filter(n=>n.state==='passed').length+'/'+tasks.length+' · 宿主适用门 '+gates.filter(n=>n.state==='passed').length+'/'+gates.length+'（非实际 QA 用例数）';}
  if(run.botFirst&&runStatus(run).startsWith('已完成'))return '团队已验收并交付 · '+done+'/'+nodes.length+' 项';
  if(run.userAccepted)return '已验收 · '+done+'/'+nodes.length+' 项';
  if(run.mode==='固定工作流')return run.nodes.filter(n=>n.state==='passed').length+'/'+run.nodes.length+' 阶段';
@@ -76,9 +77,9 @@ export function addGroupNote(input,text){
 // D11 product presentation: phase progress is aggregated from actual tasks and their hard checks.
 export function workPlanPhases(nodes){
  const categories=[
- ['alignment','需求确认与交接',n=>n.id==='scope'||/clarify|align|brief/.test(n.id)],
- ['design','技术方案与准备',n=>n.id==='design'||n.id==='test-plan'||n.id.includes('dual-review-design')||n.id.includes('dual-check-design')],
- ['development','功能实现',n=>n.id==='work'||n.phaseId==='development'||n.id.includes('slice-')||n.id.includes('dual-review-work')||n.id.includes('dual-check-work')||n.kind==='group'||n.id==='tiny-change'],
+ ['alignment','需求确认与交接',n=>n.id==='scope'||n.id==='repro'||/clarify|align|brief/.test(n.id)],
+ ['design','技术方案与准备',n=>n.id==='design'||n.id==='test-plan'||['design-review','design-gate','coverage','coverage-gate'].includes(n.id)||n.id.includes('dual-review-design')||n.id.includes('dual-check-design')],
+ ['development','功能实现',n=>n.id==='work'||['implementation-review','implementation-gate','document','document-review','document-gate','query'].includes(n.id)||n.phaseId==='development'||n.id.includes('slice-')||n.id.includes('dual-review-work')||n.id.includes('dual-check-work')||n.kind==='group'||n.id==='tiny-change'],
  ['integration','成果集成',n=>n.kind==='integrate'||n.id.includes('dual-review-integrate')||n.id.includes('dual-check-integrate')],
  ['validation','测试与验收',n=>n.kind==='review'||n.kind==='quality'||n.roleId==='tester'||n.id.includes('test')],
  ['delivery','交付汇报',n=>n.kind==='delivery'||n.id.includes('deliver')],

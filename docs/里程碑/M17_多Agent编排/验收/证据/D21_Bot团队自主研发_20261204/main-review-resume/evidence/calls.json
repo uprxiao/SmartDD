@@ -1,0 +1,298 @@
+[
+  {
+    "at": "2026-12-04T13:56:01.206Z",
+    "source": "native",
+    "runId": "ca94c8a8-78d7-4a58-8648-a3d04e34b750",
+    "taskId": "59246bee-1335-4d7c-a261-0392e1bc3d25",
+    "turnId": "0922fd4a-68ac-4198-ba38-1fe99e17d221",
+    "name": "wy_status",
+    "args": {},
+    "accepted": true,
+    "result": {
+      "tickets": [
+        {
+          "ticket": "core",
+          "state": "review_pending",
+          "version": 2,
+          "sha": "b7bade0b3e787562223f4d5edd903c92e5f25dbe",
+          "memberId": "dev-1",
+          "outputs": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "repair/sla.py",
+            "repair/storage.py",
+            "repair/service.py",
+            "tests/test_domain.py",
+            "tests/test_sla.py",
+            "tests/test_storage.py",
+            "tests/test_service.py"
+          ],
+          "dependencies": [],
+          "failCount": 2
+        },
+        {
+          "ticket": "api",
+          "state": "queued",
+          "version": 0,
+          "sha": null,
+          "memberId": "dev-2",
+          "outputs": [
+            "repair/reports.py",
+            "repair/http_api.py",
+            "tests/test_reports.py",
+            "tests/test_http_api.py",
+            "README.md"
+          ],
+          "dependencies": [
+            "core"
+          ],
+          "failCount": 0
+        }
+      ],
+      "queue": [
+        {
+          "memberId": "dev-2",
+          "ticket": "api",
+          "state": "queued"
+        },
+        {
+          "memberId": "rev-1",
+          "ticket": "core",
+          "state": "active"
+        }
+      ],
+      "integration": "364f817668d14ae3e5a4995ea0a396cc41a87533",
+      "oracle": null,
+      "delivery": null
+    }
+  },
+  {
+    "at": "2026-12-04T13:56:09.530Z",
+    "source": "native",
+    "runId": "ac3fda2f-7641-4c7e-bf9d-25c7ba87b366",
+    "taskId": "d6758fc1-18e9-42bd-91f5-1b65ddd0a800",
+    "turnId": "ed22b4c4-a25a-4144-baa4-609a06a9cdfe",
+    "name": "wy_review_test",
+    "args": {
+      "sha": "b7bade0b3e787562223f4d5edd903c92e5f25dbe"
+    },
+    "accepted": true,
+    "result": {
+      "sha": "b7bade0b3e787562223f4d5edd903c92e5f25dbe",
+      "ticket": "core",
+      "reviewTaskId": "d6758fc1-18e9-42bd-91f5-1b65ddd0a800",
+      "authorTests": {
+        "status": 0,
+        "stdout": "",
+        "stderr": "python3: error: couldn't create cache file '/var/folders/xy/r637tyl545g2yc51_mf33l3h0000gn/T/xcrun_db-h1yHEDht' (errno=Operation not permitted)\n................\n----------------------------------------------------------------------\nRan 16 tests in 0.043s\n\nOK\n",
+        "signal": null
+      },
+      "selectedAC": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC04",
+        "AC05",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC10",
+        "AC11",
+        "AC12",
+        "AC13",
+        "AC14",
+        "AC15",
+        "AC16",
+        "AC17",
+        "AC18",
+        "AC19"
+      ],
+      "objective": {
+        "status": 0,
+        "passed": 19,
+        "cases": 19,
+        "results": [
+          {
+            "ac": "AC01",
+            "method": "test_AC01_creation_normalization",
+            "status": "PASS",
+            "seconds": 0.000683
+          },
+          {
+            "ac": "AC02",
+            "method": "test_AC02_creation_invalid_inputs",
+            "status": "PASS",
+            "seconds": 0.000486
+          },
+          {
+            "ac": "AC03",
+            "method": "test_AC03_state_graph",
+            "status": "PASS",
+            "seconds": 0.000325
+          },
+          {
+            "ac": "AC04",
+            "method": "test_AC04_initial_record",
+            "status": "PASS",
+            "seconds": 0.00918
+          },
+          {
+            "ac": "AC05",
+            "method": "test_AC05_full_successful_transition",
+            "status": "PASS",
+            "seconds": 0.003768
+          },
+          {
+            "ac": "AC06",
+            "method": "test_AC06_rejected_terminal",
+            "status": "PASS",
+            "seconds": 0.003882
+          },
+          {
+            "ac": "AC07",
+            "method": "test_AC07_invalid_transition_no_mutation",
+            "status": "PASS",
+            "seconds": 0.004614
+          },
+          {
+            "ac": "AC08",
+            "method": "test_AC08_transition_validation",
+            "status": "PASS",
+            "seconds": 0.004479
+          },
+          {
+            "ac": "AC09",
+            "method": "test_AC09_unknown_and_invalid_ids",
+            "status": "PASS",
+            "seconds": 0.001554
+          },
+          {
+            "ac": "AC10",
+            "method": "test_AC10_duplicate_preserves_original",
+            "status": "PASS",
+            "seconds": 0.002256
+          },
+          {
+            "ac": "AC11",
+            "method": "test_AC11_distinct_key_and_terminal_recreate",
+            "status": "PASS",
+            "seconds": 0.008919
+          },
+          {
+            "ac": "AC12",
+            "method": "test_AC12_storage_reopen",
+            "status": "PASS",
+            "seconds": 0.003147
+          },
+          {
+            "ac": "AC13",
+            "method": "test_AC13_stale_version_precedence",
+            "status": "PASS",
+            "seconds": 0.002314
+          },
+          {
+            "ac": "AC14",
+            "method": "test_AC14_same_second_optimistic_lock",
+            "status": "PASS",
+            "seconds": 0.003605
+          },
+          {
+            "ac": "AC15",
+            "method": "test_AC15_atomic_concurrent_duplicate",
+            "status": "PASS",
+            "seconds": 0.00337
+          },
+          {
+            "ac": "AC16",
+            "method": "test_AC16_sla_work_duration",
+            "status": "PASS",
+            "seconds": 0.000064
+          },
+          {
+            "ac": "AC17",
+            "method": "test_AC17_sla_weekend_and_before_open",
+            "status": "PASS",
+            "seconds": 0.000063
+          },
+          {
+            "ac": "AC18",
+            "method": "test_AC18_sla_exact_boundary",
+            "status": "PASS",
+            "seconds": 0.000047
+          },
+          {
+            "ac": "AC19",
+            "method": "test_AC19_sla_timezone_validation",
+            "status": "PASS",
+            "seconds": 0.000172
+          }
+        ]
+      },
+      "worktreeUnchanged": true,
+      "scope": "exact Git archive; scratch writes only; loopback only"
+    }
+  },
+  {
+    "at": "2026-12-04T13:56:31.304Z",
+    "source": "native",
+    "runId": "e4f36e29-d641-4c48-a9f4-3e7ce570c1a0",
+    "taskId": "59246bee-1335-4d7c-a261-0392e1bc3d25",
+    "turnId": "ea265bd8-81ac-4841-b0e9-bcf8fa2821ee",
+    "name": "wy_status",
+    "args": {},
+    "accepted": true,
+    "result": {
+      "tickets": [
+        {
+          "ticket": "core",
+          "state": "integrated",
+          "version": 2,
+          "sha": "b7bade0b3e787562223f4d5edd903c92e5f25dbe",
+          "memberId": "dev-1",
+          "outputs": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "repair/sla.py",
+            "repair/storage.py",
+            "repair/service.py",
+            "tests/test_domain.py",
+            "tests/test_sla.py",
+            "tests/test_storage.py",
+            "tests/test_service.py"
+          ],
+          "dependencies": [],
+          "failCount": 0
+        },
+        {
+          "ticket": "api",
+          "state": "running",
+          "version": 0,
+          "sha": null,
+          "memberId": "dev-2",
+          "outputs": [
+            "repair/reports.py",
+            "repair/http_api.py",
+            "tests/test_reports.py",
+            "tests/test_http_api.py",
+            "README.md"
+          ],
+          "dependencies": [
+            "core"
+          ],
+          "failCount": 0
+        }
+      ],
+      "queue": [
+        {
+          "memberId": "dev-2",
+          "ticket": "api",
+          "state": "active"
+        }
+      ],
+      "integration": "29087756a13ebd5dd7d62ecc38ba7982ad6ca592",
+      "oracle": null,
+      "delivery": null
+    }
+  }
+]

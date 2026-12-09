@@ -1,0 +1,38 @@
+
+> smartdd@0.1.7 test /Users/liubu/hx/4.uprxiao/SmartDD
+> node scripts/run-tests.mjs src/main/core/bots/plan-service.test.ts -t 'independent frozen document observation' --reporter=dot --reporter=json --outputFile=/private/tmp/willyou-bot-development.g3HVpS/DEV38-independent-document-red/vitest.json
+
+[1208/125955.612021:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /Users/liubu/hx/4.uprxiao/SmartDD
+
+[1208/125955.996745:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+--------------------------------------------------------------------------x----
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/bots/plan-service.test.ts > DEV33 deterministic document Work facts (real host storage; controlled M14/native carrier) > R07/R08: independent frozen document observation can reject a version that passed its separate author validation, and rework the same original tasks
+AssertionError: expected 'rejected' to be 'validated' // Object.is equality
+
+Expected: "validated"
+Received: "rejected"
+
+ ❯ executionFixture src/main/core/bots/plan-service.test.ts:412:25
+    410|   const checked=f.submit(deferredFlow?deferredPlan(f).document:f.doc(w…
+    411|     checks:withReview?[check]:[]}));
+    412|   expect(checked.state).toBe('validated');
+       |                         ^
+    413|   const run=f.accept(checked),runId=String(run.run?.id);
+    414|   expect(run.state).toBe('accepted');
+ ❯ src/main/core/bots/plan-service.test.ts:1917:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 78 skipped (79)
+   Start at  12:59:55
+   Duration  1.56s (transform 721ms, setup 0ms, import 971ms, tests 499ms, environment 0ms)
+
+JSON report written to /private/tmp/willyou-bot-development.g3HVpS/DEV38-independent-document-red/vitest.json
+ ELIFECYCLE  Test failed. See above for more details.

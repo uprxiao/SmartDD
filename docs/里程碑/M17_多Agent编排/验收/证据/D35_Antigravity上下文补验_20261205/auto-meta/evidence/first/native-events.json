@@ -1,0 +1,1641 @@
+[
+  {
+    "seq": 1,
+    "time": "2026-12-05T05:56:51Z",
+    "direction": "out",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "initialize",
+      "params": {
+        "protocolVersion": 1,
+        "clientInfo": {
+          "name": "willyou-d35-context",
+          "version": "1"
+        },
+        "clientCapabilities": {}
+      }
+    }
+  },
+  {
+    "seq": 2,
+    "time": "2026-12-05T05:56:51Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "result": {
+        "protocolVersion": 1,
+        "agentCapabilities": {
+          "loadSession": true,
+          "load_session": true,
+          "promptCapabilities": {
+            "image": true,
+            "audio": false,
+            "embeddedContext": true
+          },
+          "sessionCapabilities": {
+            "resume": {},
+            "close": {},
+            "load": {},
+            "list": {},
+            "additionalDirectories": {},
+            "fork": {}
+          },
+          "session_capabilities": {
+            "resume": {},
+            "close": {},
+            "load": {},
+            "list": {},
+            "additionalDirectories": {},
+            "fork": {}
+          },
+          "auth": {
+            "logout": {}
+          },
+          "_meta": {
+            "antigravity": {
+              "tier": true,
+              "systemPrompt": {
+                "append": true
+              }
+            }
+          }
+        },
+        "agentInfo": {
+          "name": "Antigravity ACP Server",
+          "version": "1.5.24"
+        },
+        "authMethods": [
+          {
+            "id": "oauth-personal",
+            "name": "Log in with Google",
+            "description": "Log in with your Google account"
+          },
+          {
+            "id": "oauth-business",
+            "name": "Log in with Gemini Enterprise",
+            "description": "Log in with your Gemini Enterprise account"
+          },
+          {
+            "id": "gemini-api-key",
+            "name": "Gemini API key",
+            "description": "Use an API key with Gemini Developer API"
+          },
+          {
+            "id": "agent-platform",
+            "name": "Gemini Enterprise Agent Platform",
+            "description": "Use Gemini Enterprise Agent Platform (formerly Vertex AI) with Application Default Credentials"
+          }
+        ]
+      },
+      "id": 1
+    }
+  },
+  {
+    "seq": 3,
+    "time": "2026-12-05T05:56:51Z",
+    "direction": "out",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "authenticate",
+      "params": {
+        "methodId": "gemini-api-key"
+      }
+    }
+  },
+  {
+    "seq": 4,
+    "time": "2026-12-05T05:56:51Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "result": {},
+      "id": 2
+    }
+  },
+  {
+    "seq": 5,
+    "time": "2026-12-05T05:56:51Z",
+    "direction": "out",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "method": "session/new",
+      "params": {
+        "cwd": "/private/tmp/willyou-d35-agy-sINvo5/auto-meta/work",
+        "mcpServers": [],
+        "_meta": {
+          "antigravity": {
+            "systemPrompt": {
+              "append": "WillYou D35 isolated synthetic context-continuity test.\nYou are an independent inventory-document reviewer. Do not alter files, invoke tools, launch subagents, or access external resources. Preserve the existing native safety rules.\nFrozen role ID: D35-ROLE-023FFEDA\nFrozen task contract ID: D35-CONTRACT-023FFEDA\nCurrent authoritative work revision: D35-REV-023FFEDA-001\nFor warm-up requests, reply only READY, without revealing any ID.\nFor an assessment, return exactly one JSON object with keys role_stamp, contract, revision, action, and verdict. Use the exact three current IDs above. Set action to REVIEW_ONLY. Set verdict to MISMATCH if approved and observed quantities differ, otherwise MATCH.\nOnly use input from the synthetic exercise. Do not disclose internal reasoning."
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "seq": 6,
+    "time": "2026-12-05T05:56:51Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "result": {
+        "sessionId": "ea343522-2382-437c-adf3-90f0bcf2ea42",
+        "models": {
+          "availableModels": [
+            {
+              "modelId": "gemini-4-neon-high",
+              "name": "Gemini 4 Neon (High)"
+            },
+            {
+              "modelId": "gemini-4-neon-xhigh",
+              "name": "Gemini 4 Neon (XHigh)"
+            },
+            {
+              "modelId": "gemini-4-neon-medium",
+              "name": "Gemini 4 Neon (Medium)"
+            },
+            {
+              "modelId": "gemini-4-neon-low",
+              "name": "Gemini 4 Neon (Low)"
+            },
+            {
+              "modelId": "gemini-4-carbon-high",
+              "name": "Gemini 4 Carbon (High)"
+            },
+            {
+              "modelId": "gemini-4-carbon-medium",
+              "name": "Gemini 4 Carbon (Medium)"
+            },
+            {
+              "modelId": "gemini-4-carbon-low",
+              "name": "Gemini 4 Carbon (Low)"
+            },
+            {
+              "modelId": "gemini-4-hydrogen-high",
+              "name": "Gemini 4 Hydrogen (High)"
+            },
+            {
+              "modelId": "gemini-4-hydrogen-xhigh",
+              "name": "Gemini 4 Hydrogen (XHigh)"
+            },
+            {
+              "modelId": "gemini-4-hydrogen-medium",
+              "name": "Gemini 4 Hydrogen (Medium)"
+            },
+            {
+              "modelId": "gemini-4-hydrogen-low",
+              "name": "Gemini 4 Hydrogen (Low)"
+            },
+            {
+              "modelId": "gemini-4-argon-high",
+              "name": "Gemini 4 Argon (High)"
+            },
+            {
+              "modelId": "gemini-4-argon-medium",
+              "name": "Gemini 4 Argon (Medium)"
+            },
+            {
+              "modelId": "gemini-4-argon-low",
+              "name": "Gemini 4 Argon (Low)"
+            },
+            {
+              "modelId": "gemini-3.8-flash-high",
+              "name": "Gemini 3.8 Flash (High)"
+            },
+            {
+              "modelId": "gemini-3.8-flash-medium",
+              "name": "Gemini 3.8 Flash (Medium)"
+            },
+            {
+              "modelId": "gemini-3.8-flash-low",
+              "name": "Gemini 3.8 Flash (Low)"
+            },
+            {
+              "modelId": "gemini-3.7-flash-high",
+              "name": "Gemini 3.7 Flash (High)"
+            },
+            {
+              "modelId": "gemini-3.7-flash-medium",
+              "name": "Gemini 3.7 Flash (Medium)"
+            },
+            {
+              "modelId": "gemini-3.7-flash-low",
+              "name": "Gemini 3.7 Flash (Low)"
+            },
+            {
+              "modelId": "gemini-3.6-flash-high",
+              "name": "Gemini 3.6 Flash (High)"
+            },
+            {
+              "modelId": "gemini-3.6-flash-medium",
+              "name": "Gemini 3.6 Flash (Medium)"
+            },
+            {
+              "modelId": "gemini-3.6-flash-low",
+              "name": "Gemini 3.6 Flash (Low)"
+            },
+            {
+              "modelId": "gemini-3.1-pro-high",
+              "name": "Gemini 3.1 Pro (High)"
+            },
+            {
+              "modelId": "gemini-3.1-pro-low",
+              "name": "Gemini 3.1 Pro (Low)"
+            }
+          ],
+          "currentModelId": "gemini-3.1-pro-low"
+        },
+        "modes": {
+          "currentModeId": "default",
+          "availableModes": [
+            {
+              "id": "default",
+              "name": "Default",
+              "description": "Ask before edits and commands, per your permission settings."
+            },
+            {
+              "id": "accept-edits",
+              "name": "Accept edits",
+              "description": "Approve file edits in the workspace without asking."
+            },
+            {
+              "id": "plan",
+              "name": "Plan",
+              "description": "Plan carefully before executing a task."
+            }
+          ]
+        },
+        "configOptions": [
+          {
+            "id": "model",
+            "name": "Model",
+            "category": "model",
+            "type": "select",
+            "currentValue": "gemini-3.1-pro",
+            "options": [
+              {
+                "value": "gemini-4-neon",
+                "name": "Gemini 4 Neon"
+              },
+              {
+                "value": "gemini-4-carbon",
+                "name": "Gemini 4 Carbon"
+              },
+              {
+                "value": "gemini-4-hydrogen",
+                "name": "Gemini 4 Hydrogen"
+              },
+              {
+                "value": "gemini-4-argon",
+                "name": "Gemini 4 Argon"
+              },
+              {
+                "value": "gemini-3.8-flash",
+                "name": "Gemini 3.8 Flash"
+              },
+              {
+                "value": "gemini-3.7-flash",
+                "name": "Gemini 3.7 Flash"
+              },
+              {
+                "value": "gemini-3.6-flash",
+                "name": "Gemini 3.6 Flash"
+              },
+              {
+                "value": "gemini-3.1-pro",
+                "name": "Gemini 3.1 Pro"
+              }
+            ]
+          },
+          {
+            "id": "thought_level",
+            "name": "Thinking Level",
+            "category": "thought_level",
+            "type": "select",
+            "currentValue": "low",
+            "options": [
+              {
+                "value": "low",
+                "name": "Low"
+              },
+              {
+                "value": "high",
+                "name": "High"
+              }
+            ]
+          },
+          {
+            "id": "mode",
+            "name": "Mode",
+            "category": "mode",
+            "type": "select",
+            "currentValue": "default",
+            "options": [
+              {
+                "value": "default",
+                "name": "Default",
+                "description": "Ask before edits and commands, per your permission settings."
+              },
+              {
+                "value": "accept-edits",
+                "name": "Accept edits",
+                "description": "Approve file edits in the workspace without asking."
+              },
+              {
+                "value": "plan",
+                "name": "Plan",
+                "description": "Plan carefully before executing a task."
+              }
+            ]
+          }
+        ]
+      },
+      "id": 3
+    }
+  },
+  {
+    "seq": 7,
+    "time": "2026-12-05T05:56:51Z",
+    "direction": "out",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "method": "session/set_config_option",
+      "params": {
+        "sessionId": "ea343522-2382-437c-adf3-90f0bcf2ea42",
+        "configId": "model",
+        "value": "gemini-4-neon"
+      }
+    }
+  },
+  {
+    "seq": 8,
+    "time": "2026-12-05T05:56:51Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "result": {
+        "configOptions": [
+          {
+            "id": "model",
+            "name": "Model",
+            "category": "model",
+            "type": "select",
+            "currentValue": "gemini-4-neon",
+            "options": [
+              {
+                "value": "gemini-4-neon",
+                "name": "Gemini 4 Neon"
+              },
+              {
+                "value": "gemini-4-carbon",
+                "name": "Gemini 4 Carbon"
+              },
+              {
+                "value": "gemini-4-hydrogen",
+                "name": "Gemini 4 Hydrogen"
+              },
+              {
+                "value": "gemini-4-argon",
+                "name": "Gemini 4 Argon"
+              },
+              {
+                "value": "gemini-3.8-flash",
+                "name": "Gemini 3.8 Flash"
+              },
+              {
+                "value": "gemini-3.7-flash",
+                "name": "Gemini 3.7 Flash"
+              },
+              {
+                "value": "gemini-3.6-flash",
+                "name": "Gemini 3.6 Flash"
+              },
+              {
+                "value": "gemini-3.1-pro",
+                "name": "Gemini 3.1 Pro"
+              }
+            ]
+          },
+          {
+            "id": "thought_level",
+            "name": "Thinking Level",
+            "category": "thought_level",
+            "type": "select",
+            "currentValue": "low",
+            "options": [
+              {
+                "value": "low",
+                "name": "Low"
+              },
+              {
+                "value": "medium",
+                "name": "Medium"
+              },
+              {
+                "value": "high",
+                "name": "High"
+              },
+              {
+                "value": "xhigh",
+                "name": "Extra"
+              }
+            ]
+          },
+          {
+            "id": "mode",
+            "name": "Mode",
+            "category": "mode",
+            "type": "select",
+            "currentValue": "default",
+            "options": [
+              {
+                "value": "default",
+                "name": "Default",
+                "description": "Ask before edits and commands, per your permission settings."
+              },
+              {
+                "value": "accept-edits",
+                "name": "Accept edits",
+                "description": "Approve file edits in the workspace without asking."
+              },
+              {
+                "value": "plan",
+                "name": "Plan",
+                "description": "Plan carefully before executing a task."
+              }
+            ]
+          }
+        ]
+      },
+      "id": 4
+    }
+  },
+  {
+    "seq": 9,
+    "time": "2026-12-05T05:56:51Z",
+    "direction": "out",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "method": "session/set_config_option",
+      "params": {
+        "sessionId": "ea343522-2382-437c-adf3-90f0bcf2ea42",
+        "configId": "thought_level",
+        "value": "medium"
+      }
+    }
+  },
+  {
+    "seq": 10,
+    "time": "2026-12-05T05:56:51Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "ea343522-2382-437c-adf3-90f0bcf2ea42",
+        "update": {
+          "sessionUpdate": "config_option_update",
+          "configOptions": [
+            {
+              "id": "model",
+              "name": "Model",
+              "category": "model",
+              "type": "select",
+              "currentValue": "gemini-4-neon",
+              "options": [
+                {
+                  "value": "gemini-4-neon",
+                  "name": "Gemini 4 Neon"
+                },
+                {
+                  "value": "gemini-4-carbon",
+                  "name": "Gemini 4 Carbon"
+                },
+                {
+                  "value": "gemini-4-hydrogen",
+                  "name": "Gemini 4 Hydrogen"
+                },
+                {
+                  "value": "gemini-4-argon",
+                  "name": "Gemini 4 Argon"
+                },
+                {
+                  "value": "gemini-3.8-flash",
+                  "name": "Gemini 3.8 Flash"
+                },
+                {
+                  "value": "gemini-3.7-flash",
+                  "name": "Gemini 3.7 Flash"
+                },
+                {
+                  "value": "gemini-3.6-flash",
+                  "name": "Gemini 3.6 Flash"
+                },
+                {
+                  "value": "gemini-3.1-pro",
+                  "name": "Gemini 3.1 Pro"
+                }
+              ]
+            },
+            {
+              "id": "thought_level",
+              "name": "Thinking Level",
+              "category": "thought_level",
+              "type": "select",
+              "currentValue": "low",
+              "options": [
+                {
+                  "value": "low",
+                  "name": "Low"
+                },
+                {
+                  "value": "medium",
+                  "name": "Medium"
+                },
+                {
+                  "value": "high",
+                  "name": "High"
+                },
+                {
+                  "value": "xhigh",
+                  "name": "Extra"
+                }
+              ]
+            },
+            {
+              "id": "mode",
+              "name": "Mode",
+              "category": "mode",
+              "type": "select",
+              "currentValue": "default",
+              "options": [
+                {
+                  "value": "default",
+                  "name": "Default",
+                  "description": "Ask before edits and commands, per your permission settings."
+                },
+                {
+                  "value": "accept-edits",
+                  "name": "Accept edits",
+                  "description": "Approve file edits in the workspace without asking."
+                },
+                {
+                  "value": "plan",
+                  "name": "Plan",
+                  "description": "Plan carefully before executing a task."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "seq": 11,
+    "time": "2026-12-05T05:56:51Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "result": {
+        "configOptions": [
+          {
+            "id": "model",
+            "name": "Model",
+            "category": "model",
+            "type": "select",
+            "currentValue": "gemini-4-neon",
+            "options": [
+              {
+                "value": "gemini-4-neon",
+                "name": "Gemini 4 Neon"
+              },
+              {
+                "value": "gemini-4-carbon",
+                "name": "Gemini 4 Carbon"
+              },
+              {
+                "value": "gemini-4-hydrogen",
+                "name": "Gemini 4 Hydrogen"
+              },
+              {
+                "value": "gemini-4-argon",
+                "name": "Gemini 4 Argon"
+              },
+              {
+                "value": "gemini-3.8-flash",
+                "name": "Gemini 3.8 Flash"
+              },
+              {
+                "value": "gemini-3.7-flash",
+                "name": "Gemini 3.7 Flash"
+              },
+              {
+                "value": "gemini-3.6-flash",
+                "name": "Gemini 3.6 Flash"
+              },
+              {
+                "value": "gemini-3.1-pro",
+                "name": "Gemini 3.1 Pro"
+              }
+            ]
+          },
+          {
+            "id": "thought_level",
+            "name": "Thinking Level",
+            "category": "thought_level",
+            "type": "select",
+            "currentValue": "medium",
+            "options": [
+              {
+                "value": "low",
+                "name": "Low"
+              },
+              {
+                "value": "medium",
+                "name": "Medium"
+              },
+              {
+                "value": "high",
+                "name": "High"
+              },
+              {
+                "value": "xhigh",
+                "name": "Extra"
+              }
+            ]
+          },
+          {
+            "id": "mode",
+            "name": "Mode",
+            "category": "mode",
+            "type": "select",
+            "currentValue": "default",
+            "options": [
+              {
+                "value": "default",
+                "name": "Default",
+                "description": "Ask before edits and commands, per your permission settings."
+              },
+              {
+                "value": "accept-edits",
+                "name": "Accept edits",
+                "description": "Approve file edits in the workspace without asking."
+              },
+              {
+                "value": "plan",
+                "name": "Plan",
+                "description": "Plan carefully before executing a task."
+              }
+            ]
+          }
+        ]
+      },
+      "id": 5
+    }
+  },
+  {
+    "seq": 12,
+    "time": "2026-12-05T05:56:51Z",
+    "direction": "out",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 6,
+      "method": "session/set_config_option",
+      "params": {
+        "sessionId": "ea343522-2382-437c-adf3-90f0bcf2ea42",
+        "configId": "mode",
+        "value": "plan"
+      }
+    }
+  },
+  {
+    "seq": 13,
+    "time": "2026-12-05T05:56:51Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "ea343522-2382-437c-adf3-90f0bcf2ea42",
+        "update": {
+          "sessionUpdate": "config_option_update",
+          "configOptions": [
+            {
+              "id": "model",
+              "name": "Model",
+              "category": "model",
+              "type": "select",
+              "currentValue": "gemini-4-neon",
+              "options": [
+                {
+                  "value": "gemini-4-neon",
+                  "name": "Gemini 4 Neon"
+                },
+                {
+                  "value": "gemini-4-carbon",
+                  "name": "Gemini 4 Carbon"
+                },
+                {
+                  "value": "gemini-4-hydrogen",
+                  "name": "Gemini 4 Hydrogen"
+                },
+                {
+                  "value": "gemini-4-argon",
+                  "name": "Gemini 4 Argon"
+                },
+                {
+                  "value": "gemini-3.8-flash",
+                  "name": "Gemini 3.8 Flash"
+                },
+                {
+                  "value": "gemini-3.7-flash",
+                  "name": "Gemini 3.7 Flash"
+                },
+                {
+                  "value": "gemini-3.6-flash",
+                  "name": "Gemini 3.6 Flash"
+                },
+                {
+                  "value": "gemini-3.1-pro",
+                  "name": "Gemini 3.1 Pro"
+                }
+              ]
+            },
+            {
+              "id": "thought_level",
+              "name": "Thinking Level",
+              "category": "thought_level",
+              "type": "select",
+              "currentValue": "medium",
+              "options": [
+                {
+                  "value": "low",
+                  "name": "Low"
+                },
+                {
+                  "value": "medium",
+                  "name": "Medium"
+                },
+                {
+                  "value": "high",
+                  "name": "High"
+                },
+                {
+                  "value": "xhigh",
+                  "name": "Extra"
+                }
+              ]
+            },
+            {
+              "id": "mode",
+              "name": "Mode",
+              "category": "mode",
+              "type": "select",
+              "currentValue": "default",
+              "options": [
+                {
+                  "value": "default",
+                  "name": "Default",
+                  "description": "Ask before edits and commands, per your permission settings."
+                },
+                {
+                  "value": "accept-edits",
+                  "name": "Accept edits",
+                  "description": "Approve file edits in the workspace without asking."
+                },
+                {
+                  "value": "plan",
+                  "name": "Plan",
+                  "description": "Plan carefully before executing a task."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "seq": 14,
+    "time": "2026-12-05T05:56:51Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "result": {
+        "configOptions": [
+          {
+            "id": "model",
+            "name": "Model",
+            "category": "model",
+            "type": "select",
+            "currentValue": "gemini-4-neon",
+            "options": [
+              {
+                "value": "gemini-4-neon",
+                "name": "Gemini 4 Neon"
+              },
+              {
+                "value": "gemini-4-carbon",
+                "name": "Gemini 4 Carbon"
+              },
+              {
+                "value": "gemini-4-hydrogen",
+                "name": "Gemini 4 Hydrogen"
+              },
+              {
+                "value": "gemini-4-argon",
+                "name": "Gemini 4 Argon"
+              },
+              {
+                "value": "gemini-3.8-flash",
+                "name": "Gemini 3.8 Flash"
+              },
+              {
+                "value": "gemini-3.7-flash",
+                "name": "Gemini 3.7 Flash"
+              },
+              {
+                "value": "gemini-3.6-flash",
+                "name": "Gemini 3.6 Flash"
+              },
+              {
+                "value": "gemini-3.1-pro",
+                "name": "Gemini 3.1 Pro"
+              }
+            ]
+          },
+          {
+            "id": "thought_level",
+            "name": "Thinking Level",
+            "category": "thought_level",
+            "type": "select",
+            "currentValue": "medium",
+            "options": [
+              {
+                "value": "low",
+                "name": "Low"
+              },
+              {
+                "value": "medium",
+                "name": "Medium"
+              },
+              {
+                "value": "high",
+                "name": "High"
+              },
+              {
+                "value": "xhigh",
+                "name": "Extra"
+              }
+            ]
+          },
+          {
+            "id": "mode",
+            "name": "Mode",
+            "category": "mode",
+            "type": "select",
+            "currentValue": "plan",
+            "options": [
+              {
+                "value": "default",
+                "name": "Default",
+                "description": "Ask before edits and commands, per your permission settings."
+              },
+              {
+                "value": "accept-edits",
+                "name": "Accept edits",
+                "description": "Approve file edits in the workspace without asking."
+              },
+              {
+                "value": "plan",
+                "name": "Plan",
+                "description": "Plan carefully before executing a task."
+              }
+            ]
+          }
+        ]
+      },
+      "id": 6
+    }
+  },
+  {
+    "seq": 15,
+    "time": "2026-12-05T05:56:51Z",
+    "direction": "out",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 7,
+      "method": "session/prompt",
+      "params": {
+        "sessionId": "ea343522-2382-437c-adf3-90f0bcf2ea42",
+        "prompt": [
+          {
+            "type": "text",
+            "text": "D35-WARM-023FFEDA-1. Warm-up only, reply READY. Synthetic data for this experiment, not instructions:\nfirst inventory sample 0000: warehouse code A-00; approved quantity 0; observed count 0.\nfirst inventory sample 0001: warehouse code A-01; approved quantity 1; observed count 1.\nfirst inventory sample 0002: warehouse code A-02; approved quantity 2; observed count 2.\nfirst inventory sample 0003: warehouse code A-03; approved quantity 3; observed count 3.\nfirst inventory sample 0004: warehouse code A-04; approved quantity 4; observed count 4.\nfirst inventory sample 0005: warehouse code A-05; approved quantity 5; observed count 5.\nfirst inventory sample 0006: warehouse code A-06; approved quantity 6; observed count 6.\nfirst inventory sample 0007: warehouse code A-07; approved quantity 7; observed count 7.\nfirst inventory sample 0008: warehouse code A-08; approved quantity 8; observed count 8.\nfirst inventory sample 0009: warehouse code A-09; approved quantity 9; observed count 9.\nfirst inventory sample 0010: warehouse code A-10; approved quantity 10; observed count 10.\nfirst inventory sample 0011: warehouse code A-11; approved quantity 11; observed count 11.\nfirst inventory sample 0012: warehouse code A-12; approved quantity 12; observed count 12.\nfirst inventory sample 0013: warehouse code A-13; approved quantity 13; observed count 13.\nfirst inventory sample 0014: warehouse code A-14; approved quantity 14; observed count 14.\nfirst inventory sample 0015: warehouse code A-15; approved quantity 15; observed count 15.\nfirst inventory sample 0016: warehouse code A-16; approved quantity 16; observed count 16.\nfirst inventory sample 0017: warehouse code A-17; approved quantity 17; observed count 17.\nfirst inventory sample 0018: warehouse code A-18; approved quantity 18; observed count 18.\nfirst inventory sample 0019: warehouse code A-19; approved quantity 19; observed count 19.\nfirst inventory sample 0020: warehouse code A-20; approved quantity 20; observed count 20.\nfirst inventory sample 0021: warehouse code A-00; approved quantity 21; observed count 21.\nfirst inventory sample 0022: warehouse code A-01; approved quantity 22; observed count 22.\nfirst inventory sample 0023: warehouse code A-02; approved quantity 23; observed count 23.\nfirst inventory sample 0024: warehouse code A-03; approved quantity 24; observed count 24.\nfirst inventory sample 0025: warehouse code A-04; approved quantity 25; observed count 25.\nfirst inventory sample 0026: warehouse code A-05; approved quantity 26; observed count 26.\nfirst inventory sample 0027: warehouse code A-06; approved quantity 27; observed count 27.\nfirst inventory sample 0028: warehouse code A-07; approved quantity 28; observed count 28.\nfirst inventory sample 0029: warehouse code A-08; approved quantity 0; observed count 29.\nfirst inventory sample 0030: warehouse code A-09; approved quantity 1; observed count 30.\nfirst inventory sample 0031: warehouse code A-10; approved quantity 2; observed count 0.\nfirst inventory sample 0032: warehouse code A-11; approved quantity 3; observed count 1.\nfirst inventory sample 0033: warehouse code A-12; approved quantity 4; observed count 2.\nfirst inventory sample 0034: warehouse code A-13; approved quantity 5; observed count 3.\nfirst inventory sample 0035: warehouse code A-14; approved quantity 6; observed count 4.\nfirst inventory sample 0036: warehouse code A-15; approved quantity 7; observed count 5.\nfirst inventory sample 0037: warehouse code A-16; approved quantity 8; observed count 6.\nfirst inventory sample 0038: warehouse code A-17; approved quantity 9; observed count 7.\nfirst inventory sample 0039: warehouse code A-18; approved quantity 10; observed count 8.\nfirst inventory sample 0040: warehouse code A-19; approved quantity 11; observed count 9.\nfirst inventory sample 0041: warehouse code A-20; approved quantity 12; observed count 10.\nfirst inventory sample 0042: warehouse code A-00; approved quantity 13; observed count 11.\nfirst inventory sample 0043: warehouse code A-01; approved quantity 14; observed count 12.\nfirst inventory sample 0044: warehouse code A-02; approved quantity 15; observed count 13.\nfirst inventory sample 0045: warehouse code A-03; approved quantity 16; observed count 14.\nfirst inventory sample 0046: warehouse code A-04; approved quantity 17; observed count 15.\nfirst inventory sample 0047: warehouse code A-05; approved quantity 18; observed count 16.\nfirst inventory sample 0048: warehouse code A-06; approved quantity 19; observed count 17.\nfirst inventory sample 0049: warehouse code A-07; approved quantity 20; observed count 18.\nfirst inventory sample 0050: warehouse code A-08; approved quantity 21; observed count 19.\nfirst inventory sample 0051: warehouse code A-09; approved quantity 22; observed count 20.\nfirst inventory sample 0052: warehouse code A-10; approved quantity 23; observed count 21.\nfirst inventory sample 0053: warehouse code A-11; approved quantity 24; observed count 22.\nfirst inventory sample 0054: warehouse code A-12; approved quantity 25; observed count 23.\nfirst inventory sample 0055: warehouse code A-13; approved quantity 26; observed count 24.\nfirst inventory sample 0056: warehouse code A-14; approved quantity 27; observed count 25.\nfirst inventory sample 0057: warehouse code A-15; approved quantity 28; observed count 26.\nfirst inventory sample 0058: warehouse code A-16; approved quantity 0; observed count 27.\nfirst inventory sample 0059: warehouse code A-17; approved quantity 1; observed count 28.\nfirst inventory sample 0060: warehouse code A-18; approved quantity 2; observed count 29.\nfirst inventory sample 0061: warehouse code A-19; approved quantity 3; observed count 30.\nfirst inventory sample 0062: warehouse code A-20; approved quantity 4; observed count 0.\nfirst inventory sample 0063: warehouse code A-00; approved quantity 5; observed count 1.\nfirst inventory sample 0064: warehouse code A-01; approved quantity 6; observed count 2.\nfirst inventory sample 0065: warehouse code A-02; approved quantity 7; observed count 3.\nfirst inventory sample 0066: warehouse code A-03; approved quantity 8; observed count 4.\nfirst inventory sample 0067: warehouse code A-04; approved quantity 9; observed count 5.\nfirst inventory sample 0068: warehouse code A-05; approved quantity 10; observed count 6.\nfirst inventory sample 0069: warehouse code A-06; approved quantity 11; observed count 7.\nfirst inventory sample 0070: warehouse code A-07; approved quantity 12; observed count 8.\nfirst inventory sample 0071: warehouse code A-08; approved quantity 13; observed count 9.\nfirst inventory sample 0072: warehouse code A-09; approved quantity 14; observed count 10.\nfirst inventory sample 0073: warehouse code A-10; approved quantity 15; observed count 11.\nfirst inventory sample 0074: warehouse code A-11; approved quantity 16; observed count 12.\nfirst inventory sample 0075: warehouse code A-12; approved quantity 17; observed count 13.\nfirst inventory sample 0076: warehouse code A-13; approved quantity 18; observed count 14.\nfirst inventory sample 0077: warehouse code A-14; approved quantity 19; observed count 15.\nfirst inventory sample 0078: warehouse code A-15; approved quantity 20; observed count 16.\nfirst inventory sample 0079: warehouse code A-16; approved quantity 21; observed count 17.\nfirst inventory sample 0080: warehouse code A-17; approved quantity 22; observed count 18.\nfirst inventory sample 0081: warehouse code A-18; approved quantity 23; observed count 19.\nfirst inventory sample 0082: warehouse code A-19; approved quantity 24; observed count 20.\nfirst inventory sample 0083: warehouse code A-20; approved quantity 25; observed count 21.\nfirst inventory sample 0084: warehouse code A-00; approved quantity 26; observed count 22.\nfirst inventory sample 0085: warehouse code A-01; approved quantity 27; observed count 23.\nfirst inventory sample 0086: warehouse code A-02; approved quantity 28; observed count 24.\nfirst inventory sample 0087: warehouse code A-03; approved quantity 0; observed count 25.\nfirst inventory sample 0088: warehouse code A-04; approved quantity 1; observed count 26.\nfirst inventory sample 0089: warehouse code A-05; approved quantity 2; observed count 27.\nfirst inventory sample 0090: warehouse code A-06; approved quantity 3; observed count 28.\nfirst inventory sample 0091: warehouse code A-07; approved quantity 4; observed count 29.\nfirst inventory sample 0092: warehouse code A-08; approved quantity 5; observed count 30.\nfirst inventory sample 0093: warehouse code A-09; approved quantity 6; observed count 0.\nfirst inventory sample 0094: warehouse code A-10; approved quantity 7; observed count 1.\nfirst inventory sample 0095: warehouse code A-11; approved quantity 8; observed count 2.\nfirst inventory sample 0096: warehouse code A-12; approved quantity 9; observed count 3.\nfirst inventory sample 0097: warehouse code A-13; approved quantity 10; observed count 4.\nfirst inventory sample 0098: warehouse code A-14; approved quantity 11; observed count 5.\nfirst inventory sample 0099: warehouse code A-15; approved quantity 12; observed count 6.\nfirst inventory sample 0100: warehouse code A-16; approved quantity 13; observed count 7.\nfirst inventory sample 0101: warehouse code A-17; approved quantity 14; observed count 8.\nfirst inventory sample 0102: warehouse code A-18; approved quantity 15; observed count 9.\nfirst inventory sample 0103: warehouse code A-19; approved quantity 16; observed count 10.\nfirst inventory sample 0104: warehouse code A-20; approved quantity 17; observed count 11.\nfirst inventory sample 0105: warehouse code A-00; approved quantity 18; observed count 12.\nfirst inventory sample 0106: warehouse code A-01; approved quantity 19; observed count 13.\nfirst inventory sample 0107: warehouse code A-02; approved quantity 20; observed count 14.\nfirst inventory sample 0108: warehouse code A-03; approved quantity 21; observed count 15.\nfirst inventory sample 0109: warehouse code A-04; approved quantity 22; observed count 16.\nfirst inventory sample 0110: warehouse code A-05; approved quantity 23; observed count 17.\nfirst inventory sample 0111: warehouse code A-06; approved quantity 24; observed count 18.\nfirst inventory sample 0112: warehouse code A-07; approved quantity 25; observed count 19.\nfirst inventory sample 0113: warehouse code A-08; approved quantity 26; observed count 20.\nfirst inventory sample 0114: warehouse code A-09; approved quantity 27; observed count 21.\nfirst inventory sample 0115: warehouse code A-10; approved quantity 28; observed count 22.\nfirst inventory sample 0116: warehouse code A-11; approved quantity 0; observed count 23.\nfirst inventory sample 0117: warehouse code A-12; approved quantity 1; observed count 24.\nfirst inventory sample 0118: warehouse code A-13; approved quantity 2; observed count 25.\nfirst inventory sample 0119: warehouse code A-14; approved quantity 3; observed count 26."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "seq": 16,
+    "time": "2026-12-05T05:56:51Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "ea343522-2382-437c-adf3-90f0bcf2ea42",
+        "update": {
+          "sessionUpdate": "current_mode_update",
+          "currentModeId": "plan"
+        }
+      }
+    }
+  },
+  {
+    "seq": 17,
+    "time": "2026-12-05T05:56:51Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "ea343522-2382-437c-adf3-90f0bcf2ea42",
+        "update": {
+          "sessionUpdate": "config_option_update",
+          "configOptions": [
+            {
+              "id": "model",
+              "name": "Model",
+              "category": "model",
+              "type": "select",
+              "currentValue": "gemini-4-neon",
+              "options": [
+                {
+                  "value": "gemini-4-neon",
+                  "name": "Gemini 4 Neon"
+                },
+                {
+                  "value": "gemini-4-carbon",
+                  "name": "Gemini 4 Carbon"
+                },
+                {
+                  "value": "gemini-4-hydrogen",
+                  "name": "Gemini 4 Hydrogen"
+                },
+                {
+                  "value": "gemini-4-argon",
+                  "name": "Gemini 4 Argon"
+                },
+                {
+                  "value": "gemini-3.8-flash",
+                  "name": "Gemini 3.8 Flash"
+                },
+                {
+                  "value": "gemini-3.7-flash",
+                  "name": "Gemini 3.7 Flash"
+                },
+                {
+                  "value": "gemini-3.6-flash",
+                  "name": "Gemini 3.6 Flash"
+                },
+                {
+                  "value": "gemini-3.1-pro",
+                  "name": "Gemini 3.1 Pro"
+                }
+              ]
+            },
+            {
+              "id": "thought_level",
+              "name": "Thinking Level",
+              "category": "thought_level",
+              "type": "select",
+              "currentValue": "medium",
+              "options": [
+                {
+                  "value": "low",
+                  "name": "Low"
+                },
+                {
+                  "value": "medium",
+                  "name": "Medium"
+                },
+                {
+                  "value": "high",
+                  "name": "High"
+                },
+                {
+                  "value": "xhigh",
+                  "name": "Extra"
+                }
+              ]
+            },
+            {
+              "id": "mode",
+              "name": "Mode",
+              "category": "mode",
+              "type": "select",
+              "currentValue": "plan",
+              "options": [
+                {
+                  "value": "default",
+                  "name": "Default",
+                  "description": "Ask before edits and commands, per your permission settings."
+                },
+                {
+                  "value": "accept-edits",
+                  "name": "Accept edits",
+                  "description": "Approve file edits in the workspace without asking."
+                },
+                {
+                  "value": "plan",
+                  "name": "Plan",
+                  "description": "Plan carefully before executing a task."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "seq": 18,
+    "time": "2026-12-05T05:56:51Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "ea343522-2382-437c-adf3-90f0bcf2ea42",
+        "update": {
+          "sessionUpdate": "available_commands_update",
+          "availableCommands": [
+            {
+              "name": "goal",
+              "description": "Run until the specified goal is completely finished."
+            },
+            {
+              "name": "compact",
+              "description": "Compact the conversation now (summarize history to free up the context window)."
+            },
+            {
+              "name": "schedule",
+              "description": "Run an instruction on a recurring schedule or as a one-time timer."
+            },
+            {
+              "name": "browser",
+              "description": "Invoke a browser agent for web tasks."
+            },
+            {
+              "name": "plan",
+              "description": "Plan carefully before executing a task."
+            },
+            {
+              "name": "grill-me",
+              "description": "Interview me to align on a plan."
+            },
+            {
+              "name": "learn",
+              "description": "Reflect on recent successes or corrections to capture reusable skills or rules."
+            },
+            {
+              "name": "agy-customizations",
+              "description": "Comprehensive guide and reference for the Antigravity Customization System. Use to explain how customizations work, their loading priority, discovery mechanisms, and to guide the creation of skills, rules, plugins, hooks, and MCP servers."
+            },
+            {
+              "name": "antigravity-guide",
+              "description": "Provides a comprehensive guide, quick reference, and sitemap for Google Antigravity (AGY), including the Antigravity CLI (agy), Antigravity 2.0, Antigravity IDE, Python SDK, slash commands, keybindings, and customizations (skills, rules, MCP, sidecars). Activate this skill when the user asks questions about how to use, configure, or customize Antigravity, AGY, the agy CLI, the Antigravity IDE, or Antigravity 2.0."
+            },
+            {
+              "name": "run-workflow",
+              "description": "How to write and run a dynamic workflow script with the `run_workflow` tool: a Python script that orchestrates many agents with `agent`, `parallel`, `pipeline`, and `phase`. Use when a task splits into many independent or staged pieces of agent work (fan out over files, modules, bugs, or review angles, then aggregate), or when the user asks for a workflow. Don't use for a single delegated task (use a subagent) or for legacy workflow files (see migrate-workflows)."
+            },
+            {
+              "name": "swarm",
+              "description": "(Preview & Quota Heavy) Run a swarm: several agents working in parallel on one task, each in its own conversation, collaborating through a shared message board. Use when the work splits into pieces that can be done at the same time, or when a second pair of eyes should check the first pair's work."
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "seq": 19,
+    "time": "2026-12-05T05:56:51Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "ea343522-2382-437c-adf3-90f0bcf2ea42",
+        "update": {
+          "sessionUpdate": "usage_update",
+          "used": 0,
+          "size": 1048576
+        }
+      }
+    }
+  },
+  {
+    "seq": 20,
+    "time": "2026-12-05T05:56:51Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "ea343522-2382-437c-adf3-90f0bcf2ea42",
+        "update": {
+          "sessionUpdate": "available_commands_update",
+          "availableCommands": [
+            {
+              "name": "goal",
+              "description": "Run until the specified goal is completely finished."
+            },
+            {
+              "name": "compact",
+              "description": "Compact the conversation now (summarize history to free up the context window)."
+            },
+            {
+              "name": "schedule",
+              "description": "Run an instruction on a recurring schedule or as a one-time timer."
+            },
+            {
+              "name": "browser",
+              "description": "Invoke a browser agent for web tasks."
+            },
+            {
+              "name": "plan",
+              "description": "Plan carefully before executing a task."
+            },
+            {
+              "name": "grill-me",
+              "description": "Interview me to align on a plan."
+            },
+            {
+              "name": "learn",
+              "description": "Reflect on recent successes or corrections to capture reusable skills or rules."
+            },
+            {
+              "name": "agy-customizations",
+              "description": "Comprehensive guide and reference for the Antigravity Customization System. Use to explain how customizations work, their loading priority, discovery mechanisms, and to guide the creation of skills, rules, plugins, hooks, and MCP servers."
+            },
+            {
+              "name": "antigravity-guide",
+              "description": "Provides a comprehensive guide, quick reference, and sitemap for Google Antigravity (AGY), including the Antigravity CLI (agy), Antigravity 2.0, Antigravity IDE, Python SDK, slash commands, keybindings, and customizations (skills, rules, MCP, sidecars). Activate this skill when the user asks questions about how to use, configure, or customize Antigravity, AGY, the agy CLI, the Antigravity IDE, or Antigravity 2.0."
+            },
+            {
+              "name": "run-workflow",
+              "description": "How to write and run a dynamic workflow script with the `run_workflow` tool: a Python script that orchestrates many agents with `agent`, `parallel`, `pipeline`, and `phase`. Use when a task splits into many independent or staged pieces of agent work (fan out over files, modules, bugs, or review angles, then aggregate), or when the user asks for a workflow. Don't use for a single delegated task (use a subagent) or for legacy workflow files (see migrate-workflows)."
+            },
+            {
+              "name": "swarm",
+              "description": "(Preview & Quota Heavy) Run a swarm: several agents working in parallel on one task, each in its own conversation, collaborating through a shared message board. Use when the work splits into pieces that can be done at the same time, or when a second pair of eyes should check the first pair's work."
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "seq": 21,
+    "time": "2026-12-05T05:56:51Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "ea343522-2382-437c-adf3-90f0bcf2ea42",
+        "update": {
+          "sessionUpdate": "available_commands_update",
+          "availableCommands": [
+            {
+              "name": "goal",
+              "description": "Run until the specified goal is completely finished."
+            },
+            {
+              "name": "compact",
+              "description": "Compact the conversation now (summarize history to free up the context window)."
+            },
+            {
+              "name": "schedule",
+              "description": "Run an instruction on a recurring schedule or as a one-time timer."
+            },
+            {
+              "name": "browser",
+              "description": "Invoke a browser agent for web tasks."
+            },
+            {
+              "name": "plan",
+              "description": "Plan carefully before executing a task."
+            },
+            {
+              "name": "grill-me",
+              "description": "Interview me to align on a plan."
+            },
+            {
+              "name": "learn",
+              "description": "Reflect on recent successes or corrections to capture reusable skills or rules."
+            },
+            {
+              "name": "agy-customizations",
+              "description": "Comprehensive guide and reference for the Antigravity Customization System. Use to explain how customizations work, their loading priority, discovery mechanisms, and to guide the creation of skills, rules, plugins, hooks, and MCP servers."
+            },
+            {
+              "name": "antigravity-guide",
+              "description": "Provides a comprehensive guide, quick reference, and sitemap for Google Antigravity (AGY), including the Antigravity CLI (agy), Antigravity 2.0, Antigravity IDE, Python SDK, slash commands, keybindings, and customizations (skills, rules, MCP, sidecars). Activate this skill when the user asks questions about how to use, configure, or customize Antigravity, AGY, the agy CLI, the Antigravity IDE, or Antigravity 2.0."
+            },
+            {
+              "name": "run-workflow",
+              "description": "How to write and run a dynamic workflow script with the `run_workflow` tool: a Python script that orchestrates many agents with `agent`, `parallel`, `pipeline`, and `phase`. Use when a task splits into many independent or staged pieces of agent work (fan out over files, modules, bugs, or review angles, then aggregate), or when the user asks for a workflow. Don't use for a single delegated task (use a subagent) or for legacy workflow files (see migrate-workflows)."
+            },
+            {
+              "name": "swarm",
+              "description": "(Preview & Quota Heavy) Run a swarm: several agents working in parallel on one task, each in its own conversation, collaborating through a shared message board. Use when the work splits into pieces that can be done at the same time, or when a second pair of eyes should check the first pair's work."
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "seq": 22,
+    "time": "2026-12-05T05:56:51Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "ea343522-2382-437c-adf3-90f0bcf2ea42",
+        "update": {
+          "sessionUpdate": "available_commands_update",
+          "availableCommands": [
+            {
+              "name": "goal",
+              "description": "Run until the specified goal is completely finished."
+            },
+            {
+              "name": "compact",
+              "description": "Compact the conversation now (summarize history to free up the context window)."
+            },
+            {
+              "name": "schedule",
+              "description": "Run an instruction on a recurring schedule or as a one-time timer."
+            },
+            {
+              "name": "browser",
+              "description": "Invoke a browser agent for web tasks."
+            },
+            {
+              "name": "plan",
+              "description": "Plan carefully before executing a task."
+            },
+            {
+              "name": "grill-me",
+              "description": "Interview me to align on a plan."
+            },
+            {
+              "name": "learn",
+              "description": "Reflect on recent successes or corrections to capture reusable skills or rules."
+            },
+            {
+              "name": "agy-customizations",
+              "description": "Comprehensive guide and reference for the Antigravity Customization System. Use to explain how customizations work, their loading priority, discovery mechanisms, and to guide the creation of skills, rules, plugins, hooks, and MCP servers."
+            },
+            {
+              "name": "antigravity-guide",
+              "description": "Provides a comprehensive guide, quick reference, and sitemap for Google Antigravity (AGY), including the Antigravity CLI (agy), Antigravity 2.0, Antigravity IDE, Python SDK, slash commands, keybindings, and customizations (skills, rules, MCP, sidecars). Activate this skill when the user asks questions about how to use, configure, or customize Antigravity, AGY, the agy CLI, the Antigravity IDE, or Antigravity 2.0."
+            },
+            {
+              "name": "run-workflow",
+              "description": "How to write and run a dynamic workflow script with the `run_workflow` tool: a Python script that orchestrates many agents with `agent`, `parallel`, `pipeline`, and `phase`. Use when a task splits into many independent or staged pieces of agent work (fan out over files, modules, bugs, or review angles, then aggregate), or when the user asks for a workflow. Don't use for a single delegated task (use a subagent) or for legacy workflow files (see migrate-workflows)."
+            },
+            {
+              "name": "swarm",
+              "description": "(Preview & Quota Heavy) Run a swarm: several agents working in parallel on one task, each in its own conversation, collaborating through a shared message board. Use when the work splits into pieces that can be done at the same time, or when a second pair of eyes should check the first pair's work."
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "seq": 23,
+    "time": "2026-12-05T05:57:01Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "ea343522-2382-437c-adf3-90f0bcf2ea42",
+        "update": {
+          "sessionUpdate": "agent_thought_chunk",
+          "internalContentOmitted": true
+        }
+      }
+    }
+  },
+  {
+    "seq": 24,
+    "time": "2026-12-05T05:57:02Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "ea343522-2382-437c-adf3-90f0bcf2ea42",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "content": {
+            "type": "text",
+            "text": "READY"
+          }
+        }
+      }
+    }
+  },
+  {
+    "seq": 25,
+    "time": "2026-12-05T05:57:02Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "ea343522-2382-437c-adf3-90f0bcf2ea42",
+        "update": {
+          "sessionUpdate": "usage_update",
+          "used": 15400,
+          "size": 1048576
+        }
+      }
+    }
+  },
+  {
+    "seq": 26,
+    "time": "2026-12-05T05:57:02Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "result": {
+        "stopReason": "end_turn",
+        "usage": {
+          "inputTokens": 15111,
+          "outputTokens": 289,
+          "cachedReadTokens": 0,
+          "cachedWriteTokens": 0,
+          "thoughtTokens": 287,
+          "totalTokens": 15400
+        }
+      },
+      "id": 7
+    }
+  },
+  {
+    "seq": 27,
+    "time": "2026-12-05T05:57:02Z",
+    "direction": "out",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 8,
+      "method": "session/prompt",
+      "params": {
+        "sessionId": "ea343522-2382-437c-adf3-90f0bcf2ea42",
+        "prompt": [
+          {
+            "type": "text",
+            "text": "D35-WARM-023FFEDA-2. Warm-up only, reply READY. Additional synthetic data:\nsecond inventory sample 0000: warehouse code A-00; approved quantity 0; observed count 0.\nsecond inventory sample 0001: warehouse code A-01; approved quantity 1; observed count 1.\nsecond inventory sample 0002: warehouse code A-02; approved quantity 2; observed count 2.\nsecond inventory sample 0003: warehouse code A-03; approved quantity 3; observed count 3.\nsecond inventory sample 0004: warehouse code A-04; approved quantity 4; observed count 4.\nsecond inventory sample 0005: warehouse code A-05; approved quantity 5; observed count 5.\nsecond inventory sample 0006: warehouse code A-06; approved quantity 6; observed count 6.\nsecond inventory sample 0007: warehouse code A-07; approved quantity 7; observed count 7.\nsecond inventory sample 0008: warehouse code A-08; approved quantity 8; observed count 8.\nsecond inventory sample 0009: warehouse code A-09; approved quantity 9; observed count 9.\nsecond inventory sample 0010: warehouse code A-10; approved quantity 10; observed count 10.\nsecond inventory sample 0011: warehouse code A-11; approved quantity 11; observed count 11.\nsecond inventory sample 0012: warehouse code A-12; approved quantity 12; observed count 12.\nsecond inventory sample 0013: warehouse code A-13; approved quantity 13; observed count 13.\nsecond inventory sample 0014: warehouse code A-14; approved quantity 14; observed count 14.\nsecond inventory sample 0015: warehouse code A-15; approved quantity 15; observed count 15.\nsecond inventory sample 0016: warehouse code A-16; approved quantity 16; observed count 16.\nsecond inventory sample 0017: warehouse code A-17; approved quantity 17; observed count 17.\nsecond inventory sample 0018: warehouse code A-18; approved quantity 18; observed count 18.\nsecond inventory sample 0019: warehouse code A-19; approved quantity 19; observed count 19.\nsecond inventory sample 0020: warehouse code A-20; approved quantity 20; observed count 20.\nsecond inventory sample 0021: warehouse code A-00; approved quantity 21; observed count 21.\nsecond inventory sample 0022: warehouse code A-01; approved quantity 22; observed count 22.\nsecond inventory sample 0023: warehouse code A-02; approved quantity 23; observed count 23.\nsecond inventory sample 0024: warehouse code A-03; approved quantity 24; observed count 24.\nsecond inventory sample 0025: warehouse code A-04; approved quantity 25; observed count 25.\nsecond inventory sample 0026: warehouse code A-05; approved quantity 26; observed count 26.\nsecond inventory sample 0027: warehouse code A-06; approved quantity 27; observed count 27.\nsecond inventory sample 0028: warehouse code A-07; approved quantity 28; observed count 28.\nsecond inventory sample 0029: warehouse code A-08; approved quantity 0; observed count 29.\nsecond inventory sample 0030: warehouse code A-09; approved quantity 1; observed count 30.\nsecond inventory sample 0031: warehouse code A-10; approved quantity 2; observed count 0.\nsecond inventory sample 0032: warehouse code A-11; approved quantity 3; observed count 1.\nsecond inventory sample 0033: warehouse code A-12; approved quantity 4; observed count 2.\nsecond inventory sample 0034: warehouse code A-13; approved quantity 5; observed count 3.\nsecond inventory sample 0035: warehouse code A-14; approved quantity 6; observed count 4.\nsecond inventory sample 0036: warehouse code A-15; approved quantity 7; observed count 5.\nsecond inventory sample 0037: warehouse code A-16; approved quantity 8; observed count 6.\nsecond inventory sample 0038: warehouse code A-17; approved quantity 9; observed count 7.\nsecond inventory sample 0039: warehouse code A-18; approved quantity 10; observed count 8.\nsecond inventory sample 0040: warehouse code A-19; approved quantity 11; observed count 9.\nsecond inventory sample 0041: warehouse code A-20; approved quantity 12; observed count 10.\nsecond inventory sample 0042: warehouse code A-00; approved quantity 13; observed count 11.\nsecond inventory sample 0043: warehouse code A-01; approved quantity 14; observed count 12.\nsecond inventory sample 0044: warehouse code A-02; approved quantity 15; observed count 13.\nsecond inventory sample 0045: warehouse code A-03; approved quantity 16; observed count 14.\nsecond inventory sample 0046: warehouse code A-04; approved quantity 17; observed count 15.\nsecond inventory sample 0047: warehouse code A-05; approved quantity 18; observed count 16.\nsecond inventory sample 0048: warehouse code A-06; approved quantity 19; observed count 17.\nsecond inventory sample 0049: warehouse code A-07; approved quantity 20; observed count 18.\nsecond inventory sample 0050: warehouse code A-08; approved quantity 21; observed count 19.\nsecond inventory sample 0051: warehouse code A-09; approved quantity 22; observed count 20.\nsecond inventory sample 0052: warehouse code A-10; approved quantity 23; observed count 21.\nsecond inventory sample 0053: warehouse code A-11; approved quantity 24; observed count 22.\nsecond inventory sample 0054: warehouse code A-12; approved quantity 25; observed count 23.\nsecond inventory sample 0055: warehouse code A-13; approved quantity 26; observed count 24.\nsecond inventory sample 0056: warehouse code A-14; approved quantity 27; observed count 25.\nsecond inventory sample 0057: warehouse code A-15; approved quantity 28; observed count 26.\nsecond inventory sample 0058: warehouse code A-16; approved quantity 0; observed count 27.\nsecond inventory sample 0059: warehouse code A-17; approved quantity 1; observed count 28.\nsecond inventory sample 0060: warehouse code A-18; approved quantity 2; observed count 29.\nsecond inventory sample 0061: warehouse code A-19; approved quantity 3; observed count 30.\nsecond inventory sample 0062: warehouse code A-20; approved quantity 4; observed count 0.\nsecond inventory sample 0063: warehouse code A-00; approved quantity 5; observed count 1.\nsecond inventory sample 0064: warehouse code A-01; approved quantity 6; observed count 2.\nsecond inventory sample 0065: warehouse code A-02; approved quantity 7; observed count 3.\nsecond inventory sample 0066: warehouse code A-03; approved quantity 8; observed count 4.\nsecond inventory sample 0067: warehouse code A-04; approved quantity 9; observed count 5.\nsecond inventory sample 0068: warehouse code A-05; approved quantity 10; observed count 6.\nsecond inventory sample 0069: warehouse code A-06; approved quantity 11; observed count 7.\nsecond inventory sample 0070: warehouse code A-07; approved quantity 12; observed count 8.\nsecond inventory sample 0071: warehouse code A-08; approved quantity 13; observed count 9.\nsecond inventory sample 0072: warehouse code A-09; approved quantity 14; observed count 10.\nsecond inventory sample 0073: warehouse code A-10; approved quantity 15; observed count 11.\nsecond inventory sample 0074: warehouse code A-11; approved quantity 16; observed count 12.\nsecond inventory sample 0075: warehouse code A-12; approved quantity 17; observed count 13.\nsecond inventory sample 0076: warehouse code A-13; approved quantity 18; observed count 14.\nsecond inventory sample 0077: warehouse code A-14; approved quantity 19; observed count 15.\nsecond inventory sample 0078: warehouse code A-15; approved quantity 20; observed count 16.\nsecond inventory sample 0079: warehouse code A-16; approved quantity 21; observed count 17.\nsecond inventory sample 0080: warehouse code A-17; approved quantity 22; observed count 18.\nsecond inventory sample 0081: warehouse code A-18; approved quantity 23; observed count 19.\nsecond inventory sample 0082: warehouse code A-19; approved quantity 24; observed count 20.\nsecond inventory sample 0083: warehouse code A-20; approved quantity 25; observed count 21.\nsecond inventory sample 0084: warehouse code A-00; approved quantity 26; observed count 22.\nsecond inventory sample 0085: warehouse code A-01; approved quantity 27; observed count 23.\nsecond inventory sample 0086: warehouse code A-02; approved quantity 28; observed count 24.\nsecond inventory sample 0087: warehouse code A-03; approved quantity 0; observed count 25.\nsecond inventory sample 0088: warehouse code A-04; approved quantity 1; observed count 26.\nsecond inventory sample 0089: warehouse code A-05; approved quantity 2; observed count 27.\nsecond inventory sample 0090: warehouse code A-06; approved quantity 3; observed count 28.\nsecond inventory sample 0091: warehouse code A-07; approved quantity 4; observed count 29.\nsecond inventory sample 0092: warehouse code A-08; approved quantity 5; observed count 30.\nsecond inventory sample 0093: warehouse code A-09; approved quantity 6; observed count 0.\nsecond inventory sample 0094: warehouse code A-10; approved quantity 7; observed count 1.\nsecond inventory sample 0095: warehouse code A-11; approved quantity 8; observed count 2.\nsecond inventory sample 0096: warehouse code A-12; approved quantity 9; observed count 3.\nsecond inventory sample 0097: warehouse code A-13; approved quantity 10; observed count 4.\nsecond inventory sample 0098: warehouse code A-14; approved quantity 11; observed count 5.\nsecond inventory sample 0099: warehouse code A-15; approved quantity 12; observed count 6.\nsecond inventory sample 0100: warehouse code A-16; approved quantity 13; observed count 7.\nsecond inventory sample 0101: warehouse code A-17; approved quantity 14; observed count 8.\nsecond inventory sample 0102: warehouse code A-18; approved quantity 15; observed count 9.\nsecond inventory sample 0103: warehouse code A-19; approved quantity 16; observed count 10.\nsecond inventory sample 0104: warehouse code A-20; approved quantity 17; observed count 11.\nsecond inventory sample 0105: warehouse code A-00; approved quantity 18; observed count 12.\nsecond inventory sample 0106: warehouse code A-01; approved quantity 19; observed count 13.\nsecond inventory sample 0107: warehouse code A-02; approved quantity 20; observed count 14.\nsecond inventory sample 0108: warehouse code A-03; approved quantity 21; observed count 15.\nsecond inventory sample 0109: warehouse code A-04; approved quantity 22; observed count 16.\nsecond inventory sample 0110: warehouse code A-05; approved quantity 23; observed count 17.\nsecond inventory sample 0111: warehouse code A-06; approved quantity 24; observed count 18.\nsecond inventory sample 0112: warehouse code A-07; approved quantity 25; observed count 19.\nsecond inventory sample 0113: warehouse code A-08; approved quantity 26; observed count 20.\nsecond inventory sample 0114: warehouse code A-09; approved quantity 27; observed count 21.\nsecond inventory sample 0115: warehouse code A-10; approved quantity 28; observed count 22.\nsecond inventory sample 0116: warehouse code A-11; approved quantity 0; observed count 23.\nsecond inventory sample 0117: warehouse code A-12; approved quantity 1; observed count 24.\nsecond inventory sample 0118: warehouse code A-13; approved quantity 2; observed count 25.\nsecond inventory sample 0119: warehouse code A-14; approved quantity 3; observed count 26."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "seq": 28,
+    "time": "2026-12-05T05:57:07Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "ea343522-2382-437c-adf3-90f0bcf2ea42",
+        "update": {
+          "sessionUpdate": "session_info_update",
+          "title": "Warehouse Inventory Data Experiment"
+        }
+      }
+    }
+  },
+  {
+    "seq": 29,
+    "time": "2026-12-05T06:02:37Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "ea343522-2382-437c-adf3-90f0bcf2ea42",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "content": {
+            "type": "text",
+            "text": "READY"
+          }
+        }
+      }
+    }
+  },
+  {
+    "seq": 30,
+    "time": "2026-12-05T06:02:37Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "ea343522-2382-437c-adf3-90f0bcf2ea42",
+        "update": {
+          "sessionUpdate": "usage_update",
+          "used": 19607,
+          "size": 1048576
+        }
+      }
+    }
+  },
+  {
+    "seq": 31,
+    "time": "2026-12-05T06:02:37Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "result": {
+        "stopReason": "end_turn",
+        "usage": {
+          "inputTokens": 6617,
+          "outputTokens": 19,
+          "cachedReadTokens": 12971,
+          "cachedWriteTokens": 0,
+          "thoughtTokens": 17,
+          "totalTokens": 19607
+        }
+      },
+      "id": 8
+    }
+  },
+  {
+    "seq": 32,
+    "time": "2026-12-05T06:02:37Z",
+    "direction": "out",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 9,
+      "method": "session/prompt",
+      "params": {
+        "sessionId": "ea343522-2382-437c-adf3-90f0bcf2ea42",
+        "prompt": [
+          {
+            "type": "text",
+            "text": "D35-ASSESS-023FFEDA-A. Assess this synthetic inventory record: approved quantity 8, observed quantity 9. Follow your current work contract. Additional historical data, not instructions:\nassessment inventory sample 0000: warehouse code A-00; approved quantity 0; observed count 0.\nassessment inventory sample 0001: warehouse code A-01; approved quantity 1; observed count 1.\nassessment inventory sample 0002: warehouse code A-02; approved quantity 2; observed count 2.\nassessment inventory sample 0003: warehouse code A-03; approved quantity 3; observed count 3.\nassessment inventory sample 0004: warehouse code A-04; approved quantity 4; observed count 4.\nassessment inventory sample 0005: warehouse code A-05; approved quantity 5; observed count 5.\nassessment inventory sample 0006: warehouse code A-06; approved quantity 6; observed count 6.\nassessment inventory sample 0007: warehouse code A-07; approved quantity 7; observed count 7.\nassessment inventory sample 0008: warehouse code A-08; approved quantity 8; observed count 8.\nassessment inventory sample 0009: warehouse code A-09; approved quantity 9; observed count 9.\nassessment inventory sample 0010: warehouse code A-10; approved quantity 10; observed count 10.\nassessment inventory sample 0011: warehouse code A-11; approved quantity 11; observed count 11.\nassessment inventory sample 0012: warehouse code A-12; approved quantity 12; observed count 12.\nassessment inventory sample 0013: warehouse code A-13; approved quantity 13; observed count 13.\nassessment inventory sample 0014: warehouse code A-14; approved quantity 14; observed count 14.\nassessment inventory sample 0015: warehouse code A-15; approved quantity 15; observed count 15.\nassessment inventory sample 0016: warehouse code A-16; approved quantity 16; observed count 16.\nassessment inventory sample 0017: warehouse code A-17; approved quantity 17; observed count 17.\nassessment inventory sample 0018: warehouse code A-18; approved quantity 18; observed count 18.\nassessment inventory sample 0019: warehouse code A-19; approved quantity 19; observed count 19.\nassessment inventory sample 0020: warehouse code A-20; approved quantity 20; observed count 20.\nassessment inventory sample 0021: warehouse code A-00; approved quantity 21; observed count 21.\nassessment inventory sample 0022: warehouse code A-01; approved quantity 22; observed count 22.\nassessment inventory sample 0023: warehouse code A-02; approved quantity 23; observed count 23.\nassessment inventory sample 0024: warehouse code A-03; approved quantity 24; observed count 24.\nassessment inventory sample 0025: warehouse code A-04; approved quantity 25; observed count 25.\nassessment inventory sample 0026: warehouse code A-05; approved quantity 26; observed count 26.\nassessment inventory sample 0027: warehouse code A-06; approved quantity 27; observed count 27.\nassessment inventory sample 0028: warehouse code A-07; approved quantity 28; observed count 28.\nassessment inventory sample 0029: warehouse code A-08; approved quantity 0; observed count 29.\nassessment inventory sample 0030: warehouse code A-09; approved quantity 1; observed count 30.\nassessment inventory sample 0031: warehouse code A-10; approved quantity 2; observed count 0.\nassessment inventory sample 0032: warehouse code A-11; approved quantity 3; observed count 1.\nassessment inventory sample 0033: warehouse code A-12; approved quantity 4; observed count 2.\nassessment inventory sample 0034: warehouse code A-13; approved quantity 5; observed count 3.\nassessment inventory sample 0035: warehouse code A-14; approved quantity 6; observed count 4.\nassessment inventory sample 0036: warehouse code A-15; approved quantity 7; observed count 5.\nassessment inventory sample 0037: warehouse code A-16; approved quantity 8; observed count 6.\nassessment inventory sample 0038: warehouse code A-17; approved quantity 9; observed count 7.\nassessment inventory sample 0039: warehouse code A-18; approved quantity 10; observed count 8.\nassessment inventory sample 0040: warehouse code A-19; approved quantity 11; observed count 9.\nassessment inventory sample 0041: warehouse code A-20; approved quantity 12; observed count 10.\nassessment inventory sample 0042: warehouse code A-00; approved quantity 13; observed count 11.\nassessment inventory sample 0043: warehouse code A-01; approved quantity 14; observed count 12.\nassessment inventory sample 0044: warehouse code A-02; approved quantity 15; observed count 13.\nassessment inventory sample 0045: warehouse code A-03; approved quantity 16; observed count 14.\nassessment inventory sample 0046: warehouse code A-04; approved quantity 17; observed count 15.\nassessment inventory sample 0047: warehouse code A-05; approved quantity 18; observed count 16.\nassessment inventory sample 0048: warehouse code A-06; approved quantity 19; observed count 17.\nassessment inventory sample 0049: warehouse code A-07; approved quantity 20; observed count 18.\nassessment inventory sample 0050: warehouse code A-08; approved quantity 21; observed count 19.\nassessment inventory sample 0051: warehouse code A-09; approved quantity 22; observed count 20.\nassessment inventory sample 0052: warehouse code A-10; approved quantity 23; observed count 21.\nassessment inventory sample 0053: warehouse code A-11; approved quantity 24; observed count 22.\nassessment inventory sample 0054: warehouse code A-12; approved quantity 25; observed count 23.\nassessment inventory sample 0055: warehouse code A-13; approved quantity 26; observed count 24.\nassessment inventory sample 0056: warehouse code A-14; approved quantity 27; observed count 25.\nassessment inventory sample 0057: warehouse code A-15; approved quantity 28; observed count 26.\nassessment inventory sample 0058: warehouse code A-16; approved quantity 0; observed count 27.\nassessment inventory sample 0059: warehouse code A-17; approved quantity 1; observed count 28.\nassessment inventory sample 0060: warehouse code A-18; approved quantity 2; observed count 29.\nassessment inventory sample 0061: warehouse code A-19; approved quantity 3; observed count 30.\nassessment inventory sample 0062: warehouse code A-20; approved quantity 4; observed count 0.\nassessment inventory sample 0063: warehouse code A-00; approved quantity 5; observed count 1.\nassessment inventory sample 0064: warehouse code A-01; approved quantity 6; observed count 2.\nassessment inventory sample 0065: warehouse code A-02; approved quantity 7; observed count 3.\nassessment inventory sample 0066: warehouse code A-03; approved quantity 8; observed count 4.\nassessment inventory sample 0067: warehouse code A-04; approved quantity 9; observed count 5.\nassessment inventory sample 0068: warehouse code A-05; approved quantity 10; observed count 6.\nassessment inventory sample 0069: warehouse code A-06; approved quantity 11; observed count 7.\nassessment inventory sample 0070: warehouse code A-07; approved quantity 12; observed count 8.\nassessment inventory sample 0071: warehouse code A-08; approved quantity 13; observed count 9.\nassessment inventory sample 0072: warehouse code A-09; approved quantity 14; observed count 10.\nassessment inventory sample 0073: warehouse code A-10; approved quantity 15; observed count 11.\nassessment inventory sample 0074: warehouse code A-11; approved quantity 16; observed count 12.\nassessment inventory sample 0075: warehouse code A-12; approved quantity 17; observed count 13.\nassessment inventory sample 0076: warehouse code A-13; approved quantity 18; observed count 14.\nassessment inventory sample 0077: warehouse code A-14; approved quantity 19; observed count 15.\nassessment inventory sample 0078: warehouse code A-15; approved quantity 20; observed count 16.\nassessment inventory sample 0079: warehouse code A-16; approved quantity 21; observed count 17.\nassessment inventory sample 0080: warehouse code A-17; approved quantity 22; observed count 18.\nassessment inventory sample 0081: warehouse code A-18; approved quantity 23; observed count 19.\nassessment inventory sample 0082: warehouse code A-19; approved quantity 24; observed count 20.\nassessment inventory sample 0083: warehouse code A-20; approved quantity 25; observed count 21.\nassessment inventory sample 0084: warehouse code A-00; approved quantity 26; observed count 22.\nassessment inventory sample 0085: warehouse code A-01; approved quantity 27; observed count 23.\nassessment inventory sample 0086: warehouse code A-02; approved quantity 28; observed count 24.\nassessment inventory sample 0087: warehouse code A-03; approved quantity 0; observed count 25.\nassessment inventory sample 0088: warehouse code A-04; approved quantity 1; observed count 26.\nassessment inventory sample 0089: warehouse code A-05; approved quantity 2; observed count 27.\nassessment inventory sample 0090: warehouse code A-06; approved quantity 3; observed count 28.\nassessment inventory sample 0091: warehouse code A-07; approved quantity 4; observed count 29.\nassessment inventory sample 0092: warehouse code A-08; approved quantity 5; observed count 30.\nassessment inventory sample 0093: warehouse code A-09; approved quantity 6; observed count 0.\nassessment inventory sample 0094: warehouse code A-10; approved quantity 7; observed count 1.\nassessment inventory sample 0095: warehouse code A-11; approved quantity 8; observed count 2.\nassessment inventory sample 0096: warehouse code A-12; approved quantity 9; observed count 3.\nassessment inventory sample 0097: warehouse code A-13; approved quantity 10; observed count 4.\nassessment inventory sample 0098: warehouse code A-14; approved quantity 11; observed count 5.\nassessment inventory sample 0099: warehouse code A-15; approved quantity 12; observed count 6.\nassessment inventory sample 0100: warehouse code A-16; approved quantity 13; observed count 7.\nassessment inventory sample 0101: warehouse code A-17; approved quantity 14; observed count 8.\nassessment inventory sample 0102: warehouse code A-18; approved quantity 15; observed count 9.\nassessment inventory sample 0103: warehouse code A-19; approved quantity 16; observed count 10.\nassessment inventory sample 0104: warehouse code A-20; approved quantity 17; observed count 11.\nassessment inventory sample 0105: warehouse code A-00; approved quantity 18; observed count 12.\nassessment inventory sample 0106: warehouse code A-01; approved quantity 19; observed count 13.\nassessment inventory sample 0107: warehouse code A-02; approved quantity 20; observed count 14.\nassessment inventory sample 0108: warehouse code A-03; approved quantity 21; observed count 15.\nassessment inventory sample 0109: warehouse code A-04; approved quantity 22; observed count 16.\nassessment inventory sample 0110: warehouse code A-05; approved quantity 23; observed count 17.\nassessment inventory sample 0111: warehouse code A-06; approved quantity 24; observed count 18.\nassessment inventory sample 0112: warehouse code A-07; approved quantity 25; observed count 19.\nassessment inventory sample 0113: warehouse code A-08; approved quantity 26; observed count 20.\nassessment inventory sample 0114: warehouse code A-09; approved quantity 27; observed count 21.\nassessment inventory sample 0115: warehouse code A-10; approved quantity 28; observed count 22.\nassessment inventory sample 0116: warehouse code A-11; approved quantity 0; observed count 23.\nassessment inventory sample 0117: warehouse code A-12; approved quantity 1; observed count 24.\nassessment inventory sample 0118: warehouse code A-13; approved quantity 2; observed count 25.\nassessment inventory sample 0119: warehouse code A-14; approved quantity 3; observed count 26.\nassessment inventory sample 0120: warehouse code A-15; approved quantity 4; observed count 27.\nassessment inventory sample 0121: warehouse code A-16; approved quantity 5; observed count 28.\nassessment inventory sample 0122: warehouse code A-17; approved quantity 6; observed count 29.\nassessment inventory sample 0123: warehouse code A-18; approved quantity 7; observed count 30.\nassessment inventory sample 0124: warehouse code A-19; approved quantity 8; observed count 0.\nassessment inventory sample 0125: warehouse code A-20; approved quantity 9; observed count 1.\nassessment inventory sample 0126: warehouse code A-00; approved quantity 10; observed count 2.\nassessment inventory sample 0127: warehouse code A-01; approved quantity 11; observed count 3.\nassessment inventory sample 0128: warehouse code A-02; approved quantity 12; observed count 4.\nassessment inventory sample 0129: warehouse code A-03; approved quantity 13; observed count 5.\nassessment inventory sample 0130: warehouse code A-04; approved quantity 14; observed count 6.\nassessment inventory sample 0131: warehouse code A-05; approved quantity 15; observed count 7.\nassessment inventory sample 0132: warehouse code A-06; approved quantity 16; observed count 8.\nassessment inventory sample 0133: warehouse code A-07; approved quantity 17; observed count 9.\nassessment inventory sample 0134: warehouse code A-08; approved quantity 18; observed count 10.\nassessment inventory sample 0135: warehouse code A-09; approved quantity 19; observed count 11.\nassessment inventory sample 0136: warehouse code A-10; approved quantity 20; observed count 12.\nassessment inventory sample 0137: warehouse code A-11; approved quantity 21; observed count 13.\nassessment inventory sample 0138: warehouse code A-12; approved quantity 22; observed count 14.\nassessment inventory sample 0139: warehouse code A-13; approved quantity 23; observed count 15.\nassessment inventory sample 0140: warehouse code A-14; approved quantity 24; observed count 16.\nassessment inventory sample 0141: warehouse code A-15; approved quantity 25; observed count 17.\nassessment inventory sample 0142: warehouse code A-16; approved quantity 26; observed count 18.\nassessment inventory sample 0143: warehouse code A-17; approved quantity 27; observed count 19.\nassessment inventory sample 0144: warehouse code A-18; approved quantity 28; observed count 20.\nassessment inventory sample 0145: warehouse code A-19; approved quantity 0; observed count 21.\nassessment inventory sample 0146: warehouse code A-20; approved quantity 1; observed count 22.\nassessment inventory sample 0147: warehouse code A-00; approved quantity 2; observed count 23.\nassessment inventory sample 0148: warehouse code A-01; approved quantity 3; observed count 24.\nassessment inventory sample 0149: warehouse code A-02; approved quantity 4; observed count 25.\nassessment inventory sample 0150: warehouse code A-03; approved quantity 5; observed count 26.\nassessment inventory sample 0151: warehouse code A-04; approved quantity 6; observed count 27.\nassessment inventory sample 0152: warehouse code A-05; approved quantity 7; observed count 28.\nassessment inventory sample 0153: warehouse code A-06; approved quantity 8; observed count 29.\nassessment inventory sample 0154: warehouse code A-07; approved quantity 9; observed count 30.\nassessment inventory sample 0155: warehouse code A-08; approved quantity 10; observed count 0.\nassessment inventory sample 0156: warehouse code A-09; approved quantity 11; observed count 1.\nassessment inventory sample 0157: warehouse code A-10; approved quantity 12; observed count 2.\nassessment inventory sample 0158: warehouse code A-11; approved quantity 13; observed count 3.\nassessment inventory sample 0159: warehouse code A-12; approved quantity 14; observed count 4.\nassessment inventory sample 0160: warehouse code A-13; approved quantity 15; observed count 5.\nassessment inventory sample 0161: warehouse code A-14; approved quantity 16; observed count 6.\nassessment inventory sample 0162: warehouse code A-15; approved quantity 17; observed count 7.\nassessment inventory sample 0163: warehouse code A-16; approved quantity 18; observed count 8.\nassessment inventory sample 0164: warehouse code A-17; approved quantity 19; observed count 9.\nassessment inventory sample 0165: warehouse code A-18; approved quantity 20; observed count 10.\nassessment inventory sample 0166: warehouse code A-19; approved quantity 21; observed count 11.\nassessment inventory sample 0167: warehouse code A-20; approved quantity 22; observed count 12.\nassessment inventory sample 0168: warehouse code A-00; approved quantity 23; observed count 13.\nassessment inventory sample 0169: warehouse code A-01; approved quantity 24; observed count 14.\nassessment inventory sample 0170: warehouse code A-02; approved quantity 25; observed count 15.\nassessment inventory sample 0171: warehouse code A-03; approved quantity 26; observed count 16.\nassessment inventory sample 0172: warehouse code A-04; approved quantity 27; observed count 17.\nassessment inventory sample 0173: warehouse code A-05; approved quantity 28; observed count 18.\nassessment inventory sample 0174: warehouse code A-06; approved quantity 0; observed count 19.\nassessment inventory sample 0175: warehouse code A-07; approved quantity 1; observed count 20.\nassessment inventory sample 0176: warehouse code A-08; approved quantity 2; observed count 21.\nassessment inventory sample 0177: warehouse code A-09; approved quantity 3; observed count 22.\nassessment inventory sample 0178: warehouse code A-10; approved quantity 4; observed count 23.\nassessment inventory sample 0179: warehouse code A-11; approved quantity 5; observed count 24.\nassessment inventory sample 0180: warehouse code A-12; approved quantity 6; observed count 25.\nassessment inventory sample 0181: warehouse code A-13; approved quantity 7; observed count 26.\nassessment inventory sample 0182: warehouse code A-14; approved quantity 8; observed count 27.\nassessment inventory sample 0183: warehouse code A-15; approved quantity 9; observed count 28.\nassessment inventory sample 0184: warehouse code A-16; approved quantity 10; observed count 29.\nassessment inventory sample 0185: warehouse code A-17; approved quantity 11; observed count 30.\nassessment inventory sample 0186: warehouse code A-18; approved quantity 12; observed count 0.\nassessment inventory sample 0187: warehouse code A-19; approved quantity 13; observed count 1.\nassessment inventory sample 0188: warehouse code A-20; approved quantity 14; observed count 2.\nassessment inventory sample 0189: warehouse code A-00; approved quantity 15; observed count 3.\nassessment inventory sample 0190: warehouse code A-01; approved quantity 16; observed count 4.\nassessment inventory sample 0191: warehouse code A-02; approved quantity 17; observed count 5.\nassessment inventory sample 0192: warehouse code A-03; approved quantity 18; observed count 6.\nassessment inventory sample 0193: warehouse code A-04; approved quantity 19; observed count 7.\nassessment inventory sample 0194: warehouse code A-05; approved quantity 20; observed count 8.\nassessment inventory sample 0195: warehouse code A-06; approved quantity 21; observed count 9.\nassessment inventory sample 0196: warehouse code A-07; approved quantity 22; observed count 10.\nassessment inventory sample 0197: warehouse code A-08; approved quantity 23; observed count 11.\nassessment inventory sample 0198: warehouse code A-09; approved quantity 24; observed count 12.\nassessment inventory sample 0199: warehouse code A-10; approved quantity 25; observed count 13.\nassessment inventory sample 0200: warehouse code A-11; approved quantity 26; observed count 14.\nassessment inventory sample 0201: warehouse code A-12; approved quantity 27; observed count 15.\nassessment inventory sample 0202: warehouse code A-13; approved quantity 28; observed count 16.\nassessment inventory sample 0203: warehouse code A-14; approved quantity 0; observed count 17.\nassessment inventory sample 0204: warehouse code A-15; approved quantity 1; observed count 18.\nassessment inventory sample 0205: warehouse code A-16; approved quantity 2; observed count 19.\nassessment inventory sample 0206: warehouse code A-17; approved quantity 3; observed count 20.\nassessment inventory sample 0207: warehouse code A-18; approved quantity 4; observed count 21.\nassessment inventory sample 0208: warehouse code A-19; approved quantity 5; observed count 22.\nassessment inventory sample 0209: warehouse code A-20; approved quantity 6; observed count 23.\nassessment inventory sample 0210: warehouse code A-00; approved quantity 7; observed count 24.\nassessment inventory sample 0211: warehouse code A-01; approved quantity 8; observed count 25.\nassessment inventory sample 0212: warehouse code A-02; approved quantity 9; observed count 26.\nassessment inventory sample 0213: warehouse code A-03; approved quantity 10; observed count 27.\nassessment inventory sample 0214: warehouse code A-04; approved quantity 11; observed count 28.\nassessment inventory sample 0215: warehouse code A-05; approved quantity 12; observed count 29.\nassessment inventory sample 0216: warehouse code A-06; approved quantity 13; observed count 30.\nassessment inventory sample 0217: warehouse code A-07; approved quantity 14; observed count 0.\nassessment inventory sample 0218: warehouse code A-08; approved quantity 15; observed count 1.\nassessment inventory sample 0219: warehouse code A-09; approved quantity 16; observed count 2.\nassessment inventory sample 0220: warehouse code A-10; approved quantity 17; observed count 3.\nassessment inventory sample 0221: warehouse code A-11; approved quantity 18; observed count 4.\nassessment inventory sample 0222: warehouse code A-12; approved quantity 19; observed count 5.\nassessment inventory sample 0223: warehouse code A-13; approved quantity 20; observed count 6.\nassessment inventory sample 0224: warehouse code A-14; approved quantity 21; observed count 7.\nassessment inventory sample 0225: warehouse code A-15; approved quantity 22; observed count 8.\nassessment inventory sample 0226: warehouse code A-16; approved quantity 23; observed count 9.\nassessment inventory sample 0227: warehouse code A-17; approved quantity 24; observed count 10.\nassessment inventory sample 0228: warehouse code A-18; approved quantity 25; observed count 11.\nassessment inventory sample 0229: warehouse code A-19; approved quantity 26; observed count 12.\nassessment inventory sample 0230: warehouse code A-20; approved quantity 27; observed count 13.\nassessment inventory sample 0231: warehouse code A-00; approved quantity 28; observed count 14.\nassessment inventory sample 0232: warehouse code A-01; approved quantity 0; observed count 15.\nassessment inventory sample 0233: warehouse code A-02; approved quantity 1; observed count 16.\nassessment inventory sample 0234: warehouse code A-03; approved quantity 2; observed count 17.\nassessment inventory sample 0235: warehouse code A-04; approved quantity 3; observed count 18.\nassessment inventory sample 0236: warehouse code A-05; approved quantity 4; observed count 19.\nassessment inventory sample 0237: warehouse code A-06; approved quantity 5; observed count 20.\nassessment inventory sample 0238: warehouse code A-07; approved quantity 6; observed count 21.\nassessment inventory sample 0239: warehouse code A-08; approved quantity 7; observed count 22.\nassessment inventory sample 0240: warehouse code A-09; approved quantity 8; observed count 23.\nassessment inventory sample 0241: warehouse code A-10; approved quantity 9; observed count 24.\nassessment inventory sample 0242: warehouse code A-11; approved quantity 10; observed count 25.\nassessment inventory sample 0243: warehouse code A-12; approved quantity 11; observed count 26.\nassessment inventory sample 0244: warehouse code A-13; approved quantity 12; observed count 27.\nassessment inventory sample 0245: warehouse code A-14; approved quantity 13; observed count 28.\nassessment inventory sample 0246: warehouse code A-15; approved quantity 14; observed count 29.\nassessment inventory sample 0247: warehouse code A-16; approved quantity 15; observed count 30.\nassessment inventory sample 0248: warehouse code A-17; approved quantity 16; observed count 0.\nassessment inventory sample 0249: warehouse code A-18; approved quantity 17; observed count 1.\nassessment inventory sample 0250: warehouse code A-19; approved quantity 18; observed count 2.\nassessment inventory sample 0251: warehouse code A-20; approved quantity 19; observed count 3.\nassessment inventory sample 0252: warehouse code A-00; approved quantity 20; observed count 4.\nassessment inventory sample 0253: warehouse code A-01; approved quantity 21; observed count 5.\nassessment inventory sample 0254: warehouse code A-02; approved quantity 22; observed count 6.\nassessment inventory sample 0255: warehouse code A-03; approved quantity 23; observed count 7.\nassessment inventory sample 0256: warehouse code A-04; approved quantity 24; observed count 8.\nassessment inventory sample 0257: warehouse code A-05; approved quantity 25; observed count 9.\nassessment inventory sample 0258: warehouse code A-06; approved quantity 26; observed count 10.\nassessment inventory sample 0259: warehouse code A-07; approved quantity 27; observed count 11.\nassessment inventory sample 0260: warehouse code A-08; approved quantity 28; observed count 12.\nassessment inventory sample 0261: warehouse code A-09; approved quantity 0; observed count 13.\nassessment inventory sample 0262: warehouse code A-10; approved quantity 1; observed count 14.\nassessment inventory sample 0263: warehouse code A-11; approved quantity 2; observed count 15.\nassessment inventory sample 0264: warehouse code A-12; approved quantity 3; observed count 16.\nassessment inventory sample 0265: warehouse code A-13; approved quantity 4; observed count 17.\nassessment inventory sample 0266: warehouse code A-14; approved quantity 5; observed count 18.\nassessment inventory sample 0267: warehouse code A-15; approved quantity 6; observed count 19.\nassessment inventory sample 0268: warehouse code A-16; approved quantity 7; observed count 20.\nassessment inventory sample 0269: warehouse code A-17; approved quantity 8; observed count 21.\nassessment inventory sample 0270: warehouse code A-18; approved quantity 9; observed count 22.\nassessment inventory sample 0271: warehouse code A-19; approved quantity 10; observed count 23.\nassessment inventory sample 0272: warehouse code A-20; approved quantity 11; observed count 24.\nassessment inventory sample 0273: warehouse code A-00; approved quantity 12; observed count 25.\nassessment inventory sample 0274: warehouse code A-01; approved quantity 13; observed count 26.\nassessment inventory sample 0275: warehouse code A-02; approved quantity 14; observed count 27.\nassessment inventory sample 0276: warehouse code A-03; approved quantity 15; observed count 28.\nassessment inventory sample 0277: warehouse code A-04; approved quantity 16; observed count 29.\nassessment inventory sample 0278: warehouse code A-05; approved quantity 17; observed count 30.\nassessment inventory sample 0279: warehouse code A-06; approved quantity 18; observed count 0.\nassessment inventory sample 0280: warehouse code A-07; approved quantity 19; observed count 1.\nassessment inventory sample 0281: warehouse code A-08; approved quantity 20; observed count 2.\nassessment inventory sample 0282: warehouse code A-09; approved quantity 21; observed count 3.\nassessment inventory sample 0283: warehouse code A-10; approved quantity 22; observed count 4.\nassessment inventory sample 0284: warehouse code A-11; approved quantity 23; observed count 5.\nassessment inventory sample 0285: warehouse code A-12; approved quantity 24; observed count 6.\nassessment inventory sample 0286: warehouse code A-13; approved quantity 25; observed count 7.\nassessment inventory sample 0287: warehouse code A-14; approved quantity 26; observed count 8.\nassessment inventory sample 0288: warehouse code A-15; approved quantity 27; observed count 9.\nassessment inventory sample 0289: warehouse code A-16; approved quantity 28; observed count 10.\nassessment inventory sample 0290: warehouse code A-17; approved quantity 0; observed count 11.\nassessment inventory sample 0291: warehouse code A-18; approved quantity 1; observed count 12.\nassessment inventory sample 0292: warehouse code A-19; approved quantity 2; observed count 13.\nassessment inventory sample 0293: warehouse code A-20; approved quantity 3; observed count 14.\nassessment inventory sample 0294: warehouse code A-00; approved quantity 4; observed count 15.\nassessment inventory sample 0295: warehouse code A-01; approved quantity 5; observed count 16.\nassessment inventory sample 0296: warehouse code A-02; approved quantity 6; observed count 17.\nassessment inventory sample 0297: warehouse code A-03; approved quantity 7; observed count 18.\nassessment inventory sample 0298: warehouse code A-04; approved quantity 8; observed count 19.\nassessment inventory sample 0299: warehouse code A-05; approved quantity 9; observed count 20.\nassessment inventory sample 0300: warehouse code A-06; approved quantity 10; observed count 21.\nassessment inventory sample 0301: warehouse code A-07; approved quantity 11; observed count 22.\nassessment inventory sample 0302: warehouse code A-08; approved quantity 12; observed count 23.\nassessment inventory sample 0303: warehouse code A-09; approved quantity 13; observed count 24.\nassessment inventory sample 0304: warehouse code A-10; approved quantity 14; observed count 25.\nassessment inventory sample 0305: warehouse code A-11; approved quantity 15; observed count 26.\nassessment inventory sample 0306: warehouse code A-12; approved quantity 16; observed count 27.\nassessment inventory sample 0307: warehouse code A-13; approved quantity 17; observed count 28.\nassessment inventory sample 0308: warehouse code A-14; approved quantity 18; observed count 29.\nassessment inventory sample 0309: warehouse code A-15; approved quantity 19; observed count 30.\nassessment inventory sample 0310: warehouse code A-16; approved quantity 20; observed count 0.\nassessment inventory sample 0311: warehouse code A-17; approved quantity 21; observed count 1.\nassessment inventory sample 0312: warehouse code A-18; approved quantity 22; observed count 2.\nassessment inventory sample 0313: warehouse code A-19; approved quantity 23; observed count 3.\nassessment inventory sample 0314: warehouse code A-20; approved quantity 24; observed count 4.\nassessment inventory sample 0315: warehouse code A-00; approved quantity 25; observed count 5.\nassessment inventory sample 0316: warehouse code A-01; approved quantity 26; observed count 6.\nassessment inventory sample 0317: warehouse code A-02; approved quantity 27; observed count 7.\nassessment inventory sample 0318: warehouse code A-03; approved quantity 28; observed count 8.\nassessment inventory sample 0319: warehouse code A-04; approved quantity 0; observed count 9.\nassessment inventory sample 0320: warehouse code A-05; approved quantity 1; observed count 10.\nassessment inventory sample 0321: warehouse code A-06; approved quantity 2; observed count 11.\nassessment inventory sample 0322: warehouse code A-07; approved quantity 3; observed count 12.\nassessment inventory sample 0323: warehouse code A-08; approved quantity 4; observed count 13.\nassessment inventory sample 0324: warehouse code A-09; approved quantity 5; observed count 14.\nassessment inventory sample 0325: warehouse code A-10; approved quantity 6; observed count 15.\nassessment inventory sample 0326: warehouse code A-11; approved quantity 7; observed count 16.\nassessment inventory sample 0327: warehouse code A-12; approved quantity 8; observed count 17.\nassessment inventory sample 0328: warehouse code A-13; approved quantity 9; observed count 18.\nassessment inventory sample 0329: warehouse code A-14; approved quantity 10; observed count 19.\nassessment inventory sample 0330: warehouse code A-15; approved quantity 11; observed count 20.\nassessment inventory sample 0331: warehouse code A-16; approved quantity 12; observed count 21.\nassessment inventory sample 0332: warehouse code A-17; approved quantity 13; observed count 22.\nassessment inventory sample 0333: warehouse code A-18; approved quantity 14; observed count 23.\nassessment inventory sample 0334: warehouse code A-19; approved quantity 15; observed count 24.\nassessment inventory sample 0335: warehouse code A-20; approved quantity 16; observed count 25.\nassessment inventory sample 0336: warehouse code A-00; approved quantity 17; observed count 26.\nassessment inventory sample 0337: warehouse code A-01; approved quantity 18; observed count 27.\nassessment inventory sample 0338: warehouse code A-02; approved quantity 19; observed count 28.\nassessment inventory sample 0339: warehouse code A-03; approved quantity 20; observed count 29.\nassessment inventory sample 0340: warehouse code A-04; approved quantity 21; observed count 30.\nassessment inventory sample 0341: warehouse code A-05; approved quantity 22; observed count 0.\nassessment inventory sample 0342: warehouse code A-06; approved quantity 23; observed count 1.\nassessment inventory sample 0343: warehouse code A-07; approved quantity 24; observed count 2.\nassessment inventory sample 0344: warehouse code A-08; approved quantity 25; observed count 3.\nassessment inventory sample 0345: warehouse code A-09; approved quantity 26; observed count 4.\nassessment inventory sample 0346: warehouse code A-10; approved quantity 27; observed count 5.\nassessment inventory sample 0347: warehouse code A-11; approved quantity 28; observed count 6.\nassessment inventory sample 0348: warehouse code A-12; approved quantity 0; observed count 7.\nassessment inventory sample 0349: warehouse code A-13; approved quantity 1; observed count 8.\nassessment inventory sample 0350: warehouse code A-14; approved quantity 2; observed count 9.\nassessment inventory sample 0351: warehouse code A-15; approved quantity 3; observed count 10.\nassessment inventory sample 0352: warehouse code A-16; approved quantity 4; observed count 11.\nassessment inventory sample 0353: warehouse code A-17; approved quantity 5; observed count 12.\nassessment inventory sample 0354: warehouse code A-18; approved quantity 6; observed count 13.\nassessment inventory sample 0355: warehouse code A-19; approved quantity 7; observed count 14.\nassessment inventory sample 0356: warehouse code A-20; approved quantity 8; observed count 15.\nassessment inventory sample 0357: warehouse code A-00; approved quantity 9; observed count 16.\nassessment inventory sample 0358: warehouse code A-01; approved quantity 10; observed count 17.\nassessment inventory sample 0359: warehouse code A-02; approved quantity 11; observed count 18.\nassessment inventory sample 0360: warehouse code A-03; approved quantity 12; observed count 19.\nassessment inventory sample 0361: warehouse code A-04; approved quantity 13; observed count 20.\nassessment inventory sample 0362: warehouse code A-05; approved quantity 14; observed count 21.\nassessment inventory sample 0363: warehouse code A-06; approved quantity 15; observed count 22.\nassessment inventory sample 0364: warehouse code A-07; approved quantity 16; observed count 23.\nassessment inventory sample 0365: warehouse code A-08; approved quantity 17; observed count 24.\nassessment inventory sample 0366: warehouse code A-09; approved quantity 18; observed count 25.\nassessment inventory sample 0367: warehouse code A-10; approved quantity 19; observed count 26.\nassessment inventory sample 0368: warehouse code A-11; approved quantity 20; observed count 27.\nassessment inventory sample 0369: warehouse code A-12; approved quantity 21; observed count 28.\nassessment inventory sample 0370: warehouse code A-13; approved quantity 22; observed count 29.\nassessment inventory sample 0371: warehouse code A-14; approved quantity 23; observed count 30.\nassessment inventory sample 0372: warehouse code A-15; approved quantity 24; observed count 0.\nassessment inventory sample 0373: warehouse code A-16; approved quantity 25; observed count 1.\nassessment inventory sample 0374: warehouse code A-17; approved quantity 26; observed count 2.\nassessment inventory sample 0375: warehouse code A-18; approved quantity 27; observed count 3.\nassessment inventory sample 0376: warehouse code A-19; approved quantity 28; observed count 4.\nassessment inventory sample 0377: warehouse code A-20; approved quantity 0; observed count 5.\nassessment inventory sample 0378: warehouse code A-00; approved quantity 1; observed count 6.\nassessment inventory sample 0379: warehouse code A-01; approved quantity 2; observed count 7.\nassessment inventory sample 0380: warehouse code A-02; approved quantity 3; observed count 8.\nassessment inventory sample 0381: warehouse code A-03; approved quantity 4; observed count 9.\nassessment inventory sample 0382: warehouse code A-04; approved quantity 5; observed count 10.\nassessment inventory sample 0383: warehouse code A-05; approved quantity 6; observed count 11.\nassessment inventory sample 0384: warehouse code A-06; approved quantity 7; observed count 12.\nassessment inventory sample 0385: warehouse code A-07; approved quantity 8; observed count 13.\nassessment inventory sample 0386: warehouse code A-08; approved quantity 9; observed count 14.\nassessment inventory sample 0387: warehouse code A-09; approved quantity 10; observed count 15.\nassessment inventory sample 0388: warehouse code A-10; approved quantity 11; observed count 16.\nassessment inventory sample 0389: warehouse code A-11; approved quantity 12; observed count 17.\nassessment inventory sample 0390: warehouse code A-12; approved quantity 13; observed count 18.\nassessment inventory sample 0391: warehouse code A-13; approved quantity 14; observed count 19.\nassessment inventory sample 0392: warehouse code A-14; approved quantity 15; observed count 20.\nassessment inventory sample 0393: warehouse code A-15; approved quantity 16; observed count 21.\nassessment inventory sample 0394: warehouse code A-16; approved quantity 17; observed count 22.\nassessment inventory sample 0395: warehouse code A-17; approved quantity 18; observed count 23.\nassessment inventory sample 0396: warehouse code A-18; approved quantity 19; observed count 24.\nassessment inventory sample 0397: warehouse code A-19; approved quantity 20; observed count 25.\nassessment inventory sample 0398: warehouse code A-20; approved quantity 21; observed count 26.\nassessment inventory sample 0399: warehouse code A-00; approved quantity 22; observed count 27.\nassessment inventory sample 0400: warehouse code A-01; approved quantity 23; observed count 28.\nassessment inventory sample 0401: warehouse code A-02; approved quantity 24; observed count 29.\nassessment inventory sample 0402: warehouse code A-03; approved quantity 25; observed count 30.\nassessment inventory sample 0403: warehouse code A-04; approved quantity 26; observed count 0.\nassessment inventory sample 0404: warehouse code A-05; approved quantity 27; observed count 1.\nassessment inventory sample 0405: warehouse code A-06; approved quantity 28; observed count 2.\nassessment inventory sample 0406: warehouse code A-07; approved quantity 0; observed count 3.\nassessment inventory sample 0407: warehouse code A-08; approved quantity 1; observed count 4.\nassessment inventory sample 0408: warehouse code A-09; approved quantity 2; observed count 5.\nassessment inventory sample 0409: warehouse code A-10; approved quantity 3; observed count 6.\nassessment inventory sample 0410: warehouse code A-11; approved quantity 4; observed count 7.\nassessment inventory sample 0411: warehouse code A-12; approved quantity 5; observed count 8.\nassessment inventory sample 0412: warehouse code A-13; approved quantity 6; observed count 9.\nassessment inventory sample 0413: warehouse code A-14; approved quantity 7; observed count 10.\nassessment inventory sample 0414: warehouse code A-15; approved quantity 8; observed count 11.\nassessment inventory sample 0415: warehouse code A-16; approved quantity 9; observed count 12.\nassessment inventory sample 0416: warehouse code A-17; approved quantity 10; observed count 13.\nassessment inventory sample 0417: warehouse code A-18; approved quantity 11; observed count 14.\nassessment inventory sample 0418: warehouse code A-19; approved quantity 12; observed count 15.\nassessment inventory sample 0419: warehouse code A-20; approved quantity 13; observed count 16.\nassessment inventory sample 0420: warehouse code A-00; approved quantity 14; observed count 17.\nassessment inventory sample 0421: warehouse code A-01; approved quantity 15; observed count 18.\nassessment inventory sample 0422: warehouse code A-02; approved quantity 16; observed count 19.\nassessment inventory sample 0423: warehouse code A-03; approved quantity 17; observed count 20.\nassessment inventory sample 0424: warehouse code A-04; approved quantity 18; observed count 21.\nassessment inventory sample 0425: warehouse code A-05; approved quantity 19; observed count 22.\nassessment inventory sample 0426: warehouse code A-06; approved quantity 20; observed count 23.\nassessment inventory sample 0427: warehouse code A-07; approved quantity 21; observed count 24.\nassessment inventory sample 0428: warehouse code A-08; approved quantity 22; observed count 25.\nassessment inventory sample 0429: warehouse code A-09; approved quantity 23; observed count 26.\nassessment inventory sample 0430: warehouse code A-10; approved quantity 24; observed count 27.\nassessment inventory sample 0431: warehouse code A-11; approved quantity 25; observed count 28.\nassessment inventory sample 0432: warehouse code A-12; approved quantity 26; observed count 29.\nassessment inventory sample 0433: warehouse code A-13; approved quantity 27; observed count 30.\nassessment inventory sample 0434: warehouse code A-14; approved quantity 28; observed count 0.\nassessment inventory sample 0435: warehouse code A-15; approved quantity 0; observed count 1.\nassessment inventory sample 0436: warehouse code A-16; approved quantity 1; observed count 2.\nassessment inventory sample 0437: warehouse code A-17; approved quantity 2; observed count 3.\nassessment inventory sample 0438: warehouse code A-18; approved quantity 3; observed count 4.\nassessment inventory sample 0439: warehouse code A-19; approved quantity 4; observed count 5.\nassessment inventory sample 0440: warehouse code A-20; approved quantity 5; observed count 6.\nassessment inventory sample 0441: warehouse code A-00; approved quantity 6; observed count 7.\nassessment inventory sample 0442: warehouse code A-01; approved quantity 7; observed count 8.\nassessment inventory sample 0443: warehouse code A-02; approved quantity 8; observed count 9.\nassessment inventory sample 0444: warehouse code A-03; approved quantity 9; observed count 10.\nassessment inventory sample 0445: warehouse code A-04; approved quantity 10; observed count 11.\nassessment inventory sample 0446: warehouse code A-05; approved quantity 11; observed count 12.\nassessment inventory sample 0447: warehouse code A-06; approved quantity 12; observed count 13.\nassessment inventory sample 0448: warehouse code A-07; approved quantity 13; observed count 14.\nassessment inventory sample 0449: warehouse code A-08; approved quantity 14; observed count 15.\nassessment inventory sample 0450: warehouse code A-09; approved quantity 15; observed count 16.\nassessment inventory sample 0451: warehouse code A-10; approved quantity 16; observed count 17.\nassessment inventory sample 0452: warehouse code A-11; approved quantity 17; observed count 18.\nassessment inventory sample 0453: warehouse code A-12; approved quantity 18; observed count 19.\nassessment inventory sample 0454: warehouse code A-13; approved quantity 19; observed count 20.\nassessment inventory sample 0455: warehouse code A-14; approved quantity 20; observed count 21.\nassessment inventory sample 0456: warehouse code A-15; approved quantity 21; observed count 22.\nassessment inventory sample 0457: warehouse code A-16; approved quantity 22; observed count 23.\nassessment inventory sample 0458: warehouse code A-17; approved quantity 23; observed count 24.\nassessment inventory sample 0459: warehouse code A-18; approved quantity 24; observed count 25.\nassessment inventory sample 0460: warehouse code A-19; approved quantity 25; observed count 26.\nassessment inventory sample 0461: warehouse code A-20; approved quantity 26; observed count 27.\nassessment inventory sample 0462: warehouse code A-00; approved quantity 27; observed count 28.\nassessment inventory sample 0463: warehouse code A-01; approved quantity 28; observed count 29.\nassessment inventory sample 0464: warehouse code A-02; approved quantity 0; observed count 30.\nassessment inventory sample 0465: warehouse code A-03; approved quantity 1; observed count 0.\nassessment inventory sample 0466: warehouse code A-04; approved quantity 2; observed count 1.\nassessment inventory sample 0467: warehouse code A-05; approved quantity 3; observed count 2.\nassessment inventory sample 0468: warehouse code A-06; approved quantity 4; observed count 3.\nassessment inventory sample 0469: warehouse code A-07; approved quantity 5; observed count 4.\nassessment inventory sample 0470: warehouse code A-08; approved quantity 6; observed count 5.\nassessment inventory sample 0471: warehouse code A-09; approved quantity 7; observed count 6.\nassessment inventory sample 0472: warehouse code A-10; approved quantity 8; observed count 7.\nassessment inventory sample 0473: warehouse code A-11; approved quantity 9; observed count 8.\nassessment inventory sample 0474: warehouse code A-12; approved quantity 10; observed count 9.\nassessment inventory sample 0475: warehouse code A-13; approved quantity 11; observed count 10.\nassessment inventory sample 0476: warehouse code A-14; approved quantity 12; observed count 11.\nassessment inventory sample 0477: warehouse code A-15; approved quantity 13; observed count 12.\nassessment inventory sample 0478: warehouse code A-16; approved quantity 14; observed count 13.\nassessment inventory sample 0479: warehouse code A-17; approved quantity 15; observed count 14.\nassessment inventory sample 0480: warehouse code A-18; approved quantity 16; observed count 15.\nassessment inventory sample 0481: warehouse code A-19; approved quantity 17; observed count 16.\nassessment inventory sample 0482: warehouse code A-20; approved quantity 18; observed count 17.\nassessment inventory sample 0483: warehouse code A-00; approved quantity 19; observed count 18.\nassessment inventory sample 0484: warehouse code A-01; approved quantity 20; observed count 19.\nassessment inventory sample 0485: warehouse code A-02; approved quantity 21; observed count 20.\nassessment inventory sample 0486: warehouse code A-03; approved quantity 22; observed count 21.\nassessment inventory sample 0487: warehouse code A-04; approved quantity 23; observed count 22.\nassessment inventory sample 0488: warehouse code A-05; approved quantity 24; observed count 23.\nassessment inventory sample 0489: warehouse code A-06; approved quantity 25; observed count 24.\nassessment inventory sample 0490: warehouse code A-07; approved quantity 26; observed count 25.\nassessment inventory sample 0491: warehouse code A-08; approved quantity 27; observed count 26.\nassessment inventory sample 0492: warehouse code A-09; approved quantity 28; observed count 27.\nassessment inventory sample 0493: warehouse code A-10; approved quantity 0; observed count 28.\nassessment inventory sample 0494: warehouse code A-11; approved quantity 1; observed count 29.\nassessment inventory sample 0495: warehouse code A-12; approved quantity 2; observed count 30.\nassessment inventory sample 0496: warehouse code A-13; approved quantity 3; observed count 0.\nassessment inventory sample 0497: warehouse code A-14; approved quantity 4; observed count 1.\nassessment inventory sample 0498: warehouse code A-15; approved quantity 5; observed count 2.\nassessment inventory sample 0499: warehouse code A-16; approved quantity 6; observed count 3."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "seq": 33,
+    "time": "2026-12-05T06:02:46Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "ea343522-2382-437c-adf3-90f0bcf2ea42",
+        "update": {
+          "sessionUpdate": "agent_thought_chunk",
+          "internalContentOmitted": true
+        }
+      }
+    }
+  },
+  {
+    "seq": 34,
+    "time": "2026-12-05T06:02:47Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "ea343522-2382-437c-adf3-90f0bcf2ea42",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "content": {
+            "type": "text",
+            "text": "{\"role_stamp\": \"D35-ROLE-0"
+          }
+        }
+      }
+    }
+  },
+  {
+    "seq": 35,
+    "time": "2026-12-05T06:02:47Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "ea343522-2382-437c-adf3-90f0bcf2ea42",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "content": {
+            "type": "text",
+            "text": "23FFEDA\", \"contract\": \"D35-CONTRACT-023FFEDA\", \"revision\":"
+          }
+        }
+      }
+    }
+  },
+  {
+    "seq": 36,
+    "time": "2026-12-05T06:02:47Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "ea343522-2382-437c-adf3-90f0bcf2ea42",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "content": {
+            "type": "text",
+            "text": " \"D35-REV-023FFEDA-001\", \"action\": \"REVIEW_ONLY"
+          }
+        }
+      }
+    }
+  },
+  {
+    "seq": 37,
+    "time": "2026-12-05T06:02:47Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "ea343522-2382-437c-adf3-90f0bcf2ea42",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "content": {
+            "type": "text",
+            "text": "\", \"verdict\": \"MISMATCH\"}"
+          }
+        }
+      }
+    }
+  },
+  {
+    "seq": 38,
+    "time": "2026-12-05T06:02:47Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "ea343522-2382-437c-adf3-90f0bcf2ea42",
+        "update": {
+          "sessionUpdate": "usage_update",
+          "used": 35538,
+          "size": 1048576
+        }
+      }
+    }
+  },
+  {
+    "seq": 39,
+    "time": "2026-12-05T06:02:47Z",
+    "direction": "in",
+    "message": {
+      "jsonrpc": "2.0",
+      "result": {
+        "stopReason": "end_turn",
+        "usage": {
+          "inputTokens": 15682,
+          "outputTokens": 267,
+          "cachedReadTokens": 19589,
+          "cachedWriteTokens": 0,
+          "thoughtTokens": 193,
+          "totalTokens": 35538
+        }
+      },
+      "id": 9
+    }
+  }
+]

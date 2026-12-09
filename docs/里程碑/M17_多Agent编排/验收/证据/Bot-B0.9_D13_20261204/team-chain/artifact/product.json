@@ -1,0 +1,112 @@
+{
+  "examples": [
+    {
+      "expected_ids": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "input": {
+        "query": null,
+        "rows_fixture": "confirmed-4-rows",
+        "status": null
+      },
+      "name": "all",
+      "sample_only": true
+    },
+    {
+      "expected_ids": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "input": {
+        "query": "",
+        "status": ""
+      },
+      "name": "empty_status_and_query",
+      "sample_only": true
+    },
+    {
+      "expected_ids": [
+        "a",
+        "c"
+      ],
+      "input": {
+        "query": null,
+        "status": "todo"
+      },
+      "name": "todo",
+      "sample_only": true
+    },
+    {
+      "expected_ids": [
+        "b",
+        "c"
+      ],
+      "input": {
+        "query": "beta",
+        "status": null
+      },
+      "name": "beta",
+      "sample_only": true
+    },
+    {
+      "expected_ids": [
+        "c"
+      ],
+      "input": {
+        "query": "beta",
+        "status": "todo"
+      },
+      "name": "todo_and_beta_intersection",
+      "sample_only": true
+    },
+    {
+      "expected_ids": [],
+      "input": {
+        "query": "alpha",
+        "status": "done"
+      },
+      "name": "no_match",
+      "sample_only": true
+    }
+  ],
+  "glossary": {
+    "intersection": "Rows satisfying status AND query.",
+    "nonmutation": "Input rows and list unchanged; outputs are new list containing original rows.",
+    "query filter": "None or \"\" means all; non-empty means title substring match after str.casefold() on both sides.",
+    "row": "Mapping with id, status, title; treated as read-only.",
+    "stable order": "Output preserves input order.",
+    "status filter": "None or \"\" means all; non-empty means exact status equality."
+  },
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "status=None or status=\"\" matches all rows; otherwise exact equality on row.status."
+    },
+    {
+      "id": "R2",
+      "text": "query=None or query=\"\" matches all rows; otherwise case-insensitive title substring using str.casefold()."
+    },
+    {
+      "id": "R3",
+      "text": "status and query conditions combine with logical AND."
+    },
+    {
+      "id": "R4",
+      "text": "Return rows in original order with original row objects; do not mutate input rows or input list."
+    },
+    {
+      "id": "R5",
+      "text": "Pure functions only: no side effects, no IO, no external dependencies."
+    }
+  ],
+  "skill_markers": [
+    "D13-453a2ecbec441a28a51b",
+    "D13-2d7a526eafee8e63a3d2",
+    "D13-03f0735a43215174533a"
+  ]
+}

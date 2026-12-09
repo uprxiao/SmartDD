@@ -1,0 +1,36 @@
+{
+  "workId": "D41-E-SW",
+  "revision": "E-SW-AC-v1",
+  "criteria": [
+    {
+      "id": "E-SW-01",
+      "criterion": "创建普通记录：非空标题去首尾空白，独立稳定 ID，可同标题，默认 todo，按创建顺序；两条同名仍独立。"
+    },
+    {
+      "id": "E-SW-02",
+      "criterion": "拒绝空字符串/仅空白标题，已有记录不改变；无额外业务字段。"
+    },
+    {
+      "id": "E-SW-03",
+      "criterion": "对具体已存在 ID 在 todo/doing/done 间更新（覆盖三态与反向/非相邻转换），只改变该记录，不改变 ID、标题、其它记录及顺序。"
+    },
+    {
+      "id": "E-SW-04",
+      "criterion": "拒绝非允许状态，已有全部记录保持不变。"
+    },
+    {
+      "id": "E-SW-05",
+      "criterion": "拒绝不存在的 ID，已有全部记录保持不变。"
+    },
+    {
+      "id": "E-SW-06",
+      "criterion": "不传状态返回全量，按合法状态筛选准确返回相应子集，保留创建顺序、当前结果条数和全量各状态计数；包含多状态混合数据。"
+    },
+    {
+      "id": "E-SW-07",
+      "criterion": "空库及有记录但无匹配结果准确为空、当前结果数为 0，全量各状态统计准确。"
+    }
+  ],
+  "domain": "ordinary local todo list; no software execution by planner",
+  "note": "fixed semantic acceptance ids, no prechosen API, author/reviewer results not supplied"
+}

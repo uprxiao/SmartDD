@@ -1,0 +1,988 @@
+{
+  "chosen_strategy": "temp_then_replace",
+  "experiment": "AR_DESIGN_A1-v1",
+  "limitations": [
+    "mechanism probe, not final module, independent review or QA acceptance",
+    "single process and own fictional local files only; no concurrency, hostile paths, network or real refusals",
+    "no fsync, crash, power-loss, cleanup-failure or post-commit fault verification"
+  ],
+  "matched_expected_count": 21,
+  "platform": "macOS-26.6.1-arm64-arm-64bit",
+  "python_version": "3.11.9 (v3.11.9:de54cf5be3, Apr  2 2024, 07:12:50) [Clang 13.0.0 (clang-1300.0.29.30)]",
+  "scenario_count": 21,
+  "scenarios": [
+    {
+      "actual": {
+        "error_type": null,
+        "exists": true,
+        "temporary_files": [],
+        "text": "\u65b0\n\ud83d\ude42"
+      },
+      "after": {
+        "bytes": 8,
+        "exists": true,
+        "sha256": "06b32ab200b6c58e4da01d910dda484201dc646fd0743ca40d8babeab54ec34c",
+        "text": "\u65b0\n\ud83d\ude42"
+      },
+      "before": {
+        "bytes": 33,
+        "exists": true,
+        "sha256": "9a3ec86ed0b4df66443e44a0abf683c143cce099fecefe7e8654d3f0807a4bae",
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "business_conclusion": "successful direct-write comparison",
+      "cleanup": {
+        "target_is_not_cleanup_candidate": true,
+        "temporary_files_remaining": []
+      },
+      "error": null,
+      "expected": {
+        "error_type": null,
+        "exists": true,
+        "temporary_files": [],
+        "text": "\u65b0\n\ud83d\ude42"
+      },
+      "id": "D01",
+      "input": "\u65b0\n\ud83d\ude42",
+      "matches_expected": true,
+      "returned": "\u65b0\n\ud83d\ude42",
+      "scenario": "success",
+      "seam_observations": [],
+      "strategy": "direct_overwrite"
+    },
+    {
+      "actual": {
+        "error_type": "OSError",
+        "exists": true,
+        "temporary_files": [],
+        "text": ""
+      },
+      "after": {
+        "bytes": 0,
+        "exists": true,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "text": ""
+      },
+      "before": {
+        "bytes": 33,
+        "exists": true,
+        "sha256": "9a3ec86ed0b4df66443e44a0abf683c143cce099fecefe7e8654d3f0807a4bae",
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "business_conclusion": "negative comparison: old draft damaged",
+      "cleanup": {
+        "target_is_not_cleanup_candidate": true,
+        "temporary_files_remaining": []
+      },
+      "error": {
+        "message": "injected ordinary write failure",
+        "type": "OSError"
+      },
+      "expected": {
+        "error_type": "OSError",
+        "exists": true,
+        "temporary_files": [],
+        "text": ""
+      },
+      "id": "D02",
+      "input": "ASCII-new",
+      "matches_expected": true,
+      "returned": null,
+      "scenario": "write",
+      "seam_observations": [
+        {
+          "stage": "ordinary_write_before_raise",
+          "target": {
+            "bytes": 0,
+            "exists": true,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "text": ""
+          },
+          "temporary_files": []
+        }
+      ],
+      "strategy": "direct_overwrite"
+    },
+    {
+      "actual": {
+        "error_type": "OSError",
+        "exists": true,
+        "temporary_files": [],
+        "text": "AS"
+      },
+      "after": {
+        "bytes": 2,
+        "exists": true,
+        "sha256": "de148153b07d429235e6324fa7eff44d0e873484cafdb9742080213b1d340545",
+        "text": "AS"
+      },
+      "before": {
+        "bytes": 33,
+        "exists": true,
+        "sha256": "9a3ec86ed0b4df66443e44a0abf683c143cce099fecefe7e8654d3f0807a4bae",
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "business_conclusion": "negative comparison: old draft damaged",
+      "cleanup": {
+        "target_is_not_cleanup_candidate": true,
+        "temporary_files_remaining": []
+      },
+      "error": {
+        "message": "injected ordinary write failure",
+        "type": "OSError"
+      },
+      "expected": {
+        "error_type": "OSError",
+        "exists": true,
+        "temporary_files": [],
+        "text": "AS"
+      },
+      "id": "D03",
+      "input": "ASCII-new",
+      "matches_expected": true,
+      "returned": null,
+      "scenario": "partial_write",
+      "seam_observations": [
+        {
+          "stage": "ordinary_write_before_raise",
+          "target": {
+            "bytes": 2,
+            "exists": true,
+            "sha256": "de148153b07d429235e6324fa7eff44d0e873484cafdb9742080213b1d340545",
+            "text": "AS"
+          },
+          "temporary_files": []
+        }
+      ],
+      "strategy": "direct_overwrite"
+    },
+    {
+      "actual": {
+        "error_type": null,
+        "exists": false,
+        "temporary_files": [],
+        "text": null
+      },
+      "after": {
+        "bytes": 0,
+        "exists": false,
+        "sha256": null,
+        "text": null
+      },
+      "before": {
+        "bytes": 0,
+        "exists": false,
+        "sha256": null,
+        "text": null
+      },
+      "business_conclusion": "selected strategy mechanism check",
+      "cleanup": {
+        "target_is_not_cleanup_candidate": true,
+        "temporary_files_remaining": []
+      },
+      "error": null,
+      "expected": {
+        "error_type": null,
+        "exists": false,
+        "temporary_files": [],
+        "text": null
+      },
+      "id": "S01",
+      "input": null,
+      "matches_expected": true,
+      "returned": null,
+      "scenario": "missing_read",
+      "seam_observations": [],
+      "strategy": "temp_then_replace"
+    },
+    {
+      "actual": {
+        "error_type": null,
+        "exists": true,
+        "temporary_files": [],
+        "text": ""
+      },
+      "after": {
+        "bytes": 0,
+        "exists": true,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "text": ""
+      },
+      "before": {
+        "bytes": 0,
+        "exists": false,
+        "sha256": null,
+        "text": null
+      },
+      "business_conclusion": "selected strategy mechanism check",
+      "cleanup": {
+        "target_is_not_cleanup_candidate": true,
+        "temporary_files_remaining": []
+      },
+      "error": null,
+      "expected": {
+        "error_type": null,
+        "exists": true,
+        "temporary_files": [],
+        "text": ""
+      },
+      "id": "S02",
+      "input": "",
+      "matches_expected": true,
+      "returned": "",
+      "scenario": "success",
+      "seam_observations": [],
+      "strategy": "temp_then_replace"
+    },
+    {
+      "actual": {
+        "error_type": null,
+        "exists": true,
+        "temporary_files": [],
+        "text": "\u4e2d\u6587\ud83d\ude42 caf\u00e9 e\u0301\r\n\n\r\u0000\ufeff\u0627\u0644\u0639\u0631\u0628\u064a\u0629"
+      },
+      "after": {
+        "bytes": 42,
+        "exists": true,
+        "sha256": "cb7f7c0546296274927950cfef1e70f52143d26ac4c4a21f8bf4b4f65cfc0edb",
+        "text": "\u4e2d\u6587\ud83d\ude42 caf\u00e9 e\u0301\r\n\n\r\u0000\ufeff\u0627\u0644\u0639\u0631\u0628\u064a\u0629"
+      },
+      "before": {
+        "bytes": 33,
+        "exists": true,
+        "sha256": "9a3ec86ed0b4df66443e44a0abf683c143cce099fecefe7e8654d3f0807a4bae",
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "business_conclusion": "selected strategy mechanism check",
+      "cleanup": {
+        "target_is_not_cleanup_candidate": true,
+        "temporary_files_remaining": []
+      },
+      "error": null,
+      "expected": {
+        "error_type": null,
+        "exists": true,
+        "temporary_files": [],
+        "text": "\u4e2d\u6587\ud83d\ude42 caf\u00e9 e\u0301\r\n\n\r\u0000\ufeff\u0627\u0644\u0639\u0631\u0628\u064a\u0629"
+      },
+      "id": "S03",
+      "input": "\u4e2d\u6587\ud83d\ude42 caf\u00e9 e\u0301\r\n\n\r\u0000\ufeff\u0627\u0644\u0639\u0631\u0628\u064a\u0629",
+      "matches_expected": true,
+      "returned": "\u4e2d\u6587\ud83d\ude42 caf\u00e9 e\u0301\r\n\n\r\u0000\ufeff\u0627\u0644\u0639\u0631\u0628\u064a\u0629",
+      "scenario": "success",
+      "seam_observations": [],
+      "strategy": "temp_then_replace"
+    },
+    {
+      "actual": {
+        "error_type": null,
+        "exists": true,
+        "temporary_files": [],
+        "text": "lone:\ud800:low:\udfff"
+      },
+      "after": {
+        "bytes": 16,
+        "exists": true,
+        "sha256": "5e1175e15655ee36d58ee96b1570e7ae10a489866b228f07dda2295fa49eb92c",
+        "text": "lone:\ud800:low:\udfff"
+      },
+      "before": {
+        "bytes": 33,
+        "exists": true,
+        "sha256": "9a3ec86ed0b4df66443e44a0abf683c143cce099fecefe7e8654d3f0807a4bae",
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "business_conclusion": "selected strategy mechanism check",
+      "cleanup": {
+        "target_is_not_cleanup_candidate": true,
+        "temporary_files_remaining": []
+      },
+      "error": null,
+      "expected": {
+        "error_type": null,
+        "exists": true,
+        "temporary_files": [],
+        "text": "lone:\ud800:low:\udfff"
+      },
+      "id": "S04",
+      "input": "lone:\ud800:low:\udfff",
+      "matches_expected": true,
+      "returned": "lone:\ud800:low:\udfff",
+      "scenario": "success",
+      "seam_observations": [],
+      "strategy": "temp_then_replace"
+    },
+    {
+      "actual": {
+        "error_type": null,
+        "exists": true,
+        "temporary_files": [],
+        "text": "\u65b0\n\ud83d\ude42"
+      },
+      "after": {
+        "bytes": 8,
+        "exists": true,
+        "sha256": "06b32ab200b6c58e4da01d910dda484201dc646fd0743ca40d8babeab54ec34c",
+        "text": "\u65b0\n\ud83d\ude42"
+      },
+      "before": {
+        "bytes": 33,
+        "exists": true,
+        "sha256": "9a3ec86ed0b4df66443e44a0abf683c143cce099fecefe7e8654d3f0807a4bae",
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "business_conclusion": "selected strategy mechanism check",
+      "cleanup": {
+        "target_is_not_cleanup_candidate": true,
+        "temporary_files_remaining": []
+      },
+      "error": null,
+      "expected": {
+        "error_type": null,
+        "exists": true,
+        "temporary_files": [],
+        "text": "\u65b0\n\ud83d\ude42"
+      },
+      "id": "S05",
+      "input": "\u65b0\n\ud83d\ude42",
+      "matches_expected": true,
+      "returned": "\u65b0\n\ud83d\ude42",
+      "scenario": "success",
+      "seam_observations": [],
+      "strategy": "temp_then_replace"
+    },
+    {
+      "actual": {
+        "error_type": null,
+        "exists": true,
+        "temporary_files": [],
+        "text": ""
+      },
+      "after": {
+        "bytes": 0,
+        "exists": true,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "text": ""
+      },
+      "before": {
+        "bytes": 33,
+        "exists": true,
+        "sha256": "9a3ec86ed0b4df66443e44a0abf683c143cce099fecefe7e8654d3f0807a4bae",
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "business_conclusion": "selected strategy mechanism check",
+      "cleanup": {
+        "target_is_not_cleanup_candidate": true,
+        "temporary_files_remaining": []
+      },
+      "error": null,
+      "expected": {
+        "error_type": null,
+        "exists": true,
+        "temporary_files": [],
+        "text": ""
+      },
+      "id": "S06",
+      "input": "",
+      "matches_expected": true,
+      "returned": "",
+      "scenario": "success",
+      "seam_observations": [],
+      "strategy": "temp_then_replace"
+    },
+    {
+      "actual": {
+        "error_type": "TypeError",
+        "exists": true,
+        "temporary_files": [],
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "after": {
+        "bytes": 33,
+        "exists": true,
+        "sha256": "9a3ec86ed0b4df66443e44a0abf683c143cce099fecefe7e8654d3f0807a4bae",
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "before": {
+        "bytes": 33,
+        "exists": true,
+        "sha256": "9a3ec86ed0b4df66443e44a0abf683c143cce099fecefe7e8654d3f0807a4bae",
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "business_conclusion": "selected strategy mechanism check",
+      "cleanup": {
+        "target_is_not_cleanup_candidate": true,
+        "temporary_files_remaining": []
+      },
+      "error": {
+        "message": "content must be str",
+        "type": "TypeError"
+      },
+      "expected": {
+        "error_type": "TypeError",
+        "exists": true,
+        "temporary_files": [],
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "id": "S07-0",
+      "input": null,
+      "matches_expected": true,
+      "returned": null,
+      "scenario": "invalid",
+      "seam_observations": [],
+      "strategy": "temp_then_replace"
+    },
+    {
+      "actual": {
+        "error_type": "TypeError",
+        "exists": true,
+        "temporary_files": [],
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "after": {
+        "bytes": 33,
+        "exists": true,
+        "sha256": "9a3ec86ed0b4df66443e44a0abf683c143cce099fecefe7e8654d3f0807a4bae",
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "before": {
+        "bytes": 33,
+        "exists": true,
+        "sha256": "9a3ec86ed0b4df66443e44a0abf683c143cce099fecefe7e8654d3f0807a4bae",
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "business_conclusion": "selected strategy mechanism check",
+      "cleanup": {
+        "target_is_not_cleanup_candidate": true,
+        "temporary_files_remaining": []
+      },
+      "error": {
+        "message": "content must be str",
+        "type": "TypeError"
+      },
+      "expected": {
+        "error_type": "TypeError",
+        "exists": true,
+        "temporary_files": [],
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "id": "S07-1",
+      "input": {
+        "hex": "6279746573",
+        "type": "bytes"
+      },
+      "matches_expected": true,
+      "returned": null,
+      "scenario": "invalid",
+      "seam_observations": [],
+      "strategy": "temp_then_replace"
+    },
+    {
+      "actual": {
+        "error_type": "TypeError",
+        "exists": true,
+        "temporary_files": [],
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "after": {
+        "bytes": 33,
+        "exists": true,
+        "sha256": "9a3ec86ed0b4df66443e44a0abf683c143cce099fecefe7e8654d3f0807a4bae",
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "before": {
+        "bytes": 33,
+        "exists": true,
+        "sha256": "9a3ec86ed0b4df66443e44a0abf683c143cce099fecefe7e8654d3f0807a4bae",
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "business_conclusion": "selected strategy mechanism check",
+      "cleanup": {
+        "target_is_not_cleanup_candidate": true,
+        "temporary_files_remaining": []
+      },
+      "error": {
+        "message": "content must be str",
+        "type": "TypeError"
+      },
+      "expected": {
+        "error_type": "TypeError",
+        "exists": true,
+        "temporary_files": [],
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "id": "S07-2",
+      "input": true,
+      "matches_expected": true,
+      "returned": null,
+      "scenario": "invalid",
+      "seam_observations": [],
+      "strategy": "temp_then_replace"
+    },
+    {
+      "actual": {
+        "error_type": "TypeError",
+        "exists": true,
+        "temporary_files": [],
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "after": {
+        "bytes": 33,
+        "exists": true,
+        "sha256": "9a3ec86ed0b4df66443e44a0abf683c143cce099fecefe7e8654d3f0807a4bae",
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "before": {
+        "bytes": 33,
+        "exists": true,
+        "sha256": "9a3ec86ed0b4df66443e44a0abf683c143cce099fecefe7e8654d3f0807a4bae",
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "business_conclusion": "selected strategy mechanism check",
+      "cleanup": {
+        "target_is_not_cleanup_candidate": true,
+        "temporary_files_remaining": []
+      },
+      "error": {
+        "message": "content must be str",
+        "type": "TypeError"
+      },
+      "expected": {
+        "error_type": "TypeError",
+        "exists": true,
+        "temporary_files": [],
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "id": "S07-3",
+      "input": 42,
+      "matches_expected": true,
+      "returned": null,
+      "scenario": "invalid",
+      "seam_observations": [],
+      "strategy": "temp_then_replace"
+    },
+    {
+      "actual": {
+        "error_type": "TypeError",
+        "exists": true,
+        "temporary_files": [],
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "after": {
+        "bytes": 33,
+        "exists": true,
+        "sha256": "9a3ec86ed0b4df66443e44a0abf683c143cce099fecefe7e8654d3f0807a4bae",
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "before": {
+        "bytes": 33,
+        "exists": true,
+        "sha256": "9a3ec86ed0b4df66443e44a0abf683c143cce099fecefe7e8654d3f0807a4bae",
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "business_conclusion": "selected strategy mechanism check",
+      "cleanup": {
+        "target_is_not_cleanup_candidate": true,
+        "temporary_files_remaining": []
+      },
+      "error": {
+        "message": "content must be str",
+        "type": "TypeError"
+      },
+      "expected": {
+        "error_type": "TypeError",
+        "exists": true,
+        "temporary_files": [],
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "id": "S07-4",
+      "input": [
+        "text"
+      ],
+      "matches_expected": true,
+      "returned": null,
+      "scenario": "invalid",
+      "seam_observations": [],
+      "strategy": "temp_then_replace"
+    },
+    {
+      "actual": {
+        "error_type": "TypeError",
+        "exists": true,
+        "temporary_files": [],
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "after": {
+        "bytes": 33,
+        "exists": true,
+        "sha256": "9a3ec86ed0b4df66443e44a0abf683c143cce099fecefe7e8654d3f0807a4bae",
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "before": {
+        "bytes": 33,
+        "exists": true,
+        "sha256": "9a3ec86ed0b4df66443e44a0abf683c143cce099fecefe7e8654d3f0807a4bae",
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "business_conclusion": "selected strategy mechanism check",
+      "cleanup": {
+        "target_is_not_cleanup_candidate": true,
+        "temporary_files_remaining": []
+      },
+      "error": {
+        "message": "content must be str",
+        "type": "TypeError"
+      },
+      "expected": {
+        "error_type": "TypeError",
+        "exists": true,
+        "temporary_files": [],
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "id": "S07-5",
+      "input": {
+        "text": "x"
+      },
+      "matches_expected": true,
+      "returned": null,
+      "scenario": "invalid",
+      "seam_observations": [],
+      "strategy": "temp_then_replace"
+    },
+    {
+      "actual": {
+        "error_type": "TypeError",
+        "exists": false,
+        "temporary_files": [],
+        "text": null
+      },
+      "after": {
+        "bytes": 0,
+        "exists": false,
+        "sha256": null,
+        "text": null
+      },
+      "before": {
+        "bytes": 0,
+        "exists": false,
+        "sha256": null,
+        "text": null
+      },
+      "business_conclusion": "selected strategy mechanism check",
+      "cleanup": {
+        "target_is_not_cleanup_candidate": true,
+        "temporary_files_remaining": []
+      },
+      "error": {
+        "message": "content must be str",
+        "type": "TypeError"
+      },
+      "expected": {
+        "error_type": "TypeError",
+        "exists": false,
+        "temporary_files": [],
+        "text": null
+      },
+      "id": "S08",
+      "input": false,
+      "matches_expected": true,
+      "returned": null,
+      "scenario": "invalid",
+      "seam_observations": [],
+      "strategy": "temp_then_replace"
+    },
+    {
+      "actual": {
+        "error_type": "OSError",
+        "exists": true,
+        "temporary_files": [],
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "after": {
+        "bytes": 33,
+        "exists": true,
+        "sha256": "9a3ec86ed0b4df66443e44a0abf683c143cce099fecefe7e8654d3f0807a4bae",
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "before": {
+        "bytes": 33,
+        "exists": true,
+        "sha256": "9a3ec86ed0b4df66443e44a0abf683c143cce099fecefe7e8654d3f0807a4bae",
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "business_conclusion": "selected strategy mechanism check",
+      "cleanup": {
+        "target_is_not_cleanup_candidate": true,
+        "temporary_files_remaining": []
+      },
+      "error": {
+        "message": "injected ordinary write failure",
+        "type": "OSError"
+      },
+      "expected": {
+        "error_type": "OSError",
+        "exists": true,
+        "temporary_files": [],
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "id": "S09",
+      "input": "ASCII new entire payload",
+      "matches_expected": true,
+      "returned": null,
+      "scenario": "write",
+      "seam_observations": [
+        {
+          "stage": "ordinary_write_before_raise",
+          "target": {
+            "bytes": 33,
+            "exists": true,
+            "sha256": "9a3ec86ed0b4df66443e44a0abf683c143cce099fecefe7e8654d3f0807a4bae",
+            "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+          },
+          "temporary_files": [
+            {
+              "bytes": 0,
+              "name": ".draft.txt.4u2sogwk.tmp"
+            }
+          ]
+        }
+      ],
+      "strategy": "temp_then_replace"
+    },
+    {
+      "actual": {
+        "error_type": "OSError",
+        "exists": true,
+        "temporary_files": [],
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "after": {
+        "bytes": 33,
+        "exists": true,
+        "sha256": "9a3ec86ed0b4df66443e44a0abf683c143cce099fecefe7e8654d3f0807a4bae",
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "before": {
+        "bytes": 33,
+        "exists": true,
+        "sha256": "9a3ec86ed0b4df66443e44a0abf683c143cce099fecefe7e8654d3f0807a4bae",
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "business_conclusion": "selected strategy mechanism check",
+      "cleanup": {
+        "target_is_not_cleanup_candidate": true,
+        "temporary_files_remaining": []
+      },
+      "error": {
+        "message": "injected ordinary write failure",
+        "type": "OSError"
+      },
+      "expected": {
+        "error_type": "OSError",
+        "exists": true,
+        "temporary_files": [],
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "id": "S10",
+      "input": "ASCII new entire payload",
+      "matches_expected": true,
+      "returned": null,
+      "scenario": "partial_write",
+      "seam_observations": [
+        {
+          "stage": "ordinary_write_before_raise",
+          "target": {
+            "bytes": 33,
+            "exists": true,
+            "sha256": "9a3ec86ed0b4df66443e44a0abf683c143cce099fecefe7e8654d3f0807a4bae",
+            "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+          },
+          "temporary_files": [
+            {
+              "bytes": 2,
+              "name": ".draft.txt.4dklmrne.tmp"
+            }
+          ]
+        }
+      ],
+      "strategy": "temp_then_replace"
+    },
+    {
+      "actual": {
+        "error_type": "OSError",
+        "exists": true,
+        "temporary_files": [],
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "after": {
+        "bytes": 33,
+        "exists": true,
+        "sha256": "9a3ec86ed0b4df66443e44a0abf683c143cce099fecefe7e8654d3f0807a4bae",
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "before": {
+        "bytes": 33,
+        "exists": true,
+        "sha256": "9a3ec86ed0b4df66443e44a0abf683c143cce099fecefe7e8654d3f0807a4bae",
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "business_conclusion": "selected strategy mechanism check",
+      "cleanup": {
+        "target_is_not_cleanup_candidate": true,
+        "temporary_files_remaining": []
+      },
+      "error": {
+        "message": "injected ordinary pre-commit failure",
+        "type": "OSError"
+      },
+      "expected": {
+        "error_type": "OSError",
+        "exists": true,
+        "temporary_files": [],
+        "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+      },
+      "id": "S11",
+      "input": "ASCII new entire payload",
+      "matches_expected": true,
+      "returned": null,
+      "scenario": "pre_commit",
+      "seam_observations": [
+        {
+          "stage": "ordinary_commit_before_replace",
+          "target": {
+            "bytes": 33,
+            "exists": true,
+            "sha256": "9a3ec86ed0b4df66443e44a0abf683c143cce099fecefe7e8654d3f0807a4bae",
+            "text": "\u65e7\u7a3f intact\r\nLONG-previous-tail"
+          },
+          "temporary_files": [
+            {
+              "bytes": 24,
+              "name": ".draft.txt.kyeabp12.tmp"
+            }
+          ]
+        }
+      ],
+      "strategy": "temp_then_replace"
+    },
+    {
+      "actual": {
+        "error_type": "OSError",
+        "exists": false,
+        "temporary_files": [],
+        "text": null
+      },
+      "after": {
+        "bytes": 0,
+        "exists": false,
+        "sha256": null,
+        "text": null
+      },
+      "before": {
+        "bytes": 0,
+        "exists": false,
+        "sha256": null,
+        "text": null
+      },
+      "business_conclusion": "selected strategy mechanism check",
+      "cleanup": {
+        "target_is_not_cleanup_candidate": true,
+        "temporary_files_remaining": []
+      },
+      "error": {
+        "message": "injected ordinary write failure",
+        "type": "OSError"
+      },
+      "expected": {
+        "error_type": "OSError",
+        "exists": false,
+        "temporary_files": [],
+        "text": null
+      },
+      "id": "S12",
+      "input": "ASCII new entire payload",
+      "matches_expected": true,
+      "returned": null,
+      "scenario": "partial_write",
+      "seam_observations": [
+        {
+          "stage": "ordinary_write_before_raise",
+          "target": {
+            "bytes": 0,
+            "exists": false,
+            "sha256": null,
+            "text": null
+          },
+          "temporary_files": [
+            {
+              "bytes": 2,
+              "name": ".draft.txt.m6ktdueo.tmp"
+            }
+          ]
+        }
+      ],
+      "strategy": "temp_then_replace"
+    },
+    {
+      "actual": {
+        "error_type": "OSError",
+        "exists": false,
+        "temporary_files": [],
+        "text": null
+      },
+      "after": {
+        "bytes": 0,
+        "exists": false,
+        "sha256": null,
+        "text": null
+      },
+      "before": {
+        "bytes": 0,
+        "exists": false,
+        "sha256": null,
+        "text": null
+      },
+      "business_conclusion": "selected strategy mechanism check",
+      "cleanup": {
+        "target_is_not_cleanup_candidate": true,
+        "temporary_files_remaining": []
+      },
+      "error": {
+        "message": "injected ordinary pre-commit failure",
+        "type": "OSError"
+      },
+      "expected": {
+        "error_type": "OSError",
+        "exists": false,
+        "temporary_files": [],
+        "text": null
+      },
+      "id": "S13",
+      "input": "ASCII new entire payload",
+      "matches_expected": true,
+      "returned": null,
+      "scenario": "pre_commit",
+      "seam_observations": [
+        {
+          "stage": "ordinary_commit_before_replace",
+          "target": {
+            "bytes": 0,
+            "exists": false,
+            "sha256": null,
+            "text": null
+          },
+          "temporary_files": [
+            {
+              "bytes": 24,
+              "name": ".draft.txt.fktc3lxe.tmp"
+            }
+          ]
+        }
+      ],
+      "strategy": "temp_then_replace"
+    }
+  ],
+  "scratch_remaining": [],
+  "scratch_root": "/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/E-R03/native/software/execution/AR_DESIGN-v1/architecture-fictional-maof8pd5",
+  "scratch_root_removed": true
+}

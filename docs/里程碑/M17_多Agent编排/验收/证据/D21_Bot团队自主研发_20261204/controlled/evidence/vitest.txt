@@ -1,0 +1,56 @@
+
+> smartdd@0.1.7 test /Users/liubu/hx/4.uprxiao/SmartDD
+> node scripts/run-tests.mjs --config 'docs/里程碑/M17_多Agent编排/技研/实验/D21/vitest.config.mjs' 'docs/里程碑/M17_多Agent编排/技研/实验/D21/controlled.probe.test.ts'
+
+
+ RUN  v4.1.11 /Users/liubu/hx/4.uprxiao/SmartDD
+
+stdout | docs/里程碑/M17_多Agent编排/技研/实验/D21/controlled.probe.test.ts > D21-R2 controlled four real FAILs and original author continuation; no fifth round
+[D21-R2] native-start {"index":1,"taskId":"a268c7a2-1b46-4b41-8dda-6a5be70571b1","runId":"8203aa54-5dfb-4c3f-8420-d36fe9c55f43","member":"lead","nativeTurnId":"01a24150-2647-7132-a43d-c529a15d56e9"}
+
+stdout | docs/里程碑/M17_多Agent编排/技研/实验/D21/controlled.probe.test.ts > D21-R2 controlled four real FAILs and original author continuation; no fifth round
+[D21-R2] delegate {"childId":"9e701c3b-cc02-4d80-9773-4630f0f061d3","runId":"8203aa54-5dfb-4c3f-8420-d36fe9c55f43","receipt":{"delegationId":"28d1b433-6a5c-4de8-8f02-95579c63ff45","childTaskId":"9e701c3b-cc02-4d80-9773-4630f0f061d3","state":"queued","resultRevision":0,"asynchronous":true,"workspaceMode":"worktree","baseCommit":"13b4f1136f0eb3dd1d5fa95bc314433a1a819fe4","uncommittedFiles":0,"message":"已持久接受；不要在 shell 循环等待。 工作副本基于 13b4f1136f0eb3dd1d5fa95bc314433a1a819fe4；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。"}}
+
+stdout | docs/里程碑/M17_多Agent编排/技研/实验/D21/controlled.probe.test.ts > D21-R2 controlled four real FAILs and original author continuation; no fifth round
+[D21-R2] native-start {"index":2,"taskId":"9e701c3b-cc02-4d80-9773-4630f0f061d3","runId":"cf2cec9c-1cb8-4def-97bd-ec4761d8b8c0","member":"dev-3","nativeTurnId":"ce51fde2-e00d-4cfe-8f4f-d25ec262f0e1:1"}
+
+stdout | docs/里程碑/M17_多Agent编排/技研/实验/D21/controlled.probe.test.ts > D21-R2 controlled four real FAILs and original author continuation; no fifth round
+[D21-R2] native-terminal {"taskId":"a268c7a2-1b46-4b41-8dda-6a5be70571b1","runId":"8203aa54-5dfb-4c3f-8420-d36fe9c55f43","nativeTurnId":"01a24150-2647-7132-a43d-c529a15d56e9","status":"completed"}
+
+stdout | docs/里程碑/M17_多Agent编排/技研/实验/D21/controlled.probe.test.ts > D21-R2 controlled four real FAILs and original author continuation; no fifth round
+[D21-R2] native-terminal {"taskId":"9e701c3b-cc02-4d80-9773-4630f0f061d3","runId":"cf2cec9c-1cb8-4def-97bd-ec4761d8b8c0","nativeTurnId":"ce51fde2-e00d-4cfe-8f4f-d25ec262f0e1:1","status":"failed","error":"执行器退出"}
+
+stdout | docs/里程碑/M17_多Agent编排/技研/实验/D21/controlled.probe.test.ts > D21-R2 controlled four real FAILs and original author continuation; no fifth round
+[D21-R2] fail {"error":"AssertionError: expected false to be true // Object.is equality\n    at /Users/liubu/hx/4.uprxiao/SmartDD/docs/里程碑/M17_多Agent编排/技研/实验/D21/controlled.probe.test.ts:286:30\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20","fatal":"author did not finish successfully failed"}
+
+ ❯ docs/里程碑/M17_多Agent编排/技研/实验/D21/controlled.probe.test.ts (1 test | 1 failed) 223854ms
+   × D21-R2 controlled four real FAILs and original author continuation; no fifth round 223853ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  docs/里程碑/M17_多Agent编排/技研/实验/D21/controlled.probe.test.ts > D21-R2 controlled four real FAILs and original author continuation; no fifth round
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ docs/里程碑/M17_多Agent编排/技研/实验/D21/controlled.probe.test.ts:286:30
+    284|       save('candidate-ledger.json',ledger.snapshot());await wait(200);
+    285|     }
+    286|     expect(ok&&fatal===null).toBe(true);
+       |                              ^
+    287|   }catch(e){error=String((e as Error).stack??e);record('fail',{error,f…
+    288|   finally{
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  21:48:20
+   Duration  224.43s (transform 323ms, setup 0ms, import 473ms, tests 223.85s, environment 0ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

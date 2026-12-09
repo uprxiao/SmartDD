@@ -1,0 +1,1038 @@
+{
+  "custom": {
+    "team": "173cfc42-3e38-489f-b213-c952972d87e7",
+    "members": [
+      {
+        "id": "63185096-5d1e-47ad-9b9d-e9dcd65bf789",
+        "roles": [
+          "fact-reviewer"
+        ],
+        "name": "独立事实复核"
+      },
+      {
+        "id": "9693c376-55c5-46b6-bbea-f45d32e866af",
+        "roles": [
+          "writer"
+        ],
+        "name": "文案作者"
+      },
+      {
+        "id": "b5721506-8697-4766-bf7f-75f22ef67871",
+        "roles": [
+          "lead"
+        ],
+        "name": "内容负责人"
+      },
+      {
+        "id": "ba0d9f34-efa9-4929-8579-77d4d7e3f8ff",
+        "roles": [
+          "coordinator"
+        ],
+        "name": "资料协调"
+      }
+    ],
+    "plan": {
+      "id": "9c264102-eba7-48ab-8541-9ba6b44b7ab8",
+      "workId": "9f2257a4-8ad1-44a8-90a7-c2843b909b9a",
+      "ordinal": 1,
+      "state": "validated",
+      "document": {
+        "requirement": {
+          "revisionId": "725cba30-2dd7-4a8f-a8fa-d1fe038ed887",
+          "digest": "3eac3a4099ae7f758b410abc35735cf26d0147ce6fa0ca71ed9d0501afec9786"
+        },
+        "stages": [
+          {
+            "id": "phase",
+            "title": "实际工作"
+          }
+        ],
+        "entries": [
+          {
+            "kind": "task",
+            "stageId": "phase",
+            "id": "source",
+            "ownerInstanceId": "ba0d9f34-efa9-4929-8579-77d4d7e3f8ff",
+            "roleKey": "coordinator",
+            "goal": "Deliver actual governed result",
+            "dependsOn": [],
+            "acceptanceCriteriaIds": [
+              "AC1",
+              "AC2"
+            ],
+            "inputs": [
+              {
+                "kind": "requirement",
+                "revisionId": "725cba30-2dd7-4a8f-a8fa-d1fe038ed887",
+                "digest": "3eac3a4099ae7f758b410abc35735cf26d0147ce6fa0ca71ed9d0501afec9786"
+              }
+            ],
+            "outputs": [
+              {
+                "key": "out",
+                "artifactType": "source-document",
+                "template": {
+                  "kind": "generic",
+                  "version": 1
+                },
+                "purpose": "support"
+              }
+            ],
+            "access": {
+              "mode": "write",
+              "policyRef": "fixture-only-policy-reference",
+              "workspace": "private-work-documents",
+              "paths": []
+            },
+            "methods": [],
+            "validation": [
+              {
+                "key": "check",
+                "criterionIds": [
+                  "AC1",
+                  "AC2"
+                ],
+                "expected": "actual evidence is checked"
+              }
+            ],
+            "failurePolicy": {
+              "automaticTransientRetry": 1,
+              "onBusinessFailure": "rework"
+            }
+          },
+          {
+            "kind": "task",
+            "stageId": "phase",
+            "id": "draft",
+            "ownerInstanceId": "9693c376-55c5-46b6-bbea-f45d32e866af",
+            "roleKey": "writer",
+            "goal": "Deliver actual governed result",
+            "dependsOn": [
+              {
+                "itemId": "source"
+              }
+            ],
+            "acceptanceCriteriaIds": [
+              "AC1",
+              "AC2"
+            ],
+            "inputs": [
+              {
+                "kind": "output",
+                "source": {
+                  "node": {
+                    "itemId": "source"
+                  },
+                  "outputKey": "out"
+                },
+                "artifactType": "source-document",
+                "versionPolicy": "current"
+              }
+            ],
+            "outputs": [
+              {
+                "key": "out",
+                "artifactType": "fact-document",
+                "template": {
+                  "kind": "generic",
+                  "version": 1
+                },
+                "purpose": "deliverable"
+              }
+            ],
+            "access": {
+              "mode": "write",
+              "policyRef": "fixture-only-policy-reference",
+              "workspace": "private-work-documents",
+              "paths": []
+            },
+            "methods": [],
+            "validation": [
+              {
+                "key": "check",
+                "criterionIds": [
+                  "AC1",
+                  "AC2"
+                ],
+                "expected": "actual evidence is checked"
+              }
+            ],
+            "failurePolicy": {
+              "automaticTransientRetry": 1,
+              "onBusinessFailure": "rework"
+            }
+          },
+          {
+            "kind": "task",
+            "stageId": "phase",
+            "id": "fact-check",
+            "ownerInstanceId": "63185096-5d1e-47ad-9b9d-e9dcd65bf789",
+            "roleKey": "fact-reviewer",
+            "goal": "Deliver actual governed result",
+            "dependsOn": [
+              {
+                "itemId": "draft"
+              }
+            ],
+            "acceptanceCriteriaIds": [],
+            "inputs": [
+              {
+                "kind": "output",
+                "source": {
+                  "node": {
+                    "itemId": "draft"
+                  },
+                  "outputKey": "out"
+                },
+                "artifactType": "fact-document",
+                "versionPolicy": "current"
+              }
+            ],
+            "outputs": [
+              {
+                "key": "report",
+                "artifactType": "review",
+                "template": {
+                  "kind": "review",
+                  "version": 1
+                },
+                "purpose": "review-evidence"
+              }
+            ],
+            "access": {
+              "mode": "write",
+              "policyRef": "fixture-only-policy-reference",
+              "workspace": "private-work-documents",
+              "paths": []
+            },
+            "methods": [],
+            "validation": [
+              {
+                "key": "check",
+                "criterionIds": [],
+                "expected": "当前来源及事实逐项复核"
+              }
+            ],
+            "failurePolicy": {
+              "automaticTransientRetry": 1,
+              "onBusinessFailure": "rework"
+            }
+          }
+        ],
+        "checks": [
+          {
+            "binding": {
+              "kind": "team-rule",
+              "ruleId": "f8385c7b-bcb8-46ef-ba99-75270f7b96ed",
+              "checkKey": "facts"
+            },
+            "target": {
+              "node": {
+                "itemId": "draft"
+              },
+              "outputKey": "out"
+            },
+            "reviewer": {
+              "itemId": "fact-check"
+            },
+            "dimensions": [
+              "来源",
+              "事实"
+            ]
+          }
+        ],
+        "delivery": [
+          {
+            "node": {
+              "itemId": "draft"
+            },
+            "outputKey": "out"
+          }
+        ],
+        "purpose": "实际确认的工作",
+        "revisionReason": null,
+        "baseRevisionId": null
+      },
+      "original": {
+        "requirement": {
+          "revisionId": "725cba30-2dd7-4a8f-a8fa-d1fe038ed887",
+          "digest": "3eac3a4099ae7f758b410abc35735cf26d0147ce6fa0ca71ed9d0501afec9786"
+        },
+        "stages": [
+          {
+            "id": "phase",
+            "title": "实际工作"
+          }
+        ],
+        "entries": [
+          {
+            "kind": "task",
+            "id": "source",
+            "stageId": "phase",
+            "ownerInstanceId": "ba0d9f34-efa9-4929-8579-77d4d7e3f8ff",
+            "roleKey": "coordinator",
+            "goal": "Deliver actual governed result",
+            "dependsOn": [],
+            "acceptanceCriteriaIds": [
+              "AC1",
+              "AC2"
+            ],
+            "inputs": [
+              {
+                "kind": "requirement",
+                "revisionId": "725cba30-2dd7-4a8f-a8fa-d1fe038ed887",
+                "digest": "3eac3a4099ae7f758b410abc35735cf26d0147ce6fa0ca71ed9d0501afec9786"
+              }
+            ],
+            "outputs": [
+              {
+                "key": "out",
+                "artifactType": "source-document",
+                "template": {
+                  "kind": "generic",
+                  "version": 1
+                },
+                "purpose": "support"
+              }
+            ],
+            "access": {
+              "mode": "write",
+              "policyRef": "fixture-only-policy-reference",
+              "workspace": "private-work-documents",
+              "paths": []
+            },
+            "methods": [],
+            "validation": [
+              {
+                "key": "check",
+                "criterionIds": [
+                  "AC1",
+                  "AC2"
+                ],
+                "expected": "actual evidence is checked"
+              }
+            ],
+            "failurePolicy": {
+              "automaticTransientRetry": 1,
+              "onBusinessFailure": "rework"
+            }
+          },
+          {
+            "kind": "task",
+            "id": "draft",
+            "stageId": "phase",
+            "ownerInstanceId": "9693c376-55c5-46b6-bbea-f45d32e866af",
+            "roleKey": "writer",
+            "goal": "Deliver actual governed result",
+            "dependsOn": [
+              {
+                "itemId": "source"
+              }
+            ],
+            "acceptanceCriteriaIds": [
+              "AC1",
+              "AC2"
+            ],
+            "inputs": [
+              {
+                "kind": "output",
+                "source": {
+                  "node": {
+                    "itemId": "source"
+                  },
+                  "outputKey": "out"
+                },
+                "artifactType": "source-document",
+                "versionPolicy": "current"
+              }
+            ],
+            "outputs": [
+              {
+                "key": "out",
+                "artifactType": "fact-document",
+                "template": {
+                  "kind": "generic",
+                  "version": 1
+                },
+                "purpose": "deliverable"
+              }
+            ],
+            "access": {
+              "mode": "write",
+              "policyRef": "fixture-only-policy-reference",
+              "workspace": "private-work-documents",
+              "paths": []
+            },
+            "methods": [],
+            "validation": [
+              {
+                "key": "check",
+                "criterionIds": [
+                  "AC1",
+                  "AC2"
+                ],
+                "expected": "actual evidence is checked"
+              }
+            ],
+            "failurePolicy": {
+              "automaticTransientRetry": 1,
+              "onBusinessFailure": "rework"
+            }
+          },
+          {
+            "kind": "task",
+            "id": "fact-check",
+            "stageId": "phase",
+            "ownerInstanceId": "63185096-5d1e-47ad-9b9d-e9dcd65bf789",
+            "roleKey": "fact-reviewer",
+            "goal": "Deliver actual governed result",
+            "dependsOn": [
+              {
+                "itemId": "draft"
+              }
+            ],
+            "acceptanceCriteriaIds": [],
+            "inputs": [
+              {
+                "kind": "output",
+                "source": {
+                  "node": {
+                    "itemId": "draft"
+                  },
+                  "outputKey": "out"
+                },
+                "artifactType": "fact-document",
+                "versionPolicy": "current"
+              }
+            ],
+            "outputs": [
+              {
+                "key": "report",
+                "artifactType": "review",
+                "template": {
+                  "kind": "review",
+                  "version": 1
+                },
+                "purpose": "review-evidence"
+              }
+            ],
+            "access": {
+              "mode": "write",
+              "policyRef": "fixture-only-policy-reference",
+              "workspace": "private-work-documents",
+              "paths": []
+            },
+            "methods": [],
+            "validation": [
+              {
+                "key": "check",
+                "criterionIds": [],
+                "expected": "当前来源及事实逐项复核"
+              }
+            ],
+            "failurePolicy": {
+              "automaticTransientRetry": 1,
+              "onBusinessFailure": "rework"
+            }
+          }
+        ],
+        "checks": [
+          {
+            "binding": {
+              "kind": "team-rule",
+              "ruleId": "f8385c7b-bcb8-46ef-ba99-75270f7b96ed",
+              "checkKey": "facts"
+            },
+            "target": {
+              "node": {
+                "itemId": "draft"
+              },
+              "outputKey": "out"
+            },
+            "reviewer": {
+              "itemId": "fact-check"
+            },
+            "dimensions": [
+              "来源",
+              "事实"
+            ]
+          }
+        ],
+        "delivery": [
+          {
+            "node": {
+              "itemId": "draft"
+            },
+            "outputKey": "out"
+          }
+        ],
+        "purpose": "实际确认的工作",
+        "baseRevisionId": null,
+        "revisionReason": null
+      },
+      "diagnostics": [],
+      "digest": "f7e7dba2eff6bcd6a0aa9851b995539b2f7360aafb5a24d251cd12da97a90fe4",
+      "requirementRevisionId": "725cba30-2dd7-4a8f-a8fa-d1fe038ed887",
+      "requirementDigest": "3eac3a4099ae7f758b410abc35735cf26d0147ce6fa0ca71ed9d0501afec9786",
+      "configDigest": "ab0901509681da94f5b6352aa0e33caf849a7cfedaa1ca96eec2d279b07a6821",
+      "baseRevisionId": null,
+      "source": {
+        "actorBindingId": "c6a35ab7-f45a-4a22-a5e4-892e6c954a6f",
+        "taskId": "dd79d926-4159-41d2-bfc9-e3b22805bf44",
+        "runId": "9e9eba96-f1fa-4efa-855c-fde4dd6719c3",
+        "turnId": "5c9d81e5-fc61-45ba-9587-e2057213fb6c",
+        "clientRequestId": "9895048e-8b03-44b6-96e8-e6cc8eae796c"
+      },
+      "createdAt": 1796652000000,
+      "sealedAt": null,
+      "workRunId": null
+    },
+    "source": {
+      "artifactId": "76fe7cda-ec68-4925-a3e1-442760e1c3d8",
+      "versionId": "ba77a547-6f41-4ca0-910d-6fc5037518d4",
+      "ordinal": 1,
+      "digest": "9b517049c64908a4015dbf2e8d4715b0524a4d646fc65ff0282ad88920bbeedf"
+    },
+    "first": {
+      "artifactId": "6f35be05-f86f-44e0-8c75-1553c3ee67ff",
+      "versionId": "43f8d877-f868-4d08-a05b-f4face3d9a67",
+      "ordinal": 1,
+      "digest": "f77fbe1e74cedabe0ac9b5c7d7b40b27a95f45b7df2f0a43418e4c853c54e918"
+    },
+    "oldReview": {
+      "id": "bb2dbd69-0149-468c-957c-0499a0504378",
+      "workRunId": "21e24d18-2577-4d89-926f-6cb2b6abd137",
+      "attemptId": "d0e12196-8cb4-4396-80b7-9c2a27040503",
+      "targetArtifactId": "6f35be05-f86f-44e0-8c75-1553c3ee67ff",
+      "targetVersionId": "43f8d877-f868-4d08-a05b-f4face3d9a67",
+      "targetDigest": "f77fbe1e74cedabe0ac9b5c7d7b40b27a95f45b7df2f0a43418e4c853c54e918",
+      "bindingKey": "rule:f8385c7b-bcb8-46ef-ba99-75270f7b96ed:facts",
+      "reviewerId": "63185096-5d1e-47ad-9b9d-e9dcd65bf789",
+      "reportVersionId": "babaa3ce-377a-43c0-be7d-c51abd9d5fd3",
+      "dimensions": [
+        {
+          "name": "来源",
+          "verdict": "PASS",
+          "evidenceIds": [
+            "8c58605c-721a-4cf2-a429-3b3f472e7f93"
+          ],
+          "findings": []
+        },
+        {
+          "name": "事实",
+          "verdict": "FAIL",
+          "evidenceIds": [
+            "8c58605c-721a-4cf2-a429-3b3f472e7f93"
+          ],
+          "findings": [
+            {
+              "id": "FAIL-1",
+              "location": "exact current ordinary fixture",
+              "description": "Known failed criterion 事实"
+            }
+          ]
+        }
+      ],
+      "verdict": "FAIL",
+      "createdAt": 1796652000000
+    },
+    "second": {
+      "artifactId": "6f35be05-f86f-44e0-8c75-1553c3ee67ff",
+      "versionId": "313c4055-19d5-45de-b7ab-b02e3112511f",
+      "ordinal": 2,
+      "digest": "71e244d804e0b9dfa575b2fee796c077d33c442b41a483741b18307d13775215"
+    },
+    "review": {
+      "id": "4adfb606-9492-4549-9cb6-febb20e0fec1",
+      "workRunId": "21e24d18-2577-4d89-926f-6cb2b6abd137",
+      "attemptId": "417cadb3-e141-4ed2-8008-f3b42d80303f",
+      "targetArtifactId": "6f35be05-f86f-44e0-8c75-1553c3ee67ff",
+      "targetVersionId": "313c4055-19d5-45de-b7ab-b02e3112511f",
+      "targetDigest": "71e244d804e0b9dfa575b2fee796c077d33c442b41a483741b18307d13775215",
+      "bindingKey": "rule:f8385c7b-bcb8-46ef-ba99-75270f7b96ed:facts",
+      "reviewerId": "63185096-5d1e-47ad-9b9d-e9dcd65bf789",
+      "reportVersionId": "ae98abf6-edb6-4a72-9244-244d72366a7e",
+      "dimensions": [
+        {
+          "name": "来源",
+          "verdict": "PASS",
+          "evidenceIds": [
+            "7012055a-457b-46ed-96c1-cee7cc376632"
+          ],
+          "findings": []
+        },
+        {
+          "name": "事实",
+          "verdict": "PASS",
+          "evidenceIds": [
+            "7012055a-457b-46ed-96c1-cee7cc376632"
+          ],
+          "findings": []
+        }
+      ],
+      "verdict": "PASS",
+      "createdAt": 1796652000000
+    },
+    "readiness": {
+      "ready": true,
+      "nodes": [
+        {
+          "nodeKey": "draft",
+          "status": "PASS",
+          "attempt": {
+            "id": "95afc9fa-d1c5-481f-9d5d-c3716db60e9c",
+            "work_id": "9f2257a4-8ad1-44a8-90a7-c2843b909b9a",
+            "work_run_id": "21e24d18-2577-4d89-926f-6cb2b6abd137",
+            "plan_revision_id": "9c264102-eba7-48ab-8541-9ba6b44b7ab8",
+            "node_key": "draft",
+            "ordinal": 2,
+            "reason": "business-rework",
+            "previous_attempt_id": "cab9343f-19a9-4935-83f5-9028472dcdab",
+            "member_id": "9693c376-55c5-46b6-bbea-f45d32e866af",
+            "member_revision_id": "cae0c9e0-c430-43ad-bdf5-ccddf825df48",
+            "contract_digest": "2de139369b8eb7bcdd733f2d7d084b515534d4762d15ebaaea123fd1285b68cb",
+            "input_digest": "bc909ea69dd43e2299d5c89268c5de9aaa92aeb7595512d15114185561c4384d",
+            "inputs_json": "[{\"kind\":\"artifact\",\"source\":{\"node\":{\"itemId\":\"source\"},\"outputKey\":\"out\"},\"artifact\":{\"artifactId\":\"76fe7cda-ec68-4925-a3e1-442760e1c3d8\",\"versionId\":\"ba77a547-6f41-4ca0-910d-6fc5037518d4\",\"ordinal\":1,\"digest\":\"9b517049c64908a4015dbf2e8d4715b0524a4d646fc65ff0282ad88920bbeedf\"},\"content\":{\"id\":\"c57caec9-4c78-4708-9e9c-8602be2b3927\",\"digest\":\"9b517049c64908a4015dbf2e8d4715b0524a4d646fc65ff0282ad88920bbeedf\",\"bytes\":2209},\"artifactType\":\"source-document\",\"template\":{\"kind\":\"generic\",\"version\":1,\"schemaDigest\":\"a531ccd9e81ffe0eabda6a8ef2d26876123787e8088bfc025e821b90f6775b50\"}}]",
+            "instruction": "根据当前原材料修订段数",
+            "request_key": "bot-2518e3843b9ebdf071b6d8e6deb0f60e4c9923d65f4872656ec9e55fef19b29a",
+            "intent_digest": "62ba1a6ef4a2c0dbdfa02704eb0bed372b48984901571517b7fa3e637e0dacb9",
+            "source_actor_id": "c6a35ab7-f45a-4a22-a5e4-892e6c954a6f",
+            "source_task_id": "dd79d926-4159-41d2-bfc9-e3b22805bf44",
+            "source_run_id": "9e9eba96-f1fa-4efa-855c-fde4dd6719c3",
+            "source_turn_id": "5c9d81e5-fc61-45ba-9587-e2057213fb6c",
+            "state": "completed",
+            "agent_task_id": "3067b0d3-1b54-4481-9408-30e9887e6caa",
+            "delegation_id": "0ea5f706-8457-4b07-81ec-fc28e6e5bb77",
+            "agent_attempt_id": "68fccab9-1aaf-4273-a470-b935e143fda2",
+            "agent_run_id": "e21e029f-fb93-4ca4-b26e-4f903ab92814",
+            "agent_turn_id": "335dbfc8-774f-4cc7-b5bc-3cec7127f896",
+            "terminal_json": "{\"task_id\":\"3067b0d3-1b54-4481-9408-30e9887e6caa\",\"run_id\":\"e21e029f-fb93-4ca4-b26e-4f903ab92814\",\"turn_id\":\"335dbfc8-774f-4cc7-b5bc-3cec7127f896\",\"status\":\"completed\"}",
+            "created_at": 1796652000000,
+            "settled_at": 1796652000000
+          },
+          "artifacts": [
+            {
+              "artifactId": "6f35be05-f86f-44e0-8c75-1553c3ee67ff",
+              "workId": "9f2257a4-8ad1-44a8-90a7-c2843b909b9a",
+              "workRunId": "21e24d18-2577-4d89-926f-6cb2b6abd137",
+              "nodeKey": "draft",
+              "outputKey": "out",
+              "ref": {
+                "artifactId": "6f35be05-f86f-44e0-8c75-1553c3ee67ff",
+                "versionId": "313c4055-19d5-45de-b7ab-b02e3112511f",
+                "ordinal": 2,
+                "digest": "71e244d804e0b9dfa575b2fee796c077d33c442b41a483741b18307d13775215"
+              },
+              "template": {
+                "kind": "generic",
+                "version": 1,
+                "schemaDigest": "a531ccd9e81ffe0eabda6a8ef2d26876123787e8088bfc025e821b90f6775b50"
+              },
+              "artifactType": "fact-document",
+              "markdown": "---\n{\n  \"schema\": \"willyou-work-markdown/v1\",\n  \"metadata\": {\n    \"projectId\": \"project\",\n    \"teamId\": \"173cfc42-3e38-489f-b213-c952972d87e7\",\n    \"workId\": \"9f2257a4-8ad1-44a8-90a7-c2843b909b9a\",\n    \"workRunId\": \"21e24d18-2577-4d89-926f-6cb2b6abd137\",\n    \"planRevisionId\": \"9c264102-eba7-48ab-8541-9ba6b44b7ab8\",\n    \"node\": {\n      \"itemId\": \"draft\"\n    },\n    \"attemptId\": \"95afc9fa-d1c5-481f-9d5d-c3716db60e9c\",\n    \"artifactId\": \"6f35be05-f86f-44e0-8c75-1553c3ee67ff\",\n    \"versionId\": \"313c4055-19d5-45de-b7ab-b02e3112511f\",\n    \"ordinal\": 2,\n    \"outputKey\": \"out\",\n    \"artifactType\": \"fact-document\",\n    \"authorInstanceId\": \"9693c376-55c5-46b6-bbea-f45d32e866af\",\n    \"authorInstanceRevisionId\": \"cae0c9e0-c430-43ad-bdf5-ccddf825df48\",\n    \"actualActorBindingId\": \"4b95fd04-c8dc-4617-ab82-2b9e9399cee8\",\n    \"actualTaskId\": \"3067b0d3-1b54-4481-9408-30e9887e6caa\",\n    \"actualRunId\": \"e21e029f-fb93-4ca4-b26e-4f903ab92814\",\n    \"actualTurnId\": \"335dbfc8-774f-4cc7-b5bc-3cec7127f896\",\n    \"nativeBindingId\": \"06492f7d-5dbf-4af3-b2c7-f4836697fc88\",\n    \"nativeSessionId\": \"fixture-session-3067b0d3-1b54-4481-9408-30e9887e6caa\",\n    \"nativeTurnId\": \"fixture-native-11fc357b-86ff-458b-9050-2ffcd9a1f131\",\n    \"template\": {\n      \"kind\": \"generic\",\n      \"version\": 1\n    },\n    \"contractDigest\": \"2de139369b8eb7bcdd733f2d7d084b515534d4762d15ebaaea123fd1285b68cb\",\n    \"inputDigest\": \"bc909ea69dd43e2299d5c89268c5de9aaa92aeb7595512d15114185561c4384d\",\n    \"inputs\": [\n      {\n        \"kind\": \"artifact\",\n        \"source\": {\n          \"node\": {\n            \"itemId\": \"source\"\n          },\n          \"outputKey\": \"out\"\n        },\n        \"artifact\": {\n          \"artifactId\": \"76fe7cda-ec68-4925-a3e1-442760e1c3d8\",\n          \"versionId\": \"ba77a547-6f41-4ca0-910d-6fc5037518d4\",\n          \"ordinal\": 1,\n          \"digest\": \"9b517049c64908a4015dbf2e8d4715b0524a4d646fc65ff0282ad88920bbeedf\"\n        },\n        \"content\": {\n          \"id\": \"c57caec9-4c78-4708-9e9c-8602be2b3927\",\n          \"digest\": \"9b517049c64908a4015dbf2e8d4715b0524a4d646fc65ff0282ad88920bbeedf\",\n          \"bytes\": 2209\n        },\n        \"artifactType\": \"source-document\",\n        \"template\": {\n          \"kind\": \"generic\",\n          \"version\": 1,\n          \"schemaDigest\": \"a531ccd9e81ffe0eabda6a8ef2d26876123787e8088bfc025e821b90f6775b50\"\n        }\n      }\n    ],\n    \"gitProof\": null\n  }\n}\n---\n\n## 目标与输入版本\n\n来源当前资料；正确口径为3段 · goal\n\n## 成果及准确引用\n\n来源当前资料；正确口径为3段 · result\n\n## 完成内容与可判证据\n\n来源当前资料；正确口径为3段 · evidence\n\n## 问题、限制及下游\n\n来源当前资料；正确口径为3段 · limits\n",
+              "content": {
+                "id": "17ba6504-37ba-4bcd-b1f6-14e8a0f48515",
+                "digest": "71e244d804e0b9dfa575b2fee796c077d33c442b41a483741b18307d13775215",
+                "bytes": 2694
+              },
+              "relativePath": "artifacts/generic/6f35be05-f86f-44e0-8c75-1553c3ee67ff/v0002.md",
+              "authorId": "9693c376-55c5-46b6-bbea-f45d32e866af",
+              "attemptId": "95afc9fa-d1c5-481f-9d5d-c3716db60e9c",
+              "actorBindingId": "4b95fd04-c8dc-4617-ab82-2b9e9399cee8",
+              "source": {
+                "taskId": "3067b0d3-1b54-4481-9408-30e9887e6caa",
+                "runId": "e21e029f-fb93-4ca4-b26e-4f903ab92814",
+                "turnId": "335dbfc8-774f-4cc7-b5bc-3cec7127f896"
+              },
+              "inputs": [
+                {
+                  "kind": "artifact",
+                  "source": {
+                    "node": {
+                      "itemId": "source"
+                    },
+                    "outputKey": "out"
+                  },
+                  "artifact": {
+                    "artifactId": "76fe7cda-ec68-4925-a3e1-442760e1c3d8",
+                    "versionId": "ba77a547-6f41-4ca0-910d-6fc5037518d4",
+                    "ordinal": 1,
+                    "digest": "9b517049c64908a4015dbf2e8d4715b0524a4d646fc65ff0282ad88920bbeedf"
+                  },
+                  "content": {
+                    "id": "c57caec9-4c78-4708-9e9c-8602be2b3927",
+                    "digest": "9b517049c64908a4015dbf2e8d4715b0524a4d646fc65ff0282ad88920bbeedf",
+                    "bytes": 2209
+                  },
+                  "artifactType": "source-document",
+                  "template": {
+                    "kind": "generic",
+                    "version": 1,
+                    "schemaDigest": "a531ccd9e81ffe0eabda6a8ef2d26876123787e8088bfc025e821b90f6775b50"
+                  }
+                }
+              ],
+              "gitProof": null,
+              "createdAt": 1796652000000,
+              "current": true
+            }
+          ],
+          "validation": [
+            {
+              "key": "check",
+              "status": "PASS",
+              "evidenceIds": [
+                "b42004c1-918a-4e38-a519-69a3e6f60f03"
+              ]
+            }
+          ],
+          "reason": "当前版本全部适用的必要关卡通过",
+          "gates": [
+            {
+              "key": "rule:f8385c7b-bcb8-46ef-ba99-75270f7b96ed:facts",
+              "applicability": "applicable",
+              "receiptId": "4adfb606-9492-4549-9cb6-febb20e0fec1",
+              "evidenceIds": [
+                "7012055a-457b-46ed-96c1-cee7cc376632"
+              ],
+              "dimensions": [
+                {
+                  "name": "来源",
+                  "verdict": "PASS",
+                  "evidenceIds": [
+                    "7012055a-457b-46ed-96c1-cee7cc376632"
+                  ],
+                  "findings": []
+                },
+                {
+                  "name": "事实",
+                  "verdict": "PASS",
+                  "evidenceIds": [
+                    "7012055a-457b-46ed-96c1-cee7cc376632"
+                  ],
+                  "findings": []
+                }
+              ],
+              "reviewerInstanceId": "63185096-5d1e-47ad-9b9d-e9dcd65bf789",
+              "reportVersionId": "ae98abf6-edb6-4a72-9244-244d72366a7e",
+              "targetVersionId": "313c4055-19d5-45de-b7ab-b02e3112511f",
+              "status": "PASS",
+              "reason": "当前目标、独立维度及真实终态均已核"
+            }
+          ]
+        },
+        {
+          "nodeKey": "fact-check",
+          "status": "PASS",
+          "attempt": {
+            "id": "417cadb3-e141-4ed2-8008-f3b42d80303f",
+            "work_id": "9f2257a4-8ad1-44a8-90a7-c2843b909b9a",
+            "work_run_id": "21e24d18-2577-4d89-926f-6cb2b6abd137",
+            "plan_revision_id": "9c264102-eba7-48ab-8541-9ba6b44b7ab8",
+            "node_key": "fact-check",
+            "ordinal": 2,
+            "reason": "business-rework",
+            "previous_attempt_id": "d0e12196-8cb4-4396-80b7-9c2a27040503",
+            "member_id": "63185096-5d1e-47ad-9b9d-e9dcd65bf789",
+            "member_revision_id": "75d7a65e-b352-4b62-969f-e0e5f0f9b0c1",
+            "contract_digest": "036f3c50bf1491dc6bc8310d7789487314d30d960eb56271a7eb81b1e6d109c5",
+            "input_digest": "b6b65e3f387a9c0478683984f79520593e2ecb0c9cab45bea56ad85889eefa5c",
+            "inputs_json": "[{\"kind\":\"artifact\",\"source\":{\"node\":{\"itemId\":\"draft\"},\"outputKey\":\"out\"},\"artifact\":{\"artifactId\":\"6f35be05-f86f-44e0-8c75-1553c3ee67ff\",\"versionId\":\"313c4055-19d5-45de-b7ab-b02e3112511f\",\"ordinal\":2,\"digest\":\"71e244d804e0b9dfa575b2fee796c077d33c442b41a483741b18307d13775215\"},\"content\":{\"id\":\"17ba6504-37ba-4bcd-b1f6-14e8a0f48515\",\"digest\":\"71e244d804e0b9dfa575b2fee796c077d33c442b41a483741b18307d13775215\",\"bytes\":2694},\"artifactType\":\"fact-document\",\"template\":{\"kind\":\"generic\",\"version\":1,\"schemaDigest\":\"a531ccd9e81ffe0eabda6a8ef2d26876123787e8088bfc025e821b90f6775b50\"}}]",
+            "instruction": "仅复核准确新版",
+            "request_key": "bot-87071fcf753e821fe5676ae1ad4800df80064631d0caec7012505baea60eb457",
+            "intent_digest": "cdd796973f9fdc239e46d8be31ae8a1f53b481408084b84582c9f80890b939ca",
+            "source_actor_id": "c6a35ab7-f45a-4a22-a5e4-892e6c954a6f",
+            "source_task_id": "dd79d926-4159-41d2-bfc9-e3b22805bf44",
+            "source_run_id": "9e9eba96-f1fa-4efa-855c-fde4dd6719c3",
+            "source_turn_id": "5c9d81e5-fc61-45ba-9587-e2057213fb6c",
+            "state": "completed",
+            "agent_task_id": "d0fa6254-3cc4-422f-9edd-afe2da176462",
+            "delegation_id": "274e8954-fd85-4fbb-bb56-716540a6420d",
+            "agent_attempt_id": "e1dcad49-3259-4a40-ae49-5f12126294b9",
+            "agent_run_id": "b0f1602e-4091-4759-aa8a-13698f81a5f8",
+            "agent_turn_id": "22e2e5ae-c885-4ae2-9c01-2f34395d3174",
+            "terminal_json": "{\"task_id\":\"d0fa6254-3cc4-422f-9edd-afe2da176462\",\"run_id\":\"b0f1602e-4091-4759-aa8a-13698f81a5f8\",\"turn_id\":\"22e2e5ae-c885-4ae2-9c01-2f34395d3174\",\"status\":\"completed\"}",
+            "created_at": 1796652000000,
+            "settled_at": 1796652000000
+          },
+          "artifacts": [
+            {
+              "artifactId": "966a52cd-7cf3-4753-a15f-0ada77faea9b",
+              "workId": "9f2257a4-8ad1-44a8-90a7-c2843b909b9a",
+              "workRunId": "21e24d18-2577-4d89-926f-6cb2b6abd137",
+              "nodeKey": "fact-check",
+              "outputKey": "report",
+              "ref": {
+                "artifactId": "966a52cd-7cf3-4753-a15f-0ada77faea9b",
+                "versionId": "ae98abf6-edb6-4a72-9244-244d72366a7e",
+                "ordinal": 2,
+                "digest": "f1e7c57c97c61653fb0c459b572da0d478cb5473a4e732ecd5e8829fe32aed97"
+              },
+              "template": {
+                "kind": "review",
+                "version": 1,
+                "schemaDigest": "48198c069ed36f1e1861e0a4a682d9f290f76c5011100f2e290a995da2b22cb2"
+              },
+              "artifactType": "review",
+              "markdown": "---\n{\n  \"schema\": \"willyou-work-markdown/v1\",\n  \"metadata\": {\n    \"projectId\": \"project\",\n    \"teamId\": \"173cfc42-3e38-489f-b213-c952972d87e7\",\n    \"workId\": \"9f2257a4-8ad1-44a8-90a7-c2843b909b9a\",\n    \"workRunId\": \"21e24d18-2577-4d89-926f-6cb2b6abd137\",\n    \"planRevisionId\": \"9c264102-eba7-48ab-8541-9ba6b44b7ab8\",\n    \"node\": {\n      \"itemId\": \"fact-check\"\n    },\n    \"attemptId\": \"417cadb3-e141-4ed2-8008-f3b42d80303f\",\n    \"artifactId\": \"966a52cd-7cf3-4753-a15f-0ada77faea9b\",\n    \"versionId\": \"ae98abf6-edb6-4a72-9244-244d72366a7e\",\n    \"ordinal\": 2,\n    \"outputKey\": \"report\",\n    \"artifactType\": \"review\",\n    \"authorInstanceId\": \"63185096-5d1e-47ad-9b9d-e9dcd65bf789\",\n    \"authorInstanceRevisionId\": \"75d7a65e-b352-4b62-969f-e0e5f0f9b0c1\",\n    \"actualActorBindingId\": \"04f1842a-3dbc-41e6-9375-b0561d97dadf\",\n    \"actualTaskId\": \"d0fa6254-3cc4-422f-9edd-afe2da176462\",\n    \"actualRunId\": \"b0f1602e-4091-4759-aa8a-13698f81a5f8\",\n    \"actualTurnId\": \"22e2e5ae-c885-4ae2-9c01-2f34395d3174\",\n    \"nativeBindingId\": \"742f4394-fdcc-4628-8ff6-20b0e4e394d9\",\n    \"nativeSessionId\": \"fixture-session-d0fa6254-3cc4-422f-9edd-afe2da176462\",\n    \"nativeTurnId\": \"fixture-native-2f6a50ef-bac8-4e10-a14f-8aa1226cb433\",\n    \"template\": {\n      \"kind\": \"review\",\n      \"version\": 1\n    },\n    \"contractDigest\": \"036f3c50bf1491dc6bc8310d7789487314d30d960eb56271a7eb81b1e6d109c5\",\n    \"inputDigest\": \"b6b65e3f387a9c0478683984f79520593e2ecb0c9cab45bea56ad85889eefa5c\",\n    \"inputs\": [\n      {\n        \"kind\": \"artifact\",\n        \"source\": {\n          \"node\": {\n            \"itemId\": \"draft\"\n          },\n          \"outputKey\": \"out\"\n        },\n        \"artifact\": {\n          \"artifactId\": \"6f35be05-f86f-44e0-8c75-1553c3ee67ff\",\n          \"versionId\": \"313c4055-19d5-45de-b7ab-b02e3112511f\",\n          \"ordinal\": 2,\n          \"digest\": \"71e244d804e0b9dfa575b2fee796c077d33c442b41a483741b18307d13775215\"\n        },\n        \"content\": {\n          \"id\": \"17ba6504-37ba-4bcd-b1f6-14e8a0f48515\",\n          \"digest\": \"71e244d804e0b9dfa575b2fee796c077d33c442b41a483741b18307d13775215\",\n          \"bytes\": 2694\n        },\n        \"artifactType\": \"fact-document\",\n        \"template\": {\n          \"kind\": \"generic\",\n          \"version\": 1,\n          \"schemaDigest\": \"a531ccd9e81ffe0eabda6a8ef2d26876123787e8088bfc025e821b90f6775b50\"\n        }\n      }\n    ],\n    \"gitProof\": null\n  }\n}\n---\n\n## 精确目标及规则\n\nordinary local evidence · target\n\n## 维度与实际核查范围\n\nordinary local evidence · scope\n\n## 结论及证据\n\nordinary local evidence · verdict\n\n## 问题表与必须修正项\n\nordinary local evidence · findings\n\n## 可选建议\n\nordinary local evidence · suggestions\n\n## 复审、阻塞与遗留\n\nordinary local evidence · followup\n",
+              "content": {
+                "id": "81472cb3-bee3-4a20-b468-4032cc8e3793",
+                "digest": "f1e7c57c97c61653fb0c459b572da0d478cb5473a4e732ecd5e8829fe32aed97",
+                "bytes": 2745
+              },
+              "relativePath": "artifacts/review/966a52cd-7cf3-4753-a15f-0ada77faea9b/v0002.md",
+              "authorId": "63185096-5d1e-47ad-9b9d-e9dcd65bf789",
+              "attemptId": "417cadb3-e141-4ed2-8008-f3b42d80303f",
+              "actorBindingId": "04f1842a-3dbc-41e6-9375-b0561d97dadf",
+              "source": {
+                "taskId": "d0fa6254-3cc4-422f-9edd-afe2da176462",
+                "runId": "b0f1602e-4091-4759-aa8a-13698f81a5f8",
+                "turnId": "22e2e5ae-c885-4ae2-9c01-2f34395d3174"
+              },
+              "inputs": [
+                {
+                  "kind": "artifact",
+                  "source": {
+                    "node": {
+                      "itemId": "draft"
+                    },
+                    "outputKey": "out"
+                  },
+                  "artifact": {
+                    "artifactId": "6f35be05-f86f-44e0-8c75-1553c3ee67ff",
+                    "versionId": "313c4055-19d5-45de-b7ab-b02e3112511f",
+                    "ordinal": 2,
+                    "digest": "71e244d804e0b9dfa575b2fee796c077d33c442b41a483741b18307d13775215"
+                  },
+                  "content": {
+                    "id": "17ba6504-37ba-4bcd-b1f6-14e8a0f48515",
+                    "digest": "71e244d804e0b9dfa575b2fee796c077d33c442b41a483741b18307d13775215",
+                    "bytes": 2694
+                  },
+                  "artifactType": "fact-document",
+                  "template": {
+                    "kind": "generic",
+                    "version": 1,
+                    "schemaDigest": "a531ccd9e81ffe0eabda6a8ef2d26876123787e8088bfc025e821b90f6775b50"
+                  }
+                }
+              ],
+              "gitProof": null,
+              "createdAt": 1796652000000,
+              "current": true
+            }
+          ],
+          "validation": [
+            {
+              "key": "check",
+              "status": "PASS",
+              "evidenceIds": [
+                "e83c4326-cac1-4c7d-87ed-ea1a32a08915"
+              ]
+            }
+          ],
+          "reason": "当前版本全部适用的必要关卡通过",
+          "gates": []
+        },
+        {
+          "nodeKey": "source",
+          "status": "PASS",
+          "attempt": {
+            "id": "71580a55-6bd2-4081-a9af-cd4b02b08bfb",
+            "work_id": "9f2257a4-8ad1-44a8-90a7-c2843b909b9a",
+            "work_run_id": "21e24d18-2577-4d89-926f-6cb2b6abd137",
+            "plan_revision_id": "9c264102-eba7-48ab-8541-9ba6b44b7ab8",
+            "node_key": "source",
+            "ordinal": 1,
+            "reason": "initial",
+            "previous_attempt_id": null,
+            "member_id": "ba0d9f34-efa9-4929-8579-77d4d7e3f8ff",
+            "member_revision_id": "218d7a4e-a319-4a7d-8769-a01c2a1dec0c",
+            "contract_digest": "be0183b1bdaeb1151be77d8def30ac6891e2b135aa27fa21cfbd6235ea6e0f4c",
+            "input_digest": "54561ae1cf864767b75aeee4e5e591344bb07daca51cdf0ab4ff6a1139a88d52",
+            "inputs_json": "[{\"kind\":\"requirement\",\"revisionId\":\"725cba30-2dd7-4a8f-a8fa-d1fe038ed887\",\"digest\":\"3eac3a4099ae7f758b410abc35735cf26d0147ce6fa0ca71ed9d0501afec9786\",\"content\":{\"id\":\"1a3cf024-b462-4be2-93cc-8b70905bd4ad\",\"digest\":\"d0c81a39d126cf6d9ef92fe3ca51143c9dea7e64c352356b6043bb6c7dcb7b14\",\"bytes\":66}}]",
+            "instruction": "Execute the exact authorized contract",
+            "request_key": "bot-98d9afab62d0f2087edcf7dfa1f8211225a999ba26deaabbfbccd964423accf7",
+            "intent_digest": "3cbaf613193003038e31ad1d697a0acf14ee0c22733795d950de74f7fb409091",
+            "source_actor_id": "c6a35ab7-f45a-4a22-a5e4-892e6c954a6f",
+            "source_task_id": "dd79d926-4159-41d2-bfc9-e3b22805bf44",
+            "source_run_id": "9e9eba96-f1fa-4efa-855c-fde4dd6719c3",
+            "source_turn_id": "5c9d81e5-fc61-45ba-9587-e2057213fb6c",
+            "state": "completed",
+            "agent_task_id": "785586d0-572f-432f-8eac-fd3f1d3a2211",
+            "delegation_id": "b0747977-f0bc-4fd1-a196-7d3620328a1c",
+            "agent_attempt_id": "9d92144d-8922-427d-be5e-c10f5caee101",
+            "agent_run_id": "b978241e-3742-4728-8c09-a49d70aa81c6",
+            "agent_turn_id": "f32401b6-2b85-4d74-9e19-abe3271ac890",
+            "terminal_json": "{\"task_id\":\"785586d0-572f-432f-8eac-fd3f1d3a2211\",\"run_id\":\"b978241e-3742-4728-8c09-a49d70aa81c6\",\"turn_id\":\"f32401b6-2b85-4d74-9e19-abe3271ac890\",\"status\":\"completed\"}",
+            "created_at": 1796652000000,
+            "settled_at": 1796652000000
+          },
+          "artifacts": [
+            {
+              "artifactId": "76fe7cda-ec68-4925-a3e1-442760e1c3d8",
+              "workId": "9f2257a4-8ad1-44a8-90a7-c2843b909b9a",
+              "workRunId": "21e24d18-2577-4d89-926f-6cb2b6abd137",
+              "nodeKey": "source",
+              "outputKey": "out",
+              "ref": {
+                "artifactId": "76fe7cda-ec68-4925-a3e1-442760e1c3d8",
+                "versionId": "ba77a547-6f41-4ca0-910d-6fc5037518d4",
+                "ordinal": 1,
+                "digest": "9b517049c64908a4015dbf2e8d4715b0524a4d646fc65ff0282ad88920bbeedf"
+              },
+              "template": {
+                "kind": "generic",
+                "version": 1,
+                "schemaDigest": "a531ccd9e81ffe0eabda6a8ef2d26876123787e8088bfc025e821b90f6775b50"
+              },
+              "artifactType": "source-document",
+              "markdown": "---\n{\n  \"schema\": \"willyou-work-markdown/v1\",\n  \"metadata\": {\n    \"projectId\": \"project\",\n    \"teamId\": \"173cfc42-3e38-489f-b213-c952972d87e7\",\n    \"workId\": \"9f2257a4-8ad1-44a8-90a7-c2843b909b9a\",\n    \"workRunId\": \"21e24d18-2577-4d89-926f-6cb2b6abd137\",\n    \"planRevisionId\": \"9c264102-eba7-48ab-8541-9ba6b44b7ab8\",\n    \"node\": {\n      \"itemId\": \"source\"\n    },\n    \"attemptId\": \"71580a55-6bd2-4081-a9af-cd4b02b08bfb\",\n    \"artifactId\": \"76fe7cda-ec68-4925-a3e1-442760e1c3d8\",\n    \"versionId\": \"ba77a547-6f41-4ca0-910d-6fc5037518d4\",\n    \"ordinal\": 1,\n    \"outputKey\": \"out\",\n    \"artifactType\": \"source-document\",\n    \"authorInstanceId\": \"ba0d9f34-efa9-4929-8579-77d4d7e3f8ff\",\n    \"authorInstanceRevisionId\": \"218d7a4e-a319-4a7d-8769-a01c2a1dec0c\",\n    \"actualActorBindingId\": \"ac5badd0-f30c-4733-8538-1b7c1269adb9\",\n    \"actualTaskId\": \"785586d0-572f-432f-8eac-fd3f1d3a2211\",\n    \"actualRunId\": \"b978241e-3742-4728-8c09-a49d70aa81c6\",\n    \"actualTurnId\": \"f32401b6-2b85-4d74-9e19-abe3271ac890\",\n    \"nativeBindingId\": \"5de8f457-1d37-4545-af20-be1b5ccf0d59\",\n    \"nativeSessionId\": \"fixture-session-785586d0-572f-432f-8eac-fd3f1d3a2211\",\n    \"nativeTurnId\": \"fixture-native-turn\",\n    \"template\": {\n      \"kind\": \"generic\",\n      \"version\": 1\n    },\n    \"contractDigest\": \"be0183b1bdaeb1151be77d8def30ac6891e2b135aa27fa21cfbd6235ea6e0f4c\",\n    \"inputDigest\": \"54561ae1cf864767b75aeee4e5e591344bb07daca51cdf0ab4ff6a1139a88d52\",\n    \"inputs\": [\n      {\n        \"kind\": \"requirement\",\n        \"revisionId\": \"725cba30-2dd7-4a8f-a8fa-d1fe038ed887\",\n        \"digest\": \"3eac3a4099ae7f758b410abc35735cf26d0147ce6fa0ca71ed9d0501afec9786\",\n        \"content\": {\n          \"id\": \"1a3cf024-b462-4be2-93cc-8b70905bd4ad\",\n          \"digest\": \"d0c81a39d126cf6d9ef92fe3ca51143c9dea7e64c352356b6043bb6c7dcb7b14\",\n          \"bytes\": 66\n        }\n      }\n    ],\n    \"gitProof\": null\n  }\n}\n---\n\n## 目标与输入版本\n\n合成事实：已确认普通资料仅3段 · goal\n\n## 成果及准确引用\n\n合成事实：已确认普通资料仅3段 · result\n\n## 完成内容与可判证据\n\n合成事实：已确认普通资料仅3段 · evidence\n\n## 问题、限制及下游\n\n合成事实：已确认普通资料仅3段 · limits\n",
+              "content": {
+                "id": "c57caec9-4c78-4708-9e9c-8602be2b3927",
+                "digest": "9b517049c64908a4015dbf2e8d4715b0524a4d646fc65ff0282ad88920bbeedf",
+                "bytes": 2209
+              },
+              "relativePath": "artifacts/generic/76fe7cda-ec68-4925-a3e1-442760e1c3d8/v0001.md",
+              "authorId": "ba0d9f34-efa9-4929-8579-77d4d7e3f8ff",
+              "attemptId": "71580a55-6bd2-4081-a9af-cd4b02b08bfb",
+              "actorBindingId": "ac5badd0-f30c-4733-8538-1b7c1269adb9",
+              "source": {
+                "taskId": "785586d0-572f-432f-8eac-fd3f1d3a2211",
+                "runId": "b978241e-3742-4728-8c09-a49d70aa81c6",
+                "turnId": "f32401b6-2b85-4d74-9e19-abe3271ac890"
+              },
+              "inputs": [
+                {
+                  "kind": "requirement",
+                  "revisionId": "725cba30-2dd7-4a8f-a8fa-d1fe038ed887",
+                  "digest": "3eac3a4099ae7f758b410abc35735cf26d0147ce6fa0ca71ed9d0501afec9786",
+                  "content": {
+                    "id": "1a3cf024-b462-4be2-93cc-8b70905bd4ad",
+                    "digest": "d0c81a39d126cf6d9ef92fe3ca51143c9dea7e64c352356b6043bb6c7dcb7b14",
+                    "bytes": 66
+                  }
+                }
+              ],
+              "gitProof": null,
+              "createdAt": 1796652000000,
+              "current": true
+            }
+          ],
+          "validation": [
+            {
+              "key": "check",
+              "status": "PASS",
+              "evidenceIds": [
+                "0ebc9a6c-d3a0-48c0-b250-69bb0e70f099"
+              ]
+            }
+          ],
+          "reason": "当前版本全部适用的必要关卡通过",
+          "gates": []
+        }
+      ],
+      "artifacts": [
+        {
+          "source": {
+            "node": {
+              "itemId": "draft"
+            },
+            "outputKey": "out"
+          },
+          "artifact": {
+            "artifactId": "6f35be05-f86f-44e0-8c75-1553c3ee67ff",
+            "versionId": "313c4055-19d5-45de-b7ab-b02e3112511f",
+            "ordinal": 2,
+            "digest": "71e244d804e0b9dfa575b2fee796c077d33c442b41a483741b18307d13775215"
+          }
+        }
+      ]
+    }
+  },
+  "official": {
+    "team": "1fc5a88c-b6aa-4a4c-8ccc-363066af8557",
+    "plan": "4fc5c7b7-a7a7-472b-b45d-f15e8c25efbd",
+    "checks": [
+      {
+        "binding": {
+          "kind": "team-rule",
+          "ruleId": "940c5e50-9c28-59ec-9518-7a7e0dfb3c3f",
+          "checkKey": "check"
+        },
+        "target": {
+          "node": {
+            "itemId": "cases"
+          },
+          "outputKey": "out"
+        },
+        "reviewer": {
+          "itemId": "coverage"
+        },
+        "dimensions": [
+          "业务覆盖",
+          "验收预期"
+        ]
+      },
+      {
+        "binding": {
+          "kind": "member-review",
+          "authorInstanceId": "84b7ee7e-9adf-4c28-9dc7-14b743a89717"
+        },
+        "target": {
+          "node": {
+            "itemId": "design"
+          },
+          "outputKey": "out"
+        },
+        "reviewer": {
+          "itemId": "design-review"
+        },
+        "dimensions": [
+          "完整技术范围",
+          "真实实验依据"
+        ]
+      },
+      {
+        "binding": {
+          "kind": "team-rule",
+          "ruleId": "a733dd6c-729c-5dae-ac58-da4ba2f6abad",
+          "checkKey": "check"
+        },
+        "target": {
+          "node": {
+            "itemId": "implementation"
+          },
+          "outputKey": "out"
+        },
+        "reviewer": {
+          "itemId": "implementation-review"
+        },
+        "dimensions": [
+          "技术/工程",
+          "业务/规格"
+        ]
+      },
+      {
+        "binding": {
+          "kind": "team-rule",
+          "ruleId": "9a3c6598-6efb-5be7-be50-6f0232079d2b",
+          "checkKey": "check"
+        },
+        "target": {
+          "node": {
+            "itemId": "implementation"
+          },
+          "outputKey": "out"
+        },
+        "reviewer": {
+          "itemId": "qa-run"
+        },
+        "dimensions": [
+          "实际验收"
+        ]
+      }
+    ]
+  },
+  "boundary": "both use actual same production core and separate private databases/project fixtures, custom facts/evidence synthetic human-authored benign local documents; no actual model, native execution, external publication"
+}

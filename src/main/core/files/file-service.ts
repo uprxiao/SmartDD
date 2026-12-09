@@ -45,6 +45,7 @@ import { TERMINAL_IMAGE_LIMITS } from '@shared/terminal-image';
 import { validatePptxImageContainer } from './office/pptx-image-container';
 import { markdownRemoteImageRequest, type MarkdownRemoteImageRequest } from '@shared/markdown-remote-image';
 import { fetchMarkdownRemoteImage } from './markdown-remote-image';
+import {workspacePathsOverlap} from '../agent/registered-workspace-cleanup';
 
 interface DocumentRecord { owner: string; scopeKey: string; lease: string; issuedRoot: RootLease; generation: number; relativePath: string; documentKey: string; revision: FileRevision; content: FileDocument['content']; writable:boolean; readOnly:boolean; attachment?: FileDocument['attachment']; abort: AbortController; missingIdentity?: FileIdentity }
 interface Operation { fingerprint: string; filePath: string; result: Promise<FileSaveReceipt> }
@@ -78,6 +79,13 @@ export class FileService {
   readonly office: FileOfficeService;
   readonly officePages: FileOfficePagesService;
   readonly pptx:FilePptxService;
+  workspaceBusy(path:string){
+    const overlap=(p:string)=>workspacePathsOverlap(path,p);
+    return this.roots.workspaceBusy(path)||this.broker.workspaceBusy(path)||this.recovery.workspaceBusy(path)||
+      [...this.documents.values()].some(x=>overlap(x.issuedRoot.canonicalPath))||
+      [...this.draftOwners.values()].some(x=>overlap(x.filePath))||
+      [...this.queues.keys(),...this.unresolved.keys()].some(x=>x.startsWith('local-path:')&&overlap(x.slice('local-path:'.length)));
+  }
   constructor(readonly roots: FileRootsService, private readonly broker: NativeFileBroker, readonly recovery: FileRecoveryStore, private readonly diagramRenderer?: FileDiagramRenderer, preferences?: OpenerPreferences, tex?: TexConfiguration, office?: OfficeEngineConfiguration, officeWorkerPath?:string, pages?:OfficeEngineConfiguration, pagesWorkerPath?:string,pptxWorkerPath?:string, viewerPreferences?: ViewerPreferences, languagePreferences?: LanguagePreferences) {
     this.watcher = new FileWatchService(roots, broker, recovery); this.searcher = new FileSearchService(roots, broker, recovery);
     this.languages = new FileLanguageService((owner, ref) => this.lspSource(owner, ref), languagePreferences);
@@ -89,7 +97,7 @@ export class FileService {
       // An external refresh updates the disk revision, but a dirty Office
       // document remains a valid local buffer. Save compares its own baseHash.
       const assert = () => { const current=this.requireDocument(owner,ref);if(strict && current.record.revision.hash!==revision.hash)throw new FileError('CHANGED','Office 文档内容已改变'); };
-      return { name: basename(record.relativePath), hash: revision.hash, size: revision.size, writable:record.writable, lifetime:record.abort.signal, signal: AbortSignal.any([record.abort.signal, lease.abort.signal]), assert, read: async (offset, length, signal) => {
+      return { name: lease.documentProof?.name??basename(record.relativePath), hash: revision.hash, size: revision.size, writable:record.writable, ...(lease.documentProof?{sealed:true}:{}), lifetime:record.abort.signal, signal: AbortSignal.any([record.abort.signal, lease.abort.signal]), assert, read: async (offset, length, signal) => {
         assert();
         const result = await this.readRequest<NativeFileResult>('chunk', lease, record.relativePath, { offset, length, expectedHash: revision.hash, expectedRevision: revision, resourceLimit: OFFICE_LIMITS.inputBytes }, AbortSignal.any([record.abort.signal, lease.abort.signal, signal]));
         assert(); return Buffer.from(result.base64!, 'base64');
@@ -106,7 +114,7 @@ export class FileService {
     const resourceSource = (owner: string, ref: FileRef, media: boolean) => {
       const { record, lease } = this.requireDocument(owner, ref), revision = { ...record.revision };
       const content = record.content, resourceLimit = media ? MEDIA_LIMIT : content?.kind === 'pdf' ? FILE_LIMITS.asset : FILE_IMAGE_LIMIT;
-      return { name: basename(record.relativePath), revision, content, signal: AbortSignal.any([record.abort.signal, lease.abort.signal]), read: async (offset: number, length: number, signal: AbortSignal) => {
+      return { name: lease.documentProof?.name??basename(record.relativePath), revision, content, signal: AbortSignal.any([record.abort.signal, lease.abort.signal]), read: async (offset: number, length: number, signal: AbortSignal) => {
         const current = this.requireDocument(owner, ref);
         if (current.record.revision.hash !== revision.hash) throw new FileError('CHANGED', '媒体内容已改变');
         const result = await this.readRequest<NativeFileResult>('chunk', lease, record.relativePath, { offset, length, expectedHash: revision.hash, expectedRevision: revision, resourceLimit }, AbortSignal.any([record.abort.signal, lease.abort.signal, signal]));
@@ -243,7 +251,7 @@ export class FileService {
   htmlSource(owner: string, ref: FileRef): HtmlSource {
     const { record, lease } = this.requireDocument(owner, ref), baseHash = record.revision.hash;
     const assert = () => { if (this.requireDocument(owner, ref).record.revision.hash !== baseHash) throw new FileError('CHANGED', 'HTML文档内容已改变'); };
-    return { path: record.relativePath, hash: baseHash, ...(record.readOnly && record.attachment?.textKind === 'html' ? { attachmentHtml: true } : {}), signal: AbortSignal.any([record.abort.signal, lease.abort.signal]), assert, read: async (relativePath, byteLimit, signal) => {
+    return { path: record.relativePath, hash: baseHash, ...(lease.documentProof?{sealed:true}:{}), ...(record.readOnly && record.attachment?.textKind === 'html' ? { attachmentHtml: true } : {}), signal: AbortSignal.any([record.abort.signal, lease.abort.signal]), assert, read: async (relativePath, byteLimit, signal) => {
       filePathSchema.parse(relativePath); assert();
       const result = await this.readRequest<NativeFileResult>('read', lease, relativePath, { byteLimit }, AbortSignal.any([record.abort.signal, signal]));
       assert(); return { bytes: new Uint8Array(Buffer.from(result.base64!, 'base64')), hash: result.revision.hash };
@@ -251,6 +259,7 @@ export class FileService {
   }
   texSource(owner: string, ref: FileRef): TexDocumentSource {
     const { record, lease } = this.requireDocument(owner, ref), baseHash = record.revision.hash;
+    if(lease.documentProof)throw new FileError('PERMISSION','封存附件仅预览原字节，不编译或读取其他资源');
     const assert = () => { if (this.requireDocument(owner, ref).record.revision.hash !== baseHash) throw new FileError('CHANGED', 'TeX 源码内容已改变'); };
     return { path: record.relativePath, hash: baseHash, signal: AbortSignal.any([record.abort.signal, lease.abort.signal]), assert,
       stat: async (path, signal) => { filePathSchema.parse(path); assert(); const result = await this.readRequest<NativeFileResult>('stat', lease, path, { byteLimit: TEX_LIMITS.snapshotBytes }, AbortSignal.any([record.abort.signal, signal])); assert(); return result.revision; },
@@ -319,6 +328,7 @@ export class FileService {
   async markdownRemoteImage(owner: string, ref: FileRef, input: MarkdownRemoteImageRequest) {
     const { id, href } = markdownRemoteImageRequest.parse(input);
     const { record, lease } = this.requireDocument(owner, ref);
+    if(lease.documentProof)throw new FileError('PERMISSION','封存附件不读取外部图片');
     if (!/\.(?:md|markdown|mdown|mdx|mkd)$/i.test(record.relativePath)) throw new FileError('UNTRUSTED', '外链图片仅用于 Markdown 预览');
     const key = `${owner}/${id}`;
     if (this.markdownImages.has(key)) throw new FileError('IDEMPOTENCY', '外链图片请求编号已使用');
@@ -401,17 +411,33 @@ export class FileService {
   }
   /** The caller resolves the path from the original task turn in the main process. */
   async openTaskAttachment(owner: string, taskId: string, source: { root: string; relativePath: string; mimeType: string }): Promise<FileDocument> {
+    return this.openPrivateAttachment(owner,{kind:'task',taskId},source);
+  }
+  async openBotRequirementAttachment(owner:string,source:{scope:FileScope;root:string;relativePath:string;mimeType:string;name:string;hash:string;bytes:number;authorize:()=>void}):Promise<FileDocument>{
+    return this.openBotSealedDocument(owner,source,'封存需求附件');
+  }
+  async openBotArtifactDocument(owner:string,source:Parameters<FileService['openBotRequirementAttachment']>[1]):Promise<FileDocument>{
+    return this.openBotSealedDocument(owner,source,'封存成果原件');
+  }
+  private async openBotSealedDocument(owner:string,source:Parameters<FileService['openBotRequirementAttachment']>[1],label:string):Promise<FileDocument>{
+    const {scope,name,hash,bytes,authorize}=source;
+    if(!name||name.length>120||/[\u0000-\u001f\u007f/\\]/.test(name)||name==='.'||name==='..'||!/^[a-f0-9]{64}$/.test(hash)||!Number.isSafeInteger(bytes)||bytes<1||typeof authorize!=='function')
+      throw new FileError('INVALID_INPUT','原封存附件证明无效');
+    return this.openPrivateAttachment(owner,scope,source,{name,hash,bytes,authorize},label);
+  }
+  private async openPrivateAttachment(owner:string,scope:FileScope,source:{root:string;relativePath:string;mimeType:string},proof?:RootLease['documentProof'],label='任务附件'):Promise<FileDocument>{
     const relativePath = filePathSchema.parse(source.relativePath);
     const hint = fileAttachmentHintSchema.parse({ mimeType: source.mimeType });
+    proof?.authorize();
     await this.recovery.ready();
     const descriptor = await this.broker.request<RootDescriptor>({ operation: 'inspect-root', path: source.root });
     if (descriptor.path !== source.root) throw new FileError('STALE_ROOT', '附件目录已变化');
     // Only the resulting document ID grants access. The root is never exposed by the root registry.
     const lease: RootLease = {
-      lease: randomUUID(), generation: 0, owner, scope: { kind: 'task', taskId }, projectId: null,
-      source: 'task-cwd', sourceId: taskId, label: '任务附件', path: source.root,
+      lease: randomUUID(), generation: 0, owner, scope, projectId: scope.kind==='project'?scope.projectId:null,
+      source: scope.kind==='task'?'task-cwd':'project-directory', sourceId: scope.kind==='task'?scope.taskId:scope.projectId, label, path: source.root,
       sourcePath: source.root, canonicalPath: descriptor.path, identity: descriptor.identity,
-      descriptor, abort: new AbortController(), documentPath: relativePath,
+      descriptor, abort: new AbortController(), documentPath: relativePath, ...(proof?{documentProof:proof}:{}),
     };
     const result = await this.readRequest<NativeFileResult>('stat', lease, relativePath);
     if (result.relativePath !== relativePath) throw new FileError('CHANGED', '附件原路径已变化');
@@ -621,7 +647,13 @@ export class FileService {
 
   private requireDocument(owner: string, input: FileRef): { record: DocumentRecord; lease: RootLease } {
     const { record, lease } = this.requireIssuedDocument(owner, input);
+    this.assertDocumentProof(lease);
     return { record, lease: lease.documentPath ? lease : this.roots.require(owner, input) };
+  }
+  private assertDocumentProof(lease:RootLease){
+    if(!lease.documentProof)return;
+    if(lease.abort.signal.aborted)throw new FileError('UNTRUSTED','原封存附件预览授权已失效，请重新打开');
+    try{lease.documentProof.authorize();}catch(error){lease.abort.abort();throw error;}
   }
   private requireIssuedDocument(owner: string, input: FileRef): { record: DocumentRecord; lease: RootLease } {
     const ref = fileRefSchema.parse(input), record = this.documents.get(ref.id);
@@ -632,7 +664,7 @@ export class FileService {
     const documentKey = `local:${identityKey(result.revision)}`;
     const previous = this.documents.get(id); readOnly ||= previous?.readOnly ?? false;
     const writable = result.writable && !readOnly;
-    const name = basename(result.relativePath), sample = result.sampleBase64 ?? result.base64?.slice(0, 5464) ?? '';
+    const name = lease.documentProof?.name??basename(result.relativePath), sample = result.sampleBase64 ?? result.base64?.slice(0, 5464) ?? '';
     const content = classifyFile(name, Buffer.from(sample, 'base64')), hint = previous?.attachment ?? attachmentHint;
     const attachment = readOnly && hint ? { ...(hint.mimeType !== undefined ? { mimeType: hint.mimeType } : {}), textKind: content.kind === 'text' ? attachmentTextKind(name, hint.mimeType) : null } : undefined;
     this.documents.set(id, { owner, scopeKey: scopeKey(lease.scope), lease: lease.lease, issuedRoot: lease, generation: lease.generation, relativePath: result.relativePath, documentKey, revision: result.revision, content, writable, readOnly, ...(attachment ? { attachment } : {}), abort: previous?.abort ?? (lease.documentPath ? lease.abort : new AbortController()) });
@@ -654,6 +686,7 @@ export class FileService {
     }
     const current = this.requireDocument(owner, ref).record;
     if (lease.documentPath && (result.relativePath !== current.relativePath || identityKey(current.revision) !== identityKey(result.revision))) {
+      if(lease.documentProof)lease.abort.abort();
       throw new FileError('CHANGED', '附件文件已变化，请从消息中重新打开');
     }
     if (!current.missingIdentity && identityKey(current.revision) !== identityKey(result.revision)) {
@@ -676,9 +709,25 @@ export class FileService {
   }
   private async readRequest<T>(operation: string, lease: RootLease, relativePath: string, extra: Record<string, unknown> = {}, signal?: AbortSignal): Promise<T> {
     if (lease.documentPath && relativePath !== lease.documentPath) throw new FileError('UNTRUSTED', '附件预览仅能读取当前附件');
-    try { return await this.broker.request<T>({ operation, root: lease.descriptor, relativePath, protected: this.recovery.protectedIdentities(), ...extra }, { signal: signal ? AbortSignal.any([lease.abort.signal, signal]) : lease.abort.signal }); }
+    const proof=lease.documentProof;
+    if(proof){
+      if(!['stat','read','chunk'].includes(operation))throw new FileError('PERMISSION','封存附件仅允许读取原件');
+      this.assertDocumentProof(lease);
+    }
+    try {
+      const result=await this.broker.request<T>({ operation, root: lease.descriptor, relativePath, protected: this.recovery.protectedIdentities(), ...extra }, { signal: signal ? AbortSignal.any([lease.abort.signal, signal]) : lease.abort.signal });
+      if(proof){
+        this.assertDocumentProof(lease);
+        const revision=(result as NativeFileResult).revision;
+        if(!revision||revision.hash!==proof.hash||revision.size!==proof.bytes){lease.abort.abort();throw new FileError('CHANGED','封存附件原字节已改变，不能以同名文件替代');}
+      }
+      return result;
+    }
     catch (error) {
-      if (lease.documentPath) throw error;
+      if (lease.documentPath) {
+        if(proof&&error instanceof FileError&&['MISSING','STALE_ROOT','CHANGED','NOT_REGULAR','OUTSIDE_ROOT','PERMISSION','UNTRUSTED'].includes(error.code))lease.abort.abort();
+        throw error;
+      }
       if (await this.roots.observeFailure(lease, error)) throw new FileError('STALE_ROOT', '原目录已失效；手工草稿仍保留，请恢复原目录后重新关联');
       this.roots.require(lease.owner, lease); throw error;
     }

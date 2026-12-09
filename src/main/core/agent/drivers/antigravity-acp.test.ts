@@ -356,3 +356,100 @@ test.skipIf(!executable)('resumed conversation reports request-scoped upstream a
     for(const marker of ['AUTH-SEED','AUTH-FAIL','AUTH-FRESH','AUTH-RECOVERED','AUTH-QUOTE'])expect(calls.some(c=>c.marker===marker&&c.model===carbon)).toBe(true);
   }finally{await driver?.close();if(server.listening)await new Promise<void>(r=>{server.close(()=>r());server.closeAllConnections()});await rm(home,{recursive:true,force:true});}
 },45_000);
+
+test.each([true,false])('DEV-04B ACP actual stdio fixture requires declared static append (%s)',async declared=>{
+  const {compileManagedContext}=await import('../managed-context');
+  const {chmod,readFile}=await import('node:fs/promises');
+  const root=await mkdtemp(join(tmpdir(),'wy-managed-acp-test-')),script=join(root,'fixture-acp'),log=join(root,'requests.jsonl');
+  const spec=compileManagedContext({soul:'frozen fixture role',scope:'scope',sop:'sop',common:'common'});
+  // A local stdio protocol fixture; never authenticates to an actual provider.
+  await writeFile(script,`#!/usr/bin/env node
+const fs=require('node:fs'),rl=require('node:readline').createInterface({input:process.stdin});
+rl.on('line',line=>{const m=JSON.parse(line);fs.appendFileSync(${JSON.stringify(log)},line+'\\n');if(m.id===undefined)return;
+const response=m.method==='initialize'?{protocolVersion:1,authMethods:[{id:'gemini-api-key'}],agentCapabilities:${JSON.stringify(declared?{_meta:{antigravity:{systemPrompt:{append:true}}}}:{})}}:
+m.method==='session/new'||m.method==='session/resume'?{sessionId:'local-session',configOptions:[]}:{};process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result:response})+'\\n');});
+`);
+  await chmod(script,0o700);
+  const driver=antigravityAcpDriver.create();
+  try{
+    const options:DriverOpenOptions={executable:{path:script,version:'1.5.24'},cwd:root,env:{HOME:root,PATH:process.env.PATH??'/usr/bin:/bin',GEMINI_API_KEY:'synthetic-local-only'},tier:'ask',managedContext:spec};
+    if(declared){
+      const opened=await driver.open(options);
+      expect(opened.managedContextTransport).toMatchObject({channel:'session-system-append',stage:'request-accepted',payloadDigest:spec.payloadDigest});
+      const lines=(await readFile(log,'utf8')).trim().split('\n').map(s=>JSON.parse(s));
+      expect(lines.find(m=>m.method==='session/new').params._meta).toEqual({antigravity:{systemPrompt:{append:spec.instructions}}});
+    }else{
+      await expect(driver.open(options)).rejects.toThrow('未声明');
+      expect(await readFile(log,'utf8')).not.toContain('session/new');
+    }
+  }finally{await driver.close();await rm(root,{recursive:true,force:true});}
+});
+
+test.each(['managed-good','managed-missing','ordinary-fallback'] as const)('A091 actual local ACP stdio selection does not silently fall back in managed mode (%s)',async mode=>{
+  const {compileManagedContext}=await import('../managed-context');
+  const {chmod,readFile}=await import('node:fs/promises');
+  const root=await mkdtemp(join(tmpdir(),'wy-managed-acp-selection-')),script=join(root,'fixture-acp'),log=join(root,'requests.jsonl');
+  const spec=compileManagedContext({soul:'fixture role',scope:'scope',sop:'sop',common:'rules'});
+  await writeFile(script,`#!/usr/bin/env node
+const fs=require('node:fs'),rl=require('node:readline').createInterface({input:process.stdin});let model='fixture-default',effort='low';
+const opts=()=>[{id:'model',category:'model',type:'select',currentValue:model,options:[{value:'fixture-default'},{value:'fixture-exact'}]},{id:'thought_level',category:'thought_level',type:'select',currentValue:effort,options:[{value:'low'},{value:'medium'}]}];
+rl.on('line',line=>{const m=JSON.parse(line);fs.appendFileSync(${JSON.stringify(log)},line+'\\n');if(m.id===undefined)return;
+let r={};if(m.method==='initialize')r={protocolVersion:1,authMethods:[{id:'gemini-api-key'}],agentCapabilities:{_meta:{antigravity:{systemPrompt:{append:true}}}}};
+else if(m.method==='session/new'||m.method==='session/resume')r={sessionId:'local-session',configOptions:opts()};
+else if(m.method==='session/set_config_option'){if(m.params.configId==='model')model=m.params.value;if(m.params.configId==='thought_level')effort=m.params.value;r={configOptions:opts()};}
+else if(m.method==='session/prompt')r={stopReason:'end_turn'};process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result:r})+'\\n');});
+`);
+  await chmod(script,0o700);const driver=antigravityAcpDriver.create();
+  const options:DriverOpenOptions={executable:{path:script,version:'1.5.24'},cwd:root,env:{HOME:root,PATH:process.env.PATH??'/usr/bin:/bin',GEMINI_API_KEY:'synthetic-local-only'},tier:'ask',model:'fixture-exact',
+    ...(mode!=='ordinary-fallback'?{managedContext:spec,managedEffort:mode==='managed-missing'?'high':'medium'}:{})};
+  const calls=async(method:string)=>(await readFile(log,'utf8')).trim().split('\n').map(s=>JSON.parse(s)).filter(m=>m.method===method);
+  try{
+    if(mode==='managed-missing'){
+      await expect(driver.open(options)).rejects.toThrow('未公布原受管推理档位');expect(await calls('session/prompt')).toHaveLength(0);return;
+    }
+    const opened=await driver.open(options);
+    if(mode==='managed-good'){
+      expect(opened.nativeSelection).toEqual({model:'fixture-exact',effort:'medium'});
+      expect((await calls('session/set_config_option')).map(m=>[m.params.configId,m.params.value])).toEqual([['model','fixture-exact'],['thought_level','medium']]);
+      await expect(driver.startTurn({clientInputId:'wrong',text:'must not send',tier:'ask',model:'fixture-exact',effort:'high'})).rejects.toThrow('原受管');
+      expect(await calls('session/prompt')).toHaveLength(0);return;
+    }
+    const turn=finished(driver);await driver.startTurn({clientInputId:'ordinary',text:'ordinary fixture',tier:'ask',model:'fixture-exact',effort:'high'});
+    expect((await turn).status).toBe('completed');expect(await calls('session/prompt')).toHaveLength(1);
+  }finally{await driver.close();await rm(root,{recursive:true,force:true});}
+});
+
+test('managed ACP refuses native permission widening and replies deny to an unqualified native tool request',async()=>{
+  const {compileManagedContext}=await import('../managed-context');
+  const {chmod,readFile}=await import('node:fs/promises');
+  const root=await mkdtemp(join(tmpdir(),'wy-managed-approval-')),script=join(root,'fixture-acp'),log=join(root,'requests.jsonl');
+  const spec=compileManagedContext({soul:'synthetic reviewer',scope:'host-only',sop:'read approved fixture',common:'no native privilege'});
+  await writeFile(script,`#!/usr/bin/env node
+const fs=require('node:fs'),rl=require('node:readline').createInterface({input:process.stdin});
+const send=m=>process.stdout.write(JSON.stringify(m)+'\\n');
+const opts=[{id:'model',category:'model',type:'select',currentValue:'fixture',options:[{value:'fixture'}]},{id:'thought_level',category:'thought_level',type:'select',currentValue:'medium',options:[{value:'medium'}]}];
+let promptId;
+rl.on('line',line=>{const m=JSON.parse(line);fs.appendFileSync(${JSON.stringify(log)},line+'\\n');if(m.id===undefined)return;
+if(m.id==='approval-fixture'&&m.result){send({jsonrpc:'2.0',id:promptId,result:{stopReason:'end_turn'}});return;}
+if(m.method==='session/prompt'){promptId=m.id;send({jsonrpc:'2.0',id:'approval-fixture',method:'session/request_permission',params:{sessionId:'local-session',toolCall:{title:'ordinary local fixture operation'},options:[{optionId:'allow',kind:'allow_once'},{optionId:'deny',kind:'reject_once'}]}});return;}
+let r={};if(m.method==='initialize')r={protocolVersion:1,authMethods:[{id:'gemini-api-key'}],agentCapabilities:{_meta:{antigravity:{systemPrompt:{append:true}}}}};else if(m.method==='session/new')r={sessionId:'local-session',configOptions:opts};
+send({jsonrpc:'2.0',id:m.id,result:r});});
+`);
+  await chmod(script,0o700);
+  const base:DriverOpenOptions={executable:{path:script,version:'1.5.24'},cwd:root,env:{HOME:root,PATH:process.env.PATH??'/usr/bin:/bin',GEMINI_API_KEY:'synthetic-local-only'},tier:'ask',model:'fixture',managedEffort:'medium',managedContext:spec};
+  const driver=antigravityAcpDriver.create(),events:DriverEvent[]=[];driver.on(e=>events.push(e));
+  try{
+    for(const input of [{...base,tier:'full' as const},{...base,extraArgs:['acp','--sandbox=false']},{...base,extraArgs:['acp','--dangerously-skip-permissions']}])
+      await expect(driver.open(input)).rejects.toThrow('受管');
+    await driver.open(base);
+    await expect(driver.startTurn({clientInputId:'wrong-tier',text:'must not issue',tier:'full',model:'fixture',effort:'medium'})).rejects.toThrow('权限档位');
+    const result=finished(driver);
+    await driver.startTurn({clientInputId:'read-fixture',text:'read ordinary fixture',tier:'ask',model:'fixture',effort:'medium'});
+    expect(await driver.setTurnTier?.('ask','full')).toBe(false);
+    await result;
+    const rows=(await readFile(log,'utf8')).trim().split('\n').map(s=>JSON.parse(s));
+    expect(rows.filter(m=>m.method==='session/prompt')).toHaveLength(1);
+    expect(rows.find(m=>m.id==='approval-fixture')?.result).toEqual({outcome:{outcome:'selected',optionId:'deny'}});
+    expect(events.filter(e=>e.type==='request')).toHaveLength(0);
+  }finally{await driver.close();await rm(root,{recursive:true,force:true});}
+});

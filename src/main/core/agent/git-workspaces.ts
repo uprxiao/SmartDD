@@ -6,6 +6,10 @@ import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import type { AgentStore } from './agent-store';
 import { DriverError } from './driver';
 import type { WorkspaceCommandOptions } from './owned-command';
+import {isPersistedWorkOwnedTask} from './managed-work-boundary';
+import {isProjectTextCandidateRegistration} from './host-artifact-workspace';
+import {cleanupGitArgs,cleanupGitEnv,inspectRegisteredWorkspaceCleanup,observeRegisteredWorkspaceRemoved,type RegisteredCleanupFacts} from './registered-workspace-cleanup';
+import {gitOperationMarkerPresent,unfinishedGitOperationNames} from './git-operation-state';
 export interface WorkspaceRow { workspace_id: string; task_id: string; child_task_id: string | null; kind: 'main' | 'git_worktree'; repo_root: string; path: string; branch: string | null; base_commit: string | null; state: 'preparing' | 'ready' | 'failed' | 'archived'; deps_result: string | null }
 export interface GitResult { stdout: string; stderr: string; code: number }
 type Command = (cwd: string, command: string, args: readonly string[], timeoutMs?: number, options?: WorkspaceCommandOptions) => Promise<GitResult>;
@@ -22,7 +26,8 @@ interface WorktreePreparation {
   expectedRoot?: string;
 }
 export const runWorkspaceCommand: Command = (cwd, command, args, timeoutMs = 120_000, options = {}) => new Promise(resolveCommand => {
-  execFile(command, [...args], { cwd, signal: options.signal, timeout: timeoutMs, maxBuffer: 8 * 1024 * 1024, encoding: 'utf8', env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } }, (e, stdout, stderr) => resolveCommand({ stdout, stderr, code: e ? typeof e.code === 'number' ? e.code : -1 : 0 }));
+  const env=options.strictLocalGit?cleanupGitEnv(process.env):process.env;
+  execFile(command, [...args], { cwd, signal: options.signal, timeout: timeoutMs, maxBuffer: 8 * 1024 * 1024, encoding: 'utf8', env: { ...env, GIT_TERMINAL_PROMPT: '0' } }, (e, stdout, stderr) => resolveCommand({ stdout, stderr, code: e ? typeof e.code === 'number' ? e.code : -1 : 0 }));
 });
 const at = () => new Date().toISOString();
 const inside = (root: string, path: string) => { const r = relative(root, path); return !r || (!isAbsolute(r) && r !== '..' && !r.startsWith('../')); };
@@ -48,7 +53,16 @@ export class GitWorkspaces {
     if (status.code !== 0) throw new DriverError('STATE', '无法核对主目录尚未提交的文件');
     return { baseCommit, uncommittedFiles: status.stdout.split('\0').filter(Boolean).length };
   }
-  workspace(childTaskId: string) { return this.d.store.sqlite.prepare("SELECT * FROM agent_workspaces WHERE child_task_id=? AND kind='git_worktree' AND state<>'archived' ORDER BY rowid DESC LIMIT 1").get(childTaskId) as WorkspaceRow | undefined; }
+  private registeredWorkspaces(childTaskId:string){return this.d.store.sqlite.prepare("SELECT * FROM agent_workspaces WHERE child_task_id=? AND kind='git_worktree' AND state<>'archived' ORDER BY rowid DESC").all(childTaskId) as WorkspaceRow[];}
+  hasHostTextArtifactClaim(childTaskId:string){return this.registeredWorkspaces(childTaskId).some(w=>isProjectTextCandidateRegistration(this.d.store.sqlite,w.workspace_id));}
+  workspace(childTaskId: string):WorkspaceRow|undefined {
+    const rows=this.registeredWorkspaces(childTaskId),claims=rows.filter(w=>isProjectTextCandidateRegistration(this.d.store.sqlite,w.workspace_id));
+    if(claims.length){
+      if(claims.length!==rows.length)throw new DriverError('STATE','原宿主候选与普通执行工作副本登记冲突，不能推定执行目录');
+      return undefined;
+    }
+    return rows[0];
+  }
   snapshotExclusions(taskId: string, cwd: string, userData: string) {
     const stateRoot = resolve(this.d.home, '.willyou');
     const root = join(stateRoot, 'worktrees'), workspace = this.workspace(taskId);
@@ -66,20 +80,34 @@ export class GitWorkspaces {
   }
   private finish(id: string, state: 'done' | 'needs_review', value: unknown) { const old = this.d.store.sqlite.prepare('SELECT result_json FROM agent_intents WHERE intent_id=?').get(id) as { result_json: string | null }; this.d.store.sqlite.prepare('UPDATE agent_intents SET state=?,result_json=?,updated_at=? WHERE intent_id=?').run(state, JSON.stringify({ ...JSON.parse(old.result_json ?? '{}'), ...(value as object) }), at(), id); }
   private async cleanBoundary(cwd: string) {
-    for (const name of ['CHERRY_PICK_HEAD', 'MERGE_HEAD', 'REBASE_HEAD', 'rebase-merge', 'rebase-apply']) {
+    for (const name of unfinishedGitOperationNames) {
       const state = await this.git(cwd, 'rev-parse', '--git-path', name);
-      if (!state || existsSync(isAbsolute(state) ? state : join(cwd, state))) throw new DriverError('STATE', `仓库有未结束的 ${name}，请先处理`);
+      if (gitOperationMarkerPresent(cwd, state)) throw new DriverError('STATE', `仓库有未结束的 ${name}，请先处理`);
     }
     if ((await this.git(cwd, 'ls-files', '-u')).length) throw new DriverError('STATE', '仓库仍有未解决冲突');
+  }
+  private managedGit(taskId:string){
+    if(isPersistedWorkOwnedTask(this.d.store.sqlite,taskId))return true;
+    const row=this.d.store.sqlite.prepare('SELECT target_json FROM agent_delegations WHERE child_task_id=?').get(taskId) as {target_json:string}|undefined;
+    return row!==undefined&&JSON.parse(row.target_json)?.managed===true;
+  }
+  private assertOrdinaryCommit(taskId:string){
+    if(this.managedGit(taskId))throw new DriverError('STATE','受管 Work 的 Git 提交须由原获准作者提交精确干净候选；未提交或待核改动保留，不由普通宿主自动提交或重发。');
   }
   private async commit(taskId: string, workspace: WorkspaceRow, attemptId: string, message: string) {
     await this.cleanBoundary(workspace.path);
     const before = await this.git(workspace.path, 'rev-parse', 'HEAD');
-    if (!(await this.git(workspace.path, 'status', '--porcelain=v1', '-uall'))) return before;
+    const dirty=await this.git(workspace.path,'--no-optional-locks','status','--porcelain=v1','-uall');
+    if(this.managedGit(taskId)&&this.d.store.sqlite.prepare("SELECT 1 FROM agent_intents WHERE task_id=? AND target_ref=? AND action='child_result_commit' AND state IN ('intended','needs_review')").get(taskId,workspace.path))
+      throw new DriverError('STATE','原受管 Git 意图仍待核实，保留原收据及工作副本，不补发或假报完成。');
+    if(!dirty)return before; // A clean, already committed candidate is a read-only observation.
+    this.assertOrdinaryCommit(taskId);
     const kind = 'child_result';
     const id = this.intent(taskId, 'child_result_commit', workspace.path, before, { attemptId, workspaceId: workspace.workspace_id, message, kind });
     try {
+      this.assertOrdinaryCommit(taskId);
       await this.effect(taskId, workspace.path, ['add', '-A']);
+      this.assertOrdinaryCommit(taskId);
       await this.effect(taskId, workspace.path, ['commit', '-m', message, '-m', `WillYou-Intent: ${id}`]);
       const head = await this.git(workspace.path, 'rev-parse', 'HEAD');
       if (await this.git(workspace.path, 'rev-parse', `${head}^`) !== before) throw new DriverError('STATE', '提交的父提交不符，保留为待核实');
@@ -90,6 +118,7 @@ export class GitWorkspaces {
     } catch (e) { this.finish(id, 'needs_review', { error: (e as Error).message }); throw e; }
   }
   async create(input: WorktreePreparation) {
+    if(this.hasHostTextArtifactClaim(input.childTaskId))throw new DriverError('STATE','原宿主成果候选不是原生执行工作副本，不能另建普通工作副本');
     const repo = await this.detect(input.cwd);
     if (!repo) return null;
     if (input.expectedBranch !== undefined && repo.branch !== input.expectedBranch) throw new DriverError('STATE', '接受委派后主分支已经变化，未创建工作副本');
@@ -105,6 +134,7 @@ export class GitWorkspaces {
     };
     await previous;
     try {
+      if(this.hasHostTextArtifactClaim(input.childTaskId))throw new DriverError('STATE','原宿主候选登记已存在，不能另建普通工作副本');
       const existing = this.workspace(input.childTaskId);
       if (existing) {
         if (existing.state !== 'ready') throw new DriverError('STATE', '工作副本准备待核实，未重复执行');
@@ -166,6 +196,7 @@ export class GitWorkspaces {
     return { state: 'skipped', reason: '没有受支持的 JS 锁文件（Maven／Gradle 不安装）' };
   }
   async finalize(childTaskId: string, attemptId: string, title: string, startHead?: string) {
+    if(this.hasHostTextArtifactClaim(childTaskId))throw new DriverError('STATE','原宿主成果候选不可作为普通原生子任务提交');
     const w = this.workspace(childTaskId); if (!w || w.state !== 'ready') return null;
     const head = await this.commit(childTaskId, w, attemptId, `willyou: ${title.slice(0, 120)}（子任务提交）`);
     const base = startHead ?? w.base_commit!;
@@ -196,7 +227,7 @@ export class GitWorkspaces {
       const picked = new Set([...(await this.git(cwd, 'log', '--format=%B', `${range.base}..${parentHead}`)).matchAll(/\(cherry picked from commit ([a-f0-9]{40,64})\)/g)].map(m => m[1]));
       result.missingCommits = [];
       for (const h of range.commits) if ((await this.call(cwd, ['merge-base', '--is-ancestor', h, parentHead])).code !== 0 && !equivalent.has(h) && !picked.has(h)) result.missingCommits.push(h);
-      for (const name of ['CHERRY_PICK_HEAD', 'MERGE_HEAD', 'REBASE_HEAD', 'rebase-merge', 'rebase-apply']) { const p = await this.git(cwd, 'rev-parse', '--git-path', name); if (!p) throw new Error(`状态 ${name} 无法解析`); if (existsSync(isAbsolute(p) ? p : join(cwd, p))) result.inProgress.push(name); }
+      for (const name of unfinishedGitOperationNames) { const p = await this.git(cwd, 'rev-parse', '--git-path', name); if (gitOperationMarkerPresent(cwd,p)) result.inProgress.push(name); }
       if (await this.git(cwd, 'ls-files', '-u')) result.inProgress.push('unmerged-index');
       // Re-derive literal names from immutable commits, including legacy receipts
       // whose paths were Git's quoted display strings.
@@ -214,8 +245,12 @@ export class GitWorkspaces {
     this.d.store.sqlite.prepare("UPDATE agent_intents SET state='needs_review',updated_at=? WHERE state='intended' AND action='auto_commit'").run(at());
     const rows = this.d.store.sqlite.prepare("SELECT * FROM agent_intents WHERE state='intended' AND action IN ('child_result_commit','worktree_add')").all() as { intent_id: string; action: string; target_ref: string; head_before: string; task_id: string; expected_parent: string | null; result_json: string | null }[];
     for (const r of rows) {
+      // The host candidate owns this receipt, including unknown/tampered
+      // terminal metadata. Ordinary restart recovery must not change it.
+      if(r.action==='child_result_commit'&&isProjectTextCandidateRegistration(this.d.store.sqlite,r.intent_id)&&this.d.store.sqlite.prepare('SELECT 1 FROM agent_workspaces WHERE workspace_id=?').get(r.intent_id))continue;
       try {
-        const meta = JSON.parse(r.result_json ?? '{}') as { attemptId?: string | null; workspaceId?: string; message?: string; kind?: string; childTaskId?: string };
+        const meta = JSON.parse(r.result_json ?? '{}') as { attemptId?: string | null; workspaceId?: string; message?: string; kind?: string; childTaskId?: string; managedProjectText?:boolean };
+        if(meta.managedProjectText===true||meta.workspaceId&&isProjectTextCandidateRegistration(this.d.store.sqlite,meta.workspaceId))continue;
         if (r.action === 'worktree_add') {
           const w = this.workspace(meta.childTaskId ?? ''); if (!w || w.path !== r.target_ref) throw new Error('工作副本登记缺失');
           const list = await this.git(w.repo_root, 'worktree', 'list', '--porcelain');
@@ -231,8 +266,13 @@ export class GitWorkspaces {
           let matches = lines.split('\0').reduce<string[]>((out, _x, i, a) => { if (i % 2 === 0 && a[i + 1]?.split('\n').includes(`WillYou-Intent: ${r.intent_id}`) && /^[a-f0-9]{40,64}$/.test(a[i].trim())) out.push(a[i].trim()); return out; }, []);
           const w = this.d.store.sqlite.prepare('SELECT * FROM agent_workspaces WHERE workspace_id=? AND path=?').get(meta.workspaceId ?? '', r.target_ref) as WorkspaceRow | undefined;
           if (!w || !meta.message || w.kind !== 'git_worktree' || meta.kind !== 'child_result') throw new Error('提交的固定工作副本或来源信息缺失');
-          if (!matches.length && head === r.expected_parent && await this.git(w.path, 'status', '--porcelain=v1', '-uall') && await this.d.recoverySafe?.(r.task_id)) {
-            await this.cleanBoundary(w.path); await this.effect(r.task_id,w.path,['add','-A']);
+          if (!matches.length && head === r.expected_parent && await this.git(w.path,'--no-optional-locks','status','--porcelain=v1','-uall')) {
+            // Reconcile an already committed exact trailer below, but never
+            // create a new Work-owned Git effect as a side effect of restart.
+            this.assertOrdinaryCommit(r.task_id);
+            if(!await this.d.recoverySafe?.(r.task_id))throw new DriverError('STATE','原运行或业务尚未核实排空，保留原提交意图');
+            await this.cleanBoundary(w.path);this.assertOrdinaryCommit(r.task_id);await this.effect(r.task_id,w.path,['add','-A']);
+            this.assertOrdinaryCommit(r.task_id);
             await this.effect(r.task_id,w.path,['commit','-m',meta.message,'-m',`WillYou-Intent: ${r.intent_id}`]);
             head = await this.git(w.path, 'rev-parse', 'HEAD'); matches = [head];
           }
@@ -243,6 +283,7 @@ export class GitWorkspaces {
     }
   }
   async removeRegistered(workspaceId: string) {
+    if(isProjectTextCandidateRegistration(this.d.store.sqlite,workspaceId))throw new DriverError('REJECTED','宿主文本成果候选不属于普通工作副本清理范围');
     const w = this.d.store.sqlite.prepare('SELECT * FROM agent_workspaces WHERE workspace_id=?').get(workspaceId) as WorkspaceRow | undefined;
     const root = resolve(this.d.home, '.willyou/worktrees');
     if (!w || w.kind !== 'git_worktree' || !inside(root, w.path) || !existsSync(w.path) || lstatSync(w.path).isSymbolicLink() || !inside(realpathSync(root), realpathSync(w.path))) throw new DriverError('REJECTED', '仅清理登记根内的已登记工作副本');
@@ -251,5 +292,33 @@ export class GitWorkspaces {
     if (await this.git(w.path, 'merge-base', w.base_commit!, 'HEAD') !== w.base_commit) throw new DriverError('STATE', '工作副本基准已变化，未清理');
     await this.effect(w.child_task_id ?? w.task_id,w.repo_root,['worktree','remove',w.path]); // No --force, no branch deletion.
     this.d.store.sqlite.prepare("UPDATE agent_workspaces SET state='archived',updated_at=? WHERE workspace_id=?").run(at(), workspaceId);
+  }
+  /** Work-aware caller supplies the confirmed facts and synchronously
+   * rechecks its durable local-user intent/host holds just before effect. */
+  inspectConfirmedRemoval(workspaceId:string){
+    if(isProjectTextCandidateRegistration(this.d.store.sqlite,workspaceId))throw new DriverError('REJECTED','宿主文本成果候选不属于普通工作副本清理范围');
+    const row=this.d.store.sqlite.prepare('SELECT * FROM agent_workspaces WHERE workspace_id=?').get(workspaceId) as WorkspaceRow|undefined;
+    if(!row)throw new DriverError('REJECTED','原已登记工作副本不存在');
+    return inspectRegisteredWorkspaceCleanup(row,resolve(this.d.home,'.willyou/worktrees'));
+  }
+  async removeConfirmedCheckout(expected:RegisteredCleanupFacts,assertAuthorized:()=>void){
+    const root=expected.repo.path,previous=this.preparingByRoot.get(root);
+    let unlock!:()=>void;const slot=new Promise<void>(resolve=>{unlock=resolve;});this.preparingByRoot.set(root,slot);
+    try{
+      await previous;
+      if(JSON.stringify(this.inspectConfirmedRemoval(expected.workspaceId))!==JSON.stringify(expected))
+        throw new DriverError('STATE','工作副本与原确认事实变化，保留原材料');
+      assertAuthorized();
+      // This is the single physical effect; no force, branch removal, cleanup
+      // of other directories, dependencies, or arbitrary client arguments.
+      const r=await (this.d.command??runWorkspaceCommand)(root,'git',[...cleanupGitArgs,'worktree','remove',expected.checkout.path],
+        120_000,{taskId:expected.childTaskId,strictLocalGit:true});
+      if(r.code!==0||!observeRegisteredWorkspaceRemoved(expected))
+        throw new DriverError('STATE','原工作副本清理没有完整物理回执，保留待核原键');
+      // Work-aware caller commits the original archive and receipt together.
+      return {removed:true as const,workspaceId:expected.workspaceId};
+    }finally{
+      if(this.preparingByRoot.get(root)===slot)this.preparingByRoot.delete(root);unlock();
+    }
   }
 }

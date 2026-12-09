@@ -1,0 +1,99 @@
+{
+  "actualModels": [
+    "deepseek-flash"
+  ],
+  "artifact": {
+    "addresses": [
+      "SPEC-05：low_threshold=9223372036854775808 等超出 SQLite INTEGER 的输入应在写入前返回 ValidationError('threshold_invalid')，而非泄露 OverflowError",
+      "frozen_api_clock_response：clock_regressed 默认 message 精确统一为『服务器时间早于最近一条流水，操作未执行，请稍后重试』"
+    ],
+    "edits": [
+      {
+        "new": "_SQLITE_INT_MAX = 2**63 - 1\n\n\ndef parse_threshold(value: Any) -> int:\n    if value is None:\n        return 0\n    if isinstance(value, str) and not value.strip():\n        return 0\n    number = _parse_uint(value, 'low_threshold', True, 'threshold_invalid', 'low_threshold')\n    if number > _SQLITE_INT_MAX:\n        raise ValidationError(\n            'threshold_invalid',\n            f'low_threshold 不能超过 {_SQLITE_INT_MAX}',\n            'low_threshold',\n            {'max': _SQLITE_INT_MAX},\n        )\n    return number",
+        "old": "def parse_threshold(value: Any) -> int:\n    if value is None:\n        return 0\n    if isinstance(value, str) and not value.strip():\n        return 0\n    return _parse_uint(value, 'low_threshold', True, 'threshold_invalid', 'low_threshold')",
+        "path": "inventory/validation.py"
+      },
+      {
+        "new": "        message: str = '服务器时间早于最近一条流水，操作未执行，请稍后重试',",
+        "old": "        message: str = '服务端时间回拨，无法记录本次流水，请稍后重试',",
+        "path": "inventory/errors.py"
+      }
+    ],
+    "files": [],
+    "method_evidence": [
+      "D15-SUPPORT-da8af239af424caf"
+    ],
+    "regression_expected": [
+      "parse_threshold(9223372036854775807) 返回 9223372036854775807（边界内）",
+      "parse_threshold(9223372036854775808) 抛 ValidationError，code='threshold_invalid'，field='low_threshold'，不触达 sqlite3 绑定",
+      "parse_threshold('9223372036854775808') 同样抛 ValidationError('threshold_invalid')",
+      "parse_threshold(None)/parse_threshold('')/parse_threshold('   ') 仍返回 0，parse_threshold(5) 仍返回 5，负值/非数字仍按原逻辑抛 threshold_invalid",
+      "create_material 与 update_material 遇到超界低库存阈值返回 400 threshold_invalid（业务层映射），新增失败不插入、编辑失败原数据不变",
+      "ClockRegressionError 默认构造返回 message='服务器时间早于最近一条流水，操作未执行，请稍后重试'，code='clock_regressed'，details 含 last_occurred_at 与 now",
+      "test_clock_regression_rejected_then_same_id_retry_succeeds 的精确 message 断言与合同一致；503 不写幂等记录、库存和流水不变",
+      "以上为待宿主落盘后执行的预期结果，本次未执行任何测试"
+    ],
+    "summary": "仅修复两项已确认问题：(1) parse_threshold 在返回前按既有 SQLite 有符号 64 位 INTEGER 上界 2**63-1 做范围校验，超界抛 ValidationError(code='threshold_invalid', field='low_threshold')，使 create_material/update_material 在绑定参数前即返回契约错误，不修改 DDL、库存上限或其他校验；(2) 将 ClockRegressionError 默认 message 统一为已复审 API 合同文案。未改动其他文件和历史修复。"
+  },
+  "cleanup": {
+    "processes": [],
+    "rootPid": 2282,
+    "rootStartedAt": "darwin-proc-v1:1796376498:427335",
+    "schema": 5,
+    "state": "stopped"
+  },
+  "cleanupVerified": true,
+  "clientEstimatedUSD": 0.08505499999999999,
+  "completedAt": "2026-12-04T09:28:26.064893+00:00",
+  "configuredBinding": {
+    "kind": "claude",
+    "model": "deepseek-flash",
+    "profile": "Claude Code · DeepSeek",
+    "provider": "DeepSeek"
+  },
+  "elapsedSec": 7.613,
+  "instanceId": "d19-def-member-developer",
+  "methodConsumption": true,
+  "modelIdentity": true,
+  "nativeSession": "0a1c64b9-e316-425c-9821-61ab0d49c69b",
+  "nativeStructuredOutput": false,
+  "nativeTerminal": true,
+  "operationId": "36-flash-rework-a2",
+  "readSkillNames": [
+    "d19-36-flash-rework-a2-facd3:d15-implement"
+  ],
+  "readSupportPaths": [
+    "/private/tmp/willyou-d19-stock-e5vUJm/runtime/36-flash-rework-a2/work/.approved-methods/skills/d15-implement/CHECKS.md"
+  ],
+  "resultError": false,
+  "resultKind": "success",
+  "role": "flash",
+  "selectedMethods": [
+    "implement"
+  ],
+  "status": "passed-native-artifact",
+  "unexpectedTools": [],
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13440,
+    "fallback_credit": null,
+    "inference_geo": "",
+    "input_tokens": 7142,
+    "iterations": [],
+    "output_tokens": 1705,
+    "output_tokens_details": {
+      "thinking_tokens": 735
+    },
+    "server_tool_use": {
+      "web_fetch_requests": 0,
+      "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+  },
+  "wallSec": 7.908
+}

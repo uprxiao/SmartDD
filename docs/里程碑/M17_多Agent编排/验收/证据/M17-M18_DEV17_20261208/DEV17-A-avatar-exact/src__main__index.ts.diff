@@ -1,0 +1,20 @@
+--- DEV16a/src/main/index.ts
++++ DEV17/src/main/index.ts
+@@ -38,6 +38,7 @@
+ import { directoryIdentity } from './core/agent/directory-queue';
+ import type { ManagedWorkBoundary } from './core/agent/managed-work-boundary';
+ import { BotConfigurationService } from './core/bots/configuration-service';
++import { makeBotAvatarDecoder } from './core/bots/avatar-decoder';
+ import {taskApplicationScope} from './core/agent/task-application-scope';
+ import { applicationChildEnvironment, applicationScopedHome } from './launch-env';
+ import { AgentTransferService } from './core/ai/agent-transfer';
+@@ -205,7 +206,8 @@
+   const botMethodInstallation=(()=>{try{return botMethods.install();}catch(error){console.error('[bots] Official method registration incomplete:',error instanceof Error?error.message:'unknown');return null;}})();
+   const botConfigurations = new BotConfigurationService(client.sqlite,join(app.getPath('userData'),'bot-content'),{
+     officialMethodAvailable:id=>botMethods.status(id)?.available===true,
+-    decodeAvatar: bytes=>{const image=nativeImage.createFromBuffer(bytes);return image.isEmpty()?null:image.getSize();},
++    decodeAvatar: makeBotAvatarDecoder(bytes=>{const image=nativeImage.createFromBuffer(bytes);return image.isEmpty()?null:image.getSize();},
++      app.isPackaged ? join(process.resourcesPath,'native/willyou-files') : join(app.getAppPath(),'out/native/willyou-files')),
+   });
+   const aiProfiles = new AiProfileService(client.db, secrets);
+   try { migrateAgentProfiles(client.db); }

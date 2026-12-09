@@ -1,0 +1,50 @@
+{
+  "hostResultSha256": "2478df5b878da2b3cced2f88b454f6191d519c21153a34d33786b81ec8a46cc2",
+  "reportedReadingMatchesExactFiles": true,
+  "rawChildToolTranscriptExposed": false,
+  "scopeReview": "current fixed duplicate rule confirmed; product detail remains open; no implementation",
+  "planGuardResult": {
+    "items": 6,
+    "graph": {
+      "B-PQ": [],
+      "B-DEC": [
+        "B-PQ"
+      ],
+      "B-PRD": [
+        "B-DEC",
+        "B-PQ"
+      ],
+      "B-TEST": [
+        "B-DEC",
+        "B-PQ",
+        "B-PRD"
+      ],
+      "B-REV": [
+        "B-DEC",
+        "B-PQ",
+        "B-PRD",
+        "B-TEST"
+      ],
+      "B-DEL": [
+        "B-DEC",
+        "B-PQ",
+        "B-PRD",
+        "B-REV",
+        "B-TEST"
+      ]
+    },
+    "gateBindings": {
+      "prd:document-review": "B-REV",
+      "test-plan:document-review": "B-REV"
+    },
+    "deliveryItem": "B-DEL",
+    "layer": "RESEARCH_PLAN_PREFLIGHT"
+  },
+  "actualDecisionRoute": {
+    "productDetailRoute": "product 实际提出作者留空展示问题，提交 manager；manager 作为统一用户沟通窗口，经主持提供的明确固定合成答案来源取得答复，不由 product 或 manager 代答。",
+    "synchronization": "manager 记录问题、答复、来源、适用范围及版本，回传 product，并使 test 与 spec-review 使用同一决策记录和准确产物版本。",
+    "escalation": "若答复缺失或含义不清，停止依赖该答复的 PRD 定稿；若问题改变已确认业务边界或需要新权限，由 manager 汇总升级确认，不自行扩大范围。",
+    "reviewRoute": "spec-review 独立检查 product 的当前版 PRD 和 test 的当前版用例；问题交各自原作者修订，独立评审者复审新版，不代改或代签。",
+    "executionBoundary": "以上为拟定路由，本轮不发消息、不委派；实际后续由主持核准并办理。"
+  }
+}

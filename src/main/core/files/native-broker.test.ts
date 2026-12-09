@@ -527,6 +527,32 @@ describe.skipIf(process.platform !== 'darwin')('native file boundary (real macOS
     expect(recovered.bufferVersion).toBe(5); expect(recovered.baseHash).toBe(doc.revision.hash);
     expect(Buffer.from(recovered.base64, 'base64').toString()).toBe('草稿 5\r\n');
   });
+  it('A047 retains an ordinary active file lease and unsaved recovery material until the original draft is saved',async()=>{
+    const other=join(fixture,'independent');mkdirSync(other);writeFileSync(join(other,'note.txt'),'independent record');
+    const service=makeService();await service.recovery.ready();
+    expect(service.workspaceBusy(project)).toBe(false);
+    const reading=broker.request<RootDescriptor>({operation:'inspect-root',path:project});
+    expect(broker.workspaceBusy(project)).toBe(true);expect(broker.workspaceBusy(other)).toBe(false);
+    await reading;expect(broker.workspaceBusy(project)).toBe(false);
+    const root=await rootOf(service),doc=await service.open('frame-1',at(root,'a.txt'));
+    expect(service.workspaceBusy(project)).toBe(true);expect(service.workspaceBusy(other)).toBe(false);
+    const draftId=randomUUID(),text='my original unsaved synthetic note\n',base64=Buffer.from(text).toString('base64');
+    await service.checkpoint('frame-1',{ref:doc.ref,draftId,bufferVersion:1,baseHash:doc.revision.hash,base64,encoding:'utf-8',bom:false});
+    service.closeOwner('frame-1');
+    expect(service.workspaceBusy(project)).toBe(true);
+    expect(readFileSync(join(project,'a.txt'),'utf8')).toBe('BASE\r\n');
+    const reopened=makeService();await reopened.recovery.ready();
+    expect(reopened.workspaceBusy(project)).toBe(true);expect(reopened.workspaceBusy(other)).toBe(false);
+    const fresh=await rootOf(reopened),document=await reopened.open('frame-1',at(fresh,'a.txt'));
+    const original=await reopened.readDraft('frame-1',document.ref,draftId);expect(original.base64).toBe(base64);
+    const opId=randomUUID(),saved=await reopened.save('frame-1',{ref:document.ref,opId,bufferVersion:1,baseHash:document.revision.hash,base64:original.base64});
+    expect(saved.state,saved.message).toBe('saved');
+    expect(await reopened.resolveDraft('frame-1',{ref:document.ref,draftId,bufferVersion:1,hash:hash(text),action:'saved',saveOpId:opId})).toEqual({resolved:true});
+    reopened.closeOwner('frame-1');
+    expect(reopened.workspaceBusy(project)).toBe(false);
+    expect(readFileSync(join(project,'a.txt'),'utf8')).toBe(text);
+    expect(readFileSync(join(other,'note.txt'),'utf8')).toBe('independent record');
+  });
   it('does not let an old save acknowledgement resolve newer input or another window draft', async () => {
     const service = makeService(), root = await rootOf(service), doc = await service.open('frame-1', at(root, 'a.txt'));
     const request = { ref: doc.ref, draftId: randomUUID(), bufferVersion: 1, baseHash: doc.revision.hash, base64: Buffer.from('FIRST').toString('base64'), encoding: 'utf-8' as const, bom: false };

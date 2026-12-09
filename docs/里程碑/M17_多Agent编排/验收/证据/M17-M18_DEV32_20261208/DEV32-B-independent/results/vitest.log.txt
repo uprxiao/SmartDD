@@ -1,0 +1,122 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/willyou-dev32-b.2QOXoV/source[39m
+
+ [31m❯[39m src/main/core/bots/native-profile-probe-independent.test.ts [2m([22m[2m29 tests[22m[2m | [22m[31m9 failed[39m[2m)[22m[33m 3236[2mms[22m[39m
+     [32m✓[39m positive host path only: complete prior read, actual invalidation denial, reread/submission, manual then restored session, normal child closure[32m 192[2mms[22m[39m
+     [32m✓[39m rejects missing-native-auto[32m 122[2mms[22m[39m
+     [32m✓[39m rejects missing-discontinuity[32m 91[2mms[22m[39m
+     [32m✓[39m rejects missing-raw-auto[32m 109[2mms[22m[39m
+     [32m✓[39m rejects wrong-boundary-session[32m 90[2mms[22m[39m
+     [32m✓[39m rejects wrong-boundary-key[32m 97[2mms[22m[39m
+     [32m✓[39m rejects missing-manual[32m 97[2mms[22m[39m
+     [32m✓[39m rejects missing-catalog[32m 90[2mms[22m[39m
+     [32m✓[39m rejects missing-guard[32m 80[2mms[22m[39m
+     [32m✓[39m rejects bad-role-guard[32m 86[2mms[22m[39m
+     [32m✓[39m rejects wrong-client-input[32m 90[2mms[22m[39m
+     [32m✓[39m rejects missing-current[32m 95[2mms[22m[39m
+     [32m✓[39m rejects missing-input[32m 87[2mms[22m[39m
+     [32m✓[39m rejects wrong-role[32m 86[2mms[22m[39m
+     [32m✓[39m rejects unknown-completion[32m 87[2mms[22m[39m
+     [32m✓[39m rejects wrong-restored-session[32m 138[2mms[22m[39m
+     [32m✓[39m rejects failed-exit[32m 96[2mms[22m[39m
+     [32m✓[39m rejects missing-exit[32m 96[2mms[22m[39m
+     [32m✓[39m rejects stale-profile[32m 87[2mms[22m[39m
+[31m     [31m×[31m defensive proof consistency: rejects unknown-trigger[39m[32m 153[2mms[22m[39m
+[31m     [31m×[31m defensive proof consistency: rejects mismatched-trigger[39m[32m 146[2mms[22m[39m
+[31m     [31m×[31m defensive proof consistency: rejects wrong-init-session[39m[32m 157[2mms[22m[39m
+[31m     [31m×[31m defensive proof consistency: rejects wrong-guard-model[39m[32m 144[2mms[22m[39m
+[31m     [31m×[31m defensive proof consistency: rejects wrong-guard-effort[39m[32m 149[2mms[22m[39m
+[31m     [31m×[31m defensive proof consistency: rejects no-fresh-relay-receipt[39m[32m 148[2mms[22m[39m
+[31m     [31m×[31m legitimate auto-before-first-read should NOT falsely claim prior stale reread; distinguish new read from invalidating a prior read[39m[32m 139[2mms[22m[39m
+[31m     [31m×[31m defensive resolver contract requires a live-current profile assertion for this API-only qualification[39m[32m 145[2mms[22m[39m
+     [32m✓[39m cancellation before setup never opens the synthetic driver[32m 1[2mms[22m[39m
+[31m     [31m×[31m schema storage recheck: inconsistent session/trigger attribution cannot pass as a coherent durable receipt[39m[32m 137[2mms[22m[39m
+ [31m❯[39m src/main/core/bots/native-probe-mcp-independent.test.ts [2m([22m[2m5 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 123[2mms[22m[39m
+     [32m✓[39m negotiates MCP initialization and exposes only the exact three bounded synthetic tools[32m 44[2mms[22m[39m
+     [32m✓[39m routes each declared call exactly once to authenticated local POST path with unchanged benign arguments[32m 7[2mms[22m[39m
+     [32m✓[39m host denial is an explicit MCP error and only one request; unknown tool and notifications do not forward[32m 1[2mms[22m[39m
+[31m     [31m×[31m strict protocol: explicit non-object tool args are not converted to a successful empty argument object[39m[32m 4[2mms[22m[39m
+     [32m✓[39m missing port or token exits fail closed without sending actual local request[32m 51[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 10 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/native-probe-mcp-independent.test.ts[2m > [22munmodified actual native probe stdio MCP bridge[2m > [22mstrict protocol: explicit non-object tool args are not converted to a successful empty argument object
+[31m[1mAssertionError[22m: expected false to be truthy[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m src/main/core/bots/native-probe-mcp-independent.test.ts:[2m24:377[22m[39m
+
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/native-profile-probe-independent.test.ts[2m > [22mDEV32 independent host qualification acceptance semantics (controlled events, actual host+stdio)[2m > [22mdefensive proof consistency: rejects unknown-trigger
+[41m[1m FAIL [22m[49m src/main/core/bots/native-profile-probe-independent.test.ts[2m > [22mDEV32 independent host qualification acceptance semantics (controlled events, actual host+stdio)[2m > [22mdefensive proof consistency: rejects mismatched-trigger
+[41m[1m FAIL [22m[49m src/main/core/bots/native-profile-probe-independent.test.ts[2m > [22mDEV32 independent host qualification acceptance semantics (controlled events, actual host+stdio)[2m > [22mdefensive proof consistency: rejects wrong-init-session
+[41m[1m FAIL [22m[49m src/main/core/bots/native-profile-probe-independent.test.ts[2m > [22mDEV32 independent host qualification acceptance semantics (controlled events, actual host+stdio)[2m > [22mdefensive proof consistency: rejects wrong-guard-model
+[41m[1m FAIL [22m[49m src/main/core/bots/native-profile-probe-independent.test.ts[2m > [22mDEV32 independent host qualification acceptance semantics (controlled events, actual host+stdio)[2m > [22mdefensive proof consistency: rejects wrong-guard-effort
+[41m[1m FAIL [22m[49m src/main/core/bots/native-profile-probe-independent.test.ts[2m > [22mDEV32 independent host qualification acceptance semantics (controlled events, actual host+stdio)[2m > [22mdefensive proof consistency: rejects no-fresh-relay-receipt
+[31m[1mAssertionError[22m: expected 'accepted' to be 'rejected' // Object.is equality[39m
+
+Expected: [32m"[7mrejec[27mted"[39m
+Received: [31m"[7maccep[27mted"[39m
+
+[36m [2m❯[22m src/main/core/bots/native-profile-probe-independent.test.ts:[2m93:250[22m[39m
+
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/native-profile-probe-independent.test.ts[2m > [22mDEV32 independent host qualification acceptance semantics (controlled events, actual host+stdio)[2m > [22mlegitimate auto-before-first-read should NOT falsely claim prior stale reread; distinguish new read from invalidating a prior read
+[31m[1mAssertionError[22m: expected undefined to be false // Object.is equality[39m
+
+[32m- Expected:[39m
+false
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m src/main/core/bots/native-profile-probe-independent.test.ts:[2m94:380[22m[39m
+
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/native-profile-probe-independent.test.ts[2m > [22mDEV32 independent host qualification acceptance semantics (controlled events, actual host+stdio)[2m > [22mdefensive resolver contract requires a live-current profile assertion for this API-only qualification
+[31m[1mAssertionError[22m: expected 'accepted' to be 'rejected' // Object.is equality[39m
+
+Expected: [32m"[7mrejec[27mted"[39m
+Received: [31m"[7maccep[27mted"[39m
+
+[36m [2m❯[22m src/main/core/bots/native-profile-probe-independent.test.ts:[2m95:220[22m[39m
+
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/native-profile-probe-independent.test.ts[2m > [22mDEV32 independent host qualification acceptance semantics (controlled events, actual host+stdio)[2m > [22mschema storage recheck: inconsistent session/trigger attribution cannot pass as a coherent durable receipt
+[31m[1mAssertionError[22m: expected { session: true, trigger: true } to deeply equal { session: false, trigger: false }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "session": false,[39m
+[32m-   "trigger": false,[39m
+[31m+   "session": true,[39m
+[31m+   "trigger": true,[39m
+[2m  }[22m
+
+[36m [2m❯[22m src/main/core/bots/native-profile-probe-independent.test.ts:[2m97:671[22m[39m
+
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m10 failed[39m[22m[2m | [22m[1m[32m24 passed[39m[22m[90m (34)[39m
+[2m   Start at [22m 09:26:11
+[2m   Duration [22m 3.93s[2m (transform 246ms, setup 0ms, import 368ms, tests 3.36s, environment 0ms)[22m
+
+JSON report written to /private/tmp/willyou-dev32-b.2QOXoV/results/vitest.json

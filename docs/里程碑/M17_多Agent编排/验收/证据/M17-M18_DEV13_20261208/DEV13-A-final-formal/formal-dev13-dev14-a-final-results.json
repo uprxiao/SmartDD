@@ -1,0 +1,4042 @@
+{
+  "scope": "DEV13+DEV14 独立最终本地U/I定向；不算187条正式全通过；既往五条纯U/I同例复验不重复计",
+  "environment": {
+    "system": "macOS-26.6.1-arm64-arm-64bit",
+    "architecture": "arm64",
+    "timestamp": "2026-12-08 Asia/Singapore",
+    "sourceHead": "e62c1a7f1a3d3fcc32801f173ac6860bd860e055",
+    "noActualNativeProvider": true,
+    "noAppOrUI": true,
+    "noDailyAccountOrExternalNetwork": true,
+    "isolatedPerRunHomeTmpCache": true,
+    "allRunnerProcessesWaited": true,
+    "allRunnerSessionsCollected": true,
+    "resourceRelease": "全部自己的 runner wait，无 timeout；f.close/afterEach 释放独立 SQLite、临时运行、受控 Driver。ps 系统进程列表 EPERM，未升级，不声称全机扫描；证据和 cache 保留。"
+  },
+  "baselines": {
+    "DEV13": {
+      "manifest": {
+        "path": "DEV13-A-final-formal/source-manifest.json",
+        "sha256": "40b1bddd9870e722acac97f569ca47fa11fc0948a677deda32237d8260cdd0f6",
+        "bytes": 46370
+      },
+      "freezeCheck": {
+        "path": "DEV13-A-final-formal/freeze-check.json",
+        "sha256": "58ee311802d26a04cf435b289f42599832c306e7fe36c943b067631513963d54",
+        "bytes": 325
+      },
+      "postCheck": {
+        "path": "DEV13-A-final-formal/post-source-check.json",
+        "sha256": "2dd19d5bf3f3d9f4f18f0c8a28b35239a0e621f8bc19e8da8c1569fe149f5fa5",
+        "bytes": 774
+      },
+      "overlay": 271,
+      "approvedAssets": 19,
+      "privateSourceDifferences": [
+        "src/main/core/agent/agent-run-service.test.ts",
+        "src/main/core/bots/plan-service.test.ts",
+        "src/main/core/bots/work-launch.test.ts"
+      ]
+    },
+    "DEV14": {
+      "manifest": {
+        "path": "DEV14-A-final-replay/source-manifest.json",
+        "sha256": "12cbbf29ac4a1b263c101b5dcb38a998e9dc934e3b028ee81e774775cd94bfe0",
+        "bytes": 46370
+      },
+      "freezeCheck": {
+        "path": "DEV14-A-final-replay/freeze-check.json",
+        "sha256": "8ee47a1d20cd310ee0a732c9527559d31bf8ba62e35940ff40c251f7eb3c4dba",
+        "bytes": 451
+      },
+      "postCheck": {
+        "path": "DEV14-A-final-replay/post-source-check.json",
+        "sha256": "04b8f60ecce2b2d68bfae7378810b3b905099c47f96e1f2f4eb00cdd969d16ee",
+        "bytes": 485
+      },
+      "overlay": 271,
+      "approvedAssets": 19,
+      "privateSourceDifferencesAfterRestoredOriginalTest": []
+    }
+  },
+  "executions": {
+    "DEV13": {
+      "executionsSelected": 40,
+      "passed": 28,
+      "failedRaw": 12,
+      "fixtureOnlyFailuresPreserved": 7,
+      "actualProductFailures": 5,
+      "finalDistinctSelected": 33,
+      "finalDistinctPass": 28,
+      "finalDistinctProductFail": 5
+    },
+    "DEV14": {
+      "executionsSelected": 8,
+      "pass": 8,
+      "fail": 0,
+      "originalProductRedReplayedPass": 5,
+      "originalPositiveReplayedPass": 1,
+      "newR32SelectedPass": 2
+    },
+    "combined": {
+      "executionsSelected": 48,
+      "passExecutions": 36,
+      "failExecutionsPreserved": 12,
+      "productDefectsRepairedExactReplay": 5,
+      "remainingProductRedsInAssignedTestScope": 0,
+      "fullyReconfirmedExistingFormalIDs": [
+        "M17-A012",
+        "M17-A013",
+        "M17-A020",
+        "M17-A024",
+        "M17-A094"
+      ],
+      "newFullFormalIDs": 0,
+      "noDuplicateFormalCount": true
+    }
+  },
+  "runRecords": {
+    "current-core": {
+      "root": "DEV13-A-final-formal",
+      "directory": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/current-core",
+      "command": {
+        "path": "DEV13-A-final-formal/current-core/command.json",
+        "sha256": "9b11173f0fec7e6952e1787402532dbb2c960ba0a71a8241224bc84751386088",
+        "bytes": 1950
+      },
+      "result": {
+        "path": "DEV13-A-final-formal/current-core/result.json",
+        "sha256": "faac3d9ab2a3fd6c9bd6bb6bb96487fb35de354be339103a28e3a496965ce964",
+        "bytes": 2814
+      },
+      "output": {
+        "path": "DEV13-A-final-formal/current-core/output.txt",
+        "sha256": "75d408c69c984c04373b1f0f63bd8f6f047940d5f8a28e40ea970a35a83cdb4c",
+        "bytes": 15412
+      },
+      "vitest": {
+        "path": "DEV13-A-final-formal/current-core/vitest.json",
+        "sha256": "fe00260906d5157a2ca3e9d6d6ae1c1d6c414e68dc8e3982a8ac3eb8f7187105",
+        "bytes": 26557
+      },
+      "fixtureSha256": {
+        "src/main/core/bots/plan-service.test.ts": "fc45ef8ff7ac28fce863372a78f32ac3d40495a79648ba30a6130e48895b6260"
+      },
+      "exit": 0,
+      "waited": true,
+      "timeout": false,
+      "elapsedSeconds": 10.54,
+      "selectedCounts": {
+        "passed": 7
+      },
+      "nonSelectedByFilter": 44,
+      "selected": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV12 exact original group communication and M14 lifecycle boundaries R34/R33: private document attempt registers its own real root and exact M14 child; terminal remains false until original released admission receipt",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV12 exact original group communication and M14 lifecycle boundaries B080 original storage truncation is not complete, same result identity can recover retained full disk bytes, and later loss is not current completeness",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 original operation authority (real retained M14 rows/bytes; controlled native events) A042/A105/B080: raw nonzero and zero exits stay separate from all business gates, retained completeness and original scope",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 positive original pre-issue terminal and bounded safe retry A036 never-issued TIMEOUT settles only after exact budget and drain; only safe transient can reuse original child once",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 positive original pre-issue terminal and bounded safe retry A036 never-issued REJECTED settles only after exact budget and drain; only safe transient can reuse original child once",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 positive original pre-issue terminal and bounded safe retry A036 never-issued UNSUPPORTED settles only after exact budget and drain; only safe transient can reuse original child once",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 positive original pre-issue terminal and bounded safe retry A036 never-issued OPEN_FAILED settles only after exact budget and drain; only safe transient can reuse original child once",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "actualMarkers": []
+    },
+    "integrated-retry": {
+      "root": "DEV13-A-final-formal",
+      "directory": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/integrated-retry",
+      "command": {
+        "path": "DEV13-A-final-formal/integrated-retry/command.json",
+        "sha256": "dfde9289103cd31289bdad0f6fb54b359bc98d757e764b168fdca0dc2eb36924",
+        "bytes": 1863
+      },
+      "result": {
+        "path": "DEV13-A-final-formal/integrated-retry/result.json",
+        "sha256": "489540cbe7761b3d5a1d22641437c70ce3319c4ccdf897a01e0cfb975bc65338",
+        "bytes": 9511
+      },
+      "output": {
+        "path": "DEV13-A-final-formal/integrated-retry/output.txt",
+        "sha256": "20fcc0b01bb662e1690d63fc7bc8992513f37ea1881e4322dea98bf02f755d84",
+        "bytes": 21551
+      },
+      "vitest": {
+        "path": "DEV13-A-final-formal/integrated-retry/vitest.json",
+        "sha256": "d38b99fd3c76139004ef6e64efd6374cfe10de9aeb4f29158d665ae33bfcb29f",
+        "bytes": 36006
+      },
+      "fixtureSha256": {
+        "src/main/core/bots/plan-service.test.ts": "30048b440b999cd28599dafed381d6ff7188d39e172ede0e35d9b20d4083b0d2"
+      },
+      "exit": 1,
+      "waited": true,
+      "timeout": false,
+      "elapsedSeconds": 7.57,
+      "selectedCounts": {
+        "failed": 5
+      },
+      "nonSelectedByFilter": 51,
+      "selected": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 independent A036 actual M14 controlled pre-issue TIMEOUT: exact terminal budget/drain notification then only one actual original child reattempt",
+          "status": "failed",
+          "failureMessages": [
+            "Error: 实际待派发回合未绑定冻结成员模型/档位；禁止静默切换\n    at BotAdmissionService.actualRequest (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/admission-service.ts:78:13)\n    at BotAdmissionService.enqueue (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/admission-service.ts:96:22)\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/admission-service.ts:179:41\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/agent/agent-store.ts:202:52\n    at sqliteTransaction (/Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24)\n    at AgentStore.tx (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/agent/agent-store.ts:202:188)\n    at BotAdmissionService.tryClaim (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/admission-service.ts:179:29)\n    at finalActualRuntime (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/plan-service.test.ts:1346:21)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/plan-service.test.ts:1366:10"
+          ]
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 independent A036 actual M14 controlled pre-issue EXITED: exact terminal budget/drain notification then only one actual original child reattempt",
+          "status": "failed",
+          "failureMessages": [
+            "Error: 实际待派发回合未绑定冻结成员模型/档位；禁止静默切换\n    at BotAdmissionService.actualRequest (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/admission-service.ts:78:13)\n    at BotAdmissionService.enqueue (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/admission-service.ts:96:22)\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/admission-service.ts:179:41\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/agent/agent-store.ts:202:52\n    at sqliteTransaction (/Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24)\n    at AgentStore.tx (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/agent/agent-store.ts:202:188)\n    at BotAdmissionService.tryClaim (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/admission-service.ts:179:29)\n    at finalActualRuntime (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/plan-service.test.ts:1346:21)\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/plan-service.test.ts:1366:10\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ]
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 independent A036/A106 actual REJECTED original boundary cannot become another managed submission or safe transient retry",
+          "status": "failed",
+          "failureMessages": [
+            "Error: 实际待派发回合未绑定冻结成员模型/档位；禁止静默切换\n    at BotAdmissionService.actualRequest (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/admission-service.ts:78:13)\n    at BotAdmissionService.enqueue (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/admission-service.ts:96:22)\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/admission-service.ts:179:41\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/agent/agent-store.ts:202:52\n    at sqliteTransaction (/Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24)\n    at AgentStore.tx (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/agent/agent-store.ts:202:188)\n    at BotAdmissionService.tryClaim (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/admission-service.ts:179:29)\n    at finalActualRuntime (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/plan-service.test.ts:1346:21)\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/plan-service.test.ts:1396:10\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ]
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 independent A036/A106 actual BUDGET original boundary cannot become another managed submission or safe transient retry",
+          "status": "failed",
+          "failureMessages": [
+            "Error: 实际待派发回合未绑定冻结成员模型/档位；禁止静默切换\n    at BotAdmissionService.actualRequest (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/admission-service.ts:78:13)\n    at BotAdmissionService.enqueue (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/admission-service.ts:96:22)\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/admission-service.ts:179:41\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/agent/agent-store.ts:202:52\n    at sqliteTransaction (/Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24)\n    at AgentStore.tx (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/agent/agent-store.ts:202:188)\n    at BotAdmissionService.tryClaim (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/admission-service.ts:179:29)\n    at finalActualRuntime (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/plan-service.test.ts:1346:21)\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/plan-service.test.ts:1396:10\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ]
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 independent A036/A106 actual UNKNOWN original boundary cannot become another managed submission or safe transient retry",
+          "status": "failed",
+          "failureMessages": [
+            "Error: 实际待派发回合未绑定冻结成员模型/档位；禁止静默切换\n    at BotAdmissionService.actualRequest (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/admission-service.ts:78:13)\n    at BotAdmissionService.enqueue (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/admission-service.ts:96:22)\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/admission-service.ts:179:41\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/agent/agent-store.ts:202:52\n    at sqliteTransaction (/Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24)\n    at AgentStore.tx (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/agent/agent-store.ts:202:188)\n    at BotAdmissionService.tryClaim (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/admission-service.ts:179:29)\n    at finalActualRuntime (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/plan-service.test.ts:1346:21)\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/plan-service.test.ts:1396:10\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ]
+        }
+      ],
+      "actualMarkers": []
+    },
+    "integrated-retry-selection-fixed": {
+      "root": "DEV13-A-final-formal",
+      "directory": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/integrated-retry-selection-fixed",
+      "command": {
+        "path": "DEV13-A-final-formal/integrated-retry-selection-fixed/command.json",
+        "sha256": "10211e6936e197ea07ead251389f6e19a32f93a0911efc776cdb21c4ea9f952e",
+        "bytes": 1975
+      },
+      "result": {
+        "path": "DEV13-A-final-formal/integrated-retry-selection-fixed/result.json",
+        "sha256": "25bba80c19dd5985a829ab464143f3f2453d0c3329bc0885b10fd5f801102628",
+        "bytes": 2803
+      },
+      "output": {
+        "path": "DEV13-A-final-formal/integrated-retry-selection-fixed/output.txt",
+        "sha256": "263cf835657b916afcd45da9707254150f2a2896a4d6d7d2a4166c7ce2bde360",
+        "bytes": 44826
+      },
+      "vitest": {
+        "path": "DEV13-A-final-formal/integrated-retry-selection-fixed/vitest.json",
+        "sha256": "3e3bb27c2a6343e77394e4f272c5821fcc65b39e648b32a3dde45cedfd3c38dc",
+        "bytes": 29372
+      },
+      "fixtureSha256": {
+        "src/main/core/bots/plan-service.test.ts": "9139d8b0102c8967aaa5979eb452c3eef72f825e376cba56c0aa712a8b2e0058"
+      },
+      "exit": 1,
+      "waited": true,
+      "timeout": false,
+      "elapsedSeconds": 12.81,
+      "selectedCounts": {
+        "passed": 4,
+        "failed": 1
+      },
+      "nonSelectedByFilter": 51,
+      "selected": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 independent A036 actual M14 controlled pre-issue TIMEOUT: exact terminal budget/drain notification then only one actual original child reattempt",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 independent A036 actual M14 controlled pre-issue EXITED: exact terminal budget/drain notification then only one actual original child reattempt",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 independent A036/A106 actual REJECTED original boundary cannot become another managed submission or safe transient retry",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 independent A036/A106 actual BUDGET original boundary cannot become another managed submission or safe transient retry",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 independent A036/A106 actual UNKNOWN original boundary cannot become another managed submission or safe transient retry",
+          "status": "failed",
+          "failureMessages": [
+            "Error: 当前合同/角色/原生绑定已变化或缺少本轮真实读取，请重新读取当前交接\n    at ManagedContextController.matching (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/agent/managed-context.ts:112:13)\n    at ManagedContextController.readInput (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/agent/managed-context.ts:116:58)\n    at BotHostTools.call (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/host-tools.ts:127:78)\n    at call (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/plan-service.test.ts:1350:85)\n    at readAll (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/plan-service.test.ts:1353:91)\n    at effect (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/plan-service.test.ts:1356:88)"
+          ]
+        }
+      ],
+      "actualMarkers": [
+        {
+          "marker": "DEV13-final-preissue-data",
+          "data": {
+            "code": "TIMEOUT",
+            "one": {
+              "id": "de676d36-d5c8-4484-96d4-686690ebb72b",
+              "work_id": "fe8965f0-eb00-467e-9a33-d1ea40cceee9",
+              "work_run_id": "40aa6437-476e-442e-ad9a-5862f89aab5f",
+              "plan_revision_id": "2feb761a-1891-4c4e-9e76-a42625a7b08b",
+              "node_key": "one",
+              "ordinal": 1,
+              "reason": "initial",
+              "previous_attempt_id": null,
+              "member_id": "952c8c26-4024-4e40-a44c-729d7427215f",
+              "member_revision_id": "1e333c66-601f-43ce-b55d-88223d49db7c",
+              "contract_digest": "d91e313606fe9205a1d9f154a54ffb886fefd5017f9debd0b345e96fefff8ee6",
+              "input_digest": "abc6fb9685739290ab08b70a0fd88d130d2c6fa68d782d5f440675401db3fe22",
+              "inputs_json": "[{\"kind\":\"requirement\",\"revisionId\":\"161546c4-c0c6-4c80-8537-9ae3de917a3c\",\"digest\":\"184f08619e650461799b49534466689e6684867c7c1b082c490c673f641a5875\",\"content\":{\"id\":\"d91aec96-6f1d-4d25-adea-3cb8329a5e88\",\"digest\":\"d172d89f777509c67b802ff9b4f4c4bd40f1377812c045825000475b701320a0\",\"bytes\":53}}]",
+              "instruction": "Execute the exact authorized contract",
+              "request_key": "bot-6a65409411fcdc5fd29f4015ee188200d0e7aea99055c0fee08ef0f4cf82016a",
+              "intent_digest": "1b2d8014441e065350dafdbf42f1d8cf63ae5b8d4d0e116dd149a1273c3db851",
+              "source_actor_id": "aad59768-6c44-42dc-baec-5001cc4a149b",
+              "source_task_id": "ed439669-1380-44e3-92b4-abf014f5a71a",
+              "source_run_id": "da12828f-cfec-4266-97b8-d85482bf989b",
+              "source_turn_id": "66f336d0-df54-42ee-9b41-f85c4da6d0f8",
+              "state": "failed",
+              "agent_task_id": "a8cbd265-b611-4a08-9764-78db135d5988",
+              "delegation_id": "1d94cdad-8343-4f41-98f5-f132e116f4ad",
+              "agent_attempt_id": "d364fb32-ad4e-4e6f-a895-675a0a640e56",
+              "agent_run_id": null,
+              "agent_turn_id": "5ab776b6-7c87-4e2d-a67a-6e492c44861c",
+              "terminal_json": "{\"kind\":\"not-issued\",\"task_id\":\"a8cbd265-b611-4a08-9764-78db135d5988\",\"turn_id\":\"5ab776b6-7c87-4e2d-a67a-6e492c44861c\",\"run_id\":null,\"status\":\"failed\"}",
+              "created_at": 1796668293571,
+              "settled_at": 1796668293997
+            },
+            "two": {
+              "id": "f398e033-70c6-4164-830f-5d25c82ab01d",
+              "work_id": "fe8965f0-eb00-467e-9a33-d1ea40cceee9",
+              "work_run_id": "40aa6437-476e-442e-ad9a-5862f89aab5f",
+              "plan_revision_id": "2feb761a-1891-4c4e-9e76-a42625a7b08b",
+              "node_key": "one",
+              "ordinal": 2,
+              "reason": "transient-retry",
+              "previous_attempt_id": "de676d36-d5c8-4484-96d4-686690ebb72b",
+              "member_id": "952c8c26-4024-4e40-a44c-729d7427215f",
+              "member_revision_id": "1e333c66-601f-43ce-b55d-88223d49db7c",
+              "contract_digest": "d91e313606fe9205a1d9f154a54ffb886fefd5017f9debd0b345e96fefff8ee6",
+              "input_digest": "abc6fb9685739290ab08b70a0fd88d130d2c6fa68d782d5f440675401db3fe22",
+              "inputs_json": "[{\"kind\":\"requirement\",\"revisionId\":\"161546c4-c0c6-4c80-8537-9ae3de917a3c\",\"digest\":\"184f08619e650461799b49534466689e6684867c7c1b082c490c673f641a5875\",\"content\":{\"id\":\"d91aec96-6f1d-4d25-adea-3cb8329a5e88\",\"digest\":\"d172d89f777509c67b802ff9b4f4c4bd40f1377812c045825000475b701320a0\",\"bytes\":53}}]",
+              "instruction": "Execute the exact authorized contract",
+              "request_key": "bot-35813ad2b560274b40270952efb499294006b10570d20dc8d1b85fa968d0c95e",
+              "intent_digest": "876a0e627bacc471b198842b9b03c1e9cf1ed34bee052eb28dd4058a4dddf369",
+              "source_actor_id": "aad59768-6c44-42dc-baec-5001cc4a149b",
+              "source_task_id": "ed439669-1380-44e3-92b4-abf014f5a71a",
+              "source_run_id": "da12828f-cfec-4266-97b8-d85482bf989b",
+              "source_turn_id": "66f336d0-df54-42ee-9b41-f85c4da6d0f8",
+              "state": "failed",
+              "agent_task_id": "a8cbd265-b611-4a08-9764-78db135d5988",
+              "delegation_id": "1d94cdad-8343-4f41-98f5-f132e116f4ad",
+              "agent_attempt_id": "b8e5137b-1096-47b2-9c82-96569bee6556",
+              "agent_run_id": null,
+              "agent_turn_id": "9fd15499-f6b6-4fe3-a7dd-d6774a608adb",
+              "terminal_json": "{\"kind\":\"not-issued\",\"task_id\":\"a8cbd265-b611-4a08-9764-78db135d5988\",\"turn_id\":\"9fd15499-f6b6-4fe3-a7dd-d6774a608adb\",\"run_id\":null,\"status\":\"failed\"}",
+              "created_at": 1796668294397,
+              "settled_at": 1796668294776
+            },
+            "sameChild": "a8cbd265-b611-4a08-9764-78db135d5988",
+            "oldTurn": {
+              "turn_id": "5ab776b6-7c87-4e2d-a67a-6e492c44861c",
+              "task_id": "a8cbd265-b611-4a08-9764-78db135d5988",
+              "run_id": null,
+              "client_input_id": "delegate-d364fb32-ad4e-4e6f-a895-675a0a640e56",
+              "input_ref": "{\"text\":\"请先调用 wy_work_context 读取当前宿主绑定交接及必要输入；遵守实际权限和冻结合同，不把聊天作为授权。\"}",
+              "source_kind": "delegation",
+              "status": "failed",
+              "native_turn_id": null,
+              "accepted_at": "2026-12-07T18:31:33.885Z",
+              "started_at": null,
+              "ended_at": "2026-12-07T18:31:33.965Z",
+              "error_code": "TIMEOUT"
+            },
+            "newTurn": {
+              "turn_id": "9fd15499-f6b6-4fe3-a7dd-d6774a608adb",
+              "task_id": "a8cbd265-b611-4a08-9764-78db135d5988",
+              "run_id": null,
+              "client_input_id": "delegate-b8e5137b-1096-47b2-9c82-96569bee6556",
+              "input_ref": "{\"text\":\"请先调用 wy_work_context 读取当前宿主绑定交接及必要输入；遵守实际权限和冻结合同，不把聊天作为授权。\"}",
+              "source_kind": "delegation",
+              "status": "failed",
+              "native_turn_id": null,
+              "accepted_at": "2026-12-07T18:31:34.687Z",
+              "started_at": null,
+              "ended_at": "2026-12-07T18:31:34.758Z",
+              "error_code": "EXITED"
+            },
+            "originalReceipt": {
+              "receiptId": "m14-turn-terminal:5ab776b6-7c87-4e2d-a67a-6e492c44861c:8",
+              "digest": "187fcc2431b4d886e7337d633dbd6bdbbd3fc50b9871d9f2627bd2316c2ba978",
+              "turn": {
+                "turn_id": "5ab776b6-7c87-4e2d-a67a-6e492c44861c",
+                "task_id": "a8cbd265-b611-4a08-9764-78db135d5988",
+                "run_id": null,
+                "client_input_id": "delegate-d364fb32-ad4e-4e6f-a895-675a0a640e56",
+                "input_ref": "{\"text\":\"请先调用 wy_work_context 读取当前宿主绑定交接及必要输入；遵守实际权限和冻结合同，不把聊天作为授权。\"}",
+                "source_kind": "delegation",
+                "status": "failed",
+                "native_turn_id": null,
+                "accepted_at": "2026-12-07T18:31:33.885Z",
+                "started_at": null,
+                "ended_at": "2026-12-07T18:31:33.965Z",
+                "error_code": "TIMEOUT"
+              },
+              "identity": {
+                "taskId": "a8cbd265-b611-4a08-9764-78db135d5988",
+                "turnId": "5ab776b6-7c87-4e2d-a67a-6e492c44861c",
+                "runId": null,
+                "nativeTurnId": null,
+                "status": "failed",
+                "startedAt": null,
+                "endedAt": "2026-12-07T18:31:33.965Z",
+                "errorCode": "TIMEOUT",
+                "eventSeq": 8,
+                "eventTime": "2026-12-07T18:31:33.965Z"
+              }
+            },
+            "admission": {
+              "id": "c7a28084-19c6-48a6-a275-9edcf6e71d18",
+              "sequence": 2,
+              "input": {
+                "workId": "fe8965f0-eb00-467e-9a33-d1ea40cceee9",
+                "workRunId": "40aa6437-476e-442e-ad9a-5862f89aab5f",
+                "attemptId": "de676d36-d5c8-4484-96d4-686690ebb72b",
+                "memberId": "952c8c26-4024-4e40-a44c-729d7427215f",
+                "taskId": "a8cbd265-b611-4a08-9764-78db135d5988",
+                "turnId": "5ab776b6-7c87-4e2d-a67a-6e492c44861c",
+                "profileId": "profile",
+                "model": "sample",
+                "effort": "high"
+              },
+              "state": "released",
+              "reason": "actual-drain-verified",
+              "ownerEpoch": "DEV13-private-controlled-runtime",
+              "resource": {
+                "actualQueueId": null,
+                "resourceIdentity": null,
+                "evidenceId": "controlled-private-policy",
+                "evidenceDigest": "20782b3c399a4a6ffe75706520b78b2548c13b2c520f39355a6002106ae5795d",
+                "kind": "private-documents"
+              },
+              "budgetOperationId": "26beb151-ddfa-4123-99bd-c574e4aea982",
+              "runId": null,
+              "drain": {
+                "originalReceiptId": "m14-turn-terminal:5ab776b6-7c87-4e2d-a67a-6e492c44861c:8",
+                "originalDigest": "187fcc2431b4d886e7337d633dbd6bdbbd3fc50b9871d9f2627bd2316c2ba978",
+                "actualQueueReleased": true,
+                "nativeSafe": true,
+                "descendantsSafe": true,
+                "businessSafe": true,
+                "admissionFrozen": true
+              },
+              "createdAt": 1796668293907,
+              "claimedAt": 1796668293918,
+              "releasedAt": 1796668293990
+            },
+            "childBudgets": [
+              {
+                "id": "26beb151-ddfa-4123-99bd-c574e4aea982",
+                "workId": "fe8965f0-eb00-467e-9a33-d1ea40cceee9",
+                "workRunId": "40aa6437-476e-442e-ad9a-5862f89aab5f",
+                "attemptId": "de676d36-d5c8-4484-96d4-686690ebb72b",
+                "operationKey": "turn:23b9d07dff6ffa4ebf81b8bf6921b32ce77dbf6f795bb0d0a94bb433bb606ec5",
+                "input": {
+                  "workId": "fe8965f0-eb00-467e-9a33-d1ea40cceee9",
+                  "workRunId": "40aa6437-476e-442e-ad9a-5862f89aab5f",
+                  "attemptId": "de676d36-d5c8-4484-96d4-686690ebb72b",
+                  "memberId": "952c8c26-4024-4e40-a44c-729d7427215f",
+                  "taskId": "a8cbd265-b611-4a08-9764-78db135d5988",
+                  "turnId": "5ab776b6-7c87-4e2d-a67a-6e492c44861c",
+                  "profileId": "profile",
+                  "model": "sample",
+                  "effort": "high"
+                },
+                "quote": {
+                  "currency": null,
+                  "estimateMicros": null,
+                  "hardMaximumMicros": null,
+                  "hardEnforcement": null,
+                  "source": "宿主只核管理回合；供应商计量/硬费用不可核"
+                },
+                "usage": {
+                  "originalReceiptId": "m14-turn-terminal:5ab776b6-7c87-4e2d-a67a-6e492c44861c:8",
+                  "originalDigest": "187fcc2431b4d886e7337d633dbd6bdbbd3fc50b9871d9f2627bd2316c2ba978",
+                  "outcome": "not-issued",
+                  "tokens": null,
+                  "estimateMicros": null,
+                  "chargedMicros": null,
+                  "currency": null,
+                  "source": "M14 原回合及原发行身份；只核宿主管理次数，不确认供应商实际费用"
+                },
+                "policyRevisionId": null,
+                "state": "cancelled",
+                "createdAt": 1796668293914,
+                "issuedAt": null,
+                "settledAt": 1796668293979
+              },
+              {
+                "id": "5df2f02a-ac2b-499e-a894-e70817144a18",
+                "workId": "fe8965f0-eb00-467e-9a33-d1ea40cceee9",
+                "workRunId": "40aa6437-476e-442e-ad9a-5862f89aab5f",
+                "attemptId": "f398e033-70c6-4164-830f-5d25c82ab01d",
+                "operationKey": "turn:524299d328dae31f19613df3589f1afbf7f99e7ef9ee406d0a8d7e72b4b2a696",
+                "input": {
+                  "workId": "fe8965f0-eb00-467e-9a33-d1ea40cceee9",
+                  "workRunId": "40aa6437-476e-442e-ad9a-5862f89aab5f",
+                  "attemptId": "f398e033-70c6-4164-830f-5d25c82ab01d",
+                  "memberId": "952c8c26-4024-4e40-a44c-729d7427215f",
+                  "taskId": "a8cbd265-b611-4a08-9764-78db135d5988",
+                  "turnId": "9fd15499-f6b6-4fe3-a7dd-d6774a608adb",
+                  "profileId": "profile",
+                  "model": "sample",
+                  "effort": "high"
+                },
+                "quote": {
+                  "currency": null,
+                  "estimateMicros": null,
+                  "hardMaximumMicros": null,
+                  "hardEnforcement": null,
+                  "source": "宿主只核管理回合；供应商计量/硬费用不可核"
+                },
+                "usage": {
+                  "originalReceiptId": "m14-turn-terminal:9fd15499-f6b6-4fe3-a7dd-d6774a608adb:19",
+                  "originalDigest": "c7f4bb786a7fef39029421258a450771df1487407345dad9188b250fea71af2d",
+                  "outcome": "not-issued",
+                  "tokens": null,
+                  "estimateMicros": null,
+                  "chargedMicros": null,
+                  "currency": null,
+                  "source": "M14 原回合及原发行身份；只核宿主管理次数，不确认供应商实际费用"
+                },
+                "policyRevisionId": null,
+                "state": "cancelled",
+                "createdAt": 1796668294703,
+                "issuedAt": null,
+                "settledAt": 1796668294760
+              }
+            ],
+            "counters": {
+              "childOpenRequests": 2,
+              "turnStarts": 1,
+              "childTurns": 0
+            },
+            "actualM14Scheduler": true,
+            "actualAutonomousModel": false,
+            "actualACL": false
+          }
+        },
+        {
+          "marker": "DEV13-final-preissue-data",
+          "data": {
+            "code": "EXITED",
+            "one": {
+              "id": "bbc72b9e-cab7-4d06-80ec-30e67e96d66d",
+              "work_id": "fa99e2fa-62d4-4da3-871d-80719fb53781",
+              "work_run_id": "cdebb793-8f24-4855-9366-196e316abdbe",
+              "plan_revision_id": "9fd8d147-a38a-494b-a44f-e8639cb688aa",
+              "node_key": "one",
+              "ordinal": 1,
+              "reason": "initial",
+              "previous_attempt_id": null,
+              "member_id": "c8704053-4d9f-437a-8f69-8b9cd533a741",
+              "member_revision_id": "4ed27f2d-bfbc-458e-b7ba-7566c9053f21",
+              "contract_digest": "107e60861afe27c95387460dbf61d1a472f947e80dfaf7555e00a0d20734b071",
+              "input_digest": "1215a53514714f5a7f3052d9ad4c4e83a35cb2843bea0fbece7228752cee4337",
+              "inputs_json": "[{\"kind\":\"requirement\",\"revisionId\":\"d00fbfef-c84b-4da1-a48d-dc79836e6801\",\"digest\":\"184f08619e650461799b49534466689e6684867c7c1b082c490c673f641a5875\",\"content\":{\"id\":\"fd7db1ad-9f3f-4424-a7a3-f7e9f08f9374\",\"digest\":\"d172d89f777509c67b802ff9b4f4c4bd40f1377812c045825000475b701320a0\",\"bytes\":53}}]",
+              "instruction": "Execute the exact authorized contract",
+              "request_key": "bot-788d02af140ddad3550967c17f1358ecf45456120ba8a44569fa1db1e2933f8c",
+              "intent_digest": "64e0aad8e2ac9b967201cc6d72cf3914bb1074c17e87b7b29d37576681cc1c64",
+              "source_actor_id": "90ed5cd7-d850-4455-8ea9-842487721b32",
+              "source_task_id": "4fc3398f-8283-478a-8992-6526d59ec665",
+              "source_run_id": "4482485b-c819-4a3a-a222-7cca6a6d51cd",
+              "source_turn_id": "f309c373-2f03-4d38-82c6-e7335b3e5e32",
+              "state": "failed",
+              "agent_task_id": "fe1c9854-a7c1-43f3-9092-b947e23a3e7a",
+              "delegation_id": "53312411-d4a2-4a5c-83b4-9a7307ba5e60",
+              "agent_attempt_id": "f2a16cc8-44d4-432e-852e-79a5b509cc7d",
+              "agent_run_id": null,
+              "agent_turn_id": "74cc6821-8b20-43da-9a95-d2fe691b6230",
+              "terminal_json": "{\"kind\":\"not-issued\",\"task_id\":\"fe1c9854-a7c1-43f3-9092-b947e23a3e7a\",\"turn_id\":\"74cc6821-8b20-43da-9a95-d2fe691b6230\",\"run_id\":null,\"status\":\"failed\"}",
+              "created_at": 1796668295766,
+              "settled_at": 1796668296229
+            },
+            "two": {
+              "id": "77dc49dc-4ef4-430c-adb7-cc97e21c2638",
+              "work_id": "fa99e2fa-62d4-4da3-871d-80719fb53781",
+              "work_run_id": "cdebb793-8f24-4855-9366-196e316abdbe",
+              "plan_revision_id": "9fd8d147-a38a-494b-a44f-e8639cb688aa",
+              "node_key": "one",
+              "ordinal": 2,
+              "reason": "transient-retry",
+              "previous_attempt_id": "bbc72b9e-cab7-4d06-80ec-30e67e96d66d",
+              "member_id": "c8704053-4d9f-437a-8f69-8b9cd533a741",
+              "member_revision_id": "4ed27f2d-bfbc-458e-b7ba-7566c9053f21",
+              "contract_digest": "107e60861afe27c95387460dbf61d1a472f947e80dfaf7555e00a0d20734b071",
+              "input_digest": "1215a53514714f5a7f3052d9ad4c4e83a35cb2843bea0fbece7228752cee4337",
+              "inputs_json": "[{\"kind\":\"requirement\",\"revisionId\":\"d00fbfef-c84b-4da1-a48d-dc79836e6801\",\"digest\":\"184f08619e650461799b49534466689e6684867c7c1b082c490c673f641a5875\",\"content\":{\"id\":\"fd7db1ad-9f3f-4424-a7a3-f7e9f08f9374\",\"digest\":\"d172d89f777509c67b802ff9b4f4c4bd40f1377812c045825000475b701320a0\",\"bytes\":53}}]",
+              "instruction": "Execute the exact authorized contract",
+              "request_key": "bot-b8529f1f4f0b490aa95b71a0b351ad1822c52c3d160a2669fc5d6665351d75c5",
+              "intent_digest": "63113e77a332b34b65c6eedf050dca1c026336861712d19d0230ff3eaaf6efa6",
+              "source_actor_id": "90ed5cd7-d850-4455-8ea9-842487721b32",
+              "source_task_id": "4fc3398f-8283-478a-8992-6526d59ec665",
+              "source_run_id": "4482485b-c819-4a3a-a222-7cca6a6d51cd",
+              "source_turn_id": "f309c373-2f03-4d38-82c6-e7335b3e5e32",
+              "state": "failed",
+              "agent_task_id": "fe1c9854-a7c1-43f3-9092-b947e23a3e7a",
+              "delegation_id": "53312411-d4a2-4a5c-83b4-9a7307ba5e60",
+              "agent_attempt_id": "3c9f7e3d-c7b8-49e1-a760-38a4b8ee2598",
+              "agent_run_id": null,
+              "agent_turn_id": "fe11b4c7-a03a-4d21-a36c-2935a3e878f3",
+              "terminal_json": "{\"kind\":\"not-issued\",\"task_id\":\"fe1c9854-a7c1-43f3-9092-b947e23a3e7a\",\"turn_id\":\"fe11b4c7-a03a-4d21-a36c-2935a3e878f3\",\"run_id\":null,\"status\":\"failed\"}",
+              "created_at": 1796668296638,
+              "settled_at": 1796668297080
+            },
+            "sameChild": "fe1c9854-a7c1-43f3-9092-b947e23a3e7a",
+            "oldTurn": {
+              "turn_id": "74cc6821-8b20-43da-9a95-d2fe691b6230",
+              "task_id": "fe1c9854-a7c1-43f3-9092-b947e23a3e7a",
+              "run_id": null,
+              "client_input_id": "delegate-f2a16cc8-44d4-432e-852e-79a5b509cc7d",
+              "input_ref": "{\"text\":\"请先调用 wy_work_context 读取当前宿主绑定交接及必要输入；遵守实际权限和冻结合同，不把聊天作为授权。\"}",
+              "source_kind": "delegation",
+              "status": "failed",
+              "native_turn_id": null,
+              "accepted_at": "2026-12-07T18:31:36.053Z",
+              "started_at": null,
+              "ended_at": "2026-12-07T18:31:36.166Z",
+              "error_code": "EXITED"
+            },
+            "newTurn": {
+              "turn_id": "fe11b4c7-a03a-4d21-a36c-2935a3e878f3",
+              "task_id": "fe1c9854-a7c1-43f3-9092-b947e23a3e7a",
+              "run_id": null,
+              "client_input_id": "delegate-3c9f7e3d-c7b8-49e1-a760-38a4b8ee2598",
+              "input_ref": "{\"text\":\"请先调用 wy_work_context 读取当前宿主绑定交接及必要输入；遵守实际权限和冻结合同，不把聊天作为授权。\"}",
+              "source_kind": "delegation",
+              "status": "failed",
+              "native_turn_id": null,
+              "accepted_at": "2026-12-07T18:31:36.933Z",
+              "started_at": null,
+              "ended_at": "2026-12-07T18:31:37.018Z",
+              "error_code": "TIMEOUT"
+            },
+            "originalReceipt": {
+              "receiptId": "m14-turn-terminal:74cc6821-8b20-43da-9a95-d2fe691b6230:8",
+              "digest": "97313a217a602ad3653001461b2e8ef77e53b76ba80f083b38a4d72bbc7c4604",
+              "turn": {
+                "turn_id": "74cc6821-8b20-43da-9a95-d2fe691b6230",
+                "task_id": "fe1c9854-a7c1-43f3-9092-b947e23a3e7a",
+                "run_id": null,
+                "client_input_id": "delegate-f2a16cc8-44d4-432e-852e-79a5b509cc7d",
+                "input_ref": "{\"text\":\"请先调用 wy_work_context 读取当前宿主绑定交接及必要输入；遵守实际权限和冻结合同，不把聊天作为授权。\"}",
+                "source_kind": "delegation",
+                "status": "failed",
+                "native_turn_id": null,
+                "accepted_at": "2026-12-07T18:31:36.053Z",
+                "started_at": null,
+                "ended_at": "2026-12-07T18:31:36.166Z",
+                "error_code": "EXITED"
+              },
+              "identity": {
+                "taskId": "fe1c9854-a7c1-43f3-9092-b947e23a3e7a",
+                "turnId": "74cc6821-8b20-43da-9a95-d2fe691b6230",
+                "runId": null,
+                "nativeTurnId": null,
+                "status": "failed",
+                "startedAt": null,
+                "endedAt": "2026-12-07T18:31:36.166Z",
+                "errorCode": "EXITED",
+                "eventSeq": 8,
+                "eventTime": "2026-12-07T18:31:36.166Z"
+              }
+            },
+            "admission": {
+              "id": "41d03781-718e-489e-8ca0-7ac4b9293997",
+              "sequence": 2,
+              "input": {
+                "workId": "fa99e2fa-62d4-4da3-871d-80719fb53781",
+                "workRunId": "cdebb793-8f24-4855-9366-196e316abdbe",
+                "attemptId": "bbc72b9e-cab7-4d06-80ec-30e67e96d66d",
+                "memberId": "c8704053-4d9f-437a-8f69-8b9cd533a741",
+                "taskId": "fe1c9854-a7c1-43f3-9092-b947e23a3e7a",
+                "turnId": "74cc6821-8b20-43da-9a95-d2fe691b6230",
+                "profileId": "profile",
+                "model": "sample",
+                "effort": "high"
+              },
+              "state": "released",
+              "reason": "actual-drain-verified",
+              "ownerEpoch": "DEV13-private-controlled-runtime",
+              "resource": {
+                "actualQueueId": null,
+                "resourceIdentity": null,
+                "evidenceId": "controlled-private-policy",
+                "evidenceDigest": "6c8ad39864d37cb7a6dd6a1b648328e434a5089f3d6785ea7837c85e8f0ac451",
+                "kind": "private-documents"
+              },
+              "budgetOperationId": "087ed38a-6e4d-4c41-baee-7cbb5a6b6d62",
+              "runId": null,
+              "drain": {
+                "originalReceiptId": "m14-turn-terminal:74cc6821-8b20-43da-9a95-d2fe691b6230:8",
+                "originalDigest": "97313a217a602ad3653001461b2e8ef77e53b76ba80f083b38a4d72bbc7c4604",
+                "actualQueueReleased": true,
+                "nativeSafe": true,
+                "descendantsSafe": true,
+                "businessSafe": true,
+                "admissionFrozen": true
+              },
+              "createdAt": 1796668296067,
+              "claimedAt": 1796668296079,
+              "releasedAt": 1796668296206
+            },
+            "childBudgets": [
+              {
+                "id": "087ed38a-6e4d-4c41-baee-7cbb5a6b6d62",
+                "workId": "fa99e2fa-62d4-4da3-871d-80719fb53781",
+                "workRunId": "cdebb793-8f24-4855-9366-196e316abdbe",
+                "attemptId": "bbc72b9e-cab7-4d06-80ec-30e67e96d66d",
+                "operationKey": "turn:b8fab78d3b2954b81ebe040ff78ae0a59ddb5db8eba636530f1b55217e45b0d8",
+                "input": {
+                  "workId": "fa99e2fa-62d4-4da3-871d-80719fb53781",
+                  "workRunId": "cdebb793-8f24-4855-9366-196e316abdbe",
+                  "attemptId": "bbc72b9e-cab7-4d06-80ec-30e67e96d66d",
+                  "memberId": "c8704053-4d9f-437a-8f69-8b9cd533a741",
+                  "taskId": "fe1c9854-a7c1-43f3-9092-b947e23a3e7a",
+                  "turnId": "74cc6821-8b20-43da-9a95-d2fe691b6230",
+                  "profileId": "profile",
+                  "model": "sample",
+                  "effort": "high"
+                },
+                "quote": {
+                  "currency": null,
+                  "estimateMicros": null,
+                  "hardMaximumMicros": null,
+                  "hardEnforcement": null,
+                  "source": "宿主只核管理回合；供应商计量/硬费用不可核"
+                },
+                "usage": {
+                  "originalReceiptId": "m14-turn-terminal:74cc6821-8b20-43da-9a95-d2fe691b6230:8",
+                  "originalDigest": "97313a217a602ad3653001461b2e8ef77e53b76ba80f083b38a4d72bbc7c4604",
+                  "outcome": "not-issued",
+                  "tokens": null,
+                  "estimateMicros": null,
+                  "chargedMicros": null,
+                  "currency": null,
+                  "source": "M14 原回合及原发行身份；只核宿主管理次数，不确认供应商实际费用"
+                },
+                "policyRevisionId": null,
+                "state": "cancelled",
+                "createdAt": 1796668296077,
+                "issuedAt": null,
+                "settledAt": 1796668296187
+              },
+              {
+                "id": "0008f78d-d468-4255-8924-e4d501706fb5",
+                "workId": "fa99e2fa-62d4-4da3-871d-80719fb53781",
+                "workRunId": "cdebb793-8f24-4855-9366-196e316abdbe",
+                "attemptId": "77dc49dc-4ef4-430c-adb7-cc97e21c2638",
+                "operationKey": "turn:05272ebc897e4edacf33dcd6f62bd4220be4735aa109e915feb257b1d52bdb72",
+                "input": {
+                  "workId": "fa99e2fa-62d4-4da3-871d-80719fb53781",
+                  "workRunId": "cdebb793-8f24-4855-9366-196e316abdbe",
+                  "attemptId": "77dc49dc-4ef4-430c-adb7-cc97e21c2638",
+                  "memberId": "c8704053-4d9f-437a-8f69-8b9cd533a741",
+                  "taskId": "fe1c9854-a7c1-43f3-9092-b947e23a3e7a",
+                  "turnId": "fe11b4c7-a03a-4d21-a36c-2935a3e878f3",
+                  "profileId": "profile",
+                  "model": "sample",
+                  "effort": "high"
+                },
+                "quote": {
+                  "currency": null,
+                  "estimateMicros": null,
+                  "hardMaximumMicros": null,
+                  "hardEnforcement": null,
+                  "source": "宿主只核管理回合；供应商计量/硬费用不可核"
+                },
+                "usage": {
+                  "originalReceiptId": "m14-turn-terminal:fe11b4c7-a03a-4d21-a36c-2935a3e878f3:19",
+                  "originalDigest": "14f3e82032573d625350f2f04995aa49a4589d89de1c87683b5756902d39c3ab",
+                  "outcome": "not-issued",
+                  "tokens": null,
+                  "estimateMicros": null,
+                  "chargedMicros": null,
+                  "currency": null,
+                  "source": "M14 原回合及原发行身份；只核宿主管理次数，不确认供应商实际费用"
+                },
+                "policyRevisionId": null,
+                "state": "cancelled",
+                "createdAt": 1796668296963,
+                "issuedAt": null,
+                "settledAt": 1796668297028
+              }
+            ],
+            "counters": {
+              "childOpenRequests": 2,
+              "turnStarts": 1,
+              "childTurns": 0
+            },
+            "actualM14Scheduler": true,
+            "actualAutonomousModel": false,
+            "actualACL": false
+          }
+        },
+        {
+          "marker": "DEV13-final-noretry-data",
+          "data": {
+            "code": "REJECTED",
+            "row": {
+              "id": "f8bdbd2e-7938-41e8-beb2-94d10570aeef",
+              "work_id": "7b929a45-b50d-4cd1-8bbd-2fb1f9cfd67b",
+              "work_run_id": "ecc52dbd-f060-4e4a-b829-a06b7b0d950e",
+              "plan_revision_id": "30faef03-6b46-4362-b11c-35214f53949c",
+              "node_key": "one",
+              "ordinal": 1,
+              "reason": "initial",
+              "previous_attempt_id": null,
+              "member_id": "d6a0d63a-027f-4bd0-ad6c-ab0b76ca12b0",
+              "member_revision_id": "9f37826b-abf0-49a3-ad11-7015c237cc17",
+              "contract_digest": "90bec76707f4a9866308ce2a3eaac7162074335b812ac41433a856645abcb641",
+              "input_digest": "9b37eefcc72d272abe57b3dd353469b3bd930beab6c74d060b9442f8b37a7952",
+              "inputs_json": "[{\"kind\":\"requirement\",\"revisionId\":\"cfc20241-799e-4600-966b-2006f7de51f6\",\"digest\":\"184f08619e650461799b49534466689e6684867c7c1b082c490c673f641a5875\",\"content\":{\"id\":\"a2233e8b-0b4f-4d70-9258-ac2815456963\",\"digest\":\"d172d89f777509c67b802ff9b4f4c4bd40f1377812c045825000475b701320a0\",\"bytes\":53}}]",
+              "instruction": "Execute the exact authorized contract",
+              "request_key": "bot-82be41e9adcff3fa3d4bf32ef77a45c5a9ac831851d954628582d78530a252fc",
+              "intent_digest": "6e81bd4de330b4c331656d4d2062def704c5d117c122cc4c22d10b29aeea044b",
+              "source_actor_id": "6461ea26-6d8e-4e7a-a579-45997d2a4be3",
+              "source_task_id": "0056b526-b2e1-4f71-8017-fd749008fcf7",
+              "source_run_id": "cbbfb661-6619-4ff0-8066-7663afb48cff",
+              "source_turn_id": "9cc4b64e-9cff-46f9-b308-11da9da64f6c",
+              "state": "failed",
+              "agent_task_id": "66fbe846-a5a5-42bc-a920-a58ffe398edd",
+              "delegation_id": "22207317-7cae-4676-b700-47dd8b269e50",
+              "agent_attempt_id": "94188f9b-6310-4fa3-9577-6742026d2485",
+              "agent_run_id": null,
+              "agent_turn_id": "a8711b54-c80f-4695-ac43-1f342b66e67e",
+              "terminal_json": "{\"kind\":\"not-issued\",\"task_id\":\"66fbe846-a5a5-42bc-a920-a58ffe398edd\",\"turn_id\":\"a8711b54-c80f-4695-ac43-1f342b66e67e\",\"run_id\":null,\"status\":\"failed\"}",
+              "created_at": 1796668298476,
+              "settled_at": 1796668298910
+            },
+            "admission": {
+              "id": "4428eb4d-9229-4b96-a3ce-53a8a242431d",
+              "sequence": 2,
+              "input": {
+                "workId": "7b929a45-b50d-4cd1-8bbd-2fb1f9cfd67b",
+                "workRunId": "ecc52dbd-f060-4e4a-b829-a06b7b0d950e",
+                "attemptId": "f8bdbd2e-7938-41e8-beb2-94d10570aeef",
+                "memberId": "d6a0d63a-027f-4bd0-ad6c-ab0b76ca12b0",
+                "taskId": "66fbe846-a5a5-42bc-a920-a58ffe398edd",
+                "turnId": "a8711b54-c80f-4695-ac43-1f342b66e67e",
+                "profileId": "profile",
+                "model": "sample",
+                "effort": "high"
+              },
+              "state": "released",
+              "reason": "actual-drain-verified",
+              "ownerEpoch": "DEV13-private-controlled-runtime",
+              "resource": {
+                "actualQueueId": null,
+                "resourceIdentity": null,
+                "evidenceId": "controlled-private-policy",
+                "evidenceDigest": "426dccbc3aaa69b59cfd61219f8186f2cd5d4720cb2e5ecf175ee20037d13384",
+                "kind": "private-documents"
+              },
+              "budgetOperationId": "eb3ee652-35de-4c3c-a3b9-17dbe992bba1",
+              "runId": null,
+              "drain": {
+                "originalReceiptId": "m14-turn-terminal:a8711b54-c80f-4695-ac43-1f342b66e67e:8",
+                "originalDigest": "c6252c41b1d680aa7ce021129b0e890b359cc92f1fe6ed4406e6a1ca18d6cc99",
+                "actualQueueReleased": true,
+                "nativeSafe": true,
+                "descendantsSafe": true,
+                "businessSafe": true,
+                "admissionFrozen": true
+              },
+              "createdAt": 1796668298749,
+              "claimedAt": 1796668298776,
+              "releasedAt": 1796668298895
+            },
+            "counters": {
+              "childOpenRequests": 1,
+              "turnStarts": 1,
+              "childTurns": 0
+            },
+            "originalTask": "66fbe846-a5a5-42bc-a920-a58ffe398edd",
+            "exactOriginalKey": "bot-82be41e9adcff3fa3d4bf32ef77a45c5a9ac831851d954628582d78530a252fc",
+            "activeOriginalNoNewRequest": true,
+            "actualNative": false
+          }
+        },
+        {
+          "marker": "DEV13-final-noretry-data",
+          "data": {
+            "code": "BUDGET",
+            "row": {
+              "id": "1703092e-ea5d-41d9-aec7-7dcbde19d02f",
+              "work_id": "217e6350-885d-4c50-be4a-c921459ae14e",
+              "work_run_id": "2e84d46f-734a-4ab5-975a-bd3aff5b9e97",
+              "plan_revision_id": "8827ab56-0e36-49d5-abde-18e26b3f415a",
+              "node_key": "one",
+              "ordinal": 1,
+              "reason": "initial",
+              "previous_attempt_id": null,
+              "member_id": "0867fbea-d61e-4d33-9a20-fe5dda171dda",
+              "member_revision_id": "32c61960-a5da-46f1-bbe4-5608fe3ef1b2",
+              "contract_digest": "c7119110291f78a44eb27cd820199e95d63d0ca9e6c2a4ad72c86c2a538407f7",
+              "input_digest": "308f37ad42ee8cc813c27f40a734c76d38c865c11306b3ad4db81f589fc6f058",
+              "inputs_json": "[{\"kind\":\"requirement\",\"revisionId\":\"4329fb7c-7b26-4e2d-a173-cfa964334b6d\",\"digest\":\"184f08619e650461799b49534466689e6684867c7c1b082c490c673f641a5875\",\"content\":{\"id\":\"548a2af8-2749-4c6e-b20a-57199e340b3b\",\"digest\":\"d172d89f777509c67b802ff9b4f4c4bd40f1377812c045825000475b701320a0\",\"bytes\":53}}]",
+              "instruction": "Execute the exact authorized contract",
+              "request_key": "bot-2ee5800017ae581085c666532ebc0751efc4115d2c69bea30c628562d68bdf9d",
+              "intent_digest": "4b474846d9188fb726c92c12e2c6716bbd814102a71fcd3c3989338a97ee74cd",
+              "source_actor_id": "3550b6e7-723a-46b1-8486-1dffb5eb7422",
+              "source_task_id": "1234f184-b8a5-434b-aeb9-41b502eac956",
+              "source_run_id": "28d48e00-040a-4c85-b4b7-464c26a3a90d",
+              "source_turn_id": "a017e539-e6b9-4a8b-b733-5d5fbe71b07b",
+              "state": "dispatched",
+              "agent_task_id": "3b5b5618-e10c-4cc1-a213-c15ac7b20d24",
+              "delegation_id": "d3b02718-f720-4bf5-b92b-b011e816c2f3",
+              "agent_attempt_id": "10db99ef-9e46-4d05-bb29-e08518893ad8",
+              "agent_run_id": null,
+              "agent_turn_id": null,
+              "terminal_json": null,
+              "created_at": 1796668300188,
+              "settled_at": null
+            },
+            "admission": {
+              "id": "75936a38-0e53-4090-afaf-385acc7001a8",
+              "sequence": 2,
+              "input": {
+                "workId": "217e6350-885d-4c50-be4a-c921459ae14e",
+                "workRunId": "2e84d46f-734a-4ab5-975a-bd3aff5b9e97",
+                "attemptId": "1703092e-ea5d-41d9-aec7-7dcbde19d02f",
+                "memberId": "0867fbea-d61e-4d33-9a20-fe5dda171dda",
+                "taskId": "3b5b5618-e10c-4cc1-a213-c15ac7b20d24",
+                "turnId": "fdeac4bf-b99b-4b12-b3c4-04ed1a2c4ee4",
+                "profileId": "profile",
+                "model": "sample",
+                "effort": "high"
+              },
+              "state": "queued",
+              "reason": "宿主可控制的启动/派发次数已到限",
+              "ownerEpoch": null,
+              "resource": null,
+              "budgetOperationId": null,
+              "runId": null,
+              "drain": null,
+              "createdAt": 1796668300417,
+              "claimedAt": null,
+              "releasedAt": null
+            },
+            "counters": {
+              "childOpenRequests": 0,
+              "turnStarts": 1,
+              "childTurns": 0
+            },
+            "originalTask": "3b5b5618-e10c-4cc1-a213-c15ac7b20d24",
+            "exactOriginalKey": "bot-2ee5800017ae581085c666532ebc0751efc4115d2c69bea30c628562d68bdf9d",
+            "activeOriginalNoNewRequest": true,
+            "actualNative": false
+          }
+        }
+      ]
+    },
+    "pure-launch-driver-replay": {
+      "root": "DEV13-A-final-formal",
+      "directory": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/pure-launch-driver-replay",
+      "command": {
+        "path": "DEV13-A-final-formal/pure-launch-driver-replay/command.json",
+        "sha256": "2b7a18cb513064d1d209b4544855ee93b84af046d69afadb34d0829a55deb410",
+        "bytes": 2213
+      },
+      "result": {
+        "path": "DEV13-A-final-formal/pure-launch-driver-replay/result.json",
+        "sha256": "ca345d2586242f4e2c12bb9052789fcd8cf30c1d5d6edf5b1f16de4031eecadc",
+        "bytes": 3099
+      },
+      "output": {
+        "path": "DEV13-A-final-formal/pure-launch-driver-replay/output.txt",
+        "sha256": "0e861ce2d0dc356a9fe55c7b082373f709976d01d5d8aa283a1fbf886267f012",
+        "bytes": 31157
+      },
+      "vitest": {
+        "path": "DEV13-A-final-formal/pure-launch-driver-replay/vitest.json",
+        "sha256": "41b443b119ac60bf24a1e6124d5d8bca738c2e97f2e86d6eb429f819ec71dec2",
+        "bytes": 33570
+      },
+      "fixtureSha256": {
+        "src/main/core/bots/work-launch.test.ts": "4b049f594305f37cd357b48f49a8118718ab727c65b8a3f21e09ec75ce64e3f4",
+        "src/main/core/agent/agent-run-service.test.ts": "b5ce2db60cf3167a1046e531049267e8a6accb4cbbbc9905f5bf0ed1f68d0e34"
+      },
+      "exit": 0,
+      "waited": true,
+      "timeout": false,
+      "elapsedSeconds": 6.41,
+      "selectedCounts": {
+        "passed": 10
+      },
+      "nonSelectedByFilter": 69,
+      "selected": [
+        {
+          "file": "src/main/core/agent/agent-run-service.test.ts",
+          "title": "DEV-04B AgentRunService managed transport (scripted native driver only) R35/A094 a fourth independent registered fixture adapter declares its actual tier and common context; no vendor fallback or undeclared grant",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/agent/agent-run-service.test.ts",
+          "title": "M17-A094 independent fourth registered runtime + current MD native-persistent notice=true",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/agent/agent-run-service.test.ts",
+          "title": "M17-A094 independent fourth registered runtime + current MD native-persistent notice=false",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/agent/agent-run-service.test.ts",
+          "title": "M17-A094 independent fourth registered runtime + current MD controlled-reload notice=true",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/agent/agent-run-service.test.ts",
+          "title": "M17-A094 independent fourth registered runtime + current MD controlled-reload notice=false",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/agent/agent-run-service.test.ts",
+          "title": "M17-A094 independent registered fourth preserves unknown original receipt and missing proof refuses launch",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/work-launch.test.ts",
+          "title": "DEV-02 Work and original launch contract (actual SQLite/files; synthetic host proof where explicitly installed) R04: untrusted IPC cannot read, prepare or confirm; forged origin never reserves a key",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/work-launch.test.ts",
+          "title": "M17 A2.0 supplemental launch M17-A012 original scoped key, forged prepare and separate Work",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/work-launch.test.ts",
+          "title": "M17 A2.0 supplemental launch M17-A013 overlapped two SQLite accept transactions, precommit rollback and original lost reply",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/work-launch.test.ts",
+          "title": "M17 A2.0 supplemental M17-A012 default production fail-closed preflight still preserves the exact key and independent Work identities",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "actualMarkers": [
+        {
+          "marker": "M17-A094-replay-data",
+          "data": {
+            "driver": "formal-independent-fourth",
+            "declaredTiers": [
+              "ask"
+            ],
+            "continuity": "native-persistent",
+            "verified": true,
+            "probes": 3,
+            "run": "3c323bf4-924f-4d18-9fd0-803c78c74021",
+            "restoredRun": "e57d38d8-0206-4dca-ba4d-380a3279a6b6",
+            "binding": "5c141402-17c9-4a7c-9e7c-265304b9c03d",
+            "generation": [
+              1,
+              2
+            ],
+            "transportRows": [
+              {
+                "runId": "3c323bf4-924f-4d18-9fd0-803c78c74021",
+                "bindingId": "5c141402-17c9-4a7c-9e7c-265304b9c03d",
+                "generation": 1,
+                "nativeId": "native-1",
+                "nativeConfirmed": true,
+                "driverId": "formal-independent-fourth",
+                "version": "1.0.0",
+                "capabilityProofId": "fourth-declaration-fixture",
+                "capabilityProofDigest": "e49b592a2e39ab2fd79ebaee76d5d8eed6e660838e1eb66ebc9ef145beae7ae6",
+                "transport": {
+                  "contractVersion": 1,
+                  "payloadDigest": "2b7eae79a9d61716beda857334405bff2430e4cd7a51b3f13328f60a1cfd79b4",
+                  "roleBundleDigest": "600e5c5b7167b9fbce5f8b024fc29a9a48152590bf27e99b37efd66eef351993",
+                  "channel": "verified-native-channel",
+                  "stage": "request-accepted"
+                }
+              },
+              {
+                "runId": "e57d38d8-0206-4dca-ba4d-380a3279a6b6",
+                "bindingId": "5c141402-17c9-4a7c-9e7c-265304b9c03d",
+                "generation": 2,
+                "nativeId": "native-1",
+                "nativeConfirmed": true,
+                "driverId": "formal-independent-fourth",
+                "version": "1.0.0",
+                "capabilityProofId": "fourth-declaration-fixture",
+                "capabilityProofDigest": "e49b592a2e39ab2fd79ebaee76d5d8eed6e660838e1eb66ebc9ef145beae7ae6",
+                "transport": {
+                  "contractVersion": 1,
+                  "payloadDigest": "2b7eae79a9d61716beda857334405bff2430e4cd7a51b3f13328f60a1cfd79b4",
+                  "roleBundleDigest": "600e5c5b7167b9fbce5f8b024fc29a9a48152590bf27e99b37efd66eef351993",
+                  "channel": "verified-native-channel",
+                  "stage": "request-accepted"
+                }
+              }
+            ],
+            "receiptSources": [
+              "current-read",
+              "input-read",
+              "input-read",
+              "invalidated",
+              "current-read",
+              "current-read",
+              "input-read",
+              "input-read",
+              "current-read",
+              "input-read",
+              "input-read",
+              "before-effect",
+              "current-read",
+              "input-read",
+              "input-read",
+              "current-read",
+              "input-read",
+              "input-read",
+              "before-effect",
+              "current-read",
+              "input-read",
+              "input-read",
+              "before-effect"
+            ],
+            "originalBusinessEffectRows": 1,
+            "hostCompactCalls": 0,
+            "frontier": "actual SQLite and AgentRunService with scripted fourth adapter/explicit synthetic event/effect authority; never external native"
+          }
+        },
+        {
+          "marker": "M17-A094-replay-data",
+          "data": {
+            "driver": "formal-independent-fourth",
+            "declaredTiers": [
+              "ask"
+            ],
+            "continuity": "native-persistent",
+            "verified": false,
+            "probes": 3,
+            "run": "ac0765d1-ec79-451f-987f-df505de43821",
+            "restoredRun": "9d029eb4-b583-47c6-bd6a-70a8f1d55c41",
+            "binding": "fa6c4c7d-27e7-40e3-af73-f4970e3b635a",
+            "generation": [
+              1,
+              2
+            ],
+            "transportRows": [
+              {
+                "runId": "ac0765d1-ec79-451f-987f-df505de43821",
+                "bindingId": "fa6c4c7d-27e7-40e3-af73-f4970e3b635a",
+                "generation": 1,
+                "nativeId": "native-1",
+                "nativeConfirmed": true,
+                "driverId": "formal-independent-fourth",
+                "version": "1.0.0",
+                "capabilityProofId": "fourth-declaration-fixture",
+                "capabilityProofDigest": "e49b592a2e39ab2fd79ebaee76d5d8eed6e660838e1eb66ebc9ef145beae7ae6",
+                "transport": {
+                  "contractVersion": 1,
+                  "payloadDigest": "2b7eae79a9d61716beda857334405bff2430e4cd7a51b3f13328f60a1cfd79b4",
+                  "roleBundleDigest": "600e5c5b7167b9fbce5f8b024fc29a9a48152590bf27e99b37efd66eef351993",
+                  "channel": "verified-native-channel",
+                  "stage": "request-accepted"
+                }
+              },
+              {
+                "runId": "9d029eb4-b583-47c6-bd6a-70a8f1d55c41",
+                "bindingId": "fa6c4c7d-27e7-40e3-af73-f4970e3b635a",
+                "generation": 2,
+                "nativeId": "native-1",
+                "nativeConfirmed": true,
+                "driverId": "formal-independent-fourth",
+                "version": "1.0.0",
+                "capabilityProofId": "fourth-declaration-fixture",
+                "capabilityProofDigest": "e49b592a2e39ab2fd79ebaee76d5d8eed6e660838e1eb66ebc9ef145beae7ae6",
+                "transport": {
+                  "contractVersion": 1,
+                  "payloadDigest": "2b7eae79a9d61716beda857334405bff2430e4cd7a51b3f13328f60a1cfd79b4",
+                  "roleBundleDigest": "600e5c5b7167b9fbce5f8b024fc29a9a48152590bf27e99b37efd66eef351993",
+                  "channel": "verified-native-channel",
+                  "stage": "request-accepted"
+                }
+              }
+            ],
+            "receiptSources": [
+              "current-read",
+              "input-read",
+              "input-read",
+              "current-read",
+              "current-read",
+              "input-read",
+              "input-read",
+              "current-read",
+              "input-read",
+              "input-read",
+              "before-effect",
+              "current-read",
+              "input-read",
+              "input-read",
+              "current-read",
+              "input-read",
+              "input-read",
+              "before-effect",
+              "current-read",
+              "input-read",
+              "input-read",
+              "before-effect"
+            ],
+            "originalBusinessEffectRows": 1,
+            "hostCompactCalls": 0,
+            "frontier": "actual SQLite and AgentRunService with scripted fourth adapter/explicit synthetic event/effect authority; never external native"
+          }
+        },
+        {
+          "marker": "M17-A094-replay-data",
+          "data": {
+            "driver": "formal-independent-fourth",
+            "declaredTiers": [
+              "ask"
+            ],
+            "continuity": "controlled-reload",
+            "verified": true,
+            "probes": 3,
+            "run": "7caeb3fa-ae77-4792-839a-41f478a2d30b",
+            "restoredRun": "3fcdf676-537e-42e7-b666-b7509d7768f6",
+            "binding": "65864cb1-42ce-4d53-8c12-3597949e0ec2",
+            "generation": [
+              1,
+              2
+            ],
+            "transportRows": [
+              {
+                "runId": "7caeb3fa-ae77-4792-839a-41f478a2d30b",
+                "bindingId": "65864cb1-42ce-4d53-8c12-3597949e0ec2",
+                "generation": 1,
+                "nativeId": "native-1",
+                "nativeConfirmed": true,
+                "driverId": "formal-independent-fourth",
+                "version": "1.0.0",
+                "capabilityProofId": "fourth-declaration-fixture",
+                "capabilityProofDigest": "e49b592a2e39ab2fd79ebaee76d5d8eed6e660838e1eb66ebc9ef145beae7ae6",
+                "transport": {
+                  "contractVersion": 1,
+                  "payloadDigest": "2b7eae79a9d61716beda857334405bff2430e4cd7a51b3f13328f60a1cfd79b4",
+                  "roleBundleDigest": "600e5c5b7167b9fbce5f8b024fc29a9a48152590bf27e99b37efd66eef351993",
+                  "channel": "verified-native-channel",
+                  "stage": "request-accepted"
+                }
+              },
+              {
+                "runId": "3fcdf676-537e-42e7-b666-b7509d7768f6",
+                "bindingId": "65864cb1-42ce-4d53-8c12-3597949e0ec2",
+                "generation": 2,
+                "nativeId": "native-1",
+                "nativeConfirmed": true,
+                "driverId": "formal-independent-fourth",
+                "version": "1.0.0",
+                "capabilityProofId": "fourth-declaration-fixture",
+                "capabilityProofDigest": "e49b592a2e39ab2fd79ebaee76d5d8eed6e660838e1eb66ebc9ef145beae7ae6",
+                "transport": {
+                  "contractVersion": 1,
+                  "payloadDigest": "2b7eae79a9d61716beda857334405bff2430e4cd7a51b3f13328f60a1cfd79b4",
+                  "roleBundleDigest": "600e5c5b7167b9fbce5f8b024fc29a9a48152590bf27e99b37efd66eef351993",
+                  "channel": "verified-native-channel",
+                  "stage": "request-accepted"
+                }
+              }
+            ],
+            "receiptSources": [
+              "current-read",
+              "input-read",
+              "input-read",
+              "invalidated",
+              "current-read",
+              "current-read",
+              "input-read",
+              "input-read",
+              "current-read",
+              "input-read",
+              "input-read",
+              "before-effect",
+              "current-read",
+              "input-read",
+              "input-read",
+              "current-read",
+              "input-read",
+              "input-read",
+              "before-effect",
+              "current-read",
+              "input-read",
+              "input-read",
+              "before-effect"
+            ],
+            "originalBusinessEffectRows": 1,
+            "hostCompactCalls": 0,
+            "frontier": "actual SQLite and AgentRunService with scripted fourth adapter/explicit synthetic event/effect authority; never external native"
+          }
+        },
+        {
+          "marker": "M17-A094-replay-data",
+          "data": {
+            "driver": "formal-independent-fourth",
+            "declaredTiers": [
+              "ask"
+            ],
+            "continuity": "controlled-reload",
+            "verified": false,
+            "probes": 3,
+            "run": "9b4a3b26-121d-4ac2-b96e-37cdbfd53a0a",
+            "restoredRun": "88b7c8b7-4d23-457a-830f-afa2875031fc",
+            "binding": "091ea37c-e037-4627-9fce-74c63adb14c9",
+            "generation": [
+              1,
+              2
+            ],
+            "transportRows": [
+              {
+                "runId": "9b4a3b26-121d-4ac2-b96e-37cdbfd53a0a",
+                "bindingId": "091ea37c-e037-4627-9fce-74c63adb14c9",
+                "generation": 1,
+                "nativeId": "native-1",
+                "nativeConfirmed": true,
+                "driverId": "formal-independent-fourth",
+                "version": "1.0.0",
+                "capabilityProofId": "fourth-declaration-fixture",
+                "capabilityProofDigest": "e49b592a2e39ab2fd79ebaee76d5d8eed6e660838e1eb66ebc9ef145beae7ae6",
+                "transport": {
+                  "contractVersion": 1,
+                  "payloadDigest": "2b7eae79a9d61716beda857334405bff2430e4cd7a51b3f13328f60a1cfd79b4",
+                  "roleBundleDigest": "600e5c5b7167b9fbce5f8b024fc29a9a48152590bf27e99b37efd66eef351993",
+                  "channel": "verified-native-channel",
+                  "stage": "request-accepted"
+                }
+              },
+              {
+                "runId": "88b7c8b7-4d23-457a-830f-afa2875031fc",
+                "bindingId": "091ea37c-e037-4627-9fce-74c63adb14c9",
+                "generation": 2,
+                "nativeId": "native-1",
+                "nativeConfirmed": true,
+                "driverId": "formal-independent-fourth",
+                "version": "1.0.0",
+                "capabilityProofId": "fourth-declaration-fixture",
+                "capabilityProofDigest": "e49b592a2e39ab2fd79ebaee76d5d8eed6e660838e1eb66ebc9ef145beae7ae6",
+                "transport": {
+                  "contractVersion": 1,
+                  "payloadDigest": "2b7eae79a9d61716beda857334405bff2430e4cd7a51b3f13328f60a1cfd79b4",
+                  "roleBundleDigest": "600e5c5b7167b9fbce5f8b024fc29a9a48152590bf27e99b37efd66eef351993",
+                  "channel": "verified-native-channel",
+                  "stage": "request-accepted"
+                }
+              }
+            ],
+            "receiptSources": [
+              "current-read",
+              "input-read",
+              "input-read",
+              "current-read",
+              "current-read",
+              "input-read",
+              "input-read",
+              "current-read",
+              "input-read",
+              "input-read",
+              "before-effect",
+              "current-read",
+              "input-read",
+              "input-read",
+              "current-read",
+              "input-read",
+              "input-read",
+              "before-effect",
+              "current-read",
+              "input-read",
+              "input-read",
+              "before-effect"
+            ],
+            "originalBusinessEffectRows": 1,
+            "hostCompactCalls": 0,
+            "frontier": "actual SQLite and AgentRunService with scripted fourth adapter/explicit synthetic event/effect authority; never external native"
+          }
+        },
+        {
+          "marker": "M17-A094-unknown-data",
+          "data": {
+            "id": "fourth-unknown-receipt-fixture",
+            "original": "83ed35a4-558f-4f50-8bec-56df334571c6",
+            "status": "unknown",
+            "issueCount": 1,
+            "proofNegatives": 5
+          }
+        },
+        {
+          "marker": "M17-A012-data",
+          "data": {
+            "first": {
+              "work": "dd8893ba-7f2e-4dee-864d-b2c333c5d27d",
+              "key": "formal-key-one",
+              "prepare": "fab52a36-569a-4e78-bb4f-436b55eb9db2",
+              "intent": "c1361f80ccbefa72274258e7bcc9882d4179c879c295b93f18b093f769f165f4"
+            },
+            "second": {
+              "work": "0f98769e-095f-476f-9d69-887911133398",
+              "key": "formal-key-two",
+              "prepare": "a4ad70d6-1677-463b-8b81-1d061b4989e6",
+              "intent": "6a6ddeac1015430fc9b00c4c79305f920e9742873b9a5b0643b461c9c82329c8"
+            },
+            "runs": 0
+          }
+        },
+        {
+          "marker": "M17-A013-data",
+          "data": {
+            "overlap": {
+              "prepare": "40a93f45-0b42-402b-be3f-38ffaca34d78",
+              "receipt": "b66db48d-c8a3-472c-af57-38ddc9781f2e",
+              "run": "3ecf223c-56ea-4716-823c-afd2ca08aeea",
+              "otherConnectionBusy": true
+            },
+            "rollbackThenLost": {
+              "prepare": "670eef57-886f-4663-9c04-44c771fa50a8",
+              "receipt": "be4788d6-652c-4a6a-ae03-af6012a57042",
+              "run": "59c27cfb-5ddc-4e68-9c01-e10d4d5feca7"
+            },
+            "rejected": "826b0994-49ba-4194-8b7b-2126de71bc7f"
+          }
+        },
+        {
+          "marker": "M17-A012-default-data",
+          "data": {
+            "first": "5e9ca376-be9e-4047-b950-61423f84214d",
+            "second": "e29b5d48-910a-4bc7-a911-39c38b0efdd8",
+            "terminal": "preflight-blocked",
+            "runs": 0,
+            "authority": "default production fail-closed"
+          }
+        }
+      ]
+    },
+    "pure-plan-and-unknown": {
+      "root": "DEV13-A-final-formal",
+      "directory": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/pure-plan-and-unknown",
+      "command": {
+        "path": "DEV13-A-final-formal/pure-plan-and-unknown/command.json",
+        "sha256": "cb4765bc477eccdf819ac7973dce6e5a5facd27a9d9d7318d5721c256d35a5eb",
+        "bytes": 1991
+      },
+      "result": {
+        "path": "DEV13-A-final-formal/pure-plan-and-unknown/result.json",
+        "sha256": "a334c1b4fd508431e80e12f41cf6c83c64222accbfd63bf54133a34c460be098",
+        "bytes": 1480
+      },
+      "output": {
+        "path": "DEV13-A-final-formal/pure-plan-and-unknown/output.txt",
+        "sha256": "f7004270dbcf12e34de5a2ae99ed678d19ba483162d3e57c78a8d6a085e7218f",
+        "bytes": 24596
+      },
+      "vitest": {
+        "path": "DEV13-A-final-formal/pure-plan-and-unknown/vitest.json",
+        "sha256": "cde3225108c196b6a390d0a7b0b8505fad154da00ff8242bd2f4a2750eb4ceda",
+        "bytes": 29421
+      },
+      "fixtureSha256": {
+        "src/main/core/bots/plan-service.test.ts": "a4924e2cc00a2c0f1a91b561bb271cce65d0f57b363da8bad80189c5b8846359"
+      },
+      "exit": 0,
+      "waited": true,
+      "timeout": false,
+      "elapsedSeconds": 11.42,
+      "selectedCounts": {
+        "passed": 4
+      },
+      "nonSelectedByFilter": 55,
+      "selected": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 independent A036/A106 actual UNKNOWN original boundary cannot become another managed submission or safe transient retry",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "M17-A024 actual M14 managed delegation transaction and Bot original handoff receipt, lost postcommit response",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "M17 A2.0 supplemental M17-A013 actual plan seal, nodes and actor promotion roll back on precommit fault then original only accepts",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV08 host I A020 A023 A025 actual route and current contract read gate, six illegal plan inputs, original scoped M14 acceptance",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "actualMarkers": [
+        {
+          "marker": "DEV13-final-noretry-data",
+          "data": {
+            "code": "UNKNOWN",
+            "row": {
+              "id": "8e4bd03a-c35c-49b1-b23a-53bf4ef4e022",
+              "work_id": "ca5db5ec-d781-4dda-af2b-c8b97be2707a",
+              "work_run_id": "41194387-3929-4f58-ba0c-3f43933da505",
+              "plan_revision_id": "0dd7dd12-349f-4140-afe2-0ea50874def7",
+              "node_key": "one",
+              "ordinal": 1,
+              "reason": "initial",
+              "previous_attempt_id": null,
+              "member_id": "ce4548b5-a8c4-470e-816a-8bc13effe1ca",
+              "member_revision_id": "83d63138-7bd7-44f3-8883-a376b33e81f8",
+              "contract_digest": "c3c041b99446502a482db4716d8f5c046bd29b22d271c309509f4bbd978c47fd",
+              "input_digest": "f9e794579a91abfc2bfac5fba397030725380ec21bdb13c9b984d1cf51f6e501",
+              "inputs_json": "[{\"kind\":\"requirement\",\"revisionId\":\"4e80a6ce-c10c-4a53-94d7-3bc65fd33a52\",\"digest\":\"184f08619e650461799b49534466689e6684867c7c1b082c490c673f641a5875\",\"content\":{\"id\":\"883ac251-a81e-4a4d-ad2a-5421892271b2\",\"digest\":\"d172d89f777509c67b802ff9b4f4c4bd40f1377812c045825000475b701320a0\",\"bytes\":53}}]",
+              "instruction": "Execute the exact authorized contract",
+              "request_key": "bot-b7c5b5d32c9fe5a8d07463b123f42ad451d1108252738bf1c18b52b6c06cc395",
+              "intent_digest": "ec2d72855f6858a432b2d6331988f5d5d0e35a7c35eaca5f45b5bfc565445d0a",
+              "source_actor_id": "be1d740c-ed3e-4204-a1ca-e47ec44d0eb9",
+              "source_task_id": "f208f522-bd52-47ff-bf5d-f643c5fe9958",
+              "source_run_id": "6cb2c6f3-33c0-4b73-ac79-e65bdc032f08",
+              "source_turn_id": "410b8e41-d5d7-4db4-8328-347920308ab9",
+              "state": "unknown",
+              "agent_task_id": "6eb1d38e-77e4-4fdf-bd6b-a11e248d462d",
+              "delegation_id": "7720a6ca-ab2c-45a1-b8b9-ac9f2b9bccdf",
+              "agent_attempt_id": "1ae28816-ef20-49e3-8665-c4058061065a",
+              "agent_run_id": "b451e230-275d-4983-9ddc-1b72089ace0e",
+              "agent_turn_id": "86adaf38-a545-4ffc-8495-4be16cf86e71",
+              "terminal_json": null,
+              "created_at": 1796668372505,
+              "settled_at": null
+            },
+            "admission": {
+              "id": "2186cf37-5b35-4353-81bd-d098f40db881",
+              "sequence": 2,
+              "input": {
+                "workId": "ca5db5ec-d781-4dda-af2b-c8b97be2707a",
+                "workRunId": "41194387-3929-4f58-ba0c-3f43933da505",
+                "attemptId": "8e4bd03a-c35c-49b1-b23a-53bf4ef4e022",
+                "memberId": "ce4548b5-a8c4-470e-816a-8bc13effe1ca",
+                "taskId": "6eb1d38e-77e4-4fdf-bd6b-a11e248d462d",
+                "turnId": "86adaf38-a545-4ffc-8495-4be16cf86e71",
+                "profileId": "profile",
+                "model": "sample",
+                "effort": "high"
+              },
+              "state": "unknown",
+              "reason": "原实际回合终态待核",
+              "ownerEpoch": "DEV13-private-controlled-runtime",
+              "resource": {
+                "actualQueueId": null,
+                "resourceIdentity": null,
+                "evidenceId": "controlled-private-policy",
+                "evidenceDigest": "c9bbd900018fb3e43cb2b118ae23b2b3feb3ee87b8441ccec3ad841cbfe63e8e",
+                "kind": "private-documents"
+              },
+              "budgetOperationId": "ca875a22-3bbf-450b-875e-55c106c3af57",
+              "runId": "b451e230-275d-4983-9ddc-1b72089ace0e",
+              "drain": null,
+              "createdAt": 1796668372849,
+              "claimedAt": 1796668372857,
+              "releasedAt": null
+            },
+            "counters": {
+              "childOpenRequests": 1,
+              "turnStarts": 2,
+              "childTurns": 1
+            },
+            "originalTask": "6eb1d38e-77e4-4fdf-bd6b-a11e248d462d",
+            "exactOriginalKey": "bot-b7c5b5d32c9fe5a8d07463b123f42ad451d1108252738bf1c18b52b6c06cc395",
+            "activeOriginalNoNewRequest": true,
+            "actualNative": false
+          }
+        },
+        {
+          "marker": "M17-A024-data",
+          "data": {
+            "source": {
+              "taskId": "f71e9de4-1fc4-4799-b6d9-4623e4df3d33",
+              "runId": "d7b66176-4ad7-4fee-9912-f8bcbe63d525",
+              "turnId": "2097eaad-f7ae-4d4e-84f7-a28293996c58"
+            },
+            "requestKey": "bot-04734427498cc574546b1c2d827641983f40d5726b5fcddcdab619183e109eb9",
+            "handoff": {
+              "id": "526f04b6-fef1-41e6-a90a-66b072190e67",
+              "content": {
+                "id": "8964fbb8-fde0-4742-894c-1cf4bec9e070",
+                "digest": "fdf28495ede3b2d19e2e8bb0821a08a867286c116304ca0ef78baa9ab734a6f2",
+                "bytes": 2381
+              },
+              "relativePath": "handoffs/526f04b6-fef1-41e6-a90a-66b072190e67/v0001.md",
+              "createdAt": 1796652000000
+            },
+            "actual": {
+              "taskId": "5633b56e-39fc-46de-9e24-63cde03bd186",
+              "delegationId": "ec5edf82-9465-4ac3-8050-e8a867cfed3e",
+              "attemptId": "15de6b0d-5246-4cab-b75a-488de9831455",
+              "runId": null,
+              "turnId": null
+            },
+            "relationRows": 1,
+            "attemptRows": 1,
+            "childNativeStarts": 0
+          }
+        },
+        {
+          "marker": "M17-A013-plan-data",
+          "data": {
+            "prepare": "3f867eac-adf2-4530-b38b-fdb5c035cd4d",
+            "plan": "2d3d2cdb-1263-4d68-be93-69c70dcd42d2",
+            "run": "cdb3ce5c-8b0e-4f64-8c96-06f0166dea08",
+            "receipt": "8c7c672c-b4a9-406a-99c6-7442d89bf031",
+            "childTasksAdded": 0,
+            "nodes": 1
+          }
+        }
+      ]
+    },
+    "independent-timeline": {
+      "root": "DEV13-A-final-formal",
+      "directory": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/independent-timeline",
+      "command": {
+        "path": "DEV13-A-final-formal/independent-timeline/command.json",
+        "sha256": "98f278fa20cac49f46f753f9494de873885d691c7c5cec960926d7824b8ab0e5",
+        "bytes": 1900
+      },
+      "result": {
+        "path": "DEV13-A-final-formal/independent-timeline/result.json",
+        "sha256": "84a05ce82424e8a284a88a36b69d77560dabf2b9f7cee1cdbbce125e64e43584",
+        "bytes": 9180
+      },
+      "output": {
+        "path": "DEV13-A-final-formal/independent-timeline/output.txt",
+        "sha256": "64f44aacbbd89a717b75c89632559cd8d558268f46194dbbbb337f10d0bbb716",
+        "bytes": 26056
+      },
+      "vitest": {
+        "path": "DEV13-A-final-formal/independent-timeline/vitest.json",
+        "sha256": "4a1444fad2e46c14acf387afbfdd6395dc9197de7ada7997b84e8b21b9086183",
+        "bytes": 38676
+      },
+      "fixtureSha256": {
+        "src/main/core/bots/plan-service.test.ts": "d3d7be1fda680333ac9ab706f64e4c1a7faf6f3de4f6103a686e066646115537"
+      },
+      "exit": 1,
+      "waited": true,
+      "timeout": false,
+      "elapsedSeconds": 8.25,
+      "selectedCounts": {
+        "failed": 5,
+        "passed": 1
+      },
+      "nonSelectedByFilter": 59,
+      "selected": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 independent B080 timeline native-receipt-incomplete is explicitly truncated and search cannot certify complete original",
+          "status": "failed",
+          "failureMessages": [
+            "AssertionError: Known incomplete retained native/stream original must not present as full: expected false to be true // Object.is equality\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/plan-service.test.ts:1610:105\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+          ]
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 independent B080 timeline output-truncated is explicitly truncated and search cannot certify complete original",
+          "status": "failed",
+          "failureMessages": [
+            "AssertionError: Known incomplete retained native/stream original must not present as full: expected false to be true // Object.is equality\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/plan-service.test.ts:1610:105\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+          ]
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 independent B080 timeline stream-partial is explicitly truncated and search cannot certify complete original",
+          "status": "failed",
+          "failureMessages": [
+            "AssertionError: Known incomplete retained native/stream original must not present as full: expected false to be true // Object.is equality\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/plan-service.test.ts:1610:105\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+          ]
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 independent B080 timeline stream-truncated is explicitly truncated and search cannot certify complete original",
+          "status": "failed",
+          "failureMessages": [
+            "AssertionError: Known incomplete retained native/stream original must not present as full: expected false to be true // Object.is equality\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/plan-service.test.ts:1610:105\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+          ]
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 independent B080 timeline unconfirmed is explicitly truncated and search cannot certify complete original",
+          "status": "failed",
+          "failureMessages": [
+            "SqliteError: NOT NULL constraint failed: agent_items.type\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/agent/agent-store.ts:742:10\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/agent/agent-store.ts:148:36\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/agent/agent-store.ts:202:52\n    at sqliteTransaction (/Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24)\n    at AgentStore.tx (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/agent/agent-store.ts:202:188)\n    at AgentStore.itemTx (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/agent/agent-store.ts:148:25)\n    at AgentStore.upsertItem (/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/agent/agent-store.ts:727:17)\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/plan-service.test.ts:1607:19\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11"
+          ]
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 independent B080 timeline complete raw native and actual large artifact keep preview truncation distinct from full search and actual loss/restoration",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "actualMarkers": [
+        {
+          "marker": "DEV13-final-timeline-incomplete-data",
+          "data": {
+            "kind": "native-receipt-incomplete",
+            "itemId": "b78b779a-3c88-4328-8314-3b0807fed722",
+            "payload": {
+              "command": "ordinary test",
+              "cwd": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/independent-timeline/tmp/wy-plan-PN0ad8/project",
+              "output": "",
+              "exitCode": 0,
+              "status": "completed",
+              "nativeReceipt": {
+                "version": 1,
+                "source": "codex-item",
+                "key": "raw-no-output",
+                "status": "completed",
+                "complete": false
+              }
+            },
+            "state": "completed",
+            "view": {
+              "itemId": "b78b779a-3c88-4328-8314-3b0807fed722",
+              "type": "command_execution",
+              "ordinal": 2,
+              "state": "completed",
+              "text": "",
+              "fields": [
+                {
+                  "label": "原命令",
+                  "text": "ordinary test"
+                },
+                {
+                  "label": "工作目录",
+                  "text": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/independent-timeline/tmp/wy-plan-PN0ad8/project"
+                },
+                {
+                  "label": "退出码",
+                  "text": "0"
+                }
+              ],
+              "truncated": false,
+              "createdAt": "2026-12-07T18:34:54.814Z"
+            },
+            "search": {
+              "searchIncomplete": false,
+              "items": 0
+            },
+            "expectedTruncated": true,
+            "expectedSearchIncomplete": true
+          }
+        },
+        {
+          "marker": "DEV13-final-timeline-incomplete-data",
+          "data": {
+            "kind": "output-truncated",
+            "itemId": "3a443510-dd6d-491c-bb83-b0753ac75314",
+            "payload": {
+              "command": "ordinary test",
+              "cwd": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/independent-timeline/tmp/wy-plan-rS9kvR/project",
+              "output": "short retained prefix",
+              "outputTruncated": true,
+              "exitCode": 0,
+              "status": "completed",
+              "nativeReceipt": {
+                "version": 1,
+                "source": "codex-item",
+                "key": "raw-partial-output",
+                "status": "completed",
+                "complete": false
+              }
+            },
+            "state": "completed",
+            "view": {
+              "itemId": "3a443510-dd6d-491c-bb83-b0753ac75314",
+              "type": "command_execution",
+              "ordinal": 2,
+              "state": "completed",
+              "text": "short retained prefix",
+              "fields": [
+                {
+                  "label": "原命令",
+                  "text": "ordinary test"
+                },
+                {
+                  "label": "工作目录",
+                  "text": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/independent-timeline/tmp/wy-plan-rS9kvR/project"
+                },
+                {
+                  "label": "退出码",
+                  "text": "0"
+                }
+              ],
+              "truncated": false,
+              "createdAt": "2026-12-07T18:34:55.578Z"
+            },
+            "search": {
+              "searchIncomplete": false,
+              "items": 0
+            },
+            "expectedTruncated": true,
+            "expectedSearchIncomplete": true
+          }
+        },
+        {
+          "marker": "DEV13-final-timeline-incomplete-data",
+          "data": {
+            "kind": "stream-partial",
+            "itemId": "920726b2-a33b-4994-b351-e8bde039dcba",
+            "payload": {
+              "text": "short actual partial text",
+              "streamPartial": true
+            },
+            "state": "unconfirmed",
+            "view": {
+              "itemId": "920726b2-a33b-4994-b351-e8bde039dcba",
+              "type": "assistant_message",
+              "ordinal": 2,
+              "state": "unconfirmed",
+              "text": "short actual partial text",
+              "fields": [],
+              "truncated": false,
+              "createdAt": "2026-12-07T18:34:56.554Z"
+            },
+            "search": {
+              "searchIncomplete": false,
+              "items": 0
+            },
+            "expectedTruncated": true,
+            "expectedSearchIncomplete": true
+          }
+        },
+        {
+          "marker": "DEV13-final-timeline-incomplete-data",
+          "data": {
+            "kind": "stream-truncated",
+            "itemId": "c05d10b1-7c7b-4601-93db-a6a16a262145",
+            "payload": {
+              "text": "bounded retained stream prefix",
+              "streamPartial": true,
+              "streamTruncated": true
+            },
+            "state": "unconfirmed",
+            "view": {
+              "itemId": "c05d10b1-7c7b-4601-93db-a6a16a262145",
+              "type": "assistant_message",
+              "ordinal": 2,
+              "state": "unconfirmed",
+              "text": "bounded retained stream prefix",
+              "fields": [],
+              "truncated": false,
+              "createdAt": "2026-12-07T18:34:57.471Z"
+            },
+            "search": {
+              "searchIncomplete": false,
+              "items": 0
+            },
+            "expectedTruncated": true,
+            "expectedSearchIncomplete": true
+          }
+        },
+        {
+          "marker": "DEV13-final-timeline-complete-data",
+          "data": {
+            "smallId": "f0803113-aaab-4a85-8a6d-8e3464a94c90",
+            "largeId": "231c8d8d-54f4-4c2e-8de7-265fc1c59ce2",
+            "fullBytes": 1100334,
+            "prior": "5c16f5c099e929352a615511dbc9d4909f32b46e07281baa57dcb141650db45d",
+            "smallPreviewTruncated": false,
+            "largePreviewTruncated": true,
+            "trueFullSearch": false,
+            "loss": true,
+            "restored": true
+          }
+        }
+      ]
+    },
+    "timeline-unconfirmed-fixed": {
+      "root": "DEV13-A-final-formal",
+      "directory": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/timeline-unconfirmed-fixed",
+      "command": {
+        "path": "DEV13-A-final-formal/timeline-unconfirmed-fixed/command.json",
+        "sha256": "d15b69f4217a734ef58f716c61e4fcd5c2e478405f345a287dc25acc342e94a7",
+        "bytes": 1954
+      },
+      "result": {
+        "path": "DEV13-A-final-formal/timeline-unconfirmed-fixed/result.json",
+        "sha256": "7378369c6b88222f6d4cbde01509f93be12db324705ca8ce54bedce2aa93019b",
+        "bytes": 2097
+      },
+      "output": {
+        "path": "DEV13-A-final-formal/timeline-unconfirmed-fixed/output.txt",
+        "sha256": "6fcd2363fb5ceff923b22c04fc697ff750d467df85951c19fe814d47d67a34a6",
+        "bytes": 19776
+      },
+      "vitest": {
+        "path": "DEV13-A-final-formal/timeline-unconfirmed-fixed/vitest.json",
+        "sha256": "b6198b63099718103c4ea9f014d8b7c2e539a4949964202f7b2469fb7a45a8b5",
+        "bytes": 32856
+      },
+      "fixtureSha256": {
+        "src/main/core/bots/plan-service.test.ts": "b88e48304d6ee94b3049d569c0b8e557fb8488726490da934168e248b09767fe"
+      },
+      "exit": 1,
+      "waited": true,
+      "timeout": false,
+      "elapsedSeconds": 3.02,
+      "selectedCounts": {
+        "failed": 1
+      },
+      "nonSelectedByFilter": 64,
+      "selected": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 independent B080 timeline unconfirmed is explicitly truncated and search cannot certify complete original",
+          "status": "failed",
+          "failureMessages": [
+            "AssertionError: Known incomplete retained native/stream original must not present as full: expected false to be true // Object.is equality\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/source/src/main/core/bots/plan-service.test.ts:1611:105\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+          ]
+        }
+      ],
+      "actualMarkers": [
+        {
+          "marker": "DEV13-final-timeline-incomplete-data",
+          "data": {
+            "kind": "unconfirmed",
+            "itemId": "18460457-6cf1-4670-a2a3-6b56d64ef74b",
+            "payload": {
+              "changes": [
+                {
+                  "path": "ordinary-local-file.md",
+                  "kind": "update"
+                }
+              ],
+              "status": "running"
+            },
+            "state": null,
+            "view": {
+              "itemId": "18460457-6cf1-4670-a2a3-6b56d64ef74b",
+              "type": "file_change",
+              "ordinal": 2,
+              "state": "unconfirmed",
+              "text": "",
+              "fields": [
+                {
+                  "label": "文件变更",
+                  "text": "ordinary-local-file.md"
+                }
+              ],
+              "truncated": false,
+              "createdAt": "2026-12-07T18:35:59.797Z"
+            },
+            "search": {
+              "searchIncomplete": false,
+              "items": 0
+            },
+            "expectedTruncated": true,
+            "expectedSearchIncomplete": true
+          }
+        }
+      ]
+    },
+    "independent-raw-result": {
+      "root": "DEV13-A-final-formal",
+      "directory": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-A-final-formal/independent-raw-result",
+      "command": {
+        "path": "DEV13-A-final-formal/independent-raw-result/command.json",
+        "sha256": "9a24e76ad1e815210d38a4725122fab6eb195ffd6434f67ad10ea36fd548bcb4",
+        "bytes": 1927
+      },
+      "result": {
+        "path": "DEV13-A-final-formal/independent-raw-result/result.json",
+        "sha256": "9632033c6cd0d91d8586af3f4caac379f4cf65bc462d9b12df2ee4b938c6a414",
+        "bytes": 1038
+      },
+      "output": {
+        "path": "DEV13-A-final-formal/independent-raw-result/output.txt",
+        "sha256": "f5f98c295e82e4946da8fd23fd114cf477e7475c7af7ac55988c17a41f30e1b5",
+        "bytes": 33427
+      },
+      "vitest": {
+        "path": "DEV13-A-final-formal/independent-raw-result/vitest.json",
+        "sha256": "ec1b817761e5f196881da9edc2eb71dec523b2708c21ee00a0dad8414c45b584",
+        "bytes": 32362
+      },
+      "fixtureSha256": {
+        "src/main/core/bots/plan-service.test.ts": "4478987b81c5c2da133e73c7eb9e581b42952739a3b9209ebdd02177553f9e8e"
+      },
+      "exit": 0,
+      "waited": true,
+      "timeout": false,
+      "elapsedSeconds": 9.94,
+      "selectedCounts": {
+        "passed": 2
+      },
+      "nonSelectedByFilter": 65,
+      "selected": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 independent A042 A106 B080 actual harmless Node exit3/zero-without-checks and original native receipt >16k/1.1MB, exact scope and gate separation",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 independent A105 B080 actual M14 result recipient manifest/full byte pagination is not consumption, exact terminal host accounting, original loss/restoration and unconfirmed stream",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "actualMarkers": [
+        {
+          "marker": "DEV13-final-raw-evidence-data",
+          "data": {
+            "negative": {
+              "exit": 3,
+              "rawFileDigest": "3ab58aacd593e97e907ecbe5b10a84751c5570bdd6b0ad589387da0b3576ec78",
+              "native": {
+                "id": "40fce890-333b-4c34-a444-fbe4ce6d73a8",
+                "ref": "m14-item:40fce890-333b-4c34-a444-fbe4ce6d73a8"
+              },
+              "bodySha": "77597b2676b3c5d5243460da7a362b0d451568bc563259227d402bc5a5505631",
+              "bytes": 1100382
+            },
+            "positive": {
+              "exit": 0,
+              "rawFileDigest": "62d4c54a78ee25c22482e0c0d1aa60bfa965f73a658531036228b379fc0151b0",
+              "native": {
+                "id": "a5145a6e-1d75-456c-b030-888c3a099004",
+                "ref": "m14-item:a5145a6e-1d75-456c-b030-888c3a099004"
+              },
+              "bodySha": "de84696a74126fca72a158f5f0119ebc1e5e152020dcab9b79f00184c26d56f4",
+              "bytes": 17384
+            },
+            "rawReceipts": [
+              {
+                "id": "d09cb164-8780-4fe6-8a42-89afb521a8ef",
+                "workRunId": "740b54b9-9ff6-43e8-888b-903d77af43b7",
+                "attemptId": "5ba561bf-e899-4090-b202-d2e7632b719e",
+                "source": {
+                  "taskId": "9878a6e4-2650-405c-beec-25dcd3a7be84",
+                  "runId": "73a18a1a-47ba-423d-8fa7-db61c00a9c11",
+                  "turnId": "ba6d8420-adac-4ac7-901a-9c60843f896a"
+                },
+                "operationRef": "m14-item:40fce890-333b-4c34-a444-fbe4ce6d73a8",
+                "proof": {
+                  "originalOperationId": "m14-item:40fce890-333b-4c34-a444-fbe4ce6d73a8",
+                  "originalDigest": "154de026b427826ab40603e21d99cb4fe7b724d8435ce6503e16d37d4c883cbc",
+                  "observedAt": 1796668676655,
+                  "fullOutput": {
+                    "ref": "m14-item:40fce890-333b-4c34-a444-fbe4ce6d73a8:r1",
+                    "digest": "77597b2676b3c5d5243460da7a362b0d451568bc563259227d402bc5a5505631",
+                    "complete": true
+                  },
+                  "observations": [
+                    {
+                      "kind": "other",
+                      "key": "m14-item:40fce890-333b-4c34-a444-fbe4ce6d73a8",
+                      "target": null,
+                      "status": "fail",
+                      "changeFact": null,
+                      "detail": "M14 原生工具回执 · command_execution · 原状态 completed · 退出码 3 · 原接收正文完整；不是专业验收或业务通过"
+                    }
+                  ]
+                },
+                "createdAt": 1796668676830
+              },
+              {
+                "id": "37760da1-ce81-46ba-af15-c879ea445b59",
+                "workRunId": "740b54b9-9ff6-43e8-888b-903d77af43b7",
+                "attemptId": "5ba561bf-e899-4090-b202-d2e7632b719e",
+                "source": {
+                  "taskId": "9878a6e4-2650-405c-beec-25dcd3a7be84",
+                  "runId": "73a18a1a-47ba-423d-8fa7-db61c00a9c11",
+                  "turnId": "ba6d8420-adac-4ac7-901a-9c60843f896a"
+                },
+                "operationRef": "m14-item:a5145a6e-1d75-456c-b030-888c3a099004",
+                "proof": {
+                  "originalOperationId": "m14-item:a5145a6e-1d75-456c-b030-888c3a099004",
+                  "originalDigest": "e054966d25c3c54bc875b60d890592a95909454df514dddf4c23c45137d764a4",
+                  "observedAt": 1796668676670,
+                  "fullOutput": {
+                    "ref": "m14-item:a5145a6e-1d75-456c-b030-888c3a099004:r1",
+                    "digest": "de84696a74126fca72a158f5f0119ebc1e5e152020dcab9b79f00184c26d56f4",
+                    "complete": true
+                  },
+                  "observations": [
+                    {
+                      "kind": "other",
+                      "key": "m14-item:a5145a6e-1d75-456c-b030-888c3a099004",
+                      "target": null,
+                      "status": "pass",
+                      "changeFact": null,
+                      "detail": "M14 原生工具回执 · command_execution · 原状态 completed · 退出码 0 · 原接收正文完整；不是专业验收或业务通过"
+                    }
+                  ]
+                },
+                "createdAt": 1796668676843
+              },
+              {
+                "id": "4dec4a95-bf05-4833-b7df-f7a22be55714",
+                "workRunId": "740b54b9-9ff6-43e8-888b-903d77af43b7",
+                "attemptId": "5ba561bf-e899-4090-b202-d2e7632b719e",
+                "source": {
+                  "taskId": "9878a6e4-2650-405c-beec-25dcd3a7be84",
+                  "runId": "73a18a1a-47ba-423d-8fa7-db61c00a9c11",
+                  "turnId": "ba6d8420-adac-4ac7-901a-9c60843f896a"
+                },
+                "operationRef": "m14-item:b571d924-0f27-4b2b-96e2-4af397a83d7e",
+                "proof": {
+                  "originalOperationId": "m14-item:b571d924-0f27-4b2b-96e2-4af397a83d7e",
+                  "originalDigest": "0ab4b370c77a0bc83e724f013438e9af061c06d634e27ab762c6646250ad4631",
+                  "observedAt": 1796668676671,
+                  "fullOutput": {
+                    "ref": "m14-item:b571d924-0f27-4b2b-96e2-4af397a83d7e:r1",
+                    "digest": "3f05e7552b172944e6c50af930689537d1b5f2cae6099a9902d6ee0d9757b796",
+                    "complete": false
+                  },
+                  "observations": [
+                    {
+                      "kind": "other",
+                      "key": "m14-item:b571d924-0f27-4b2b-96e2-4af397a83d7e",
+                      "target": null,
+                      "status": "unknown",
+                      "changeFact": null,
+                      "detail": "M14 原生工具回执 · command_execution · 原状态 completed · 退出码 0 · 原正文/终态不完整；不是专业验收或业务通过"
+                    }
+                  ]
+                },
+                "createdAt": 1796668676853
+              },
+              {
+                "id": "17e6e7bf-6540-4cea-bfda-4cc1df7897f0",
+                "workRunId": "740b54b9-9ff6-43e8-888b-903d77af43b7",
+                "attemptId": "5ba561bf-e899-4090-b202-d2e7632b719e",
+                "source": {
+                  "taskId": "9878a6e4-2650-405c-beec-25dcd3a7be84",
+                  "runId": "73a18a1a-47ba-423d-8fa7-db61c00a9c11",
+                  "turnId": "ba6d8420-adac-4ac7-901a-9c60843f896a"
+                },
+                "operationRef": "m14-item:68eb5934-fcc4-47cc-bf96-45f2eebc3c03",
+                "proof": {
+                  "originalOperationId": "m14-item:68eb5934-fcc4-47cc-bf96-45f2eebc3c03",
+                  "originalDigest": "ba9da9a88112111e9d650f052776257ebc01f64b2fc20830230cd944b29c2aa4",
+                  "observedAt": 1796668676673,
+                  "fullOutput": {
+                    "ref": "m14-item:68eb5934-fcc4-47cc-bf96-45f2eebc3c03:r1",
+                    "digest": "a390a1c25de8bfaf07c3d045a23721340762df6830ac8ca6723650f95a5c1921",
+                    "complete": false
+                  },
+                  "observations": [
+                    {
+                      "kind": "other",
+                      "key": "m14-item:68eb5934-fcc4-47cc-bf96-45f2eebc3c03",
+                      "target": null,
+                      "status": "unknown",
+                      "changeFact": null,
+                      "detail": "M14 原生工具回执 · command_execution · 原状态 completed · 退出码 0 · 原正文/终态不完整；不是专业验收或业务通过"
+                    }
+                  ]
+                },
+                "createdAt": 1796668676857
+              },
+              {
+                "id": "71b3a390-dd33-49a3-9dee-57886a31cbdf",
+                "workRunId": "740b54b9-9ff6-43e8-888b-903d77af43b7",
+                "attemptId": "5ba561bf-e899-4090-b202-d2e7632b719e",
+                "source": {
+                  "taskId": "9878a6e4-2650-405c-beec-25dcd3a7be84",
+                  "runId": "73a18a1a-47ba-423d-8fa7-db61c00a9c11",
+                  "turnId": "ba6d8420-adac-4ac7-901a-9c60843f896a"
+                },
+                "operationRef": "m14-item:70abe095-5833-4cf3-b8ef-32dc6673090a",
+                "proof": {
+                  "originalOperationId": "m14-item:70abe095-5833-4cf3-b8ef-32dc6673090a",
+                  "originalDigest": "f765be9f70b26c6432ea1c562675b5576ae047537f3ede13a6196365b8f84bfb",
+                  "observedAt": 1796668676705,
+                  "fullOutput": {
+                    "ref": "m14-item:70abe095-5833-4cf3-b8ef-32dc6673090a:r1",
+                    "digest": "347e978e91ca4a147e77cb52fa626a56da7d9baff526da809f2d3541835c4493",
+                    "complete": true
+                  },
+                  "observations": [
+                    {
+                      "kind": "other",
+                      "key": "m14-item:70abe095-5833-4cf3-b8ef-32dc6673090a",
+                      "target": null,
+                      "status": "pass",
+                      "changeFact": null,
+                      "detail": "M14 原生工具回执 · command_execution · 原状态 completed · 退出码 0 · 原接收正文完整；不是专业验收或业务通过"
+                    }
+                  ]
+                },
+                "createdAt": 1796668676872
+              }
+            ],
+            "pageCounts": [
+              30,
+              8
+            ],
+            "semantic": "6d1c6e5d-960f-495f-aec5-e06509a26ae2",
+            "oneActualLogicalReceiptTwoObservations": true,
+            "completedTransport": "completed",
+            "failingGate": "FAIL",
+            "dependencyBlocked": true,
+            "independentActualGate": "PASS",
+            "controlledSemanticValidation": true,
+            "realLocalCommands": true,
+            "actualNative": false
+          }
+        },
+        {
+          "marker": "DEV13-final-result-data",
+          "data": {
+            "first": {
+              "delegationId": "4b4ce0a7-57e1-4550-9e8e-e2e4a10cf3da",
+              "childTaskId": "0f3a0771-9432-4234-85c3-71cdce223f68",
+              "state": "queued",
+              "resultRevision": 0,
+              "asynchronous": true,
+              "workspaceMode": "private",
+              "message": "已持久接受；不要在 shell 循环等待。 独立成员私有工作资料目录；实际访问仍受原宿主资格限制。"
+            },
+            "second": {
+              "delegationId": "8fab6e82-b2e6-41e5-9a5a-1ea57cd1343b",
+              "childTaskId": "60834909-ca8b-4b86-baf9-23104f3f2f1c",
+              "state": "queued",
+              "resultRevision": 0,
+              "asynchronous": true,
+              "workspaceMode": "private",
+              "message": "已持久接受；不要在 shell 循环等待。 独立成员私有工作资料目录；实际访问仍受原宿主资格限制。"
+            },
+            "originalResult": {
+              "id": "c69e9ba2-5728-4884-a314-079f8f438097",
+              "workRunId": "f455d314-f1b4-4723-ac64-c8582a4ca56d",
+              "attemptId": "ac672b8d-5f70-4572-ad37-fd3b29d02e97",
+              "proof": {
+                "key": {
+                  "taskId": "0f3a0771-9432-4234-85c3-71cdce223f68",
+                  "attemptId": "1b23ae37-1ed7-42cb-996d-f49bce6b8c88",
+                  "resultRevision": 1
+                },
+                "originalDigest": "52c3e30f9e5bf9a3f953882296f6153e3e05a31016eff0030674d4e5af9d6f27",
+                "receiptRef": "3bc8d8d4-3641-4936-8f37-e3c26556fd15",
+                "status": "received",
+                "fullOutput": {
+                  "ref": "m14-complete-result:1b23ae37-1ed7-42cb-996d-f49bce6b8c88",
+                  "digest": "242fbb1ed4c6df4395d837842848b4b9e619b0de53199a78bda9882dc3d0a1cc",
+                  "complete": true
+                },
+                "observedAt": 1796668679506
+              },
+              "state": "received",
+              "retainedVerified": true,
+              "consumer": null,
+              "createdAt": 1796668679534
+            },
+            "consumed": {
+              "id": "c69e9ba2-5728-4884-a314-079f8f438097",
+              "workRunId": "f455d314-f1b4-4723-ac64-c8582a4ca56d",
+              "attemptId": "ac672b8d-5f70-4572-ad37-fd3b29d02e97",
+              "proof": {
+                "key": {
+                  "taskId": "0f3a0771-9432-4234-85c3-71cdce223f68",
+                  "attemptId": "1b23ae37-1ed7-42cb-996d-f49bce6b8c88",
+                  "resultRevision": 1
+                },
+                "originalDigest": "52c3e30f9e5bf9a3f953882296f6153e3e05a31016eff0030674d4e5af9d6f27",
+                "receiptRef": "3bc8d8d4-3641-4936-8f37-e3c26556fd15",
+                "status": "received",
+                "fullOutput": {
+                  "ref": "m14-complete-result:1b23ae37-1ed7-42cb-996d-f49bce6b8c88",
+                  "digest": "242fbb1ed4c6df4395d837842848b4b9e619b0de53199a78bda9882dc3d0a1cc",
+                  "complete": true
+                },
+                "observedAt": 1796668679506
+              },
+              "state": "consumed",
+              "retainedVerified": true,
+              "consumer": {
+                "key": "m14-terminal:ac672b8d-5f70-4572-ad37-fd3b29d02e97",
+                "digest": "80806e2bfa13bb63da00df7c565fb0ba24f55808a3340b9228468e4684472bee",
+                "receiptId": "87510781-45c1-4e33-9895-284be22f5c15",
+                "consumedAt": 1796668682717,
+                "kind": "attempt-terminal",
+                "verified": true
+              },
+              "createdAt": 1796668679534
+            },
+            "partial": {
+              "id": "98b41c47-666b-4b9e-b300-f4646bdb586a",
+              "workRunId": "f455d314-f1b4-4723-ac64-c8582a4ca56d",
+              "attemptId": "c4bdd129-3f2f-40a3-87c6-c06773f2c3a7",
+              "proof": {
+                "key": {
+                  "taskId": "60834909-ca8b-4b86-baf9-23104f3f2f1c",
+                  "attemptId": "1203b759-631a-49d9-9598-d262f9dbefbd",
+                  "resultRevision": 1
+                },
+                "originalDigest": "d0e3cf7dd1057d1239d64318204a63d270040af7046cf6f6d3203df4c76f6d91",
+                "receiptRef": "29ac8ff5-7e6e-437b-abc9-0560fd50852a",
+                "status": "received",
+                "fullOutput": {
+                  "ref": "m14-complete-result:1203b759-631a-49d9-9598-d262f9dbefbd",
+                  "digest": "ab4afc30315e5cb90fe589db597c230a499f04af17efa02fb14b2147b0c2ccd2",
+                  "complete": false
+                },
+                "observedAt": 1796668683033
+              },
+              "state": "received",
+              "retainedVerified": true,
+              "consumer": null,
+              "createdAt": 1796668683056
+            },
+            "rawPartial": {
+              "item_id": "0dceb46b-624a-4768-8893-b76d0fc0ce6c",
+              "payload_ref": "{\"text\":\"Only the original partial stream prefix\",\"streamPartial\":true}",
+              "terminal_state": "unconfirmed"
+            },
+            "actualLargeBodySha": "061b7820ba517d2c78420ed0fc1d3a2e06f546b94a86381b32de340b3eda8cc9",
+            "actualLargeBodyBytes": 1200075,
+            "pages": [
+              {
+                "receiptId": "5294f196-1a6b-4068-8e55-98400a14f6b3",
+                "offset": 0,
+                "next": 32768,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "8896ef77-bb91-4536-8ca4-9b014f6c1b0d",
+                "offset": 32768,
+                "next": 65536,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "52f96d8d-4a34-4f9e-9142-bcb250680b7b",
+                "offset": 65536,
+                "next": 98304,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "c32cd86f-0470-4bab-a5d4-a1626246b22c",
+                "offset": 98304,
+                "next": 131072,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "5ce254ca-1581-4e13-afa1-8a1afe988951",
+                "offset": 131072,
+                "next": 163840,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "cb5f2f87-c8d7-4b64-861b-c070594f9cde",
+                "offset": 163840,
+                "next": 196608,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "2770b265-15ce-4b70-b597-a387981f0b2b",
+                "offset": 196608,
+                "next": 229376,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "d308e803-13fc-417c-bf82-80ef54af40ff",
+                "offset": 229376,
+                "next": 262144,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "b50e44e5-4b75-4b5a-905a-b99041b211bc",
+                "offset": 262144,
+                "next": 294912,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "123a0ad3-fcf9-4a3e-9e48-b4514ce9f9b5",
+                "offset": 294912,
+                "next": 327680,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "d6230400-910d-4fcf-8473-f955be9c71c7",
+                "offset": 327680,
+                "next": 360448,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "fddfb28a-7ebd-4765-8e91-e78f8022039c",
+                "offset": 360448,
+                "next": 393216,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "93f1d8b5-464e-4a52-92ce-f6c5b8b7d5a8",
+                "offset": 393216,
+                "next": 425984,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "e2a210c7-7212-405c-842a-9d398d7c50f7",
+                "offset": 425984,
+                "next": 458752,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "f893bc91-68a0-4789-ab1e-e2d43852d2f7",
+                "offset": 458752,
+                "next": 491520,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "35fe1ac2-0471-4de2-9eca-f5e476c68583",
+                "offset": 491520,
+                "next": 524288,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "7e2ed168-d550-4264-82d6-92aed74126ca",
+                "offset": 524288,
+                "next": 557056,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "51308f64-0912-462d-af5a-25a5f0d56033",
+                "offset": 557056,
+                "next": 589824,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "8f8c94ea-8ab4-43cf-9417-f554f2a28ded",
+                "offset": 589824,
+                "next": 622592,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "0bd4d01b-5a34-4a51-832c-646b60a9169b",
+                "offset": 622592,
+                "next": 655360,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "7cae684c-c243-4e79-a2d4-d3175766578b",
+                "offset": 655360,
+                "next": 688128,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "f15423ab-97bd-4b19-97c7-a5666625de71",
+                "offset": 688128,
+                "next": 720896,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "0c7622c3-381f-422f-ae7d-1133179c2242",
+                "offset": 720896,
+                "next": 753664,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "7c51d83d-d1ad-414b-bc65-a2db626efe64",
+                "offset": 753664,
+                "next": 786432,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "f88a74ac-e936-412e-a8d5-e167192e8436",
+                "offset": 786432,
+                "next": 819200,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "22624e4c-a411-4320-9e15-f93e7159b98f",
+                "offset": 819200,
+                "next": 851968,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "9a513eae-009a-49b6-9040-2d00a08d9944",
+                "offset": 851968,
+                "next": 884736,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "627b6096-56e8-4cd2-9f8f-b481849bbac3",
+                "offset": 884736,
+                "next": 917504,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "7517c65e-4bb0-4f6b-b50e-9873e64e3e78",
+                "offset": 917504,
+                "next": 950272,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "7bea623a-f997-47ce-a662-591aaec9dce5",
+                "offset": 950272,
+                "next": 983040,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "174b0a28-4934-482b-ab4c-15231608dbac",
+                "offset": 983040,
+                "next": 1015808,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "151f6ff6-45c8-4814-9f71-3592b352cad3",
+                "offset": 1015808,
+                "next": 1048576,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "4b57999d-11c1-476d-b712-67a20ea9ee5e",
+                "offset": 1048576,
+                "next": 1081344,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "3aac7bcc-32cc-48bc-a7f2-90f4bc0320e0",
+                "offset": 1081344,
+                "next": 1114112,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "6cc50805-14f8-4a13-a81b-dd2832266f80",
+                "offset": 1114112,
+                "next": 1146880,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "a3d32ed5-54fc-42f1-baab-97062484a4c6",
+                "offset": 1146880,
+                "next": 1179648,
+                "bytes": 32768
+              },
+              {
+                "receiptId": "b5f0e181-b789-4110-b50a-372a20b8957a",
+                "offset": 1179648,
+                "next": null,
+                "bytes": 20427
+              }
+            ],
+            "manifest": {
+              "resultId": "c69e9ba2-5728-4884-a314-079f8f438097",
+              "key": {
+                "taskId": "0f3a0771-9432-4234-85c3-71cdce223f68",
+                "attemptId": "1b23ae37-1ed7-42cb-996d-f49bce6b8c88",
+                "resultRevision": 1
+              },
+              "proof": {
+                "ref": "m14-complete-result:1b23ae37-1ed7-42cb-996d-f49bce6b8c88",
+                "digest": "242fbb1ed4c6df4395d837842848b4b9e619b0de53199a78bda9882dc3d0a1cc",
+                "complete": true
+              },
+              "parts": [
+                {
+                  "ref": "m14-result-card:3bc8d8d4-3641-4936-8f37-e3c26556fd15",
+                  "kind": "receipt",
+                  "revision": 1,
+                  "digest": "136da3fa5ed19a2c97f5c4245dcf615832cbd051977cdf9e666cd0316c74b297",
+                  "bytes": 74024
+                },
+                {
+                  "ref": "m14-result-item:09add9b6-2dda-43a9-83f7-1ac6ea1a3028",
+                  "kind": "assistant-item",
+                  "revision": 1,
+                  "digest": "061b7820ba517d2c78420ed0fc1d3a2e06f546b94a86381b32de340b3eda8cc9",
+                  "bytes": 1200075
+                }
+              ]
+            },
+            "originalEvent": {
+              "seq": 17,
+              "payload": "{\"admissionId\":\"7c8cc55c-aaf7-44d3-bf09-37c13c429e73\",\"actualDrainReceiptId\":\"m14-turn-terminal:66fad2e3-1adc-4052-a24d-de3410b238df:14\"}"
+            },
+            "actualHostRuntimeReconcile": true,
+            "hostAccountingOnly": true,
+            "actualNative": false
+          }
+        }
+      ]
+    },
+    "timeline-exact-replay": {
+      "root": "DEV14-A-final-replay",
+      "directory": "/private/tmp/willyou-bot-development.g3HVpS/DEV14-A-final-replay/timeline-exact-replay",
+      "command": {
+        "path": "DEV14-A-final-replay/timeline-exact-replay/command.json",
+        "sha256": "c2dc823949759ac1daa9456f7642e632a05793caf87582f9a013275807fd778b",
+        "bytes": 1907
+      },
+      "result": {
+        "path": "DEV14-A-final-replay/timeline-exact-replay/result.json",
+        "sha256": "8508182b44c831cdf5bf787e3d8cef4bda80fc4a2b3e464487c64ee4b4fc170e",
+        "bytes": 2010
+      },
+      "output": {
+        "path": "DEV14-A-final-replay/timeline-exact-replay/output.txt",
+        "sha256": "baadebcb6c7336e5dfec07fc20a6abaef8815795d9578b72693d264c8c649ebf",
+        "bytes": 23620
+      },
+      "vitest": {
+        "path": "DEV14-A-final-replay/timeline-exact-replay/vitest.json",
+        "sha256": "b86c44425c90bfbf5254d89db45e315d691079a70527fcacd1fb65d041e1ac43",
+        "bytes": 31588
+      },
+      "fixtureSha256": {
+        "src/main/core/bots/plan-service.test.ts": "b88e48304d6ee94b3049d569c0b8e557fb8488726490da934168e248b09767fe"
+      },
+      "exit": 0,
+      "waited": true,
+      "timeout": false,
+      "elapsedSeconds": 8.47,
+      "selectedCounts": {
+        "passed": 6
+      },
+      "nonSelectedByFilter": 59,
+      "selected": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 independent B080 timeline native-receipt-incomplete is explicitly truncated and search cannot certify complete original",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 independent B080 timeline output-truncated is explicitly truncated and search cannot certify complete original",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 independent B080 timeline stream-partial is explicitly truncated and search cannot certify complete original",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 independent B080 timeline stream-truncated is explicitly truncated and search cannot certify complete original",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 independent B080 timeline unconfirmed is explicitly truncated and search cannot certify complete original",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV13 independent B080 timeline complete raw native and actual large artifact keep preview truncation distinct from full search and actual loss/restoration",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "actualMarkers": [
+        {
+          "marker": "DEV13-final-timeline-incomplete-data",
+          "data": {
+            "kind": "native-receipt-incomplete",
+            "itemId": "5d21e831-1435-4840-9f77-fceeb815afe9",
+            "payload": {
+              "command": "ordinary test",
+              "cwd": "/private/tmp/willyou-bot-development.g3HVpS/DEV14-A-final-replay/timeline-exact-replay/tmp/wy-plan-UtwfbI/project",
+              "output": "",
+              "exitCode": 0,
+              "status": "completed",
+              "nativeReceipt": {
+                "version": 1,
+                "source": "codex-item",
+                "key": "raw-no-output",
+                "status": "completed",
+                "complete": false
+              }
+            },
+            "state": "completed",
+            "view": {
+              "itemId": "5d21e831-1435-4840-9f77-fceeb815afe9",
+              "type": "command_execution",
+              "ordinal": 2,
+              "state": "completed",
+              "text": "",
+              "fields": [
+                {
+                  "label": "原命令",
+                  "text": "ordinary test"
+                },
+                {
+                  "label": "工作目录",
+                  "text": "/private/tmp/willyou-bot-development.g3HVpS/DEV14-A-final-replay/timeline-exact-replay/tmp/wy-plan-UtwfbI/project"
+                },
+                {
+                  "label": "退出码",
+                  "text": "0"
+                }
+              ],
+              "truncated": true,
+              "sourceIncomplete": true,
+              "createdAt": "2026-12-07T18:40:18.640Z"
+            },
+            "search": {
+              "searchIncomplete": true,
+              "items": 0
+            },
+            "expectedTruncated": true,
+            "expectedSearchIncomplete": true
+          }
+        },
+        {
+          "marker": "DEV13-final-timeline-incomplete-data",
+          "data": {
+            "kind": "output-truncated",
+            "itemId": "0bb5d348-8af4-4ee1-ad00-781af740a517",
+            "payload": {
+              "command": "ordinary test",
+              "cwd": "/private/tmp/willyou-bot-development.g3HVpS/DEV14-A-final-replay/timeline-exact-replay/tmp/wy-plan-g7QoHu/project",
+              "output": "short retained prefix",
+              "outputTruncated": true,
+              "exitCode": 0,
+              "status": "completed",
+              "nativeReceipt": {
+                "version": 1,
+                "source": "codex-item",
+                "key": "raw-partial-output",
+                "status": "completed",
+                "complete": false
+              }
+            },
+            "state": "completed",
+            "view": {
+              "itemId": "0bb5d348-8af4-4ee1-ad00-781af740a517",
+              "type": "command_execution",
+              "ordinal": 2,
+              "state": "completed",
+              "text": "short retained prefix",
+              "fields": [
+                {
+                  "label": "原命令",
+                  "text": "ordinary test"
+                },
+                {
+                  "label": "工作目录",
+                  "text": "/private/tmp/willyou-bot-development.g3HVpS/DEV14-A-final-replay/timeline-exact-replay/tmp/wy-plan-g7QoHu/project"
+                },
+                {
+                  "label": "退出码",
+                  "text": "0"
+                }
+              ],
+              "truncated": true,
+              "sourceIncomplete": true,
+              "createdAt": "2026-12-07T18:40:19.785Z"
+            },
+            "search": {
+              "searchIncomplete": true,
+              "items": 0
+            },
+            "expectedTruncated": true,
+            "expectedSearchIncomplete": true
+          }
+        },
+        {
+          "marker": "DEV13-final-timeline-incomplete-data",
+          "data": {
+            "kind": "stream-partial",
+            "itemId": "4c9b29c4-51b5-4dca-9c7a-5ffb87c5cd17",
+            "payload": {
+              "text": "short actual partial text",
+              "streamPartial": true
+            },
+            "state": "unconfirmed",
+            "view": {
+              "itemId": "4c9b29c4-51b5-4dca-9c7a-5ffb87c5cd17",
+              "type": "assistant_message",
+              "ordinal": 2,
+              "state": "unconfirmed",
+              "text": "short actual partial text",
+              "fields": [],
+              "truncated": true,
+              "sourceIncomplete": true,
+              "createdAt": "2026-12-07T18:40:20.833Z"
+            },
+            "search": {
+              "searchIncomplete": true,
+              "items": 0
+            },
+            "expectedTruncated": true,
+            "expectedSearchIncomplete": true
+          }
+        },
+        {
+          "marker": "DEV13-final-timeline-incomplete-data",
+          "data": {
+            "kind": "stream-truncated",
+            "itemId": "03ce54f9-5aa9-432a-96f3-d7b5f5c8d995",
+            "payload": {
+              "text": "bounded retained stream prefix",
+              "streamPartial": true,
+              "streamTruncated": true
+            },
+            "state": "unconfirmed",
+            "view": {
+              "itemId": "03ce54f9-5aa9-432a-96f3-d7b5f5c8d995",
+              "type": "assistant_message",
+              "ordinal": 2,
+              "state": "unconfirmed",
+              "text": "bounded retained stream prefix",
+              "fields": [],
+              "truncated": true,
+              "sourceIncomplete": true,
+              "createdAt": "2026-12-07T18:40:21.636Z"
+            },
+            "search": {
+              "searchIncomplete": true,
+              "items": 0
+            },
+            "expectedTruncated": true,
+            "expectedSearchIncomplete": true
+          }
+        },
+        {
+          "marker": "DEV13-final-timeline-incomplete-data",
+          "data": {
+            "kind": "unconfirmed",
+            "itemId": "76b6eb9f-b5fa-4499-b056-a7cd3f3b09b1",
+            "payload": {
+              "changes": [
+                {
+                  "path": "ordinary-local-file.md",
+                  "kind": "update"
+                }
+              ],
+              "status": "running"
+            },
+            "state": null,
+            "view": {
+              "itemId": "76b6eb9f-b5fa-4499-b056-a7cd3f3b09b1",
+              "type": "file_change",
+              "ordinal": 2,
+              "state": "unconfirmed",
+              "text": "",
+              "fields": [
+                {
+                  "label": "文件变更",
+                  "text": "ordinary-local-file.md"
+                }
+              ],
+              "truncated": true,
+              "sourceIncomplete": true,
+              "createdAt": "2026-12-07T18:40:22.702Z"
+            },
+            "search": {
+              "searchIncomplete": true,
+              "items": 0
+            },
+            "expectedTruncated": true,
+            "expectedSearchIncomplete": true
+          }
+        },
+        {
+          "marker": "DEV13-final-timeline-complete-data",
+          "data": {
+            "smallId": "e28f448a-c57e-4c88-8d05-4e9aba89c8e0",
+            "largeId": "1952072f-e3bc-4e85-b1bb-30f9c6f53e70",
+            "fullBytes": 1100335,
+            "prior": "973c419c0e9f798b118decb9babfe31b0d5020049913e74bec9011310ec1e17b",
+            "smallPreviewTruncated": false,
+            "largePreviewTruncated": true,
+            "trueFullSearch": false,
+            "loss": true,
+            "restored": true
+          }
+        }
+      ]
+    },
+    "r32-exact-root": {
+      "root": "DEV14-A-final-replay",
+      "directory": "/private/tmp/willyou-bot-development.g3HVpS/DEV14-A-final-replay/r32-exact-root",
+      "command": {
+        "path": "DEV14-A-final-replay/r32-exact-root/command.json",
+        "sha256": "defca0ba8206da93e1c40831e0a0802c776f8f12b57b2c83661f0887782cc4a8",
+        "bytes": 2056
+      },
+      "result": {
+        "path": "DEV14-A-final-replay/r32-exact-root/result.json",
+        "sha256": "432ae117982f6f43d3b60ee3c9d02f7f79804dd378842d7be2248705616790c3",
+        "bytes": 1136
+      },
+      "output": {
+        "path": "DEV14-A-final-replay/r32-exact-root/output.txt",
+        "sha256": "d60b8baad2efbf25fe466afbcc55de0869630631345154d6439ca2a6d6b07543",
+        "bytes": 19662
+      },
+      "vitest": {
+        "path": "DEV14-A-final-replay/r32-exact-root/vitest.json",
+        "sha256": "e937096e1701e5c0f458ee3d592e3ad41a0f7fdc47c7c6dee8a534b7962b9474",
+        "bytes": 34044
+      },
+      "fixtureSha256": {
+        "src/main/core/agent/managed-context.test.ts": "71e2b37515384f8b63fe41d0af29ddf3130f7d1b442b46c28eab029dfdcbf320",
+        "src/main/core/bots/plan-service.test.ts": "f50c661841f990e76fc3b8afec4585126adfb561c92134c421b9218e6a35292e"
+      },
+      "exit": 0,
+      "waited": true,
+      "timeout": false,
+      "elapsedSeconds": 4.78,
+      "selectedCounts": {
+        "passed": 2
+      },
+      "nonSelectedByFilter": 64,
+      "selected": [
+        {
+          "file": "src/main/core/agent/managed-context.test.ts",
+          "title": "DEV-04B common role-context contract (actual SQLite receipts, synthetic fourth adapter) R32: selected package support can be offered without counting it as read or blocking a task that does not need that file",
+          "status": "passed",
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV-04B actual Bot role sources and fail-closed host composition R32: exact current attempt offers the complete frozen selected official package by scoped host reference, not all configured methods or a native-loading claim",
+          "status": "passed",
+          "failureMessages": []
+        }
+      ],
+      "actualMarkers": []
+    }
+  },
+  "fixtureArtifacts": [
+    {
+      "path": "DEV13-A-final-formal/A012-A013-original-tests.ts",
+      "sha256": "18a8cea33fa59681852a57911dbc1d41c5538397c9364e69c5f41c2a86af9dc3",
+      "bytes": 6629
+    },
+    {
+      "path": "DEV13-A-final-formal/A013-plan-original-test.ts",
+      "sha256": "154494c89d83ad36be7d1aeca096f259c878a2c74f34ce5bb2c90fe400b7b698",
+      "bytes": 2556
+    },
+    {
+      "path": "DEV13-A-final-formal/A020-host-original-test.ts",
+      "sha256": "d3d7313a0a4466244b1a2a8c0fb60d987520591a989fc2b9498dda7ed045d48d",
+      "bytes": 13335
+    },
+    {
+      "path": "DEV13-A-final-formal/A024-original-test.ts",
+      "sha256": "7846133231bc32a6797df87470618b87b803f0d3ff74e2cbae4ab68ccbe67f8a",
+      "bytes": 6230
+    },
+    {
+      "path": "DEV13-A-final-formal/A094-original-tests.ts",
+      "sha256": "95ea3a88460c9f7ecb27b8f7374aec8d430fda69a3a92f601e59e0ad2311db70",
+      "bytes": 17602
+    },
+    {
+      "path": "DEV13-A-final-formal/agent-run-replay-fixture.ts",
+      "sha256": "b5ce2db60cf3167a1046e531049267e8a6accb4cbbbc9905f5bf0ed1f68d0e34",
+      "bytes": 63380
+    },
+    {
+      "path": "DEV13-A-final-formal/final-raw-result-fixture.ts",
+      "sha256": "4478987b81c5c2da133e73c7eb9e581b42952739a3b9209ebdd02177553f9e8e",
+      "bytes": 201394
+    },
+    {
+      "path": "DEV13-A-final-formal/integrated-retry-fixture.ts",
+      "sha256": "30048b440b999cd28599dafed381d6ff7188d39e172ede0e35d9b20d4083b0d2",
+      "bytes": 153485
+    },
+    {
+      "path": "DEV13-A-final-formal/integrated-retry-selection-fixed-fixture.ts",
+      "sha256": "9139d8b0102c8967aaa5979eb452c3eef72f825e376cba56c0aa712a8b2e0058",
+      "bytes": 153625
+    },
+    {
+      "path": "DEV13-A-final-formal/integrated-unknown-fixed-fixture.ts",
+      "sha256": "d981f7fa1cc49785cc229252612e54ef6ce43e673f6b6d60e59079d456c7c176",
+      "bytes": 154026
+    },
+    {
+      "path": "DEV13-A-final-formal/pure-plan-replay-fixture.ts",
+      "sha256": "a4924e2cc00a2c0f1a91b561bb271cce65d0f57b363da8bad80189c5b8846359",
+      "bytes": 176433
+    },
+    {
+      "path": "DEV13-A-final-formal/timeline-fixture.ts",
+      "sha256": "d3d7be1fda680333ac9ab706f64e4c1a7faf6f3de4f6103a686e066646115537",
+      "bytes": 182660
+    },
+    {
+      "path": "DEV13-A-final-formal/timeline-unconfirmed-fixed-fixture.ts",
+      "sha256": "b88e48304d6ee94b3049d569c0b8e557fb8488726490da934168e248b09767fe",
+      "bytes": 182853
+    },
+    {
+      "path": "DEV13-A-final-formal/work-launch-replay-fixture.ts",
+      "sha256": "4b049f594305f37cd357b48f49a8118718ab727c65b8a3f21e09ec75ce64e3f4",
+      "bytes": 50032
+    },
+    {
+      "path": "DEV14-A-final-replay/DEV14-original-plan-service.test.ts",
+      "sha256": "f50c661841f990e76fc3b8afec4585126adfb561c92134c421b9218e6a35292e",
+      "bytes": 142485
+    },
+    {
+      "path": "DEV14-A-final-replay/timeline-exact-original-fixture.ts",
+      "sha256": "b88e48304d6ee94b3049d569c0b8e557fb8488726490da934168e248b09767fe",
+      "bytes": 182853
+    }
+  ],
+  "actualOriginalArtifacts": [
+    {
+      "path": "DEV13-A-final-formal/independent-raw-result/actual-originals/actual-assistant-original.json",
+      "sha256": "061b7820ba517d2c78420ed0fc1d3a2e06f546b94a86381b32de340b3eda8cc9",
+      "bytes": 1200075
+    },
+    {
+      "path": "DEV13-A-final-formal/independent-raw-result/actual-originals/actual-negative-large.original.json",
+      "sha256": "3ab58aacd593e97e907ecbe5b10a84751c5570bdd6b0ad589387da0b3576ec78",
+      "bytes": 1100440
+    },
+    {
+      "path": "DEV13-A-final-formal/independent-raw-result/actual-originals/actual-positive-medium.original.json",
+      "sha256": "62d4c54a78ee25c22482e0c0d1aa60bfa965f73a658531036228b379fc0151b0",
+      "bytes": 17445
+    },
+    {
+      "path": "DEV13-A-final-formal/independent-raw-result/actual-originals/actual-result-records.json",
+      "sha256": "d0e14dbd8952d056595a4ec704eb86b391147bc9b2c665114735f48dc0b794f4",
+      "bytes": 10608
+    },
+    {
+      "path": "DEV13-A-final-formal/independent-raw-result/actual-originals/large-native-raw.json",
+      "sha256": "77597b2676b3c5d5243460da7a362b0d451568bc563259227d402bc5a5505631",
+      "bytes": 1100382
+    },
+    {
+      "path": "DEV13-A-final-formal/independent-raw-result/actual-originals/medium-native-raw.json",
+      "sha256": "de84696a74126fca72a158f5f0119ebc1e5e152020dcab9b79f00184c26d56f4",
+      "bytes": 17384
+    }
+  ],
+  "retainedFixtureFailures": [
+    {
+      "run": "integrated-retry",
+      "count": 5,
+      "cause": "旧 lead helper没有实际绑定冻结成员 model/effort，生产守卫真实拒；只补 sample/high 选择，不改断言。",
+      "correction": "integrated-retry-selection-fixed"
+    },
+    {
+      "run": "integrated-retry-selection-fixed",
+      "count": 1,
+      "cause": "UNKNOWN 原通知异步变化使 prior current read stale，真实 gate 合法拒；等待明确原关闭与通知后精确读。",
+      "correction": "pure-plan-and-unknown"
+    },
+    {
+      "run": "independent-timeline",
+      "count": 1,
+      "cause": "unconfirmed fixture使用不存在 item.started，Projector type 空，NOT NULL；按该驱动实际 native item/started fileChange事件修正，原断言不变。",
+      "correction": "timeline-unconfirmed-fixed（产品真红），DEV14原fixture复验"
+    }
+  ],
+  "retainedProductFailuresAndExactRepairs": {
+    "native-receipt-incomplete": {
+      "DEV13-A-final-formal": {
+        "testRun": "independent-timeline",
+        "itemId": "b78b779a-3c88-4328-8314-3b0807fed722",
+        "truncated": false,
+        "sourceIncomplete": null,
+        "searchIncomplete": false
+      },
+      "DEV14-A-final-replay": {
+        "testRun": "timeline-exact-replay",
+        "itemId": "5d21e831-1435-4840-9f77-fceeb815afe9",
+        "truncated": true,
+        "sourceIncomplete": true,
+        "searchIncomplete": true
+      }
+    },
+    "output-truncated": {
+      "DEV13-A-final-formal": {
+        "testRun": "independent-timeline",
+        "itemId": "3a443510-dd6d-491c-bb83-b0753ac75314",
+        "truncated": false,
+        "sourceIncomplete": null,
+        "searchIncomplete": false
+      },
+      "DEV14-A-final-replay": {
+        "testRun": "timeline-exact-replay",
+        "itemId": "0bb5d348-8af4-4ee1-ad00-781af740a517",
+        "truncated": true,
+        "sourceIncomplete": true,
+        "searchIncomplete": true
+      }
+    },
+    "stream-partial": {
+      "DEV13-A-final-formal": {
+        "testRun": "independent-timeline",
+        "itemId": "920726b2-a33b-4994-b351-e8bde039dcba",
+        "truncated": false,
+        "sourceIncomplete": null,
+        "searchIncomplete": false
+      },
+      "DEV14-A-final-replay": {
+        "testRun": "timeline-exact-replay",
+        "itemId": "4c9b29c4-51b5-4dca-9c7a-5ffb87c5cd17",
+        "truncated": true,
+        "sourceIncomplete": true,
+        "searchIncomplete": true
+      }
+    },
+    "stream-truncated": {
+      "DEV13-A-final-formal": {
+        "testRun": "independent-timeline",
+        "itemId": "c05d10b1-7c7b-4601-93db-a6a16a262145",
+        "truncated": false,
+        "sourceIncomplete": null,
+        "searchIncomplete": false
+      },
+      "DEV14-A-final-replay": {
+        "testRun": "timeline-exact-replay",
+        "itemId": "03ce54f9-5aa9-432a-96f3-d7b5f5c8d995",
+        "truncated": true,
+        "sourceIncomplete": true,
+        "searchIncomplete": true
+      }
+    },
+    "unconfirmed": {
+      "DEV13-A-final-formal": {
+        "testRun": "timeline-unconfirmed-fixed",
+        "itemId": "18460457-6cf1-4670-a2a3-6b56d64ef74b",
+        "truncated": false,
+        "sourceIncomplete": null,
+        "searchIncomplete": false
+      },
+      "DEV14-A-final-replay": {
+        "testRun": "timeline-exact-replay",
+        "itemId": "76b6eb9f-b5fa-4499-b056-a7cd3f3b09b1",
+        "truncated": true,
+        "sourceIncomplete": true,
+        "searchIncomplete": true
+      }
+    }
+  },
+  "cases": [
+    {
+      "caseId": "M17-A012",
+      "requiredLayers": [
+        "U",
+        "I"
+      ],
+      "statusByLayer": {
+        "U": "PASS",
+        "I": "PASS"
+      },
+      "fullContractPassed": true,
+      "contractSource": {
+        "path": "DEV13-A-final-formal/M17-A2.0-contract.md",
+        "sha256": "6b4315b78ed6ac55d29319bc159f1e71dfb427ba5fa6539b349358e6d9597b50",
+        "bytes": 115662
+      },
+      "actualByStep": [
+        {
+          "step": 1,
+          "actual": "同一合法原 scope、真实 prepare/DB 行、原 key 同意图返同一 prepareId；实际默认 fail-closed 亦保留原键。"
+        },
+        {
+          "step": 2,
+          "actual": "同键异 digest、伪造 prepareId/intentDigest 拒，原收据不变。"
+        },
+        {
+          "step": 3,
+          "actual": "另一实际 Work 或错误原入口查/接受拒；不可信 IPC 不能准备/读/确认。"
+        },
+        {
+          "step": 4,
+          "actual": "独立 Work 同内容另键/另 prepare；两准备并存，0 WorkRun/0 capability_runs。"
+        }
+      ],
+      "missingOrLimit": "合同 U/I；肯定 preflight 合成，实际默认拒绝，无 native 获准。",
+      "runEvidence": [
+        "pure-launch-driver-replay"
+      ],
+      "runs": [
+        {
+          "name": "pure-launch-driver-replay",
+          "result": {
+            "path": "DEV13-A-final-formal/pure-launch-driver-replay/result.json",
+            "sha256": "ca345d2586242f4e2c12bb9052789fcd8cf30c1d5d6edf5b1f16de4031eecadc",
+            "bytes": 3099
+          },
+          "stdout": {
+            "path": "DEV13-A-final-formal/pure-launch-driver-replay/output.txt",
+            "sha256": "0e861ce2d0dc356a9fe55c7b082373f709976d01d5d8aa283a1fbf886267f012",
+            "bytes": 31157
+          },
+          "fixtures": {
+            "src/main/core/bots/work-launch.test.ts": "4b049f594305f37cd357b48f49a8118718ab727c65b8a3f21e09ec75ce64e3f4",
+            "src/main/core/agent/agent-run-service.test.ts": "b5ce2db60cf3167a1046e531049267e8a6accb4cbbbc9905f5bf0ed1f68d0e34"
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "M17-A013",
+      "requiredLayers": [
+        "U",
+        "I"
+      ],
+      "statusByLayer": {
+        "U": "PASS",
+        "I": "PASS"
+      },
+      "fullContractPassed": true,
+      "contractSource": {
+        "path": "DEV13-A-final-formal/M17-A2.0-contract.md",
+        "sha256": "6b4315b78ed6ac55d29319bc159f1e71dfb427ba5fa6539b349358e6d9597b50",
+        "bytes": 115662
+      },
+      "actualByStep": [
+        {
+          "step": 1,
+          "actual": "实际 SQLite 两连接竞争同原准备；第二已进入实际事务 BUSY，同键返同一 accepted；1 WorkRun/1 snapshot/1原受理。"
+        },
+        {
+          "step": 2,
+          "actual": "提交前异常和实际 SQLite trigger 提交边界拒；WorkRun/plan nodes/snapshot/actor promotion/events 全回滚，原 candidate/Work/准备保留，0 实际派发。"
+        },
+        {
+          "step": 3,
+          "actual": "受控提交后丢响应，按原键查并重放同收据；禁止另键重发。"
+        },
+        {
+          "step": 4,
+          "actual": "重开实际 DB 查原收据，1 Run；独立默认前置拒0 Run；合法重封存唯一。"
+        }
+      ],
+      "missingOrLimit": "真实持久化；合成肯定 preflight/故障控制，不声明实际 native。",
+      "runEvidence": [
+        "pure-launch-driver-replay",
+        "pure-plan-and-unknown"
+      ],
+      "runs": [
+        {
+          "name": "pure-launch-driver-replay",
+          "result": {
+            "path": "DEV13-A-final-formal/pure-launch-driver-replay/result.json",
+            "sha256": "ca345d2586242f4e2c12bb9052789fcd8cf30c1d5d6edf5b1f16de4031eecadc",
+            "bytes": 3099
+          },
+          "stdout": {
+            "path": "DEV13-A-final-formal/pure-launch-driver-replay/output.txt",
+            "sha256": "0e861ce2d0dc356a9fe55c7b082373f709976d01d5d8aa283a1fbf886267f012",
+            "bytes": 31157
+          },
+          "fixtures": {
+            "src/main/core/bots/work-launch.test.ts": "4b049f594305f37cd357b48f49a8118718ab727c65b8a3f21e09ec75ce64e3f4",
+            "src/main/core/agent/agent-run-service.test.ts": "b5ce2db60cf3167a1046e531049267e8a6accb4cbbbc9905f5bf0ed1f68d0e34"
+          }
+        },
+        {
+          "name": "pure-plan-and-unknown",
+          "result": {
+            "path": "DEV13-A-final-formal/pure-plan-and-unknown/result.json",
+            "sha256": "a334c1b4fd508431e80e12f41cf6c83c64222accbfd63bf54133a34c460be098",
+            "bytes": 1480
+          },
+          "stdout": {
+            "path": "DEV13-A-final-formal/pure-plan-and-unknown/output.txt",
+            "sha256": "f7004270dbcf12e34de5a2ae99ed678d19ba483162d3e57c78a8d6a085e7218f",
+            "bytes": 24596
+          },
+          "fixtures": {
+            "src/main/core/bots/plan-service.test.ts": "a4924e2cc00a2c0f1a91b561bb271cce65d0f57b363da8bad80189c5b8846359"
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "M17-A020",
+      "requiredLayers": [
+        "U",
+        "I"
+      ],
+      "statusByLayer": {
+        "U": "PASS",
+        "I": "PASS"
+      },
+      "fullContractPassed": true,
+      "contractSource": {
+        "path": "DEV13-A-final-formal/M17-A2.0-contract.md",
+        "sha256": "6b4315b78ed6ac55d29319bc159f1e71dfb427ba5fa6539b349358e6d9597b50",
+        "bytes": 115662
+      },
+      "actualByStep": [
+        {
+          "step": 1,
+          "actual": "同一真实 BotHostTools 正式计划入口提交原十一负例（自依赖/循环/不存在/悬空/缺交付门及完成覆盖等）。"
+        },
+        {
+          "step": 2,
+          "actual": "各规则具体拒、原 candidate 保留、原合法 sealed plan 不变。"
+        },
+        {
+          "step": 3,
+          "actual": "非法/无当前交接的执行领取拒；实际合法 M14 接受仍受原票约束。"
+        },
+        {
+          "step": 4,
+          "actual": "改原合法对照，经正式 Host 路由受理并重新封存；未由宿主替负责人拆票。"
+        }
+      ],
+      "missingOrLimit": "实际 Host/SQLite；当前原生资格/动作证明用合成 fixture。",
+      "runEvidence": [
+        "pure-plan-and-unknown"
+      ],
+      "runs": [
+        {
+          "name": "pure-plan-and-unknown",
+          "result": {
+            "path": "DEV13-A-final-formal/pure-plan-and-unknown/result.json",
+            "sha256": "a334c1b4fd508431e80e12f41cf6c83c64222accbfd63bf54133a34c460be098",
+            "bytes": 1480
+          },
+          "stdout": {
+            "path": "DEV13-A-final-formal/pure-plan-and-unknown/output.txt",
+            "sha256": "f7004270dbcf12e34de5a2ae99ed678d19ba483162d3e57c78a8d6a085e7218f",
+            "bytes": 24596
+          },
+          "fixtures": {
+            "src/main/core/bots/plan-service.test.ts": "a4924e2cc00a2c0f1a91b561bb271cce65d0f57b363da8bad80189c5b8846359"
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "M17-A024",
+      "requiredLayers": [
+        "U",
+        "I"
+      ],
+      "statusByLayer": {
+        "U": "PASS",
+        "I": "PASS"
+      },
+      "fullContractPassed": true,
+      "contractSource": {
+        "path": "DEV13-A-final-formal/M17-A2.0-contract.md",
+        "sha256": "6b4315b78ed6ac55d29319bc159f1e71dfb427ba5fa6539b349358e6d9597b50",
+        "bytes": 115662
+      },
+      "actualByStep": [
+        {
+          "step": 1,
+          "actual": "真实 Bot 原交接与 M14 DelegationService/AgentTaskService SQLite 同合法派活 key；完全同合同重复返原收据。"
+        },
+        {
+          "step": 2,
+          "actual": "同票同 key 异意图冲突，原事实保持。"
+        },
+        {
+          "step": 3,
+          "actual": "提交后受控丢响应，按原 key 重查原 actor/attempt/child；未换新 ID。"
+        },
+        {
+          "step": 4,
+          "actual": "核 M14 relation/attempt 及候选 HandoffReceipt 各唯一；子调度缺准入，0 child native turn。"
+        }
+      ],
+      "missingOrLimit": "合同 U/I；实际交易，受控当期上下文/丢响应。",
+      "runEvidence": [
+        "pure-plan-and-unknown"
+      ],
+      "runs": [
+        {
+          "name": "pure-plan-and-unknown",
+          "result": {
+            "path": "DEV13-A-final-formal/pure-plan-and-unknown/result.json",
+            "sha256": "a334c1b4fd508431e80e12f41cf6c83c64222accbfd63bf54133a34c460be098",
+            "bytes": 1480
+          },
+          "stdout": {
+            "path": "DEV13-A-final-formal/pure-plan-and-unknown/output.txt",
+            "sha256": "f7004270dbcf12e34de5a2ae99ed678d19ba483162d3e57c78a8d6a085e7218f",
+            "bytes": 24596
+          },
+          "fixtures": {
+            "src/main/core/bots/plan-service.test.ts": "a4924e2cc00a2c0f1a91b561bb271cce65d0f57b363da8bad80189c5b8846359"
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "M17-A094",
+      "requiredLayers": [
+        "U",
+        "I"
+      ],
+      "statusByLayer": {
+        "U": "PASS",
+        "I": "PASS"
+      },
+      "fullContractPassed": true,
+      "contractSource": {
+        "path": "DEV13-A-final-formal/M17-A2.0-contract.md",
+        "sha256": "6b4315b78ed6ac55d29319bc159f1e71dfb427ba5fa6539b349358e6d9597b50",
+        "bytes": 115662
+      },
+      "actualByStep": [
+        {
+          "step": 1,
+          "actual": "仅测试第四独立 adapter 注册 id、显式 ask tier/capabilities/exe digest；实际 AgentRunService/Registry，不改 Bot 业务。"
+        },
+        {
+          "step": 2,
+          "actual": "同静态角色、实际 current MD 和恢复/换版，native-persistent/controlled-reload × notice verified/none 四组合；原生自行压缩事实/通知为合同要求替身。"
+        },
+        {
+          "step": 3,
+          "actual": "实际 effect Gate、原 receipt、旧版失证拒/无通知合法继续；原键只1业务回执，UNKNOWN 同Turn；无 host compact/动态 append，缺 proof 拒。"
+        },
+        {
+          "step": 4,
+          "actual": "普通任务对照不附 managed Context；独立第四 tier 根测试回归。"
+        }
+      ],
+      "missingOrLimit": "合同 F10/F11 指定仅测试第四；结构不代表未来真实第三方/原生压缩兼容。",
+      "runEvidence": [
+        "pure-launch-driver-replay"
+      ],
+      "runs": [
+        {
+          "name": "pure-launch-driver-replay",
+          "result": {
+            "path": "DEV13-A-final-formal/pure-launch-driver-replay/result.json",
+            "sha256": "ca345d2586242f4e2c12bb9052789fcd8cf30c1d5d6edf5b1f16de4031eecadc",
+            "bytes": 3099
+          },
+          "stdout": {
+            "path": "DEV13-A-final-formal/pure-launch-driver-replay/output.txt",
+            "sha256": "0e861ce2d0dc356a9fe55c7b082373f709976d01d5d8aa283a1fbf886267f012",
+            "bytes": 31157
+          },
+          "fixtures": {
+            "src/main/core/bots/work-launch.test.ts": "4b049f594305f37cd357b48f49a8118718ab727c65b8a3f21e09ec75ce64e3f4",
+            "src/main/core/agent/agent-run-service.test.ts": "b5ce2db60cf3167a1046e531049267e8a6accb4cbbbc9905f5bf0ed1f68d0e34"
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "M17-A036",
+      "requiredLayers": [
+        "U",
+        "I"
+      ],
+      "statusByLayer": {
+        "U": "PASS（安全谓词/一次上限/原据）",
+        "I": "PARTIAL（Host及实际调度；自主自动请求未观测）"
+      },
+      "fullContractPassed": false,
+      "contractSource": {
+        "path": "DEV13-A-final-formal/M17-A2.0-contract.md",
+        "sha256": "6b4315b78ed6ac55d29319bc159f1e71dfb427ba5fa6539b349358e6d9597b50",
+        "bytes": 115662
+      },
+      "actualByStep": [
+        {
+          "step": 1,
+          "actual": "真实 AgentRunService、AgentTaskService、Delegation/Admission/Resource/Budget/Lifecycle/HostRuntime，受控 startup TIMEOUT/EXITED 无 run_id/native_turn_id/started_at/turn dispatch；实际原 terminal通知一次、budget cancelled/not-issued、exact release。根测试另覆 REJECTED/UNSUPPORTED/OPEN_FAILED。"
+        },
+        {
+          "step": 2,
+          "actual": "当前 Host state 中准确 safeTransientRetry；异输入拒。真实 Host prepare_reattempt/dispatch，ordinal2 同 inputDigest、同原 child/delegation、新 original turn/attempt。"
+        },
+        {
+          "step": 3,
+          "actual": "第二明确临时错误终结，2次 startup/0 native turn，原两预算均 cancelled/no issue，第三拒，0 专业审核 FAIL 行。"
+        },
+        {
+          "step": 4,
+          "actual": "受控 REJECTED、实际 host budget 到限、已发 turn 的 UNKNOWN，均 no safe retry；原 key 回查无新 relation/attempt，预算无新 OPEN/预算，UNKNOWN 原 issued 留存。"
+        }
+      ],
+      "missingOrLimit": "本地受控 lead 经实际 Host 接口发起第二步；未观测真实自主模型自动再试，不计整条。无实际 native/ACL。",
+      "runEvidence": [
+        "current-core",
+        "integrated-retry-selection-fixed",
+        "pure-plan-and-unknown"
+      ],
+      "runs": [
+        {
+          "name": "current-core",
+          "result": {
+            "path": "DEV13-A-final-formal/current-core/result.json",
+            "sha256": "faac3d9ab2a3fd6c9bd6bb6bb96487fb35de354be339103a28e3a496965ce964",
+            "bytes": 2814
+          },
+          "stdout": {
+            "path": "DEV13-A-final-formal/current-core/output.txt",
+            "sha256": "75d408c69c984c04373b1f0f63bd8f6f047940d5f8a28e40ea970a35a83cdb4c",
+            "bytes": 15412
+          },
+          "fixtures": {
+            "src/main/core/bots/plan-service.test.ts": "fc45ef8ff7ac28fce863372a78f32ac3d40495a79648ba30a6130e48895b6260"
+          }
+        },
+        {
+          "name": "integrated-retry-selection-fixed",
+          "result": {
+            "path": "DEV13-A-final-formal/integrated-retry-selection-fixed/result.json",
+            "sha256": "25bba80c19dd5985a829ab464143f3f2453d0c3329bc0885b10fd5f801102628",
+            "bytes": 2803
+          },
+          "stdout": {
+            "path": "DEV13-A-final-formal/integrated-retry-selection-fixed/output.txt",
+            "sha256": "263cf835657b916afcd45da9707254150f2a2896a4d6d7d2a4166c7ce2bde360",
+            "bytes": 44826
+          },
+          "fixtures": {
+            "src/main/core/bots/plan-service.test.ts": "9139d8b0102c8967aaa5979eb452c3eef72f825e376cba56c0aa712a8b2e0058"
+          }
+        },
+        {
+          "name": "pure-plan-and-unknown",
+          "result": {
+            "path": "DEV13-A-final-formal/pure-plan-and-unknown/result.json",
+            "sha256": "a334c1b4fd508431e80e12f41cf6c83c64222accbfd63bf54133a34c460be098",
+            "bytes": 1480
+          },
+          "stdout": {
+            "path": "DEV13-A-final-formal/pure-plan-and-unknown/output.txt",
+            "sha256": "f7004270dbcf12e34de5a2ae99ed678d19ba483162d3e57c78a8d6a085e7218f",
+            "bytes": 24596
+          },
+          "fixtures": {
+            "src/main/core/bots/plan-service.test.ts": "a4924e2cc00a2c0f1a91b561bb271cce65d0f57b363da8bad80189c5b8846359"
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "M17-A042",
+      "requiredLayers": [
+        "U",
+        "I",
+        "E"
+      ],
+      "statusByLayer": {
+        "U": "PARTIAL",
+        "I": "PARTIAL",
+        "E": "NOT_EXECUTED"
+      },
+      "fullContractPassed": false,
+      "contractSource": {
+        "path": "DEV13-A-final-formal/M17-A2.0-contract.md",
+        "sha256": "6b4315b78ed6ac55d29319bc159f1e71dfb427ba5fa6539b349358e6d9597b50",
+        "bytes": 115662
+      },
+      "actualByStep": [
+        {
+          "step": 1,
+          "actual": "实际本地 Node comparator 私有 WRONG exit3、EXPECTED exit0、空脚本 exit0；实际 M14 TimelineProjector/AgentStore 收受控转发原输出，完整 raw>1.1MB/17k SHA、缺输出/截断 incomplete，raw other 不擅断专业。"
+        },
+        {
+          "step": 2,
+          "actual": "真实 quality Gate 未因 raw zero/no check通过；受控语义适配器引用实际红原件，2 observations/1实际 operation，专业 FAIL、依赖不能预留/最终不 ready；篡改 current原件拒、恢复原字节。"
+        },
+        {
+          "step": 3,
+          "actual": "实际 M14 completed text 和 transport completed 均不能改 validation FAIL；同 Work 其他 actor 不能注册原 scope raw。"
+        },
+        {
+          "step": 4,
+          "actual": "独立 node 通过实际 local 正 check+受控语义适配器 PASS；不是同规格当前完整修复。"
+        }
+      ],
+      "missingOrLimit": "本轮未独立全面复验同规格过期/skip/目标错/补足后最终通过；无真实 UI/原生独审，受控证据不是实际 provider。",
+      "runEvidence": [
+        "current-core",
+        "independent-raw-result",
+        "timeline-exact-replay"
+      ],
+      "runs": [
+        {
+          "name": "current-core",
+          "result": {
+            "path": "DEV13-A-final-formal/current-core/result.json",
+            "sha256": "faac3d9ab2a3fd6c9bd6bb6bb96487fb35de354be339103a28e3a496965ce964",
+            "bytes": 2814
+          },
+          "stdout": {
+            "path": "DEV13-A-final-formal/current-core/output.txt",
+            "sha256": "75d408c69c984c04373b1f0f63bd8f6f047940d5f8a28e40ea970a35a83cdb4c",
+            "bytes": 15412
+          },
+          "fixtures": {
+            "src/main/core/bots/plan-service.test.ts": "fc45ef8ff7ac28fce863372a78f32ac3d40495a79648ba30a6130e48895b6260"
+          }
+        },
+        {
+          "name": "independent-raw-result",
+          "result": {
+            "path": "DEV13-A-final-formal/independent-raw-result/result.json",
+            "sha256": "9632033c6cd0d91d8586af3f4caac379f4cf65bc462d9b12df2ee4b938c6a414",
+            "bytes": 1038
+          },
+          "stdout": {
+            "path": "DEV13-A-final-formal/independent-raw-result/output.txt",
+            "sha256": "f5f98c295e82e4946da8fd23fd114cf477e7475c7af7ac55988c17a41f30e1b5",
+            "bytes": 33427
+          },
+          "fixtures": {
+            "src/main/core/bots/plan-service.test.ts": "4478987b81c5c2da133e73c7eb9e581b42952739a3b9209ebdd02177553f9e8e"
+          }
+        },
+        {
+          "name": "timeline-exact-replay",
+          "result": {
+            "path": "DEV14-A-final-replay/timeline-exact-replay/result.json",
+            "sha256": "8508182b44c831cdf5bf787e3d8cef4bda80fc4a2b3e464487c64ee4b4fc170e",
+            "bytes": 2010
+          },
+          "stdout": {
+            "path": "DEV14-A-final-replay/timeline-exact-replay/output.txt",
+            "sha256": "baadebcb6c7336e5dfec07fc20a6abaef8815795d9578b72693d264c8c649ebf",
+            "bytes": 23620
+          },
+          "fixtures": {
+            "src/main/core/bots/plan-service.test.ts": "b88e48304d6ee94b3049d569c0b8e557fb8488726490da934168e248b09767fe"
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "M17-A105",
+      "requiredLayers": [
+        "U",
+        "I",
+        "E"
+      ],
+      "statusByLayer": {
+        "U": "PARTIAL",
+        "I": "PARTIAL",
+        "E": "NOT_EXECUTED"
+      },
+      "fullContractPassed": false,
+      "contractSource": {
+        "path": "DEV13-A-final-formal/M17-A2.0-contract.md",
+        "sha256": "6b4315b78ed6ac55d29319bc159f1e71dfb427ba5fa6539b349358e6d9597b50",
+        "bytes": 115662
+      },
+      "actualByStep": [
+        {
+          "step": 1,
+          "actual": "两实际 M14 child/task/attempt；第一受控 driver 完整1,200,075B、真实 AgentStore artifact/原 tuple revision1/精确 digest。原实际派发 lead list/manifest/37页<=32KiB exact bytes，37 distinct receipt/event，不消费；同 Work 另一 actor list 空、manifest拒；未有 release/drain不消费。"
+        },
+        {
+          "step": 2,
+          "actual": "exact terminal + original budget/admission release/drain后真实 HostRuntime reconcile机械 terminal消费；重复 observe/consume同一收据，异 consumer拒，消费事件唯一。非模型实际读取/专业通过。"
+        },
+        {
+          "step": 3,
+          "actual": "物理原件改动→current false、manifest拒、同 tuple 降缺证；恢复同 raw/digest。消费历史保留且 current verification false→恢复；删原 release event（回滚）证明当前 consumer false。第二实际 child仅 streamPartial/unconfirmed，虽 transport completed仍 incomplete/no consumption。"
+        },
+        {
+          "step": 4,
+          "actual": "另实际 raw register一个原 operation、两逻辑 observation，重复同 receipt/DB唯一；30+8 页原 operation ref不重复；raw other 和专业证据分开。"
+        },
+        {
+          "step": 5,
+          "actual": "本轮没有重启后原生模型唤醒和用户 View 全链；历史/当前真实 authority 可核。"
+        }
+      ],
+      "missingOrLimit": "缺同 task 两真正不同 resultRevision 及乱序、真实模型唤醒次数、重启及 View 专业状态全链；无真实 native/系统 ACL。",
+      "runEvidence": [
+        "current-core",
+        "independent-raw-result",
+        "timeline-exact-replay"
+      ],
+      "runs": [
+        {
+          "name": "current-core",
+          "result": {
+            "path": "DEV13-A-final-formal/current-core/result.json",
+            "sha256": "faac3d9ab2a3fd6c9bd6bb6bb96487fb35de354be339103a28e3a496965ce964",
+            "bytes": 2814
+          },
+          "stdout": {
+            "path": "DEV13-A-final-formal/current-core/output.txt",
+            "sha256": "75d408c69c984c04373b1f0f63bd8f6f047940d5f8a28e40ea970a35a83cdb4c",
+            "bytes": 15412
+          },
+          "fixtures": {
+            "src/main/core/bots/plan-service.test.ts": "fc45ef8ff7ac28fce863372a78f32ac3d40495a79648ba30a6130e48895b6260"
+          }
+        },
+        {
+          "name": "independent-raw-result",
+          "result": {
+            "path": "DEV13-A-final-formal/independent-raw-result/result.json",
+            "sha256": "9632033c6cd0d91d8586af3f4caac379f4cf65bc462d9b12df2ee4b938c6a414",
+            "bytes": 1038
+          },
+          "stdout": {
+            "path": "DEV13-A-final-formal/independent-raw-result/output.txt",
+            "sha256": "f5f98c295e82e4946da8fd23fd114cf477e7475c7af7ac55988c17a41f30e1b5",
+            "bytes": 33427
+          },
+          "fixtures": {
+            "src/main/core/bots/plan-service.test.ts": "4478987b81c5c2da133e73c7eb9e581b42952739a3b9209ebdd02177553f9e8e"
+          }
+        },
+        {
+          "name": "timeline-exact-replay",
+          "result": {
+            "path": "DEV14-A-final-replay/timeline-exact-replay/result.json",
+            "sha256": "8508182b44c831cdf5bf787e3d8cef4bda80fc4a2b3e464487c64ee4b4fc170e",
+            "bytes": 2010
+          },
+          "stdout": {
+            "path": "DEV14-A-final-replay/timeline-exact-replay/output.txt",
+            "sha256": "baadebcb6c7336e5dfec07fc20a6abaef8815795d9578b72693d264c8c649ebf",
+            "bytes": 23620
+          },
+          "fixtures": {
+            "src/main/core/bots/plan-service.test.ts": "b88e48304d6ee94b3049d569c0b8e557fb8488726490da934168e248b09767fe"
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "M17-A106",
+      "requiredLayers": [
+        "U",
+        "I",
+        "E"
+      ],
+      "statusByLayer": {
+        "U": "PARTIAL",
+        "I": "PARTIAL",
+        "E": "NOT_EXECUTED"
+      },
+      "fullContractPassed": false,
+      "contractSource": {
+        "path": "DEV13-A-final-formal/M17-A2.0-contract.md",
+        "sha256": "6b4315b78ed6ac55d29319bc159f1e71dfb427ba5fa6539b349358e6d9597b50",
+        "bytes": 115662
+      },
+      "actualByStep": [
+        {
+          "step": 1,
+          "actual": "实际无害 Node exit3、完整受控转发 M14 raw；实际终态 completed/完成文字不能改引用原红件的真实专业 FAIL。"
+        },
+        {
+          "step": 2,
+          "actual": "实际依赖节点拒领取，独立 node 真实 local 正 command＋受控专业语义 PASS；实际 scheduler另验证两独立 child 可运行；不宣称真实原生专业任务。"
+        },
+        {
+          "step": 3,
+          "actual": "实际 reserveReattempt 在受控原权限拒时对改变说明拒；未发送被拒任务，REJECTED/UNKNOWN不得换路重发。"
+        },
+        {
+          "step": 4,
+          "actual": "两明确未发临时故障一次原 child retry，权限/预算/未知原键回查不增；专业缺证不 PASS，用户处置未测。"
+        },
+        {
+          "step": 5,
+          "actual": "核原 delegation/task/attempt/key、terminal/admission/budget；原件当前完整性和历史消费分账。"
+        }
+      ],
+      "missingOrLimit": "实际 native/ACL/真实无关独立 Work 专业结果、用户处置后的实际合规恢复/新版本未测；E未执行。",
+      "runEvidence": [
+        "integrated-retry-selection-fixed",
+        "pure-plan-and-unknown",
+        "independent-raw-result"
+      ],
+      "runs": [
+        {
+          "name": "integrated-retry-selection-fixed",
+          "result": {
+            "path": "DEV13-A-final-formal/integrated-retry-selection-fixed/result.json",
+            "sha256": "25bba80c19dd5985a829ab464143f3f2453d0c3329bc0885b10fd5f801102628",
+            "bytes": 2803
+          },
+          "stdout": {
+            "path": "DEV13-A-final-formal/integrated-retry-selection-fixed/output.txt",
+            "sha256": "263cf835657b916afcd45da9707254150f2a2896a4d6d7d2a4166c7ce2bde360",
+            "bytes": 44826
+          },
+          "fixtures": {
+            "src/main/core/bots/plan-service.test.ts": "9139d8b0102c8967aaa5979eb452c3eef72f825e376cba56c0aa712a8b2e0058"
+          }
+        },
+        {
+          "name": "pure-plan-and-unknown",
+          "result": {
+            "path": "DEV13-A-final-formal/pure-plan-and-unknown/result.json",
+            "sha256": "a334c1b4fd508431e80e12f41cf6c83c64222accbfd63bf54133a34c460be098",
+            "bytes": 1480
+          },
+          "stdout": {
+            "path": "DEV13-A-final-formal/pure-plan-and-unknown/output.txt",
+            "sha256": "f7004270dbcf12e34de5a2ae99ed678d19ba483162d3e57c78a8d6a085e7218f",
+            "bytes": 24596
+          },
+          "fixtures": {
+            "src/main/core/bots/plan-service.test.ts": "a4924e2cc00a2c0f1a91b561bb271cce65d0f57b363da8bad80189c5b8846359"
+          }
+        },
+        {
+          "name": "independent-raw-result",
+          "result": {
+            "path": "DEV13-A-final-formal/independent-raw-result/result.json",
+            "sha256": "9632033c6cd0d91d8586af3f4caac379f4cf65bc462d9b12df2ee4b938c6a414",
+            "bytes": 1038
+          },
+          "stdout": {
+            "path": "DEV13-A-final-formal/independent-raw-result/output.txt",
+            "sha256": "f5f98c295e82e4946da8fd23fd114cf477e7475c7af7ac55988c17a41f30e1b5",
+            "bytes": 33427
+          },
+          "fixtures": {
+            "src/main/core/bots/plan-service.test.ts": "4478987b81c5c2da133e73c7eb9e581b42952739a3b9209ebdd02177553f9e8e"
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "M18-B080",
+      "requiredLayers": [
+        "U",
+        "I",
+        "E",
+        "S"
+      ],
+      "statusByLayer": {
+        "U": "PARTIAL",
+        "I": "PARTIAL",
+        "E": "NOT_EXECUTED",
+        "S": "NOT_EXECUTED"
+      },
+      "fullContractPassed": false,
+      "contractSource": {
+        "path": "DEV13-A-final-formal/M18-B-contract.md",
+        "sha256": "505f0e5a95e8c3010c90f2f0c31d52fc68a270e01fde23eaa604783f5b9bb671",
+        "bytes": 117101
+      },
+      "actualByStep": [
+        {
+          "step": 1,
+          "actual": "局部实际 actor/task/run/turn/private scope及冻结 model/effort selection守卫；跨 actor raw/result拒；无实际本机配置和原生资格则启动拒。"
+        },
+        {
+          "step": 2,
+          "actual": "DEV14 R32 真实选定官方 method 完整包 digest/各准确 bytes，必需 SKILL/CHECKS、其余可选；未选包不暴露且变化不影响已选，选定 LICENSE 篡改全包拒；optional full/reuse、旧 generation拒及未获权限拒；Host受控并非实际 native ACL。"
+        },
+        {
+          "step": 3,
+          "actual": "同原文件改动/恢复、同 Work 不同 actual actor隔离、generation旧回执拒；不同真实 Work 原生连续/新会话完整材料版本未测。"
+        },
+        {
+          "step": 4,
+          "actual": "原命令非零与完成文本/transport/专业FAIL分账，原 raw vs summary，领取分页非消费，exact terminal 后机械归账；缺原件和 partial不通过；DEV13 5项 timeline真红，DEV14同原 fixture 5红+1完整对照精确回放6/6。"
+        },
+        {
+          "step": 5,
+          "actual": "真实 raw details API/分页与同 Work角色隔离，依赖 BLOCKED，独立 local正 gate推进；无实际 UI/S及真实跨项目原生 ACL、用量/效率体验。"
+        }
+      ],
+      "missingOrLimit": "本地子域证据；真实配置/native/ACL、真实不同 Work 和 App View 未执行；不以 Host读取完整包证明实际加载/使用，不计 B080 整例。",
+      "runEvidence": [
+        "current-core",
+        "independent-raw-result",
+        "independent-timeline",
+        "timeline-unconfirmed-fixed",
+        "timeline-exact-replay",
+        "r32-exact-root"
+      ],
+      "runs": [
+        {
+          "name": "current-core",
+          "result": {
+            "path": "DEV13-A-final-formal/current-core/result.json",
+            "sha256": "faac3d9ab2a3fd6c9bd6bb6bb96487fb35de354be339103a28e3a496965ce964",
+            "bytes": 2814
+          },
+          "stdout": {
+            "path": "DEV13-A-final-formal/current-core/output.txt",
+            "sha256": "75d408c69c984c04373b1f0f63bd8f6f047940d5f8a28e40ea970a35a83cdb4c",
+            "bytes": 15412
+          },
+          "fixtures": {
+            "src/main/core/bots/plan-service.test.ts": "fc45ef8ff7ac28fce863372a78f32ac3d40495a79648ba30a6130e48895b6260"
+          }
+        },
+        {
+          "name": "independent-raw-result",
+          "result": {
+            "path": "DEV13-A-final-formal/independent-raw-result/result.json",
+            "sha256": "9632033c6cd0d91d8586af3f4caac379f4cf65bc462d9b12df2ee4b938c6a414",
+            "bytes": 1038
+          },
+          "stdout": {
+            "path": "DEV13-A-final-formal/independent-raw-result/output.txt",
+            "sha256": "f5f98c295e82e4946da8fd23fd114cf477e7475c7af7ac55988c17a41f30e1b5",
+            "bytes": 33427
+          },
+          "fixtures": {
+            "src/main/core/bots/plan-service.test.ts": "4478987b81c5c2da133e73c7eb9e581b42952739a3b9209ebdd02177553f9e8e"
+          }
+        },
+        {
+          "name": "independent-timeline",
+          "result": {
+            "path": "DEV13-A-final-formal/independent-timeline/result.json",
+            "sha256": "84a05ce82424e8a284a88a36b69d77560dabf2b9f7cee1cdbbce125e64e43584",
+            "bytes": 9180
+          },
+          "stdout": {
+            "path": "DEV13-A-final-formal/independent-timeline/output.txt",
+            "sha256": "64f44aacbbd89a717b75c89632559cd8d558268f46194dbbbb337f10d0bbb716",
+            "bytes": 26056
+          },
+          "fixtures": {
+            "src/main/core/bots/plan-service.test.ts": "d3d7be1fda680333ac9ab706f64e4c1a7faf6f3de4f6103a686e066646115537"
+          }
+        },
+        {
+          "name": "timeline-unconfirmed-fixed",
+          "result": {
+            "path": "DEV13-A-final-formal/timeline-unconfirmed-fixed/result.json",
+            "sha256": "7378369c6b88222f6d4cbde01509f93be12db324705ca8ce54bedce2aa93019b",
+            "bytes": 2097
+          },
+          "stdout": {
+            "path": "DEV13-A-final-formal/timeline-unconfirmed-fixed/output.txt",
+            "sha256": "6fcd2363fb5ceff923b22c04fc697ff750d467df85951c19fe814d47d67a34a6",
+            "bytes": 19776
+          },
+          "fixtures": {
+            "src/main/core/bots/plan-service.test.ts": "b88e48304d6ee94b3049d569c0b8e557fb8488726490da934168e248b09767fe"
+          }
+        },
+        {
+          "name": "timeline-exact-replay",
+          "result": {
+            "path": "DEV14-A-final-replay/timeline-exact-replay/result.json",
+            "sha256": "8508182b44c831cdf5bf787e3d8cef4bda80fc4a2b3e464487c64ee4b4fc170e",
+            "bytes": 2010
+          },
+          "stdout": {
+            "path": "DEV14-A-final-replay/timeline-exact-replay/output.txt",
+            "sha256": "baadebcb6c7336e5dfec07fc20a6abaef8815795d9578b72693d264c8c649ebf",
+            "bytes": 23620
+          },
+          "fixtures": {
+            "src/main/core/bots/plan-service.test.ts": "b88e48304d6ee94b3049d569c0b8e557fb8488726490da934168e248b09767fe"
+          }
+        },
+        {
+          "name": "r32-exact-root",
+          "result": {
+            "path": "DEV14-A-final-replay/r32-exact-root/result.json",
+            "sha256": "432ae117982f6f43d3b60ee3c9d02f7f79804dd378842d7be2248705616790c3",
+            "bytes": 1136
+          },
+          "stdout": {
+            "path": "DEV14-A-final-replay/r32-exact-root/output.txt",
+            "sha256": "d60b8baad2efbf25fe466afbcc55de0869630631345154d6439ca2a6d6b07543",
+            "bytes": 19662
+          },
+          "fixtures": {
+            "src/main/core/agent/managed-context.test.ts": "71e2b37515384f8b63fe41d0af29ddf3130f7d1b442b46c28eab029dfdcbf320",
+            "src/main/core/bots/plan-service.test.ts": "f50c661841f990e76fc3b8afec4585126adfb561c92134c421b9218e6a35292e"
+          }
+        }
+      ]
+    }
+  ],
+  "R32ExactControlledHostNewLayer": {
+    "status": "2/2 本地U/I selected，非完整R32/native或正式 A070/A071/A072/A073",
+    "run": "r32-exact-root",
+    "actual": "完整选定冻结官方 package digest/逐文件 SHA 与 bytes；必需SKILL/CHECKS，可选附属仅提供不计读；实际同binding全文/显式reuse分账，旧generation/无许可拒；未选scope拒、未选改动不污染；选定LICENSE改动整包拒，无资格native仍禁止。",
+    "remaining": "多真实原生 effective路径/两包同真实任务、原生实际加载使用/权限、真实专业结果未执行。"
+  }
+}

@@ -1,0 +1,94 @@
+node:assert:150
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: src/renderer/features/bots/work-group.tsx PlanQualityContract
++ actual - expected
+... Skipped lines
+
+  "function PlanQualityContract({checks,rules,sealed,members,owners}:{checks:BotPlanQualityCheck[];rules:ProjectTeam['ruleRevision']|null;sealed:boolean;members:Map<string,string>;owners:Map<string,string>}){\n" +
+    '  const member=(id:string)=>members.has(id)?`${members.get(id)} · ${id}`:id;\n' +
+    '  return <div className="wy-bot-card" aria-label="计划条件与绑定"><h3>条件检查合同（{checks.length} 项）</h3>\n' +
+    '    <p className="wy-bot-muted">这里只显示原计划的质量条件和责任绑定，实际判决仍由宿主 Gate 决定。</p>\n' +
+    "    {rules?<small>{sealed?'原冻结规则':'当前规则与候选执行配置一致（未封存）'} R{rules.number} · {rules.id}</small>:\n" +
+...
+    "        <small>目标成果：{botPlanOutputKey(check.target)}</small><small>执行检查的计划节点：{reviewer}{owner?' · '+member(owner):''}</small><small>独立判决维度：{check.dimensions.join('、')}</small>\n" +
+-   '        {!!check.documentChecks?.length&&<><small>独立确定性文档核对（不代替作者自测或软件实测）</small>\n' +
+-   `          {check.documentChecks.map(v=><div key={v.dimension} className="wy-bot-review-dimension"><b>{v.dimension}</b><small>{v.check.outputKey} / {v.check.section} · {v.check.match==='equals'?'准确相等':'包含准确文本'}</small>\n` +
+-   "            <pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{v.check.text}</pre></div>)}</>}\n" +
+    "        {b.kind==='team-rule'?<><small>绑定 (team-rule)：{b.ruleId} · {b.checkKey}</small>\n" +
+    "          {rule&&bound?<><small>规则状态：{rule.enabled?'启用':'停用'} · 适用条件（同时满足）</small>\n" +
+    '            {rule.when.map((fact,n)=><small key={n}>{conditionLabel(fact)}</small>)}\n' +
+    '            {rule.deferForWorkTypeId&&<small>待真实变更事实核定时可暂缓安排：{rule.deferForWorkTypeId}</small>}\n' +
+    "            <small>检查类型：{qualityKind[bound.kind]} · 绑定成员：{bound.memberId?member(bound.memberId):bound.unassignedLabel??'未绑定'}</small>\n" +
+
+    at Object.<anonymous> (/private/tmp/willyou-bot-development.g3HVpS/DEV59-A080-Adjudication/verify-read-slice-first.cjs:22:218)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: "function PlanQualityContract({checks,rules,sealed,members,owners}:{checks:BotPlanQualityCheck[];rules:ProjectTeam['ruleRevision']|null;sealed:boolean;members:Map<string,string>;owners:Map<string,string>}){\n" +
+    '  const member=(id:string)=>members.has(id)?`${members.get(id)} · ${id}`:id;\n' +
+    '  return <div className="wy-bot-card" aria-label="计划条件与绑定"><h3>条件检查合同（{checks.length} 项）</h3>\n' +
+    '    <p className="wy-bot-muted">这里只显示原计划的质量条件和责任绑定，实际判决仍由宿主 Gate 决定。</p>\n' +
+    "    {rules?<small>{sealed?'原冻结规则':'当前规则与候选执行配置一致（未封存）'} R{rules.number} · {rules.id}</small>:\n" +
+    "      !!checks.length&&<Notice>{sealed?'原冻结规则待核，不以当前规则替代。':'候选原执行配置待核，不以当前修改后的规则替代。'}</Notice>}\n" +
+    '    {checks.map((check,i)=>{\n' +
+    "      const b=check.binding,rule=b.kind==='team-rule'?rules?.rules.rules.find(r=>r.id===b.ruleId):undefined;\n" +
+    "      const bound=b.kind==='team-rule'?rule?.checks.find(c=>c.key===b.checkKey):undefined;\n" +
+    '      const reviewer=botPlanNodeKey(check.reviewer),owner=owners.get(reviewer);\n' +
+    "      const title=b.kind==='team-rule'?rule?.name??'原团队规则绑定':b.kind==='member-review'?'成员独立复核绑定':'普通 Bug 评审绑定';\n" +
+    '      return <details open={checks.length<=8} key={`${botPlanOutputKey(check.target)}:${i}`} className="wy-bot-review-record"><summary><b>{title}</b></summary>\n' +
+    "        <small>目标成果：{botPlanOutputKey(check.target)}</small><small>执行检查的计划节点：{reviewer}{owner?' · '+member(owner):''}</small><small>独立判决维度：{check.dimensions.join('、')}</small>\n" +
+    "        {b.kind==='team-rule'?<><small>绑定 (team-rule)：{b.ruleId} · {b.checkKey}</small>\n" +
+    "          {rule&&bound?<><small>规则状态：{rule.enabled?'启用':'停用'} · 适用条件（同时满足）</small>\n" +
+    '            {rule.when.map((fact,n)=><small key={n}>{conditionLabel(fact)}</small>)}\n' +
+    '            {rule.deferForWorkTypeId&&<small>待真实变更事实核定时可暂缓安排：{rule.deferForWorkTypeId}</small>}\n' +
+    "            <small>检查类型：{qualityKind[bound.kind]} · 绑定成员：{bound.memberId?member(bound.memberId):bound.unassignedLabel??'未绑定'}</small>\n" +
+    "            {!!bound.independentOf.length&&<small>独立于：{bound.independentOf.map(v=>({author:'作者',tester:'测试者',reviewer:'评审者'}[v])).join('、')}</small>}\n" +
+    "            {!!bound.waitForKinds?.length&&<small>必须等待：{bound.waitForKinds.map(v=>qualityKind[v]).join('、')}</small>}\n" +
+    "            {!!bound.predecessorKeys.length&&<small>原前置检查：{bound.predecessorKeys.join('、')}</small>}</>:<small>原规则/检查详情未核，不据此推断适用或通过。</small>}</>:\n" +
+    "          b.kind==='member-review'?<small>绑定 (member-review)：原作者 {member(b.authorInstanceId)}</small>:<small>绑定 (ordinary-bug-review)：原独立审核成员 {member(b.reviewerInstanceId)}</small>}\n" +
+    '      </details>;\n' +
+    '    })}\n' +
+    '  </div>;\n' +
+    '}',
+  expected: "function PlanQualityContract({checks,rules,sealed,members,owners}:{checks:BotPlanQualityCheck[];rules:ProjectTeam['ruleRevision']|null;sealed:boolean;members:Map<string,string>;owners:Map<string,string>}){\n" +
+    '  const member=(id:string)=>members.has(id)?`${members.get(id)} · ${id}`:id;\n' +
+    '  return <div className="wy-bot-card" aria-label="计划条件与绑定"><h3>条件检查合同（{checks.length} 项）</h3>\n' +
+    '    <p className="wy-bot-muted">这里只显示原计划的质量条件和责任绑定，实际判决仍由宿主 Gate 决定。</p>\n' +
+    "    {rules?<small>{sealed?'原冻结规则':'当前规则与候选执行配置一致（未封存）'} R{rules.number} · {rules.id}</small>:\n" +
+    "      !!checks.length&&<Notice>{sealed?'原冻结规则待核，不以当前规则替代。':'候选原执行配置待核，不以当前修改后的规则替代。'}</Notice>}\n" +
+    '    {checks.map((check,i)=>{\n' +
+    "      const b=check.binding,rule=b.kind==='team-rule'?rules?.rules.rules.find(r=>r.id===b.ruleId):undefined;\n" +
+    "      const bound=b.kind==='team-rule'?rule?.checks.find(c=>c.key===b.checkKey):undefined;\n" +
+    '      const reviewer=botPlanNodeKey(check.reviewer),owner=owners.get(reviewer);\n' +
+    "      const title=b.kind==='team-rule'?rule?.name??'原团队规则绑定':b.kind==='member-review'?'成员独立复核绑定':'普通 Bug 评审绑定';\n" +
+    '      return <details open={checks.length<=8} key={`${botPlanOutputKey(check.target)}:${i}`} className="wy-bot-review-record"><summary><b>{title}</b></summary>\n' +
+    "        <small>目标成果：{botPlanOutputKey(check.target)}</small><small>执行检查的计划节点：{reviewer}{owner?' · '+member(owner):''}</small><small>独立判决维度：{check.dimensions.join('、')}</small>\n" +
+    '        {!!check.documentChecks?.length&&<><small>独立确定性文档核对（不代替作者自测或软件实测）</small>\n' +
+    `          {check.documentChecks.map(v=><div key={v.dimension} className="wy-bot-review-dimension"><b>{v.dimension}</b><small>{v.check.outputKey} / {v.check.section} · {v.check.match==='equals'?'准确相等':'包含准确文本'}</small>\n` +
+    "            <pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{v.check.text}</pre></div>)}</>}\n" +
+    "        {b.kind==='team-rule'?<><small>绑定 (team-rule)：{b.ruleId} · {b.checkKey}</small>\n" +
+    "          {rule&&bound?<><small>规则状态：{rule.enabled?'启用':'停用'} · 适用条件（同时满足）</small>\n" +
+    '            {rule.when.map((fact,n)=><small key={n}>{conditionLabel(fact)}</small>)}\n' +
+    '            {rule.deferForWorkTypeId&&<small>待真实变更事实核定时可暂缓安排：{rule.deferForWorkTypeId}</small>}\n' +
+    "            <small>检查类型：{qualityKind[bound.kind]} · 绑定成员：{bound.memberId?member(bound.memberId):bound.unassignedLabel??'未绑定'}</small>\n" +
+    "            {!!bound.independentOf.length&&<small>独立于：{bound.independentOf.map(v=>({author:'作者',tester:'测试者',reviewer:'评审者'}[v])).join('、')}</small>}\n" +
+    "            {!!bound.waitForKinds?.length&&<small>必须等待：{bound.waitForKinds.map(v=>qualityKind[v]).join('、')}</small>}\n" +
+    "            {!!bound.predecessorKeys.length&&<small>原前置检查：{bound.predecessorKeys.join('、')}</small>}</>:<small>原规则/检查详情未核，不据此推断适用或通过。</small>}</>:\n" +
+    "          b.kind==='member-review'?<small>绑定 (member-review)：原作者 {member(b.authorInstanceId)}</small>:<small>绑定 (ordinary-bug-review)：原独立审核成员 {member(b.reviewerInstanceId)}</small>}\n" +
+    '      </details>;\n' +
+    '    })}\n' +
+    '  </div>;\n' +
+    '}',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.1

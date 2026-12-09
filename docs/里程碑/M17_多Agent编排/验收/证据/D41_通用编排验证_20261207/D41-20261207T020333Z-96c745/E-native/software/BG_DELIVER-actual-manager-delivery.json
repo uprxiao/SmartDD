@@ -1,0 +1,75 @@
+{
+  "workId": "D41-E-SUP-B",
+  "itemId": "BG_DELIVER",
+  "actualDelivery": {
+    "workId": "D41-E-SUP-B",
+    "itemId": "BG_DELIVER",
+    "verdict": "PASS",
+    "targetRefs": [
+      {
+        "artifact": "BG_REPRO_A1",
+        "version": 1,
+        "sha256": "3c2f6c2ce99f5165b5a9a0959e7be5d41544ffe39771b8c0b62f9f2077e103e0"
+      },
+      {
+        "artifact": "BG_REPAIR_A1",
+        "version": 1,
+        "sha256": "b87b1cc1fcb1611ab24ae3753015669784fb0b2461d799dcfe37e100ea22706f"
+      }
+    ],
+    "gateFindings": [
+      {
+        "gate": "coverage-check",
+        "verdict": "PASS",
+        "evidence": "BG_COVERAGE-actual-coverage-review.json: 5 criteria; baseline_stdout.txt has 9 actual cases, 4 PASS/5 FAIL."
+      },
+      {
+        "gate": "implementation-review",
+        "verdict": "NOT_REQUIRED",
+        "evidence": "BG-REPAIR-R03-verified-ordinary-repair-facts.json: current v1 DEFAULT_SKIP; reproduced/restores-confirmed-rule/bounded-change/author-selftest=true. Frozen FIXTURE applicability, no reviewer or review PASS."
+      },
+      {
+        "gate": "acceptance-run",
+        "verdict": "PASS",
+        "evidence": "BG_ACCEPT-actual-independent-qa.json + bg_qa_stdout.txt/bg_qa_run.json: 5/5; all 9 cases, original 5 failures retested and 4 controls regressed; 18 checks. Prior FAIL entries are preserved history, not current failures."
+      }
+    ],
+    "qa": {
+      "criteriaPassed": 5,
+      "criteriaTotal": 5,
+      "distinctCases": 9,
+      "actualQaChildTaskId": "087fefce-87d0-42b7-b849-d43017faf289",
+      "actualQaResultRevision": 4
+    },
+    "actorChecks": {
+      "source": "DELIVER-R03-actual-lineage.json works[D41-E-SUP-B]",
+      "verified": "All child/attempt/revision identities match. Original reproducer=same retest QA!=repair author; product!=QA; no implementation reviewer. Actual handler/import is fixed v1; raw/run/current source and baseline identities match."
+    },
+    "limitations": [
+      "Baseline hash/169 bytes unchanged. Only predicate !=todo changed to ==done; author new-version 9-case evidence is separate. Legal list/tuple only; not automatic production classification."
+    ],
+    "remainingIssues": [
+      "Enabled-review branch was not actually executed here; E0 configuration research cannot supply its real PASS."
+    ],
+    "deliverySummary": "普通Bug短链业务交付PASS：真实复现、产品覆盖、原研发修复/自测、原QA复测齐；NOT_REQUIRED不计PASS。"
+  },
+  "actualHostResultSha256": "5909e5f59ad4b88b2e3cf71a7ea636f133fee9485ba1a5aae46e85239eb3dfd8",
+  "actualManagerChildTaskId": "92a72a04-0744-46d5-becb-6c4469d291d8",
+  "actualManagerAttemptId": "673c6056-2938-4a68-a559-c4728f60db95",
+  "actualResultRevision": 5,
+  "actualIndependentQaEvidenceSha256": "818df59d0f2dbface77a87216ef63d8eac3b37160394623896d526180e0fab49",
+  "actualLineageEvidenceSha256": "a5af6c04cee6e8b5e9349ed208ccb29b030b4d1eb753a597cc32676ef3343609",
+  "verifiedCurrentArtifactRefs": [
+    {
+      "artifact": "BG_REPRO_A1",
+      "version": 1,
+      "sha256": "3c2f6c2ce99f5165b5a9a0959e7be5d41544ffe39771b8c0b62f9f2077e103e0"
+    },
+    {
+      "artifact": "BG_REPAIR_A1",
+      "version": 1,
+      "sha256": "b87b1cc1fcb1611ab24ae3753015669784fb0b2461d799dcfe37e100ea22706f"
+    }
+  ],
+  "professionalDeliveryOnly": true
+}

@@ -1,0 +1,109 @@
+{
+  "actualModels": [
+    "deepseek-flash"
+  ],
+  "artifact": {
+    "files": [
+      {
+        "content": "'''UTC 时钟与固定格式输出。'''\n\nfrom __future__ import annotations\n\nfrom datetime import datetime, timezone\nfrom typing import Callable\n\nClock = Callable[[], datetime]\n_TIME_FORMAT = '%Y-%m-%d %H:%M:%S'\n\n\ndef _utc_now() -> datetime:\n    return datetime.now(timezone.utc)\n\n\ndef utc_now_str(clock: Clock | None = None) -> str:\n    '''返回 UTC 时间，格式为 YYYY-MM-DD HH:MM:SS。'''\n    current = _utc_now() if clock is None else clock()\n    if not isinstance(current, datetime):\n        raise TypeError('clock 必须返回 datetime')\n    if current.tzinfo is None or current.utcoffset() is None:\n        raise ValueError('clock 必须返回带时区的 datetime')\n    return current.astimezone(timezone.utc).strftime(_TIME_FORMAT)\n",
+        "path": "inventory/clock.py"
+      },
+      {
+        "content": "'''统一的业务异常。'''\n\nfrom __future__ import annotations\n\nfrom typing import Any\n\n\nclass InventoryError(Exception):\n    '''可序列化为统一错误响应的业务异常。'''\n\n    def __init__(\n        self,\n        code: str,\n        message: str,\n        field: str | None = None,\n        details: dict[str, Any] | None = None,\n    ) -> None:\n        self.code = code\n        self.message = message\n        self.field = field\n        self.details = dict(details) if details is not None else {}\n        super().__init__(message)\n\n    def to_dict(self) -> dict[str, Any]:\n        return {\n            'ok': False,\n            'error': {\n                'code': self.code,\n                'message': self.message,\n                'field': self.field,\n                'details': self.details,\n            },\n        }\n\n\nclass ValidationError(InventoryError):\n    '''输入校验失败。'''\n\n\nclass DuplicateSkuError(ValidationError):\n    '''SKU 已存在。'''\n\n\nclass NotFoundError(InventoryError):\n    '''资源不存在。'''\n\n\nclass InsufficientStockError(InventoryError):\n    '''库存不足。'''\n\n\nclass StartupError(InventoryError):\n    '''启动失败。'''\n",
+        "path": "inventory/errors.py"
+      },
+      {
+        "content": "'''服务端纯校验函数，不访问数据库。'''\n\nfrom __future__ import annotations\n\nimport re\nfrom typing import Any\n\nfrom .errors import ValidationError\n\n_DIGITS = re.compile(r'[0-9]+')\n_SKU_MAX_LEN = 64\n_THRESHOLD_FIELD = 'low_stock_threshold'\n\n\ndef clean_text(value: Any, field: str, max_len: int) -> str:\n    if not isinstance(value, str):\n        raise ValidationError('invalid_type', f'{field} 必须是文本', field)\n    text = value.strip()\n    if not text:\n        raise ValidationError('required', f'{field} 不能为空', field)\n    if len(text) > max_len:\n        raise ValidationError(\n            'too_long',\n            f'{field} 长度不能超过 {max_len} 个字符',\n            field,\n            {'max_len': max_len},\n        )\n    return text\n\n\ndef clean_sku(value: Any) -> tuple[str, str]:\n    sku = clean_text(value, 'sku', _SKU_MAX_LEN)\n    return sku, sku.casefold()\n\n\ndef _parse_uint(value: Any, field: str, allow_zero: bool) -> int:\n    expected = '非负整数' if allow_zero else '正整数'\n    if isinstance(value, bool):\n        raise ValidationError('invalid_integer', f'{field} 必须是{expected}', field)\n    if isinstance(value, int):\n        number = value\n    elif isinstance(value, str):\n        text = value.strip()\n        if _DIGITS.fullmatch(text) is None:\n            raise ValidationError('invalid_integer', f'{field} 必须是{expected}', field)\n        try:\n            number = int(text)\n        except ValueError:\n            raise ValidationError(\n                'invalid_integer', f'{field} 必须是{expected}', field\n            ) from None\n    else:\n        raise ValidationError('invalid_integer', f'{field} 必须是{expected}', field)\n    if number < 0 or (number == 0 and not allow_zero):\n        raise ValidationError('out_of_range', f'{field} 必须是{expected}', field)\n    return number\n\n\ndef parse_positive_int(value: Any, field: str = 'quantity') -> int:\n    return _parse_uint(value, field, allow_zero=False)\n\n\ndef parse_threshold(value: Any) -> int:\n    if value is None:\n        return 0\n    if isinstance(value, str) and not value.strip():\n        return 0\n    return _parse_uint(value, _THRESHOLD_FIELD, allow_zero=True)\n\n\ndef parse_id(value: Any) -> int:\n    return _parse_uint(value, 'id', allow_zero=False)\n",
+        "path": "inventory/validation.py"
+      }
+    ],
+    "method_evidence": [
+      "D15-SUPPORT-da8af239af424caf"
+    ],
+    "rules_implemented": [
+      "R01：SKU 去除前后空白、去空白后必填、保留原始大小写，并以 casefold 生成不区分大小写的 sku_key。",
+      "R02：名称、分类等文本去除前后空白、空值拒绝；提供通用字符长度上限校验，SKU 上限 64。",
+      "R05：入库/出库数量只接受大于 0 的整数；拒绝 bool、float、0、负数、空值、小数、加号和全角数字。",
+      "R06：低库存阈值只接受非负整数，None 或空白默认为 0，拒绝负数、小数和非数字。",
+      "R23：所有校验均为服务端纯函数，不访问数据库，非法输入抛 ValidationError 且无副作用。",
+      "R18：时钟注入与 UTC 格式化，naive datetime 抛 ValueError，带时区值转换为 UTC 后按秒格式化。"
+    ],
+    "self_test_expected": [
+      "InventoryError 及子类的 to_dict() 返回 {'ok': false, 'error': {'code', 'message', 'field', 'details'}}，且 DuplicateSkuError 同时属于 ValidationError 和 InventoryError。",
+      "utc_now_str 对 UTC 时钟返回 '2024-01-02 03:04:05'，对 +08:00 同一时刻转换后格式相同；naive datetime 抛 ValueError。",
+      "clean_text 去除前后空白并接受合法文本；空串、纯空白、非字符串和超长文本抛 ValidationError。",
+      "clean_sku(' A-001 ') 返回 ('A-001', 'a-001')，不同大小写得到相同 sku_key，空白或超过 64 字符被拒绝。",
+      "parse_positive_int 接受 1、2、'3'、' 3 '；拒绝 0、负数、True/False、3.0、None、空串、'2.5'、'+3'、'-1'、全角数字和非数字。",
+      "parse_threshold 对 None、空串和纯空白返回 0，接受 0 与 ' 05 '，拒绝负数、float、bool、小数、加号和非数字。",
+      "parse_id 接受正整数及数字字符串，拒绝 0、负数、bool、float 和非数字字符串。"
+    ],
+    "summary": "已按 T03-S1 短合同提交 inventory/clock.py、inventory/errors.py、inventory/validation.py 三个极简完整标准库模块，并提供独立自测文件。仅提交源码与待宿主执行的测试预期；未在宿主运行测试，未声称已通过测试或评审。",
+    "test_files": [
+      {
+        "content": "import pathlib\nimport sys\nimport unittest\nfrom datetime import datetime, timedelta, timezone\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))\n\nfrom inventory.clock import utc_now_str\nfrom inventory.errors import (\n    DuplicateSkuError,\n    InsufficientStockError,\n    InventoryError,\n    NotFoundError,\n    StartupError,\n    ValidationError,\n)\nfrom inventory.validation import clean_sku, clean_text, parse_id, parse_positive_int, parse_threshold\n\n\nclass ErrorPayloadTests(unittest.TestCase):\n    def test_payload_and_hierarchy(self):\n        err = ValidationError('invalid_sku', 'SKU 不能为空', 'sku', {'reason': 'blank'})\n        self.assertEqual(\n            err.to_dict(),\n            {\n                'ok': False,\n                'error': {\n                    'code': 'invalid_sku',\n                    'message': 'SKU 不能为空',\n                    'field': 'sku',\n                    'details': {'reason': 'blank'},\n                },\n            },\n        )\n        self.assertIsInstance(err, InventoryError)\n        self.assertIsInstance(DuplicateSkuError('duplicate_sku', '重复'), ValidationError)\n        self.assertIsInstance(DuplicateSkuError('duplicate_sku', '重复'), InventoryError)\n        for cls in (NotFoundError, InsufficientStockError, StartupError):\n            self.assertTrue(issubclass(cls, InventoryError))\n\n\nclass ClockTests(unittest.TestCase):\n    def test_utc_format_and_conversion(self):\n        fixed = datetime(2024, 1, 2, 3, 4, 5, tzinfo=timezone.utc)\n        self.assertEqual(utc_now_str(lambda: fixed), '2024-01-02 03:04:05')\n        offset = datetime(2024, 1, 2, 11, 4, 5, tzinfo=timezone(timedelta(hours=8)))\n        self.assertEqual(utc_now_str(lambda: offset), '2024-01-02 03:04:05')\n\n    def test_naive_datetime_is_rejected(self):\n        with self.assertRaises(ValueError):\n            utc_now_str(lambda: datetime(2024, 1, 2, 3, 4, 5))\n\n\nclass ValidationTests(unittest.TestCase):\n    def test_clean_text(self):\n        self.assertEqual(clean_text('  物料 A  ', 'name', 100), '物料 A')\n        for value in ('', '   ', None, 3):\n            with self.assertRaises(ValidationError):\n                clean_text(value, 'name', 100)\n        with self.assertRaises(ValidationError):\n            clean_text('x' * 101, 'name', 100)\n\n    def test_clean_sku_and_key(self):\n        self.assertEqual(clean_sku(' A-001 '), ('A-001', 'a-001'))\n        self.assertEqual(clean_sku('a-001')[1], clean_sku(' A-001 ')[1])\n        with self.assertRaises(ValidationError):\n            clean_sku('   ')\n        with self.assertRaises(ValidationError):\n            clean_sku('x' * 65)\n\n    def test_positive_quantity(self):\n        for value in (1, 2, '3', ' 3 '):\n            self.assertGreater(parse_positive_int(value), 0)\n        for value in (0, -1, True, False, 3.0, None, '', '   ', '2.5', '+3', '-1', '１２', 'abc'):\n            with self.assertRaises(ValidationError):\n                parse_positive_int(value)\n\n    def test_threshold(self):\n        for value in (None, '', '   '):\n            self.assertEqual(parse_threshold(value), 0)\n        self.assertEqual(parse_threshold(0), 0)\n        self.assertEqual(parse_threshold(' 05 '), 5)\n        for value in (-1, 2.0, True, '1.0', '+1', '-2', 'abc'):\n            with self.assertRaises(ValidationError):\n                parse_threshold(value)\n\n    def test_id(self):\n        self.assertEqual(parse_id(3), 3)\n        self.assertEqual(parse_id(' 4 '), 4)\n        for value in (0, -1, True, False, 3.0, '0', 'x'):\n            with self.assertRaises(ValidationError):\n                parse_id(value)\n\n\nif __name__ == '__main__':\n    unittest.main()\n",
+        "path": "tests/test_t03_s1.py"
+      }
+    ]
+  },
+  "cleanup": {
+    "processes": [],
+    "rootPid": 85403,
+    "rootStartedAt": "darwin-proc-v1:1796375533:565897",
+    "schema": 5,
+    "state": "stopped"
+  },
+  "cleanupVerified": true,
+  "clientEstimatedUSD": 0.4938199999999999,
+  "completedAt": "2026-12-04T09:13:31.390264+00:00",
+  "configuredBinding": {
+    "kind": "claude",
+    "model": "deepseek-flash",
+    "profile": "Claude Code · DeepSeek",
+    "provider": "DeepSeek"
+  },
+  "elapsedSec": 77.506,
+  "instanceId": "d19-def-member-developer",
+  "methodConsumption": true,
+  "modelIdentity": true,
+  "nativeSession": "fe8d140c-4b5d-4925-9598-3bb54566a893",
+  "nativeStructuredOutput": false,
+  "nativeTerminal": true,
+  "operationId": "17-flash-s1",
+  "readSkillNames": [
+    "d19-17-flash-s1-e8141:d15-implement"
+  ],
+  "readSupportPaths": [
+    "/private/tmp/willyou-d19-stock-e5vUJm/runtime/17-flash-s1/work/.approved-methods/skills/d15-implement/CHECKS.md"
+  ],
+  "resultError": false,
+  "resultKind": "success",
+  "role": "flash",
+  "selectedMethods": [
+    "implement"
+  ],
+  "status": "passed-native-artifact",
+  "unexpectedTools": [],
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14080,
+    "fallback_credit": null,
+    "inference_geo": "",
+    "input_tokens": 7356,
+    "iterations": [],
+    "output_tokens": 18000,
+    "output_tokens_details": {
+      "thinking_tokens": 14916
+    },
+    "server_tool_use": {
+      "web_fetch_requests": 0,
+      "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+  },
+  "wallSec": 78.083
+}

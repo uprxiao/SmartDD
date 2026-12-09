@@ -3,7 +3,8 @@
 import { spawn } from 'node:child_process';
 import type { ProcessIdentityReader, ProcessIdentity } from '../applications/process-identity';
 import type { GitResult } from './git-workspaces';
-export interface WorkspaceCommandOptions { signal?: AbortSignal; taskId?: string }
+import {cleanupGitEnv} from './registered-workspace-cleanup';
+export interface WorkspaceCommandOptions { signal?: AbortSignal; taskId?: string; strictLocalGit?:true }
 const wrapper = `
 const {spawn}=require('node:child_process');let command,started=false;
 process.on('message',m=>{
@@ -19,7 +20,8 @@ export function ownedWorkspaceCommand(d: {
   blocked?(options:WorkspaceCommandOptions,proof:ProcessIdentity|undefined,detail:string):void;
 }) {
   return async(cwd:string,command:string,args:readonly string[],timeoutMs=120_000,options:WorkspaceCommandOptions={}):Promise<GitResult> => {
-    const child=spawn(process.execPath,['-e',wrapper,'--',command,...args],{cwd,env:{...d.env(),ELECTRON_RUN_AS_NODE:'1',GIT_TERMINAL_PROMPT:'0'},detached:process.platform!=='win32',stdio:['pipe','pipe','pipe','ipc']});
+    const base=d.env(),env=options.strictLocalGit?cleanupGitEnv(base):base;
+    const child=spawn(process.execPath,['-e',wrapper,'--',command,...args],{cwd,env:{...env,ELECTRON_RUN_AS_NODE:'1',GIT_TERMINAL_PROMPT:'0'},detached:process.platform!=='win32',stdio:['pipe','pipe','pipe','ipc']});
     let stdout='',stderr='',ended=false,code=-1,ready=false,exited=false,spawnFailed=false,root:ProcessIdentity|undefined,started=false;
     let stopAt=0,drainAt=0,notified=false,overflow=false;
     const append=(old:string,b:Buffer)=>{const next=old+b.toString('utf8');if(Buffer.byteLength(next)>8*1024*1024){overflow=true;return next.slice(-2*1024*1024);}return next;};

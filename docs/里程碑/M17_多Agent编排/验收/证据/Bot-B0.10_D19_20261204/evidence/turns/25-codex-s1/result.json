@@ -1,0 +1,83 @@
+{
+  "actualMethodsRead": {
+    "implement": true
+  },
+  "actualModels": [
+    "gpt-6.1-sol"
+  ],
+  "artifact": {
+    "files": [
+      {
+        "content": "\"\"\"Inventory web package.\"\"\"\n",
+        "path": "web/__init__.py"
+      },
+      {
+        "content": "\"\"\"Read-only inventory queries. IDs are validated by the service layer.\n\nList queries return pagination dictionaries; option/category queries return\nlists; get_material returns a dictionary or None. Date helpers return date\nobjects, and resolve_stats_range returns (start, end).\n\"\"\"\n\nimport re\nfrom datetime import date, timedelta\n\nfrom inventory.errors import ValidationError\n\nPAGE_SIZE = 20\n_MATERIAL_COLUMNS = (\n    'id, sku, name, category, low_threshold, stock, '\n    '(low_threshold > 0 AND stock <= low_threshold) AS low_stock, '\n    'created_at, updated_at'\n)\n\n\ndef _error(code, message, field):\n    raise ValidationError(code=code, message=message, field=field)\n\n\ndef _register_fold(conn):\n    conn.create_function('fold', 1, str.casefold, deterministic=True)\n\n\ndef _rows(cursor):\n    names = [column[0] for column in cursor.description]\n    return [dict(zip(names, row)) for row in cursor.fetchall()]\n\n\ndef _keyword(q):\n    value = '' if q is None else q.strip()\n    if len(value) > 100:\n        _error('q_too_long', '搜索关键词不能超过100个字符', 'q')\n    return value.casefold()\n\n\ndef _page(page):\n    if type(page) is int:\n        value = page\n    elif isinstance(page, str) and re.fullmatch(r'[0-9]+', page):\n        value = 0\n        for digit in page:\n            value = value * 10 + ord(digit) - ord('0')\n    else:\n        _error('page_invalid', '页码必须为大于等于1的整数', 'page')\n    if value < 1:\n        _error('page_invalid', '页码必须为大于等于1的整数', 'page')\n    return value\n\n\ndef _pagination(conn, select_sql, count_sql, params, page):\n    total = int(conn.execute(count_sql, params).fetchone()[0])\n    offset = (page - 1) * PAGE_SIZE\n    # Out-of-range pages also avoid passing an oversized integer to SQLite.\n    items = []\n    if offset < total:\n        paging = dict(params, limit=PAGE_SIZE, offset=offset)\n        items = _rows(conn.execute(select_sql + ' LIMIT :limit OFFSET :offset', paging))\n    return {\n        'items': items,\n        'page': page,\n        'page_size': PAGE_SIZE,\n        'total': total,\n        'total_pages': (total + PAGE_SIZE - 1) // PAGE_SIZE,\n    }\n\n\ndef _material_filter(q, category):\n    clauses = []\n    params = {}\n    keyword = _keyword(q)\n    if keyword:\n        clauses.append('(instr(fold(sku), :k) > 0 OR instr(fold(name), :k) > 0)')\n        params['k'] = keyword\n    if category:\n        clauses.append('category = :c')\n        params['c'] = category\n    return clauses, params\n\n\ndef _where(clauses):\n    return ' WHERE ' + ' AND '.join(clauses) if clauses else ''\n\n\ndef list_materials(conn, q='', category=None, page=1, low_only=0):\n    page = _page(page)\n    if not ((type(low_only) is int and low_only in (0, 1)) or\n            (isinstance(low_only, str) and low_only in ('0', '1'))):\n        _error('low_only_invalid', '低库存筛选必须为0或1', 'low_only')\n    clauses, params = _material_filter(q, category)\n    if low_only in (1, '1'):\n        clauses.append('(low_threshold > 0 AND stock <= low_threshold)')\n    _register_fold(conn)\n    where = _where(clauses)\n    result = _pagination(\n        conn,\n        'SELECT ' + _MATERIAL_COLUMNS + ' FROM materials' + where +\n        ' ORDER BY sku_key ASC, id ASC',\n        'SELECT COUNT(*) FROM materials' + where,\n        params, page,\n    )\n    for item in result['items']:\n        item['low_stock'] = bool(item['low_stock'])\n    return result\n\n\ndef material_options(conn, q=''):\n    clauses, params = _material_filter(q, None)\n    _register_fold(conn)\n    return _rows(conn.execute(\n        'SELECT id, sku, name, stock FROM materials' + _where(clauses) +\n        ' ORDER BY sku_key ASC, id ASC', params,\n    ))\n\n\ndef get_material(conn, id):\n    items = _rows(conn.execute(\n        'SELECT ' + _MATERIAL_COLUMNS + ' FROM materials WHERE id = :id',\n        {'id': id},\n    ))\n    if not items:\n        return None\n    items[0]['low_stock'] = bool(items[0]['low_stock'])\n    return items[0]\n\n\ndef list_categories(conn):\n    return [row[0] for row in conn.execute(\n        'SELECT DISTINCT category FROM materials ORDER BY category'\n    ).fetchall()]\n\n\ndef parse_date(s, field):\n    if s is None or s == '':\n        return None\n    if not isinstance(s, str) or not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', s):\n        _error('date_invalid', '日期必须为合法的YYYY-MM-DD日期', field)\n    try:\n        return date.fromisoformat(s)\n    except ValueError:\n        _error('date_invalid', '日期必须为合法的YYYY-MM-DD日期', field)\n\n\ndef _date_value(value, field):\n    if type(value) is date:\n        return value\n    return parse_date(value, field)\n\n\ndef _validate_range(start, end):\n    if start is not None and end is not None and start > end:\n        _error('date_range_invalid', '起始日期不能晚于结束日期', 'date_from')\n\n\ndef resolve_stats_range(date_from, date_to, today):\n    default_end = _date_value(today, 'date_to')\n    if default_end is None:\n        _error('date_invalid', '当前UTC日期不能为空', 'date_to')\n    start = _date_value(date_from, 'date_from')\n    end = _date_value(date_to, 'date_to')\n    if start is None:\n        try:\n            start = default_end - timedelta(days=29)\n        except OverflowError:\n            _error('date_invalid', '当前UTC日期无法计算最近30天范围', 'date_from')\n    if end is None:\n        end = default_end\n    _validate_range(start, end)\n    return start, end\n\n\ndef _date_filter(date_from, date_to, column):\n    start = _date_value(date_from, 'date_from')\n    end = _date_value(date_to, 'date_to')\n    _validate_range(start, end)\n    clauses = []\n    params = {}\n    if start is not None:\n        clauses.append(column + ' >= :date_start')\n        params['date_start'] = start.isoformat() + ' 00:00:00'\n    if end is not None:\n        clauses.append(column + ' < :date_end')\n        if end == date.max:\n            # No representable next date; this exclusive lexical boundary\n            # still includes the entire final supported calendar day.\n            params['date_end'] = end.isoformat() + ' 24:00:00'\n        else:\n            params['date_end'] = (end + timedelta(days=1)).isoformat() + ' 00:00:00'\n    return clauses, params, start, end\n\n\ndef list_movements(conn, material_id=None, direction='ALL', date_from=None,\n                   date_to=None, page=1):\n    page = _page(page)\n    if direction not in ('ALL', 'IN', 'OUT'):\n        _error('direction_invalid', '流水类型必须为ALL、IN或OUT', 'direction')\n    clauses, params, _, _ = _date_filter(date_from, date_to, 'm.occurred_at')\n    if material_id is not None and material_id != '':\n        clauses.append('m.material_id = :material_id')\n        params['material_id'] = material_id\n    if direction != 'ALL':\n        clauses.append('m.direction = :direction')\n        params['direction'] = direction\n    source = ' FROM movements m JOIN materials t ON t.id = m.material_id'\n    where = _where(clauses)\n    return _pagination(\n        conn,\n        'SELECT m.id, m.occurred_at, m.material_id, t.sku, t.name, '\n        'm.direction, m.quantity, m.stock_after' + source + where +\n        ' ORDER BY m.occurred_at DESC, m.id DESC',\n        'SELECT COUNT(*)' + source + where,\n        params, page,\n    )\n\n\ndef stats(conn, date_from, date_to, category=None):\n    clauses, params, start, end = _date_filter(date_from, date_to, 'm.occurred_at')\n    if start is None:\n        _error('date_invalid', '统计起始日期不能为空', 'date_from')\n    if end is None:\n        _error('date_invalid', '统计结束日期不能为空', 'date_to')\n    if category:\n        clauses.append('t.category = :c')\n        params['c'] = category\n    row = conn.execute(\n        \"SELECT COALESCE(SUM(CASE WHEN m.direction = 'IN' THEN m.quantity END), 0), \"\n        \"COALESCE(SUM(CASE WHEN m.direction = 'OUT' THEN m.quantity END), 0), \"\n        'COUNT(*) FROM movements m JOIN materials t ON t.id = m.material_id' +\n        _where(clauses), params,\n    ).fetchone()\n    in_total, out_total, movement_count = map(int, row)\n    return {\n        'date_from': start.isoformat(),\n        'date_to': end.isoformat(),\n        'category': category or None,\n        'in_total': in_total,\n        'out_total': out_total,\n        'net': in_total - out_total,\n        'movement_count': movement_count,\n    }\n\n\ndef overview(conn, category=None):\n    clauses = ['category = :c'] if category else []\n    params = {'c': category} if category else {}\n    row = conn.execute(\n        'SELECT COUNT(*), COALESCE(SUM(stock), 0), '\n        'COALESCE(SUM(low_threshold > 0 AND stock <= low_threshold), 0) '\n        'FROM materials' + _where(clauses), params,\n    ).fetchone()\n    material_count, stock_total, low_count = map(int, row)\n    return {\n        'category': category or None,\n        'material_count': material_count,\n        'stock_total': stock_total,\n        'low_count': low_count,\n    }\n",
+        "path": "web/queries.py"
+      }
+    ],
+    "method_evidence": [
+      "D15-SUPPORT-da8af239af424caf"
+    ],
+    "rules_implemented": [
+      "仅执行SELECT；搜索入口注册确定性的Python casefold函数，不写数据。",
+      "关键词去前后空白，按casefold包含匹配；百分号和下划线按字面匹配；分类精确筛选并取交集。",
+      "物料按sku_key、id升序；流水按occurred_at、id降序；PAGE_SIZE为20，计数与列表使用同一连接及相同过滤条件。",
+      "实时计算阈值大于0且库存不高于阈值的预警状态。",
+      "校验页码、关键词长度、低库存筛选、流水方向及合法日期；拒绝反向日期范围。",
+      "UTC日期闭区间使用结束日次日的排他上界；最大日历日期使用等价的当日24时排他边界。",
+      "默认统计范围为注入的当前UTC日期及其前29天；缺失的一端独立取默认值。",
+      "流水显示物料当前SKU和名称；统计按物料当前分类归属计算。",
+      "统计净变化量与概览三项均转换为Python整数；空结果返回零。"
+    ],
+    "self_test_expected": [
+      "宿主验证：SKU为Straße的物料可被STRASSE搜索命中；搜索%或_仅命中字面字符。",
+      "宿主验证：关键词和分类同时提供时仅返回交集；分类排序与物料稳定排序符合合同。",
+      "宿主验证：21条匹配物料的第一页20条、第二页1条；第三页为空；空匹配total_pages为0。",
+      "宿主验证：阈值0库存0不预警，阈值5库存5预警；修改库存或阈值后下一次查询即时反映。",
+      "宿主验证：page为0、-1、1.0或非ASCII数字时抛出page_invalid；去空白后101字符关键词抛出q_too_long。",
+      "宿主验证：非法方向、非法低库存参数、2026-02-29及非标准日期格式返回对应ValidationError。",
+      "宿主验证：结束日23:59:59计入，次日00:00:00排除；反向区间错误message为起始日期不能晚于结束日期，field为date_from。",
+      "宿主验证：today为2026-12-04时默认范围为2026-11-05至2026-12-04；只给一端时另一端仍取对应默认值。",
+      "宿主验证：统计示例入库10、出库3得到net为7；物料改分类后历史流水归入新分类。",
+      "宿主验证：空库及无匹配分类的概览三项均为整数0；SQL跟踪仅出现SELECT，连接注册fold不改变数据。",
+      "宿主验证：get_material对不存在ID返回None；不存在物料的流水筛选返回空分页；普通tuple及sqlite3.Row行工厂均可转换结果。"
+    ],
+    "summary": "提交T04-S1两个完整源码文件的实现方案，未落盘、未执行测试。查询结果不含HTTP层的ok包装；物料不存在返回None，由HTTP层映射404。ID由A层预先解析；统计调用方先通过resolve_stats_range注入当前UTC日期，再调用stats。日期帮助函数返回date对象。实际兼容性与测试结果待宿主验证。",
+    "test_files": []
+  },
+  "cleanupVerified": true,
+  "completedAt": "2026-12-04T09:16:01.132816+00:00",
+  "configuredBinding": {
+    "kind": "codex",
+    "model": "gpt-6.1-sol",
+    "profile": "Codex·MH",
+    "provider": "Model Hub"
+  },
+  "elapsedSec": 67.095,
+  "extraCommandGuard": [],
+  "instanceId": "d19-def-member-developer-codex",
+  "methodConsumption": true,
+  "modelIdentity": true,
+  "nativeEvidence": "native/25-codex-s1",
+  "nativeSession": "01a24055-cab3-79f0-bdc1-1d1a6e6f5837",
+  "nativeStatus": "completed",
+  "nativeTerminal": true,
+  "nativeTurnId": "01a24055-cabd-77d0-b117-2cd8ae3b655a",
+  "operationId": "25-codex-s1",
+  "role": "codex",
+  "selectedEffort": "medium",
+  "selectedMethods": [
+    "implement"
+  ],
+  "status": "passed-native-artifact",
+  "usage": {
+    "cacheWriteInputTokens": 15370,
+    "cachedInputTokens": 14845,
+    "inputTokens": 30221,
+    "outputTokens": 4062,
+    "reasoningOutputTokens": 516,
+    "totalTokens": 34283
+  },
+  "wallSec": 67.199
+}

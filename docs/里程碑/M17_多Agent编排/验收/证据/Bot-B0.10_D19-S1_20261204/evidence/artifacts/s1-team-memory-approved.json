@@ -1,0 +1,53 @@
+{
+  "allowed_member_instances": [
+    "d19-def-member-lead",
+    "d19-def-product",
+    "d19-def-member-architect",
+    "d19-def-member-developer",
+    "d19-def-member-developer-codex",
+    "d19-def-member-tester",
+    "d19-def-member-standard",
+    "d19-def-member-spec"
+  ],
+  "approval_artifact_sha256": "6d025dab1e7206c591cceed6b15a4e4a299a955bce2d32510fa8a30a816a4cec",
+  "approval_operation": "50-lead-lock-memory",
+  "approved_by_instance": "d19-def-member-lead",
+  "entries": [
+    {
+      "approved_reason": "核心库存一致性不变量，供独立测试 Bot 核验流水与库存累计关系。",
+      "fact": "一致性不变量：任意时刻每个物料的当前库存 = 该物料全部入库流水数量之和 − 全部出库流水数量之和，且 ≥ 0；每条流水的“变动后库存”等于按时间顺序累计到该条为止的结果。",
+      "fact_sha256": "f778c47ac9420490ad05c7f2f367f5c63761d1dd5cf5bc527b485e4e791a6911",
+      "matching_acceptance_ids": [
+        "AC11",
+        "AC13",
+        "AC15",
+        "AC26"
+      ],
+      "record_id": "d19-team-r11",
+      "rule_id": "R11",
+      "source_sha256": "12ca903e974ac27f1fc76a36d89f385beba9d3d5ba8d383da6173a40395a999f",
+      "source_version": "spec-v1",
+      "status": "active"
+    },
+    {
+      "approved_reason": "持久化与重启一致性要求，供独立测试 Bot 核验进程重启后数据与统计一致。",
+      "fact": "所有成功操作在返回成功提示前已持久化；重启进程后物料、库存、流水、统计结果与重启前一致。",
+      "fact_sha256": "65b4bc7a62af58e9c825102d3779e26ff635a1eaccdc586268e61336cd1c796c",
+      "matching_acceptance_ids": [
+        "AC28",
+        "AC29"
+      ],
+      "record_id": "d19-team-r22",
+      "rule_id": "R22",
+      "source_sha256": "12ca903e974ac27f1fc76a36d89f385beba9d3d5ba8d383da6173a40395a999f",
+      "source_version": "spec-v1",
+      "status": "active"
+    }
+  ],
+  "project": "isolated-d19-stock",
+  "scope": "experimental same-team ordinary fact memory; no private information, not production memory engine",
+  "source_digest": "03968b5a48cdbf24567a615b1c38bda4c568cd0d7e8e7872832d66cad2cf6682",
+  "target_version": "int-v1-s1",
+  "team_id": "d19",
+  "test_recipient": "d19-def-member-tester"
+}

@@ -1,0 +1,35 @@
+observed 25-codex-s1 passed-native-artifact
+codex_replan.py consume 0 25-codex-s1 exit 0 part 0 {'web/__init__.py': 'syntax-ok', 'web/queries.py': 'syntax-ok'}
+ 
+codex_replan.py prepare 1 26-codex-s2 25-codex-s1 exit 0 prompt 4211 paths ['web/idempotency.py'] methods implement
+ 
+native 26-codex-s2 exit 0
+codex_replan.py consume 1 26-codex-s2 exit 0 part 1 {'web/idempotency.py': 'syntax-ok'}
+ 
+codex_replan.py prepare 2 27-codex-s3 25-codex-s1 26-codex-s2 exit 0 prompt 19115 paths ['app.py', 'web/server.py'] methods implement
+ 
+native 27-codex-s3 exit 0
+codex_replan.py consume 2 27-codex-s3 exit 0 part 2 {'app.py': 'syntax-ok', 'web/server.py': 'syntax-ok'}
+ 
+codex_replan.py prepare 3 28-codex-s4 25-codex-s1 26-codex-s2 27-codex-s3 exit 0 prompt 11152 paths ['web/static/app.css', 'web/static/index.html'] methods implement
+ 
+native 28-codex-s4 exit 0
+codex_replan.py consume 3 28-codex-s4 exit 0 part 3 {}
+ 
+codex_replan.py prepare 4 29-codex-s5 25-codex-s1 26-codex-s2 27-codex-s3 28-codex-s4 exit 0 prompt 28304 paths ['web/static/app.js'] methods implement
+ 
+native 29-codex-s5 exit 0
+codex_replan.py consume 4 29-codex-s5 exit 0 part 4 {}
+ 
+codex_replan.py prepare 5 30-codex-s6 25-codex-s1 26-codex-s2 27-codex-s3 28-codex-s4 29-codex-s5 exit 0 prompt 23194 paths ['tests/test_b_http.py', 'tests/test_b_queries.py', 'tests/test_b_restart.py'] methods tdd
+ 
+native 30-codex-s6 exit 0
+codex_replan.py consume 5 30-codex-s6 exit 0 part 5 {'tests/test_b_http.py': 'syntax-ok', 'tests/test_b_queries.py': 'syntax-ok', 'tests/test_b_restart.py': 'syntax-ok'}
+ 
+codex_replan.py prepare 6 31-codex-s7 25-codex-s1 26-codex-s2 27-codex-s3 28-codex-s4 29-codex-s5 30-codex-s6 exit 0 prompt 11018 paths ['tests/test_b_browser.py'] methods tdd
+ 
+native 31-codex-s7 exit 0
+codex_replan.py consume 6 31-codex-s7 exit 0 part 6 {'tests/test_b_browser.py': 'syntax-ok'}
+ 
+codex_replan.py assemble 25-codex-s1 26-codex-s2 27-codex-s3 28-codex-s4 29-codex-s5 30-codex-s6 31-codex-s7 exit 0 /private/tmp/willyou-d19-stock-e5vUJm/evidence/artifacts/codex-implementation-v1.json
+ 

@@ -1,0 +1,15 @@
+import {join} from 'node:path';
+export const ROOT='/private/tmp/willyou-a005-dev99-E.nDVl2v';
+export const R='/private/tmp/willyou-bot-development.g3HVpS';
+export const F=join(R,'DEV99-source');
+export const PACK=join(R,'DEV99-release/mac-arm64/WillYou.app');
+export const EXE=join(PACK,'Contents/MacOS/WillYou');
+export const ASAR=join(PACK,'Contents/Resources/app.asar');
+export const HELPER=join(PACK,'Contents/Resources/native/willyou-process-identity');
+export const REPO='/Users/liubu/hx/4.uprxiao/SmartDD';
+export const HARNESS=join(REPO,'scripts/lib/electron-harness.mjs');
+export const DATA=join(ROOT,'userData'),HOME=join(ROOT,'home'),PROJECT=join(ROOT,'own-project'),TMP=join(ROOT,'ui-tmp'),E=join(ROOT,'evidence'),D=join(ROOT,'driver');
+export const PHASE=join(D,'phase.json'),RELAY_STATE=join(E,'relay-state.json');
+export const NATIVE='/Users/liubu/.local/share/claude/versions/2.1.334';
+export const basePath='/Users/liubu/.local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin';
+export const SHAS={manifest:'6416071dc72ab0ab2b613c39684cf63c41432ee5dc9736a91abbd7627f10f5b9',asar:'94b0283ec56a0abb15a9b4384ac1ed02c0c8c0f92ba4cd6c7d63220593f9403a',exe:'a3ddb244b04d451bb5d1cfb194bb86e15cd7b761032f8dfc7c42f25fba8ef8bd',main:'0a76e83433881c6f5af869958e6a913646e75a3d62c50c7a4b110f7556d6926d',helper:'5958e696d973ee8e304333442dc4c55d58402f22a8714af164c6b182fb3d3080',native:'99400f510692e6ff7ce1a5b816c2e88ad5ac8f67e4aac6dfca57d3ac6f6a127d'};

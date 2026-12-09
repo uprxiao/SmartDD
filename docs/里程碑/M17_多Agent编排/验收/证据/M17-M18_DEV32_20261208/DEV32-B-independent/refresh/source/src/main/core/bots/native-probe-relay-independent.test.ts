@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {createServer,request} from 'node:http';
+import {once} from 'node:events';
+import {writeFileSync,realpathSync} from 'node:fs';
+import {join} from 'node:path';
+import {it,expect} from 'vitest';
+import {startManagedClaudeRelay} from '../agent/drivers/claude-managed-relay';
+const root=realpathSync(process.env.WY_DEV32_B_ROOT!);assert(root==='/private/tmp/willyou-dev32-b.2QOXoV/refresh');
+it('actual local relay keeps last generation observation across a valid subsequent token-count request, increments only generation, never forwards wrong synthetic selection',async()=>{
+ const received:any[]=[],observed:any[]=[];const apiKey='synthetic-local-only-credential',role='Private controlled synthetic role for transport contract only.',model='synthetic-inventory-model',toolNames=['wy_work_context','wy_work_input','wy_work_submit_fixture'];
+ const upstream=createServer((req,res)=>{void(async()=>{const chunks:Buffer[]=[];for await(const b of req)chunks.push(Buffer.from(b));const m=JSON.parse(Buffer.concat(chunks).toString('utf8'));received.push({method:req.method,path:req.url,peer:req.socket.remoteAddress,authExact:req.headers['x-api-key']===apiKey,model:m.model,effort:m.output_config?.effort??null,tools:m.tools?.map((x:any)=>x.name)??[]});res.writeHead(200,{'content-type':'application/json'}).end(JSON.stringify({fixture:true}));})().catch(()=>res.writeHead(500).end());});
+ upstream.listen(0,'127.0.0.1');await once(upstream,'listening');const a=upstream.address();assert(a&&typeof a!=='string'&&a.address==='127.0.0.1');const relay=await startManagedClaudeRelay('http://127.0.0.1:'+a.port,{ANTHROPIC_API_KEY:apiKey},{model,effort:'high',instructions:role,bridgeNames:['wy_native_probe'],exactTools:toolNames});const endpoint=new URL(relay.endpoint);assert(endpoint.hostname==='127.0.0.1');
+ const generation={model,max_tokens:32,output_config:{effort:'high'},system:[{type:'text',text:role}],messages:[{role:'user',content:'local fixture'}],tools:toolNames.map(name=>({name:'mcp__wy_native_probe__'+name,input_schema:{type:'object'}}))};
+ const count={model,system:[{type:'text',text:role}],messages:[{role:'user',content:'local fixture'}]};
+ const post=(path:string,value:unknown)=>new Promise<number>((resolve,reject)=>{const body=JSON.stringify(value);const q=request({hostname:'127.0.0.1',port:Number(endpoint.port),path:endpoint.pathname+path,method:'POST',headers:{'x-api-key':apiKey,'content-type':'application/json','content-length':Buffer.byteLength(body)}},res=>{res.resume();res.once('end',()=>resolve(res.statusCode??0));});q.on('error',reject);q.end(body);});
+ try{
+  expect(await post('/v1/messages',generation)).toBe(200);const g1=relay.diagnostics();observed.push({phase:'first actual generation',result:g1});expect(g1).toMatchObject({forwarded:1,generationForwarded:1,lastGenerationStatus:200,lastGenerationRequest:{model,effort:'high',ready:true}});
+  expect(await post('/v1/messages/count_tokens',count)).toBe(200);const tc=relay.diagnostics();observed.push({phase:'valid actual count_tokens after generation',result:tc});expect(tc).toMatchObject({forwarded:2,generationForwarded:1,lastStatus:200,lastRequest:{model,effort:null,ready:true},lastGenerationStatus:200,lastGenerationRequest:{model,effort:'high',ready:true}});expect(tc.lastGenerationRequest).toEqual(g1.lastGenerationRequest);
+  expect(await post('/v1/messages',generation)).toBe(200);const g2=relay.diagnostics();observed.push({phase:'second actual generation',result:g2});expect(g2.generationForwarded).toBe(2);expect(g2.forwarded).toBe(3);expect(g2.lastGenerationRequest).toEqual(g1.lastGenerationRequest);
+  const before=received.length;expect(await post('/v1/messages',{...generation,model:'different-benign-synthetic-model'})).toBe(403);expect(received.length).toBe(before);const denied=relay.diagnostics();observed.push({phase:'wrong synthetic selection rejected',result:denied});expect(denied).toMatchObject({forwarded:3,generationForwarded:2,rejected:1,requestGuardRejected:1});expect(received.every(r=>r.peer==='127.0.0.1'&&r.authExact)).toBe(true);
+ }finally{relay.close();upstream.closeAllConnections();await new Promise<void>(resolve=>upstream.close(()=>resolve()));writeFileSync(join(root,'results','relay-trace.json'),JSON.stringify({boundary:'Actual production relay and two loopback servers; synthetic JSON, no external provider/SDK/model',upstreamPort:a.port,relayPort:Number(endpoint.port),upstreamClosed:!upstream.listening,received,observed},null,2)+'\n');}
+},20000);

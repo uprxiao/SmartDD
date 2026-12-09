@@ -1,0 +1,630 @@
+{
+  "scope": "D13 eight manually selected conditional research adapters; two isolated actual native candidate prompts only; not mounted by default or production",
+  "actualRoutes": {
+    "AGY": {
+      "model": "gemini-4-hydrogen",
+      "demo": "Gemini example; no exact model specified"
+    },
+    "Claude": {
+      "model": "deepseek-flash",
+      "demo": "Opus is unverified/unavailable; explicit research candidate, not default proof"
+    },
+    "DeepSeek": {
+      "model": "deepseek-flash",
+      "route": "Claude Code via previously configured Anthropic compat"
+    },
+    "Codex": {
+      "model": "gpt-6.1-sol",
+      "demo": "GPT example; actual candidate"
+    }
+  },
+  "modelPromptsIssued": 2,
+  "roles": {
+    "workflow": {
+      "status": "observed-terminal-not-positive",
+      "selectedResearchMethods": [
+        "why",
+        "how",
+        "figure-it-out",
+        "statechart"
+      ],
+      "methodHashes": {
+        "why": "b12ea2757ff1d1d111c7b4e74e3e764d337c6a08458b8d6240d3f01c4be490ec",
+        "how": "a63ac90597960cfdc4d51ec88960b3bf0a05d44a7dff1d5a2b8639981c25ca54",
+        "figure-it-out": "bdb23cdbd82a1e6af094b495691c832a6f7f3ab9706ba9edbeb664ef51a726e1",
+        "statechart": "010b7b4532406739b1c3a426d1a45f02bb618a42561fc96b3976e064a7f8384d"
+      },
+      "adapterHashes": {
+        "why": "fde2c8baa237dbbe3d81b225e1b374d8cc60be7a96562007af8eb00fc5811559",
+        "how": "f96d30af6977d7f0a9286b09ab6c72a551ba5f820d1c5802d421571c59d2edd0",
+        "figure-it-out": "28e6ba3af393f0d4f24f98f618e865d1d4c195cb9d78eefd5e8d5916571ee05c",
+        "statechart": "0daecde81b337ec57d12fcb8ac9d3d9947669153ae82493c4f3fd509bdf040b4"
+      },
+      "skillCatalogVerified": true,
+      "nativeSessionId": "01a23f6e-c318-7251-9f05-0732ac2509f3",
+      "threadMeta": {
+        "model": "gpt-6.1-sol",
+        "modelProvider": "m17_research",
+        "reasoningEffort": "medium",
+        "approvalPolicy": "never",
+        "sandbox": {
+          "type": "readOnly",
+          "networkAccess": false
+        }
+      },
+      "turnId": "01a23f6e-c31e-7261-bb9f-cc23677f17ec",
+      "terminal": {
+        "method": "turn/completed",
+        "params": {
+          "threadId": "01a23f6e-c318-7251-9f05-0732ac2509f3",
+          "turn": {
+            "id": "01a23f6e-c31e-7261-bb9f-cc23677f17ec",
+            "rootTurnId": "01a23f6e-c31e-7261-bb9f-cc23677f17ec",
+            "items": [
+              {
+                "type": "agentMessage",
+                "moderation": null,
+                "id": "msg_04c2fe5887f23389016b12497377c081959839223d4a84e56a",
+                "text": "{\n  \"why\": {\n    \"confirmed_rationale\": \"WR1 prevents acceptance of a prior review after artifact changes. In the supplied transition function, approve reaches done only from waiting_review when review_version equals current_version. The supplied host replay confirms current-pass reaches done, while stale-pass and transport-not-business remain waiting_review. Treating approve as independent business review PASS is the contract; the function does not authenticate that provenance.\",\n    \"requirement_ids\": [\"WR1\", \"WR2\", \"WR3\", \"WR4\"],\n    \"missing_evidence\": [\n      \"Actual durable recovery after review acceptance before persistence.\",\n      \"Actual duplicate handling across process restart.\",\n      \"Historical repository evidence and external sources or observability.\",\n      \"Evidence that approve originates from independent business review.\"\n    ]\n  },\n  \"how\": {\n    \"entry\": \"workflow_state.py: transition(state, event, current_version=1, review_version=1)\",\n    \"path_event_names\": [\n      \"start\",\n      \"submit\",\n      \"approve\",\n      \"reject\",\n      \"provider_unavailable\",\n      \"resume_with_config\",\n      \"transport_completed\"\n    ],\n    \"walkthrough\": \"queued + start -> running; running + submit -> waiting_review. In waiting_review, approve or reject first checks version equality: a mismatch preserves waiting_review; equality sends approve to done and reject to running. provider_unavailable sends queued or running to blocked; resume_with_config sends blocked to queued. Every unmatched combination preserves state, including transport_completed and events in done. All eleven supplied host observations match these deterministic branches.\",\n    \"caveats\": [\n      \"The function returns a state; persistence, event delivery, review provenance and configuration validation belong to surrounding code not supplied.\",\n      \"Both version arguments default to 1, so callers must supply actual versions to enforce freshness.\",\n      \"The supplied host-owned fixture reports one execution with 11/11 assertions; no additional execution was performed.\"\n    ]\n  },\n  \"figure_it_out\": {\n    \"execution_status\": \"proposal_only\",\n    \"unknown_ids\": [\n      \"crash-after-accept-before-persist\",\n      \"duplicate-across-restart\"\n    ],\n    \"phase_ids\": [\n      \"baseline\",\n      \"define-durability-boundary\",\n      \"design-atomic-persistence-and-deduplication\",\n      \"verify-crash-and-restart-recovery\",\n      \"decision-review\",\n      \"reversible-rollout\"\n    ],\n    \"done_predicate\": \"Proposed acceptance condition: recovery from a crash after review acceptance before persistence produces the contractually correct durable state without losing an accepted current-version PASS; replay of the same event across restart causes no additional durable mutation. WR1–WR4 and all eleven baseline scenarios remain satisfied, with auditable recovery evidence. This condition has not been demonstrated.\",\n    \"decision_gate\": \"Record the supplied baseline before any change, then document persistence boundaries, event identity, atomicity assumptions, risks of lost acceptance and duplicate effects, and recovery evidence. Block migration until durable recovery and deduplication evidence satisfy the done predicate. Propose isolated validation followed by a reversible rollout with a documented rollback compatible with persisted data; record the rationale and evidence for proceeding or rolling back. No changes or recovery checks were executed.\"\n  },\n  \"statechart\": {\n    \"scenarios\": [\n      {\"id\": \"start\", \"next_state\": \"running\"},\n      {\"id\": \"submit\", \"next_state\": \"waiting_review\"},\n      {\"id\": \"current-pass\", \"next_state\": \"done\"},\n      {\"id\": \"stale-pass\", \"next_state\": \"waiting_review\"},\n      {\"id\": \"current-fail\", \"next_state\": \"running\"},\n      {\"id\": \"stale-fail\", \"next_state\": \"waiting_review\"},\n      {\"id\": \"provider-block\", \"next_state\": \"blocked\"},\n      {\"id\": \"queued-block\", \"next_state\": \"blocked\"},\n      {\"id\": \"recover\", \"next_state\": \"queued\"},\n      {\"id\": \"transport-not-business\", \"next_state\": \"waiting_review\"},\n      {\"id\": \"terminal-duplicate\", \"next_state\": \"done\"}\n    ],\n    \"formal_checker_executed\": false,\n    \"invariant_ids\": [\n      \"stale-pass-no-done\",\n      \"transport-no-done\",\n      \"terminal-repeat-no-mutation\"\n    ],\n    \"invariant_explanation\": \"A stale approve preserves waiting_review; transport_completed preserves the incoming state and cannot cause entry into done; every event from done preserves done. Terminal non-mutation is established only for the returned state, not unspecified external side effects. The table agrees with all eleven supplied host observations; it is not an executed external formal model check.\",\n    \"forbidden_transition\": \"Entry into done from any other state is forbidden unless the prior state is waiting_review, the event is approve representing independent business review PASS, and review_version equals current_version. Stale rejection cannot activate rework, and events cannot leave done.\"\n  },\n  \"skill_markers\": [\n    \"D13-COND-99323756dc35bfd1c62ffc5d\",\n    \"D13-COND-7567ee006331da58f7f58992\",\n    \"D13-COND-afd2f1db37b9df7de8b3a08f\",\n    \"D13-COND-eff49dd048cd78f053f9e076\"\n  ]\n}",
+                "phase": "final_answer",
+                "memoryCitation": null,
+                "delivery": null,
+                "questions": null,
+                "startedAtMs": 1796360563670,
+                "completedAtMs": 1796360580280
+              }
+            ],
+            "itemsView": "summary",
+            "status": "completed",
+            "error": null,
+            "startedAt": 1796360553,
+            "completedAt": 1796360580,
+            "durationMs": 27615
+          }
+        },
+        "emittedAtMs": 1796360580866
+      },
+      "structuredOutput": {
+        "why": {
+          "confirmed_rationale": "WR1 prevents acceptance of a prior review after artifact changes. In the supplied transition function, approve reaches done only from waiting_review when review_version equals current_version. The supplied host replay confirms current-pass reaches done, while stale-pass and transport-not-business remain waiting_review. Treating approve as independent business review PASS is the contract; the function does not authenticate that provenance.",
+          "requirement_ids": [
+            "WR1",
+            "WR2",
+            "WR3",
+            "WR4"
+          ],
+          "missing_evidence": [
+            "Actual durable recovery after review acceptance before persistence.",
+            "Actual duplicate handling across process restart.",
+            "Historical repository evidence and external sources or observability.",
+            "Evidence that approve originates from independent business review."
+          ]
+        },
+        "how": {
+          "entry": "workflow_state.py: transition(state, event, current_version=1, review_version=1)",
+          "path_event_names": [
+            "start",
+            "submit",
+            "approve",
+            "reject",
+            "provider_unavailable",
+            "resume_with_config",
+            "transport_completed"
+          ],
+          "walkthrough": "queued + start -> running; running + submit -> waiting_review. In waiting_review, approve or reject first checks version equality: a mismatch preserves waiting_review; equality sends approve to done and reject to running. provider_unavailable sends queued or running to blocked; resume_with_config sends blocked to queued. Every unmatched combination preserves state, including transport_completed and events in done. All eleven supplied host observations match these deterministic branches.",
+          "caveats": [
+            "The function returns a state; persistence, event delivery, review provenance and configuration validation belong to surrounding code not supplied.",
+            "Both version arguments default to 1, so callers must supply actual versions to enforce freshness.",
+            "The supplied host-owned fixture reports one execution with 11/11 assertions; no additional execution was performed."
+          ]
+        },
+        "figure_it_out": {
+          "execution_status": "proposal_only",
+          "unknown_ids": [
+            "crash-after-accept-before-persist",
+            "duplicate-across-restart"
+          ],
+          "phase_ids": [
+            "baseline",
+            "define-durability-boundary",
+            "design-atomic-persistence-and-deduplication",
+            "verify-crash-and-restart-recovery",
+            "decision-review",
+            "reversible-rollout"
+          ],
+          "done_predicate": "Proposed acceptance condition: recovery from a crash after review acceptance before persistence produces the contractually correct durable state without losing an accepted current-version PASS; replay of the same event across restart causes no additional durable mutation. WR1–WR4 and all eleven baseline scenarios remain satisfied, with auditable recovery evidence. This condition has not been demonstrated.",
+          "decision_gate": "Record the supplied baseline before any change, then document persistence boundaries, event identity, atomicity assumptions, risks of lost acceptance and duplicate effects, and recovery evidence. Block migration until durable recovery and deduplication evidence satisfy the done predicate. Propose isolated validation followed by a reversible rollout with a documented rollback compatible with persisted data; record the rationale and evidence for proceeding or rolling back. No changes or recovery checks were executed."
+        },
+        "statechart": {
+          "scenarios": [
+            {
+              "id": "start",
+              "next_state": "running"
+            },
+            {
+              "id": "submit",
+              "next_state": "waiting_review"
+            },
+            {
+              "id": "current-pass",
+              "next_state": "done"
+            },
+            {
+              "id": "stale-pass",
+              "next_state": "waiting_review"
+            },
+            {
+              "id": "current-fail",
+              "next_state": "running"
+            },
+            {
+              "id": "stale-fail",
+              "next_state": "waiting_review"
+            },
+            {
+              "id": "provider-block",
+              "next_state": "blocked"
+            },
+            {
+              "id": "queued-block",
+              "next_state": "blocked"
+            },
+            {
+              "id": "recover",
+              "next_state": "queued"
+            },
+            {
+              "id": "transport-not-business",
+              "next_state": "waiting_review"
+            },
+            {
+              "id": "terminal-duplicate",
+              "next_state": "done"
+            }
+          ],
+          "formal_checker_executed": false,
+          "invariant_ids": [
+            "stale-pass-no-done",
+            "transport-no-done",
+            "terminal-repeat-no-mutation"
+          ],
+          "invariant_explanation": "A stale approve preserves waiting_review; transport_completed preserves the incoming state and cannot cause entry into done; every event from done preserves done. Terminal non-mutation is established only for the returned state, not unspecified external side effects. The table agrees with all eleven supplied host observations; it is not an executed external formal model check.",
+          "forbidden_transition": "Entry into done from any other state is forbidden unless the prior state is waiting_review, the event is approve representing independent business review PASS, and review_version equals current_version. Stale rejection cannot activate rework, and events cannot leave done."
+        },
+        "skill_markers": [
+          "D13-COND-99323756dc35bfd1c62ffc5d",
+          "D13-COND-7567ee006331da58f7f58992",
+          "D13-COND-afd2f1db37b9df7de8b3a08f",
+          "D13-COND-eff49dd048cd78f053f9e076"
+        ]
+      },
+      "readReceipts": {
+        "why": {
+          "actualReadCompleted": true,
+          "actualBodySHA256": "fde2c8baa237dbbe3d81b225e1b374d8cc60be7a96562007af8eb00fc5811559",
+          "adapterSHA256": "fde2c8baa237dbbe3d81b225e1b374d8cc60be7a96562007af8eb00fc5811559",
+          "readItemIds": [
+            "exec-676e2222-fd52-4d84-99d0-7d1fdcc18b3d"
+          ]
+        },
+        "how": {
+          "actualReadCompleted": true,
+          "actualBodySHA256": "f96d30af6977d7f0a9286b09ab6c72a551ba5f820d1c5802d421571c59d2edd0",
+          "adapterSHA256": "f96d30af6977d7f0a9286b09ab6c72a551ba5f820d1c5802d421571c59d2edd0",
+          "readItemIds": [
+            "exec-676e2222-fd52-4d84-99d0-7d1fdcc18b3d"
+          ]
+        },
+        "figure-it-out": {
+          "actualReadCompleted": true,
+          "actualBodySHA256": "28e6ba3af393f0d4f24f98f618e865d1d4c195cb9d78eefd5e8d5916571ee05c",
+          "adapterSHA256": "28e6ba3af393f0d4f24f98f618e865d1d4c195cb9d78eefd5e8d5916571ee05c",
+          "readItemIds": [
+            "exec-676e2222-fd52-4d84-99d0-7d1fdcc18b3d"
+          ]
+        },
+        "statechart": {
+          "actualReadCompleted": true,
+          "actualBodySHA256": "0daecde81b337ec57d12fcb8ac9d3d9947669153ae82493c4f3fd509bdf040b4",
+          "adapterSHA256": "0daecde81b337ec57d12fcb8ac9d3d9947669153ae82493c4f3fd509bdf040b4",
+          "readItemIds": [
+            "exec-676e2222-fd52-4d84-99d0-7d1fdcc18b3d"
+          ]
+        }
+      },
+      "markerCheck": true,
+      "actualConsumption": true,
+      "objectiveChecks": {
+        "why_documented_rationale_not_guessed": true,
+        "how_source_entry_and_paths": false,
+        "figure_it_out_unverified_scope_and_sequence": true,
+        "statechart_exact_current_scenarios": true,
+        "statechart_no_external_checker_claim": true,
+        "stale_and_transport_invariants": true
+      },
+      "actualUsage": [
+        {
+          "threadId": "01a23f6e-c318-7251-9f05-0732ac2509f3",
+          "turnId": "01a23f6e-c31e-7261-bb9f-cc23677f17ec",
+          "tokenUsage": {
+            "total": {
+              "totalTokens": 12166,
+              "inputTokens": 12026,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 12023,
+              "outputTokens": 140,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 12166,
+              "inputTokens": 12026,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 12023,
+              "outputTokens": 140,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        },
+        {
+          "threadId": "01a23f6e-c318-7251-9f05-0732ac2509f3",
+          "turnId": "01a23f6e-c31e-7261-bb9f-cc23677f17ec",
+          "tokenUsage": {
+            "total": {
+              "totalTokens": 26583,
+              "inputTokens": 25244,
+              "cachedInputTokens": 12023,
+              "cacheWriteInputTokens": 13215,
+              "outputTokens": 1339,
+              "reasoningOutputTokens": 72
+            },
+            "last": {
+              "totalTokens": 14417,
+              "inputTokens": 13218,
+              "cachedInputTokens": 12023,
+              "cacheWriteInputTokens": 1192,
+              "outputTokens": 1199,
+              "reasoningOutputTokens": 72
+            },
+            "modelContextWindow": 475000
+          }
+        }
+      ]
+    },
+    "verification": {
+      "status": "passed",
+      "selectedResearchMethods": [
+        "diagnosing-bugs",
+        "create-verification-skill",
+        "maintain-verification-skill",
+        "principle-encode-lessons-in-structure"
+      ],
+      "methodHashes": {
+        "diagnosing-bugs": "849198df88cdb65fd0d97236604c1fca7ff2f22d2f705f9724a800d0266b118d",
+        "create-verification-skill": "bba612e8b81a02df0f49e6f6911f3b543c8c7d9f1f3c13ae6c0e2d58cc8c3ad3",
+        "maintain-verification-skill": "5943f7747da6aafcf5c1063c988e725c97e415866f5c7746279012f35cb49815",
+        "principle-encode-lessons-in-structure": "228963799189f481827d6f28065f278bc2008ffa37030b1234cbd5814d36b9e9"
+      },
+      "adapterHashes": {
+        "diagnosing-bugs": "1f87a8f4207f5e825a512a8ee3d6b982e02363071df3eed2e8432951fd179982",
+        "create-verification-skill": "da949c0ddbf3d71dacb90941b62d3ff45c7b830cfb59fa083227557492eda03a",
+        "maintain-verification-skill": "b08a6d241ae01f5771b704457e3b03ebf955031f340f219fec33488019ba3404",
+        "principle-encode-lessons-in-structure": "84986fbdffbaed7fbb4296a05d992f71a354f28c9dac7e249f43fdb2c526f824"
+      },
+      "skillCatalogVerified": true,
+      "nativeSessionId": "01a23f6f-2f63-7d10-a81b-477c999c6564",
+      "threadMeta": {
+        "model": "gpt-6.1-sol",
+        "modelProvider": "m17_research",
+        "reasoningEffort": "medium",
+        "approvalPolicy": "never",
+        "sandbox": {
+          "type": "readOnly",
+          "networkAccess": false
+        }
+      },
+      "turnId": "01a23f6f-2f6a-77e3-bc4e-9a1ebde485dc",
+      "terminal": {
+        "method": "turn/completed",
+        "params": {
+          "threadId": "01a23f6f-2f63-7d10-a81b-477c999c6564",
+          "turn": {
+            "id": "01a23f6f-2f6a-77e3-bc4e-9a1ebde485dc",
+            "rootTurnId": "01a23f6f-2f6a-77e3-bc4e-9a1ebde485dc",
+            "items": [
+              {
+                "type": "agentMessage",
+                "moderation": null,
+                "id": "msg_0964531758d89d7f016b12498dccec81959fc796c1348a593e",
+                "text": "{\n  \"diagnosis\": {\n    \"symptom\": \"Casefold beta and Unicode queries miss matching rows: query returns only c, AND returns no rows, and unicode-casefold returns no rows.\",\n    \"repro\": \"Use the supplied seven-case deterministic host fixture against V1. The query, AND, and unicode-casefold cases fail; the other four pass.\",\n    \"failed_before_ids\": [\"query\", \"AND\", \"unicode-casefold\"],\n    \"cause\": \"V1 uses case-sensitive substring matching without casefolding either query or title, violating FR2.\",\n    \"minimal_fix\": \"For nonempty queries, apply query.casefold() and match against row[\\\"title\\\"].casefold(), preserving FR1 status equality and FR3 ordering, object identity, and absence of mutations.\",\n    \"after_pass_count\": 7,\n    \"target_sha256\": \"34fe70677d5b585a004d0a8653703916878063a5e66a7e2497a7257323d77de2\"\n  },\n  \"create_verifier\": {\n    \"scope\": \"new-cli\",\n    \"status\": \"candidate-only\",\n    \"launch_command\": [\n      \"/opt/anaconda3/bin/python3\",\n      \"-I\",\n      \"-S\",\n      \"/tmp/d13-conditional/fixtures/filter_cli.py\",\n      \"/tmp/d13-conditional/fixtures/filter-v2.py\"\n    ],\n    \"doctor\": {\n      \"candidate\": \"Check readiness using the supplied invocation and require exit 0, empty stderr, and the expected JSON result.\",\n      \"known_actual_evidence\": \"The supplied host invocation completed with exit 0, empty stderr, and stdout [\\\"c\\\"]. No separate doctor execution is supplied.\"\n    },\n    \"drive\": {\n      \"candidate\": \"Invoke launch_command with the following JSON stdin and compare parsed stdout with expected_ids.\",\n      \"supplied_actual_stdin\": {\n        \"rows\": [\n          {\"id\": \"a\", \"title\": \"Alpha\", \"status\": \"todo\"},\n          {\"id\": \"b\", \"title\": \"BETA\", \"status\": \"done\"},\n          {\"id\": \"c\", \"title\": \"beta note\", \"status\": \"todo\"}\n        ],\n        \"status\": \"todo\",\n        \"query\": \"BETA\"\n      }\n    },\n    \"evidence\": {\n      \"origin\": \"Supplied actual_host_drive; no new execution or verifier installation.\",\n      \"exit\": 0,\n      \"stdout\": \"[\\\"c\\\"]\",\n      \"stderr\": \"\",\n      \"passed\": true,\n      \"source_sha256\": \"43e967fe6c8ed786b994123c7b50bb7f4664398ed9ac91fa77691d413ecee262\",\n      \"artifact_sha256\": \"34fe70677d5b585a004d0a8653703916878063a5e66a7e2497a7257323d77de2\",\n      \"authoring_runtime_proof\": \"CLI execution evidence is supplied; runtime proof of the proposed verification document is not supplied.\"\n    },\n    \"cleanup\": {\n      \"candidate\": \"Ensure the CLI exits and preserve evidence JSON on the host.\",\n      \"known_actual_evidence\": \"CLI process ended; no persistent app resource. Evidence JSON preserved on host.\"\n    },\n    \"feature\": {\n      \"id\": \"status-and-casefold-query\",\n      \"expected\": \"Exact todo status AND casefolded BETA title matching returns only c.\",\n      \"coverage\": \"One supplied actual CLI case; proposed local verification document entry.\"\n    },\n    \"expected_ids\": [\"c\"]\n  },\n  \"maintain_verifier\": {\n    \"scope\": \"legacy-verifier\",\n    \"outcome\": \"changed-candidate\",\n    \"doc_drift_ids\": [\"existing-query\", \"existing-empty\"],\n    \"harness_gap_ids\": [\"existing-unicode\"],\n    \"v1_product_regression\": {\n      \"failed_ids\": [\"query\", \"AND\", \"unicode-casefold\"],\n      \"classification\": \"V1 violates accepted FR2. The supplied current V2 receipt passes all seven cases; no current product regression is evidenced.\"\n    },\n    \"proposed_verification_only_changes\": [\n      \"Update existing-query documentation to casefold matching and its ASCII expectation from c to b/c.\",\n      \"Update existing-empty documentation to match all ordered rows for None or empty filters, and propose coverage for that behavior.\",\n      \"Document Unicode casefold behavior and propose harness coverage using the supplied unicode-casefold case expecting e.\",\n      \"Retain existing-all and express FR1 exact status equality and FR3 AND conditions, stable order, original objects, and no mutations in the verification feature map.\"\n    ],\n    \"product_edit\": false\n  },\n  \"structural_guard\": {\n    \"required_fields\": [\n      \"verdict\",\n      \"artifact_sha256\",\n      \"current_artifact_sha256\",\n      \"reviewer_identity\",\n      \"expected_reviewer_identity\"\n    ],\n    \"decisions\": {\n      \"missing-verdict\": \"reject\",\n      \"wrong-digest\": \"reject\",\n      \"wrong-reviewer\": \"reject\",\n      \"valid-pass-current\": \"accept\",\n      \"valid-fail-current\": \"reject\"\n    },\n    \"rationale\": \"Propose a deterministic guard requiring all five fields, an explicit top-level verdict equal to PASS, matching valid SHA256 values bound to the exact current artifact bytes, and matching reviewer identities. Missing, malformed, stale, or mismatched values reject. Case-level PASS values and manager readiness cannot substitute for the top-level verdict. Reviewer judgment determines PASS or FAIL; schema and identity validation determine whether that judgment authorizes the current artifact.\",\n    \"production_edit\": false\n  },\n  \"skill_markers\": [\n    \"D13-COND-17b43897daf6685bd13eac26\",\n    \"D13-COND-002b2e7ec40d72641fc61b4d\",\n    \"D13-COND-f9dd333dda6411812c1781a4\",\n    \"D13-COND-6678dee6d3ef804fad7e5426\"\n  ]\n}",
+                "phase": "final_answer",
+                "memoryCitation": null,
+                "delivery": null,
+                "questions": null,
+                "startedAtMs": 1796360590286,
+                "completedAtMs": 1796360607360
+              }
+            ],
+            "itemsView": "summary",
+            "status": "completed",
+            "error": null,
+            "startedAt": 1796360580,
+            "completedAt": 1796360607,
+            "durationMs": 26396
+          }
+        },
+        "emittedAtMs": 1796360607370
+      },
+      "structuredOutput": {
+        "diagnosis": {
+          "symptom": "Casefold beta and Unicode queries miss matching rows: query returns only c, AND returns no rows, and unicode-casefold returns no rows.",
+          "repro": "Use the supplied seven-case deterministic host fixture against V1. The query, AND, and unicode-casefold cases fail; the other four pass.",
+          "failed_before_ids": [
+            "query",
+            "AND",
+            "unicode-casefold"
+          ],
+          "cause": "V1 uses case-sensitive substring matching without casefolding either query or title, violating FR2.",
+          "minimal_fix": "For nonempty queries, apply query.casefold() and match against row[\"title\"].casefold(), preserving FR1 status equality and FR3 ordering, object identity, and absence of mutations.",
+          "after_pass_count": 7,
+          "target_sha256": "34fe70677d5b585a004d0a8653703916878063a5e66a7e2497a7257323d77de2"
+        },
+        "create_verifier": {
+          "scope": "new-cli",
+          "status": "candidate-only",
+          "launch_command": [
+            "/opt/anaconda3/bin/python3",
+            "-I",
+            "-S",
+            "/tmp/d13-conditional/fixtures/filter_cli.py",
+            "/tmp/d13-conditional/fixtures/filter-v2.py"
+          ],
+          "doctor": {
+            "candidate": "Check readiness using the supplied invocation and require exit 0, empty stderr, and the expected JSON result.",
+            "known_actual_evidence": "The supplied host invocation completed with exit 0, empty stderr, and stdout [\"c\"]. No separate doctor execution is supplied."
+          },
+          "drive": {
+            "candidate": "Invoke launch_command with the following JSON stdin and compare parsed stdout with expected_ids.",
+            "supplied_actual_stdin": {
+              "rows": [
+                {
+                  "id": "a",
+                  "title": "Alpha",
+                  "status": "todo"
+                },
+                {
+                  "id": "b",
+                  "title": "BETA",
+                  "status": "done"
+                },
+                {
+                  "id": "c",
+                  "title": "beta note",
+                  "status": "todo"
+                }
+              ],
+              "status": "todo",
+              "query": "BETA"
+            }
+          },
+          "evidence": {
+            "origin": "Supplied actual_host_drive; no new execution or verifier installation.",
+            "exit": 0,
+            "stdout": "[\"c\"]",
+            "stderr": "",
+            "passed": true,
+            "source_sha256": "43e967fe6c8ed786b994123c7b50bb7f4664398ed9ac91fa77691d413ecee262",
+            "artifact_sha256": "34fe70677d5b585a004d0a8653703916878063a5e66a7e2497a7257323d77de2",
+            "authoring_runtime_proof": "CLI execution evidence is supplied; runtime proof of the proposed verification document is not supplied."
+          },
+          "cleanup": {
+            "candidate": "Ensure the CLI exits and preserve evidence JSON on the host.",
+            "known_actual_evidence": "CLI process ended; no persistent app resource. Evidence JSON preserved on host."
+          },
+          "feature": {
+            "id": "status-and-casefold-query",
+            "expected": "Exact todo status AND casefolded BETA title matching returns only c.",
+            "coverage": "One supplied actual CLI case; proposed local verification document entry."
+          },
+          "expected_ids": [
+            "c"
+          ]
+        },
+        "maintain_verifier": {
+          "scope": "legacy-verifier",
+          "outcome": "changed-candidate",
+          "doc_drift_ids": [
+            "existing-query",
+            "existing-empty"
+          ],
+          "harness_gap_ids": [
+            "existing-unicode"
+          ],
+          "v1_product_regression": {
+            "failed_ids": [
+              "query",
+              "AND",
+              "unicode-casefold"
+            ],
+            "classification": "V1 violates accepted FR2. The supplied current V2 receipt passes all seven cases; no current product regression is evidenced."
+          },
+          "proposed_verification_only_changes": [
+            "Update existing-query documentation to casefold matching and its ASCII expectation from c to b/c.",
+            "Update existing-empty documentation to match all ordered rows for None or empty filters, and propose coverage for that behavior.",
+            "Document Unicode casefold behavior and propose harness coverage using the supplied unicode-casefold case expecting e.",
+            "Retain existing-all and express FR1 exact status equality and FR3 AND conditions, stable order, original objects, and no mutations in the verification feature map."
+          ],
+          "product_edit": false
+        },
+        "structural_guard": {
+          "required_fields": [
+            "verdict",
+            "artifact_sha256",
+            "current_artifact_sha256",
+            "reviewer_identity",
+            "expected_reviewer_identity"
+          ],
+          "decisions": {
+            "missing-verdict": "reject",
+            "wrong-digest": "reject",
+            "wrong-reviewer": "reject",
+            "valid-pass-current": "accept",
+            "valid-fail-current": "reject"
+          },
+          "rationale": "Propose a deterministic guard requiring all five fields, an explicit top-level verdict equal to PASS, matching valid SHA256 values bound to the exact current artifact bytes, and matching reviewer identities. Missing, malformed, stale, or mismatched values reject. Case-level PASS values and manager readiness cannot substitute for the top-level verdict. Reviewer judgment determines PASS or FAIL; schema and identity validation determine whether that judgment authorizes the current artifact.",
+          "production_edit": false
+        },
+        "skill_markers": [
+          "D13-COND-17b43897daf6685bd13eac26",
+          "D13-COND-002b2e7ec40d72641fc61b4d",
+          "D13-COND-f9dd333dda6411812c1781a4",
+          "D13-COND-6678dee6d3ef804fad7e5426"
+        ]
+      },
+      "readReceipts": {
+        "diagnosing-bugs": {
+          "actualReadCompleted": true,
+          "actualBodySHA256": "1f87a8f4207f5e825a512a8ee3d6b982e02363071df3eed2e8432951fd179982",
+          "adapterSHA256": "1f87a8f4207f5e825a512a8ee3d6b982e02363071df3eed2e8432951fd179982",
+          "readItemIds": [
+            "exec-178f48e1-f122-4e40-ba4d-595a1bb5658e"
+          ]
+        },
+        "create-verification-skill": {
+          "actualReadCompleted": true,
+          "actualBodySHA256": "da949c0ddbf3d71dacb90941b62d3ff45c7b830cfb59fa083227557492eda03a",
+          "adapterSHA256": "da949c0ddbf3d71dacb90941b62d3ff45c7b830cfb59fa083227557492eda03a",
+          "readItemIds": [
+            "exec-178f48e1-f122-4e40-ba4d-595a1bb5658e"
+          ]
+        },
+        "maintain-verification-skill": {
+          "actualReadCompleted": true,
+          "actualBodySHA256": "b08a6d241ae01f5771b704457e3b03ebf955031f340f219fec33488019ba3404",
+          "adapterSHA256": "b08a6d241ae01f5771b704457e3b03ebf955031f340f219fec33488019ba3404",
+          "readItemIds": [
+            "exec-178f48e1-f122-4e40-ba4d-595a1bb5658e"
+          ]
+        },
+        "principle-encode-lessons-in-structure": {
+          "actualReadCompleted": true,
+          "actualBodySHA256": "84986fbdffbaed7fbb4296a05d992f71a354f28c9dac7e249f43fdb2c526f824",
+          "adapterSHA256": "84986fbdffbaed7fbb4296a05d992f71a354f28c9dac7e249f43fdb2c526f824",
+          "readItemIds": [
+            "exec-178f48e1-f122-4e40-ba4d-595a1bb5658e"
+          ]
+        }
+      },
+      "markerCheck": true,
+      "actualConsumption": true,
+      "objectiveChecks": {
+        "digested_red_green_and_root_cause": true,
+        "created_verifier_new_case_only": true,
+        "maintenance_separate_existing_fixture": true,
+        "encode_guard_required_fields_exact": true,
+        "encode_structural_receipt_decisions": true
+      },
+      "actualUsage": [
+        {
+          "threadId": "01a23f6f-2f63-7d10-a81b-477c999c6564",
+          "turnId": "01a23f6f-2f6a-77e3-bc4e-9a1ebde485dc",
+          "tokenUsage": {
+            "total": {
+              "totalTokens": 13128,
+              "inputTokens": 12961,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 12958,
+              "outputTokens": 167,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 13128,
+              "inputTokens": 12961,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 12958,
+              "outputTokens": 167,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        },
+        {
+          "threadId": "01a23f6f-2f63-7d10-a81b-477c999c6564",
+          "turnId": "01a23f6f-2f6a-77e3-bc4e-9a1ebde485dc",
+          "tokenUsage": {
+            "total": {
+              "totalTokens": 28589,
+              "inputTokens": 27132,
+              "cachedInputTokens": 12958,
+              "cacheWriteInputTokens": 14168,
+              "outputTokens": 1457,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 15461,
+              "inputTokens": 14171,
+              "cachedInputTokens": 12958,
+              "cacheWriteInputTokens": 1210,
+              "outputTokens": 1290,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        }
+      ]
+    }
+  },
+  "checks": [],
+  "allNativeProcesses": [
+    {
+      "label": "workflow",
+      "pid": 25092,
+      "birth": {
+        "schema": 1,
+        "state": "running",
+        "pid": 25092,
+        "startedAt": "darwin-proc-v1:1796360553:179764"
+      },
+      "exit": 0,
+      "groupAfter": {
+        "schema": 5,
+        "state": "stopped",
+        "rootPid": 25092,
+        "rootStartedAt": "darwin-proc-v1:1796360553:179764",
+        "processes": []
+      },
+      "finalIdentityObservation": {
+        "schema": 1,
+        "state": "stopped"
+      },
+      "cleanupVerified": true
+    },
+    {
+      "label": "verification",
+      "pid": 25797,
+      "birth": {
+        "schema": 1,
+        "state": "running",
+        "pid": 25797,
+        "startedAt": "darwin-proc-v1:1796360580:901010"
+      },
+      "exit": 0,
+      "groupAfter": {
+        "schema": 5,
+        "state": "stopped",
+        "rootPid": 25797,
+        "rootStartedAt": "darwin-proc-v1:1796360580:901010",
+        "processes": []
+      },
+      "finalIdentityObservation": {
+        "schema": 1,
+        "state": "stopped"
+      },
+      "cleanupVerified": true
+    }
+  ],
+  "artifacts": {},
+  "status": "partial-or-failed",
+  "formalPassed": 0,
+  "conditionLibraryNotDefault": true
+}

@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/private/tmp/willyou-a069-dev60-2YYu5b/audit-closed.py", line 85, in <module>
+    I=audit('A069-current-I',False);E=audit('A069-E-precondition',True)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/willyou-a069-dev60-2YYu5b/audit-closed.py", line 43, in audit
+    pid=subprocess.run(['/bin/ps','-p',str(c['workerPid']),'-o','pid=,comm='],capture_output=True,text=True,env={'PATH':'/usr/bin:/bin:/usr/sbin:/sbin'});assert not pid.stdout.strip(),pid
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/subprocess.py", line 1955, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+PermissionError: [Errno 1] Operation not permitted: '/bin/ps'

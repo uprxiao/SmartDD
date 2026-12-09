@@ -1,0 +1,39 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m$D42_ROOT/source[39m
+
+ [31m×[39m src/main/core/agent/drivers/antigravity-acp-d42-reproject.test.ts[2m > [22mD42 real Agy restores frozen Skill bytes in a fresh projection on the same native session[33m 443[2mms[22m[39m
+[31m   → expected { status: 'completed', …(3) } to match object { status: 'completed', …(1) }
+(2 matching properties omitted from actual)[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/main/core/agent/drivers/antigravity-acp-d42-reproject.test.ts[2m > [22mD42 real Agy restores frozen Skill bytes in a fresh projection on the same native session
+[31m[1mAssertionError[22m: expected { status: 'completed', …(3) } to match object { status: 'completed', …(1) }
+(2 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "answer": "fixture read",[39m
+[31m+   "answer": "fixture done",[39m
+[2m    "status": "completed",[22m
+[2m  }[22m
+
+[36m [2m❯[22m src/main/core/agent/drivers/antigravity-acp-d42-reproject.test.ts:[2m131:34[22m[39m
+    [90m129|[39m       [35mconst[39m restoredTurn [33m=[39m [34mfinished[39m(driver)[33m;[39m
+    [90m130|[39m       await driver.startTurn({ clientInputId: 'restored-frozen-skill',…
+    [90m131|[39m       expect(await restoredTurn).toMatchObject({ status: 'completed', …
+    [90m   |[39m                                  [31m^[39m
+    [90m132|[39m       [35mconst[39m actual [33m=[39m requests[33m.[39m[34mslice[39m(offset)[33m;[39m
+    [90m133|[39m       expect(actual.some(request => request.latest.includes('explicit-…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m   Start at [22m 20:18:02
+[2m   Duration [22m 597ms[2m (transform 45ms, setup 0ms, import 79ms, tests 443ms, environment 0ms)[22m
+
+JSON report written to $D42_ROOT/native/C5-01/vitest.json

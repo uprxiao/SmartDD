@@ -14,6 +14,41 @@ vi.mock('@main/app/window-host',()=>({mainWindowForContents:()=>native.window}))
 vi.mock('electron', () => ({ BrowserWindow: { fromWebContents: () => native.window }, dialog: { showSaveDialog: native.choose }, shell: { openExternal: vi.fn() } }));
 
 describe('file IPC sender boundary', () => {
+  it('B034 sealed attachment IPC accepts only original IDs from the trusted frame and closes late documents after navigation',async()=>{
+    const authorize=vi.fn(),source={scope:{kind:'project' as const,projectId:'fixture'},root:'/private/fixture',relativePath:'object',mimeType:'text/plain',name:'note.txt',hash:'a'.repeat(64),bytes:12,authorize};
+    const ref={id:randomUUID(),lease:randomUUID(),generation:0};
+    let resolveOpen!: (value:unknown)=>void;
+    const open=vi.fn(()=>new Promise(resolve=>{resolveOpen=resolve;})),lookup=vi.fn(()=>source),closeDocument=vi.fn(),closeOwner=vi.fn();
+    const service={openBotRequirementAttachment:open,closeDocument,closeOwner} as unknown as FileService;
+    const sender=Object.assign(new EventEmitter(),{id:4,mainFrame:{processId:13,routingId:9},isDestroyed:()=>false});
+    const event={sender,senderFrame:sender.mainFrame} as unknown as IpcMainInvokeEvent;
+    let trusted=true;const handlers=new Map<string,(e:IpcMainInvokeEvent,...args:unknown[])=>unknown>();
+    registerRPCRouter({files:createFileController(service,()=>trusted,undefined,undefined,undefined,lookup)},{handle:(name:string,fn:(e:IpcMainInvokeEvent,...args:unknown[])=>unknown)=>handlers.set(name,fn)} as unknown as IpcMain);
+    const route=handlers.get('files.openBotRequirementAttachment')!,request={projectId:'fixture',teamId:randomUUID(),workId:randomUUID(),origin:{kind:'group',groupId:randomUUID()},revisionId:randomUUID(),attachmentId:randomUUID()};
+    await expect(route({...event,senderFrame:{}} as IpcMainInvokeEvent,request)).rejects.toThrow('UNTRUSTED');
+    trusted=false;await expect(route(event,request)).rejects.toThrow('UNTRUSTED');trusted=true;
+    await expect(route(event,{...request,path:'/any/path'})).rejects.toThrow();expect(lookup).not.toHaveBeenCalled();
+    const pending=route(event,request);expect(lookup).toHaveBeenCalledWith(request);expect(open).toHaveBeenCalledWith('4:13:9',source);
+    sender.emit('did-start-navigation',{},'file:///other.html',false,true);resolveOpen({ref});
+    await expect(pending).rejects.toThrow('已关闭');expect(closeDocument).toHaveBeenCalledWith('4:13:9',ref);
+  });
+  it('B034 sealed artifact IPC accepts only original scope/ref and the owning trusted frame',async()=>{
+    const source={scope:{kind:'project' as const,projectId:'fixture'},root:'/private/fixture',relativePath:'object',mimeType:'text/markdown',name:'v0001.md',hash:'a'.repeat(64),bytes:12,authorize:vi.fn()};
+    const ref={id:randomUUID(),lease:randomUUID(),generation:0};
+    let resolveOpen!:(value:unknown)=>void;
+    const lookup=vi.fn(()=>source),open=vi.fn(()=>new Promise(resolve=>{resolveOpen=resolve;})),closeDocument=vi.fn();
+    const service={openBotArtifactDocument:open,closeDocument,closeOwner:vi.fn()} as unknown as FileService;
+    const sender=Object.assign(new EventEmitter(),{id:5,mainFrame:{processId:14,routingId:9},isDestroyed:()=>false}),event={sender,senderFrame:sender.mainFrame} as unknown as IpcMainInvokeEvent;
+    let trusted=true;const handlers=new Map<string,(e:IpcMainInvokeEvent,...args:unknown[])=>unknown>();
+    registerRPCRouter({files:createFileController(service,()=>trusted,undefined,undefined,undefined,undefined,lookup)},{handle:(name:string,fn:(e:IpcMainInvokeEvent,...args:unknown[])=>unknown)=>handlers.set(name,fn)} as unknown as IpcMain);
+    const route=handlers.get('files.openBotArtifactDocument')!,request={scope:{projectId:'fixture',teamId:randomUUID(),workId:randomUUID(),workRunId:randomUUID()},ref:{artifactId:randomUUID(),versionId:randomUUID(),ordinal:1,digest:'a'.repeat(64)}};
+    await expect(route({...event,senderFrame:{}} as IpcMainInvokeEvent,request)).rejects.toThrow('UNTRUSTED');
+    trusted=false;await expect(route(event,request)).rejects.toThrow('UNTRUSTED');trusted=true;
+    await expect(route(event,{...request,root:'/unrelated'})).rejects.toThrow();expect(lookup).not.toHaveBeenCalled();
+    const pending=route(event,request);expect(lookup).toHaveBeenCalledWith(request);expect(open).toHaveBeenCalledWith('5:14:9',source);
+    sender.emit('did-start-navigation',{},'file:///other.html',false,true);resolveOpen({ref});
+    await expect(pending).rejects.toThrow('已关闭');expect(closeDocument).toHaveBeenCalledWith('5:14:9',ref);
+  });
   it('BUGFIX-B03 permits message diagram rendering/cancellation only from the trusted owning main renderer', async () => {
     const messageDiagram = vi.fn(async () => '<svg/>'), cancelDiagram = vi.fn(), closeOwner = vi.fn();
     const service = { messageDiagram, cancelDiagram, closeOwner } as unknown as FileService;

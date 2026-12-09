@@ -19,6 +19,16 @@ describe('Office production session lifecycle', () => {
   afterAll(() => rmSync(directory, { recursive: true, force: true }));
   const ref = (): FileRef => ({ id: randomUUID(), lease: randomUUID(), generation: 1 });
   const source = (extra: Partial<OfficeSource> = {}): OfficeSource => ({ name: 'real-fixture.xlsx', hash, size: bytes.length, signal: new AbortController().signal, assert() {}, read: async (offset, length) => bytes.subarray(offset, offset + length), ...extra });
+  it('sealed attachment cannot retain cached workbook access after live authorization is revoked',async()=>{
+    let allowed=true;const service=new FileOfficeService(()=>source({sealed:true,writable:false,assert(){if(!allowed)throw Error('原附件已撤权');}}),worker,new FileHeavyJobs()),id=randomUUID();
+    const read=(session:string)=>service.cell('owner',{id:session,sheetId:'1',row:0,column:0,start:0,length:256});
+    try{
+      await service.open('owner',{id,ref:ref(),baseHash:hash});expect((await read(id)).text).toBe('Label');
+      allowed=false;await expect(read(id)).rejects.toThrow('撤权');expect(service.activeDocuments).toBe(0);
+      allowed=true;await expect(read(id)).rejects.toThrow('已关闭');
+      const fresh=randomUUID();await service.open('owner',{id:fresh,ref:ref(),baseHash:hash});expect((await read(fresh)).text).toBe('Label');
+    }finally{service.dispose();}
+  });
   it('runs drawing insertion through the real Worker transaction, owner/permission gates and complete undo/redo',async()=>{
     let writable=true;const service=new FileOfficeService(()=>source({writable}),worker,new FileHeavyJobs()),id=randomUUID();
     const range={firstRow:1,lastRow:1,firstColumn:1,lastColumn:1},action={type:'drawing-insert' as const,sheetId:'1',range,drawing:{kind:'shape' as const,shape:'diamond' as const}};

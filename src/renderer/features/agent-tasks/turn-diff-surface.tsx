@@ -1,10 +1,10 @@
 import { ChevronRight, Columns2, FileDiff, ListTree, Rows2, WrapText } from 'lucide-react';
 import { observer } from 'mobx-react-lite';
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { agentTaskEvent } from '@shared/events';
 import { rpcErrorMessage } from '@shared/ipc/rpc';
 import { events, rpc } from '@renderer/lib/ipc';
-import { panelsFor } from './workspace-panels-store';
+import { panelsFor,type ArtifactDiffSelection } from './workspace-panels-store';
 import './turn-diff-surface.css';
 
 const TurnPatchView = lazy(() => import('./turn-patch-view'));
@@ -13,6 +13,27 @@ type DiffSummary = DiffPage['items'][number];
 type FilePage = Awaited<ReturnType<typeof rpc.agentTasks.changeFiles>>;
 type DiffFile = FilePage['files'][number];
 type Patch = Awaited<ReturnType<typeof rpc.agentTasks.changePatch>>;
+type Chunk = Awaited<ReturnType<typeof rpc.agentTasks.changePatchBody>>;
+interface DiffReader{
+  files(offset:number):Promise<FilePage>;
+  patch(path:string):Promise<Patch>;
+  body(path:string,hash:string,offset:number):Promise<Chunk>;
+}
+function turnReader(taskId:string,turnId:string):DiffReader{
+  return {files:offset=>rpc.agentTasks.changeFiles(taskId,turnId,offset),
+    patch:path=>rpc.agentTasks.changePatch(taskId,turnId,path),
+    body:(path,hash,offset)=>rpc.agentTasks.changePatchBody(taskId,turnId,path,hash,offset)};
+}
+function artifactReader(selection:ArtifactDiffSelection):DiffReader{
+  const {scope:s,ref:r}=selection;
+  // Panel state is observable. Only project the plain sealed identifiers
+  // across Electron IPC; never pass a MobX proxy or a caller path/root.
+  const request={scope:{projectId:s.projectId,teamId:s.teamId,workId:s.workId,workRunId:s.workRunId},
+    ref:{artifactId:r.artifactId,versionId:r.versionId,ordinal:r.ordinal,digest:r.digest}};
+  return {files:offset=>rpc.botExecution.artifactDiffFiles({...request,offset}),
+    patch:path=>rpc.botExecution.artifactDiffPatch({...request,path}),
+    body:(path,hash,offset)=>rpc.botExecution.artifactDiffPatchBody({...request,path,hash,offset})};
+}
 
 function FileLabel({ file }: { file: DiffFile }) {
   const slash = file.path.lastIndexOf('/');
@@ -30,20 +51,20 @@ function FileLabel({ file }: { file: DiffFile }) {
   </>;
 }
 
-function DiffFileContent({ taskId, turnId, path, split, wrap }: {
-  taskId: string; turnId: string; path: string; split: boolean; wrap: boolean;
+function DiffFileContent({ reader, path, split, wrap }: {
+  reader:DiffReader; path: string; split: boolean; wrap: boolean;
 }) {
   const [content, setContent] = useState<Patch | null>(null);
   const [error, setError] = useState('');
   useEffect(() => {
     let alive = true;
     const read = async () => {
-      const preview = await rpc.agentTasks.changePatch(taskId, turnId, path);
+      const preview = await reader.patch(path);
       if (!preview.bodyHash) return preview;
       let offset = 0;
       const chunks: string[] = [];
       while (alive && chunks.length < 1000) {
-        const chunk = await rpc.agentTasks.changePatchBody(taskId, turnId, path, preview.bodyHash, offset);
+        const chunk = await reader.body(path, preview.bodyHash, offset);
         chunks.push(chunk.chunk);
         if (chunk.done) return JSON.parse(chunks.join('')) as Patch;
         if (chunk.next <= offset) throw new Error('差异正文读取未推进');
@@ -56,7 +77,7 @@ function DiffFileContent({ taskId, turnId, path, split, wrap }: {
       if (alive) setError(rpcErrorMessage(failure));
     });
     return () => { alive = false; };
-  }, [taskId, turnId, path]);
+  }, [reader,path]);
 
   if (error) return <p className="agent-diff-message" role="alert">{error}</p>;
   if (!content) return <p className="agent-diff-message" role="status">正在读取差异…</p>;
@@ -68,8 +89,8 @@ function DiffFileContent({ taskId, turnId, path, split, wrap }: {
   </section>;
 }
 
-function DiffFiles({ taskId, turnId, tree, split, wrap }: {
-  taskId: string; turnId: string; tree: boolean; split: boolean; wrap: boolean;
+function DiffFiles({ reader, tree, split, wrap }: {
+  reader:DiffReader; tree: boolean; split: boolean; wrap: boolean;
 }) {
   const [page, setPage] = useState<FilePage | null>(null);
   const [path, setPath] = useState<string | null>(null);
@@ -80,13 +101,13 @@ function DiffFiles({ taskId, turnId, tree, split, wrap }: {
   const revealPath = useRef<string | null>(null);
   useEffect(() => {
     let alive = true;
-    void rpc.agentTasks.changeFiles(taskId, turnId, 0).then(value => {
+    void Promise.resolve().then(()=>reader.files(0)).then(value => {
       if (!alive) return;
       setPage(value);
       setPath(value.files[0]?.path ?? null);
     }).catch(failure => { if (alive) setError(rpcErrorMessage(failure)); });
     return () => { alive = false; };
-  }, [taskId, turnId]);
+  }, [reader]);
 
   const scrollToFile = () => {
     if (scroller.current && activeFile.current) {
@@ -105,7 +126,7 @@ function DiffFiles({ taskId, turnId, tree, split, wrap }: {
     setLoadingMore(true);
     setError('');
     try {
-      const more = await rpc.agentTasks.changeFiles(taskId, turnId, page.next);
+      const more = await reader.files(page.next);
       setPage({ ...more, files: [...page.files, ...more.files] });
     } catch (failure) {
       setError(rpcErrorMessage(failure));
@@ -118,13 +139,14 @@ function DiffFiles({ taskId, turnId, tree, split, wrap }: {
     <div className="agent-diff-file-scroll" ref={scroller}>
       {error && <p className="agent-diff-message" role="alert">{error}</p>}
       {!page && !error && <p className="agent-diff-message" role="status">正在读取改动文件…</p>}
+      {page?.total===0 && <p className="agent-diff-message" role="status">没有文件改动</p>}
       {page?.files.map(file => {
         const open = path === file.path;
         return <article className="agent-diff-file" key={file.path} ref={open ? activeFile : undefined}>
           <button className="agent-diff-file-heading" type="button" aria-expanded={open} onClick={() => setPath(open ? null : file.path)}>
             <ChevronRight size={14} aria-hidden/><FileDiff size={14} aria-hidden/><FileLabel file={file}/>
           </button>
-          {open && <DiffFileContent taskId={taskId} turnId={turnId} path={file.path} split={split} wrap={wrap}/>}
+          {open && <DiffFileContent reader={reader} path={file.path} split={split} wrap={wrap}/>}
         </article>;
       })}
       {page?.hasMore && <button className="agent-diff-more" type="button" disabled={loadingMore} onClick={() => void loadMore()}>加载更多文件</button>}
@@ -135,6 +157,31 @@ function DiffFiles({ taskId, turnId, tree, split, wrap }: {
         else { revealPath.current = file.path; setPath(file.path); }
       }}><FileLabel file={file}/></button>)}
     </nav>}
+  </div>;
+}
+
+function DiffControls({split,wrap,tree,setSplit,setWrap,setTree}:{
+  split:boolean;wrap:boolean;tree:boolean;setSplit:(value:boolean)=>void;setWrap:(value:boolean)=>void;setTree:(value:boolean)=>void;
+}){
+  return <div className="agent-diff-controls" aria-label="差异显示">
+    <div className="agent-diff-layout-toggle" role="group" aria-label="差异布局">
+      <button type="button" title="单栏差异" aria-label="单栏差异" aria-pressed={!split} onClick={()=>setSplit(false)}><Rows2 size={15}/></button>
+      <button type="button" title="并排差异" aria-label="并排差异" aria-pressed={split} onClick={()=>setSplit(true)}><Columns2 size={15}/></button>
+    </div>
+    <button type="button" title="自动换行" aria-label="自动换行" aria-pressed={wrap} onClick={()=>setWrap(!wrap)}><WrapText size={15}/></button>
+    <button type="button" title={tree?'收起改动文件':'显示改动文件'} aria-label={tree?'收起改动文件':'显示改动文件'} aria-expanded={tree} onClick={()=>setTree(!tree)}><ListTree size={15}/></button>
+  </div>;
+}
+export function ArtifactDiffSurface({selection}:{selection:ArtifactDiffSelection}){
+  const [split,setSplit]=useState(false),[wrap,setWrap]=useState(true),[tree,setTree]=useState(false);
+  const reader=useMemo(()=>artifactReader(selection),[selection]);
+  return <div className="agent-diff-surface" data-testid="bot-artifact-diff">
+    <header className="agent-diff-toolbar"><strong>成果 V{selection.ref.ordinal} · 原版本差异（只读）</strong>
+      <DiffControls {...{split,wrap,tree,setSplit,setWrap,setTree}}/>
+    </header>
+    <p className="agent-diff-message" title={selection.baseCommit+' → '+selection.commitSha}>原 Task {selection.sourceTaskId} · {selection.baseCommit.slice(0,12)} → {selection.commitSha.slice(0,12)}</p>
+    <DiffFiles reader={reader} tree={tree} split={split} wrap={wrap}/>
+    <footer>基于已封存成果的原 Git 提交，只读；缺失或撤权时不读取同名当前文件。</footer>
   </div>;
 }
 
@@ -201,6 +248,7 @@ export const TurnDiffSurface = observer(function TurnDiffSurface({ taskId, readO
   const listed = page?.items.find(row => row.turnId === selected);
   const turn = selected ? exact?.turnId === selected ? exact : listed : page?.items[0];
   const hasFiles = turn?.status === 'complete' && turn.filesTotal > 0;
+  const reader=useMemo(()=>turn?.turnId?turnReader(taskId,turn.turnId):null,[taskId,turn?.turnId]);
 
   useEffect(() => {
     setLeaseError('');
@@ -231,14 +279,7 @@ export const TurnDiffSurface = observer(function TurnDiffSurface({ taskId, readO
         {options.map(row => <option key={row.turnId} value={row.turnId}>改动记录 {row.recordNumber}{row.status === 'complete' ? '' : ` · ${row.reason ?? '正在捕获快照'}`}</option>)}
       </select>
       {page?.next && <button type="button" disabled={loadingOlder} onClick={() => void loadOlder()}>加载更早轮次</button>}
-      {hasFiles && <div className="agent-diff-controls" aria-label="差异显示">
-        <div className="agent-diff-layout-toggle" role="group" aria-label="差异布局">
-          <button type="button" title="单栏差异" aria-label="单栏差异" aria-pressed={!split} onClick={() => setSplit(false)}><Rows2 size={15}/></button>
-          <button type="button" title="并排差异" aria-label="并排差异" aria-pressed={split} onClick={() => setSplit(true)}><Columns2 size={15}/></button>
-        </div>
-        <button type="button" title="自动换行" aria-label="自动换行" aria-pressed={wrap} onClick={() => setWrap(value => !value)}><WrapText size={15}/></button>
-        <button type="button" title={tree ? '收起改动文件' : '显示改动文件'} aria-label={tree ? '收起改动文件' : '显示改动文件'} aria-expanded={tree} onClick={() => setTree(value => !value)}><ListTree size={15}/></button>
-      </div>}
+      {hasFiles && <DiffControls {...{split,wrap,tree,setSplit,setWrap,setTree}}/>}
     </header>
     {(selectionError || leaseError) && <p className="agent-diff-message" role="alert">{selectionError || leaseError}</p>}
     {turn.status !== 'complete' ? <div className="agent-diff-message" role="status">
@@ -246,7 +287,7 @@ export const TurnDiffSurface = observer(function TurnDiffSurface({ taskId, readO
       {turn.preparing && <p>后台准备中 · {turn.progress?.files ?? 0} 个文件 · {Math.round((turn.progress?.bytes ?? 0) / 1024)} KiB
         {!readOnly && <button type="button" onClick={() => void rpc.agentTasks.cancelDiff(taskId, turn.turnId).catch(failure => setSelectionError(rpcErrorMessage(failure)))}>取消快照</button>}
       </p>}
-    </div> : hasFiles ? <DiffFiles key={turn.turnId} taskId={taskId} turnId={turn.turnId} tree={tree} split={split} wrap={wrap}/>
+    </div> : hasFiles&&reader ? <DiffFiles key={turn.turnId} reader={reader} tree={tree} split={split} wrap={wrap}/>
       : <p className="agent-diff-message" role="status">本轮没有文件改动</p>}
     <footer>改动记录可能包含该时段的用户及外部修改。回退请用 Git／SVN 命令。</footer>
   </div>;

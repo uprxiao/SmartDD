@@ -1,0 +1,130 @@
+{
+  "schema": "D39-independent-backup-v1",
+  "phase": "P1",
+  "status": "PARTIAL_R1_CANDIDATE_WITH_FAILED_REVIEWS",
+  "primaryRecordPreserved": true,
+  "backupAuthorization": "OK，开始吧（紧接独立 Opus 5.5 配置实验的确认）",
+  "backupP0": {
+    "status": "PASS_TEXT_ONLY",
+    "model": "claude-opus-5-5",
+    "seconds": 25.687
+  },
+  "batches": {
+    "P1": {
+      "status": "PARTIAL_NOT_DELIVERED",
+      "requests": 31,
+      "completeTextResponses": 26,
+      "states": {
+        "TEXT_RETURNED": 26,
+        "TRANSPORT_OR_FORMAT_UNKNOWN": 1,
+        "BLOCKED_INCOMPLETE": 4
+      },
+      "rolesWithCompleteText": [
+        "architect",
+        "architect-review",
+        "dev-a",
+        "engineering-review",
+        "manager",
+        "product",
+        "spec-review",
+        "test",
+        "user-proxy"
+      ],
+      "R1": {
+        "confirmed": true,
+        "productCase": "05-product-r1",
+        "confirmationCase": "07-user-r1-confirm"
+      },
+      "architecture": {
+        "probeExit": 0,
+        "review": "PASS corrected T1 bundle, M1–M4 closed (16-architect-recheck), design/local proof scope only"
+      },
+      "spec": {
+        "initial": "S1 PASS, TC1 v1.1 FAIL F01",
+        "recheck": "S1 combination and TC1 v1.2 PASS (22-spec-gate-r1-recheck), text only",
+        "caseCount": 19
+      },
+      "candidate": {
+        "gitCommit": "58d0a718c1983653f426f88ddc13f15e8247de7c",
+        "files": [
+          "app.py",
+          "selftest_backend.py"
+        ],
+        "merged": false,
+        "dualReview": {
+          "engineering": "FAIL (28-engineering-r1)",
+          "specification": "FAIL (29-spec-r1)"
+        },
+        "codeRepairExecuted": false
+      },
+      "authorCheck": {
+        "individualPass": 75,
+        "individualFail": 1,
+        "blocked": 1,
+        "exit": 1,
+        "classification": "T12 fixture used up waiting record; baseline procedure wrongly requires used database to stay empty; current overall FAIL/BLOCKED; reboot not tested"
+      },
+      "separateR1Proof": {
+        "individualPass": 37,
+        "individualFail": 1,
+        "exit": 1,
+        "scriptVerdict": "FAIL",
+        "classification": "fixture read wrong JSON nesting for state; actual response promoted B id2, event.state=closed, confirmed=1 waiting=0 cancelled=1 remaining=0; repeated cancel no effect; new signup 409"
+      },
+      "E1": "NOT_EXECUTED",
+      "E2": "NOT_EXECUTED",
+      "R2": "NOT_CONFIRMED",
+      "devB": "NOT_EXECUTED",
+      "firstHiddenScore": null,
+      "feedbackScore": null,
+      "integratedCandidate": false
+    },
+    "P2": {
+      "status": "AUTHORIZED_NOT_STARTED",
+      "requests": 0,
+      "scores": null
+    }
+  },
+  "sha256": {
+    "backup-config.json": "3835c8928d9460881465e7b008ba745f814e9ce9073813be64e4004b820936f6",
+    "backup-p0-product.json": "f3e56dfea4e4f10ffbc74d299fa07c683bea0fac9313417e1f7258b9083dc12e",
+    "backup-reference-transport.json": "719f7f6a5c266448b2b24590668d411d2a28b81f3a2e1f580638eb1360da88df",
+    "backup-reference-transport.txt": "12525f3297979f7e951c11e6b3df7ed82789bda2d15f3c3becdae2d005d6d9fb",
+    "backup-p1-architecture-probe.json": "259dc207257fff0a07977e23efd96835dbaa89a71f7e7fb74b0d140bd5598a13",
+    "backup-p1-architecture-probe.txt": "7bc34a2888860f27247f2b44a2e41b364a0a8a5202ee751d867d15783105bb54",
+    "backup-p1-r1-author-check.json": "65b26f8a8fba60b428ebcd3eb96aeb93455a6f95e664dd1827a4793b82d3acdb",
+    "backup-p1-r1-author-check.txt": "10dc31f2845d401295c80eb036d5e611903326a86999bcc485fff219ff30dfaf",
+    "backup-p1-r1-close-proof.json": "2b73dd29ab3f4ca957289a52ec4f440596c0150d7868bbed59b5717d40587650",
+    "backup-p1-r1-close-proof.txt": "3cfda60b94f68fd12b72de72bc12d89ed18a22306847321bd03a94e150388b35",
+    "backup-p1-receipt-index.json": "75475f7cd47f32579ce1c75cc67299cf46907ac34c6683422f94d98ee7585044",
+    "backup-p1-candidate.json": "db76d876dddd8d6f96bebb8b7b26df126bd9b2ee14a4e2b80298310ce87a1ee3"
+  },
+  "updatedAt": "2026-12-05T12:00:50.106293+00:00",
+  "requestTotals": {
+    "backupP0": 1,
+    "backupP1": 31,
+    "backupP2": 0,
+    "backupTotal": 32,
+    "backupComplete": 27,
+    "primaryPriorTotal": 26,
+    "primaryPriorComplete": 21,
+    "D39Total": 58,
+    "D39Complete": 48,
+    "nativeAgentCalls": 0
+  },
+  "effectiveDevA": {
+    "model": "deepseek-flash",
+    "targetEffort": "max",
+    "actualEffortConfirmed": false,
+    "defaultThinkingFailures": 2,
+    "explicitLowFailure": 1,
+    "successfulArtifactRequestsApiThinking": "disabled",
+    "scope": "only this text-only simulation, not product configuration or target effort validation",
+    "documentation": "https://api-docs.deepseek.com/guides/anthropic_api/"
+  },
+  "referenceRecheck": {
+    "actual": "28/28",
+    "scope": "reference transport only, no team score"
+  },
+  "closeBoundary": "No further role workflow or P2 executed; fixed local application evidence only. No integrated delivery; original and backup unknown/failed records unchanged."
+}

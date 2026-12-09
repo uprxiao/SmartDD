@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>活动报名管理</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wordmark"><span class="logo">A</span><div><h1>活动报名管理</h1><p>发布活动、管理报名与候补</p></div></div>
+    <span class="environment">本地演练 · 合成数据</span>
+  </header>
+  <main class="layout">
+    <aside class="sidebar">
+      <section class="panel">
+        <div class="section-heading"><h2 id="form-title">新建活动</h2><button id="clear-form" class="secondary" type="button" hidden>取消编辑</button></div>
+        <form id="event-form">
+          <label>活动名称<input id="title" name="title" placeholder="例如：周末摄影工作坊" required maxlength="80"></label>
+          <label>开始时间<input id="starts-at" name="startsAt" type="datetime-local" required></label>
+          <label>人数上限<input id="capacity" name="capacity" type="number" min="1" max="500" value="4" required></label>
+          <button id="save-event" class="primary" type="submit">创建活动</button>
+        </form>
+      </section>
+      <section class="panel events-panel">
+        <div class="section-heading"><h2>活动列表</h2><span id="event-count" class="muted">0 项</span></div>
+        <div id="event-list" class="event-list" aria-label="活动列表"></div>
+      </section>
+    </aside>
+    <div class="content">
+      <div id="feedback" role="status" class="notice" hidden></div>
+      <section id="empty" class="panel empty"><h2>从一个活动开始</h2><p>创建活动或在左侧选择活动，管理报名名单和候补队列。</p></section>
+      <section id="detail" class="panel detail" hidden>
+        <div class="detail-heading">
+          <div><div id="state" class="tag" data-testid="event-state"></div><h2 id="event-title"></h2><p id="event-time" class="muted"></p></div>
+          <div class="actions"><button id="edit-event" class="secondary" type="button">编辑草稿</button><button id="publish-event" class="primary" type="button">发布活动</button><button id="close-event" class="secondary danger" type="button">关闭报名</button></div>
+        </div>
+        <div id="stats" class="stats" aria-label="报名统计">
+          <article><span>已确认</span><strong id="confirmed-count" data-testid="confirmed-count">0</strong></article>
+          <article><span>候补中</span><strong id="waiting-count" data-testid="waiting-count">0</strong></article>
+          <article><span>剩余名额</span><strong id="remaining-count" data-testid="remaining-count">0</strong></article>
+          <article><span>已取消</span><strong id="cancelled-count" data-testid="cancelled-count">0</strong></article>
+        </div>
+        <div class="section-heading registration-heading"><h3>新增报名</h3><p id="registration-help" class="muted"></p></div>
+        <form id="signup-form" class="signup-form"><label class="participant-label">参与者名称<input id="participant" name="participant" maxlength="60" placeholder="输入合成参与者姓名" required></label><button class="primary" id="signup-button" type="submit">报名</button></form>
+        <div class="section-heading records-heading"><h3>报名记录</h3><span class="muted">按受理顺序</span></div>
+        <div class="table-scroll"><table><thead><tr><th>序号</th><th>参与者</th><th>状态</th><th>操作</th></tr></thead><tbody id="registrations"></tbody></table></div>
+      </section>
+    </div>
+  </main>
+  <script src="/client.js" defer></script>
+</body>
+</html>

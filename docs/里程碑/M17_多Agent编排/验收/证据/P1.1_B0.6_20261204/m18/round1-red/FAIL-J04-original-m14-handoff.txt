@@ -1,0 +1,59 @@
+WILL / 优化任务列表筛选
+M17 P1.1 · M18 B0.6 原型
+WillYou
+新建任务
+任务历史
+Bot
+项目
+WILL
+研
+产
+架
++5
+优化任务列表筛选
+项目功能说明
+AIS
+内容项目
+群内工作不占用会话列表
+当前任务 · 保留原会话
+/
+动态团队协作
+返回团队工作
+团队群
+原型模拟回执 · 正式产品自动推进
+演示推进 1 步
+暂停自动演示
+优化任务列表筛选 · 原会话
+
+原单 Agent 会话已交接给团队，不再并行派发。
+
+返回团队工作
+原会话已交接 · 只读
+优化任务列表筛选
+新任务的第一条消息（含附件）已发送 · 下方为演示状态
+检查多平台安装包：mac 要同时出 arm64 和 x64，打包后核对原生模块架构。
+14:02
+用时 2 分 14 秒
+
+已补上 mac x64 目标，并在打包后核对原生模块架构。
+
+构建目标：在 scripts/build.mjs:12 增加 x64；Windows 保持 x64。
+架构核对：新增 assertArch，解包后读取 better-sqlite3 与 node-pty 的架构，不一致直接失败。
+测试：tests/release/arch.test.mjs 覆盖两种架构，pnpm test:release 15 项通过。
+
+入口在 src/main.ts:40:5，相关说明见 需求文档、目录 docs/ 和 https://qa.example.test/ 。notes.txt 只是文件名，不会变成链接。
+
+14:04
+3 个文件已更改
++71
+−2
+查看差异
+M
+scripts/build.mjs
++58 −2
+A
+tests/release/arch.test.mjs
++13 −0
+M
+resources/dmg-background.png
+二进制

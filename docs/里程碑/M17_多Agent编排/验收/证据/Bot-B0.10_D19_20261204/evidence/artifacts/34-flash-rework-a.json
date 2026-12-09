@@ -1,0 +1,37 @@
+{
+  "addresses": [
+    "SPEC-01",
+    "SPEC-02",
+    "SPEC-03",
+    "SPEC-04"
+  ],
+  "edits": [
+    {
+      "new": "    return DuplicateSkuError(\"sku_duplicate\", \"该 SKU 已存在，请更换后重试\",\n                             field=\"sku\", details={\"sku\": sku})",
+      "old": "    return DuplicateSkuError(\"duplicate_sku\", \"该 SKU 已存在，请更换后重试\",\n                             field=\"sku\", details={\"sku\": sku})",
+      "path": "inventory/materials.py"
+    },
+    {
+      "new": "def _clock_regressed(last, now):\n    return ClockRegressionError(last, now)",
+      "old": "def _clock_regressed(last, now):\n    return ClockRegressionError(\"clock_regressed\", \"系统时钟异常，请稍后重试\",\n                                details={\"last_occurred_at\": last, \"now\": now})",
+      "path": "inventory/movements.py"
+    }
+  ],
+  "files": [
+    {
+      "content": "'''服务端纯校验函数，不访问数据库。'''\n\nfrom __future__ import annotations\n\nimport re\nfrom typing import Any\n\nfrom .errors import ValidationError\n\n_DIGITS = re.compile(r'[0-9]+')\n_SKU_MAX_LEN = 64\n\n\ndef _clean(value: Any, field: str, max_len: int, required_code: str, too_long_code: str) -> str:\n    if not isinstance(value, str):\n        raise ValidationError(required_code, f'{field} 必须是文本', field)\n    text = value.strip()\n    if not text:\n        raise ValidationError(required_code, f'{field} 不能为空', field)\n    if len(text) > max_len:\n        raise ValidationError(\n            too_long_code,\n            f'{field} 长度不能超过 {max_len} 个字符',\n            field,\n            {'max_len': max_len},\n        )\n    return text\n\n\ndef clean_text(value: Any, field: str, max_len: int) -> str:\n    return _clean(value, field, max_len, f'{field}_required', f'{field}_too_long')\n\n\ndef clean_sku(value: Any) -> tuple[str, str]:\n    sku = _clean(value, 'sku', _SKU_MAX_LEN, 'sku_required', 'sku_too_long')\n    return sku, sku.casefold()\n\n\ndef _parse_uint(value: Any, label: str, allow_zero: bool, code: str, field: str) -> int:\n    expected = '非负整数' if allow_zero else '正整数'\n    if isinstance(value, bool):\n        raise ValidationError(code, f'{label} 必须是{expected}', field)\n    if isinstance(value, int):\n        number = value\n    elif isinstance(value, str):\n        text = value.strip()\n        if _DIGITS.fullmatch(text) is None:\n            raise ValidationError(code, f'{label} 必须是{expected}', field)\n        try:\n            number = int(text)\n        except ValueError:\n            raise ValidationError(code, f'{label} 必须是{expected}', field) from None\n    else:\n        raise ValidationError(code, f'{label} 必须是{expected}', field)\n    if number < 0 or (number == 0 and not allow_zero):\n        raise ValidationError(code, f'{label} 必须是{expected}', field)\n    return number\n\n\ndef parse_positive_int(value: Any, field: str = 'quantity') -> int:\n    return _parse_uint(value, field, False, 'quantity_invalid', field)\n\n\ndef parse_threshold(value: Any) -> int:\n    if value is None:\n        return 0\n    if isinstance(value, str) and not value.strip():\n        return 0\n    return _parse_uint(value, 'low_threshold', True, 'threshold_invalid', 'low_threshold')\n\n\ndef parse_id(value: Any) -> int:\n    return _parse_uint(value, 'id', False, 'material_id_invalid', 'id')\n",
+      "path": "inventory/validation.py"
+    },
+    {
+      "content": "'''AC21 合成跨日夹具，仅供测试使用。'''\n\nfrom __future__ import annotations\n\nfrom datetime import datetime, timezone\n\nfrom inventory import create_material, init_db, open_db, stock_in, stock_out\n\n\ndef _clock_at(text: str):\n    moment = datetime.strptime(text, '%Y-%m-%d %H:%M:%S').replace(tzinfo=timezone.utc)\n    return lambda: moment\n\n\ndef build_ac21_db(path: str) -> dict[str, int]:\n    init_db(path)\n    conn = open_db(path)\n    try:\n        hw = create_material(conn, 'H-001', '螺丝刀', '五金',\n                             clock=_clock_at('2026-11-01 00:00:00'))['id']\n        fast = create_material(conn, 'F-001', '螺栓', '紧固件',\n                               clock=_clock_at('2026-11-15 12:00:00'))['id']\n        stock_in(conn, hw, 10, clock=_clock_at('2026-11-01 00:00:00'))\n        stock_in(conn, fast, 7, clock=_clock_at('2026-11-15 12:00:00'))\n        stock_out(conn, hw, 3, clock=_clock_at('2026-11-30 23:59:59'))\n        stock_in(conn, hw, 5, clock=_clock_at('2026-12-01 00:00:00'))\n    finally:\n        conn.close()\n    return {'hw': hw, 'fast': fast}\n",
+      "path": "tests/fixtures_ac21.py"
+    }
+  ],
+  "regression_expected": [
+    "时钟回拨时抛 ClockRegressionError，code=clock_regressed，details 含 last_occurred_at 与 now，物料与流水均不改变",
+    "build_ac21_db 成功返回 {'hw': int, 'fast': int}，两次新增均注入固定时钟",
+    "重复或大小写等价的 SKU 在新增与编辑时抛 DuplicateSkuError(code='sku_duplicate') 且数据不变；仅改自身大小写允许",
+    "空/超长 SKU、名称、分类及非法 low_threshold 分别返回 sku_required、sku_too_long、name_required、name_too_long、category_required、category_too_long、threshold_invalid；0、负数、小数、空、非数字数量返回 quantity_invalid；非法 material_id 不返回 quantity_invalid"
+  ],
+  "summary": "仅修复四项阻塞：SPEC-01 按 ClockRegressionError(last, now) 实际签名构造时钟回拨异常，保留锁内比较与事务回滚；SPEC-02 夹具从新增返回 dict 提取整数 id 并给新增注入固定时钟；SPEC-03 共用 _dup 错误码改为 sku_duplicate；SPEC-04 校验层按冻结字段名映射 sku_required/sku_too_long/name_required/name_too_long/category_required/category_too_long/threshold_invalid，数量统一 quantity_invalid，material_id 仍独立使用 material_id_invalid，校验顺序与拒绝条件不变。未修改 inventory/errors.py 及其他模块。"
+}

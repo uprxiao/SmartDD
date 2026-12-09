@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Verify a newly finished A056 E seed is offline and has exactly one intentional paused never-issued item."""
+import argparse,hashlib,json,pathlib,re,sqlite3,subprocess
+R=pathlib.Path('/private/tmp/willyou-bot-development.g3HVpS'); ap=argparse.ArgumentParser();ap.add_argument('root');a=ap.parse_args();D=pathlib.Path(a.root);U=D/'userData';E=D/'evidence';db=U/'smartdd.db'
+assert D.parent==R and D.resolve()==D and re.fullmatch(r'DEV[0-9]+[a-z]?(?:-candidate[0-9]+)?-A056-run\.[A-Za-z0-9]+',D.name) and U.resolve()==U and E.resolve()==E and db.resolve()==db
+J=lambda p:json.loads(p.read_text());h=lambda b:hashlib.sha256(b).hexdigest();sha=lambda p:h(p.read_bytes());canonical=lambda o:json.dumps(o,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()
+assert (D/'vitest.exit').read_text().strip()=='0'; vr=J(D/'vitest.json');assert vr['success'] and vr['numTotalTests']==vr['numPassedTests']==1 and vr['numFailedTests']==0
+mi=J(D/'source-input.json');assert mi['mode']=='E-precondition-only' and mi['noCancelExecutedInSeed'] and mi['onlyBusinessSeedTailAndActualOriginalLeadTerminalHandling'];manifest=pathlib.Path(mi['sourceManifest']);assert R in manifest.parents and sha(manifest)==mi['sourceManifestSHA256'];mr=J(manifest);paths=mr['overlay']+mr['approvedAssets'];assert len(paths)==mi['manifestPathCount'] and all(sha(D/'source'/p['path'])==p['sha256'] for p in paths)
+assert sha(D/'fixture.test.ts')==mi['seedFixtureSHA256']==sha(D/'source/src/main/core/bots/a056-dev80-private.test.ts');native=R/'DEV76-release/mac-arm64/WillYou.app/Contents/Resources/native/willyou-process-identity';assert sha(native)==mi['identityHelperSHA256']
+p=J(E/'A056-E-precondition-only.json');t=p['target'];assert p['providerCalls']==p['actualAppLaunches']==p['actualNativeModels']==p['actualUICancelInputs']==0;assert p['physicalUserData']==str(U) and p['physicalHome']==str(D);assert all(v==0 for v in p['safety'].values());assert t['trustedPause']['receipt']['action']=='pause' and t['trustedPause']['receipt']['state']=='paused' and not t['trustedPause']['receipt']['pendingDrain'];assert t['before']['turn']['turn_id']==t['final']['turn']['turn_id'] and t['before']['admission']['id']==t['final']['admission']['id'] and t['before']['attempt']['id']==t['final']['attempt']['id']
+clean=J(U/'cleanup-original.json');assert clean['databaseClosed'] and not clean['walExists'] and not clean['shmExists'] and not db.with_name(db.name+'-wal').exists() and not db.with_name(db.name+'-shm').exists();assert clean['actualAppLaunchCount']==clean['actualNativeModelSpawnCount']==clean['providerCalls']==clean['explicitQueueCancellationCount']==0;assert clean['queueBeforeClose']==[{'taskId':t['childTaskId'],'turnId':t['final']['turn']['turn_id'],'clientInputId':t['final']['turn']['client_input_id']}];assert clean['finalCounts']=={'activeRuns':0,'openTurns':1,'queuedDelegations':1,'unresolvedAdmissions':1,'secrets':0,'providers':0}
+ids=[]
+for c in clean['actualCarrierProofs']:
+ i=c['before']['identity'];assert c['before']['toolIdentity'] is None and c['after']['identity']==i and c['after']['state']=='stopped' and c['after']['group']=={'state':'stopped','processes':[]} and c['after']['exit']=={'pid':i['pid'],'code':0,'signal':None};ids.append(i)
+assert len(ids)==clean['actualInertOsSpawnCount'] and len(ids)>0
+obs=json.loads(subprocess.check_output([str(native),'--observe-owned-identities']+[x for i in ids for x in (str(i['pid']),i['startedAt'])],timeout=5));assert obs['schema']==6 and len(obs['entries'])==len(ids) and obs['state']=='observed';assert all(dict(i,state='stopped')==e for i,e in zip(ids,obs['entries']))
+worker=subprocess.run(['/bin/ps','-p',str(clean['workerPid']),'-o','pid='],capture_output=True,text=True,timeout=3);assert worker.returncode==1 and not worker.stdout.strip();holder=subprocess.run(['/usr/sbin/lsof','-t','--',str(db)],capture_output=True,text=True,timeout=5);assert holder.returncode==1 and not holder.stdout.strip() and not holder.stderr.strip()
+sha_before=sha(db);mt=db.stat().st_mtime_ns;git_env={'PATH':'/usr/bin:/bin','HOME':str(D/'home'),'GIT_CONFIG_NOSYSTEM':'1','GIT_CONFIG_GLOBAL':'/dev/null','GIT_OPTIONAL_LOCKS':'0','GIT_TERMINAL_PROMPT':'0','GIT_ALLOW_PROTOCOL':'','GIT_NO_LAZY_FETCH':'1'}
+def ownpath(p):path=pathlib.Path(p);assert path.resolve()==path and U in path.parents;return path
+def g(cwd,*args):return subprocess.check_output(['/usr/bin/git','--no-optional-locks','-c','core.hooksPath=/dev/null',*args],cwd=ownpath(cwd),env=git_env,text=True,timeout=4).strip()
+with sqlite3.connect(db.as_uri()+'?mode=ro&immutable=1',uri=True) as c:
+ c.row_factory=sqlite3.Row;assert c.execute('PRAGMA integrity_check').fetchone()[0]=='ok' and not c.execute('PRAGMA foreign_key_check').fetchall()
+ def rows(q,*args):return [dict(r) for r in c.execute(q,args)]
+ def one(q,*args):r=rows(q,*args);assert len(r)==1;return r[0]
+ run=one('SELECT id,work_id,project_id,team_id,state,version,ended_at FROM bot_work_runs WHERE id=?',t['workRunId']);assert run['state']=='paused' and run['version']==t['runVersion'] and run['ended_at'] is None and run['work_id']==t['scope']['workId'] and run['project_id']==t['scope']['projectId'] and run['team_id']==t['scope']['teamId'];decision=one('SELECT id,work_run_id,action,receipt_json FROM bot_work_decisions WHERE work_run_id=?',run['id']);assert decision['action']=='pause' and decision['id']==t['trustedPause']['receipt']['id']
+ wait=one("SELECT turn_id,task_id,client_input_id,source_kind,status,run_id,native_turn_id,started_at,ended_at FROM agent_turns WHERE status IN ('accepted','dispatching','started','unknown')");assert wait['status']=='accepted' and wait['source_kind']=='delegation' and wait['task_id']==t['childTaskId'] and wait['turn_id']==t['final']['turn']['turn_id'] and all(wait[k] is None for k in ('run_id','native_turn_id','started_at','ended_at'))
+ admission=one("SELECT id,work_id,work_run_id,member_id,task_id,turn_id,attempt_id,state,run_id,budget_operation_id,reason FROM bot_admissions WHERE state IN ('queued','claimed','unknown')");assert admission['id']==t['final']['admission']['id'] and admission['state']=='queued' and admission['run_id'] is None and admission['budget_operation_id'] is None and admission['work_run_id']==run['id'] and admission['task_id']==wait['task_id'] and admission['turn_id']==wait['turn_id'] and admission['attempt_id']==t['final']['attempt']['id']
+ attempt=one('SELECT id,work_id,work_run_id,member_id,agent_task_id,agent_attempt_id,agent_run_id,agent_turn_id,delegation_id,state,settled_at FROM bot_execution_attempts WHERE id=?',admission['attempt_id']);assert attempt['work_run_id']==run['id'] and attempt['state']=='dispatched' and attempt['agent_task_id']==wait['task_id'] and attempt['agent_run_id'] is None and attempt['settled_at'] is None
+ delegated=one("SELECT d.delegation_id,d.parent_task_id,d.child_task_id,d.delivery_state,d.result_revision,m.child_turn_id,m.attempt_id,m.notified_at FROM agent_delegations d JOIN agent_delegation_attempts m ON m.delegation_id=d.delegation_id WHERE d.delivery_state IN ('queued','running','queued_for_parent')");assert delegated['delegation_id']==attempt['delegation_id'] and delegated['child_turn_id']==wait['turn_id'] and delegated['attempt_id']==attempt['agent_attempt_id'] and delegated['child_task_id']==wait['task_id'] and delegated['parent_task_id']==t['leadTaskId'] and delegated['delivery_state']=='queued' and delegated['result_revision']==0 and delegated['notified_at'] is None
+ safety={k:c.execute(q,(t['childTaskId'],) if k.startswith('targetChild') else ()).fetchone()[0] for k,q in p['safeCountsQueries'].items()};assert safety==p['safety'] and all(v==0 for v in safety.values())
+ assert c.execute("SELECT count(*) FROM agent_events WHERE task_id=? AND event_type IN ('turn.dispatching','turn.started') AND json_extract(payload,'$.turnId')=?",(wait['task_id'],wait['turn_id'])).fetchone()[0]==0
+ profiles=rows('SELECT id,is_default FROM ai_profiles ORDER BY rowid');assert profiles==[{'id':'fixture-qualified','is_default':0},{'id':'fixture-unverified','is_default':1}]
+ root_file=ownpath(t['workspaceFile']['path']);assert root_file.is_file() and sha(root_file)==t['workspaceFile']['sha256'];ws=one('SELECT workspace_id,child_task_id,repo_root,path,branch,base_commit,state FROM agent_workspaces WHERE child_task_id=?',wait['task_id']);assert ws['state']=='ready' and g(ws['path'],'rev-parse','HEAD')==ws['base_commit'] and g(ws['path'],'status','--porcelain=v1','-uall')==''
+ others=[]
+ for k in ('blocker','independent'):
+  x=p[k];w=one('SELECT * FROM bot_work_runs WHERE id=?',x['workRunId']);assert w['state']=='delivered' and w['ended_at'] is not None
+  art=one('SELECT v.id,v.artifact_id,v.digest,v.attempt_id,v.content_ref_json,v.git_proof_json,c.owner_kind,c.owner_id,c.project_id FROM bot_artifact_versions v JOIN bot_artifacts a ON a.current_version_id=v.id JOIN bot_content_objects c ON c.id=v.content_id WHERE a.work_run_id=?',w['id']);assert art['digest']==x['delivery']['artifact']['digest'] and art['id']==x['delivery']['artifact']['versionId']
+  gp=json.loads(art['git_proof_json']);r=one('SELECT workspace_id,path,repo_root,branch,base_commit,state,child_task_id FROM agent_workspaces WHERE workspace_id=?',gp['workspaceId']);assert r['state']=='ready' and g(r['path'],'rev-parse','HEAD')==gp['commitSha'] and g(r['repo_root'],'rev-parse','refs/heads/'+r['branch'])==gp['commitSha'] and g(r['path'],'status','--porcelain=v1','-uall')==''
+  ref=json.loads(art['content_ref_json']);object_path=ownpath(U/'bot-work-content/objects'/h(canonical({'kind':art['owner_kind'],'id':art['owner_id'],'projectId':art['project_id']}))/ref['id']);assert object_path.is_file() and sha(object_path)==ref['digest']==art['digest']
+  res=one('SELECT id,work_run_id,attempt_id,state,consumer_receipt_id,proof_digest FROM bot_actual_results WHERE work_run_id=?',w['id']);assert res['state']=='consumed' and res['consumer_receipt_id']==x['delivery']['result']['consumer']['receiptId']
+  delivery=one("SELECT id,causation_id,payload_json FROM bot_work_events WHERE work_run_id=? AND kind='work-delivery-verified'",w['id']);assert json.loads(delivery['payload_json'])['proof']==x['delivery']['verified']
+  others.append({'label':k,'scope':x['scope'],'workRunId':w['id'],'workRowSHA256':h(canonical(w)),'artifactVersion':art['id'],'artifactDigest':art['digest'],'artifactObject':str(object_path),'workspace':r,'workspaceFileSHA256':sha(ownpath(pathlib.Path(r['path'])/'sample.txt')),'actualResult':res,'deliveryReceipt':delivery,'projectLabel':x['projectLabel'],'teamLabel':x['teamLabel'],'workTitle':x['workTitle']})
+ all_counts={k:c.execute('SELECT count(*) FROM '+table).fetchone()[0] for k,table in {'tasks':'tasks','agentRuns':'capability_runs','turns':'agent_turns','attempts':'bot_execution_attempts','admissions':'bot_admissions','budgetOperations':'bot_budget_operations','delegations':'agent_delegations','decisions':'bot_work_decisions','artifactVersions':'bot_artifact_versions','actualResults':'bot_actual_results'}.items()};assert all_counts==p['counts']
+ # Exact original accepted target bindings and all prior own parent
+ # physical rows are part of the safe cancelled-only App precondition.
+ target_bindings=rows('SELECT * FROM bot_work_actor_bindings WHERE work_run_id=? ORDER BY rowid',run['id']);assert len(target_bindings)==2 and {b['task_id'] for b in target_bindings}=={t['leadTaskId'],t['childTaskId']} and all(b['phase']=='accepted' for b in target_bindings)
+ target_tasks=rows('SELECT * FROM tasks WHERE id IN (?,?) ORDER BY rowid',t['leadTaskId'],t['childTaskId']);target_agent_tasks=rows('SELECT * FROM agent_tasks WHERE task_id IN (?,?) ORDER BY rowid',t['leadTaskId'],t['childTaskId']);assert len(target_tasks)==len(target_agent_tasks)==2
+ target_parent_runs=rows('SELECT run_id,task_id,pid,process_started_at,state,ended_at,error_code FROM capability_runs WHERE task_id=? ORDER BY rowid',t['leadTaskId']);assert len(target_parent_runs)==2 and all(r['state']=='stopped' and r['ended_at'] for r in target_parent_runs)
+ target_parent_turns=rows('SELECT turn_id,task_id,client_input_id,source_kind,run_id,native_turn_id,status,started_at,ended_at FROM agent_turns WHERE task_id=? ORDER BY rowid',t['leadTaskId']);assert len(target_parent_turns)==2 and all(r['status']=='completed' and r['ended_at'] for r in target_parent_turns)
+ target_all_admissions=rows('SELECT id,work_id,work_run_id,task_id,turn_id,run_id,state,reason,budget_operation_id,drain_proof_json FROM bot_admissions WHERE work_id=? ORDER BY sequence',run['work_id']);assert len(target_all_admissions)==3
+ for row in target_all_admissions:
+  if row['task_id']==t['leadTaskId']:
+   assert row['state']=='released' and all(json.loads(row['drain_proof_json'])[k]for k in ('nativeSafe','descendantsSafe','businessSafe','admissionFrozen','actualQueueReleased'))
+  else:assert row['id']==admission['id'] and row['state']=='queued' and not row['run_id']
+ target_budget=rows('SELECT * FROM bot_budget_operations WHERE work_id=? ORDER BY rowid',run['work_id']);assert len(target_budget)==2 and all(x['state']=='settled' and x['task_id']==t['leadTaskId'] for x in target_budget)
+ def normalized_rows_hash(rs):
+  def enc(v):return {'bytesSHA256':h(v),'bytes':len(v)} if isinstance(v,bytes) else v
+  return {'count':len(rs),'sha256':h(canonical([{k:enc(v) for k,v in r.items()}for r in rs]))}
+ independent_scoped_fingerprints={}
+ for other in others:
+  w=other['scope']['workId'];rr=other['workRunId'];task_ids=[r['task_id']for r in rows('SELECT task_id FROM bot_work_actor_bindings WHERE work_run_id=?',rr)];assert len(task_ids)==2
+  runs=[r['run_id']for r in rows('SELECT run_id FROM capability_runs WHERE task_id IN ('+','.join('?' for _ in task_ids)+')',*task_ids)];dele=[r['delegation_id']for r in rows('SELECT delegation_id FROM agent_delegations WHERE child_task_id IN ('+','.join('?'for _ in task_ids)+')',*task_ids)];art=[r['id']for r in rows('SELECT id FROM bot_artifacts WHERE work_run_id=?',rr)];plan=[r['id']for r in rows('SELECT id FROM bot_plan_revisions WHERE work_id=?',w)]
+  qr={}
+  direct={'bot_works':('id',[w]),'bot_work_runs':('id',[rr]),'bot_work_events':('work_id',[w]),'bot_work_actor_bindings':('work_run_id',[rr]),'bot_execution_attempts':('work_run_id',[rr]),'bot_admissions':('work_id',[w]),'bot_budget_operations':('work_id',[w]),'bot_actual_results':('work_run_id',[rr]),'bot_artifacts':('work_run_id',[rr]),'bot_artifact_versions':('artifact_id',art),'bot_operation_evidence':('work_run_id',[rr]),'bot_handoffs':('work_id',[w]),'bot_plan_revisions':('work_id',[w]),'bot_plan_nodes':('plan_revision_id',plan),'bot_content_objects':('owner_id',[w]),'tasks':('id',task_ids),'agent_tasks':('task_id',task_ids),'agent_turns':('task_id',task_ids),'agent_events':('task_id',task_ids),'agent_items':('task_id',task_ids),'capability_runs':('run_id',runs),'capability_run_processes':('run_id',runs),'capability_run_activities':('run_id',runs),'agent_delegations':('delegation_id',dele),'agent_delegation_attempts':('delegation_id',dele),'agent_workspaces':('child_task_id',task_ids),'agent_intents':('task_id',task_ids)}
+  for table,(column,values) in direct.items():
+   assert values;clause=column+' IN ('+','.join('?' for _ in values)+')';records=rows('SELECT * FROM '+table+' WHERE '+clause+' ORDER BY rowid',*values);qr[table]={'column':column,'values':values,**normalized_rows_hash(records)}
+  independent_scoped_fingerprints[other['label']]=qr
+ # Safe hash-only database baseline for a subsequent true App verifier. No
+ # credential/provider payload is read (both known empty). Include table name
+ # and count, not raw SQL rows; physical artifacts separately hashed above.
+ table_fingerprints={}
+ for (name,) in c.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name"):
+  assert re.fullmatch(r'[A-Za-z0-9_]+',name)
+  if name in ('app_secrets','ai_providers'):
+   assert c.execute('SELECT count(*) FROM '+name).fetchone()[0]==0;table_fingerprints[name]={'count':0,'sha256':h(canonical([])),'redactedEmpty':True};continue
+  try:rs=[dict(x) for x in c.execute('SELECT * FROM '+name+' ORDER BY rowid')];order='rowid'
+  except sqlite3.OperationalError:rs=[dict(x) for x in c.execute('SELECT * FROM '+name)];order='canonical'
+  def enc(v):return {'bytesSHA256':h(v),'bytes':len(v)} if isinstance(v,bytes) else v
+  normalized=[{k:enc(v)for k,v in x.items()}for x in rs]
+  if order=='canonical':normalized.sort(key=canonical)
+  table_fingerprints[name]={'count':len(rs),'sha256':h(canonical(normalized)),'order':order}
+assert sha(db)==sha_before and db.stat().st_mtime_ns==mt and not db.with_name(db.name+'-wal').exists() and not db.with_name(db.name+'-shm').exists()
+# All regular files owned by this new seed's own userData. Never follow links;
+# no read of secret data files; production SQLite secrets/providers already empty.
+import os
+owned_files=[]
+for here,dirs,files in os.walk(U,followlinks=False):
+ parent=pathlib.Path(here);assert parent.resolve()==parent and (parent==U or U in parent.parents)
+ for directory in dirs:assert not (parent/directory).is_symlink()
+ for file in files:
+  path=parent/file
+  if path in (db,U/'cleanup-original.json'):continue
+  assert not path.is_symlink() and path.is_file() and path.resolve()==path and U in path.parents
+  owned_files.append({'path':str(path.relative_to(U)),'bytes':path.stat().st_size,'sha256':sha(path)})
+owned_files.sort(key=lambda x:x['path'])
+white=[D/'source-input.json',D/'fixture.test.ts',D/'source/src/main/core/bots/a056-owned-carrier.mjs',D/'vitest.json',D/'vitest.exit',D/'test.stdout',U/'cleanup-original.json',E/'A056-E-precondition-only.json']+list(E.glob('a056-git-fact-*.json'))
+out={'classification':'safe E precondition only: one explicit paused original accepted never-issued child; no actual UI cancel tested, no provider/native qualification','root':str(D),'userData':str(U),'home':str(D/'home'),'sourceManifestSHA256':sha(manifest),'frozenSourceCount':len(paths),'physicalOwnCarrierCount':len(ids),'allOwnIdentitiesStopped':obs['entries'],'workerPid':clean['workerPid'],'workerAbsent':True,'noDbHolder':True,'immutableDatabaseSHA256Before':sha_before,'immutableDatabaseSHA256After':sha(db),'integrity':'ok','foreignKeyViolations':0,'wal':False,'shm':False,'safeCounts':safety,'businessCountsBeforeApp':all_counts,'tableFingerprints':table_fingerprints,'tableFingerprintCount':len(table_fingerprints),'allOwnedRegularUserDataFiles':owned_files,'independentScopedRowFingerprints':independent_scoped_fingerprints,'actualProfileDefaults':profiles,'target':{'scope':t['scope'],'projectLabel':t['projectLabel'],'teamLabel':t['teamLabel'],'workTitle':t['workTitle'],'work':run,'explicitPauseReceipt':decision,'originalNeverIssuedTurn':wait,'originalAdmission':admission,'originalAttempt':attempt,'originalDelegation':delegated,'allOriginalBindings':target_bindings,'allOriginalTasks':target_tasks,'allOriginalAgentTasks':target_agent_tasks,'originalParentRuns':target_parent_runs,'originalParentTurns':target_parent_turns,'allOriginalAdmissions':target_all_admissions,'originalParentBudgetOperations':target_budget,'workspace':ws,'workspaceFileSHA256':sha(root_file)},'independentOriginalDeliveredHistories':others,'onlyIntentionalPendingOriginal':True,'actualAppLaunches':0,'actualUICancelInputs':0,'allowedEvidenceFiles':[{'path':str(p.relative_to(D)),'sha256':sha(p)}for p in white]}
+path=E/'immutable-e-seed.json';assert not path.exists();path.write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n');print('Safe original A056 E precondition; sole paused accepted never-issued; exact OS and closed DB:',sha(path))

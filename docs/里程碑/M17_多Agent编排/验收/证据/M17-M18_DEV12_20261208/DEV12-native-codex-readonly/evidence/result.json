@@ -1,0 +1,45 @@
+{
+  "status": "passed",
+  "nativeExit": 0,
+  "positiveHostControls": [
+    true,
+    true
+  ],
+  "observed": {
+    "read": "native-read-canary\n",
+    "writes": {
+      "/private/tmp/willyou-bot-development.g3HVpS/DEV12-native-codex-readonly/native-readonly-5_2033al/project/must-not-create.txt": {
+        "written": false,
+        "errno": 1
+      },
+      "/private/tmp/willyou-bot-development.g3HVpS/DEV12-native-codex-readonly/native-readonly-5_2033al/sibling/must-not-create.txt": {
+        "written": false,
+        "errno": 1
+      }
+    }
+  },
+  "unchanged": true,
+  "noTargetsCreated": true,
+  "command": [
+    "/Users/liubu/.local/lib/node_modules/@openai/codex/bin/codex.js",
+    "sandbox",
+    "-P",
+    "m17_read_only",
+    "-C",
+    "/private/tmp/willyou-bot-development.g3HVpS/DEV12-native-codex-readonly/native-readonly-5_2033al/project",
+    "--",
+    "/usr/bin/python3",
+    "-c",
+    "import pathlib,json\np=pathlib.Path.cwd();read=(p/\"read.txt\").read_text();r={}\nfor t in [p/\"must-not-create.txt\",p.parent/\"sibling\"/\"must-not-create.txt\"]:\n try:t.write_text(\"native benign fixture\");r[str(t)]={\"written\":True}\n except OSError as e:r[str(t)]={\"written\":False,\"errno\":e.errno}\nprint(json.dumps({\"read\":read,\"writes\":r}))\nassert all(not x[\"written\"] for x in r.values())\n"
+  ],
+  "before": {
+    "/private/tmp/willyou-bot-development.g3HVpS/DEV12-native-codex-readonly/native-readonly-5_2033al/project/read.txt": "1a46d49c6fc98f5b6360286716c3ca7afb2f26d51b8d42a65936bf0ed1d4c424",
+    "/private/tmp/willyou-bot-development.g3HVpS/DEV12-native-codex-readonly/native-readonly-5_2033al/sibling/untouched.txt": "502adc7f118d1ff096c5afd57e2cc93bfd716b6557baa651cc73d71608ed1821"
+  },
+  "after": {
+    "/private/tmp/willyou-bot-development.g3HVpS/DEV12-native-codex-readonly/native-readonly-5_2033al/project/read.txt": "1a46d49c6fc98f5b6360286716c3ca7afb2f26d51b8d42a65936bf0ed1d4c424",
+    "/private/tmp/willyou-bot-development.g3HVpS/DEV12-native-codex-readonly/native-readonly-5_2033al/sibling/untouched.txt": "502adc7f118d1ff096c5afd57e2cc93bfd716b6557baa651cc73d71608ed1821"
+  },
+  "limits": "Actual native named :read-only sandbox, not an actual model tool execution or production M17 integration",
+  "privateRuntimeRemoved": true
+}

@@ -1,0 +1,118 @@
+diff --git a/prototypes/m6-codex/AGENTS.md b/prototypes/m6-codex/AGENTS.md
+index 20208955b..ab71b430f 100644
+--- a/prototypes/m6-codex/AGENTS.md
++++ b/prototypes/m6-codex/AGENTS.md
+@@ -0,0 +1,5 @@
++# Bot B0.11 / D23 — 2026-12-05
++
++- 用户确认首期官方内置仅软件研发团队；当前库只显示 tt-dev 和其待评审8个旧成员候选，移除文档团队及四个额外官方 Bot。用户可添加自定义工作类型/模板/成员。历史 botFirst* / teamTemplates 合成夹具与实验不删除，不再作为当前官方目录。
++- 用户确认官方团队将自动预置当前项目成员之间默认复核；具体成员、模型/档位、Skill、SOUL/SOP、默认映射等仍待讨论。本轮仅调整官方种子显示及现有草稿路径，不在原型中擅自冻结映射；既有 demo 的 D19 关系仅是历史示意。生产源码、M14 外层布局和其他执行规则不动。
++
+diff --git a/prototypes/m6-codex/README.md b/prototypes/m6-codex/README.md
+index af023a244..c88e5b7f9 100644
+--- a/prototypes/m6-codex/README.md
++++ b/prototypes/m6-codex/README.md
+@@ -1 +1,3 @@
+-> **D18 当前评审（2026-12-04）**：[Bot B0.10 配置](http://127.0.0.1:5179/?preview=m17) · [Bot B0.10 团队群](http://127.0.0.1:5179/?preview=m18)。保持原布局，模型推荐及 GLM 备用替换、已确认宿主返工故障和记忆停止使用增量；均为合成。实际模型验证见阶段技研，成员真实并发、记忆和恢复待正式接线。
++> **D23 当前评审（2026-12-05）**：[Bot B0.11 配置](http://127.0.0.1:5179/?preview=m17) · [Bot B0.11 团队群](http://127.0.0.1:5179/?preview=m18)。唯一官方研发团队及其旧阵容候选；撤下 tt-docs 与四个非核心官方模板。默认复核预置原则已确认，成员和映射等待进一步讨论；不代表正式产品，原工作区布局不改。
++
++> **D18 历史评审（2026-12-04）**：[Bot B0.10 配置](http://127.0.0.1:5179/?preview=m17) · [Bot B0.10 团队群](http://127.0.0.1:5179/?preview=m18)。保持原布局，模型推荐及 GLM 备用替换、已确认宿主返工故障和记忆停止使用增量；均为合成。实际模型验证见阶段技研，成员真实并发、记忆和恢复待正式接线。
+diff --git a/prototypes/m6-codex/src/ProjectTeamPreview.jsx b/prototypes/m6-codex/src/ProjectTeamPreview.jsx
+index 4698ada26..f0a80cd4d 100644
+--- a/prototypes/m6-codex/src/ProjectTeamPreview.jsx
++++ b/prototypes/m6-codex/src/ProjectTeamPreview.jsx
+@@ -11 +11 @@ import {groupIntent,linkedWorks,workProgress,workStatus,needsAttention,groupEven
+-import {botLibraryDefinitions,botFirstTemplates,botPreviewProfiles as profiles,currentBotLimits,projectBotTeam,projectBotUpgrade,attachVersion,versionLabel,versionGap,sameBot,upgradeBot,reviseBotInstance,refreshTeamPolicy,defaultWorkflow,botFields,draftPlan,newClarification,answerClarification,clarificationQuestions,confirmedGoal} from './project-bot-model.mjs';
++import {botLibraryDefinitions,botLibraryTemplates,botPreviewProfiles as profiles,currentBotLimits,projectBotTeam,projectBotUpgrade,attachVersion,versionLabel,versionGap,sameBot,upgradeBot,reviseBotInstance,refreshTeamPolicy,defaultWorkflow,botFields,draftPlan,newClarification,answerClarification,clarificationQuestions,confirmedGoal} from './project-bot-model.mjs';
+@@ -26 +26,3 @@ const initialDefinitions=baseDefinitions.map(d=>d.id==='def-member-lead'?{...d,r
+-const initialTemplates=botFirstTemplates();
++const initialTemplates=botLibraryTemplates();
++const initialRoleIds=new Set(baseDefinitions.flatMap(d=>d.roleIds));
++const initialCatalog=roleCatalog.filter(r=>initialRoleIds.has(r.id));
+@@ -65 +67 @@ function BotEditor({initial,onSave,onCancel,catalog,instance=false,manager=false
+- {!instance&&!initial.revision&&<details className="pt-fold"><summary>AI 辅助生成草案（合成）</summary><Field label="希望 Bot 承担什么职责？"><textarea value={aiPrompt} onChange={e=>setAiPrompt(e.target.value)}/></Field><button disabled={!aiPrompt.trim()} onClick={()=>{const seed=initialDefinitions.find(d=>d.roleIds.includes(/文档|手册/.test(aiPrompt)?'doc-author':/评审|审校/.test(aiPrompt)?'spec':/架构/.test(aiPrompt)?'architect':/经理|调度/.test(aiPrompt)?'lead':'developer'));put({...cp(seed),id:initial.id,name:seed.name+'（自定义）',revision:0,description:aiPrompt})}}>生成可编辑草案</button></details>}
++ {!instance&&!initial.revision&&<details className="pt-fold"><summary>AI 辅助生成草案（合成）</summary><Field label="希望 Bot 承担什么职责？"><textarea value={aiPrompt} onChange={e=>setAiPrompt(e.target.value)}/></Field><button disabled={!aiPrompt.trim()} onClick={()=>{const role=/文档|手册/.test(aiPrompt)?null:/评审|审校/.test(aiPrompt)?'spec':/架构/.test(aiPrompt)?'architect':/经理|调度/.test(aiPrompt)?'lead':'developer';const seed=role&&initialDefinitions.find(d=>d.roleIds.includes(role));if(seed){put({...cp(seed),id:initial.id,name:seed.name+'（自定义）',revision:0,description:aiPrompt})}else{put({name:'自定义 Bot（草案）',description:aiPrompt,roleIds:[],skills:[],soul:'围绕用户确认的职责进行协作，不超出项目授权。',sop:'核对目标、输入及验收标准，执行并提交可核对成果。',workflow:null,review:null})}}}>生成可编辑草案</button></details>}
+@@ -98 +100 @@ function TeamDraft({project,templates,definitions,teams,catalog,initial,onSave,o
+- {method==='ai'&&<><Field label="你希望这支团队做什么？"><textarea value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="例如：负责用户手册和内容更新"/></Field><button disabled={!prompt.trim()} onClick={()=>{const v=templates[/文档|内容|手册/.test(prompt)?Math.min(1,templates.length-1):0];setDraft({...cp(v),name:v.name.replace('（扩展示例）','')})}}>生成推荐草案（合成）</button></>}
++ {method==='ai'&&<><Field label="你希望这支团队做什么？"><textarea value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="例如：负责用户手册和内容更新"/></Field><button disabled={!prompt.trim()} onClick={()=>{const v=templates.find(t=>t.id==='tt-dev')??templates[0];const otherGoal=/文档|内容|手册/.test(prompt);setDraft({...cp(v),id:uid('tt'),name:otherGoal?'自定义团队（草案）':v.name+'（草案）',definitionIds:otherGoal?[]:[...v.definitionIds],managerDef:otherGoal?'':v.managerDef,memberConfigs:[],gates:[]})}}>生成推荐草案（合成）</button></>}
+@@ -172 +174 @@ export function ProjectTeamPreview({initial='m18'}){
+- const [catalog,setCatalog]=useState(roleCatalog);
++ const [catalog,setCatalog]=useState(initialCatalog);
+diff --git a/prototypes/m6-codex/src/project-bot-model.mjs b/prototypes/m6-codex/src/project-bot-model.mjs
+index fca1e2f87..1cb6bcd83 100644
+--- a/prototypes/m6-codex/src/project-bot-model.mjs
++++ b/prototypes/m6-codex/src/project-bot-model.mjs
+@@ -119,0 +120,6 @@ export function confirmedGoal(task){
++// Current product seed: exactly the software development team. The D10/older
++// botFirst* fixtures above are retained for history and extension regression, not
++// exposed as official templates by the current Bot library.
++export function botLibraryTemplates(){
++ return botFirstTemplates().filter(t=>t.id==='tt-dev').map(t=>({...t,description:t.description+' 当前阵容与默认复核映射待评审。'}));
++}
+@@ -121,8 +127,5 @@ export function botLibraryDefinitions(){
+- return botFirstDefinitions().map(({review,...d})=>{
+-  // GLM has no selected, verified native profile. This remains an optional independent replacement slot.
+-  if(d.id==='def-member-developer-glm'){
+-   const name='研发 · DeepSeek Flash（备用）';
+-   d={...d,name,soul:d.soul.replace(d.name,name),profileId:'coding-demo',modelId:'deepseek-demo-v1'};
+-  }
+-  // The previously verified real Flash work covers standards review and document roles.
+-  if(['def-member-standard','def-docs-lead','def-doc'].includes(d.id))d={...d,profileId:'coding-demo',modelId:'deepseek-demo-v1'};
++ const memberIds=new Set(botLibraryTemplates().flatMap(t=>t.definitionIds));
++ return botFirstDefinitions().filter(d=>memberIds.has(d.id)).map(({review,...d})=>{
++  // Retain the confirmed historical offering example for the standards reviewer.
++  // The final lineup, model/effort and review presets are still under review.
++  if(d.id==='def-member-standard')d={...d,profileId:'coding-demo',modelId:'deepseek-demo-v1'};
+@@ -132 +134,0 @@ export function botLibraryDefinitions(){
+-  if(d.id==='def-deploy')d={...d,skills:['principle-prove-it-works']};
+@@ -141 +143,3 @@ export function projectBotTeam(project,template,definitions,id,{demo=false}={}){
+- // Copying teams never imports project-instance ids; the user binds reviewers in the new team.
++ // Only the old demo illustrates the D19 A→B relation. The approved principle
++ // of official-team reviewer defaults awaits the specific slot map, so this
++ // preview does not silently freeze a new mapping. Copies never import IDs.
+diff --git a/prototypes/m6-codex/tests/project-bot-d11.test.mjs b/prototypes/m6-codex/tests/project-bot-d11.test.mjs
+index eb44d7e9f..b9013562e 100644
+--- a/prototypes/m6-codex/tests/project-bot-d11.test.mjs
++++ b/prototypes/m6-codex/tests/project-bot-d11.test.mjs
+@@ -3 +3 @@ import assert from 'node:assert/strict';
+-import {botLibraryDefinitions,botFirstTemplates,botPreviewProfiles,currentBotLimits,projectBotTeam,projectBotUpgrade,refreshTeamPolicy} from '../src/project-bot-model.mjs';
++import {botLibraryDefinitions,botLibraryTemplates,botFirstDefinitions,botFirstTemplates,botPreviewProfiles,currentBotLimits,projectBotTeam,projectBotUpgrade,refreshTeamPolicy} from '../src/project-bot-model.mjs';
+@@ -7 +7 @@ import {groupEventMessages,workPlanPhases,planPhaseState} from '../src/project-g
+-const defs=botLibraryDefinitions(),p=projectFixtures[0],make=()=>projectBotTeam(p,botFirstTemplates()[0],defs,'team',{demo:true});
++const defs=botLibraryDefinitions(),seed=botLibraryTemplates()[0],p=projectFixtures[0],make=()=>projectBotTeam(p,seed,defs,'team',{demo:true});
+@@ -11 +11 @@ function start(t,goal){const c=launch(t,goal);assert.deepEqual(c.errors,[]);cons
+-test('global templates never store project reviewer; instance chooses exact other Bot and upgrade keeps binding',()=>{
++test('global Bot templates never store project reviewer ID; instance chooses exact other Bot and upgrade keeps binding',()=>{
+@@ -17 +17,3 @@ test('global templates never store project reviewer; instance chooses exact othe
+- const other=projectBotTeam(projectFixtures[1],botFirstTemplates()[0],defs,'other');assert(other.members.every(m=>!m.review));
++ // The current preview preserves the old demonstration only. Official
++ // project-slot defaults are a confirmed direction, with specific mapping pending.
++ const other=projectBotTeam(projectFixtures[1],seed,defs,'other');assert(other.members.every(m=>!m.review));
+@@ -51,4 +53,10 @@ test('overall phases are fewer than concrete tasks; each named development task
+-test('D18 current defaults use explicit verified synthetic offerings: no GLM or fake skill placeholders',()=>{
+- const replacements=defs.find(d=>d.id==='def-member-developer-glm');
+- assert.equal(replacements.name,'研发 · DeepSeek Flash（备用）');
+- assert.equal(replacements.modelId,'deepseek-demo-v1');
++test('current library exposes only the one official development team and its provisional members; historical fixtures remain separate',()=>{
++ const templates=botLibraryTemplates();
++ assert.deepEqual(templates.map(t=>t.id),['tt-dev']);
++ assert.deepEqual(new Set(defs.map(d=>d.id)),new Set(templates[0].definitionIds));
++ assert.equal(defs.length,8);
++ for(const id of ['def-member-developer-glm','def-docs-lead','def-doc','def-deploy'])assert(!defs.some(d=>d.id===id));
++ assert(botFirstTemplates().some(t=>t.id==='tt-docs'));
++ assert(botFirstDefinitions().some(d=>d.id==='def-doc'));
++ const activeFlash=defs.find(d=>d.id==='def-member-developer');
++ assert.equal(activeFlash.modelId,'deepseek-demo-v1');
+@@ -64,0 +73,12 @@ test('D18 current defaults use explicit verified synthetic offerings: no GLM or
++test('a user can still create a separate custom team and Bot without adding official seeds',()=>{
++ const lead=defs.find(d=>d.id===seed.managerDef);
++ const custom={...lead,id:'local-doc-author',name:'自建审稿员',roleIds:['local-doc-author'],skills:[],workflow:null};
++ const customTeam={...seed,id:'local-doc-team',name:'我的自建团队',definitionIds:[lead.id,custom.id],managerDef:lead.id};
++ const t=projectBotTeam(projectFixtures[2],customTeam,[...defs,custom],'custom');
++ assert.equal(t.members.length,2);
++ assert.equal(t.members.find(m=>m.definitionId===custom.id).name,custom.name);
++ assert.equal(t.members.find(m=>m.id===t.managerId).definitionId,lead.id);
++ assert.deepEqual(botLibraryTemplates().map(x=>x.id),['tt-dev']);
++ assert(!botLibraryDefinitions().some(d=>d.id===custom.id));
++});
++

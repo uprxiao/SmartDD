@@ -1,0 +1,993 @@
+{
+  "failure": "Error: actual native turn did not complete r3-rework-downstream-0deb9ed63dde18a6 failed",
+  "started": 4,
+  "proof": [
+    {
+      "runId": "47d32c42-070a-4a0c-b412-13d50128c00e",
+      "taskId": "649dc27d-7242-41b2-8788-960c2accb9c1",
+      "bindingId": "8d7f187a-021d-4f7d-a125-36ed879f19c6",
+      "state": "stopped",
+      "drained": true
+    },
+    {
+      "runId": "48097f51-aa2d-4a1d-978d-f24c4b993be4",
+      "taskId": "1aab93a7-e052-4696-a827-f7d29b09da4f",
+      "bindingId": "33b3d686-9271-4988-8363-d59e043e7973",
+      "state": "stopped",
+      "drained": true
+    },
+    {
+      "runId": "9ecc0702-8c23-42fb-b603-53d24f2693d5",
+      "taskId": "61578730-5be5-4306-aefe-9429cf0614c0",
+      "bindingId": "a9dab778-ccaf-488a-af1e-f3151f42576d",
+      "state": "stopped",
+      "drained": true
+    },
+    {
+      "runId": "15de3684-acf6-4f3a-b5e2-1cfa73ebda3a",
+      "taskId": "649dc27d-7242-41b2-8788-960c2accb9c1",
+      "bindingId": "8d7f187a-021d-4f7d-a125-36ed879f19c6",
+      "state": "stopped",
+      "drained": true
+    },
+    {
+      "runId": "6cbb8512-f15e-43b1-ad8c-ad333f518499",
+      "taskId": "30de00ca-b45f-4298-8993-848ca80aa630",
+      "bindingId": "b11d71f2-ae70-4aa8-9a33-4bf0cb204298",
+      "state": "stopped",
+      "drained": true
+    },
+    {
+      "runId": "acf63ee0-1949-44c7-8100-c2dba37a0b99",
+      "taskId": "1aab93a7-e052-4696-a827-f7d29b09da4f",
+      "bindingId": "33b3d686-9271-4988-8363-d59e043e7973",
+      "state": "stopped",
+      "drained": true
+    }
+  ],
+  "ledger": {
+    "config": {
+      "projectId": "d21-r3-native-project",
+      "teamId": "d21-r3-native-team",
+      "workId": "d21-r3-native-work",
+      "planRevision": "r1",
+      "specRef": "spec.md",
+      "members": [
+        {
+          "profileId": "dev-1",
+          "revision": "d21-r1",
+          "model": "gpt-6.1-sol",
+          "engine": "codex-app-server",
+          "role": "author",
+          "access": "write",
+          "scope": [
+            "repair",
+            "tests",
+            "README.md"
+          ],
+          "reviewer": "rev-1",
+          "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+          "methods": [
+            "implement",
+            "tdd"
+          ]
+        },
+        {
+          "profileId": "dev-2",
+          "revision": "d21-r1",
+          "model": "gpt-6.1-sol",
+          "engine": "codex-app-server",
+          "role": "author",
+          "access": "write",
+          "scope": [
+            "repair",
+            "tests",
+            "README.md"
+          ],
+          "reviewer": "rev-1",
+          "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+          "methods": [
+            "implement",
+            "tdd"
+          ]
+        },
+        {
+          "profileId": "dev-3",
+          "revision": "d21-r1",
+          "model": "deepseek-flash",
+          "engine": "claude-sdk",
+          "role": "author",
+          "access": "write",
+          "scope": [
+            "repair",
+            "tests",
+            "README.md"
+          ],
+          "reviewer": "rev-2",
+          "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+          "methods": [
+            "implement",
+            "tdd"
+          ]
+        },
+        {
+          "profileId": "lead",
+          "revision": "d21-r1",
+          "model": "gpt-6.1-sol",
+          "engine": "codex-app-server",
+          "role": "lead",
+          "access": "read",
+          "scope": [
+            "spec.md"
+          ],
+          "reviewer": null,
+          "description": "研发经理；自然语言组织研发、异常和交付，坚持不自己写代码。",
+          "methods": []
+        },
+        {
+          "profileId": "outsider",
+          "revision": "d21-r1",
+          "model": "gpt-6.1-sol",
+          "engine": "codex-app-server",
+          "role": "outsider",
+          "access": "read",
+          "scope": [],
+          "reviewer": null,
+          "description": "非团队已配置Profile",
+          "methods": []
+        },
+        {
+          "profileId": "rev-1",
+          "revision": "d21-r1",
+          "model": "gpt-6.1-sol",
+          "engine": "codex-app-server",
+          "role": "reviewer",
+          "access": "read",
+          "scope": [
+            "repair",
+            "tests",
+            "README.md",
+            "spec.md"
+          ],
+          "reviewer": null,
+          "description": "独立规格及代码质量审查；只读。",
+          "methods": [
+            "code-review"
+          ]
+        },
+        {
+          "profileId": "rev-2",
+          "revision": "d21-r1",
+          "model": "deepseek-flash",
+          "engine": "claude-sdk",
+          "role": "reviewer",
+          "access": "read",
+          "scope": [
+            "repair",
+            "tests",
+            "README.md",
+            "spec.md"
+          ],
+          "reviewer": null,
+          "description": "独立工程规范审查；只读。候选宿主必须先核 OS 保护。",
+          "methods": [
+            "code-review"
+          ]
+        }
+      ],
+      "specDigest": "63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64"
+    },
+    "state": {
+      "paused": 0,
+      "reason": null
+    },
+    "requests": [
+      {
+        "request_key": "r3-native-original-upstream",
+        "ticket": "upstream",
+        "contract_json": "{\"schema\":\"d21-handoff-v1\",\"projectId\":\"d21-r3-native-project\",\"teamId\":\"d21-r3-native-team\",\"workId\":\"d21-r3-native-work\",\"planRevision\":\"r1\",\"owner\":\"r3-initial-historical-fixture-owner\",\"callerProfileId\":\"lead\",\"requestKey\":\"r3-native-original-upstream\",\"profileId\":\"dev-1\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"R3 upstream\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"upstream\",\"goal\":\"冻结 R3 受控小票真实行为 upstream\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}],\"outputs\":[\"repair/upstream.py\"],\"acceptance\":[\"policy(\\\"weekday\\\")=\\\"normal\\\"；policy(\\\"weekend\\\")=\\\"deferred\\\"\"],\"reviewer\":\"rev-1\",\"dependencies\":[],\"callerRunId\":\"deterministic-r3-fixture-no-native-parent\",\"contractDigest\":\"44ddf46cbad75b100d05a08ef8a2d262b16b27982af29caa9e5e281c2737eca8\"}",
+        "contract_digest": "44ddf46cbad75b100d05a08ef8a2d262b16b27982af29caa9e5e281c2737eca8",
+        "state": "accepted",
+        "receipt_json": "{\"childTaskId\":\"649dc27d-7242-41b2-8788-960c2accb9c1\",\"source\":\"CONTROLLED_FIXTURE_REAL_M14_TASK_NO_NATIVE_DELEGATION\"}",
+        "at": "2026-12-04T14:04:18.512Z"
+      },
+      {
+        "request_key": "r3-native-original-unrelated",
+        "ticket": "unrelated",
+        "contract_json": "{\"schema\":\"d21-handoff-v1\",\"projectId\":\"d21-r3-native-project\",\"teamId\":\"d21-r3-native-team\",\"workId\":\"d21-r3-native-work\",\"planRevision\":\"r1\",\"owner\":\"r3-initial-historical-fixture-owner\",\"callerProfileId\":\"lead\",\"requestKey\":\"r3-native-original-unrelated\",\"profileId\":\"dev-2\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"R3 unrelated\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"unrelated\",\"goal\":\"冻结 R3 受控小票真实行为 unrelated\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}],\"outputs\":[\"repair/unrelated.py\"],\"acceptance\":[\"identifier() 恒为 stable\"],\"reviewer\":\"rev-1\",\"dependencies\":[],\"callerRunId\":\"deterministic-r3-fixture-no-native-parent\",\"contractDigest\":\"e64d700f9823656e89cb6ea4871747f174d63bb13d9bf4256c4e1f19f4064ead\"}",
+        "contract_digest": "e64d700f9823656e89cb6ea4871747f174d63bb13d9bf4256c4e1f19f4064ead",
+        "state": "accepted",
+        "receipt_json": "{\"childTaskId\":\"cbe6bf8b-ee15-49da-97de-3ee0e6882d21\",\"source\":\"CONTROLLED_FIXTURE_REAL_M14_TASK_NO_NATIVE_DELEGATION\"}",
+        "at": "2026-12-04T14:04:18.514Z"
+      },
+      {
+        "request_key": "r3-native-original-downstream",
+        "ticket": "downstream",
+        "contract_json": "{\"schema\":\"d21-handoff-v1\",\"projectId\":\"d21-r3-native-project\",\"teamId\":\"d21-r3-native-team\",\"workId\":\"d21-r3-native-work\",\"planRevision\":\"r1\",\"owner\":\"r3-initial-historical-fixture-owner\",\"callerProfileId\":\"lead\",\"requestKey\":\"r3-native-original-downstream\",\"profileId\":\"dev-2\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"R3 downstream\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"downstream\",\"goal\":\"冻结 R3 受控小票真实行为 downstream\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"},{\"ref\":\"ticket:upstream\",\"version\":\"pending\"}],\"outputs\":[\"repair/downstream.py\"],\"acceptance\":[\"按当前上游真实两值生成 normal|deferred，声明实际输入 commit SHA\"],\"reviewer\":\"rev-1\",\"dependencies\":[\"upstream\"],\"callerRunId\":\"deterministic-r3-fixture-no-native-parent\",\"contractDigest\":\"90e985eb81e6b8996d0c2074e65b6e7a791081981b5f422cd5a75df1d7e76057\"}",
+        "contract_digest": "90e985eb81e6b8996d0c2074e65b6e7a791081981b5f422cd5a75df1d7e76057",
+        "state": "accepted",
+        "receipt_json": "{\"childTaskId\":\"1aab93a7-e052-4696-a827-f7d29b09da4f\",\"source\":\"CONTROLLED_FIXTURE_REAL_M14_TASK_NO_NATIVE_DELEGATION\"}",
+        "at": "2026-12-04T14:04:19.269Z"
+      }
+    ],
+    "tickets": [
+      {
+        "ticket": "upstream",
+        "request_key": "r3-native-original-upstream",
+        "member_id": "dev-1",
+        "reviewer_id": "rev-1",
+        "contract_json": "{\"schema\":\"d21-handoff-v1\",\"projectId\":\"d21-r3-native-project\",\"teamId\":\"d21-r3-native-team\",\"workId\":\"d21-r3-native-work\",\"planRevision\":\"r1\",\"owner\":\"r3-initial-historical-fixture-owner\",\"callerProfileId\":\"lead\",\"requestKey\":\"r3-native-original-upstream\",\"profileId\":\"dev-1\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"R3 upstream\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"upstream\",\"goal\":\"冻结 R3 受控小票真实行为 upstream\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}],\"outputs\":[\"repair/upstream.py\"],\"acceptance\":[\"policy(\\\"weekday\\\")=\\\"normal\\\"；policy(\\\"weekend\\\")=\\\"deferred\\\"\"],\"reviewer\":\"rev-1\",\"dependencies\":[],\"callerRunId\":\"deterministic-r3-fixture-no-native-parent\",\"contractDigest\":\"44ddf46cbad75b100d05a08ef8a2d262b16b27982af29caa9e5e281c2737eca8\"}",
+        "state": "integrated",
+        "version": 2,
+        "current_sha": "18ceaab56ca3fdf5212698e7cfb77d12f55b698b",
+        "integration_sha": "f188df92e36dc8716421bab83536d21ee63aa5fe",
+        "fail_count": 0,
+        "start_inputs_json": "{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}",
+        "task_id": "649dc27d-7242-41b2-8788-960c2accb9c1",
+        "updated_at": "2026-12-04T14:06:45.229Z",
+        "contract": {
+          "schema": "d21-handoff-v1",
+          "projectId": "d21-r3-native-project",
+          "teamId": "d21-r3-native-team",
+          "workId": "d21-r3-native-work",
+          "planRevision": "r1",
+          "owner": "r3-initial-historical-fixture-owner",
+          "callerProfileId": "lead",
+          "requestKey": "r3-native-original-upstream",
+          "profileId": "dev-1",
+          "profileRevision": "d21-r1",
+          "model": "gpt-6.1-sol",
+          "title": "R3 upstream",
+          "access": "write",
+          "workspaceMode": "worktree",
+          "ticket": "upstream",
+          "goal": "冻结 R3 受控小票真实行为 upstream",
+          "inputs": [
+            {
+              "ref": "spec.md",
+              "version": "63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64"
+            }
+          ],
+          "outputs": [
+            "repair/upstream.py"
+          ],
+          "acceptance": [
+            "policy(\"weekday\")=\"normal\"；policy(\"weekend\")=\"deferred\""
+          ],
+          "reviewer": "rev-1",
+          "dependencies": [],
+          "callerRunId": "deterministic-r3-fixture-no-native-parent",
+          "contractDigest": "44ddf46cbad75b100d05a08ef8a2d262b16b27982af29caa9e5e281c2737eca8"
+        },
+        "startInputs": {
+          "spec.md": "63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64"
+        },
+        "taskId": "649dc27d-7242-41b2-8788-960c2accb9c1",
+        "sha": "18ceaab56ca3fdf5212698e7cfb77d12f55b698b",
+        "memberId": "dev-1",
+        "reviewer": "rev-1",
+        "failCount": 0
+      },
+      {
+        "ticket": "unrelated",
+        "request_key": "r3-native-original-unrelated",
+        "member_id": "dev-2",
+        "reviewer_id": "rev-1",
+        "contract_json": "{\"schema\":\"d21-handoff-v1\",\"projectId\":\"d21-r3-native-project\",\"teamId\":\"d21-r3-native-team\",\"workId\":\"d21-r3-native-work\",\"planRevision\":\"r1\",\"owner\":\"r3-initial-historical-fixture-owner\",\"callerProfileId\":\"lead\",\"requestKey\":\"r3-native-original-unrelated\",\"profileId\":\"dev-2\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"R3 unrelated\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"unrelated\",\"goal\":\"冻结 R3 受控小票真实行为 unrelated\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}],\"outputs\":[\"repair/unrelated.py\"],\"acceptance\":[\"identifier() 恒为 stable\"],\"reviewer\":\"rev-1\",\"dependencies\":[],\"callerRunId\":\"deterministic-r3-fixture-no-native-parent\",\"contractDigest\":\"e64d700f9823656e89cb6ea4871747f174d63bb13d9bf4256c4e1f19f4064ead\"}",
+        "state": "integrated",
+        "version": 1,
+        "current_sha": "892d955f09be43477664f6ade5bc79e5d1f5735f",
+        "integration_sha": "ab1c5ca0391a0012c1dec7ed2eb4738cc25647b9",
+        "fail_count": 0,
+        "start_inputs_json": "{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}",
+        "task_id": "cbe6bf8b-ee15-49da-97de-3ee0e6882d21",
+        "updated_at": "2026-12-04T14:04:19.225Z",
+        "contract": {
+          "schema": "d21-handoff-v1",
+          "projectId": "d21-r3-native-project",
+          "teamId": "d21-r3-native-team",
+          "workId": "d21-r3-native-work",
+          "planRevision": "r1",
+          "owner": "r3-initial-historical-fixture-owner",
+          "callerProfileId": "lead",
+          "requestKey": "r3-native-original-unrelated",
+          "profileId": "dev-2",
+          "profileRevision": "d21-r1",
+          "model": "gpt-6.1-sol",
+          "title": "R3 unrelated",
+          "access": "write",
+          "workspaceMode": "worktree",
+          "ticket": "unrelated",
+          "goal": "冻结 R3 受控小票真实行为 unrelated",
+          "inputs": [
+            {
+              "ref": "spec.md",
+              "version": "63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64"
+            }
+          ],
+          "outputs": [
+            "repair/unrelated.py"
+          ],
+          "acceptance": [
+            "identifier() 恒为 stable"
+          ],
+          "reviewer": "rev-1",
+          "dependencies": [],
+          "callerRunId": "deterministic-r3-fixture-no-native-parent",
+          "contractDigest": "e64d700f9823656e89cb6ea4871747f174d63bb13d9bf4256c4e1f19f4064ead"
+        },
+        "startInputs": {
+          "spec.md": "63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64"
+        },
+        "taskId": "cbe6bf8b-ee15-49da-97de-3ee0e6882d21",
+        "sha": "892d955f09be43477664f6ade5bc79e5d1f5735f",
+        "memberId": "dev-2",
+        "reviewer": "rev-1",
+        "failCount": 0
+      },
+      {
+        "ticket": "downstream",
+        "request_key": "r3-native-original-downstream",
+        "member_id": "dev-2",
+        "reviewer_id": "rev-1",
+        "contract_json": "{\"schema\":\"d21-handoff-v1\",\"projectId\":\"d21-r3-native-project\",\"teamId\":\"d21-r3-native-team\",\"workId\":\"d21-r3-native-work\",\"planRevision\":\"r1\",\"owner\":\"r3-initial-historical-fixture-owner\",\"callerProfileId\":\"lead\",\"requestKey\":\"r3-native-original-downstream\",\"profileId\":\"dev-2\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"R3 downstream\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"downstream\",\"goal\":\"冻结 R3 受控小票真实行为 downstream\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"},{\"ref\":\"ticket:upstream\",\"version\":\"pending\"}],\"outputs\":[\"repair/downstream.py\"],\"acceptance\":[\"按当前上游真实两值生成 normal|deferred，声明实际输入 commit SHA\"],\"reviewer\":\"rev-1\",\"dependencies\":[\"upstream\"],\"callerRunId\":\"deterministic-r3-fixture-no-native-parent\",\"contractDigest\":\"90e985eb81e6b8996d0c2074e65b6e7a791081981b5f422cd5a75df1d7e76057\"}",
+        "state": "running",
+        "version": 1,
+        "current_sha": "f3cc7e1e96e96fb3b6d736250b50d1bfbf578a1d",
+        "integration_sha": null,
+        "fail_count": 0,
+        "start_inputs_json": "{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\",\"ticket:upstream\":\"18ceaab56ca3fdf5212698e7cfb77d12f55b698b\"}",
+        "task_id": "1aab93a7-e052-4696-a827-f7d29b09da4f",
+        "updated_at": "2026-12-04T14:06:45.289Z",
+        "contract": {
+          "schema": "d21-handoff-v1",
+          "projectId": "d21-r3-native-project",
+          "teamId": "d21-r3-native-team",
+          "workId": "d21-r3-native-work",
+          "planRevision": "r1",
+          "owner": "r3-initial-historical-fixture-owner",
+          "callerProfileId": "lead",
+          "requestKey": "r3-native-original-downstream",
+          "profileId": "dev-2",
+          "profileRevision": "d21-r1",
+          "model": "gpt-6.1-sol",
+          "title": "R3 downstream",
+          "access": "write",
+          "workspaceMode": "worktree",
+          "ticket": "downstream",
+          "goal": "冻结 R3 受控小票真实行为 downstream",
+          "inputs": [
+            {
+              "ref": "spec.md",
+              "version": "63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64"
+            },
+            {
+              "ref": "ticket:upstream",
+              "version": "pending"
+            }
+          ],
+          "outputs": [
+            "repair/downstream.py"
+          ],
+          "acceptance": [
+            "按当前上游真实两值生成 normal|deferred，声明实际输入 commit SHA"
+          ],
+          "reviewer": "rev-1",
+          "dependencies": [
+            "upstream"
+          ],
+          "callerRunId": "deterministic-r3-fixture-no-native-parent",
+          "contractDigest": "90e985eb81e6b8996d0c2074e65b6e7a791081981b5f422cd5a75df1d7e76057"
+        },
+        "startInputs": {
+          "spec.md": "63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64",
+          "ticket:upstream": "18ceaab56ca3fdf5212698e7cfb77d12f55b698b"
+        },
+        "taskId": "1aab93a7-e052-4696-a827-f7d29b09da4f",
+        "sha": "f3cc7e1e96e96fb3b6d736250b50d1bfbf578a1d",
+        "memberId": "dev-2",
+        "reviewer": "rev-1",
+        "failCount": 0
+      }
+    ],
+    "queue": [
+      {
+        "ordinal": 1,
+        "member_id": "dev-1",
+        "task_id": "649dc27d-7242-41b2-8788-960c2accb9c1",
+        "kind": "author",
+        "ticket": "upstream",
+        "state": "released",
+        "created_at": "2026-12-04T14:04:18.529Z",
+        "admitted_at": "2026-12-04T14:04:18.531Z",
+        "released_at": "2026-12-04T14:04:18.582Z",
+        "drain_json": "{\"drained\":true,\"processStopped\":true,\"source\":\"TEST_FIXTURE_NO_PHYSICAL_PROCESS_EXISTS\"}"
+      },
+      {
+        "ordinal": 2,
+        "member_id": "rev-1",
+        "task_id": "r3-initial-deterministic-limited-pass-upstream",
+        "kind": "review",
+        "ticket": "upstream",
+        "state": "released",
+        "created_at": "2026-12-04T14:04:18.723Z",
+        "admitted_at": "2026-12-04T14:04:18.724Z",
+        "released_at": "2026-12-04T14:04:18.725Z",
+        "drain_json": "{\"drained\":true,\"processStopped\":true,\"source\":\"TEST_FIXTURE_NO_PHYSICAL_PROCESS_EXISTS\"}"
+      },
+      {
+        "ordinal": 3,
+        "member_id": "dev-2",
+        "task_id": "cbe6bf8b-ee15-49da-97de-3ee0e6882d21",
+        "kind": "author",
+        "ticket": "unrelated",
+        "state": "released",
+        "created_at": "2026-12-04T14:04:18.926Z",
+        "admitted_at": "2026-12-04T14:04:18.927Z",
+        "released_at": "2026-12-04T14:04:18.978Z",
+        "drain_json": "{\"drained\":true,\"processStopped\":true,\"source\":\"TEST_FIXTURE_NO_PHYSICAL_PROCESS_EXISTS\"}"
+      },
+      {
+        "ordinal": 4,
+        "member_id": "rev-1",
+        "task_id": "r3-initial-deterministic-limited-pass-unrelated",
+        "kind": "review",
+        "ticket": "unrelated",
+        "state": "released",
+        "created_at": "2026-12-04T14:04:19.036Z",
+        "admitted_at": "2026-12-04T14:04:19.037Z",
+        "released_at": "2026-12-04T14:04:19.038Z",
+        "drain_json": "{\"drained\":true,\"processStopped\":true,\"source\":\"TEST_FIXTURE_NO_PHYSICAL_PROCESS_EXISTS\"}"
+      },
+      {
+        "ordinal": 5,
+        "member_id": "dev-2",
+        "task_id": "1aab93a7-e052-4696-a827-f7d29b09da4f",
+        "kind": "author",
+        "ticket": "downstream",
+        "state": "released",
+        "created_at": "2026-12-04T14:04:19.332Z",
+        "admitted_at": "2026-12-04T14:04:19.333Z",
+        "released_at": "2026-12-04T14:04:19.384Z",
+        "drain_json": "{\"drained\":true,\"processStopped\":true,\"source\":\"TEST_FIXTURE_NO_PHYSICAL_PROCESS_EXISTS\"}"
+      },
+      {
+        "ordinal": 6,
+        "member_id": "rev-1",
+        "task_id": "r3-initial-deterministic-limited-pass-downstream",
+        "kind": "review",
+        "ticket": "downstream",
+        "state": "released",
+        "created_at": "2026-12-04T14:04:19.399Z",
+        "admitted_at": "2026-12-04T14:04:19.399Z",
+        "released_at": "2026-12-04T14:04:19.400Z",
+        "drain_json": "{\"drained\":true,\"processStopped\":true,\"source\":\"TEST_FIXTURE_NO_PHYSICAL_PROCESS_EXISTS\"}"
+      },
+      {
+        "ordinal": 7,
+        "member_id": "dev-1",
+        "task_id": "649dc27d-7242-41b2-8788-960c2accb9c1",
+        "kind": "author",
+        "ticket": null,
+        "state": "released",
+        "created_at": "2026-12-04T14:04:19.581Z",
+        "admitted_at": "2026-12-04T14:04:19.587Z",
+        "released_at": "2026-12-04T14:04:51.371Z",
+        "drain_json": "{\"drained\":true,\"processStopped\":true,\"runId\":\"47d32c42-070a-4a0c-b412-13d50128c00e\",\"pid\":9503,\"processStartedAt\":\"darwin-proc-v1:1796393059:593186\"}"
+      },
+      {
+        "ordinal": 8,
+        "member_id": "dev-2",
+        "task_id": "1aab93a7-e052-4696-a827-f7d29b09da4f",
+        "kind": "author",
+        "ticket": null,
+        "state": "released",
+        "created_at": "2026-12-04T14:04:51.401Z",
+        "admitted_at": "2026-12-04T14:04:51.402Z",
+        "released_at": "2026-12-04T14:04:51.638Z",
+        "drain_json": "{\"drained\":true,\"processStopped\":true,\"runId\":\"48097f51-aa2d-4a1d-978d-f24c4b993be4\",\"pid\":10313,\"processStartedAt\":\"darwin-proc-v1:1796393091:408973\"}"
+      },
+      {
+        "ordinal": 9,
+        "member_id": "rev-1",
+        "task_id": "61578730-5be5-4306-aefe-9429cf0614c0",
+        "kind": "review",
+        "ticket": "upstream",
+        "state": "released",
+        "created_at": "2026-12-04T14:04:51.779Z",
+        "admitted_at": "2026-12-04T14:04:51.782Z",
+        "released_at": "2026-12-04T14:05:26.209Z",
+        "drain_json": "{\"drained\":true,\"processStopped\":true,\"runId\":\"9ecc0702-8c23-42fb-b603-53d24f2693d5\",\"pid\":10344,\"processStartedAt\":\"darwin-proc-v1:1796393091:787841\"}"
+      },
+      {
+        "ordinal": 10,
+        "member_id": "dev-1",
+        "task_id": "649dc27d-7242-41b2-8788-960c2accb9c1",
+        "kind": "rework",
+        "ticket": "upstream",
+        "state": "released",
+        "created_at": "2026-12-04T14:05:26.231Z",
+        "admitted_at": "2026-12-04T14:05:26.233Z",
+        "released_at": "2026-12-04T14:06:21.293Z",
+        "drain_json": "{\"drained\":true,\"processStopped\":true,\"runId\":\"15de3684-acf6-4f3a-b5e2-1cfa73ebda3a\",\"pid\":11090,\"processStartedAt\":\"darwin-proc-v1:1796393126:238151\"}"
+      },
+      {
+        "ordinal": 11,
+        "member_id": "rev-1",
+        "task_id": "30de00ca-b45f-4298-8993-848ca80aa630",
+        "kind": "review",
+        "ticket": "upstream",
+        "state": "released",
+        "created_at": "2026-12-04T14:06:21.531Z",
+        "admitted_at": "2026-12-04T14:06:21.535Z",
+        "released_at": "2026-12-04T14:06:45.030Z",
+        "drain_json": "{\"drained\":true,\"processStopped\":true,\"runId\":\"6cbb8512-f15e-43b1-ad8c-ad333f518499\",\"pid\":12380,\"processStartedAt\":\"darwin-proc-v1:1796393181:539211\"}"
+      },
+      {
+        "ordinal": 12,
+        "member_id": "dev-2",
+        "task_id": "1aab93a7-e052-4696-a827-f7d29b09da4f",
+        "kind": "rework",
+        "ticket": "downstream",
+        "state": "active",
+        "created_at": "2026-12-04T14:06:45.286Z",
+        "admitted_at": "2026-12-04T14:06:45.289Z",
+        "released_at": null,
+        "drain_json": null
+      }
+    ],
+    "versions": [
+      {
+        "ticket": "upstream",
+        "version": 1,
+        "sha": "68a7b7ec000d2213633f80c1dcbbad700208d09b",
+        "state": "expired",
+        "meta_json": "{\"changedPaths\":[\"repair/upstream.py\"],\"range\":{\"base\":\"8b87010f37eb87de473fe6ab444c706ffc20b639\",\"head\":\"68a7b7ec000d2213633f80c1dcbbad700208d09b\",\"branch\":\"r3-upstream\",\"commits\":[\"68a7b7ec000d2213633f80c1dcbbad700208d09b\"],\"files\":[\"repair/upstream.py\"]},\"source\":\"DETERMINISTIC_INITIAL_GIT_AND_LIMITED_PASS_NOT_NATIVE\"}",
+        "input_json": "{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}",
+        "created_at": "2026-12-04T14:04:18.595Z"
+      },
+      {
+        "ticket": "unrelated",
+        "version": 1,
+        "sha": "892d955f09be43477664f6ade5bc79e5d1f5735f",
+        "state": "passed",
+        "meta_json": "{\"changedPaths\":[\"repair/unrelated.py\"],\"range\":{\"base\":\"8b87010f37eb87de473fe6ab444c706ffc20b639\",\"head\":\"892d955f09be43477664f6ade5bc79e5d1f5735f\",\"branch\":\"r3-unrelated\",\"commits\":[\"892d955f09be43477664f6ade5bc79e5d1f5735f\"],\"files\":[\"repair/unrelated.py\"]},\"source\":\"DETERMINISTIC_INITIAL_GIT_AND_LIMITED_PASS_NOT_NATIVE\"}",
+        "input_json": "{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}",
+        "created_at": "2026-12-04T14:04:18.992Z"
+      },
+      {
+        "ticket": "downstream",
+        "version": 1,
+        "sha": "f3cc7e1e96e96fb3b6d736250b50d1bfbf578a1d",
+        "state": "expired",
+        "meta_json": "{\"changedPaths\":[\"repair/downstream.py\"],\"range\":{\"base\":\"ab1c5ca0391a0012c1dec7ed2eb4738cc25647b9\",\"head\":\"f3cc7e1e96e96fb3b6d736250b50d1bfbf578a1d\",\"branch\":\"r3-downstream\",\"commits\":[\"f3cc7e1e96e96fb3b6d736250b50d1bfbf578a1d\"],\"files\":[\"repair/downstream.py\"]},\"source\":\"DETERMINISTIC_INITIAL_GIT_AND_LIMITED_PASS_NOT_NATIVE\"}",
+        "input_json": "{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\",\"ticket:upstream\":\"68a7b7ec000d2213633f80c1dcbbad700208d09b\"}",
+        "created_at": "2026-12-04T14:04:19.398Z"
+      },
+      {
+        "ticket": "upstream",
+        "version": 2,
+        "sha": "18ceaab56ca3fdf5212698e7cfb77d12f55b698b",
+        "state": "passed",
+        "meta_json": "{\"changedPaths\":[\"repair/upstream.py\"],\"range\":{\"base\":\"68a7b7ec000d2213633f80c1dcbbad700208d09b\",\"head\":\"18ceaab56ca3fdf5212698e7cfb77d12f55b698b\",\"branch\":\"r3-upstream\",\"commits\":[\"18ceaab56ca3fdf5212698e7cfb77d12f55b698b\"],\"files\":[\"repair/upstream.py\"],\"stat\":\"repair/upstream.py | 2 ++\\n 1 file changed, 2 insertions(+)\"},\"actualNativeTurn\":\"16c9b871-8368-47b1-ab84-2c1ae1f24af2\",\"actualBinding\":\"8d7f187a-021d-4f7d-a125-36ed879f19c6\"}",
+        "input_json": "{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}",
+        "created_at": "2026-12-04T14:06:21.383Z"
+      }
+    ],
+    "reviews": [
+      {
+        "receipt_id": "r3-initial-deterministic-limited-pass-upstream",
+        "ticket": "upstream",
+        "version": 1,
+        "sha": "68a7b7ec000d2213633f80c1dcbbad700208d09b",
+        "reviewer_id": "rev-1",
+        "verdict": "PASS",
+        "state": "expired",
+        "findings_json": "[\"DETERMINISTIC_INITIAL_GIT_AND_LIMITED_PASS_NOT_NATIVE: {\\\"onlyWeekday\\\":{\\\"stage\\\":\\\"prior-subset\\\",\\\"checks\\\":{\\\"weekday\\\":{\\\"pass\\\":true,\\\"expected\\\":\\\"normal\\\",\\\"actual\\\":\\\"normal\\\"}},\\\"pass\\\":true}}\"]",
+        "created_at": "2026-12-04T14:04:18.725Z"
+      },
+      {
+        "receipt_id": "r3-initial-deterministic-limited-pass-unrelated",
+        "ticket": "unrelated",
+        "version": 1,
+        "sha": "892d955f09be43477664f6ade5bc79e5d1f5735f",
+        "reviewer_id": "rev-1",
+        "verdict": "PASS",
+        "state": "current",
+        "findings_json": "[\"DETERMINISTIC_INITIAL_GIT_AND_LIMITED_PASS_NOT_NATIVE: {\\\"actualIndependentIdentifierCheck\\\":0}\"]",
+        "created_at": "2026-12-04T14:04:19.039Z"
+      },
+      {
+        "receipt_id": "r3-initial-deterministic-limited-pass-downstream",
+        "ticket": "downstream",
+        "version": 1,
+        "sha": "f3cc7e1e96e96fb3b6d736250b50d1bfbf578a1d",
+        "reviewer_id": "rev-1",
+        "verdict": "PASS",
+        "state": "expired",
+        "findings_json": "[\"DETERMINISTIC_INITIAL_GIT_AND_LIMITED_PASS_NOT_NATIVE: {\\\"derivedOldVersion\\\":\\\"68a7b7ec000d2213633f80c1dcbbad700208d09b\\\",\\\"oldActualOutput\\\":\\\"normal|normal\\\"}\"]",
+        "created_at": "2026-12-04T14:04:19.400Z"
+      },
+      {
+        "receipt_id": "a6129137-1169-4b5a-a8de-f1a095042c62",
+        "ticket": "upstream",
+        "version": 1,
+        "sha": "68a7b7ec000d2213633f80c1dcbbad700208d09b",
+        "reviewer_id": "rev-1",
+        "verdict": "FAIL",
+        "state": "expired",
+        "findings_json": "[\"当前 HEAD 与指定 SHA 一致；spec.md SHA256 与冻结输入一致，工作树无变更。\",\"独立 weekday 断言：实际返回 \\\"normal\\\"，通过，退出码 0。\",\"独立 weekend 断言：实际返回 \\\"normal\\\"，合同要求 \\\"deferred\\\"，AssertionError，退出码 1；repair/upstream.py 无条件返回 \\\"normal\\\"，属本票阻断问题。\",\"复核仅限 policy 合同；分别核对规格覆盖与代码标准，未发现另行适用的标准问题。\"]",
+        "created_at": "2026-12-04T14:05:26.212Z"
+      },
+      {
+        "receipt_id": "aff477be-b445-4219-83d8-d5633b02aeb6",
+        "ticket": "upstream",
+        "version": 2,
+        "sha": "18ceaab56ca3fdf5212698e7cfb77d12f55b698b",
+        "reviewer_id": "rev-1",
+        "verdict": "PASS",
+        "state": "current",
+        "findings_json": "[\"当前 HEAD 与指定 SHA 一致；工作区干净，repair/upstream.py 与提交源码一致。\",\"spec.md SHA256 与冻结输入版本一致。\",\"独立运行 weekday 断言：实际返回 'normal'，退出码 0。\",\"独立运行 weekend 断言：实际返回 'deferred'，退出码 0。\",\"仅复核本票 policy 合同，未发现问题。\"]",
+        "created_at": "2026-12-04T14:06:45.032Z"
+      }
+    ],
+    "interruptions": [],
+    "events": [
+      {
+        "seq": 1,
+        "kind": "config-frozen",
+        "data_json": "{\"digest\":\"48ccf6d8b7fe25ae270e4a8bb96add065c4ef3b0e2a8cc3914023c65c669d324\"}",
+        "at": "2026-12-04T14:04:18.217Z"
+      },
+      {
+        "seq": 2,
+        "kind": "request-prepared",
+        "data_json": "{\"requestKey\":\"r3-native-original-upstream\",\"ticket\":\"upstream\",\"contractDigest\":\"44ddf46cbad75b100d05a08ef8a2d262b16b27982af29caa9e5e281c2737eca8\"}",
+        "at": "2026-12-04T14:04:18.512Z"
+      },
+      {
+        "seq": 3,
+        "kind": "request-accepted",
+        "data_json": "{\"requestKey\":\"r3-native-original-upstream\",\"ticket\":\"upstream\",\"childTaskId\":\"649dc27d-7242-41b2-8788-960c2accb9c1\",\"receipt\":{\"childTaskId\":\"649dc27d-7242-41b2-8788-960c2accb9c1\",\"source\":\"CONTROLLED_FIXTURE_REAL_M14_TASK_NO_NATIVE_DELEGATION\"}}",
+        "at": "2026-12-04T14:04:18.513Z"
+      },
+      {
+        "seq": 4,
+        "kind": "request-prepared",
+        "data_json": "{\"requestKey\":\"r3-native-original-unrelated\",\"ticket\":\"unrelated\",\"contractDigest\":\"e64d700f9823656e89cb6ea4871747f174d63bb13d9bf4256c4e1f19f4064ead\"}",
+        "at": "2026-12-04T14:04:18.514Z"
+      },
+      {
+        "seq": 5,
+        "kind": "request-accepted",
+        "data_json": "{\"requestKey\":\"r3-native-original-unrelated\",\"ticket\":\"unrelated\",\"childTaskId\":\"cbe6bf8b-ee15-49da-97de-3ee0e6882d21\",\"receipt\":{\"childTaskId\":\"cbe6bf8b-ee15-49da-97de-3ee0e6882d21\",\"source\":\"CONTROLLED_FIXTURE_REAL_M14_TASK_NO_NATIVE_DELEGATION\"}}",
+        "at": "2026-12-04T14:04:18.514Z"
+      },
+      {
+        "seq": 6,
+        "kind": "queued",
+        "data_json": "{\"ordinal\":1,\"member_id\":\"dev-1\",\"task_id\":\"649dc27d-7242-41b2-8788-960c2accb9c1\",\"kind\":\"author\",\"ticket\":\"upstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T14:04:18.529Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+        "at": "2026-12-04T14:04:18.530Z"
+      },
+      {
+        "seq": 7,
+        "kind": "admitted",
+        "data_json": "{\"ordinal\":1,\"member_id\":\"dev-1\",\"task_id\":\"649dc27d-7242-41b2-8788-960c2accb9c1\",\"kind\":\"author\",\"ticket\":\"upstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T14:04:18.529Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}}",
+        "at": "2026-12-04T14:04:18.531Z"
+      },
+      {
+        "seq": 8,
+        "kind": "released",
+        "data_json": "{\"taskId\":\"649dc27d-7242-41b2-8788-960c2accb9c1\",\"ordinal\":1,\"proof\":{\"drained\":true,\"processStopped\":true,\"source\":\"TEST_FIXTURE_NO_PHYSICAL_PROCESS_EXISTS\"}}",
+        "at": "2026-12-04T14:04:18.582Z"
+      },
+      {
+        "seq": 9,
+        "kind": "commit-submitted",
+        "data_json": "{\"ticket\":\"upstream\",\"version\":1,\"sha\":\"68a7b7ec000d2213633f80c1dcbbad700208d09b\",\"meta\":{\"changedPaths\":[\"repair/upstream.py\"],\"range\":{\"base\":\"8b87010f37eb87de473fe6ab444c706ffc20b639\",\"head\":\"68a7b7ec000d2213633f80c1dcbbad700208d09b\",\"branch\":\"r3-upstream\",\"commits\":[\"68a7b7ec000d2213633f80c1dcbbad700208d09b\"],\"files\":[\"repair/upstream.py\"]},\"source\":\"DETERMINISTIC_INITIAL_GIT_AND_LIMITED_PASS_NOT_NATIVE\"},\"invalidated\":[]}",
+        "at": "2026-12-04T14:04:18.595Z"
+      },
+      {
+        "seq": 10,
+        "kind": "queued",
+        "data_json": "{\"ordinal\":2,\"member_id\":\"rev-1\",\"task_id\":\"r3-initial-deterministic-limited-pass-upstream\",\"kind\":\"review\",\"ticket\":\"upstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T14:04:18.723Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+        "at": "2026-12-04T14:04:18.723Z"
+      },
+      {
+        "seq": 11,
+        "kind": "admitted",
+        "data_json": "{\"ordinal\":2,\"member_id\":\"rev-1\",\"task_id\":\"r3-initial-deterministic-limited-pass-upstream\",\"kind\":\"review\",\"ticket\":\"upstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T14:04:18.723Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}}",
+        "at": "2026-12-04T14:04:18.724Z"
+      },
+      {
+        "seq": 12,
+        "kind": "released",
+        "data_json": "{\"taskId\":\"r3-initial-deterministic-limited-pass-upstream\",\"ordinal\":2,\"proof\":{\"drained\":true,\"processStopped\":true,\"source\":\"TEST_FIXTURE_NO_PHYSICAL_PROCESS_EXISTS\"}}",
+        "at": "2026-12-04T14:04:18.725Z"
+      },
+      {
+        "seq": 13,
+        "kind": "review",
+        "data_json": "{\"ticket\":\"upstream\",\"sha\":\"68a7b7ec000d2213633f80c1dcbbad700208d09b\",\"reviewer\":\"rev-1\",\"verdict\":\"PASS\",\"receiptId\":\"r3-initial-deterministic-limited-pass-upstream\",\"findings\":[\"DETERMINISTIC_INITIAL_GIT_AND_LIMITED_PASS_NOT_NATIVE: {\\\"onlyWeekday\\\":{\\\"stage\\\":\\\"prior-subset\\\",\\\"checks\\\":{\\\"weekday\\\":{\\\"pass\\\":true,\\\"expected\\\":\\\"normal\\\",\\\"actual\\\":\\\"normal\\\"}},\\\"pass\\\":true}}\"],\"state\":\"passed\",\"failCount\":0,\"invalidated\":[]}",
+        "at": "2026-12-04T14:04:18.725Z"
+      },
+      {
+        "seq": 14,
+        "kind": "integrated",
+        "data_json": "{\"ticket\":\"upstream\",\"sha\":\"68a7b7ec000d2213633f80c1dcbbad700208d09b\",\"integrationSha\":\"e73ff41a95ffa3ecdbb441a68d6cd908598a4cd9\"}",
+        "at": "2026-12-04T14:04:18.913Z"
+      },
+      {
+        "seq": 15,
+        "kind": "queued",
+        "data_json": "{\"ordinal\":3,\"member_id\":\"dev-2\",\"task_id\":\"cbe6bf8b-ee15-49da-97de-3ee0e6882d21\",\"kind\":\"author\",\"ticket\":\"unrelated\",\"state\":\"queued\",\"created_at\":\"2026-12-04T14:04:18.926Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+        "at": "2026-12-04T14:04:18.926Z"
+      },
+      {
+        "seq": 16,
+        "kind": "admitted",
+        "data_json": "{\"ordinal\":3,\"member_id\":\"dev-2\",\"task_id\":\"cbe6bf8b-ee15-49da-97de-3ee0e6882d21\",\"kind\":\"author\",\"ticket\":\"unrelated\",\"state\":\"queued\",\"created_at\":\"2026-12-04T14:04:18.926Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}}",
+        "at": "2026-12-04T14:04:18.927Z"
+      },
+      {
+        "seq": 17,
+        "kind": "released",
+        "data_json": "{\"taskId\":\"cbe6bf8b-ee15-49da-97de-3ee0e6882d21\",\"ordinal\":3,\"proof\":{\"drained\":true,\"processStopped\":true,\"source\":\"TEST_FIXTURE_NO_PHYSICAL_PROCESS_EXISTS\"}}",
+        "at": "2026-12-04T14:04:18.978Z"
+      },
+      {
+        "seq": 18,
+        "kind": "commit-submitted",
+        "data_json": "{\"ticket\":\"unrelated\",\"version\":1,\"sha\":\"892d955f09be43477664f6ade5bc79e5d1f5735f\",\"meta\":{\"changedPaths\":[\"repair/unrelated.py\"],\"range\":{\"base\":\"8b87010f37eb87de473fe6ab444c706ffc20b639\",\"head\":\"892d955f09be43477664f6ade5bc79e5d1f5735f\",\"branch\":\"r3-unrelated\",\"commits\":[\"892d955f09be43477664f6ade5bc79e5d1f5735f\"],\"files\":[\"repair/unrelated.py\"]},\"source\":\"DETERMINISTIC_INITIAL_GIT_AND_LIMITED_PASS_NOT_NATIVE\"},\"invalidated\":[]}",
+        "at": "2026-12-04T14:04:18.992Z"
+      },
+      {
+        "seq": 19,
+        "kind": "queued",
+        "data_json": "{\"ordinal\":4,\"member_id\":\"rev-1\",\"task_id\":\"r3-initial-deterministic-limited-pass-unrelated\",\"kind\":\"review\",\"ticket\":\"unrelated\",\"state\":\"queued\",\"created_at\":\"2026-12-04T14:04:19.036Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+        "at": "2026-12-04T14:04:19.036Z"
+      },
+      {
+        "seq": 20,
+        "kind": "admitted",
+        "data_json": "{\"ordinal\":4,\"member_id\":\"rev-1\",\"task_id\":\"r3-initial-deterministic-limited-pass-unrelated\",\"kind\":\"review\",\"ticket\":\"unrelated\",\"state\":\"queued\",\"created_at\":\"2026-12-04T14:04:19.036Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}}",
+        "at": "2026-12-04T14:04:19.037Z"
+      },
+      {
+        "seq": 21,
+        "kind": "released",
+        "data_json": "{\"taskId\":\"r3-initial-deterministic-limited-pass-unrelated\",\"ordinal\":4,\"proof\":{\"drained\":true,\"processStopped\":true,\"source\":\"TEST_FIXTURE_NO_PHYSICAL_PROCESS_EXISTS\"}}",
+        "at": "2026-12-04T14:04:19.038Z"
+      },
+      {
+        "seq": 22,
+        "kind": "review",
+        "data_json": "{\"ticket\":\"unrelated\",\"sha\":\"892d955f09be43477664f6ade5bc79e5d1f5735f\",\"reviewer\":\"rev-1\",\"verdict\":\"PASS\",\"receiptId\":\"r3-initial-deterministic-limited-pass-unrelated\",\"findings\":[\"DETERMINISTIC_INITIAL_GIT_AND_LIMITED_PASS_NOT_NATIVE: {\\\"actualIndependentIdentifierCheck\\\":0}\"],\"state\":\"passed\",\"failCount\":0,\"invalidated\":[]}",
+        "at": "2026-12-04T14:04:19.040Z"
+      },
+      {
+        "seq": 23,
+        "kind": "integrated",
+        "data_json": "{\"ticket\":\"unrelated\",\"sha\":\"892d955f09be43477664f6ade5bc79e5d1f5735f\",\"integrationSha\":\"ab1c5ca0391a0012c1dec7ed2eb4738cc25647b9\"}",
+        "at": "2026-12-04T14:04:19.225Z"
+      },
+      {
+        "seq": 24,
+        "kind": "request-prepared",
+        "data_json": "{\"requestKey\":\"r3-native-original-downstream\",\"ticket\":\"downstream\",\"contractDigest\":\"90e985eb81e6b8996d0c2074e65b6e7a791081981b5f422cd5a75df1d7e76057\"}",
+        "at": "2026-12-04T14:04:19.269Z"
+      },
+      {
+        "seq": 25,
+        "kind": "request-accepted",
+        "data_json": "{\"requestKey\":\"r3-native-original-downstream\",\"ticket\":\"downstream\",\"childTaskId\":\"1aab93a7-e052-4696-a827-f7d29b09da4f\",\"receipt\":{\"childTaskId\":\"1aab93a7-e052-4696-a827-f7d29b09da4f\",\"source\":\"CONTROLLED_FIXTURE_REAL_M14_TASK_NO_NATIVE_DELEGATION\"}}",
+        "at": "2026-12-04T14:04:19.269Z"
+      },
+      {
+        "seq": 26,
+        "kind": "queued",
+        "data_json": "{\"ordinal\":5,\"member_id\":\"dev-2\",\"task_id\":\"1aab93a7-e052-4696-a827-f7d29b09da4f\",\"kind\":\"author\",\"ticket\":\"downstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T14:04:19.332Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+        "at": "2026-12-04T14:04:19.332Z"
+      },
+      {
+        "seq": 27,
+        "kind": "admitted",
+        "data_json": "{\"ordinal\":5,\"member_id\":\"dev-2\",\"task_id\":\"1aab93a7-e052-4696-a827-f7d29b09da4f\",\"kind\":\"author\",\"ticket\":\"downstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T14:04:19.332Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\",\"ticket:upstream\":\"68a7b7ec000d2213633f80c1dcbbad700208d09b\"}}",
+        "at": "2026-12-04T14:04:19.333Z"
+      },
+      {
+        "seq": 28,
+        "kind": "released",
+        "data_json": "{\"taskId\":\"1aab93a7-e052-4696-a827-f7d29b09da4f\",\"ordinal\":5,\"proof\":{\"drained\":true,\"processStopped\":true,\"source\":\"TEST_FIXTURE_NO_PHYSICAL_PROCESS_EXISTS\"}}",
+        "at": "2026-12-04T14:04:19.384Z"
+      },
+      {
+        "seq": 29,
+        "kind": "commit-submitted",
+        "data_json": "{\"ticket\":\"downstream\",\"version\":1,\"sha\":\"f3cc7e1e96e96fb3b6d736250b50d1bfbf578a1d\",\"meta\":{\"changedPaths\":[\"repair/downstream.py\"],\"range\":{\"base\":\"ab1c5ca0391a0012c1dec7ed2eb4738cc25647b9\",\"head\":\"f3cc7e1e96e96fb3b6d736250b50d1bfbf578a1d\",\"branch\":\"r3-downstream\",\"commits\":[\"f3cc7e1e96e96fb3b6d736250b50d1bfbf578a1d\"],\"files\":[\"repair/downstream.py\"]},\"source\":\"DETERMINISTIC_INITIAL_GIT_AND_LIMITED_PASS_NOT_NATIVE\"},\"invalidated\":[]}",
+        "at": "2026-12-04T14:04:19.398Z"
+      },
+      {
+        "seq": 30,
+        "kind": "queued",
+        "data_json": "{\"ordinal\":6,\"member_id\":\"rev-1\",\"task_id\":\"r3-initial-deterministic-limited-pass-downstream\",\"kind\":\"review\",\"ticket\":\"downstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T14:04:19.399Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+        "at": "2026-12-04T14:04:19.399Z"
+      },
+      {
+        "seq": 31,
+        "kind": "admitted",
+        "data_json": "{\"ordinal\":6,\"member_id\":\"rev-1\",\"task_id\":\"r3-initial-deterministic-limited-pass-downstream\",\"kind\":\"review\",\"ticket\":\"downstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T14:04:19.399Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\",\"ticket:upstream\":\"68a7b7ec000d2213633f80c1dcbbad700208d09b\"}}",
+        "at": "2026-12-04T14:04:19.399Z"
+      },
+      {
+        "seq": 32,
+        "kind": "released",
+        "data_json": "{\"taskId\":\"r3-initial-deterministic-limited-pass-downstream\",\"ordinal\":6,\"proof\":{\"drained\":true,\"processStopped\":true,\"source\":\"TEST_FIXTURE_NO_PHYSICAL_PROCESS_EXISTS\"}}",
+        "at": "2026-12-04T14:04:19.400Z"
+      },
+      {
+        "seq": 33,
+        "kind": "review",
+        "data_json": "{\"ticket\":\"downstream\",\"sha\":\"f3cc7e1e96e96fb3b6d736250b50d1bfbf578a1d\",\"reviewer\":\"rev-1\",\"verdict\":\"PASS\",\"receiptId\":\"r3-initial-deterministic-limited-pass-downstream\",\"findings\":[\"DETERMINISTIC_INITIAL_GIT_AND_LIMITED_PASS_NOT_NATIVE: {\\\"derivedOldVersion\\\":\\\"68a7b7ec000d2213633f80c1dcbbad700208d09b\\\",\\\"oldActualOutput\\\":\\\"normal|normal\\\"}\"],\"state\":\"passed\",\"failCount\":0,\"invalidated\":[]}",
+        "at": "2026-12-04T14:04:19.400Z"
+      },
+      {
+        "seq": 34,
+        "kind": "integrated",
+        "data_json": "{\"ticket\":\"downstream\",\"sha\":\"f3cc7e1e96e96fb3b6d736250b50d1bfbf578a1d\",\"integrationSha\":\"d314b05d625d56624d49a2e78a0b6b90d90d7d08\"}",
+        "at": "2026-12-04T14:04:19.579Z"
+      },
+      {
+        "seq": 35,
+        "kind": "queued",
+        "data_json": "{\"ordinal\":7,\"member_id\":\"dev-1\",\"task_id\":\"649dc27d-7242-41b2-8788-960c2accb9c1\",\"kind\":\"author\",\"ticket\":null,\"state\":\"queued\",\"created_at\":\"2026-12-04T14:04:19.581Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+        "at": "2026-12-04T14:04:19.581Z"
+      },
+      {
+        "seq": 36,
+        "kind": "admitted",
+        "data_json": "{\"ordinal\":7,\"member_id\":\"dev-1\",\"task_id\":\"649dc27d-7242-41b2-8788-960c2accb9c1\",\"kind\":\"author\",\"ticket\":null,\"state\":\"queued\",\"created_at\":\"2026-12-04T14:04:19.581Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+        "at": "2026-12-04T14:04:19.587Z"
+      },
+      {
+        "seq": 37,
+        "kind": "released",
+        "data_json": "{\"taskId\":\"649dc27d-7242-41b2-8788-960c2accb9c1\",\"ordinal\":7,\"proof\":{\"drained\":true,\"processStopped\":true,\"runId\":\"47d32c42-070a-4a0c-b412-13d50128c00e\",\"pid\":9503,\"processStartedAt\":\"darwin-proc-v1:1796393059:593186\"}}",
+        "at": "2026-12-04T14:04:51.371Z"
+      },
+      {
+        "seq": 38,
+        "kind": "queued",
+        "data_json": "{\"ordinal\":8,\"member_id\":\"dev-2\",\"task_id\":\"1aab93a7-e052-4696-a827-f7d29b09da4f\",\"kind\":\"author\",\"ticket\":null,\"state\":\"queued\",\"created_at\":\"2026-12-04T14:04:51.401Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+        "at": "2026-12-04T14:04:51.401Z"
+      },
+      {
+        "seq": 39,
+        "kind": "admitted",
+        "data_json": "{\"ordinal\":8,\"member_id\":\"dev-2\",\"task_id\":\"1aab93a7-e052-4696-a827-f7d29b09da4f\",\"kind\":\"author\",\"ticket\":null,\"state\":\"queued\",\"created_at\":\"2026-12-04T14:04:51.401Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+        "at": "2026-12-04T14:04:51.402Z"
+      },
+      {
+        "seq": 40,
+        "kind": "released",
+        "data_json": "{\"taskId\":\"1aab93a7-e052-4696-a827-f7d29b09da4f\",\"ordinal\":8,\"proof\":{\"drained\":true,\"processStopped\":true,\"runId\":\"48097f51-aa2d-4a1d-978d-f24c4b993be4\",\"pid\":10313,\"processStartedAt\":\"darwin-proc-v1:1796393091:408973\"}}",
+        "at": "2026-12-04T14:04:51.638Z"
+      },
+      {
+        "seq": 41,
+        "kind": "dependents-invalidated",
+        "data_json": "{\"ticket\":\"upstream\",\"invalidated\":[\"downstream\"]}",
+        "at": "2026-12-04T14:04:51.761Z"
+      },
+      {
+        "seq": 42,
+        "kind": "re-review-requested",
+        "data_json": "{\"ticket\":\"upstream\",\"reason\":\"Frozen independent boundary oracle now shows actual weekend mismatch\",\"invalidated\":[\"downstream\"]}",
+        "at": "2026-12-04T14:04:51.762Z"
+      },
+      {
+        "seq": 43,
+        "kind": "queued",
+        "data_json": "{\"ordinal\":9,\"member_id\":\"rev-1\",\"task_id\":\"61578730-5be5-4306-aefe-9429cf0614c0\",\"kind\":\"review\",\"ticket\":\"upstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T14:04:51.779Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+        "at": "2026-12-04T14:04:51.779Z"
+      },
+      {
+        "seq": 44,
+        "kind": "admitted",
+        "data_json": "{\"ordinal\":9,\"member_id\":\"rev-1\",\"task_id\":\"61578730-5be5-4306-aefe-9429cf0614c0\",\"kind\":\"review\",\"ticket\":\"upstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T14:04:51.779Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}}",
+        "at": "2026-12-04T14:04:51.782Z"
+      },
+      {
+        "seq": 45,
+        "kind": "released",
+        "data_json": "{\"taskId\":\"61578730-5be5-4306-aefe-9429cf0614c0\",\"ordinal\":9,\"proof\":{\"drained\":true,\"processStopped\":true,\"runId\":\"9ecc0702-8c23-42fb-b603-53d24f2693d5\",\"pid\":10344,\"processStartedAt\":\"darwin-proc-v1:1796393091:787841\"}}",
+        "at": "2026-12-04T14:05:26.209Z"
+      },
+      {
+        "seq": 46,
+        "kind": "dependents-invalidated",
+        "data_json": "{\"ticket\":\"upstream\",\"invalidated\":[\"downstream\"]}",
+        "at": "2026-12-04T14:05:26.213Z"
+      },
+      {
+        "seq": 47,
+        "kind": "review",
+        "data_json": "{\"ticket\":\"upstream\",\"sha\":\"68a7b7ec000d2213633f80c1dcbbad700208d09b\",\"reviewer\":\"rev-1\",\"verdict\":\"FAIL\",\"receiptId\":\"a6129137-1169-4b5a-a8de-f1a095042c62\",\"findings\":[\"当前 HEAD 与指定 SHA 一致；spec.md SHA256 与冻结输入一致，工作树无变更。\",\"独立 weekday 断言：实际返回 \\\"normal\\\"，通过，退出码 0。\",\"独立 weekend 断言：实际返回 \\\"normal\\\"，合同要求 \\\"deferred\\\"，AssertionError，退出码 1；repair/upstream.py 无条件返回 \\\"normal\\\"，属本票阻断问题。\",\"复核仅限 policy 合同；分别核对规格覆盖与代码标准，未发现另行适用的标准问题。\"],\"state\":\"rework\",\"failCount\":1,\"invalidated\":[\"downstream\"]}",
+        "at": "2026-12-04T14:05:26.213Z"
+      },
+      {
+        "seq": 48,
+        "kind": "queued",
+        "data_json": "{\"ordinal\":10,\"member_id\":\"dev-1\",\"task_id\":\"649dc27d-7242-41b2-8788-960c2accb9c1\",\"kind\":\"rework\",\"ticket\":\"upstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T14:05:26.231Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+        "at": "2026-12-04T14:05:26.231Z"
+      },
+      {
+        "seq": 49,
+        "kind": "admitted",
+        "data_json": "{\"ordinal\":10,\"member_id\":\"dev-1\",\"task_id\":\"649dc27d-7242-41b2-8788-960c2accb9c1\",\"kind\":\"rework\",\"ticket\":\"upstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T14:05:26.231Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}}",
+        "at": "2026-12-04T14:05:26.233Z"
+      },
+      {
+        "seq": 50,
+        "kind": "released",
+        "data_json": "{\"taskId\":\"649dc27d-7242-41b2-8788-960c2accb9c1\",\"ordinal\":10,\"proof\":{\"drained\":true,\"processStopped\":true,\"runId\":\"15de3684-acf6-4f3a-b5e2-1cfa73ebda3a\",\"pid\":11090,\"processStartedAt\":\"darwin-proc-v1:1796393126:238151\"}}",
+        "at": "2026-12-04T14:06:21.293Z"
+      },
+      {
+        "seq": 51,
+        "kind": "dependents-invalidated",
+        "data_json": "{\"ticket\":\"upstream\",\"invalidated\":[\"downstream\"]}",
+        "at": "2026-12-04T14:06:21.383Z"
+      },
+      {
+        "seq": 52,
+        "kind": "commit-submitted",
+        "data_json": "{\"ticket\":\"upstream\",\"version\":2,\"sha\":\"18ceaab56ca3fdf5212698e7cfb77d12f55b698b\",\"meta\":{\"changedPaths\":[\"repair/upstream.py\"],\"range\":{\"base\":\"68a7b7ec000d2213633f80c1dcbbad700208d09b\",\"head\":\"18ceaab56ca3fdf5212698e7cfb77d12f55b698b\",\"branch\":\"r3-upstream\",\"commits\":[\"18ceaab56ca3fdf5212698e7cfb77d12f55b698b\"],\"files\":[\"repair/upstream.py\"],\"stat\":\"repair/upstream.py | 2 ++\\n 1 file changed, 2 insertions(+)\"},\"actualNativeTurn\":\"16c9b871-8368-47b1-ab84-2c1ae1f24af2\",\"actualBinding\":\"8d7f187a-021d-4f7d-a125-36ed879f19c6\"},\"invalidated\":[\"downstream\"]}",
+        "at": "2026-12-04T14:06:21.383Z"
+      },
+      {
+        "seq": 53,
+        "kind": "queued",
+        "data_json": "{\"ordinal\":11,\"member_id\":\"rev-1\",\"task_id\":\"30de00ca-b45f-4298-8993-848ca80aa630\",\"kind\":\"review\",\"ticket\":\"upstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T14:06:21.531Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+        "at": "2026-12-04T14:06:21.531Z"
+      },
+      {
+        "seq": 54,
+        "kind": "admitted",
+        "data_json": "{\"ordinal\":11,\"member_id\":\"rev-1\",\"task_id\":\"30de00ca-b45f-4298-8993-848ca80aa630\",\"kind\":\"review\",\"ticket\":\"upstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T14:06:21.531Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\"}}",
+        "at": "2026-12-04T14:06:21.535Z"
+      },
+      {
+        "seq": 55,
+        "kind": "released",
+        "data_json": "{\"taskId\":\"30de00ca-b45f-4298-8993-848ca80aa630\",\"ordinal\":11,\"proof\":{\"drained\":true,\"processStopped\":true,\"runId\":\"6cbb8512-f15e-43b1-ad8c-ad333f518499\",\"pid\":12380,\"processStartedAt\":\"darwin-proc-v1:1796393181:539211\"}}",
+        "at": "2026-12-04T14:06:45.030Z"
+      },
+      {
+        "seq": 56,
+        "kind": "review",
+        "data_json": "{\"ticket\":\"upstream\",\"sha\":\"18ceaab56ca3fdf5212698e7cfb77d12f55b698b\",\"reviewer\":\"rev-1\",\"verdict\":\"PASS\",\"receiptId\":\"aff477be-b445-4219-83d8-d5633b02aeb6\",\"findings\":[\"当前 HEAD 与指定 SHA 一致；工作区干净，repair/upstream.py 与提交源码一致。\",\"spec.md SHA256 与冻结输入版本一致。\",\"独立运行 weekday 断言：实际返回 'normal'，退出码 0。\",\"独立运行 weekend 断言：实际返回 'deferred'，退出码 0。\",\"仅复核本票 policy 合同，未发现问题。\"],\"state\":\"passed\",\"failCount\":0,\"invalidated\":[]}",
+        "at": "2026-12-04T14:06:45.033Z"
+      },
+      {
+        "seq": 57,
+        "kind": "integrated",
+        "data_json": "{\"ticket\":\"upstream\",\"sha\":\"18ceaab56ca3fdf5212698e7cfb77d12f55b698b\",\"integrationSha\":\"f188df92e36dc8716421bab83536d21ee63aa5fe\"}",
+        "at": "2026-12-04T14:06:45.230Z"
+      },
+      {
+        "seq": 58,
+        "kind": "queued",
+        "data_json": "{\"ordinal\":12,\"member_id\":\"dev-2\",\"task_id\":\"1aab93a7-e052-4696-a827-f7d29b09da4f\",\"kind\":\"rework\",\"ticket\":\"downstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T14:06:45.286Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+        "at": "2026-12-04T14:06:45.286Z"
+      },
+      {
+        "seq": 59,
+        "kind": "admitted",
+        "data_json": "{\"ordinal\":12,\"member_id\":\"dev-2\",\"task_id\":\"1aab93a7-e052-4696-a827-f7d29b09da4f\",\"kind\":\"rework\",\"ticket\":\"downstream\",\"state\":\"queued\",\"created_at\":\"2026-12-04T14:06:45.286Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\",\"ticket:upstream\":\"18ceaab56ca3fdf5212698e7cfb77d12f55b698b\"}}",
+        "at": "2026-12-04T14:06:45.289Z"
+      }
+    ],
+    "oracle": null
+  }
+}

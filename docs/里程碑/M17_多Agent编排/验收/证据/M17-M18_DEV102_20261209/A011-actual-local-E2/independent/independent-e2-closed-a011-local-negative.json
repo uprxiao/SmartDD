@@ -1,0 +1,531 @@
+{
+  "schema": 1,
+  "identity": "DEV101-A011-B006-local-negative-E2-e0mkv0zt",
+  "recordedAt": "2026-12-08T23:52:01.266757+00:00",
+  "basis": {
+    "originalReadyManifestSHA": "29b0cefbe2fc71b43da3d8bb631b741764877d769bd0c3a271668c0b313e6f50",
+    "verifiedUnchangedOriginalPreparedFiles": [
+      "driver/check-main-labels.cjs",
+      "driver/fixture-spec.mjs",
+      "driver/geometry.mjs",
+      "driver/reload-stability.mjs",
+      "driver/run-a011-e.mjs",
+      "driver/structural-preflight.mjs",
+      "driver/target.mjs",
+      "relay/policy-preflight.mjs",
+      "relay/policy.mjs",
+      "relay/run-local-fixture.mjs",
+      "relay/source-current-envelope-preflight.mjs",
+      "evidence/cdp-preflight.json",
+      "evidence/current-source-envelope-preflight.json",
+      "evidence/current-source-envelope-preflight.stderr",
+      "evidence/current-source-envelope-preflight.stdout",
+      "evidence/driver-plan.json",
+      "evidence/local-relay-plan.json",
+      "evidence/main-label-cleanup-preflight.json",
+      "evidence/policy-preflight-console.txt",
+      "evidence/policy-preflight.json",
+      "evidence/port-preflight.err",
+      "evidence/port-preflight.out",
+      "evidence/port-preflight.status",
+      "evidence/preconditions.json",
+      "evidence/structural-preflight-console.txt",
+      "evidence/structural-preflight.json",
+      "prepared-local-negative.md",
+      "own-project/unneeded-marker.txt"
+    ],
+    "mutablePhase": {
+      "beforeSHA": "758aa2020204c89d2d1828500ea70ef086ba2f20fc631602b0d88a2cb593efab",
+      "afterSHA": "e8023b2b1e8ab6fda746af9a49b1f92e69907b147fa82a17dd7d99bdb234582f",
+      "exactFinal": "closed-observation"
+    },
+    "coordinatorPhysicalCloseSHA": "f198666672270523c578239f97f908695281c0737e2d6e1eee7b05cfb5603e36",
+    "actualResultSHA": "f915bfba6a4335f41746b492a4b98999c3ddf6a4d199116ac6916cebc61c4ad6",
+    "relayStateSHA": "4e3b9fe138862e5716c5b48159e6eb7cf19e0769b608b6ed974ee482c9d75099",
+    "sourceContinuity": {
+      "src/main/core/bots/native-profile-probe.ts": {
+        "sha256": "5806ab57ee83e4b2f461f15cecb03ef57191e1680cb13278557e76439c4d02a5",
+        "lock": "manifest overlay"
+      },
+      "src/main/core/bots/native-profile-qualification.ts": {
+        "sha256": "aadf1b54987f423dcfc1c79b8b951d9ba5c418df76880d38dec1bba367ceba4d",
+        "lock": "manifest overlay"
+      },
+      "src/main/core/agent/drivers/claude-managed-relay.ts": {
+        "sha256": "81e0c1ca711f77f1ec9ec0a0f3c8d18497dbb28f3eda466290204ea14227a33d",
+        "lock": "manifest overlay"
+      },
+      "src/renderer/features/bots/native-profile-probe.tsx": {
+        "sha256": "77478243f7e10cb0166fcf393cd731251f3264bb1746cbbb258b593fd21ba81b",
+        "lock": "manifest overlay"
+      }
+    }
+  },
+  "physical": {
+    "appPID": 70203,
+    "appBirth": "darwin-proc-v1:1796773679:110237",
+    "appExit": {
+      "pid": 70203,
+      "code": 0,
+      "signal": null
+    },
+    "relayPID": 66838,
+    "relayExit": 0,
+    "driverExit": 1,
+    "freshIndependentObservation": {
+      "originalProcessDisposition": {
+        "app70203": 1,
+        "relay66838": 1
+      },
+      "originalAppProcessAfter": {
+        "schema": 1,
+        "state": "stopped"
+      },
+      "independentPsRepeated": false,
+      "exactDatabaseHolder": {
+        "exit": 1,
+        "stdoutBytes": 0,
+        "stderrBytes": 0
+      },
+      "ports": {
+        "50371": {
+          "exit": 1,
+          "stdoutBytes": 0,
+          "stderrBytes": 0
+        },
+        "50360": {
+          "exit": 1,
+          "stdoutBytes": 0,
+          "stderrBytes": 0
+        },
+        "3425": {
+          "exit": 1,
+          "stdoutBytes": 0,
+          "stderrBytes": 0
+        }
+      }
+    },
+    "databaseBeforeAndAfter": {
+      "device": 16777231,
+      "inode": 438334842,
+      "bytes": 3289088,
+      "sha256": "ad96ee6739dd5d0aab91019a5367ccc80463a5b98a8766f80aa2168be2b2c826",
+      "sidecarNames": []
+    },
+    "privatePhysicalCopyDifferentInode": true,
+    "copyReadOnlyImmutableQueryOnly": true,
+    "quickCheck": "ok",
+    "foreignKeyViolations": 0,
+    "leasesAllReleased": [
+      [
+        "released",
+        "application-activation",
+        4
+      ],
+      [
+        "released",
+        "install",
+        26
+      ],
+      [
+        "released",
+        "ui",
+        8
+      ]
+    ],
+    "operationsCommitted": [
+      [
+        "committed",
+        23
+      ]
+    ],
+    "resourcesReady": [
+      [
+        "ready",
+        21
+      ]
+    ],
+    "allOriginalStopped": true
+  },
+  "actual": {
+    "steps": [
+      {
+        "id": "01-fresh-isolated-no-credential-product-preconditions",
+        "state": "pass",
+        "startedAt": "2026-12-08T23:47:59.106Z",
+        "endedAt": "2026-12-08T23:48:09.915Z"
+      },
+      {
+        "id": "02-actual-one-ping-and-profile-preconditions",
+        "state": "pass",
+        "startedAt": "2026-12-08T23:48:09.916Z",
+        "endedAt": "2026-12-08T23:48:12.249Z"
+      },
+      {
+        "id": "03-one-real-qualification-confirmation-and-safe-original-http400",
+        "state": "fail",
+        "startedAt": "2026-12-08T23:48:12.253Z",
+        "endedAt": "2026-12-08T23:48:13.715Z"
+      }
+    ],
+    "realUIInputs": [
+      "original home",
+      "original private project menu",
+      "original project-team menu",
+      "open exact own member",
+      "original member model and Skills",
+      "single native qualification intent",
+      "single explicit actual UI qualification request"
+    ],
+    "qualificationExplicitConfirmations": 1,
+    "phaseSequence": [
+      "connectivity",
+      "qualification",
+      "closed-observation"
+    ],
+    "relayAccepted": 1,
+    "relayRejected": 1,
+    "relayRejectCode": "unexpected-model-or-finite-metadata",
+    "relayUnknown": false,
+    "fixedPingActual": {
+      "http": 200,
+      "once": true,
+      "requestSHA": "775a8781d96e45ddc89044b524eeef67f617d44177c26ee34596465771768edd",
+      "responseSHA": "8111e57fd996a22cee75c97629f5c939399b0dcdf5223987ab120f432bc87cd4"
+    },
+    "firstQualificationTargetHTTP400Reached": false,
+    "actualProbeDurable": {
+      "requestId": "7f62d40f-bc7f-4a39-a707-72c6b4de5415",
+      "profileId": "e1142d72-fa37-47c2-8d96-68fd6152bad9",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "hostContract": "3e284ff7ba00bb59e480001fa466edb465aab6b75c0d524bc493495c890dcefc",
+      "profileDigest": "e193b998f98e5d5a6b6fbb581e2380b3ac52aa5c7245b4ce662c8503f59e4c68",
+      "state": "failed",
+      "exactSafeStage": "真实验证未通过：真实原生普通回合 1/7 · 已配置传输端返回 HTTP 403（仅响应状态，具体错误原因未核）",
+      "stageSHA": "ef9a744cf6704f81ed287b34a9acc146d7fa46b61308dba720c7e5854630fd04",
+      "stageBytes": 137,
+      "safeHTTP403": true,
+      "expectedHTTP400Observed": false,
+      "evidenceDigestNull": true,
+      "evidenceJsonNull": true,
+      "invalidationNull": true,
+      "createdAt": 1796773693006,
+      "updatedAt": 1796773693733,
+      "actualFinalReadOnlyDatabaseEvidenceNotUI": true
+    },
+    "provider": {
+      "id": "55140da9-1b09-406d-baa1-482c5bebd5a2",
+      "preset": "magpie",
+      "authType": "api-key",
+      "secretRefIsNull": 1,
+      "identityRevision": 1,
+      "exactLocalEndpoint": 1,
+      "modelsCount": 1,
+      "model": "claude-opus-5-5",
+      "claudeAvailability": "available",
+      "codexAvailability": "untested",
+      "checkStatus": "available",
+      "actualAttempts": 1,
+      "failureCount": 0
+    },
+    "sourcePreconditions": {
+      "providerId": "55140da9-1b09-406d-baa1-482c5bebd5a2",
+      "profileId": "e1142d72-fa37-47c2-8d96-68fd6152bad9",
+      "projectId": "29cf94a8-30ac-407b-ae00-447e5dd54501",
+      "teamId": "80613c16-4df1-4487-8a69-874e1c53ccac",
+      "memberId": "329076af-9b85-4f2f-b6e9-41d52ebcc6e8",
+      "memberRevisionId": "a3abeabb-c333-4a84-aaed-52730d02cb0d",
+      "templateId": "72d053a6-89e8-48df-a728-c4ecbaf304c3",
+      "templateRevisionId": "a0a7e120-c729-4cbe-9feb-d028a8ed002b",
+      "source": "real configured product services and local synthetic connectivity only",
+      "publicLocalEndpoint": true,
+      "keyRows": 0,
+      "pingOriginalAttempts": 1,
+      "notNativeQualification": true
+    },
+    "instanceRevisionV1ProfileAndSkills0": true,
+    "countsAll170Tables": {
+      "__drizzle_migrations": 56,
+      "agent_bindings": 0,
+      "agent_capability_sessions": 0,
+      "agent_commit_provenance": 0,
+      "agent_delegation_attempts": 0,
+      "agent_delegations": 0,
+      "agent_directory_queue": 0,
+      "agent_driver_probes": 1,
+      "agent_events": 0,
+      "agent_goals": 0,
+      "agent_intents": 0,
+      "agent_items": 0,
+      "agent_pending_cleanup": 0,
+      "agent_requests": 0,
+      "agent_resource_refs": 0,
+      "agent_retained_run_identity": 0,
+      "agent_tasks": 0,
+      "agent_transfers": 0,
+      "agent_turn_changes": 0,
+      "agent_turns": 0,
+      "agent_workspaces": 0,
+      "ai_profiles": 1,
+      "ai_providers": 1,
+      "ai_run_configs": 1,
+      "ai_task_snapshots": 0,
+      "ai_tools": 3,
+      "app_secrets": 0,
+      "app_settings": 1,
+      "application_activity_subjects": 0,
+      "application_binding_changes": 0,
+      "application_binding_slot_revisions": 2,
+      "application_catalog_state": 3,
+      "application_connections": 0,
+      "application_data_operations": 0,
+      "application_data_resources": 0,
+      "application_host_applications": 4,
+      "application_host_providers": 4,
+      "application_index_waiters": 0,
+      "application_invocations": 0,
+      "application_mail_operation_sources": 0,
+      "application_project_bindings": 0,
+      "application_project_settings": 2,
+      "application_read_receipt_checks": 0,
+      "application_secret_changes": 0,
+      "application_zentao_cursors": 0,
+      "application_zentao_files": 0,
+      "application_zentao_operation_objects": 0,
+      "application_zentao_operation_resources": 0,
+      "application_zentao_revisions": 0,
+      "bot_actual_results": 0,
+      "bot_admissions": 0,
+      "bot_artifact_versions": 0,
+      "bot_artifacts": 0,
+      "bot_budget_operations": 0,
+      "bot_budget_revisions": 0,
+      "bot_content_objects": 24,
+      "bot_content_operations": 8,
+      "bot_execution_attempts": 0,
+      "bot_group_conversations": 0,
+      "bot_group_message_roots": 0,
+      "bot_group_messages": 0,
+      "bot_group_question_admissions": 0,
+      "bot_handoffs": 0,
+      "bot_instance_revisions": 1,
+      "bot_instances": 1,
+      "bot_launch_clock": 0,
+      "bot_launch_preparations": 0,
+      "bot_member_queue_order": 0,
+      "bot_memories": 0,
+      "bot_memory_proposals": 0,
+      "bot_memory_revisions": 0,
+      "bot_native_profile_probes": 1,
+      "bot_operation_evidence": 0,
+      "bot_plan_heads": 0,
+      "bot_plan_nodes": 0,
+      "bot_plan_revisions": 0,
+      "bot_private_workspaces": 0,
+      "bot_requirement_revisions": 0,
+      "bot_review_receipts": 0,
+      "bot_rule_revisions": 1,
+      "bot_team_execution_snapshots": 0,
+      "bot_team_template_revisions": 1,
+      "bot_team_templates": 1,
+      "bot_teams": 1,
+      "bot_template_revisions": 7,
+      "bot_templates": 7,
+      "bot_work_actor_bindings": 0,
+      "bot_work_confirmations": 0,
+      "bot_work_decisions": 0,
+      "bot_work_events": 0,
+      "bot_work_runs": 0,
+      "bot_work_types": 11,
+      "bot_works": 0,
+      "browser_operations": 0,
+      "builtin_plugin_defaults": 2,
+      "builtin_plugin_project_preferences": 2,
+      "business_host_epochs": 1,
+      "capability_active_packages": 4,
+      "capability_agent_adapters": 13,
+      "capability_bridge_observations": 0,
+      "capability_broker_denials": 0,
+      "capability_builtin_package_sources": 4,
+      "capability_discovery_roots": 0,
+      "capability_install_journal": 4,
+      "capability_lease_resources": 0,
+      "capability_legacy_h_bindings": 0,
+      "capability_legacy_migration_preparations": 0,
+      "capability_package_contracts": 161,
+      "capability_packages": 4,
+      "capability_registry": 27,
+      "capability_registry_preferences": 1,
+      "capability_resource_dependencies": 4,
+      "capability_resource_leases": 38,
+      "capability_resource_operations": 23,
+      "capability_resources": 21,
+      "capability_run_activities": 0,
+      "capability_run_preparations": 0,
+      "capability_run_processes": 0,
+      "capability_run_restrictions": 0,
+      "capability_runs": 0,
+      "capability_schema_migrations": 0,
+      "capability_session_holds": 0,
+      "capability_session_identities": 0,
+      "capability_session_mcp_names": 0,
+      "capability_session_refs": 0,
+      "capability_session_snapshots": 0,
+      "capability_skill_observations": 0,
+      "capability_skill_placements": 0,
+      "capability_snapshot_versions": 0,
+      "capability_store_state": 1,
+      "imported_keys": 0,
+      "mail_attachment_objects": 0,
+      "mail_blob_objects": 0,
+      "mail_blob_writes": 0,
+      "mail_draft_mutations": 0,
+      "mail_draft_revisions": 0,
+      "mail_drafts": 0,
+      "mail_send_executions": 0,
+      "mail_send_grants": 0,
+      "mail_send_intents": 0,
+      "mail_sender_confirmation_versions": 0,
+      "mail_sender_confirmations": 0,
+      "mail_user_action_sources": 0,
+      "plugin_builtin_migrations": 1,
+      "plugin_connection_defaults": 1,
+      "plugin_installations": 1,
+      "plugin_lifecycle_changes": 1,
+      "plugin_packages": 1,
+      "plugin_project_preferences": 0,
+      "plugin_runtime_health": 0,
+      "plugin_runtime_leases": 1,
+      "plugin_ui_reads": 0,
+      "plugin_write_approvals": 0,
+      "project_capabilities": 0,
+      "project_databases": 0,
+      "project_dirs": 1,
+      "project_import_receipts": 0,
+      "project_servers": 0,
+      "projects": 1,
+      "schedule_manual_requests": 0,
+      "schedule_notification_events": 0,
+      "schedule_occurrences": 0,
+      "schedule_plans": 0,
+      "schedule_workbench_drafts": 0,
+      "schedule_workbench_runs": 0,
+      "schedule_workspace_links": 0,
+      "scheduled_turn_origins": 0,
+      "sessions": 0,
+      "skill_versions": 2,
+      "tasks": 0
+    },
+    "guardedCounts": {
+      "app_secrets": 0,
+      "tasks": 0,
+      "agent_tasks": 0,
+      "agent_turns": 0,
+      "capability_runs": 0,
+      "capability_run_processes": 0,
+      "capability_run_preparations": 0,
+      "capability_lease_resources": 0,
+      "capability_bridge_observations": 0,
+      "capability_session_identities": 0,
+      "bot_works": 0,
+      "bot_work_runs": 0,
+      "bot_execution_attempts": 0,
+      "bot_admissions": 0,
+      "agent_delegations": 0,
+      "agent_delegation_attempts": 0,
+      "bot_budget_operations": 0,
+      "bot_budget_revisions": 0,
+      "bot_actual_results": 0,
+      "bot_artifacts": 0,
+      "bot_artifact_versions": 0,
+      "bot_work_actor_bindings": 0,
+      "bot_work_confirmations": 0,
+      "bot_work_decisions": 0,
+      "bot_work_events": 0,
+      "bot_group_conversations": 0,
+      "bot_group_messages": 0,
+      "bot_group_question_admissions": 0,
+      "bot_plan_revisions": 0,
+      "bot_plan_nodes": 0,
+      "bot_launch_preparations": 0,
+      "bot_operation_evidence": 0,
+      "bot_review_receipts": 0,
+      "bot_handoffs": 0,
+      "bot_private_workspaces": 0,
+      "bot_team_execution_snapshots": 0
+    },
+    "toolCatalogueLoginOnly": [
+      {
+        "id": "tool-antigravity",
+        "kind": "antigravity",
+        "installed": 1,
+        "login": "none"
+      },
+      {
+        "id": "tool-claude",
+        "kind": "claude",
+        "installed": 1,
+        "login": "none"
+      },
+      {
+        "id": "tool-codex",
+        "kind": "codex",
+        "installed": 1,
+        "login": "none"
+      }
+    ],
+    "hostEpochOwnerOriginal": {
+      "pid": 70203,
+      "birth": "darwin-proc-v1:1796773679:110237"
+    },
+    "actualVerifiedQualificationRows": 0,
+    "zeroActualWorkTaskRunAndKeys": true,
+    "externalRequests": 0,
+    "fixedSyntheticRawErrorLiteralsAbsent": true,
+    "rendererErrors": 0,
+    "rawAppLogRetained": false,
+    "realVisibleUI": [
+      {
+        "relativePath": "evidence/actual/01-real-current-unverified-panel.png",
+        "observed": "actual project Team, same member instance V1, model+effort displayed as (目标，待实证), 1 configuration/capability awaiting verification; model and Skills selected; lower panel below fold",
+        "sha256": "123b432eed3952eb8a5a6bc5e76eafaf6005d8d3199ae58cf122d7c83964c63c"
+      },
+      {
+        "relativePath": "evidence/actual/02-actual-consent-one-confirmation.png",
+        "observed": "same current Profile/model/high; original unverified panel, actual confirmation button and cost warning, no project data, no project write or Skill grant",
+        "sha256": "0aef3d4a711091965569c9ae1837a150548f29f5fb78da4840cf38920e11056b"
+      },
+      {
+        "relativePath": "evidence/actual/failure-03-one-real-qualification-confirmation-and-safe-original-http400.png",
+        "observed": "same exact member/model: transient preparing independent synthetic materials (准备独立合成资料); selected methods (0); no visible final failed HTTP403 or HTTP400 or proof",
+        "sha256": "c3a3dce964b095834831d4b006d17244e5d037a64d2ae48ee4670ac1af41cbdb"
+      }
+    ],
+    "finalHTTP403OrFinalFailedActuallyVisible": false
+  },
+  "rootCause": {
+    "class": "local strict fixture rejected expected qualification before providing intended HTTP400; production persisted actually observed local HTTP403 numeric safe fact",
+    "actualRetainedCompositePredicate": "unexpected-model-or-finite-metadata",
+    "actualWireFieldValuesObserved": false,
+    "noSpecificMismatchClaim": true,
+    "noFixtureRelaxationOrRetry": true
+  },
+  "caseAdjudication": {
+    "A011": "partial: actual original qualification initiated, real local safe failed/no-evidence host durable receipt; no target400 or Work prepare/accept/full U/I/E/S",
+    "B006": "partial: actual UI V1/target/unverified/confirmation/prepared transient, no final error UI or original multi-method selection/save/reopen/full preflight; no actual provider proof",
+    "newFormalWholeCases": 0,
+    "negativeGroupStop": true
+  },
+  "boundary": {
+    "originalNeverOpenedBySQLite": true,
+    "originalBytesPreserved": true,
+    "newApp": 0,
+    "newCLI": 0,
+    "newListener": 0,
+    "newActualRequests": 0,
+    "noRawSDKOrCredentialReadOrArchive": true,
+    "noNewCandidate": true,
+    "noRetry": true
+  }
+}

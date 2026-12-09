@@ -1,0 +1,118 @@
+{
+  "scope": "Independent actual browser UI test with fresh loopback app; stable DOM IDs from architecture; no external navigation; UI error cases collected",
+  "checks": [
+    {
+      "id": "AC27-ui",
+      "description": "空库真实首页与六导航",
+      "passed": true,
+      "actual": "real empty landing"
+    },
+    {
+      "id": "AC01-ui",
+      "description": "实际新增字段、去空白及成功返回",
+      "passed": true,
+      "actual": 1
+    },
+    {
+      "id": "AC02-ui",
+      "description": "实际重复编码错误",
+      "passed": true,
+      "actual": "duplicate rejected"
+    },
+    {
+      "id": "AC03-ui",
+      "description": "同名不同编码新增",
+      "passed": true,
+      "actual": 2
+    },
+    {
+      "id": "AC09-ui",
+      "description": "搜索空状态与清除筛选",
+      "passed": true,
+      "actual": "clear succeeded"
+    },
+    {
+      "id": "AC08-ui",
+      "description": "实际关键词与分类交集",
+      "passed": true,
+      "actual": "visible category filtering"
+    },
+    {
+      "id": "AC17-ui",
+      "description": "重复点击：服务真实返回延迟期间按钮禁用，且仅一条流水",
+      "passed": true,
+      "actual": {
+        "requestCount": 1,
+        "actualServiceStatus": 201,
+        "toast": "入库成功：UI-A001 +5，当前库存 5"
+      }
+    },
+    {
+      "id": "AC14-ui",
+      "description": "实际库存不足反馈并保留输入",
+      "passed": true,
+      "actual": "库存不足：当前库存 5 件，申请出库 6 件"
+    },
+    {
+      "id": "AC13-ui",
+      "description": "真实出库4、库存1",
+      "passed": true,
+      "actual": 1
+    },
+    {
+      "id": "AC18-ui",
+      "description": "低库存页签：6>5排除，5=5包含，阈值0撤销",
+      "passed": true,
+      "actual": "6→5 and threshold off"
+    },
+    {
+      "id": "AC19-ui",
+      "description": "无预警空状态",
+      "passed": true,
+      "actual": "当前没有低库存物料"
+    },
+    {
+      "id": "AC20-ui",
+      "description": "流水：物料/类型筛选、空状态、错误日期",
+      "passed": true,
+      "actual": "起始日期不能晚于结束日期"
+    },
+    {
+      "id": "AC16-ui",
+      "description": "真实流水不提供修改删除入口",
+      "passed": true,
+      "actual": "no row mutation actions"
+    },
+    {
+      "id": "AC22-ui",
+      "description": "统计默认UTC日期文本",
+      "passed": true,
+      "actual": [
+        "2026-11-05",
+        "2026-12-04"
+      ]
+    },
+    {
+      "id": "AC23-ui",
+      "description": "统计无记录提示与零值",
+      "passed": true,
+      "actual": "empty statistics"
+    },
+    {
+      "id": "AC10-ui",
+      "description": "实际分页20+5，上一页下一页按钮",
+      "passed": true,
+      "actual": "20+5 via UI"
+    }
+  ],
+  "passed": 16,
+  "total": 16,
+  "externalRequests": [],
+  "pageErrors": [],
+  "snapshots": [
+    "stock-low.png",
+    "movements.png",
+    "stats.png",
+    "materials.png"
+  ]
+}

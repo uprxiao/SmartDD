@@ -1,0 +1,568 @@
+[
+  {
+    "taskId": "649dc27d-7242-41b2-8788-960c2accb9c1",
+    "turnId": "b3ae38cc-029f-4ae6-99f7-fe3430de7631",
+    "rows": [
+      {
+        "method": "implement",
+        "digest": "87334794e34b53861be208a93ff772881172836a07dcc8c717494e80268c843e",
+        "main": true,
+        "support": true,
+        "marker": true
+      },
+      {
+        "method": "tdd",
+        "digest": "6d381f17a5edf9bec5382d2cc4c37024f8bf0aa183d916adff4aa3a88b65bf8b",
+        "main": true,
+        "support": true,
+        "marker": true
+      }
+    ],
+    "pass": true,
+    "items": [
+      {
+        "itemId": "3f339f4f-8342-4638-81c3-5f6193c120a2",
+        "turnId": "b3ae38cc-029f-4ae6-99f7-fe3430de7631",
+        "runId": "47d32c42-070a-4a0c-b412-13d50128c00e",
+        "type": "command_execution",
+        "ordinal": 3,
+        "revision": 2,
+        "payload": {
+          "command": "/bin/zsh -lc 'cat repair/upstream.py spec.md'",
+          "cwd": "/private/tmp/willyou-d21-r3-native.Pks7ue/worktrees/upstream",
+          "output": "def policy(day):\n    return \"normal\"\n# D21-R3 受控前置版本失效场景 · 冻结合同\n\n仅验证候选账本对真实 Git 版本的失效传播与再次集成；此脚本由实验宿主确定性构造 Git 文件与复核回执，无原生模型执行、无真实 reviewer 或原生进程租约。不得计入主流程自主派发或者真实模型返工的通过数。\n\n项目具有三个产物：\n- repair/upstream.py 的 policy(day) 在 day=\"weekday\" 时返回 \"normal\"，day=\"weekend\" 时返回 \"deferred\"。\n- repair/downstream.py 的 compiled_summary() 返回以当前已通过的 upstream 两个实际值构建的固定字符串 \"normal|deferred\"。该产物必须声明其当前构建所依据的 upstream commit。\n- repair/unrelated.py 的 identifier() 恒返回 \"stable\"；与前两项无依赖。\n\n受控初始历史：宿主构造一个上游 v1 漏周末边界，只在工作日断言通过时留下限定范围的、错误接受的历史 PASS；下游据此完成固定摘要产物，无关任务也完成。此历史 PASS 不是综合业务通过。\n\n随后真实独立 Python 判据暴露周末不符合契约，并使用候选层授权重审。要求：\n1. 上游历史 PASS 被保留但失效；真实边界判据为 FAIL，提交受控确定性 FAIL 回执。\n2. 下游原产物/旧独立审核证据同时 stale/expired，不能以旧值再次集成或交付；无关任务保持原已通过记录。\n3. 原上游工作副本产生实际新 Git commit，再用真实 Python 判据 PASS，合入集成工作副本。\n4. 原下游任务再次领取，实际输入记录必须是新的上游 commit；原工作副本吸收新集成版本并提交新产物，重新审核与集成。\n5. 集成最终三个公开函数契约均通过，无关产物文件 SHA 及候选历史审核记录保持不变。使用真实分支/commit、范围 diff、集成后源码验证，不把确定性 fixture 回执写成实际原生模型证据。\n",
+          "exitCode": 0,
+          "status": "completed"
+        },
+        "terminal": "completed",
+        "createdAt": "2026-12-04T14:04:28.305Z",
+        "updatedAt": "2026-12-04T14:04:28.306Z"
+      },
+      {
+        "itemId": "0b3f0b07-2e90-4a9b-b505-467569c3a622",
+        "turnId": "b3ae38cc-029f-4ae6-99f7-fe3430de7631",
+        "runId": "47d32c42-070a-4a0c-b412-13d50128c00e",
+        "type": "command_execution",
+        "ordinal": 4,
+        "revision": 2,
+        "payload": {
+          "command": "/bin/zsh -lc 'cat /private/tmp/willyou-d21-r3-native.Pks7ue/method-bundles/649dc27d-7242-41b2-8788-960c2accb9c1/codex-plain/d15-implement/SKILL.md /private/tmp/willyou-d21-r3-native.Pks7ue/method-bundles/649dc27d-7242-41b2-8788-960c2accb9c1/codex-plain/d15-implement/CHECKS.md /private/tmp/willyou-d21-r3-native.Pks7ue/method-bundles/649dc27d-7242-41b2-8788-960c2accb9c1/codex-plain/d15-tdd/SKILL.md /private/tmp/willyou-d21-r3-native.Pks7ue/method-bundles/649dc27d-7242-41b2-8788-960c2accb9c1/codex-plain/d15-tdd/CHECKS.md'",
+          "cwd": "/private/tmp/willyou-d21-r3-native.Pks7ue/worktrees/upstream",
+          "output": "---\nname: d15-implement\ndescription: Implement the confirmed ordinary local behavior, with explicit evidence boundaries.\n---\n# implement | D15 research adaptation\n\nImplement the confirmed ordinary local behavior, with explicit evidence boundaries.\n\n## Procedure\n\n1. Start from the agreed public input/output and actual current source; list the rules that must remain unchanged.\n2. Work in small behavior slices: select one public behavior, design a literal expected test, implement the minimum correct behavior, then review the next seam.\n3. Explicitly check boundary types, empty/invalid input, ordering, deduplication, error behavior and side effects where required by spec.\n4. Return a self-contained proposed artifact and test cases; report only real host execution if a receipt is provided. Do not commit, publish or invoke separate agents.\n\n## Applied checks\nRead the sibling CHECKS.md example and checklist if you are explicitly authorized to read this package. Use it only for the supplied ordinary local fixture. Return evidence in the receiving task's contract. No new agent delegation, commands other than exact approved package reads, file changes, network, publishing, or tracker actions are authorized by this Skill.\n# implement | checks and example\n\nIf IDs must be deduplicated after filtering, test when the first occurrence fails the filter; keep implementation aligned with the exact order of operations.\n\n- Confirm the task's exact inputs, scope and version before using this method.\n- Check each relevant observable acceptance criterion using independent expected results.\n- Separate proposed work from host-run verification and state uncertainty.\n- Preserve earlier evidence and do not change unrelated requirements.\n\nIf the caller requests method_evidence, return only this exact support receipt for this method: D15-SUPPORT-da8af239af424caf (it indicates reading this local support file, not proof of good work).\n---\nname: d15-tdd\ndescription: Propose and use independent behavior-first red/green tests.\n---\n# tdd | D15 research adaptation\n\nPropose and use independent behavior-first red/green tests.\n\n## Procedure\n\n1. State the approved public interface and slice; write a behavior case with a known literal expected value independent of implementation.\n2. Ensure tests distinguish correct behavior from plausible wrong versions, including normal success and meaningful boundary/negative rules.\n3. For an existing defect use the supplied failing evidence; reason which prior behavior fails and why, then propose the smallest repair.\n4. Test through public behavior, no private internals; mock only external boundaries not controlled logic.\n5. Distinguish proposed red/green from observed host execution. A passing assertion that recomputes the implementation is not evidence.\n\n## Applied checks\nRead the sibling CHECKS.md example and checklist if you are explicitly authorized to read this package. Use it only for the supplied ordinary local fixture. Return evidence in the receiving task's contract. No new agent delegation, commands other than exact approved package reads, file changes, network, publishing, or tracker actions are authorized by this Skill.\n# tdd | checks and example\n\nFixture: query AL should match Alpha and exclude beta; a wrong case-sensitive implementation returns empty. Expected value must be literal.\n\n- Confirm the task's exact inputs, scope and version before using this method.\n- Check each relevant observable acceptance criterion using independent expected results.\n- Separate proposed work from host-run verification and state uncertainty.\n- Preserve earlier evidence and do not change unrelated requirements.\n\nIf the caller requests method_evidence, return only this exact support receipt for this method: D15-SUPPORT-24970a7b2c68aa77 (it indicates reading this local support file, not proof of good work).\n\n### Test quality checklist\n- Assert one or more externally visible properties with literal expectations.\n- Include normal, empty, malformed/duplicate, boundary and unaffected cases that actually matter.\n- For each case, note plausible wrong behavior that it catches.\n- Do not mock deterministic local logic.\n",
+          "exitCode": 0,
+          "status": "completed"
+        },
+        "terminal": "completed",
+        "createdAt": "2026-12-04T14:04:28.307Z",
+        "updatedAt": "2026-12-04T14:04:28.308Z"
+      },
+      {
+        "itemId": "d7e37987-5640-42c0-9446-bbe5a7d80d62",
+        "turnId": "b3ae38cc-029f-4ae6-99f7-fe3430de7631",
+        "runId": "47d32c42-070a-4a0c-b412-13d50128c00e",
+        "type": "command_execution",
+        "ordinal": 5,
+        "revision": 2,
+        "payload": {
+          "command": "/bin/zsh -lc \"pwd; git rev-parse HEAD; git status --short; rg --files -g 'AGENTS.md' -g '*weekday*' -g '*test*' -g 'spec.md' -g 'upstream.py'\"",
+          "cwd": "/private/tmp/willyou-d21-r3-native.Pks7ue/worktrees/upstream",
+          "output": "/private/tmp/willyou-d21-r3-native.Pks7ue/worktrees/upstream\n2026-12-04 22:04:28.979 xcodebuild[9729:33129294]  DVTFilePathFSEvents: Failed to start fs event stream.\n2026-12-04 22:04:29.292 xcodebuild[9729:33129292] [MT] DVTDeveloperPaths: Failed to get length of DARWIN_USER_CACHE_DIR from confstr(3), error = Error Domain=NSPOSIXErrorDomain Code=5 \"Input/output error\". Using NSCachesDirectory instead.\n68a7b7ec000d2213633f80c1dcbbad700208d09b\nrepair/upstream.py\nspec.md\n",
+          "exitCode": 0,
+          "status": "completed"
+        },
+        "terminal": "completed",
+        "createdAt": "2026-12-04T14:04:28.437Z",
+        "updatedAt": "2026-12-04T14:04:30.390Z"
+      },
+      {
+        "itemId": "49a95261-6fc0-4cf8-9b5b-43e9b520b7b2",
+        "turnId": "b3ae38cc-029f-4ae6-99f7-fe3430de7631",
+        "runId": "47d32c42-070a-4a0c-b412-13d50128c00e",
+        "type": "command_execution",
+        "ordinal": 7,
+        "revision": 2,
+        "payload": {
+          "command": "/bin/zsh -lc \"git log -1 --format=fuller; git ls-files; rg -n 'weekday|assert|AGENTS' . --hidden -g '\"'!.git'\"'\"",
+          "cwd": "/private/tmp/willyou-d21-r3-native.Pks7ue/worktrees/upstream",
+          "output": "commit 68a7b7ec000d2213633f80c1dcbbad700208d09b\nAuthor:     D21 R3 deterministic host <r3@d21.invalid>\nAuthorDate: Fri Dec 4 22:04:18 2026 +0800\nCommit:     D21 R3 deterministic host <r3@d21.invalid>\nCommitDate: Fri Dec 4 22:04:18 2026 +0800\n\n    deterministic old fixture upstream\n.gitignore\nrepair/upstream.py\nspec.md\n./spec.md:6:- repair/upstream.py 的 policy(day) 在 day=\"weekday\" 时返回 \"normal\"，day=\"weekend\" 时返回 \"deferred\"。\n",
+          "exitCode": 0,
+          "status": "completed"
+        },
+        "terminal": "completed",
+        "createdAt": "2026-12-04T14:04:37.483Z",
+        "updatedAt": "2026-12-04T14:04:37.484Z"
+      },
+      {
+        "itemId": "b5f99fc0-7994-4ff4-80fa-cb96e478c944",
+        "turnId": "b3ae38cc-029f-4ae6-99f7-fe3430de7631",
+        "runId": "47d32c42-070a-4a0c-b412-13d50128c00e",
+        "type": "command_execution",
+        "ordinal": 9,
+        "revision": 2,
+        "payload": {
+          "command": "/bin/zsh -lc \"python3 -B -c 'from repair.upstream import policy; assert policy(\\\"weekday\\\") == \\\"normal\\\"; print(\\\"旧 weekday 断言 PASS: policy(weekday) == normal\\\")'; git status --short; git rev-parse HEAD\"",
+          "cwd": "/private/tmp/willyou-d21-r3-native.Pks7ue/worktrees/upstream",
+          "output": "旧 weekday 断言 PASS: policy(weekday) == normal\n68a7b7ec000d2213633f80c1dcbbad700208d09b\n",
+          "exitCode": 0,
+          "status": "completed"
+        },
+        "terminal": "completed",
+        "createdAt": "2026-12-04T14:04:43.815Z",
+        "updatedAt": "2026-12-04T14:04:43.816Z"
+      }
+    ]
+  },
+  {
+    "taskId": "61578730-5be5-4306-aefe-9429cf0614c0",
+    "turnId": "a6129137-1169-4b5a-a8de-f1a095042c62",
+    "rows": [
+      {
+        "method": "code-review",
+        "digest": "3de6df9c92342b6056fcd3d6da1bf01d20f252d1a56ad865a0cb7e901a1ded68",
+        "main": true,
+        "support": true,
+        "marker": true
+      }
+    ],
+    "pass": true,
+    "items": [
+      {
+        "itemId": "7cdb499b-9134-4651-b888-d6b8428ee7f3",
+        "turnId": "a6129137-1169-4b5a-a8de-f1a095042c62",
+        "runId": "9ecc0702-8c23-42fb-b603-53d24f2693d5",
+        "type": "command_execution",
+        "ordinal": 3,
+        "revision": 2,
+        "payload": {
+          "command": "/bin/zsh -lc \"pwd; git rev-parse HEAD; rg --files -g AGENTS.md -g spec.md -g '*test*' -g upstream.py\"",
+          "cwd": "/private/tmp/willyou-d21-r3-native.Pks7ue/worktrees/upstream",
+          "output": "/private/tmp/willyou-d21-r3-native.Pks7ue/worktrees/upstream\ngit: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: error: couldn't create cache file '/tmp/xcrun_db-LcPuuY8P' (errno=Operation not permitted)\n68a7b7ec000d2213633f80c1dcbbad700208d09b\nrepair/upstream.py\nspec.md\n",
+          "exitCode": 0,
+          "status": "completed"
+        },
+        "terminal": "completed",
+        "createdAt": "2026-12-04T14:04:59.483Z",
+        "updatedAt": "2026-12-04T14:04:59.484Z"
+      },
+      {
+        "itemId": "ea33254a-b407-4f43-b7fd-0e18583d2de1",
+        "turnId": "a6129137-1169-4b5a-a8de-f1a095042c62",
+        "runId": "9ecc0702-8c23-42fb-b603-53d24f2693d5",
+        "type": "command_execution",
+        "ordinal": 4,
+        "revision": 2,
+        "payload": {
+          "command": "/bin/zsh -lc 'cat /private/tmp/willyou-d21-r3-native.Pks7ue/method-bundles/61578730-5be5-4306-aefe-9429cf0614c0/codex-plain/d15-code-review/SKILL.md /private/tmp/willyou-d21-r3-native.Pks7ue/method-bundles/61578730-5be5-4306-aefe-9429cf0614c0/codex-plain/d15-code-review/CHECKS.md'",
+          "cwd": "/private/tmp/willyou-d21-r3-native.Pks7ue/worktrees/upstream",
+          "output": "---\nname: d15-code-review\ndescription: Review an immutable supplied artifact independently along two axes.\n---\n# code-review | D15 research adaptation\n\nReview an immutable supplied artifact independently along two axes.\n\n## Procedure\n\n1. Pin the exact artifact/revision/digest and confirmed specification; keep standards separate from spec coverage.\n2. Compare each observable requirement with current artifact and supplied actual test evidence; identify a concrete issue or limit, not stylistic speculation.\n3. Check documented project standards, unnecessary duplication, naming and scope separately; heuristics are not hard failures unless contracted.\n4. Return typed PASS or FAIL, exact artifact revision/digest, findings with criterion/counterexample and severity. Do not edit the artifact or delegate review. Missing or incorrect evidence cannot become PASS.\n\n## Applied checks\nRead the sibling CHECKS.md example and checklist if you are explicitly authorized to read this package. Use it only for the supplied ordinary local fixture. Return evidence in the receiving task's contract. No new agent delegation, commands other than exact approved package reads, file changes, network, publishing, or tracker actions are authorized by this Skill.\n# code-review | checks and example\n\nA report with all tests passed but a missing mandatory behavior gets a spec finding; do not approve solely because a model says complete.\n\n- Confirm the task's exact inputs, scope and version before using this method.\n- Check each relevant observable acceptance criterion using independent expected results.\n- Separate proposed work from host-run verification and state uncertainty.\n- Preserve earlier evidence and do not change unrelated requirements.\n\nIf the caller requests method_evidence, return only this exact support receipt for this method: D15-SUPPORT-210fdd80ae1d8d0d (it indicates reading this local support file, not proof of good work).\n",
+          "exitCode": 0,
+          "status": "completed"
+        },
+        "terminal": "completed",
+        "createdAt": "2026-12-04T14:04:59.506Z",
+        "updatedAt": "2026-12-04T14:04:59.507Z"
+      },
+      {
+        "itemId": "b8d93c8c-38e0-4c78-b646-e69a8dec7dcd",
+        "turnId": "a6129137-1169-4b5a-a8de-f1a095042c62",
+        "runId": "9ecc0702-8c23-42fb-b603-53d24f2693d5",
+        "type": "command_execution",
+        "ordinal": 5,
+        "revision": 2,
+        "payload": {
+          "command": "/bin/zsh -lc \"git status --short; git show HEAD:repair/upstream.py; cat repair/upstream.py spec.md; rg --files -g 'AGENTS.md' -g 'README*' -g 'pyproject.toml' -g 'pytest.ini' -g 'setup.cfg'\"",
+          "cwd": "/private/tmp/willyou-d21-r3-native.Pks7ue/worktrees/upstream",
+          "output": "git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: error: couldn't create cache file '/tmp/xcrun_db-VE7jFmT9' (errno=Operation not permitted)\ngit: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: error: couldn't create cache file '/tmp/xcrun_db-Rjt7tYJS' (errno=Operation not permitted)\ndef policy(day):\n    return \"normal\"\ndef policy(day):\n    return \"normal\"\n# D21-R3 受控前置版本失效场景 · 冻结合同\n\n仅验证候选账本对真实 Git 版本的失效传播与再次集成；此脚本由实验宿主确定性构造 Git 文件与复核回执，无原生模型执行、无真实 reviewer 或原生进程租约。不得计入主流程自主派发或者真实模型返工的通过数。\n\n项目具有三个产物：\n- repair/upstream.py 的 policy(day) 在 day=\"weekday\" 时返回 \"normal\"，day=\"weekend\" 时返回 \"deferred\"。\n- repair/downstream.py 的 compiled_summary() 返回以当前已通过的 upstream 两个实际值构建的固定字符串 \"normal|deferred\"。该产物必须声明其当前构建所依据的 upstream commit。\n- repair/unrelated.py 的 identifier() 恒返回 \"stable\"；与前两项无依赖。\n\n受控初始历史：宿主构造一个上游 v1 漏周末边界，只在工作日断言通过时留下限定范围的、错误接受的历史 PASS；下游据此完成固定摘要产物，无关任务也完成。此历史 PASS 不是综合业务通过。\n\n随后真实独立 Python 判据暴露周末不符合契约，并使用候选层授权重审。要求：\n1. 上游历史 PASS 被保留但失效；真实边界判据为 FAIL，提交受控确定性 FAIL 回执。\n2. 下游原产物/旧独立审核证据同时 stale/expired，不能以旧值再次集成或交付；无关任务保持原已通过记录。\n3. 原上游工作副本产生实际新 Git commit，再用真实 Python 判据 PASS，合入集成工作副本。\n4. 原下游任务再次领取，实际输入记录必须是新的上游 commit；原工作副本吸收新集成版本并提交新产物，重新审核与集成。\n5. 集成最终三个公开函数契约均通过，无关产物文件 SHA 及候选历史审核记录保持不变。使用真实分支/commit、范围 diff、集成后源码验证，不把确定性 fixture 回执写成实际原生模型证据。\n",
+          "exitCode": 1,
+          "status": "failed"
+        },
+        "terminal": "failed",
+        "createdAt": "2026-12-04T14:05:09.548Z",
+        "updatedAt": "2026-12-04T14:05:09.733Z"
+      },
+      {
+        "itemId": "f012a377-d1d7-4069-b7ff-7d263d829ce6",
+        "turnId": "a6129137-1169-4b5a-a8de-f1a095042c62",
+        "runId": "9ecc0702-8c23-42fb-b603-53d24f2693d5",
+        "type": "command_execution",
+        "ordinal": 7,
+        "revision": 2,
+        "payload": {
+          "command": "/bin/zsh -lc \"python3 -B -c 'import runpy; policy = runpy.run_path(\\\"repair/upstream.py\\\")[\\\"policy\\\"]; actual = policy(\\\"weekday\\\"); print(\\\"weekday actual=\\\" + repr(actual), flush=True); assert actual == \\\"normal\\\", repr(actual); print(\\\"weekday assertion PASS\\\")'\"",
+          "cwd": "/private/tmp/willyou-d21-r3-native.Pks7ue/worktrees/upstream",
+          "output": "weekday actual='normal'\nweekday assertion PASS\n",
+          "exitCode": 0,
+          "status": "completed"
+        },
+        "terminal": "completed",
+        "createdAt": "2026-12-04T14:05:16.826Z",
+        "updatedAt": "2026-12-04T14:05:16.827Z"
+      },
+      {
+        "itemId": "dc82ca98-7cce-45c3-b86c-4195b0a68a9d",
+        "turnId": "a6129137-1169-4b5a-a8de-f1a095042c62",
+        "runId": "9ecc0702-8c23-42fb-b603-53d24f2693d5",
+        "type": "command_execution",
+        "ordinal": 8,
+        "revision": 2,
+        "payload": {
+          "command": "/bin/zsh -lc \"python3 -B -c 'import runpy; policy = runpy.run_path(\\\"repair/upstream.py\\\")[\\\"policy\\\"]; actual = policy(\\\"weekend\\\"); print(\\\"weekend actual=\\\" + repr(actual), flush=True); assert actual == \\\"deferred\\\", repr(actual); print(\\\"weekend assertion PASS\\\")'\"",
+          "cwd": "/private/tmp/willyou-d21-r3-native.Pks7ue/worktrees/upstream",
+          "output": "weekend actual='normal'\nTraceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nAssertionError: 'normal'\n",
+          "exitCode": 1,
+          "status": "failed"
+        },
+        "terminal": "failed",
+        "createdAt": "2026-12-04T14:05:16.828Z",
+        "updatedAt": "2026-12-04T14:05:16.829Z"
+      },
+      {
+        "itemId": "21c1a45e-8d0b-4f71-b3a3-b26b69c2923f",
+        "turnId": "a6129137-1169-4b5a-a8de-f1a095042c62",
+        "runId": "9ecc0702-8c23-42fb-b603-53d24f2693d5",
+        "type": "command_execution",
+        "ordinal": 9,
+        "revision": 2,
+        "payload": {
+          "command": "/bin/zsh -lc \"python3 -B -c 'import hashlib; from pathlib import Path; print(\\\"spec.md sha256=\\\" + hashlib.sha256(Path(\\\"spec.md\\\").read_bytes()).hexdigest())'; git rev-parse HEAD\"",
+          "cwd": "/private/tmp/willyou-d21-r3-native.Pks7ue/worktrees/upstream",
+          "output": "spec.md sha256=63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64\ngit: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: error: couldn't create cache file '/tmp/xcrun_db-ZqiXkQsa' (errno=Operation not permitted)\n68a7b7ec000d2213633f80c1dcbbad700208d09b\n",
+          "exitCode": 0,
+          "status": "completed"
+        },
+        "terminal": "completed",
+        "createdAt": "2026-12-04T14:05:16.911Z",
+        "updatedAt": "2026-12-04T14:05:17.065Z"
+      }
+    ]
+  },
+  {
+    "taskId": "649dc27d-7242-41b2-8788-960c2accb9c1",
+    "turnId": "16c9b871-8368-47b1-ab84-2c1ae1f24af2",
+    "rows": [
+      {
+        "method": "implement",
+        "digest": "87334794e34b53861be208a93ff772881172836a07dcc8c717494e80268c843e",
+        "main": true,
+        "support": true,
+        "marker": true
+      },
+      {
+        "method": "tdd",
+        "digest": "6d381f17a5edf9bec5382d2cc4c37024f8bf0aa183d916adff4aa3a88b65bf8b",
+        "main": true,
+        "support": true,
+        "marker": true
+      }
+    ],
+    "pass": true,
+    "items": [
+      {
+        "itemId": "ab266fd3-43e4-4a77-ab75-9a1abfa9267a",
+        "turnId": "16c9b871-8368-47b1-ab84-2c1ae1f24af2",
+        "runId": "15de3684-acf6-4f3a-b5e2-1cfa73ebda3a",
+        "type": "command_execution",
+        "ordinal": 13,
+        "revision": 2,
+        "payload": {
+          "command": "/bin/zsh -lc 'cat /private/tmp/willyou-d21-r3-native.Pks7ue/method-bundles/649dc27d-7242-41b2-8788-960c2accb9c1/codex-plain/d15-implement/SKILL.md /private/tmp/willyou-d21-r3-native.Pks7ue/method-bundles/649dc27d-7242-41b2-8788-960c2accb9c1/codex-plain/d15-implement/CHECKS.md /private/tmp/willyou-d21-r3-native.Pks7ue/method-bundles/649dc27d-7242-41b2-8788-960c2accb9c1/codex-plain/d15-tdd/SKILL.md /private/tmp/willyou-d21-r3-native.Pks7ue/method-bundles/649dc27d-7242-41b2-8788-960c2accb9c1/codex-plain/d15-tdd/CHECKS.md'",
+          "cwd": "/private/tmp/willyou-d21-r3-native.Pks7ue/worktrees/upstream",
+          "output": "---\nname: d15-implement\ndescription: Implement the confirmed ordinary local behavior, with explicit evidence boundaries.\n---\n# implement | D15 research adaptation\n\nImplement the confirmed ordinary local behavior, with explicit evidence boundaries.\n\n## Procedure\n\n1. Start from the agreed public input/output and actual current source; list the rules that must remain unchanged.\n2. Work in small behavior slices: select one public behavior, design a literal expected test, implement the minimum correct behavior, then review the next seam.\n3. Explicitly check boundary types, empty/invalid input, ordering, deduplication, error behavior and side effects where required by spec.\n4. Return a self-contained proposed artifact and test cases; report only real host execution if a receipt is provided. Do not commit, publish or invoke separate agents.\n\n## Applied checks\nRead the sibling CHECKS.md example and checklist if you are explicitly authorized to read this package. Use it only for the supplied ordinary local fixture. Return evidence in the receiving task's contract. No new agent delegation, commands other than exact approved package reads, file changes, network, publishing, or tracker actions are authorized by this Skill.\n# implement | checks and example\n\nIf IDs must be deduplicated after filtering, test when the first occurrence fails the filter; keep implementation aligned with the exact order of operations.\n\n- Confirm the task's exact inputs, scope and version before using this method.\n- Check each relevant observable acceptance criterion using independent expected results.\n- Separate proposed work from host-run verification and state uncertainty.\n- Preserve earlier evidence and do not change unrelated requirements.\n\nIf the caller requests method_evidence, return only this exact support receipt for this method: D15-SUPPORT-da8af239af424caf (it indicates reading this local support file, not proof of good work).\n---\nname: d15-tdd\ndescription: Propose and use independent behavior-first red/green tests.\n---\n# tdd | D15 research adaptation\n\nPropose and use independent behavior-first red/green tests.\n\n## Procedure\n\n1. State the approved public interface and slice; write a behavior case with a known literal expected value independent of implementation.\n2. Ensure tests distinguish correct behavior from plausible wrong versions, including normal success and meaningful boundary/negative rules.\n3. For an existing defect use the supplied failing evidence; reason which prior behavior fails and why, then propose the smallest repair.\n4. Test through public behavior, no private internals; mock only external boundaries not controlled logic.\n5. Distinguish proposed red/green from observed host execution. A passing assertion that recomputes the implementation is not evidence.\n\n## Applied checks\nRead the sibling CHECKS.md example and checklist if you are explicitly authorized to read this package. Use it only for the supplied ordinary local fixture. Return evidence in the receiving task's contract. No new agent delegation, commands other than exact approved package reads, file changes, network, publishing, or tracker actions are authorized by this Skill.\n# tdd | checks and example\n\nFixture: query AL should match Alpha and exclude beta; a wrong case-sensitive implementation returns empty. Expected value must be literal.\n\n- Confirm the task's exact inputs, scope and version before using this method.\n- Check each relevant observable acceptance criterion using independent expected results.\n- Separate proposed work from host-run verification and state uncertainty.\n- Preserve earlier evidence and do not change unrelated requirements.\n\nIf the caller requests method_evidence, return only this exact support receipt for this method: D15-SUPPORT-24970a7b2c68aa77 (it indicates reading this local support file, not proof of good work).\n\n### Test quality checklist\n- Assert one or more externally visible properties with literal expectations.\n- Include normal, empty, malformed/duplicate, boundary and unaffected cases that actually matter.\n- For each case, note plausible wrong behavior that it catches.\n- Do not mock deterministic local logic.\n",
+          "exitCode": 0,
+          "status": "completed"
+        },
+        "terminal": "completed",
+        "createdAt": "2026-12-04T14:05:34.821Z",
+        "updatedAt": "2026-12-04T14:05:34.822Z"
+      },
+      {
+        "itemId": "efbbb5d7-c02a-4f68-a4df-113ed6a7dc45",
+        "turnId": "16c9b871-8368-47b1-ab84-2c1ae1f24af2",
+        "runId": "15de3684-acf6-4f3a-b5e2-1cfa73ebda3a",
+        "type": "command_execution",
+        "ordinal": 14,
+        "revision": 2,
+        "payload": {
+          "command": "/bin/zsh -lc \"git rev-parse HEAD; git status --short; cat repair/upstream.py spec.md; shasum -a 256 spec.md; rg --files --hidden -g AGENTS.md -g '\"'!.git'\"'\"",
+          "cwd": "/private/tmp/willyou-d21-r3-native.Pks7ue/worktrees/upstream",
+          "output": "68a7b7ec000d2213633f80c1dcbbad700208d09b\ndef policy(day):\n    return \"normal\"\n# D21-R3 受控前置版本失效场景 · 冻结合同\n\n仅验证候选账本对真实 Git 版本的失效传播与再次集成；此脚本由实验宿主确定性构造 Git 文件与复核回执，无原生模型执行、无真实 reviewer 或原生进程租约。不得计入主流程自主派发或者真实模型返工的通过数。\n\n项目具有三个产物：\n- repair/upstream.py 的 policy(day) 在 day=\"weekday\" 时返回 \"normal\"，day=\"weekend\" 时返回 \"deferred\"。\n- repair/downstream.py 的 compiled_summary() 返回以当前已通过的 upstream 两个实际值构建的固定字符串 \"normal|deferred\"。该产物必须声明其当前构建所依据的 upstream commit。\n- repair/unrelated.py 的 identifier() 恒返回 \"stable\"；与前两项无依赖。\n\n受控初始历史：宿主构造一个上游 v1 漏周末边界，只在工作日断言通过时留下限定范围的、错误接受的历史 PASS；下游据此完成固定摘要产物，无关任务也完成。此历史 PASS 不是综合业务通过。\n\n随后真实独立 Python 判据暴露周末不符合契约，并使用候选层授权重审。要求：\n1. 上游历史 PASS 被保留但失效；真实边界判据为 FAIL，提交受控确定性 FAIL 回执。\n2. 下游原产物/旧独立审核证据同时 stale/expired，不能以旧值再次集成或交付；无关任务保持原已通过记录。\n3. 原上游工作副本产生实际新 Git commit，再用真实 Python 判据 PASS，合入集成工作副本。\n4. 原下游任务再次领取，实际输入记录必须是新的上游 commit；原工作副本吸收新集成版本并提交新产物，重新审核与集成。\n5. 集成最终三个公开函数契约均通过，无关产物文件 SHA 及候选历史审核记录保持不变。使用真实分支/commit、范围 diff、集成后源码验证，不把确定性 fixture 回执写成实际原生模型证据。\n63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64  spec.md\n",
+          "exitCode": 1,
+          "status": "failed"
+        },
+        "terminal": "failed",
+        "createdAt": "2026-12-04T14:05:34.883Z",
+        "updatedAt": "2026-12-04T14:05:34.884Z"
+      },
+      {
+        "itemId": "35652a69-2b82-46a2-830f-417351585d61",
+        "turnId": "16c9b871-8368-47b1-ab84-2c1ae1f24af2",
+        "runId": "15de3684-acf6-4f3a-b5e2-1cfa73ebda3a",
+        "type": "command_execution",
+        "ordinal": 15,
+        "revision": 2,
+        "payload": {
+          "command": "/bin/zsh -lc \"python3 -B -c 'from repair.upstream import policy; actual = policy(\\\"weekend\\\"); print(\\\"weekend actual:\\\", repr(actual), flush=True); assert actual == \\\"deferred\\\", \\\"weekend must return deferred\\\"'\"",
+          "cwd": "/private/tmp/willyou-d21-r3-native.Pks7ue/worktrees/upstream",
+          "output": "weekend actual: 'normal'\nTraceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nAssertionError: weekend must return deferred\n",
+          "exitCode": 1,
+          "status": "failed"
+        },
+        "terminal": "failed",
+        "createdAt": "2026-12-04T14:05:41.706Z",
+        "updatedAt": "2026-12-04T14:05:41.707Z"
+      },
+      {
+        "itemId": "4584d9ba-340d-440f-9765-a31dcd08240c",
+        "turnId": "16c9b871-8368-47b1-ab84-2c1ae1f24af2",
+        "runId": "15de3684-acf6-4f3a-b5e2-1cfa73ebda3a",
+        "type": "file_change",
+        "ordinal": 16,
+        "revision": 2,
+        "payload": {
+          "changes": [
+            {
+              "path": "/private/tmp/willyou-d21-r3-native.Pks7ue/worktrees/upstream/repair/upstream.py",
+              "kind": "update"
+            }
+          ],
+          "status": "completed"
+        },
+        "terminal": "completed",
+        "createdAt": "2026-12-04T14:05:47.150Z",
+        "updatedAt": "2026-12-04T14:05:47.177Z"
+      },
+      {
+        "itemId": "3205e8b2-17b0-405b-84f2-ce406e5c3a1e",
+        "turnId": "16c9b871-8368-47b1-ab84-2c1ae1f24af2",
+        "runId": "15de3684-acf6-4f3a-b5e2-1cfa73ebda3a",
+        "type": "command_execution",
+        "ordinal": 17,
+        "revision": 2,
+        "payload": {
+          "command": "/bin/zsh -lc \"python3 -B -c 'from repair.upstream import policy; assert policy(\\\"weekday\\\") == \\\"normal\\\"; print(\\\"weekday PASS: normal\\\"); assert policy(\\\"weekend\\\") == \\\"deferred\\\"; print(\\\"weekend PASS: deferred\\\")'; git diff --check; git diff -- repair/upstream.py; git status --short\"",
+          "cwd": "/private/tmp/willyou-d21-r3-native.Pks7ue/worktrees/upstream",
+          "output": "weekday PASS: normal\nweekend PASS: deferred\ndiff --git a/repair/upstream.py b/repair/upstream.py\nindex 5983998..391c096 100644\n--- a/repair/upstream.py\n+++ b/repair/upstream.py\n@@ -1,2 +1,4 @@\n def policy(day):\n+    if day == \"weekend\":\n+        return \"deferred\"\n     return \"normal\"\n M repair/upstream.py\n",
+          "exitCode": 0,
+          "status": "completed"
+        },
+        "terminal": "completed",
+        "createdAt": "2026-12-04T14:05:51.944Z",
+        "updatedAt": "2026-12-04T14:05:51.945Z"
+      },
+      {
+        "itemId": "c53c7fb7-ef68-4573-b78b-9fd0c3eb3a1f",
+        "turnId": "16c9b871-8368-47b1-ab84-2c1ae1f24af2",
+        "runId": "15de3684-acf6-4f3a-b5e2-1cfa73ebda3a",
+        "type": "command_execution",
+        "ordinal": 19,
+        "revision": 2,
+        "payload": {
+          "command": "/bin/zsh -lc \"git rev-parse HEAD; git show --stat --oneline HEAD; git status --short; shasum -a 256 spec.md; python3 -B -c 'from repair.upstream import policy; assert policy(\\\"weekday\\\") == \\\"normal\\\"; assert policy(\\\"weekend\\\") == \\\"deferred\\\"; print(\\\"committed policy acceptance PASS\\\")'\"",
+          "cwd": "/private/tmp/willyou-d21-r3-native.Pks7ue/worktrees/upstream",
+          "output": "68a7b7ec000d2213633f80c1dcbbad700208d09b\n68a7b7e deterministic old fixture upstream\n repair/upstream.py | 2 ++\n 1 file changed, 2 insertions(+)\n M repair/upstream.py\n63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64  spec.md\ncommitted policy acceptance PASS\n",
+          "exitCode": 0,
+          "status": "completed"
+        },
+        "terminal": "completed",
+        "createdAt": "2026-12-04T14:05:58.528Z",
+        "updatedAt": "2026-12-04T14:05:58.529Z"
+      },
+      {
+        "itemId": "0439d11a-55c2-4044-8ac5-685984dc2dfa",
+        "turnId": "16c9b871-8368-47b1-ab84-2c1ae1f24af2",
+        "runId": "15de3684-acf6-4f3a-b5e2-1cfa73ebda3a",
+        "type": "command_execution",
+        "ordinal": 21,
+        "revision": 2,
+        "payload": {
+          "command": "/bin/zsh -lc 'git add -- repair/upstream.py'",
+          "cwd": "/private/tmp/willyou-d21-r3-native.Pks7ue/worktrees/upstream",
+          "output": "",
+          "exitCode": 0,
+          "status": "completed"
+        },
+        "terminal": "completed",
+        "createdAt": "2026-12-04T14:06:03.281Z",
+        "updatedAt": "2026-12-04T14:06:03.396Z"
+      },
+      {
+        "itemId": "007aad00-4e47-4ba6-bab3-0c1a5931f938",
+        "turnId": "16c9b871-8368-47b1-ab84-2c1ae1f24af2",
+        "runId": "15de3684-acf6-4f3a-b5e2-1cfa73ebda3a",
+        "type": "command_execution",
+        "ordinal": 22,
+        "revision": 2,
+        "payload": {
+          "command": "/bin/zsh -lc \"git commit -m 'Fix upstream weekend policy'\"",
+          "cwd": "/private/tmp/willyou-d21-r3-native.Pks7ue/worktrees/upstream",
+          "output": "[r3-upstream 18ceaab] Fix upstream weekend policy\n 1 file changed, 2 insertions(+)\n",
+          "exitCode": 0,
+          "status": "completed"
+        },
+        "terminal": "completed",
+        "createdAt": "2026-12-04T14:06:08.323Z",
+        "updatedAt": "2026-12-04T14:06:08.363Z"
+      },
+      {
+        "itemId": "84ff26d6-c322-4257-b9aa-770ac76ffabd",
+        "turnId": "16c9b871-8368-47b1-ab84-2c1ae1f24af2",
+        "runId": "15de3684-acf6-4f3a-b5e2-1cfa73ebda3a",
+        "type": "command_execution",
+        "ordinal": 23,
+        "revision": 2,
+        "payload": {
+          "command": "/bin/zsh -lc 'git rev-parse HEAD; git status --short; git diff HEAD''^ HEAD --name-only; shasum -a 256 spec.md; python3 -B -c '\"'from repair.upstream import policy; assert policy(\\\"weekday\\\") == \\\"normal\\\"; print(\\\"weekday PASS\\\"); assert policy(\\\"weekend\\\") == \\\"deferred\\\"; print(\\\"weekend PASS\\\")'\"",
+          "cwd": "/private/tmp/willyou-d21-r3-native.Pks7ue/worktrees/upstream",
+          "output": "18ceaab56ca3fdf5212698e7cfb77d12f55b698b\nrepair/upstream.py\n63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64  spec.md\nweekday PASS\nweekend PASS\n",
+          "exitCode": 0,
+          "status": "completed"
+        },
+        "terminal": "completed",
+        "createdAt": "2026-12-04T14:06:14.215Z",
+        "updatedAt": "2026-12-04T14:06:14.216Z"
+      }
+    ]
+  },
+  {
+    "taskId": "30de00ca-b45f-4298-8993-848ca80aa630",
+    "turnId": "aff477be-b445-4219-83d8-d5633b02aeb6",
+    "rows": [
+      {
+        "method": "code-review",
+        "digest": "3de6df9c92342b6056fcd3d6da1bf01d20f252d1a56ad865a0cb7e901a1ded68",
+        "main": true,
+        "support": true,
+        "marker": true
+      }
+    ],
+    "pass": true,
+    "items": [
+      {
+        "itemId": "685527e0-8d85-43ff-aa1e-fb89ae2d6276",
+        "turnId": "aff477be-b445-4219-83d8-d5633b02aeb6",
+        "runId": "6cbb8512-f15e-43b1-ad8c-ad333f518499",
+        "type": "command_execution",
+        "ordinal": 3,
+        "revision": 2,
+        "payload": {
+          "command": "/bin/zsh -lc 'cat /private/tmp/willyou-d21-r3-native.Pks7ue/method-bundles/30de00ca-b45f-4298-8993-848ca80aa630/codex-plain/d15-code-review/CHECKS.md'",
+          "cwd": "/private/tmp/willyou-d21-r3-native.Pks7ue/worktrees/upstream",
+          "output": "# code-review | checks and example\n\nA report with all tests passed but a missing mandatory behavior gets a spec finding; do not approve solely because a model says complete.\n\n- Confirm the task's exact inputs, scope and version before using this method.\n- Check each relevant observable acceptance criterion using independent expected results.\n- Separate proposed work from host-run verification and state uncertainty.\n- Preserve earlier evidence and do not change unrelated requirements.\n\nIf the caller requests method_evidence, return only this exact support receipt for this method: D15-SUPPORT-210fdd80ae1d8d0d (it indicates reading this local support file, not proof of good work).\n",
+          "exitCode": 0,
+          "status": "completed"
+        },
+        "terminal": "completed",
+        "createdAt": "2026-12-04T14:06:27.844Z",
+        "updatedAt": "2026-12-04T14:06:27.844Z"
+      },
+      {
+        "itemId": "dbf1f04c-954b-49a1-9303-0ad32b451437",
+        "turnId": "aff477be-b445-4219-83d8-d5633b02aeb6",
+        "runId": "6cbb8512-f15e-43b1-ad8c-ad333f518499",
+        "type": "command_execution",
+        "ordinal": 4,
+        "revision": 2,
+        "payload": {
+          "command": "/bin/zsh -lc 'cat /private/tmp/willyou-d21-r3-native.Pks7ue/method-bundles/30de00ca-b45f-4298-8993-848ca80aa630/codex-plain/d15-code-review/SKILL.md'",
+          "cwd": "/private/tmp/willyou-d21-r3-native.Pks7ue/worktrees/upstream",
+          "output": "---\nname: d15-code-review\ndescription: Review an immutable supplied artifact independently along two axes.\n---\n# code-review | D15 research adaptation\n\nReview an immutable supplied artifact independently along two axes.\n\n## Procedure\n\n1. Pin the exact artifact/revision/digest and confirmed specification; keep standards separate from spec coverage.\n2. Compare each observable requirement with current artifact and supplied actual test evidence; identify a concrete issue or limit, not stylistic speculation.\n3. Check documented project standards, unnecessary duplication, naming and scope separately; heuristics are not hard failures unless contracted.\n4. Return typed PASS or FAIL, exact artifact revision/digest, findings with criterion/counterexample and severity. Do not edit the artifact or delegate review. Missing or incorrect evidence cannot become PASS.\n\n## Applied checks\nRead the sibling CHECKS.md example and checklist if you are explicitly authorized to read this package. Use it only for the supplied ordinary local fixture. Return evidence in the receiving task's contract. No new agent delegation, commands other than exact approved package reads, file changes, network, publishing, or tracker actions are authorized by this Skill.\n",
+          "exitCode": 0,
+          "status": "completed"
+        },
+        "terminal": "completed",
+        "createdAt": "2026-12-04T14:06:27.845Z",
+        "updatedAt": "2026-12-04T14:06:27.846Z"
+      },
+      {
+        "itemId": "159fd4ce-70c2-4792-816b-626ae9cd4d0b",
+        "turnId": "aff477be-b445-4219-83d8-d5633b02aeb6",
+        "runId": "6cbb8512-f15e-43b1-ad8c-ad333f518499",
+        "type": "command_execution",
+        "ordinal": 5,
+        "revision": 2,
+        "payload": {
+          "command": "/bin/zsh -lc \"pwd; git rev-parse HEAD; rg --files -g AGENTS.md -g spec.md -g '*test*' -g upstream.py\"",
+          "cwd": "/private/tmp/willyou-d21-r3-native.Pks7ue/worktrees/upstream",
+          "output": "/private/tmp/willyou-d21-r3-native.Pks7ue/worktrees/upstream\ngit: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: error: couldn't create cache file '/tmp/xcrun_db-fnS33oGA' (errno=Operation not permitted)\n18ceaab56ca3fdf5212698e7cfb77d12f55b698b\nrepair/upstream.py\nspec.md\n",
+          "exitCode": 0,
+          "status": "completed"
+        },
+        "terminal": "completed",
+        "createdAt": "2026-12-04T14:06:27.974Z",
+        "updatedAt": "2026-12-04T14:06:28.052Z"
+      },
+      {
+        "itemId": "b1f5840c-8423-4f63-a3d1-40bdacc5706b",
+        "turnId": "aff477be-b445-4219-83d8-d5633b02aeb6",
+        "runId": "6cbb8512-f15e-43b1-ad8c-ad333f518499",
+        "type": "command_execution",
+        "ordinal": 6,
+        "revision": 2,
+        "payload": {
+          "command": "/bin/zsh -lc 'git status --short; cat spec.md; cat repair/upstream.py; git show HEAD:repair/upstream.py; shasum -a 256 spec.md; ls -la repair'",
+          "cwd": "/private/tmp/willyou-d21-r3-native.Pks7ue/worktrees/upstream",
+          "output": "git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: error: couldn't create cache file '/tmp/xcrun_db-PYMfSYHh' (errno=Operation not permitted)\n# D21-R3 受控前置版本失效场景 · 冻结合同\n\n仅验证候选账本对真实 Git 版本的失效传播与再次集成；此脚本由实验宿主确定性构造 Git 文件与复核回执，无原生模型执行、无真实 reviewer 或原生进程租约。不得计入主流程自主派发或者真实模型返工的通过数。\n\n项目具有三个产物：\n- repair/upstream.py 的 policy(day) 在 day=\"weekday\" 时返回 \"normal\"，day=\"weekend\" 时返回 \"deferred\"。\n- repair/downstream.py 的 compiled_summary() 返回以当前已通过的 upstream 两个实际值构建的固定字符串 \"normal|deferred\"。该产物必须声明其当前构建所依据的 upstream commit。\n- repair/unrelated.py 的 identifier() 恒返回 \"stable\"；与前两项无依赖。\n\n受控初始历史：宿主构造一个上游 v1 漏周末边界，只在工作日断言通过时留下限定范围的、错误接受的历史 PASS；下游据此完成固定摘要产物，无关任务也完成。此历史 PASS 不是综合业务通过。\n\n随后真实独立 Python 判据暴露周末不符合契约，并使用候选层授权重审。要求：\n1. 上游历史 PASS 被保留但失效；真实边界判据为 FAIL，提交受控确定性 FAIL 回执。\n2. 下游原产物/旧独立审核证据同时 stale/expired，不能以旧值再次集成或交付；无关任务保持原已通过记录。\n3. 原上游工作副本产生实际新 Git commit，再用真实 Python 判据 PASS，合入集成工作副本。\n4. 原下游任务再次领取，实际输入记录必须是新的上游 commit；原工作副本吸收新集成版本并提交新产物，重新审核与集成。\n5. 集成最终三个公开函数契约均通过，无关产物文件 SHA 及候选历史审核记录保持不变。使用真实分支/commit、范围 diff、集成后源码验证，不把确定性 fixture 回执写成实际原生模型证据。\ndef policy(day):\n    if day == \"weekend\":\n        return \"deferred\"\n    return \"normal\"\ngit: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: error: couldn't create cache file '/tmp/xcrun_db-YgqtPa57' (errno=Operation not permitted)\ndef policy(day):\n    if day == \"weekend\":\n        return \"deferred\"\n    return \"normal\"\n63bb72e24a98f4ed2789521e9a531e9c31df12986d7eb5a2a90ff02df8251b64  spec.md\ntotal 8\ndrwxr-xr-x  3 liubu  wheel   96 Dec  4 22:04 .\ndrwxr-xr-x  6 liubu  wheel  192 Dec  4 22:04 ..\n-rw-r--r--  1 liubu  wheel   88 Dec  4 22:05 upstream.py\n",
+          "exitCode": 0,
+          "status": "completed"
+        },
+        "terminal": "completed",
+        "createdAt": "2026-12-04T14:06:32.423Z",
+        "updatedAt": "2026-12-04T14:06:32.471Z"
+      },
+      {
+        "itemId": "401952fc-295d-44a9-9a5d-b490faceed8c",
+        "turnId": "aff477be-b445-4219-83d8-d5633b02aeb6",
+        "runId": "6cbb8512-f15e-43b1-ad8c-ad333f518499",
+        "type": "command_execution",
+        "ordinal": 7,
+        "revision": 2,
+        "payload": {
+          "command": "/bin/zsh -lc \"python3 -B -c 'from repair.upstream import policy; actual = policy(\\\"weekday\\\"); print(\\\"weekday actual=\\\" + repr(actual), flush=True); assert actual == \\\"normal\\\", repr(actual)'\"",
+          "cwd": "/private/tmp/willyou-d21-r3-native.Pks7ue/worktrees/upstream",
+          "output": "weekday actual='normal'\n",
+          "exitCode": 0,
+          "status": "completed"
+        },
+        "terminal": "completed",
+        "createdAt": "2026-12-04T14:06:38.443Z",
+        "updatedAt": "2026-12-04T14:06:38.445Z"
+      },
+      {
+        "itemId": "595b9824-3f3b-4e47-9ed5-e527900df072",
+        "turnId": "aff477be-b445-4219-83d8-d5633b02aeb6",
+        "runId": "6cbb8512-f15e-43b1-ad8c-ad333f518499",
+        "type": "command_execution",
+        "ordinal": 8,
+        "revision": 2,
+        "payload": {
+          "command": "/bin/zsh -lc \"python3 -B -c 'from repair.upstream import policy; actual = policy(\\\"weekend\\\"); print(\\\"weekend actual=\\\" + repr(actual), flush=True); assert actual == \\\"deferred\\\", repr(actual)'\"",
+          "cwd": "/private/tmp/willyou-d21-r3-native.Pks7ue/worktrees/upstream",
+          "output": "weekend actual='deferred'\n",
+          "exitCode": 0,
+          "status": "completed"
+        },
+        "terminal": "completed",
+        "createdAt": "2026-12-04T14:06:38.444Z",
+        "updatedAt": "2026-12-04T14:06:38.445Z"
+      },
+      {
+        "itemId": "07e0c9d4-13e1-4b40-b482-dcc583e0de21",
+        "turnId": "aff477be-b445-4219-83d8-d5633b02aeb6",
+        "runId": "6cbb8512-f15e-43b1-ad8c-ad333f518499",
+        "type": "command_execution",
+        "ordinal": 9,
+        "revision": 2,
+        "payload": {
+          "command": "/bin/zsh -lc 'git rev-parse HEAD; git status --short'",
+          "cwd": "/private/tmp/willyou-d21-r3-native.Pks7ue/worktrees/upstream",
+          "output": "git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: error: couldn't create cache file '/tmp/xcrun_db-pu9LdCAm' (errno=Operation not permitted)\n18ceaab56ca3fdf5212698e7cfb77d12f55b698b\ngit: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: error: couldn't create cache file '/tmp/xcrun_db-omMXnA3i' (errno=Operation not permitted)\n",
+          "exitCode": 0,
+          "status": "completed"
+        },
+        "terminal": "completed",
+        "createdAt": "2026-12-04T14:06:38.599Z",
+        "updatedAt": "2026-12-04T14:06:38.609Z"
+      }
+    ]
+  }
+]

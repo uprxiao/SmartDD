@@ -21,6 +21,8 @@ import {officeDrawingImageSchema,type OfficeDrawingImageInput} from '@shared/fil
 export interface OfficeSource {
   name: string; hash: string; size: number; signal: AbortSignal;
   writable?:boolean;
+  /** A sealed attachment is never a disconnected editable/recoverable model. */
+  sealed?:boolean;
   lifetime?:AbortSignal;
   assert(): void;
   read(offset: number, length: number, signal: AbortSignal): Promise<Uint8Array>;
@@ -57,7 +59,7 @@ export class FileOfficeService {
     const record: Document = { owner, id: input.id, ref:input.ref, baseHash:source.hash, source, abort, releaseSource: () => {source.signal.removeEventListener('abort', invalidated);source.lifetime?.removeEventListener('abort',closed);}, ready: false, queue:Promise.resolve(), saves:new OfficeSaveReplay(),blocked:new OfficeBlockedCandidate() };
     // Ready local models must survive a disconnected source so they can still
     // checkpoint. Opening and native calculation use the source cancellation.
-    const invalidated = () => { if (!record.ready) this.drop(record); }; source.signal.addEventListener('abort', invalidated, { once: true });
+    const invalidated = () => { if (!record.ready||record.source.sealed) this.drop(record); }; source.signal.addEventListener('abort', invalidated, { once: true });
     source.lifetime?.addEventListener('abort',closed,{once:true});
     this.documents.set(`${owner}/${input.id}`, record);
     try {
@@ -108,7 +110,9 @@ export class FileOfficeService {
         }
       }
       this.require(owner, input.id, false); record.ready = true; record.calculation = calculation;
-      return { id: input.id, hash: source.hash, workbook, calculation, state:await record.parser!.state(abort.signal) };
+      const state=await record.parser!.state(abort.signal);
+      if(source.sealed)this.require(owner,input.id);
+      return { id: input.id, hash: source.hash, workbook, calculation, state };
     } catch (error) { this.drop(record); throw error; }
   }
   async window(owner: string, raw: OfficeWindowInput) {
@@ -133,7 +137,10 @@ export class FileOfficeService {
     }catch(error){this.failedRequest(record,error);throw error;}
   }
   private serialize<T>(record:Document, run:()=>Promise<T>):Promise<T> {
-    const result = record.queue.catch(()=>undefined).then(()=>{ this.require(record.owner,record.id); return run(); });
+    const result = record.queue.catch(()=>undefined).then(()=>{ this.require(record.owner,record.id); return run(); }).then(value=>{
+      if(record.source.sealed)this.require(record.owner,record.id);
+      return value;
+    });
     record.queue = result; return result;
   }
   private assertWritable(record:Document):void {
@@ -331,6 +338,7 @@ export class FileOfficeService {
   }
   async reconnect(owner:string,raw:OfficeReconnectInput,authorize:(old:FileRef)=>Promise<FileDocument>):Promise<OfficeReconnectResult> {
     const input=officeReconnectSchema.parse(raw),record=this.require(owner,input.id);
+    if(record.source.sealed)throw new FileError('PERMISSION','封存附件必须从原版本重新打开');
     return this.serialize(record,async()=>{
       const state=await record.parser!.state(record.abort.signal);this.require(owner,input.id);
       if(state.version!==input.version)throw new FileError('CHANGED','工作簿编辑版本已改变');
@@ -366,7 +374,7 @@ export class FileOfficeService {
   private require(owner: string, id: string, ready = true): Document {
     const record = this.documents.get(`${owner}/${id}`);
     if (!record || record.id !== id || record.abort.signal.aborted) throw new FileError('CANCELLED', 'Office 文档实例已关闭或不属于当前窗口');
-    if (!record.ready) try { record.source.assert(); } catch (error) { this.drop(record); throw error; }
+    if (!record.ready||record.source.sealed) try { record.source.assert(); } catch (error) { this.drop(record); throw error; }
     if (ready && !record.ready) throw new FileError('UNTRUSTED', 'Office 文档尚未加载完成');
     return record;
   }

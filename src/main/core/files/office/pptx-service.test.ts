@@ -41,6 +41,16 @@ describe('PPTX retained Worker, persistence and candidate preview',()=>{
     };return {api,saved:()=>saved,checkpoint:()=>checkpoint};
   }
   const renderer=()=>({render:vi.fn(async(_bytes:Uint8Array=Buffer.alloc(0))=>{const pdf=Buffer.from('%PDF-synthetic');return {bytes:pdf,hash:hash(pdf),pages:2,elapsedMs:1,peakRssBytes:1,diagnostic:''};})});
+  it('sealed attachment revokes the cached PPTX preview and retained Worker without reviving the old session',async()=>{
+    let allowed=true;const storage=store(),engine=renderer(),service=new FilePptxService(()=>source({sealed:true,writable:false,assert(){if(!allowed)throw Error('原附件已撤权');}}),storage.api,engine,worker,new FileHeavyJobs()),id=randomUUID(),requestId=randomUUID();
+    try{
+      await service.open('owner',{id,ref:ref(),baseHash:base});
+      const preview=await service.render('owner',{id,version:0,requestId});
+      expect(Buffer.from(service.chunk('owner',id,requestId,0,preview.bytes),'base64').toString()).toBe('%PDF-synthetic');
+      allowed=false;expect(()=>service.chunk('owner',id,requestId,0,preview.bytes)).toThrow('撤权');expect(service.activeDocuments).toBe(0);
+      allowed=true;expect(()=>service.chunk('owner',id,requestId,0,preview.bytes)).toThrow('已关闭');
+    }finally{service.dispose();}
+  });
   it('uses current source permissions without replacing the retained presentation model',async()=>{
     let writable=false;
     const storage=store(),service=new FilePptxService(()=>source({writable}),storage.api,undefined,worker,new FileHeavyJobs()),id=randomUUID();

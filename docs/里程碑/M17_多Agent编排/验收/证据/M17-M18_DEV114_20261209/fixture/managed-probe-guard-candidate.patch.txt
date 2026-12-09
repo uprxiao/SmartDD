@@ -1,0 +1,5 @@
+--- DEV101 private harness
++++ DEV114 candidate (not production)
+-  if(!object(msg.output_config)||!object(requestConfig)||!same(msg.output_config,requestConfig)||msg.output_config.effort!==fixture.effort)return false;
++  if(!object(requestConfig)||requestConfig.effort!==fixture.effort)return false;
++  if(Object.hasOwn(msg,'output_config')&&(!object(msg.output_config)||!same(msg.output_config,requestConfig)||msg.output_config.effort!==fixture.effort))return false;

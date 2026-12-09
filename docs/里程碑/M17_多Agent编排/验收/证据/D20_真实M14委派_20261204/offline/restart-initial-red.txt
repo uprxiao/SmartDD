@@ -1,0 +1,30 @@
+
+ RUN  v4.1.11 /Users/liubu/hx/4.uprxiao/SmartDD
+
+ × docs/里程碑/M17_多Agent编排/技研/实验/D20/restart-probe.probe.test.ts > D20-RS01 on-disk reopen: previous owner active turn becomes unknown, accepted queue remains stopped, duplicate key never dispatches; explicit continuation sends only pending/new turns 60ms
+   → expected 'preparing' to be 'active' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  docs/里程碑/M17_多Agent编排/技研/实验/D20/restart-probe.probe.test.ts > D20-RS01 on-disk reopen: previous owner active turn becomes unknown, accepted queue remains stopped, duplicate key never dispatches; explicit continuation sends only pending/new turns
+AssertionError: expected 'preparing' to be 'active' // Object.is equality
+
+Expected: "active"
+Received: "preparing"
+
+ ❯ docs/里程碑/M17_多Agent编排/技研/实验/D20/restart-probe.probe.test.ts:108:55
+    106|     const previousRunId = firstHost.store.turn(firstReceipt.turnId)!.r…
+    107|     const nativeRequestId = firstHost.store.pendingRequests(taskId)[0]…
+    108|     expect(firstHost.store.run(previousRunId)?.state).toBe('active');
+       |                                                       ^
+    109|     expect(firstHost.instances[0].started.map(x => x.clientInputId)).t…
+    110|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  21:17:02
+   Duration  515ms (transform 235ms, setup 0ms, import 329ms, tests 61ms, environment 0ms)
+

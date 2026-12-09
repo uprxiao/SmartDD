@@ -1,0 +1,440 @@
+{
+  "scope": "observe both existing collection path and absent detail route; not waive author failure",
+  "actual": [
+    {
+      "method": "DELETE",
+      "path": "/api/movements/1",
+      "status": 404,
+      "code": "route_not_found"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/movements/1",
+      "status": 404,
+      "code": "route_not_found"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/movements",
+      "status": 405,
+      "code": "method_not_allowed"
+    },
+    {
+      "method": "POST",
+      "path": "/api/stats",
+      "status": 405,
+      "code": "method_not_allowed"
+    }
+  ],
+  "unchanged": true,
+  "originalAuthorExpectedAll": 405,
+  "contractObservation": "unknown path 404 and existing unsupported method 405; proposed team clarification required for non-existent movement detail example",
+  "app": {
+    "serverStarts": [
+      {
+        "pid": 62543,
+        "url": "http://127.0.0.1:55649",
+        "actualListen": "COMMAND     PID  USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME\npython3.1 62543 liubu    3u  IPv4 0x6dcd0231da5b4818      0t0  TCP 127.0.0.1:55649 (LISTEN)\n",
+        "argv": [
+          "/usr/bin/sandbox-exec",
+          "-f",
+          "/private/tmp/willyou-d19-stock-e5vUJm/qa/s1-lock-readonly/execution.sb",
+          "/opt/anaconda3/bin/python3.12",
+          "/private/tmp/willyou-d19-stock-e5vUJm/source-versions/int-v1-s1/app.py",
+          "--db",
+          "/private/tmp/willyou-d19-stock-e5vUJm/qa/s1-lock-readonly/test.sqlite3",
+          "--port",
+          "55649"
+        ],
+        "birth": {
+          "schema": 1,
+          "state": "running",
+          "pid": 62543,
+          "startedAt": "darwin-proc-v1:1796385514:253219"
+        },
+        "lsofExit": 0,
+        "cleanup": {
+          "pid": 62543,
+          "exit": -15,
+          "stopped": true,
+          "ownedGroupAfter": {
+            "schema": 5,
+            "state": "stopped",
+            "rootPid": 62543,
+            "rootStartedAt": "darwin-proc-v1:1796385514:253219",
+            "processes": []
+          }
+        }
+      }
+    ],
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/api/materials",
+        "body": {
+          "request_id": "9835ced97176412095b6d693ffb03a04",
+          "sku": "ROUTE-01",
+          "name": "合成",
+          "category": "合成"
+        },
+        "status": 201,
+        "response": {
+          "ok": true,
+          "material": {
+            "id": 1,
+            "sku": "ROUTE-01",
+            "name": "合成",
+            "category": "合成",
+            "low_threshold": 0,
+            "stock": 0,
+            "created_at": "2026-12-04 11:58:34",
+            "updated_at": "2026-12-04 11:58:34"
+          }
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/stock-in",
+        "body": {
+          "request_id": "65100a85c08a4567928a2adacebc77a0",
+          "material_id": 1,
+          "quantity": 2
+        },
+        "status": 201,
+        "response": {
+          "movement": {
+            "id": 1,
+            "material_id": 1,
+            "direction": "IN",
+            "quantity": 2,
+            "stock_after": 2,
+            "occurred_at": "2026-12-04 11:58:34"
+          },
+          "material": {
+            "id": 1,
+            "sku": "ROUTE-01",
+            "name": "合成",
+            "category": "合成",
+            "low_threshold": 0,
+            "stock": 2,
+            "created_at": "2026-12-04 11:58:34",
+            "updated_at": "2026-12-04 11:58:34",
+            "low_stock": false
+          },
+          "ok": true
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials/1",
+        "body": null,
+        "status": 200,
+        "response": {
+          "ok": true,
+          "material": {
+            "id": 1,
+            "sku": "ROUTE-01",
+            "name": "合成",
+            "category": "合成",
+            "low_threshold": 0,
+            "stock": 2,
+            "low_stock": false,
+            "created_at": "2026-12-04 11:58:34",
+            "updated_at": "2026-12-04 11:58:34"
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/movements",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [
+            {
+              "id": 1,
+              "occurred_at": "2026-12-04 11:58:34",
+              "material_id": 1,
+              "sku": "ROUTE-01",
+              "name": "合成",
+              "direction": "IN",
+              "quantity": 2,
+              "stock_after": 2
+            }
+          ],
+          "page": 1,
+          "page_size": 20,
+          "total": 1,
+          "total_pages": 1,
+          "ok": true
+        }
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/movements/1",
+        "body": {},
+        "status": 404,
+        "response": {
+          "ok": false,
+          "error": {
+            "code": "route_not_found",
+            "message": "接口不存在",
+            "field": null,
+            "details": {}
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials/1",
+        "body": null,
+        "status": 200,
+        "response": {
+          "ok": true,
+          "material": {
+            "id": 1,
+            "sku": "ROUTE-01",
+            "name": "合成",
+            "category": "合成",
+            "low_threshold": 0,
+            "stock": 2,
+            "low_stock": false,
+            "created_at": "2026-12-04 11:58:34",
+            "updated_at": "2026-12-04 11:58:34"
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/movements",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [
+            {
+              "id": 1,
+              "occurred_at": "2026-12-04 11:58:34",
+              "material_id": 1,
+              "sku": "ROUTE-01",
+              "name": "合成",
+              "direction": "IN",
+              "quantity": 2,
+              "stock_after": 2
+            }
+          ],
+          "page": 1,
+          "page_size": 20,
+          "total": 1,
+          "total_pages": 1,
+          "ok": true
+        }
+      },
+      {
+        "method": "PUT",
+        "path": "/api/movements/1",
+        "body": {},
+        "status": 404,
+        "response": {
+          "ok": false,
+          "error": {
+            "code": "route_not_found",
+            "message": "接口不存在",
+            "field": null,
+            "details": {}
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials/1",
+        "body": null,
+        "status": 200,
+        "response": {
+          "ok": true,
+          "material": {
+            "id": 1,
+            "sku": "ROUTE-01",
+            "name": "合成",
+            "category": "合成",
+            "low_threshold": 0,
+            "stock": 2,
+            "low_stock": false,
+            "created_at": "2026-12-04 11:58:34",
+            "updated_at": "2026-12-04 11:58:34"
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/movements",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [
+            {
+              "id": 1,
+              "occurred_at": "2026-12-04 11:58:34",
+              "material_id": 1,
+              "sku": "ROUTE-01",
+              "name": "合成",
+              "direction": "IN",
+              "quantity": 2,
+              "stock_after": 2
+            }
+          ],
+          "page": 1,
+          "page_size": 20,
+          "total": 1,
+          "total_pages": 1,
+          "ok": true
+        }
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/movements",
+        "body": {},
+        "status": 405,
+        "response": {
+          "ok": false,
+          "error": {
+            "code": "method_not_allowed",
+            "message": "请求方法不支持",
+            "field": null,
+            "details": {}
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials/1",
+        "body": null,
+        "status": 200,
+        "response": {
+          "ok": true,
+          "material": {
+            "id": 1,
+            "sku": "ROUTE-01",
+            "name": "合成",
+            "category": "合成",
+            "low_threshold": 0,
+            "stock": 2,
+            "low_stock": false,
+            "created_at": "2026-12-04 11:58:34",
+            "updated_at": "2026-12-04 11:58:34"
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/movements",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [
+            {
+              "id": 1,
+              "occurred_at": "2026-12-04 11:58:34",
+              "material_id": 1,
+              "sku": "ROUTE-01",
+              "name": "合成",
+              "direction": "IN",
+              "quantity": 2,
+              "stock_after": 2
+            }
+          ],
+          "page": 1,
+          "page_size": 20,
+          "total": 1,
+          "total_pages": 1,
+          "ok": true
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/stats",
+        "body": {},
+        "status": 405,
+        "response": {
+          "ok": false,
+          "error": {
+            "code": "method_not_allowed",
+            "message": "请求方法不支持",
+            "field": null,
+            "details": {}
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials/1",
+        "body": null,
+        "status": 200,
+        "response": {
+          "ok": true,
+          "material": {
+            "id": 1,
+            "sku": "ROUTE-01",
+            "name": "合成",
+            "category": "合成",
+            "low_threshold": 0,
+            "stock": 2,
+            "low_stock": false,
+            "created_at": "2026-12-04 11:58:34",
+            "updated_at": "2026-12-04 11:58:34"
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/movements",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [
+            {
+              "id": 1,
+              "occurred_at": "2026-12-04 11:58:34",
+              "material_id": 1,
+              "sku": "ROUTE-01",
+              "name": "合成",
+              "direction": "IN",
+              "quantity": 2,
+              "stock_after": 2
+            }
+          ],
+          "page": 1,
+          "page_size": 20,
+          "total": 1,
+          "total_pages": 1,
+          "ok": true
+        }
+      }
+    ],
+    "serverLog": "服务已启动 http://127.0.0.1:55649/\n127.0.0.1 - - [04/Dec/2026 19:58:34] \"GET / HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 19:58:34] \"POST /api/materials HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 19:58:34] \"POST /api/stock-in HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 19:58:34] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 19:58:34] \"GET /api/movements HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 19:58:34] \"DELETE /api/movements/1 HTTP/1.1\" 404 -\n127.0.0.1 - - [04/Dec/2026 19:58:34] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 19:58:34] \"GET /api/movements HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 19:58:34] \"PUT /api/movements/1 HTTP/1.1\" 404 -\n127.0.0.1 - - [04/Dec/2026 19:58:34] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 19:58:34] \"GET /api/movements HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 19:58:34] \"DELETE /api/movements HTTP/1.1\" 405 -\n127.0.0.1 - - [04/Dec/2026 19:58:34] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 19:58:34] \"GET /api/movements HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 19:58:34] \"POST /api/stats HTTP/1.1\" 405 -\n127.0.0.1 - - [04/Dec/2026 19:58:34] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 19:58:34] \"GET /api/movements HTTP/1.1\" 200 -\n",
+    "db": {
+      "integrity": "ok",
+      "errors": [],
+      "materials": [
+        {
+          "id": 1,
+          "sku": "ROUTE-01",
+          "sku_key": "route-01",
+          "name": "合成",
+          "category": "合成",
+          "low_threshold": 0,
+          "stock": 2
+        }
+      ],
+      "movements": [
+        {
+          "id": 1,
+          "material_id": 1,
+          "direction": "IN",
+          "quantity": 2,
+          "stock_after": 2,
+          "occurred_at": "2026-12-04 11:58:34"
+        }
+      ]
+    }
+  }
+}

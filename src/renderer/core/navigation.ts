@@ -4,11 +4,11 @@ import { makeAutoObservable } from 'mobx';
 import { normalizedFilePanelWidth, readFilePanelWidthPreference } from '@shared/file-panel-layout.mjs';
 
 /** The view registry: every top-level view the main area can show. */
-export const VIEW_IDS = ['home', 'agentTask', 'settings', 'project', 'scheduled', 'apps'] as const;
+export const VIEW_IDS = ['home', 'agentTask', 'settings', 'project', 'scheduled', 'apps', 'bots', 'botGroup'] as const;
 export type ViewId = (typeof VIEW_IDS)[number];
 
 export type ApplicationPage = 'catalog' | 'skills' | 'projects' | 'activity' | ApplicationId | `plugin:${string}`;
-export type ProjectSectionId = 'overview' | 'dirs' | 'databases' | 'servers' | 'capabilities' | 'applications' | 'tasks';
+export type ProjectSectionId = 'overview' | 'dirs' | 'databases' | 'servers' | 'capabilities' | 'applications' | 'tasks' | 'bots';
 
 export type SettingsSectionId = 'general' | 'appearance' | 'terminal' | 'aiProfiles' | 'capabilities' | 'shortcuts' | 'voice' | 'about' | 'applications' | 'archivedAgentTasks';
 
@@ -36,6 +36,11 @@ export class NavigationStore {
   /** M14 新任务区显示的任务。 */
   currentAgentTaskId: string | null = null;
   agentTaskReadOnly = false;
+  currentBotTeamId:string|null=null;
+  currentBotSourceTaskId:string|null=null;
+  currentBotDirectoryId:string|null=null;
+  currentBotPanelTaskId:string|null=null;
+  currentBotWorkId:string|null=null;
   scheduledTaskFocus:{taskId:string;turnId:string;requestId?:string}|null=null;
   applicationAgentTaskId:string|null=null;
   /** "New task" under a project preselects it on the home page; bumped so the same project re-applies. */
@@ -180,6 +185,22 @@ export class NavigationStore {
 
   setProjectSection(section:ProjectSectionId):void{this.projectSection=section;}
 
+  openBotGroup(projectId:string,teamId:string,sourceTaskId:string|null=null){
+    const same=this.currentViewId==='botGroup'&&this.currentProjectId===projectId&&this.currentBotTeamId===teamId&&this.currentBotSourceTaskId===sourceTaskId;
+    this.currentProjectId=projectId;this.currentBotTeamId=teamId;this.currentBotSourceTaskId=sourceTaskId;
+    // Clicking the already mounted group does not remount its selected Work
+    // or rerun the scope effect. Preserve its verified UI selection instead
+    // of silently disabling the drawer and losing its exact panel owner.
+    if(!same){this.currentBotDirectoryId=null;this.currentBotPanelTaskId=null;this.currentBotWorkId=null;}
+    this.currentViewId='botGroup';
+  }
+  setBotWorkspace(directoryId:string|null,taskId:string|null,workId?:string|null){
+    if(this.currentViewId==='botGroup'){
+      this.currentBotDirectoryId=directoryId;this.currentBotPanelTaskId=taskId;
+      if(workId!==undefined)this.currentBotWorkId=workId;
+    }
+  }
+
   openProject(id: string,section:ProjectSectionId='overview'): void {
     if(this.currentViewId==='agentTask')this.applicationAgentTaskId=this.currentAgentTaskId;else if(!['apps','project'].includes(this.currentViewId))this.applicationAgentTaskId=null;
     this.projectSection=section;
@@ -199,7 +220,7 @@ export class NavigationStore {
     if (this.homePreset?.projectId === id) this.homePreset = null;
     if (this.currentProjectId !== id) return;
     this.currentProjectId = null;
-    if (this.currentViewId === 'project') this.navigate('home');
+    if (this.currentViewId === 'project'||this.currentViewId==='botGroup') this.navigate('home');
   }
 
 }

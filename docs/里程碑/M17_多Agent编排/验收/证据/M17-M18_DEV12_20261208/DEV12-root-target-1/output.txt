@@ -1,0 +1,49 @@
+[1208/014438.530449:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /Users/liubu/hx/4.uprxiao/SmartDD
+
+[1208/014438.990263:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+········································2026-12-08 01:45:05.683 xcodebuild[49922:51347931]  DVTFilePathFSEvents: Failed to start fs event stream.
+2026-12-08 01:45:06.066 xcodebuild[49922:51347930] [MT] DVTDeveloperPaths: Failed to get length of DARWIN_USER_CACHE_DIR from confstr(3), error = Error Domain=NSPOSIXErrorDomain Code=5 "Input/output error". Using NSCachesDirectory instead.
+Preparing worktree (new branch 'bot-candidate')
+···x·[1208/014509.387724:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+·······························[1208/014510.988953:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+···········[1208/014513.589677:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+·
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/bots/plan-service.test.ts > DEV12 exact original group communication and M14 lifecycle boundaries > BOT-06: ordinary group messages reuse the actual hidden M14 carrier and stable member slot only with a qualified host adapter; never create WorkRun
+AssertionError: expected { …(14) } to match object { state: 'queued', workId: null, …(1) }
+(11 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "recipient": {
+      "id": "729224de-d710-42a1-9e80-5348ab3438e5",
+      "revisionId": "84307372-da6d-4293-b495-9fc65b082ae8",
+    },
+-   "state": "queued",
++   "state": "unknown",
+    "workId": null,
+  }
+
+ ❯ src/main/core/bots/plan-service.test.ts:1037:19
+    1035|     available=true;
+    1036|     const firstInput=send('Actual first exact question'),first=groups.…
+    1037|     expect(first).toMatchObject({state:'queued',workId:null,recipient:…
+       |                   ^
+    1038|     expect(second.taskId).toBe(first.taskId);expect(second.turnId).not…
+    1039|     expect(f.count('bot_work_runs')).toBe(baseline);expect(f.count('ag…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 87 passed (88)
+   Start at  01:44:38
+   Duration  34.74s (transform 1.10s, setup 0ms, import 1.85s, tests 31.95s, environment 493ms)
+
+JSON report written to /private/tmp/willyou-bot-development.g3HVpS/DEV12-root-target-1/vitest.json

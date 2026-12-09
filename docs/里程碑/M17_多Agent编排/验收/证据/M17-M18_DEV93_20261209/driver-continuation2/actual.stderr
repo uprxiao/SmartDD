@@ -1,0 +1,26 @@
+Traceback (most recent call last):
+  File "/private/tmp/willyou-a001-dev87.vhaQHq/driver-continuation2/audit-a001-continuation.py", line 94, in <module>
+    own_sql_observe()
+  File "/private/tmp/willyou-a001-dev87.vhaQHq/driver-continuation2/audit-a001-continuation.py", line 84, in own_sql_observe
+    ev=q("SELECT * FROM agent_events WHERE task_id=? AND event_type='run.session_ready' AND json_extract(payload,'$.runId')=?",(a,r['run_id']));assert len(ev)==1
+                                                                                                                                                       ^^^^^^^^^^
+AssertionError
+Error: Command failed: /Library/Frameworks/Python.framework/Versions/3.11/bin/python3 /private/tmp/willyou-a001-dev87.vhaQHq/driver-continuation2/audit-a001-continuation.py observe /private/tmp/willyou-a001-dev87.vhaQHq/actual-continuation2/startup-anchor.json 89580 darwin-proc-v1:1796757771:564967 0d8dcd26-cad1-48d7-a0e8-80556eb8f290
+Traceback (most recent call last):
+  File "/private/tmp/willyou-a001-dev87.vhaQHq/driver-continuation2/audit-a001-continuation.py", line 94, in <module>
+    own_sql_observe()
+  File "/private/tmp/willyou-a001-dev87.vhaQHq/driver-continuation2/audit-a001-continuation.py", line 84, in own_sql_observe
+    ev=q("SELECT * FROM agent_events WHERE task_id=? AND event_type='run.session_ready' AND json_extract(payload,'$.runId')=?",(a,r['run_id']));assert len(ev)==1
+                                                                                                                                                       ^^^^^^^^^^
+AssertionError
+
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at call (file:///private/tmp/willyou-a001-dev87.vhaQHq/driver-continuation2/root-a001-continuation.mjs:49:34)
+    at observeNative (file:///private/tmp/willyou-a001-dev87.vhaQHq/driver-continuation2/root-a001-continuation.mjs:52:134)
+    at async facts (file:///private/tmp/willyou-a001-dev87.vhaQHq/driver-continuation2/a001-continuation-ui-actions.mjs:63:74)
+    at async file:///private/tmp/willyou-a001-dev87.vhaQHq/driver-continuation2/a001-continuation-ui-actions.mjs:124:131
+    at async wait (file:///private/tmp/willyou-a001-dev87.vhaQHq/driver-continuation2/a001-continuation-ui-actions.mjs:68:158)
+    at async file:///private/tmp/willyou-a001-dev87.vhaQHq/driver-continuation2/a001-continuation-ui-actions.mjs:124:11

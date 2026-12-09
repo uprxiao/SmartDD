@@ -1,0 +1,257 @@
+{
+  "actualMethodsRead": {
+    "principle-test-behavior-not-implementation": true
+  },
+  "actualModels": [
+    "gpt-6.1-sol"
+  ],
+  "artifact": {
+    "cases": [
+      {
+        "ac_id": "AC01",
+        "expected": "保存成功，列表为 a-001/螺丝M3/五金，库存与阈值均为0，无低库存标记，物料数为1。",
+        "fixture": "宿主准备全新空库，提交指定字段且阈值留空；实际未运行。",
+        "key_check": "空库新增时的 SKU 去空格、默认值及列表结果",
+        "layer": "UI/API/SQLite"
+      },
+      {
+        "ac_id": "AC02",
+        "expected": "提示“SKU 已存在”，物料数仍为1，原物料全部数据不变。",
+        "fixture": "已有 a-001，新增 A-001/螺丝M4/五金；实际未运行。",
+        "key_check": "SKU 大小写重复拒绝且数据不变",
+        "layer": "UI/API/SQLite"
+      },
+      {
+        "ac_id": "AC03",
+        "expected": "新增成功，物料数为2，两条记录名称均为“螺丝M3”。",
+        "fixture": "已有 a-001/螺丝M3，新增 A-002/螺丝M3/五金；实际未运行。",
+        "key_check": "不同 SKU 允许同名物料",
+        "layer": "UI/API/SQLite"
+      },
+      {
+        "ac_id": "AC04",
+        "expected": "每次提交均被拒绝并给出对应字段原因，物料数仍为2且全部数据不变。",
+        "fixture": "已有2个物料，分别提交空白 SKU、空分类、101字符名称、阈值-1/1.5/abc，其余字段合法；覆盖直接 API 提交；实际未运行。",
+        "key_check": "逐项验证非法字段及绕过前端的服务端校验",
+        "layer": "UI/API/SQLite"
+      },
+      {
+        "ac_id": "AC05",
+        "expected": "保存成功，SKU 为 B-002、分类为紧固件、阈值10、库存仍为8，出现低库存标记，原入库流水显示 B-002。",
+        "fixture": "A-002 库存8且有1条入库流水，编辑指定字段；实际未运行。",
+        "key_check": "编辑后库存保留、预警更新及历史流水 SKU 展示",
+        "layer": "UI/API/SQLite"
+      },
+      {
+        "ac_id": "AC06",
+        "expected": "提示“SKU 已存在”，B-002 的 SKU 与名称均保持原值。",
+        "fixture": "已有 a-001 与 B-002，编辑后者为 A-001 并改名“新名”；实际未运行。",
+        "key_check": "重复 SKU 编辑失败时同时修改的名称不落盘",
+        "layer": "UI/API/SQLite"
+      },
+      {
+        "ac_id": "AC07",
+        "expected": "编辑界面无库存可编辑字段，服务端忽略或拒绝附带库存字段，库存仍为0且不产生流水。",
+        "fixture": "a-001 库存0，编辑请求附带库存100；实际未运行。",
+        "key_check": "物料编辑不能直接修改库存",
+        "layer": "UI/API/SQLite"
+      },
+      {
+        "ac_id": "AC08",
+        "expected": "m3 返回 a-001、B-002 共2条，m3加五金仅返回 a-001 共1条，c-0 仅返回 C-003 共1条。",
+        "fixture": "准备 AC08 指定的3个物料，依次执行三个筛选；实际未运行。",
+        "key_check": "关键词不区分大小写匹配及与分类组合筛选",
+        "layer": "UI/API"
+      },
+      {
+        "ac_id": "AC09",
+        "expected": "先显示“没有符合条件的物料”、可见“清除筛选”且分页按钮不可用，清除后恢复全部3条及关键词空、分类全部。",
+        "fixture": "使用 AC08 数据，搜索“不存在XYZ”后点击清除筛选；实际未运行。",
+        "key_check": "无匹配空状态及清除筛选恢复",
+        "layer": "UI/API"
+      },
+      {
+        "ac_id": "AC10",
+        "expected": "第1页20条且上一页不可用、总数25，第2页5条且下一页不可用。",
+        "fixture": "准备25个物料，打开列表并翻至第2页；实际未运行。",
+        "key_check": "20条分页及首尾页按钮状态",
+        "layer": "UI/API"
+      },
+      {
+        "ac_id": "AC11",
+        "expected": "提示入库成功，库存10，新增恰好1条类型入库、数量10、变动后库存10且时间为 UTC 的流水。",
+        "fixture": "C-003 库存0且无流水，入库10；实际未运行。",
+        "key_check": "成功入库的库存与流水一致",
+        "layer": "UI/API/SQLite"
+      },
+      {
+        "ac_id": "AC12",
+        "expected": "每次均失败并显示原因，C-003 库存仍为10，流水总数仍为1。",
+        "fixture": "C-003 库存10且流水1条，分别入库0/-3/2.5/abc/空，并向不存在物料入库5；实际未运行。",
+        "key_check": "非法入库数量及不存在物料拒绝无副作用",
+        "layer": "UI/API/SQLite"
+      },
+      {
+        "ac_id": "AC13",
+        "expected": "提示出库成功，库存6，新增恰好1条类型出库、数量4、变动后库存6的流水。",
+        "fixture": "C-003 库存10，出库4；实际未运行。",
+        "key_check": "成功出库的库存与流水一致",
+        "layer": "UI/API/SQLite"
+      },
+      {
+        "ac_id": "AC14",
+        "expected": "提示“库存不足：当前库存 6 件，申请出库 7 件”，库存仍为6、流水仍为2条且统计出库总量不变。",
+        "fixture": "C-003 库存6且流水2条，记录统计基线后出库7；实际未运行。",
+        "key_check": "超库存出库的准确提示与原子拒绝",
+        "layer": "UI/API/SQLite"
+      },
+      {
+        "ac_id": "AC15",
+        "expected": "出库6成功，库存及该流水变动后库存均为0，再出库1被拒绝且库存仍为0。",
+        "fixture": "C-003 库存6，依次出库6、1；实际未运行。",
+        "key_check": "恰好出尽及零库存再次出库边界",
+        "layer": "UI/API/SQLite"
+      },
+      {
+        "ac_id": "AC16",
+        "expected": "流水页无编辑或删除入口，新增入库1流水，原数量4的出库流水保持不变，库存增加1。",
+        "fixture": "C-003 已有数量4但实际应为3的出库流水，记录基线后登记入库1；实际未运行。",
+        "key_check": "通过新增反向流水纠正且原流水不可变",
+        "layer": "UI/API/SQLite"
+      },
+      {
+        "ac_id": "AC17",
+        "expected": "处理期间按钮不可用，连续点击3次仅产生1条入库流水，库存为5。",
+        "fixture": "a-001 库存0，在入库页填写5；宿主控制响应延迟以观察处理期间状态并快速点击3次；实际未运行。",
+        "key_check": "快速连续提交的防重复及处理中按钮禁用",
+        "layer": "UI/API/SQLite"
+      },
+      {
+        "ac_id": "AC18",
+        "expected": "预警成员状态依次为不出现、出现、不出现、不出现，概览预警数同步为0→1→0→0。",
+        "fixture": "仅 D-004 可影响预警，初始阈值5库存6；查看、出库1、阈值改0、阈值改4；实际未运行。",
+        "key_check": "预警相等边界、阈值0豁免及概览同步",
+        "layer": "UI/API/SQLite"
+      },
+      {
+        "ac_id": "AC19",
+        "expected": "E-005 不出现在预警列表，无其他预警物料时显示“当前没有低库存物料”。",
+        "fixture": "E-005 阈值0库存0，且无其他预警物料；实际未运行。",
+        "key_check": "零库存且零阈值不预警及空状态",
+        "layer": "UI/API"
+      },
+      {
+        "ac_id": "AC20",
+        "expected": "首次仅显示 C-003 出库流水且按时间从新到旧，第二次显示“没有符合条件的流水”及“清除筛选”，第三次提示“起始日期不能晚于结束日期”且不展示新查询结果。",
+        "fixture": "准备 C-003 多条不同时间的入出库及 a-001 入库，依次执行 AC20 三组筛选；实际未运行。",
+        "key_check": "流水组合筛选、倒序、空状态及逆序日期拒绝",
+        "layer": "UI/API"
+      },
+      {
+        "ac_id": "AC21",
+        "expected": "11月全部分类入库17、出库3、净变化14，五金入库10、出库3、净变化7，计入11月30日23:59:59且排除12月1日00:00:00。",
+        "fixture": "宿主在测试库构造 AC21 四条指定 UTC 流水及分类，查询11月1日至30日全部和五金；实际未运行。",
+        "key_check": "UTC 日期首尾包含及分类统计的独立数值核对",
+        "layer": "UI/API/SQLite/人工前置"
+      },
+      {
+        "ac_id": "AC22",
+        "expected": "起始日期为2026-11-05、结束日期为2026-12-04，分类为“全部”。",
+        "fixture": "宿主将当前 UTC 日期固定为2026-12-04，使用无既有筛选状态的首次访问；实际未运行。",
+        "key_check": "首次统计页的 UTC 最近30天默认范围",
+        "layer": "UI/API/人工前置"
+      },
+      {
+        "ac_id": "AC23",
+        "expected": "入库总量、出库总量、净变化量均为0，并提示“所选期间没有出入库记录”。",
+        "fixture": "准备物料并选择没有任何流水的期间；实际未运行。",
+        "key_check": "有物料但期间无流水的零值与提示",
+        "layer": "UI/API/SQLite"
+      },
+      {
+        "ac_id": "AC24",
+        "expected": "耗材入库总量包含4且概览物料数含 F-006、库存总件数含4，五金不再包含该4件。",
+        "fixture": "F-006 原分类五金、库存4且期间入库4，改为耗材后分别查询两类统计与概览；实际未运行。",
+        "key_check": "修改分类后历史统计及概览按当前分类归属",
+        "layer": "UI/API/SQLite"
+      },
+      {
+        "ac_id": "AC25",
+        "expected": "分类全部时物料数3、库存总件数17、低库存预警数2，预警成员为 C-003、D-004。",
+        "fixture": "仅准备 a-001 库存5阈值0、C-003 库存2阈值3、D-004 库存10阈值10；实际未运行。",
+        "key_check": "概览物料数、库存和及低库存数",
+        "layer": "UI/API/SQLite"
+      },
+      {
+        "ac_id": "AC26",
+        "expected": "每个物料当前库存等于入库数量和减出库数量和且非负，按时间顺序最后流水的变动后库存等于当前库存，失败操作无对应流水。",
+        "fixture": "宿主执行并记录一组成功与失败混合入出库序列，保留操作结果与流水证据，逐物料独立求和；实际未运行。",
+        "key_check": "成功失败混合序列后的逐物料库存守恒",
+        "layer": "API/SQLite"
+      },
+      {
+        "ac_id": "AC27",
+        "expected": "启动成功并创建 SQLite 文件，物料、流水、预警均为空状态，概览三项为0，服务仅监听127.0.0.1。",
+        "fixture": "宿主指定不存在的 SQLite 路径和端口18765，通过启动入口启动，访问指定 URL 并核对实际监听地址；实际未运行。",
+        "key_check": "新路径首次启动、空库状态及监听地址",
+        "layer": "启动/UI/SQLite/人工前置"
+      },
+      {
+        "ac_id": "AC28",
+        "expected": "物料、库存、流水条数与统计结果均与停止前完全一致，无新增示例数据或重复数据。",
+        "fixture": "已有3个物料和5条流水，记录基线，停止后同路径重启并再重复启动两次；实际未运行。",
+        "key_check": "同库反复启动的持久性及无重复初始化数据",
+        "layer": "重启/UI/API/SQLite/人工前置"
+      },
+      {
+        "ac_id": "AC29",
+        "expected": "重启后该笔入库5流水与库存增加5均存在。",
+        "fixture": "记录入库前基线，入库5刚提示成功即由宿主终止进程，再使用同一 DB 路径重启；实际未运行。",
+        "key_check": "成功提示后立即终止的已确认交易持久性",
+        "layer": "UI/API/SQLite/重启/人工前置"
+      }
+    ],
+    "extra_boundaries": [
+      "时钟回拨503：附加于既有 AC。由宿主控制 UTC 时钟回拨并触发库存操作；若按补充契约返回503，核对库存、流水与统计均无变化，且界面不得提示成功；具体回拨判定及恢复条件须依已确认补充契约，不自行规定所有回拨必为503；实际未运行。",
+      "时钟回拨后的顺序：恢复时钟后核对成功流水时间顺序与 AC26 的最后流水库存一致性；不以私有实现或未经确认的排序替代冻结标准；实际未运行。",
+      "调整空库聚合：宿主分别准备全新空库、分类无匹配物料及期间无流水的数据，检查聚合无记录时返回数值0而非 null 或错误，概览三项及期间入库、出库、净变化分别核对；保留 AC23、AC27 原有空状态文案要求；实际未运行。"
+    ],
+    "method_evidence": [
+      "D15-SUPPORT-6464f889088cf8d0"
+    ]
+  },
+  "cleanupVerified": true,
+  "completedAt": "2026-12-04T09:17:27.975595+00:00",
+  "configuredBinding": {
+    "kind": "codex",
+    "model": "gpt-6.1-sol",
+    "profile": "Codex·MH",
+    "provider": "Model Hub"
+  },
+  "elapsedSec": 59.126,
+  "extraCommandGuard": [],
+  "instanceId": "d19-def-member-tester",
+  "methodConsumption": true,
+  "modelIdentity": true,
+  "nativeEvidence": "native/21-tester-coverage",
+  "nativeSession": "01a24057-3d17-7e63-9d93-cad7a9c109a3",
+  "nativeStatus": "completed",
+  "nativeTerminal": true,
+  "nativeTurnId": "01a24057-3d21-72f0-96ae-6851b025e9f5",
+  "operationId": "21-tester-coverage",
+  "role": "tester",
+  "selectedEffort": "medium",
+  "selectedMethods": [
+    "principle-test-behavior-not-implementation"
+  ],
+  "status": "passed-native-artifact",
+  "usage": {
+    "cacheWriteInputTokens": 14709,
+    "cachedInputTokens": 14140,
+    "inputTokens": 28855,
+    "outputTokens": 3841,
+    "reasoningOutputTokens": 128,
+    "totalTokens": 32696
+  },
+  "wallSec": 59.213
+}

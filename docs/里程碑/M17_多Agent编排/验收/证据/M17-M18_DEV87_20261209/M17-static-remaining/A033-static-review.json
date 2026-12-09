@@ -1,0 +1,102 @@
+{
+  "caseId": "M17-A033",
+  "operation": "static review only; no App/local command/test run, no model or privilege changes",
+  "sourceManifestSHA": "581abaa461b219bffcc139e7cf57ae3e64af7bf68a4488c67a5e43ab13c6eb95",
+  "actualSourcePaths": {
+    "src/main/index.ts": "2e136c40b8a9c5d2e0c47c84263c9cf10e703033008e15b959f09765d00d7414",
+    "src/main/core/bots/native-document-work.ts": "3a0fd134d3ee9d083a674ffa180e3becc7d025495db83db5eb578be7d420ad93",
+    "src/main/core/bots/native-qualification.ts": "9e82ef193572d42e0ba71f9a12dd012f4af208e4127409b1d96b9af9e1f117ed",
+    "src/main/core/bots/document-evidence-authority.ts": "d9301e91aee1eaa72e2eca2b6de9fda156a39c47a289a875050759ab63608df3",
+    "src/main/core/bots/m14-evidence-authority.ts": "906b1e33943ceca0911b7550bfe98faf82eabec754f59afeee9910f8855f298e",
+    "src/main/core/bots/evidence-service.ts": "10d9b1b1a37f26a85a849ca1d50954804df4595c648234076a4d6469a3bcde40",
+    "src/main/core/bots/quality-service.ts": "d2c7d1e9b22a244b074b24fcfbe3efe76bc412e1ae14ba2d2d1213904298bfe9",
+    "src/main/core/bots/attempt-service.ts": "31060b62baef7e2b4a57fcf4858f2e5a04986417d39895682d25315c38b630ff",
+    "src/main/core/bots/plan-service.test.ts": "02e927a85e856481c91726c6cc04607d84b5354c51cbd99acfa1cd1214a21467"
+  },
+  "originalCase": "| M17-A033 审核证据阻塞不当作业务 FAIL | R08/R13/R28/R32 / P-F | U/I/E/S | F4，B 当前 SHA 因只读环境不能在默认目录运行必要测试，另一例缺前置证据 | 1) B 基于真实环境故障登记 BLOCKED、原因/当前 SHA/实际回执；2) 查询失败链计数、A版本和用户可见待处理状态；3) 已有确切 FAIL 的独立例试图改报 BLOCKED，核拒绝及原计数；4) 在真实获准私有 scratch/精确快照修复环境；5) 旧许可排空且当前授权有效后用同 SHA 重新独审并核真实测试 | 有实际环境/证据阻塞、业务尚未判定通过，不计为明确业务 FAIL、不要求A提交无意义新版本；同目标合法复验且证据齐备后才放行。不升级原只读；已知 FAIL 不因伪报受阻减少计数，未知仍核原键 | 见本条实际分层记录 | 部分 | [执行账 · M17-A033](执行与缺陷记录.md#m17-正式-a20108-条) |",
+  "priorEvidence": {
+    "path": "docs/里程碑/M17_多Agent编排/验收/证据/M17-M18_DEV08_20261208/DEV08-A-formal/formal-dev08-a-results.json",
+    "sha256": "4f52b6dd0ca47336c500dcf5f80092f6b63ac11268051bbbc2267545c5df5c75",
+    "pointer": "#/cases/18",
+    "actualLayerStatus": {
+      "U": "PASS",
+      "I": "PARTIAL",
+      "E": "BLOCKED",
+      "S": "BLOCKED"
+    },
+    "stepResults": [
+      {
+        "state": "PARTIAL",
+        "actual": "同版fixture B当前目标结构化BLOCKED；无实际只读环境故障/真实SHA。",
+        "evidenceRefs": [
+          "a033-blocked"
+        ],
+        "originalStep": "1) B 基于真实环境故障登记 BLOCKED、原因/当前 SHA/实际回执"
+      },
+      {
+        "state": "PASS",
+        "actual": "实际账failureCycle=0，原A artifact不变，gate BLOCKED；非真UI。",
+        "evidenceRefs": [
+          "a033-blocked"
+        ],
+        "originalStep": "2) 查询失败链计数、A版本和用户可见待处理状态"
+      },
+      {
+        "state": "PASS",
+        "actual": "四轮明确FAIL试改BLOCKED拒，原count保留。",
+        "evidenceRefs": [
+          "a034-four",
+          "a034-035"
+        ],
+        "originalStep": "3) 已有确切 FAIL 的独立例试图改报 BLOCKED，核拒绝及原计数"
+      },
+      {
+        "state": "BLOCKED",
+        "actual": "没有实际授权scratch或OS只读故障、环境修复。",
+        "evidenceRefs": [
+          "a041-m14-read-not-verified"
+        ],
+        "originalStep": "4) 在真实获准私有 scratch/精确快照修复环境"
+      },
+      {
+        "state": "PARTIAL",
+        "actual": "受控同B同目标verification-retry明确权威后PASS、无需A新版本；真实排空/Native及测试未发生。",
+        "evidenceRefs": [
+          "a033-blocked"
+        ],
+        "originalStep": "5) 旧许可排空且当前授权有效后用同 SHA 重新独审并核真实测试"
+      }
+    ]
+  },
+  "productionFacts": [
+    {
+      "source": "src/main/index.ts:307-312",
+      "fact": "Sole production qualification is NativeDocumentWorkRuntime; evidence composite raw M14 + its DocumentEvidenceAuthority."
+    },
+    {
+      "source": "src/main/core/bots/native-document-work.ts:85-107,451",
+      "fact": "Existing real native host-only path forbids implementation/unsupported access, validates only declared documentCheck, rejects actual software-test team rule; exposes DocumentEvidenceAuthority only."
+    },
+    {
+      "source": "src/main/core/bots/m14-evidence-authority.ts:51-68",
+      "fact": "Original M14 command raw complete/nonzero output retained strictly as kind other/key=operation ref/target=null; not typed professional outcome."
+    },
+    {
+      "source": "src/main/core/bots/document-evidence-authority.ts:19,33-40,98-105",
+      "fact": "Deterministic sealed text comparison returns pass/fail and exact doc artifact; no environment BLOCKED/actual Git command adapter."
+    },
+    {
+      "source": "src/main/core/bots/quality-service.ts:85-101,135-153,486-491",
+      "fact": "Exact original attempt, target, dimension kind and retained observation are mandatory; known FAIL cannot change, BLOCKED needs matched blocked/unknown. Exact retry only settled known BLOCKED same current target. Gates should remain enforced."
+    }
+  ],
+  "originalRemaining": {
+    "step1": "real B exact current Git SHA/authorized actual environment failure and matching typed retained evidence/actual review receipt absent",
+    "step2": "existing I shows count=0/no version bump; actual E history absent",
+    "step3": "DEV08 independent known four FAIL contradiction already evidenced U/I; keep",
+    "step4": "legal current actual B private scratch exact snapshot and OS failed default environment/test evidence absent; a standalone own directory shell permission test alone is not the original authorized B evidence",
+    "step5": "old actual permission/physical drain and current authorized B, current same exact SHA, retained actual execution and semantic independent receipt absent"
+  },
+  "disposition": "Retain PARTIAL. Do not run isolated filesystem fixture or fake semantic adapter as formal result. Current safe fail-closed is correct rather than making evidence optional.",
+  "futureLegitimateBinding": "After actual authorized fixed necessary test scope exists: frozen Work/attempt/independent B revision, exact current artifact/SHA and planned dimension, original command/test identity and fixed authorized default/scratch physical identities, actual run Task/Run/Turn receipt with complete raw result/actual environment status not inferred from exit-only, explicit current non-escalating permission and proof old operation fully settled/drained, then same target retry exact original lineage; never change read-only grant, fabricate result, reinterpret known FAIL, or reissue unknown. No arbitrary command execution or bypass proposed."
+}

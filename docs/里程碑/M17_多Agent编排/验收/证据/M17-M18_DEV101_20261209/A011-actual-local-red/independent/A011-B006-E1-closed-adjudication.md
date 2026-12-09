@@ -1,0 +1,8 @@
+# A011/B006 DEV101 本机负向验证 E1 独立关闭裁决（原局部红）
+
+- 结果：实际打包 App 正确启动、产品保存本轮唯一精确本机 public Magpie provider、实际连接检查一次被本机 fixture envelope 保护拒绝。真实生产原检查持久 `unavailable`、1次、HTTP403；无合法连接测试响应、无资格首请求/HTTP400、无点击及业务。失败截图确为新空产品首页。0新整例，不将403冒充需要的资格安全说明。
+- 实际时序：前置通过；connectivity stage 第一次入站在原复合谓词 `unexpected-local-route-or-auth-envelope` 保护拒绝；无原 approved traffic、无 inFlight/unknown；未创建 Profile/team/project/Work/Run/Task/Turn、委派、probe、预算、密钥。170表新物理副本 immutable RO/query_only，quick_check ok、FK 0。实际业务主 owner PID 53617 对应唯一 epoch，原 App exact normal exit0、relay exit0；驱动 exit1 属局部红。原协调者独立原 PID/三端口/holder 关闭 receipt 锁定。本人复核重复 `/bin/ps` 时 sandbox 拒绝（EPERM），不替代、不绕行；独立现时三端口和原DB holder均 exit1空，原 DB dev16777231/inode438261770/3276800 bytes/SHA f600a2e6… 前后一致、无 sidecar。原 DB 仅读字节/hash/复制为新不同 inode；不原DB启动产品或打开SQLite。原隔离根永久关闭，不重发。
+- 确定的生产 expected fixture mismatch：当前 frozen DEV101 `ai-provider-presets.ts` verified canonical loopback + `provider-service.ts` capture fallback public `magpie`，`provider-client.ts` `providerTargetForTool` 对 Claude 将公开本机身份改为 `magpie-claude`；`auth` 对 Claude api-key 发 `x-api-key`。该公开本机字面量不是账户密钥。原 driver policy 只接受字面量 `magpie`，不能接正确生产 expected。独立抽取原实际未改声明，TypeScript 仅转译、内存 request 替身，无监听/网络/CLI，准确生成应有的当前方法、路径、合成body及工具专用 public header；未修改的原 guard 直接红为同 composite code；受控内存响应403时真实代码走1次、`unavailable`。相关源码全锁至 DEV101 overlay 或精确原 head 基线。原当次实际 wire 不保留，不能断言实际复合谓词中其它字段正常、也不能声称唯一命中的具体字段。不是产品/真实供应商故障证据。
+- A011 原合同 U/I/E/S 的准备/受理/正向未执行；B006 原模型/方法选择与 UI 资格安全 detail 未达，不提高整例数。后续若执行新完全独立实验，也必须维持原两响应与原 UI 同契约，不接外部、未知或重发。本次不提出产品修订。原红全保留。
+
+安全归档仅 whitelist 列举的合成静态脚本、有限元数据、正常截图、已确证物理关闭和红证，不包括任意原/副本DB、HOME、userData、缓存、完整SDK/system/raw日志、凭据或其它文件。原静态 proof 第一次仅发现部分文件属原 Git head 基线而非 overlay，正确以原 manifest head 逐字节核验后重新执行纯函数；未二次发行任何真实请求。

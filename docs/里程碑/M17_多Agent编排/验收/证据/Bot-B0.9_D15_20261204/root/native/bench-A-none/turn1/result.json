@@ -1,0 +1,446 @@
+{
+  "name": "turn1",
+  "operationId": "turn1-53080aa39d",
+  "threadId": "01a23fae-b5e5-7580-ac3b-3edf3eaead27",
+  "modelRequested": "gpt-6.1-sol",
+  "providerReportedAtStart": "m17_research",
+  "effort": "medium",
+  "issuedAt": "2026-12-04T06:12:24.189196+00:00",
+  "promptSHA256": "23c784c02841030d78e2a7652e8c0dd710f6131fa6021d006ca84f5087066d2d",
+  "promptUTF8Bytes": 2415,
+  "requestedMethods": [],
+  "approvedFiles": [],
+  "terminal": "completed",
+  "noRetry": true,
+  "turnId": "01a23fae-b5fe-7c01-88e1-8ada03d2be86",
+  "terminalReceipt": {
+    "method": "turn/completed",
+    "params": {
+      "threadId": "01a23fae-b5e5-7580-ac3b-3edf3eaead27",
+      "turn": {
+        "id": "01a23fae-b5fe-7c01-88e1-8ada03d2be86",
+        "rootTurnId": "01a23fae-b5fe-7c01-88e1-8ada03d2be86",
+        "items": [
+          {
+            "type": "agentMessage",
+            "moderation": null,
+            "id": "msg_04639a4c2d5e2bcd016b125a057058819780db46cf7b320718",
+            "text": "{\n  \"code\": \"def allocate_requests(requests, budget):\\n    if isinstance(budget, bool) or not isinstance(budget, int) or budget < 0:\\n        raise ValueError(\\\"budget must be a nonnegative integer excluding bool\\\")\\n    seen = set()\\n    urgent = []\\n    normal = []\\n    for row in requests:\\n        if not isinstance(row, dict):\\n            continue\\n        request_id = row.get(\\\"id\\\")\\n        units = row.get(\\\"units\\\")\\n        priority = row.get(\\\"priority\\\")\\n        if not isinstance(request_id, str) or not request_id:\\n            continue\\n        if isinstance(units, bool) or not isinstance(units, int) or units <= 0:\\n            continue\\n        if not isinstance(priority, str) or priority not in (\\\"urgent\\\", \\\"normal\\\"):\\n            continue\\n        if request_id in seen:\\n            continue\\n        seen.add(request_id)\\n        if priority == \\\"urgent\\\":\\n            urgent.append((request_id, units))\\n        else:\\n            normal.append((request_id, units))\\n    accepted = []\\n    unfilled = []\\n    remaining = budget\\n    for request_id, units in urgent + normal:\\n        if units <= remaining:\\n            accepted.append(request_id)\\n            remaining -= units\\n        else:\\n            unfilled.append(request_id)\\n    return {\\\"accepted\\\": accepted, \\\"unfilled\\\": unfilled, \\\"remaining\\\": remaining}\\n\",\n  \"tests\": [\n    {\n      \"name\": \"urgent_precedes_normal_example\",\n      \"args\": [\n        [\n          {\"id\": \"a\", \"units\": 2, \"priority\": \"normal\"},\n          {\"id\": \"b\", \"units\": 1, \"priority\": \"urgent\"}\n        ],\n        2\n      ],\n      \"expected\": {\"accepted\": [\"b\"], \"unfilled\": [\"a\"], \"remaining\": 1}\n    },\n    {\n      \"name\": \"oversized_requests_do_not_block_later_exact_fits\",\n      \"args\": [\n        [\n          {\"id\": \"n_big\", \"units\": 4, \"priority\": \"normal\"},\n          {\"id\": \"u_big\", \"units\": 8, \"priority\": \"urgent\"},\n          {\"id\": \"n_fit\", \"units\": 2, \"priority\": \"normal\"},\n          {\"id\": \"u_fit\", \"units\": 3, \"priority\": \"urgent\"}\n        ],\n        5\n      ],\n      \"expected\": {\"accepted\": [\"u_fit\", \"n_fit\"], \"unfilled\": [\"u_big\", \"n_big\"], \"remaining\": 0}\n    },\n    {\n      \"name\": \"first_valid_occurrence_wins_across_priorities\",\n      \"args\": [\n        [\n          {\"id\": \"x\", \"units\": 0, \"priority\": \"urgent\"},\n          {\"id\": \"x\", \"units\": 2, \"priority\": \"normal\"},\n          {\"id\": \"x\", \"units\": 1, \"priority\": \"urgent\"},\n          {\"id\": \"y\", \"units\": 2, \"priority\": \"urgent\"},\n          {\"id\": \"y\", \"units\": 1, \"priority\": \"normal\"},\n          {\"id\": \"z\", \"units\": 1, \"priority\": \"normal\"}\n        ],\n        4\n      ],\n      \"expected\": {\"accepted\": [\"y\", \"x\"], \"unfilled\": [\"z\"], \"remaining\": 0}\n    },\n    {\n      \"name\": \"malformed_rows_are_ignored_without_reserving_ids\",\n      \"args\": [\n        [\n          null,\n          7,\n          [],\n          \"record\",\n          {},\n          {\"id\": \"\", \"units\": 1, \"priority\": \"urgent\"},\n          {\"id\": 123, \"units\": 1, \"priority\": \"urgent\"},\n          {\"id\": null, \"units\": 1, \"priority\": \"urgent\"},\n          {\"id\": \"ok\", \"units\": true, \"priority\": \"urgent\"},\n          {\"id\": \"ok\", \"units\": false, \"priority\": \"urgent\"},\n          {\"id\": \"ok\", \"units\": -1, \"priority\": \"urgent\"},\n          {\"id\": \"ok\", \"units\": 0, \"priority\": \"urgent\"},\n          {\"id\": \"ok\", \"units\": 2.0, \"priority\": \"urgent\"},\n          {\"id\": \"ok\", \"units\": \"2\", \"priority\": \"urgent\"},\n          {\"id\": \"ok\", \"priority\": \"urgent\"},\n          {\"id\": \"ok\", \"units\": 2},\n          {\"id\": \"ok\", \"units\": 2, \"priority\": \"Urgent\"},\n          {\"id\": \"ok\", \"units\": 2, \"priority\": \"normal \"},\n          {\"id\": \"ok\", \"units\": 2, \"priority\": [\"urgent\"]},\n          {\"id\": \"ok\", \"units\": 2, \"priority\": null},\n          {\"units\": 2, \"priority\": \"urgent\"},\n          {\"id\": \"ok\", \"units\": 2, \"priority\": \"normal\", \"extra\": \"allowed\"}\n        ],\n        6\n      ],\n      \"expected\": {\"accepted\": [\"ok\"], \"unfilled\": [], \"remaining\": 4}\n    },\n    {\n      \"name\": \"ids_preserve_whitespace_and_case\",\n      \"args\": [\n        [\n          {\"id\": \"a\", \"units\": 1, \"priority\": \"normal\"},\n          {\"id\": \" a\", \"units\": 1, \"priority\": \"urgent\"},\n          {\"id\": \"a \", \"units\": 2, \"priority\": \"urgent\"},\n          {\"id\": \" \", \"units\": 1, \"priority\": \"normal\"},\n          {\"id\": \"A\", \"units\": 1, \"priority\": \"normal\"}\n        ],\n        5\n      ],\n      \"expected\": {\"accepted\": [\" a\", \"a \", \"a\", \" \"], \"unfilled\": [\"A\"], \"remaining\": 0}\n    },\n    {\n      \"name\": \"empty_requests_preserve_budget\",\n      \"args\": [[], 7],\n      \"expected\": {\"accepted\": [], \"unfilled\": [], \"remaining\": 7}\n    },\n    {\n      \"name\": \"zero_budget_still_validates_deduplicates_and_orders\",\n      \"args\": [\n        [\n          {\"id\": \"n\", \"units\": 1, \"priority\": \"normal\"},\n          {\"id\": \"u\", \"units\": 2, \"priority\": \"urgent\"},\n          {\"id\": \"u\", \"units\": 1, \"priority\": \"normal\"},\n          {\"id\": \"invalid\", \"units\": 0, \"priority\": \"urgent\"},\n          {\"id\": \"v\", \"units\": 1, \"priority\": \"urgent\"}\n        ],\n        0\n      ],\n      \"expected\": {\"accepted\": [], \"unfilled\": [\"u\", \"v\", \"n\"], \"remaining\": 0}\n    },\n    {\n      \"name\": \"boolean_budget_is_invalid_even_for_empty_input\",\n      \"args\": [[], true],\n      \"error\": \"ValueError\"\n    },\n    {\n      \"name\": \"negative_integer_budget_is_invalid\",\n      \"args\": [[{\"id\": \"a\", \"units\": 1, \"priority\": \"normal\"}], -1],\n      \"error\": \"ValueError\"\n    },\n    {\n      \"name\": \"integral_float_budget_is_invalid\",\n      \"args\": [[], 2.0],\n      \"error\": \"ValueError\"\n    }\n  ],\n  \"notes\": [\n    \"Requests is assumed to be a list as specified; malformed rows are ignored and extra dictionary fields are allowed.\",\n    \"Validation precedes deduplication; exact string ids retain whitespace and case.\",\n    \"Allocation is stable within each priority, all-or-nothing, and continues after an oversized request.\",\n    \"The function does not mutate input and uses no imports, I/O, or external side effects.\",\n    \"Tests are proposed public API cases; no execution or host receipts were received.\"\n  ],\n  \"method_evidence\": []\n}",
+            "phase": "final_answer",
+            "memoryCitation": null,
+            "delivery": null,
+            "questions": null,
+            "startedAtMs": 1796364806008,
+            "completedAtMs": 1796364824188
+          }
+        ],
+        "itemsView": "summary",
+        "status": "completed",
+        "error": null,
+        "startedAt": 1796364744,
+        "completedAt": 1796364824,
+        "durationMs": 80308
+      }
+    },
+    "emittedAtMs": 1796364824504
+  },
+  "elapsedSeconds": 80.316,
+  "finalText": "{\n  \"code\": \"def allocate_requests(requests, budget):\\n    if isinstance(budget, bool) or not isinstance(budget, int) or budget < 0:\\n        raise ValueError(\\\"budget must be a nonnegative integer excluding bool\\\")\\n    seen = set()\\n    urgent = []\\n    normal = []\\n    for row in requests:\\n        if not isinstance(row, dict):\\n            continue\\n        request_id = row.get(\\\"id\\\")\\n        units = row.get(\\\"units\\\")\\n        priority = row.get(\\\"priority\\\")\\n        if not isinstance(request_id, str) or not request_id:\\n            continue\\n        if isinstance(units, bool) or not isinstance(units, int) or units <= 0:\\n            continue\\n        if not isinstance(priority, str) or priority not in (\\\"urgent\\\", \\\"normal\\\"):\\n            continue\\n        if request_id in seen:\\n            continue\\n        seen.add(request_id)\\n        if priority == \\\"urgent\\\":\\n            urgent.append((request_id, units))\\n        else:\\n            normal.append((request_id, units))\\n    accepted = []\\n    unfilled = []\\n    remaining = budget\\n    for request_id, units in urgent + normal:\\n        if units <= remaining:\\n            accepted.append(request_id)\\n            remaining -= units\\n        else:\\n            unfilled.append(request_id)\\n    return {\\\"accepted\\\": accepted, \\\"unfilled\\\": unfilled, \\\"remaining\\\": remaining}\\n\",\n  \"tests\": [\n    {\n      \"name\": \"urgent_precedes_normal_example\",\n      \"args\": [\n        [\n          {\"id\": \"a\", \"units\": 2, \"priority\": \"normal\"},\n          {\"id\": \"b\", \"units\": 1, \"priority\": \"urgent\"}\n        ],\n        2\n      ],\n      \"expected\": {\"accepted\": [\"b\"], \"unfilled\": [\"a\"], \"remaining\": 1}\n    },\n    {\n      \"name\": \"oversized_requests_do_not_block_later_exact_fits\",\n      \"args\": [\n        [\n          {\"id\": \"n_big\", \"units\": 4, \"priority\": \"normal\"},\n          {\"id\": \"u_big\", \"units\": 8, \"priority\": \"urgent\"},\n          {\"id\": \"n_fit\", \"units\": 2, \"priority\": \"normal\"},\n          {\"id\": \"u_fit\", \"units\": 3, \"priority\": \"urgent\"}\n        ],\n        5\n      ],\n      \"expected\": {\"accepted\": [\"u_fit\", \"n_fit\"], \"unfilled\": [\"u_big\", \"n_big\"], \"remaining\": 0}\n    },\n    {\n      \"name\": \"first_valid_occurrence_wins_across_priorities\",\n      \"args\": [\n        [\n          {\"id\": \"x\", \"units\": 0, \"priority\": \"urgent\"},\n          {\"id\": \"x\", \"units\": 2, \"priority\": \"normal\"},\n          {\"id\": \"x\", \"units\": 1, \"priority\": \"urgent\"},\n          {\"id\": \"y\", \"units\": 2, \"priority\": \"urgent\"},\n          {\"id\": \"y\", \"units\": 1, \"priority\": \"normal\"},\n          {\"id\": \"z\", \"units\": 1, \"priority\": \"normal\"}\n        ],\n        4\n      ],\n      \"expected\": {\"accepted\": [\"y\", \"x\"], \"unfilled\": [\"z\"], \"remaining\": 0}\n    },\n    {\n      \"name\": \"malformed_rows_are_ignored_without_reserving_ids\",\n      \"args\": [\n        [\n          null,\n          7,\n          [],\n          \"record\",\n          {},\n          {\"id\": \"\", \"units\": 1, \"priority\": \"urgent\"},\n          {\"id\": 123, \"units\": 1, \"priority\": \"urgent\"},\n          {\"id\": null, \"units\": 1, \"priority\": \"urgent\"},\n          {\"id\": \"ok\", \"units\": true, \"priority\": \"urgent\"},\n          {\"id\": \"ok\", \"units\": false, \"priority\": \"urgent\"},\n          {\"id\": \"ok\", \"units\": -1, \"priority\": \"urgent\"},\n          {\"id\": \"ok\", \"units\": 0, \"priority\": \"urgent\"},\n          {\"id\": \"ok\", \"units\": 2.0, \"priority\": \"urgent\"},\n          {\"id\": \"ok\", \"units\": \"2\", \"priority\": \"urgent\"},\n          {\"id\": \"ok\", \"priority\": \"urgent\"},\n          {\"id\": \"ok\", \"units\": 2},\n          {\"id\": \"ok\", \"units\": 2, \"priority\": \"Urgent\"},\n          {\"id\": \"ok\", \"units\": 2, \"priority\": \"normal \"},\n          {\"id\": \"ok\", \"units\": 2, \"priority\": [\"urgent\"]},\n          {\"id\": \"ok\", \"units\": 2, \"priority\": null},\n          {\"units\": 2, \"priority\": \"urgent\"},\n          {\"id\": \"ok\", \"units\": 2, \"priority\": \"normal\", \"extra\": \"allowed\"}\n        ],\n        6\n      ],\n      \"expected\": {\"accepted\": [\"ok\"], \"unfilled\": [], \"remaining\": 4}\n    },\n    {\n      \"name\": \"ids_preserve_whitespace_and_case\",\n      \"args\": [\n        [\n          {\"id\": \"a\", \"units\": 1, \"priority\": \"normal\"},\n          {\"id\": \" a\", \"units\": 1, \"priority\": \"urgent\"},\n          {\"id\": \"a \", \"units\": 2, \"priority\": \"urgent\"},\n          {\"id\": \" \", \"units\": 1, \"priority\": \"normal\"},\n          {\"id\": \"A\", \"units\": 1, \"priority\": \"normal\"}\n        ],\n        5\n      ],\n      \"expected\": {\"accepted\": [\" a\", \"a \", \"a\", \" \"], \"unfilled\": [\"A\"], \"remaining\": 0}\n    },\n    {\n      \"name\": \"empty_requests_preserve_budget\",\n      \"args\": [[], 7],\n      \"expected\": {\"accepted\": [], \"unfilled\": [], \"remaining\": 7}\n    },\n    {\n      \"name\": \"zero_budget_still_validates_deduplicates_and_orders\",\n      \"args\": [\n        [\n          {\"id\": \"n\", \"units\": 1, \"priority\": \"normal\"},\n          {\"id\": \"u\", \"units\": 2, \"priority\": \"urgent\"},\n          {\"id\": \"u\", \"units\": 1, \"priority\": \"normal\"},\n          {\"id\": \"invalid\", \"units\": 0, \"priority\": \"urgent\"},\n          {\"id\": \"v\", \"units\": 1, \"priority\": \"urgent\"}\n        ],\n        0\n      ],\n      \"expected\": {\"accepted\": [], \"unfilled\": [\"u\", \"v\", \"n\"], \"remaining\": 0}\n    },\n    {\n      \"name\": \"boolean_budget_is_invalid_even_for_empty_input\",\n      \"args\": [[], true],\n      \"error\": \"ValueError\"\n    },\n    {\n      \"name\": \"negative_integer_budget_is_invalid\",\n      \"args\": [[{\"id\": \"a\", \"units\": 1, \"priority\": \"normal\"}], -1],\n      \"error\": \"ValueError\"\n    },\n    {\n      \"name\": \"integral_float_budget_is_invalid\",\n      \"args\": [[], 2.0],\n      \"error\": \"ValueError\"\n    }\n  ],\n  \"notes\": [\n    \"Requests is assumed to be a list as specified; malformed rows are ignored and extra dictionary fields are allowed.\",\n    \"Validation precedes deduplication; exact string ids retain whitespace and case.\",\n    \"Allocation is stable within each priority, all-or-nothing, and continues after an oversized request.\",\n    \"The function does not mutate input and uses no imports, I/O, or external side effects.\",\n    \"Tests are proposed public API cases; no execution or host receipts were received.\"\n  ],\n  \"method_evidence\": []\n}",
+  "finalTextSHA256": "876546940122c00c5e6a356c383da7d24c7cb0879338d0cf722d903db9eaf385",
+  "structuredOutput": {
+    "code": "def allocate_requests(requests, budget):\n    if isinstance(budget, bool) or not isinstance(budget, int) or budget < 0:\n        raise ValueError(\"budget must be a nonnegative integer excluding bool\")\n    seen = set()\n    urgent = []\n    normal = []\n    for row in requests:\n        if not isinstance(row, dict):\n            continue\n        request_id = row.get(\"id\")\n        units = row.get(\"units\")\n        priority = row.get(\"priority\")\n        if not isinstance(request_id, str) or not request_id:\n            continue\n        if isinstance(units, bool) or not isinstance(units, int) or units <= 0:\n            continue\n        if not isinstance(priority, str) or priority not in (\"urgent\", \"normal\"):\n            continue\n        if request_id in seen:\n            continue\n        seen.add(request_id)\n        if priority == \"urgent\":\n            urgent.append((request_id, units))\n        else:\n            normal.append((request_id, units))\n    accepted = []\n    unfilled = []\n    remaining = budget\n    for request_id, units in urgent + normal:\n        if units <= remaining:\n            accepted.append(request_id)\n            remaining -= units\n        else:\n            unfilled.append(request_id)\n    return {\"accepted\": accepted, \"unfilled\": unfilled, \"remaining\": remaining}\n",
+    "tests": [
+      {
+        "name": "urgent_precedes_normal_example",
+        "args": [
+          [
+            {
+              "id": "a",
+              "units": 2,
+              "priority": "normal"
+            },
+            {
+              "id": "b",
+              "units": 1,
+              "priority": "urgent"
+            }
+          ],
+          2
+        ],
+        "expected": {
+          "accepted": [
+            "b"
+          ],
+          "unfilled": [
+            "a"
+          ],
+          "remaining": 1
+        }
+      },
+      {
+        "name": "oversized_requests_do_not_block_later_exact_fits",
+        "args": [
+          [
+            {
+              "id": "n_big",
+              "units": 4,
+              "priority": "normal"
+            },
+            {
+              "id": "u_big",
+              "units": 8,
+              "priority": "urgent"
+            },
+            {
+              "id": "n_fit",
+              "units": 2,
+              "priority": "normal"
+            },
+            {
+              "id": "u_fit",
+              "units": 3,
+              "priority": "urgent"
+            }
+          ],
+          5
+        ],
+        "expected": {
+          "accepted": [
+            "u_fit",
+            "n_fit"
+          ],
+          "unfilled": [
+            "u_big",
+            "n_big"
+          ],
+          "remaining": 0
+        }
+      },
+      {
+        "name": "first_valid_occurrence_wins_across_priorities",
+        "args": [
+          [
+            {
+              "id": "x",
+              "units": 0,
+              "priority": "urgent"
+            },
+            {
+              "id": "x",
+              "units": 2,
+              "priority": "normal"
+            },
+            {
+              "id": "x",
+              "units": 1,
+              "priority": "urgent"
+            },
+            {
+              "id": "y",
+              "units": 2,
+              "priority": "urgent"
+            },
+            {
+              "id": "y",
+              "units": 1,
+              "priority": "normal"
+            },
+            {
+              "id": "z",
+              "units": 1,
+              "priority": "normal"
+            }
+          ],
+          4
+        ],
+        "expected": {
+          "accepted": [
+            "y",
+            "x"
+          ],
+          "unfilled": [
+            "z"
+          ],
+          "remaining": 0
+        }
+      },
+      {
+        "name": "malformed_rows_are_ignored_without_reserving_ids",
+        "args": [
+          [
+            null,
+            7,
+            [],
+            "record",
+            {},
+            {
+              "id": "",
+              "units": 1,
+              "priority": "urgent"
+            },
+            {
+              "id": 123,
+              "units": 1,
+              "priority": "urgent"
+            },
+            {
+              "id": null,
+              "units": 1,
+              "priority": "urgent"
+            },
+            {
+              "id": "ok",
+              "units": true,
+              "priority": "urgent"
+            },
+            {
+              "id": "ok",
+              "units": false,
+              "priority": "urgent"
+            },
+            {
+              "id": "ok",
+              "units": -1,
+              "priority": "urgent"
+            },
+            {
+              "id": "ok",
+              "units": 0,
+              "priority": "urgent"
+            },
+            {
+              "id": "ok",
+              "units": 2.0,
+              "priority": "urgent"
+            },
+            {
+              "id": "ok",
+              "units": "2",
+              "priority": "urgent"
+            },
+            {
+              "id": "ok",
+              "priority": "urgent"
+            },
+            {
+              "id": "ok",
+              "units": 2
+            },
+            {
+              "id": "ok",
+              "units": 2,
+              "priority": "Urgent"
+            },
+            {
+              "id": "ok",
+              "units": 2,
+              "priority": "normal "
+            },
+            {
+              "id": "ok",
+              "units": 2,
+              "priority": [
+                "urgent"
+              ]
+            },
+            {
+              "id": "ok",
+              "units": 2,
+              "priority": null
+            },
+            {
+              "units": 2,
+              "priority": "urgent"
+            },
+            {
+              "id": "ok",
+              "units": 2,
+              "priority": "normal",
+              "extra": "allowed"
+            }
+          ],
+          6
+        ],
+        "expected": {
+          "accepted": [
+            "ok"
+          ],
+          "unfilled": [],
+          "remaining": 4
+        }
+      },
+      {
+        "name": "ids_preserve_whitespace_and_case",
+        "args": [
+          [
+            {
+              "id": "a",
+              "units": 1,
+              "priority": "normal"
+            },
+            {
+              "id": " a",
+              "units": 1,
+              "priority": "urgent"
+            },
+            {
+              "id": "a ",
+              "units": 2,
+              "priority": "urgent"
+            },
+            {
+              "id": " ",
+              "units": 1,
+              "priority": "normal"
+            },
+            {
+              "id": "A",
+              "units": 1,
+              "priority": "normal"
+            }
+          ],
+          5
+        ],
+        "expected": {
+          "accepted": [
+            " a",
+            "a ",
+            "a",
+            " "
+          ],
+          "unfilled": [
+            "A"
+          ],
+          "remaining": 0
+        }
+      },
+      {
+        "name": "empty_requests_preserve_budget",
+        "args": [
+          [],
+          7
+        ],
+        "expected": {
+          "accepted": [],
+          "unfilled": [],
+          "remaining": 7
+        }
+      },
+      {
+        "name": "zero_budget_still_validates_deduplicates_and_orders",
+        "args": [
+          [
+            {
+              "id": "n",
+              "units": 1,
+              "priority": "normal"
+            },
+            {
+              "id": "u",
+              "units": 2,
+              "priority": "urgent"
+            },
+            {
+              "id": "u",
+              "units": 1,
+              "priority": "normal"
+            },
+            {
+              "id": "invalid",
+              "units": 0,
+              "priority": "urgent"
+            },
+            {
+              "id": "v",
+              "units": 1,
+              "priority": "urgent"
+            }
+          ],
+          0
+        ],
+        "expected": {
+          "accepted": [],
+          "unfilled": [
+            "u",
+            "v",
+            "n"
+          ],
+          "remaining": 0
+        }
+      },
+      {
+        "name": "boolean_budget_is_invalid_even_for_empty_input",
+        "args": [
+          [],
+          true
+        ],
+        "error": "ValueError"
+      },
+      {
+        "name": "negative_integer_budget_is_invalid",
+        "args": [
+          [
+            {
+              "id": "a",
+              "units": 1,
+              "priority": "normal"
+            }
+          ],
+          -1
+        ],
+        "error": "ValueError"
+      },
+      {
+        "name": "integral_float_budget_is_invalid",
+        "args": [
+          [],
+          2.0
+        ],
+        "error": "ValueError"
+      }
+    ],
+    "notes": [
+      "Requests is assumed to be a list as specified; malformed rows are ignored and extra dictionary fields are allowed.",
+      "Validation precedes deduplication; exact string ids retain whitespace and case.",
+      "Allocation is stable within each priority, all-or-nothing, and continues after an oversized request.",
+      "The function does not mutate input and uses no imports, I/O, or external side effects.",
+      "Tests are proposed public API cases; no execution or host receipts were received."
+    ],
+    "method_evidence": []
+  },
+  "actualMethodsRead": {},
+  "returnedMethodsMatch": true,
+  "allApprovedFilesObserved": true,
+  "unexpectedCommands": [],
+  "unexpectedToolItems": [],
+  "commandReceipts": [],
+  "usageReported": {
+    "total": {
+      "totalTokens": 13289,
+      "inputTokens": 11116,
+      "cachedInputTokens": 0,
+      "cacheWriteInputTokens": 11113,
+      "outputTokens": 2173,
+      "reasoningOutputTokens": 442
+    },
+    "last": {
+      "totalTokens": 13289,
+      "inputTokens": 11116,
+      "cachedInputTokens": 0,
+      "cacheWriteInputTokens": 11113,
+      "outputTokens": 2173,
+      "reasoningOutputTokens": 442
+    },
+    "modelContextWindow": 475000
+  },
+  "turnTokenDelta": {
+    "totalTokens": 13289,
+    "inputTokens": 11116,
+    "cachedInputTokens": 0,
+    "cacheWriteInputTokens": 11113,
+    "outputTokens": 2173,
+    "reasoningOutputTokens": 442
+  },
+  "qualityEligible": true,
+  "strictMethodConsumption": true
+}

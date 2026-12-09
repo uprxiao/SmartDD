@@ -1,0 +1,8 @@
+/private/tmp/willyou-bot-development.g3HVpS/DEV61-A105-offline/driver-a105-initial-static.mjs:125
+const readAt=(statement,closed=false)=>{const p=closed?pathToFileURL(database).href+'?mode=ro&immutable=1':database;const raw=execFileSync('/usr/bin/sqlite3',['-readonly','-json',p,statement],{encoding:'utf8',maxBuffer:20*1024*1024,timeout:10000}).trim();return raw?JSON.parse(raw):[];};
+      ^
+
+SyntaxError: Identifier 'readAt' has already been declared
+    at checkSyntax (node:internal/main/check_syntax:74:5)
+
+Node.js v22.23.1

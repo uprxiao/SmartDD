@@ -1,0 +1,549 @@
+{
+  "root": "/private/tmp/willyou-bot-development.g3HVpS/DEV72-A066-offline.VMSKpP",
+  "physicalData": "/private/tmp/willyou-bot-development.g3HVpS/DEV72-A066-offline.VMSKpP/userData",
+  "physicalDB": "/private/tmp/willyou-bot-development.g3HVpS/DEV72-A066-offline.VMSKpP/userData/smartdd.db",
+  "physicalDataIdentity": {
+    "device": "16777231",
+    "inode": "436417953"
+  },
+  "dbIdentity": {
+    "device": "16777231",
+    "inode": "436417960"
+  },
+  "closedDbSHA256": "abe332186d25b3608bfac923b3208a881c8864b448a29fff5ab2a7b8465c2b23",
+  "queryOnlyImmutableUnchanged": true,
+  "workerPid": 35831,
+  "cleanupSHA256": "8c437c15ae58e3a51d1f7bfd0523d71e2a7cd4ffbad2fa24068813a2629a1542",
+  "processAndDBObservation": {
+    "source": "exact own read-only OS ps/lsof verification 35831 and only new DB; both no output, exit=1",
+    "workerPidExitedConfirmed": true,
+    "lsofNoHolderConfirmed": true
+  },
+  "source": {
+    "sourceManifest": "/private/tmp/willyou-bot-development.g3HVpS/DEV72-source-manifest.json",
+    "manifestSHA256": "590da5e6c82012e182aedde6058bbb8e7111ffeae3b64ae957ecc30f085f0cac",
+    "all349Verified": true,
+    "fixtureSHA256": "c19bdc083963f77b407230069a241cc3566fd3d0be074d89eca93e340f9c0d21",
+    "vitestSHA256": "9f1b68063542f0952d912faf980b7f60655f31cef4335e7133f7653590d62bbd",
+    "logSHA256": "c1d6d7eabee07beb62ab3fed244c93599b71ee40680dbd4151ebfdba0bc57aaf"
+  },
+  "integrity": "ok",
+  "foreignKeyViolations": [],
+  "safetySQL": {
+    "activeNative": "SELECT count(*) n FROM capability_runs WHERE ended_at IS NULL",
+    "openOrUnknownTurn": "SELECT count(*) n FROM agent_turns WHERE status IN ('accepted','dispatching','started','unknown')",
+    "unresolvedAdmission": "SELECT count(*) n FROM bot_admissions WHERE state IN ('queued','claimed','unknown')",
+    "unreleasedBudget": "SELECT count(*) n FROM bot_budget_operations WHERE state IN ('reserved','issued','unknown')",
+    "uncertainDelegation": "SELECT count(*) n FROM agent_delegations WHERE delivery_state IN ('queued','running','queued_for_parent')",
+    "nonTerminalWorkRun": "SELECT count(*) n FROM bot_work_runs WHERE ended_at IS NULL",
+    "preparedLaunch": "SELECT count(*) n FROM bot_launch_preparations WHERE state='prepared'",
+    "queueRows": "SELECT count(*) n FROM agent_directory_queue",
+    "secretRows": "SELECT count(*) n FROM app_secrets",
+    "providerRows": "SELECT count(*) n FROM ai_providers",
+    "nativeProbeRows": "SELECT count(*) n FROM bot_native_profile_probes",
+    "secretChanges": "SELECT count(*) n FROM application_secret_changes",
+    "groupConversations": "SELECT count(*) n FROM bot_group_conversations",
+    "groupQuestionAdmissions": "SELECT count(*) n FROM bot_group_question_admissions",
+    "agentCleanup": "SELECT count(*) n FROM agent_pending_cleanup"
+  },
+  "safetyCounts": {
+    "activeNative": 0,
+    "openOrUnknownTurn": 0,
+    "unresolvedAdmission": 0,
+    "unreleasedBudget": 0,
+    "uncertainDelegation": 0,
+    "nonTerminalWorkRun": 0,
+    "preparedLaunch": 0,
+    "queueRows": 0,
+    "secretRows": 0,
+    "providerRows": 0,
+    "nativeProbeRows": 0,
+    "secretChanges": 0,
+    "groupConversations": 0,
+    "groupQuestionAdmissions": 0,
+    "agentCleanup": 0
+  },
+  "counts": {
+    "agent_bindings": 2,
+    "agent_capability_sessions": 4,
+    "agent_commit_provenance": 0,
+    "agent_delegation_attempts": 0,
+    "agent_delegations": 0,
+    "agent_directory_queue": 0,
+    "agent_driver_probes": 0,
+    "agent_events": 46,
+    "agent_goals": 0,
+    "agent_intents": 0,
+    "agent_items": 4,
+    "agent_pending_cleanup": 0,
+    "agent_requests": 0,
+    "agent_resource_refs": 0,
+    "agent_retained_run_identity": 0,
+    "agent_tasks": 2,
+    "agent_transfers": 0,
+    "agent_turn_changes": 0,
+    "agent_turns": 2,
+    "agent_workspaces": 0,
+    "ai_profiles": 2,
+    "bot_actual_results": 0,
+    "bot_admissions": 2,
+    "bot_artifact_versions": 0,
+    "bot_artifacts": 0,
+    "bot_budget_operations": 2,
+    "bot_budget_revisions": 0,
+    "bot_content_objects": 56,
+    "bot_content_operations": 20,
+    "bot_execution_attempts": 0,
+    "bot_group_conversations": 0,
+    "bot_group_message_roots": 0,
+    "bot_group_messages": 0,
+    "bot_group_question_admissions": 0,
+    "bot_handoffs": 0,
+    "bot_instance_revisions": 8,
+    "bot_instances": 8,
+    "bot_launch_clock": 0,
+    "bot_launch_preparations": 0,
+    "bot_member_queue_order": 2,
+    "bot_memories": 0,
+    "bot_memory_proposals": 0,
+    "bot_memory_revisions": 0,
+    "bot_native_profile_probes": 0,
+    "bot_operation_evidence": 0,
+    "bot_plan_heads": 2,
+    "bot_plan_nodes": 0,
+    "bot_plan_revisions": 2,
+    "bot_private_workspaces": 0,
+    "bot_requirement_revisions": 2,
+    "bot_review_receipts": 0,
+    "bot_rule_revisions": 2,
+    "bot_team_execution_snapshots": 0,
+    "bot_team_template_revisions": 1,
+    "bot_team_templates": 1,
+    "bot_teams": 2,
+    "bot_template_revisions": 10,
+    "bot_templates": 10,
+    "bot_work_actor_bindings": 2,
+    "bot_work_confirmations": 2,
+    "bot_work_decisions": 0,
+    "bot_work_events": 24,
+    "bot_work_runs": 0,
+    "bot_work_types": 11,
+    "bot_works": 2,
+    "capability_runs": 2,
+    "project_dirs": 2,
+    "projects": 2,
+    "tasks": 2
+  },
+  "protectedTables": {
+    "agent_bindings": {
+      "count": 2,
+      "sha256": "355f6fdaef39691377f539d5fdb9f2269e6e56c72fd513720bd8b2ac0bae9763"
+    },
+    "agent_capability_sessions": {
+      "count": 4,
+      "sha256": "96b9dd5cbc4bafd547336fd1ee978c6a42f7830bc27669785be8a335f443c8d7"
+    },
+    "agent_commit_provenance": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_delegation_attempts": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_delegations": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_directory_queue": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_driver_probes": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_events": {
+      "count": 46,
+      "sha256": "b871a956073a4d6451a32ceb7d099637b41c714eb66d8d38fbd28d4b16b68ddd"
+    },
+    "agent_goals": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_intents": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_items": {
+      "count": 4,
+      "sha256": "f6e17e20f5a1dcfac9021db74537c6b991203ce48ff6815003ea5585748c4ada"
+    },
+    "agent_pending_cleanup": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_requests": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_resource_refs": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_retained_run_identity": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_tasks": {
+      "count": 2,
+      "sha256": "e1dcfcea3e8d0db4dc82392518d9dd7b1f1fe9941f68b8c56742ebe86909ed31"
+    },
+    "agent_transfers": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_turn_changes": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "agent_turns": {
+      "count": 2,
+      "sha256": "4ba97addaf8388a29ff11e7d43f6a4cad5666c225a8a38bd8b5bb9a82607597f"
+    },
+    "agent_workspaces": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ai_profiles": {
+      "count": 2,
+      "sha256": "faad9eb06ea7c2ecebf47f7c70c3aef30e11137e1b2994e7934d80875f8b63f1"
+    },
+    "bot_actual_results": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_admissions": {
+      "count": 2,
+      "sha256": "a954e5fceeb6a2adfa815b99239afaadfad5acdcabee37b753f34bdeb3f95207"
+    },
+    "bot_artifact_versions": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_artifacts": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_budget_operations": {
+      "count": 2,
+      "sha256": "d6e7086e6ecb4c92861f145c9224dd2a7010928ce766aaee743d1f60e226b8f2"
+    },
+    "bot_content_objects": {
+      "count": 56,
+      "sha256": "bd581e3dc5cf8f2472b49794d1892cbe06b4b676d4fe92643f662612718afa14"
+    },
+    "bot_content_operations": {
+      "count": 20,
+      "sha256": "32db4c3f89932e31c8b4d5a50a450ed5cc10233997400383f659d9d0925cdc16"
+    },
+    "bot_execution_attempts": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_group_conversations": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_group_message_roots": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_group_messages": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_group_question_admissions": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_handoffs": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_instance_revisions": {
+      "count": 8,
+      "sha256": "ae99c8593aee158928d968db5adb859a3b4197ff9d72f7f669e5a68877edc22f"
+    },
+    "bot_instances": {
+      "count": 8,
+      "sha256": "9c35299512877a93d4d7e7c0c432b688e95d0f1fb572ebbe4e59369ec1ea7f6b"
+    },
+    "bot_member_queue_order": {
+      "count": 2,
+      "sha256": "841cd092efad064583ab82e9831c247b689916a76b7b68e765358870ee6874ee"
+    },
+    "bot_memories": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_memory_proposals": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_memory_revisions": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_native_profile_probes": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_operation_evidence": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_plan_heads": {
+      "count": 2,
+      "sha256": "970612151f5ce334b99e5e4d55fe47a40f7486b3778e1771f63db7c7715a10bd"
+    },
+    "bot_plan_nodes": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_plan_revisions": {
+      "count": 2,
+      "sha256": "c9411093b0d2237b702a1ff641e0caf2aa90e48626864bac4d21af28a512704d"
+    },
+    "bot_private_workspaces": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_requirement_revisions": {
+      "count": 2,
+      "sha256": "9e601f8d8ade68928ff3b0f6fa36856f749454030b3e242be628b4f515b5629d"
+    },
+    "bot_review_receipts": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_rule_revisions": {
+      "count": 2,
+      "sha256": "8189054d4703f98cf25b211eea3e98d2d14179aeb02477cc2a6c4dae902053e3"
+    },
+    "bot_team_execution_snapshots": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_team_template_revisions": {
+      "count": 1,
+      "sha256": "3cb4008f0256ed46c4386a151d6170e986204377b280c31a99e0ff3b61067c68"
+    },
+    "bot_team_templates": {
+      "count": 1,
+      "sha256": "bb2886505f75679f308661ff0d355f39a9fd76108d0ef5053d06c214e14f4447"
+    },
+    "bot_teams": {
+      "count": 2,
+      "sha256": "bb539bc244623c0f24a25e6e0b86fcde1c8373db405cf35c64cda7b17ce77ad1"
+    },
+    "bot_template_revisions": {
+      "count": 10,
+      "sha256": "d8e83de68d789045c7ef4c930efd46c52c062c0e06bc2f60217ecd647715798f"
+    },
+    "bot_templates": {
+      "count": 10,
+      "sha256": "343280858f1dae2c6dc307d0b2833382ac9715b8cbc003254ec3ffedf72438fe"
+    },
+    "bot_work_actor_bindings": {
+      "count": 2,
+      "sha256": "8ac0ce2d0426dba2e4ecddb7e9a85f46ebdeb94b1cecba15f45f4fe36ae04cea"
+    },
+    "bot_work_confirmations": {
+      "count": 2,
+      "sha256": "4ff80e33cb140f76cd719ac9202c1341098dad6e2821d49ebcd932ec0fcac56f"
+    },
+    "bot_work_decisions": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_work_runs": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_work_types": {
+      "count": 11,
+      "sha256": "7d05bddc8416643a024cd1c3ed8fd27e041153a75cfb1197acec2c839e3cd911"
+    },
+    "bot_works": {
+      "count": 2,
+      "sha256": "b05a0b550c0cb5a712767e2b782710bfe8455d7f2f1b55b3ff84824434fc246d"
+    },
+    "capability_runs": {
+      "count": 2,
+      "sha256": "f0d51a29b4340bf7cb1e011089d8d226a16825d177737ba0b3262b95e1a64fbe"
+    },
+    "project_dirs": {
+      "count": 2,
+      "sha256": "b2445498738966956559e6064cd692e788228e828968b2bce912ce2b9191ea53"
+    },
+    "projects": {
+      "count": 2,
+      "sha256": "55a826f1f078dcd897267fe5875ac4cc0901f712a8ceebeeffb3d723eec3528f"
+    },
+    "tasks": {
+      "count": 2,
+      "sha256": "2b7ba8e1bf0a9321fe31975dbe1287a6be1138ff7be8d5a8c3d80ea5e3c743a0"
+    }
+  },
+  "appendBaseline": {
+    "bot_budget_revisions": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_launch_preparations": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bot_work_events": {
+      "count": 24,
+      "sha256": "10c116112ae475678a13637fbf9a163da9b1e3091ff10f4d935352920ea79eaf"
+    }
+  },
+  "volatileNotBusinessGrant": [
+    "bot_launch_clock",
+    "ai_tools",
+    "ai_run_configs",
+    "business_host_epochs"
+  ],
+  "profilesWithoutQualification": [
+    {
+      "profile_id": "fixture-unverified",
+      "source": "legacy",
+      "provider_id": null
+    },
+    {
+      "profile_id": "fixture-qualified",
+      "source": "login",
+      "provider_id": null
+    }
+  ],
+  "workIdentities": [
+    {
+      "id": "f0c48a9d-6c02-4c0b-899e-5c3ff670143a",
+      "project_id": "project",
+      "team_id": "d76ce1a6-f506-4795-ab4e-3f3438e5a813",
+      "state": "confirmed",
+      "current_revision_id": "bf4d31e4-3b0a-43e7-ba0e-a04faa94d3fa",
+      "confirmation_id": "7ee87f22-7e35-4adb-a6e7-ac1cc3c7e830"
+    },
+    {
+      "id": "5813d0bf-a1db-40e0-bdbb-d3616f2407ca",
+      "project_id": "other",
+      "team_id": "977eaadf-098d-4364-a6c9-8819aed78f59",
+      "state": "confirmed",
+      "current_revision_id": "3f2a211e-2129-4c63-aa34-3d4f8b82ad86",
+      "confirmation_id": "bd24e03b-d3d5-409d-a609-e495b6a1eed7"
+    }
+  ],
+  "priorTerminalTurnIdentities": [
+    {
+      "task_id": "23b3c39a-eb6b-4ece-a3ee-7665814d7e37",
+      "turn_id": "d3b018dc-5f99-43cd-833f-a409b7643f01",
+      "run_id": "87445860-3a67-4c47-9bd6-a6d8f5de5607",
+      "status": "completed"
+    },
+    {
+      "task_id": "56e858a5-35c0-4395-b467-37f87a477d7c",
+      "turn_id": "8736933a-b8de-4e15-8784-72e5988ebe5c",
+      "run_id": "d1c90109-d480-41fc-b986-b64f5e72f6e7",
+      "status": "completed"
+    }
+  ],
+  "releasedAdmissions": [
+    {
+      "id": "744428a7-5a90-402a-885d-39a667e0903a",
+      "work_id": "f0c48a9d-6c02-4c0b-899e-5c3ff670143a",
+      "task_id": "23b3c39a-eb6b-4ece-a3ee-7665814d7e37",
+      "turn_id": "d3b018dc-5f99-43cd-833f-a409b7643f01",
+      "state": "released",
+      "budget_operation_id": "a1620ba6-8bf1-478a-af45-d8cc23cd47bd",
+      "run_id": "87445860-3a67-4c47-9bd6-a6d8f5de5607"
+    },
+    {
+      "id": "fca7b40a-e22a-4969-be1f-394f6ab1e5ca",
+      "work_id": "5813d0bf-a1db-40e0-bdbb-d3616f2407ca",
+      "task_id": "56e858a5-35c0-4395-b467-37f87a477d7c",
+      "turn_id": "8736933a-b8de-4e15-8784-72e5988ebe5c",
+      "state": "released",
+      "budget_operation_id": "84f30229-ee1b-41c7-a230-d7f08f3cb44b",
+      "run_id": "d1c90109-d480-41fc-b986-b64f5e72f6e7"
+    }
+  ],
+  "actualPriorBudgetReceipts": [
+    {
+      "id": "a1620ba6-8bf1-478a-af45-d8cc23cd47bd",
+      "work_id": "f0c48a9d-6c02-4c0b-899e-5c3ff670143a",
+      "task_id": "23b3c39a-eb6b-4ece-a3ee-7665814d7e37",
+      "turn_id": "d3b018dc-5f99-43cd-833f-a409b7643f01",
+      "state": "settled",
+      "quote": {
+        "currency": null,
+        "estimateMicros": null,
+        "hardMaximumMicros": null,
+        "hardEnforcement": null,
+        "source": "宿主只核管理回合；供应商计量/硬费用不可核"
+      },
+      "usage": {
+        "originalReceiptId": "m14-turn-terminal:d3b018dc-5f99-43cd-833f-a409b7643f01:20",
+        "originalDigest": "c2c2835535b1dad68c11bc979418901e55519fe34b7414ad049fb0795c10a34c",
+        "outcome": "issued-terminal",
+        "tokens": null,
+        "estimateMicros": null,
+        "chargedMicros": null,
+        "currency": null,
+        "source": "M14 原回合及原发行身份；只核宿主管理次数，不确认供应商实际费用"
+      }
+    },
+    {
+      "id": "84f30229-ee1b-41c7-a230-d7f08f3cb44b",
+      "work_id": "5813d0bf-a1db-40e0-bdbb-d3616f2407ca",
+      "task_id": "56e858a5-35c0-4395-b467-37f87a477d7c",
+      "turn_id": "8736933a-b8de-4e15-8784-72e5988ebe5c",
+      "state": "settled",
+      "quote": {
+        "currency": null,
+        "estimateMicros": null,
+        "hardMaximumMicros": null,
+        "hardEnforcement": null,
+        "source": "宿主只核管理回合；供应商计量/硬费用不可核"
+      },
+      "usage": {
+        "originalReceiptId": "m14-turn-terminal:8736933a-b8de-4e15-8784-72e5988ebe5c:20",
+        "originalDigest": "68255b6a08e5438f0cf8e84e578e9a10d995f341069255c5d400cd7d840110e7",
+        "outcome": "issued-terminal",
+        "tokens": null,
+        "estimateMicros": null,
+        "chargedMicros": null,
+        "currency": null,
+        "source": "M14 原回合及原发行身份；只核宿主管理次数，不确认供应商实际费用"
+      }
+    }
+  ],
+  "safeClosedDB": true,
+  "bootEligible": true,
+  "seedSHA256": "32229fc022e0e57ff3a1a293caa4fcadee483a567b7677a6c0480b1f20e97d0d",
+  "actualHomePaths": {
+    "HOME": "/private/tmp/willyou-bot-development.g3HVpS/DEV72-A066-offline.VMSKpP/actual-ui-home",
+    "TMPDIR": "/private/tmp/willyou-bot-development.g3HVpS/DEV72-A066-offline.VMSKpP/actual-ui-tmp",
+    "XDG_CONFIG_HOME": "/private/tmp/willyou-bot-development.g3HVpS/DEV72-A066-offline.VMSKpP/actual-ui-config",
+    "XDG_DATA_HOME": "/private/tmp/willyou-bot-development.g3HVpS/DEV72-A066-offline.VMSKpP/actual-ui-data",
+    "XDG_CACHE_HOME": "/private/tmp/willyou-bot-development.g3HVpS/DEV72-A066-offline.VMSKpP/actual-ui-cache"
+  },
+  "defaultInitializationSHA256": "d6c49413c3dba4a596c11d976abee32c64540bae1eb937e11cd97ae73169dfcf",
+  "priorActualObserverFailurePreserved": {
+    "oldUIFailureEvidence": "/private/tmp/willyou-bot-development.g3HVpS/DEV68b-A066-offline.HCDHtN/actual-e1/closed-independent-startup.json",
+    "oldUIFailureEvidenceSHA256": "bcf6f605cc6abc34aae951e83627d8162a78451231370692465a2a583fcfaf9b",
+    "oldFailureCause": "legacy default omitted before actual batch tool init; fixed with normal old-profile service before migrate; no old library reopened"
+  }
+}

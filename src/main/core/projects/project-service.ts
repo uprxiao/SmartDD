@@ -22,7 +22,7 @@ import {
   type TestCategory,
 } from '@shared/projects';
 import type { AppDb } from '../../db/client';
-import { projectDatabases, projectDirs, projects, projectServers, tasks } from '../../db/schema';
+import { projectDatabases, projectDirs, projects, projectServers, tasks, botTeams } from '../../db/schema';
 import type { SecretsStore } from '../../secrets';
 import { inspectDir, pathIdentity } from './dir-status';
 import { secretKeys } from './secret-keys';
@@ -68,6 +68,8 @@ function lastTestOf(row: DbRow | ServerRow): LastTest | null {
 
 export class ProjectService {
   private readonly creationHooks = new Set<(projectId: string) => void>();
+  private workspaceCleanupHold?:(path:string)=>boolean;
+  attachWorkspaceCleanupHold(hold:(path:string)=>boolean){this.workspaceCleanupHold=hold;}
 
   constructor(
     private readonly db: AppDb,
@@ -165,10 +167,18 @@ export class ProjectService {
     return this.getProject(id);
   }
 
+  /** Bot project history is retained in the first release; prevent the existing
+   * destructive removal plan from running before the new ownership guard. */
+  assertProjectDeletable(id:string):void {
+    this.requireProject(id);
+    if(this.db.select({id:botTeams.id}).from(botTeams).where(eq(botTeams.projectId,id)).limit(1).get())
+      throw new Error('该项目包含 Bot 团队或历史；为保留已引用版本，请归档项目，暂不永久删除。');
+  }
+
   /** Removes SmartDD's records only; code directories and remote resources are never touched. */
   deleteProject(id: string, opts: DeleteOptions, purgeAgentTasks?: () => void): void {
     this.db.transaction(() => {
-      this.requireProject(id);
+      this.assertProjectDeletable(id);
       if (opts.deleteSecrets) {
         const dbIds = this.db.select({ id: projectDatabases.id }).from(projectDatabases).where(eq(projectDatabases.projectId, id)).all();
         const srvIds = this.db.select({ id: projectServers.id }).from(projectServers).where(eq(projectServers.projectId, id)).all();
@@ -440,6 +450,7 @@ export class ProjectService {
 
   /** PRD F01: a path appears once per project; several projects may share it. */
   private assertPathFree(path: string, projectId: string, exceptDirId?: string): void {
+    if(this.workspaceCleanupHold?.(path))throw new Error('原工作副本清理待核，不能登记该目录');
     const identity = pathIdentity(path);
     const rows = this.db.select({ dirId: projectDirs.id, path: projectDirs.path }).from(projectDirs).where(eq(projectDirs.projectId, projectId)).all();
     const clash = rows.find((r) => r.dirId !== exceptDirId && pathIdentity(r.path) === identity);

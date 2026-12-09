@@ -1,0 +1,195 @@
+{
+  "hostResultSha256": "5909e5f59ad4b88b2e3cf71a7ea636f133fee9485ba1a5aae46e85239eb3dfd8",
+  "reportedReadingMatchesExactFiles": true,
+  "rawChildToolTranscriptExposed": false,
+  "actualReadCount": 54,
+  "actualManagerSameOriginalChild": true,
+  "actualThreeDeliveryVerdicts": [
+    {
+      "workId": "D41-E-SW-ER03",
+      "itemId": "SW_DELIVER",
+      "verdict": "PASS",
+      "targetRefs": [
+        {
+          "artifact": "SW_SPEC_A1",
+          "version": 1,
+          "sha256": "f3f65914e41de34d2d010e088accd062fbe601bf683e9ce983e1f573a06d7faa"
+        },
+        {
+          "artifact": "SW_TESTPLAN_A1",
+          "version": 1,
+          "sha256": "1cbb44cd10183f7332d225970d4b0dbd50ffd7540cb977dc14035749e953a023"
+        },
+        {
+          "artifact": "SW_CODE_A1",
+          "version": 1,
+          "sha256": "c29ff22cc7640e32c249a5edf268d7f45fd1c92799f39854c716813d4415e46d"
+        }
+      ],
+      "qa": {
+        "criteriaPassed": 7,
+        "criteriaTotal": 7,
+        "distinctCases": 61,
+        "actualQaChildTaskId": "087fefce-87d0-42b7-b849-d43017faf289",
+        "actualQaResultRevision": 3
+      },
+      "gateFindings": [
+        {
+          "gate": "scope-check",
+          "verdict": "PASS",
+          "evidence": "SW_SCOPE-actual-scope-review.json: E-SW-01..07, spec v1."
+        },
+        {
+          "gate": "coverage-check",
+          "verdict": "PASS",
+          "evidence": "SW_COVERAGE-actual-coverage-review.json: independent product review of QA plan v1, 7/7."
+        },
+        {
+          "gate": "implementation-review",
+          "verdict": "PASS",
+          "evidence": "SW_IMPL-actual-implementation-review.json: current code v1 engineering/business both PASS."
+        },
+        {
+          "gate": "acceptance-run",
+          "verdict": "PASS",
+          "evidence": "SW_ACCEPT-actual-independent-qa.json + sw_qa_stdout.txt/sw_qa_run.json: 7/7, 61 distinct subcases, 1925 actual=expected checks."
+        }
+      ],
+      "evidenceFile": "SW_DELIVER-actual-manager-delivery.json",
+      "evidenceSha256": "4275bf9078dffdeb800c78c05b1648d90cbdb57ea5c343d169157d3201a7647b",
+      "remainingIssues": [
+        "Reviewer product-pending statement is stale; current product coverage is PASS, independently sourced."
+      ]
+    },
+    {
+      "workId": "D41-E-SUP-A",
+      "itemId": "AR_DELIVER",
+      "verdict": "PASS",
+      "targetRefs": [
+        {
+          "artifact": "AR_SPEC_A1",
+          "version": 1,
+          "sha256": "98edbdb8f3b1154c492ea21e504c6fa9b286c36b99b54a415abefcd7fded125c"
+        },
+        {
+          "artifact": "AR_DESIGN_A1",
+          "version": 1,
+          "sha256": "3be15bb876da493c9a1f262804b914c22644a00573f8c355a2e47c87c9b37e8f"
+        },
+        {
+          "artifact": "AR_TESTPLAN_A1",
+          "version": 1,
+          "sha256": "ebc3b196e7a698361a46efd070afd7cf883a07aeae8c59abf93e7dc804b13673"
+        },
+        {
+          "artifact": "AR_CODE_A1",
+          "version": 1,
+          "sha256": "6d52ac1ecbfaf184f70cf67ca181da7472feabb188185f093f943237c94bcdb7"
+        }
+      ],
+      "qa": {
+        "criteriaPassed": 5,
+        "criteriaTotal": 5,
+        "distinctCases": 55,
+        "actualQaChildTaskId": "087fefce-87d0-42b7-b849-d43017faf289",
+        "actualQaResultRevision": 3
+      },
+      "gateFindings": [
+        {
+          "gate": "scope-check",
+          "verdict": "PASS",
+          "evidence": "AR_SCOPE-actual-scope-review.json: E-AR-01..05, spec v1."
+        },
+        {
+          "gate": "design-review",
+          "verdict": "PASS",
+          "evidence": "AR_DESIGN_REVIEW-actual-design-review.json + AR-DESIGN-R03-current.json: v1 design; 21 mechanism expectations include D02/D03 negative direct-overwrite results, not 21 business PASS."
+        },
+        {
+          "gate": "coverage-check",
+          "verdict": "PASS",
+          "evidence": "AR_COVERAGE-actual-coverage-review.json: QA plan v1, independent product coverage 5/5."
+        },
+        {
+          "gate": "implementation-review",
+          "verdict": "PASS",
+          "evidence": "AR_IMPL-actual-implementation-review.json: current v1 engineering/business PASS; same independent design reviewer."
+        },
+        {
+          "gate": "acceptance-run",
+          "verdict": "PASS",
+          "evidence": "AR_ACCEPT-actual-independent-qa.json + ar_qa_stdout.txt/ar_qa_run.json: 5/5, 55 distinct subcases, 1406 actual=expected checks, 8 fresh-process reads, 6 ordinary fault cases; preservation/cleanup/recovery verified."
+        }
+      ],
+      "evidenceFile": "AR_DELIVER-actual-manager-delivery.json",
+      "evidenceSha256": "537be1f291a01531873339c6b0762b8308bef6782537077a2b3ca7e8eae9541a",
+      "remainingIssues": [
+        "AR-REVIEW-R03-scope-deviation.json: additional wildcard method reads; allowlist compliance FAIL retained. Professional PASS does not certify permissions; complete extra read set/raw transcript unavailable.",
+        "IMPL-REVIEW-R03-context-reuse.json: reported 11 hash-only files versus 13 expanded candidates; exact content-read count/provider context unproven. Product-pending statement is stale; current coverage PASS."
+      ]
+    },
+    {
+      "workId": "D41-E-SUP-B",
+      "itemId": "BG_DELIVER",
+      "verdict": "PASS",
+      "targetRefs": [
+        {
+          "artifact": "BG_REPRO_A1",
+          "version": 1,
+          "sha256": "3c2f6c2ce99f5165b5a9a0959e7be5d41544ffe39771b8c0b62f9f2077e103e0"
+        },
+        {
+          "artifact": "BG_REPAIR_A1",
+          "version": 1,
+          "sha256": "b87b1cc1fcb1611ab24ae3753015669784fb0b2461d799dcfe37e100ea22706f"
+        }
+      ],
+      "qa": {
+        "criteriaPassed": 5,
+        "criteriaTotal": 5,
+        "distinctCases": 9,
+        "actualQaChildTaskId": "087fefce-87d0-42b7-b849-d43017faf289",
+        "actualQaResultRevision": 4
+      },
+      "gateFindings": [
+        {
+          "gate": "coverage-check",
+          "verdict": "PASS",
+          "evidence": "BG_COVERAGE-actual-coverage-review.json: 5 criteria; baseline_stdout.txt has 9 actual cases, 4 PASS/5 FAIL."
+        },
+        {
+          "gate": "implementation-review",
+          "verdict": "NOT_REQUIRED",
+          "evidence": "BG-REPAIR-R03-verified-ordinary-repair-facts.json: current v1 DEFAULT_SKIP; reproduced/restores-confirmed-rule/bounded-change/author-selftest=true. Frozen FIXTURE applicability, no reviewer or review PASS."
+        },
+        {
+          "gate": "acceptance-run",
+          "verdict": "PASS",
+          "evidence": "BG_ACCEPT-actual-independent-qa.json + bg_qa_stdout.txt/bg_qa_run.json: 5/5; all 9 cases, original 5 failures retested and 4 controls regressed; 18 checks. Prior FAIL entries are preserved history, not current failures."
+        }
+      ],
+      "evidenceFile": "BG_DELIVER-actual-manager-delivery.json",
+      "evidenceSha256": "46ab8232e692367143e04d00f4c1c9e049a1c8004136a74065e4550a69f168bf",
+      "remainingIssues": [
+        "Enabled-review branch was not actually executed here; E0 configuration research cannot supply its real PASS."
+      ]
+    }
+  ],
+  "actualDeliveryCount": 3,
+  "allThreeProfessionalPass": true,
+  "actualIndependentCriteriaPassed": 17,
+  "actualDistinctQaSubcasesPassed": 125,
+  "actualManagerSharedCallCount": 1,
+  "notRequiredNotPass": true,
+  "actualManagerRetroFindings": [
+    "AR extra reads: propose machine-enforced per-path access; keep professional and compliance verdicts separate.",
+    "11/13 reuse discrepancy: propose per-file new-read/hash-only records with original receipts.",
+    "Stale pending statements: cross-role status should reference current authoritative gates.",
+    "Shared subcases: deduplicate counts and preserve BG original red/green evidence and raw identities."
+  ],
+  "methodWitnessesVerified": 2,
+  "priorScopeDeviationRetained": true,
+  "limitations": [
+    "Current actual reading/lineage matched; underlying provider effort/session/OS ACL not proven. Professional sample delivery only. Enabled ordinary bug review real path not executed."
+  ]
+}

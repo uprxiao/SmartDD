@@ -5,6 +5,7 @@ import { FILE_LIMITS, FileError, fileScopeSchema, type FileEntry, type FileIdent
 import { identityKey, type RootLease, type SourceResolver } from './roots';
 import { type NativeFileResult, NativeFileBroker, type RootDescriptor, type BrokerOptions } from './native-broker';
 import { fileRecoveryInspectionSchema, type FileRecoveryInspection, type FileRecoveryInspectionInput, type FileRecoveryMaterial, type FileRecoveryMaterialKind } from '@shared/file-recovery';
+import {workspacePathsOverlap} from '../agent/registered-workspace-cleanup';
 
 const identitySchema = z.object({ device: z.string().regex(/^\d+$/), inode: z.string().regex(/^\d+$/) }).strict();
 const hashSchema = z.string().regex(/^[a-f0-9]{64}$/);
@@ -53,10 +54,16 @@ export class FileRecoveryStore {
   private readonly records = new Map<string, Journal>();
   private readonly issues = new Map<string, RecoveryItem>();
   private initialization: Promise<void> | null = null;
+  private initialized=false;
   private quotaUncertain = false;
   constructor(private readonly broker: NativeFileBroker, private readonly userData: string, private readonly sources: SourceResolver) {}
 
-  ready(): Promise<void> { return this.initialization ??= this.initialize(); }
+  ready(): Promise<void> { return this.initialization ??= this.initialize().then(()=>{this.initialized=true;}); }
+  workspaceBusy(path:string){
+    if(!this.initialized||this.quotaUncertain)return true;
+    return [...this.records.values()].some(r=>(workspacePathsOverlap(path,r.root.path)||!!r.copySourceRoot&&workspacePathsOverlap(path,r.copySourceRoot.path))&&
+      (r.kind==='checkpoint'?r.state!=='resolved':r.state!=='saved'));
+  }
   private async initialize(): Promise<void> {
     const root = await this.broker.request<RootDescriptor & { parentIdentity: FileIdentity }>({ operation: 'initialize-recovery', path: this.userData });
     this.root = { path: root.path, identity: root.identity, privateObjects: true };

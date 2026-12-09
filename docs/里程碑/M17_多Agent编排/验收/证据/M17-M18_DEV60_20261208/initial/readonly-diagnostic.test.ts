@@ -1,0 +1,10 @@
+import {readFileSync,writeFileSync,realpathSync} from 'node:fs';import {join} from 'node:path';import {createHash} from 'node:crypto';import {it,expect} from 'vitest';import Database from 'better-sqlite3';import {AgentStore} from '../agent/agent-store';import {M14ResultAuthority} from './m14-result-authority';import {botCanonicalDigest} from './content-store';
+it('A036 read-only original synthetic red result authority projection; no scheduler, service mutation, App, or provider',()=>{
+ const r=realpathSync(process.env.A036_ROOT!),p=join(r,'tmp/case-YPF5Ga/userData'),path=join(p,'smartdd.db');expect(realpathSync(p)).toBe(p);const bytes=readFileSync(path),sha=(b:Buffer)=>createHash('sha256').update(b).digest('hex'),before=sha(bytes);
+ // In-memory deserialization of this task's new synthetic closed red for
+ // read-only authority evaluation only; no old/shared runtime is touched.
+ const db=new Database(bytes);db.pragma('query_only=ON');const store=new AgentStore(db,{artifactDir:join(p,'agent-artifacts')});const authority=new M14ResultAuthority(store);const row=db.prepare("SELECT * FROM bot_execution_attempts WHERE reason='transient-retry'").get() as any;
+ const key={taskId:row.agent_task_id,attemptId:row.agent_attempt_id,resultRevision:2},results:any={rowId:row.id,key,closedDbBefore:before,scope:'read-only actual current source; original red DB untouched'};let proof:any;
+ try{proof=authority.resolve(row,key);results.proof=proof;results.proofDigest=botCanonicalDigest(proof);results.retainedVerified=authority.verifyRetained(row,proof);if(proof.fullOutput?.complete)results.manifest=authority.originalManifest(row,proof);}catch(e){results.error=e instanceof Error?{message:e.message,stack:e.stack}:String(e);}finally{db.close();results.closedDbAfter=sha(readFileSync(path));writeFileSync(join(r,'evidence','A036-second-result-readonly-authority.json'),JSON.stringify(results,null,2)+'\n',{mode:0o600});}
+ expect(results.closedDbAfter).toBe(before);expect(proof).toBeTruthy();expect(results.retainedVerified).toBe(true);
+});

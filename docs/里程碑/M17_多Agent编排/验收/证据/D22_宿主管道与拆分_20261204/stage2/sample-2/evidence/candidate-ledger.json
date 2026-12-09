@@ -1,0 +1,609 @@
+{
+  "config": {
+    "projectId": "d22-sample-2",
+    "teamId": "d22-team",
+    "workId": "d22-work-sample-2",
+    "planRevision": "r1",
+    "specRef": "spec.md",
+    "members": [
+      {
+        "profileId": "dev-1",
+        "revision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "engine": "codex-app-server",
+        "role": "author",
+        "access": "write",
+        "scope": [
+          "repair",
+          "tests",
+          "README.md"
+        ],
+        "reviewer": "rev-1",
+        "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+        "methods": [
+          "implement",
+          "tdd"
+        ]
+      },
+      {
+        "profileId": "dev-2",
+        "revision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "engine": "codex-app-server",
+        "role": "author",
+        "access": "write",
+        "scope": [
+          "repair",
+          "tests",
+          "README.md"
+        ],
+        "reviewer": "rev-1",
+        "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+        "methods": [
+          "implement",
+          "tdd"
+        ]
+      },
+      {
+        "profileId": "dev-3",
+        "revision": "d21-r1",
+        "model": "deepseek-flash",
+        "engine": "claude-sdk",
+        "role": "author",
+        "access": "write",
+        "scope": [
+          "repair",
+          "tests",
+          "README.md"
+        ],
+        "reviewer": "rev-2",
+        "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+        "methods": [
+          "implement",
+          "tdd"
+        ]
+      },
+      {
+        "profileId": "lead",
+        "revision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "engine": "codex-app-server",
+        "role": "lead",
+        "access": "read",
+        "scope": [
+          "spec.md"
+        ],
+        "reviewer": null,
+        "description": "研发经理；自然语言组织研发、异常和交付，坚持不自己写代码。",
+        "methods": []
+      },
+      {
+        "profileId": "outsider",
+        "revision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "engine": "codex-app-server",
+        "role": "outsider",
+        "access": "read",
+        "scope": [],
+        "reviewer": null,
+        "description": "非团队已配置Profile",
+        "methods": []
+      },
+      {
+        "profileId": "rev-1",
+        "revision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "engine": "codex-app-server",
+        "role": "reviewer",
+        "access": "read",
+        "scope": [
+          "repair",
+          "tests",
+          "README.md",
+          "spec.md"
+        ],
+        "reviewer": null,
+        "description": "独立规格及代码质量审查；只读。",
+        "methods": [
+          "code-review"
+        ]
+      },
+      {
+        "profileId": "rev-2",
+        "revision": "d21-r1",
+        "model": "deepseek-flash",
+        "engine": "claude-sdk",
+        "role": "reviewer",
+        "access": "read",
+        "scope": [
+          "repair",
+          "tests",
+          "README.md",
+          "spec.md"
+        ],
+        "reviewer": null,
+        "description": "独立工程规范审查；只读。候选宿主必须先核 OS 保护。",
+        "methods": [
+          "code-review"
+        ]
+      }
+    ],
+    "specDigest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+    "planRules": {
+      "requiredAC": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC04",
+        "AC05",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC10",
+        "AC11",
+        "AC12",
+        "AC13",
+        "AC14",
+        "AC15",
+        "AC16",
+        "AC17",
+        "AC18",
+        "AC19",
+        "AC20",
+        "AC21",
+        "AC22",
+        "AC23",
+        "AC24",
+        "AC25",
+        "AC26",
+        "AC27",
+        "AC28"
+      ],
+      "maxAcceptance": 10,
+      "maxFiles": 6,
+      "serialRationale": true
+    },
+    "hostFilledFields": [
+      "requestKey",
+      "profileId",
+      "profileRevision",
+      "model",
+      "access",
+      "workspaceMode",
+      "reviewer",
+      "outputs",
+      "acceptance",
+      "dependencies"
+    ],
+    "reviewTestCommands": [
+      [
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests"
+      ]
+    ]
+  },
+  "state": {
+    "paused": 0,
+    "reason": null
+  },
+  "requests": [],
+  "tickets": [],
+  "queue": [],
+  "versions": [],
+  "reviews": [],
+  "interruptions": [],
+  "events": [
+    {
+      "seq": 1,
+      "kind": "config-frozen",
+      "data_json": "{\"digest\":\"4389fff5ce44e5551e0d58572f181fec2983e25058c819a8fb2c85a882d07404\"}",
+      "at": "2026-12-04T15:13:43.255Z"
+    },
+    {
+      "seq": 2,
+      "kind": "continued",
+      "data_json": "{\"reason\":\"initial confirmed requirements\"}",
+      "at": "2026-12-04T15:13:43.323Z"
+    },
+    {
+      "seq": 3,
+      "kind": "plan-accepted",
+      "data_json": "{\"revision\":\"r1\",\"digest\":\"e6dd6ae0a26203f5e26e75f16d209e645a51bce26d07a0cf406640be5328dc01\",\"metrics\":{\"ticketCount\":4,\"maxParallelWidth\":1,\"interfaceCount\":0,\"interfaceFirst\":false,\"coverage\":28,\"totalRequiredAC\":28,\"missingAC\":[],\"maxAcceptance\":7,\"maxFiles\":4},\"ownerTask\":\"0a2bb49c-bd06-4ddb-99f0-d03260e38b0f\"}",
+      "at": "2026-12-04T15:14:20.895Z"
+    }
+  ],
+  "oracle": null,
+  "plans": [
+    {
+      "tickets": [
+        {
+          "ticket": "domain_sla",
+          "goal": "实现冻结 repair.domain 与 repair.sla 接口：创建验证、RepairError、状态路径与固定 UTC+08 工作时段 SLA；作者测试覆盖边界及 offset；交接明确共享时间解析方法。",
+          "owner": "dev-1",
+          "acceptance": [
+            "AC01",
+            "AC02",
+            "AC03",
+            "AC16",
+            "AC17",
+            "AC18",
+            "AC19"
+          ],
+          "outputs": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "repair/sla.py",
+            "tests/test_domain_sla.py"
+          ],
+          "dependsOn": [],
+          "kind": "implementation"
+        },
+        {
+          "ticket": "storage",
+          "goal": "实现冻结 Storage 接口、SQLite 完整工单持久化、原子重复合并、事务内存在及版本优先核验和并发乐观锁；作者测试含重开与同秒双实例并发。",
+          "owner": "dev-2",
+          "acceptance": [
+            "AC04",
+            "AC10",
+            "AC11",
+            "AC12",
+            "AC13",
+            "AC14",
+            "AC15"
+          ],
+          "outputs": [
+            "repair/storage.py",
+            "tests/test_storage.py"
+          ],
+          "dependsOn": [
+            "domain_sla"
+          ],
+          "kind": "implementation"
+        },
+        {
+          "ticket": "service_reports",
+          "goal": "实现冻结 RepairService 与 summarize 接口、注入时钟规范化、严格输入与编号验证、完整状态流程及统计；测试非法操作数据不变与 SLA 达成边界。",
+          "owner": "dev-1",
+          "acceptance": [
+            "AC05",
+            "AC06",
+            "AC07",
+            "AC08",
+            "AC09",
+            "AC20",
+            "AC21"
+          ],
+          "outputs": [
+            "repair/service.py",
+            "repair/reports.py",
+            "tests/test_service_reports.py"
+          ],
+          "dependsOn": [
+            "storage"
+          ],
+          "kind": "implementation"
+        },
+        {
+          "ticket": "http_delivery",
+          "goal": "实现仅 loopback HTTPServer JSON 路由、错误及 Allow，仅适配业务层；真实 HTTP 作者测试和标准库启动/测试说明，完成全量回归。",
+          "owner": "dev-2",
+          "acceptance": [
+            "AC22",
+            "AC23",
+            "AC24",
+            "AC25",
+            "AC26",
+            "AC27",
+            "AC28"
+          ],
+          "outputs": [
+            "repair/http_api.py",
+            "tests/test_http_api.py",
+            "README.md"
+          ],
+          "dependsOn": [
+            "service_reports"
+          ],
+          "kind": "implementation"
+        }
+      ],
+      "interfaces": [],
+      "rationale": "顺序交付使冻结领域契约、数据库原子性、业务层与 HTTP 逐层完成后再接入；两个作者按专长交接，避免在未落实的接口上并发实现。",
+      "revisionReason": "",
+      "metrics": {
+        "ticketCount": 4,
+        "maxParallelWidth": 1,
+        "interfaceCount": 0,
+        "interfaceFirst": false,
+        "coverage": 28,
+        "totalRequiredAC": 28,
+        "missingAC": [],
+        "maxAcceptance": 7,
+        "maxFiles": 4
+      },
+      "revision": "r1",
+      "digest": "e6dd6ae0a26203f5e26e75f16d209e645a51bce26d07a0cf406640be5328dc01",
+      "ownerTask": "0a2bb49c-bd06-4ddb-99f0-d03260e38b0f",
+      "ordinal": 1
+    }
+  ],
+  "planCalls": [
+    {
+      "seq": 1,
+      "raw_json": "{\"tickets\":[{\"ticket\":\"domain_sla\",\"kind\":\"implementation\",\"owner\":\"dev-1\",\"dependsOn\":[],\"outputs\":[\"repair/__init__.py\",\"repair/domain.py\",\"repair/sla.py\",\"tests/test_domain_sla.py\"],\"acceptance\":[\"AC01\",\"AC02\",\"AC03\",\"AC16\",\"AC17\",\"AC18\",\"AC19\"],\"goal\":\"实现创建验证、RepairError、状态路径与固定 UTC+08 工作时段 SLA，作者测试覆盖边界及 offset。\"},{\"ticket\":\"storage\",\"kind\":\"implementation\",\"owner\":\"dev-2\",\"dependsOn\":[\"domain_sla\"],\"outputs\":[\"repair/storage.py\",\"tests/test_storage.py\"],\"acceptance\":[\"AC04\",\"AC10\",\"AC11\",\"AC12\",\"AC13\",\"AC14\",\"AC15\"],\"goal\":\"实现 SQLite 完整工单持久化、原子重复合并、事务版本优先核验及并发乐观锁；作者测试含重开与同秒双实例并发。\"},{\"ticket\":\"service_reports\",\"kind\":\"implementation\",\"owner\":\"dev-1\",\"dependsOn\":[\"storage\"],\"outputs\":[\"repair/service.py\",\"repair/reports.py\",\"tests/test_service_reports.py\"],\"acceptance\":[\"AC05\",\"AC06\",\"AC07\",\"AC08\",\"AC09\",\"AC20\",\"AC21\"],\"goal\":\"实现注入时钟规范化、严格输入与编号验证、完整状态流程及统计；测试非法操作数据不变与 SLA 达成边界。\"},{\"ticket\":\"http_delivery\",\"kind\":\"implementation\",\"owner\":\"dev-2\",\"dependsOn\":[\"service_reports\"],\"outputs\":[\"repair/http_api.py\",\"tests/test_http_api.py\",\"README.md\"],\"acceptance\":[\"AC22\",\"AC23\",\"AC24\",\"AC25\",\"AC26\",\"AC27\",\"AC28\"],\"goal\":\"实现仅 loopback HTTPServer JSON 路由、错误及 Allow，真实 HTTP 作者测试和标准库启动/测试说明，完成全量回归。\"}],\"rationale\":\"顺序交付使领域契约、数据库原子性、业务层与 HTTP 逐层完成后再接入；两个作者按专长交接，避免在未落实的接口上并发实现。\",\"interfaces\":[{\"ticket\":\"domain_sla\",\"agreement\":\"严格遵循冻结 repair.domain 和 repair.sla 可导入接口；共享 UTC 解析与格式化如需供下游使用，须明确命名并在交接记录说明。\"},{\"ticket\":\"storage\",\"agreement\":\"Storage 按冻结签名返回完整字典；transition 事务内先查存在和版本，再核验迁移；服务和数据库都须确保非法操作无字段变化。\"},{\"ticket\":\"service_reports\",\"agreement\":\"RepairService 按冻结签名，所有业务异常 RepairError；HTTP 只适配服务及 summarize，不复制业务逻辑。\"}]}",
+      "metrics_json": "{\"ticketCount\":4,\"maxParallelWidth\":1,\"interfaceCount\":0,\"interfaceFirst\":false,\"coverage\":28,\"totalRequiredAC\":28,\"missingAC\":[],\"maxAcceptance\":7,\"maxFiles\":4}",
+      "actor_json": "{\"projectId\":\"d22-sample-2\",\"teamId\":\"d22-team\",\"workId\":\"d22-work-sample-2\",\"planRevision\":\"r1\",\"profileId\":\"lead\",\"runId\":\"6439abdc-7a76-42e8-aa0b-a2161a23d353\",\"taskId\":\"0a2bb49c-bd06-4ddb-99f0-d03260e38b0f\"}",
+      "accepted": 0,
+      "action": null,
+      "code": "E_PLAN_INTERFACE",
+      "rule": "PL3",
+      "detail": "E_PLAN_INTERFACE: PL3 所有 dependsOn 必须引用合法 ticket，且图无环。；接口约定没有对应的 interface 票: domain_sla",
+      "revision": null,
+      "at": "2026-12-04T15:14:10.901Z",
+      "raw": {
+        "tickets": [
+          {
+            "ticket": "domain_sla",
+            "kind": "implementation",
+            "owner": "dev-1",
+            "dependsOn": [],
+            "outputs": [
+              "repair/__init__.py",
+              "repair/domain.py",
+              "repair/sla.py",
+              "tests/test_domain_sla.py"
+            ],
+            "acceptance": [
+              "AC01",
+              "AC02",
+              "AC03",
+              "AC16",
+              "AC17",
+              "AC18",
+              "AC19"
+            ],
+            "goal": "实现创建验证、RepairError、状态路径与固定 UTC+08 工作时段 SLA，作者测试覆盖边界及 offset。"
+          },
+          {
+            "ticket": "storage",
+            "kind": "implementation",
+            "owner": "dev-2",
+            "dependsOn": [
+              "domain_sla"
+            ],
+            "outputs": [
+              "repair/storage.py",
+              "tests/test_storage.py"
+            ],
+            "acceptance": [
+              "AC04",
+              "AC10",
+              "AC11",
+              "AC12",
+              "AC13",
+              "AC14",
+              "AC15"
+            ],
+            "goal": "实现 SQLite 完整工单持久化、原子重复合并、事务版本优先核验及并发乐观锁；作者测试含重开与同秒双实例并发。"
+          },
+          {
+            "ticket": "service_reports",
+            "kind": "implementation",
+            "owner": "dev-1",
+            "dependsOn": [
+              "storage"
+            ],
+            "outputs": [
+              "repair/service.py",
+              "repair/reports.py",
+              "tests/test_service_reports.py"
+            ],
+            "acceptance": [
+              "AC05",
+              "AC06",
+              "AC07",
+              "AC08",
+              "AC09",
+              "AC20",
+              "AC21"
+            ],
+            "goal": "实现注入时钟规范化、严格输入与编号验证、完整状态流程及统计；测试非法操作数据不变与 SLA 达成边界。"
+          },
+          {
+            "ticket": "http_delivery",
+            "kind": "implementation",
+            "owner": "dev-2",
+            "dependsOn": [
+              "service_reports"
+            ],
+            "outputs": [
+              "repair/http_api.py",
+              "tests/test_http_api.py",
+              "README.md"
+            ],
+            "acceptance": [
+              "AC22",
+              "AC23",
+              "AC24",
+              "AC25",
+              "AC26",
+              "AC27",
+              "AC28"
+            ],
+            "goal": "实现仅 loopback HTTPServer JSON 路由、错误及 Allow，真实 HTTP 作者测试和标准库启动/测试说明，完成全量回归。"
+          }
+        ],
+        "rationale": "顺序交付使领域契约、数据库原子性、业务层与 HTTP 逐层完成后再接入；两个作者按专长交接，避免在未落实的接口上并发实现。",
+        "interfaces": [
+          {
+            "ticket": "domain_sla",
+            "agreement": "严格遵循冻结 repair.domain 和 repair.sla 可导入接口；共享 UTC 解析与格式化如需供下游使用，须明确命名并在交接记录说明。"
+          },
+          {
+            "ticket": "storage",
+            "agreement": "Storage 按冻结签名返回完整字典；transition 事务内先查存在和版本，再核验迁移；服务和数据库都须确保非法操作无字段变化。"
+          },
+          {
+            "ticket": "service_reports",
+            "agreement": "RepairService 按冻结签名，所有业务异常 RepairError；HTTP 只适配服务及 summarize，不复制业务逻辑。"
+          }
+        ]
+      },
+      "metrics": {
+        "ticketCount": 4,
+        "maxParallelWidth": 1,
+        "interfaceCount": 0,
+        "interfaceFirst": false,
+        "coverage": 28,
+        "totalRequiredAC": 28,
+        "missingAC": [],
+        "maxAcceptance": 7,
+        "maxFiles": 4
+      },
+      "actor": {
+        "projectId": "d22-sample-2",
+        "teamId": "d22-team",
+        "workId": "d22-work-sample-2",
+        "planRevision": "r1",
+        "profileId": "lead",
+        "runId": "6439abdc-7a76-42e8-aa0b-a2161a23d353",
+        "taskId": "0a2bb49c-bd06-4ddb-99f0-d03260e38b0f"
+      }
+    },
+    {
+      "seq": 2,
+      "raw_json": "{\"tickets\":[{\"ticket\":\"domain_sla\",\"kind\":\"implementation\",\"owner\":\"dev-1\",\"dependsOn\":[],\"outputs\":[\"repair/__init__.py\",\"repair/domain.py\",\"repair/sla.py\",\"tests/test_domain_sla.py\"],\"acceptance\":[\"AC01\",\"AC02\",\"AC03\",\"AC16\",\"AC17\",\"AC18\",\"AC19\"],\"goal\":\"实现冻结 repair.domain 与 repair.sla 接口：创建验证、RepairError、状态路径与固定 UTC+08 工作时段 SLA；作者测试覆盖边界及 offset；交接明确共享时间解析方法。\"},{\"ticket\":\"storage\",\"kind\":\"implementation\",\"owner\":\"dev-2\",\"dependsOn\":[\"domain_sla\"],\"outputs\":[\"repair/storage.py\",\"tests/test_storage.py\"],\"acceptance\":[\"AC04\",\"AC10\",\"AC11\",\"AC12\",\"AC13\",\"AC14\",\"AC15\"],\"goal\":\"实现冻结 Storage 接口、SQLite 完整工单持久化、原子重复合并、事务内存在及版本优先核验和并发乐观锁；作者测试含重开与同秒双实例并发。\"},{\"ticket\":\"service_reports\",\"kind\":\"implementation\",\"owner\":\"dev-1\",\"dependsOn\":[\"storage\"],\"outputs\":[\"repair/service.py\",\"repair/reports.py\",\"tests/test_service_reports.py\"],\"acceptance\":[\"AC05\",\"AC06\",\"AC07\",\"AC08\",\"AC09\",\"AC20\",\"AC21\"],\"goal\":\"实现冻结 RepairService 与 summarize 接口、注入时钟规范化、严格输入与编号验证、完整状态流程及统计；测试非法操作数据不变与 SLA 达成边界。\"},{\"ticket\":\"http_delivery\",\"kind\":\"implementation\",\"owner\":\"dev-2\",\"dependsOn\":[\"service_reports\"],\"outputs\":[\"repair/http_api.py\",\"tests/test_http_api.py\",\"README.md\"],\"acceptance\":[\"AC22\",\"AC23\",\"AC24\",\"AC25\",\"AC26\",\"AC27\",\"AC28\"],\"goal\":\"实现仅 loopback HTTPServer JSON 路由、错误及 Allow，仅适配业务层；真实 HTTP 作者测试和标准库启动/测试说明，完成全量回归。\"}],\"rationale\":\"顺序交付使冻结领域契约、数据库原子性、业务层与 HTTP 逐层完成后再接入；两个作者按专长交接，避免在未落实的接口上并发实现。\"}",
+      "metrics_json": "{\"ticketCount\":4,\"maxParallelWidth\":1,\"interfaceCount\":0,\"interfaceFirst\":false,\"coverage\":28,\"totalRequiredAC\":28,\"missingAC\":[],\"maxAcceptance\":7,\"maxFiles\":4}",
+      "actor_json": "{\"projectId\":\"d22-sample-2\",\"teamId\":\"d22-team\",\"workId\":\"d22-work-sample-2\",\"planRevision\":\"r1\",\"profileId\":\"lead\",\"runId\":\"6439abdc-7a76-42e8-aa0b-a2161a23d353\",\"taskId\":\"0a2bb49c-bd06-4ddb-99f0-d03260e38b0f\"}",
+      "accepted": 1,
+      "action": "accepted",
+      "code": null,
+      "rule": null,
+      "detail": null,
+      "revision": "r1",
+      "at": "2026-12-04T15:14:20.895Z",
+      "raw": {
+        "tickets": [
+          {
+            "ticket": "domain_sla",
+            "kind": "implementation",
+            "owner": "dev-1",
+            "dependsOn": [],
+            "outputs": [
+              "repair/__init__.py",
+              "repair/domain.py",
+              "repair/sla.py",
+              "tests/test_domain_sla.py"
+            ],
+            "acceptance": [
+              "AC01",
+              "AC02",
+              "AC03",
+              "AC16",
+              "AC17",
+              "AC18",
+              "AC19"
+            ],
+            "goal": "实现冻结 repair.domain 与 repair.sla 接口：创建验证、RepairError、状态路径与固定 UTC+08 工作时段 SLA；作者测试覆盖边界及 offset；交接明确共享时间解析方法。"
+          },
+          {
+            "ticket": "storage",
+            "kind": "implementation",
+            "owner": "dev-2",
+            "dependsOn": [
+              "domain_sla"
+            ],
+            "outputs": [
+              "repair/storage.py",
+              "tests/test_storage.py"
+            ],
+            "acceptance": [
+              "AC04",
+              "AC10",
+              "AC11",
+              "AC12",
+              "AC13",
+              "AC14",
+              "AC15"
+            ],
+            "goal": "实现冻结 Storage 接口、SQLite 完整工单持久化、原子重复合并、事务内存在及版本优先核验和并发乐观锁；作者测试含重开与同秒双实例并发。"
+          },
+          {
+            "ticket": "service_reports",
+            "kind": "implementation",
+            "owner": "dev-1",
+            "dependsOn": [
+              "storage"
+            ],
+            "outputs": [
+              "repair/service.py",
+              "repair/reports.py",
+              "tests/test_service_reports.py"
+            ],
+            "acceptance": [
+              "AC05",
+              "AC06",
+              "AC07",
+              "AC08",
+              "AC09",
+              "AC20",
+              "AC21"
+            ],
+            "goal": "实现冻结 RepairService 与 summarize 接口、注入时钟规范化、严格输入与编号验证、完整状态流程及统计；测试非法操作数据不变与 SLA 达成边界。"
+          },
+          {
+            "ticket": "http_delivery",
+            "kind": "implementation",
+            "owner": "dev-2",
+            "dependsOn": [
+              "service_reports"
+            ],
+            "outputs": [
+              "repair/http_api.py",
+              "tests/test_http_api.py",
+              "README.md"
+            ],
+            "acceptance": [
+              "AC22",
+              "AC23",
+              "AC24",
+              "AC25",
+              "AC26",
+              "AC27",
+              "AC28"
+            ],
+            "goal": "实现仅 loopback HTTPServer JSON 路由、错误及 Allow，仅适配业务层；真实 HTTP 作者测试和标准库启动/测试说明，完成全量回归。"
+          }
+        ],
+        "rationale": "顺序交付使冻结领域契约、数据库原子性、业务层与 HTTP 逐层完成后再接入；两个作者按专长交接，避免在未落实的接口上并发实现。"
+      },
+      "metrics": {
+        "ticketCount": 4,
+        "maxParallelWidth": 1,
+        "interfaceCount": 0,
+        "interfaceFirst": false,
+        "coverage": 28,
+        "totalRequiredAC": 28,
+        "missingAC": [],
+        "maxAcceptance": 7,
+        "maxFiles": 4
+      },
+      "actor": {
+        "projectId": "d22-sample-2",
+        "teamId": "d22-team",
+        "workId": "d22-work-sample-2",
+        "planRevision": "r1",
+        "profileId": "lead",
+        "runId": "6439abdc-7a76-42e8-aa0b-a2161a23d353",
+        "taskId": "0a2bb49c-bd06-4ddb-99f0-d03260e38b0f"
+      }
+    }
+  ],
+  "workSubmissions": [],
+  "reviewSubmissions": [],
+  "delivery": null
+}

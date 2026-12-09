@@ -1,0 +1,189 @@
+{
+  "route": "Claude",
+  "actualModel": "deepseek-flash",
+  "requested": [
+    "grilling",
+    "domain-modeling",
+    "prototype"
+  ],
+  "execution": {
+    "exit": 0,
+    "timedOut": false,
+    "groupAfter": {
+      "schema": 5,
+      "state": "stopped",
+      "rootPid": 11847,
+      "rootStartedAt": "darwin-proc-v1:1796359865:948451",
+      "processes": []
+    },
+    "tools": [
+      "Skill"
+    ],
+    "nativeSuccess": "success",
+    "usage": {
+      "input_tokens": 4874,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 4352,
+      "output_tokens": 825,
+      "output_tokens_details": {
+        "thinking_tokens": 225
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "skillCallsCompleted": [
+      "d13-product:d13-product-domain-modeling",
+      "d13-product:d13-product-grilling",
+      "d13-product:d13-product-prototype"
+    ],
+    "skillCallsExpected": [
+      "d13-product:d13-product-grilling",
+      "d13-product:d13-product-domain-modeling",
+      "d13-product:d13-product-prototype"
+    ]
+  },
+  "terminal": true,
+  "assistantText": "{\"requirements\":[{\"id\":\"R1\",\"text\":\"status=None or status=\\\"\\\" matches all rows; otherwise exact equality on row.status.\"},{\"id\":\"R2\",\"text\":\"query=None or query=\\\"\\\" matches all rows; otherwise case-insensitive title substring using str.casefold().\"},{\"id\":\"R3\",\"text\":\"status and query conditions combine with logical AND.\"},{\"id\":\"R4\",\"text\":\"Return rows in original order with original row objects; do not mutate input rows or input list.\"},{\"id\":\"R5\",\"text\":\"Pure functions only: no side effects, no IO, no external dependencies.\"}],\"glossary\":{\"row\":\"Mapping with id, status, title; treated as read-only.\",\"status filter\":\"None or \\\"\\\" means all; non-empty means exact status equality.\",\"query filter\":\"None or \\\"\\\" means all; non-empty means title substring match after str.casefold() on both sides.\",\"intersection\":\"Rows satisfying status AND query.\",\"stable order\":\"Output preserves input order.\",\"nonmutation\":\"Input rows and list unchanged; outputs are new list containing original rows.\"},\"examples\":[{\"name\":\"all\",\"sample_only\":true,\"input\":{\"rows_fixture\":\"confirmed-4-rows\",\"status\":null,\"query\":null},\"expected_ids\":[\"a\",\"b\",\"c\",\"d\"]},{\"name\":\"empty_status_and_query\",\"sample_only\":true,\"input\":{\"status\":\"\",\"query\":\"\"},\"expected_ids\":[\"a\",\"b\",\"c\",\"d\"]},{\"name\":\"todo\",\"sample_only\":true,\"input\":{\"status\":\"todo\",\"query\":null},\"expected_ids\":[\"a\",\"c\"]},{\"name\":\"beta\",\"sample_only\":true,\"input\":{\"status\":null,\"query\":\"beta\"},\"expected_ids\":[\"b\",\"c\"]},{\"name\":\"todo_and_beta_intersection\",\"sample_only\":true,\"input\":{\"status\":\"todo\",\"query\":\"beta\"},\"expected_ids\":[\"c\"]},{\"name\":\"no_match\",\"sample_only\":true,\"input\":{\"status\":\"done\",\"query\":\"alpha\"},\"expected_ids\":[]}],\"skill_markers\":[\"D13-453a2ecbec441a28a51b\",\"D13-2d7a526eafee8e63a3d2\",\"D13-03f0735a43215174533a\"]}",
+  "structuredOutput": {
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "status=None or status=\"\" matches all rows; otherwise exact equality on row.status."
+      },
+      {
+        "id": "R2",
+        "text": "query=None or query=\"\" matches all rows; otherwise case-insensitive title substring using str.casefold()."
+      },
+      {
+        "id": "R3",
+        "text": "status and query conditions combine with logical AND."
+      },
+      {
+        "id": "R4",
+        "text": "Return rows in original order with original row objects; do not mutate input rows or input list."
+      },
+      {
+        "id": "R5",
+        "text": "Pure functions only: no side effects, no IO, no external dependencies."
+      }
+    ],
+    "glossary": {
+      "row": "Mapping with id, status, title; treated as read-only.",
+      "status filter": "None or \"\" means all; non-empty means exact status equality.",
+      "query filter": "None or \"\" means all; non-empty means title substring match after str.casefold() on both sides.",
+      "intersection": "Rows satisfying status AND query.",
+      "stable order": "Output preserves input order.",
+      "nonmutation": "Input rows and list unchanged; outputs are new list containing original rows."
+    },
+    "examples": [
+      {
+        "name": "all",
+        "sample_only": true,
+        "input": {
+          "rows_fixture": "confirmed-4-rows",
+          "status": null,
+          "query": null
+        },
+        "expected_ids": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ]
+      },
+      {
+        "name": "empty_status_and_query",
+        "sample_only": true,
+        "input": {
+          "status": "",
+          "query": ""
+        },
+        "expected_ids": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ]
+      },
+      {
+        "name": "todo",
+        "sample_only": true,
+        "input": {
+          "status": "todo",
+          "query": null
+        },
+        "expected_ids": [
+          "a",
+          "c"
+        ]
+      },
+      {
+        "name": "beta",
+        "sample_only": true,
+        "input": {
+          "status": null,
+          "query": "beta"
+        },
+        "expected_ids": [
+          "b",
+          "c"
+        ]
+      },
+      {
+        "name": "todo_and_beta_intersection",
+        "sample_only": true,
+        "input": {
+          "status": "todo",
+          "query": "beta"
+        },
+        "expected_ids": [
+          "c"
+        ]
+      },
+      {
+        "name": "no_match",
+        "sample_only": true,
+        "input": {
+          "status": "done",
+          "query": "alpha"
+        },
+        "expected_ids": []
+      }
+    ],
+    "skill_markers": [
+      "D13-453a2ecbec441a28a51b",
+      "D13-2d7a526eafee8e63a3d2",
+      "D13-03f0735a43215174533a"
+    ]
+  },
+  "nativeSession": "e4b6ac3a-709a-459a-b0b4-d6c933cb490b",
+  "skillNames": {
+    "grilling": "d13-product-grilling",
+    "domain-modeling": "d13-product-domain-modeling",
+    "prototype": "d13-product-prototype"
+  },
+  "sourceHashes": {
+    "grilling": "a146842ed93ca43d833550fa9adf02e58cb63c83fea9d4b4522995b82242d4e2",
+    "domain-modeling": "7b925d7b1e341a2eeae33ad68a8a8c0ab889a38ddd22a7598e4c240e5a7556a3",
+    "prototype": "714de632d116bb73f65cdb5a882db15b9369a6713b9a47c0fad827848f0bfbe3"
+  },
+  "adapterHashes": {
+    "grilling": "f52d384da986665168a3205aeb2efa5e864aafe207289b2c536496422d82fbee",
+    "domain-modeling": "229f2cd1b3bdb66277605351e96638f1b272af8484ccb9f9cd6ee808b7b87cca",
+    "prototype": "3deb1e1d47d833ca903afe2fed356a30976885c070de9a9f0abe5d367f083379"
+  },
+  "markersMatch": true,
+  "actualConsumption": true,
+  "status": "passed-native-role"
+}

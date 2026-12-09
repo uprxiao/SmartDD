@@ -1,0 +1,6 @@
+import assert from 'node:assert/strict';
+import {realpathSync} from 'node:fs';
+import {join} from 'node:path';
+export const ROOT='/private/tmp/willyou-b064-dev87-E.yPVGay',MODEL='b064-local-plain-skill-fixed',PORT=3425;
+const NATIVE_ENV_TEMPLATE="<environment_context>\n  <cwd>@EXACT_CWD@</cwd>\n  <shell>zsh</shell>\n  <current_date>2026-12-09</current_date>\n  <timezone>Asia/Singapore</timezone>\n  <filesystem><workspace_roots><root>@EXACT_CWD@</root></workspace_roots><permission_profile type=\"managed\"><file_system type=\"restricted\"><entry access=\"read\"><special>:root</special></entry><entry access=\"write\"><path>@EXACT_CWD@</path></entry><entry access=\"write\"><special>:slash_tmp</special></entry><entry access=\"write\"><special>:tmpdir</special></entry><entry access=\"read\"><path>@EXACT_CWD@/.git</path></entry><entry access=\"read\"><path>@EXACT_CWD@/.agents</path></entry><entry access=\"read\"><path>@EXACT_CWD@/.codex</path></entry><entry access=\"read\"><path>@EXACT_CWD@/.aws</path></entry></file_system></permission_profile></filesystem>\n</environment_context>";
+export function environment(seed){assert.equal(seed.root,ROOT);const cwd=seed.ordinary.path;assert.equal(cwd,join(ROOT,'ordinary'));assert.equal(realpathSync(cwd),cwd);return NATIVE_ENV_TEMPLATE.replaceAll('@EXACT_CWD@',cwd);}

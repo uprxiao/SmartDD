@@ -1,0 +1,228 @@
+var __create = Object.create;
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __getProtoOf = Object.getPrototypeOf;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __copyProps = (to, from, except, desc) => {
+  if (from && typeof from === "object" || typeof from === "function") {
+    for (let key of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key) && key !== except)
+        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+  }
+  return to;
+};
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+  // If the importer is in node compatibility mode or this is not an ESM
+  // file that has been converted to a CommonJS file using a Babel-
+  // compatible transform (i.e. "__esModule" has not been set), then set
+  // "default" to the CommonJS "module.exports" for node compatibility.
+  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+  mod
+));
+
+// src/main/core/agent/drivers/gemini-response-relay.ts
+var import_node_crypto = require("node:crypto");
+var import_node_events = require("node:events");
+var http = __toESM(require("node:http"));
+var https = __toESM(require("node:https"));
+var import_node_net = require("node:net");
+var import_promises = require("node:stream/promises");
+var import_node_string_decoder = require("node:string_decoder");
+var import_node_zlib = require("node:zlib");
+
+// src/main/core/agent/driver.ts
+var DriverError = class extends Error {
+  constructor(code, message, nativeCode) {
+    super(message);
+    this.code = code;
+    this.nativeCode = nativeCode;
+  }
+};
+
+// src/main/core/agent/drivers/gemini-response-relay.ts
+var host = "127.0.0.1";
+var hopHeaders = ["connection", "keep-alive", "proxy-authenticate", "proxy-authorization", "te", "trailer", "transfer-encoding", "upgrade"];
+var decoders = /* @__PURE__ */ new Map([
+  ["gzip", import_node_zlib.createGunzip],
+  ["deflate", import_node_zlib.createInflate],
+  ["br", import_node_zlib.createBrotliDecompress],
+  ["zstd", import_node_zlib.createZstdDecompress]
+]);
+function forwardedHeaders(incoming) {
+  const headers = { ...incoming };
+  for (const name of headers.connection?.toLowerCase().split(",") ?? [])
+    delete headers[name.trim()];
+  for (const name of hopHeaders)
+    delete headers[name];
+  return headers;
+}
+function normalizeDataLine(line) {
+  if (!line.startsWith("data:"))
+    return line;
+  const payload = line.slice("data:".length);
+  let event;
+  try {
+    event = JSON.parse(payload);
+  } catch {
+    return line;
+  }
+  const headers = event?.sdkHttpResponse?.headers;
+  if (!headers || typeof headers !== "object" || Array.isArray(headers))
+    return line;
+  const names = Object.keys(headers).filter((name) => typeof headers[name] === "string");
+  if (!names.length)
+    return line;
+  for (const name of names)
+    headers[name] = [headers[name]];
+  return `data: ${JSON.stringify(event)}${line.endsWith("\r") ? "\r" : ""}`;
+}
+async function* normalizeStream(source) {
+  const decoder = new import_node_string_decoder.StringDecoder("utf8");
+  let pending = "";
+  for await (const chunk of source) {
+    const lines = (pending + decoder.write(chunk)).split("\n");
+    pending = lines.pop();
+    for (const line of lines)
+      yield `${normalizeDataLine(line)}
+`;
+  }
+  pending += decoder.end();
+  if (pending)
+    yield normalizeDataLine(pending);
+}
+async function forwardResponse(upstream, downstream, target, prefix, route) {
+  const status = upstream.statusCode ?? 502;
+  const headers = forwardedHeaders(upstream.headers);
+  if (headers.location && status >= 300 && status < 400) {
+    const location = new URL(headers.location, target);
+    delete headers.location;
+    if (location.origin === target.origin && location.pathname.startsWith(`${prefix}/`)) {
+      headers.location = route + location.pathname.slice(prefix.length + 1) + location.search;
+    }
+  }
+  const media = headers["content-type"]?.split(";", 1)[0].trim().toLowerCase();
+  const encoding = headers["content-encoding"]?.trim().toLowerCase();
+  const decode = decoders.get(encoding ?? "");
+  if (status >= 200 && status < 300 && media === "text/event-stream" && (!encoding || encoding === "identity" || decode)) {
+    delete headers["content-length"];
+    delete headers["content-encoding"];
+    downstream.writeHead(status, headers).flushHeaders();
+    if (decode)
+      await (0, import_promises.pipeline)(upstream, decode(), normalizeStream, downstream);
+    else
+      await (0, import_promises.pipeline)(upstream, normalizeStream, downstream);
+  } else {
+    downstream.writeHead(status, headers);
+    await (0, import_promises.pipeline)(upstream, downstream);
+  }
+}
+async function startGeminiResponseRelay(endpoint, env) {
+  const base = new URL(endpoint);
+  if (!["http:", "https:"].includes(base.protocol) || base.username || base.password || base.hash) {
+    throw new DriverError("REJECTED", "Gemini \u670D\u52A1\u5730\u5740\u65E0\u6548");
+  }
+  const prefix = base.pathname.replace(/\/$/, "");
+  const route = `/${(0, import_node_crypto.randomUUID)()}/`;
+  const transport = base.protocol === "https:" ? https : http;
+  const local = base.hostname === "localhost" || base.hostname === "[::1]" || (0, import_node_net.isIP)(base.hostname) === 4 && base.hostname.startsWith("127.");
+  const proxyEnv = local ? {} : {
+    HTTP_PROXY: env.HTTP_PROXY || env.http_proxy,
+    HTTPS_PROXY: env.HTTPS_PROXY || env.https_proxy,
+    NO_PROXY: env.NO_PROXY || env.no_proxy
+  };
+  const agentOptions = { keepAlive: true, proxyEnv };
+  const agent = new transport.Agent(agentOptions);
+  let last = { count: 0, credentialMatched: null, httpStatus: null };
+  const expected = env.GEMINI_API_KEY;
+  const server = http.createServer((req, res) => {
+    if (!req.url?.startsWith(route)) {
+      res.writeHead(404).end();
+      return;
+    }
+    const incoming = new URL(req.url, `http://${host}`);
+    if (!incoming.pathname.startsWith(route)) {
+      res.writeHead(404).end();
+      return;
+    }
+    const target = new URL(base);
+    target.pathname = prefix + incoming.pathname.slice(route.length - 1);
+    for (const name of incoming.searchParams.keys())
+      target.searchParams.delete(name);
+    for (const [name, value] of incoming.searchParams)
+      target.searchParams.append(name, value);
+    const generation = /:\s*(?:streamGenerateContent|generateContent)$/.test(incoming.pathname);
+    const count = generation ? last.count + 1 : 0;
+    if (generation) {
+      const provided = [req.headers["x-goog-api-key"], ...incoming.searchParams.getAll("key")].filter((v) => v !== void 0);
+      const matched = expected ? provided.length > 0 && provided.every((v) => typeof v === "string" && v === expected) : null;
+      last = { count, credentialMatched: matched, httpStatus: null };
+      if (matched === false) {
+        last.httpStatus = 401;
+        res.writeHead(401, { "content-type": "application/json" }).end(JSON.stringify({ error: { code: 401, status: "UNAUTHENTICATED", message: "WillYou: configured Gemini credential did not match the native request" } }));
+        return;
+      }
+    }
+    const headers = forwardedHeaders(req.headers);
+    delete headers.host;
+    const request = transport.request(target, { method: req.method, headers, agent }, (upstream) => {
+      if (generation && last.count === count)
+        last.httpStatus = upstream.statusCode ?? 502;
+      void forwardResponse(upstream, res, target, prefix, route).catch(() => {
+        upstream.destroy();
+        res.destroy();
+      });
+    });
+    request.once("error", () => {
+      if (generation && last.count === count)
+        last.httpStatus = 502;
+      if (!res.headersSent)
+        res.writeHead(502).end("Gemini service connection failed");
+      else
+        res.destroy();
+    });
+    req.once("error", () => request.destroy());
+    res.once("close", () => {
+      if (!res.writableFinished)
+        request.destroy();
+    });
+    req.pipe(request);
+  });
+  const close = () => {
+    server.close();
+    server.closeAllConnections();
+    agent.destroy();
+  };
+  try {
+    server.listen(0, host);
+    await (0, import_node_events.once)(server, "listening");
+    server.unref();
+    const { port } = server.address();
+    return { endpoint: `http://${host}:${port}${route}`, close, diagnostics: () => ({ ...last }) };
+  } catch (error) {
+    close();
+    throw error;
+  }
+}
+
+// ../../../../../private/tmp/willyou-d19-stock-e5vUJm/harness/relay-entry.ts
+var import_node_readline = require("node:readline");
+async function main() {
+  const r = await startGeminiResponseRelay(process.env.D19_GEMINI_ENDPOINT, process.env);
+  console.log(JSON.stringify({ ready: true, endpoint: r.endpoint }));
+  const rl = (0, import_node_readline.createInterface)({ input: process.stdin });
+  for await (const line of rl) {
+    if (line === "diag")
+      console.log(JSON.stringify({ diagnostics: r.diagnostics() }));
+    if (line === "close") {
+      r.close();
+      break;
+    }
+  }
+  r.close();
+  rl.close();
+}
+main().catch((e) => {
+  console.error("relay_start_failed", e?.name);
+  process.exitCode = 1;
+});

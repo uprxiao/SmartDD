@@ -1,0 +1,40 @@
+[1209/074616.363119:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/willyou-bot-development.g3HVpS/DEV102-persistent-red-source[39m
+
+[1209/074616.506329:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+[90mstderr[2m | src/main/core/bots/missing-output-supplement-regression.test.ts[2m > [22m[2mA058 ordinary Continue keeps one original wake across retries and permits a later genuine pause/resume
+[22m[39mControlled document regression diagnostics retained: /private/tmp/willyou-bot-development.g3HVpS/DEV102-continue-tests/red-tmp/willyou-missing-output-supplement-HANd3G
+
+ [31m❯[39m src/main/core/bots/missing-output-supplement-regression.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m1 failed[39m[2m | [22m[33m1 skipped[39m[2m)[22m[33m 1742[2mms[22m[39m
+   [2m[90m↓[39m[22m A028 green: exact trusted decision and one bounded old-task missing-output supplement, actual controlled document verification
+[31m   [31m×[31m A058 ordinary Continue keeps one original wake across retries and permits a later genuine pause/resume[39m[33m 1741[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/missing-output-supplement-regression.test.ts[2m > [22mA058 ordinary Continue keeps one original wake across retries and permits a later genuine pause/resume
+[31m[1mAssertionError[22m: expected [Function] to throw an error[39m
+
+[32m- Expected:[39m
+null
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m src/main/core/bots/missing-output-supplement-regression.test.ts:[2m682:76[22m[39m
+    [90m680|[39m  [35mconst[39m original[33m=[39m[34mdecide[39m(first)[33m,[39mkey[33m=[39m[32m'bot-continue:'[39m[33m+[39moriginal[33m.[39mid[33m;[39m
+    [90m681|[39m  expect(original.state).toBe('running');expect(f.store.turnByClientInp…
+    [90m682|[39m  const pending=stable();expect(()=>decide(input('continue',first.reaso…
+    [90m   |[39m                                                                            [31m^[39m
+    [90m683|[39m  stopBeforeWake[33m.[39m[34mmockRestore[39m()[33m;[39m
+    [90m684|[39m  // Replay the actual old key (not a fresh user decision) to recover t…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m1 skipped[39m[90m (2)[39m
+[2m   Start at [22m 07:46:16
+[2m   Duration [22m 2.80s[2m (transform 737ms, setup 0ms, import 986ms, tests 1.74s, environment 0ms)[22m
+
+JSON report written to /private/tmp/willyou-bot-development.g3HVpS/DEV102-continue-tests/red.json

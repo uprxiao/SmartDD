@@ -1,0 +1,96 @@
+{
+  "status": "REVIEW_READY",
+  "actualReading": [
+    {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/C-real/input/common.md",
+      "sha256": "fdfba84dafa376ae8e4f4d7081cb230b7e67673a9db84bc4ba01bca13dce4e0d",
+      "bytes": 2699
+    },
+    {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/C-real/input/spec-review.md",
+      "sha256": "16c18ca48b427c8d285b6aeb8701bcda9368a11fb27a9bd96a4fb325a3a34f30",
+      "bytes": 1780
+    },
+    {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/C-real/input/B-reading-list.md",
+      "sha256": "a45762478d2ac7b1ac93241ad52282d1d174e5d0d4ea90915fc92554b342cd35",
+      "bytes": 314
+    },
+    {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/C-real/input/B-approved-handoff.json",
+      "sha256": "f30545d1e9aae17296a94e0b8fcbba3892ce27847bf14c960e21c86e7a0bc2b7",
+      "bytes": 1015
+    },
+    {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/C-real/input/W-result.json",
+      "sha256": "ddc540e5c96d64cf3a0003ff2931f5707611862aacffa2fd4f3583b38e84dd85",
+      "bytes": 2119
+    },
+    {
+      "path": "/Users/liubu/hx/4.uprxiao/SmartDD/.experiments/D41/D41-20261207T020333Z-96c745/C-real/input/W-receipt-facts.json",
+      "sha256": "9e9a213d57ba6529169dc75cb24828218cbdaec912ebf8898ea68445cf231562",
+      "bytes": 727
+    }
+  ],
+  "review": {
+    "workId": "C-ordinary-B",
+    "sourceSha256": "a45762478d2ac7b1ac93241ad52282d1d174e5d0d4ea90915fc92554b342cd35",
+    "targetSha256": "ddc540e5c96d64cf3a0003ff2931f5707611862aacffa2fd4f3583b38e84dd85",
+    "rows": [
+      {
+        "id": "RB-01",
+        "pass": true,
+        "evidence": "独立读取原始表格得到 RB-01／晨读／未开始；W-result.json 的 result.rows 中该 ID 恰有一条，ID、标题、状态逐字段一致。"
+      },
+      {
+        "id": "RB-02",
+        "pass": true,
+        "evidence": "独立读取原始表格得到 RB-02／云边记事／阅读中；W-result.json 的 result.rows 中该 ID 恰有一条，ID、标题、状态逐字段一致。"
+      },
+      {
+        "id": "RB-03",
+        "pass": true,
+        "evidence": "独立读取原始表格得到 RB-03／月光纸笺／已读；W-result.json 的 result.rows 中该 ID 恰有一条，ID、标题、状态逐字段一致。"
+      }
+    ],
+    "counts": {
+      "independentlyRecomputed": {
+        "未开始": 1,
+        "阅读中": 1,
+        "已读": 1
+      },
+      "matchesTarget": true
+    },
+    "total": {
+      "independentlyRecomputed": 3,
+      "matchesTarget": true
+    },
+    "exactSourceAndScope": {
+      "pass": true,
+      "allSixInputHashesMatchProvided": true,
+      "sourceReferenceMatches": true,
+      "handoffSha256": "f30545d1e9aae17296a94e0b8fcbba3892ce27847bf14c960e21c86e7a0bc2b7",
+      "handoffReferenceMatches": true,
+      "workIdentityMatches": true,
+      "receiptArtifactHashMatchesTarget": true,
+      "receiptIdentityRegistration": {
+        "childTaskId": "dd45785a-2ef6-4967-943f-6de77a59ab0b",
+        "attemptId": "90e5de6b-9b6c-445a-adc6-77caa269b88a",
+        "resultRevision": 1,
+        "state": "TERMINAL_COMPLETED",
+        "role": "product",
+        "targetConfigured": "Antigravity·MH / gemini-4-neon"
+      },
+      "evidence": "从原始来源独立解析的三条记录与目标记录数组完全一致，包含顺序；分类及总数独立重算一致。来源实算哈希与交接、结果及回执事实文件的来源引用一致；交接实算哈希与结果引用一致；目标实算哈希与回执事实文件的 resultArtifactSha256 一致。结果仅总结获准三条虚构阅读记录，没有添加、遗漏或改变原事实，没有 A 内容、A 完成声明或第四条记录。",
+      "verificationLimit": "身份登记及终态依据指定 W-receipt-facts.json 核对；未访问原始宿主回执或宿主结果。receiptSha256、hostResultSha256、managerActualResultSha256 仅为所给材料中的登记值，未独立重算其对应原件。未读取未获准的 product.md，未将产品对该文件的读取声明当作本轮独立核验事实。"
+    },
+    "issues": [],
+    "verdict": "PASS"
+  },
+  "boundary": {
+    "scope": "仅对本次已交付普通合成文本总结进行一次独立原始来源复核；不构成软件测试、工程质量评审或软件验收。",
+    "actualTools": "实际使用 functions.exec_command，经 zsh 执行 Python 标准库读取六个指定文件、计算 SHA256 和字节数，并独立解析原始表格、重算计数及比对引用。",
+    "operationLimit": "首次 here-document 命令因 shell 临时文件权限限制失败，未取得读取结果；随后改用不依赖临时文件的 python3 -c 完成只读复核。未主动写入文件、修改 Git、联网、发消息、委派或扩大权限。",
+    "runtimeMetadata": "本任务 S 的 Codex·MH / gpt-6.1-sol 为委派说明中的目标配置；未独立证明实际运行模型、effort 或 session 元数据。产品身份配置及终态仅按指定回执事实文件登记，不外推底层运行工具或软件执行事实。"
+  }
+}

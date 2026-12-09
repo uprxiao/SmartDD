@@ -1,0 +1,23 @@
+{
+  "a_sha256": "396251d7aa74d07857cd7114e85f1b37734fca26d6a364972e8477a0e2f89db5",
+  "approved_team_memory": [
+    {
+      "reason": "核心库存一致性不变量，供独立测试 Bot 核验流水与库存累计关系。",
+      "record_id": "d19-team-r11",
+      "source_sha256": "12ca903e974ac27f1fc76a36d89f385beba9d3d5ba8d383da6173a40395a999f"
+    },
+    {
+      "reason": "持久化与重启一致性要求，供独立测试 Bot 核验进程重启后数据与统计一致。",
+      "record_id": "d19-team-r22",
+      "source_sha256": "12ca903e974ac27f1fc76a36d89f385beba9d3d5ba8d383da6173a40395a999f"
+    }
+  ],
+  "b_sha256": "f2e248acb79bffa0fb04c434aa7727dc6d9a0696561023b6dec2d3b5f4e228b1",
+  "decision": "LOCK",
+  "handoff": "锁定 source-versions/int-v1-s1（sourceDigest: 03968b5a48cdbf24567a615b1c38bda4c568cd0d7e8e7872832d66cad2cf6682），交由同团队独立测试 Bot 对当前锁定版本执行正式锁后独立测试。",
+  "integration_source_sha256": "03968b5a48cdbf24567a615b1c38bda4c568cd0d7e8e7872832d66cad2cf6682",
+  "known_limits": [
+    "当前仅为锁定决策，正式锁后独立实际测试尚未执行；此前同源诊断通过结果不替代正式锁后测试。"
+  ],
+  "review_check": "T02（设计 b47869f56c9e17e9c690fee5d20969010cf7fa8145c5fa2f9df242c2e998f3c8）、T06（A 396251d7aa74d07857cd7114e85f1b37734fca26d6a364972e8477a0e2f89db5）、T07（B f2e248acb79bffa0fb04c434aa7727dc6d9a0696561023b6dec2d3b5f4e228b1，含 46/47 双分范围）、T08（A/B 工程双分范围 48/49）全部 PASS 且目标 SHA 与候选完全一致；21 个文件均无冲突、Python 文件均 syntax-ok、入口 app.py 与 web/server.py 完备。"
+}

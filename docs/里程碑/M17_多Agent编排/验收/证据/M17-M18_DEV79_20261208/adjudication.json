@@ -1,0 +1,102 @@
+{
+  "case": "M17-A009",
+  "required": [
+    "I",
+    "E"
+  ],
+  "olderSteps": [
+    {
+      "actual": "实际同秒模板 CAS且版本递增、历史保留；私有新 fixture v2 增模型更改。",
+      "evidenceRefs": [
+        "old-template",
+        "g1-a009"
+      ],
+      "state": "PASS",
+      "originalStep": "1) 保存模板 v2（时间至秒）"
+    },
+    {
+      "actual": "旧受理 Work frozen snapshot 原件完全不变，未升级 member updateGap=1，项目 local SOP/审核关系不变。",
+      "evidenceRefs": [
+        "g1-a009",
+        "old-snapshot"
+      ],
+      "state": "PASS",
+      "originalStep": "2) 查看旧工作快照及实例落后"
+    },
+    {
+      "actual": "显式只选 model 升级成员，局部 SOP 和 reviewer 不覆盖。新接受 Work snapshot 成员 rev/model 改变；旧 snapshot 仍相同。",
+      "evidenceRefs": [
+        "g1-a009",
+        "old-upgrade"
+      ],
+      "state": "PASS",
+      "originalStep": "3) 手动更新实例并发起新 Work"
+    },
+    {
+      "actual": "两实际 WorkRun、成员rev ID、reviewer 关系已核；真正两原生 attempts/Profile/Skills/会话没有启动，不宣称 actual attempt 验收。",
+      "evidenceRefs": [
+        "g1-a009",
+        "old-render-snapshot"
+      ],
+      "state": "PARTIAL",
+      "originalStep": "4) 查两 Work 的 actual attempt 与审核关系"
+    }
+  ],
+  "olderActualUiEvidence": [
+    {
+      "docs/里程碑/M17_多Agent编排/验收/证据/M17-M18_DEV29_20261208/DEV29-upgrade-E/green/result.json": "b55232a582ec1686446f41fd381b1edc19851fc6bbf919e9edb0b5172a175d50"
+    },
+    {
+      "docs/里程碑/M17_多Agent编排/验收/证据/M17-M18_DEV29_20261208/DEV29-upgrade-E/green-prep-retry/result.json": "0cfb67b77aea68c1b0095671c3dd439db9e69870b37096e4e59c3d58e805cb5d"
+    },
+    {
+      "docs/里程碑/M17_多Agent编排/验收/证据/M17-M18_DEV29_20261208/DEV29-upgrade-E/new-configuration-proof.json": "7c47476659fec4d64a95dba9a579c86fbb631bef04ea01e09d12abad0199fbc0"
+    }
+  ],
+  "newLocalI": {
+    "controlledCarrierOnly": true,
+    "sourceManifest": "590da5e6c82012e182aedde6058bbb8e7111ffeae3b64ae957ecc30f085f0cac",
+    "originalTwoRunAndFourAttempts": true,
+    "oldFrozenVersionUnchangedDuringUpgrade": true,
+    "newVersionOriginalIndependentReview": true,
+    "bothOriginalDelivered": true,
+    "fourPhysicalArtifacts": true,
+    "realProviderCalls": 0
+  },
+  "newActualE": {
+    "result": "246fbab361e741e7170f5021c03da354a87585f734b755cfbec38c1e04f6e775",
+    "closure": "a0256c01c31a77b1ceddb95744f0696c3ec154bde150c220fd942d933a5ed56a",
+    "observations": 7,
+    "inputs": 27,
+    "normalExit": {
+      "pid": 48376,
+      "code": 0,
+      "signal": null
+    },
+    "protectedTables": 68
+  },
+  "originalStepsAdjudicated": [
+    {
+      "step": 1,
+      "pass": true,
+      "basis": "original template CAS and actual version increment, history retained"
+    },
+    {
+      "step": 2,
+      "pass": true,
+      "basis": "W1 actual controlled old turn, initial gap1; explicit upgrade does not change frozen A or B/SOP/other project, true UI returns same old snapshot"
+    },
+    {
+      "step": 3,
+      "pass": true,
+      "basis": "DEV29 actual UI skills-only upgrade; W2 true new A frozen, B original"
+    },
+    {
+      "step": 4,
+      "pass": true,
+      "basis": "two local real M14/Host Work runs, four original A/B attempts/models/Task/Turn, independent review and delivery; true App seven observations"
+    }
+  ],
+  "review": "Independent closure_design confirmed original I/E; actual native Skill consumption/professional qualifications separate.",
+  "boundary": "Controlled local native/session/config and true host method bytes, not actual remote supplier or actual native Skill consumption; DEV72 App."
+}

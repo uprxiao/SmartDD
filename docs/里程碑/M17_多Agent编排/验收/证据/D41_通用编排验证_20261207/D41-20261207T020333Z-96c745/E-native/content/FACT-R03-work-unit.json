@@ -1,0 +1,59 @@
+{
+  "workId": "D41-E-CT-ER03",
+  "itemId": "check_copy",
+  "step": "FACT-R03",
+  "owner": "ct-fact-checker",
+  "role": "fact-review",
+  "kind": "review",
+  "goal": "独立核查实际当前稿与冻结 F1/F2/F3、来源笔记及 E-CT-01 至 E-CT-06 的逐项对应，记录被核版本、对象身份、SHA256 和真实 PASS/FAIL/BLOCKED；不代作者改稿。",
+  "artifactId": "ct_copy",
+  "artifactType": null,
+  "gate": "fact-check",
+  "nextArtifactVersion": null,
+  "gateRef": {
+    "artifact": "ct_copy",
+    "sha256": "d3bbfe9e5477ccb15411b333d79f41cc4c42ae8297fc4aa45cf9400015e71acb",
+    "version": 1
+  },
+  "predecessors": [
+    {
+      "item": "write_copy",
+      "condition": "artifact",
+      "artifact": "ct_copy",
+      "version": 1,
+      "sha256": "d3bbfe9e5477ccb15411b333d79f41cc4c42ae8297fc4aa45cf9400015e71acb"
+    },
+    {
+      "item": "collect_sources",
+      "condition": "gates",
+      "artifact": "ct_source_notes",
+      "version": 1,
+      "sha256": "e739f80c81964b54572a70ee40d130b79e8d11f495352166ed89f79c758a9635"
+    }
+  ],
+  "planRevision": 1,
+  "snapshotRevision": 304,
+  "scopeRef": "e7f3a2fc780511b97535b1855835b58e72208eb2ceec4d180e447e5ad441717a",
+  "contractDigest": "6399e8f9f2155f33e5bce70550797363819499fc644b17c0063aeaebaba8a12d",
+  "candidateEffectId": "e5e152d70e3cc4a6210156deb1b4f13c4c6eb5a976d8f6ff99cc5969a77a1001",
+  "actualManagerPlanResultSha256": "be05fded7a4c56dccf8ca5a8c1ecdbadeab015d3575db95b20fb9bc43d779a76",
+  "candidateEngineSha256": "e88525f52524118ff4e6e21df1d18227081bd1b835e427eb36804864336c3866",
+  "contract": {
+    "access": "read",
+    "allowed": [
+      "read-input",
+      "review",
+      "submit"
+    ],
+    "denied": [
+      "production-write",
+      "external-action",
+      "edit-other",
+      "grant-authority"
+    ],
+    "sourceRef": "e7f3a2fc780511b97535b1855835b58e72208eb2ceec4d180e447e5ad441717a",
+    "scope": "D41-E-CT-ER03 authorized ordinary synthetic only; write-managed does not authorize extra writes",
+    "goal": "独立核查实际当前稿与冻结 F1/F2/F3、来源笔记及 E-CT-01 至 E-CT-06 的逐项对应，记录被核版本、对象身份、SHA256 和真实 PASS/FAIL/BLOCKED；不代作者改稿。"
+  },
+  "layer": "actual manager proposal compiled to fixture-ready intent; no real task completed by this packet"
+}

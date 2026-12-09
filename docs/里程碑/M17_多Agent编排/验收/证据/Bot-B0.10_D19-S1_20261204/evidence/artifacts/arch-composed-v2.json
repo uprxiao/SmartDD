@@ -1,0 +1,696 @@
+{
+  "api_contracts": [
+    {
+      "covers": [
+        "S01",
+        "S02",
+        "S05",
+        "S07",
+        "R14"
+      ],
+      "error_contract": "只可能返回 500 internal_error。实现为 SELECT DISTINCT category FROM materials ORDER BY category",
+      "id": "API-01",
+      "method": "GET",
+      "path": "/api/categories",
+      "request_example": "GET /api/categories",
+      "success_example": "{\"ok\":true,\"categories\":[\"五金\",\"紧固件\"]}",
+      "success_status": "200"
+    },
+    {
+      "covers": [
+        "S01",
+        "S05",
+        "R13",
+        "R14",
+        "R16",
+        "R17"
+      ],
+      "error_contract": "400 时 code 为以下之一：page_invalid（不是 ^[0-9]+$ 或小于 1）、q_too_long（去空白后超过 100）、low_only_invalid（不是 0 或 1）。q、category 可以为空或缺省。page 超出 total_pages 时返回 items:[]，不报错。total 为 0 时 total_pages 为 0",
+      "id": "API-02",
+      "method": "GET",
+      "path": "/api/materials",
+      "request_example": "GET /api/materials?q=h-0&category=五金&low_only=0&page=1",
+      "success_example": "{\"ok\":true,\"items\":[{\"id\":1,\"sku\":\"H-001\",\"name\":\"螺丝刀\",\"category\":\"五金\",\"low_threshold\":0,\"stock\":12,\"low_stock\":false,\"created_at\":\"2026-11-01 00:00:00\",\"updated_at\":\"2026-12-01 00:00:00\"}],\"page\":1,\"page_size\":20,\"total\":1,\"total_pages\":1}",
+      "success_status": "200"
+    },
+    {
+      "covers": [
+        "S03",
+        "S04",
+        "S06"
+      ],
+      "error_contract": "400 q_too_long。返回结果不分页，匹配规则与 API-02 相同，排序为 sku_key, id。只用于下拉选择",
+      "id": "API-03",
+      "method": "GET",
+      "path": "/api/material-options",
+      "request_example": "GET /api/material-options?q=螺",
+      "success_example": "{\"ok\":true,\"items\":[{\"id\":2,\"sku\":\"F-001\",\"name\":\"螺栓\",\"stock\":7},{\"id\":1,\"sku\":\"H-001\",\"name\":\"螺丝刀\",\"stock\":12}]}",
+      "success_status": "200"
+    },
+    {
+      "covers": [
+        "S02",
+        "R03"
+      ],
+      "error_contract": "id 由 A 的 parse_id 解析，失败时返回 400，code 使用 A 抛出的原值。物料不存在返回 404 material_not_found",
+      "id": "API-04",
+      "method": "GET",
+      "path": "/api/materials/{id}",
+      "request_example": "GET /api/materials/1",
+      "success_example": "{\"ok\":true,\"material\":{\"id\":1,\"sku\":\"H-001\",\"name\":\"螺丝刀\",\"category\":\"五金\",\"low_threshold\":0,\"stock\":12,\"low_stock\":false,\"created_at\":\"2026-11-01 00:00:00\",\"updated_at\":\"2026-12-01 00:00:00\"}}",
+      "success_status": "200"
+    },
+    {
+      "covers": [
+        "S02",
+        "R01",
+        "R02",
+        "R04",
+        "R06",
+        "R12",
+        "R23"
+      ],
+      "error_contract": "B 先做三项检查，然后才调用 A：(1) body 必须是 JSON object，否则 400 invalid_json；超过 64KB 返回 413 body_too_large。(2) 允许的键只有 request_id、sku、name、category、low_threshold，出现其他键（含 stock）返回 400 unknown_field，details 为 {\"keys\":[…]}。(3) request_id 缺失返回 400 request_id_required，不匹配 ^[A-Za-z0-9-]{8,64}$ 返回 400 request_id_invalid。其余字段原样传给 A 的 create_material，A 的错误按映射返回 400 或 409 sku_duplicate。错误示例：{\"ok\":false,\"error\":{\"code\":\"sku_duplicate\",\"message\":\"SKU 已存在\",\"field\":\"sku\",\"details\":{}}}",
+      "id": "API-05",
+      "method": "POST",
+      "path": "/api/materials",
+      "request_example": "{\"request_id\":\"7f3c2a1e-0b4d-4c9a-9e1f-2d3b4c5a6e7f\",\"sku\":\" a-002 \",\"name\":\"扳手\",\"category\":\"五金\",\"low_threshold\":\"5\"}",
+      "success_example": "{\"ok\":true,\"material\":{\"id\":3,\"sku\":\"a-002\",\"name\":\"扳手\",\"category\":\"五金\",\"low_threshold\":5,\"stock\":0,\"created_at\":\"2026-12-04 08:00:00\",\"updated_at\":\"2026-12-04 08:00:00\"}}",
+      "success_status": "201"
+    },
+    {
+      "covers": [
+        "S02",
+        "R03",
+        "R04",
+        "R13",
+        "R19",
+        "R23"
+      ],
+      "error_contract": "前置检查同 API-05，body 中带 stock 返回 400 unknown_field。其余错误：404 material_not_found、409 sku_duplicate、400 字段错误。失败时数据不变，由 A 保证。B 在 A 返回的 dict 上补 low_stock 字段",
+      "id": "API-06",
+      "method": "PUT",
+      "path": "/api/materials/{id}",
+      "request_example": "{\"request_id\":\"0d1e2f30-…\",\"sku\":\"h-001\",\"name\":\"螺丝刀\",\"category\":\"紧固件\",\"low_threshold\":12}",
+      "success_example": "{\"ok\":true,\"material\":{\"id\":1,\"sku\":\"h-001\",\"name\":\"螺丝刀\",\"category\":\"紧固件\",\"low_threshold\":12,\"stock\":12,\"low_stock\":true,\"created_at\":\"2026-11-01 00:00:00\",\"updated_at\":\"2026-12-04 08:01:00\"}}",
+      "success_status": "200"
+    },
+    {
+      "covers": [
+        "S03",
+        "R05",
+        "R07",
+        "R09",
+        "R11",
+        "R12",
+        "R18",
+        "R23"
+      ],
+      "error_contract": "允许的键只有 request_id、material_id、quantity。出现 occurred_at 等任何其他键返回 400 unknown_field（R18）。A 的错误映射为 400 quantity_invalid、400 quantity_too_large、400 id 错误、404 material_not_found、503 clock_regressed。503 示例：{\"ok\":false,\"error\":{\"code\":\"clock_regressed\",\"message\":\"服务器时间早于最近一条流水，操作未执行，请稍后重试\",\"details\":{\"last_occurred_at\":\"...\",\"now\":\"...\"}}}。503 不写入幂等记录，库存和流水都不变",
+      "id": "API-07",
+      "method": "POST",
+      "path": "/api/stock-in",
+      "request_example": "{\"request_id\":\"a1b2c3d4-…\",\"material_id\":1,\"quantity\":\"5\"}",
+      "success_example": "{\"ok\":true,\"movement\":{\"id\":5,\"material_id\":1,\"direction\":\"IN\",\"quantity\":5,\"stock_after\":17,\"occurred_at\":\"2026-12-04 08:02:00\"},\"material\":{\"id\":1,\"sku\":\"H-001\",\"name\":\"螺丝刀\",\"category\":\"五金\",\"low_threshold\":0,\"stock\":17,\"low_stock\":false,\"created_at\":\"2026-11-01 00:00:00\",\"updated_at\":\"2026-12-04 08:02:00\"}}",
+      "success_status": "201"
+    },
+    {
+      "covers": [
+        "S04",
+        "R05",
+        "R08",
+        "R09",
+        "R10",
+        "R11",
+        "R12",
+        "R23"
+      ],
+      "error_contract": "错误同 API-07，包括 503 clock_regressed。另有 409 库存不足，示例：{\"ok\":false,\"error\":{\"code\":\"insufficient_stock\",\"message\":\"库存不足，当前可用库存 7 件\",\"field\":\"quantity\",\"details\":{\"available\":7,\"requested\":8}}}",
+      "id": "API-08",
+      "method": "POST",
+      "path": "/api/stock-out",
+      "request_example": "{\"request_id\":\"e5f6a7b8-…\",\"material_id\":2,\"quantity\":8}",
+      "success_example": "{\"ok\":true,\"movement\":{\"id\":6,\"material_id\":2,\"direction\":\"OUT\",\"quantity\":7,\"stock_after\":0,\"occurred_at\":\"2026-12-04 08:03:00\"},\"material\":{\"id\":2,\"sku\":\"F-001\",\"name\":\"螺栓\",\"category\":\"紧固件\",\"low_threshold\":0,\"stock\":0,\"low_stock\":false,\"created_at\":\"2026-11-15 12:00:00\",\"updated_at\":\"2026-12-04 08:03:00\"}}（这是 quantity=7 时的成功示例）",
+      "success_status": "201"
+    },
+    {
+      "covers": [
+        "S06",
+        "R10",
+        "R15",
+        "R16",
+        "R17",
+        "R18"
+      ],
+      "error_contract": "所有参数可选。direction 缺省为 ALL，不是 ALL/IN/OUT 返回 400 direction_invalid。material_id 非空时用 A 的 parse_id 解析，失败返回 400；物料不存在时返回 items:[]。日期必须匹配 ^\\d{4}-\\d{2}-\\d{2}$ 且是合法日历日，否则 400 date_invalid，field 为 date_from 或 date_to。date_from>date_to 返回 400 date_range_invalid，message 为“起始日期不能晚于结束日期”，field 为 date_from。page_invalid 同 API-02。sku 和 name 取 JOIN 后的当前值",
+      "id": "API-09",
+      "method": "GET",
+      "path": "/api/movements",
+      "request_example": "GET /api/movements?material_id=&direction=ALL&date_from=2026-11-01&date_to=2026-11-30&page=1",
+      "success_example": "{\"ok\":true,\"items\":[{\"id\":3,\"occurred_at\":\"2026-11-30 23:59:59\",\"material_id\":1,\"sku\":\"H-001\",\"name\":\"螺丝刀\",\"direction\":\"OUT\",\"quantity\":3,\"stock_after\":7},{\"id\":2,\"occurred_at\":\"2026-11-15 12:00:00\",\"material_id\":2,\"sku\":\"F-001\",\"name\":\"螺栓\",\"direction\":\"IN\",\"quantity\":7,\"stock_after\":7},{\"id\":1,\"occurred_at\":\"2026-11-01 00:00:00\",\"material_id\":1,\"sku\":\"H-001\",\"name\":\"螺丝刀\",\"direction\":\"IN\",\"quantity\":10,\"stock_after\":10}],\"page\":1,\"page_size\":20,\"total\":3,\"total_pages\":1}",
+      "success_status": "200"
+    },
+    {
+      "covers": [
+        "S07",
+        "R18",
+        "R19"
+      ],
+      "error_contract": "错误同 API-09 的日期部分。两个日期都缺省时：date_to = utc_now_str(clock)[:10]，date_from = date_to - 29 天。只给一个日期时，缺的一端取默认值，然后校验先后。category 为空或缺省表示全部，此时响应中 category 为 null",
+      "id": "API-10",
+      "method": "GET",
+      "path": "/api/stats",
+      "request_example": "GET /api/stats?date_from=2026-11-01&date_to=2026-11-30&category=五金",
+      "success_example": "{\"ok\":true,\"date_from\":\"2026-11-01\",\"date_to\":\"2026-11-30\",\"category\":\"五金\",\"in_total\":10,\"out_total\":3,\"net\":7,\"movement_count\":2}",
+      "success_status": "200"
+    },
+    {
+      "covers": [
+        "S07",
+        "R13",
+        "R20"
+      ],
+      "error_contract": "只可能返回 500。不接受日期参数，传了也忽略（R20）。成功时 material_count、stock_total、low_count 都是 JSON 整数，不会是 null、布尔值或字符串。空库，以及 category 没有匹配物料时，返回 {material_count:0, stock_total:0, low_count:0}，状态码 200",
+      "id": "API-11",
+      "method": "GET",
+      "path": "/api/overview",
+      "request_example": "GET /api/overview?category=五金",
+      "success_example": "{\"ok\":true,\"category\":\"五金\",\"material_count\":1,\"stock_total\":12,\"low_count\":0}",
+      "success_status": "200"
+    },
+    {
+      "covers": [
+        "R10",
+        "R23",
+        "S00"
+      ],
+      "error_contract": "统一返回 Content-Type: application/json; charset=utf-8 和 Cache-Control: no-store。格式为 {\"ok\":false,\"error\":{\"code\",\"message\",\"field\",\"details\"}}。未知路径返回 404 route_not_found（“接口不存在”）。路径存在但方法不支持返回 405 method_not_allowed，所以 movements 没有任何 PUT/DELETE 路由（R10）。500 internal_error 的 message 固定为“服务器内部错误”，details 为 {}",
+      "id": "API-ERR",
+      "method": "*",
+      "path": "所有 /api/* 路由",
+      "request_example": "DELETE /api/movements/1",
+      "success_example": "无",
+      "success_status": "无"
+    }
+  ],
+  "approach": "我比较了两种结构。(1) materials 表保存当前 stock 列，movements 表只追加写入，两者在同一个 BEGIN IMMEDIATE 事务内更新。(2) 不保存 stock，读取时用 SUM(movements) 现算。选择 (1)，理由有三：读库存和低库存预警是 O(1)；写入时能直接算出 stock_after；CHECK(stock>=0) 由数据库兜底。R11 由三层保证：单一写事务、movements 禁止 UPDATE/DELETE 的触发器、供测试调用的 check_invariants 函数。时钟通过参数注入，不用全局可变状态，这样 AC21 夹具能用确定的时间。所有写操作只经过模块 A 的函数，模块 B 只做 SELECT。",
+  "architecture_rework_history": [
+    {
+      "issue_responses": [
+        "SPEC-01（R11）：采用拒绝写入的合同。在 BEGIN IMMEDIATE 写锁内读取全库 MAX(occurred_at)，当前时间 t 早于它时抛 ClockRegressionError，HTTP 503 clock_regressed，整个事务回滚，也不写入幂等记录。t 等于 last（同秒）时允许，按 id 排序。不对 t 夹紧，也不改历史流水，所以 R18 和 R10 不受影响。结果是成功流水的时间顺序与 id 顺序一致，按 (occurred_at, id) 累计的结果等于 stock_after。放弃的方案是 t=max(now,last) 夹紧，原因是它会记录非真实的提交时刻，违反 R18。",
+        "SPEC-02（R20）：Q8 的预警数改为 COALESCE(SUM(...),0)，三列都转为 int。API-11 合同明确空库和分类无匹配物料时返回三个整数 0。"
+      ],
+      "new_verification": [
+        "以下测试均为待宿主执行的方案，本次没有运行任何测试。",
+        "SPEC-01：执行 testing/concurrency_and_atomicity 中的 (6) 注入时钟反例和 (7) 同秒顺序，并对 POST /api/stock-in 也做一次回拨注入，预期 503 clock_regressed，SELECT * 快照不变。",
+        "SPEC-02：通过 HTTP 访问空库的概览接口，预期 {material_count:0, stock_total:0, low_count:0}，三个值都是 JSON 整数；加上不存在的 category 参数再访问，结果相同；带日期参数时结果不变；AC25 夹具按原预期核对概览结果。"
+      ],
+      "patch_operation": "09-arch-rework",
+      "patch_record": "09-arch-rework.json",
+      "patch_sha256": "d26ae0861c2f764413869ebd0881354c2844404f25ec2e7c4fa9efbcc9971dfd",
+      "previous": "arch-composed-v1.json",
+      "previous_sha256": "20422838bc8515f2721e8b48cd1a3b83eb9fe6e5eac4c06857d75e6fbab06541"
+    }
+  ],
+  "choices": [
+    "SKU 唯一性：另存 sku_key = sku.strip().casefold()，对 sku_key 建 UNIQUE；sku 列保存去空白后的原始大小写（R01）",
+    "materials.id 使用 INTEGER PRIMARY KEY AUTOINCREMENT，作为稳定标识，修改 SKU 不改变它（R03）",
+    "时间存为 TEXT 'YYYY-MM-DD HH:MM:SS'（UTC，精确到秒），字典序即时间序",
+    "流水的权威顺序为 (occurred_at, id)。写操作在 BEGIN IMMEDIATE 下串行执行，id 与提交顺序一致。服务端在写锁内保证新流水的 occurred_at ≥ 全库最近一条流水的 occurred_at，因此 id 顺序与 (occurred_at, id) 顺序始终相同。时钟回拨时拒绝写入（503 clock_regressed），不夹紧、不伪造时间，也不改历史流水（R10、R11、R18）。同一秒内按 id 升序排序",
+    "每个请求调用一次 open_db 获得独立连接，避免跨线程共享 sqlite3 连接",
+    "PRAGMA journal_mode=WAL、synchronous=FULL、foreign_keys=ON、busy_timeout=5000；COMMIT 返回即已持久化（R22）",
+    "校验是纯函数，在 BEGIN 之前执行；物料存在性和库存是否足够在事务内检查",
+    "整数输入：接受 int（排除 bool）或去空白后匹配 ^[0-9]+$ 的 ASCII 数字字符串；拒绝 float（包括 3.0）、None、''、'2.5'、'+3'、全角数字",
+    "用 PRAGMA user_version=1 标识 schema 版本"
+  ],
+  "composition": {
+    "part_a": {
+      "path": "artifacts/arch-part-a-v1-recovered.json",
+      "sha256": "7211a8ba48b831ff22dfe69895deee9d8e9c6c7864763f1901050b2250f33a9f"
+    },
+    "part_b": {
+      "path": "artifacts/arch-part-b-v1.json",
+      "sha256": "c1c86bfcbfb8e29432503a34c34fe76d4b886bd29194649c48f68a5af20cbdfe"
+    },
+    "source_recovery": "05-lead-recovery; original operation 04-arch-v1 unknown, no reused result"
+  },
+  "connection_contract": "open_db(path) 执行 sqlite3.connect(path, isolation_level=None, timeout=5)，设置 row_factory=sqlite3.Row，并执行 PRAGMA foreign_keys=ON、journal_mode=WAL、synchronous=FULL、busy_timeout=5000。每个请求用 with contextlib.closing(open_db(p)) 获取连接并在结束时关闭。\n\ninit_db(path) 在启动时调用一次，流程如下：\n(1) 打开连接，执行 PRAGMA schema_version 探测文件。文件不是 SQLite 格式（sqlite3.DatabaseError）时抛 StartupError('db_not_sqlite')，不改动文件。\n(2) user_version=0 且没有用户表（新文件或 0 字节文件）：在一个事务内执行全部 DDL，并设 user_version=1。不插入任何业务数据。\n(3) user_version=1：只执行 CREATE ... IF NOT EXISTS，不执行任何 DML，现有数据不会被覆写、清空或重复导入（R21）。\n(4) 其他情况（版本不符，或存在表但 user_version=0）：抛 StartupError('schema_mismatch')，文件保持原样。\n入口程序捕获 StartupError 后打印中文原因并以码 1 退出。父目录不存在时也报 StartupError，不自动创建目录。",
+  "data_version": "arch-v1-part-a（基于 spec-v1，任务 T01-A；仅为模型提出的方案，宿主尚未落盘或运行任何测试）",
+  "design_version": "arch-composed-v2",
+  "error_format": "InventoryError 的属性为 code（稳定的英文标识）、message（中文、可直接展示给用户）、field（可为 None）、details（dict，可为空）。to_dict() 返回 {'ok': false, 'error': {'code', 'message', 'field', 'details'}}。建议 B 映射 HTTP 状态：ValidationError→400，NotFoundError→404，DuplicateSkuError 和 InsufficientStockError→409；非 InventoryError 的异常返回 500，且不泄露内部信息。A 不定义 HTTP 层。",
+  "execution_entry": {
+    "bind": "127.0.0.1",
+    "db_flag": "--db",
+    "homepage": "/",
+    "path": "app.py",
+    "port_flag": "--port"
+  },
+  "experimental_handoff_resolution": {
+    "exactAFunctionSignatures": [
+      "create_material(conn, *, sku, name, category, low_threshold=None, clock=None) -> dict",
+      "update_material(conn, material_id, *, sku, name, category, low_threshold, clock=None) -> dict",
+      "stock_in(conn, material_id, quantity, *, clock=None) -> dict",
+      "stock_out(conn, material_id, quantity, *, clock=None) -> dict"
+    ],
+    "executionEntryDerivedFromB": "app.py --db <独立SQLite路径> --port <端口>，固定127.0.0.1，GET /；B原 startup 字段用完整中文说明，角色源码路径由 file_contracts 提取",
+    "inputA": "arch-part-a-v1-recovered.json",
+    "originalBInput": "arch-part-a-v1.json (sanitizer omitted 4 signatures)",
+    "resolution": [
+      "B 真实输出明确指出 A 的 signature 丢失，并给了暂定调用；原始 native result 文本已逐字恢复，下游必须使用精确签名，尤其 update_material 必须传 low_threshold 关键字。两份原始成果均保留，组合版交由独立规格评审确认。",
+      "产品代理确认本次范围内 R12 针对一次正在进行的 UI 提交，进程内幂等缓存重启后失效属于已知边界，不声称跨重启 exactly-once，不加数据库字段。",
+      "SKU 唯一及搜索采用 casefold；阈值空白按 AC01 默认0；整数字符串前导零可接受。S05 基础分页和不分页选项列表是普通交互细节。",
+      "系统时钟回拨和 R11 权威顺序及任何技术合同不一致交独立规格评审，宿主不代替架构师解决。"
+    ],
+    "scope": "实验宿主产品代理与原始回执核对；不增加用户业务范围，不修改模型原始设计"
+  },
+  "file_contracts": [
+    {
+      "exports_and_dependencies": "重新导出 errors 中的异常类，以及 create_material、update_material、stock_in、stock_out、open_db、init_db",
+      "layer": "A",
+      "owner": "flash",
+      "path": "inventory/__init__.py",
+      "purpose": "包标记"
+    },
+    {
+      "exports_and_dependencies": "InventoryError(code, message, field=None, details=None)，子类 ValidationError、DuplicateSkuError(ValidationError)、NotFoundError、InsufficientStockError、StartupError。只依赖标准库",
+      "layer": "A",
+      "owner": "flash",
+      "path": "inventory/errors.py",
+      "purpose": "统一的业务异常"
+    },
+    {
+      "exports_and_dependencies": "Clock = Callable[[], datetime]；utc_now_str(clock: Clock | None = None) -> str。默认时钟为 datetime.now(timezone.utc)；时钟返回 naive datetime 时抛 ValueError；带时区的值转成 UTC 后格式化为 '%Y-%m-%d %H:%M:%S'",
+      "layer": "A",
+      "owner": "flash",
+      "path": "inventory/clock.py",
+      "purpose": "UTC 时间格式化与时钟注入"
+    },
+    {
+      "exports_and_dependencies": "clean_text(value, field, max_len) -> str；clean_sku(value) -> tuple[str, str]，返回 (sku, sku_key)；parse_positive_int(value, field='quantity') -> int；parse_threshold(value) -> int（None 或空白返回 0）；parse_id(value) -> int（正整数，排除 bool）。非 str 的文本值抛 ValidationError",
+      "layer": "A",
+      "owner": "flash",
+      "path": "inventory/validation.py",
+      "purpose": "服务端全量校验，纯函数，不碰数据库（R01、R02、R05、R06、R23）"
+    },
+    {
+      "exports_and_dependencies": "SCHEMA_VERSION = 1；open_db(path: str) -> sqlite3.Connection；init_db(path: str) -> None；write_tx(conn) 上下文管理器（BEGIN IMMEDIATE，正常 COMMIT，异常 ROLLBACK 后原样重抛）；check_invariants(conn) -> list[str]（R11 审计，无违规返回 []）",
+      "layer": "A",
+      "owner": "flash",
+      "path": "inventory/db.py",
+      "purpose": "连接、初始化和事务辅助"
+    },
+    {
+      "exports_and_dependencies": "create_material、update_material。依赖 validation、db、clock、errors",
+      "layer": "A",
+      "owner": "flash",
+      "path": "inventory/materials.py",
+      "purpose": "新增和编辑物料"
+    },
+    {
+      "exports_and_dependencies": "stock_in、stock_out。依赖 validation、db、clock、errors",
+      "layer": "A",
+      "owner": "flash",
+      "path": "inventory/movements.py",
+      "purpose": "入库和出库的原子事务（R07、R08、R09、R11）"
+    },
+    {
+      "exports_and_dependencies": "HOST = '127.0.0.1'；StartupConfig(db_path: str, port: int)（frozen dataclass）；parse_args(argv: list[str] | None) -> StartupConfig。--db 必填；--port 必须是 1..65535 的整数，否则 argparse 报错退出（码 2）。不提供 host 参数",
+      "layer": "A",
+      "owner": "flash",
+      "path": "inventory/cli.py",
+      "purpose": "启动参数解析（R21）"
+    },
+    {
+      "exports_and_dependencies": "build_ac21_db(path: str) -> dict[str, int]，返回 {'hw': id, 'fast': id}，hw 为五金物料、fast 为紧固件物料。只调用 A 的公开函数，并注入固定时钟",
+      "layer": "A",
+      "owner": "flash",
+      "path": "tests/fixtures_ac21.py",
+      "purpose": "AC21 合成跨日夹具，仅供测试使用"
+    },
+    {
+      "exports_and_dependencies": "main(argv=None)。依赖 inventory.cli.parse_args/HOST、inventory.db.init_db、inventory.errors.StartupError、web.server.create_server",
+      "layer": "B",
+      "owner": "codex",
+      "path": "app.py",
+      "purpose": "本机启动入口"
+    },
+    {
+      "exports_and_dependencies": "无",
+      "layer": "B",
+      "owner": "codex",
+      "path": "web/__init__.py",
+      "purpose": "包标记"
+    },
+    {
+      "exports_and_dependencies": "create_server(db_path:str, port:int, clock=None)->ThreadingHTTPServer；Handler。每个请求使用 with contextlib.closing(open_db(db_path))。写路由只调用 A 的 create_material、update_material、stock_in、stock_out；路径和查询中的 id 用 A 的 validation.parse_id 解析。错误映射：ValidationError→400，NotFoundError→404，DuplicateSkuError/InsufficientStockError→409，其他异常→500，返回固定消息“服务器内部错误”，traceback 只写 stderr。依赖 web.queries、web.idempotency",
+      "layer": "B",
+      "owner": "codex",
+      "path": "web/server.py",
+      "purpose": "HTTP 路由、JSON 编解码、错误映射、静态文件"
+    },
+    {
+      "exports_and_dependencies": "list_materials(conn,q,category,page,low_only)、material_options(conn,q)、get_material(conn,id)、list_categories(conn)、list_movements(conn,material_id,direction,date_from,date_to,page)、stats(conn,date_from,date_to,category)、overview(conn,category)、parse_date(s,field)、resolve_stats_range(date_from,date_to,today)。PAGE_SIZE=20。在连接上注册 conn.create_function('fold',1,casefold,deterministic=True)，这只注册函数，不写数据。依赖 inventory.errors.ValidationError",
+      "layer": "B",
+      "owner": "codex",
+      "path": "web/queries.py",
+      "purpose": "只读查询与统计，只执行 SELECT"
+    },
+    {
+      "exports_and_dependencies": "class IdempotencyStore(max_entries=1000, ttl_s=600)，方法 run(request_id, route, body_hash, fn)->(status, payload)。只依赖标准库 threading、hashlib、time",
+      "layer": "B",
+      "owner": "codex",
+      "path": "web/idempotency.py",
+      "purpose": "R12 的服务端防重：按 request_id 去重，缓存放在进程内存"
+    },
+    {
+      "exports_and_dependencies": "引用 /static/app.css 与 /static/app.js，不引用外部 CDN",
+      "layer": "B",
+      "owner": "codex",
+      "path": "web/static/index.html",
+      "purpose": "8 个屏幕的 DOM 骨架，包含中文 label 和固定 id"
+    },
+    {
+      "exports_and_dependencies": "无",
+      "layer": "B",
+      "owner": "codex",
+      "path": "web/static/app.css",
+      "purpose": "薄样式：导航高亮、绿/红提示条、低库存标记、disabled 样式"
+    },
+    {
+      "exports_and_dependencies": "原生 JS，只调用本服务 /api/*",
+      "layer": "B",
+      "owner": "codex",
+      "path": "web/static/app.js",
+      "purpose": "hash 路由、fetch 调用、表单提交锁、渲染空状态和分页"
+    },
+    {
+      "exports_and_dependencies": "依赖 A 的 tests/fixtures_ac21.build_ac21_db 与 web.queries",
+      "layer": "B",
+      "owner": "codex",
+      "path": "tests/test_b_queries.py",
+      "purpose": "在 AC21 夹具上直接测 queries 的结果"
+    },
+    {
+      "exports_and_dependencies": "依赖 create_server(port=0)、urllib.request、A 的 check_invariants",
+      "layer": "B",
+      "owner": "codex",
+      "path": "tests/test_b_http.py",
+      "purpose": "进程内 HTTP 契约、错误格式、R12 并发和 R23 直接非法请求"
+    },
+    {
+      "exports_and_dependencies": "依赖 subprocess、sys.executable",
+      "layer": "B",
+      "owner": "codex",
+      "path": "tests/test_b_restart.py",
+      "purpose": "子进程运行 app.py，写入→终止→重启→对比结果（R21、R22）"
+    },
+    {
+      "exports_and_dependencies": "使用宿主已提供的 Playwright；未安装时 skip，并报告“未执行”，不算通过",
+      "layer": "B",
+      "owner": "codex",
+      "path": "tests/test_b_browser.py",
+      "purpose": "浏览器端 S00–S07 关键路径测试"
+    }
+  ],
+  "integration_version": "arch-v1-part-b（基于 spec-v1 与 arch-v1-part-a SHA256 619ee1ab…a02，任务 T01-B）。这是模型提出的方案，宿主尚未落盘、运行或复审。",
+  "module_a_files": [
+    {
+      "exports_and_dependencies": "重新导出 errors 中的异常类，以及 create_material、update_material、stock_in、stock_out、open_db、init_db",
+      "path": "inventory/__init__.py",
+      "purpose": "包标记"
+    },
+    {
+      "exports_and_dependencies": "InventoryError(code, message, field=None, details=None)，子类 ValidationError、DuplicateSkuError(ValidationError)、NotFoundError、InsufficientStockError、StartupError。只依赖标准库",
+      "path": "inventory/errors.py",
+      "purpose": "统一的业务异常"
+    },
+    {
+      "exports_and_dependencies": "Clock = Callable[[], datetime]；utc_now_str(clock: Clock | None = None) -> str。默认时钟为 datetime.now(timezone.utc)；时钟返回 naive datetime 时抛 ValueError；带时区的值转成 UTC 后格式化为 '%Y-%m-%d %H:%M:%S'",
+      "path": "inventory/clock.py",
+      "purpose": "UTC 时间格式化与时钟注入"
+    },
+    {
+      "exports_and_dependencies": "clean_text(value, field, max_len) -> str；clean_sku(value) -> tuple[str, str]，返回 (sku, sku_key)；parse_positive_int(value, field='quantity') -> int；parse_threshold(value) -> int（None 或空白返回 0）；parse_id(value) -> int（正整数，排除 bool）。非 str 的文本值抛 ValidationError",
+      "path": "inventory/validation.py",
+      "purpose": "服务端全量校验，纯函数，不碰数据库（R01、R02、R05、R06、R23）"
+    },
+    {
+      "exports_and_dependencies": "SCHEMA_VERSION = 1；open_db(path: str) -> sqlite3.Connection；init_db(path: str) -> None；write_tx(conn) 上下文管理器（BEGIN IMMEDIATE，正常 COMMIT，异常 ROLLBACK 后原样重抛）；check_invariants(conn) -> list[str]（R11 审计，无违规返回 []）",
+      "path": "inventory/db.py",
+      "purpose": "连接、初始化和事务辅助"
+    },
+    {
+      "exports_and_dependencies": "create_material、update_material。依赖 validation、db、clock、errors",
+      "path": "inventory/materials.py",
+      "purpose": "新增和编辑物料"
+    },
+    {
+      "exports_and_dependencies": "stock_in、stock_out。依赖 validation、db、clock、errors",
+      "path": "inventory/movements.py",
+      "purpose": "入库和出库的原子事务（R07、R08、R09、R11）"
+    },
+    {
+      "exports_and_dependencies": "HOST = '127.0.0.1'；StartupConfig(db_path: str, port: int)（frozen dataclass）；parse_args(argv: list[str] | None) -> StartupConfig。--db 必填；--port 必须是 1..65535 的整数，否则 argparse 报错退出（码 2）。不提供 host 参数",
+      "path": "inventory/cli.py",
+      "purpose": "启动参数解析（R21）"
+    },
+    {
+      "exports_and_dependencies": "build_ac21_db(path: str) -> dict[str, int]，返回 {'hw': id, 'fast': id}，hw 为五金物料、fast 为紧固件物料。只调用 A 的公开函数，并注入固定时钟",
+      "path": "tests/fixtures_ac21.py",
+      "purpose": "AC21 合成跨日夹具，仅供测试使用"
+    }
+  ],
+  "module_b_files": [
+    {
+      "exports_and_dependencies": "main(argv=None)。依赖 inventory.cli.parse_args/HOST、inventory.db.init_db、inventory.errors.StartupError、web.server.create_server",
+      "path": "app.py",
+      "purpose": "本机启动入口"
+    },
+    {
+      "exports_and_dependencies": "无",
+      "path": "web/__init__.py",
+      "purpose": "包标记"
+    },
+    {
+      "exports_and_dependencies": "create_server(db_path:str, port:int, clock=None)->ThreadingHTTPServer；Handler。每个请求使用 with contextlib.closing(open_db(db_path))。写路由只调用 A 的 create_material、update_material、stock_in、stock_out；路径和查询中的 id 用 A 的 validation.parse_id 解析。错误映射：ValidationError→400，NotFoundError→404，DuplicateSkuError/InsufficientStockError→409，其他异常→500，返回固定消息“服务器内部错误”，traceback 只写 stderr。依赖 web.queries、web.idempotency",
+      "path": "web/server.py",
+      "purpose": "HTTP 路由、JSON 编解码、错误映射、静态文件"
+    },
+    {
+      "exports_and_dependencies": "list_materials(conn,q,category,page,low_only)、material_options(conn,q)、get_material(conn,id)、list_categories(conn)、list_movements(conn,material_id,direction,date_from,date_to,page)、stats(conn,date_from,date_to,category)、overview(conn,category)、parse_date(s,field)、resolve_stats_range(date_from,date_to,today)。PAGE_SIZE=20。在连接上注册 conn.create_function('fold',1,casefold,deterministic=True)，这只注册函数，不写数据。依赖 inventory.errors.ValidationError",
+      "path": "web/queries.py",
+      "purpose": "只读查询与统计，只执行 SELECT"
+    },
+    {
+      "exports_and_dependencies": "class IdempotencyStore(max_entries=1000, ttl_s=600)，方法 run(request_id, route, body_hash, fn)->(status, payload)。只依赖标准库 threading、hashlib、time",
+      "path": "web/idempotency.py",
+      "purpose": "R12 的服务端防重：按 request_id 去重，缓存放在进程内存"
+    },
+    {
+      "exports_and_dependencies": "引用 /static/app.css 与 /static/app.js，不引用外部 CDN",
+      "path": "web/static/index.html",
+      "purpose": "8 个屏幕的 DOM 骨架，包含中文 label 和固定 id"
+    },
+    {
+      "exports_and_dependencies": "无",
+      "path": "web/static/app.css",
+      "purpose": "薄样式：导航高亮、绿/红提示条、低库存标记、disabled 样式"
+    },
+    {
+      "exports_and_dependencies": "原生 JS，只调用本服务 /api/*",
+      "path": "web/static/app.js",
+      "purpose": "hash 路由、fetch 调用、表单提交锁、渲染空状态和分页"
+    },
+    {
+      "exports_and_dependencies": "依赖 A 的 tests/fixtures_ac21.build_ac21_db 与 web.queries",
+      "path": "tests/test_b_queries.py",
+      "purpose": "在 AC21 夹具上直接测 queries 的结果"
+    },
+    {
+      "exports_and_dependencies": "依赖 create_server(port=0)、urllib.request、A 的 check_invariants",
+      "path": "tests/test_b_http.py",
+      "purpose": "进程内 HTTP 契约、错误格式、R12 并发和 R23 直接非法请求"
+    },
+    {
+      "exports_and_dependencies": "依赖 subprocess、sys.executable",
+      "path": "tests/test_b_restart.py",
+      "purpose": "子进程运行 app.py，写入→终止→重启→对比结果（R21、R22）"
+    },
+    {
+      "exports_and_dependencies": "使用宿主已提供的 Playwright；未安装时 skip，并报告“未执行”，不算通过",
+      "path": "tests/test_b_browser.py",
+      "purpose": "浏览器端 S00–S07 关键路径测试"
+    }
+  ],
+  "mutation_contracts": [
+    {
+      "operation": "新增物料",
+      "returns_and_errors": "返回 {id, sku, name, category, low_threshold, stock: 0, created_at, updated_at}。字段按 sku、name、category、low_threshold 的顺序校验，遇到第一个错误即抛 ValidationError，code 取 sku_required、sku_too_long、name_required、name_too_long、category_required、category_too_long、threshold_invalid 之一。SKU 重复时抛 DuplicateSkuError(code='sku_duplicate')：先 SELECT 检查，再捕获 IntegrityError 兜底并发情况。任何失败都不写入数据。",
+      "signature": "create_material(conn, *, sku, name, category, low_threshold=None, clock=None) -> dict"
+    },
+    {
+      "operation": "编辑物料",
+      "returns_and_errors": "整体替换这四个字段，low_threshold 为 None 或空白时取 0。不接受 stock 参数，传入未知关键字由 Python 抛 TypeError。物料不存在时抛 NotFoundError('material_not_found')。与其他物料 sku_key 冲突时抛 DuplicateSkuError，不包括自身，所以只改大小写是允许的。返回更新后的物料 dict。失败时数据不变（R04）。",
+      "signature": "update_material(conn, material_id, *, sku, name, category, low_threshold, clock=None) -> dict"
+    },
+    {
+      "operation": "入库",
+      "returns_and_errors": "返回 {'movement': {id, material_id, direction: 'IN', quantity, stock_after, occurred_at}, 'material': {...}}。数量非法时抛 ValidationError('quantity_invalid')；物料不存在时抛 NotFoundError；结果超过 2**63-1 时抛 ValidationError('quantity_too_large')；服务端时钟早于全库最近一条流水的 occurred_at 时抛 ClockRegressionError(code='clock_regressed', details={'last_occurred_at', 'now'})。失败时没有任何副作用，也不写入幂等记录，所以同一 request_id 可以在时钟恢复后重试。",
+      "signature": "stock_in(conn, material_id, quantity, *, clock=None) -> dict"
+    },
+    {
+      "operation": "出库",
+      "returns_and_errors": "返回结构同入库，direction 为 'OUT'；quantity 等于当前库存时允许，出库后库存为 0。quantity 大于库存时抛 InsufficientStockError(code='insufficient_stock', details={'available': n, 'requested': q})，message 为 '库存不足，当前可用库存 n 件'（R09）。时钟回拨时抛 ClockRegressionError，规则同入库。其他错误同入库。失败时没有任何副作用。",
+      "signature": "stock_out(conn, material_id, quantity, *, clock=None) -> dict"
+    }
+  ],
+  "part_a_handoff": "交给 flash（模块 A）：实现上表中 inventory/* 文件和 tests/fixtures_ac21.py。需要补的边界测试包括：bool 和 True 作为数量被拒绝；'2.5'、''、None、'0'、'-1'、3.0 被拒绝；'a-001' 与 'A-001 ' 判为重复；出库数量等于库存时成功；每类失败操作前后数据库内容逐字节等价；重启进程（重新 open_db）后数据一致；已有数据的库再次执行 init_db 后行数不变。\n\n交给 codex（模块 B）：用 cli.parse_args 和 db.init_db 启动服务，绑定 cli.HOST；每个请求调用 open_db 获取连接；只执行 SELECT，所有写操作调用 A 的四个函数并按 error_format 映射错误；统计时 JOIN materials 取当前分类；R12 的防重提交由 B 负责。\n\n请独立 Bot 复审后再交研发。",
+  "part_a_unresolved": [
+    "SKU 归一化用 casefold() 还是 lower()：两者只在非 ASCII 字符上有差别（例如 ß 与 SS），需要产品确认",
+    "阈值字段为空白时是否视为默认 0：本方案按 0 处理，R06 没有明确",
+    "数量是否接受前导零（如 '007'）：本方案接受",
+    "已处理：时钟回拨时写入被拒绝（503 clock_regressed），所有数据不变，时钟追上 last 之后可以重试。仍未决：回拨持续时间长时，写入在此期间一直不可用，这是运维问题，本方案不做自动恢复，由部署方保证 NTP 正常。时钟前跳无法检测，会如实记录为提交时刻",
+    "所有内容都是模型提出的方案，宿主尚未落盘、运行或复审"
+  ],
+  "part_b_handoff": "交给 codex（模块 B）：可写文件只有 app.py、web/**、tests/test_b_*.py。不得修改 inventory/** 和 tests/fixtures_ac21.py；发现 A 的接口有问题时提给 flash，不要自行修补。\n交给 flash（模块 A）：可写文件只有 inventory/**、tests/fixtures_ac21.py 和 A 自己的 tests/test_a_*.py，不碰 web/ 和 app.py。\n两边文件没有重叠。B 依赖 A 的这些符号：cli.parse_args/HOST/StartupConfig、db.open_db/init_db/check_invariants、validation.parse_id、clock.utc_now_str、errors.*、create_material/update_material/stock_in/stock_out，以及 build_ac21_db。\n依赖顺序：A 的 errors/validation/db/cli 先完成，B 的 queries 和 server 随后联调。\n回滚边界：B 只读数据库，回滚 B 不会影响数据。\n本方案提交独立 Bot 复审，复审通过后再进入研发。所有预期值都是推算出来的，宿主执行后才能算验证结果。",
+  "part_b_unresolved": [
+    "A 的四个写函数签名在交付的 A 成果中被省略（signature 为 notArchived），B 暂按以下形式调用：create_material(conn, *, sku, name, category, low_threshold=None)、update_material(conn, material_id, *, sku, name, category, low_threshold=None)、stock_in(conn, material_id, quantity)、stock_out(conn, material_id, quantity)，这些函数还可能带一个 clock=None 参数。需要 flash 确认；如果不一致，在 web/server.py 的调用处一处修改即可",
+    "R12 的去重缓存放在进程内存里，进程重启后失效。重启后同一 request_id 再次提交会被当作新请求。规格不允许增加库表，A 的 schema 里也没有幂等表，需要产品确认这一点可以接受",
+    "S05 规格没有列出分页，本方案复用 API-02 的每页 20 条分页，界面加了上一页和下一页按钮",
+    "API-03 不分页，物料很多时下拉框会很长。规格对此没有要求，目前接受",
+    "浏览器测试依赖宿主是否已有 Playwright 和浏览器；没有时只能报告未执行",
+    "沿用 A 的未决项：casefold 与 lower 的选择、阈值为空白时按 0 处理、数量接受前导零、时钟回拨",
+    "以上全部是模型提出的方案，宿主尚未落盘、运行或复审"
+  ],
+  "query_rules": [
+    "Q1 只读：web/queries.py 只执行 SELECT。B 的任何文件都不执行 INSERT、UPDATE、DELETE 或 DDL，所有写操作只调用 A 的四个函数",
+    "Q2 关键词搜索（R14）：k = q.strip().casefold()，k 为空时不过滤。条件为 (instr(fold(sku),:k)>0 OR instr(fold(name),:k)>0)。用 instr 而不用 LIKE，因此 % 和 _ 不会被当作通配符；fold 是 Python 的 casefold，与 A 的 sku_key 口径一致",
+    "Q3 分类：category 非空时用 category = :c 精确匹配，与关键词条件用 AND 连接",
+    "Q4 物料排序为 sku_key ASC, id ASC。流水排序为 occurred_at DESC, id DESC（R15）。分页为 LIMIT 20 OFFSET (page-1)*20；total 用同样的 WHERE 做 COUNT(*)，两条 SELECT 在同一连接内执行",
+    "Q5 预警（R13）：low_stock = (low_threshold > 0 AND stock <= low_threshold)，low_only=1 时把它作为 WHERE 条件。每次请求实时计算，不做缓存",
+    "Q6 日期闭区间（R18）：occurred_at >= 'D1 00:00:00' AND occurred_at < 'D2+1天 00:00:00'，D2+1 用 datetime.date 计算后格式化",
+    "Q7 统计（R19）：SELECT COALESCE(SUM(CASE WHEN direction='IN' THEN quantity END),0), COALESCE(SUM(CASE WHEN direction='OUT' THEN quantity END),0), COUNT(*) FROM movements m JOIN materials t ON t.id=m.material_id WHERE <Q6> [AND t.category=:c]。net = in - out，用 Python int 计算",
+    "Q8 概览（R20）：SELECT COUNT(*), COALESCE(SUM(stock),0), COALESCE(SUM(low_threshold>0 AND stock<=low_threshold),0) FROM materials [WHERE category=:c]。不使用日期条件。三列在 Python 中都用 int() 转换后再输出，空库或分类无匹配物料时结果为 (0,0,0)",
+    "Q9 防重（R12）：前端在提交中禁用按钮，每次提交生成一个新的 request_id。服务端由 IdempotencyStore 处理：在全局锁内查找 request_id；没有则登记为 pending（含 threading.Event），执行 A 的写操作，把 (status, payload, route, sha256(body 去掉 request_id 后的规范 JSON)) 存起来，再 set Event。重复请求等待 Event 后，返回逐字节相同的响应（含 4xx），所以只会产生一次业务效果。同一 request_id 但 route 或 body 不同时返回 409 idempotency_conflict，message 为“重复的请求标识”。5xx 不缓存。缓存条目 10 分钟过期，超过 1000 条时淘汰最旧的",
+    "Q10 参数解析：用 parse_qs(keep_blank_values=True)，同名参数取第一个值。POST/PUT 的 body 用 UTF-8 json.loads，JSON 中的 3.0 保持为 float 传给 A，由 A 拒绝"
+  ],
+  "schema_tables": [
+    {
+      "ddl": "CREATE TABLE IF NOT EXISTS materials (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  sku TEXT NOT NULL CHECK (length(sku) BETWEEN 1 AND 64),\n  sku_key TEXT NOT NULL UNIQUE,\n  name TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 100),\n  category TEXT NOT NULL CHECK (length(category) BETWEEN 1 AND 50),\n  low_threshold INTEGER NOT NULL DEFAULT 0 CHECK (typeof(low_threshold)='integer' AND low_threshold >= 0),\n  stock INTEGER NOT NULL DEFAULT 0 CHECK (typeof(stock)='integer' AND stock >= 0),\n  created_at TEXT NOT NULL,\n  updated_at TEXT NOT NULL\n);\nCREATE INDEX IF NOT EXISTS idx_materials_category ON materials(category);",
+      "notes": "SQLite 的 length() 对 TEXT 按字符计数，这里的 CHECK 只是兜底，服务端校验在 validation.py。stock 只能由 stock_in/stock_out 修改（R04）。",
+      "table": "materials"
+    },
+    {
+      "ddl": "CREATE TABLE IF NOT EXISTS movements (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  material_id INTEGER NOT NULL REFERENCES materials(id) ON DELETE RESTRICT,\n  direction TEXT NOT NULL CHECK (direction IN ('IN','OUT')),\n  quantity INTEGER NOT NULL CHECK (typeof(quantity)='integer' AND quantity > 0),\n  stock_after INTEGER NOT NULL CHECK (typeof(stock_after)='integer' AND stock_after >= 0),\n  occurred_at TEXT NOT NULL CHECK (occurred_at GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9] [0-2][0-9]:[0-5][0-9]:[0-5][0-9]')\n);\nCREATE INDEX IF NOT EXISTS idx_movements_time ON movements(occurred_at, id);\nCREATE INDEX IF NOT EXISTS idx_movements_material ON movements(material_id, occurred_at, id);\nCREATE TRIGGER IF NOT EXISTS movements_no_update BEFORE UPDATE ON movements BEGIN SELECT RAISE(ABORT, 'movement is immutable'); END;\nCREATE TRIGGER IF NOT EXISTS movements_no_delete BEFORE DELETE ON movements BEGIN SELECT RAISE(ABORT, 'movement is immutable'); END;",
+      "notes": "R10：流水只追加，不可改删。R19 按物料的当前分类统计，所以 movements 不冗余存分类，统计时 JOIN materials.category。",
+      "table": "movements"
+    }
+  ],
+  "startup": {
+    "command_example": "python app.py --db ./data/stock.db --port 8765",
+    "db_flag": "--db 必填。由 A 的 cli.parse_args 解析，然后调用一次 A 的 db.init_db(path)。捕获 StartupError 后向 stderr 打印中文原因并 exit(1)：db_not_sqlite 打印“指定文件不是 SQLite 数据库”，schema_mismatch 打印“数据库结构版本不符”，父目录不存在打印“数据库所在目录不存在”。B 不创建目录，也不写入示例数据（R21）",
+    "entry_file": "app.py（仓库根目录，属于 B）",
+    "homepage": "GET / 返回 web/static/index.html（text/html; charset=utf-8）。GET /static/app.css 和 GET /static/app.js 按固定白名单映射到文件，不拼接路径，其他 /static/* 返回 404。前端是单页应用，用 hash 路由：#/materials（默认）、#/materials/new、#/materials/{id}/edit、#/stock-in?material_id=、#/stock-out、#/stock、#/movements、#/stats",
+    "host_bind": "固定为 inventory.cli.HOST='127.0.0.1'，不提供 host 参数。使用 http.server.ThreadingHTTPServer((HOST, port), Handler)",
+    "port_flag": "--port 由 A 的 parse_args 校验，范围 1..65535，非法时 argparse 以码 2 退出。启动成功后向 stdout 打印一行“服务已启动 http://127.0.0.1:<port>/”。测试可以绕过 CLI，直接调用 web.server.create_server(db_path, port=0, clock=None)"
+  },
+  "testing": {
+    "concurrency_and_atomicity": "(1) 用同一 request_id 并发 10 个 POST /api/stock-in 请求，quantity=1：只新增 1 条流水，10 个响应的 body 完全相同。(2) 同一 request_id 换一个 quantity 再发：返回 409 idempotency_conflict，库存不变。(3) 用不同 request_id 并发 10 次出库，每次 3，初始库存 12：恰好 4 次 201、6 次 409 insufficient_stock，最终库存为 0，check_invariants 返回 []。(4) R23 直接非法请求，包括 quantity 为 0、-1、2.5、\"2.5\"、\"\"、null、true，带 stock 或 occurred_at 键，缺 request_id，非 JSON 的 body：每个请求前后对 materials 和 movements 做 SELECT * 快照，两次结果相同。(5) 浏览器测试中，提交时 #f-save、#in-submit、#out-submit 的 disabled 为 true；快速双击只产生一条流水。(6) 时钟回拨反例：注入时钟为 12:00:01，入库 5，得到 201，stock_after=5；把时钟改为 12:00:00，出库 1（request_id=R），得到 503 clock_regressed，前后 SELECT * 快照相同，库存为 5，流水 1 条，幂等表中没有 R；把时钟改为 12:00:01（同秒），用 R 出库 1，得到 201，stock_after=4。按 ORDER BY occurred_at, id 累计得到 5 和 4，与每条流水的 stock_after 相同，最后一条等于当前库存 4，check_invariants 返回 []，两条流水的 occurred_at 等于注入的真实时刻。(7) 同秒顺序：时钟固定在同一秒，连续入库 2、出库 1、入库 3，按 (occurred_at, id) 排序得到 stock_after 为 2、1、4。(8) AC21 原有夹具继续按原预期验证",
+    "date_fixture": "AC21 夹具中 hw=H-001 五金，fast=F-001 紧固件。以下是独立推算的预期值，宿主尚未执行：\n(1) API-09 查 11-01..11-30：total=3，按 id 顺序为 [3,2,1]，stock_after 为 [7,7,10]。\n(2) API-09 查 12-01..12-01：total=1，id=4，IN 5，stock_after=12。\n(3) API-09 查 11-30..11-30：只有 id=3（23:59:59 被包含在内）。\n(4) API-10 查 11-01..11-30，不选分类：17/3/14，count 3。选五金：10/3/7。选紧固件：7/0/7。\n(5) API-10 不带日期且 clock 为 2026-12-04：date_from=2026-11-05，date_to=2026-12-04，in=12，out=3，net=9，count=3（11-01 的那条被排除）。\n(6) API-11 不选分类：2/19/0。选五金：1/12/0。\n(7) 用 PUT 把 hw 改为分类“紧固件”、阈值 12 之后：API-10 查 11-01..11-30 选紧固件为 17/3/14；选五金为 0/0/0，count 0；API-11 不选分类得 low_count=1（12<=12）；API-02 low_only=1 只返回 hw。\n(8) date_from=2026-12-02、date_to=2026-12-01 返回 400 date_range_invalid；date_from=2026-02-30 返回 400 date_invalid。\n(9) q=' h-0 ' 只匹配 hw；q='螺' 匹配 2 条；q='%' 匹配 0 条。\n(10) 新建 25 个物料后，page=2 返回 items 5 条（含夹具中的 2 个，共 27 条，第 2 页为 7 条）。准确值为 total=27、total_pages=2、第 2 页 7 条",
+    "independent_entry": "B 的测试只用 A 的公开接口建库（tests/fixtures_ac21.build_ac21_db），然后用 create_server(db_path, port=0, clock=固定 2026-12-04 08:00:00 UTC) 在后台线程启动服务，再用 urllib 请求。test_b_queries 直接调用 web.queries，不经过 HTTP，用来定位问题出在查询层还是路由层",
+    "persistence_and_startup": "test_b_restart 的步骤：(1) 对一个不存在的 tmp/new.db 运行 `python app.py --db tmp/new.db --port P`，确认 GET / 返回 200 且含 <nav>，API-02 返回 total=0。(2) 通过 API 新增物料、入库 10、出库 4，记下 API-02、API-09、API-10（固定日期）、API-11 的响应。(3) 发 SIGTERM 等进程退出，用同样参数重启，四个响应逐字段相同，行数不变（R21、R22）。(4) 用 --db 指向一个文本文件，进程以码 1 退出，文件字节不变。(5) --port 0 或 abc 退出码为 2。(6) 确认监听地址为 127.0.0.1：连接成功，且服务进程不绑定 0.0.0.0。浏览器测试 test_b_browser 覆盖：S00 导航 6 页并检查高亮；S02 新增 'a-001' 后再新增 'A-001 '，#err-sku 显示错误；S03 入库后显示成功提示；S04 申请超出库存时提示包含当前库存数；S05 预警页签；S06 日期颠倒时不发请求；S07 恢复默认后回填 30 天；停掉服务后再操作，提示条显示“无法连接服务，请确认程序已启动”"
+  },
+  "transactions": [
+    "写事务模板（db.write_tx）：BEGIN IMMEDIATE → 读取 → 检查 → 写入 → COMMIT；任何异常都 ROLLBACK 后重抛。只有 COMMIT 成功后才返回，此时已按 synchronous=FULL 持久化（R22）",
+    "入出库事务内的步骤（inventory/movements.py）：(a) 执行 SELECT MAX(occurred_at) FROM movements 得到 last，空表时为 NULL；(b) 取 t，若 last 非 NULL 且 t < last，抛 ClockRegressionError(code='clock_regressed', details={'last_occurred_at': last, 'now': t}) 并回滚；t == last（同秒）允许；(c) SELECT stock FROM materials WHERE id=?，没有该行则抛 NotFound；(d) 计算 new = stock ± q，出库且 q > stock 时抛 InsufficientStock；(e) 执行 UPDATE materials SET stock=new, updated_at=t WHERE id=? AND stock=old，并断言 rowcount==1；(f) 执行 INSERT movements(material_id, direction, quantity, stock_after=new, occurred_at=t)。库存更新和流水要么一起提交，要么一起回滚。任何异常都不会留下库存、流水、物料或幂等记录的变化（R07、R08、R09、R11）",
+    "t 在获取写锁之后、在事务内从现有服务端 UTC 时钟来源取一次，物料的 updated_at 和流水的 occurred_at 用同一个 t。t 就是真实的提交时刻，不做 max(t, last) 夹紧，也不加偏移（R18）。比较 t 与 last 时使用与存储相同的定宽 UTC 格式，字符串序等于时间序；若存储格式不是定宽，就先解析为 UTC datetime 再比较。宿主测试通过替换该时钟来源注入合成时间，不新增业务参数",
+    "BEGIN IMMEDIATE 获取写锁，并发写入因此串行化，id 顺序就是提交顺序。由于 transactions/1 的单调检查也在锁内执行，已提交流水的 (occurred_at, id) 顺序与 id 顺序一致，按该顺序累计得到的结果等于每条流水的 stock_after，最后一条流水的 stock_after 等于当前库存（R11）",
+    "物料新增和编辑也用 write_tx，事务内完成存在性检查、唯一性检查和写入",
+    "check_invariants 校验两件事：每个物料的 stock = ΣIN − ΣOUT 且 ≥ 0；按 (occurred_at, id) 逐条累加的结果等于每条流水的 stock_after"
+  ],
+  "ui_contracts": [
+    {
+      "calls": [
+        "无（全局）"
+      ],
+      "form_fields": "#toast（role=alert，data-kind=success|error，绿色或红色）、#toast-text、#toast-close 按钮，文字为“关闭提示”",
+      "navigation": "<nav> 内有 6 个链接：#nav-materials 物料、#nav-stock-in 入库、#nav-stock-out 出库、#nav-stock 库存与预警、#nav-movements 流水、#nav-stats 统计。当前页的链接设置 aria-current=\"page\" 和 class active",
+      "screen_id": "S00",
+      "states_and_actions": "fetch 抛出 TypeError（网络不可达）时，提示条显示红色“无法连接服务，请确认程序已启动”，同时清空当前列表和卡片，不保留伪造数据。服务端的 4xx 错误直接显示 error.message"
+    },
+    {
+      "calls": [
+        "API-01",
+        "API-02"
+      ],
+      "form_fields": "label“关键词” #mat-q；label“分类” #mat-category，选项为“全部”（value 为空）加 API-01 返回的分类；按钮 #mat-search“搜索”、#mat-clear“清除筛选”、#mat-new“新增物料”。表格 tbody #mat-rows，列为 SKU、名称、分类、当前库存（件）、低库存阈值、预警，low_stock 为 true 时显示文字“低库存”。分页：#mat-prev“上一页”、#mat-next“下一页”、#mat-page-info“第 N 页 / 共 M 条”",
+      "navigation": "#/materials。“新增物料”跳到 #/materials/new；行内“编辑”按钮跳到 #/materials/{id}/edit",
+      "screen_id": "S01",
+      "states_and_actions": "点搜索或改变筛选时 page 重置为 1。#mat-empty 显示空状态：没有筛选条件且 total=0 时显示“暂无物料，请先新增物料”，并隐藏 #mat-clear；有筛选条件且 total=0 时显示“没有符合条件的物料”，并显示 #mat-clear。page<=1 时禁用上一页，page>=total_pages 时禁用下一页，total=0 时两者都禁用。页面不提供删除入口"
+    },
+    {
+      "calls": [
+        "API-01",
+        "API-04",
+        "API-05",
+        "API-06"
+      ],
+      "form_fields": "label“SKU” #f-sku（maxlength 64）；label“名称” #f-name（100）；label“分类” #f-category（50，list=#category-options datalist）；label“低库存阈值” #f-threshold（默认 0，下方提示“0 表示不预警”）；只在编辑时显示只读的 #f-stock“当前库存”。字段错误显示在 #err-sku、#err-name、#err-category、#err-low_threshold。按钮 #f-save“保存”、#f-cancel“取消”",
+      "navigation": "#/materials/new 或 #/materials/{id}/edit。保存成功后显示“物料已保存”，并回到 #/materials 重新拉取列表；取消时直接回到列表",
+      "screen_id": "S02",
+      "states_and_actions": "提交时先设置 #f-save.disabled=true，并生成一个新的 request_id（crypto.randomUUID）；在 finally 中恢复按钮。失败时把 error.field 对应到 err-{field} 显示 message，没有 field 时显示在提示条。已填内容保留。编辑表单用 API-04 预填"
+    },
+    {
+      "calls": [
+        "API-03",
+        "API-07"
+      ],
+      "form_fields": "label“搜索物料” #in-search；label“物料” #in-material（select，选项文字为“SKU 名称（库存 N 件）”，value 为 id，首项是“请选择”，value 为空）；label“入库数量（件）” #in-qty；按钮 #in-submit“提交入库”、#in-reset“重置”；#in-empty",
+      "navigation": "#/stock-in?material_id=N，带参数时预选该物料",
+      "screen_id": "S03",
+      "states_and_actions": "API-03 返回空列表时，#in-empty 显示“暂无物料，请先新增物料”，并禁用 #in-submit。提交中按钮不可用，规则同 S02。成功时提示“入库成功：<sku> +<quantity>，当前库存 <material.stock>”，清空数量框，并刷新选项。未选物料时前端直接提示“请选择物料”；服务端也会因 material_id 为空而拒绝"
+    },
+    {
+      "calls": [
+        "API-03",
+        "API-08"
+      ],
+      "form_fields": "#out-search、#out-material、label“出库数量（件）” #out-qty、#out-submit“提交出库”、#out-reset“重置”、#out-empty，label 规则同 S03",
+      "navigation": "#/stock-out",
+      "screen_id": "S04",
+      "states_and_actions": "成功时提示“出库成功：<sku> -<quantity>，当前库存 <stock>”。收到 409 insufficient_stock 时，用 details 显示“库存不足：当前库存 <available> 件，申请出库 <requested> 件”，已填内容保留。无物料时禁用提交按钮，提交中也禁用"
+    },
+    {
+      "calls": [
+        "API-01",
+        "API-02"
+      ],
+      "form_fields": "页签 #stock-tab-all“全部当前库存”、#stock-tab-low“低库存预警”（role=tab，用 aria-selected 表示选中）；label“分类” #stock-category；#stock-clear“清除筛选”；#stock-rows，列为 SKU、名称、分类、当前库存、阈值；分页 #stock-prev、#stock-next、#stock-page-info；#stock-empty",
+      "navigation": "#/stock。行内按钮“入库”跳到 #/stock-in?material_id={id}",
+      "screen_id": "S05",
+      "states_and_actions": "预警页签调用 API-02 时带 low_only=1。#stock-empty 的文字：预警页签 total=0 时显示“当前没有低库存物料”；全部页签无物料时显示“暂无物料”。设置了分类时显示 #stock-clear"
+    },
+    {
+      "calls": [
+        "API-03",
+        "API-09"
+      ],
+      "form_fields": "label“物料” #mv-material（“全部”加 API-03 的选项）；label“类型” #mv-direction（全部=ALL、入库=IN、出库=OUT）；label“起始日期（UTC）” #mv-from 与 label“结束日期（UTC）” #mv-to（input type=date）；#mv-query“查询”、#mv-clear“清除筛选”、#mv-date-error；#mv-rows，列为业务时间、SKU、名称、类型、数量、变动后库存，业务时间显示为 occurred_at+\" UTC\"，类型显示为入库或出库；分页 #mv-prev、#mv-next、#mv-page-info；#mv-empty",
+      "navigation": "#/movements",
+      "screen_id": "S06",
+      "states_and_actions": "前端检查到 from>to 时，在 #mv-date-error 显示“起始日期不能晚于结束日期”，不发请求并清空列表，服务端也会校验。空状态：无筛选时显示“暂无库存流水”；有筛选时显示“没有符合条件的流水”并显示 #mv-clear，两个分页按钮禁用。行内没有编辑或删除按钮"
+    },
+    {
+      "calls": [
+        "API-01",
+        "API-10",
+        "API-11"
+      ],
+      "form_fields": "label“起始日期（UTC）” #st-from、label“结束日期（UTC）” #st-to、label“分类” #st-category（含“全部”）；#st-apply“应用筛选”、#st-reset“恢复默认”；卡片 #st-in、#st-out、#st-net、#ov-count、#ov-stock、#ov-low；#st-hint；#st-stale；#st-date-error",
+      "navigation": "#/stats",
+      "screen_id": "S07",
+      "states_and_actions": "首次进入和恢复默认时，调用 API-10 不带日期，再用响应里的 date_from 和 date_to 回填输入框，前端不使用本地时钟。分类同时传给 API-10 和 API-11。movement_count=0 时 #st-hint 显示“所选期间没有出入库记录”。日期错误时显示 #st-date-error，保留上次卡片，并显示 #st-stale“结果未更新”"
+    }
+  ],
+  "utc_and_fixture": "业务时间只由服务端通过 clock.utc_now_str 生成，HTTP 层不得接受客户端传入的时间（R18）。clock 参数只供测试注入，B 不得从请求中取值传给它。\n\nB 做日期闭区间查询时用：occurred_at >= 'D1 00:00:00' AND occurred_at < '(D2+1天) 00:00:00'。\n\nbuild_ac21_db(path) 的步骤：\n1. 调用 init_db(path)。\n2. 创建 H-001「螺丝刀」，分类五金；创建 F-001「螺栓」，分类紧固件。\n3. 按时间顺序调用（每次注入固定的 aware UTC 时钟）：\n   - stock_in(hw, 10) @2026-11-01 00:00:00\n   - stock_in(fast, 7) @2026-11-15 12:00:00\n   - stock_out(hw, 3) @2026-11-30 23:59:59\n   - stock_in(hw, 5) @2026-12-01 00:00:00\n\n独立推算的预期值：\n- hw 的 stock_after 依次为 10、7、12；fast 为 7。\n- 区间 2026-11-01..2026-11-30 全部分类：入库 17、出库 3、净变化 14。\n- 加分类五金：入库 10、出库 3、净变化 7。\n- check_invariants 返回 []。\n\n这些预期值尚未由宿主执行验证。"
+}

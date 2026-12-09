@@ -5,6 +5,8 @@ const types: Record<string, string> = { css: 'text/css', js: 'text/javascript', 
 export interface HtmlResource { url: string; path: string; mime: string; bytes: Uint8Array<ArrayBuffer> }
 export interface HtmlSource {
   path: string; hash: string; signal: AbortSignal;
+  /** Cached local resources must still honor a sealed attachment's live grant. */
+  sealed?:boolean;
   /** Main-derived from a readonly document's actual text classification. */
   attachmentHtml?: boolean;
   assert(): void;

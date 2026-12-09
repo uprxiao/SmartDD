@@ -1,0 +1,30 @@
+--- /private/tmp/willyou-bot-development.g3HVpS/DEV106-build/renderer-exact-analysis/104-index.js	2026-12-09 10:09:38
++++ /private/tmp/willyou-bot-development.g3HVpS/DEV106-build/renderer-exact-analysis/106-index.js	2026-12-09 10:09:38
+@@ -1,4 +1,4 @@
+-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./turn-patch-view-CT2ZJcWS.js","./preload-helper-aQajXJkG.js"])))=>i.map(i=>d[i]);
++const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./turn-patch-view-rGMcrxOP.js","./preload-helper-aQajXJkG.js"])))=>i.map(i=>d[i]);
+ import { g as getDefaultExportFromCjs, _ as __vitePreload, c as commonjsGlobal } from "./preload-helper-aQajXJkG.js";
+ function _mergeNamespaces(n2, m2) {
+   for (var i2 = 0; i2 < m2.length; i2++) {
+@@ -55797,10 +55797,11 @@
+   object$3({ kind: literal$1("attachment"), revisionId: botRequirementRevisionIdSchema, contentId: botContentIdSchema, digest: botDigestSchema }).strict(),
+   object$3({ kind: literal$1("output"), source: botPlanOutputRefSchema, artifactType: short$1, versionPolicy: literal$1("current") }).strict()
+ ]);
+-const safeRelativePath = string$1().min(1).max(4096).refine((value) => {
++const botProjectRelativePathSchema = string$1().min(1).max(4096).refine((value) => {
+   if (value === ".") return true;
+   return !value.startsWith("/") && !value.includes("\\") && !value.includes("\0") && !/^[a-zA-Z]:/.test(value) && value.split("/").every((part) => part.length > 0 && part !== "." && part !== ".." && !/[\u0000-\u001f\u007f]/.test(part));
+ }, "路径必须为已登记资源内的规范相对路径");
++const safeRelativePath = botProjectRelativePathSchema;
+ const pathGrantRequest = object$3({ path: safeRelativePath, operation: _enum(["read", "write"]) }).strict();
+ const botDeferredMissingSchema = object$3({ path: safeRelativePath.refine((p2) => p2 !== ".", "延期必须指向精确缺失文件"), producer: botPlanOutputRefSchema }).strict();
+ const deferredValidation = object$3({
+@@ -119563,7 +119564,7 @@
+     };
+   }, [strip]);
+ }
+-const TurnPatchView = reactExports.lazy(() => __vitePreload(() => import("./turn-patch-view-CT2ZJcWS.js").then((n2) => n2.j), true ? __vite__mapDeps([0,1]) : void 0, import.meta.url));
++const TurnPatchView = reactExports.lazy(() => __vitePreload(() => import("./turn-patch-view-rGMcrxOP.js").then((n2) => n2.j), true ? __vite__mapDeps([0,1]) : void 0, import.meta.url));
+ function turnReader(taskId, turnId) {
+   return {
+     files: (offset2) => rpc.agentTasks.changeFiles(taskId, turnId, offset2),

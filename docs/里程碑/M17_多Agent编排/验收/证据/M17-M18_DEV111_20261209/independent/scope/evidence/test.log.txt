@@ -1,0 +1,85 @@
+[1209/121315.214731:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/willyou-dev111-codex-scope-review.1913a4/source[39m
+
+[1209/121315.594233:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ [32m✓[39m src/main/core/agent/dev111-scope-protocol.test.ts[2m > [22mDEV111 existing account query uses proactive refresh false and reports only known account metadata (green observation)[32m 2[2mms[22m[39m
+ [31m×[39m src/main/core/agent/dev111-scope-protocol.test.ts[2m > [22mDEV111 proposed scoped identity: distinct schema userId must remain distinct (red until precise identity contract)[32m 2[2mms[22m[39m
+[31m   → expected { distinctIdentity: false, …(1) } to deeply equal { distinctIdentity: true, …(1) }[39m
+ [31m×[39m src/main/core/agent/dev111-scope-protocol.test.ts[2m > [22mDEV111 proposed strict scoped catalog: model-list confirmed without observed account is still not ready (red)[32m 8[2mms[22m[39m
+[31m   → expected 'ready' not to be 'ready' // Object.is equality[39m
+ [31m×[39m src/main/core/agent/dev111-scope-protocol.test.ts[2m > [22mDEV111 proposed strict scoped catalog: legitimate account change during deferred refresh invalidates original expected owner (red)[32m 2[2mms[22m[39m
+[31m   → expected 'ready' not to be 'ready' // Object.is equality[39m
+ [31m×[39m src/main/core/agent/dev111-scope-protocol.test.ts[2m > [22mDEV111 proposed scoped account-update lifecycle: a normal account notification before first catalogue use must not reuse old rows (red)[32m 3[2mms[22m[39m
+[31m   → expected true to be false // Object.is equality[39m
+ [32m✓[39m src/main/core/agent/dev111-scope-protocol.test.ts[2m > [22mDEV111 actual local M14 dispatch: authority revoked while awaiting preissue check preserves accepted original, zero controlled native issue (green)[32m 28[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/main/core/agent/dev111-scope-protocol.test.ts[2m > [22mDEV111 proposed scoped identity: distinct schema userId must remain distinct (red until precise identity contract)
+[31m[1mAssertionError[22m: expected { distinctIdentity: false, …(1) } to deeply equal { distinctIdentity: true, …(1) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "distinctIdentity": true,[39m
+[32m-   "validUserIdWithNullableEmailObserved": true,[39m
+[31m+   "distinctIdentity": false,[39m
+[31m+   "validUserIdWithNullableEmailObserved": false,[39m
+[2m  }[22m
+
+[36m [2m❯[22m src/main/core/agent/dev111-scope-protocol.test.ts:[2m49:81[22m[39m
+    [90m 47|[39m  record('schema-userId',{distinctIdentity:a!==b,validUserIdWithNullabl…
+    [90m 48|[39m  [34mexpect[39m(a)[33m.[39m[34mtoBeTruthy[39m()[33m;[39m[34mexpect[39m(b)[33m.[39m[34mtoBeTruthy[39m()[33m;[39m
+    [90m 49|[39m  expect({distinctIdentity:a!==b,validUserIdWithNullableEmailObserved:!…
+    [90m   |[39m                                                                                 [31m^[39m
+    [90m 50|[39m })[33m;[39m
+    [90m 51|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/agent/dev111-scope-protocol.test.ts[2m > [22mDEV111 proposed strict scoped catalog: model-list confirmed without observed account is still not ready (red)
+[31m[1mAssertionError[22m: expected 'ready' not to be 'ready' // Object.is equality[39m
+[36m [2m❯[22m src/main/core/agent/dev111-scope-protocol.test.ts:[2m57:31[22m[39m
+    [90m 55|[39m   const observed=await catalog.read('fixture-scope',async()=>({confirm…
+    [90m 56|[39m   record('unverified-account-catalog',{status:observed.status,models:o…
+    [90m 57|[39m   [34mexpect[39m(observed[33m.[39mstatus)[33m.[39mnot[33m.[39m[34mtoBe[39m([32m'ready'[39m)[33m;[39m
+    [90m   |[39m                               [31m^[39m
+    [90m 58|[39m  }[35mfinally[39m{db[33m.[39m[34mclose[39m()[33m;[39m}
+    [90m 59|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/agent/dev111-scope-protocol.test.ts[2m > [22mDEV111 proposed strict scoped catalog: legitimate account change during deferred refresh invalidates original expected owner (red)
+[31m[1mAssertionError[22m: expected 'ready' not to be 'ready' // Object.is equality[39m
+[36m [2m❯[22m src/main/core/agent/dev111-scope-protocol.test.ts:[2m71:29[22m[39m
+    [90m 69|[39m   const result=await catalog.read(key,async()=>{throw Error('No second…
+    [90m 70|[39m   record('changed-expected-account',{initialRefreshStatus:during.statu…
+    [90m 71|[39m   expect(result.status).not.toBe('ready');expect(result.models.some(x=…
+    [90m   |[39m                             [31m^[39m
+    [90m 72|[39m  }[35mfinally[39m{db[33m.[39m[34mclose[39m()[33m;[39m}
+    [90m 73|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/agent/dev111-scope-protocol.test.ts[2m > [22mDEV111 proposed scoped account-update lifecycle: a normal account notification before first catalogue use must not reuse old rows (red)
+[31m[1mAssertionError[22m: expected true to be false // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- false[39m
+[31m+ true[39m
+
+[36m [2m❯[22m src/main/core/agent/dev111-scope-protocol.test.ts:[2m96:51[22m[39m
+
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 12:13:15
+[2m   Duration [22m 475ms[2m (transform 238ms, setup 0ms, import 351ms, tests 45ms, environment 0ms)[22m
+

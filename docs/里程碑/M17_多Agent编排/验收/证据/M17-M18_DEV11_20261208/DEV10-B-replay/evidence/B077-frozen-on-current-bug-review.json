@@ -1,0 +1,909 @@
+{
+  "work": "2d5b5247-9646-4640-943d-70126889b4a2",
+  "frozen": {
+    "id": "5ae54668-1e46-41a1-a5bf-83706dd71d04",
+    "number": 2,
+    "savedAt": 1796652000000,
+    "rules": {
+      "ordinaryBugReview": {
+        "kind": "required",
+        "reviewerInstanceId": "68e73fee-8af0-4897-b63f-a429439de39d"
+      },
+      "rules": [
+        {
+          "id": "a733dd6c-729c-5dae-ac58-da4ba2f6abad",
+          "name": "实现独立评审",
+          "enabled": true,
+          "when": [
+            {
+              "kind": "template-kind",
+              "value": "implementation"
+            },
+            {
+              "kind": "change-kind",
+              "value": "non-ordinary-bug"
+            }
+          ],
+          "deferForWorkTypeId": "e4e8280f-e0c5-5b39-b4ce-6df755e796f7",
+          "checks": [
+            {
+              "key": "check",
+              "kind": "review",
+              "memberId": "68e73fee-8af0-4897-b63f-a429439de39d",
+              "dimensions": [
+                "技术/工程",
+                "业务/规格"
+              ],
+              "independentOf": [
+                "author",
+                "tester"
+              ],
+              "predecessorKeys": []
+            }
+          ]
+        },
+        {
+          "id": "940c5e50-9c28-59ec-9518-7a7e0dfb3c3f",
+          "name": "QA 用例业务覆盖",
+          "enabled": true,
+          "when": [
+            {
+              "kind": "template-kind",
+              "value": "test-cases"
+            }
+          ],
+          "checks": [
+            {
+              "key": "check",
+              "kind": "coverage",
+              "memberId": "83d1cabe-6918-4c68-9545-e52ce1795ec7",
+              "dimensions": [
+                "业务覆盖",
+                "验收预期"
+              ],
+              "independentOf": [
+                "author"
+              ],
+              "predecessorKeys": []
+            }
+          ]
+        },
+        {
+          "id": "9a3c6598-6efb-5be7-be50-6f0232079d2b",
+          "name": "当前实现实际测试",
+          "enabled": true,
+          "when": [
+            {
+              "kind": "template-kind",
+              "value": "implementation"
+            }
+          ],
+          "checks": [
+            {
+              "key": "check",
+              "kind": "test",
+              "memberId": "c05c7e2b-c619-4fb5-afa1-15ce26e624a5",
+              "waitForKinds": [
+                "review",
+                "coverage"
+              ],
+              "dimensions": [
+                "实际验收"
+              ],
+              "independentOf": [
+                "author",
+                "reviewer"
+              ],
+              "predecessorKeys": []
+            }
+          ]
+        }
+      ]
+    },
+    "digest": "cad82f5c7ebc0046266547cc766c2a63270d3491285a8773dcde35cd7aac12d3"
+  },
+  "artifact": {
+    "artifactId": "8c322787-d6ff-4082-90fa-31d3d3bfaba7",
+    "versionId": "f63a5757-4bc7-4560-b064-21b3899bc29c",
+    "ordinal": 1,
+    "digest": "29b5d79226ff6c90848ce7df9d756081bc6eb521fd6936fe5216f00bbd78f051"
+  },
+  "review": {
+    "id": "e0ba014a-b3cf-456f-87f7-096ecc4c5d73",
+    "workRunId": "a325dbf1-446c-40dc-9356-9d8df5cca76d",
+    "attemptId": "8b7111c3-6449-41de-a2de-1240d05d13f2",
+    "targetArtifactId": "8c322787-d6ff-4082-90fa-31d3d3bfaba7",
+    "targetVersionId": "f63a5757-4bc7-4560-b064-21b3899bc29c",
+    "targetDigest": "29b5d79226ff6c90848ce7df9d756081bc6eb521fd6936fe5216f00bbd78f051",
+    "bindingKey": "bug:68e73fee-8af0-4897-b63f-a429439de39d",
+    "reviewerId": "68e73fee-8af0-4897-b63f-a429439de39d",
+    "reportVersionId": "df5a8082-9c30-4e8c-91a2-79a25f6dd29b",
+    "dimensions": [
+      {
+        "name": "技术/工程",
+        "verdict": "PASS",
+        "evidenceIds": [
+          "8de4b709-ec74-4e05-ad6e-4e93c73fbaae"
+        ],
+        "findings": []
+      },
+      {
+        "name": "业务/规格",
+        "verdict": "PASS",
+        "evidenceIds": [
+          "8de4b709-ec74-4e05-ad6e-4e93c73fbaae"
+        ],
+        "findings": []
+      }
+    ],
+    "verdict": "PASS",
+    "createdAt": 1796652000000
+  },
+  "gates": [
+    {
+      "key": "rule:a733dd6c-729c-5dae-ac58-da4ba2f6abad:check",
+      "applicability": "not-required",
+      "receiptId": null,
+      "evidenceIds": [
+        "a052fbab-6f0e-463e-abb7-1715cefb06bc"
+      ],
+      "status": "NOT_REQUIRED",
+      "reason": "冻结规则与实际事实不适用"
+    },
+    {
+      "key": "bug:68e73fee-8af0-4897-b63f-a429439de39d",
+      "applicability": "applicable",
+      "receiptId": "e0ba014a-b3cf-456f-87f7-096ecc4c5d73",
+      "evidenceIds": [
+        "a052fbab-6f0e-463e-abb7-1715cefb06bc",
+        "8de4b709-ec74-4e05-ad6e-4e93c73fbaae"
+      ],
+      "dimensions": [
+        {
+          "name": "技术/工程",
+          "verdict": "PASS",
+          "evidenceIds": [
+            "8de4b709-ec74-4e05-ad6e-4e93c73fbaae"
+          ],
+          "findings": []
+        },
+        {
+          "name": "业务/规格",
+          "verdict": "PASS",
+          "evidenceIds": [
+            "8de4b709-ec74-4e05-ad6e-4e93c73fbaae"
+          ],
+          "findings": []
+        }
+      ],
+      "reviewerInstanceId": "68e73fee-8af0-4897-b63f-a429439de39d",
+      "reportVersionId": "df5a8082-9c30-4e8c-91a2-79a25f6dd29b",
+      "targetVersionId": "f63a5757-4bc7-4560-b064-21b3899bc29c",
+      "status": "PASS",
+      "reason": "当前目标、独立维度及真实终态均已核"
+    },
+    {
+      "key": "rule:9a3c6598-6efb-5be7-be50-6f0232079d2b:check",
+      "applicability": "applicable",
+      "receiptId": null,
+      "evidenceIds": [],
+      "status": "NOT_EXECUTED",
+      "reason": "当前目标缺独立检查原收据"
+    }
+  ],
+  "qa": {
+    "id": "017d1652-12f6-4af0-9504-fefb3bccfcba",
+    "workRunId": "a325dbf1-446c-40dc-9356-9d8df5cca76d",
+    "attemptId": "d4f2c74b-15bb-458e-a743-5a88495a2e4a",
+    "targetArtifactId": "8c322787-d6ff-4082-90fa-31d3d3bfaba7",
+    "targetVersionId": "f63a5757-4bc7-4560-b064-21b3899bc29c",
+    "targetDigest": "29b5d79226ff6c90848ce7df9d756081bc6eb521fd6936fe5216f00bbd78f051",
+    "bindingKey": "rule:9a3c6598-6efb-5be7-be50-6f0232079d2b:check",
+    "reviewerId": "c05c7e2b-c619-4fb5-afa1-15ce26e624a5",
+    "reportVersionId": "bb626e49-861f-4c52-b0a5-f42b79491cf2",
+    "dimensions": [
+      {
+        "name": "实际验收",
+        "verdict": "PASS",
+        "evidenceIds": [
+          "5a500226-897c-4e69-888a-e6bcfe462624"
+        ],
+        "findings": []
+      }
+    ],
+    "verdict": "PASS",
+    "createdAt": 1796652000000
+  },
+  "delivery": {
+    "ready": true,
+    "nodes": [
+      {
+        "nodeKey": "cases",
+        "status": "PASS",
+        "attempt": {
+          "id": "12ff9ced-1c62-4cd5-8699-b2cfddb02466",
+          "work_id": "2d5b5247-9646-4640-943d-70126889b4a2",
+          "work_run_id": "a325dbf1-446c-40dc-9356-9d8df5cca76d",
+          "plan_revision_id": "5a44e410-d38d-4423-b707-bbc3b0f38c86",
+          "node_key": "cases",
+          "ordinal": 1,
+          "reason": "initial",
+          "previous_attempt_id": null,
+          "member_id": "c05c7e2b-c619-4fb5-afa1-15ce26e624a5",
+          "member_revision_id": "bdcaedbd-0c45-43fd-8ef3-bfea12edb970",
+          "contract_digest": "43e6af6cdef5822d6c7989a60c40c09a71f42bba348dcfb3ae43bd625759a190",
+          "input_digest": "e773016854fcdfd9c1bd780581bcc118c9aeec3fd58989b17d91f8278d0f57a6",
+          "inputs_json": "[{\"kind\":\"requirement\",\"revisionId\":\"5f5bb28c-ffdb-4ce3-b7d6-7fb21dc1f9d6\",\"digest\":\"50710739f714277e06f9b2db885b8945b179fae374c3fd0a7df2519c0cfa717b\",\"content\":{\"id\":\"d97d51f1-ff4b-4041-876a-6a3413ff2c3b\",\"digest\":\"d172d89f777509c67b802ff9b4f4c4bd40f1377812c045825000475b701320a0\",\"bytes\":53}}]",
+          "instruction": "Execute the exact authorized contract",
+          "request_key": "bot-58a7ad356718b8e8ddae1630aab5aac14f6b37ca4a6560aca4c9331c0a73c386",
+          "intent_digest": "10e77f03e25ab37923abb6781a76a4a6e07437f0506f5fa9c04a6de96c9c707c",
+          "source_actor_id": "974b5eaf-a2ec-43c7-a7c9-87029dd8d09d",
+          "source_task_id": "dab23dae-5e2e-4379-9db5-3369d092319c",
+          "source_run_id": "dc85ce54-e2c2-49dc-b6a2-7338d58a29c3",
+          "source_turn_id": "97171773-48b1-4a25-99ef-297d615ab17a",
+          "state": "completed",
+          "agent_task_id": "005488da-fc51-4ccc-b236-3274554a5313",
+          "delegation_id": "1d78236f-4f23-4fe8-8689-41e957d525b7",
+          "agent_attempt_id": "0a730e7f-e573-41dd-a0bb-9aa4a25f641b",
+          "agent_run_id": "2897140c-e364-43ca-a39f-6f34fafd6c85",
+          "agent_turn_id": "ce8dede4-5027-4680-be22-9f6687ab5cd2",
+          "terminal_json": "{\"task_id\":\"005488da-fc51-4ccc-b236-3274554a5313\",\"run_id\":\"2897140c-e364-43ca-a39f-6f34fafd6c85\",\"turn_id\":\"ce8dede4-5027-4680-be22-9f6687ab5cd2\",\"status\":\"completed\"}",
+          "created_at": 1796652000000,
+          "settled_at": 1796652000000
+        },
+        "artifacts": [
+          {
+            "artifactId": "10e84ba2-ece7-4d83-a212-20241966a9a1",
+            "workId": "2d5b5247-9646-4640-943d-70126889b4a2",
+            "workRunId": "a325dbf1-446c-40dc-9356-9d8df5cca76d",
+            "nodeKey": "cases",
+            "outputKey": "out",
+            "ref": {
+              "artifactId": "10e84ba2-ece7-4d83-a212-20241966a9a1",
+              "versionId": "1383742f-78b8-48e7-b4f1-29e0cc97c69a",
+              "ordinal": 1,
+              "digest": "9fcecb6c45c9252de8817a3c63f92da7a72aa77526628c3c761c262f8b40d824"
+            },
+            "template": {
+              "kind": "test-cases",
+              "version": 1,
+              "schemaDigest": "f1e23b411938d1a2594b36096db744b76e20d6ef634fc2e83746d744410e9f8d"
+            },
+            "artifactType": "test-cases",
+            "markdown": "---\n{\n  \"schema\": \"willyou-work-markdown/v1\",\n  \"metadata\": {\n    \"projectId\": \"project\",\n    \"teamId\": \"371ec31d-b9f7-4db2-b879-b3aab63c029f\",\n    \"workId\": \"2d5b5247-9646-4640-943d-70126889b4a2\",\n    \"workRunId\": \"a325dbf1-446c-40dc-9356-9d8df5cca76d\",\n    \"planRevisionId\": \"5a44e410-d38d-4423-b707-bbc3b0f38c86\",\n    \"node\": {\n      \"itemId\": \"cases\"\n    },\n    \"attemptId\": \"12ff9ced-1c62-4cd5-8699-b2cfddb02466\",\n    \"artifactId\": \"10e84ba2-ece7-4d83-a212-20241966a9a1\",\n    \"versionId\": \"1383742f-78b8-48e7-b4f1-29e0cc97c69a\",\n    \"ordinal\": 1,\n    \"outputKey\": \"out\",\n    \"artifactType\": \"test-cases\",\n    \"authorInstanceId\": \"c05c7e2b-c619-4fb5-afa1-15ce26e624a5\",\n    \"authorInstanceRevisionId\": \"bdcaedbd-0c45-43fd-8ef3-bfea12edb970\",\n    \"actualActorBindingId\": \"7b5acf27-3a8f-4cc6-b27a-1bb8134b7354\",\n    \"actualTaskId\": \"005488da-fc51-4ccc-b236-3274554a5313\",\n    \"actualRunId\": \"2897140c-e364-43ca-a39f-6f34fafd6c85\",\n    \"actualTurnId\": \"ce8dede4-5027-4680-be22-9f6687ab5cd2\",\n    \"nativeBindingId\": \"cf90e2fd-2563-4b37-a6cc-aba624beba34\",\n    \"nativeSessionId\": \"fixture-session-005488da-fc51-4ccc-b236-3274554a5313\",\n    \"nativeTurnId\": \"fixture-native-turn\",\n    \"template\": {\n      \"kind\": \"test-cases\",\n      \"version\": 1\n    },\n    \"contractDigest\": \"43e6af6cdef5822d6c7989a60c40c09a71f42bba348dcfb3ae43bd625759a190\",\n    \"inputDigest\": \"e773016854fcdfd9c1bd780581bcc118c9aeec3fd58989b17d91f8278d0f57a6\",\n    \"inputs\": [\n      {\n        \"kind\": \"requirement\",\n        \"revisionId\": \"5f5bb28c-ffdb-4ce3-b7d6-7fb21dc1f9d6\",\n        \"digest\": \"50710739f714277e06f9b2db885b8945b179fae374c3fd0a7df2519c0cfa717b\",\n        \"content\": {\n          \"id\": \"d97d51f1-ff4b-4041-876a-6a3413ff2c3b\",\n          \"digest\": \"d172d89f777509c67b802ff9b4f4c4bd40f1377812c045825000475b701320a0\",\n          \"bytes\": 53\n        }\n      }\n    ],\n    \"gitProof\": null\n  }\n}\n---\n\n## 确认需求/必要技术版本\n\ninitial test boundary criteria · baseline\n\n## 范围及 AC 映射\n\ninitial test boundary criteria · coverage\n\n## 准确用例与预期\n\ninitial test boundary criteria · cases\n\n## 正常/异常/边界/回归\n\ninitial test boundary criteria · boundaries\n\n## 工具、数据、系统与真人前置\n\ninitial test boundary criteria · environment\n\n## 缺项\n\ninitial test boundary criteria · limits\n",
+            "content": {
+              "id": "bf8495c0-4f59-44a5-865c-9b6ce10b3cb4",
+              "digest": "9fcecb6c45c9252de8817a3c63f92da7a72aa77526628c3c761c262f8b40d824",
+              "bytes": 2310
+            },
+            "relativePath": "artifacts/test-cases/10e84ba2-ece7-4d83-a212-20241966a9a1/v0001.md",
+            "authorId": "c05c7e2b-c619-4fb5-afa1-15ce26e624a5",
+            "attemptId": "12ff9ced-1c62-4cd5-8699-b2cfddb02466",
+            "actorBindingId": "7b5acf27-3a8f-4cc6-b27a-1bb8134b7354",
+            "source": {
+              "taskId": "005488da-fc51-4ccc-b236-3274554a5313",
+              "runId": "2897140c-e364-43ca-a39f-6f34fafd6c85",
+              "turnId": "ce8dede4-5027-4680-be22-9f6687ab5cd2"
+            },
+            "inputs": [
+              {
+                "kind": "requirement",
+                "revisionId": "5f5bb28c-ffdb-4ce3-b7d6-7fb21dc1f9d6",
+                "digest": "50710739f714277e06f9b2db885b8945b179fae374c3fd0a7df2519c0cfa717b",
+                "content": {
+                  "id": "d97d51f1-ff4b-4041-876a-6a3413ff2c3b",
+                  "digest": "d172d89f777509c67b802ff9b4f4c4bd40f1377812c045825000475b701320a0",
+                  "bytes": 53
+                }
+              }
+            ],
+            "gitProof": null,
+            "createdAt": 1796652000000,
+            "current": true
+          }
+        ],
+        "validation": [
+          {
+            "key": "check",
+            "status": "PASS",
+            "evidenceIds": [
+              "c85eeeef-86ca-4c74-88c4-872028ee47b4"
+            ]
+          }
+        ],
+        "reason": "当前版本全部适用的必要关卡通过",
+        "gates": [
+          {
+            "key": "rule:940c5e50-9c28-59ec-9518-7a7e0dfb3c3f:check",
+            "applicability": "applicable",
+            "receiptId": "294301e2-e096-4315-b2a7-683a50ce8ef4",
+            "evidenceIds": [
+              "71650d80-87f7-466d-b0ff-64f74255d995"
+            ],
+            "dimensions": [
+              {
+                "name": "业务覆盖",
+                "verdict": "PASS",
+                "evidenceIds": [
+                  "71650d80-87f7-466d-b0ff-64f74255d995"
+                ],
+                "findings": []
+              },
+              {
+                "name": "验收预期",
+                "verdict": "PASS",
+                "evidenceIds": [
+                  "71650d80-87f7-466d-b0ff-64f74255d995"
+                ],
+                "findings": []
+              }
+            ],
+            "reviewerInstanceId": "83d1cabe-6918-4c68-9545-e52ce1795ec7",
+            "reportVersionId": "3b1bb54a-bbfe-4c24-b5c0-3591659b008f",
+            "targetVersionId": "1383742f-78b8-48e7-b4f1-29e0cc97c69a",
+            "status": "PASS",
+            "reason": "当前目标、独立维度及真实终态均已核"
+          }
+        ]
+      },
+      {
+        "nodeKey": "coverage",
+        "status": "PASS",
+        "attempt": {
+          "id": "4e0db753-4ea9-4a16-9a60-b35b1c0a6a62",
+          "work_id": "2d5b5247-9646-4640-943d-70126889b4a2",
+          "work_run_id": "a325dbf1-446c-40dc-9356-9d8df5cca76d",
+          "plan_revision_id": "5a44e410-d38d-4423-b707-bbc3b0f38c86",
+          "node_key": "coverage",
+          "ordinal": 1,
+          "reason": "initial",
+          "previous_attempt_id": null,
+          "member_id": "83d1cabe-6918-4c68-9545-e52ce1795ec7",
+          "member_revision_id": "b3a40e88-9c0b-4243-856e-d1be7c7360f8",
+          "contract_digest": "ef8c52b74fe86a08266a4ca0171ea2080763c64c6b1971344cdceb2a592324ac",
+          "input_digest": "ebb6259448f8fbf281438215afa5b4fb6e41fd9ba3705eec0605bf8d9a7bbee9",
+          "inputs_json": "[{\"kind\":\"artifact\",\"source\":{\"node\":{\"itemId\":\"cases\"},\"outputKey\":\"out\"},\"artifact\":{\"artifactId\":\"10e84ba2-ece7-4d83-a212-20241966a9a1\",\"versionId\":\"1383742f-78b8-48e7-b4f1-29e0cc97c69a\",\"ordinal\":1,\"digest\":\"9fcecb6c45c9252de8817a3c63f92da7a72aa77526628c3c761c262f8b40d824\"},\"content\":{\"id\":\"bf8495c0-4f59-44a5-865c-9b6ce10b3cb4\",\"digest\":\"9fcecb6c45c9252de8817a3c63f92da7a72aa77526628c3c761c262f8b40d824\",\"bytes\":2310},\"artifactType\":\"test-cases\",\"template\":{\"kind\":\"test-cases\",\"version\":1,\"schemaDigest\":\"f1e23b411938d1a2594b36096db744b76e20d6ef634fc2e83746d744410e9f8d\"}}]",
+          "instruction": "Execute the exact authorized contract",
+          "request_key": "bot-13140149144390af564d346679c3644516e387ddfe09d46ec3a6f6f52b077f24",
+          "intent_digest": "9f8ac1babb16aa833ea02e35101b1826dcb5726113ad8b222b8f7ce86d8ce9b1",
+          "source_actor_id": "974b5eaf-a2ec-43c7-a7c9-87029dd8d09d",
+          "source_task_id": "dab23dae-5e2e-4379-9db5-3369d092319c",
+          "source_run_id": "dc85ce54-e2c2-49dc-b6a2-7338d58a29c3",
+          "source_turn_id": "97171773-48b1-4a25-99ef-297d615ab17a",
+          "state": "completed",
+          "agent_task_id": "d7bb9742-fbb9-43de-a786-f9b97b9ddffc",
+          "delegation_id": "a68d34a8-5258-4643-a595-eba7f8a4db79",
+          "agent_attempt_id": "18f021bf-e7ab-410e-a4e7-ca660e716663",
+          "agent_run_id": "c1abfdd8-bf37-4d6d-b701-eb698614019d",
+          "agent_turn_id": "2e8daa7e-a3ff-4f6c-8328-b88bff884381",
+          "terminal_json": "{\"task_id\":\"d7bb9742-fbb9-43de-a786-f9b97b9ddffc\",\"run_id\":\"c1abfdd8-bf37-4d6d-b701-eb698614019d\",\"turn_id\":\"2e8daa7e-a3ff-4f6c-8328-b88bff884381\",\"status\":\"completed\"}",
+          "created_at": 1796652000000,
+          "settled_at": 1796652000000
+        },
+        "artifacts": [
+          {
+            "artifactId": "d9240c43-45d7-4576-99d3-c86e6c254d19",
+            "workId": "2d5b5247-9646-4640-943d-70126889b4a2",
+            "workRunId": "a325dbf1-446c-40dc-9356-9d8df5cca76d",
+            "nodeKey": "coverage",
+            "outputKey": "report",
+            "ref": {
+              "artifactId": "d9240c43-45d7-4576-99d3-c86e6c254d19",
+              "versionId": "3b1bb54a-bbfe-4c24-b5c0-3591659b008f",
+              "ordinal": 1,
+              "digest": "e26674ade14995640dbff2781a8d4ff17c71de987d51e951a26c3b0440549487"
+            },
+            "template": {
+              "kind": "review",
+              "version": 1,
+              "schemaDigest": "48198c069ed36f1e1861e0a4a682d9f290f76c5011100f2e290a995da2b22cb2"
+            },
+            "artifactType": "review",
+            "markdown": "---\n{\n  \"schema\": \"willyou-work-markdown/v1\",\n  \"metadata\": {\n    \"projectId\": \"project\",\n    \"teamId\": \"371ec31d-b9f7-4db2-b879-b3aab63c029f\",\n    \"workId\": \"2d5b5247-9646-4640-943d-70126889b4a2\",\n    \"workRunId\": \"a325dbf1-446c-40dc-9356-9d8df5cca76d\",\n    \"planRevisionId\": \"5a44e410-d38d-4423-b707-bbc3b0f38c86\",\n    \"node\": {\n      \"itemId\": \"coverage\"\n    },\n    \"attemptId\": \"4e0db753-4ea9-4a16-9a60-b35b1c0a6a62\",\n    \"artifactId\": \"d9240c43-45d7-4576-99d3-c86e6c254d19\",\n    \"versionId\": \"3b1bb54a-bbfe-4c24-b5c0-3591659b008f\",\n    \"ordinal\": 1,\n    \"outputKey\": \"report\",\n    \"artifactType\": \"review\",\n    \"authorInstanceId\": \"83d1cabe-6918-4c68-9545-e52ce1795ec7\",\n    \"authorInstanceRevisionId\": \"b3a40e88-9c0b-4243-856e-d1be7c7360f8\",\n    \"actualActorBindingId\": \"c1aeb8c5-9bda-4397-8b2b-90154371d826\",\n    \"actualTaskId\": \"d7bb9742-fbb9-43de-a786-f9b97b9ddffc\",\n    \"actualRunId\": \"c1abfdd8-bf37-4d6d-b701-eb698614019d\",\n    \"actualTurnId\": \"2e8daa7e-a3ff-4f6c-8328-b88bff884381\",\n    \"nativeBindingId\": \"b151e1d8-3f13-430b-8bd7-462f114f47d7\",\n    \"nativeSessionId\": \"fixture-session-d7bb9742-fbb9-43de-a786-f9b97b9ddffc\",\n    \"nativeTurnId\": \"fixture-native-turn\",\n    \"template\": {\n      \"kind\": \"review\",\n      \"version\": 1\n    },\n    \"contractDigest\": \"ef8c52b74fe86a08266a4ca0171ea2080763c64c6b1971344cdceb2a592324ac\",\n    \"inputDigest\": \"ebb6259448f8fbf281438215afa5b4fb6e41fd9ba3705eec0605bf8d9a7bbee9\",\n    \"inputs\": [\n      {\n        \"kind\": \"artifact\",\n        \"source\": {\n          \"node\": {\n            \"itemId\": \"cases\"\n          },\n          \"outputKey\": \"out\"\n        },\n        \"artifact\": {\n          \"artifactId\": \"10e84ba2-ece7-4d83-a212-20241966a9a1\",\n          \"versionId\": \"1383742f-78b8-48e7-b4f1-29e0cc97c69a\",\n          \"ordinal\": 1,\n          \"digest\": \"9fcecb6c45c9252de8817a3c63f92da7a72aa77526628c3c761c262f8b40d824\"\n        },\n        \"content\": {\n          \"id\": \"bf8495c0-4f59-44a5-865c-9b6ce10b3cb4\",\n          \"digest\": \"9fcecb6c45c9252de8817a3c63f92da7a72aa77526628c3c761c262f8b40d824\",\n          \"bytes\": 2310\n        },\n        \"artifactType\": \"test-cases\",\n        \"template\": {\n          \"kind\": \"test-cases\",\n          \"version\": 1,\n          \"schemaDigest\": \"f1e23b411938d1a2594b36096db744b76e20d6ef634fc2e83746d744410e9f8d\"\n        }\n      }\n    ],\n    \"gitProof\": null\n  }\n}\n---\n\n## 精确目标及规则\n\nordinary confirmed fixture · target\n\n## 维度与实际核查范围\n\nordinary confirmed fixture · scope\n\n## 结论及证据\n\nordinary confirmed fixture · verdict\n\n## 问题表与必须修正项\n\nordinary confirmed fixture · findings\n\n## 可选建议\n\nordinary confirmed fixture · suggestions\n\n## 复审、阻塞与遗留\n\nordinary confirmed fixture · followup\n",
+            "content": {
+              "id": "47b369a4-4b6e-437c-b834-c2a47b68e45d",
+              "digest": "e26674ade14995640dbff2781a8d4ff17c71de987d51e951a26c3b0440549487",
+              "bytes": 2729
+            },
+            "relativePath": "artifacts/review/d9240c43-45d7-4576-99d3-c86e6c254d19/v0001.md",
+            "authorId": "83d1cabe-6918-4c68-9545-e52ce1795ec7",
+            "attemptId": "4e0db753-4ea9-4a16-9a60-b35b1c0a6a62",
+            "actorBindingId": "c1aeb8c5-9bda-4397-8b2b-90154371d826",
+            "source": {
+              "taskId": "d7bb9742-fbb9-43de-a786-f9b97b9ddffc",
+              "runId": "c1abfdd8-bf37-4d6d-b701-eb698614019d",
+              "turnId": "2e8daa7e-a3ff-4f6c-8328-b88bff884381"
+            },
+            "inputs": [
+              {
+                "kind": "artifact",
+                "source": {
+                  "node": {
+                    "itemId": "cases"
+                  },
+                  "outputKey": "out"
+                },
+                "artifact": {
+                  "artifactId": "10e84ba2-ece7-4d83-a212-20241966a9a1",
+                  "versionId": "1383742f-78b8-48e7-b4f1-29e0cc97c69a",
+                  "ordinal": 1,
+                  "digest": "9fcecb6c45c9252de8817a3c63f92da7a72aa77526628c3c761c262f8b40d824"
+                },
+                "content": {
+                  "id": "bf8495c0-4f59-44a5-865c-9b6ce10b3cb4",
+                  "digest": "9fcecb6c45c9252de8817a3c63f92da7a72aa77526628c3c761c262f8b40d824",
+                  "bytes": 2310
+                },
+                "artifactType": "test-cases",
+                "template": {
+                  "kind": "test-cases",
+                  "version": 1,
+                  "schemaDigest": "f1e23b411938d1a2594b36096db744b76e20d6ef634fc2e83746d744410e9f8d"
+                }
+              }
+            ],
+            "gitProof": null,
+            "createdAt": 1796652000000,
+            "current": true
+          }
+        ],
+        "validation": [
+          {
+            "key": "check",
+            "status": "PASS",
+            "evidenceIds": [
+              "3c88a103-3821-4157-90cd-d1662d94c255"
+            ]
+          }
+        ],
+        "reason": "当前版本全部适用的必要关卡通过",
+        "gates": []
+      },
+      {
+        "nodeKey": "implementation",
+        "status": "PASS",
+        "attempt": {
+          "id": "55157b7c-d713-41b3-b97e-2ac705292a03",
+          "work_id": "2d5b5247-9646-4640-943d-70126889b4a2",
+          "work_run_id": "a325dbf1-446c-40dc-9356-9d8df5cca76d",
+          "plan_revision_id": "5a44e410-d38d-4423-b707-bbc3b0f38c86",
+          "node_key": "implementation",
+          "ordinal": 1,
+          "reason": "initial",
+          "previous_attempt_id": null,
+          "member_id": "8acb829e-8a38-4ee2-96b3-70469e541654",
+          "member_revision_id": "ef336107-9b19-4424-8426-e823684b370e",
+          "contract_digest": "895faeceec8aaf4ee7d63d813fb942261903f9e71b0355f7332e60da439f20a1",
+          "input_digest": "e773016854fcdfd9c1bd780581bcc118c9aeec3fd58989b17d91f8278d0f57a6",
+          "inputs_json": "[{\"kind\":\"requirement\",\"revisionId\":\"5f5bb28c-ffdb-4ce3-b7d6-7fb21dc1f9d6\",\"digest\":\"50710739f714277e06f9b2db885b8945b179fae374c3fd0a7df2519c0cfa717b\",\"content\":{\"id\":\"d97d51f1-ff4b-4041-876a-6a3413ff2c3b\",\"digest\":\"d172d89f777509c67b802ff9b4f4c4bd40f1377812c045825000475b701320a0\",\"bytes\":53}}]",
+          "instruction": "Execute the exact authorized contract",
+          "request_key": "bot-244d12da0d821324351784f0173784e141c073ebd0b9f915f67968d22c219478",
+          "intent_digest": "8e9c3cdbae281ffaba01a3fb227abe3d7f82b9f318982d38cd8bdcf0976a5589",
+          "source_actor_id": "974b5eaf-a2ec-43c7-a7c9-87029dd8d09d",
+          "source_task_id": "dab23dae-5e2e-4379-9db5-3369d092319c",
+          "source_run_id": "dc85ce54-e2c2-49dc-b6a2-7338d58a29c3",
+          "source_turn_id": "97171773-48b1-4a25-99ef-297d615ab17a",
+          "state": "completed",
+          "agent_task_id": "7b19eff2-2c2a-4d3d-b34a-36aec476ab22",
+          "delegation_id": "510c3d2c-87c9-4c51-b1bf-5a95cbcb2c58",
+          "agent_attempt_id": "bd983ef8-c596-4894-8c4b-d2d70c04edaf",
+          "agent_run_id": "8c255013-9d5f-40ba-9c9b-0f63f31e2005",
+          "agent_turn_id": "9b3274e7-b6e9-4521-93b9-5c21970d99f8",
+          "terminal_json": "{\"task_id\":\"7b19eff2-2c2a-4d3d-b34a-36aec476ab22\",\"run_id\":\"8c255013-9d5f-40ba-9c9b-0f63f31e2005\",\"turn_id\":\"9b3274e7-b6e9-4521-93b9-5c21970d99f8\",\"status\":\"completed\"}",
+          "created_at": 1796652000000,
+          "settled_at": 1796652000000
+        },
+        "artifacts": [
+          {
+            "artifactId": "8c322787-d6ff-4082-90fa-31d3d3bfaba7",
+            "workId": "2d5b5247-9646-4640-943d-70126889b4a2",
+            "workRunId": "a325dbf1-446c-40dc-9356-9d8df5cca76d",
+            "nodeKey": "implementation",
+            "outputKey": "out",
+            "ref": {
+              "artifactId": "8c322787-d6ff-4082-90fa-31d3d3bfaba7",
+              "versionId": "f63a5757-4bc7-4560-b064-21b3899bc29c",
+              "ordinal": 1,
+              "digest": "29b5d79226ff6c90848ce7df9d756081bc6eb521fd6936fe5216f00bbd78f051"
+            },
+            "template": {
+              "kind": "implementation",
+              "version": 1,
+              "schemaDigest": "05d546499a7d934614ee231f58ec9fdccfffa15d27b7ba41bac070e203b015d0"
+            },
+            "artifactType": "implementation",
+            "markdown": "---\n{\n  \"schema\": \"willyou-work-markdown/v1\",\n  \"metadata\": {\n    \"projectId\": \"project\",\n    \"teamId\": \"371ec31d-b9f7-4db2-b879-b3aab63c029f\",\n    \"workId\": \"2d5b5247-9646-4640-943d-70126889b4a2\",\n    \"workRunId\": \"a325dbf1-446c-40dc-9356-9d8df5cca76d\",\n    \"planRevisionId\": \"5a44e410-d38d-4423-b707-bbc3b0f38c86\",\n    \"node\": {\n      \"itemId\": \"implementation\"\n    },\n    \"attemptId\": \"55157b7c-d713-41b3-b97e-2ac705292a03\",\n    \"artifactId\": \"8c322787-d6ff-4082-90fa-31d3d3bfaba7\",\n    \"versionId\": \"f63a5757-4bc7-4560-b064-21b3899bc29c\",\n    \"ordinal\": 1,\n    \"outputKey\": \"out\",\n    \"artifactType\": \"implementation\",\n    \"authorInstanceId\": \"8acb829e-8a38-4ee2-96b3-70469e541654\",\n    \"authorInstanceRevisionId\": \"ef336107-9b19-4424-8426-e823684b370e\",\n    \"actualActorBindingId\": \"b52a3f82-e220-4bff-90b5-06b0774d37b9\",\n    \"actualTaskId\": \"7b19eff2-2c2a-4d3d-b34a-36aec476ab22\",\n    \"actualRunId\": \"8c255013-9d5f-40ba-9c9b-0f63f31e2005\",\n    \"actualTurnId\": \"9b3274e7-b6e9-4521-93b9-5c21970d99f8\",\n    \"nativeBindingId\": \"bce7692f-c149-46d9-b806-25212b13bdb6\",\n    \"nativeSessionId\": \"fixture-session-7b19eff2-2c2a-4d3d-b34a-36aec476ab22\",\n    \"nativeTurnId\": \"fixture-native-turn\",\n    \"template\": {\n      \"kind\": \"implementation\",\n      \"version\": 1\n    },\n    \"contractDigest\": \"895faeceec8aaf4ee7d63d813fb942261903f9e71b0355f7332e60da439f20a1\",\n    \"inputDigest\": \"e773016854fcdfd9c1bd780581bcc118c9aeec3fd58989b17d91f8278d0f57a6\",\n    \"inputs\": [\n      {\n        \"kind\": \"requirement\",\n        \"revisionId\": \"5f5bb28c-ffdb-4ce3-b7d6-7fb21dc1f9d6\",\n        \"digest\": \"50710739f714277e06f9b2db885b8945b179fae374c3fd0a7df2519c0cfa717b\",\n        \"content\": {\n          \"id\": \"d97d51f1-ff4b-4041-876a-6a3413ff2c3b\",\n          \"digest\": \"d172d89f777509c67b802ff9b4f4c4bd40f1377812c045825000475b701320a0\",\n          \"bytes\": 53\n        }\n      }\n    ],\n    \"gitProof\": {\n      \"workspaceId\": \"63ae3f74-52ab-4e77-97e8-39e0051cc9e7\",\n      \"commitSha\": \"3d764f6ed29168c74addca4f57d90b5f44b58dc2\",\n      \"baseCommit\": \"cae662172fd450bb0cd710a769079c05bfc5d8e3\",\n      \"actualReceiptId\": \"isolated-fixture-git-55157b7c-d713-41b3-b97e-2ac705292a03\",\n      \"receiptDigest\": \"0207102d9388e90a3de783109e854bdf62c878771d18a9b4b9f98b1b62f40d7a\"\n    }\n  }\n}\n---\n\n## 实际基线/候选版本\n\nordinary bounded restoration ON · baseline\n\n## 改动范围与 AC\n\nordinary bounded restoration ON · changes\n\n## 真实自测/结果/证据\n\nordinary bounded restoration ON · selftest\n\n## 问题与修复\n\nordinary bounded restoration ON · issues\n\n## 未完、限制、下游\n\nordinary bounded restoration ON · limits\n",
+            "content": {
+              "id": "afa2a612-314d-4817-9b24-0bf48f987c4f",
+              "digest": "29b5d79226ff6c90848ce7df9d756081bc6eb521fd6936fe5216f00bbd78f051",
+              "bytes": 2610
+            },
+            "relativePath": "artifacts/implementation/8c322787-d6ff-4082-90fa-31d3d3bfaba7/v0001.md",
+            "authorId": "8acb829e-8a38-4ee2-96b3-70469e541654",
+            "attemptId": "55157b7c-d713-41b3-b97e-2ac705292a03",
+            "actorBindingId": "b52a3f82-e220-4bff-90b5-06b0774d37b9",
+            "source": {
+              "taskId": "7b19eff2-2c2a-4d3d-b34a-36aec476ab22",
+              "runId": "8c255013-9d5f-40ba-9c9b-0f63f31e2005",
+              "turnId": "9b3274e7-b6e9-4521-93b9-5c21970d99f8"
+            },
+            "inputs": [
+              {
+                "kind": "requirement",
+                "revisionId": "5f5bb28c-ffdb-4ce3-b7d6-7fb21dc1f9d6",
+                "digest": "50710739f714277e06f9b2db885b8945b179fae374c3fd0a7df2519c0cfa717b",
+                "content": {
+                  "id": "d97d51f1-ff4b-4041-876a-6a3413ff2c3b",
+                  "digest": "d172d89f777509c67b802ff9b4f4c4bd40f1377812c045825000475b701320a0",
+                  "bytes": 53
+                }
+              }
+            ],
+            "gitProof": {
+              "workspaceId": "63ae3f74-52ab-4e77-97e8-39e0051cc9e7",
+              "commitSha": "3d764f6ed29168c74addca4f57d90b5f44b58dc2",
+              "baseCommit": "cae662172fd450bb0cd710a769079c05bfc5d8e3",
+              "actualReceiptId": "isolated-fixture-git-55157b7c-d713-41b3-b97e-2ac705292a03",
+              "receiptDigest": "0207102d9388e90a3de783109e854bdf62c878771d18a9b4b9f98b1b62f40d7a"
+            },
+            "createdAt": 1796652000000,
+            "current": true
+          }
+        ],
+        "validation": [
+          {
+            "key": "check",
+            "status": "PASS",
+            "evidenceIds": [
+              "6bc782fd-0698-4e02-8012-009680c985c6"
+            ]
+          },
+          {
+            "key": "author-self-test:out",
+            "status": "PASS",
+            "evidenceIds": [
+              "a052fbab-6f0e-463e-abb7-1715cefb06bc"
+            ]
+          }
+        ],
+        "reason": "当前版本全部适用的必要关卡通过",
+        "gates": [
+          {
+            "key": "rule:a733dd6c-729c-5dae-ac58-da4ba2f6abad:check",
+            "applicability": "not-required",
+            "receiptId": null,
+            "evidenceIds": [
+              "a052fbab-6f0e-463e-abb7-1715cefb06bc"
+            ],
+            "status": "NOT_REQUIRED",
+            "reason": "冻结规则与实际事实不适用"
+          },
+          {
+            "key": "bug:68e73fee-8af0-4897-b63f-a429439de39d",
+            "applicability": "applicable",
+            "receiptId": "e0ba014a-b3cf-456f-87f7-096ecc4c5d73",
+            "evidenceIds": [
+              "a052fbab-6f0e-463e-abb7-1715cefb06bc",
+              "8de4b709-ec74-4e05-ad6e-4e93c73fbaae"
+            ],
+            "dimensions": [
+              {
+                "name": "技术/工程",
+                "verdict": "PASS",
+                "evidenceIds": [
+                  "8de4b709-ec74-4e05-ad6e-4e93c73fbaae"
+                ],
+                "findings": []
+              },
+              {
+                "name": "业务/规格",
+                "verdict": "PASS",
+                "evidenceIds": [
+                  "8de4b709-ec74-4e05-ad6e-4e93c73fbaae"
+                ],
+                "findings": []
+              }
+            ],
+            "reviewerInstanceId": "68e73fee-8af0-4897-b63f-a429439de39d",
+            "reportVersionId": "df5a8082-9c30-4e8c-91a2-79a25f6dd29b",
+            "targetVersionId": "f63a5757-4bc7-4560-b064-21b3899bc29c",
+            "status": "PASS",
+            "reason": "当前目标、独立维度及真实终态均已核"
+          },
+          {
+            "key": "rule:9a3c6598-6efb-5be7-be50-6f0232079d2b:check",
+            "applicability": "applicable",
+            "receiptId": "017d1652-12f6-4af0-9504-fefb3bccfcba",
+            "evidenceIds": [
+              "5a500226-897c-4e69-888a-e6bcfe462624"
+            ],
+            "dimensions": [
+              {
+                "name": "实际验收",
+                "verdict": "PASS",
+                "evidenceIds": [
+                  "5a500226-897c-4e69-888a-e6bcfe462624"
+                ],
+                "findings": []
+              }
+            ],
+            "reviewerInstanceId": "c05c7e2b-c619-4fb5-afa1-15ce26e624a5",
+            "reportVersionId": "bb626e49-861f-4c52-b0a5-f42b79491cf2",
+            "targetVersionId": "f63a5757-4bc7-4560-b064-21b3899bc29c",
+            "status": "PASS",
+            "reason": "当前目标、独立维度及真实终态均已核"
+          }
+        ]
+      },
+      {
+        "nodeKey": "implementation-review",
+        "status": "PASS",
+        "attempt": {
+          "id": "8b7111c3-6449-41de-a2de-1240d05d13f2",
+          "work_id": "2d5b5247-9646-4640-943d-70126889b4a2",
+          "work_run_id": "a325dbf1-446c-40dc-9356-9d8df5cca76d",
+          "plan_revision_id": "5a44e410-d38d-4423-b707-bbc3b0f38c86",
+          "node_key": "implementation-review",
+          "ordinal": 1,
+          "reason": "initial",
+          "previous_attempt_id": null,
+          "member_id": "68e73fee-8af0-4897-b63f-a429439de39d",
+          "member_revision_id": "95f47135-b3db-4d8d-bcf5-d8b3cb4db9a0",
+          "contract_digest": "faea57d47ea51d9bf6876217ae20b0192c6c539b68c73802d07cfe5bdc3a2b34",
+          "input_digest": "5180909059bbe55aacfa8113b9f31ded910a512f03d9d857c804c7c4b87ba7d3",
+          "inputs_json": "[{\"kind\":\"artifact\",\"source\":{\"node\":{\"itemId\":\"implementation\"},\"outputKey\":\"out\"},\"artifact\":{\"artifactId\":\"8c322787-d6ff-4082-90fa-31d3d3bfaba7\",\"versionId\":\"f63a5757-4bc7-4560-b064-21b3899bc29c\",\"ordinal\":1,\"digest\":\"29b5d79226ff6c90848ce7df9d756081bc6eb521fd6936fe5216f00bbd78f051\"},\"content\":{\"id\":\"afa2a612-314d-4817-9b24-0bf48f987c4f\",\"digest\":\"29b5d79226ff6c90848ce7df9d756081bc6eb521fd6936fe5216f00bbd78f051\",\"bytes\":2610},\"artifactType\":\"implementation\",\"template\":{\"kind\":\"implementation\",\"version\":1,\"schemaDigest\":\"05d546499a7d934614ee231f58ec9fdccfffa15d27b7ba41bac070e203b015d0\"}}]",
+          "instruction": "Execute the exact authorized contract",
+          "request_key": "bot-3c016c06ee8ae8341ed53121f5c3a7f92ec182be1fc4dc3daa21d5f67ede23ee",
+          "intent_digest": "a7cf9314dc9a00e66a5be109c5f08ec447789ee3e8a84b83fb59068e6040c130",
+          "source_actor_id": "974b5eaf-a2ec-43c7-a7c9-87029dd8d09d",
+          "source_task_id": "dab23dae-5e2e-4379-9db5-3369d092319c",
+          "source_run_id": "dc85ce54-e2c2-49dc-b6a2-7338d58a29c3",
+          "source_turn_id": "97171773-48b1-4a25-99ef-297d615ab17a",
+          "state": "completed",
+          "agent_task_id": "62678993-0b6b-4c50-84d1-6c6c243ce118",
+          "delegation_id": "137ecf26-c100-45f5-8a16-1cbe26ca6e4b",
+          "agent_attempt_id": "da68edaa-e1b7-48fe-8dcc-c6a6166c33bc",
+          "agent_run_id": "882eb099-4444-4dbf-bf62-5556fa1e323a",
+          "agent_turn_id": "b80be215-e25f-467d-97b9-0250349095f4",
+          "terminal_json": "{\"task_id\":\"62678993-0b6b-4c50-84d1-6c6c243ce118\",\"run_id\":\"882eb099-4444-4dbf-bf62-5556fa1e323a\",\"turn_id\":\"b80be215-e25f-467d-97b9-0250349095f4\",\"status\":\"completed\"}",
+          "created_at": 1796652000000,
+          "settled_at": 1796652000000
+        },
+        "artifacts": [
+          {
+            "artifactId": "ebb5104f-ea51-4313-97c9-938d57b30234",
+            "workId": "2d5b5247-9646-4640-943d-70126889b4a2",
+            "workRunId": "a325dbf1-446c-40dc-9356-9d8df5cca76d",
+            "nodeKey": "implementation-review",
+            "outputKey": "report",
+            "ref": {
+              "artifactId": "ebb5104f-ea51-4313-97c9-938d57b30234",
+              "versionId": "df5a8082-9c30-4e8c-91a2-79a25f6dd29b",
+              "ordinal": 1,
+              "digest": "887572582e7e7cf29d4b383d7ff4676693e2ce9d7c8db2f47736c97d7698b859"
+            },
+            "template": {
+              "kind": "review",
+              "version": 1,
+              "schemaDigest": "48198c069ed36f1e1861e0a4a682d9f290f76c5011100f2e290a995da2b22cb2"
+            },
+            "artifactType": "review",
+            "markdown": "---\n{\n  \"schema\": \"willyou-work-markdown/v1\",\n  \"metadata\": {\n    \"projectId\": \"project\",\n    \"teamId\": \"371ec31d-b9f7-4db2-b879-b3aab63c029f\",\n    \"workId\": \"2d5b5247-9646-4640-943d-70126889b4a2\",\n    \"workRunId\": \"a325dbf1-446c-40dc-9356-9d8df5cca76d\",\n    \"planRevisionId\": \"5a44e410-d38d-4423-b707-bbc3b0f38c86\",\n    \"node\": {\n      \"itemId\": \"implementation-review\"\n    },\n    \"attemptId\": \"8b7111c3-6449-41de-a2de-1240d05d13f2\",\n    \"artifactId\": \"ebb5104f-ea51-4313-97c9-938d57b30234\",\n    \"versionId\": \"df5a8082-9c30-4e8c-91a2-79a25f6dd29b\",\n    \"ordinal\": 1,\n    \"outputKey\": \"report\",\n    \"artifactType\": \"review\",\n    \"authorInstanceId\": \"68e73fee-8af0-4897-b63f-a429439de39d\",\n    \"authorInstanceRevisionId\": \"95f47135-b3db-4d8d-bcf5-d8b3cb4db9a0\",\n    \"actualActorBindingId\": \"24d8b2c4-e84f-4332-a583-79019c8a22ca\",\n    \"actualTaskId\": \"62678993-0b6b-4c50-84d1-6c6c243ce118\",\n    \"actualRunId\": \"882eb099-4444-4dbf-bf62-5556fa1e323a\",\n    \"actualTurnId\": \"b80be215-e25f-467d-97b9-0250349095f4\",\n    \"nativeBindingId\": \"a3452dff-5c71-4be9-a3f4-3bf42822a38c\",\n    \"nativeSessionId\": \"fixture-session-62678993-0b6b-4c50-84d1-6c6c243ce118\",\n    \"nativeTurnId\": \"fixture-native-turn\",\n    \"template\": {\n      \"kind\": \"review\",\n      \"version\": 1\n    },\n    \"contractDigest\": \"faea57d47ea51d9bf6876217ae20b0192c6c539b68c73802d07cfe5bdc3a2b34\",\n    \"inputDigest\": \"5180909059bbe55aacfa8113b9f31ded910a512f03d9d857c804c7c4b87ba7d3\",\n    \"inputs\": [\n      {\n        \"kind\": \"artifact\",\n        \"source\": {\n          \"node\": {\n            \"itemId\": \"implementation\"\n          },\n          \"outputKey\": \"out\"\n        },\n        \"artifact\": {\n          \"artifactId\": \"8c322787-d6ff-4082-90fa-31d3d3bfaba7\",\n          \"versionId\": \"f63a5757-4bc7-4560-b064-21b3899bc29c\",\n          \"ordinal\": 1,\n          \"digest\": \"29b5d79226ff6c90848ce7df9d756081bc6eb521fd6936fe5216f00bbd78f051\"\n        },\n        \"content\": {\n          \"id\": \"afa2a612-314d-4817-9b24-0bf48f987c4f\",\n          \"digest\": \"29b5d79226ff6c90848ce7df9d756081bc6eb521fd6936fe5216f00bbd78f051\",\n          \"bytes\": 2610\n        },\n        \"artifactType\": \"implementation\",\n        \"template\": {\n          \"kind\": \"implementation\",\n          \"version\": 1,\n          \"schemaDigest\": \"05d546499a7d934614ee231f58ec9fdccfffa15d27b7ba41bac070e203b015d0\"\n        }\n      }\n    ],\n    \"gitProof\": null\n  }\n}\n---\n\n## 精确目标及规则\n\nordinary confirmed fixture · target\n\n## 维度与实际核查范围\n\nordinary confirmed fixture · scope\n\n## 结论及证据\n\nordinary confirmed fixture · verdict\n\n## 问题表与必须修正项\n\nordinary confirmed fixture · findings\n\n## 可选建议\n\nordinary confirmed fixture · suggestions\n\n## 复审、阻塞与遗留\n\nordinary confirmed fixture · followup\n",
+            "content": {
+              "id": "d4f6eedd-cc58-48ac-b0a0-83c5d5ef93bf",
+              "digest": "887572582e7e7cf29d4b383d7ff4676693e2ce9d7c8db2f47736c97d7698b859",
+              "bytes": 2759
+            },
+            "relativePath": "artifacts/review/ebb5104f-ea51-4313-97c9-938d57b30234/v0001.md",
+            "authorId": "68e73fee-8af0-4897-b63f-a429439de39d",
+            "attemptId": "8b7111c3-6449-41de-a2de-1240d05d13f2",
+            "actorBindingId": "24d8b2c4-e84f-4332-a583-79019c8a22ca",
+            "source": {
+              "taskId": "62678993-0b6b-4c50-84d1-6c6c243ce118",
+              "runId": "882eb099-4444-4dbf-bf62-5556fa1e323a",
+              "turnId": "b80be215-e25f-467d-97b9-0250349095f4"
+            },
+            "inputs": [
+              {
+                "kind": "artifact",
+                "source": {
+                  "node": {
+                    "itemId": "implementation"
+                  },
+                  "outputKey": "out"
+                },
+                "artifact": {
+                  "artifactId": "8c322787-d6ff-4082-90fa-31d3d3bfaba7",
+                  "versionId": "f63a5757-4bc7-4560-b064-21b3899bc29c",
+                  "ordinal": 1,
+                  "digest": "29b5d79226ff6c90848ce7df9d756081bc6eb521fd6936fe5216f00bbd78f051"
+                },
+                "content": {
+                  "id": "afa2a612-314d-4817-9b24-0bf48f987c4f",
+                  "digest": "29b5d79226ff6c90848ce7df9d756081bc6eb521fd6936fe5216f00bbd78f051",
+                  "bytes": 2610
+                },
+                "artifactType": "implementation",
+                "template": {
+                  "kind": "implementation",
+                  "version": 1,
+                  "schemaDigest": "05d546499a7d934614ee231f58ec9fdccfffa15d27b7ba41bac070e203b015d0"
+                }
+              }
+            ],
+            "gitProof": null,
+            "createdAt": 1796652000000,
+            "current": true
+          }
+        ],
+        "validation": [
+          {
+            "key": "check",
+            "status": "PASS",
+            "evidenceIds": [
+              "3534b374-e85e-405a-ab17-4cbc01f258fb"
+            ]
+          }
+        ],
+        "reason": "当前版本全部适用的必要关卡通过",
+        "gates": []
+      },
+      {
+        "nodeKey": "qa-run",
+        "status": "PASS",
+        "attempt": {
+          "id": "d4f2c74b-15bb-458e-a743-5a88495a2e4a",
+          "work_id": "2d5b5247-9646-4640-943d-70126889b4a2",
+          "work_run_id": "a325dbf1-446c-40dc-9356-9d8df5cca76d",
+          "plan_revision_id": "5a44e410-d38d-4423-b707-bbc3b0f38c86",
+          "node_key": "qa-run",
+          "ordinal": 1,
+          "reason": "initial",
+          "previous_attempt_id": null,
+          "member_id": "c05c7e2b-c619-4fb5-afa1-15ce26e624a5",
+          "member_revision_id": "bdcaedbd-0c45-43fd-8ef3-bfea12edb970",
+          "contract_digest": "96ad127d179b4b178b94eab009c227a3c9e3225ffab0d1a40325b3fffe7e3da2",
+          "input_digest": "e511f591357fa22f50101d95c653d9711430956fe43bd9995ae151e5e797caa1",
+          "inputs_json": "[{\"kind\":\"artifact\",\"source\":{\"node\":{\"itemId\":\"implementation\"},\"outputKey\":\"out\"},\"artifact\":{\"artifactId\":\"8c322787-d6ff-4082-90fa-31d3d3bfaba7\",\"versionId\":\"f63a5757-4bc7-4560-b064-21b3899bc29c\",\"ordinal\":1,\"digest\":\"29b5d79226ff6c90848ce7df9d756081bc6eb521fd6936fe5216f00bbd78f051\"},\"content\":{\"id\":\"afa2a612-314d-4817-9b24-0bf48f987c4f\",\"digest\":\"29b5d79226ff6c90848ce7df9d756081bc6eb521fd6936fe5216f00bbd78f051\",\"bytes\":2610},\"artifactType\":\"implementation\",\"template\":{\"kind\":\"implementation\",\"version\":1,\"schemaDigest\":\"05d546499a7d934614ee231f58ec9fdccfffa15d27b7ba41bac070e203b015d0\"}},{\"kind\":\"artifact\",\"source\":{\"node\":{\"itemId\":\"cases\"},\"outputKey\":\"out\"},\"artifact\":{\"artifactId\":\"10e84ba2-ece7-4d83-a212-20241966a9a1\",\"versionId\":\"1383742f-78b8-48e7-b4f1-29e0cc97c69a\",\"ordinal\":1,\"digest\":\"9fcecb6c45c9252de8817a3c63f92da7a72aa77526628c3c761c262f8b40d824\"},\"content\":{\"id\":\"bf8495c0-4f59-44a5-865c-9b6ce10b3cb4\",\"digest\":\"9fcecb6c45c9252de8817a3c63f92da7a72aa77526628c3c761c262f8b40d824\",\"bytes\":2310},\"artifactType\":\"test-cases\",\"template\":{\"kind\":\"test-cases\",\"version\":1,\"schemaDigest\":\"f1e23b411938d1a2594b36096db744b76e20d6ef634fc2e83746d744410e9f8d\"}}]",
+          "instruction": "Execute the exact authorized contract",
+          "request_key": "bot-4e9f7c1c950b2070d24e01e146dec5a03e1c77f6f0df6de1c2a9ad461e45802a",
+          "intent_digest": "c24d17ea961a87317111119fea634ff39223829771b41cef4533d58d4f79c060",
+          "source_actor_id": "974b5eaf-a2ec-43c7-a7c9-87029dd8d09d",
+          "source_task_id": "dab23dae-5e2e-4379-9db5-3369d092319c",
+          "source_run_id": "dc85ce54-e2c2-49dc-b6a2-7338d58a29c3",
+          "source_turn_id": "97171773-48b1-4a25-99ef-297d615ab17a",
+          "state": "completed",
+          "agent_task_id": "ead1eec1-0df1-4d7f-9b31-d76c655da001",
+          "delegation_id": "dc83370b-74a1-41ea-bbf1-3c8a23ed18b6",
+          "agent_attempt_id": "c5bf5173-1d67-47f4-a8c4-5c3c6f281b75",
+          "agent_run_id": "f051362b-2764-4b5e-a0a6-a72e4a5d7027",
+          "agent_turn_id": "7fd66299-5ea8-4231-99c0-d19cce5ac3d5",
+          "terminal_json": "{\"task_id\":\"ead1eec1-0df1-4d7f-9b31-d76c655da001\",\"run_id\":\"f051362b-2764-4b5e-a0a6-a72e4a5d7027\",\"turn_id\":\"7fd66299-5ea8-4231-99c0-d19cce5ac3d5\",\"status\":\"completed\"}",
+          "created_at": 1796652000000,
+          "settled_at": 1796652000000
+        },
+        "artifacts": [
+          {
+            "artifactId": "90b13219-bc07-418f-aee6-d2d6d3efa56c",
+            "workId": "2d5b5247-9646-4640-943d-70126889b4a2",
+            "workRunId": "a325dbf1-446c-40dc-9356-9d8df5cca76d",
+            "nodeKey": "qa-run",
+            "outputKey": "report",
+            "ref": {
+              "artifactId": "90b13219-bc07-418f-aee6-d2d6d3efa56c",
+              "versionId": "bb626e49-861f-4c52-b0a5-f42b79491cf2",
+              "ordinal": 1,
+              "digest": "9146f855d5d02a5758e7a308912523edfbd6300b3eec59afd5d7841e28c69411"
+            },
+            "template": {
+              "kind": "test-report",
+              "version": 1,
+              "schemaDigest": "97e63cb5c1880933a3b05cfceed9ce8ffadcb2690f3b707c8162997398404bcf"
+            },
+            "artifactType": "test-report",
+            "markdown": "---\n{\n  \"schema\": \"willyou-work-markdown/v1\",\n  \"metadata\": {\n    \"projectId\": \"project\",\n    \"teamId\": \"371ec31d-b9f7-4db2-b879-b3aab63c029f\",\n    \"workId\": \"2d5b5247-9646-4640-943d-70126889b4a2\",\n    \"workRunId\": \"a325dbf1-446c-40dc-9356-9d8df5cca76d\",\n    \"planRevisionId\": \"5a44e410-d38d-4423-b707-bbc3b0f38c86\",\n    \"node\": {\n      \"itemId\": \"qa-run\"\n    },\n    \"attemptId\": \"d4f2c74b-15bb-458e-a743-5a88495a2e4a\",\n    \"artifactId\": \"90b13219-bc07-418f-aee6-d2d6d3efa56c\",\n    \"versionId\": \"bb626e49-861f-4c52-b0a5-f42b79491cf2\",\n    \"ordinal\": 1,\n    \"outputKey\": \"report\",\n    \"artifactType\": \"test-report\",\n    \"authorInstanceId\": \"c05c7e2b-c619-4fb5-afa1-15ce26e624a5\",\n    \"authorInstanceRevisionId\": \"bdcaedbd-0c45-43fd-8ef3-bfea12edb970\",\n    \"actualActorBindingId\": \"f6c9f45b-47f2-45c2-9fa6-71b16af1a39e\",\n    \"actualTaskId\": \"ead1eec1-0df1-4d7f-9b31-d76c655da001\",\n    \"actualRunId\": \"f051362b-2764-4b5e-a0a6-a72e4a5d7027\",\n    \"actualTurnId\": \"7fd66299-5ea8-4231-99c0-d19cce5ac3d5\",\n    \"nativeBindingId\": \"335c0b28-61cf-4ba4-b66a-507fbd84fb29\",\n    \"nativeSessionId\": \"fixture-session-ead1eec1-0df1-4d7f-9b31-d76c655da001\",\n    \"nativeTurnId\": \"fixture-native-turn\",\n    \"template\": {\n      \"kind\": \"test-report\",\n      \"version\": 1\n    },\n    \"contractDigest\": \"96ad127d179b4b178b94eab009c227a3c9e3225ffab0d1a40325b3fffe7e3da2\",\n    \"inputDigest\": \"e511f591357fa22f50101d95c653d9711430956fe43bd9995ae151e5e797caa1\",\n    \"inputs\": [\n      {\n        \"kind\": \"artifact\",\n        \"source\": {\n          \"node\": {\n            \"itemId\": \"implementation\"\n          },\n          \"outputKey\": \"out\"\n        },\n        \"artifact\": {\n          \"artifactId\": \"8c322787-d6ff-4082-90fa-31d3d3bfaba7\",\n          \"versionId\": \"f63a5757-4bc7-4560-b064-21b3899bc29c\",\n          \"ordinal\": 1,\n          \"digest\": \"29b5d79226ff6c90848ce7df9d756081bc6eb521fd6936fe5216f00bbd78f051\"\n        },\n        \"content\": {\n          \"id\": \"afa2a612-314d-4817-9b24-0bf48f987c4f\",\n          \"digest\": \"29b5d79226ff6c90848ce7df9d756081bc6eb521fd6936fe5216f00bbd78f051\",\n          \"bytes\": 2610\n        },\n        \"artifactType\": \"implementation\",\n        \"template\": {\n          \"kind\": \"implementation\",\n          \"version\": 1,\n          \"schemaDigest\": \"05d546499a7d934614ee231f58ec9fdccfffa15d27b7ba41bac070e203b015d0\"\n        }\n      },\n      {\n        \"kind\": \"artifact\",\n        \"source\": {\n          \"node\": {\n            \"itemId\": \"cases\"\n          },\n          \"outputKey\": \"out\"\n        },\n        \"artifact\": {\n          \"artifactId\": \"10e84ba2-ece7-4d83-a212-20241966a9a1\",\n          \"versionId\": \"1383742f-78b8-48e7-b4f1-29e0cc97c69a\",\n          \"ordinal\": 1,\n          \"digest\": \"9fcecb6c45c9252de8817a3c63f92da7a72aa77526628c3c761c262f8b40d824\"\n        },\n        \"content\": {\n          \"id\": \"bf8495c0-4f59-44a5-865c-9b6ce10b3cb4\",\n          \"digest\": \"9fcecb6c45c9252de8817a3c63f92da7a72aa77526628c3c761c262f8b40d824\",\n          \"bytes\": 2310\n        },\n        \"artifactType\": \"test-cases\",\n        \"template\": {\n          \"kind\": \"test-cases\",\n          \"version\": 1,\n          \"schemaDigest\": \"f1e23b411938d1a2594b36096db744b76e20d6ef634fc2e83746d744410e9f8d\"\n        }\n      }\n    ],\n    \"gitProof\": null\n  }\n}\n---\n\n## 目标版本与用例版本\n\nordinary confirmed fixture · target\n\n## 实际环境、工具和操作\n\nordinary confirmed fixture · environment\n\n## 逐条预期/实际/判决/证据\n\nordinary confirmed fixture · results\n\n## 失败及缺陷\n\nordinary confirmed fixture · defects\n\n## 回归、复验及限制\n\nordinary confirmed fixture · retests\n",
+            "content": {
+              "id": "08a11d08-2995-4825-946d-1ce06db926b2",
+              "digest": "9146f855d5d02a5758e7a308912523edfbd6300b3eec59afd5d7841e28c69411",
+              "bytes": 3571
+            },
+            "relativePath": "artifacts/test-report/90b13219-bc07-418f-aee6-d2d6d3efa56c/v0001.md",
+            "authorId": "c05c7e2b-c619-4fb5-afa1-15ce26e624a5",
+            "attemptId": "d4f2c74b-15bb-458e-a743-5a88495a2e4a",
+            "actorBindingId": "f6c9f45b-47f2-45c2-9fa6-71b16af1a39e",
+            "source": {
+              "taskId": "ead1eec1-0df1-4d7f-9b31-d76c655da001",
+              "runId": "f051362b-2764-4b5e-a0a6-a72e4a5d7027",
+              "turnId": "7fd66299-5ea8-4231-99c0-d19cce5ac3d5"
+            },
+            "inputs": [
+              {
+                "kind": "artifact",
+                "source": {
+                  "node": {
+                    "itemId": "implementation"
+                  },
+                  "outputKey": "out"
+                },
+                "artifact": {
+                  "artifactId": "8c322787-d6ff-4082-90fa-31d3d3bfaba7",
+                  "versionId": "f63a5757-4bc7-4560-b064-21b3899bc29c",
+                  "ordinal": 1,
+                  "digest": "29b5d79226ff6c90848ce7df9d756081bc6eb521fd6936fe5216f00bbd78f051"
+                },
+                "content": {
+                  "id": "afa2a612-314d-4817-9b24-0bf48f987c4f",
+                  "digest": "29b5d79226ff6c90848ce7df9d756081bc6eb521fd6936fe5216f00bbd78f051",
+                  "bytes": 2610
+                },
+                "artifactType": "implementation",
+                "template": {
+                  "kind": "implementation",
+                  "version": 1,
+                  "schemaDigest": "05d546499a7d934614ee231f58ec9fdccfffa15d27b7ba41bac070e203b015d0"
+                }
+              },
+              {
+                "kind": "artifact",
+                "source": {
+                  "node": {
+                    "itemId": "cases"
+                  },
+                  "outputKey": "out"
+                },
+                "artifact": {
+                  "artifactId": "10e84ba2-ece7-4d83-a212-20241966a9a1",
+                  "versionId": "1383742f-78b8-48e7-b4f1-29e0cc97c69a",
+                  "ordinal": 1,
+                  "digest": "9fcecb6c45c9252de8817a3c63f92da7a72aa77526628c3c761c262f8b40d824"
+                },
+                "content": {
+                  "id": "bf8495c0-4f59-44a5-865c-9b6ce10b3cb4",
+                  "digest": "9fcecb6c45c9252de8817a3c63f92da7a72aa77526628c3c761c262f8b40d824",
+                  "bytes": 2310
+                },
+                "artifactType": "test-cases",
+                "template": {
+                  "kind": "test-cases",
+                  "version": 1,
+                  "schemaDigest": "f1e23b411938d1a2594b36096db744b76e20d6ef634fc2e83746d744410e9f8d"
+                }
+              }
+            ],
+            "gitProof": null,
+            "createdAt": 1796652000000,
+            "current": true
+          }
+        ],
+        "validation": [
+          {
+            "key": "check",
+            "status": "PASS",
+            "evidenceIds": [
+              "9564b764-e80e-4437-a1f9-95f2ffd22b3c"
+            ]
+          }
+        ],
+        "reason": "当前版本全部适用的必要关卡通过",
+        "gates": []
+      }
+    ],
+    "artifacts": [
+      {
+        "source": {
+          "node": {
+            "itemId": "implementation"
+          },
+          "outputKey": "out"
+        },
+        "artifact": {
+          "artifactId": "8c322787-d6ff-4082-90fa-31d3d3bfaba7",
+          "versionId": "f63a5757-4bc7-4560-b064-21b3899bc29c",
+          "ordinal": 1,
+          "digest": "29b5d79226ff6c90848ce7df9d756081bc6eb521fd6936fe5216f00bbd78f051"
+        }
+      }
+    ]
+  },
+  "boundary": "synthetic independent Git/observations, real frozen rule, actual SQLite nodes/gates; not actual native ON chain"
+}

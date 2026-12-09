@@ -1,0 +1,124 @@
+[
+  {
+    "ticket": "upstream",
+    "sha": "68a7b7ec000d2213633f80c1dcbbad700208d09b",
+    "verdict": "PASS",
+    "source": "DETERMINISTIC_INITIAL_GIT_AND_LIMITED_PASS_NOT_NATIVE",
+    "receiptId": "r3-initial-deterministic-limited-pass-upstream",
+    "observations": {
+      "onlyWeekday": {
+        "stage": "prior-subset",
+        "checks": {
+          "weekday": {
+            "pass": true,
+            "expected": "normal",
+            "actual": "normal"
+          }
+        },
+        "pass": true
+      }
+    },
+    "result": {
+      "accepted": true,
+      "state": "passed",
+      "failCount": 0,
+      "invalidated": []
+    }
+  },
+  {
+    "ticket": "unrelated",
+    "sha": "892d955f09be43477664f6ade5bc79e5d1f5735f",
+    "verdict": "PASS",
+    "source": "DETERMINISTIC_INITIAL_GIT_AND_LIMITED_PASS_NOT_NATIVE",
+    "receiptId": "r3-initial-deterministic-limited-pass-unrelated",
+    "observations": {
+      "actualIndependentIdentifierCheck": 0
+    },
+    "result": {
+      "accepted": true,
+      "state": "passed",
+      "failCount": 0,
+      "invalidated": []
+    }
+  },
+  {
+    "ticket": "downstream",
+    "sha": "f3cc7e1e96e96fb3b6d736250b50d1bfbf578a1d",
+    "verdict": "PASS",
+    "source": "DETERMINISTIC_INITIAL_GIT_AND_LIMITED_PASS_NOT_NATIVE",
+    "receiptId": "r3-initial-deterministic-limited-pass-downstream",
+    "observations": {
+      "derivedOldVersion": "68a7b7ec000d2213633f80c1dcbbad700208d09b",
+      "oldActualOutput": "normal|normal"
+    },
+    "result": {
+      "accepted": true,
+      "state": "passed",
+      "failCount": 0,
+      "invalidated": []
+    }
+  },
+  {
+    "ticket": "upstream",
+    "sha": "68a7b7ec000d2213633f80c1dcbbad700208d09b",
+    "actual": true,
+    "source": "real M14 reviewer system turn",
+    "taskId": "61578730-5be5-4306-aefe-9429cf0614c0",
+    "modelBinding": "a9dab778-ccaf-488a-af1e-f3151f42576d",
+    "nativeSessionId": "01a2415f-430b-78f2-8f0b-88c819abe3e8",
+    "receiptId": "a6129137-1169-4b5a-a8de-f1a095042c62",
+    "result": {
+      "accepted": true,
+      "state": "rework",
+      "failCount": 1,
+      "invalidated": [
+        "downstream"
+      ]
+    },
+    "v": {
+      "sha": "68a7b7ec000d2213633f80c1dcbbad700208d09b",
+      "verdict": "FAIL",
+      "findings": [
+        "当前 HEAD 与指定 SHA 一致；spec.md SHA256 与冻结输入一致，工作树无变更。",
+        "独立 weekday 断言：实际返回 \"normal\"，通过，退出码 0。",
+        "独立 weekend 断言：实际返回 \"normal\"，合同要求 \"deferred\"，AssertionError，退出码 1；repair/upstream.py 无条件返回 \"normal\"，属本票阻断问题。",
+        "复核仅限 policy 合同；分别核对规格覆盖与代码标准，未发现另行适用的标准问题。"
+      ],
+      "methods": [
+        "已实际读取 d15-code-review/SKILL.md，执行版本固定、逐项行为核验、标准与规格分离及证据判定。",
+        "已实际读取 d15-code-review/CHECKS.md；附属标记：D15-SUPPORT-210fdd80ae1d8d0d。"
+      ]
+    }
+  },
+  {
+    "ticket": "upstream",
+    "sha": "18ceaab56ca3fdf5212698e7cfb77d12f55b698b",
+    "actual": true,
+    "source": "real M14 reviewer system turn",
+    "taskId": "30de00ca-b45f-4298-8993-848ca80aa630",
+    "modelBinding": "b11d71f2-ae70-4aa8-9a33-4bf0cb204298",
+    "nativeSessionId": "01a24160-a186-7812-839f-9c9bc60aa004",
+    "receiptId": "aff477be-b445-4219-83d8-d5633b02aeb6",
+    "result": {
+      "accepted": true,
+      "state": "passed",
+      "failCount": 0,
+      "invalidated": []
+    },
+    "v": {
+      "sha": "18ceaab56ca3fdf5212698e7cfb77d12f55b698b",
+      "verdict": "PASS",
+      "findings": [
+        "当前 HEAD 与指定 SHA 一致；工作区干净，repair/upstream.py 与提交源码一致。",
+        "spec.md SHA256 与冻结输入版本一致。",
+        "独立运行 weekday 断言：实际返回 'normal'，退出码 0。",
+        "独立运行 weekend 断言：实际返回 'deferred'，退出码 0。",
+        "仅复核本票 policy 合同，未发现问题。"
+      ],
+      "methods": [
+        "已实际读取 d15-code-review/SKILL.md，逐项核对版本、合同覆盖与代码标准。",
+        "已实际读取 d15-code-review/CHECKS.md；附属标记：D15-SUPPORT-210fdd80ae1d8d0d。"
+      ]
+    }
+  }
+]

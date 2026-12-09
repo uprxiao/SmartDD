@@ -108,7 +108,19 @@ export class TimelineProjector {
 
   private readonly acpTools = new Map<string, Record<string, unknown>>();
   constructor(private readonly driverId: DriverId, private readonly now: () => number = Date.now,
-    private readonly captureAssistantDrafts = true) {}
+    private readonly captureAssistantDrafts = true,private readonly retainManagedOperations=false) {}
+
+  // A projected operation is a receipt for the actual native response.
+  // It is not a business assertion, nor proof of stdout beyond the native
+  // response. Only the managed runtime retains its received body instead of
+  // a UI preview; AgentStore independently bounds/marks persistent storage.
+  private receipt(source:'codex-item'|'claude-result'|'claude-background'|'acp-tool',key:string,status:unknown,complete:boolean){
+    return this.retainManagedOperations?{nativeReceipt:{version:1,source,key,status:typeof status==='string'?status:'unknown',complete}}:{};
+  }
+  private receiptOutput(output:string,incomplete=false){
+    return {output:this.retainManagedOperations?output:output.slice(0,16_000),
+      ...(incomplete||!this.retainManagedOperations&&output.length>16_000?{outputTruncated:true}:{})};
+  }
 
   project(e: DriverEvent): ItemUpsert[] {
     let previous: ItemUpsert[] = [];
@@ -126,7 +138,7 @@ export class TimelineProjector {
       return this.captureAssistantDrafts && this.activityTurnId && (!e.nativeTurnId || e.nativeTurnId === this.activityTurnId)
         ? this.assistantStream.append(e.nativeItemId, e.text) : [];
     const items = this.driverId === 'claude-sdk' ? this.claude(e)
-      : this.driverId === 'antigravity-acp' ? this.acp(e) : this.codex(e);
+      : this.driverId === 'antigravity-acp' ? this.acp(e) : this.driverId==='codex-app-server'?this.codex(e):this.normalized(e);
     if (e.type === 'turn.completed' && e.nativeTurnId === this.activityTurnId) {
       this.claudeText.reset();
       return [...items, ...this.assistantStream.settle(), ...this.finishActivity(e.status, e.error)];
@@ -182,6 +194,19 @@ export class TimelineProjector {
     return items;
   }
 
+  /** Independent drivers use the normalized common events. Never interpret
+   * their opaque native payload as a Codex/Claude tool or approval. */
+  private normalized(event:DriverEvent):ItemUpsert[]{
+    if(event.type!=='item.completed'||!event.payload||typeof event.payload!=='object')return [];
+    const payload=event.payload as Record<string,unknown>;
+    if(typeof payload.text!=='string')return [];
+    if(event.itemType==='assistant_message'){
+      const item={key:event.nativeItemId,type:'assistant_message' as const,payload:{text:payload.text},terminal:'completed' as const};
+      return [!event.nativeTurnId||event.nativeTurnId===this.activityTurnId?this.assistantStream.complete(item):item];
+    }
+    if(event.itemType==='reasoning')return [{key:event.nativeItemId,type:'reasoning',payload:{text:payload.text},terminal:'completed'}];
+    return [];
+  }
   private acp(event: DriverEvent): ItemUpsert[] {
     if (event.type !== 'item.completed') return [];
     const payload = event.payload as Record<string, unknown>;
@@ -201,7 +226,9 @@ export class TimelineProjector {
     const terminal = update.status === 'completed' ? 'completed' : update.status === 'failed' ? 'failed' : null;
     if (terminal) this.acpTools.delete(key);
     else this.acpTools.set(key, update);
-    return [{ key, type: 'tool_call', terminal, payload: { name: update.title, input: update.rawInput, status: update.status, output: update.rawOutput } }];
+    const complete=!!terminal&&Object.hasOwn(update,'rawOutput')&&update.rawOutput!==undefined&&update.rawOutput!==null&&update.outputTruncated!==true&&update.truncated!==true;
+    return [{ key, type: 'tool_call', terminal, payload: { name: update.title, input: update.rawInput, status: update.status, output: update.rawOutput,
+      ...this.receipt('acp-tool',key,update.status,complete) } }];
   }
 
   private todoItem(): ItemUpsert {
@@ -327,8 +354,8 @@ export class TimelineProjector {
     tool.background = task.background ?? tool.background;
     if (e.state === 'running') return [this.claudeWork(e.nodeId, tool, {})];
     const output = task.kind === 'command' ? task.output ?? (e.state !== 'completed' ? task.summary : '') : task.summary;
-    return [this.claudeWork(e.nodeId, tool, { status: e.state, output: output?.slice(0, 16_000) ?? '',
-      ...(task.outputTruncated ? { outputTruncated: true } : {}) }, e.state === 'completed' ? 'completed' : 'failed')];
+    return [this.claudeWork(e.nodeId, tool, { status: e.state,...this.receiptOutput(output??'',task.outputTruncated===true),
+      ...this.receipt('claude-background','tool:'+e.nodeId,e.state,task.kind==='command'&&typeof task.output==='string'&&task.outputTruncated!==true) }, e.state === 'completed' ? 'completed' : 'failed')];
   }
 
   private claudeHeartbeat(payload: unknown): ItemUpsert[] {
@@ -450,6 +477,9 @@ export class TimelineProjector {
           continue;
         }
         const output = Array.isArray(block.content) ? block.content.map((c: any) => c?.text ?? '').join('\n') : text(block.content);
+        const actualText=typeof block.content==='string'||Array.isArray(block.content)&&block.content.every((c:any)=>c?.type==='text'&&typeof c.text==='string');
+        const status=failed?'failed':'completed',complete=actualText&&block.truncated!==true&&block.outputTruncated!==true;
+        const receipt=this.receipt('claude-result','tool:'+block.tool_use_id,status,complete);
         if (tool.type === 'command_execution' || tool.type === 'subagent') {
           const kind = tool.type === 'command_execution' ? 'command' : 'subagent';
           const result = results.length === 1 ? (e.payload as any).tool_use_result : undefined;
@@ -460,10 +490,10 @@ export class TimelineProjector {
             continue;
           }
           if (tool.background && (!failed || this.finals.has(block.tool_use_id))) continue;
-          out.push(this.claudeWork(block.tool_use_id, tool, { output: output.slice(0, 16_000), status: failed ? 'failed' : 'completed' }, failed ? 'failed' : 'completed'));
+          out.push(this.claudeWork(block.tool_use_id, tool, {...this.receiptOutput(output,!complete),status,...receipt},status));
           continue;
         }
-        out.push({ key: `tool:${block.tool_use_id}`, type: tool.type, payload: { name: tool.name, output: output.slice(0, 16_000), status: failed ? 'failed' : 'completed', ...(tool.type === 'proposed_plan' ? planFields(tool.input) : { input: tool.input }) }, terminal: failed ? 'failed' : 'completed' });
+        out.push({ key: `tool:${block.tool_use_id}`, type: tool.type, payload: { name: tool.name,...this.receiptOutput(output,!complete),status,...receipt, ...(tool.type === 'proposed_plan' ? planFields(tool.input) : { input: tool.input }) }, terminal:status });
       }
       return out;
     }
@@ -637,13 +667,23 @@ export class TimelineProjector {
       case 'reasoning':
         return done ? { key, type: 'reasoning', payload: { text: [...(item.summary ?? []), ...(item.content ?? [])].map(text).join('\n') }, terminal } : null;
       case 'commandExecution':
-        return { key, type: 'command_execution', payload: { command: text(item.command), cwd: item.cwd ?? null, output: text(item.aggregatedOutput).slice(0, 16_000), exitCode: item.exitCode ?? null, status }, terminal };
+        return { key, type: 'command_execution', payload: { command: text(item.command), cwd: item.cwd ?? null,
+          ...this.receiptOutput(text(item.aggregatedOutput),item.outputTruncated===true||item.truncated===true),exitCode: item.exitCode ?? null, status,
+          // Display projection may stringify an unexpected native value.
+          // Record separately which actual protocol fields were typed,
+          // before display coercion, for managed raw evidence only.
+          ...(this.retainManagedOperations?{nativeCommandFields:{schema:1,commandExact:typeof item.command==='string'&&!!item.command,
+            cwdExact:typeof item.cwd==='string'&&!!item.cwd,exitCodeExact:typeof item.exitCode==='number'&&Number.isSafeInteger(item.exitCode)}}:{}),
+          ...this.receipt('codex-item',key,item.status,done&&typeof item.aggregatedOutput==='string'&&item.outputTruncated!==true&&item.truncated!==true) }, terminal };
       case 'fileChange':
         return { key, type: 'file_change', payload: { changes: (item.changes ?? []).map((c: any) => ({ path: c.path, kind: c.kind?.type ?? c.kind })), status }, terminal };
       case 'mcpToolCall': case 'dynamicToolCall':
-        return { key, type: 'tool_call', payload: { name: `${item.server ? item.server + '/' : ''}${item.tool ?? item.name ?? ''}`, input: item.arguments ?? null, output: item.result ?? item.error ?? null, status }, terminal };
+        return { key, type: 'tool_call', payload: { name: `${item.server ? item.server + '/' : ''}${item.tool ?? item.name ?? ''}`, input: item.arguments ?? null, output: item.result ?? item.error ?? null, status,
+          ...this.receipt('codex-item',key,item.status,done&&(item.result!==null&&item.result!==undefined||item.error!==null&&item.error!==undefined)&&item.outputTruncated!==true&&item.truncated!==true) }, terminal };
       case 'fileSearch':
-        return { key, type: 'file_search', payload: { input: { pattern: text(item.query), path: item.scope ?? null }, output: text(item.results).slice(0, 16_000), status }, terminal };
+        return { key, type: 'file_search', payload: { input: { pattern: text(item.query), path: item.scope ?? null },
+          ...this.receiptOutput(text(item.results),item.outputTruncated===true||item.truncated===true),status,
+          ...this.receipt('codex-item',key,item.status,done&&item.results!=null&&item.outputTruncated!==true&&item.truncated!==true) }, terminal };
       case 'imageView':
         return { key, type: 'file_search', payload: { nativeType: 'imageView', name: 'ViewImage', input: { file_path: typeof item.path === 'string' ? item.path : null }, status }, terminal };
       case 'webSearch':

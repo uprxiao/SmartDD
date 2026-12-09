@@ -1,0 +1,436 @@
+TAP version 13
+# Subtest: official definition is role based and freezes layered Skills and actual resources
+ok 1 - official definition is role based and freezes layered Skills and actual resources
+  ---
+  duration_ms: 2.746959
+  type: 'test'
+  ...
+# Subtest: one role has multiple candidates, unique default, and a member can serve many roles; priority is explicit node then role then default
+ok 2 - one role has multiple candidates, unique default, and a member can serve many roles; priority is explicit node then role then default
+  ---
+  duration_ms: 1.485584
+  type: 'test'
+  ...
+# Subtest: missing default can be repaired by an explicit node selection, without implicit fallback
+ok 3 - missing default can be repaired by an explicit node selection, without implicit fallback
+  ---
+  duration_ms: 0.910416
+  type: 'test'
+  ...
+# Subtest: default independent favors different identities; strict definition cannot be downgraded at startup
+ok 4 - default independent favors different identities; strict definition cannot be downgraded at startup
+  ---
+  duration_ms: 1.463917
+  type: 'test'
+  ...
+# Subtest: same-model independent reviews require ordered actual fixture levels; fixed known grade vs unknown distinct
+ok 5 - same-model independent reviews require ordered actual fixture levels; fixed known grade vs unknown distinct
+  ---
+  duration_ms: 1.373875
+  type: 'test'
+  ...
+# Subtest: second preflight checks actual proposed Ticket members against reviewer levels, not only the group default
+ok 6 - second preflight checks actual proposed Ticket members against reviewer levels, not only the group default
+  ---
+  duration_ms: 13.660458
+  type: 'test'
+  ...
+# Subtest: two review slots resolving to same member are blocked even when same-model sessions allowed
+ok 7 - two review slots resolving to same member are blocked even when same-model sessions allowed
+  ---
+  duration_ms: 0.575
+  type: 'test'
+  ...
+# Subtest: strict read and missing Skills block; advisory read does not imply strong read or extra permission
+ok 8 - strict read and missing Skills block; advisory read does not imply strong read or extra permission
+  ---
+  duration_ms: 0.485333
+  type: 'test'
+  ...
+# Subtest: declared roots and ends, invalid refs, cycle and explicit rewire; no implicit root after deletion
+ok 9 - declared roots and ends, invalid refs, cycle and explicit rewire; no implicit root after deletion
+  ---
+  duration_ms: 0.432834
+  type: 'test'
+  ...
+# Subtest: custom team, role, local workflow and immutable run configuration
+ok 10 - custom team, role, local workflow and immutable run configuration
+  ---
+  duration_ms: 0.572917
+  type: 'test'
+  ...
+# Subtest: second preflight rejects absent members, incomplete/cyclic plan and excessive size; explicit ticket binding has priority
+ok 11 - second preflight rejects absent members, incomplete/cyclic plan and excessive size; explicit ticket binding has priority
+  ---
+  duration_ms: 10.2885
+  type: 'test'
+  ...
+# Subtest: strict review can be a single independent reviewer versus an actual producer, not a fixed two-reviewer requirement
+ok 12 - strict review can be a single independent reviewer versus an actual producer, not a fixed two-reviewer requirement
+  ---
+  duration_ms: 0.568459
+  type: 'test'
+  ...
+# Subtest: node optional Skill requires declared membership and explicit reason; no whole-package preload
+ok 13 - node optional Skill requires declared membership and explicit reason; no whole-package preload
+  ---
+  duration_ms: 0.987791
+  type: 'test'
+  ...
+# Subtest: project verification lifecycle selects exactly the conditional preparation method and blocks absent authorization
+ok 14 - project verification lifecycle selects exactly the conditional preparation method and blocks absent authorization
+  ---
+  duration_ms: 0.813917
+  type: 'test'
+  ...
+# Subtest: prepare has no Run, replay is idempotent, withdrawal terminal, original key never reusable
+ok 15 - prepare has no Run, replay is idempotent, withdrawal terminal, original key never reusable
+  ---
+  duration_ms: 7.840916
+  type: 'test'
+  ...
+# Subtest: accepted original returns same Run, withdraw cannot stop it, unknown projection preserves original
+ok 16 - accepted original returns same Run, withdraw cannot stop it, unknown projection preserves original
+  ---
+  duration_ms: 0.767125
+  type: 'test'
+  ...
+# Subtest: expiry applies before acceptance and query, rejects old key; changed selected Team member blocks even unused
+ok 17 - expiry applies before acceptance and query, rejects old key; changed selected Team member blocks even unused
+  ---
+  duration_ms: 1.084
+  type: 'test'
+  ...
+# Subtest: workflow dispatch count limit blocks later workers; limits freeze independently of edited workflow
+ok 18 - workflow dispatch count limit blocks later workers; limits freeze independently of edited workflow
+  ---
+  duration_ms: 4.136291
+  type: 'test'
+  ...
+# Subtest: Bot synthetic routing supports user choice, clarification and does not establish a run; memory belongs to revision
+ok 19 - Bot synthetic routing supports user choice, clarification and does not establish a run; memory belongs to revision
+  ---
+  duration_ms: 0.416417
+  type: 'test'
+  ...
+# Subtest: frozen workflow and configuration; only declared ready nodes run
+ok 20 - frozen workflow and configuration; only declared ready nodes run
+  ---
+  duration_ms: 5.031084
+  type: 'test'
+  ...
+# Subtest: plan waits, validates before confirm, and a repeated/stale receipt never expands twice
+ok 21 - plan waits, validates before confirm, and a repeated/stale receipt never expands twice
+  ---
+  duration_ms: 13.324625
+  type: 'test'
+  ...
+# Subtest: same engine runs one Ticket and multiple Tickets; integrate waits for all required results
+ok 22 - same engine runs one Ticket and multiple Tickets; integrate waits for all required results
+  ---
+  duration_ms: 43.327208
+  type: 'test'
+  ...
+# Subtest: shared-resource serialization and worker slots are respected
+ok 23 - shared-resource serialization and worker slots are respected
+  ---
+  duration_ms: 34.320375
+  type: 'test'
+  ...
+# Subtest: host quality depends on actual current evidence and cannot be settled by a Worker result
+ok 24 - host quality depends on actual current evidence and cannot be settled by a Worker result
+  ---
+  duration_ms: 33.580375
+  type: 'test'
+  ...
+# Subtest: local rework invalidates dependent Ticket, integration and evidence; unrelated results survive
+ok 25 - local rework invalidates dependent Ticket, integration and evidence; unrelated results survive
+  ---
+  duration_ms: 38.649542
+  type: 'test'
+  ...
+# Subtest: temporary failure retries same input within limit; business failure and unknown cannot retry
+ok 26 - temporary failure retries same input within limit; business failure and unknown cannot retry
+  ---
+  duration_ms: 27.079333
+  type: 'test'
+  ...
+# Subtest: unknown attempt retains shared resource and worker budget until original receipt is reconciled
+ok 27 - unknown attempt retains shared resource and worker budget until original receipt is reconciled
+  ---
+  duration_ms: 0.984125
+  type: 'test'
+  ...
+# Subtest: changing upstream specification invalidates frozen plan and requires a new confirmation
+ok 28 - changing upstream specification invalidates frozen plan and requires a new confirmation
+  ---
+  duration_ms: 19.163708
+  type: 'test'
+  ...
+# Subtest: pause stops dispatch, note does not mutate plan, stop closes synthetic active workers
+ok 29 - pause stops dispatch, note does not mutate plan, stop closes synthetic active workers
+  ---
+  duration_ms: 10.529791
+  type: 'test'
+  ...
+# Subtest: quality uses actual review evidence grade, not the preflight selection or display label
+ok 30 - quality uses actual review evidence grade, not the preflight selection or display label
+  ---
+  duration_ms: 25.467459
+  type: 'test'
+  ...
+# Subtest: required stage output type, current attempt and lineage gate downstream dispatch
+ok 31 - required stage output type, current attempt and lineage gate downstream dispatch
+  ---
+  duration_ms: 3.307875
+  type: 'test'
+  ...
+# Subtest: the same run freezes the two methods and optional selection per worker and the specification handoff is split
+ok 32 - the same run freezes the two methods and optional selection per worker and the specification handoff is split
+  ---
+  duration_ms: 6.953958
+  type: 'test'
+  ...
+# Subtest: missing verification entry is prepared as an authorized candidate before any verification can run
+ok 33 - missing verification entry is prepared as an authorized candidate before any verification can run
+  ---
+  duration_ms: 28.051792
+  type: 'test'
+  ...
+# Subtest: one Bot uses multiple workflows, two Bots share definition and exact revision, same M17 executor
+ok 34 - one Bot uses multiple workflows, two Bots share definition and exact revision, same M17 executor
+  ---
+  duration_ms: 8.106875
+  type: 'test'
+  ...
+# Subtest: draft/template copy needs local profile/project/team; no memory, credentials or prior runs
+ok 35 - draft/template copy needs local profile/project/team; no memory, credentials or prior runs
+  ---
+  duration_ms: 0.188083
+  type: 'test'
+  ...
+# Subtest: frozen source survives Bot name/state, workflow current revision and team update; old proposal rejected after Bot change
+ok 36 - frozen source survives Bot name/state, workflow current revision and team update; old proposal rejected after Bot change
+  ---
+  duration_ms: 1.522125
+  type: 'test'
+  ...
+# Subtest: unbound workflow, project, tampered binding, missing model, stale target and memory permission are rejected
+ok 37 - unbound workflow, project, tampered binding, missing model, stale target and memory permission are rejected
+  ---
+  duration_ms: 0.175958
+  type: 'test'
+  ...
+# Subtest: generic task group uses node data not ordered-app defaults, inherits chosen companion skill and rejects unknown kind
+ok 38 - generic task group uses node data not ordered-app defaults, inherits chosen companion skill and rejects unknown kind
+  ---
+  duration_ms: 1.072125
+  type: 'test'
+  ...
+# Subtest: generic non-integration gate rejects wrong review target version
+ok 39 - generic non-integration gate rejects wrong review target version
+  ---
+  duration_ms: 1.035542
+  type: 'test'
+  ...
+# Subtest: Bot-first templates expose selected Bot records, not public workflow bindings; professional methods and duties are populated
+ok 40 - Bot-first templates expose selected Bot records, not public workflow bindings; professional methods and duties are populated
+  ---
+  duration_ms: 9.001042
+  type: 'test'
+  ...
+# Subtest: clarification is an independent work, no Run; every reply updates its version and attachments
+ok 41 - clarification is an independent work, no Run; every reply updates its version and attachments
+  ---
+  duration_ms: 0.165083
+  type: 'test'
+  ...
+# Subtest: manager choices derive plan without redundant routine confirmation, only necessary methods
+ok 42 - manager choices derive plan without redundant routine confirmation, only necessary methods
+  ---
+  duration_ms: 3.561666
+  type: 'test'
+  ...
+# Subtest: template update preserves memory and identity and old accepted configuration, new launch takes new explicit revision
+ok 43 - template update preserves memory and identity and old accepted configuration, new launch takes new explicit revision
+  ---
+  duration_ms: 7.989
+  type: 'test'
+  ...
+# Subtest: strict distinct Bot review returns feedback to producer, rechecks current revision, and completes without final human gate
+ok 44 - strict distinct Bot review returns feedback to producer, rechecks current revision, and completes without final human gate
+  ---
+  duration_ms: 20.803875
+  type: 'test'
+  ...
+# Subtest: manager clarification messages and actual work event projection preserve work identity
+ok 45 - manager clarification messages and actual work event projection preserve work identity
+  ---
+  duration_ms: 1.748541
+  type: 'test'
+  ...
+# Subtest: global templates never store project reviewer; instance chooses exact other Bot and upgrade keeps binding
+ok 46 - global templates never store project reviewer; instance chooses exact other Bot and upgrade keeps binding
+  ---
+  duration_ms: 2.8965
+  type: 'test'
+  ...
+# Subtest: specified same model different member accepted; self and missing reviewer blocked; no silent replacement
+ok 47 - specified same model different member accepted; self and missing reviewer blocked; no silent replacement
+  ---
+  duration_ms: 12.195417
+  type: 'test'
+  ...
+# Subtest: A/B closed loop: failure returns original producer, stale evidence, B passes current version before A final handoff; no recursive review
+ok 48 - A/B closed loop: failure returns original producer, stale evidence, B passes current version before A final handoff; no recursive review
+  ---
+  duration_ms: 36.048833
+  type: 'test'
+  ...
+# Subtest: overall phases are fewer than concrete tasks; each named development task has its own assigned review
+ok 49 - overall phases are fewer than concrete tasks; each named development task has its own assigned review
+  ---
+  duration_ms: 1.469167
+  type: 'test'
+  ...
+# Subtest: D18 current defaults use explicit verified synthetic offerings: no GLM or fake skill placeholders
+ok 50 - D18 current defaults use explicit verified synthetic offerings: no GLM or fake skill placeholders
+  ---
+  duration_ms: 0.173375
+  type: 'test'
+  ...
+# Subtest: D18 active Bot policy fixes three reworks and escalates exactly once after four actual FAIL decisions
+ok 51 - D18 active Bot policy fixes three reworks and escalates exactly once after four actual FAIL decisions
+  ---
+  duration_ms: 9.160542
+  type: 'test'
+  ...
+# Subtest: D18 the fourth review may still pass and deliver; retain the three failed version receipts
+ok 52 - D18 the fourth review may still pass and deliver; retain the three failed version receipts
+  ---
+  duration_ms: 27.329625
+  type: 'test'
+  ...
+# Subtest: D18 temporary and unknown review attempts are not counted as a failed business review
+ok 53 - D18 temporary and unknown review attempts are not counted as a failed business review
+  ---
+  duration_ms: 11.584583
+  type: 'test'
+  ...
+# Subtest: explicit group intent only; normal chat, ambiguous and negative instructions never authorize new work
+ok 54 - explicit group intent only; normal chat, ambiguous and negative instructions never authorize new work
+  ---
+  duration_ms: 0.642292
+  type: 'test'
+  ...
+# Subtest: work identities and notes isolated; scope selector uses stable IDs
+ok 55 - work identities and notes isolated; scope selector uses stable IDs
+  ---
+  duration_ms: 12.341792
+  type: 'test'
+  ...
+# Subtest: dispatch and acknowledgement derived from the actual attempt; contract scoped to target and version
+ok 56 - dispatch and acknowledgement derived from the actual attempt; contract scoped to target and version
+  ---
+  duration_ms: 1.50275
+  type: 'test'
+  ...
+# Subtest: dynamic double review blocks downstream, reworks actual producer, invalidates old version, then allows current independent review
+ok 57 - dynamic double review blocks downstream, reworks actual producer, invalidates old version, then allows current independent review
+  ---
+  duration_ms: 4.999375
+  type: 'test'
+  ...
+# Subtest: strict dual review unsatisfied blocks candidate and does not silently select another member
+ok 58 - strict dual review unsatisfied blocks candidate and does not silently select another member
+  ---
+  duration_ms: 1.393416
+  type: 'test'
+  ...
+# Subtest: directory refresh and SOP copy preserve identity/config separation and frozen Run
+ok 59 - directory refresh and SOP copy preserve identity/config separation and frozen Run
+  ---
+  duration_ms: 1.534
+  type: 'test'
+  ...
+# Subtest: human gate after optional dual scope quality gate, no dependency cycle
+ok 60 - human gate after optional dual scope quality gate, no dependency cycle
+  ---
+  duration_ms: 1.508291
+  type: 'test'
+  ...
+# Subtest: project Bot instances and memory isolated; copy exact config, not memory or original instance ids
+ok 61 - project Bot instances and memory isolated; copy exact config, not memory or original instance ids
+  ---
+  duration_ms: 1.306541
+  type: 'test'
+  ...
+# Subtest: dynamic light path omits complex stages and retains independent review/test/gate
+ok 62 - dynamic light path omits complex stages and retains independent review/test/gate
+  ---
+  duration_ms: 13.131708
+  type: 'test'
+  ...
+# Subtest: explicit non-modifying work may use only manager, ordinary modification cannot select solo
+ok 63 - explicit non-modifying work may use only manager, ordinary modification cannot select solo
+  ---
+  duration_ms: 1.323834
+  type: 'test'
+  ...
+# Subtest: complex dynamic auto-confirm obeys frozen policy and only clean recheck
+ok 64 - complex dynamic auto-confirm obeys frozen policy and only clean recheck
+  ---
+  duration_ms: 16.540875
+  type: 'test'
+  ...
+# Subtest: fixed workflow cannot be auto-confirmed by dynamic preferences; keeps whole fixed graph
+ok 65 - fixed workflow cannot be auto-confirmed by dynamic preferences; keeps whole fixed graph
+  ---
+  duration_ms: 5.145916
+  type: 'test'
+  ...
+# Subtest: human artifact gate feedback reworks original producer and expires its receipt; disabled only future
+ok 66 - human artifact gate feedback reworks original producer and expires its receipt; disabled only future
+  ---
+  duration_ms: 2.441459
+  type: 'test'
+  ...
+# Subtest: explicit failed independent review triggers bounded rework; unknown never retries
+ok 67 - explicit failed independent review triggers bounded rework; unknown never retries
+  ---
+  duration_ms: 3.027959
+  type: 'test'
+  ...
+# Subtest: idempotent acceptance and drift of selected team settings cause rejected receipt; no second run
+ok 68 - idempotent acceptance and drift of selected team settings cause rejected receipt; no second run
+  ---
+  duration_ms: 1.087375
+  type: 'test'
+  ...
+# Subtest: generic non-research team reuses same runtime; model/role requirements block instead of fallback
+ok 69 - generic non-research team reuses same runtime; model/role requirements block instead of fallback
+  ---
+  duration_ms: 2.890541
+  type: 'test'
+  ...
+# Subtest: disabled team does not accept new work, existing run is frozen
+ok 70 - disabled team does not accept new work, existing run is frozen
+  ---
+  duration_ms: 3.334209
+  type: 'test'
+  ...
+# Subtest: opt-in explicit small presentation change can be done by one developer with current self-test evidence, no false independent review
+ok 71 - opt-in explicit small presentation change can be done by one developer with current self-test evidence, no false independent review
+  ---
+  duration_ms: 2.267458
+  type: 'test'
+  ...
+1..71
+# tests 71
+# suites 0
+# pass 71
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 334.342125

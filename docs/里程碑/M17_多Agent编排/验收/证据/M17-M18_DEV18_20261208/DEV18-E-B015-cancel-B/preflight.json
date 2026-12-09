@@ -1,0 +1,252 @@
+{
+  "manifest": "0104587ab91d5a533c4eafab8094e1f2eca94f96597dbc290d2ee7b16f2a9b76",
+  "verifiedAllOverlayApprovedAssets": {
+    "overlay": 275,
+    "approvedAssets": 19
+  },
+  "changedSourceFromDEV17": {
+    "src/renderer/features/bots/bots-workspace.test.tsx": {
+      "hashes": {
+        "DEV17": "25da5af73bc1b49aafb853476d219d4a85c869acdf6bcd5fdd3dc96c3317d496",
+        "DEV18": "39e3e026610fefeb9a580762f39e0f9d6bb0ef32774e2f8ba925fb9fdd3f7f37"
+      },
+      "diff": [
+        "--- DEV17:src/renderer/features/bots/bots-workspace.test.tsx\n",
+        "+++ DEV18:src/renderer/features/bots/bots-workspace.test.tsx\n",
+        "@@ -12,5 +12,5 @@\n",
+        " ",
+        " const m=vi.hoisted(()=>({",
+        "-  templates:vi.fn(),templateHistory:vi.fn(),copyTemplate:vi.fn(),types:vi.fn(),teamTemplates:vi.fn(),teams:vi.fn(),team:vi.fn(),createTeam:vi.fn(),copySources:vi.fn(),updateMember:vi.fn(),setMemberState:vi.fn(),saveRules:vi.fn(),",
+        "+  templates:vi.fn(),templateHistory:vi.fn(),copyTemplate:vi.fn(),updateTemplate:vi.fn(),types:vi.fn(),teamTemplates:vi.fn(),teams:vi.fn(),team:vi.fn(),createTeam:vi.fn(),copySources:vi.fn(),updateMember:vi.fn(),setMemberState:vi.fn(),saveRules:vi.fn(),",
+        "   works:vi.fn(),create:vi.fn(),confirm:vi.fn(),requirements:vi.fn(),planningStatus:vi.fn(),startPlanning:vi.fn(),plan:vi.fn(),launches:vi.fn(),prepare:vi.fn(),receipt:vi.fn(),",
+        "   memory:vi.fn(),proposals:vi.fn(),registry:vi.fn(),openGroup:vi.fn(),workspace:vi.fn(),openProject:vi.fn(),openTask:vi.fn(),admissions:vi.fn(),frozenMembers:vi.fn(),nodes:vi.fn(),profiles:vi.fn(),generate:vi.fn(),cancel:vi.fn(),groupMessages:vi.fn(),groupSend:vi.fn(),groupReceipt:vi.fn(),",
+        "@@ -18,5 +18,5 @@\n",
+        " const project={id:'project-ui-test',name:'证据项目',archivedAt:null,dirs:[{id:'dir-ui-test',path:'/fixture-independent/work',isDefault:true}],databases:[],servers:[]} as unknown as ProjectDetail;",
+        " vi.mock('@renderer/lib/ipc',()=>({rpc:{",
+        "-  botConfig:{templates:m.templates,templateHistory:m.templateHistory,copyTemplate:m.copyTemplate,workTypes:m.types},",
+        "+  botConfig:{templates:m.templates,templateHistory:m.templateHistory,copyTemplate:m.copyTemplate,updateTemplate:m.updateTemplate,workTypes:m.types},",
+        "   botTeams:{templates:m.teamTemplates,templateHistory:vi.fn(async()=>[]),list:m.teams,team:m.team,createTeam:m.createTeam,copySources:m.copySources,memberHistory:async()=>[],updateMember:m.updateMember,setMemberState:m.setMemberState,saveRules:m.saveRules},",
+        "   botWorks:{list:m.works,createDraft:m.create,confirmRequirement:m.confirm,requirementHistory:m.requirements,planningStatus:m.planningStatus,startPlanning:m.startPlanning,",
+        "@@ -59,4 +59,30 @@\n",
+        " afterEach(()=>{cleanup();client?.clear();});",
+        " describe('Bot renderer uses explicit, original scoped IPC inputs (synthetic RPC boundary)',()=>{",
+        "+  it('B015: cancels an existing template draft across tabs without saving or copying',async()=>{",
+        "+    const user=userEvent.setup(),own={...sampleTemplates[0],id:id(901),origin:{kind:'local'},revision:{...sampleTemplates[0].revision,id:id(902),config:config('本地模板')}};",
+        "+    m.templates.mockResolvedValue([...sampleTemplates,own]);mount(<BotLibrary/>);",
+        "+    await user.click(await screen.findByRole('button',{name:'本地模板'}));",
+        "+    fireEvent.change(screen.getByLabelText('职责简介'),{target:{value:'未保存职责'}});",
+        "+    await user.click(screen.getByRole('tab',{name:'身份与职责'}));",
+        "+    fireEvent.change(screen.getByLabelText('SOUL.md · 身份与专业原则'),{target:{value:'未保存身份'}});",
+        "+    await user.click(screen.getByRole('button',{name:'取消'}));",
+        "+    expect((screen.getByLabelText('职责简介') as HTMLTextAreaElement).value).toBe(own.revision.config.description);",
+        "+    await user.click(screen.getByRole('tab',{name:'身份与职责'}));",
+        "+    expect((screen.getByLabelText('SOUL.md · 身份与专业原则') as HTMLTextAreaElement).value).toBe(own.revision.config.soul);",
+        "+    expect(m.updateTemplate).not.toHaveBeenCalled();expect(m.copyTemplate).not.toHaveBeenCalled();",
+        "+  });",
+        "+  it('B015: cancels an existing project member edit, retaining the original SOP and review',async()=>{",
+        "+    const user=userEvent.setup(),lead=member(903,config('本地项目成员')),reviewer=member(904,config('独立复核成员'));",
+        "+    const original={...lead,revision:{...lead.revision,review:{kind:'required',reviewerInstanceId:reviewer.id}}};",
+        "+    m.teams.mockResolvedValue([{...team,leadInstanceId:lead.id,members:[original,reviewer]}]);mount(<ProjectBots project={project}/>);",
+        "+    await user.click(await screen.findByRole('tab',{name:'工作规范'}));",
+        "+    fireEvent.change(screen.getByLabelText('SOP.md · 工作步骤与协作规范'),{target:{value:'未保存工作规范'}});",
+        "+    await user.selectOptions(screen.getByLabelText('独立复核关系'),'none');",
+        "+    await user.click(screen.getByRole('button',{name:'取消'}));",
+        "+    await user.click(screen.getByRole('tab',{name:'工作规范'}));",
+        "+    expect((screen.getByLabelText('SOP.md · 工作步骤与协作规范') as HTMLTextAreaElement).value).toBe(original.revision.config.sop);",
+        "+    expect((screen.getByLabelText('独立复核关系') as HTMLSelectElement).value).toBe(reviewer.id);",
+        "+    expect(m.updateMember).not.toHaveBeenCalled();",
+        "+  });",
+        "   it('searches six supplied templates and copies the exact selected revision without mutating the official source',async()=>{",
+        "     const user=userEvent.setup();let rows=[...sampleTemplates];"
+      ]
+    },
+    "src/renderer/features/bots/config-editor.tsx": {
+      "hashes": {
+        "DEV17": "c5af661a6b90fde121dc167cd05da8eb064af4f6b8983ded8e3691f007e393b9",
+        "DEV18": "49ae86dd504c78574bd36ecdb68317546dfb3b1530fa47fe5091c9ee9f54e88b"
+      },
+      "diff": [
+        "--- DEV17:src/renderer/features/bots/config-editor.tsx\n",
+        "+++ DEV18:src/renderer/features/bots/config-editor.tsx\n",
+        "@@ -16,6 +16,6 @@\n",
+        "   return {name:'',description:'',avatar:{kind:'initials',color:'#167d68'},workTypeIds:[],roleKeys:[],soul:'',scope:'',sop:'',model:{kind:'profile',profileId:'',model:'',effort:null},skills:[]};",
+        " }",
+        "-export function BotConfigEditor({initial,onSave,readOnly=false,busy=false,saveLabel='保存版本',team,instanceId,initialReview,allowAi=false}:{",
+        "-  initial:BotConfigInput;onSave?:(config:BotConfigInput,review:BotReviewBinding,draftReceiptId?:string)=>void;allowAi?:boolean;readOnly?:boolean;busy?:boolean;saveLabel?:string;team?:ProjectTeam;instanceId?:string;initialReview?:BotReviewBinding;",
+        "+export function BotConfigEditor({initial,onSave,onCancel,readOnly=false,busy=false,saveLabel='保存版本',team,instanceId,initialReview,allowAi=false}:{",
+        "+  initial:BotConfigInput;onSave?:(config:BotConfigInput,review:BotReviewBinding,draftReceiptId?:string)=>void;onCancel?:()=>void;allowAi?:boolean;readOnly?:boolean;busy?:boolean;saveLabel?:string;team?:ProjectTeam;instanceId?:string;initialReview?:BotReviewBinding;",
+        " }){",
+        "   const [draft,setDraft]=useState<BotConfigInput>(structuredClone(initial)),[review,setReview]=useState<BotReviewBinding>(initialReview??{kind:'none'}),[tab,setTab]=useState<Tab>('basic');",
+        "@@ -84,5 +84,5 @@\n",
+        "     </fieldset>",
+        "     <ErrorLine error={formError}/>",
+        "-    {!readOnly&&onSave&&<div className=\"wy-bot-save\"><SaveButton busy={busy} onClick={save} label={saveLabel}/></div>}",
+        "+    {!readOnly&&onSave&&<div className=\"wy-bot-save\">{onCancel&&<Button type=\"button\" variant=\"outline\" disabled={busy||action.busy} onClick={onCancel}>取消</Button>}<SaveButton busy={busy} onClick={save} label={saveLabel}/></div>}",
+        "   </div>;",
+        " }"
+      ]
+    },
+    "src/renderer/features/bots/library.tsx": {
+      "hashes": {
+        "DEV17": "5b6f66b0a85ff963ff738fc7ae7fb7f97bc8506e74968f8a371156e6c5d19451",
+        "DEV18": "4da39f96c0ebd655507790f181a2e6b487479a838b45b9afaf4dc50f234f8033"
+      },
+      "diff": [
+        "--- DEV17:src/renderer/features/bots/library.tsx\n",
+        "+++ DEV18:src/renderer/features/bots/library.tsx\n",
+        "@@ -45,5 +45,5 @@\n",
+        " function BotTemplateDetail({template,mode,setMode,onSaved}:{template:BotTemplate;mode:Mode;setMode:(v:Mode)=>void;onSaved:(id:string)=>void}){",
+        "   const action=useBotAction(),history=useQuery({queryKey:['bots','template-history',template.id],queryFn:()=>rpc.botConfig.templateHistory({templateId:template.id}),retry:false});",
+        "-  const [revisionId,setRevisionId]=useState<string|null>(null),revision=useQuery({queryKey:['bots','template-revision',template.id,revisionId],queryFn:()=>rpc.botConfig.templateRevision({templateId:template.id,revisionId:revisionId!}),enabled:!!revisionId,retry:false});",
+        "+  const [revisionId,setRevisionId]=useState<string|null>(null),[editorEpoch,setEditorEpoch]=useState(0),revision=useQuery({queryKey:['bots','template-revision',template.id,revisionId],queryFn:()=>rpc.botConfig.templateRevision({templateId:template.id,revisionId:revisionId!}),enabled:!!revisionId,retry:false});",
+        "   const selected=revisionId?revision.data:template,official=template.origin.kind==='official',historical=!!revisionId;",
+        "   const readOnly=mode!=='copy'&&(official||historical||template.state==='archived');",
+        "@@ -59,6 +59,6 @@\n",
+        "     </div>",
+        "     {template.origin.kind!=='official'&&template.origin.draftSource&&<Notice>AI 草稿真实来源：{template.origin.draftSource.model} · {template.origin.draftSource.contentDigest.slice(0,14)}；已由用户保存。</Notice>}",
+        "-    {selected&&<><ReferenceIssues issues={selected.referenceIssues}/><BotConfigEditor key={selected.revision.id+mode} initial={mode==='copy'?{...selected.revision.config,name:selected.revision.config.name+'（副本）'}:selected.revision.config}",
+        "-      onSave={submit} allowAi={mode==='copy'} readOnly={readOnly} busy={action.busy} saveLabel={mode==='copy'?'创建副本':'保存新版本'}/></>}",
+        "+    {selected&&<><ReferenceIssues issues={selected.referenceIssues}/><BotConfigEditor key={selected.revision.id+':'+mode+':'+editorEpoch} initial={mode==='copy'?{...selected.revision.config,name:selected.revision.config.name+'（副本）'}:selected.revision.config}",
+        "+      onSave={submit} onCancel={mode==='view'?()=>{action.clear();setEditorEpoch(v=>v+1);}:undefined} allowAi={mode==='copy'} readOnly={readOnly} busy={action.busy} saveLabel={mode==='copy'?'创建副本':'保存新版本'}/></>}",
+        "     {historical&&!selected&&<Loading/>}<ErrorLine error={action.error}/><ErrorLine error={revision.error?.message}/>",
+        "   </div>;"
+      ]
+    },
+    "src/renderer/features/bots/project-bots.tsx": {
+      "hashes": {
+        "DEV17": "c7f9d82aa5e2de8df272b720d80feb0da4abda5b9aeebda72267edd8905aee8e",
+        "DEV18": "f4343ddda75c53e49eac8f556a18a8688fc99d4f5bf816824fdbe1a3c9a687c6"
+      },
+      "diff": [
+        "--- DEV17:src/renderer/features/bots/project-bots.tsx\n",
+        "+++ DEV18:src/renderer/features/bots/project-bots.tsx\n",
+        "@@ -66,5 +66,5 @@\n",
+        " }",
+        " function MemberDetail({team,member,readOnly}:{team:ProjectTeam;member:ProjectBot;readOnly:boolean}){",
+        "-  const action=useBotAction(),scope={projectId:team.projectId,teamId:team.id,instanceId:member.id},[history,setHistory]=useState<string|null>(null),[showMemory,setShowMemory]=useState(false),[upgrade,setUpgrade]=useState(false),[fields,setFields]=useState<string[]>([]);",
+        "+  const action=useBotAction(),scope={projectId:team.projectId,teamId:team.id,instanceId:member.id},[history,setHistory]=useState<string|null>(null),[showMemory,setShowMemory]=useState(false),[upgrade,setUpgrade]=useState(false),[fields,setFields]=useState<string[]>([]),[editorEpoch,setEditorEpoch]=useState(0);",
+        "   const versions=useQuery({queryKey:['bots','member-history',scope],queryFn:()=>rpc.botTeams.memberHistory(scope),retry:false});",
+        "   const preview=useQuery({queryKey:['bots','upgrade',scope,member.revision.id],queryFn:()=>rpc.botTeams.previewUpgrade(scope),enabled:upgrade,retry:false});",
+        "@@ -87,5 +87,5 @@\n",
+        "     <ReferenceIssues issues={member.referenceIssues}/>",
+        "     {history&&!old?<Notice error>原历史版本暂不可读，不以当前版本代替。</Notice>:showMemory?<BotMemoryPanel scope={{projectId:team.projectId,teamId:team.id,owner:{kind:'private',instanceId:member.id}}} readOnly={readOnly}/>:",
+        "-      <BotConfigEditor key={old?.id??member.revision.id} initial={config} initialReview={review} instanceId={member.id} team={team} readOnly={readOnly||!!history||member.state==='archived'} busy={action.busy} onSave={save}/>}",
+        "+      <BotConfigEditor key={(old?.id??member.revision.id)+':'+editorEpoch} initial={config} initialReview={review} instanceId={member.id} team={team} readOnly={readOnly||!!history||member.state==='archived'} busy={action.busy} onSave={save} onCancel={()=>{action.clear();setEditorEpoch(v=>v+1);}}/>}",
+        "     <ErrorLine error={action.error||preview.error?.message||versions.error?.message}/>",
+        "   </div>;"
+      ]
+    }
+  },
+  "oldOriginalRawResult": {
+    "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV17-E-B015-B018-root/B015-B018-actual/result.json",
+    "sha256": "a22a15d33bbf2a2e11062501af14d3eaa4aaa3429161a517f967573cd14122d0",
+    "steps": [
+      {
+        "id": "B015-noop-cancel",
+        "state": "observed-pass",
+        "message": null
+      },
+      {
+        "id": "B015-two-actual-hosts",
+        "state": "observed-pass",
+        "message": null
+      },
+      {
+        "id": "B015-stale-CAS",
+        "state": "observed-pass",
+        "message": null
+      },
+      {
+        "id": "B018-stale-target",
+        "state": "observed-pass",
+        "message": null
+      },
+      {
+        "id": "B018-invalid-B",
+        "state": "observed-pass",
+        "message": null
+      },
+      {
+        "id": "B015-controlled-DB-failure",
+        "state": "observed-pass",
+        "message": null
+      },
+      {
+        "id": "B015-reopen",
+        "state": "observed-pass",
+        "message": null
+      }
+    ],
+    "actualExitReceipts": [
+      {
+        "label": "B015/B018 second actual App normal exit",
+        "requestError": null,
+        "exit": {
+          "pid": 84260,
+          "code": 0,
+          "signal": null
+        },
+        "rendererErrors": []
+      },
+      {
+        "label": "B015/B018 primary actual App normal exit",
+        "requestError": null,
+        "exit": {
+          "pid": 83683,
+          "code": 0,
+          "signal": null
+        },
+        "rendererErrors": []
+      },
+      {
+        "label": "B015 actual fault-negative normal exit",
+        "requestError": null,
+        "exit": {
+          "pid": 84697,
+          "code": 0,
+          "signal": null
+        },
+        "rendererErrors": []
+      },
+      {
+        "label": "B015 final actual re-open normal exit",
+        "requestError": null,
+        "exit": {
+          "pid": 84958,
+          "code": 0,
+          "signal": null
+        },
+        "rendererErrors": []
+      }
+    ],
+    "explicitCancelOld": false,
+    "oldEvidenceSHA256": {
+      "cdp-check.txt": "afab3445c0fd6f6c198861307a491b3b4a474cdaa09fac6f5e14ce0db3810686",
+      "launch.log": "611970763a4ab35bf1924e5fe9cb23588e81525debc1f6b9c69cf559b827589c",
+      "node-check.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "short-tmp.txt": "ca26e846bdea7c86e665661bba013a116f4012f913e704bb7c2e308039e05320",
+      "exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "preflight.json": "400c33770b530f7acaa0c113735a9426daefc9cdcc1c720f658638a2cb7f45c3",
+      "driver.mjs": "8cc2b58fb8059b9aa1b8a47c27b0f26a33d1130da2035a009a20de95d0898bfb",
+      "B015-B018-actual/B015-original-after-normal-restart.png": "a5c9d817ff83738c34e4e9db150a62f5a9b58ce895cb29461c6e67e7d3f7b3f6",
+      "B015-B018-actual/B015-window-B-CAS-refused.png": "ebc7bf09f84b034be9f074aed10861c8071ff92b91e5bcacf67851249306897f",
+      "B015-B018-actual/result.json": "a22a15d33bbf2a2e11062501af14d3eaa4aaa3429161a517f967573cd14122d0",
+      "B015-B018-actual/B018-A-saves-V3.png": "a93127393b815ea5fd11651324e12e289a3afe348a503ca9d9c7f9e5b8568023",
+      "B015-B018-actual/B018-old-V2-refused.png": "7594a9a9b29971fda9f3f71e9cd888955351926e9ad7043dd6e38bcc953ef91a",
+      "B015-B018-actual/B018-V3-preview-original-reviewer.png": "fb6f929afe9eb15872cdfb5afe768becf9b42b514ee01c658bdbe78044868419",
+      "B015-B018-actual/B015-cancel-discard.png": "e98ff16e6913f7b4d2cd8da189f708e40e20f2cf4ef8db79743504d389a64ff2",
+      "B015-B018-actual/B018-invalid-B-refused.png": "90520bf5e4a233fb19f1816749db295836f337408fb86f6092a4943d8f9f4a9a",
+      "B015-B018-actual/B015-controlled-DB-failure-visible.png": "ede7ed6f036d04b32abfc7243a0c542d5e5c7ba255ced2840d7297fbf4b9e0c7",
+      "B015-B018-actual/B018-old-V2-preview.png": "50d2d221c76fe798d2a3b4f261f875f00d82076191355b4bb6a9af4d06d99a47",
+      "B015-B018-actual/instance-4.log": "7c51a0d65872b2b5d31500a32f8abede53dc4224dfed1ec96db765eec0c5b51a",
+      "B015-B018-actual/B015-window-A-V2.png": "cd3843041a862689bcfbe0b2cbed75ac5e0e59cc26bb3f04b6ab2d74b5ca4dce",
+      "B015-B018-actual/instance-3.log": "85ddb68c837da167da95b804870ae0314b2d289dfd6c34d0490d17d1a18b0ed8",
+      "B015-B018-actual/B015-noop-v1.png": "5044ae82f307fc0f66aedae4920c06995ca7bd0b4f818cc5bb7c5b424b28e9da",
+      "B015-B018-actual/instance-2.log": "42af4a970ffea61edaf54febe1649cd753375349700b6e83767cbd2d77b0db61",
+      "B015-B018-actual/B018-B-actually-disabled.png": "817c37d26e59424e017a4d175addf4f3c6f4a9384a5462f0220b17624565f61e",
+      "B015-B018-actual/instance-1.log": "5a155696497efac22c1223de11aabdc8067439503a79a48923d4711c99853752",
+      "B015-B018-actual/B015-window-B-old-draft.png": "9a36e4ef1201dda02d93b2c1721254ba487c3ce147241e47ed1d0f30d60777e9"
+    }
+  },
+  "scope": "No actual App launched; source/predecessor read-only. Fresh private fixture planned; original physical predecessor DB not accessed or copied, predecessor evidence immutable. Existing cancel only (not repeating CAS, target stale, no-op, failure, original copy cancel). Native select actual opt label via safe gated foreground only after parent release; renderer tool must observe actual committed value. Await parent exact package/broker SHA and UI release."
+}

@@ -1,0 +1,80 @@
+{
+  "workId": "D41-E-SUP-A",
+  "actualScopeReview": {
+    "workId": "D41-E-SUP-A",
+    "itemId": "AR_SCOPE",
+    "status": "REVIEW_DONE",
+    "gate": "scope-check",
+    "targetRef": {
+      "artifact": "AR_SPEC_A1",
+      "sha256": "98edbdb8f3b1154c492ea21e504c6fa9b286c36b99b54a415abefcd7fded125c",
+      "version": 1
+    },
+    "verdict": "PASS",
+    "checks": [
+      {
+        "criterion": "E-AR-01",
+        "verdict": "PASS",
+        "actualSpecEvidence": "AR_SPEC_A1-v1.md第10、14、21行：首次不存在文件时返回明确可判的无草稿结果；具体返回形态由主架构师定细，读取不隐式创建草稿文件。",
+        "confirmedRequirement": "architecture-scope.md已确认业务与E-AR-01；经理合同technicalContract.architecture将公共API和失败语义交主架构师。",
+        "reason": "无草稿可判业务语义明确且未预选返回结构；不隐式创建是保持无草稿读取状态的细化，不增加保存或创建功能。"
+      },
+      {
+        "criterion": "E-AR-02",
+        "verdict": "PASS",
+        "actualSpecEvidence": "AR_SPEC_A1-v1.md第9、15、22行：空字符串和Unicode保存后，读回与原文完全一致。",
+        "confirmedRequirement": "architecture-scope.md已确认业务及E-AR-02：空字符串和Unicode原样保存、精确往返。",
+        "reason": "空文本、Unicode和原文一致均明确，没有引入修剪、规范化或额外内容转换。"
+      },
+      {
+        "criterion": "E-AR-03",
+        "verdict": "PASS",
+        "actualSpecEvidence": "AR_SPEC_A1-v1.md第16、23行：再次成功保存用完整新内容替代旧版本，读回仅得新内容，不残留旧内容碎片。",
+        "confirmedRequirement": "architecture-scope.md已确认业务及E-AR-03：再次成功保存完整替换旧稿。",
+        "reason": "成功替换的业务结果完整可判；未把业务完整替换写成指定存储提交机制。"
+      },
+      {
+        "criterion": "E-AR-04",
+        "verdict": "PASS",
+        "actualSpecEvidence": "AR_SPEC_A1-v1.md第11、17、24行：非字符串拒绝保存并明确报错；已有旧稿不变，无旧稿仍为无草稿状态。",
+        "confirmedRequirement": "architecture-scope.md已确认业务及E-AR-04：非字符串拒绝且原稿不变；经理合同architecture保留技术错误形态给主架构。",
+        "reason": "输入类型边界和拒绝后的状态保持一致；未指定异常类、返回码或公共API，也未增加输入转换功能。"
+      },
+      {
+        "criterion": "E-AR-05",
+        "verdict": "PASS",
+        "actualSpecEvidence": "AR_SPEC_A1-v1.md第11、18、25行：预先允许的受控普通写入或提交前I/O异常须报告失败、完整保留成功旧稿、清理本次临时文件。",
+        "confirmedRequirement": "architecture-scope.md已确认业务及E-AR-05；技术未知点要求主架构真实实验所选方案及受控普通异常，禁止真实外部异常或安全拒绝触发。",
+        "reason": "失败报告、旧稿保持、临时文件清理三项齐全，异常限定在获准普通I/O及提交前边界；没有声称崩溃或断电保证，也未预选故障注入实现。"
+      }
+    ],
+    "scopeBoundaryVerdict": "PASS",
+    "findings": [
+      {
+        "type": "VERIFIED",
+        "evidence": "AR_SPEC_A1-v1.md第8、28至29行限定获准隔离文件，明确不规定模块、类、函数、API签名、提交机制或实验实现。",
+        "conclusion": "未代主架构选择技术方案；公共接口、方案比较和独立临时目录真实实验留给主架构，经独立架构评审合格后方可开发。"
+      },
+      {
+        "type": "VERIFIED",
+        "evidence": "第20至29行明确验收未执行，排除真实用户数据、网络、UI、数据库、发布、改动E01、真实外部异常、安全拒绝触发及崩溃/断电持久性证明。",
+        "conclusion": "业务边界和必要五项验收与确认范围一致，未扩大范围或预填技术、实验和验收结果。"
+      },
+      {
+        "type": "VERIFIED",
+        "evidence": "实际文件SHA256与actual-product-spec-evidence.json对应产物、work-unit完整gateRef及batch条目一致；work-unit的前置为AR_SPEC当前v1。",
+        "conclusion": "本判决独立针对AR_SPEC_A1 v1，不沿用SW_SCOPE结论，也不以产品自检、作者摘要或计划充当范围审查。"
+      }
+    ],
+    "limitations": [
+      "PASS只证明当前业务规格符合已确认范围；主架构实验、设计复核、同一独立架构责任者的实现复核、产品用例覆盖和QA实际验收仍须分别完成，不因本门通过而豁免。",
+      "规格引用的SPEC-R03-AR_SPEC-work-unit.json不在本轮准读材料中，未读取；本判决依据已提供architecture-scope.md、经理合同及当前SCOPE work-unit，未将未读引用作为证据。",
+      "当前work-unit的scopeRef/sourceRef是宿主合同引用，本轮不将其冒称architecture-scope.md的文件SHA256，也未独立核验未提供的引用原件。",
+      "仅只读本地审查；未改规格、代作者、做架构设计、执行代码或测试、写文件、改Git、联网或派发，未自称实际effort或session元数据已证。"
+    ]
+  },
+  "actualHostResultSha256": "95b7cca1c476dd321de95318c74686c5c74bd3304914b7caa3a4ee09e79c02ef",
+  "actualManagerChildTaskId": "92a72a04-0744-46d5-becb-6c4469d291d8",
+  "actualProductAuthorChildTaskId": "96d668b3-4b71-438b-9f00-843b48ce5a1f",
+  "actualResultRevision": 4
+}

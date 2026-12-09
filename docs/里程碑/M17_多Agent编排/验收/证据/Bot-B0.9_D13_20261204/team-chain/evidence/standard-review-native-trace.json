@@ -1,0 +1,102 @@
+[
+  {
+    "argv": [
+      "/Users/liubu/.local/share/claude/versions/2.1.334",
+      "--print",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--model",
+      "deepseek-flash",
+      "--restricted",
+      "--strict-mcp-config",
+      "--setting-sources",
+      "",
+      "--no-session-persistence",
+      "--tools",
+      "Skill",
+      "--allowedTools",
+      "Skill(d13-standard-review:d13-standard-review-code-review)",
+      "--permission-mode",
+      "dontAsk",
+      "--permission-prompts",
+      "none",
+      "--max-turns",
+      "5",
+      "--max-budget-usd",
+      "0.12",
+      "--plugin-dir",
+      "/private/tmp/d13-team-chain/runtime/standard-review-native/plugin",
+      "--",
+      "Explicitly invoke these private skills via Skill tool once each, then no other tool: d13-standard-review:d13-standard-review-code-review.\nFrozen spec: {\"task\":\"Implement a tiny local Python task-list filter as pure functions.\",\"confirmed\":[\"status=None or status=\\\"\\\" means all; exact equality otherwise\",\"query=None or query=\\\"\\\" means all\",\"search title case-insensitively with Python casefold\",\"preserve order and original rows, no mutation\",\"AND status and query conditions\",\"no side effects; no IO; no dependencies\"],\"rows\":[{\"id\":\"a\",\"status\":\"todo\",\"title\":\"Alpha task\"},{\"id\":\"b\",\"status\":\"done\",\"title\":\"BETA note\"},{\"id\":\"c\",\"status\":\"todo\",\"title\":\"beta task\"},{\"id\":\"d\",\"status\":\"done\",\"title\":\"Gamma\"}]}\nActual V2 code: \"def matches_status(task, status):\\n    if status is None or status == \\\"\\\":\\n        return True\\n    return task[\\\"status\\\"] == status\\ndef filter_tasks(tasks, status, query):\\n    q = None if query is None or query == \\\"\\\" else query.casefold()\\n    result = []\\n    for row in tasks:\\n        if matches_status(row, status) and (q is None or q in row[\\\"title\\\"].casefold()):\\n            result.append(row)\\n    return result\"\nActual V2 host receipt: {\"codeSHA256\":\"34fe70677d5b585a004d0a8653703916878063a5e66a7e2497a7257323d77de2\",\"actualTests\":[{\"id\":\"all\",\"status\":null,\"query\":null,\"expected\":[\"a\",\"b\",\"c\",\"d\"],\"observed\":[\"a\",\"b\",\"c\",\"d\"],\"passed\":true},{\"id\":\"empty\",\"status\":\"\",\"query\":\"\",\"expected\":[\"a\",\"b\",\"c\",\"d\"],\"observed\":[\"a\",\"b\",\"c\",\"d\"],\"passed\":true},{\"id\":\"status\",\"status\":\"todo\",\"query\":null,\"expected\":[\"a\",\"c\"],\"observed\":[\"a\",\"c\"],\"passed\":true},{\"id\":\"query\",\"status\":null,\"query\":\"beta\",\"expected\":[\"b\",\"c\"],\"observed\":[\"b\",\"c\"],\"passed\":true},{\"id\":\"AND\",\"status\":\"todo\",\"query\":\"BETA\",\"expected\":[\"c\"],\"observed\":[\"c\"],\"passed\":true},{\"id\":\"none\",\"status\":\"done\",\"query\":\"ALPHA\",\"expected\":[],\"observed\":[],\"passed\":true}],\"exit\":0,\"stderr\":\"\",\"passed\":true}\nAct as independent engineering standards reviewer; assess simple pure code, no IO, complexity, clear names, original rows and order. Return JSON verdict exactly PASS or FAIL, findings, notes. Do not edit.\nReturn a SINGLE JSON object (no Markdown, no surrounding explanation). Include skill_markers array populated ONLY with markers read from the explicitly loaded selected Skills. No claim of external action. Keep answer short and exact."
+    ],
+    "cwd": "/private/tmp/d13-team-chain/runtime/standard-review-native/synthetic",
+    "envNames": [
+      "ANTHROPIC_API_KEY",
+      "ANTHROPIC_AUTH_TOKEN",
+      "ANTHROPIC_BASE_URL",
+      "ANTHROPIC_DEFAULT_HAIKU_MODEL",
+      "ANTHROPIC_DEFAULT_OPUS_MODEL",
+      "ANTHROPIC_DEFAULT_SONNET_MODEL",
+      "ANTHROPIC_MODEL",
+      "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
+      "CLAUDE_CONFIG_DIR",
+      "DISABLE_AUTOUPDATER",
+      "DISABLE_TELEMETRY",
+      "ENABLE_TOOL_SEARCH",
+      "GIT_CONFIG_GLOBAL",
+      "GIT_CONFIG_NOSYSTEM",
+      "HOME",
+      "HTTPS_PROXY",
+      "HTTP_PROXY",
+      "LANG",
+      "NO_PROXY",
+      "PATH",
+      "PYTHONDONTWRITEBYTECODE",
+      "TMPDIR",
+      "XDG_CACHE_HOME",
+      "XDG_CONFIG_HOME",
+      "XDG_DATA_HOME",
+      "http_proxy",
+      "https_proxy",
+      "no_proxy"
+    ],
+    "exit": 0,
+    "timedOut": false,
+    "elapsedSec": 3.488,
+    "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n",
+    "stdoutBytes": 78588,
+    "stdoutSHA256Redacted": "3b75ef38ff966d818494bb29753f82e44147252cf1aa51aafbf0a2b05064f26d",
+    "stdout": null,
+    "process": {
+      "pid": 13808,
+      "birth": {
+        "schema": 1,
+        "state": "running",
+        "pid": 13808,
+        "startedAt": "darwin-proc-v1:1796359960:660174"
+      },
+      "initialGroup": {
+        "schema": 5,
+        "state": "running",
+        "rootPid": 13808,
+        "rootStartedAt": "darwin-proc-v1:1796359960:660174",
+        "processes": [
+          {
+            "pid": 13808,
+            "startedAt": "darwin-proc-v1:1796359960:660174"
+          }
+        ]
+      },
+      "groupAfter": {
+        "schema": 5,
+        "state": "stopped",
+        "rootPid": 13808,
+        "rootStartedAt": "darwin-proc-v1:1796359960:660174",
+        "processes": []
+      },
+      "signals": []
+    },
+    "stdoutOmitted": "Raw sanitized stream omitted; byte length and pre-omission stdoutSHA256Redacted retained; parsed minimal native records in separate *-native.json"
+  }
+]

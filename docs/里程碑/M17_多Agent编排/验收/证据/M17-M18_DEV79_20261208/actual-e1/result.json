@@ -1,0 +1,2271 @@
+{
+  "schema": 1,
+  "kind": "A009 true packaged App read-only original old/new member Work histories. Prior controlled private M14 carrier, not real native skill/model/qualification.",
+  "startedAt": "2026-12-08T15:46:23.433Z",
+  "executable": "/private/tmp/willyou-bot-development.g3HVpS/DEV72-release/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+  "asarSHA256": "642a2df7fac88623f81e0b5ed2b78de19cbd60e59abe574dc95a322677b03b62",
+  "manifestSHA256": "590da5e6c82012e182aedde6058bbb8e7111ffeae3b64ae957ecc30f085f0cac",
+  "immutableSHA": "f94a43153ddcba1579f5ca7e632e28e1ee926c2fbc77e333c46aa95acb79a297",
+  "steps": [
+    {
+      "id": "1",
+      "label": "old frozen team/original template & independent reviewer",
+      "state": "observed-pass",
+      "details": {
+        "workId": "aa409e50-70ae-43a3-ab12-a967d40ab7b4",
+        "run": {
+          "id": "447b1fc6-fcc9-45a2-8837-0b8ae1f4d2bb",
+          "state": "delivered",
+          "version": 3
+        },
+        "planId": "5a5039e8-74eb-4306-a062-9b406bdc7ba0",
+        "nodes": [
+          {
+            "planRevisionId": "5a5039e8-74eb-4306-a062-9b406bdc7ba0",
+            "ref": {
+              "itemId": "one"
+            },
+            "task": {
+              "kind": "task",
+              "stageId": "phase",
+              "id": "one",
+              "ownerInstanceId": "67ebead1-0277-40d0-bb4b-d9be167cbe96",
+              "roleKey": "author",
+              "goal": "Original private document with exact count",
+              "dependsOn": [],
+              "acceptanceCriteriaIds": [
+                "AC1"
+              ],
+              "inputs": [
+                {
+                  "kind": "requirement",
+                  "revisionId": "74c5a667-6950-4e40-84aa-210c4fff840c",
+                  "digest": "064c06dc6ffe040ccf7ef51c42f46f4d4ed82f8b04ccd1059d5dddf5f4f8a034"
+                }
+              ],
+              "outputs": [
+                {
+                  "key": "out",
+                  "artifactType": "document",
+                  "template": {
+                    "kind": "generic",
+                    "version": 1
+                  },
+                  "purpose": "deliverable"
+                }
+              ],
+              "access": {
+                "mode": "write",
+                "policyRef": "willyou-host-private-documents-v1",
+                "workspace": "private-work-documents",
+                "paths": []
+              },
+              "methods": [],
+              "validation": [
+                {
+                  "key": "check",
+                  "criterionIds": [
+                    "AC1"
+                  ],
+                  "expected": "Exact count 17",
+                  "documentCheck": {
+                    "kind": "section-text",
+                    "outputKey": "out",
+                    "section": "result",
+                    "match": "contains",
+                    "text": "Count: 17"
+                  }
+                }
+              ],
+              "failurePolicy": {
+                "automaticTransientRetry": 0,
+                "onBusinessFailure": "block"
+              }
+            },
+            "stageId": "phase",
+            "dependencies": [],
+            "nodeKey": "one",
+            "digest": "302beb1a7197908050037185a401ce7e6f4a323a8045c9eebcea8de99fa9a36c",
+            "state": "complete",
+            "version": 5
+          },
+          {
+            "planRevisionId": "5a5039e8-74eb-4306-a062-9b406bdc7ba0",
+            "ref": {
+              "itemId": "review"
+            },
+            "task": {
+              "kind": "task",
+              "stageId": "phase",
+              "id": "review",
+              "ownerInstanceId": "16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7",
+              "roleKey": "reviewer",
+              "goal": "Independently verify actual current private output",
+              "dependsOn": [
+                {
+                  "itemId": "one"
+                }
+              ],
+              "acceptanceCriteriaIds": [],
+              "inputs": [
+                {
+                  "kind": "output",
+                  "source": {
+                    "node": {
+                      "itemId": "one"
+                    },
+                    "outputKey": "out"
+                  },
+                  "artifactType": "document",
+                  "versionPolicy": "current"
+                }
+              ],
+              "outputs": [
+                {
+                  "key": "report",
+                  "artifactType": "review-report",
+                  "template": {
+                    "kind": "review",
+                    "version": 1
+                  },
+                  "purpose": "review-evidence"
+                }
+              ],
+              "access": {
+                "mode": "write",
+                "policyRef": "willyou-host-private-documents-v1",
+                "workspace": "private-work-documents",
+                "paths": []
+              },
+              "methods": [],
+              "validation": [
+                {
+                  "key": "check",
+                  "criterionIds": [],
+                  "expected": "Private review report format",
+                  "documentCheck": {
+                    "kind": "section-text",
+                    "outputKey": "report",
+                    "section": "verdict",
+                    "match": "equals",
+                    "text": "Document count independently checked"
+                  }
+                }
+              ],
+              "failurePolicy": {
+                "automaticTransientRetry": 0,
+                "onBusinessFailure": "block"
+              }
+            },
+            "stageId": "phase",
+            "dependencies": [
+              "one"
+            ],
+            "nodeKey": "review",
+            "digest": "61cb202a5103b6f749535fcb54b7e7c6353cf74948484e8e106859d516071143",
+            "state": "complete",
+            "version": 5
+          }
+        ],
+        "originalReceipt": {
+          "id": "3e1daafb-7695-4599-8226-f280817d230a",
+          "state": "accepted",
+          "settledAt": 1796744532273,
+          "reason": null,
+          "workRunId": "447b1fc6-fcc9-45a2-8837-0b8ae1f4d2bb"
+        },
+        "frozenAuthor": {
+          "id": "67ebead1-0277-40d0-bb4b-d9be167cbe96",
+          "state": "active",
+          "name": "author",
+          "model": {
+            "kind": "profile",
+            "profileId": "fixture-qualified",
+            "model": "fixture-document-model",
+            "effort": "high"
+          },
+          "revisionId": "6b25bfa4-0cd3-415d-abb5-d4b9615f7195",
+          "revisionNumber": 2,
+          "templateVersion": 1,
+          "roleKeys": [
+            "author"
+          ],
+          "review": {
+            "kind": "required",
+            "reviewerInstanceId": "16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7"
+          }
+        },
+        "frozenReviewer": {
+          "id": "16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7",
+          "state": "active",
+          "name": "reviewer",
+          "model": {
+            "kind": "profile",
+            "profileId": "fixture-qualified",
+            "model": "fixture-document-model",
+            "effort": "high"
+          },
+          "revisionId": "d9f42bec-34b7-445b-adca-a969c9255af2",
+          "revisionNumber": 1,
+          "templateVersion": 1,
+          "roleKeys": [
+            "reviewer"
+          ],
+          "review": {
+            "kind": "none"
+          }
+        },
+        "sourceCurrentMember": {
+          "id": "67ebead1-0277-40d0-bb4b-d9be167cbe96",
+          "revisionId": "418d2a6d-de02-461d-8a9e-4ce2562e5e09",
+          "templateVersion": 2,
+          "skills": [
+            {
+              "kind": "catalog",
+              "capabilityId": "7abbb62f-1e71-57fb-8b76-277e1cf4da02"
+            }
+          ],
+          "review": {
+            "kind": "required",
+            "reviewerInstanceId": "16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7"
+          }
+        },
+        "visibleFrozen": {
+          "text": "A009 original frozen member V1 work\n\nWork aa409e50-70a · 原需求 V1\n\n已交付\n需求确认稿 · V1\n已受理\n历史\nA009 original frozen member V1 work\nOnly synthetic host materials. Exact number is 17.\n实际验收条件\nAC1\nCurrent document states 17\n精确版本：064c06dc6ffe04 · 12/8/2026, 11:42:11 PM\n计划\n任务\n成员\n成果\n成员与实际资源\n原 Work 冻结团队 R2 · a2c514c72b27，不随成员当前编辑改变。\nl\nlead\nfixture-document-model · high（目标，待实证）\nV1 · 实例 a64f4583-5687-4c96-bb19-c16255640c3f\n启用\n原准入待派发：0 · 本 Work 实际占用 无已登记占用\na\nauthor\nfixture-document-model · high（目标，待实证）\nV2 · 实例 67ebead1-0277-40d0-bb4b-d9be167cbe96\n启用\n原准入待派发：0 · 本 Work 实际占用 无已登记占用\nr\nreviewer\nfixture-document-model · high（目标，待实证）\nV1 · 实例 16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7\n启用\n原准入待派发：0 · 本 Work 实际占用 无已登记占用\nc\nconsumer\nfixture-document-model · high（目标，待实证）\nV1 · 实例 7d900fa7-ec42-4c90-a519-f22ee4d2c039\n启用\n原准入待派发：0 · 本 Work 实际占用 无已登记占用",
+          "planNodes": [],
+          "cards": [
+            "需求确认稿 · V1",
+            "A009 original frozen member V1 work"
+          ]
+        }
+      }
+    },
+    {
+      "id": "2",
+      "label": "old actual exact M14 attempts and historical receipt",
+      "state": "observed-pass",
+      "details": {
+        "workId": "aa409e50-70ae-43a3-ab12-a967d40ab7b4",
+        "oldOrNewAuthorRevision": "6b25bfa4-0cd3-415d-abb5-d4b9615f7195",
+        "exact": [
+          {
+            "attempt": {
+              "id": "3b43463a-3f6b-4c27-9daf-cb40c9362520",
+              "memberId": "67ebead1-0277-40d0-bb4b-d9be167cbe96",
+              "memberRevisionId": "6b25bfa4-0cd3-415d-abb5-d4b9615f7195",
+              "state": "completed",
+              "actual": {
+                "taskId": "7d057ebf-4b7a-4c62-ab22-09537790fa8e",
+                "delegationId": "36fbf18b-8e3c-4ed1-a536-915a96554cec",
+                "attemptId": "2e005f0b-f8a6-4e69-8d2c-62c9ce27e24e",
+                "runId": "35d3940b-0860-4d4b-adc7-568efb8389d4",
+                "turnId": "a74248e2-f7e2-4eb6-840d-4c2dd8fe8815"
+              }
+            },
+            "handoffSHA": "1d86b9097a52af23654088aa4b8318085ace219249f5f223e66c77a6c00d4249",
+            "timeline": {
+              "runId": "35d3940b-0860-4d4b-adc7-568efb8389d4",
+              "turnId": "a74248e2-f7e2-4eb6-840d-4c2dd8fe8815",
+              "length": 2
+            },
+            "artifacts": [
+              {
+                "artifactId": "fd265230-02fa-4b9c-bc78-9dec8112a023",
+                "versionId": "a2574bf1-8706-4cc9-82da-693a9376b146",
+                "ordinal": 1,
+                "digest": "2809cf7b301966f4fdbe6e58ca74f52b271c9e2d036dff964f08dcf4e3fb0740"
+              }
+            ],
+            "recordedReviews": [
+              {
+                "id": "96d8ae5a-3dcb-4843-9d3a-da9fbf5c880f",
+                "workRunId": "447b1fc6-fcc9-45a2-8837-0b8ae1f4d2bb",
+                "attemptId": "10d34b4e-8a3a-47f7-8b15-daadecfa8b32",
+                "targetArtifactId": "fd265230-02fa-4b9c-bc78-9dec8112a023",
+                "targetVersionId": "a2574bf1-8706-4cc9-82da-693a9376b146",
+                "targetDigest": "2809cf7b301966f4fdbe6e58ca74f52b271c9e2d036dff964f08dcf4e3fb0740",
+                "bindingKey": "member:67ebead1-0277-40d0-bb4b-d9be167cbe96",
+                "reviewerId": "16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7",
+                "reportVersionId": "84e8bc74-b11d-44cf-b69c-7397fe298cf4",
+                "dimensions": [
+                  {
+                    "name": "准确事实",
+                    "verdict": "PASS",
+                    "evidenceIds": [
+                      "31a2d21b-a8f7-43da-9aa8-e79927918ebc"
+                    ],
+                    "findings": []
+                  }
+                ],
+                "verdict": "PASS",
+                "createdAt": 1796744535899
+              }
+            ],
+            "visibleDetail": {
+              "text": "A009 original frozen member V1 work\n\nWork aa409e50-70a · 原需求 V1\n\n已交付\n需求确认稿 · V1\n已受理\n历史\nA009 original frozen member V1 work\nOnly synthetic host materials. Exact number is 17.\n实际验收条件\nAC1\nCurrent document states 17\n精确版本：064c06dc6ffe04 · 12/8/2026, 11:42:11 PM\n计划\n任务\n成员\n成果\n实际派发与交接\nauthor\none\n当前尝试 1 · 共 1 次 · initial\n原执行完成\nreviewer\nreview\n当前尝试 1 · 共 1 次 · initial\n原执行完成\none · 尝试 1\n原执行完成\n\nauthor · 原合同 302beb1a7197 · 输入 f82e7b547313\n\n原实际成员 67ebead1-0277-40d0-bb4b-d9be167cbe96 · 冻结实例修订 6b25bfa4-0cd3-415d-abb5-d4b9615f7195 · V2 / 模板 V1 · fixture-document-model · high（目标，待实证）\n\n原操作 bot-934350ebc9be08d1523ba28a00de24a64a5ecbb8bc87f162bc83f8c7eb9d23a7。实际任务：7d057ebf-4b7a-4c62-ab22-09537790fa8e\n\n精确版本交接单\n---\n{\n  \"schema\": \"willyou-work-markdown/v1\",\n  \"metadata\": {\n    \"projectId\": \"project\",\n    \"teamId\": \"7eb03583-00dd-4244-a5d4-06b2f87be78e\",\n    \"workId\": \"aa409e50-70ae-43a3-ab12-a967d40ab7b4\",\n    \"workRunId\": \"447b1fc6-fcc9-45a2-8837-0b8ae1f4d2bb\",\n    \"planRevisionId\": \"5a5039e8-74eb-4306-a062-9b406bdc7ba0\",\n    \"node\": {\n      \"itemId\": \"one\"\n    },\n    \"attemptId\": \"3b43463a-3f6b-4c27-9daf-cb40c9362520\",\n    \"handoffId\": \"8bd4141a-6f61-4a91-af0d-37283b9d7ec5\",\n    \"revision\": 1,\n    \"sourceActorId\": \"2ad3abb4-9ac6-4986-bede-d4b2cc2765a4\",\n    \"sourceTaskId\": \"0b5ba32f-6173-4c35-a782-d903948c4563\",\n    \"sourceRunId\": \"f718b5cc-c06d-419d-9485-42df2e5ea244\",\n    \"sourceTurnId\": \"0dbdec31-b13e-480e-8462-61f8378b4ba5\",\n    \"receiverId\": \"67ebead1-0277-40d0-bb4b-d9be167cbe96\",\n    \"receiverRevisionId\": \"6b25bfa4-0cd3-415d-abb5-d4b9615f7195\",\n    \"contractDigest\": \"302beb1a7197908050037185a401ce7e6f4a323a8045c9eebcea8de99fa9a36c\",\n    \"inputDigest\": \"f82e7b547313cd5cdb9479bad259b9aee0a8de684958479c868f146c9f99e9df\",\n    \"previousAttemptId\": null,\n    \"requestKey\": \"bot-934350ebc9be08d1523ba28a00de24a64a5ecbb8bc87f162bc83f8c7eb9d23a7\",\n    \"inputs\": [\n      {\n        \"kind\": \"requirement\",\n        \"revisionId\": \"74c5a667-6950-4e40-84aa-210c4fff840c\",\n        \"digest\": \"064c06dc6ffe040ccf7ef51c42f46f4d4ed82f8b04ccd1059d5dddf5f4f8a034\",\n        \"content\": {\n          \"id\": \"e749bc48-efa1-4d8a-8fc4-bbda35591be9\",\n          \"digest\": \"d9293a5ec9415db5f0b1f9853854bbfb24b0e1f51e3c88874e9d67f26d270c13\",\n          \"bytes\": 50\n        }\n      }\n    ]\n  }\n}\n---\n# 当前任务交接单\n\n## 目标与验收\n\nOriginal private document with exact count\n\n明确委派说明：Use exact approved synthetic document\n\n验收编号：AC1\n\n- check：Exact count 17\n\n  确定性文档核对（仅准确文本）：{\"kind\":\"section-text\",\"outputKey\":\"out\",\"section\":\"result\",\"match\":\"contains\",\"text\":\"Count: 17\"}\n\n## 前置输入（精确版本，非最新同名文件）\n\n- 需求 74c5a667-6950-4e40-84aa-210c4fff840c / 064c06dc6ffe040ccf7ef51c42f46f4d4ed82f8b04ccd1059d5dddf5f4f8a034\n\n## 预期产物与模板\n\n- out / document / generic v1\n\n## 权限、范围与真实执行约束\n\n角色：author；访问请求：write；工作区：private-work-documents；仅实际宿主授权生效。\n\n## 必要方法（宿主校验后使用）\n\n## 异常与恢复\n\n临时失败的候选自动重试上限：0；业务失败：block。未知只核原收据；本交接文本不能扩大权限或改 Gate。\n\n角色指令与原交接读取回执\n\n实际角色通道 system-preset-append · claude-sdk 2.1.334 · 原生接收阶段 sdk-options-issued\n角色摘要 911c3a476de01af755345a7374e6de2a026161bf01c53815b8c3c22a57532459 · 原生资格 db074059-0edf-4144-99df-cc401e2a2ecf\n\n当前交接读取 · b8f91a91-6d3b-4cd0-9cf2-503036f6a33f\n实际材料读取 · e29bf502-580e-4047-84b5-82e2d069d334\n实际材料读取 · 89218fe5-3ac5-4dbf-a84c-1ea367d94b58\n实际材料读取 · e43b3c62-f8a7-4014-9727-9caa8c19a2d0\n当前交接读取 · fae12a9e-419e-4dd3-90b3-8535928315da\n实际材料读取 · 517c6fe1-7af9-4de4-b32f-2d4269af9887\n实际材料读取 · c9f9d5dc-5f13-4a3a-a70f-1b5a25f428cd\n实际材料读取 · 14bddd99-6def-4d20-a879-affd7b5f466d\n受控动作前核验 · 6b603646-2739-4f02-a843-88ac89b770c4\n当前交接读取 · a4f4e00b-2708-4a46-9262-0e76ee0354e1\n实际材料读取 · dc7cde2b-05d9-4258-84ef-f19f7a455279\n实际材料读取 · 59a42ab6-c8b1-4f1d-8fe6-718495bdb506\n实际材料读取 · 7650cd4f-080c-45ba-9b5f-466536329bfd\n受控动作前核验 · 6ba875af-7d56-480b-a7ae-591fb81f1110\n当前交接读取 · 34baf562-3c54-48d0-90ec-b5c3ab42d907\n实际材料读取 · 1ba1cc8a-1a1f-45f4-9062-11726e19e852\n实际材料读取 · 09c67d2c-ddb7-48eb-855c-c46bd4c70ac0\n实际材料读取 · 7fea7a7e-32f0-4e71-9271-b5b4b1992188\n受控动作前核验 · c2a05812-a2a0-4e61-8c06-434642be356e\n不以宿主读回执冒充原生自然压缩或模型实际执行证明。\n本次原会话时间线（只读）\n原 Run 35d3940b-0860-4d4b-adc7-568efb8389d4 · Turn a74248e2-f7e2-4eb6-840d-4c2dd8fe8815\n搜索\nuser_message\n12/8/2026, 11:42:12 PM\n原执行完成\n请先调用 wy_work_context 读取当前宿主绑定交接及必要输入；遵守实际权限和冻结合同，不把聊天作为授权。\nassistant_message\n12/8/2026, 11:42:13 PM\n原执行完成\nThe fixed local content has precise Count: 17 and normal termination.\n打开原 M14 会话（只读）\n本次成果及复核记录\n原结果 2e005f0b-f8a6-4e69-8d2c-62c9ce27e24e · 版本 1 · 收据 c8cf5eac-fbba-4c04-8a2c-527f5b7fe264\n\n已核实际消费 已登记完整原件收据\n\n402a2e7b-96c7-410d-b147-51cc2d3506aa · a3d1ce782b77fe9187601a4a10dc563c73ffa74492edd6b40a8a12af8d5b9e88\n宿主按原终态归账（非专业或业务通过） 16fdde2a-7e08-443b-9be5-8c99c38c80e3 · m14-terminal:3b43463a-3f6b-4c27-9daf-cb40c9362520\nout · V1 · 当前版本 · 2809cf7b3019\n原独立复核收据 · member:67ebead1-0277-40d0-bb4b-d9be167cbe96 · 通过\n通过\n当前节点质量判决：当前版本全部适用的必要关卡通过\n通过\nmember:67ebead1-0277-40d0-bb4b-d9be167cbe96\n当前目标、独立维度及真实终态均已核 · 96d8ae5a-3dcb-4843-9d3a-da9fbf5c880f · 31a2d21b-a8f7-43da-9aa8-e79927918ebc\n实际独立成员 16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7 · 目标版本 a2574bf1-8706-4cc9-82da-693a9376b146 · 原报告 84e8bc74-b11d-44cf-b69c-7397fe298cf4\n准确事实通过\n本维度证据：31a2d21b-a8f7-43da-9aa8-e79927918ebc",
+              "planNodes": [],
+              "cards": [
+                "需求确认稿 · V1",
+                "A009 original frozen member V1 work",
+                "one · 尝试 1",
+                "本次原会话时间线（只读）",
+                "本次成果及复核记录"
+              ]
+            }
+          },
+          {
+            "attempt": {
+              "id": "10d34b4e-8a3a-47f7-8b15-daadecfa8b32",
+              "memberId": "16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7",
+              "memberRevisionId": "d9f42bec-34b7-445b-adca-a969c9255af2",
+              "state": "completed",
+              "actual": {
+                "taskId": "8837a43d-3261-478b-825a-18ff2a35e997",
+                "delegationId": "5901b35c-32dc-48e0-94d0-77bb5f732b47",
+                "attemptId": "d62c12f9-659d-452a-8331-034bedb9ad28",
+                "runId": "86ea5ba0-2e71-485e-9992-a422bb8e4f35",
+                "turnId": "ebf2ffd2-4bfe-4cd2-b348-3e641abb2c51"
+              }
+            },
+            "handoffSHA": "9eeae6b1bcdcb3c03b1a2193b56faea9abdf421c54c5cdd749bee9040b873108",
+            "timeline": {
+              "runId": "86ea5ba0-2e71-485e-9992-a422bb8e4f35",
+              "turnId": "ebf2ffd2-4bfe-4cd2-b348-3e641abb2c51",
+              "length": 2
+            },
+            "artifacts": [
+              {
+                "artifactId": "e7a5f3a2-1487-4426-a8b5-7de276ec5d9d",
+                "versionId": "84e8bc74-b11d-44cf-b69c-7397fe298cf4",
+                "ordinal": 1,
+                "digest": "b5b381f051e64af0f13a75975fd0aadd691e7c189a44f8bdfb4464f9fbc06b89"
+              }
+            ],
+            "recordedReviews": [
+              {
+                "id": "96d8ae5a-3dcb-4843-9d3a-da9fbf5c880f",
+                "workRunId": "447b1fc6-fcc9-45a2-8837-0b8ae1f4d2bb",
+                "attemptId": "10d34b4e-8a3a-47f7-8b15-daadecfa8b32",
+                "targetArtifactId": "fd265230-02fa-4b9c-bc78-9dec8112a023",
+                "targetVersionId": "a2574bf1-8706-4cc9-82da-693a9376b146",
+                "targetDigest": "2809cf7b301966f4fdbe6e58ca74f52b271c9e2d036dff964f08dcf4e3fb0740",
+                "bindingKey": "member:67ebead1-0277-40d0-bb4b-d9be167cbe96",
+                "reviewerId": "16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7",
+                "reportVersionId": "84e8bc74-b11d-44cf-b69c-7397fe298cf4",
+                "dimensions": [
+                  {
+                    "name": "准确事实",
+                    "verdict": "PASS",
+                    "evidenceIds": [
+                      "31a2d21b-a8f7-43da-9aa8-e79927918ebc"
+                    ],
+                    "findings": []
+                  }
+                ],
+                "verdict": "PASS",
+                "createdAt": 1796744535899
+              }
+            ],
+            "visibleDetail": {
+              "text": "A009 original frozen member V1 work\n\nWork aa409e50-70a · 原需求 V1\n\n已交付\n需求确认稿 · V1\n已受理\n历史\nA009 original frozen member V1 work\nOnly synthetic host materials. Exact number is 17.\n实际验收条件\nAC1\nCurrent document states 17\n精确版本：064c06dc6ffe04 · 12/8/2026, 11:42:11 PM\n计划\n任务\n成员\n成果\n实际派发与交接\nauthor\none\n当前尝试 1 · 共 1 次 · initial\n原执行完成\nreviewer\nreview\n当前尝试 1 · 共 1 次 · initial\n原执行完成\nreview · 尝试 1\n原执行完成\n\nreviewer · 原合同 61cb202a5103 · 输入 bd49e159c79d\n\n原实际成员 16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7 · 冻结实例修订 d9f42bec-34b7-445b-adca-a969c9255af2 · V1 / 模板 V1 · fixture-document-model · high（目标，待实证）\n\n原操作 bot-86b695f4904fc72253e613fe219f74a20d9befa2984d29e036a3d8933a0ad9bc。实际任务：8837a43d-3261-478b-825a-18ff2a35e997\n\n精确版本交接单\n---\n{\n  \"schema\": \"willyou-work-markdown/v1\",\n  \"metadata\": {\n    \"projectId\": \"project\",\n    \"teamId\": \"7eb03583-00dd-4244-a5d4-06b2f87be78e\",\n    \"workId\": \"aa409e50-70ae-43a3-ab12-a967d40ab7b4\",\n    \"workRunId\": \"447b1fc6-fcc9-45a2-8837-0b8ae1f4d2bb\",\n    \"planRevisionId\": \"5a5039e8-74eb-4306-a062-9b406bdc7ba0\",\n    \"node\": {\n      \"itemId\": \"review\"\n    },\n    \"attemptId\": \"10d34b4e-8a3a-47f7-8b15-daadecfa8b32\",\n    \"handoffId\": \"6a40e644-c9fd-4c4e-ac70-e93f1d1b5e8c\",\n    \"revision\": 1,\n    \"sourceActorId\": \"2ad3abb4-9ac6-4986-bede-d4b2cc2765a4\",\n    \"sourceTaskId\": \"0b5ba32f-6173-4c35-a782-d903948c4563\",\n    \"sourceRunId\": \"13b45171-0903-4168-a50a-ae75e3302ee4\",\n    \"sourceTurnId\": \"6086182c-acf2-4ba0-9247-08ef169073cd\",\n    \"receiverId\": \"16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7\",\n    \"receiverRevisionId\": \"d9f42bec-34b7-445b-adca-a969c9255af2\",\n    \"contractDigest\": \"61cb202a5103b6f749535fcb54b7e7c6353cf74948484e8e106859d516071143\",\n    \"inputDigest\": \"bd49e159c79dea889959f7e465f5a475a8a720be3de08933ed40009a66823311\",\n    \"previousAttemptId\": null,\n    \"requestKey\": \"bot-86b695f4904fc72253e613fe219f74a20d9befa2984d29e036a3d8933a0ad9bc\",\n    \"inputs\": [\n      {\n        \"kind\": \"artifact\",\n        \"source\": {\n          \"node\": {\n            \"itemId\": \"one\"\n          },\n          \"outputKey\": \"out\"\n        },\n        \"artifact\": {\n          \"artifactId\": \"fd265230-02fa-4b9c-bc78-9dec8112a023\",\n          \"versionId\": \"a2574bf1-8706-4cc9-82da-693a9376b146\",\n          \"ordinal\": 1,\n          \"digest\": \"2809cf7b301966f4fdbe6e58ca74f52b271c9e2d036dff964f08dcf4e3fb0740\"\n        },\n        \"content\": {\n          \"id\": \"02a6f121-e8a9-4de6-9ad9-678d5d2b908f\",\n          \"digest\": \"2809cf7b301966f4fdbe6e58ca74f52b271c9e2d036dff964f08dcf4e3fb0740\",\n          \"bytes\": 2101\n        },\n        \"artifactType\": \"document\",\n        \"template\": {\n          \"kind\": \"generic\",\n          \"version\": 1,\n          \"schemaDigest\": \"a531ccd9e81ffe0eabda6a8ef2d26876123787e8088bfc025e821b90f6775b50\"\n        }\n      }\n    ]\n  }\n}\n---\n# 当前任务交接单\n\n## 目标与验收\n\nIndependently verify actual current private output\n\n明确委派说明：Use exact approved synthetic document\n\n验收编号：\n\n- check：Private review report format\n\n  确定性文档核对（仅准确文本）：{\"kind\":\"section-text\",\"outputKey\":\"report\",\"section\":\"verdict\",\"match\":\"equals\",\"text\":\"Document count independently checked\"}\n\n## 前置输入（精确版本，非最新同名文件）\n\n- 产物 fd265230-02fa-4b9c-bc78-9dec8112a023 / a2574bf1-8706-4cc9-82da-693a9376b146 / 2809cf7b301966f4fdbe6e58ca74f52b271c9e2d036dff964f08dcf4e3fb0740\n\n## 预期产物与模板\n\n- report / review-report / review v1\n\n## 权限、范围与真实执行约束\n\n角色：reviewer；访问请求：write；工作区：private-work-documents；仅实际宿主授权生效。\n\n## 必要方法（宿主校验后使用）\n\n## 原独立文档核对合同（不代替作者自测或软件测试）\n\n目标 one:out；实际复核 review；绑定 {\"kind\":\"member-review\",\"authorInstanceId\":\"67ebead1-0277-40d0-bb4b-d9be167cbe96\"}\n\n- 独立维度 准确事实：{\"kind\":\"section-text\",\"outputKey\":\"out\",\"section\":\"result\",\"match\":\"equals\",\"text\":\"Count: 17\"}\n\n## 异常与恢复\n\n临时失败的候选自动重试上限：0；业务失败：block。未知只核原收据；本交接文本不能扩大权限或改 Gate。\n\n角色指令与原交接读取回执\n\n实际角色通道 system-preset-append · claude-sdk 2.1.334 · 原生接收阶段 sdk-options-issued\n角色摘要 b13d348b6e51f6261e8c3771786198ad2479d1306baf9cc569948e674d0f80f7 · 原生资格 db074059-0edf-4144-99df-cc401e2a2ecf\n\n当前交接读取 · bfaf5ef8-0fb4-44a4-8904-e439269ed9a7\n实际材料读取 · 57ad27e0-a7a6-434d-896a-eede8aa6ff1d\n实际材料读取 · 93b8729e-108f-4d92-aca1-b9062190158d\n受控动作前核验 · 35c0cf20-9f2d-466e-959a-8f34d03e2383\n当前交接读取 · f2e4c0c6-eb01-4839-8daf-c5dae008ae03\n实际材料读取 · 8668d4d0-41ff-42be-b791-3f7a5add75f2\n实际材料读取 · b71abfe1-69cf-4e22-afb5-67a15a161c09\n受控动作前核验 · 5e645124-8d97-4395-b0d2-062cf4df23c7\n当前交接读取 · 96fbee57-354d-4d6c-8c39-72edac0aacfc\n实际材料读取 · cfe5b1fb-d73f-4bf8-9398-7fef6cdcfd53\n实际材料读取 · cf67ec8d-f4f8-476e-8e43-c4d459d0953d\n受控动作前核验 · c755ce37-9da7-4764-a3fc-d57cb47d53ea\n当前交接读取 · e9a032a3-282b-4ed7-824e-80ff22f56edd\n实际材料读取 · 51f74852-6342-4e4d-b2d3-233953044237\n实际材料读取 · 2a9face0-dc58-48bf-bbbd-b541a7351b17\n受控动作前核验 · e12a2a50-86a2-48d2-801c-81f977023d73\n当前交接读取 · eb4a413f-1514-4825-aa1e-4f1e76193e07\n实际材料读取 · 241c7dbf-48ab-403f-9b1e-7c81ce04f451\n实际材料读取 · ebfb2d62-cd9c-435f-a399-ac55c2bcdf8e\n受控动作前核验 · 1bebc9df-aabe-46f7-8ff6-6ac96c97c4e8\n当前交接读取 · 70334a39-9ac9-402c-a562-56a925624e50\n实际材料读取 · 5de0b211-4ef1-465d-9ed3-bee2cec05967\n实际材料读取 · a637ce9a-b58b-45a4-a651-c865a45562e4\n受控动作前核验 · de9b7f0b-0a09-46ff-8a12-ab11ca3318ad\n不以宿主读回执冒充原生自然压缩或模型实际执行证明。\n本次原会话时间线（只读）\n原 Run 86ea5ba0-2e71-485e-9992-a422bb8e4f35 · Turn ebf2ffd2-4bfe-4cd2-b348-3e641abb2c51\n搜索\nuser_message\n12/8/2026, 11:42:14 PM\n原执行完成\n请先调用 wy_work_context 读取当前宿主绑定交接及必要输入；遵守实际权限和冻结合同，不把聊天作为授权。\nassistant_message\n12/8/2026, 11:42:15 PM\n原执行完成\nOriginal independent private document review fact passes.\n打开原 M14 会话（只读）\n本次成果及复核记录\n原结果 d62c12f9-659d-452a-8331-034bedb9ad28 · 版本 1 · 收据 a7da59b6-f6e1-4e41-aa2b-46c5fd47cfdc\n\n已核实际消费 已登记完整原件收据\n\n3ad1c01f-af20-43cf-82c6-d69e66f6c8d4 · cdc08ff5ca884a38470731f54c14475746e75c9f929fb34f31bdcc723f4e67d7\n宿主按原终态归账（非专业或业务通过） 22a945b2-27ed-4b63-833f-063c7d8cede1 · m14-terminal:10d34b4e-8a3a-47f7-8b15-daadecfa8b32\nreport · V1 · 当前版本 · b5b381f051e6\n原独立复核收据 · member:67ebead1-0277-40d0-bb4b-d9be167cbe96 · 通过\n通过\n当前节点质量判决：当前版本全部适用的必要关卡通过",
+              "planNodes": [],
+              "cards": [
+                "需求确认稿 · V1",
+                "A009 original frozen member V1 work",
+                "review · 尝试 1",
+                "本次原会话时间线（只读）",
+                "本次成果及复核记录"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "3",
+      "label": "old two immutable results & original independent PASS/delivery",
+      "state": "observed-pass",
+      "details": {
+        "workId": "aa409e50-70ae-43a3-ab12-a967d40ab7b4",
+        "ready": {
+          "ready": true,
+          "nodes": [
+            {
+              "nodeKey": "one",
+              "status": "PASS",
+              "attempt": {
+                "id": "3b43463a-3f6b-4c27-9daf-cb40c9362520",
+                "work_id": "aa409e50-70ae-43a3-ab12-a967d40ab7b4",
+                "work_run_id": "447b1fc6-fcc9-45a2-8837-0b8ae1f4d2bb",
+                "plan_revision_id": "5a5039e8-74eb-4306-a062-9b406bdc7ba0",
+                "node_key": "one",
+                "ordinal": 1,
+                "reason": "initial",
+                "previous_attempt_id": null,
+                "member_id": "67ebead1-0277-40d0-bb4b-d9be167cbe96",
+                "member_revision_id": "6b25bfa4-0cd3-415d-abb5-d4b9615f7195",
+                "contract_digest": "302beb1a7197908050037185a401ce7e6f4a323a8045c9eebcea8de99fa9a36c",
+                "input_digest": "f82e7b547313cd5cdb9479bad259b9aee0a8de684958479c868f146c9f99e9df",
+                "inputs_json": "[{\"kind\":\"requirement\",\"revisionId\":\"74c5a667-6950-4e40-84aa-210c4fff840c\",\"digest\":\"064c06dc6ffe040ccf7ef51c42f46f4d4ed82f8b04ccd1059d5dddf5f4f8a034\",\"content\":{\"id\":\"e749bc48-efa1-4d8a-8fc4-bbda35591be9\",\"digest\":\"d9293a5ec9415db5f0b1f9853854bbfb24b0e1f51e3c88874e9d67f26d270c13\",\"bytes\":50}}]",
+                "instruction": "Use exact approved synthetic document",
+                "request_key": "bot-934350ebc9be08d1523ba28a00de24a64a5ecbb8bc87f162bc83f8c7eb9d23a7",
+                "intent_digest": "1111b0804fd72a6e5f0684bd6fc6c5e62a029412ab7ec0d48e78d4f08ab519ed",
+                "source_actor_id": "2ad3abb4-9ac6-4986-bede-d4b2cc2765a4",
+                "source_task_id": "0b5ba32f-6173-4c35-a782-d903948c4563",
+                "source_run_id": "f718b5cc-c06d-419d-9485-42df2e5ea244",
+                "source_turn_id": "0dbdec31-b13e-480e-8462-61f8378b4ba5",
+                "state": "completed",
+                "agent_task_id": "7d057ebf-4b7a-4c62-ab22-09537790fa8e",
+                "delegation_id": "36fbf18b-8e3c-4ed1-a536-915a96554cec",
+                "agent_attempt_id": "2e005f0b-f8a6-4e69-8d2c-62c9ce27e24e",
+                "agent_run_id": "35d3940b-0860-4d4b-adc7-568efb8389d4",
+                "agent_turn_id": "a74248e2-f7e2-4eb6-840d-4c2dd8fe8815",
+                "terminal_json": "{\"task_id\":\"7d057ebf-4b7a-4c62-ab22-09537790fa8e\",\"run_id\":\"35d3940b-0860-4d4b-adc7-568efb8389d4\",\"turn_id\":\"a74248e2-f7e2-4eb6-840d-4c2dd8fe8815\",\"status\":\"completed\"}",
+                "created_at": 1796744532526,
+                "settled_at": 1796744533509
+              },
+              "artifacts": [
+                {
+                  "artifactId": "fd265230-02fa-4b9c-bc78-9dec8112a023",
+                  "workId": "aa409e50-70ae-43a3-ab12-a967d40ab7b4",
+                  "workRunId": "447b1fc6-fcc9-45a2-8837-0b8ae1f4d2bb",
+                  "nodeKey": "one",
+                  "outputKey": "out",
+                  "ref": {
+                    "artifactId": "fd265230-02fa-4b9c-bc78-9dec8112a023",
+                    "versionId": "a2574bf1-8706-4cc9-82da-693a9376b146",
+                    "ordinal": 1,
+                    "digest": "2809cf7b301966f4fdbe6e58ca74f52b271c9e2d036dff964f08dcf4e3fb0740"
+                  },
+                  "template": {
+                    "kind": "generic",
+                    "version": 1,
+                    "schemaDigest": "a531ccd9e81ffe0eabda6a8ef2d26876123787e8088bfc025e821b90f6775b50"
+                  },
+                  "artifactType": "document",
+                  "markdown": "---\n{\n  \"schema\": \"willyou-work-markdown/v1\",\n  \"metadata\": {\n    \"projectId\": \"project\",\n    \"teamId\": \"7eb03583-00dd-4244-a5d4-06b2f87be78e\",\n    \"workId\": \"aa409e50-70ae-43a3-ab12-a967d40ab7b4\",\n    \"workRunId\": \"447b1fc6-fcc9-45a2-8837-0b8ae1f4d2bb\",\n    \"planRevisionId\": \"5a5039e8-74eb-4306-a062-9b406bdc7ba0\",\n    \"node\": {\n      \"itemId\": \"one\"\n    },\n    \"attemptId\": \"3b43463a-3f6b-4c27-9daf-cb40c9362520\",\n    \"artifactId\": \"fd265230-02fa-4b9c-bc78-9dec8112a023\",\n    \"versionId\": \"a2574bf1-8706-4cc9-82da-693a9376b146\",\n    \"ordinal\": 1,\n    \"outputKey\": \"out\",\n    \"artifactType\": \"document\",\n    \"authorInstanceId\": \"67ebead1-0277-40d0-bb4b-d9be167cbe96\",\n    \"authorInstanceRevisionId\": \"6b25bfa4-0cd3-415d-abb5-d4b9615f7195\",\n    \"actualActorBindingId\": \"01c79899-1895-4819-99bf-d04dabc935be\",\n    \"actualTaskId\": \"7d057ebf-4b7a-4c62-ab22-09537790fa8e\",\n    \"actualRunId\": \"35d3940b-0860-4d4b-adc7-568efb8389d4\",\n    \"actualTurnId\": \"a74248e2-f7e2-4eb6-840d-4c2dd8fe8815\",\n    \"nativeBindingId\": \"a51332b3-5d7a-4f30-96e5-6bc5681e125c\",\n    \"nativeSessionId\": \"synthetic-session:e67cc9f2-8963-4c18-845a-027a88c05c70\",\n    \"nativeTurnId\": \"synthetic-turn:833402:1\",\n    \"template\": {\n      \"kind\": \"generic\",\n      \"version\": 1\n    },\n    \"contractDigest\": \"302beb1a7197908050037185a401ce7e6f4a323a8045c9eebcea8de99fa9a36c\",\n    \"inputDigest\": \"f82e7b547313cd5cdb9479bad259b9aee0a8de684958479c868f146c9f99e9df\",\n    \"inputs\": [\n      {\n        \"kind\": \"requirement\",\n        \"revisionId\": \"74c5a667-6950-4e40-84aa-210c4fff840c\",\n        \"digest\": \"064c06dc6ffe040ccf7ef51c42f46f4d4ed82f8b04ccd1059d5dddf5f4f8a034\",\n        \"content\": {\n          \"id\": \"e749bc48-efa1-4d8a-8fc4-bbda35591be9\",\n          \"digest\": \"d9293a5ec9415db5f0b1f9853854bbfb24b0e1f51e3c88874e9d67f26d270c13\",\n          \"bytes\": 50\n        }\n      }\n    ],\n    \"gitProof\": null\n  }\n}\n---\n\n## 目标与输入版本\n\nOnly approved synthetic host input.\n\n## 成果及准确引用\n\nCount: 17\n\n## 完成内容与可判证据\n\nOriginal immutable text fixture only\n\n## 问题、限制及下游\n\nNo supplier or software test\n",
+                  "content": {
+                    "id": "02a6f121-e8a9-4de6-9ad9-678d5d2b908f",
+                    "digest": "2809cf7b301966f4fdbe6e58ca74f52b271c9e2d036dff964f08dcf4e3fb0740",
+                    "bytes": 2101
+                  },
+                  "relativePath": "artifacts/generic/fd265230-02fa-4b9c-bc78-9dec8112a023/v0001.md",
+                  "authorId": "67ebead1-0277-40d0-bb4b-d9be167cbe96",
+                  "attemptId": "3b43463a-3f6b-4c27-9daf-cb40c9362520",
+                  "actorBindingId": "01c79899-1895-4819-99bf-d04dabc935be",
+                  "source": {
+                    "taskId": "7d057ebf-4b7a-4c62-ab22-09537790fa8e",
+                    "runId": "35d3940b-0860-4d4b-adc7-568efb8389d4",
+                    "turnId": "a74248e2-f7e2-4eb6-840d-4c2dd8fe8815"
+                  },
+                  "inputs": [
+                    {
+                      "kind": "requirement",
+                      "revisionId": "74c5a667-6950-4e40-84aa-210c4fff840c",
+                      "digest": "064c06dc6ffe040ccf7ef51c42f46f4d4ed82f8b04ccd1059d5dddf5f4f8a034",
+                      "content": {
+                        "id": "e749bc48-efa1-4d8a-8fc4-bbda35591be9",
+                        "digest": "d9293a5ec9415db5f0b1f9853854bbfb24b0e1f51e3c88874e9d67f26d270c13",
+                        "bytes": 50
+                      }
+                    }
+                  ],
+                  "gitProof": null,
+                  "createdAt": 1796744533157,
+                  "current": true
+                }
+              ],
+              "validation": [
+                {
+                  "key": "check",
+                  "status": "PASS",
+                  "evidenceIds": [
+                    "18273634-3d84-47ea-bdb1-95463a96aa68"
+                  ]
+                }
+              ],
+              "reason": "当前版本全部适用的必要关卡通过",
+              "gates": [
+                {
+                  "key": "member:67ebead1-0277-40d0-bb4b-d9be167cbe96",
+                  "applicability": "applicable",
+                  "receiptId": "96d8ae5a-3dcb-4843-9d3a-da9fbf5c880f",
+                  "evidenceIds": [
+                    "31a2d21b-a8f7-43da-9aa8-e79927918ebc"
+                  ],
+                  "dimensions": [
+                    {
+                      "name": "准确事实",
+                      "verdict": "PASS",
+                      "evidenceIds": [
+                        "31a2d21b-a8f7-43da-9aa8-e79927918ebc"
+                      ],
+                      "findings": []
+                    }
+                  ],
+                  "reviewerInstanceId": "16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7",
+                  "reportVersionId": "84e8bc74-b11d-44cf-b69c-7397fe298cf4",
+                  "targetVersionId": "a2574bf1-8706-4cc9-82da-693a9376b146",
+                  "status": "PASS",
+                  "reason": "当前目标、独立维度及真实终态均已核"
+                }
+              ]
+            },
+            {
+              "nodeKey": "review",
+              "status": "PASS",
+              "attempt": {
+                "id": "10d34b4e-8a3a-47f7-8b15-daadecfa8b32",
+                "work_id": "aa409e50-70ae-43a3-ab12-a967d40ab7b4",
+                "work_run_id": "447b1fc6-fcc9-45a2-8837-0b8ae1f4d2bb",
+                "plan_revision_id": "5a5039e8-74eb-4306-a062-9b406bdc7ba0",
+                "node_key": "review",
+                "ordinal": 1,
+                "reason": "initial",
+                "previous_attempt_id": null,
+                "member_id": "16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7",
+                "member_revision_id": "d9f42bec-34b7-445b-adca-a969c9255af2",
+                "contract_digest": "61cb202a5103b6f749535fcb54b7e7c6353cf74948484e8e106859d516071143",
+                "input_digest": "bd49e159c79dea889959f7e465f5a475a8a720be3de08933ed40009a66823311",
+                "inputs_json": "[{\"kind\":\"artifact\",\"source\":{\"node\":{\"itemId\":\"one\"},\"outputKey\":\"out\"},\"artifact\":{\"artifactId\":\"fd265230-02fa-4b9c-bc78-9dec8112a023\",\"versionId\":\"a2574bf1-8706-4cc9-82da-693a9376b146\",\"ordinal\":1,\"digest\":\"2809cf7b301966f4fdbe6e58ca74f52b271c9e2d036dff964f08dcf4e3fb0740\"},\"content\":{\"id\":\"02a6f121-e8a9-4de6-9ad9-678d5d2b908f\",\"digest\":\"2809cf7b301966f4fdbe6e58ca74f52b271c9e2d036dff964f08dcf4e3fb0740\",\"bytes\":2101},\"artifactType\":\"document\",\"template\":{\"kind\":\"generic\",\"version\":1,\"schemaDigest\":\"a531ccd9e81ffe0eabda6a8ef2d26876123787e8088bfc025e821b90f6775b50\"}}]",
+                "instruction": "Use exact approved synthetic document",
+                "request_key": "bot-86b695f4904fc72253e613fe219f74a20d9befa2984d29e036a3d8933a0ad9bc",
+                "intent_digest": "98b4312981a58151cb8a0b7ab29b1a544ae2900658fa0dae54c69d2d8d95f121",
+                "source_actor_id": "2ad3abb4-9ac6-4986-bede-d4b2cc2765a4",
+                "source_task_id": "0b5ba32f-6173-4c35-a782-d903948c4563",
+                "source_run_id": "13b45171-0903-4168-a50a-ae75e3302ee4",
+                "source_turn_id": "6086182c-acf2-4ba0-9247-08ef169073cd",
+                "state": "completed",
+                "agent_task_id": "8837a43d-3261-478b-825a-18ff2a35e997",
+                "delegation_id": "5901b35c-32dc-48e0-94d0-77bb5f732b47",
+                "agent_attempt_id": "d62c12f9-659d-452a-8331-034bedb9ad28",
+                "agent_run_id": "86ea5ba0-2e71-485e-9992-a422bb8e4f35",
+                "agent_turn_id": "ebf2ffd2-4bfe-4cd2-b348-3e641abb2c51",
+                "terminal_json": "{\"task_id\":\"8837a43d-3261-478b-825a-18ff2a35e997\",\"run_id\":\"86ea5ba0-2e71-485e-9992-a422bb8e4f35\",\"turn_id\":\"ebf2ffd2-4bfe-4cd2-b348-3e641abb2c51\",\"status\":\"completed\"}",
+                "created_at": 1796744534225,
+                "settled_at": 1796744535965
+              },
+              "artifacts": [
+                {
+                  "artifactId": "e7a5f3a2-1487-4426-a8b5-7de276ec5d9d",
+                  "workId": "aa409e50-70ae-43a3-ab12-a967d40ab7b4",
+                  "workRunId": "447b1fc6-fcc9-45a2-8837-0b8ae1f4d2bb",
+                  "nodeKey": "review",
+                  "outputKey": "report",
+                  "ref": {
+                    "artifactId": "e7a5f3a2-1487-4426-a8b5-7de276ec5d9d",
+                    "versionId": "84e8bc74-b11d-44cf-b69c-7397fe298cf4",
+                    "ordinal": 1,
+                    "digest": "b5b381f051e64af0f13a75975fd0aadd691e7c189a44f8bdfb4464f9fbc06b89"
+                  },
+                  "template": {
+                    "kind": "review",
+                    "version": 1,
+                    "schemaDigest": "48198c069ed36f1e1861e0a4a682d9f290f76c5011100f2e290a995da2b22cb2"
+                  },
+                  "artifactType": "review-report",
+                  "markdown": "---\n{\n  \"schema\": \"willyou-work-markdown/v1\",\n  \"metadata\": {\n    \"projectId\": \"project\",\n    \"teamId\": \"7eb03583-00dd-4244-a5d4-06b2f87be78e\",\n    \"workId\": \"aa409e50-70ae-43a3-ab12-a967d40ab7b4\",\n    \"workRunId\": \"447b1fc6-fcc9-45a2-8837-0b8ae1f4d2bb\",\n    \"planRevisionId\": \"5a5039e8-74eb-4306-a062-9b406bdc7ba0\",\n    \"node\": {\n      \"itemId\": \"review\"\n    },\n    \"attemptId\": \"10d34b4e-8a3a-47f7-8b15-daadecfa8b32\",\n    \"artifactId\": \"e7a5f3a2-1487-4426-a8b5-7de276ec5d9d\",\n    \"versionId\": \"84e8bc74-b11d-44cf-b69c-7397fe298cf4\",\n    \"ordinal\": 1,\n    \"outputKey\": \"report\",\n    \"artifactType\": \"review-report\",\n    \"authorInstanceId\": \"16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7\",\n    \"authorInstanceRevisionId\": \"d9f42bec-34b7-445b-adca-a969c9255af2\",\n    \"actualActorBindingId\": \"6147b64a-10cd-4914-815d-dfa0e38c962e\",\n    \"actualTaskId\": \"8837a43d-3261-478b-825a-18ff2a35e997\",\n    \"actualRunId\": \"86ea5ba0-2e71-485e-9992-a422bb8e4f35\",\n    \"actualTurnId\": \"ebf2ffd2-4bfe-4cd2-b348-3e641abb2c51\",\n    \"nativeBindingId\": \"3e3a5dce-6b52-409f-bde1-e561ea690508\",\n    \"nativeSessionId\": \"synthetic-session:175c2fc2-2d58-4bb7-869e-3092df776587\",\n    \"nativeTurnId\": \"synthetic-turn:833404:1\",\n    \"template\": {\n      \"kind\": \"review\",\n      \"version\": 1\n    },\n    \"contractDigest\": \"61cb202a5103b6f749535fcb54b7e7c6353cf74948484e8e106859d516071143\",\n    \"inputDigest\": \"bd49e159c79dea889959f7e465f5a475a8a720be3de08933ed40009a66823311\",\n    \"inputs\": [\n      {\n        \"kind\": \"artifact\",\n        \"source\": {\n          \"node\": {\n            \"itemId\": \"one\"\n          },\n          \"outputKey\": \"out\"\n        },\n        \"artifact\": {\n          \"artifactId\": \"fd265230-02fa-4b9c-bc78-9dec8112a023\",\n          \"versionId\": \"a2574bf1-8706-4cc9-82da-693a9376b146\",\n          \"ordinal\": 1,\n          \"digest\": \"2809cf7b301966f4fdbe6e58ca74f52b271c9e2d036dff964f08dcf4e3fb0740\"\n        },\n        \"content\": {\n          \"id\": \"02a6f121-e8a9-4de6-9ad9-678d5d2b908f\",\n          \"digest\": \"2809cf7b301966f4fdbe6e58ca74f52b271c9e2d036dff964f08dcf4e3fb0740\",\n          \"bytes\": 2101\n        },\n        \"artifactType\": \"document\",\n        \"template\": {\n          \"kind\": \"generic\",\n          \"version\": 1,\n          \"schemaDigest\": \"a531ccd9e81ffe0eabda6a8ef2d26876123787e8088bfc025e821b90f6775b50\"\n        }\n      }\n    ],\n    \"gitProof\": null\n  }\n}\n---\n\n## 精确目标及规则\n\nExact private original review old\n\n## 维度与实际核查范围\n\nExact private original review old\n\n## 结论及证据\n\nDocument count independently checked\n\n## 问题表与必须修正项\n\nExact private original review old\n\n## 可选建议\n\nExact private original review old\n\n## 复审、阻塞与遗留\n\nExact private original review old\n",
+                  "content": {
+                    "id": "b65b76b8-530a-4e7e-afa8-03ed21fae5d2",
+                    "digest": "b5b381f051e64af0f13a75975fd0aadd691e7c189a44f8bdfb4464f9fbc06b89",
+                    "bytes": 2709
+                  },
+                  "relativePath": "artifacts/review/e7a5f3a2-1487-4426-a8b5-7de276ec5d9d/v0001.md",
+                  "authorId": "16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7",
+                  "attemptId": "10d34b4e-8a3a-47f7-8b15-daadecfa8b32",
+                  "actorBindingId": "6147b64a-10cd-4914-815d-dfa0e38c962e",
+                  "source": {
+                    "taskId": "8837a43d-3261-478b-825a-18ff2a35e997",
+                    "runId": "86ea5ba0-2e71-485e-9992-a422bb8e4f35",
+                    "turnId": "ebf2ffd2-4bfe-4cd2-b348-3e641abb2c51"
+                  },
+                  "inputs": [
+                    {
+                      "kind": "artifact",
+                      "source": {
+                        "node": {
+                          "itemId": "one"
+                        },
+                        "outputKey": "out"
+                      },
+                      "artifact": {
+                        "artifactId": "fd265230-02fa-4b9c-bc78-9dec8112a023",
+                        "versionId": "a2574bf1-8706-4cc9-82da-693a9376b146",
+                        "ordinal": 1,
+                        "digest": "2809cf7b301966f4fdbe6e58ca74f52b271c9e2d036dff964f08dcf4e3fb0740"
+                      },
+                      "content": {
+                        "id": "02a6f121-e8a9-4de6-9ad9-678d5d2b908f",
+                        "digest": "2809cf7b301966f4fdbe6e58ca74f52b271c9e2d036dff964f08dcf4e3fb0740",
+                        "bytes": 2101
+                      },
+                      "artifactType": "document",
+                      "template": {
+                        "kind": "generic",
+                        "version": 1,
+                        "schemaDigest": "a531ccd9e81ffe0eabda6a8ef2d26876123787e8088bfc025e821b90f6775b50"
+                      }
+                    }
+                  ],
+                  "gitProof": null,
+                  "createdAt": 1796744535217,
+                  "current": true
+                }
+              ],
+              "validation": [
+                {
+                  "key": "check",
+                  "status": "PASS",
+                  "evidenceIds": [
+                    "57bc5512-0509-4dc5-9be3-5fa2e63e7908"
+                  ]
+                }
+              ],
+              "reason": "当前版本全部适用的必要关卡通过",
+              "gates": []
+            }
+          ],
+          "artifacts": [
+            {
+              "source": {
+                "node": {
+                  "itemId": "one"
+                },
+                "outputKey": "out"
+              },
+              "artifact": {
+                "artifactId": "fd265230-02fa-4b9c-bc78-9dec8112a023",
+                "versionId": "a2574bf1-8706-4cc9-82da-693a9376b146",
+                "ordinal": 1,
+                "digest": "2809cf7b301966f4fdbe6e58ca74f52b271c9e2d036dff964f08dcf4e3fb0740"
+              }
+            }
+          ],
+          "deferrals": [],
+          "delivery": {
+            "id": "02306cd2-d104-46ce-bcc2-44887f797a89",
+            "source": {
+              "taskId": "0b5ba32f-6173-4c35-a782-d903948c4563",
+              "runId": "9845e39e-7c29-456d-b32e-85277cd82a5f",
+              "turnId": "149fbbf2-0582-4943-8f00-abf2ffa36764",
+              "memberId": "a64f4583-5687-4c96-bb19-c16255640c3f",
+              "actorBindingId": "2ad3abb4-9ac6-4986-bede-d4b2cc2765a4"
+            },
+            "summary": "Actual current Count 17 sealed and independently verified against frozen review member and version.",
+            "createdAt": 1796744538116,
+            "state": "delivered"
+          }
+        },
+        "output": [
+          {
+            "role": "author",
+            "ref": {
+              "artifactId": "fd265230-02fa-4b9c-bc78-9dec8112a023",
+              "versionId": "a2574bf1-8706-4cc9-82da-693a9376b146",
+              "ordinal": 1,
+              "digest": "2809cf7b301966f4fdbe6e58ca74f52b271c9e2d036dff964f08dcf4e3fb0740"
+            },
+            "sourceTaskId": "7d057ebf-4b7a-4c62-ab22-09537790fa8e",
+            "exactSHA": "2809cf7b301966f4fdbe6e58ca74f52b271c9e2d036dff964f08dcf4e3fb0740"
+          },
+          {
+            "role": "reviewer",
+            "ref": {
+              "artifactId": "e7a5f3a2-1487-4426-a8b5-7de276ec5d9d",
+              "versionId": "84e8bc74-b11d-44cf-b69c-7397fe298cf4",
+              "ordinal": 1,
+              "digest": "b5b381f051e64af0f13a75975fd0aadd691e7c189a44f8bdfb4464f9fbc06b89"
+            },
+            "sourceTaskId": "8837a43d-3261-478b-825a-18ff2a35e997",
+            "exactSHA": "b5b381f051e64af0f13a75975fd0aadd691e7c189a44f8bdfb4464f9fbc06b89"
+          }
+        ]
+      }
+    },
+    {
+      "id": "4",
+      "label": "new frozen team/current member V2 and unchanged B",
+      "state": "observed-pass",
+      "details": {
+        "workId": "dddd8350-b831-4e0c-89ce-7de7e131c822",
+        "run": {
+          "id": "0254c132-136d-4691-b2d5-ce30fc1ff83e",
+          "state": "delivered",
+          "version": 3
+        },
+        "planId": "c93e14b0-09b7-44fd-a9e4-6b5841f7f738",
+        "nodes": [
+          {
+            "planRevisionId": "c93e14b0-09b7-44fd-a9e4-6b5841f7f738",
+            "ref": {
+              "itemId": "one"
+            },
+            "task": {
+              "kind": "task",
+              "stageId": "phase",
+              "id": "one",
+              "ownerInstanceId": "67ebead1-0277-40d0-bb4b-d9be167cbe96",
+              "roleKey": "author",
+              "goal": "Original private document with exact count",
+              "dependsOn": [],
+              "acceptanceCriteriaIds": [
+                "AC1"
+              ],
+              "inputs": [
+                {
+                  "kind": "requirement",
+                  "revisionId": "7293e005-7614-45bb-8771-d404fc0bfb81",
+                  "digest": "cff65b6afb616dee358524dfc8227a873fb8d690035a7829c6ac29135006e800"
+                }
+              ],
+              "outputs": [
+                {
+                  "key": "out",
+                  "artifactType": "document",
+                  "template": {
+                    "kind": "generic",
+                    "version": 1
+                  },
+                  "purpose": "deliverable"
+                }
+              ],
+              "access": {
+                "mode": "write",
+                "policyRef": "willyou-host-private-documents-v1",
+                "workspace": "private-work-documents",
+                "paths": []
+              },
+              "methods": [
+                {
+                  "capabilityId": "7abbb62f-1e71-57fb-8b76-277e1cf4da02",
+                  "packageDigest": "7631a4922ec7a3d39efa47d7b3fbbba1b9775f84ea616997a9bc2fbc78d67cc7",
+                  "reason": "Approved exact host document method for this new member version"
+                }
+              ],
+              "validation": [
+                {
+                  "key": "check",
+                  "criterionIds": [
+                    "AC1"
+                  ],
+                  "expected": "Exact count 17",
+                  "documentCheck": {
+                    "kind": "section-text",
+                    "outputKey": "out",
+                    "section": "result",
+                    "match": "contains",
+                    "text": "Count: 17"
+                  }
+                }
+              ],
+              "failurePolicy": {
+                "automaticTransientRetry": 0,
+                "onBusinessFailure": "block"
+              }
+            },
+            "stageId": "phase",
+            "dependencies": [],
+            "nodeKey": "one",
+            "digest": "cc2f0a86deb66af16bb8c488e5bff500c0cc6151b5c1c6d156eef80784e8dda8",
+            "state": "complete",
+            "version": 5
+          },
+          {
+            "planRevisionId": "c93e14b0-09b7-44fd-a9e4-6b5841f7f738",
+            "ref": {
+              "itemId": "review"
+            },
+            "task": {
+              "kind": "task",
+              "stageId": "phase",
+              "id": "review",
+              "ownerInstanceId": "16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7",
+              "roleKey": "reviewer",
+              "goal": "Independently verify actual current private output",
+              "dependsOn": [
+                {
+                  "itemId": "one"
+                }
+              ],
+              "acceptanceCriteriaIds": [],
+              "inputs": [
+                {
+                  "kind": "output",
+                  "source": {
+                    "node": {
+                      "itemId": "one"
+                    },
+                    "outputKey": "out"
+                  },
+                  "artifactType": "document",
+                  "versionPolicy": "current"
+                }
+              ],
+              "outputs": [
+                {
+                  "key": "report",
+                  "artifactType": "review-report",
+                  "template": {
+                    "kind": "review",
+                    "version": 1
+                  },
+                  "purpose": "review-evidence"
+                }
+              ],
+              "access": {
+                "mode": "write",
+                "policyRef": "willyou-host-private-documents-v1",
+                "workspace": "private-work-documents",
+                "paths": []
+              },
+              "methods": [],
+              "validation": [
+                {
+                  "key": "check",
+                  "criterionIds": [],
+                  "expected": "Private review report format",
+                  "documentCheck": {
+                    "kind": "section-text",
+                    "outputKey": "report",
+                    "section": "verdict",
+                    "match": "equals",
+                    "text": "Document count independently checked"
+                  }
+                }
+              ],
+              "failurePolicy": {
+                "automaticTransientRetry": 0,
+                "onBusinessFailure": "block"
+              }
+            },
+            "stageId": "phase",
+            "dependencies": [
+              "one"
+            ],
+            "nodeKey": "review",
+            "digest": "61cb202a5103b6f749535fcb54b7e7c6353cf74948484e8e106859d516071143",
+            "state": "complete",
+            "version": 5
+          }
+        ],
+        "originalReceipt": {
+          "id": "275c0b50-d4e8-48ca-8719-8cbc86ee5f87",
+          "state": "accepted",
+          "settledAt": 1796744538980,
+          "reason": null,
+          "workRunId": "0254c132-136d-4691-b2d5-ce30fc1ff83e"
+        },
+        "frozenAuthor": {
+          "id": "67ebead1-0277-40d0-bb4b-d9be167cbe96",
+          "state": "active",
+          "name": "author",
+          "model": {
+            "kind": "profile",
+            "profileId": "fixture-qualified",
+            "model": "fixture-document-model",
+            "effort": "high"
+          },
+          "revisionId": "418d2a6d-de02-461d-8a9e-4ce2562e5e09",
+          "revisionNumber": 3,
+          "templateVersion": 2,
+          "roleKeys": [
+            "author"
+          ],
+          "review": {
+            "kind": "required",
+            "reviewerInstanceId": "16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7"
+          }
+        },
+        "frozenReviewer": {
+          "id": "16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7",
+          "state": "active",
+          "name": "reviewer",
+          "model": {
+            "kind": "profile",
+            "profileId": "fixture-qualified",
+            "model": "fixture-document-model",
+            "effort": "high"
+          },
+          "revisionId": "d9f42bec-34b7-445b-adca-a969c9255af2",
+          "revisionNumber": 1,
+          "templateVersion": 1,
+          "roleKeys": [
+            "reviewer"
+          ],
+          "review": {
+            "kind": "none"
+          }
+        },
+        "sourceCurrentMember": {
+          "id": "67ebead1-0277-40d0-bb4b-d9be167cbe96",
+          "revisionId": "418d2a6d-de02-461d-8a9e-4ce2562e5e09",
+          "templateVersion": 2,
+          "skills": [
+            {
+              "kind": "catalog",
+              "capabilityId": "7abbb62f-1e71-57fb-8b76-277e1cf4da02"
+            }
+          ],
+          "review": {
+            "kind": "required",
+            "reviewerInstanceId": "16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7"
+          }
+        },
+        "visibleFrozen": {
+          "text": "A009 future upgraded member V2 work\n\nWork dddd8350-b83 · 原需求 V1\n\n已交付\n需求确认稿 · V1\n已受理\n历史\nA009 future upgraded member V2 work\nOnly synthetic host materials. Exact number is 17.\n实际验收条件\nAC1\nCurrent document states 17\n精确版本：cff65b6afb616d · 12/8/2026, 11:42:18 PM\n计划\n任务\n成员\n成果\n成员与实际资源\n原 Work 冻结团队 R3 · 01dc8e3ac73d，不随成员当前编辑改变。\nl\nlead\nfixture-document-model · high（目标，待实证）\nV1 · 实例 a64f4583-5687-4c96-bb19-c16255640c3f\n启用\n原准入待派发：0 · 本 Work 实际占用 无已登记占用\na\nauthor\nfixture-document-model · high（目标，待实证）\nV3 · 实例 67ebead1-0277-40d0-bb4b-d9be167cbe96\n启用\n原准入待派发：0 · 本 Work 实际占用 无已登记占用\nr\nreviewer\nfixture-document-model · high（目标，待实证）\nV1 · 实例 16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7\n启用\n原准入待派发：0 · 本 Work 实际占用 无已登记占用\nc\nconsumer\nfixture-document-model · high（目标，待实证）\nV1 · 实例 7d900fa7-ec42-4c90-a519-f22ee4d2c039\n启用\n原准入待派发：0 · 本 Work 实际占用 无已登记占用",
+          "planNodes": [],
+          "cards": [
+            "需求确认稿 · V1",
+            "A009 future upgraded member V2 work"
+          ]
+        }
+      }
+    },
+    {
+      "id": "5",
+      "label": "new actual two M14 attempts & exact approved method digest",
+      "state": "observed-pass",
+      "details": {
+        "workId": "dddd8350-b831-4e0c-89ce-7de7e131c822",
+        "oldOrNewAuthorRevision": "418d2a6d-de02-461d-8a9e-4ce2562e5e09",
+        "exact": [
+          {
+            "attempt": {
+              "id": "1e47643a-7dab-410c-8938-4a696cd94040",
+              "memberId": "67ebead1-0277-40d0-bb4b-d9be167cbe96",
+              "memberRevisionId": "418d2a6d-de02-461d-8a9e-4ce2562e5e09",
+              "state": "completed",
+              "actual": {
+                "taskId": "e9f61b12-c6d3-4644-a48a-c752ed1edf33",
+                "delegationId": "14dac4e3-b37f-4ca0-998f-69697d43c5a7",
+                "attemptId": "d18413e3-14f0-4e58-b302-94dc1ead9d2b",
+                "runId": "07422cb3-9ac0-4f0c-bbba-3bf91e92a0fb",
+                "turnId": "266822cd-e9ef-436f-bfb6-6bf41ec8fa92"
+              }
+            },
+            "handoffSHA": "a743e14b2c6b297c4a83e051a3cf8650ff9f9320222a62521950bfb3373d8632",
+            "timeline": {
+              "runId": "07422cb3-9ac0-4f0c-bbba-3bf91e92a0fb",
+              "turnId": "266822cd-e9ef-436f-bfb6-6bf41ec8fa92",
+              "length": 2
+            },
+            "artifacts": [
+              {
+                "artifactId": "ee549965-54d0-4b7c-9d65-c9af876caa1d",
+                "versionId": "d6ee63b0-fc2c-41f6-9cf5-efe9758a2481",
+                "ordinal": 1,
+                "digest": "606c5583ef60b953538c7f61089949582d625d69186dab386e8f3c85c1a99f47"
+              }
+            ],
+            "recordedReviews": [
+              {
+                "id": "5be49fd3-55bb-4ad7-939d-8f019f487e33",
+                "workRunId": "0254c132-136d-4691-b2d5-ce30fc1ff83e",
+                "attemptId": "052db036-07e9-4749-843b-7074ad02cead",
+                "targetArtifactId": "ee549965-54d0-4b7c-9d65-c9af876caa1d",
+                "targetVersionId": "d6ee63b0-fc2c-41f6-9cf5-efe9758a2481",
+                "targetDigest": "606c5583ef60b953538c7f61089949582d625d69186dab386e8f3c85c1a99f47",
+                "bindingKey": "member:67ebead1-0277-40d0-bb4b-d9be167cbe96",
+                "reviewerId": "16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7",
+                "reportVersionId": "2a70d46b-9bff-4f8e-9035-f0fc512f06cf",
+                "dimensions": [
+                  {
+                    "name": "准确事实",
+                    "verdict": "PASS",
+                    "evidenceIds": [
+                      "8c7d0b31-a28a-4dba-a936-bfa9990f272b"
+                    ],
+                    "findings": []
+                  }
+                ],
+                "verdict": "PASS",
+                "createdAt": 1796744543058
+              }
+            ],
+            "visibleDetail": {
+              "text": "A009 future upgraded member V2 work\n\nWork dddd8350-b83 · 原需求 V1\n\n已交付\n需求确认稿 · V1\n已受理\n历史\nA009 future upgraded member V2 work\nOnly synthetic host materials. Exact number is 17.\n实际验收条件\nAC1\nCurrent document states 17\n精确版本：cff65b6afb616d · 12/8/2026, 11:42:18 PM\n计划\n任务\n成员\n成果\n实际派发与交接\nauthor\none\n当前尝试 1 · 共 1 次 · initial\n原执行完成\nreviewer\nreview\n当前尝试 1 · 共 1 次 · initial\n原执行完成\none · 尝试 1\n原执行完成\n\nauthor · 原合同 cc2f0a86deb6 · 输入 a73cd65f7d94\n\n原实际成员 67ebead1-0277-40d0-bb4b-d9be167cbe96 · 冻结实例修订 418d2a6d-de02-461d-8a9e-4ce2562e5e09 · V3 / 模板 V2 · fixture-document-model · high（目标，待实证）\n\n原操作 bot-de9a10edb19d4f38de6d546b5ddd3ec7e3f59632e879ba8bb1464cff1d3d3c6a。实际任务：e9f61b12-c6d3-4644-a48a-c752ed1edf33\n\n精确版本交接单\n---\n{\n  \"schema\": \"willyou-work-markdown/v1\",\n  \"metadata\": {\n    \"projectId\": \"project\",\n    \"teamId\": \"7eb03583-00dd-4244-a5d4-06b2f87be78e\",\n    \"workId\": \"dddd8350-b831-4e0c-89ce-7de7e131c822\",\n    \"workRunId\": \"0254c132-136d-4691-b2d5-ce30fc1ff83e\",\n    \"planRevisionId\": \"c93e14b0-09b7-44fd-a9e4-6b5841f7f738\",\n    \"node\": {\n      \"itemId\": \"one\"\n    },\n    \"attemptId\": \"1e47643a-7dab-410c-8938-4a696cd94040\",\n    \"handoffId\": \"e844bf2e-1726-4090-9120-4f76a125b8d0\",\n    \"revision\": 1,\n    \"sourceActorId\": \"1edf7b7b-f039-4699-a79b-2ff00f2e4b9b\",\n    \"sourceTaskId\": \"2e71c69a-e76b-45e4-8081-99d6c291e690\",\n    \"sourceRunId\": \"19381a01-4dbf-4ecb-902c-c7ef4aea17af\",\n    \"sourceTurnId\": \"cd82549a-227a-4f83-be07-4c5b78359535\",\n    \"receiverId\": \"67ebead1-0277-40d0-bb4b-d9be167cbe96\",\n    \"receiverRevisionId\": \"418d2a6d-de02-461d-8a9e-4ce2562e5e09\",\n    \"contractDigest\": \"cc2f0a86deb66af16bb8c488e5bff500c0cc6151b5c1c6d156eef80784e8dda8\",\n    \"inputDigest\": \"a73cd65f7d9452eeb009f10474c7fb3c64811a2cfcb3cce9e6e78c6791eba252\",\n    \"previousAttemptId\": null,\n    \"requestKey\": \"bot-de9a10edb19d4f38de6d546b5ddd3ec7e3f59632e879ba8bb1464cff1d3d3c6a\",\n    \"inputs\": [\n      {\n        \"kind\": \"requirement\",\n        \"revisionId\": \"7293e005-7614-45bb-8771-d404fc0bfb81\",\n        \"digest\": \"cff65b6afb616dee358524dfc8227a873fb8d690035a7829c6ac29135006e800\",\n        \"content\": {\n          \"id\": \"1bff12ea-b3a5-4422-950c-7bd9d71e7bf8\",\n          \"digest\": \"d9293a5ec9415db5f0b1f9853854bbfb24b0e1f51e3c88874e9d67f26d270c13\",\n          \"bytes\": 50\n        }\n      }\n    ]\n  }\n}\n---\n# 当前任务交接单\n\n## 目标与验收\n\nOriginal private document with exact count\n\n明确委派说明：Use exact approved synthetic document\n\n验收编号：AC1\n\n- check：Exact count 17\n\n  确定性文档核对（仅准确文本）：{\"kind\":\"section-text\",\"outputKey\":\"out\",\"section\":\"result\",\"match\":\"contains\",\"text\":\"Count: 17\"}\n\n## 前置输入（精确版本，非最新同名文件）\n\n- 需求 7293e005-7614-45bb-8771-d404fc0bfb81 / cff65b6afb616dee358524dfc8227a873fb8d690035a7829c6ac29135006e800\n\n## 预期产物与模板\n\n- out / document / generic v1\n\n## 权限、范围与真实执行约束\n\n角色：author；访问请求：write；工作区：private-work-documents；仅实际宿主授权生效。\n\n## 必要方法（宿主校验后使用）\n\n- 7abbb62f-1e71-57fb-8b76-277e1cf4da02 / 7631a4922ec7a3d39efa47d7b3fbbba1b9775f84ea616997a9bc2fbc78d67cc7：Approved exact host document method for this new member version\n\n## 异常与恢复\n\n临时失败的候选自动重试上限：0；业务失败：block。未知只核原收据；本交接文本不能扩大权限或改 Gate。\n\n角色指令与原交接读取回执\n\n实际角色通道 system-preset-append · claude-sdk 2.1.334 · 原生接收阶段 sdk-options-issued\n角色摘要 911c3a476de01af755345a7374e6de2a026161bf01c53815b8c3c22a57532459 · 原生资格 db074059-0edf-4144-99df-cc401e2a2ecf\n\n当前交接读取 · d73974e0-d23e-4319-adcb-0cf766e5136d\n实际材料读取 · 8c749b92-54de-45b6-ade8-a46f67fd4520\n实际材料读取 · 6e8bd723-4b0d-4093-802d-c05935d74753\n实际材料读取 · 8be52df0-d134-4a6b-9382-35aa0ea40af1\n实际材料读取 · 0c9031f1-2ad1-47de-b00c-36c41606da2b\n实际材料读取 · 25e50954-8b03-4c5c-8b35-9d633746c7dd\n实际材料读取 · f5e0187f-8d53-403b-9a27-1219124b3415\n实际材料读取 · e0548196-6ef6-43a1-826e-2b717c3f9c00\n当前交接读取 · 9a00b014-e245-4fb6-81fd-36453f572e34\n实际材料读取 · 6996f750-3825-4279-aa6e-d3503b8e8832\n实际材料读取 · 26f6b746-3603-45a4-b734-1982a34e7155\n实际材料读取 · ae0f5b6d-7854-4aef-8ce5-f16c2f517bd4\n实际材料读取 · d2bc40e3-9f5e-4057-9f9d-2afdb8f0c372\n实际材料读取 · 7826a7d1-964e-42ca-8ddd-a601d9f60939\n受控动作前核验 · df17c33b-e853-4f2b-95c7-2da0788bb286\n当前交接读取 · b0a98232-88e3-46cf-b435-344eb3145b08\n实际材料读取 · 586e4ead-98dd-4e14-8b99-dceb15608e6a\n实际材料读取 · 0ed5e053-f578-4023-add0-4e732ccb9720\n实际材料读取 · 976efc0e-04ea-4ee4-9284-0cae031b196c\n实际材料读取 · ec083dc0-a2d1-450c-b333-5d62d758978d\n实际材料读取 · 7a7394ed-1a8b-4642-b7ed-9e3462e307ab\n受控动作前核验 · bb5674ef-f085-4b77-b03d-18525f6cec01\n当前交接读取 · cce5c5fd-9699-41e8-b888-c2817f2964ef\n实际材料读取 · 621455c8-85b6-405e-ae96-dacdd914b796\n实际材料读取 · c28e196b-699c-4379-b542-cae790063861\n实际材料读取 · 1487e310-3f8f-462d-9130-efd6d1574356\n实际材料读取 · 307cdeaf-c68e-48e1-8ef5-997c8cbecfe4\n实际材料读取 · 88e42287-a052-4c65-9996-d4ff09ec277f\n受控动作前核验 · 4661d449-9404-4e25-ad27-a27fdb163cf4\n不以宿主读回执冒充原生自然压缩或模型实际执行证明。\n本次原会话时间线（只读）\n原 Run 07422cb3-9ac0-4f0c-bbba-3bf91e92a0fb · Turn 266822cd-e9ef-436f-bfb6-6bf41ec8fa92\n搜索\nuser_message\n12/8/2026, 11:42:19 PM\n原执行完成\n请先调用 wy_work_context 读取当前宿主绑定交接及必要输入；遵守实际权限和冻结合同，不把聊天作为授权。\nassistant_message\n12/8/2026, 11:42:20 PM\n原执行完成\nThe fixed local content has precise Count: 17 and normal termination.\n打开原 M14 会话（只读）\n本次成果及复核记录\n原结果 d18413e3-14f0-4e58-b302-94dc1ead9d2b · 版本 1 · 收据 81717f79-bbb9-49ae-9d2f-a604bb6e102b\n\n已核实际消费 已登记完整原件收据\n\nbb30a6c8-0f98-41b2-91c3-297619db218b · e332d5d0b2760f2bb02555715315bd3cc1b0a4da76a0019eb9c7d2dbda220e66\n宿主按原终态归账（非专业或业务通过） aba69d72-e551-4a1b-ba49-7de7f70a9e79 · m14-terminal:1e47643a-7dab-410c-8938-4a696cd94040\nout · V1 · 当前版本 · 606c5583ef60\n原独立复核收据 · member:67ebead1-0277-40d0-bb4b-d9be167cbe96 · 通过\n通过\n当前节点质量判决：当前版本全部适用的必要关卡通过\n通过\nmember:67ebead1-0277-40d0-bb4b-d9be167cbe96\n当前目标、独立维度及真实终态均已核 · 5be49fd3-55bb-4ad7-939d-8f019f487e33 · 8c7d0b31-a28a-4dba-a936-bfa9990f272b\n实际独立成员 16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7 · 目标版本 d6ee63b0-fc2c-41f6-9cf5-efe9758a2481 · 原报告 2a70d46b-9bff-4f8e-9035-f0fc512f06cf\n准确事实通过\n本维度证据：8c7d0b31-a28a-4dba-a936-bfa9990f272b",
+              "planNodes": [],
+              "cards": [
+                "需求确认稿 · V1",
+                "A009 future upgraded member V2 work",
+                "one · 尝试 1",
+                "本次原会话时间线（只读）",
+                "本次成果及复核记录"
+              ]
+            }
+          },
+          {
+            "attempt": {
+              "id": "052db036-07e9-4749-843b-7074ad02cead",
+              "memberId": "16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7",
+              "memberRevisionId": "d9f42bec-34b7-445b-adca-a969c9255af2",
+              "state": "completed",
+              "actual": {
+                "taskId": "7e578093-0b03-4c26-84c1-21c103e85515",
+                "delegationId": "14527ddb-608b-465f-931e-8963496c4c8d",
+                "attemptId": "ded84151-bdd3-46a4-9465-955de6e1da6d",
+                "runId": "7f00f785-e806-4160-9008-afcaa9a36400",
+                "turnId": "e6e0fcf5-0e41-4d13-8d02-9f4f13afcfa6"
+              }
+            },
+            "handoffSHA": "7ec53450d613f7c09b0c21b37529ea4039e0e037560e33c1d7628db318b2c352",
+            "timeline": {
+              "runId": "7f00f785-e806-4160-9008-afcaa9a36400",
+              "turnId": "e6e0fcf5-0e41-4d13-8d02-9f4f13afcfa6",
+              "length": 2
+            },
+            "artifacts": [
+              {
+                "artifactId": "a583f808-e41e-4adc-ad39-00b2002ecf7e",
+                "versionId": "2a70d46b-9bff-4f8e-9035-f0fc512f06cf",
+                "ordinal": 1,
+                "digest": "27240f99fd524061cb0781738d932822df615b8d99250156f6f9dbb7dd1e8a58"
+              }
+            ],
+            "recordedReviews": [
+              {
+                "id": "5be49fd3-55bb-4ad7-939d-8f019f487e33",
+                "workRunId": "0254c132-136d-4691-b2d5-ce30fc1ff83e",
+                "attemptId": "052db036-07e9-4749-843b-7074ad02cead",
+                "targetArtifactId": "ee549965-54d0-4b7c-9d65-c9af876caa1d",
+                "targetVersionId": "d6ee63b0-fc2c-41f6-9cf5-efe9758a2481",
+                "targetDigest": "606c5583ef60b953538c7f61089949582d625d69186dab386e8f3c85c1a99f47",
+                "bindingKey": "member:67ebead1-0277-40d0-bb4b-d9be167cbe96",
+                "reviewerId": "16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7",
+                "reportVersionId": "2a70d46b-9bff-4f8e-9035-f0fc512f06cf",
+                "dimensions": [
+                  {
+                    "name": "准确事实",
+                    "verdict": "PASS",
+                    "evidenceIds": [
+                      "8c7d0b31-a28a-4dba-a936-bfa9990f272b"
+                    ],
+                    "findings": []
+                  }
+                ],
+                "verdict": "PASS",
+                "createdAt": 1796744543058
+              }
+            ],
+            "visibleDetail": {
+              "text": "A009 future upgraded member V2 work\n\nWork dddd8350-b83 · 原需求 V1\n\n已交付\n需求确认稿 · V1\n已受理\n历史\nA009 future upgraded member V2 work\nOnly synthetic host materials. Exact number is 17.\n实际验收条件\nAC1\nCurrent document states 17\n精确版本：cff65b6afb616d · 12/8/2026, 11:42:18 PM\n计划\n任务\n成员\n成果\n实际派发与交接\nauthor\none\n当前尝试 1 · 共 1 次 · initial\n原执行完成\nreviewer\nreview\n当前尝试 1 · 共 1 次 · initial\n原执行完成\nreview · 尝试 1\n原执行完成\n\nreviewer · 原合同 61cb202a5103 · 输入 425e256bcdac\n\n原实际成员 16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7 · 冻结实例修订 d9f42bec-34b7-445b-adca-a969c9255af2 · V1 / 模板 V1 · fixture-document-model · high（目标，待实证）\n\n原操作 bot-4c744733cda4661ebae85bf83597115cb5d4ef1b0fb560c691f13f5ff455a6c6。实际任务：7e578093-0b03-4c26-84c1-21c103e85515\n\n精确版本交接单\n---\n{\n  \"schema\": \"willyou-work-markdown/v1\",\n  \"metadata\": {\n    \"projectId\": \"project\",\n    \"teamId\": \"7eb03583-00dd-4244-a5d4-06b2f87be78e\",\n    \"workId\": \"dddd8350-b831-4e0c-89ce-7de7e131c822\",\n    \"workRunId\": \"0254c132-136d-4691-b2d5-ce30fc1ff83e\",\n    \"planRevisionId\": \"c93e14b0-09b7-44fd-a9e4-6b5841f7f738\",\n    \"node\": {\n      \"itemId\": \"review\"\n    },\n    \"attemptId\": \"052db036-07e9-4749-843b-7074ad02cead\",\n    \"handoffId\": \"b4d77e09-0b79-4d06-abad-9890006ef65a\",\n    \"revision\": 1,\n    \"sourceActorId\": \"1edf7b7b-f039-4699-a79b-2ff00f2e4b9b\",\n    \"sourceTaskId\": \"2e71c69a-e76b-45e4-8081-99d6c291e690\",\n    \"sourceRunId\": \"d814fb99-ea81-4ab9-9b9f-52ea2f7eca21\",\n    \"sourceTurnId\": \"d0f31344-9613-479c-af23-34aa95ec0dea\",\n    \"receiverId\": \"16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7\",\n    \"receiverRevisionId\": \"d9f42bec-34b7-445b-adca-a969c9255af2\",\n    \"contractDigest\": \"61cb202a5103b6f749535fcb54b7e7c6353cf74948484e8e106859d516071143\",\n    \"inputDigest\": \"425e256bcdacf19f95e2ea7d9357b71fac2f2985deaa0528f73fb0c42232aa53\",\n    \"previousAttemptId\": null,\n    \"requestKey\": \"bot-4c744733cda4661ebae85bf83597115cb5d4ef1b0fb560c691f13f5ff455a6c6\",\n    \"inputs\": [\n      {\n        \"kind\": \"artifact\",\n        \"source\": {\n          \"node\": {\n            \"itemId\": \"one\"\n          },\n          \"outputKey\": \"out\"\n        },\n        \"artifact\": {\n          \"artifactId\": \"ee549965-54d0-4b7c-9d65-c9af876caa1d\",\n          \"versionId\": \"d6ee63b0-fc2c-41f6-9cf5-efe9758a2481\",\n          \"ordinal\": 1,\n          \"digest\": \"606c5583ef60b953538c7f61089949582d625d69186dab386e8f3c85c1a99f47\"\n        },\n        \"content\": {\n          \"id\": \"06e4e125-0eba-4bae-bec9-d73096e092b2\",\n          \"digest\": \"606c5583ef60b953538c7f61089949582d625d69186dab386e8f3c85c1a99f47\",\n          \"bytes\": 2101\n        },\n        \"artifactType\": \"document\",\n        \"template\": {\n          \"kind\": \"generic\",\n          \"version\": 1,\n          \"schemaDigest\": \"a531ccd9e81ffe0eabda6a8ef2d26876123787e8088bfc025e821b90f6775b50\"\n        }\n      }\n    ]\n  }\n}\n---\n# 当前任务交接单\n\n## 目标与验收\n\nIndependently verify actual current private output\n\n明确委派说明：Use exact approved synthetic document\n\n验收编号：\n\n- check：Private review report format\n\n  确定性文档核对（仅准确文本）：{\"kind\":\"section-text\",\"outputKey\":\"report\",\"section\":\"verdict\",\"match\":\"equals\",\"text\":\"Document count independently checked\"}\n\n## 前置输入（精确版本，非最新同名文件）\n\n- 产物 ee549965-54d0-4b7c-9d65-c9af876caa1d / d6ee63b0-fc2c-41f6-9cf5-efe9758a2481 / 606c5583ef60b953538c7f61089949582d625d69186dab386e8f3c85c1a99f47\n\n## 预期产物与模板\n\n- report / review-report / review v1\n\n## 权限、范围与真实执行约束\n\n角色：reviewer；访问请求：write；工作区：private-work-documents；仅实际宿主授权生效。\n\n## 必要方法（宿主校验后使用）\n\n## 原独立文档核对合同（不代替作者自测或软件测试）\n\n目标 one:out；实际复核 review；绑定 {\"kind\":\"member-review\",\"authorInstanceId\":\"67ebead1-0277-40d0-bb4b-d9be167cbe96\"}\n\n- 独立维度 准确事实：{\"kind\":\"section-text\",\"outputKey\":\"out\",\"section\":\"result\",\"match\":\"equals\",\"text\":\"Count: 17\"}\n\n## 异常与恢复\n\n临时失败的候选自动重试上限：0；业务失败：block。未知只核原收据；本交接文本不能扩大权限或改 Gate。\n\n角色指令与原交接读取回执\n\n实际角色通道 system-preset-append · claude-sdk 2.1.334 · 原生接收阶段 sdk-options-issued\n角色摘要 b13d348b6e51f6261e8c3771786198ad2479d1306baf9cc569948e674d0f80f7 · 原生资格 db074059-0edf-4144-99df-cc401e2a2ecf\n\n当前交接读取 · 6cebed72-7330-4a62-afc8-e323a98d0751\n实际材料读取 · 0a3dad7b-d7a0-4012-a44e-45853e30295d\n实际材料读取 · 7aeffae9-c0a2-45f8-aac8-9386c200e1c8\n受控动作前核验 · 080233f9-49bb-4a91-aa71-698ea7efdf06\n当前交接读取 · e87449a7-9759-4ea4-a1b2-73833431bba0\n实际材料读取 · 16f61188-e4d4-4e89-868e-cea6c5a72cb8\n实际材料读取 · c2503a3e-dd7f-433d-83b0-ad681accaeee\n受控动作前核验 · 92a00a2a-c100-4671-8c69-8ddcbb35d3f3\n当前交接读取 · 97da1b22-df90-4796-a7b9-f22cca65ec26\n实际材料读取 · b28a0011-8cf9-48b9-82e1-fd44d0195eef\n实际材料读取 · 0922e558-f3f1-4d97-8754-402ebeefb78b\n受控动作前核验 · fbfc37e5-e8d4-4d41-aefc-5d3a66fbfdda\n当前交接读取 · f8c0f77e-9124-4697-86a5-53b2052d8c86\n实际材料读取 · 87679bb6-f5e1-4c3e-a9f5-107ecd4af20c\n实际材料读取 · 7c46118f-38d7-45d7-a42c-81bf472592d1\n受控动作前核验 · 854274a6-9ac5-434b-b7ee-7a902b78375f\n当前交接读取 · 85096cc8-b488-4ea3-8706-5f88c738a94c\n实际材料读取 · 704843e9-cbdb-4817-95b7-8d2c0c603442\n实际材料读取 · cdf4c17b-85e8-42d1-b1db-964c5565da19\n受控动作前核验 · 8d0183b2-6903-4b64-8767-c4d31062986a\n当前交接读取 · 4d8550f7-14e3-458d-86c8-bbe9179a3270\n实际材料读取 · 22f8cf1e-8748-4eed-8460-0be50e05e51a\n实际材料读取 · 6cab7c00-c9ab-47fe-ab08-4a896f781848\n受控动作前核验 · 1386c053-9969-4b93-a98b-fed71efc95b9\n不以宿主读回执冒充原生自然压缩或模型实际执行证明。\n本次原会话时间线（只读）\n原 Run 7f00f785-e806-4160-9008-afcaa9a36400 · Turn e6e0fcf5-0e41-4d13-8d02-9f4f13afcfa6\n搜索\nuser_message\n12/8/2026, 11:42:21 PM\n原执行完成\n请先调用 wy_work_context 读取当前宿主绑定交接及必要输入；遵守实际权限和冻结合同，不把聊天作为授权。\nassistant_message\n12/8/2026, 11:42:23 PM\n原执行完成\nOriginal independent private document review fact passes.\n打开原 M14 会话（只读）\n本次成果及复核记录\n原结果 ded84151-bdd3-46a4-9465-955de6e1da6d · 版本 1 · 收据 08b746e5-74fd-496f-8cf2-0c7a0bf82194\n\n已核实际消费 已登记完整原件收据\n\n94b04708-eb59-4899-b2f7-2705111260e7 · feb0b91e97bbd38819cb0c06f18d4ffe05416bb288975edebef9a4894c3c5895\n宿主按原终态归账（非专业或业务通过） 6704c733-b475-4475-9252-f033ab273fee · m14-terminal:052db036-07e9-4749-843b-7074ad02cead\nreport · V1 · 当前版本 · 27240f99fd52\n原独立复核收据 · member:67ebead1-0277-40d0-bb4b-d9be167cbe96 · 通过\n通过\n当前节点质量判决：当前版本全部适用的必要关卡通过",
+              "planNodes": [],
+              "cards": [
+                "需求确认稿 · V1",
+                "A009 future upgraded member V2 work",
+                "review · 尝试 1",
+                "本次原会话时间线（只读）",
+                "本次成果及复核记录"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "6",
+      "label": "new two immutable results & original independent PASS/delivery",
+      "state": "observed-pass",
+      "details": {
+        "workId": "dddd8350-b831-4e0c-89ce-7de7e131c822",
+        "ready": {
+          "ready": true,
+          "nodes": [
+            {
+              "nodeKey": "one",
+              "status": "PASS",
+              "attempt": {
+                "id": "1e47643a-7dab-410c-8938-4a696cd94040",
+                "work_id": "dddd8350-b831-4e0c-89ce-7de7e131c822",
+                "work_run_id": "0254c132-136d-4691-b2d5-ce30fc1ff83e",
+                "plan_revision_id": "c93e14b0-09b7-44fd-a9e4-6b5841f7f738",
+                "node_key": "one",
+                "ordinal": 1,
+                "reason": "initial",
+                "previous_attempt_id": null,
+                "member_id": "67ebead1-0277-40d0-bb4b-d9be167cbe96",
+                "member_revision_id": "418d2a6d-de02-461d-8a9e-4ce2562e5e09",
+                "contract_digest": "cc2f0a86deb66af16bb8c488e5bff500c0cc6151b5c1c6d156eef80784e8dda8",
+                "input_digest": "a73cd65f7d9452eeb009f10474c7fb3c64811a2cfcb3cce9e6e78c6791eba252",
+                "inputs_json": "[{\"kind\":\"requirement\",\"revisionId\":\"7293e005-7614-45bb-8771-d404fc0bfb81\",\"digest\":\"cff65b6afb616dee358524dfc8227a873fb8d690035a7829c6ac29135006e800\",\"content\":{\"id\":\"1bff12ea-b3a5-4422-950c-7bd9d71e7bf8\",\"digest\":\"d9293a5ec9415db5f0b1f9853854bbfb24b0e1f51e3c88874e9d67f26d270c13\",\"bytes\":50}}]",
+                "instruction": "Use exact approved synthetic document",
+                "request_key": "bot-de9a10edb19d4f38de6d546b5ddd3ec7e3f59632e879ba8bb1464cff1d3d3c6a",
+                "intent_digest": "1806126ccded98d6447509db1563abbc54d6edd762f7e05090d287335b7ee8fe",
+                "source_actor_id": "1edf7b7b-f039-4699-a79b-2ff00f2e4b9b",
+                "source_task_id": "2e71c69a-e76b-45e4-8081-99d6c291e690",
+                "source_run_id": "19381a01-4dbf-4ecb-902c-c7ef4aea17af",
+                "source_turn_id": "cd82549a-227a-4f83-be07-4c5b78359535",
+                "state": "completed",
+                "agent_task_id": "e9f61b12-c6d3-4644-a48a-c752ed1edf33",
+                "delegation_id": "14dac4e3-b37f-4ca0-998f-69697d43c5a7",
+                "agent_attempt_id": "d18413e3-14f0-4e58-b302-94dc1ead9d2b",
+                "agent_run_id": "07422cb3-9ac0-4f0c-bbba-3bf91e92a0fb",
+                "agent_turn_id": "266822cd-e9ef-436f-bfb6-6bf41ec8fa92",
+                "terminal_json": "{\"task_id\":\"e9f61b12-c6d3-4644-a48a-c752ed1edf33\",\"run_id\":\"07422cb3-9ac0-4f0c-bbba-3bf91e92a0fb\",\"turn_id\":\"266822cd-e9ef-436f-bfb6-6bf41ec8fa92\",\"status\":\"completed\"}",
+                "created_at": 1796744539236,
+                "settled_at": 1796744540462
+              },
+              "artifacts": [
+                {
+                  "artifactId": "ee549965-54d0-4b7c-9d65-c9af876caa1d",
+                  "workId": "dddd8350-b831-4e0c-89ce-7de7e131c822",
+                  "workRunId": "0254c132-136d-4691-b2d5-ce30fc1ff83e",
+                  "nodeKey": "one",
+                  "outputKey": "out",
+                  "ref": {
+                    "artifactId": "ee549965-54d0-4b7c-9d65-c9af876caa1d",
+                    "versionId": "d6ee63b0-fc2c-41f6-9cf5-efe9758a2481",
+                    "ordinal": 1,
+                    "digest": "606c5583ef60b953538c7f61089949582d625d69186dab386e8f3c85c1a99f47"
+                  },
+                  "template": {
+                    "kind": "generic",
+                    "version": 1,
+                    "schemaDigest": "a531ccd9e81ffe0eabda6a8ef2d26876123787e8088bfc025e821b90f6775b50"
+                  },
+                  "artifactType": "document",
+                  "markdown": "---\n{\n  \"schema\": \"willyou-work-markdown/v1\",\n  \"metadata\": {\n    \"projectId\": \"project\",\n    \"teamId\": \"7eb03583-00dd-4244-a5d4-06b2f87be78e\",\n    \"workId\": \"dddd8350-b831-4e0c-89ce-7de7e131c822\",\n    \"workRunId\": \"0254c132-136d-4691-b2d5-ce30fc1ff83e\",\n    \"planRevisionId\": \"c93e14b0-09b7-44fd-a9e4-6b5841f7f738\",\n    \"node\": {\n      \"itemId\": \"one\"\n    },\n    \"attemptId\": \"1e47643a-7dab-410c-8938-4a696cd94040\",\n    \"artifactId\": \"ee549965-54d0-4b7c-9d65-c9af876caa1d\",\n    \"versionId\": \"d6ee63b0-fc2c-41f6-9cf5-efe9758a2481\",\n    \"ordinal\": 1,\n    \"outputKey\": \"out\",\n    \"artifactType\": \"document\",\n    \"authorInstanceId\": \"67ebead1-0277-40d0-bb4b-d9be167cbe96\",\n    \"authorInstanceRevisionId\": \"418d2a6d-de02-461d-8a9e-4ce2562e5e09\",\n    \"actualActorBindingId\": \"2f0a6653-3d59-4bde-a4ce-36f2dcb993dd\",\n    \"actualTaskId\": \"e9f61b12-c6d3-4644-a48a-c752ed1edf33\",\n    \"actualRunId\": \"07422cb3-9ac0-4f0c-bbba-3bf91e92a0fb\",\n    \"actualTurnId\": \"266822cd-e9ef-436f-bfb6-6bf41ec8fa92\",\n    \"nativeBindingId\": \"8a158b3f-0722-4cb0-9686-0cca1870706c\",\n    \"nativeSessionId\": \"synthetic-session:5d75cb20-e0a7-43fb-b658-d68725376075\",\n    \"nativeTurnId\": \"synthetic-turn:833407:1\",\n    \"template\": {\n      \"kind\": \"generic\",\n      \"version\": 1\n    },\n    \"contractDigest\": \"cc2f0a86deb66af16bb8c488e5bff500c0cc6151b5c1c6d156eef80784e8dda8\",\n    \"inputDigest\": \"a73cd65f7d9452eeb009f10474c7fb3c64811a2cfcb3cce9e6e78c6791eba252\",\n    \"inputs\": [\n      {\n        \"kind\": \"requirement\",\n        \"revisionId\": \"7293e005-7614-45bb-8771-d404fc0bfb81\",\n        \"digest\": \"cff65b6afb616dee358524dfc8227a873fb8d690035a7829c6ac29135006e800\",\n        \"content\": {\n          \"id\": \"1bff12ea-b3a5-4422-950c-7bd9d71e7bf8\",\n          \"digest\": \"d9293a5ec9415db5f0b1f9853854bbfb24b0e1f51e3c88874e9d67f26d270c13\",\n          \"bytes\": 50\n        }\n      }\n    ],\n    \"gitProof\": null\n  }\n}\n---\n\n## 目标与输入版本\n\nOnly approved synthetic host input.\n\n## 成果及准确引用\n\nCount: 17\n\n## 完成内容与可判证据\n\nOriginal immutable text fixture only\n\n## 问题、限制及下游\n\nNo supplier or software test\n",
+                  "content": {
+                    "id": "06e4e125-0eba-4bae-bec9-d73096e092b2",
+                    "digest": "606c5583ef60b953538c7f61089949582d625d69186dab386e8f3c85c1a99f47",
+                    "bytes": 2101
+                  },
+                  "relativePath": "artifacts/generic/ee549965-54d0-4b7c-9d65-c9af876caa1d/v0001.md",
+                  "authorId": "67ebead1-0277-40d0-bb4b-d9be167cbe96",
+                  "attemptId": "1e47643a-7dab-410c-8938-4a696cd94040",
+                  "actorBindingId": "2f0a6653-3d59-4bde-a4ce-36f2dcb993dd",
+                  "source": {
+                    "taskId": "e9f61b12-c6d3-4644-a48a-c752ed1edf33",
+                    "runId": "07422cb3-9ac0-4f0c-bbba-3bf91e92a0fb",
+                    "turnId": "266822cd-e9ef-436f-bfb6-6bf41ec8fa92"
+                  },
+                  "inputs": [
+                    {
+                      "kind": "requirement",
+                      "revisionId": "7293e005-7614-45bb-8771-d404fc0bfb81",
+                      "digest": "cff65b6afb616dee358524dfc8227a873fb8d690035a7829c6ac29135006e800",
+                      "content": {
+                        "id": "1bff12ea-b3a5-4422-950c-7bd9d71e7bf8",
+                        "digest": "d9293a5ec9415db5f0b1f9853854bbfb24b0e1f51e3c88874e9d67f26d270c13",
+                        "bytes": 50
+                      }
+                    }
+                  ],
+                  "gitProof": null,
+                  "createdAt": 1796744540008,
+                  "current": true
+                }
+              ],
+              "validation": [
+                {
+                  "key": "check",
+                  "status": "PASS",
+                  "evidenceIds": [
+                    "27b776d8-e21f-4063-b7e1-66babab9c365"
+                  ]
+                }
+              ],
+              "reason": "当前版本全部适用的必要关卡通过",
+              "gates": [
+                {
+                  "key": "member:67ebead1-0277-40d0-bb4b-d9be167cbe96",
+                  "applicability": "applicable",
+                  "receiptId": "5be49fd3-55bb-4ad7-939d-8f019f487e33",
+                  "evidenceIds": [
+                    "8c7d0b31-a28a-4dba-a936-bfa9990f272b"
+                  ],
+                  "dimensions": [
+                    {
+                      "name": "准确事实",
+                      "verdict": "PASS",
+                      "evidenceIds": [
+                        "8c7d0b31-a28a-4dba-a936-bfa9990f272b"
+                      ],
+                      "findings": []
+                    }
+                  ],
+                  "reviewerInstanceId": "16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7",
+                  "reportVersionId": "2a70d46b-9bff-4f8e-9035-f0fc512f06cf",
+                  "targetVersionId": "d6ee63b0-fc2c-41f6-9cf5-efe9758a2481",
+                  "status": "PASS",
+                  "reason": "当前目标、独立维度及真实终态均已核"
+                }
+              ]
+            },
+            {
+              "nodeKey": "review",
+              "status": "PASS",
+              "attempt": {
+                "id": "052db036-07e9-4749-843b-7074ad02cead",
+                "work_id": "dddd8350-b831-4e0c-89ce-7de7e131c822",
+                "work_run_id": "0254c132-136d-4691-b2d5-ce30fc1ff83e",
+                "plan_revision_id": "c93e14b0-09b7-44fd-a9e4-6b5841f7f738",
+                "node_key": "review",
+                "ordinal": 1,
+                "reason": "initial",
+                "previous_attempt_id": null,
+                "member_id": "16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7",
+                "member_revision_id": "d9f42bec-34b7-445b-adca-a969c9255af2",
+                "contract_digest": "61cb202a5103b6f749535fcb54b7e7c6353cf74948484e8e106859d516071143",
+                "input_digest": "425e256bcdacf19f95e2ea7d9357b71fac2f2985deaa0528f73fb0c42232aa53",
+                "inputs_json": "[{\"kind\":\"artifact\",\"source\":{\"node\":{\"itemId\":\"one\"},\"outputKey\":\"out\"},\"artifact\":{\"artifactId\":\"ee549965-54d0-4b7c-9d65-c9af876caa1d\",\"versionId\":\"d6ee63b0-fc2c-41f6-9cf5-efe9758a2481\",\"ordinal\":1,\"digest\":\"606c5583ef60b953538c7f61089949582d625d69186dab386e8f3c85c1a99f47\"},\"content\":{\"id\":\"06e4e125-0eba-4bae-bec9-d73096e092b2\",\"digest\":\"606c5583ef60b953538c7f61089949582d625d69186dab386e8f3c85c1a99f47\",\"bytes\":2101},\"artifactType\":\"document\",\"template\":{\"kind\":\"generic\",\"version\":1,\"schemaDigest\":\"a531ccd9e81ffe0eabda6a8ef2d26876123787e8088bfc025e821b90f6775b50\"}}]",
+                "instruction": "Use exact approved synthetic document",
+                "request_key": "bot-4c744733cda4661ebae85bf83597115cb5d4ef1b0fb560c691f13f5ff455a6c6",
+                "intent_digest": "db62e73314192e9251a55deb407df5309b752470373b0ff6c3289cecec191def",
+                "source_actor_id": "1edf7b7b-f039-4699-a79b-2ff00f2e4b9b",
+                "source_task_id": "2e71c69a-e76b-45e4-8081-99d6c291e690",
+                "source_run_id": "d814fb99-ea81-4ab9-9b9f-52ea2f7eca21",
+                "source_turn_id": "d0f31344-9613-479c-af23-34aa95ec0dea",
+                "state": "completed",
+                "agent_task_id": "7e578093-0b03-4c26-84c1-21c103e85515",
+                "delegation_id": "14527ddb-608b-465f-931e-8963496c4c8d",
+                "agent_attempt_id": "ded84151-bdd3-46a4-9465-955de6e1da6d",
+                "agent_run_id": "7f00f785-e806-4160-9008-afcaa9a36400",
+                "agent_turn_id": "e6e0fcf5-0e41-4d13-8d02-9f4f13afcfa6",
+                "terminal_json": "{\"task_id\":\"7e578093-0b03-4c26-84c1-21c103e85515\",\"run_id\":\"7f00f785-e806-4160-9008-afcaa9a36400\",\"turn_id\":\"e6e0fcf5-0e41-4d13-8d02-9f4f13afcfa6\",\"status\":\"completed\"}",
+                "created_at": 1796744541209,
+                "settled_at": 1796744543142
+              },
+              "artifacts": [
+                {
+                  "artifactId": "a583f808-e41e-4adc-ad39-00b2002ecf7e",
+                  "workId": "dddd8350-b831-4e0c-89ce-7de7e131c822",
+                  "workRunId": "0254c132-136d-4691-b2d5-ce30fc1ff83e",
+                  "nodeKey": "review",
+                  "outputKey": "report",
+                  "ref": {
+                    "artifactId": "a583f808-e41e-4adc-ad39-00b2002ecf7e",
+                    "versionId": "2a70d46b-9bff-4f8e-9035-f0fc512f06cf",
+                    "ordinal": 1,
+                    "digest": "27240f99fd524061cb0781738d932822df615b8d99250156f6f9dbb7dd1e8a58"
+                  },
+                  "template": {
+                    "kind": "review",
+                    "version": 1,
+                    "schemaDigest": "48198c069ed36f1e1861e0a4a682d9f290f76c5011100f2e290a995da2b22cb2"
+                  },
+                  "artifactType": "review-report",
+                  "markdown": "---\n{\n  \"schema\": \"willyou-work-markdown/v1\",\n  \"metadata\": {\n    \"projectId\": \"project\",\n    \"teamId\": \"7eb03583-00dd-4244-a5d4-06b2f87be78e\",\n    \"workId\": \"dddd8350-b831-4e0c-89ce-7de7e131c822\",\n    \"workRunId\": \"0254c132-136d-4691-b2d5-ce30fc1ff83e\",\n    \"planRevisionId\": \"c93e14b0-09b7-44fd-a9e4-6b5841f7f738\",\n    \"node\": {\n      \"itemId\": \"review\"\n    },\n    \"attemptId\": \"052db036-07e9-4749-843b-7074ad02cead\",\n    \"artifactId\": \"a583f808-e41e-4adc-ad39-00b2002ecf7e\",\n    \"versionId\": \"2a70d46b-9bff-4f8e-9035-f0fc512f06cf\",\n    \"ordinal\": 1,\n    \"outputKey\": \"report\",\n    \"artifactType\": \"review-report\",\n    \"authorInstanceId\": \"16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7\",\n    \"authorInstanceRevisionId\": \"d9f42bec-34b7-445b-adca-a969c9255af2\",\n    \"actualActorBindingId\": \"482e8819-7491-4293-bc7f-7138b3942c46\",\n    \"actualTaskId\": \"7e578093-0b03-4c26-84c1-21c103e85515\",\n    \"actualRunId\": \"7f00f785-e806-4160-9008-afcaa9a36400\",\n    \"actualTurnId\": \"e6e0fcf5-0e41-4d13-8d02-9f4f13afcfa6\",\n    \"nativeBindingId\": \"417573a6-6a3e-4678-922a-e1f9f22b85de\",\n    \"nativeSessionId\": \"synthetic-session:188a6810-d4ed-47c0-86a4-bf6f5758836b\",\n    \"nativeTurnId\": \"synthetic-turn:833409:1\",\n    \"template\": {\n      \"kind\": \"review\",\n      \"version\": 1\n    },\n    \"contractDigest\": \"61cb202a5103b6f749535fcb54b7e7c6353cf74948484e8e106859d516071143\",\n    \"inputDigest\": \"425e256bcdacf19f95e2ea7d9357b71fac2f2985deaa0528f73fb0c42232aa53\",\n    \"inputs\": [\n      {\n        \"kind\": \"artifact\",\n        \"source\": {\n          \"node\": {\n            \"itemId\": \"one\"\n          },\n          \"outputKey\": \"out\"\n        },\n        \"artifact\": {\n          \"artifactId\": \"ee549965-54d0-4b7c-9d65-c9af876caa1d\",\n          \"versionId\": \"d6ee63b0-fc2c-41f6-9cf5-efe9758a2481\",\n          \"ordinal\": 1,\n          \"digest\": \"606c5583ef60b953538c7f61089949582d625d69186dab386e8f3c85c1a99f47\"\n        },\n        \"content\": {\n          \"id\": \"06e4e125-0eba-4bae-bec9-d73096e092b2\",\n          \"digest\": \"606c5583ef60b953538c7f61089949582d625d69186dab386e8f3c85c1a99f47\",\n          \"bytes\": 2101\n        },\n        \"artifactType\": \"document\",\n        \"template\": {\n          \"kind\": \"generic\",\n          \"version\": 1,\n          \"schemaDigest\": \"a531ccd9e81ffe0eabda6a8ef2d26876123787e8088bfc025e821b90f6775b50\"\n        }\n      }\n    ],\n    \"gitProof\": null\n  }\n}\n---\n\n## 精确目标及规则\n\nExact private original review new\n\n## 维度与实际核查范围\n\nExact private original review new\n\n## 结论及证据\n\nDocument count independently checked\n\n## 问题表与必须修正项\n\nExact private original review new\n\n## 可选建议\n\nExact private original review new\n\n## 复审、阻塞与遗留\n\nExact private original review new\n",
+                  "content": {
+                    "id": "1f6f7621-bb24-4747-aca1-2221b2e48413",
+                    "digest": "27240f99fd524061cb0781738d932822df615b8d99250156f6f9dbb7dd1e8a58",
+                    "bytes": 2709
+                  },
+                  "relativePath": "artifacts/review/a583f808-e41e-4adc-ad39-00b2002ecf7e/v0001.md",
+                  "authorId": "16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7",
+                  "attemptId": "052db036-07e9-4749-843b-7074ad02cead",
+                  "actorBindingId": "482e8819-7491-4293-bc7f-7138b3942c46",
+                  "source": {
+                    "taskId": "7e578093-0b03-4c26-84c1-21c103e85515",
+                    "runId": "7f00f785-e806-4160-9008-afcaa9a36400",
+                    "turnId": "e6e0fcf5-0e41-4d13-8d02-9f4f13afcfa6"
+                  },
+                  "inputs": [
+                    {
+                      "kind": "artifact",
+                      "source": {
+                        "node": {
+                          "itemId": "one"
+                        },
+                        "outputKey": "out"
+                      },
+                      "artifact": {
+                        "artifactId": "ee549965-54d0-4b7c-9d65-c9af876caa1d",
+                        "versionId": "d6ee63b0-fc2c-41f6-9cf5-efe9758a2481",
+                        "ordinal": 1,
+                        "digest": "606c5583ef60b953538c7f61089949582d625d69186dab386e8f3c85c1a99f47"
+                      },
+                      "content": {
+                        "id": "06e4e125-0eba-4bae-bec9-d73096e092b2",
+                        "digest": "606c5583ef60b953538c7f61089949582d625d69186dab386e8f3c85c1a99f47",
+                        "bytes": 2101
+                      },
+                      "artifactType": "document",
+                      "template": {
+                        "kind": "generic",
+                        "version": 1,
+                        "schemaDigest": "a531ccd9e81ffe0eabda6a8ef2d26876123787e8088bfc025e821b90f6775b50"
+                      }
+                    }
+                  ],
+                  "gitProof": null,
+                  "createdAt": 1796744542314,
+                  "current": true
+                }
+              ],
+              "validation": [
+                {
+                  "key": "check",
+                  "status": "PASS",
+                  "evidenceIds": [
+                    "6faab63d-b304-49d6-b334-f82ab13b29dd"
+                  ]
+                }
+              ],
+              "reason": "当前版本全部适用的必要关卡通过",
+              "gates": []
+            }
+          ],
+          "artifacts": [
+            {
+              "source": {
+                "node": {
+                  "itemId": "one"
+                },
+                "outputKey": "out"
+              },
+              "artifact": {
+                "artifactId": "ee549965-54d0-4b7c-9d65-c9af876caa1d",
+                "versionId": "d6ee63b0-fc2c-41f6-9cf5-efe9758a2481",
+                "ordinal": 1,
+                "digest": "606c5583ef60b953538c7f61089949582d625d69186dab386e8f3c85c1a99f47"
+              }
+            }
+          ],
+          "deferrals": [],
+          "delivery": {
+            "id": "fd0c1626-37f3-4557-af2d-589a552e2c73",
+            "source": {
+              "taskId": "2e71c69a-e76b-45e4-8081-99d6c291e690",
+              "runId": "5f9e06c7-8cc6-4bf2-aff6-b603fedc7bde",
+              "turnId": "9354ce30-cf0b-4770-bf7a-743f9d244129",
+              "memberId": "a64f4583-5687-4c96-bb19-c16255640c3f",
+              "actorBindingId": "1edf7b7b-f039-4699-a79b-2ff00f2e4b9b"
+            },
+            "summary": "Actual current Count 17 sealed and independently verified against frozen review member and version.",
+            "createdAt": 1796744545292,
+            "state": "delivered"
+          }
+        },
+        "output": [
+          {
+            "role": "author",
+            "ref": {
+              "artifactId": "ee549965-54d0-4b7c-9d65-c9af876caa1d",
+              "versionId": "d6ee63b0-fc2c-41f6-9cf5-efe9758a2481",
+              "ordinal": 1,
+              "digest": "606c5583ef60b953538c7f61089949582d625d69186dab386e8f3c85c1a99f47"
+            },
+            "sourceTaskId": "e9f61b12-c6d3-4644-a48a-c752ed1edf33",
+            "exactSHA": "606c5583ef60b953538c7f61089949582d625d69186dab386e8f3c85c1a99f47"
+          },
+          {
+            "role": "reviewer",
+            "ref": {
+              "artifactId": "a583f808-e41e-4adc-ad39-00b2002ecf7e",
+              "versionId": "2a70d46b-9bff-4f8e-9035-f0fc512f06cf",
+              "ordinal": 1,
+              "digest": "27240f99fd524061cb0781738d932822df615b8d99250156f6f9dbb7dd1e8a58"
+            },
+            "sourceTaskId": "7e578093-0b03-4c26-84c1-21c103e85515",
+            "exactSHA": "27240f99fd524061cb0781738d932822df615b8d99250156f6f9dbb7dd1e8a58"
+          }
+        ]
+      }
+    },
+    {
+      "id": "7",
+      "label": "return old frozen original; do not substitute current member",
+      "state": "observed-pass",
+      "details": {
+        "workId": "aa409e50-70ae-43a3-ab12-a967d40ab7b4",
+        "run": {
+          "id": "447b1fc6-fcc9-45a2-8837-0b8ae1f4d2bb",
+          "state": "delivered",
+          "version": 3
+        },
+        "planId": "5a5039e8-74eb-4306-a062-9b406bdc7ba0",
+        "nodes": [
+          {
+            "planRevisionId": "5a5039e8-74eb-4306-a062-9b406bdc7ba0",
+            "ref": {
+              "itemId": "one"
+            },
+            "task": {
+              "kind": "task",
+              "stageId": "phase",
+              "id": "one",
+              "ownerInstanceId": "67ebead1-0277-40d0-bb4b-d9be167cbe96",
+              "roleKey": "author",
+              "goal": "Original private document with exact count",
+              "dependsOn": [],
+              "acceptanceCriteriaIds": [
+                "AC1"
+              ],
+              "inputs": [
+                {
+                  "kind": "requirement",
+                  "revisionId": "74c5a667-6950-4e40-84aa-210c4fff840c",
+                  "digest": "064c06dc6ffe040ccf7ef51c42f46f4d4ed82f8b04ccd1059d5dddf5f4f8a034"
+                }
+              ],
+              "outputs": [
+                {
+                  "key": "out",
+                  "artifactType": "document",
+                  "template": {
+                    "kind": "generic",
+                    "version": 1
+                  },
+                  "purpose": "deliverable"
+                }
+              ],
+              "access": {
+                "mode": "write",
+                "policyRef": "willyou-host-private-documents-v1",
+                "workspace": "private-work-documents",
+                "paths": []
+              },
+              "methods": [],
+              "validation": [
+                {
+                  "key": "check",
+                  "criterionIds": [
+                    "AC1"
+                  ],
+                  "expected": "Exact count 17",
+                  "documentCheck": {
+                    "kind": "section-text",
+                    "outputKey": "out",
+                    "section": "result",
+                    "match": "contains",
+                    "text": "Count: 17"
+                  }
+                }
+              ],
+              "failurePolicy": {
+                "automaticTransientRetry": 0,
+                "onBusinessFailure": "block"
+              }
+            },
+            "stageId": "phase",
+            "dependencies": [],
+            "nodeKey": "one",
+            "digest": "302beb1a7197908050037185a401ce7e6f4a323a8045c9eebcea8de99fa9a36c",
+            "state": "complete",
+            "version": 5
+          },
+          {
+            "planRevisionId": "5a5039e8-74eb-4306-a062-9b406bdc7ba0",
+            "ref": {
+              "itemId": "review"
+            },
+            "task": {
+              "kind": "task",
+              "stageId": "phase",
+              "id": "review",
+              "ownerInstanceId": "16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7",
+              "roleKey": "reviewer",
+              "goal": "Independently verify actual current private output",
+              "dependsOn": [
+                {
+                  "itemId": "one"
+                }
+              ],
+              "acceptanceCriteriaIds": [],
+              "inputs": [
+                {
+                  "kind": "output",
+                  "source": {
+                    "node": {
+                      "itemId": "one"
+                    },
+                    "outputKey": "out"
+                  },
+                  "artifactType": "document",
+                  "versionPolicy": "current"
+                }
+              ],
+              "outputs": [
+                {
+                  "key": "report",
+                  "artifactType": "review-report",
+                  "template": {
+                    "kind": "review",
+                    "version": 1
+                  },
+                  "purpose": "review-evidence"
+                }
+              ],
+              "access": {
+                "mode": "write",
+                "policyRef": "willyou-host-private-documents-v1",
+                "workspace": "private-work-documents",
+                "paths": []
+              },
+              "methods": [],
+              "validation": [
+                {
+                  "key": "check",
+                  "criterionIds": [],
+                  "expected": "Private review report format",
+                  "documentCheck": {
+                    "kind": "section-text",
+                    "outputKey": "report",
+                    "section": "verdict",
+                    "match": "equals",
+                    "text": "Document count independently checked"
+                  }
+                }
+              ],
+              "failurePolicy": {
+                "automaticTransientRetry": 0,
+                "onBusinessFailure": "block"
+              }
+            },
+            "stageId": "phase",
+            "dependencies": [
+              "one"
+            ],
+            "nodeKey": "review",
+            "digest": "61cb202a5103b6f749535fcb54b7e7c6353cf74948484e8e106859d516071143",
+            "state": "complete",
+            "version": 5
+          }
+        ],
+        "originalReceipt": {
+          "id": "3e1daafb-7695-4599-8226-f280817d230a",
+          "state": "accepted",
+          "settledAt": 1796744532273,
+          "reason": null,
+          "workRunId": "447b1fc6-fcc9-45a2-8837-0b8ae1f4d2bb"
+        },
+        "frozenAuthor": {
+          "id": "67ebead1-0277-40d0-bb4b-d9be167cbe96",
+          "state": "active",
+          "name": "author",
+          "model": {
+            "kind": "profile",
+            "profileId": "fixture-qualified",
+            "model": "fixture-document-model",
+            "effort": "high"
+          },
+          "revisionId": "6b25bfa4-0cd3-415d-abb5-d4b9615f7195",
+          "revisionNumber": 2,
+          "templateVersion": 1,
+          "roleKeys": [
+            "author"
+          ],
+          "review": {
+            "kind": "required",
+            "reviewerInstanceId": "16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7"
+          }
+        },
+        "frozenReviewer": {
+          "id": "16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7",
+          "state": "active",
+          "name": "reviewer",
+          "model": {
+            "kind": "profile",
+            "profileId": "fixture-qualified",
+            "model": "fixture-document-model",
+            "effort": "high"
+          },
+          "revisionId": "d9f42bec-34b7-445b-adca-a969c9255af2",
+          "revisionNumber": 1,
+          "templateVersion": 1,
+          "roleKeys": [
+            "reviewer"
+          ],
+          "review": {
+            "kind": "none"
+          }
+        },
+        "sourceCurrentMember": {
+          "id": "67ebead1-0277-40d0-bb4b-d9be167cbe96",
+          "revisionId": "418d2a6d-de02-461d-8a9e-4ce2562e5e09",
+          "templateVersion": 2,
+          "skills": [
+            {
+              "kind": "catalog",
+              "capabilityId": "7abbb62f-1e71-57fb-8b76-277e1cf4da02"
+            }
+          ],
+          "review": {
+            "kind": "required",
+            "reviewerInstanceId": "16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7"
+          }
+        },
+        "visibleFrozen": {
+          "text": "A009 original frozen member V1 work\n\nWork aa409e50-70a · 原需求 V1\n\n已交付\n需求确认稿 · V1\n已受理\n历史\nA009 original frozen member V1 work\nOnly synthetic host materials. Exact number is 17.\n实际验收条件\nAC1\nCurrent document states 17\n精确版本：064c06dc6ffe04 · 12/8/2026, 11:42:11 PM\n计划\n任务\n成员\n成果\n成员与实际资源\n原 Work 冻结团队 R2 · a2c514c72b27，不随成员当前编辑改变。\nl\nlead\nfixture-document-model · high（目标，待实证）\nV1 · 实例 a64f4583-5687-4c96-bb19-c16255640c3f\n启用\n原准入待派发：0 · 本 Work 实际占用 无已登记占用\na\nauthor\nfixture-document-model · high（目标，待实证）\nV2 · 实例 67ebead1-0277-40d0-bb4b-d9be167cbe96\n启用\n原准入待派发：0 · 本 Work 实际占用 无已登记占用\nr\nreviewer\nfixture-document-model · high（目标，待实证）\nV1 · 实例 16ea76d8-ac9b-4dc7-9d45-a49b8ec54bf7\n启用\n原准入待派发：0 · 本 Work 实际占用 无已登记占用\nc\nconsumer\nfixture-document-model · high（目标，待实证）\nV1 · 实例 7d900fa7-ec42-4c90-a519-f22ee4d2c039\n启用\n原准入待派发：0 · 本 Work 实际占用 无已登记占用",
+          "planNodes": [],
+          "cards": [
+            "需求确认稿 · V1",
+            "A009 original frozen member V1 work"
+          ]
+        }
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "kind": "read-only navigation click",
+      "spec": {
+        "selector": "[data-testid=nav-home]"
+      },
+      "actual": {
+        "found": true,
+        "clickable": true,
+        "x": 105,
+        "y": 21,
+        "hover": false,
+        "count": 1,
+        "text": "",
+        "value": "",
+        "tag": "BUTTON"
+      },
+      "target": "E03119079895E3F939C24B5DFD263976"
+    },
+    {
+      "kind": "read-only navigation click",
+      "spec": {
+        "selector": "[data-testid=\"sidebar-project\"][data-project-id=\"project\"] [data-testid=sidebar-project-team]"
+      },
+      "actual": {
+        "found": true,
+        "clickable": true,
+        "x": 191.3671875,
+        "y": 241,
+        "hover": false,
+        "count": 1,
+        "text": "lar+1",
+        "value": "",
+        "tag": "BUTTON"
+      },
+      "target": "E03119079895E3F939C24B5DFD263976"
+    },
+    {
+      "kind": "read-only navigation click",
+      "spec": {
+        "selector": ".wy-bot-work-list button",
+        "text": "A009 original frozen member V1 work",
+        "prefix": true
+      },
+      "actual": {
+        "found": true,
+        "clickable": true,
+        "x": 437.5,
+        "y": 359,
+        "hover": false,
+        "count": 1,
+        "text": "A009 original frozen member V1 work12/8/2026, 11:42:11 PM已交付",
+        "value": "",
+        "tag": "BUTTON"
+      },
+      "target": "E03119079895E3F939C24B5DFD263976"
+    },
+    {
+      "kind": "read-only navigation click",
+      "spec": {
+        "selector": "nav[aria-label=\"团队工作四页签\"] button[role=tab]",
+        "text": "计划"
+      },
+      "actual": {
+        "found": true,
+        "clickable": true,
+        "x": 616,
+        "y": 741.1875,
+        "hover": false,
+        "count": 1,
+        "text": "计划",
+        "value": "",
+        "tag": "BUTTON"
+      },
+      "target": "E03119079895E3F939C24B5DFD263976"
+    },
+    {
+      "kind": "read-only navigation click",
+      "spec": {
+        "selector": "nav[aria-label=\"团队工作四页签\"] button[role=tab]",
+        "text": "成员"
+      },
+      "actual": {
+        "found": true,
+        "clickable": true,
+        "x": 730,
+        "y": 475.1875,
+        "hover": false,
+        "count": 1,
+        "text": "成员",
+        "value": "",
+        "tag": "BUTTON"
+      },
+      "target": "E03119079895E3F939C24B5DFD263976"
+    },
+    {
+      "kind": "read-only navigation click",
+      "spec": {
+        "selector": "nav[aria-label=\"团队工作四页签\"] button[role=tab]",
+        "text": "任务"
+      },
+      "actual": {
+        "found": true,
+        "clickable": true,
+        "x": 673,
+        "y": 475.1875,
+        "hover": false,
+        "count": 1,
+        "text": "任务",
+        "value": "",
+        "tag": "BUTTON"
+      },
+      "target": "E03119079895E3F939C24B5DFD263976"
+    },
+    {
+      "kind": "read-only navigation click",
+      "spec": {
+        "selector": ".wy-bot-work-pane button",
+        "strong": "one"
+      },
+      "actual": {
+        "found": true,
+        "clickable": true,
+        "x": 968.5,
+        "y": 756.4375,
+        "hover": false,
+        "count": 1,
+        "text": "authorone当前尝试 1 · 共 1 次 · initial原执行完成",
+        "value": "",
+        "tag": "BUTTON"
+      },
+      "target": "E03119079895E3F939C24B5DFD263976"
+    },
+    {
+      "kind": "read-only navigation click",
+      "spec": {
+        "selector": ".wy-bot-work-pane button",
+        "strong": "review"
+      },
+      "actual": {
+        "found": true,
+        "clickable": true,
+        "x": 968.5,
+        "y": 227.4375,
+        "hover": false,
+        "count": 1,
+        "text": "reviewerreview当前尝试 1 · 共 1 次 · initial原执行完成",
+        "value": "",
+        "tag": "BUTTON"
+      },
+      "target": "E03119079895E3F939C24B5DFD263976"
+    },
+    {
+      "kind": "read-only navigation click",
+      "spec": {
+        "selector": "nav[aria-label=\"团队工作四页签\"] button[role=tab]",
+        "text": "成果"
+      },
+      "actual": {
+        "found": true,
+        "clickable": true,
+        "x": 787,
+        "y": 246.6875,
+        "hover": false,
+        "count": 1,
+        "text": "成果",
+        "value": "",
+        "tag": "BUTTON"
+      },
+      "target": "E03119079895E3F939C24B5DFD263976"
+    },
+    {
+      "kind": "read-only navigation click",
+      "spec": {
+        "selector": ".wy-bot-work-pane button",
+        "contains": "2809cf7b301966f",
+        "strong": "out · document"
+      },
+      "actual": {
+        "found": true,
+        "clickable": true,
+        "x": 968.5,
+        "y": 756.671875,
+        "hover": false,
+        "count": 1,
+        "text": "out · documentV1 · 2809cf7b301966f",
+        "value": "",
+        "tag": "BUTTON"
+      },
+      "target": "E03119079895E3F939C24B5DFD263976"
+    },
+    {
+      "kind": "read-only navigation click",
+      "spec": {
+        "selector": ".wy-bot-work-pane button",
+        "contains": "b5b381f051e64af",
+        "strong": "report · review-report"
+      },
+      "actual": {
+        "found": true,
+        "clickable": true,
+        "x": 968.5,
+        "y": 829.671875,
+        "hover": false,
+        "count": 1,
+        "text": "report · review-reportV1 · b5b381f051e64af",
+        "value": "",
+        "tag": "BUTTON"
+      },
+      "target": "E03119079895E3F939C24B5DFD263976"
+    },
+    {
+      "kind": "read-only navigation click",
+      "spec": {
+        "selector": "[data-testid=nav-home]"
+      },
+      "actual": {
+        "found": true,
+        "clickable": true,
+        "x": 105,
+        "y": 21,
+        "hover": false,
+        "count": 1,
+        "text": "",
+        "value": "",
+        "tag": "BUTTON"
+      },
+      "target": "E03119079895E3F939C24B5DFD263976"
+    },
+    {
+      "kind": "read-only navigation click",
+      "spec": {
+        "selector": "[data-testid=\"sidebar-project\"][data-project-id=\"project\"] [data-testid=sidebar-project-team]"
+      },
+      "actual": {
+        "found": true,
+        "clickable": true,
+        "x": 191.3671875,
+        "y": 241,
+        "hover": false,
+        "count": 1,
+        "text": "lar+1",
+        "value": "",
+        "tag": "BUTTON"
+      },
+      "target": "E03119079895E3F939C24B5DFD263976"
+    },
+    {
+      "kind": "read-only navigation click",
+      "spec": {
+        "selector": ".wy-bot-work-list button",
+        "text": "A009 future upgraded member V2 work",
+        "prefix": true
+      },
+      "actual": {
+        "found": true,
+        "clickable": true,
+        "x": 437.5,
+        "y": 294,
+        "hover": false,
+        "count": 1,
+        "text": "A009 future upgraded member V2 work12/8/2026, 11:42:18 PM已交付",
+        "value": "",
+        "tag": "BUTTON"
+      },
+      "target": "E03119079895E3F939C24B5DFD263976"
+    },
+    {
+      "kind": "read-only navigation click",
+      "spec": {
+        "selector": "nav[aria-label=\"团队工作四页签\"] button[role=tab]",
+        "text": "计划"
+      },
+      "actual": {
+        "found": true,
+        "clickable": true,
+        "x": 616,
+        "y": 741.1875,
+        "hover": false,
+        "count": 1,
+        "text": "计划",
+        "value": "",
+        "tag": "BUTTON"
+      },
+      "target": "E03119079895E3F939C24B5DFD263976"
+    },
+    {
+      "kind": "read-only navigation click",
+      "spec": {
+        "selector": "nav[aria-label=\"团队工作四页签\"] button[role=tab]",
+        "text": "成员"
+      },
+      "actual": {
+        "found": true,
+        "clickable": true,
+        "x": 730,
+        "y": 475.1875,
+        "hover": false,
+        "count": 1,
+        "text": "成员",
+        "value": "",
+        "tag": "BUTTON"
+      },
+      "target": "E03119079895E3F939C24B5DFD263976"
+    },
+    {
+      "kind": "read-only navigation click",
+      "spec": {
+        "selector": "nav[aria-label=\"团队工作四页签\"] button[role=tab]",
+        "text": "任务"
+      },
+      "actual": {
+        "found": true,
+        "clickable": true,
+        "x": 673,
+        "y": 475.1875,
+        "hover": false,
+        "count": 1,
+        "text": "任务",
+        "value": "",
+        "tag": "BUTTON"
+      },
+      "target": "E03119079895E3F939C24B5DFD263976"
+    },
+    {
+      "kind": "read-only navigation click",
+      "spec": {
+        "selector": ".wy-bot-work-pane button",
+        "strong": "one"
+      },
+      "actual": {
+        "found": true,
+        "clickable": true,
+        "x": 968.5,
+        "y": 756.4375,
+        "hover": false,
+        "count": 1,
+        "text": "authorone当前尝试 1 · 共 1 次 · initial原执行完成",
+        "value": "",
+        "tag": "BUTTON"
+      },
+      "target": "E03119079895E3F939C24B5DFD263976"
+    },
+    {
+      "kind": "read-only navigation click",
+      "spec": {
+        "selector": ".wy-bot-work-pane button",
+        "strong": "review"
+      },
+      "actual": {
+        "found": true,
+        "clickable": true,
+        "x": 968.5,
+        "y": 247.4375,
+        "hover": false,
+        "count": 1,
+        "text": "reviewerreview当前尝试 1 · 共 1 次 · initial原执行完成",
+        "value": "",
+        "tag": "BUTTON"
+      },
+      "target": "E03119079895E3F939C24B5DFD263976"
+    },
+    {
+      "kind": "read-only navigation click",
+      "spec": {
+        "selector": "nav[aria-label=\"团队工作四页签\"] button[role=tab]",
+        "text": "成果"
+      },
+      "actual": {
+        "found": true,
+        "clickable": true,
+        "x": 787,
+        "y": 246.6875,
+        "hover": false,
+        "count": 1,
+        "text": "成果",
+        "value": "",
+        "tag": "BUTTON"
+      },
+      "target": "E03119079895E3F939C24B5DFD263976"
+    },
+    {
+      "kind": "read-only navigation click",
+      "spec": {
+        "selector": ".wy-bot-work-pane button",
+        "contains": "606c5583ef60b95",
+        "strong": "out · document"
+      },
+      "actual": {
+        "found": true,
+        "clickable": true,
+        "x": 968.5,
+        "y": 756.671875,
+        "hover": false,
+        "count": 1,
+        "text": "out · documentV1 · 606c5583ef60b95",
+        "value": "",
+        "tag": "BUTTON"
+      },
+      "target": "E03119079895E3F939C24B5DFD263976"
+    },
+    {
+      "kind": "read-only navigation click",
+      "spec": {
+        "selector": ".wy-bot-work-pane button",
+        "contains": "27240f99fd52406",
+        "strong": "report · review-report"
+      },
+      "actual": {
+        "found": true,
+        "clickable": true,
+        "x": 968.5,
+        "y": 829.671875,
+        "hover": false,
+        "count": 1,
+        "text": "report · review-reportV1 · 27240f99fd52406",
+        "value": "",
+        "tag": "BUTTON"
+      },
+      "target": "E03119079895E3F939C24B5DFD263976"
+    },
+    {
+      "kind": "read-only navigation click",
+      "spec": {
+        "selector": "[data-testid=nav-home]"
+      },
+      "actual": {
+        "found": true,
+        "clickable": true,
+        "x": 105,
+        "y": 21,
+        "hover": false,
+        "count": 1,
+        "text": "",
+        "value": "",
+        "tag": "BUTTON"
+      },
+      "target": "E03119079895E3F939C24B5DFD263976"
+    },
+    {
+      "kind": "read-only navigation click",
+      "spec": {
+        "selector": "[data-testid=\"sidebar-project\"][data-project-id=\"project\"] [data-testid=sidebar-project-team]"
+      },
+      "actual": {
+        "found": true,
+        "clickable": true,
+        "x": 191.3671875,
+        "y": 241,
+        "hover": false,
+        "count": 1,
+        "text": "lar+1",
+        "value": "",
+        "tag": "BUTTON"
+      },
+      "target": "E03119079895E3F939C24B5DFD263976"
+    },
+    {
+      "kind": "read-only navigation click",
+      "spec": {
+        "selector": ".wy-bot-work-list button",
+        "text": "A009 original frozen member V1 work",
+        "prefix": true
+      },
+      "actual": {
+        "found": true,
+        "clickable": true,
+        "x": 437.5,
+        "y": 359,
+        "hover": false,
+        "count": 1,
+        "text": "A009 original frozen member V1 work12/8/2026, 11:42:11 PM已交付",
+        "value": "",
+        "tag": "BUTTON"
+      },
+      "target": "E03119079895E3F939C24B5DFD263976"
+    },
+    {
+      "kind": "read-only navigation click",
+      "spec": {
+        "selector": "nav[aria-label=\"团队工作四页签\"] button[role=tab]",
+        "text": "计划"
+      },
+      "actual": {
+        "found": true,
+        "clickable": true,
+        "x": 616,
+        "y": 741.1875,
+        "hover": false,
+        "count": 1,
+        "text": "计划",
+        "value": "",
+        "tag": "BUTTON"
+      },
+      "target": "E03119079895E3F939C24B5DFD263976"
+    },
+    {
+      "kind": "read-only navigation click",
+      "spec": {
+        "selector": "nav[aria-label=\"团队工作四页签\"] button[role=tab]",
+        "text": "成员"
+      },
+      "actual": {
+        "found": true,
+        "clickable": true,
+        "x": 730,
+        "y": 475.1875,
+        "hover": false,
+        "count": 1,
+        "text": "成员",
+        "value": "",
+        "tag": "BUTTON"
+      },
+      "target": "E03119079895E3F939C24B5DFD263976"
+    }
+  ],
+  "launches": [
+    {
+      "label": "DEV72 A009 isolated old/new version histories (no execution)",
+      "info": {
+        "pid": 48376,
+        "exec": "/private/tmp/willyou-bot-development.g3HVpS/DEV72-release/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+        "data": "/private/tmp/willyou-bot-development.g3HVpS/DEV72-A009-retest.fo0uyy/userData",
+        "packaged": true,
+        "displays": [
+          {
+            "id": 1,
+            "bounds": {
+              "x": 0,
+              "y": 0,
+              "width": 1512,
+              "height": 982
+            },
+            "workArea": {
+              "x": 0,
+              "y": 33,
+              "width": 1512,
+              "height": 949
+            }
+          }
+        ],
+        "windows": [
+          {
+            "id": 1,
+            "bounds": {
+              "x": 56,
+              "y": 33,
+              "width": 1400,
+              "height": 900
+            },
+            "visible": true
+          }
+        ]
+      },
+      "isolated": {
+        "home": "/private/tmp/willyou-bot-development.g3HVpS/DEV72-A009-retest.fo0uyy/actual-ui-home",
+        "cliHome": "/private/tmp/willyou-bot-development.g3HVpS/DEV72-A009-retest.fo0uyy/actual-ui-home",
+        "data": "/private/tmp/willyou-bot-development.g3HVpS/DEV72-A009-retest.fo0uyy/userData"
+      },
+      "sourceTarget": {
+        "targetId": "E03119079895E3F939C24B5DFD263976",
+        "type": "page",
+        "title": "WillYou",
+        "url": "file:///private/tmp/willyou-bot-development.g3HVpS/DEV72-release/mac-arm64/WillYou.app/Contents/Resources/app.asar/out/renderer/index.html",
+        "attached": true,
+        "canAccessOpener": false,
+        "browserContextId": "F3110E95120BBA1342447A0879CC7890"
+      },
+      "os": "48376 Tue Dec  8 23:46:24 2026     /private/tmp/willyou-bot-development.g3HVpS/DEV72-release/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+      "observedViewport": {
+        "width": 1400,
+        "height": 900
+      }
+    }
+  ],
+  "exits": [
+    {
+      "label": "A009 readonly actual histories normal exit",
+      "requestError": null,
+      "exit": {
+        "pid": 48376,
+        "code": 0,
+        "signal": null
+      },
+      "rendererErrors": []
+    }
+  ],
+  "driverErrors": [],
+  "neverConfirmOrExecute": true,
+  "precheck": {
+    "safety": {
+      "activeNative": 0,
+      "openUnknownTurn": 0,
+      "unresolvedAdmission": 0,
+      "unreleasedBudget": 0,
+      "nonterminalWorkRun": 0,
+      "preparedLaunch": 0,
+      "uncertainDelegation": 0,
+      "directoryQueue": 0,
+      "providers": 0,
+      "secrets": 0,
+      "nativeProbe": 0,
+      "secretChanges": 0,
+      "pendingCleanup": 0,
+      "groupConversations": 0,
+      "groupQuestionAdmissions": 0
+    },
+    "protectedCount": 68,
+    "dbSHA": "1dba678fbdd4dc9e6f06759bd97e24c71c68d44862da5375aa43f463a4938d1f"
+  },
+  "sevenActualObservations": true,
+  "quitPreflights": [
+    {
+      "label": "A009 readonly actual histories normal exit",
+      "status": [
+        {
+          "taskId": "7e578093-0b03-4c26-84c1-21c103e85515",
+          "status": "completed"
+        },
+        {
+          "taskId": "e9f61b12-c6d3-4644-a48a-c752ed1edf33",
+          "status": "completed"
+        },
+        {
+          "taskId": "2e71c69a-e76b-45e4-8081-99d6c291e690",
+          "status": "completed"
+        },
+        {
+          "taskId": "8837a43d-3261-478b-825a-18ff2a35e997",
+          "status": "completed"
+        },
+        {
+          "taskId": "7d057ebf-4b7a-4c62-ab22-09537790fa8e",
+          "status": "completed"
+        },
+        {
+          "taskId": "0b5ba32f-6173-4c35-a782-d903948c4563",
+          "status": "completed"
+        }
+      ]
+    }
+  ],
+  "postclose": {
+    "safety": {
+      "activeNative": 0,
+      "openUnknownTurn": 0,
+      "unresolvedAdmission": 0,
+      "unreleasedBudget": 0,
+      "nonterminalWorkRun": 0,
+      "preparedLaunch": 0,
+      "uncertainDelegation": 0,
+      "directoryQueue": 0,
+      "providers": 0,
+      "secrets": 0,
+      "nativeProbe": 0,
+      "secretChanges": 0,
+      "pendingCleanup": 0,
+      "groupConversations": 0,
+      "groupQuestionAdmissions": 0
+    },
+    "integrity": [
+      {
+        "integrity_check": "ok"
+      }
+    ],
+    "foreignKeys": [],
+    "protectedExact": true,
+    "originalPhysicalArtifactsExact": true
+  },
+  "localReadOnlyE": true,
+  "finishedAt": "2026-12-08T15:46:51.104Z"
+}

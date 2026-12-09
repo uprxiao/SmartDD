@@ -6,17 +6,17 @@ import {createPortal} from 'react-dom';
 import {Files,Globe,TerminalSquare,FileDiff,Plus,X,Maximize2,Minimize2,PanelBottom,PanelRight} from 'lucide-react';
 import {navigation} from '@renderer/core/navigation';
 import {useVisibleWorkspaceTab} from '@renderer/lib/hooks/useVisibleWorkspaceTab';
-import { TurnDiffSurface } from './turn-diff-surface';
+import { ArtifactDiffSurface,TurnDiffSurface } from './turn-diff-surface';
 import type {FileScope} from '@shared/files';
 import {FileWorkspacePanel} from '@renderer/features/files/workspace-panel';import {AgentBrowserSurface} from '@renderer/features/browser/workspace';
 import {browserWorkspaceFor} from '@renderer/features/browser/store';
-import {AgentTerminalDrawer} from './agent-terminal';import {panelsFor,homeWorkspace,type AgentPanel} from './workspace-panels-store';
-import { MessageAttachmentPreview } from './message-attachment-preview';
+import {AgentTerminalDrawer} from './agent-terminal';import {botGroupDrawerFor,panelsFor,homeWorkspace,isBotRequirementAttachment,isBotArtifactDocument,botAttachmentScope,type AgentPanel} from './workspace-panels-store';
+import { MessageAttachmentPreview,BotRequirementAttachmentPreview,BotArtifactDocumentPreview } from './message-attachment-preview';
 import { FileTreeIcon } from '@renderer/features/files/file-icon';
 const definitions={files:{label:'文件',key:'F',Icon:Files},browser:{label:'浏览器',key:'B',Icon:Globe},terminal:{label:'终端',key:'T',Icon:TerminalSquare},diff:{label:'差异',key:'D',Icon:FileDiff}};
 type PanelChoice = keyof typeof definitions;
-export const AgentWorkspacePanels=observer(function AgentWorkspacePanels({scope,projectId,readOnly=false,titlebarTarget}:{
- scope:FileScope; projectId:string|null; readOnly?:boolean; titlebarTarget?:HTMLElement|null;
+export const AgentWorkspacePanels=observer(function AgentWorkspacePanels({scope,projectId,readOnly=false,titlebarTarget,projectDirectory,botGroup=false}:{
+ scope:FileScope; projectId:string|null; readOnly?:boolean; titlebarTarget?:HTMLElement|null;projectDirectory?:{projectId:string;dirId:string;cwd:string};botGroup?:boolean;
 }){
  const panels=panelsFor(scope),[menu,setMenu]=useState(false),taskId=scope.kind==='task'?scope.taskId:null;
  const menuOwner=useRef<string|null>(null),pendingOwner=useRef<string|null>(null);
@@ -69,14 +69,21 @@ export const AgentWorkspacePanels=observer(function AgentWorkspacePanels({scope,
    void store.refresh().then(()=>{if(current&&store.snapshot().state?.tabs.length)panels.restoreBrowser();});
    return()=>{current=false;};
  },[taskId,panels,readOnly]);
- const attachment=taskId ? panels.attachment : null;
- const tabs: AgentPanel[]=readOnly ? (attachment ? ['diff', 'attachment'] : ['diff']) : panels.tabs;
- const active=readOnly && panels.active!=='attachment'?'diff':panels.active;
+ const heldAttachment=panels.attachment,attachmentOwner=botAttachmentScope(heldAttachment);
+ const attachment=attachmentOwner?(botGroup&&attachmentOwner.projectId===projectId&&attachmentOwner.teamId===navigation.currentBotTeamId&&
+   attachmentOwner.workId===navigation.currentBotWorkId?heldAttachment:null):taskId?heldAttachment:null;
+ const heldDiff=panels.artifactDiff,artifactDiff=botGroup&&heldDiff&&heldDiff.scope.projectId===projectId&&
+   heldDiff.scope.teamId===navigation.currentBotTeamId&&heldDiff.scope.workId===navigation.currentBotWorkId?heldDiff:null;
+ const tabs: AgentPanel[]=readOnly ? (attachment ? ['diff', 'attachment'] : ['diff']) : panels.tabs.filter(id=>(id!=='attachment'||!!attachment)&&(id!=='diff'||!!taskId||!!artifactDiff));
+ const active=readOnly && (panels.active!=='attachment'||!attachment)?'diff':!tabs.includes(panels.active)?(tabs.at(-1)??'files'):panels.active;
  const projectMissing=scope.kind==='project'&&!projectId;
- const hasHomeDir=!!homeWorkspace.cwd;
- const available=(id:AgentPanel)=>readOnly?id==='diff':id==='files'||id==='terminal'&&(!!taskId||hasHomeDir)||id==='diff'&&!!taskId||id==='browser'&&!!taskId;
+ const terminalDirectory=botGroup?projectDirectory??null:projectDirectory??(scope.kind==='project'&&scope.projectId===homeWorkspace.projectId&&homeWorkspace.projectId&&homeWorkspace.dirId&&homeWorkspace.cwd?{projectId:homeWorkspace.projectId,dirId:homeWorkspace.dirId,cwd:homeWorkspace.cwd}:null);
+ const hasHomeDir=!!terminalDirectory?.cwd;
+ const groupDrawer=botGroup&&projectId?botGroupDrawerFor(projectId):null;
+ const available=(id:AgentPanel)=>readOnly?id==='diff':id==='files'||id==='terminal'&&(botGroup?hasHomeDir:!!taskId||hasHomeDir)||id==='diff'&&(!!taskId||!!artifactDiff)||id==='browser'&&!!taskId;
  const add=(id:AgentPanel)=>{
    panels.open(id);
+   if(id==='terminal')groupDrawer?.setDrawer(false);
    if(id==='files'&&!projectMissing)setBrowseRequest(value=>value+1);
    if(id==='browser'&&taskId)void browserWorkspaceFor(taskId).create();
    closeMenu();
@@ -93,7 +100,7 @@ export const AgentWorkspacePanels=observer(function AgentWorkspacePanels({scope,
    return()=>document.removeEventListener('keydown',key);
  },[menu,panels,taskId,projectId,hasHomeDir,projectMissing,readOnly]);
  const list=()=>Object.entries(definitions).map(([key,{label,Icon,key:shortcut}])=><button key={key} type="button" disabled={!available(key as AgentPanel)} title={!available(key as AgentPanel)?'创建并关联项目任务后可用':key==='browser'?'新建网页标签':label} onClick={()=>add(key as AgentPanel)}><Icon size={15}/>{label}{key!=='browser'&&panels.tabs.includes(key as AgentPanel)&&' ✓'}{!available(key as AgentPanel)&&<small>创建任务后可用</small>}<kbd>{shortcut}</kbd></button>);
- const terminal=taskId?<AgentTerminalDrawer taskId={taskId} onClose={()=>panels.close('terminal')}/>:homeWorkspace.projectId&&homeWorkspace.dirId?<AgentTerminalDrawer home={{projectId:homeWorkspace.projectId,dirId:homeWorkspace.dirId}} onClose={()=>panels.close('terminal')}/>:<p>先选择可用的项目工作目录</p>;
+ const terminal=taskId&&!botGroup?<AgentTerminalDrawer taskId={taskId} onClose={()=>panels.close('terminal')}/>:terminalDirectory?<AgentTerminalDrawer key={terminalDirectory.dirId} home={{projectId:terminalDirectory.projectId,dirId:terminalDirectory.dirId}} onClose={()=>panels.close('terminal')}/>:<p>先选择可用的项目工作目录</p>;
  const header = <header className="agent-panel-header" data-testid="agent-workspace-panel-header">
    <div className="agent-panel-tabs" ref={setTabStrip} role="tablist" aria-label="工作面板">
      {tabs.map(id => {
@@ -121,7 +128,10 @@ export const AgentWorkspacePanels=observer(function AgentWorkspacePanels({scope,
      {panels.maximized ? <Minimize2 size={15}/> : <Maximize2 size={15}/>}
    </button>
    {titlebarTarget && !readOnly && <button type="button" data-testid="agent-titlebar-terminal-toggle" title="底部终端抽屉（⌃`）"
-     disabled={!taskId && !homeWorkspace.cwd} aria-pressed={panels.drawer} onClick={() => panels.terminalDrawer()}><PanelBottom size={15}/></button>}
+     disabled={botGroup?!hasHomeDir:!taskId&&!hasHomeDir} aria-pressed={groupDrawer?.drawer??panels.drawer} onClick={() => {
+       if(groupDrawer){groupDrawer.setDrawer(!groupDrawer.drawer);panels.maximized=false;if(groupDrawer.drawer&&panels.active==='terminal')panels.open(panels.tabs.find(t=>t!=='terminal')??'files');}
+       else panels.terminalDrawer();
+     }}><PanelBottom size={15}/></button>}
    {titlebarTarget && <button type="button" title="收起右侧面板" aria-pressed onClick={() => {
      panels.maximized = false;
      navigation.toggleFilePanel();
@@ -140,9 +150,11 @@ export const AgentWorkspacePanels=observer(function AgentWorkspacePanels({scope,
        target:webTabsTarget,active:active==='browser',onActivate:()=>panels.open('browser'),onClose:()=>panels.close('browser'),onAutoClose:()=>panels.close('browser',true),
      }}/>}
      {tabs.includes('terminal')&&active==='terminal'&&terminal}
-     {tabs.includes('diff')&&active==='diff'&&taskId&&<TurnDiffSurface key={taskId} taskId={taskId} readOnly={readOnly}/>}
-     {active==='attachment'&&taskId&&attachment&&<MessageAttachmentPreview
-       key={attachment.turnId+':'+attachment.index} taskId={taskId} attachment={attachment}/>}
+     {tabs.includes('diff')&&active==='diff'&&(artifactDiff?<ArtifactDiffSurface key={artifactDiff.selectionKey} selection={artifactDiff}/>:taskId&&<TurnDiffSurface key={taskId} taskId={taskId} readOnly={readOnly}/>)}
+     {active==='attachment'&&attachment&&(isBotRequirementAttachment(attachment)?<BotRequirementAttachmentPreview
+       key={attachment.selectionKey} attachment={attachment}/>:isBotArtifactDocument(attachment)?<BotArtifactDocumentPreview
+       key={attachment.selectionKey} attachment={attachment}/>:taskId&&<MessageAttachmentPreview
+       key={attachment.turnId+':'+attachment.index} taskId={taskId} attachment={attachment}/>)}
    </div>
  </aside>;
 });

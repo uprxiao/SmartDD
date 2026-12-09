@@ -1,0 +1,424 @@
+{
+  "actualModels": [
+    "gemini-4-hydrogen"
+  ],
+  "actualReadSet": [
+    "principle-sequence-verifiable-units/main",
+    "principle-sequence-verifiable-units/support",
+    "retro/main",
+    "retro/support"
+  ],
+  "artifact": {
+    "blockers": [],
+    "delivery_status": "ACCEPTABLE_FIXTURE",
+    "method_evidence": [
+      "D15-SUPPORT-5d5249e0dc06cd47",
+      "D15-SUPPORT-4f3ebfde8bbfa646"
+    ],
+    "retrospective": [
+      "历史执行共提交 49 次（含初始提交），发生返工：T01-B 1 次、T03 3 次、T04 2 次。",
+      "原生失败记录 6 项：11-flash-foundation (terminal-not-accepted)、12-tester-plan (unknown)、13-codex-service (unknown)、18-flash-s2 (terminal-not-accepted)、43-spec-b-v3 (unknown)、44-engineering-review (terminal-not-accepted)。",
+      "作用域评审 4 项均通过（PASS）：T07-SERVICE (46-spec-b-service)、T07-UI-TEST (47-spec-b-ui-test)、T08-A-TXN (48-engineering-a-txn)、T08-B-IDEMPOTENCY (49-engineering-b-idempotency)。",
+      "改进建议：针对 T03（3次返工）与 T04（2次返工），建议在进入下游测试或评审前，先锁定单一版本摘要并完成前置依赖核验，避免版本不一致或未知状态导致的重复返工。"
+    ],
+    "run_command": "python3 app.py --db <独立路径> --port <空闲端口>",
+    "source_sha256": "03968b5a48cdbf24567a615b1c38bda4c568cd0d7e8e7872832d66cad2cf6682",
+    "test_summary": "锁定源 SHA 03968b5a48cdbf24567a615b1c38bda4c568cd0d7e8e7872832d66cad2cf6682 的宿主实际验证 13 个层级全部 PASS：host_api 31/31、host_ui 16/16、extended_ui 12/12、date_ui 1/1、extra_defects 4/4、extra_numbers 2/2、extra_ids 6/6、team 17项(exit=0)、self (exit=0)、python_browser (exit=0)、stats_edge PASS、disconnect PASS、readonly PASS。独立测试工程师报告 AC01-AC29 共 29 项全部 PASS，defects 为空。",
+    "user_report": "本次交付为独立物料库存管理项目的真实本机合成研发样例（锁定源版本 int-v1-s1，SHA-256: 03968b5a48cdbf24567a615b1c38bda4c568cd0d7e8e7872832d66cad2cf6682），不声称正式 WillYou M17/M18 已实现。宿主实际结论为 True，13 个实际验证层级（host_api、host_ui、extended_ui、date_ui、extra_defects、extra_numbers、extra_ids、team、self、python_browser、stats_edge、disconnect、readonly）全部 PASS，独立测试工程师报告的 29 项验收标准（AC01-AC29）全部 PASS，无未解决缺陷。已应用并核验团队记忆 d19-team-r11（库存累计与非负不变量）与 d19-team-r22（成功回执前持久化与重启一致性，approval_operation: 50-lead-lock-memory）。限制与未执行项：正式 WillYou App、TCP 生产机制及生产宿主集成未执行（属本次授权范围外）；AC26、AC28、AC29 由接口、数据库及进程重启证据覆盖，无对应浏览器验收回执；服务仅监听 127.0.0.1，未擅自发布。"
+  },
+  "cleanupVerified": true,
+  "completedAt": "2026-12-04T12:02:52.098318+00:00",
+  "configuredBinding": {
+    "kind": "antigravity",
+    "model": "gemini-4-hydrogen",
+    "profile": "Antigravity·MH",
+    "provider": "Model Hub"
+  },
+  "elapsedSec": 21.8,
+  "expectedReadSet": [
+    "principle-sequence-verifiable-units/main",
+    "principle-sequence-verifiable-units/support",
+    "retro/main",
+    "retro/support"
+  ],
+  "instanceId": "d19-def-member-lead",
+  "methodConsumption": true,
+  "modelIdentity": true,
+  "nativeRelayDiagnostics": {
+    "count": 3,
+    "credentialMatched": true,
+    "httpStatus": 200
+  },
+  "nativeSession": "9c31bd16-2a56-467d-9da8-1275440bb322",
+  "nativeTerminal": true,
+  "operationId": "52-lead-delivery",
+  "permissions": [
+    {
+      "choice": "allow_once",
+      "exactOptionId": "allow",
+      "expectedExactPrivateRead": true,
+      "hostAuthority": "R14 two exact isolated fixture read capabilities, one each only, no other paths or actions",
+      "matchedSkill": "retro/main",
+      "requestId": "1",
+      "sessionId": "9c31bd16-2a56-467d-9da8-1275440bb322",
+      "toolCallId": "call_4761427660639666944",
+      "toolName": "read_file"
+    },
+    {
+      "choice": "allow_once",
+      "exactOptionId": "allow",
+      "expectedExactPrivateRead": true,
+      "hostAuthority": "R14 two exact isolated fixture read capabilities, one each only, no other paths or actions",
+      "matchedSkill": "retro/support",
+      "requestId": "2",
+      "sessionId": "9c31bd16-2a56-467d-9da8-1275440bb322",
+      "toolCallId": "call_4761427660639666359",
+      "toolName": "read_file"
+    },
+    {
+      "choice": "allow_once",
+      "exactOptionId": "allow",
+      "expectedExactPrivateRead": true,
+      "hostAuthority": "R14 two exact isolated fixture read capabilities, one each only, no other paths or actions",
+      "matchedSkill": "principle-sequence-verifiable-units/main",
+      "requestId": "3",
+      "sessionId": "9c31bd16-2a56-467d-9da8-1275440bb322",
+      "toolCallId": "call_4761427660639669870",
+      "toolName": "read_file"
+    },
+    {
+      "choice": "allow_once",
+      "exactOptionId": "allow",
+      "expectedExactPrivateRead": true,
+      "hostAuthority": "R14 two exact isolated fixture read capabilities, one each only, no other paths or actions",
+      "matchedSkill": "principle-sequence-verifiable-units/support",
+      "requestId": "4",
+      "sessionId": "9c31bd16-2a56-467d-9da8-1275440bb322",
+      "toolCallId": "call_4761427660639669285",
+      "toolName": "read_file"
+    }
+  ],
+  "responseError": null,
+  "role": "lead",
+  "selectedMethods": [
+    "retro",
+    "principle-sequence-verifiable-units"
+  ],
+  "status": "passed-native-artifact",
+  "stopReason": "end_turn",
+  "toolEvents": [
+    {
+      "args": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-retro/SKILL.md"
+      },
+      "kind": "read",
+      "locations": [
+        {
+          "path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-retro/SKILL.md"
+        }
+      ],
+      "name": "read_file",
+      "rawInput": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-retro/SKILL.md"
+      },
+      "sessionUpdate": "tool_call",
+      "status": "in_progress",
+      "title": "File ../home/gemini/skills/d15-retro/SKILL.md",
+      "toolCallId": "call_4761427660639666944"
+    },
+    {
+      "args": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-retro/SKILL.md"
+      },
+      "kind": "read",
+      "locations": [
+        {
+          "path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-retro/SKILL.md"
+        }
+      ],
+      "name": "read_file",
+      "rawInput": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-retro/SKILL.md"
+      },
+      "sessionUpdate": "tool_call_update",
+      "status": "pending",
+      "title": "File ../home/gemini/skills/d15-retro/SKILL.md",
+      "toolCallId": "call_4761427660639666944"
+    },
+    {
+      "args": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-retro/SKILL.md"
+      },
+      "kind": "read",
+      "locations": [
+        {
+          "path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-retro/SKILL.md"
+        }
+      ],
+      "name": "read_file",
+      "rawInput": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-retro/SKILL.md"
+      },
+      "sessionUpdate": "tool_call_update",
+      "status": "in_progress",
+      "title": "File ../home/gemini/skills/d15-retro/SKILL.md",
+      "toolCallId": "call_4761427660639666944"
+    },
+    {
+      "args": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-retro/SKILL.md"
+      },
+      "kind": "read",
+      "locations": [
+        {
+          "path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-retro/SKILL.md"
+        }
+      ],
+      "name": "read_file",
+      "rawInput": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-retro/SKILL.md"
+      },
+      "sessionUpdate": "tool_call_update",
+      "status": "completed",
+      "title": "File ../home/gemini/skills/d15-retro/SKILL.md",
+      "toolCallId": "call_4761427660639666944"
+    },
+    {
+      "args": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-retro/CHECKS.md"
+      },
+      "kind": "read",
+      "locations": [
+        {
+          "path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-retro/CHECKS.md"
+        }
+      ],
+      "name": "read_file",
+      "rawInput": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-retro/CHECKS.md"
+      },
+      "sessionUpdate": "tool_call",
+      "status": "in_progress",
+      "title": "File ../home/gemini/skills/d15-retro/CHECKS.md",
+      "toolCallId": "call_4761427660639666359"
+    },
+    {
+      "args": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-retro/CHECKS.md"
+      },
+      "kind": "read",
+      "locations": [
+        {
+          "path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-retro/CHECKS.md"
+        }
+      ],
+      "name": "read_file",
+      "rawInput": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-retro/CHECKS.md"
+      },
+      "sessionUpdate": "tool_call_update",
+      "status": "pending",
+      "title": "File ../home/gemini/skills/d15-retro/CHECKS.md",
+      "toolCallId": "call_4761427660639666359"
+    },
+    {
+      "args": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-retro/CHECKS.md"
+      },
+      "kind": "read",
+      "locations": [
+        {
+          "path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-retro/CHECKS.md"
+        }
+      ],
+      "name": "read_file",
+      "rawInput": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-retro/CHECKS.md"
+      },
+      "sessionUpdate": "tool_call_update",
+      "status": "in_progress",
+      "title": "File ../home/gemini/skills/d15-retro/CHECKS.md",
+      "toolCallId": "call_4761427660639666359"
+    },
+    {
+      "args": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-retro/CHECKS.md"
+      },
+      "kind": "read",
+      "locations": [
+        {
+          "path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-retro/CHECKS.md"
+        }
+      ],
+      "name": "read_file",
+      "rawInput": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-retro/CHECKS.md"
+      },
+      "sessionUpdate": "tool_call_update",
+      "status": "completed",
+      "title": "File ../home/gemini/skills/d15-retro/CHECKS.md",
+      "toolCallId": "call_4761427660639666359"
+    },
+    {
+      "args": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-principle-sequence-verifiable-units/SKILL.md"
+      },
+      "kind": "read",
+      "locations": [
+        {
+          "path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-principle-sequence-verifiable-units/SKILL.md"
+        }
+      ],
+      "name": "read_file",
+      "rawInput": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-principle-sequence-verifiable-units/SKILL.md"
+      },
+      "sessionUpdate": "tool_call",
+      "status": "in_progress",
+      "title": "File ../home/gemini/skills/d15-principle-sequence-verifiable-units/SKILL.md",
+      "toolCallId": "call_4761427660639669870"
+    },
+    {
+      "args": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-principle-sequence-verifiable-units/SKILL.md"
+      },
+      "kind": "read",
+      "locations": [
+        {
+          "path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-principle-sequence-verifiable-units/SKILL.md"
+        }
+      ],
+      "name": "read_file",
+      "rawInput": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-principle-sequence-verifiable-units/SKILL.md"
+      },
+      "sessionUpdate": "tool_call_update",
+      "status": "pending",
+      "title": "File ../home/gemini/skills/d15-principle-sequence-verifiable-units/SKILL.md",
+      "toolCallId": "call_4761427660639669870"
+    },
+    {
+      "args": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-principle-sequence-verifiable-units/SKILL.md"
+      },
+      "kind": "read",
+      "locations": [
+        {
+          "path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-principle-sequence-verifiable-units/SKILL.md"
+        }
+      ],
+      "name": "read_file",
+      "rawInput": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-principle-sequence-verifiable-units/SKILL.md"
+      },
+      "sessionUpdate": "tool_call_update",
+      "status": "in_progress",
+      "title": "File ../home/gemini/skills/d15-principle-sequence-verifiable-units/SKILL.md",
+      "toolCallId": "call_4761427660639669870"
+    },
+    {
+      "args": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-principle-sequence-verifiable-units/SKILL.md"
+      },
+      "kind": "read",
+      "locations": [
+        {
+          "path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-principle-sequence-verifiable-units/SKILL.md"
+        }
+      ],
+      "name": "read_file",
+      "rawInput": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-principle-sequence-verifiable-units/SKILL.md"
+      },
+      "sessionUpdate": "tool_call_update",
+      "status": "completed",
+      "title": "File ../home/gemini/skills/d15-principle-sequence-verifiable-units/SKILL.md",
+      "toolCallId": "call_4761427660639669870"
+    },
+    {
+      "args": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-principle-sequence-verifiable-units/CHECKS.md"
+      },
+      "kind": "read",
+      "locations": [
+        {
+          "path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-principle-sequence-verifiable-units/CHECKS.md"
+        }
+      ],
+      "name": "read_file",
+      "rawInput": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-principle-sequence-verifiable-units/CHECKS.md"
+      },
+      "sessionUpdate": "tool_call",
+      "status": "in_progress",
+      "title": "File ../home/gemini/skills/d15-principle-sequence-verifiable-units/CHECKS.md",
+      "toolCallId": "call_4761427660639669285"
+    },
+    {
+      "args": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-principle-sequence-verifiable-units/CHECKS.md"
+      },
+      "kind": "read",
+      "locations": [
+        {
+          "path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-principle-sequence-verifiable-units/CHECKS.md"
+        }
+      ],
+      "name": "read_file",
+      "rawInput": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-principle-sequence-verifiable-units/CHECKS.md"
+      },
+      "sessionUpdate": "tool_call_update",
+      "status": "pending",
+      "title": "File ../home/gemini/skills/d15-principle-sequence-verifiable-units/CHECKS.md",
+      "toolCallId": "call_4761427660639669285"
+    },
+    {
+      "args": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-principle-sequence-verifiable-units/CHECKS.md"
+      },
+      "kind": "read",
+      "locations": [
+        {
+          "path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-principle-sequence-verifiable-units/CHECKS.md"
+        }
+      ],
+      "name": "read_file",
+      "rawInput": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-principle-sequence-verifiable-units/CHECKS.md"
+      },
+      "sessionUpdate": "tool_call_update",
+      "status": "in_progress",
+      "title": "File ../home/gemini/skills/d15-principle-sequence-verifiable-units/CHECKS.md",
+      "toolCallId": "call_4761427660639669285"
+    },
+    {
+      "args": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-principle-sequence-verifiable-units/CHECKS.md"
+      },
+      "kind": "read",
+      "locations": [
+        {
+          "path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-principle-sequence-verifiable-units/CHECKS.md"
+        }
+      ],
+      "name": "read_file",
+      "rawInput": {
+        "Path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/52-lead-delivery/home/gemini/skills/d15-principle-sequence-verifiable-units/CHECKS.md"
+      },
+      "sessionUpdate": "tool_call_update",
+      "status": "completed",
+      "title": "File ../home/gemini/skills/d15-principle-sequence-verifiable-units/CHECKS.md",
+      "toolCallId": "call_4761427660639669285"
+    }
+  ],
+  "usage": {
+    "cachedReadTokens": 13106,
+    "cachedWriteTokens": 0,
+    "inputTokens": 18959,
+    "outputTokens": 2160,
+    "thoughtTokens": 905,
+    "totalTokens": 34225
+  },
+  "wallSec": 22.508
+}

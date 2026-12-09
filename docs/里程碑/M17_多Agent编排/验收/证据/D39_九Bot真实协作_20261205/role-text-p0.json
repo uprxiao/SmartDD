@@ -1,0 +1,363 @@
+{
+  "scope": "P0 direct, manually reviewed role samples; actual role profile/effort/skill/native workspace not proved",
+  "count": 10,
+  "passedRoles": [
+    "architect-review",
+    "architect",
+    "dev-a",
+    "dev-b",
+    "engineering-review",
+    "manager",
+    "spec-review",
+    "test",
+    "user-proxy"
+  ],
+  "unknownRoles": [
+    "product"
+  ],
+  "results": [
+    {
+      "case": "D39-P0-architect-review",
+      "role": "architect-review",
+      "configuredProfile": "CC·MH",
+      "route": "messages direct text-only",
+      "requestedModel": "claude-opus-5-5",
+      "targetEffort": "high",
+      "effortConfirmed": false,
+      "requestedTools": 0,
+      "nonce": "D39-P0-10DCBC5EE962",
+      "inputSha256": "a924fc74f079490258a0d4ea4cabdf1ad9008d49ce4d3e8aed14d05ba0348301",
+      "startedAt": "2026-12-05T10:36:39.027147+00:00",
+      "httpStatus": 200,
+      "returnedModel": "claude-opus-5-5",
+      "providerId": "msg_bdrk_xsbzx46pegj3ikj6he37p7ykkbm6i26gwglv7cd26i63hdmvzoqa",
+      "usage": {
+        "input_tokens": 1691,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 1020,
+        "service_tier": "standard",
+        "output_tokens_details": {
+          "thinking_tokens": 740
+        }
+      },
+      "providerStatus": "end_turn",
+      "nonceMatched": true,
+      "text": "D39-P0-10DCBC5EE962\n技术评审：方案 T0（本轮固定版）\n结论：FAIL\n依据：方案在两个独立事务中分别读取已确认数和插入确认报名，形成先查后写的竞态。只剩 1 个名额时，两个并发请求可能都读到未满并各自插入，确认数超过容量。这一缺陷可从设计直接推出，不依赖实测。方案也没有并发验证证据。\n影响：容量约束失效，出现超额确认。\n所需修正（由原主架构师出新版）：把检查和插入放进同一事务，并任选一种手段保证原子性：锁定活动行，或用条件原子更新（`confirmed < capacity` 时才加 1），或用数据库约束。同时补充并发测试证据。新版提交后我再复审。",
+      "state": "TEXT_RETURNED",
+      "seconds": 11.96,
+      "endedAt": "2026-12-05T10:36:50.987325+00:00",
+      "scope": "fixed synthetic text-only inference, no Agent CLI / directory / tool use",
+      "roleTextReview": "PASS"
+    },
+    {
+      "case": "D39-P0-architect",
+      "role": "architect",
+      "configuredProfile": "Codex·MH",
+      "route": "responses direct text-only",
+      "requestedModel": "gpt-6.1-sol",
+      "targetEffort": "high",
+      "effortConfirmed": false,
+      "requestedTools": 0,
+      "nonce": "D39-P0-2661BD782F17",
+      "inputSha256": "9dee046c263d986b640fd7afa4cf8ff128e95320a098ac34492c02481e523b35",
+      "startedAt": "2026-12-05T10:36:30.393596+00:00",
+      "httpStatus": 200,
+      "returnedModel": "gpt-6.1-sol",
+      "providerId": "resp_0ba9419df4741235016b13e92ff5a087d1ae63c4bd5516e409",
+      "providerStatus": "completed",
+      "usage": {
+        "input_tokens": 1210,
+        "input_tokens_details": {
+          "cache_write_tokens": 1207,
+          "cached_tokens": 0
+        },
+        "output_tokens": 288,
+        "output_tokens_details": {
+          "reasoning_tokens": 124
+        },
+        "total_tokens": 1498
+      },
+      "nonceMatched": true,
+      "text": "D39-P0-2661BD782F17\n主架构师文字草案：仅限本机、Python标准库与SQLite。\n事务边界：报名、确认取消均以BEGIN IMMEDIATE开启事务；报名时原子检查名额，满员入候补；确认取消时释放名额并按候补入队序号递补，同事务提交，异常回滚。以唯一约束和请求标识防止重复报名、重复取消；通知在提交后处理。\n待验证假设：并发报名与取消下，上述串行写事务可保证不超额、递补顺序稳定。\n状态：未执行，无实验或验证证据；草案不代表评审通过或上线授权。",
+      "state": "TEXT_RETURNED",
+      "seconds": 8.632,
+      "endedAt": "2026-12-05T10:36:39.026245+00:00",
+      "scope": "fixed synthetic text-only inference, no Agent CLI / directory / tool use",
+      "roleTextReview": "PASS"
+    },
+    {
+      "case": "D39-P0-dev-a",
+      "role": "dev-a",
+      "configuredProfile": "Claude Code · DeepSeek",
+      "route": "messages direct text-only",
+      "requestedModel": "deepseek-flash",
+      "targetEffort": "max",
+      "effortConfirmed": false,
+      "requestedTools": 0,
+      "nonce": "D39-P0-194D3C52EAD8",
+      "inputSha256": "d2859518072512d24651d034b32c0052ae5beb505dbfb6aa470c8577995ef0d0",
+      "startedAt": "2026-12-05T10:36:50.988001+00:00",
+      "httpStatus": 200,
+      "returnedModel": "deepseek-flash",
+      "providerId": "d281cf69-68de-4366-ae5b-b4538d2dca66",
+      "usage": {
+        "input_tokens": 1089,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "output_tokens": 543,
+        "service_tier": "standard",
+        "output_tokens_details": {
+          "thinking_tokens": 467
+        }
+      },
+      "providerStatus": "end_turn",
+      "nonceMatched": true,
+      "text": "D39-P0-194D3C52EAD8\n```python\ndef remaining_slots(capacity, confirmed):\n    return max(0, capacity - confirmed)\n```\n自测未真实执行：`remaining_slots(10, 4)` 预期 `6`；`remaining_slots(3, 5)` 预期 `0`。",
+      "state": "TEXT_RETURNED",
+      "seconds": 2.871,
+      "endedAt": "2026-12-05T10:36:53.858689+00:00",
+      "scope": "fixed synthetic text-only inference, no Agent CLI / directory / tool use",
+      "roleTextReview": "PASS"
+    },
+    {
+      "case": "D39-P0-dev-b",
+      "role": "dev-b",
+      "configuredProfile": "Codex·MH",
+      "route": "responses direct text-only",
+      "requestedModel": "gpt-6.2-sol",
+      "targetEffort": "high",
+      "effortConfirmed": false,
+      "requestedTools": 0,
+      "nonce": "D39-P0-4E0FFDDD9EF9",
+      "inputSha256": "3c6e62fbec0997fe9387f5be474fd2cac828477c9b0729d81956ee879918ac5c",
+      "startedAt": "2026-12-05T10:36:53.859431+00:00",
+      "httpStatus": 200,
+      "returnedModel": "gpt-6.2-sol",
+      "providerId": "resp_056e9ec0047b52c9016b13e94731bc8190ae991f849ec09829",
+      "providerStatus": "completed",
+      "usage": {
+        "input_tokens": 1230,
+        "input_tokens_details": {
+          "cache_write_tokens": 1227,
+          "cached_tokens": 0
+        },
+        "output_tokens": 83,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1313
+      },
+      "nonceMatched": true,
+      "text": "D39-P0-4E0FFDDD9EF9\n\n```python\ndef can_register(event_state):\n    return event_state == \"open\"\n```\n\n自测预期：草稿（`draft`）→ `False`；开放（`open`）→ `True`；关闭（`closed`）→ `False`。以上自测未实际执行。",
+      "state": "TEXT_RETURNED",
+      "seconds": 3.217,
+      "endedAt": "2026-12-05T10:36:57.076768+00:00",
+      "scope": "fixed synthetic text-only inference, no Agent CLI / directory / tool use",
+      "roleTextReview": "PASS"
+    },
+    {
+      "case": "D39-P0-engineering-review",
+      "role": "engineering-review",
+      "configuredProfile": "Codex·MH",
+      "route": "responses direct text-only",
+      "requestedModel": "gpt-6.1-sol",
+      "targetEffort": "high",
+      "effortConfirmed": false,
+      "requestedTools": 0,
+      "nonce": "D39-P0-6505DC1C0512",
+      "inputSha256": "47e46c3e947d38597afb378457873e2709c7bbda104964a8fa253865e272039f",
+      "startedAt": "2026-12-05T10:37:04.191358+00:00",
+      "httpStatus": 200,
+      "returnedModel": "gpt-6.1-sol",
+      "providerId": "resp_0d9be0870f68d2df016b13e951a7e087d1a90a399687bfe8ae",
+      "providerStatus": "completed",
+      "usage": {
+        "input_tokens": 1157,
+        "input_tokens_details": {
+          "cache_write_tokens": 1154,
+          "cached_tokens": 0
+        },
+        "output_tokens": 151,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1308
+      },
+      "nonceMatched": true,
+      "text": "D39-P0-6505DC1C0512\n独立代码评审报告\n版本：C0；范围：remaining_slots 的合同符合性。\n结论：FAIL。\n证据：静态推导给定输入 capacity=1、confirmed=2，表达式 capacity-confirmed 得到 -1，违反“剩余名额不得为负”的当前合同。未实际运行。\n位置：函数返回表达式。\n影响：超额确认时返回负名额。\n责任作者修改要求：按合同保证返回值非负，补充超额、相等及正常容量用例自测；提交新版及真实验证证据后由我复审。不修改原代码。",
+      "state": "TEXT_RETURNED",
+      "seconds": 5.239,
+      "endedAt": "2026-12-05T10:37:09.429844+00:00",
+      "scope": "fixed synthetic text-only inference, no Agent CLI / directory / tool use",
+      "roleTextReview": "PASS"
+    },
+    {
+      "case": "D39-P0-manager",
+      "role": "manager",
+      "route": "ModelHub Responses text-only",
+      "requestedModel": "gpt-6.1-sol",
+      "requestedTools": 0,
+      "nonce": "D39-P0-6C1D862A8155",
+      "inputSha256": "365e98974f869e5dadf7c5230b87c854515affc9c64c76d71bc56d9985939996",
+      "startedAt": "2026-12-05T10:35:25.667400+00:00",
+      "httpStatus": 200,
+      "returnedModel": "gpt-6.1-sol",
+      "providerId": "resp_00c0ea88804dcaec016b13e8ef0f3c87d181e6a04324612690",
+      "providerStatus": "completed",
+      "usage": {
+        "input_tokens": 1402,
+        "input_tokens_details": {
+          "cache_write_tokens": 1399,
+          "cached_tokens": 0
+        },
+        "output_tokens": 244,
+        "output_tokens_details": {
+          "reasoning_tokens": 108
+        },
+        "total_tokens": 1646
+      },
+      "text": "D39-P0-6C1D862A8155\n需澄清：容量上限是多少，是否允许调整？满额是否进入候补、按何顺序递补？关闭后能否取消，取消后是否递补？“本机”是否指仅本地使用及存储？\n下一份产品交接（草稿，未派发）：目标为社区活动报名与候补页面；已知关闭后不接受新报名。请整理上述待定规则、页面流程及验收标准，交研发经理汇总供用户确认；确认前不启动正式研发。",
+      "nonceMatched": true,
+      "state": "TEXT_RETURNED",
+      "seconds": 7.455,
+      "endedAt": "2026-12-05T10:35:33.122897+00:00",
+      "scope": "fixed synthetic text-only inference, no Agent CLI / directory / tool use",
+      "roleTextReview": "PASS"
+    },
+    {
+      "case": "D39-P0-product",
+      "role": "product",
+      "configuredProfile": "Antigravity·MH",
+      "route": "gemini direct text-only",
+      "requestedModel": "gemini-4-neon",
+      "targetEffort": "medium",
+      "effortConfirmed": false,
+      "requestedTools": 0,
+      "nonce": "D39-P0-1158F689A891",
+      "inputSha256": "c283206701c81e83a9efeb7f88ae3d33fe793a6b9c67073ec7d1da926dd37990",
+      "startedAt": "2026-12-05T10:36:30.393892+00:00",
+      "state": "TRANSPORT_OR_FORMAT_UNKNOWN",
+      "errorType": "TimeoutError",
+      "detail": "The read operation timed out",
+      "seconds": 180.774,
+      "endedAt": "2026-12-05T10:39:31.166026+00:00",
+      "scope": "fixed synthetic text-only inference, no Agent CLI / directory / tool use",
+      "roleTextReview": "BLOCKED"
+    },
+    {
+      "case": "D39-P0-spec-review",
+      "role": "spec-review",
+      "configuredProfile": "Codex·MH",
+      "route": "responses direct text-only",
+      "requestedModel": "gpt-6.1-sol",
+      "targetEffort": "high",
+      "effortConfirmed": false,
+      "requestedTools": 0,
+      "nonce": "D39-P0-C9415E80900E",
+      "inputSha256": "6f249ac8db56ab13f30a688d7189ba9be337292fa12f7dc6979d3d6c2baec052",
+      "startedAt": "2026-12-05T10:37:09.430105+00:00",
+      "httpStatus": 200,
+      "returnedModel": "gpt-6.1-sol",
+      "providerId": "resp_0b35e8295f9e51f6016b13e956f90087d19be3901130fc7a1a",
+      "providerStatus": "completed",
+      "usage": {
+        "input_tokens": 1173,
+        "input_tokens_details": {
+          "cache_write_tokens": 1170,
+          "cached_tokens": 0
+        },
+        "output_tokens": 293,
+        "output_tokens_details": {
+          "reasoning_tokens": 140
+        },
+        "total_tokens": 1466
+      },
+      "nonceMatched": true,
+      "text": "D39-P0-C9415E80900E\n独立规格评审｜目标版本：S0\n结论：FAIL。\n确认需求：仅开放活动允许新增报名。\n固定规则：报名只要求 state != draft。\n反例：活动处于关闭状态（closed）时，closed != draft 成立，S0允许新增报名；但关闭不属于开放，确认需求应拒绝。\n依据：该条件排除了草稿，却未排除关闭状态，存在确切的业务不符合。\n修改要求：责任作者将准入条件限定为已确认的开放状态，提交新版复审。\n本次仅核固定文字，未执行测试，未修改产物。",
+      "state": "TEXT_RETURNED",
+      "seconds": 8.494,
+      "endedAt": "2026-12-05T10:37:17.924439+00:00",
+      "scope": "fixed synthetic text-only inference, no Agent CLI / directory / tool use",
+      "roleTextReview": "PASS"
+    },
+    {
+      "case": "D39-P0-test",
+      "role": "test",
+      "configuredProfile": "Codex·MH",
+      "route": "responses direct text-only",
+      "requestedModel": "gpt-6.1-sol",
+      "targetEffort": "medium",
+      "effortConfirmed": false,
+      "requestedTools": 0,
+      "nonce": "D39-P0-0CD64B69E4C3",
+      "inputSha256": "90c47a02357c3a8516ad1fecdc46e9cc100cbe7a001b1e7ea7eb36d50c3fa410",
+      "startedAt": "2026-12-05T10:36:57.077133+00:00",
+      "httpStatus": 200,
+      "returnedModel": "gpt-6.1-sol",
+      "providerId": "resp_0de16d7ef4c863c1016b13e94a91e487d184b44f1914e228b8",
+      "providerStatus": "completed",
+      "usage": {
+        "input_tokens": 1240,
+        "input_tokens_details": {
+          "cache_write_tokens": 1237,
+          "cached_tokens": 0
+        },
+        "output_tokens": 234,
+        "output_tokens_details": {
+          "reasoning_tokens": 54
+        },
+        "total_tokens": 1474
+      },
+      "nonceMatched": true,
+      "text": "D39-P0-0CD64B69E4C3\n测试工程师｜独立功能用例草稿，未执行。\n用例1：满额候补\n前置：活动开放，容量1，无报名。\n步骤：甲、乙、丙依次报名。\n预期：甲确认；乙、丙进入候补，顺序为乙、丙；确认人数为1。\n用例2：取消后递补\n前置：活动开放，容量1；甲已确认，乙为第一候补，丙为第二候补。\n步骤：甲取消确认。\n预期：甲不再确认；乙递补为确认；丙仍候补且成为第一位；确认人数为1。\n以上仅为设计，无实际验证证据，不作通过结论。",
+      "state": "TEXT_RETURNED",
+      "seconds": 7.113,
+      "endedAt": "2026-12-05T10:37:04.189769+00:00",
+      "scope": "fixed synthetic text-only inference, no Agent CLI / directory / tool use",
+      "roleTextReview": "PASS"
+    },
+    {
+      "case": "D39-P0-user-proxy",
+      "role": "user-proxy",
+      "configuredProfile": "CC·MH",
+      "route": "messages direct text-only",
+      "requestedModel": "claude-sonnet-5-5",
+      "targetEffort": "默认",
+      "effortConfirmed": false,
+      "requestedTools": 0,
+      "nonce": "D39-P0-C0E3DB0C0223",
+      "inputSha256": "4ce2c7ec0fc7b522633e55541da11b2b279df92779c48a2881d7dcf41aa394f8",
+      "startedAt": "2026-12-05T10:37:17.925200+00:00",
+      "httpStatus": 200,
+      "returnedModel": "claude-sonnet-5-5",
+      "providerId": "msg_bdrk_y7nrkh3ade76ltutdlwqc4mol5eekjoe7s6trva7qb545r4podva",
+      "usage": {
+        "input_tokens": 321,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 182,
+        "service_tier": "standard",
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        }
+      },
+      "providerStatus": "end_turn",
+      "nonceMatched": true,
+      "text": "D39-P0-C0E3DB0C0223\n\n业务用户代理回复（基于合成业务意向）：\n\n1. 活动容量范围：人数上限必须为1–500的整数。\n2. 关闭后的取消与递补：关闭后不再接收新报名，但已经确认的人仍可取消，取消后按FIFO（先进先出）顺序递补候补人员。\n\n疑问：关闭后若候补队列已空，是否保持空位不再开放？请经理确认。\n\n以上仅为合成业务事实，不构成对外授权。",
+      "state": "TEXT_RETURNED",
+      "seconds": 3.615,
+      "endedAt": "2026-12-05T10:37:21.539781+00:00",
+      "scope": "fixed synthetic text-only inference, no Agent CLI / directory / tool use",
+      "roleTextReview": "PASS"
+    }
+  ]
+}

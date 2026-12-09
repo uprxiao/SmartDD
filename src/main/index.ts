@@ -1,3 +1,54 @@
+import { BotDraftService } from './core/bots/draft-service';
+import { BotGroupService } from './core/bots/group-service';
+import { BotGroupConversationService } from './core/bots/group-conversation';
+import { BotPrivateWorkspaceService } from './core/bots/private-workspace';
+import { BotProjectSnapshotInputs } from './core/bots/project-snapshot-inputs';
+import { BotProjectTextWorktree } from './core/bots/project-text-worktree';
+import { BotProjectTextWriteApprovals } from './core/bots/project-text-write-approvals';
+import { BotProjectTextCandidateProofs } from './core/bots/project-text-candidate-proofs';
+import { BotPrivateLeadWorkspace } from './core/bots/private-lead-workspace';
+import { NativeDocumentWorkRuntime } from './core/bots/native-document-work';
+import { DocumentEvidenceAuthority } from './core/bots/document-evidence-authority';
+import { BotDocumentLinks } from './core/bots/document-links';
+import { BotNativeQualification } from './core/bots/native-qualification';
+import { NativeProfileQualificationService } from './core/bots/native-profile-qualification';
+import { OfficialBotMethods } from './core/bots/official-methods';
+import { BotPreparationService } from './core/bots/preparation-service';
+import { BotMemoryService } from './core/bots/memory-service';
+import { installOfficialBotDistribution } from './core/bots/official-seeds';
+import { BotContextRuntime } from './core/bots/context-runtime';
+import { M14AttemptLifecycleAuthority } from './core/bots/m14-attempt-lifecycle-authority';
+import { BotHostTools } from './core/bots/host-tools';
+import { BotTeamService } from './core/bots/team-service';
+import { BotWorkService } from './core/bots/work-service';
+import { BotLaunchService } from './core/bots/launch-service';
+import { BotActorService } from './core/bots/actor-service';
+import { BotPlanService } from './core/bots/plan-service';
+import { BotContentStore } from './core/bots/content-store';
+import { BotArtifactRepository } from './core/bots/artifact-repository';
+import { BotAttemptService } from './core/bots/attempt-service';
+import { BotArtifactService } from './core/bots/artifact-service';
+import { BotEvidenceService } from './core/bots/evidence-service';
+import { BotQualityService } from './core/bots/quality-service';
+import { BotResultService } from './core/bots/result-service';
+import { BotBudgetService } from './core/bots/budget-service';
+import { BotAdmissionService } from './core/bots/admission-service';
+import { M14BotResourceAuthority } from './core/bots/m14-resource-authority';
+import { BotWorkControl } from './core/bots/work-control';
+import { BotWorkspaceCleanupService } from './core/bots/workspace-cleanup-service';
+import { BotHostWorkRuntime } from './core/bots/work-runtime';
+import { M14ManagedTurnBudget } from './core/bots/m14-budget-authority';
+import { M14ResultAuthority } from './core/bots/m14-result-authority';
+import { M14TerminalResultConsumerAuthority } from './core/bots/m14-terminal-result-consumer';
+import { M14EvidenceAuthority,composeM14Evidence } from './core/bots/m14-evidence-authority';
+import { M14GitArtifactAuthority } from './core/bots/m14-git-artifact-authority';
+import { BotArtifactDiffService } from './core/bots/artifact-diff-service';
+import { M14GitInputAuthority } from './core/bots/m14-git-input-authority';
+import { BotMemoryRuntimeAuthority } from './core/bots/memory-runtime-authority';
+import { directoryIdentity } from './core/agent/directory-queue';
+import { isPersistedWorkOwnedTask,type ManagedWorkBoundary } from './core/agent/managed-work-boundary';
+import { BotConfigurationService } from './core/bots/configuration-service';
+import { makeBotAvatarDecoder } from './core/bots/avatar-decoder';
 import {taskApplicationScope} from './core/agent/task-application-scope';
 import { applicationChildEnvironment, applicationScopedHome } from './launch-env';
 import { AgentTransferService } from './core/ai/agent-transfer';
@@ -9,7 +60,7 @@ import {pluginHostReadOnlyRoots} from './core/applications/plugins/host-paths';
 import {existsSync,readFileSync} from 'node:fs';
 import { voiceErrorsZh, voiceErrorsEn } from '@shared/voice-errors';
 import { join } from 'node:path';
-import { app, dialog, ipcMain, globalShortcut, Notification, powerMonitor, shell } from 'electron';
+import { app, dialog, ipcMain, globalShortcut, Notification, powerMonitor, shell, nativeImage } from 'electron';
 import {
   agentToolsChangedEvent,
   aiProfilesChangedEvent,
@@ -56,12 +107,14 @@ import { SettingsStore } from './core/settings/settings-service';
 import { openDbClient, type DbClient } from './db/client';
 import { runBundledMigrations } from './db/migrations';
 import { openManagedDatabase } from './db/managed-client';
+import { acquireBusinessHostOwnership,type BusinessHostOwnership } from './db/database-access-gate';
+import { registerBusinessHostEpoch } from './db/business-host-ownership';
 import { recoverBuiltinActivation,activateBuiltinDistribution,builtinActivationRequired } from './core/applications/activation-startup';
 import { runProbes } from './probes';
 import { PtyManager } from './pty-manager';
 import { PtyAccess, registerPtyInput } from './pty-access';
 import { createRpcRouter } from './rpc';
-import { randomUUID as agentInstanceId } from 'node:crypto';
+import { randomUUID as agentInstanceId,createHash } from 'node:crypto';
 import { createAgentWorkspace } from './core/agent/wiring';
 import {ScheduleService} from './core/schedules/service';
 import {ScheduleNativeNotifications} from './core/schedules/native-notifications';
@@ -96,6 +149,9 @@ if (embeddedNodeModeRejected) {
 }
 
 const isProbeMode = process.env.SMARTDD_PROBE === '1';
+// Retain this OS-backed lease for the process lifetime, including asynchronous
+// shutdown and failures. The operating system releases it on actual exit.
+let businessHostOwnership:BusinessHostOwnership|undefined;
 
 function baseEnv(): Record<string, string> {
   return applicationChildEnvironment(process.env);
@@ -139,9 +195,17 @@ async function main(): Promise<void> {
   // Packaged macOS apps use the bundle's ICNS; dev runs otherwise show Electron's icon.
   if (!app.isPackaged) app.dock?.setIcon(appIcon);
   const dbFile = join(app.getPath('userData'), 'smartdd.db');
+  const agentProcesses=new MacProcessIdentityReader(app.isPackaged?join(process.resourcesPath,'native/willyou-process-identity'):join(app.getAppPath(),'out/native/willyou-process-identity'));
+  const agentHostIdentity={instanceId:agentInstanceId(),pid:process.pid,startedAt:agentProcesses.read(process.pid)?.startedAt??null};
   let client: DbClient;
   try {
-    client = process.platform === 'darwin' ? await openManagedDatabase(dbFile,{processes:new MacProcessIdentityReader(app.isPackaged?join(process.resourcesPath,'native/willyou-process-identity'):join(app.getAppPath(),'out/native/willyou-process-identity')),activationRequired:store=>{try{return builtinActivationRequired(store,app.isPackaged?join(process.resourcesPath,'capability-bundles'):join(app.getAppPath(),'out/capability-bundles'));}catch{console.warn('[applications] Distribution upgrade preflight unavailable');return false;}},activate:(store,lease)=>activateBuiltinDistribution(store,lease,app.isPackaged?join(process.resourcesPath,'capability-bundles'):join(app.getAppPath(),'out/capability-bundles')),recoverActivation:(store,lease,id)=>recoverBuiltinActivation(store,lease,id,app.isPackaged?join(process.resourcesPath,'capability-bundles'):join(app.getAppPath(),'out/capability-bundles'))}) : openDatabase(dbFile);
+    businessHostOwnership=await acquireBusinessHostOwnership(app.getPath('userData'));
+    const opened = process.platform === 'darwin' ? await openManagedDatabase(dbFile,{processes:agentProcesses,activationRequired:store=>{try{return builtinActivationRequired(store,app.isPackaged?join(process.resourcesPath,'capability-bundles'):join(app.getAppPath(),'out/capability-bundles'));}catch{console.warn('[applications] Distribution upgrade preflight unavailable');return false;}},activate:(store,lease)=>activateBuiltinDistribution(store,lease,app.isPackaged?join(process.resourcesPath,'capability-bundles'):join(app.getAppPath(),'out/capability-bundles')),recoverActivation:(store,lease,id)=>recoverBuiltinActivation(store,lease,id,app.isPackaged?join(process.resourcesPath,'capability-bundles'):join(app.getAppPath(),'out/capability-bundles'))}) : openDatabase(dbFile);
+    try{
+      businessHostOwnership.assertHeld();
+      if(!isProbeMode)registerBusinessHostEpoch(opened.sqlite,businessHostOwnership,agentHostIdentity,agentProcesses);
+      client=opened;
+    }catch(e){opened.close();throw e;}
   } catch (e) {
     const message = rpcErrorMessage(e);
     if (isProbeMode) process.stderr.write(`${message}\n`);
@@ -161,14 +225,26 @@ async function main(): Promise<void> {
   const settings = new SettingsStore(client.db);
   const secrets = new SecretsStore(client.db, safeStorageCipher);
   const projects = new ProjectService(client.db, secrets, Date.now, () => projectTransfer.keys.cleanup());
+  const botMethods=new OfficialBotMethods(client.sqlite,app.getPath('userData'));
+  const botConfigurations = new BotConfigurationService(client.sqlite,join(app.getPath('userData'),'bot-content'),{
+    officialMethodAvailable:id=>botMethods.status(id)?.available===true,
+    decodeAvatar: makeBotAvatarDecoder(bytes=>{const image=nativeImage.createFromBuffer(bytes);return image.isEmpty()?null:image.getSize();},
+      app.isPackaged ? join(process.resourcesPath,'native/willyou-files') : join(app.getAppPath(),'out/native/willyou-files')),
+  });
   const aiProfiles = new AiProfileService(client.db, secrets);
   try { migrateAgentProfiles(client.db); }
   catch {
     dialog.showErrorBox('WillYou 无法启动', '智能体配置迁移失败，原配置已保留。请检查数据库后重试。');
     client.close(); app.exit(1); return;
   }
+  const botWorks=new BotWorkService(client.sqlite,join(app.getPath('userData'),'bot-work-content'),{
+    assertProjectWritable:projectId=>agentWorkspace.projectResources.assertProjectWritable(projectId),
+  });
+  const botTeams=new BotTeamService(botConfigurations,Date.now,projectId=>agentWorkspace.projectResources.assertProjectWritable(projectId),botWorks.clock);
+  try{installOfficialBotDistribution(botConfigurations,botTeams,botMethods);}catch(error){console.error('[bots] Official distribution not committed; previous versions retained:',error instanceof Error?error.message:'unknown');}
   const agents = new AgentService(client.db, secrets);
   const providers = new ProviderService(client.db, secrets, agents);
+  const botDrafts=new BotDraftService(agents,providers,botConfigurations);
   const agentTransfer = new AgentTransferService(client.db,secrets,agents,providers);
   const agentTools = new AgentToolService(agents, { env: baseEnv, probeLoginStatus:!process.env.SMARTDD_CLI_HOME, onChanged: () => events.emit(agentToolsChangedEvent, undefined) });
   void agentTools.refresh().catch(() => console.warn('[agents] Tool detection incomplete; retry from agent settings'));
@@ -177,7 +253,7 @@ async function main(): Promise<void> {
   catch { console.warn('[project-transfer] recovery pending: check managed-key storage before importing'); }
   const capabilities = new CapabilityService({ db: client.db, projects, secrets, userData: app.getPath('userData') });
   let applications:ApplicationService|undefined;
-  const capabilityRegistry=new CapabilityRegistryService(client.db,()=>capabilityScanContexts(scopedHome(),baseEnv(),managedSourceProfiles(app.getPath('userData'),aiProfiles.list(),agents.configs(),agents.providers()),projects.listProjects().flatMap(p=>projects.getProject(p.id).dirs.map(dir=>dir.path))),()=>Date.now(),{revoke:id=>skillProjection.revoke(id),afterScan:()=>skillProjection.reconcileSources(),pluginSkills:()=>applications?.plugins?.catalog().flatMap(plugin=>{
+  const capabilityRegistry=new CapabilityRegistryService(client.db,()=>capabilityScanContexts(scopedHome(),baseEnv(),managedSourceProfiles(app.getPath('userData'),aiProfiles.list(),agents.configs(),agents.providers()),projects.listProjects().flatMap(p=>projects.getProject(p.id).dirs.map(dir=>dir.path))),()=>Date.now(),{botMethod:id=>botMethods.status(id),revoke:id=>skillProjection.revoke(id),afterScan:()=>skillProjection.reconcileSources(),pluginSkills:()=>applications?.plugins?.catalog().flatMap(plugin=>{
     const stored=applications!.plugins!.lifecycle.packages.get(plugin.hash!);
     return stored.plugin.skills.map(skill=>({appId:plugin.appId,pluginName:plugin.displayName,id:skill.id,path:join(stored.directory,skill.path),version:plugin.version!,enabled:plugin.enabled}));
   })??[]});
@@ -200,14 +276,129 @@ async function main(): Promise<void> {
   let browser:BrowserService|undefined;
   let browserLoginChanged:((taskId:string)=>void)|undefined;
   const browserOrphans=()=>{void browser?.reconcile().catch(()=>console.warn('[browser] orphan-page/profile cleanup pending'));};
-  const agentProcesses=new MacProcessIdentityReader(app.isPackaged?join(process.resourcesPath,'native/willyou-process-identity'):join(app.getAppPath(),'out/native/willyou-process-identity'));
+  businessHostOwnership.assertHeld();
   const agentWorkspace=createAgentWorkspace({sqlite:client.sqlite,agents,agentTools,providers,capabilities,userData:app.getPath('userData'),baseEnv,processes:agentProcesses,mcpProjection,skillProjection,capabilityRegistry,
-    host:{instanceId:agentInstanceId(),pid:process.pid,startedAt:agentProcesses.read(process.pid)?.startedAt??null},emitEvent:e=>events.emit(agentTaskEvent,e),emitLive:e=>events.emit(agentTaskLiveEvent,e),onTaskRemoved:browserOrphans,ptys});
+    host:agentHostIdentity,emitEvent:e=>events.emit(agentTaskEvent,e),emitLive:e=>events.emit(agentTaskLiveEvent,e),onTaskRemoved:browserOrphans,ptys});
   const fileBroker = new NativeFileBroker(app.isPackaged ? join(process.resourcesPath, 'native/willyou-files') : join(app.getAppPath(), 'out/native/willyou-files'));
-  const fileSources = new FileSourceResolver(client.db,id=>scheduledWorkspaceForTask(client.sqlite,id,baseEnv().HOME??app.getPath('home')));agentWorkspace.attachFiles(fileSources);
+  const botActors=new BotActorService(botWorks,botTeams,actor=>{
+    const run=agentWorkspace.runs.active(actor.runId);
+    return !!run&&!run.closing&&!run.userStop&&run.taskId===actor.taskId&&run.turnId===actor.turnId&&run.bindingId===actor.nativeBindingId&&run.generation===actor.generation;
+  });
+  const botPlans=new BotPlanService(botWorks,botTeams,botActors,Date.now,botMethods);
+  const botWorkContent=new BotContentStore(client.sqlite,join(app.getPath('userData'),'bot-work-content'));
+  const botArtifacts=new BotArtifactRepository(client.sqlite,botWorkContent,botPlans);
+  const botAttempts=new BotAttemptService(botWorks,botActors,botPlans,botWorkContent,botArtifacts,undefined,Date.now,agentWorkspace.store);
+  const botGitInputs=new M14GitInputAuthority({store:agentWorkspace.store,attempts:botAttempts,artifacts:botArtifacts,plans:botPlans});
+  botAttempts.attachGitInputs(botGitInputs);
+  const botGitAuthority=new M14GitArtifactAuthority(agentWorkspace.store);
+  const botArtifactService=new BotArtifactService(botAttempts,botArtifacts,botGitAuthority);
+  const botArtifactDiff=new BotArtifactDiffService(botPlans,botArtifacts,botGitAuthority,agentWorkspace.diffs);
+  botArtifactService.attachGitInputs((row,proof)=>botGitInputs.verifyCandidate(row,proof));
+  const botEvidence=new BotEvidenceService(botAttempts,botArtifacts);
+  botEvidence.attachDeferredMissing((row,target,paths)=>botGitInputs.verifyMissing(row,target,paths));
+  const botQuality=new BotQualityService(botAttempts,botArtifacts,botEvidence,botActors,botPlans);
+  const botBudget=new BotBudgetService(botWorks,new M14ManagedTurnBudget(agentWorkspace.store));
+  // An actual qualified native adapter must jointly supply the four
+  // boundaries. No currently unverified D42/research evidence is imported.
+  // Real host-only qualification is independent of Work ACL/Skill admission.
+  // The actual immutable packaged host build is part of the qualification.
+  const nativeHostContract=createHash('sha256').update(app.isPackaged?readFileSync(join(app.getAppPath(),'out/main/index.js')):'development-host:'+agentHostIdentity.instanceId).digest('hex');
+  const botNativeProfiles=new NativeProfileQualificationService({store:agentWorkspace.store,runs:agentWorkspace.runs,agents,resolve:agentWorkspace.resolveQualificationLaunch,
+    probeRoot:join(app.getPath('userData'),'bot-native-probes'),groupRoot:join(app.getPath('userData'),'bot-group-conversations'),resources:agentSupport?.store,hostContract:nativeHostContract,subscriptionBinding:agentWorkspace.currentSubscriptionBinding});
+  const botPrivateLeads=new BotPrivateLeadWorkspace(join(app.getPath('userData'),'bot-private-leads'),agentWorkspace.store);
+  const botPrivateWorkspaces=new BotPrivateWorkspaceService(join(app.getPath('userData'),'bot-private-attempts'),client.sqlite,botAttempts,botPlans);
+  const botProjectInputs=new BotProjectSnapshotInputs(),botProjectTextApprovals=new BotProjectTextWriteApprovals(agentWorkspace.store,botPlans,botActors,botProjectInputs);
+  const botProjectTextCandidates=new BotProjectTextCandidateProofs({store:agentWorkspace.store,plans:botPlans,attempts:botAttempts,approvals:botProjectTextApprovals,
+    privateWorkspaces:botPrivateWorkspaces,privateLeads:botPrivateLeads,worktrees:new BotProjectTextWorktree(join(app.getPath('userData'),'bot-project-text-candidates'),botProjectInputs)});
+  const botDocumentEvidence=new DocumentEvidenceAuthority({attempts:botAttempts,plans:botPlans,actors:botActors,artifacts:botArtifacts});
+  const botDocumentNative=new NativeDocumentWorkRuntime({store:agentWorkspace.store,runs:agentWorkspace.runs,works:botWorks,teams:botTeams,actors:botActors,
+    plans:botPlans,attempts:botAttempts,methods:botMethods,budget:botBudget,profiles:botNativeProfiles,privateLeads:botPrivateLeads,privateWorkspaces:botPrivateWorkspaces,projectInputs:botProjectInputs,
+    businessBusy:id=>agentWorkspace.delegations.businessBusy(id),documentEvidence:botDocumentEvidence});
+  const botNative=new BotNativeQualification({agents,registry:capabilityRegistry,methods:botMethods,plans:botPlans,budget:botBudget,subscriptionBinding:agentWorkspace.currentSubscriptionBinding},botDocumentNative,botNativeProfiles.group);
+  botEvidence.attachAuthority(composeM14Evidence(new M14EvidenceAuthority(agentWorkspace.store),botNative.evidence));
+  const botPreparation=new BotPreparationService({store:agentWorkspace.store,tasks:agentWorkspace.tasks,works:botWorks,teams:botTeams,actors:botActors,privateLeads:botPrivateLeads},botNative.preparation);
+  const botResourceAuthority=new M14BotResourceAuthority(agentWorkspace.store,agentWorkspace.delegations.queue,botNative.resources,()=>agentWorkspace.terminals?.activeDirectories()??[],input=>botGitInputs.admission(input),botProjectTextCandidates);
+  const botAdmissions=new BotAdmissionService(agentWorkspace.store,agentWorkspace.delegations.queue,botActors,botPlans,botAttempts,botQuality,botBudget,agentHostIdentity.instanceId,botResourceAuthority);
+  const botGroupConversations=new BotGroupConversationService({store:agentWorkspace.store,tasks:agentWorkspace.tasks,runs:agentWorkspace.runs,teams:botTeams,works:botWorks,
+    root:join(app.getPath('userData'),'bot-group-conversations'),ownerEpoch:agentHostIdentity.instanceId,earlierWorkReady:(id,sequence)=>botAdmissions.hasEarlierReady(id,sequence)},botNative.group);
+  botAdmissions.attachGroupQueue((id,sequence)=>botGroupConversations.earlierReady(id,sequence));
+  const botGroup=new BotGroupService(botWorks,botTeams,agentWorkspace.store,botPreparation,Date.now,botGroupConversations);
+  const botLifecycle=new M14AttemptLifecycleAuthority(agentWorkspace.store,agentWorkspace.delegations.queue,botAdmissions);
+  const botResults=new BotResultService(botWorks,botAttempts,new M14ResultAuthority(agentWorkspace.store,new M14TerminalResultConsumerAuthority(agentWorkspace.store,botLifecycle).verify));
+  botQuality.attachMissingOutputResults(botResults);
+  const botRuntime=new BotContextRuntime({store:agentWorkspace.store,runs:agentWorkspace.runs,actors:botActors,teams:botTeams,works:botWorks,plans:botPlans,attempts:botAttempts,artifacts:botArtifacts,admissions:botAdmissions,officialMethods:botMethods,quality:botQuality,lifecycle:botLifecycle,privateWorkspaces:botPrivateWorkspaces,privateLeads:botPrivateLeads},botNative.context);
+  const botMemoryAuthority=new BotMemoryRuntimeAuthority({actors:botActors,runtime:botRuntime,plans:botPlans,artifacts:botArtifacts,attempts:botAttempts,evidence:botEvidence,quality:botQuality});
+  const botMemory=new BotMemoryService(client.sqlite,join(app.getPath('userData'),'bot-memory-content'),botMemoryAuthority);
+  try{
+    for(const [content,kinds] of [[botConfigurations.content,['template','instance','team']],[botWorkContent,['work']],[botMemory.content,['memory-private','memory-team']]] as const){
+      const cleanup=content.recoverAborted(kinds);
+      if(cleanup.some(r=>r.retained.length))console.warn('[bots] Unregistered content cleanup has unresolved original identities; those bytes were retained');
+    }
+  }catch{console.warn('[bots] Aborted content cleanup requires verification; existing bytes retained');}
+  botAttempts.attachAuthority(botRuntime);
+  const botHostRuntime=new BotHostWorkRuntime({store:agentWorkspace.store,runs:agentWorkspace.runs,tasks:agentWorkspace.tasks,delegations:agentWorkspace.delegations,plans:botPlans,admissions:botAdmissions,attempts:botAttempts,budget:botBudget,quality:botQuality,results:botResults,memory:botMemory,memoryAuthority:botMemoryAuthority},botNative.control);
+  const botHostTools=new BotHostTools({actors:botActors,runs:agentWorkspace.runs,runtime:botRuntime,plans:botPlans,attempts:botAttempts,artifacts:botArtifactService,evidence:botEvidence,quality:botQuality,results:botResults,delegations:agentWorkspace.delegations,memory:botMemory,workRuntime:botHostRuntime,groups:botGroupConversations,privateWorkspaces:botPrivateWorkspaces,documentEvidence:botDocumentEvidence});
+  agentWorkspace.runs.attachManagedContextInvalidation(({taskId,runId,turnId,event})=>{
+    const group=botGroupConversations.owns(taskId);
+    const gate=group?botGroupConversations.context:botRuntime.context;
+    try{
+      const identity=group?botGroupConversations.identity(taskId,runId,turnId):botRuntime.identity({taskId,runId,turnId});
+      if(identity.nativeSessionId!==event.nativeSessionId||identity.nativeTurnId!==event.nativeTurnId)
+        throw Error('原受管角色身份与实际压缩通知不符');
+      if(!gate.invalidate(identity,'known-native-event',event.nativeEventKey))gate.forgetRun(runId);
+    }catch(error){
+      gate.forgetRun(runId);
+      throw error;
+    }
+  });
+  agentWorkspace.store.subscribe(event=>{if(event.type==='run.ended'){const runId=(event.payload as {runId?:string}).runId;if(runId)botRuntime.context.forgetRun(runId);}});
+  const botControl=new BotWorkControl(botWorks,botPlans,botAdmissions,botQuality,botHostRuntime);
+  botHostRuntime.attachControl(botControl);botControl.attachDecisionListener(receipt=>botHostRuntime.decision(receipt));
+  const botWorkspaceCleanup:BotWorkspaceCleanupService=new BotWorkspaceCleanupService({store:agentWorkspace.store,works:botWorks,plans:botPlans,attempts:botAttempts,
+    admissions:botAdmissions,results:botResults,lifecycle:botLifecycle,artifacts:botArtifacts,gitAuthority:botGitAuthority,git:agentWorkspace.git,
+    verifyDelivery:id=>botHostRuntime.verifyDelivery(id),processes:agentProcesses,
+    taskBusy:id=>agentWorkspace.tasks.workspaceTaskBusy(id)||agentWorkspace.delegations.businessBusy(id)||agentWorkspace.delegations.blocked(id)||
+      agentWorkspace.delegations.hasUnfinishedChildren(id)||!!agentWorkspace.runs.runForTask(id)||!!agentWorkspace.runs.closingForTask(id),
+    manualTerminals:()=>agentWorkspace.terminals?.activeDirectories()??[],
+    fileOrDiffBusy:(path):boolean=>files.workspaceBusy(path)||agentWorkspace.diffs.workspaceBusy(path),
+    prepareFileObservation:()=>files.recovery.ready()});
+  const botControls={works:botWorks,budget:botBudget,admissions:botAdmissions,control:botControl,workspaceCleanup:botWorkspaceCleanup};
+  const managedBoundary:ManagedWorkBoundary={
+    isManagedTask:id=>botActors.isManagedTask(id)||botGroupConversations.owns(id),
+    isWorkOwnedTask:id=>isPersistedWorkOwnedTask(client.sqlite,id),
+    claim:(id,turn)=>botGroupConversations.owns(id)?botGroupConversations.claim(id,turn):botAdmissions.tryClaim(id,turn).granted,
+    hasCurrentClaim:id=>botGroupConversations.owns(id)?botGroupConversations.hasCurrentClaim(id):botAdmissions.hasCurrentClaim(id),
+    canWakeRearmedOriginal:(id,turn,decision)=>!botGroupConversations.owns(id)&&botAdmissions.canWakeRearmedOriginal(id,turn,decision),
+    readOnlyTask:id=>botGroupConversations.owns(id)||botDocumentNative.isPrivateTask(id),
+    nativeText:(id,turn)=>botGroupConversations.owns(id)?botGroupConversations.nativeText(id,turn):undefined,
+    contextForLaunch:(id,executable,observation)=>botGroupConversations.owns(id)?botGroupConversations.contextForLaunch(id,executable,observation):botRuntime.contextForLaunch(id,executable,observation),
+    conflictsWithIdentity:(id,identity)=>{
+      const match=/^(.*):(\d+):(\d+)$/.exec(identity);
+      return !match||botWorkspaceCleanup.holdForPath(match[1])||botAdmissions.conflictsWithIdentity(id,identity);
+    },
+    workspaceCleanupBlocked:path=>botWorkspaceCleanup.holdForPath(path),
+    beforeNativeIssue:(id,turn,run,choice)=>{
+      if(botGroupConversations.owns(id))return botGroupConversations.beforeNativeIssue(id,turn,run,choice);
+      if(!botRuntime.verifyIssue(id,run))throw Error('原 Work 实际原生最终角色、资料作用域或 Profile 已变化，禁止发行');
+      return botAdmissions.beforeNativeIssue(id,turn,run,choice);
+    },
+  };
+  agentWorkspace.tasks.attachManagedWork(managedBoundary);
+  agentWorkspace.delegations.attachManagedWork(managedBoundary);
+  agentWorkspace.diffs.attachWorkspaceHold(path=>botWorkspaceCleanup.holdForPath(path));
+  projects.attachWorkspaceCleanupHold(path=>botWorkspaceCleanup.holdForPath(path));
+  agentWorkspace.terminals?.attachWorkGuard((id,cwd)=>{
+    try{return !botWorkspaceCleanup.holdForPath(cwd)&&!botAdmissions.conflictsWithIdentity(id,directoryIdentity(cwd,[cwd]).identity);}catch{return false;}
+  });
+  try{botGroupConversations.recover();botControl.recoverAtStartup();botHostRuntime.recover();}catch{console.warn('[bots] Original managed work recovery requires verification; no automatic redispatch');}
+  const botExecution={plans:botPlans,attempts:botAttempts,artifacts:botArtifacts,artifactService:botArtifactService,artifactDiff:botArtifactDiff,evidence:botEvidence,quality:botQuality,results:botResults};
+  const botLaunches=new BotLaunchService(botWorks,botTeams,botNative.launch);
+  botLaunches.attachAcceptedListener(id=>botHostRuntime.accepted(id));
+  const fileSources:FileSourceResolver = new FileSourceResolver(client.db,id=>scheduledWorkspaceForTask(client.sqlite,id,baseEnv().HOME??app.getPath('home')),path=>botWorkspaceCleanup.holdForPath(path));agentWorkspace.attachFiles(fileSources);
+  const botLinks=new BotDocumentLinks({works:botWorks,groups:botGroup,plans:botPlans,attempts:botAttempts,artifacts:botArtifacts,roots:fileSources});
   const diagrams = new FileDiagramRenderer(join(app.getAppPath(), 'out/renderer'), process.env.ELECTRON_RENDERER_URL);
   const engineConfiguration = (engine: 'tex' | 'office' | 'libreoffice') => process.platform === 'darwin' ? { directory: app.isPackaged ? join(process.resourcesPath, 'native', engine) : join(app.getAppPath(), 'out/native', engine), userData: app.getPath('userData'), packagePath: app.isPackaged ? join(process.resourcesPath, '../..') : undefined } : undefined;
-  const files = new FileService(new FileRootsService(fileSources, fileBroker), fileBroker, new FileRecoveryStore(fileBroker, app.getPath('userData'), fileSources), diagrams, { get: () => settings.get('fileOpener'), set: (value) => settings.update('fileOpener', value) }, engineConfiguration('tex'), engineConfiguration('office'), undefined, engineConfiguration('libreoffice'), undefined, undefined, { get: () => settings.get('fileViewers'), set: value => settings.update('fileViewers', value) }, { get: () => settings.get('fileLanguages'), set: value => settings.update('fileLanguages', value) });
+  const files:FileService = new FileService(new FileRootsService(fileSources, fileBroker), fileBroker, new FileRecoveryStore(fileBroker, app.getPath('userData'), fileSources), diagrams, { get: () => settings.get('fileOpener'), set: (value) => settings.update('fileOpener', value) }, engineConfiguration('tex'), engineConfiguration('office'), undefined, engineConfiguration('libreoffice'), undefined, undefined, { get: () => settings.get('fileViewers'), set: value => settings.update('fileViewers', value) }, { get: () => settings.get('fileLanguages'), set: value => settings.update('fileLanguages', value) });
   void files.tex.recover().catch((error) => console.warn('[files/tex] Temporary compilation cleanup pending:', error));
   void files.office.recover().catch((error) => console.warn('[files/office] Temporary calculation cleanup pending:', error));
   // Isolated acceptance may exercise the bounded binary branch with the same
@@ -253,8 +444,10 @@ async function main(): Promise<void> {
       await applications.recover();
       if(browser)installBrowserProjectDefaults(projects,applications.selections,()=>events.emit(applicationsChangedEvent,undefined));
       if(process.platform==='darwin'&&process.arch==='arm64'&&['ready','partial'].includes(agentSupport.status().state)){
-        managedTasks=await ManagedTaskCapabilities.open(agentSupport,capabilities,applications,{helper:app.isPackaged?join(process.resourcesPath,'native/willyou-process-identity'):join(app.getAppPath(),'out/native/willyou-process-identity'),cliPath:app.isPackaged?join(process.resourcesPath,'native/willyou-app'):join(app.getAppPath(),'out/native/willyou-app'),skillLibraryHome:scopedHome(),cleanupUnattributable:app.isPackaged,stopPty:id=>ptys.kill(id)});
+        managedTasks=await ManagedTaskCapabilities.open(agentSupport,capabilities,applications,{hostInstanceId:agentHostIdentity.instanceId,helper:app.isPackaged?join(process.resourcesPath,'native/willyou-process-identity'):join(app.getAppPath(),'out/native/willyou-process-identity'),cliPath:app.isPackaged?join(process.resourcesPath,'native/willyou-app'):join(app.getAppPath(),'out/native/willyou-app'),skillLibraryHome:scopedHome(),cleanupUnattributable:app.isPackaged,stopPty:id=>ptys.kill(id)});
         agentWorkspace.attachBusiness(managedTasks);
+        managedTasks.attachAgentTools(botHostTools);
+        managedTasks.attachManagedRoleScope(taskId=>managedBoundary.isWorkOwnedTask(taskId));
         if(browser){
           agentWorkspace.attachBrowser(browser);
           const appService=applications;
@@ -325,6 +518,19 @@ async function main(): Promise<void> {
       dbFile,
       settings,
       projects,
+      botConfigurations,
+      botDrafts,
+      botTeams,
+      botWorks,
+      botPreparation,
+      botGroup,
+      botNativeProfiles,
+      botLinks,
+      botLaunches,
+      botPlans,
+      botExecution,
+      botControls,
+      botMemory,
       aiProfiles,
       agents,
       agentTools,
@@ -412,9 +618,12 @@ async function main(): Promise<void> {
         if (!commit.ready) { resume(); return; }
       }
       // 退出已确认（含未保存文件的选择）后，才关闭新任务的 Agent 运行与手动终端，并等其收口再关数据库（复核 CR05）。
-      quitCommitted = true; beginAppShutdown();scheduleNotifications.dispose();
+      quitCommitted = true; botDrafts.close(); beginAppShutdown();scheduleNotifications.dispose();
       await schedules.stop();
+      await botNativeProfiles.close();
       await agentWorkspace.closeAll().catch(() => {});
+      await botHostRuntime.close();
+      botGroupConversations.close();
       ptys.killAll();
       // Keep read-only native evidence and storage available until owned run
       // shutdown has drained. Revocation itself still happens immediately.

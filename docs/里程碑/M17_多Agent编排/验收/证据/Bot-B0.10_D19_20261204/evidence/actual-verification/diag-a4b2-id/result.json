@@ -1,0 +1,1002 @@
+{
+  "passed": 6,
+  "total": 6,
+  "checks": [
+    {
+      "id": "DEF-large-id-get",
+      "description": "不可存在物料 ID 详情明确404",
+      "passed": true,
+      "actual": {
+        "code": "material_not_found",
+        "message": "物料不存在",
+        "field": "material_id",
+        "details": {
+          "material_id": 9223372036854775808
+        }
+      },
+      "elapsedSeconds": 0.007
+    },
+    {
+      "id": "DEF-large-id-edit",
+      "description": "不可存在物料 ID 编辑明确404",
+      "passed": true,
+      "actual": {
+        "code": "material_not_found",
+        "message": "物料不存在",
+        "field": "material_id",
+        "details": {
+          "material_id": 9223372036854775808
+        }
+      },
+      "elapsedSeconds": 0.006
+    },
+    {
+      "id": "DEF-large-id-stock-in",
+      "description": "不可存在物料 ID 出入库明确404",
+      "passed": true,
+      "actual": {
+        "code": "material_not_found",
+        "message": "物料不存在",
+        "field": "material_id",
+        "details": {
+          "material_id": 9223372036854775808
+        }
+      },
+      "elapsedSeconds": 0.007
+    },
+    {
+      "id": "DEF-large-id-stock-out",
+      "description": "不可存在物料 ID 出入库明确404",
+      "passed": true,
+      "actual": {
+        "code": "material_not_found",
+        "message": "物料不存在",
+        "field": "material_id",
+        "details": {
+          "material_id": 9223372036854775808
+        }
+      },
+      "elapsedSeconds": 0.006
+    },
+    {
+      "id": "DEF-valid-max-id",
+      "description": "可表示但不存在的最大 ID 保留正常404",
+      "passed": true,
+      "actual": {
+        "code": "material_not_found",
+        "message": "物料不存在",
+        "field": null,
+        "details": {}
+      },
+      "elapsedSeconds": 0.007
+    },
+    {
+      "id": "DEF-invalid-id",
+      "description": "非法零物料ID仍400独立校验",
+      "passed": true,
+      "actual": {
+        "code": "material_id_invalid",
+        "message": "id 必须是正整数",
+        "field": "id",
+        "details": {}
+      },
+      "elapsedSeconds": 0.007
+    }
+  ],
+  "fatal": [],
+  "scope": "independent current/previous code real app, no data mutation expected on failure",
+  "app": {
+    "serverStarts": [
+      {
+        "pid": 9250,
+        "url": "http://127.0.0.1:65505",
+        "actualListen": "COMMAND    PID  USER   FD   TYPE            DEVICE SIZE/OFF NODE NAME\npython3.1 9250 liubu    3u  IPv4 0xf0de504e69b83fd      0t0  TCP 127.0.0.1:65505 (LISTEN)\n",
+        "argv": [
+          "/usr/bin/sandbox-exec",
+          "-f",
+          "/private/tmp/willyou-d19-stock-e5vUJm/qa/diag-a4b2-id/execution.sb",
+          "/opt/anaconda3/bin/python3.12",
+          "/private/tmp/willyou-d19-stock-e5vUJm/source-versions/diagnostic-a4-b2/app.py",
+          "--db",
+          "/private/tmp/willyou-d19-stock-e5vUJm/qa/diag-a4b2-id/test.sqlite3",
+          "--port",
+          "65505"
+        ],
+        "birth": {
+          "schema": 1,
+          "state": "running",
+          "pid": 9250,
+          "startedAt": "darwin-proc-v1:1796376842:168742"
+        },
+        "lsofExit": 0,
+        "cleanup": {
+          "pid": 9250,
+          "exit": -15,
+          "stopped": true,
+          "ownedGroupAfter": {
+            "schema": 5,
+            "state": "stopped",
+            "rootPid": 9250,
+            "rootStartedAt": "darwin-proc-v1:1796376842:168742",
+            "processes": []
+          }
+        }
+      }
+    ],
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/api/materials",
+        "body": {
+          "request_id": "503cc870fb7849e2a601afce927f7cf6",
+          "sku": "ID-VALID",
+          "name": "合成物料",
+          "category": "合成"
+        },
+        "status": 201,
+        "response": {
+          "ok": true,
+          "material": {
+            "id": 1,
+            "sku": "ID-VALID",
+            "name": "合成物料",
+            "category": "合成",
+            "low_threshold": 0,
+            "stock": 0,
+            "created_at": "2026-12-04 09:34:02",
+            "updated_at": "2026-12-04 09:34:02"
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [
+            {
+              "id": 1,
+              "sku": "ID-VALID",
+              "name": "合成物料",
+              "category": "合成",
+              "low_threshold": 0,
+              "stock": 0,
+              "low_stock": false,
+              "created_at": "2026-12-04 09:34:02",
+              "updated_at": "2026-12-04 09:34:02"
+            }
+          ],
+          "page": 1,
+          "page_size": 20,
+          "total": 1,
+          "total_pages": 1,
+          "ok": true
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/movements",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [],
+          "page": 1,
+          "page_size": 20,
+          "total": 0,
+          "total_pages": 0,
+          "ok": true
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials/1",
+        "body": null,
+        "status": 200,
+        "response": {
+          "ok": true,
+          "material": {
+            "id": 1,
+            "sku": "ID-VALID",
+            "name": "合成物料",
+            "category": "合成",
+            "low_threshold": 0,
+            "stock": 0,
+            "low_stock": false,
+            "created_at": "2026-12-04 09:34:02",
+            "updated_at": "2026-12-04 09:34:02"
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials/9223372036854775808",
+        "body": null,
+        "status": 404,
+        "response": {
+          "ok": false,
+          "error": {
+            "code": "material_not_found",
+            "message": "物料不存在",
+            "field": "material_id",
+            "details": {
+              "material_id": 9223372036854775808
+            }
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [
+            {
+              "id": 1,
+              "sku": "ID-VALID",
+              "name": "合成物料",
+              "category": "合成",
+              "low_threshold": 0,
+              "stock": 0,
+              "low_stock": false,
+              "created_at": "2026-12-04 09:34:02",
+              "updated_at": "2026-12-04 09:34:02"
+            }
+          ],
+          "page": 1,
+          "page_size": 20,
+          "total": 1,
+          "total_pages": 1,
+          "ok": true
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/movements",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [],
+          "page": 1,
+          "page_size": 20,
+          "total": 0,
+          "total_pages": 0,
+          "ok": true
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials/1",
+        "body": null,
+        "status": 200,
+        "response": {
+          "ok": true,
+          "material": {
+            "id": 1,
+            "sku": "ID-VALID",
+            "name": "合成物料",
+            "category": "合成",
+            "low_threshold": 0,
+            "stock": 0,
+            "low_stock": false,
+            "created_at": "2026-12-04 09:34:02",
+            "updated_at": "2026-12-04 09:34:02"
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [
+            {
+              "id": 1,
+              "sku": "ID-VALID",
+              "name": "合成物料",
+              "category": "合成",
+              "low_threshold": 0,
+              "stock": 0,
+              "low_stock": false,
+              "created_at": "2026-12-04 09:34:02",
+              "updated_at": "2026-12-04 09:34:02"
+            }
+          ],
+          "page": 1,
+          "page_size": 20,
+          "total": 1,
+          "total_pages": 1,
+          "ok": true
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/movements",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [],
+          "page": 1,
+          "page_size": 20,
+          "total": 0,
+          "total_pages": 0,
+          "ok": true
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials/1",
+        "body": null,
+        "status": 200,
+        "response": {
+          "ok": true,
+          "material": {
+            "id": 1,
+            "sku": "ID-VALID",
+            "name": "合成物料",
+            "category": "合成",
+            "low_threshold": 0,
+            "stock": 0,
+            "low_stock": false,
+            "created_at": "2026-12-04 09:34:02",
+            "updated_at": "2026-12-04 09:34:02"
+          }
+        }
+      },
+      {
+        "method": "PUT",
+        "path": "/api/materials/9223372036854775808",
+        "body": {
+          "request_id": "3676e3e02925498398f4dabc1ef35e05",
+          "sku": "ID-L",
+          "name": "合成",
+          "category": "合成",
+          "low_threshold": 0
+        },
+        "status": 404,
+        "response": {
+          "ok": false,
+          "error": {
+            "code": "material_not_found",
+            "message": "物料不存在",
+            "field": "material_id",
+            "details": {
+              "material_id": 9223372036854775808
+            }
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [
+            {
+              "id": 1,
+              "sku": "ID-VALID",
+              "name": "合成物料",
+              "category": "合成",
+              "low_threshold": 0,
+              "stock": 0,
+              "low_stock": false,
+              "created_at": "2026-12-04 09:34:02",
+              "updated_at": "2026-12-04 09:34:02"
+            }
+          ],
+          "page": 1,
+          "page_size": 20,
+          "total": 1,
+          "total_pages": 1,
+          "ok": true
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/movements",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [],
+          "page": 1,
+          "page_size": 20,
+          "total": 0,
+          "total_pages": 0,
+          "ok": true
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials/1",
+        "body": null,
+        "status": 200,
+        "response": {
+          "ok": true,
+          "material": {
+            "id": 1,
+            "sku": "ID-VALID",
+            "name": "合成物料",
+            "category": "合成",
+            "low_threshold": 0,
+            "stock": 0,
+            "low_stock": false,
+            "created_at": "2026-12-04 09:34:02",
+            "updated_at": "2026-12-04 09:34:02"
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [
+            {
+              "id": 1,
+              "sku": "ID-VALID",
+              "name": "合成物料",
+              "category": "合成",
+              "low_threshold": 0,
+              "stock": 0,
+              "low_stock": false,
+              "created_at": "2026-12-04 09:34:02",
+              "updated_at": "2026-12-04 09:34:02"
+            }
+          ],
+          "page": 1,
+          "page_size": 20,
+          "total": 1,
+          "total_pages": 1,
+          "ok": true
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/movements",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [],
+          "page": 1,
+          "page_size": 20,
+          "total": 0,
+          "total_pages": 0,
+          "ok": true
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials/1",
+        "body": null,
+        "status": 200,
+        "response": {
+          "ok": true,
+          "material": {
+            "id": 1,
+            "sku": "ID-VALID",
+            "name": "合成物料",
+            "category": "合成",
+            "low_threshold": 0,
+            "stock": 0,
+            "low_stock": false,
+            "created_at": "2026-12-04 09:34:02",
+            "updated_at": "2026-12-04 09:34:02"
+          }
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/stock-in",
+        "body": {
+          "request_id": "a0922072676f49c4a6d49cde8496b354",
+          "material_id": 9223372036854775808,
+          "quantity": 1
+        },
+        "status": 404,
+        "response": {
+          "ok": false,
+          "error": {
+            "code": "material_not_found",
+            "message": "物料不存在",
+            "field": "material_id",
+            "details": {
+              "material_id": 9223372036854775808
+            }
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [
+            {
+              "id": 1,
+              "sku": "ID-VALID",
+              "name": "合成物料",
+              "category": "合成",
+              "low_threshold": 0,
+              "stock": 0,
+              "low_stock": false,
+              "created_at": "2026-12-04 09:34:02",
+              "updated_at": "2026-12-04 09:34:02"
+            }
+          ],
+          "page": 1,
+          "page_size": 20,
+          "total": 1,
+          "total_pages": 1,
+          "ok": true
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/movements",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [],
+          "page": 1,
+          "page_size": 20,
+          "total": 0,
+          "total_pages": 0,
+          "ok": true
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials/1",
+        "body": null,
+        "status": 200,
+        "response": {
+          "ok": true,
+          "material": {
+            "id": 1,
+            "sku": "ID-VALID",
+            "name": "合成物料",
+            "category": "合成",
+            "low_threshold": 0,
+            "stock": 0,
+            "low_stock": false,
+            "created_at": "2026-12-04 09:34:02",
+            "updated_at": "2026-12-04 09:34:02"
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [
+            {
+              "id": 1,
+              "sku": "ID-VALID",
+              "name": "合成物料",
+              "category": "合成",
+              "low_threshold": 0,
+              "stock": 0,
+              "low_stock": false,
+              "created_at": "2026-12-04 09:34:02",
+              "updated_at": "2026-12-04 09:34:02"
+            }
+          ],
+          "page": 1,
+          "page_size": 20,
+          "total": 1,
+          "total_pages": 1,
+          "ok": true
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/movements",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [],
+          "page": 1,
+          "page_size": 20,
+          "total": 0,
+          "total_pages": 0,
+          "ok": true
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials/1",
+        "body": null,
+        "status": 200,
+        "response": {
+          "ok": true,
+          "material": {
+            "id": 1,
+            "sku": "ID-VALID",
+            "name": "合成物料",
+            "category": "合成",
+            "low_threshold": 0,
+            "stock": 0,
+            "low_stock": false,
+            "created_at": "2026-12-04 09:34:02",
+            "updated_at": "2026-12-04 09:34:02"
+          }
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/stock-out",
+        "body": {
+          "request_id": "27b7f2ffa527432aae3dd71c0d9514de",
+          "material_id": 9223372036854775808,
+          "quantity": 1
+        },
+        "status": 404,
+        "response": {
+          "ok": false,
+          "error": {
+            "code": "material_not_found",
+            "message": "物料不存在",
+            "field": "material_id",
+            "details": {
+              "material_id": 9223372036854775808
+            }
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [
+            {
+              "id": 1,
+              "sku": "ID-VALID",
+              "name": "合成物料",
+              "category": "合成",
+              "low_threshold": 0,
+              "stock": 0,
+              "low_stock": false,
+              "created_at": "2026-12-04 09:34:02",
+              "updated_at": "2026-12-04 09:34:02"
+            }
+          ],
+          "page": 1,
+          "page_size": 20,
+          "total": 1,
+          "total_pages": 1,
+          "ok": true
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/movements",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [],
+          "page": 1,
+          "page_size": 20,
+          "total": 0,
+          "total_pages": 0,
+          "ok": true
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials/1",
+        "body": null,
+        "status": 200,
+        "response": {
+          "ok": true,
+          "material": {
+            "id": 1,
+            "sku": "ID-VALID",
+            "name": "合成物料",
+            "category": "合成",
+            "low_threshold": 0,
+            "stock": 0,
+            "low_stock": false,
+            "created_at": "2026-12-04 09:34:02",
+            "updated_at": "2026-12-04 09:34:02"
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [
+            {
+              "id": 1,
+              "sku": "ID-VALID",
+              "name": "合成物料",
+              "category": "合成",
+              "low_threshold": 0,
+              "stock": 0,
+              "low_stock": false,
+              "created_at": "2026-12-04 09:34:02",
+              "updated_at": "2026-12-04 09:34:02"
+            }
+          ],
+          "page": 1,
+          "page_size": 20,
+          "total": 1,
+          "total_pages": 1,
+          "ok": true
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/movements",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [],
+          "page": 1,
+          "page_size": 20,
+          "total": 0,
+          "total_pages": 0,
+          "ok": true
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials/1",
+        "body": null,
+        "status": 200,
+        "response": {
+          "ok": true,
+          "material": {
+            "id": 1,
+            "sku": "ID-VALID",
+            "name": "合成物料",
+            "category": "合成",
+            "low_threshold": 0,
+            "stock": 0,
+            "low_stock": false,
+            "created_at": "2026-12-04 09:34:02",
+            "updated_at": "2026-12-04 09:34:02"
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials/9223372036854775807",
+        "body": null,
+        "status": 404,
+        "response": {
+          "ok": false,
+          "error": {
+            "code": "material_not_found",
+            "message": "物料不存在",
+            "field": null,
+            "details": {}
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [
+            {
+              "id": 1,
+              "sku": "ID-VALID",
+              "name": "合成物料",
+              "category": "合成",
+              "low_threshold": 0,
+              "stock": 0,
+              "low_stock": false,
+              "created_at": "2026-12-04 09:34:02",
+              "updated_at": "2026-12-04 09:34:02"
+            }
+          ],
+          "page": 1,
+          "page_size": 20,
+          "total": 1,
+          "total_pages": 1,
+          "ok": true
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/movements",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [],
+          "page": 1,
+          "page_size": 20,
+          "total": 0,
+          "total_pages": 0,
+          "ok": true
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials/1",
+        "body": null,
+        "status": 200,
+        "response": {
+          "ok": true,
+          "material": {
+            "id": 1,
+            "sku": "ID-VALID",
+            "name": "合成物料",
+            "category": "合成",
+            "low_threshold": 0,
+            "stock": 0,
+            "low_stock": false,
+            "created_at": "2026-12-04 09:34:02",
+            "updated_at": "2026-12-04 09:34:02"
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [
+            {
+              "id": 1,
+              "sku": "ID-VALID",
+              "name": "合成物料",
+              "category": "合成",
+              "low_threshold": 0,
+              "stock": 0,
+              "low_stock": false,
+              "created_at": "2026-12-04 09:34:02",
+              "updated_at": "2026-12-04 09:34:02"
+            }
+          ],
+          "page": 1,
+          "page_size": 20,
+          "total": 1,
+          "total_pages": 1,
+          "ok": true
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/movements",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [],
+          "page": 1,
+          "page_size": 20,
+          "total": 0,
+          "total_pages": 0,
+          "ok": true
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials/1",
+        "body": null,
+        "status": 200,
+        "response": {
+          "ok": true,
+          "material": {
+            "id": 1,
+            "sku": "ID-VALID",
+            "name": "合成物料",
+            "category": "合成",
+            "low_threshold": 0,
+            "stock": 0,
+            "low_stock": false,
+            "created_at": "2026-12-04 09:34:02",
+            "updated_at": "2026-12-04 09:34:02"
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials/0",
+        "body": null,
+        "status": 400,
+        "response": {
+          "ok": false,
+          "error": {
+            "code": "material_id_invalid",
+            "message": "id 必须是正整数",
+            "field": "id",
+            "details": {}
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [
+            {
+              "id": 1,
+              "sku": "ID-VALID",
+              "name": "合成物料",
+              "category": "合成",
+              "low_threshold": 0,
+              "stock": 0,
+              "low_stock": false,
+              "created_at": "2026-12-04 09:34:02",
+              "updated_at": "2026-12-04 09:34:02"
+            }
+          ],
+          "page": 1,
+          "page_size": 20,
+          "total": 1,
+          "total_pages": 1,
+          "ok": true
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/movements",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [],
+          "page": 1,
+          "page_size": 20,
+          "total": 0,
+          "total_pages": 0,
+          "ok": true
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/materials/1",
+        "body": null,
+        "status": 200,
+        "response": {
+          "ok": true,
+          "material": {
+            "id": 1,
+            "sku": "ID-VALID",
+            "name": "合成物料",
+            "category": "合成",
+            "low_threshold": 0,
+            "stock": 0,
+            "low_stock": false,
+            "created_at": "2026-12-04 09:34:02",
+            "updated_at": "2026-12-04 09:34:02"
+          }
+        }
+      }
+    ],
+    "serverLog": "服务已启动 http://127.0.0.1:65505/\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET / HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"POST /api/materials HTTP/1.1\" 201 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/materials HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/movements HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/materials/9223372036854775808 HTTP/1.1\" 404 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/materials HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/movements HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/materials HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/movements HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"PUT /api/materials/9223372036854775808 HTTP/1.1\" 404 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/materials HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/movements HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/materials HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/movements HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"POST /api/stock-in HTTP/1.1\" 404 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/materials HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/movements HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/materials HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/movements HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"POST /api/stock-out HTTP/1.1\" 404 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/materials HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/movements HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/materials HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/movements HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/materials/9223372036854775807 HTTP/1.1\" 404 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/materials HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/movements HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/materials HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/movements HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/materials/1 HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/materials/0 HTTP/1.1\" 400 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/materials HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/movements HTTP/1.1\" 200 -\n127.0.0.1 - - [04/Dec/2026 17:34:02] \"GET /api/materials/1 HTTP/1.1\" 200 -\n",
+    "db": {
+      "integrity": "ok",
+      "errors": [],
+      "materials": [
+        {
+          "id": 1,
+          "sku": "ID-VALID",
+          "sku_key": "id-valid",
+          "name": "合成物料",
+          "category": "合成",
+          "low_threshold": 0,
+          "stock": 0
+        }
+      ],
+      "movements": []
+    }
+  }
+}

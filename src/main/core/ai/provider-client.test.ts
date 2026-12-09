@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fetchProviderModels, probeProviderProtocol, verifyProviderModel, type ProviderTarget } from './provider-client';
+import { fetchProviderModels, generateProviderDraftText, probeProviderProtocol, verifyProviderModel, type ProviderTarget } from './provider-client';
 import { modelHubEndpoints } from '@shared/provider-catalog';
 
 const target: ProviderTarget = { endpoints: { anthropic: 'https://synthetic.invalid/anthropic', responses: 'https://synthetic.invalid/v1' }, key: 'PUBLIC_TEST_PROVIDER_KEY', authType: 'bearer' };
@@ -16,6 +16,46 @@ function codexStream() {
 }
 const streamed = (text: string) => new Response(text, { status: 200, headers: { 'content-type': 'text/event-stream; charset=utf-8' } });
 const json = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status, headers: { 'content-type': 'application/json' } });
+
+describe('DEV40 actual Claude text-draft response shape (synthetic block contents)', () => {
+  const resultText = '{"name":"合成清单校对"}';
+  const textBlock = { type: 'text', text: resultText };
+  const response = (content: unknown[], model = 'claude-opus-5-5', stopReason = 'end_turn') =>
+    json({ model, stop_reason: stopReason, content });
+
+  it.each([
+    [{ type: 'thinking', thinking: 'INTERNAL_SYNTHETIC_REASONING', signature: 'opaque' }, textBlock],
+    [{ type: 'thinking', thinking: 'INTERNAL_SYNTHETIC_REASONING' }, textBlock],
+    [{ type: 'redacted_thinking', data: 'OPAQUE_SYNTHETIC_DATA' }, textBlock],
+    [{ type: 'thinking', thinking: 'INTERNAL_SYNTHETIC_REASONING', signature: 'opaque' }, { type: 'text', text: '{"name":' }, { type: 'text', text: '"合成清单校对"}' }],
+  ])('returns only the completed final text, not recognized reasoning blocks (%j)', async (...args) => {
+    const blocks = args as unknown as unknown[];
+    const fetchImpl = vi.fn(async () => response(blocks));
+    const result = await generateProviderDraftText(target, 'claude', 'claude-opus-5-5', 'Draft ordinary synthetic text only', 'Synthetic data', { fetch: fetchImpl });
+    expect(result).toEqual({ text: resultText, actualModel: 'claude-opus-5-5' });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(result)).not.toContain('INTERNAL_SYNTHETIC_REASONING');
+    expect(JSON.stringify(result)).not.toContain('OPAQUE_SYNTHETIC_DATA');
+  });
+
+  it.each([
+    { blocks: [{ type: 'tool_use', name: 'UNEXPECTED_FIXTURE_ACTION' }, textBlock] },
+    { blocks: [{ type: 'server_tool_use', name: 'UNEXPECTED_FIXTURE_ACTION' }, textBlock] },
+    { blocks: [{ type: 'unknown_content' }, textBlock] },
+    { blocks: [{ type: 'thinking', thinking: 1 }, textBlock] },
+    { blocks: [{ type: 'thinking', thinking: 'opaque', signature: 1 }, textBlock] },
+    { blocks: [{ type: 'thinking', thinking: 'opaque', unexpectedAction: {} }, textBlock] },
+    { blocks: [{ type: 'redacted_thinking', data: 1 }, textBlock] },
+    { blocks: [{ type: 'thinking', thinking: 'opaque' }] },
+    { blocks: [textBlock], model: 'wrong-model' },
+    { blocks: [textBlock], stopReason: 'max_tokens' },
+    { blocks: [{ type: 'text', text: target.key }] },
+  ])('does not accept a tool, malformed, incomplete or incorrect-model draft (%j)', async ({ blocks, model, stopReason }: { blocks: unknown[]; model?: string; stopReason?: string }) => {
+    const fetchImpl = vi.fn(async () => response(blocks, model, stopReason));
+    await expect(generateProviderDraftText(target, 'claude', 'claude-opus-5-5', 'Synthetic text only', 'Synthetic data', { fetch: fetchImpl })).rejects.toThrow('未核证');
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+});
 
 it('checks a complete Gemini tool round trip and keeps a failed return unavailable per model', async () => {
   const gemini = { ...target, endpoints: { gemini: 'https://synthetic.invalid/api/v1beta' } };

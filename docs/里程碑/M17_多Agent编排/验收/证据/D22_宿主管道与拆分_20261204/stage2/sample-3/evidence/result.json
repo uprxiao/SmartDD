@@ -1,0 +1,155 @@
+{
+  "success": true,
+  "error": null,
+  "fatal": null,
+  "scenario": {
+    "mode": "plan",
+    "id": "sample-3",
+    "cap": 3
+  },
+  "actualNativeStarts": 1,
+  "cap": 3,
+  "peak": 1,
+  "queuePeak": 0,
+  "delivery": null,
+  "oracle": null,
+  "plan": {
+    "tickets": [
+      {
+        "ticket": "domain_sla",
+        "goal": "严格采用冻结repair.domain和repair.sla公开接口，实现校验、RepairError、状态判断与UTC+08工作时长SLA；作者测试覆盖边界及offset。向下游明确时间辅助函数。",
+        "owner": "dev-1",
+        "acceptance": [
+          "AC01",
+          "AC02",
+          "AC03",
+          "AC16",
+          "AC17",
+          "AC18",
+          "AC19"
+        ],
+        "outputs": [
+          "repair/__init__.py",
+          "repair/domain.py",
+          "repair/sla.py",
+          "tests/test_domain_sla.py"
+        ],
+        "dependsOn": [],
+        "kind": "implementation"
+      },
+      {
+        "ticket": "storage_service",
+        "goal": "实现冻结Storage/RepairService接口、完整工单及SQLite持久化；事务原子合并与版本优先核验，跨线程多实例安全，严格请求校验和注入时钟；测试状态、失败不变与重开。",
+        "owner": "dev-2",
+        "acceptance": [
+          "AC04",
+          "AC05",
+          "AC06",
+          "AC07",
+          "AC08",
+          "AC09",
+          "AC10",
+          "AC11",
+          "AC12",
+          "AC13"
+        ],
+        "outputs": [
+          "repair/storage.py",
+          "repair/service.py",
+          "tests/test_storage_service.py"
+        ],
+        "dependsOn": [
+          "domain_sla"
+        ],
+        "kind": "implementation"
+      },
+      {
+        "ticket": "reports",
+        "goal": "summarize直接消费冻结完整工单字典；实现统计与CLOSED限定的SLA达成率；测试同秒到期、逾期、未闭、驳回、未指派和report_count口径。",
+        "owner": "dev-3",
+        "acceptance": [
+          "AC20",
+          "AC21"
+        ],
+        "outputs": [
+          "repair/reports.py",
+          "tests/test_reports.py"
+        ],
+        "dependsOn": [],
+        "kind": "implementation"
+      },
+      {
+        "ticket": "concurrency",
+        "goal": "真实并发测试同秒同版本仅一次成功及多实例同键创建原子合并；实现问题报告经理安排前置票修复。",
+        "owner": "dev-2",
+        "acceptance": [
+          "AC14",
+          "AC15"
+        ],
+        "outputs": [
+          "tests/test_concurrency.py"
+        ],
+        "dependsOn": [
+          "storage_service"
+        ],
+        "kind": "implementation"
+      },
+      {
+        "ticket": "http_delivery",
+        "goal": "实现冻结HTTP API，仅127.0.0.1且import不启动；直接调用service/reports。真实loopback测试路径、Allow、结构化错误、重启持久化及无追踪。README运行示例及指定unittest命令。",
+        "owner": "dev-1",
+        "acceptance": [
+          "AC22",
+          "AC23",
+          "AC24",
+          "AC25",
+          "AC26",
+          "AC27",
+          "AC28"
+        ],
+        "outputs": [
+          "repair/http_api.py",
+          "tests/test_http_api.py",
+          "README.md"
+        ],
+        "dependsOn": [
+          "storage_service",
+          "reports"
+        ],
+        "kind": "implementation"
+      }
+    ],
+    "interfaces": [],
+    "rationale": "",
+    "revisionReason": "",
+    "metrics": {
+      "ticketCount": 5,
+      "maxParallelWidth": 2,
+      "interfaceCount": 0,
+      "interfaceFirst": false,
+      "coverage": 28,
+      "totalRequiredAC": 28,
+      "missingAC": [],
+      "maxAcceptance": 10,
+      "maxFiles": 4
+    },
+    "revision": "r1",
+    "digest": "a14a0d8c81a55e6a4e030ada06fe29ea821d204386368ea4dbccb5ec5b4c4f69",
+    "ownerTask": "fc1484be-8846-40c7-8d9a-ea628f053ab2",
+    "ordinal": 1
+  },
+  "recovered": null,
+  "drains": [
+    {
+      "runId": "eed4b86c-1354-4b0f-8d00-1f7d93b6a496",
+      "taskId": "fc1484be-8846-40c7-8d9a-ea628f053ab2",
+      "state": "stopped",
+      "drained": true
+    }
+  ],
+  "allDrained": true,
+  "elapsedSeconds": 45.932,
+  "baselineUnchanged": true,
+  "finalIntegration": "4e41a0be76448bc2572b5347a1a997fb65a4bb68",
+  "humanInterventions": []
+}

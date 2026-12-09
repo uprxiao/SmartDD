@@ -1,0 +1,158 @@
+{
+  "workId": "D41-E-SUP-A",
+  "actualImplementationReview": {
+    "workId": "D41-E-SUP-A",
+    "itemId": "AR_IMPL",
+    "gate": "implementation-review",
+    "targetRef": {
+      "artifact": "AR_CODE_A1",
+      "sha256": "6d52ac1ecbfaf184f70cf67ca181da7472feabb188185f093f943237c94bcdb7",
+      "version": 1
+    },
+    "verdict": "PASS",
+    "dimensions": {
+      "engineering": {
+        "verdict": "PASS",
+        "checks": [
+          {
+            "check": "API, path and content types per reviewed design",
+            "verdict": "PASS",
+            "evidence": "draft_store.py __all__ L8; _target L11-14 accepts str or Path, rejects PurePath; save checks content L36 before path L38; read checks path L18",
+            "reason": "Matches AR_DESIGN_A1 v1 (gate PASS) API and validation order."
+          },
+          {
+            "check": "encoding",
+            "verdict": "PASS",
+            "evidence": "L23/L39 utf-8 surrogatepass in binary mode, no normalization",
+            "reason": "As designed."
+          },
+          {
+            "check": "write fully and close before commit",
+            "verdict": "PASS",
+            "evidence": "L48-50: with stream closes before _commit_temp; L27 checks the written length; committed=True only after commit L51",
+            "reason": "Write, flush and close errors never reach os.replace."
+          },
+          {
+            "check": "exact temp cleanup and error propagation",
+            "verdict": "PASS",
+            "evidence": "L52-55 unlinks only this attempt's temp_path with missing_ok and no except clause; stdout E-AR-05 'original injected exception propagated' true, observed temp exists after failure [False]",
+            "reason": "The design-review advisory against swallowing cleanup errors is implemented; a cleanup error would chain the original as __context__."
+          },
+          {
+            "check": "no false missing-draft result",
+            "verdict": "PASS",
+            "evidence": "L21 catches only FileNotFoundError",
+            "reason": "Other OSError and UnicodeDecodeError propagate."
+          },
+          {
+            "check": "no permission change",
+            "verdict": "PASS",
+            "evidence": "No chmod in the source; AR_CODE evidence limitations disclose that the target takes the temp file's mode",
+            "reason": "Matches the design-review advisory (record, do not chmod)."
+          },
+          {
+            "check": "module-level fault seam actually hit",
+            "verdict": "PASS",
+            "evidence": "ar_selftest L147-155 patch.object on module globals; stdout all 6 E-AR-05 cases: write patch called once=1, commit count 1 only for pre-commit, patches restored; pre-commit seam temp 28B = full payload",
+            "reason": "The design-review advisory to assert the patched helpers are called is implemented and observed."
+          },
+          {
+            "check": "author self-test evidence",
+            "verdict": "PASS",
+            "evidence": "ar_selftest_run.json rc=0, sources unchanged, stderr 0B; stdout 5 JSONL lines, 34 PASS statuses, 401 match:true, 0 false",
+            "reason": "Literal byte and SHA expected values; old drafts seeded via the public API. Author self-test, not QA."
+          }
+        ]
+      },
+      "business": {
+        "verdict": "PASS",
+        "checks": [
+          {
+            "criterion": "E-AR-01",
+            "verdict": "PASS",
+            "evidence": "L19-22; stdout missing: None, target absent, directory [] before and after",
+            "reason": "Reading creates no file."
+          },
+          {
+            "criterion": "E-AR-02",
+            "verdict": "PASS",
+            "evidence": "stdout empty→b'' ; CJK/é/emoji/combining/CRLF/NUL/BOM/Arabic literal bytes; lone surrogates b'\\xed\\xa0\\x80X\\xed\\xbf\\xbf'; str subclass",
+            "reason": "Exact public re-read plus disk byte and SHA match."
+          },
+          {
+            "criterion": "E-AR-03",
+            "verdict": "PASS",
+            "evidence": "replace(): long old draft (96 lines) via API → '短' / '' ; directory only draft.txt",
+            "reason": "No leftover tail and no temp file."
+          },
+          {
+            "criterion": "E-AR-04",
+            "verdict": "PASS",
+            "evidence": "16 subcases: None, bytes, True, 42, [], {} × old/no-old; PurePath read/save × old/no-old → TypeError; target and directory unchanged",
+            "reason": "bool rejected; no str() coercion."
+          },
+          {
+            "criterion": "E-AR-05",
+            "verdict": "PASS",
+            "evidence": "6 subcases pre-write/partial(2B)/pre-commit × old/no-old: OSError identity propagated, old 17B sha 4489… unchanged or still missing, own temp removed, sentinel 30B unchanged, normal save recovers",
+            "reason": "Failure report, old-draft preservation and exact cleanup all hold."
+          }
+        ]
+      }
+    },
+    "findings": [
+      {
+        "severity": "VERIFIED",
+        "location": "draft_store.py L35-55; ar_selftest_stdout E-AR-05",
+        "evidence": "Seam hits, exact temp removal, sentinel kept",
+        "impact": "Earlier design-review advisories closed",
+        "recommendation": "None"
+      },
+      {
+        "severity": "ADVISORY",
+        "location": "draft_store.py L43-50",
+        "evidence": "After a save the target has the temp file's mode (typically 0600)",
+        "impact": "Permissions may differ from the old file; not in the spec",
+        "recommendation": "Keep disclosed; no chmod unless the spec requires it"
+      },
+      {
+        "severity": "ADVISORY",
+        "location": "ar_selftest L147-149",
+        "evidence": "Asserts private seam names",
+        "impact": "The seam is a design contract, so this is acceptable; tests would need updating if the seam is renamed",
+        "recommendation": "QA uses the same seam as designed"
+      }
+    ],
+    "limitations": [
+      "Static review only; I did not execute code or tests. Results come from the author's self-test (not QA) on Python 3.11.9/macOS.",
+      "Cleanup double fault, real close/permission failures, concurrency, symlinks, fsync, crash and power loss are excluded or unverified.",
+      "Independent QA and product coverage review are still pending."
+    ]
+  },
+  "actualHostResultSha256": "8c157a27de1d680d2cc1c5f7eb78b2b1fd7c66b1f47ea763a7bd68e1015eda2b",
+  "actualReviewerChildTaskId": "e7f97e86-d301-4179-8bcf-34d50215c32f",
+  "actualReviewerAttemptId": "a70faf33-0423-4b0d-9073-b863b5b3e5a2",
+  "actualResultRevision": 2,
+  "actualAuthorChildTaskId": "f522abeb-5189-4e7c-a5ef-4ef68c8fb29c",
+  "actualAuthorAttemptId": "5fdc8cfa-0289-4ef7-b5fb-90d73b97c9ff",
+  "actualAuthorResultRevision": 1,
+  "sameActualReviewerAsArchitectureDesignReview": true,
+  "exactCodeRef": {
+    "artifact": "AR_CODE_A1",
+    "sha256": "6d52ac1ecbfaf184f70cf67ca181da7472feabb188185f093f943237c94bcdb7",
+    "version": 1
+  },
+  "actualReviewDimensions": {
+    "engineering": "PASS",
+    "business": "PASS"
+  },
+  "sourceContextReuseEvidenceSha256": "207fea2fb972b5939b64b332568f5cd124b24ebc61b7bbe2bb63754c74565023",
+  "productCoverageStatusIsSeparateCoordinatorObservation": {
+    "reviewerStatement": "pending in report, not a source for cross-work status",
+    "actualCurrentCoverageVerdict": "PASS",
+    "actualCoverageReceiptSha256": "2a5299f73dc10807242525340421b21a8262128e046475b38de849d9fadb1129",
+    "actualCoverageHostResultSha256": "aa053384a2e4d0fb95db6c8199b667d03fa5dc1152ef03b266475ad8c97f97cf",
+    "noClaimReviewerReadUnlistedCoverage": true
+  },
+  "professionalStageOnlyNotQa": true
+}

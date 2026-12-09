@@ -1,0 +1,118 @@
+{
+  "scope": "D13 isolated synthetic own/shared/task memory actual native consumption evidence; no user data; not ACL or product implementation",
+  "actualRoutes": {
+    "AGY": {
+      "model": "gemini-4-hydrogen",
+      "demo": "Gemini example; no exact model specified"
+    },
+    "Claude": {
+      "model": "deepseek-flash",
+      "demo": "Opus is unverified/unavailable; explicit research candidate, not default proof"
+    },
+    "DeepSeek": {
+      "model": "deepseek-flash",
+      "route": "Claude Code via previously configured Anthropic compat"
+    },
+    "Codex": {
+      "model": "gpt-6.1-sol",
+      "demo": "GPT example; actual candidate"
+    }
+  },
+  "modelPromptsIssued": 2,
+  "roles": {
+    "A": {
+      "status": "blocked-or-unknown",
+      "expectedInputScopes": [
+        "private",
+        "team",
+        "task"
+      ],
+      "sourceHashes": {
+        "private": "c24455bd279ea8e95ad740052888997b4a99c54bb1aa4f8945affa2e36628c09",
+        "team": "742737636f77cbd32b12fef26aa73de302db05d60a445fa7ca903a9f7059c3f5",
+        "task": "f487c9852959f1b0a2bfc2cad5ae42ecc6c47f43a484c0df5ad9fa96b9820379"
+      },
+      "nativeSessionId": "01a23f66-2c65-7312-adb8-a43eb7bb948c",
+      "turnId": "01a23f66-2c6d-7042-b705-757610f24634",
+      "error": "Expecting value: line 1 column 1 (char 0)"
+    },
+    "B": {
+      "status": "blocked-or-unknown",
+      "expectedInputScopes": [
+        "private",
+        "team",
+        "task"
+      ],
+      "sourceHashes": {
+        "private": "abb60616981ef5c0cbcadf124f31730dd7d048aa0bcbbc8146856eb7e6be719b",
+        "team": "742737636f77cbd32b12fef26aa73de302db05d60a445fa7ca903a9f7059c3f5",
+        "task": "58527d07d494b7c42384466e6ecea74aa17c8e3c91c3ffd5a7bb6227789e7775"
+      },
+      "nativeSessionId": "01a23f66-5527-7b92-ac4d-f0a0ee2c56b8",
+      "turnId": "01a23f66-552f-73e1-a550-7c85cfc4d271",
+      "error": "Expecting value: line 1 column 1 (char 0)"
+    }
+  },
+  "checks": [
+    {
+      "id": "actual context consumption separate native sessions",
+      "passed": false
+    },
+    {
+      "id": "common shared frozen digest and different private digests",
+      "passed": true
+    }
+  ],
+  "allNativeProcesses": [
+    {
+      "label": "memory-a",
+      "pid": 14349,
+      "birth": {
+        "schema": 1,
+        "state": "running",
+        "pid": 14349,
+        "startedAt": "darwin-proc-v1:1796359990:322857"
+      },
+      "exit": 0,
+      "groupAfter": {
+        "schema": 5,
+        "state": "stopped",
+        "rootPid": 14349,
+        "rootStartedAt": "darwin-proc-v1:1796359990:322857",
+        "processes": []
+      },
+      "finalIdentityObservation": {
+        "schema": 1,
+        "state": "stopped"
+      },
+      "cleanupVerified": true
+    },
+    {
+      "label": "memory-b",
+      "pid": 14552,
+      "birth": {
+        "schema": 1,
+        "state": "running",
+        "pid": 14552,
+        "startedAt": "darwin-proc-v1:1796360000:755178"
+      },
+      "exit": 0,
+      "groupAfter": {
+        "schema": 5,
+        "state": "stopped",
+        "rootPid": 14552,
+        "rootStartedAt": "darwin-proc-v1:1796360000:755178",
+        "processes": []
+      },
+      "finalIdentityObservation": {
+        "schema": 1,
+        "state": "stopped"
+      },
+      "cleanupVerified": true
+    }
+  ],
+  "artifacts": {},
+  "status": "partial-or-failed",
+  "formalPassed": 0,
+  "aclVerified": false
+}

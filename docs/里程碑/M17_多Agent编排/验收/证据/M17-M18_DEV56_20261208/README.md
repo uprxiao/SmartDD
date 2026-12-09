@@ -1,0 +1,14 @@
+# DEV56：M17-A023 最小结构化委派与原父 Run 的正式授权合同（2026-12-08）
+
+依据 [A2.0 M17-A023](../../测试用例.md) F1 U/I/E。原正向已存在真实原生负责人/原子任务/明确受限文档、实际供应商和真 App 证据；本轮优先 M17、不再外发或重开原历史物理库，补当前真实普通 M14 活动运行、普通委派关闭和当前受管独立非合法来源两个防御性原授权对照。没有 F2 软件、其它厂商或新真实权限要求，不能将局部受控载体冒真实 Native。
+
+| 原步骤 | 证据 |
+| --- | --- |
+| 1. 真实 L 当前封存计划最小工具、父 Run | [DEV33a 实际原受理及真实父源](../M17-M18_DEV33a_20261208/README.md)、[DEV34 原误传摘要后正向最小工具](../M17-M18_DEV34_20261208/README.md)：原负责人真实接受 Task/Run/Turn，结构化 node/instruction、原 Host 规范化身份、错误请求无新作用、真实自然准确委派；[DEV36a 三实际子 Task/Attempt/角色独立](../M17-M18_DEV37_20261208/independent-A-DEV36a-real-four-role/formal-map.json) 与 [DEV41 实际五次专业尝试及原父通知](../M17-M18_DEV41_20261208/README.md) 有真实供应商和生产正式原链。 |
+| 2. Host 核唯一 key、冻结成员、Profile/model/effort、独立审核者、作用域/工作区/版本 | [DEV08 原 Host/M14 真实服务原合同](../M17-M18_DEV08_20261208/DEV08-A-formal/formal-dev08-a-results.json)、[DEV36a 独立实际原角色/档位/工作区/原回执](../M17-M18_DEV37_20261208/independent-A-DEV36a-real-four-role/final-review.json)；原业务真实同 Opus/high 不同具体成员/Task/native、同原方案/精确输入 scope，冻结配置与实际角色来源可核。 |
+| 3. 非父、普通未开委派、错 Work 拒绝 | [DEV34 B 两独立 Work 错来源/错归属真实正式 HostTools 实际零发行](../M17-M18_DEV34_20261208/DEV34-B/evidence/coverage-dev34-b.json)；[DEV08 原 A026 合法上游/非合法来源对照](../M17-M18_DEV08_20261208/DEV08-A-formal/formal-dev08-a-results.json)、[DEV42 普通 M14 委派关闭及子任务独立回归](../M17-M18_DEV42_20261208/regression-original/vitest.json)。本轮新普通 M14 原 active Task/Run/turn 经真实 Host RunService/SQLite（**唯本地受控 inert adapter**），普通委派 mode false、无 Bot binding、普通真实工具目录不包含受管工具，正式 Host 正确拒原合同请求；另一已受理 A 原独立实际 M14 child 已完整读取当前合成材料，对同 Work 无直接上游关系的另一节点请求，实际当前角色权威拒。两拒前后精确8个计数（Attempt、delegation、Task、turn、admission、budget、dispatch intent、受控 start）完全相等；原第二节点仍 pending，原 A 绑定不变；原 L 以同一合法原合同正向唯一受理，确切成员、Task、key，各相关计数仅+1，不是普通运行、不冒原生授权。[现行实测](A023-defensive-eligibility.json)。 |
+| 4. 实际 M14 收据/原 native 来源和原任务页面 | [DEV37a 真App 实际原Task、独立审核原记录及只读原 M14](../M17-M18_DEV37_20261208/DEV37a-real-work-info-and-detail/result.json)，[精确交接与时间线原路径](../M17-M18_DEV37_20261208/DEV37a-real-task-timing-exact-path/result.json)，原 6142 字节交接、准确 Task/Run/Turn、原完整实际会话，旧 [DEV41 真链当前版本](../M17-M18_DEV41a_20261208/README.md)。本地受控验证不冒新增真实原生资格；[相应8源码 current 连续性](actual-dispatch-source-continuity.json)确切 DEV40b→DEV49。 |
+
+本轮现行正向/负向同一安全本地集成 [1/1 最终实际通过](fixture/vitest-retest.json)，343 源/资源字节同暂存/工作树不改；[第一次私有断言红](fixture/vitest-initial-red.json) 保留：实际权限先由 NativeDocumentWorkRuntime 和 current context gate 拒，原断言却期待更低层直接上游诊断。原独立闭库确认第二节点仍 pending、唯一原 A 尝试和唯一原派发，原权限不改。仅修私有断言的精确实际拒绝来源，[原因](fixture/fixture-adaptation.json)，在另新独立 Work 复验，绝不放宽、伪造资格、重发旧原键；首轮夹具清理后的受控未结逻辑行保留但不会启动。最终原两个本地合成文档实际完成/原受控通知投递，0 active/open/queued/unresolved/provider/secret，原独立库关闭、无 WAL/SHM，0 实际 native/供应商/项目命令/App。
+
+**原 A023 U/I/E 四步完整通过。** 既有真实专业链仅限原批准私有文档；不能外推实际软件原生工具权限、直接合法上游完整原生调度（A026）或其它驱动。正式计数见[唯一联合执行账](../../执行与缺陷记录.md#a20-正式联合执行账)。[证据清单](manifest.json)。

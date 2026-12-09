@@ -25,10 +25,12 @@ export function createProjectControllers(svc: ProjectService, hooks: ProjectCont
       update: (id: string, input: ProjectInput) => svc.updateProject(id, input),
       setArchived: (id: string, archived: boolean) => svc.setArchived(id, archived),
       deletePreview: (id: string) => {
+        svc.assertProjectDeletable(id);
         const project = svc.getProject(id);
         return agentTasks?.inspect(id) ?? { taskCount: 0, archivedCount: 0, paths: project.dirs.map(dir => dir.path), worktrees: [], blockers: [], confirmation: null };
       },
       delete: (id: string, opts: DeleteOptions) => {
+        svc.assertProjectDeletable(id);
         const remove = (purge?: () => void) => {
           svc.deleteProject(id, opts, purge);
           hooks.deleted?.(id);

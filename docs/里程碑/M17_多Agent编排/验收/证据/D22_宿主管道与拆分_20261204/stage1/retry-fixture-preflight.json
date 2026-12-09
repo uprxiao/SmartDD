@@ -1,0 +1,188 @@
+[
+  {
+    "id": "s1a-retry",
+    "accepted": {
+      "action": "accepted",
+      "plan": {
+        "tickets": [
+          {
+            "ticket": "domain-smoke",
+            "goal": "实现冻结领域校验与状态迁移 AC01–03 并真实自测。",
+            "owner": "dev-1",
+            "acceptance": [
+              "AC01",
+              "AC02",
+              "AC03"
+            ],
+            "outputs": [
+              "repair/domain.py",
+              "repair/__init__.py",
+              "tests/test_domain.py"
+            ],
+            "dependsOn": [],
+            "kind": "implementation"
+          }
+        ],
+        "interfaces": [],
+        "rationale": "单票受控冒烟只验证一个独立领域模块的作者→审核→集成；本样例专门验证一次完整路径，不涉及跨票并行。",
+        "revisionReason": "",
+        "metrics": {
+          "ticketCount": 1,
+          "maxParallelWidth": 1,
+          "interfaceCount": 0,
+          "interfaceFirst": false,
+          "coverage": 3,
+          "totalRequiredAC": 3,
+          "missingAC": [],
+          "maxAcceptance": 3,
+          "maxFiles": 3
+        },
+        "revision": "r1",
+        "digest": "735f5ce83f4266e0a010759275a892654e4ff5cd76116be3528be45b5e904a4d",
+        "ownerTask": "fixture-lead",
+        "ordinal": 1
+      }
+    },
+    "delegate": {
+      "action": "new",
+      "contract": {
+        "schema": "d22-handoff-v1",
+        "projectId": "d22-s1a-retry",
+        "teamId": "d22-team",
+        "workId": "d22-work-s1a-retry",
+        "planRevision": "r1",
+        "planDigest": "735f5ce83f4266e0a010759275a892654e4ff5cd76116be3528be45b5e904a4d",
+        "owner": "fixture-lead",
+        "callerProfileId": "lead",
+        "requestKey": "555373818a5a678e850982d9acba96492eb6d7bb918616110e9f738f3b2ce1f5",
+        "attemptOrdinal": 1,
+        "profileId": "dev-1",
+        "profileRevision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "title": "domain-smoke",
+        "access": "write",
+        "workspaceMode": "worktree",
+        "ticket": "domain-smoke",
+        "goal": "实现冻结领域校验与状态迁移 AC01–03 并真实自测。",
+        "inputs": [
+          {
+            "ref": "spec.md",
+            "version": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5"
+          }
+        ],
+        "outputs": [
+          "repair/domain.py",
+          "repair/__init__.py",
+          "tests/test_domain.py"
+        ],
+        "acceptance": [
+          "AC01",
+          "AC02",
+          "AC03"
+        ],
+        "reviewer": "rev-1",
+        "dependencies": [],
+        "kind": "implementation",
+        "interfaces": [],
+        "instructions": "按冻结 AC01–03 实现 validate_new、allowed_transition、RepairError，不涉及数据库/HTTP；仅更改这三个允许文件，先写行为测试，运行 unittest，真实提交Git。",
+        "instructionsDigest": "161073ccf7cfedabb369f2bd4b4e2f69ee12cfc09e4bc1481574ea30c004ac0f",
+        "callerRunId": "fixture-run",
+        "contractDigest": "0f4f3b1b95eb8b86dd19810356732a085acff026f57dc1349e873a72866e5cb9"
+      }
+    },
+    "scope": "deterministic exact frozen input; no real M14 or model"
+  },
+  {
+    "id": "s1b-retry",
+    "accepted": {
+      "action": "accepted",
+      "plan": {
+        "tickets": [
+          {
+            "ticket": "domain-smoke",
+            "goal": "实现冻结领域校验与状态迁移 AC01–03 并真实自测。",
+            "owner": "dev-3",
+            "acceptance": [
+              "AC01",
+              "AC02",
+              "AC03"
+            ],
+            "outputs": [
+              "repair/domain.py",
+              "repair/__init__.py",
+              "tests/test_domain.py"
+            ],
+            "dependsOn": [],
+            "kind": "implementation"
+          }
+        ],
+        "interfaces": [],
+        "rationale": "单票受控冒烟只验证一个独立领域模块的作者→审核→集成；本样例专门验证一次完整路径，不涉及跨票并行。",
+        "revisionReason": "",
+        "metrics": {
+          "ticketCount": 1,
+          "maxParallelWidth": 1,
+          "interfaceCount": 0,
+          "interfaceFirst": false,
+          "coverage": 3,
+          "totalRequiredAC": 3,
+          "missingAC": [],
+          "maxAcceptance": 3,
+          "maxFiles": 3
+        },
+        "revision": "r1",
+        "digest": "dfc1fde91810bcd39fbd9c173c4ee52cb621805f02179749d103ca33d34b57a0",
+        "ownerTask": "fixture-lead",
+        "ordinal": 1
+      }
+    },
+    "delegate": {
+      "action": "new",
+      "contract": {
+        "schema": "d22-handoff-v1",
+        "projectId": "d22-s1b-retry",
+        "teamId": "d22-team",
+        "workId": "d22-work-s1b-retry",
+        "planRevision": "r1",
+        "planDigest": "dfc1fde91810bcd39fbd9c173c4ee52cb621805f02179749d103ca33d34b57a0",
+        "owner": "fixture-lead",
+        "callerProfileId": "lead",
+        "requestKey": "555373818a5a678e850982d9acba96492eb6d7bb918616110e9f738f3b2ce1f5",
+        "attemptOrdinal": 1,
+        "profileId": "dev-3",
+        "profileRevision": "d21-r1",
+        "model": "deepseek-flash",
+        "title": "domain-smoke",
+        "access": "write",
+        "workspaceMode": "worktree",
+        "ticket": "domain-smoke",
+        "goal": "实现冻结领域校验与状态迁移 AC01–03 并真实自测。",
+        "inputs": [
+          {
+            "ref": "spec.md",
+            "version": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5"
+          }
+        ],
+        "outputs": [
+          "repair/domain.py",
+          "repair/__init__.py",
+          "tests/test_domain.py"
+        ],
+        "acceptance": [
+          "AC01",
+          "AC02",
+          "AC03"
+        ],
+        "reviewer": "rev-2",
+        "dependencies": [],
+        "kind": "implementation",
+        "interfaces": [],
+        "instructions": "按冻结 AC01–03 实现 validate_new、allowed_transition、RepairError，不涉及数据库/HTTP；仅更改这三个允许文件，先写行为测试，运行 unittest，真实提交Git。",
+        "instructionsDigest": "161073ccf7cfedabb369f2bd4b4e2f69ee12cfc09e4bc1481574ea30c004ac0f",
+        "callerRunId": "fixture-run",
+        "contractDigest": "63fc1a30aab9e7c5d34e2d59401027cb2b470d9ba8a3b0492190c7a316423bf3"
+      }
+    },
+    "scope": "deterministic exact frozen input; no real M14 or model"
+  }
+]

@@ -1,6 +1,6 @@
 import type { RunHandle } from './agent-run-service';
 export interface TaskCoordination {
-  beforeDispatch(taskId: string): Promise<boolean>;
+  beforeDispatch(taskId: string, turnId?: string): Promise<boolean>;
   opened(taskId: string, run: RunHandle): void;
   settleClosedRun(taskId: string, runId: string): Promise<void>;
   assertTargetCurrent(taskId: string): void;

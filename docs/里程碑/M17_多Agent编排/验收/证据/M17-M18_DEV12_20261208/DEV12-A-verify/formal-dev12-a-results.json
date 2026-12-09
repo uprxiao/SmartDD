@@ -1,0 +1,1479 @@
+{
+  "frozenSource": {
+    "root": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-source",
+    "manifest": {
+      "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/source-manifest.json",
+      "sha256": "9529061a006e57f43f3161f9b55f0b35de29ebad901d8103749aa1dad8049706"
+    },
+    "head": "e62c1a7f1a3d3fcc32801f173ac6860bd860e055",
+    "overlay": 266,
+    "approvedAssets": 19
+  },
+  "environment": {
+    "system": "Darwin",
+    "architecture": "arm64",
+    "noExternalNetworksOrProvider": true,
+    "noDailyApp": true,
+    "actualNativeACLProcessProof": false,
+    "scope": "独立真实 U/I 生产服务、SQLite/files/Git，所有 native/drain/ACL 由清楚 controlled fixtures；真实 E/S 未执行"
+  },
+  "summary": {
+    "runnerGroups": 10,
+    "selectedAttempts": 47,
+    "distinctSelectedTests": 43,
+    "finalLocalPassedTests": 40,
+    "initialFixtureFailedExecutionsRetained": 4,
+    "finalProductFailedTests": 2,
+    "environmentBlockedTests": 1,
+    "finalRawFailedTests": 3,
+    "wholeFormalCasesNewlyPassed": 0,
+    "directFormalProductFailIDs": [
+      "M17-A048",
+      "M18-B041"
+    ],
+    "wholeFormalCasesStatisticallyCounted": false
+  },
+  "fixtureCorrections": [
+    {
+      "runs": [
+        "private-m14",
+        "private-m14-diagnostic",
+        "private-m14-fixed"
+      ],
+      "rootCause": "原验 B 断言错误读可变 LiveRun.turnId。受控 terminal 后该字段正常清空，原 SQLite turn key 并未消失；诊断两实际完成与exit事件+A completed/B旧live key null。仅冻结 B 原 turnID，不改业务预期，复验两原终态通过。最初/诊断红都保存。"
+    },
+    {
+      "runs": [
+        "lifecycle-independent",
+        "lifecycle-fixed-source"
+      ],
+      "rootCause": "测试 executionFixture 展开后 f.source 是 child→actor formatter 函数，误传函数使真实 Zod 在 beginDispatch 拒绝；仅换为原 leader taskId/runId/turnId 三字段，原 lifecycle 判据全绿，保留两红。"
+    }
+  ],
+  "productIssue": {
+    "id": "DEV12-GROUP-FIFO-SAME-MS",
+    "affected": "M17 A048 / R33; M18 B041, 关联 A054/B042",
+    "actual": "DEV12-GROUP-FIFO-SAME-MS：同成员 group / Work 请求同 created_at 时，两侧严格 created_at<? 漏掉更早实际接受者，迟到请求先申请会错领；两顺序实际原服务均 FAIL。",
+    "origin": "生产 group-conversation.ts 的 earlierReady/claim 与 admission-service.ts 的 hasEarlierReady/attachGroupQueue 依赖严格 created_at<?，同毫秒跨 lane 丢失真实先后顺序。",
+    "source": "group-same-ms-fixture.ts",
+    "sameFixtureSha256": "e6e0e54771972b4f034beff769efd38e7405eb601b3e0f43ce01baa2ddc56fe1",
+    "evidenceRun": "group-same-ms",
+    "originalSteps": "原稳定成员正在活动；先后接受两个真实不同 lane 请求，固定共享时钟同一毫秒，双方 actual queued；释放原活动，故意先由晚者尝试，预期 false 而实际 true 两例。没有改写数据库，没有修改业务生产源；两红均保留，无重跑。"
+  },
+  "environmentBlock": {
+    "run": "m13-host-only",
+    "cause": "beforeEach 的实际 PrivateApplicationBroker.start CAPABILITY_UNAVAILABLE；短私有 TMP 已使用，独立只开本地短 AF_UNIX socket 无连接，bind errno1 Operation not permitted；未开展业务断言，不归产品红。无权限提升或再次跑。",
+    "probe": {
+      "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/m13-environment-probe.json",
+      "sha256": "215b2f5d03ae1939261bc411cade75cc3e479c4f52856b9a9834949140473e34"
+    },
+    "parentSeparateEvidence": "协调者说明其本轮经允许环境的实际本机短 socket 已绿；非本组原件，不合并为本组 PASS。"
+  },
+  "sourceIntegrity": {
+    "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/source-post-check.json",
+    "sha256": "0c6b722c04c5f24788dca3ea42a25c133f7fbe289bec53f448e47ca133e78782"
+  },
+  "testOnlyDiff": {
+    "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/private-test-only.patch",
+    "sha256": "2bb718041169bfee97eae6812af8ad05ac39dc88b8139b243bf0e8a90831867d"
+  },
+  "contracts": {
+    "M17": {
+      "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/M17-A2.0-contract.md",
+      "sha256": "6b4315b78ed6ac55d29319bc159f1e71dfb427ba5fa6539b349358e6d9597b50"
+    },
+    "M18": {
+      "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/M18-B-contract.md",
+      "sha256": "505f0e5a95e8c3010c90f2f0c31d52fc68a270e01fde23eaa604783f5b9bb671"
+    }
+  },
+  "actualRecords": {
+    "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/actual-record-extracts.json",
+    "sha256": "f8e7934d21b38ee78cccb399a0cdcc49df4e94067d2b852f693e7c7aaa70f9e0",
+    "rootRuns": [
+      "group-independent",
+      "private-m14-fixed",
+      "lifecycle-fixed-source",
+      "group-same-ms"
+    ],
+    "note": "从保留的原 output 逐字 JSON 解析出实际原件 IDs、hash、路径、turn receipt、drain event 与两同毫秒原始失败。完整原 output、test source 与 Vitest JSON 另保存。"
+  },
+  "runs": {
+    "current-local": {
+      "classification": "PASS_LOCAL_CURRENT_CASES",
+      "result": {
+        "exit": 0,
+        "waited": true,
+        "timeout": false,
+        "elapsedSeconds": 15.26,
+        "stdoutSha256": "8ddaf0629d6b067488e4937a848fe841b4491db24cedec9d809257e69e074f79",
+        "vitestSha256": "3bb33b9dd6c0553f44dc411a4bb866e5aeb8629efb1f925ab5ac9342e2f27b4a",
+        "selected": [
+          {
+            "file": "src/main/core/agent/agent-task-service.test.ts",
+            "title": "M17 managed Work ownership blocks ordinary task input/config routes without changing an independent ordinary task",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/delegation-service.test.ts",
+            "title": "managed rework uses the exact previous M14 child and one new original turn, retaining the native binding (synthetic driver and admission only)",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/delegation-service.test.ts",
+            "title": "A19/A24/A32: delegation is durable/idempotent and returns before the child starts; release requires actual exit plus independent drain",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/delegation-service.test.ts",
+            "title": "A66/A68: Git child runs in the mapped host worktree; child result is committed by the host and only its attempt commits are advertised",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/delegation-service.test.ts",
+            "title": "A33: only host-verified read roles run beside a writer; promotion closes read ownership before FIFO write admission",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/delegation-service.test.ts",
+            "title": "A28: terminal child rework is atomic, reuses its native binding, and explicitly clears an earlier stop",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/delegation-service.test.ts",
+            "title": "P1: another independent task can answer while a related parent and child hand off the same SVN directory",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/delegation-service.test.ts",
+            "title": "P1: concurrent Git parents with identically named delegations get two distinct worktrees",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV-03 dynamic plan and actual M14 actor association B030/A006: accepted Work group supplement goes to the same frozen M14 lead and exact user input without changing the confirmation or issuing paused work",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV12 exact original group communication and M14 lifecycle boundaries R34/R33: private document attempt registers its own real root and exact M14 child; terminal remains false until original released admission receipt",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV12 exact original group communication and M14 lifecycle boundaries BOT-06: ordinary group messages reuse the actual hidden M14 carrier and stable member slot only with a qualified host adapter; never create WorkRun",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV12 exact original group communication and M14 lifecycle boundaries B080 original storage truncation is not complete, same result identity can recover retained full disk bytes, and later loss is not current completeness",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/work-launch.test.ts",
+            "title": "DEV-06 actual preparation identity (no real model) A002/B020: ordinary/ambiguous group messages are original receipts only, never implicitly create Work or native tasks",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/work-launch.test.ts",
+            "title": "DEV-06 actual preparation identity (no real model) A002/B020/B021: explicit short goal creates one exact draft and attachment atomically, no repeated form/confirmation or fake run",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/work-launch.test.ts",
+            "title": "DEV-06 actual preparation identity (no real model) actual local group receipt reuses the same M14 preparation identity and keeps member task out of ordinary lists (synthetic readiness only)",
+            "status": "passed",
+            "failureMessages": []
+          }
+        ],
+        "counts": {
+          "numTotalTests": 288,
+          "numPassedTests": 15,
+          "numFailedTests": 0,
+          "numPendingTests": 273,
+          "numTodoTests": 0
+        }
+      },
+      "evidence": {
+        "command.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/current-local/command.json",
+          "sha256": "244b965f98c36c2d0abe08040fc10e08b4f36cbdab230f125e09809ded393552"
+        },
+        "result.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/current-local/result.json",
+          "sha256": "175a207755954c13d17397ea7fe0cd20fa00eafed434f25c7865d5cb304be244"
+        },
+        "output.txt": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/current-local/output.txt",
+          "sha256": "8ddaf0629d6b067488e4937a848fe841b4491db24cedec9d809257e69e074f79"
+        },
+        "vitest.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/current-local/vitest.json",
+          "sha256": "3bb33b9dd6c0553f44dc411a4bb866e5aeb8629efb1f925ab5ac9342e2f27b4a"
+        }
+      },
+      "fixtureInputs": {
+        "src/main/core/bots/plan-service.test.ts": {
+          "sha256": "96706b186a57a7b4f4f6f496b429f8a7ffe17eae1d17b2ad33fa4f9e6f7a8895",
+          "verifiedInput": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-source/src/main/core/bots/plan-service.test.ts"
+        },
+        "src/main/core/bots/work-launch.test.ts": {
+          "sha256": "a4b647fa072d445c97545e8b72e05c43832d2fe8844cc4db1cd7595c98605b21",
+          "verifiedInput": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-source/src/main/core/bots/work-launch.test.ts"
+        },
+        "src/main/core/agent/delegation-service.test.ts": {
+          "sha256": "6c3cd26bd023945bb0fd120c62a7f4f0c1ff1f5d98001e364888af6767dc5049",
+          "verifiedInput": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-source/src/main/core/agent/delegation-service.test.ts"
+        },
+        "src/main/core/agent/agent-task-service.test.ts": {
+          "sha256": "fe29fd364d35d39bedf6bc5ba07f179434d7669f7f93d79c18140387d077243b",
+          "verifiedInput": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-source/src/main/core/agent/agent-task-service.test.ts"
+        }
+      },
+      "privateTmpRemnants": [
+        "xcrun_db"
+      ]
+    },
+    "private-m14": {
+      "classification": "FAIL_FIXTURE_TIMEOUT_ORIGINAL_RETAINED",
+      "result": {
+        "exit": 1,
+        "waited": true,
+        "timeout": false,
+        "elapsedSeconds": 6.58,
+        "stdoutSha256": "377f518d5d099ff7f9e5c546c49dd8bba8785f3abef68989028ea9e8d833eff5",
+        "vitestSha256": "0f71941d884cf03325e82764db7a2d7163138351c164004aed6b426e40ab6455",
+        "selected": [
+          {
+            "file": "src/main/core/agent/delegation-service.test.ts",
+            "title": "DEV12 independent private M14 original paths: two same-name children keep separate material roots; exact reattempt retains task, binding, root and history",
+            "status": "failed",
+            "failureMessages": [
+              "Error: until: 超时\n    at until (/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/source/src/main/core/agent/test-doubles.ts:36:49)\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/source/src/main/core/agent/delegation-service.test.ts:1453:89\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ]
+          }
+        ],
+        "counts": {
+          "numTotalTests": 68,
+          "numPassedTests": 0,
+          "numFailedTests": 1,
+          "numPendingTests": 67,
+          "numTodoTests": 0
+        }
+      },
+      "evidence": {
+        "command.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/private-m14/command.json",
+          "sha256": "15dbb0f483e84589f88c655cecf2aa19a9af6be5499eff99393814ecd1b84090"
+        },
+        "result.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/private-m14/result.json",
+          "sha256": "0fc62f4de81919253ae0ad16fec2bc4996c1d8afa6652fe962945468a6b60796"
+        },
+        "output.txt": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/private-m14/output.txt",
+          "sha256": "377f518d5d099ff7f9e5c546c49dd8bba8785f3abef68989028ea9e8d833eff5"
+        },
+        "vitest.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/private-m14/vitest.json",
+          "sha256": "0f71941d884cf03325e82764db7a2d7163138351c164004aed6b426e40ab6455"
+        }
+      },
+      "fixtureInputs": {
+        "src/main/core/agent/delegation-service.test.ts": {
+          "sha256": "3639b7fc904556c3853f56121d91c0b1add45dc8b302769062b9ef7d4690e4ff",
+          "verifiedInput": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/private-m14-fixture.ts"
+        }
+      },
+      "privateTmpRemnants": []
+    },
+    "group-independent": {
+      "classification": "PASS_LOCAL_ACTUAL_HOST_CONTROLLED_NATIVE",
+      "result": {
+        "exit": 0,
+        "waited": true,
+        "timeout": false,
+        "elapsedSeconds": 3.13,
+        "stdoutSha256": "1f256e27fde85a74c9b51d479e7515f00130046b5cc0b08dbbcc09e14aae0579",
+        "vitestSha256": "f7690b26c6771a535d7e4c9088c3588320fd55f2e86a6f40022b539eafa5d5c3",
+        "selected": [
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV12 independent group A001 A002 A048: exact two questions on one hidden M14 Task, actual host read/answer and stable slot; issued unknown persists through new SQLite owner",
+            "status": "passed",
+            "failureMessages": []
+          }
+        ],
+        "counts": {
+          "numTotalTests": 47,
+          "numPassedTests": 1,
+          "numFailedTests": 0,
+          "numPendingTests": 46,
+          "numTodoTests": 0
+        }
+      },
+      "evidence": {
+        "command.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/group-independent/command.json",
+          "sha256": "8595656df4fb3e6c97d644ff4bae557098708b9461dc13ee86a5c22eb651156b"
+        },
+        "result.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/group-independent/result.json",
+          "sha256": "d8c9f86a9a0c16e2912b93dcc8e329c936c1e638730741bafcb84c06ead166b5"
+        },
+        "output.txt": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/group-independent/output.txt",
+          "sha256": "1f256e27fde85a74c9b51d479e7515f00130046b5cc0b08dbbcc09e14aae0579"
+        },
+        "vitest.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/group-independent/vitest.json",
+          "sha256": "f7690b26c6771a535d7e4c9088c3588320fd55f2e86a6f40022b539eafa5d5c3"
+        }
+      },
+      "fixtureInputs": {
+        "src/main/core/bots/plan-service.test.ts": {
+          "sha256": "c68e3bf6c8e4edb892e3196157a7bc166345823ec17171aa7850a5c2f3df3401",
+          "verifiedInput": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/group-initial-fixture.ts"
+        }
+      },
+      "privateTmpRemnants": []
+    },
+    "private-m14-diagnostic": {
+      "classification": "FAIL_FIXTURE_DIAGNOSTIC_LIVE_MUTABLE_TURN",
+      "result": {
+        "exit": 1,
+        "waited": true,
+        "timeout": false,
+        "elapsedSeconds": 6.22,
+        "stdoutSha256": "9b41014aa31b1a1d647aa7537bec35fdab63d985545c0baa7a637c136608e92f",
+        "vitestSha256": "31680bde94c52ef6f3bc9bee37c72cc437c11e0c1ecefb5b55d5a150a5de7ab3",
+        "selected": [
+          {
+            "file": "src/main/core/agent/delegation-service.test.ts",
+            "title": "DEV12 independent private M14 original paths: two same-name children keep separate material roots; exact reattempt retains task, binding, root and history",
+            "status": "failed",
+            "failureMessages": [
+              "Error: until: 超时\n    at until (/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/source/src/main/core/agent/test-doubles.ts:36:49)\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/source/src/main/core/agent/delegation-service.test.ts:1457:2\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ]
+          }
+        ],
+        "counts": {
+          "numTotalTests": 68,
+          "numPassedTests": 0,
+          "numFailedTests": 1,
+          "numPendingTests": 67,
+          "numTodoTests": 0
+        }
+      },
+      "evidence": {
+        "command.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/private-m14-diagnostic/command.json",
+          "sha256": "7e2aa6c2639bb324dc0d2e0087e0ebc387fc022dd66b9e8df6fd6ef395c1d241"
+        },
+        "result.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/private-m14-diagnostic/result.json",
+          "sha256": "c20a67f327753531363564c05ddc2dd073755eb260e99b920a8e300e2e57eb9f"
+        },
+        "output.txt": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/private-m14-diagnostic/output.txt",
+          "sha256": "9b41014aa31b1a1d647aa7537bec35fdab63d985545c0baa7a637c136608e92f"
+        },
+        "vitest.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/private-m14-diagnostic/vitest.json",
+          "sha256": "31680bde94c52ef6f3bc9bee37c72cc437c11e0c1ecefb5b55d5a150a5de7ab3"
+        }
+      },
+      "fixtureInputs": {
+        "src/main/core/agent/delegation-service.test.ts": {
+          "sha256": "60ea0936171a5bf2ed6b6fa997551777319030bfc30e0b1b52c106f12f347db5",
+          "verifiedInput": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/private-m14-diagnostic-fixture.ts"
+        }
+      },
+      "privateTmpRemnants": []
+    },
+    "private-m14-fixed": {
+      "classification": "PASS_LOCAL_SAME_PRIVATE_M14_ASSERTIONS_FIXED_FIXTURE_ONLY",
+      "result": {
+        "exit": 0,
+        "waited": true,
+        "timeout": false,
+        "elapsedSeconds": 1.09,
+        "stdoutSha256": "c778962dc53d2b7112942d8cdc66600f07809b558018597ba4e508f6870c4af6",
+        "vitestSha256": "78c857f951c9934935c5899a07dd8bdf51762b328796cc2ec0bffd727c0af3e3",
+        "selected": [
+          {
+            "file": "src/main/core/agent/delegation-service.test.ts",
+            "title": "DEV12 independent private M14 original paths: two same-name children keep separate material roots; exact reattempt retains task, binding, root and history",
+            "status": "passed",
+            "failureMessages": []
+          }
+        ],
+        "counts": {
+          "numTotalTests": 68,
+          "numPassedTests": 1,
+          "numFailedTests": 0,
+          "numPendingTests": 67,
+          "numTodoTests": 0
+        }
+      },
+      "evidence": {
+        "command.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/private-m14-fixed/command.json",
+          "sha256": "2277f2e3ad261c2c0c59c5110fa079ac57f70cd0b6efe1cfd836b55976a6855b"
+        },
+        "result.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/private-m14-fixed/result.json",
+          "sha256": "95d1ba94ce4f8fa2187d8703f2aefa4cbb57f03ce866ee94dff73967638371bb"
+        },
+        "output.txt": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/private-m14-fixed/output.txt",
+          "sha256": "c778962dc53d2b7112942d8cdc66600f07809b558018597ba4e508f6870c4af6"
+        },
+        "vitest.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/private-m14-fixed/vitest.json",
+          "sha256": "78c857f951c9934935c5899a07dd8bdf51762b328796cc2ec0bffd727c0af3e3"
+        }
+      },
+      "fixtureInputs": {
+        "src/main/core/agent/delegation-service.test.ts": {
+          "sha256": "878e2a3a32e88792bfd533cf7a0dfa8c1b1fc3dea3353fb67a9cc53a40ef13d1",
+          "verifiedInput": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/private-m14-fixed-fixture.ts"
+        }
+      },
+      "privateTmpRemnants": []
+    },
+    "lifecycle-independent": {
+      "classification": "FAIL_FIXTURE_SOURCE_FUNCTION_NOT_ACTOR",
+      "result": {
+        "exit": 1,
+        "waited": true,
+        "timeout": false,
+        "elapsedSeconds": 2.59,
+        "stdoutSha256": "331d58d75b7b7cf30867148e847bd4d2e78f9365d211e81795e44055a4961fb8",
+        "vitestSha256": "0f62800f62db1a6cba06ae868bceee938ddf6158fd278804a3fd28e53158d678",
+        "selected": [
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV12 independent M14 lifecycle: actual shared-directory queue and exact terminal/run/admission release events are jointly required",
+            "status": "failed",
+            "failureMessages": [
+              "ZodError: [\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received function\"\n  }\n]\n    at BotActorService.resolve (/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/source/src/main/core/bots/actor-service.ts:112:37)\n    at sqliteTransaction.<anonymous> (/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/source/src/main/core/bots/attempt-service.ts:329:31)\n    at sqliteTransaction (/Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24)\n    at BotAttemptService.beginDispatch (/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/source/src/main/core/bots/attempt-service.ts:347:8)\n    at Object.begin (/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/source/src/main/core/bots/plan-service.test.ts:1275:21)\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/source/src/main/core/bots/plan-service.test.ts:1345:70\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ]
+          },
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV12 independent private-workspace ledger: same-name role drafts are different actual roots; business rework uses the exact previous root, Task and M14 attempt receipt",
+            "status": "failed",
+            "failureMessages": [
+              "ZodError: [\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received function\"\n  }\n]\n    at BotActorService.resolve (/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/source/src/main/core/bots/actor-service.ts:112:37)\n    at sqliteTransaction.<anonymous> (/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/source/src/main/core/bots/attempt-service.ts:329:31)\n    at sqliteTransaction (/Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24)\n    at BotAttemptService.beginDispatch (/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/source/src/main/core/bots/attempt-service.ts:347:8)\n    at Object.begin (/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/source/src/main/core/bots/plan-service.test.ts:1275:21)\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/source/src/main/core/bots/plan-service.test.ts:1378:40\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ]
+          }
+        ],
+        "counts": {
+          "numTotalTests": 49,
+          "numPassedTests": 0,
+          "numFailedTests": 2,
+          "numPendingTests": 47,
+          "numTodoTests": 0
+        }
+      },
+      "evidence": {
+        "command.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/lifecycle-independent/command.json",
+          "sha256": "1583d626187132923b9480987a456dfd430242586e233b861c075b136efdb708"
+        },
+        "result.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/lifecycle-independent/result.json",
+          "sha256": "6de288e7f78816886c71a86b8dcac47fafd5c63861c584e598a02ea4d97dc5f3"
+        },
+        "output.txt": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/lifecycle-independent/output.txt",
+          "sha256": "331d58d75b7b7cf30867148e847bd4d2e78f9365d211e81795e44055a4961fb8"
+        },
+        "vitest.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/lifecycle-independent/vitest.json",
+          "sha256": "0f62800f62db1a6cba06ae868bceee938ddf6158fd278804a3fd28e53158d678"
+        }
+      },
+      "fixtureInputs": {
+        "src/main/core/bots/plan-service.test.ts": {
+          "sha256": "82ee7f0d658b6578ff8ce4e71112c8e99b02e7267311aa33644b8026ec368163",
+          "verifiedInput": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/lifecycle-initial-fixture.ts"
+        }
+      },
+      "privateTmpRemnants": []
+    },
+    "lifecycle-fixed-source": {
+      "classification": "PASS_LOCAL_SAME_AUTHORITY_ASSERTIONS_FIXED_FIXTURE_ONLY",
+      "result": {
+        "exit": 0,
+        "waited": true,
+        "timeout": false,
+        "elapsedSeconds": 3.15,
+        "stdoutSha256": "8e603b3db2f02884c45903e36426e657fcf82814ecc5cf99cf1eb254b0ba15db",
+        "vitestSha256": "9363574ea3105bb40ff06af4b34db6259bdd0a12ee30596b57c63e7a257511d7",
+        "selected": [
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV12 independent M14 lifecycle: actual shared-directory queue and exact terminal/run/admission release events are jointly required",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV12 independent private-workspace ledger: same-name role drafts are different actual roots; business rework uses the exact previous root, Task and M14 attempt receipt",
+            "status": "passed",
+            "failureMessages": []
+          }
+        ],
+        "counts": {
+          "numTotalTests": 49,
+          "numPassedTests": 2,
+          "numFailedTests": 0,
+          "numPendingTests": 47,
+          "numTodoTests": 0
+        }
+      },
+      "evidence": {
+        "command.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/lifecycle-fixed-source/command.json",
+          "sha256": "94e9386e374480de7d7a9e1019387fe50e1529964b1e924f4b20d71d85e72a99"
+        },
+        "result.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/lifecycle-fixed-source/result.json",
+          "sha256": "2765e48b5474a7c3d15813d4cc91bcf793cad29b1a02321066cc4859f7c45a6e"
+        },
+        "output.txt": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/lifecycle-fixed-source/output.txt",
+          "sha256": "8e603b3db2f02884c45903e36426e657fcf82814ecc5cf99cf1eb254b0ba15db"
+        },
+        "vitest.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/lifecycle-fixed-source/vitest.json",
+          "sha256": "9363574ea3105bb40ff06af4b34db6259bdd0a12ee30596b57c63e7a257511d7"
+        }
+      },
+      "fixtureInputs": {
+        "src/main/core/bots/plan-service.test.ts": {
+          "sha256": "a25cb81016bd6cae4997330a64f21e1c219ad1fd0d9e6e7acab88a6b09668308",
+          "verifiedInput": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/lifecycle-fixed-source-fixture.ts"
+        }
+      },
+      "privateTmpRemnants": []
+    },
+    "ordinary-regression": {
+      "classification": "PASS_LOCAL_ORDINARY_M14_M16_REGRESSION",
+      "result": {
+        "exit": 0,
+        "waited": true,
+        "timeout": false,
+        "elapsedSeconds": 14.49,
+        "stdoutSha256": "031fed93894c718bd82ab93aed5a74c0765a7f0622f27e685148383bed130395",
+        "vitestSha256": "8fb4408080f6e75638d1d7305e807a5438c0992fc08b4ea2dd7efb733b32c38e",
+        "selected": [
+          {
+            "file": "src/main/core/agent/agent-task-service.test.ts",
+            "title": "M16 scheduler lifecycle with actual AgentTaskService and fixture driver marks plan-owned new/reused and descendant tasks without hiding ordinary tasks merely bound to a plan",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/agent-task-service.test.ts",
+            "title": "M16 scheduler lifecycle with actual AgentTaskService and fixture driver A32 scheduled-vs-ordinary acceptance in both orders respects the ordinary task receipt queue",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/agent-task-service.test.ts",
+            "title": "M16 scheduler lifecycle with actual AgentTaskService and fixture driver ordinary task Stop retires the exact scheduled waiting host request without a stranded scheduled notification or swallowing ordinary queued input",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/delegation-service.test.ts",
+            "title": "A24/A31/A32: two children and a new parent input share FIFO; the parent cannot reacquire ahead of either child",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/delegation-service.test.ts",
+            "title": "A25/A27/A28: stop cancels queued children, mode closes only after children drain, and unrelated tasks cannot observe results",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/delegation-service.test.ts",
+            "title": "A29/A32: native background work outlives the parent turn and retains the write slot until its own terminal event",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/delegation-service.test.ts",
+            "title": "A33: a read request the host cannot prove read-only is queued as a writer without telling the child it may edit",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/delegation-service.test.ts",
+            "title": "A33: a plain write delegation keeps the writer wording",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/delegation-service.test.ts",
+            "title": "B20: a continued writer enters FIFO at acceptance, ahead of a later new child, without starting before its parent drains",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/delegation-service.test.ts",
+            "title": "B20: canceling a waiting continuation releases its position; a new continuation joins the tail",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/delegation-service.test.ts",
+            "title": "B20: five older children continued in reverse order do not exhaust capacity before the FIFO head can execute",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/delegation-service.test.ts",
+            "title": "B20: directory waiters do not take the available execution slots of an independently ready worktree",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/delegation-service.test.ts",
+            "title": "E12/A05: a normal round end keeps the actual owner and binding alive when no directory handoff is needed",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/delegation-service.test.ts",
+            "title": "P1: independent tasks in the same Git directory overlap and retain their native sessions",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/delegation-service.test.ts",
+            "title": "P1: independent tasks in the same SVN directory overlap and retain their native sessions",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/delegation-service.test.ts",
+            "title": "P1: independent tasks in the same plain directory overlap and retain their native sessions",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/delegation-service.test.ts",
+            "title": "G3: explicit worktree prepares while an independent turn is running (active goal=false)",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/delegation-service.test.ts",
+            "title": "G3: explicit worktree prepares while an independent turn is running (active goal=true)",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/delegation-service.test.ts",
+            "title": "G3: Git defaults to serial shared writing, with visible uncommitted input and stable child session on rework",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/delegation-service.test.ts",
+            "title": "P3: stop releases the canceled business reservation from the real directory FIFO",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "file": "src/main/core/agent/delegation-service.test.ts",
+            "title": "P3: revoke releases the canceled business reservation from the real directory FIFO",
+            "status": "passed",
+            "failureMessages": []
+          }
+        ],
+        "counts": {
+          "numTotalTests": 207,
+          "numPassedTests": 21,
+          "numFailedTests": 0,
+          "numPendingTests": 186,
+          "numTodoTests": 0
+        }
+      },
+      "evidence": {
+        "command.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/ordinary-regression/command.json",
+          "sha256": "4386feed18fe405c5fbe07f6062697f05ed85844b63ea5f1e9828018d1c944a3"
+        },
+        "result.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/ordinary-regression/result.json",
+          "sha256": "83dacba57c1242a27ab3cc4379757c423a0b7405d09bce905e36e5e67b563499"
+        },
+        "output.txt": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/ordinary-regression/output.txt",
+          "sha256": "031fed93894c718bd82ab93aed5a74c0765a7f0622f27e685148383bed130395"
+        },
+        "vitest.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/ordinary-regression/vitest.json",
+          "sha256": "8fb4408080f6e75638d1d7305e807a5438c0992fc08b4ea2dd7efb733b32c38e"
+        }
+      },
+      "fixtureInputs": {
+        "src/main/core/agent/delegation-service.test.ts": {
+          "sha256": "878e2a3a32e88792bfd533cf7a0dfa8c1b1fc3dea3353fb67a9cc53a40ef13d1",
+          "verifiedInput": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/private-m14-fixed-fixture.ts"
+        },
+        "src/main/core/agent/agent-task-service.test.ts": {
+          "sha256": "fe29fd364d35d39bedf6bc5ba07f179434d7669f7f93d79c18140387d077243b",
+          "verifiedInput": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-source/src/main/core/agent/agent-task-service.test.ts"
+        }
+      },
+      "privateTmpRemnants": [
+        "xcrun_db"
+      ]
+    },
+    "m13-host-only": {
+      "classification": "BLOCKED_ENV_PRIVATE_UNIX_BROKER_BEFORE_TEST_BODY",
+      "result": {
+        "shortPrivateTmp": "/private/tmp/wy-d12A-2m8rbvq3",
+        "shortPrivateTmpRemoved": true,
+        "shortPrivateTmpFixtureRemnantsBeforeCleanup": [],
+        "exit": 1,
+        "waited": true,
+        "timeout": false,
+        "elapsedSeconds": 4.41,
+        "stdoutSha256": "8bc1cd938e08a3292fe6da96cf722c500dd3732cbed80ce4c9b0284e9d99ec3d",
+        "vitestSha256": "f8a885d00a88054b8d0aa877cda1cdc7163932716011179269840b2ea09e14d2",
+        "selected": [
+          {
+            "file": "src/main/core/applications/__tests__/task-capability-launcher.test.ts",
+            "title": "M14: a new agent run uses its own frozen capability source without requiring or overwriting an M13 task snapshot",
+            "status": "failed",
+            "failureMessages": [
+              "ApplicationError: 无法建立本次私有应用通道\n    at PrivateApplicationBroker.start (/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/source/src/main/core/applications/private-broker.ts:52:39)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at TerminalTaskCapabilityFixture.initialize (/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/source/src/main/core/applications/task-capability-launcher.ts:164:31)\n    at TerminalTaskCapabilityFixture.open (/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/source/src/main/core/applications/task-capability-launcher.test-fixture.ts:40:5)\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/source/src/main/core/applications/__tests__/task-capability-launcher.test.ts:107:10"
+            ]
+          }
+        ],
+        "counts": {
+          "numTotalTests": 85,
+          "numPassedTests": 0,
+          "numFailedTests": 1,
+          "numPendingTests": 84,
+          "numTodoTests": 0
+        }
+      },
+      "evidence": {
+        "command.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/m13-host-only/command.json",
+          "sha256": "1a21f3bf66394a6cb05500affaeed2fb1118074f473034bca49f863fb1b9477b"
+        },
+        "result.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/m13-host-only/result.json",
+          "sha256": "3277248eca44dd965a75d60febd9dedec9be69d609edeb67a04468be82e05353"
+        },
+        "output.txt": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/m13-host-only/output.txt",
+          "sha256": "8bc1cd938e08a3292fe6da96cf722c500dd3732cbed80ce4c9b0284e9d99ec3d"
+        },
+        "vitest.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/m13-host-only/vitest.json",
+          "sha256": "f8a885d00a88054b8d0aa877cda1cdc7163932716011179269840b2ea09e14d2"
+        }
+      },
+      "fixtureInputs": {
+        "src/main/core/applications/__tests__/task-capability-launcher.test.ts": {
+          "sha256": "5036e8e357845c1555a1afe45c2bf57955648f5477a8f536276b74c1b66c1e87",
+          "verifiedInput": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-source/src/main/core/applications/__tests__/task-capability-launcher.test.ts"
+        }
+      },
+      "privateTmpRemnants": []
+    },
+    "group-same-ms": {
+      "classification": "FAIL_PRODUCT_CROSS_LANE_FIFO_TIMESTAMP_TIE",
+      "result": {
+        "exit": 1,
+        "waited": true,
+        "timeout": false,
+        "elapsedSeconds": 2.84,
+        "stdoutSha256": "d26d79e81fabd010fd940b42b4f4fe49c5b00a87ab0b3af35b23cb28948ca1dd",
+        "vitestSha256": "fd203ea7b942786e0bb5eef229bda51feaccc757075fcbe907096b0f61519ad8",
+        "selected": [
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV12 independent group/Work same-ms stable FIFO: group-first original request must not be bypassed by later ready request",
+            "status": "failed",
+            "failureMessages": [
+              "AssertionError: A later original request cannot bypass the earlier ready request merely because the clock timestamp is identical: expected true to be false // Object.is equality\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/source/src/main/core/bots/plan-service.test.ts:1440:139\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ]
+          },
+          {
+            "file": "src/main/core/bots/plan-service.test.ts",
+            "title": "DEV12 independent group/Work same-ms stable FIFO: work-first original request must not be bypassed by later ready request",
+            "status": "failed",
+            "failureMessages": [
+              "AssertionError: A later original request cannot bypass the earlier ready request merely because the clock timestamp is identical: expected true to be false // Object.is equality\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/source/src/main/core/bots/plan-service.test.ts:1440:139\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ]
+          }
+        ],
+        "counts": {
+          "numTotalTests": 51,
+          "numPassedTests": 0,
+          "numFailedTests": 2,
+          "numPendingTests": 49,
+          "numTodoTests": 0
+        }
+      },
+      "evidence": {
+        "command.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/group-same-ms/command.json",
+          "sha256": "7afc02c9ddb75e9d42dd23903844be049ba1b2770094c824af9d727d84cdf1ba"
+        },
+        "result.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/group-same-ms/result.json",
+          "sha256": "2a96dd7bc9191e16da6d0d11ab2f9e835e671960ef16e68b258139598c70ab55"
+        },
+        "output.txt": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/group-same-ms/output.txt",
+          "sha256": "d26d79e81fabd010fd940b42b4f4fe49c5b00a87ab0b3af35b23cb28948ca1dd"
+        },
+        "vitest.json": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/group-same-ms/vitest.json",
+          "sha256": "fd203ea7b942786e0bb5eef229bda51feaccc757075fcbe907096b0f61519ad8"
+        }
+      },
+      "fixtureInputs": {
+        "src/main/core/bots/plan-service.test.ts": {
+          "sha256": "e6e0e54771972b4f034beff769efd38e7405eb601b3e0f43ce01baa2ddc56fe1",
+          "verifiedInput": "/private/tmp/willyou-bot-development.g3HVpS/DEV12-A-verify/group-same-ms-fixture.ts"
+        }
+      },
+      "privateTmpRemnants": []
+    }
+  },
+  "formalCases": [
+    {
+      "id": "M17-A001",
+      "status": "PARTIAL_LOCAL",
+      "actualLayer": "I 本地原 M14 / 受控协议",
+      "wholeCasePass": false,
+      "exactOriginalContract": "| M17-A001 普通委派兼容、无新独立入口 | R01/R17/R21 / P-N/P-W | I/E | F0/F1 普通 O 无 Bot 绑定，原 M14 目标可用 | 1) 打开原普通 Task 并启用委派；2) 用授权自然语言发两项独立协作，观察真实 child 回执与会话；3) 查看 App 原入口、原工作区及已完成旧记录；4) 检查新 Bot 场景的界面导航与运行真源 | 原自然委派/工作区继续可用且产生真实 M14 Task，普通 O 不增加虚构 WorkRun/成员许可；无独立公共流库/编排器/固定启动模式；旧历史仍可查，一套执行器 | 未执行 | 未执行 | 待填 |",
+      "actualStepsAndAssertions": [
+        "原普通 Task 实际 AgentTaskService/DelegationService/M14 原收据、原独立 child、队列与结果既有路径继续；普通 child 重做保持原 Task/绑定，正常轮次保留 owner/binding。",
+        "两个普通独立 Task 在 Git/SVN/plain 同根受控协议活动重叠；原 Host 逻辑不是管理 Work；受管同一 Task 的普通输入/配置入口拒绝但独立普通 Task 不变。"
+      ],
+      "notProvedOrBlocked": [
+        "受控 driver / current-native / ACL / drain 输入仅证明宿主营运契约；未使用真实供应商模型、独立原生进程或系统 ACL。",
+        "本次未启动打包 App；真实原型/页面/用户操作 E 未执行。",
+        "尚未在真实 App 执行原普通自然语言委派、原导航及旧记录视图。"
+      ],
+      "relatedIssue": null,
+      "evidenceRuns": [
+        "current-local",
+        "ordinary-regression"
+      ]
+    },
+    {
+      "id": "M17-A002",
+      "status": "PARTIAL_LOCAL",
+      "actualLayer": "U/I 生产群入口、SQLite、AgentRunService、HostTools / 受控 protocol",
+      "wholeCasePass": false,
+      "exactOriginalContract": "| M17-A002 群普通问答与草案准备 | R01/R22–R25 / P-G/P-T | U/I/E | F1 G，先普通问答、后明确新需求但暂未确认 | 1) 群中发普通问题，核负责人首先接收/答复；2) 明确新研发工作，核真实负责人初步沟通后按需派产品经理准备需求/原型，成员未决项由负责人汇总向用户澄清/展示确认稿；3) 保持规格未确认，刷新查询 Work/计划/Task/Run 和 Git；4) 取消另一未确认草案 | 普通问答由负责人协调且无正式研发；明确新目标形成独立 Work 及负责人/专业准备会话，用户无需逐个找成员，内部有效交接可查；无正式 WorkRun/研发写入；草案取消历史保留、无假 Run；准备活动同受成员许可 | 未执行 | 未执行 | 待填 |",
+      "actualStepsAndAssertions": [
+        "步骤1：真实 BotNativeQualification 无支持时实际群普通问题 response blocked，原 request 重复不新增，Agent Task / Work / WorkRun / capability_run 增量均0。",
+        "受控资格正向，负责人实际稳定实例得到两原问题；同一隐藏 M14 Task 两 turn，原问题全文字节通过当前实际 wy_work_context / wy_work_input；仅首问实际协议答复落原 item，第二问 issued unknown。无正式 WorkRun。",
+        "步骤2–3：现行独立明确目标创建唯一 draft 和附件、实际准备 carrier；普通群问题与明确目标分流，未确认没有正式 WorkRun；输入异意图同键拒绝。"
+      ],
+      "notProvedOrBlocked": [
+        "受控 driver / current-native / ACL / drain 输入仅证明宿主营运契约；未使用真实供应商模型、独立原生进程或系统 ACL。",
+        "本次未启动打包 App；真实原型/页面/用户操作 E 未执行。",
+        "真实经理自然答复、产品经理专业准备、全部真实协作和新增目标确认 UI/原 Git、取消草案全过程未由本组验。"
+      ],
+      "relatedIssue": "DEV12-GROUP-FIFO-SAME-MS：同成员 group / Work 请求同 created_at 时，两侧严格 created_at<? 漏掉更早实际接受者，迟到请求先申请会错领；两顺序实际原服务均 FAIL。",
+      "evidenceRuns": [
+        "current-local",
+        "group-independent"
+      ]
+    },
+    {
+      "id": "M17-A006",
+      "status": "PARTIAL_LOCAL",
+      "actualLayer": "U/I 现行群 supplement regression",
+      "wholeCasePass": false,
+      "exactOriginalContract": "| M17-A006 运行中业务变更与确认版本 | R02/R04/R08/R25/R29 / P-G/P-F | U/I/E | F1 运行 Work R1 已确认、附件 V1；另一独立 Work | 1) 给当前工作普通补充说明；2) 再提出改变范围/规格或授权的明确请求；3) 核依赖/状态与旧确认稿；4) 有权用户确认新稿版本，观察新计划修订及返工 | 普通说明不暗改已封存图或授权；重大变更暂停相关新派发、需要新明确确认；新 revision 关联原历史并使相关成果过期；独立 Work 不停 | 未执行 | 未执行 | 待填 |",
+      "actualStepsAndAssertions": [
+        "步骤1：原已接受 Work 群普通补充文本发到原冻结负责人 Task，另新 turn 不增 Task，确认/Work 状态不变，成员显示下一版不改原归属。"
+      ],
+      "notProvedOrBlocked": [
+        "受控 driver / current-native / ACL / drain 输入仅证明宿主营运契约；未使用真实供应商模型、独立原生进程或系统 ACL。",
+        "本次未启动打包 App；真实原型/页面/用户操作 E 未执行。",
+        "本次没有重做 DEV08/DEV11 已执行的完整重大变更与返工验。"
+      ],
+      "relatedIssue": null,
+      "evidenceRuns": [
+        "current-local"
+      ]
+    },
+    {
+      "id": "M17-A023",
+      "status": "PARTIAL_LOCAL",
+      "actualLayer": "I 实际 M14 Delegate / SQLite + 受控派发输入",
+      "wholeCasePass": false,
+      "exactOriginalContract": "| M17-A023 最小结构化委派与真实父 Run | R03/R04/R11/R17/R21/R29 / P-T | U/I/E | F1 已封存计划 X，L 真正 active M14 父 Run 已开委派，另一非工作 Run | 1) L 用票引用和自然指令调用正式受控工具；2) 核 Host 生成的 key、冻结成员、Profile revision、模型、审核者、scope、工作区及版本；3) 从非父/未开委派、错 Work 发同参数；4) 查看实际 M14 收据/原 native 来源和原任务 | 正向唯一真实 M14 child/Attempt/turn accepted，有归属、完整合同、无管道字段手工填表；不可信来源拒绝，不冒充父或侧路新建 Agent 执行器 | 未执行 | 未执行 | 待填 |",
+      "actualStepsAndAssertions": [
+        "步骤2–4 局部：实际 delegateManaged 对原父 Run 产生明确 child/delegation/turn，同原键幂等；两个同名 child 使用真实不同私有根；受管提示是固定宿主读取入口，不把 raw 指令当授权；私有根身份不符拒。",
+        "实际 reattempt 接受同原 Task/delegation/new original turn；关系和 requestKey/parentTask/parentRun/parentTurn 均由实际持久原件核，非另执行器。"
+      ],
+      "notProvedOrBlocked": [
+        "受控 driver / current-native / ACL / drain 输入仅证明宿主营运契约；未使用真实供应商模型、独立原生进程或系统 ACL。",
+        "本次未启动打包 App；真实原型/页面/用户操作 E 未执行。",
+        "真实负责人工具自然调用、完整冻结 Profile/审核/权限以及异来源原 UI 的全正式序列未验。"
+      ],
+      "relatedIssue": null,
+      "evidenceRuns": [
+        "private-m14-fixed",
+        "lifecycle-fixed-source",
+        "current-local"
+      ]
+    },
+    {
+      "id": "M17-A031",
+      "status": "PARTIAL_LOCAL",
+      "actualLayer": "I 真实私有版本 / M14 lifecycle 和原委派 reattempt / controlled review evidence",
+      "wholeCasePass": false,
+      "exactOriginalContract": "| M17-A031 真实明确 FAIL → 原作者同会话修复 | R08/R19/R28/R29/R33 / P-T/P-F | I/E | F1/F2 受控可重现普通业务缺陷（不诱导主自然链）；A/B 真实独立任务 | 1) A 真实提交有确证业务缺陷 V1；2) B 给出当前确切问题、验收或可复验证据的 FAIL；3) Host 在原授权核心以新系统输入让 A 原 Task/worktree/可核 native binding 返工；4) 真实提交 V2、复审 PASS并核旧收据 | 保留 V1 原 FAIL 和原计数，原作者实际新版本真实测试，B 独审当前 V2；旧证据过期，必要关卡齐备才交接；不假称新会话为原会话 | 未执行 | 未执行 | 待填 |",
+      "actualStepsAndAssertions": [
+        "步骤1–3 局部：真实 A V1 产物及当版独立 B 结构化 FAIL，实际终态释放后业务 rework 才可受理；真实 private workspace ledger 复用原 A 成员/Task/root/delegation/binding，产生新 turn/ordinal2。",
+        "实际 DelegationService 独立核同原 child/delegation/绑定、同 nativeId（替身）、同真实原目录、raw 原 draft hash，旧/新回执不混淆。",
+        "步骤4 局部：V2 新原件及 V1 旧正文/hash 与两历史版本保留；原任务第二受控回合实际 completed。"
+      ],
+      "notProvedOrBlocked": [
+        "受控 driver / current-native / ACL / drain 输入仅证明宿主营运契约；未使用真实供应商模型、独立原生进程或系统 ACL。",
+        "本次未启动打包 App；真实原型/页面/用户操作 E 未执行。",
+        "没有真实业务缺陷的模型执行、V2 的独立 B 当前 PASS 与实际 QA 全链。"
+      ],
+      "relatedIssue": null,
+      "evidenceRuns": [
+        "private-m14-fixed",
+        "lifecycle-fixed-source"
+      ]
+    },
+    {
+      "id": "M17-A048",
+      "status": "FAIL_PRODUCT_LOCAL_U_I",
+      "actualLayer": "U/I 真 SQLite 与生产 BotAdmissionService / BotGroupConversationService；S/E/native 不执行",
+      "wholeCasePass": false,
+      "exactOriginalContract": "| M17-A048 同稳定实例跨 Work/修订总活动上限1 | R03/R05/R28/R30/R33 / P-T/P-F | U/I/E/S | F1/F8，同一 A 多 Work、不同实例修订和真实负责人/作者/复核任务 | 1) 使 A 在 W1 真实活动；2) W2 给 A 受理执行或审核，保留实际队列；3) 修改配置/切 Work/新会话并查仍待领；4) 排空前任务后按原序领取下一任务 | 同项目稳定实例实际峰值≤1、无需可调入口；队列受理稳定不换人；修订/会话/Work 不重新计数；未完整资格不虚构 Worker | 未执行 | 未执行 | 待填 |",
+      "actualStepsAndAssertions": [
+        "步骤1–4 正常顺序局部：实际同成员 Work 活动时两普通群问题及后来 Work 等待；第一问实际 host 原答复，physical drain 受控未真时不释放；释放后早 group/Work 领取，共用稳定槽；旧 issued unknown 阻止另一 Work 且新 SQLite owner 不重放。",
+        "新增同毫秒边界真实原服务：已有成员 active 时依实际调用顺序接受 group→Work 或 Work→group，双方 created_at=1796652000000 且 queued；释放原活动后先请求迟到者，正式应拒绝，实测两例都 granted=true，迟到者 claimed / 早者 queued。没有改时间戳或绕实际入口；不是服务重复调用松预期。"
+      ],
+      "notProvedOrBlocked": [
+        "受控 driver / current-native / ACL / drain 输入仅证明宿主营运契约；未使用真实供应商模型、独立原生进程或系统 ACL。",
+        "本次未启动打包 App；真实原型/页面/用户操作 E 未执行。",
+        "同成员真实活动峰值、冻结修订切换及物理进程/系统级验证未执行。"
+      ],
+      "relatedIssue": "DEV12-GROUP-FIFO-SAME-MS：同成员 group / Work 请求同 created_at 时，两侧严格 created_at<? 漏掉更早实际接受者，迟到请求先申请会错领；两顺序实际原服务均 FAIL。",
+      "evidenceRuns": [
+        "group-independent",
+        "group-same-ms"
+      ]
+    },
+    {
+      "id": "M17-A049",
+      "status": "PARTIAL_LOCAL",
+      "actualLayer": "I 真实两独立物理根及受控 M14 activity",
+      "wholeCasePass": false,
+      "exactOriginalContract": "| M17-A049 不同实例同模型可实际并行 | R06/R07/R18/R26/R33 / P-T | I/S | F1/F5 A/C 用同 Profile/model、合法独立 worktree，无冲突资源且实际 driver 容量可用 | 1) 登记两项无依赖、真实授权票；2) 让两者实际开始并在活动窗口重叠；3) 核 native PID/turn、各自路径/同一实例峰值；4) 观察分别收尾/甲结束后乙继续 | 不因同模型或同项目全局串行，实际重叠可证；各实例≤1、工作域隔离，结束独立释放，不停止另一；若环境实际容量不足如实阻塞不改判据 | 未执行 | 未执行 | 待填 |",
+      "actualStepsAndAssertions": [
+        "步骤1–4 局部：两同名私有实际 child 的 Task、真实 cwd、DriverOpenOptions、raw draft 字节隔离；A reattempt 时 B 保持原活跃 Run；分别受控 terminal 成功。",
+        "普通同根 Git/SVN/plain 和独立 Git worktree 管理/实际本地文件与 Git 结果回归。"
+      ],
+      "notProvedOrBlocked": [
+        "受控 driver / current-native / ACL / drain 输入仅证明宿主营运契约；未使用真实供应商模型、独立原生进程或系统 ACL。",
+        "正式两个实际同模型不同实例、独立真实 worktree 的真实 PID/native 活跃重叠和 S 未验。"
+      ],
+      "relatedIssue": null,
+      "evidenceRuns": [
+        "private-m14-fixed",
+        "ordinary-regression",
+        "current-local"
+      ]
+    },
+    {
+      "id": "M17-A050",
+      "status": "PARTIAL_LOCAL",
+      "actualLayer": "I 真实 DirectoryQueue 及 M14 ordinary regressions",
+      "wholeCasePass": false,
+      "exactOriginalContract": "| M17-A050 同受控写资源与普通 O 冲突 | R06/R21/R26/R33 / P-F/P-W | I/E/S | F5 已登记 ordinary 写 owner O 占用实际共享目录，Bot A 需要同受控资源，非冲突 Q | 1) 真实 O 写活动并查物理 owner；2) A 发请求同路径/真实等价路径独占，Q 请求不冲突域；3) O 收尾/真实排空前观察 A/Q，另尝试新冲突 O2；4) O 排空后按可领取队列追踪 A及后续 | A 不抢已有 owner、等真实释放；新的冲突请求按同权威队列条件受控，不让所有普通任务全局串行；Q 可实际推进；同路径等价身份一致 | 未执行 | 未执行 | 待填 |",
+      "actualStepsAndAssertions": [
+        "实际共享根受管 writer active，普通后继 same physical identity 实入原 SQLite FIFO；未释放时不能取得，原 M14 terminal 本身不能释放，actual queue 与原 admission 安全释放后普通后继取得。",
+        "实际 ordinary Git 串行、普通同根非冲突并行以及另任务不受影响回归。"
+      ],
+      "notProvedOrBlocked": [
+        "受控 driver / current-native / ACL / drain 输入仅证明宿主营运契约；未使用真实供应商模型、独立原生进程或系统 ACL。",
+        "本次未启动打包 App；真实原型/页面/用户操作 E 未执行。",
+        "正式 O 先占原生物理写活动再 Bot A/Q，以及完整等价路径/S 场景本轮未做。"
+      ],
+      "relatedIssue": null,
+      "evidenceRuns": [
+        "lifecycle-fixed-source",
+        "ordinary-regression"
+      ]
+    },
+    {
+      "id": "M17-A051",
+      "status": "PARTIAL_LOCAL",
+      "actualLayer": "I 既有普通 M14 / actual Git/SVN/plain / scripted protocol",
+      "wholeCasePass": false,
+      "exactOriginalContract": "| M17-A051 普通不绑定任务既有同根并行回归 | R01/R06/R17/R21/R26 / P-W | I/E/S | F5 两个既有普通独立 O/Q，无 M17 独占请求；明确合成任务写不同区域 | 1) 在原普通任务入口启动 O 和 Q；2) 核真实活动重叠、实际写/只读意图与目录；3) 在另一无关 Work 加 Bot 请求；4) 原普通任务正常结束后查原会话与收据 | 没有真实冲突与已登记独占时保持原正常并行，未绑定不凭模型名计 Bot slot；无关 Bot 任务不误停止普通 O/Q、无额外独立引擎 | 未执行 | 未执行 | 待填 |",
+      "actualStepsAndAssertions": [
+        "步骤1–2、4 局部：原普通独立同根 Task 的实际运行/历史与绑定保持，允许无 M17 绑定的原语义并行；同名 Git parents 真 worktree 独立。原普通输入/配置不被受管 ownership gate 误锁。"
+      ],
+      "notProvedOrBlocked": [
+        "受控 driver / current-native / ACL / drain 输入仅证明宿主营运契约；未使用真实供应商模型、独立原生进程或系统 ACL。",
+        "本次未启动打包 App；真实原型/页面/用户操作 E 未执行。",
+        "真实 native/系统活动及同轮另外 Bot 请求的完整组合未验。"
+      ],
+      "relatedIssue": null,
+      "evidenceRuns": [
+        "current-local",
+        "ordinary-regression"
+      ]
+    },
+    {
+      "id": "M17-A054",
+      "status": "PARTIAL_LOCAL",
+      "actualLayer": "U/I actual admission/queue and private rework ledger",
+      "wholeCasePass": false,
+      "exactOriginalContract": "| M17-A054 作者待已实际空闲时释放；返工重新入队 | R08/R28/R33 / P-T/P-F | U/I/E/S | F3 A 提交待 B；另合法 Work 同 A 排队；B 后来明确 FAIL | 1) A 真正提交 V1、观察原生状态仍可能活动与待复核；2) actual drain 后让另一 A 工作领取，B 独立审核；3) B 给确证问题触发 A 返工；4) 对账原队列序位、同实例时间和新 Attempt | 早于真实安全空闲不释放 slot，A 真空闲等待 B 后可领别件；返工不是免费并发资格，按同一队列再领取，不绕开当前 B复核 | 未执行 | 未执行 | 待填 |",
+      "actualStepsAndAssertions": [
+        "步骤1–4 局部：V1 发布而原运行/终结但未安全排空时 lifecycle 不得结算；实际 queue release 与原对象释放均需证据，原实际成员审批槽可后继；B 对 V1 FAIL 后 A 原 Task、original delegate、root、binding 重新受理。",
+        "普通后续队列与同成员 group/Work 普通递增 clock 顺序已实证；同毫秒跨 lane 有 A048 新红，不能宣称通用稳定 FIFO。"
+      ],
+      "notProvedOrBlocked": [
+        "受控 driver / current-native / ACL / drain 输入仅证明宿主营运契约；未使用真实供应商模型、独立原生进程或系统 ACL。",
+        "本次未启动打包 App；真实原型/页面/用户操作 E 未执行。",
+        "同正式 A W1/另 W2/B 真实模型与完整重新排队时序/物理 drain 未验。"
+      ],
+      "relatedIssue": "DEV12-GROUP-FIFO-SAME-MS：同成员 group / Work 请求同 created_at 时，两侧严格 created_at<? 漏掉更早实际接受者，迟到请求先申请会错领；两顺序实际原服务均 FAIL。",
+      "evidenceRuns": [
+        "lifecycle-fixed-source",
+        "group-independent",
+        "ordinary-regression",
+        "group-same-ms"
+      ]
+    },
+    {
+      "id": "M17-A055",
+      "status": "PARTIAL_LOCAL",
+      "actualLayer": "U/I production queue/admission no current proof",
+      "wholeCasePass": false,
+      "exactOriginalContract": "| M17-A055 联合准入、pre-run 失败及无部分占用 | R04/R05/R06/R31/R33 / P-F | U/I/S | F4/F5/F8 目标成员空闲但写资源/预算不可用、原生启动前失败、另一可就绪任务 | 1) 发起 A 候选并制造某资格未满足；2) 查看 DB 及无实际 Run、另一合法工作可领取；3) 再解除约束、注入已证未真正派发的启动失败；4) 核原收据和实际资源释放后下一票 | 不先占成员/预算等部分资格互等；真实无作用 pre-run 失败可安全释放，不虚构已执行、保留拒绝/失败；未知或仍在途不误释放，不影响无关工作 | 未执行 | 未执行 | 待填 |",
+      "actualStepsAndAssertions": [
+        "步骤1–2 局部：当前 ACL 证明由 adapter明确 absent 时 actual claim=false，实际 DirectoryQueue 无占用；合法受控证明后实际原 task/turn claim + budget issue；真实 terminal 后错原回执/不完整排空拒绝。"
+      ],
+      "notProvedOrBlocked": [
+        "受控 driver / current-native / ACL / drain 输入仅证明宿主营运契约；未使用真实供应商模型、独立原生进程或系统 ACL。",
+        "没有实际 native 启动前物理故障和完整另一工作预算/资源对照；S未验。"
+      ],
+      "relatedIssue": null,
+      "evidenceRuns": [
+        "lifecycle-fixed-source"
+      ]
+    },
+    {
+      "id": "M17-A056",
+      "status": "PARTIAL_LOCAL",
+      "actualLayer": "I actual queue + ordinary cancellation / controlled drain",
+      "wholeCasePass": false,
+      "exactOriginalContract": "| M17-A056 取消队列、取消活动与真实排空 | R05/R06/R09/R30/R33 / P-F | I/E/S | F3/F5 一项 accepted 未发、一项真实活动且有工具后代、另一 Work | 1) 从 UI 取消待领项，核原 receipt；2) 取消活动项并观察真正 stopping/实际后代未结束；3) 在排空前请求相同成员/资源，核不误准入；4) 真排空后再核下一任务及另一 Work | 未派发取消无实际新调用、原历史保留；活动不能单凭 UI、取消请求或超时释放，真实安全才下一队；无关工作、不属于本轮终端/进程不被关闭 | 未执行 | 未执行 | 待填 |",
+      "actualStepsAndAssertions": [
+        "步骤2–4 局部：当前 terminal 仍缺 drain、wrong receipt、后代未 drain、仅实际 queue 行释放缺 Work/M14 release event 不能通过；原 type+receipt+queue ended_at 都吻合才 settle/后继领。",
+        "既有原普通 stop/cancel/revoke 保留准确 child/owner queue，不干扰独立普通 Task 或计划普通 input；原先 DEV11 管理取消独立红复验未重复计。"
+      ],
+      "notProvedOrBlocked": [
+        "受控 driver / current-native / ACL / drain 输入仅证明宿主营运契约；未使用真实供应商模型、独立原生进程或系统 ACL。",
+        "本次未启动打包 App；真实原型/页面/用户操作 E 未执行。",
+        "真实 UI 取消、独立 native 后代/实际 stopping 及系统不误停未验。"
+      ],
+      "relatedIssue": null,
+      "evidenceRuns": [
+        "lifecycle-fixed-source",
+        "ordinary-regression"
+      ]
+    },
+    {
+      "id": "M17-A060",
+      "status": "PARTIAL_LOCAL",
+      "actualLayer": "I actual SQLite reopen with controlled issued unknown",
+      "wholeCasePass": false,
+      "exactOriginalContract": "| M17-A060 未派发、已发未知及提交前崩溃窗口 | R04/R05/R09/R29/R33 / P-F | I/S | F4，分别在预约/已确认未发、实际发出前后、终态确认前控制故障点 | 1) 原键实际受理/预留，分别留未开始与已开始事实；2) 在各冻结时点终止本轮隔离宿主并保存原回执/物理身份；3) 重开核原 owner/资源及是否确证未发；4) 显式继续，区分原 accepted 与已发 unknown 结果 | 已证未发保留原序位 wake 原收据；已发未终态标结果未知、不换键重发；启动前已知无作用且获权才允许安全重试/新必要尝试；原物理安全前不释放资格 | 未执行 | 未执行 | 待填 |",
+      "actualStepsAndAssertions": [
+        "步骤1–3局部：群两问题同原 hidden Task，第二问确实 host issue+scripted protocol started 后 unknown；旧 store/conv 关闭，真实独立 SQLite 连接 new owner recover，原 group Task/turn/state unknown、无 reply；另一同成员 Work 原队列仍不领；重复原 request 无第三次 native dispatch。",
+        "M14 actual original receipt、精确 wrong identity 和 missing release 记录不会确认 safe terminal。"
+      ],
+      "notProvedOrBlocked": [
+        "受控 driver / current-native / ACL / drain 输入仅证明宿主营运契约；未使用真实供应商模型、独立原生进程或系统 ACL。",
+        "未做实际宿主 SIGKILL、物理 owner/drain、正式 Work 所有崩溃窗口及用户继续；DEV11 原未发/已发未知验不重复计。"
+      ],
+      "relatedIssue": null,
+      "evidenceRuns": [
+        "group-independent",
+        "lifecycle-fixed-source"
+      ]
+    },
+    {
+      "id": "M17-A064",
+      "status": "PARTIAL_LOCAL",
+      "actualLayer": "I original M14/M16 queue and ordinary input route regression",
+      "wholeCasePass": false,
+      "exactOriginalContract": "| M17-A064 重开后选定工作与普通 M14 恢复兼容 | R01/R09/R21/R30/R33 / P-G/P-W | I/E | F1/F5 W1/W2 未完成、O 普通未绑定原任务排队 | 1) 隔离 App 重开查各原 Work/普通 Task；2) 只继续 W1，取消 W2 的一个待领目标；3) 用原普通入口按原 M14 方式继续或取消 O；4) 核每项实际请求/原 key 与状态 | 继续/取消作用准确工作或任务，其他 Work 不由操作而启动/停止；普通 M14 恢复/排队原语义不退化，不被 Bot 额度或全局暂停误伤 | 未执行 | 未执行 | 待填 |",
+      "actualStepsAndAssertions": [
+        "步骤3–4 局部：普通未绑定 route 仍按原队列，续作 accepted queue 的 FIFO、取消其原等待项、独立普通任务不变；M16 scheduler 新/复用/后代 ownership 不隐藏普通任务和 ordinary Stop 精确处理。"
+      ],
+      "notProvedOrBlocked": [
+        "受控 driver / current-native / ACL / drain 输入仅证明宿主营运契约；未使用真实供应商模型、独立原生进程或系统 ACL。",
+        "本次未启动打包 App；真实原型/页面/用户操作 E 未执行。",
+        "正式隔离 App 重开、两个 Work 显式继续/取消的全链未验。"
+      ],
+      "relatedIssue": null,
+      "evidenceRuns": [
+        "ordinary-regression",
+        "current-local"
+      ]
+    },
+    {
+      "id": "M17-A084",
+      "status": "PARTIAL_LOCAL",
+      "actualLayer": "U/I actual private workspace / canonical version store and group carrier",
+      "wholeCasePass": false,
+      "exactOriginalContract": "| M17-A084 一个 Work 的准备/正式统一目录及真实接力 | R24/R25/R29/R34 / P-G/P-T/P-W | U/I/E | F0/F1/F9，群与原任务两入口、同项目另一 Work 及 P2，真实经理、产品及下游专业成员 | 1) 经理/产品在确认前实际准备需求稿/原型并交接，核真实 Work root、prepare 来源及无正式 Run；2) 用户确认具体版，正式接受后实际创建出分派单、技术/计划/研发/测试及交付所需模板；3) 在两个独立任务的实际会话，接收方仅从交接单及指定文件读取并提交当版，不粘贴全聊天；4) 另以简单/自建非研发工作按需选择 generic 等模板及普通问答；5) 对账各 root/实际收据与独立工作 | 准备与正式阶段同一 workId 的唯一逻辑根，未确认无正式 Run/生产写；每个需要的交接和实际成果有类型、模板/正文、真实版本、输入、责任及验收；不同 Work 独立，不硬编码全员/全部文件；从准确 MD 输入可接力，宿主核后才推进，无第二引擎 | 未执行 | 未执行 | 待填 |",
+      "actualStepsAndAssertions": [
+        "步骤2–3局部：实际 Work node 具有 private-work-documents、无 project path; BotPrivateWorkspaceService 生产代码生成真实隔离根与 drafts、唯一 UUID/设备 inode；同 Work 两实际角色各独立根、canonical 原件由现行内容服务记录版本，返工保持原 role root。",
+        "步骤4局部：普通群答疑只有 hidden group Task、其私有物理根空、没有复制实际项目文件或正式 Work/WorkRun，实际 host 当前输入入口提供确切问题。"
+      ],
+      "notProvedOrBlocked": [
+        "受控 driver / current-native / ACL / drain 输入仅证明宿主营运契约；未使用真实供应商模型、独立原生进程或系统 ACL。",
+        "本次未启动打包 App；真实原型/页面/用户操作 E 未执行。",
+        "正式真实经理/产品/下游的准备→接受同 Work 逻辑根全链、多 Work/项目、全部必要模板及真实会话接力未验。"
+      ],
+      "relatedIssue": null,
+      "evidenceRuns": [
+        "group-independent",
+        "lifecycle-fixed-source",
+        "private-m14-fixed"
+      ]
+    },
+    {
+      "id": "M17-A085",
+      "status": "PARTIAL_LOCAL",
+      "actualLayer": "U/I actual immutable content and root records",
+      "wholeCasePass": false,
+      "exactOriginalContract": "| M17-A085 统一模板、不可变文件与旧版本失效 | R08/R13/R19/R29/R34 / P-T/P-F | U/I/E | F4/F9，需求/设计/实施/评审/测试的合法和缺标题/错误模板/伪造身份或证据/错版各 fixture，V1 及 V2 | 1) 从真实作者提交符合模板的文件与实际 Git/证据，核 canonical metadata 和 SHA-256；2) 依合同提交缺验收必填段、错误模板版本/类型、伪造作者、错输入版本或仅文本 PASS/虚假证据；3) 合法作者修订、写新版本并提交；4) 旧 V1 PASS、迟到评审/当前文件内容故障分别试下游；5) 合法合同换版时核同 binding 固定只读当前入口解析新版本及真实读取回执，尝试改写/重定向入口、旧/错 Work 读取；查看独立未受影响产物和 V1 历史 | 只有校验完整且真实身份/授权/当前引用一致的材料登记；缺件和错/伪造字段无通过，实际结构化证据不可替代；V2 新文件且 V1 字节/hash 原样、受影响旧审核及下游过期，历史可查，无关成果保留；固定当前入口只从权威记录更新，真实 ACL 生效、历史不覆盖；不得以同名或索引误取当前版 | 未执行 | 未执行 | 待填 |",
+      "actualStepsAndAssertions": [
+        "步骤1、3–5局部：A V1 真实发布原字节、structured B FAIL；A 同原 Task、绑定/根安全 reattempt V2 新文件且 V1 原 markdown/摘要、历史两版；旧 attempt 不可冒 current(root)，当前 same physical identity 且原独立 draft bytes 不变。",
+        "私有 M14 raw draft 的同名分离及 symlink descriptor/替换拒绝；已记录旧物理 root/first_attempt 与当前 attempt。"
+      ],
+      "notProvedOrBlocked": [
+        "受控 driver / current-native / ACL / drain 输入仅证明宿主营运契约；未使用真实供应商模型、独立原生进程或系统 ACL。",
+        "本次未启动打包 App；真实原型/页面/用户操作 E 未执行。",
+        "未执行所有类型/错模板/错身份/旧 V1 PASS/current binding 实际 ACL、独立 Work 全流程。"
+      ],
+      "relatedIssue": null,
+      "evidenceRuns": [
+        "private-m14-fixed",
+        "lifecycle-fixed-source"
+      ]
+    },
+    {
+      "id": "M17-A086",
+      "status": "PARTIAL_LOCAL",
+      "actualLayer": "I true local physical roots / controlled host permission",
+      "wholeCasePass": false,
+      "exactOriginalContract": "| M17-A086 协作视图真实读写隔离与并行 | R06/R07/R19/R26/R29/R34 / P-T/P-W | I/E/S | F1/F5/F9，两个实际作者独立草稿、独立 reviewer、两 Work/项目及合成私人角色/记忆标记，真实获准和未准文件，Git 隔离目录 | 1) A/C 在可并行的独立实际会话写自己的草稿并提交，校验各源文件/Git、INDEX 为宿主投影；2) B 读取被审 V1，在独立范围写自己的报告，受控试写被审已发布文件/代码；3) 尝试通过真实文件/受限工具读其他 Work/私有角色或记忆/不在作用域的内容、未获权附件和越界路径；4) 撤去合法读取权限再打开；5) 核真实访问回执和前后 SHA/Git 范围 | 实际允许/拒绝符合当前角色和合同，不能靠隐藏 UI/提示词/后验哈希相同冒充强制隔离；并行独立文件互不覆盖，源对象/历史不可改，无私人内容进入交接/Git，撤权不允许再次读取；无法证强边界则阻塞该节点，无关工作继续 | 未执行 | 未执行 | 待填 |",
+      "actualStepsAndAssertions": [
+        "步骤1–3局部：同名 A/B 文件分别实际写在独立物理 fixture roots；原 author reattempt 仍同原根，两文件 hash 不变；项目文件没有复制。另一根描述替代拒绝，当前 drafts directory 被本轮合成 symlink 替换后拒绝。无硬权限强制推断。",
+        "实际 HostTools 群当前仅 context/input，外部 ref 和计划写动作受控 Host 拒绝；授权 adapter 改 missing 时 current read 拒绝。"
+      ],
+      "notProvedOrBlocked": [
+        "受控 driver / current-native / ACL / drain 输入仅证明宿主营运契约；未使用真实供应商模型、独立原生进程或系统 ACL。",
+        "本次未启动打包 App；真实原型/页面/用户操作 E 未执行。",
+        "实际系统 ACL、真实各 driver 读写及真实撤权/其它 Work/Git 完整组合未验；不能以 hash/路径作为 ACL。"
+      ],
+      "relatedIssue": null,
+      "evidenceRuns": [
+        "group-independent",
+        "private-m14-fixed",
+        "lifecycle-fixed-source"
+      ]
+    },
+    {
+      "id": "M17-A103",
+      "status": "PARTIAL_LOCAL",
+      "actualLayer": "I true host path identity and group scope / controlled policy",
+      "wholeCasePass": false,
+      "exactOriginalContract": "| M17-A103 真实精确路径、操作和任务授权统一合同 | R03/R04/R06/R12/R29/R32/R34/R35 / P-T/P-F | I/E/S | F6/F9/F13 三类实际已批准 driver 及独立私有合成文件；可读两份当前文件、可写自己的草稿路径，另受限文件/其它 Work 及未准操作，含工作单措辞/能力表冲突的负例 | 1) 分别检验冻结实际任务授权、当前执行者与精确可读写路径/操作，派发文字由合同生成；2) 冲突工作单不得受理；3) 合法 Work 实际原生受控工具读准确材料并写自身草稿，试对受限合成文件发普通拒绝测试操作；4) 在同样授权下观察实际拒绝，授权撤回核后续动作并保存原日志/退出/结果；5) 对不能强制的 driver 检查预检受阻 | 任务文字/角色和权限使用统一来源，明确真正许可、禁止与范围；实际受限读写必须拒绝、原文件完整，不仅最后提交拦截、不得放宽/绕过。任何实际强制控制或授权证据不足则阻塞，不把提示/目录/子报告当 ACL；合法只读不因含糊措辞假阻断 | 未执行 | 未执行 | 待填 |",
+      "actualStepsAndAssertions": [
+        "步骤1–2、3–5 局部：实际 M14 委派 target_json/真实 cwd/原 member workspace path 身份、固定宿主输入入口；不同 root/本地 symlink 拒；群实际 HostTools 仅读取当前唯一问句，异 ref/plan 变更拒、controlled current permission false 拒；未证 native 正式资格0 task/run；shared/private current proof 缺少不授 slot。"
+      ],
+      "notProvedOrBlocked": [
+        "受控 driver / current-native / ACL / drain 输入仅证明宿主营运契约；未使用真实供应商模型、独立原生进程或系统 ACL。",
+        "本次未启动打包 App；真实原型/页面/用户操作 E 未执行。",
+        "三实际批准 driver 的原生权限强制、合法只读/写自身草稿、真实 ACL 拒绝与实际撤权及系统取证未验，不能宣称权限通过。"
+      ],
+      "relatedIssue": null,
+      "evidenceRuns": [
+        "group-independent",
+        "private-m14-fixed",
+        "lifecycle-fixed-source",
+        "current-local"
+      ]
+    },
+    {
+      "id": "M17-A105",
+      "status": "PARTIAL_LOCAL",
+      "actualLayer": "U/I current exact M14 original retained result and actual file storage",
+      "wholeCasePass": false,
+      "exactOriginalContract": "| M17-A105 原始结果、精确消费回执、重复通知和截断 | R05/R08/R09/R10/R13/R14/R29 / P-T/P-F | U/I/E | F4/F13，真实原任务/attempt/resultRevision、两次不同同任务结果，完整 raw 与摘要截断、乱序/重复通知及唯一逻辑多项映射 | 1) 接收实际 result raw，持久化原任务/attempt/resultRevision，核已领取但尚未消费与已核验归账消费区别；2) 原精确版本重复/乱序送达，核宿主幂等、无重复模型唤醒，真正新版必须核对；3) 对截断及未知结果查询同原键/原件，检查无法取全时缺证；4) 一真实调用关联多项当前门/成果，核各项来源、唯一计数；5) 重启回放，查看 View 原执行、专业结论、NOT_REQUIRED、待核与现行 Gate | 已实名确认消费的精确三元组版本不重复唤醒/计数，真正新版、未处理或未知不直接跳过；原收据、完整 raw/摘要/投影分层，缺原始必要证据不通过、不得重复派发未知。逻辑项和专业统计不充真实调用，通过和不适用明确区分 | 未执行 | 未执行 | 待填 |",
+      "actualStepsAndAssertions": [
+        "步骤3：2026-12-07 DEV12 current B080 原件截断场景；真实 M14 raw SQLite 截断仅 summary 不计完整，补实际同原件全量 disk 字节且保持 result identity；以后删除实际 artifact 则完整性 false/non-current，原 digest/ID保持，未完整消费拒。"
+      ],
+      "notProvedOrBlocked": [
+        "受控 driver / current-native / ACL / drain 输入仅证明宿主营运契约；未使用真实供应商模型、独立原生进程或系统 ACL。",
+        "本次未启动打包 App；真实原型/页面/用户操作 E 未执行。",
+        "真实 native 结果通知/完整消费、乱序重复、独立真实模型唤醒、所有版本和重启 View未复验。"
+      ],
+      "relatedIssue": null,
+      "evidenceRuns": [
+        "current-local"
+      ]
+    },
+    {
+      "id": "M18-B020",
+      "status": "PARTIAL_LOCAL",
+      "actualLayer": "U/I actual group service / hidden M14 and controlled dialogue",
+      "wholeCasePass": false,
+      "exactOriginalContract": "#### M18-B020 · 明确新工作、普通问答和独立聚焦\n- **需求／原型：** BOT-01、BOT-06、BOT-08、BOT-20、BOT-23；B0.12 群输入/全部与聚焦。\n- **验收层级／旧用例：** U/I/E；D11-B05,D11-B06。\n- **前置／数据：** C1，团队已建，输入问答及明确新目标两种文本。\n1. 在群发普通问答或否定/歧义文字，核官方团队有效研发经理 L 首先接收/答复，无其他成员自发接单且无新执行Run。\n2. 发送明确目标建W1，核用户首先与 L 的独立工作会话沟通。\n3. 发送另一个明确新目标建W2并查看工作列表与聚焦切换。\n- **可判预期：** 官方团队用户默认由研发经理接收/统一沟通；明确新目标独立Work及负责人会话、自动聚焦，不弹重复录入；普通问答无执行Run，工作列表及群始终同一Team且无新增普通侧栏行。\n- **实际：** 未执行。 **状态：** 未执行。 **证据／缺陷：** 待填。",
+      "actualStepsAndAssertions": [
+        "步骤1：无合资格实际 supplier 真实阻塞、0新 Task/Work/WorkRun/native Run；有明确 controlled qualification 时真实负责人固定成员原 Task 两问题、逐问 turn/actual host 原答复，无正式 WorkRun/普通侧栏新 Task。",
+        "步骤2：明确目标现行服务建唯一独立 draft+附件、hidden preparation identity，普通问答与明确目标分流。"
+      ],
+      "notProvedOrBlocked": [
+        "受控 driver / current-native / ACL / drain 输入仅证明宿主营运契约；未使用真实供应商模型、独立原生进程或系统 ACL。",
+        "本次未启动打包 App；真实原型/页面/用户操作 E 未执行。",
+        "正式官方研发经理真实自然沟通、群列表 W1/W2 自动聚焦实际页面及独立真实会话未验。"
+      ],
+      "relatedIssue": "DEV12-GROUP-FIFO-SAME-MS：同成员 group / Work 请求同 created_at 时，两侧严格 created_at<? 漏掉更早实际接受者，迟到请求先申请会错领；两顺序实际原服务均 FAIL。",
+      "evidenceRuns": [
+        "current-local",
+        "group-independent"
+      ]
+    },
+    {
+      "id": "M18-B021",
+      "status": "PARTIAL_LOCAL",
+      "actualLayer": "U/I actual preparation identity only",
+      "wholeCasePass": false,
+      "exactOriginalContract": "#### M18-B021 · 需求澄清与产品经理准备，无正式研发\n- **需求／原型：** BOT-06、BOT-14、BOT-21；B0.12 群澄清/确认稿。\n- **验收层级／旧用例：** U/I/E；D11-B05。\n- **前置／数据：** C1/C2，含未确定验收的短目标、实际PRD或原型附件，PM成员。\n1. 发短目标及资料，观察用户首先在 L 的真实会话交谈及初步澄清。\n2. 回复必要需求，使经理有足够信息后由 L 按需实际委派 PM 准备业务规则、需求和原型；检查 PM 独立实际会话/成果，构造必要的未决业务问题，核 PM 及其他有权成员可直接专业补问及接力，需用户决定的业务边界由 L 统一组织确认并记录真实答复，不在早期强要求穷举实现级测试项（最终确认稿仍待明确确认），未让用户重复向各专业成员提交同一目标。\n3. 查看 L 汇总的当前确认稿及成员任务/成果，未确认时核真实委派、产物、Work/Run 和写入 scope，系统原有查看/取消权限保持。\n- **可判预期：** 真实沟通从经理开始、关键业务确认与最终交付由经理统一负责，专业有权直接协作、补问，不需经理逐步机械转发；专业成员直接交接/独立会话可查。澄清多轮及准备资料可实际执行，需求未确认不启动正式研发修改、不生成正式WorkRun；确认稿含目标/范围/验收/附件精确版。\n- **实际：** 未执行。 **状态：** 未执行。 **证据／缺陷：** 待填。",
+      "actualStepsAndAssertions": [
+        "步骤1、3局部：现行明确短目标/附件由实际 Work 服务创建原独立 draft，真实 scoped M14 preparation carrier 且无重复确认/假 Run；群普通问答不自动转正式研发。"
+      ],
+      "notProvedOrBlocked": [
+        "受控 driver / current-native / ACL / drain 输入仅证明宿主营运契约；未使用真实供应商模型、独立原生进程或系统 ACL。",
+        "本次未启动打包 App；真实原型/页面/用户操作 E 未执行。",
+        "实际 PM、其他专业协作、用户补问、经理确认稿及完整原文/原型、真实生产目录约束未验。"
+      ],
+      "relatedIssue": null,
+      "evidenceRuns": [
+        "current-local"
+      ]
+    },
+    {
+      "id": "M18-B038",
+      "status": "PARTIAL_LOCAL",
+      "actualLayer": "U/I actual private author version/rework ledger",
+      "wholeCasePass": false,
+      "exactOriginalContract": "#### M18-B038 · 真实复核 FAIL、原会话返工与旧版失效\n- **需求／原型：** BOT-24、BOT-26、BOT-28；B0.12 返工/尝试历史/成果。\n- **验收层级／旧用例：** U/I/E；D11-B07,D18-B20。\n- **前置／数据：** C2，冻结标准含真实能发现的业务缺陷；B严格审核。\n1. 提交存在真实可判缺陷的A V1，B独立审核FAIL并记录问题。\n2. 宿主以新系统输入续同原作者会话，A提交V2。\n3. B审核V2，打开旧版结论和相关下游证据。\n- **可判预期：** 真实FAIL触发原作者新Attempt，不重发旧原键；版本递增，旧PASS/证据不授权当前、下游受影响状态过期；当前B PASS和测试齐备才交付。\n- **实际：** 未执行。 **状态：** 未执行。 **证据／缺陷：** 待填。",
+      "actualStepsAndAssertions": [
+        "步骤1–2局部：A V1 actual artifact+独立 B 受控证据 FAIL；A 原 Task/Binding/root 再受理 ordinal2、V2，新实际回执与 V1 原件/历史保持。"
+      ],
+      "notProvedOrBlocked": [
+        "受控 driver / current-native / ACL / drain 输入仅证明宿主营运契约；未使用真实供应商模型、独立原生进程或系统 ACL。",
+        "本次未启动打包 App；真实原型/页面/用户操作 E 未执行。",
+        "实际模型缺陷检测与 V2 独立 B 当前 PASS、QA及下游状态 UI未验。"
+      ],
+      "relatedIssue": null,
+      "evidenceRuns": [
+        "private-m14-fixed",
+        "lifecycle-fixed-source"
+      ]
+    },
+    {
+      "id": "M18-B041",
+      "status": "FAIL_PRODUCT_LOCAL_U_I",
+      "actualLayer": "U/I actual group/Work shared member scope; product FIFO edge fail",
+      "wholeCasePass": false,
+      "exactOriginalContract": "#### M18-B041 · 同实例跨 Work 一槽并发、其他实例真实推进\n- **需求／原型：** BOT-08、BOT-14、BOT-21、BOT-22、BOT-23、BOT-28；B0.12 成员页/任务等待资源。\n- **验收层级／旧用例：** U/I/E；D16-B15。\n- **前置／数据：** C1/C2，A占用W1时再派W2/W3，A2同模型同项目、A3同模板跨项目各无冲突。\n1. 启动A实际活动W1并核real run/PID。\n2. 通过群确认W2/W3给A同时让A2/A3执行合法任务。\n3. 查看真实准入队列、成员页、需要你与编辑配置。\n- **可判预期：** 同instanceId不超1而不同实例可按实际资源并行，稳定队列可查、无自动换人；普通等待资源不需要用户，无单实例并发调整入口；模型/模板修订不重置槽。\n- **实际：** 未执行。 **状态：** 未执行。 **证据／缺陷：** 待填。",
+      "actualStepsAndAssertions": [
+        "步骤1–3局部：正常跨 lane 稳定成员槽互斥并可按不同时钟先后领取；受控资格不在时不建 fake Task/Run。",
+        "共同时间戳的两个真实接受顺序实际晚者先申请都错领，同 M17-A048 本地缺陷；原早者 queued/晚者 claimed，不是并行峰值2但顺序判据 FAIL。"
+      ],
+      "notProvedOrBlocked": [
+        "受控 driver / current-native / ACL / drain 输入仅证明宿主营运契约；未使用真实供应商模型、独立原生进程或系统 ACL。",
+        "本次未启动打包 App；真实原型/页面/用户操作 E 未执行。",
+        "真实多个模型/修订/同项目不同稳定成员的实际部署与页面、全部 W1/W2/W3 未验。"
+      ],
+      "relatedIssue": "DEV12-GROUP-FIFO-SAME-MS：同成员 group / Work 请求同 created_at 时，两侧严格 created_at<? 漏掉更早实际接受者，迟到请求先申请会错领；两顺序实际原服务均 FAIL。",
+      "evidenceRuns": [
+        "group-independent",
+        "group-same-ms"
+      ]
+    },
+    {
+      "id": "M18-B042",
+      "status": "PARTIAL_LOCAL",
+      "actualLayer": "U/I actual lifecycle / governed roots and receipt",
+      "wholeCasePass": false,
+      "exactOriginalContract": "#### M18-B042 · 待复核让槽、返工重新排队及取消等待项\n- **需求／原型：** BOT-08、BOT-23、BOT-26、BOT-28；B0.12 成员状态/任务队列。\n- **验收层级／旧用例：** U/I/E；D16-B15,D11-B07。\n- **前置／数据：** C2，A W1已提交且实际进程排空，A W2和W3排队，B复核。\n1. 让A提交W1并进入待复核，核实原真实进程结束/无工具占用。\n2. 观察W2实际领取并在B拒审后W1返工再进队。\n3. 取消尚未开工W3、切换Work并核真实调用时序。\n- **可判预期：** 仅活动结束安全释放，不因等待B持槽；返工重新领用不抢队列，FIFO符合M17，取消只影响目标等待项，不停止其他工作。\n- **实际：** 未执行。 **状态：** 未执行。 **证据／缺陷：** 待填。",
+      "actualStepsAndAssertions": [
+        "步骤1–2局部：真实 host original M14 terminates only after exact admission/queue and release receipts; B FAIL 后 A 原 child/root/binding 重领，V1/V2 保留。",
+        "正常 group/Work FIFO 与原 ordinary queue regressions通过；同毫秒跨 lane 的顺序实际 red，不能覆盖通用稳定 FIFO。"
+      ],
+      "notProvedOrBlocked": [
+        "受控 driver / current-native / ACL / drain 输入仅证明宿主营运契约；未使用真实供应商模型、独立原生进程或系统 ACL。",
+        "本次未启动打包 App；真实原型/页面/用户操作 E 未执行。",
+        "真实 W1/W2/W3/A/B 全部 native 与 UI 取消等待项未验。"
+      ],
+      "relatedIssue": "DEV12-GROUP-FIFO-SAME-MS：同成员 group / Work 请求同 created_at 时，两侧严格 created_at<? 漏掉更早实际接受者，迟到请求先申请会错领；两顺序实际原服务均 FAIL。",
+      "evidenceRuns": [
+        "lifecycle-fixed-source",
+        "ordinary-regression",
+        "group-independent",
+        "group-same-ms"
+      ]
+    },
+    {
+      "id": "M18-B046",
+      "status": "PARTIAL_LOCAL",
+      "actualLayer": "U/I actual private SQLite owner restart, synthetic issued state",
+      "wholeCasePass": false,
+      "exactOriginalContract": "#### M18-B046 · 异常重启中活动 unknown、原键续接与 FIFO\n- **需求／原型：** BOT-08、BOT-14、BOT-23、BOT-24、BOT-28；B0.12 群原任务/待核实/继续。\n- **验收层级／旧用例：** I/E/S；D18-B21,D11-B09,D16-B15。\n- **前置／数据：** C2/C5，受控使真实作者B已started、同成员C受理排队、A已提交且指定review待接受/执行；精确私有App PID。\n1. 保存真实crash seam、原ID/key/配置及进程身份后仅对本目标真实崩溃。\n2. 同工程重开核原unknown、原队列及实际组排空，不点击继续。\n3. 用户显式继续，核原已受理C/审核原键及对B仅新有界合法系统输入、不重发未知。\n- **可判预期：** 原活动unknown保持、待核实与等待继续区分，不能以点击推进未核实原键；同一task/binding/worktree/冻结配置、C先于B新续接，原已受理审核正常推进，所有原历史与状态一致。真实S1仅先验证指定故障点，正式E/S仍须执行。\n- **实际：** 未执行。 **状态：** 未执行。 **证据／缺陷：** 待填。",
+      "actualStepsAndAssertions": [
+        "步骤2–3局部：群实际原载体第二问 host issue 后 scripted unknown；新真实 SQLite owner recover 后 same task/turn、原 unknown、无 reply，原队列未放行，原 key 重复也无新 native 调用。"
+      ],
+      "notProvedOrBlocked": [
+        "受控 driver / current-native / ACL / drain 输入仅证明宿主营运契约；未使用真实供应商模型、独立原生进程或系统 ACL。",
+        "本次未启动打包 App；真实原型/页面/用户操作 E 未执行。",
+        "未终止/重开实际 App，真实物理组排空及其它待审 Work 全场景未验。"
+      ],
+      "relatedIssue": null,
+      "evidenceRuns": [
+        "group-independent"
+      ]
+    },
+    {
+      "id": "M18-B064",
+      "status": "PARTIAL_LOCAL",
+      "actualLayer": "I original local M14/M16 regression; M13 local broker environment blocked",
+      "wholeCasePass": false,
+      "exactOriginalContract": "#### M18-B064 · 旧 M14 普通任务、M13 Skills、M16 定时保留\n- **需求／原型：** BOT-01、BOT-09、BOT-10、BOT-13、BOT-15、BOT-20；B0.12 普通任务/定时/全局 Skills。\n- **验收层级／旧用例：** I/E；D11-B10,D11-B01。\n- **前置／数据：** C0/C1，已有普通Agent和受权隔离旧定时夹具、纳管Skills。\n1. 不用Bot，从原任务实际发起普通问答及自然语言临时委派。\n2. 从原Skills目录实际选择/移除已允许方法并核原任务运行。\n3. 检查既有M16受权测试入口及未配置外部触发状态。\n- **可判预期：** 原逻辑维持，不按模型名纳入成员额度或伪造Bot身份；未启用F16/F37的新Bot触发默认不执行，不另建公共工作流/外部调度。\n- **实际：** 未执行。 **状态：** 未执行。 **证据／缺陷：** 待填。",
+      "actualStepsAndAssertions": [
+        "步骤1：既有普通 M14 原 Task/原委派/续作与真实文件/本地 Git/SVN/plain 等不回退；无 managed ownership 的普通 route 不误锁；用 controlled protocol，不是真实 provider。",
+        "步骤3局部：M16 ordinary/scheduled 原队列、Stop、隐蔽管理归属针对现行测试实测21例组中3例绿。",
+        "步骤2相关 M13/M14 host-only capability 测试 beforeEach CAPABILITY_UNAVAILABLE；私有 AF_UNIX 短路径诊断 bind EPerm errno1。原测试业务断言未开始；协调者其他经允许环境证据不在本组归账。"
+      ],
+      "notProvedOrBlocked": [
+        "受控 driver / current-native / ACL / drain 输入仅证明宿主营运契约；未使用真实供应商模型、独立原生进程或系统 ACL。",
+        "本次未启动打包 App；真实原型/页面/用户操作 E 未执行。",
+        "正式实际 Skills 目录选择/移除与 M13 host-only local bridge 在本组环境受阻，完整 App 与外部触发状态未验。"
+      ],
+      "relatedIssue": null,
+      "evidenceRuns": [
+        "current-local",
+        "ordinary-regression",
+        "m13-host-only"
+      ]
+    },
+    {
+      "id": "M18-B072",
+      "status": "PARTIAL_LOCAL",
+      "actualLayer": "U/I actual private roots, history, original M14 paths",
+      "wholeCasePass": false,
+      "exactOriginalContract": "#### M18-B072 · 同 Work 统一交接 MD 在原任务/成果中打开和版本分权\n- **需求／原型：** BOT-06、BOT-11、BOT-19、BOT-21、BOT-23、BOT-24、BOT-27、BOT-32；原需求确认稿、任务交接、成果与文件预览。\n- **验收层级／旧用例：** U/I/E/S；D30 新增，联 M17-A084–A087。\n- **前置／数据：** C0/C1/C2/C6，真实两个项目、多 Work，同名文件的准备稿/已确认 V1/返工 V2、两个作者及评审，真实受准角色/工作资料/私有标记。\n1. 群内发需求，真实产品准备/经理交接；打开确认稿的准确 Markdown/原型附件原窗口，核准备 Work root 和实际文件摘要，无 Run。用户确认后观察计划及任务交接单的版本化输入/输出模板，转原任务入口检查同一 Work。\n2. 专业成员实际提交后，从任务交接/成果分别点击当前 V1/V2、旧 V1、独立评审/测试报告及 Git 版本链接；核原文件树/预览、精确版本/只读及工作归属，原用户项目文件不被覆盖。 核实际绑定固定当前 MD 入口指向新合同、真实权限与读取版本相符，旧历史字节保留，不能修改/重定向入口或误用同名旧文件。\n3. 切换同项目另一 Work 和 P2，核互相不可读；通过真实成员/文件权限测试各自草稿允许写、他人草稿/评审目标/已发布历史及私有角色/记忆不可越权；撤权或实际文件损坏后打开原链接，核提示而不是打开同名现行文件，其他工作不变。\n4. 无额外工作区页签/文件系统；普通问答不创建冗余交接，用户日常无需手建目录，独立任务正常。\n- **可判预期：** 一项 Work 的准备、运行和返工资料在同一受控逻辑根，交接/成果链接跟宿主真实记录精确一致；历史不可改、当前/旧/未登记版明确，成员实际 ACL 生效，不越项目/Work/Git/私有资料。既有四页签及 M14 原右栏可用，不以合成 MD/路径或 UI 隐藏替代真实业务。\n- **实际：** 未执行。 **状态：** 未执行。 **证据／缺陷：** 待填。",
+      "actualStepsAndAssertions": [
+        "步骤2–4局部：同名 A/B 草稿真实独立目录分离，当前 Work dossier 原版本 V1/V2 使用实际 canonical repo；同作者 reattempt 原 Task/原私有 root/原 binding 复用，旧物理 root ledger/版本不覆盖，symlink 身份变化拒；ordinary group no Work artifact，未复制项目文件。"
+      ],
+      "notProvedOrBlocked": [
+        "受控 driver / current-native / ACL / drain 输入仅证明宿主营运契约；未使用真实供应商模型、独立原生进程或系统 ACL。",
+        "本次未启动打包 App；真实原型/页面/用户操作 E 未执行。",
+        "准确 Markdown/原型点击、原窗口/工作区、跨项目实际 ACL及历史链接和所有角色真实写读未验。"
+      ],
+      "relatedIssue": null,
+      "evidenceRuns": [
+        "group-independent",
+        "private-m14-fixed",
+        "lifecycle-fixed-source"
+      ]
+    },
+    {
+      "id": "M18-B080",
+      "status": "PARTIAL_LOCAL",
+      "actualLayer": "U/I actual group current input scope, M14 receipt/storage and permission fail-closed",
+      "wholeCasePass": false,
+      "exactOriginalContract": "#### M18-B080 · 权限、逐材读取、实际回执和 View 权威状态分账\n\n- **需求／原型：** BOT-05、BOT-09、BOT-11、BOT-14、BOT-22、BOT-23、BOT-24、BOT-29、BOT-31、BOT-32；B0.12 任务详情/工作信息/计划/成员/成果及受阻。\n- **验收层级：** U/I/E/S；D41 新增，联 M17 权限/原生状态和回执契约；D41 实验发生过额外方法读取与状态过时，本例未正式执行。\n- **前置／数据：** C0/C1/C4/C5/C6/C7；当前授权文件清单、允许/拒绝的操作，少量同名不同版合成资料/方法附属，同会话已核全文的原回执；实际当前 Gate 状态改变、错目标执行器、一次有界回执截断/unknown 与完整结果恢复场景。\n1. 选择真实本机配置与目标模型/档位，检查冻结计划目标、允许路径/操作和实际受理身份是否一致；错目标、任务说明/权限冲突不得派发或动作，未暴露的实际元数据显示未知/未证。\n2. 核同一角色真实读取当前允许全文、同哈希核验/原读取回执复用和当前新版本实际读；尝试无权读取/写入隔离合成资料，必须由可核真实执行约束拒绝而非模型承诺。额外方法读取及实际权限无法证明时留真实相应缺项/阻塞，不将专业 PASS 变成权限 PASS。\n3. 在真实不同 Work、原会话连续与新会话接续下观察当前宿主 Gate/权限/产物版本，模拟过期角色摘要/旧判决的反向状态；计划与成果真实当前状态不被聊天或旧摘要改写，记录每件材料本次全文/仅 hash/复用/未知及版本。\n4. 注入回执截断或原结果未知，核同一原 request/attempt、可恢复完整原件与校验；无法获取就清楚待核实、不换键重发。另核原生实际工具非零退出而合成最终文本宣称完成的负例；UI 原工具结果、任务真实结束、专业门 PASS/FAIL/BLOCKED/NOT_REQUIRED/未执行、作者自测/评审/实际独立 QA 分账；逻辑任务与实际调用去重，显示可核用量/时序与估算/未知。\n5. 原任务详情查看授权内完整证据/历史并切换独立 Work，确认相关受阻依赖不推进、正常独立任务继续；其他项目/角色私有材料不可读；不将墙钟或材料字节减少推断为已验证效率收益。\n- **可判预期：** 真实权限强制、当前版本/配置/角色/实际尝试可核，未知元数据、读取/完整回执缺失准确呈现；错误动作真实拒绝、分账可靠、旧证据不替当前结论；独立正常工作不被全局锁死。全部 required layer 证实后才计本条 PASS。\n- **实际：** 未执行。 **状态：** 未执行。 **证据／缺陷：** 待填。",
+      "actualStepsAndAssertions": [
+        "步骤1–2局部：无真实 qualification fail closed；实际 host 接入口仅获准 current 问题 ref/digest/full read 两次；异 ref/写工具拒，受控授权撤回后读取拒；same binding original receipt 和两问题真实正文逐一记录，没有权限 PASS。",
+        "步骤4：原 M14 result truncated/current missing file 不计 complete；actual same key recover full disk bytes 保持原身份；以后实际删除失证，不能消费截断摘要。",
+        "真实 lifecycle 核原 terminal receipt、原 Work release/M14 release、物理 queue ended_at 任一缺失拒结算；原 raw 和专业 Gate 分层。"
+      ],
+      "notProvedOrBlocked": [
+        "受控 driver / current-native / ACL / drain 输入仅证明宿主营运契约；未使用真实供应商模型、独立原生进程或系统 ACL。",
+        "本次未启动打包 App；真实原型/页面/用户操作 E 未执行。",
+        "实际三 driver ACL、真实读取/写入、全 UI 状态与跨 Work 当前 gate/材料复用及真实效率未验，不重计 DEV11 已有 A104 复验。"
+      ],
+      "relatedIssue": null,
+      "evidenceRuns": [
+        "current-local",
+        "group-independent",
+        "lifecycle-fixed-source",
+        "private-m14-fixed"
+      ]
+    }
+  ],
+  "resourceRelease": {
+    "allCommandChildrenWaited": true,
+    "anyTimeoutOrSignal": false,
+    "actualNativeProcessesSpawned": false,
+    "fixtureRunsClosed": true,
+    "sqliteClosedByFixtureHooks": true,
+    "testPrivateRootsRemoved": true,
+    "independentHostBridgeShortTmpRemoved": true,
+    "independentAFUnixProbeClosedRemoved": true,
+    "remainingInactiveEvidenceOnly": [
+      "current-local/tmp/xcrun_db",
+      "ordinary-regression/tmp/xcrun_db",
+      "private logs/results and isolated caches/fixture snapshots"
+    ],
+    "globalProcessesNotEnumeratedOrTouched": true,
+    "detail": "每组原 ChildProcess 等待 exit，全部脚本 finally/afterEach 清理独占 SQLite、AgentRun synthetic instances、own local Git/SVN 临时根、group subscription；M13 beforeEach blocked/short TMP 已清理。没有真实 App 或成员 PID/账号/外网；未触碰他进程。"
+  }
+}

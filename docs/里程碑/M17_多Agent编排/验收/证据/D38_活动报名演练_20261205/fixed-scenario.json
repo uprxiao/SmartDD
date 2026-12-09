@@ -1,0 +1,360 @@
+{
+  "schema": "D38-fixed-trace-v1",
+  "roleEvents": "synthetic",
+  "realModelCalls": 0,
+  "businessOracle": "actual-local-oracle",
+  "businessPassed": 28,
+  "completed": true,
+  "usedSyntheticDispatches": 3,
+  "trace": [
+    {
+      "stage": "submit",
+      "actor": "product",
+      "source": "fixed-event-fixture",
+      "kind": "requirements",
+      "version": 1,
+      "sha": "c1ee5ca2e6f084820f97a6c8c5c0f5d86f5e24495a4fba503d4b0a4d76499364",
+      "path": "work-one/artifacts/requirements/v0001.md"
+    },
+    {
+      "stage": "clarification",
+      "actor": "manager",
+      "source": "fixed-event-fixture",
+      "formalRun": false,
+      "requirements": "c1ee5ca2e6f084820f97a6c8c5c0f5d86f5e24495a4fba503d4b0a4d76499364"
+    },
+    {
+      "stage": "accept",
+      "actor": "user",
+      "source": "fixed-event-fixture",
+      "budget": 6,
+      "formalRun": true
+    },
+    {
+      "stage": "submit",
+      "actor": "architect",
+      "source": "fixed-event-fixture",
+      "kind": "architecture",
+      "version": 1,
+      "sha": "1a3978f8dae6a1f9f8e32aef8669afb4256b336556f47da6fe35c22bfc4e91b8",
+      "path": "work-one/artifacts/architecture/v0001.md"
+    },
+    {
+      "stage": "review",
+      "actor": "architect-review",
+      "source": "fixed-event-fixture",
+      "kind": "architecture",
+      "targetVersion": 1,
+      "sha": "1a3978f8dae6a1f9f8e32aef8669afb4256b336556f47da6fe35c22bfc4e91b8",
+      "verdict": "PASS"
+    },
+    {
+      "stage": "submit",
+      "actor": "test",
+      "source": "fixed-event-fixture",
+      "kind": "test-cases",
+      "version": 1,
+      "sha": "ad4935179211e3a21878dc8b3b530033cf4644a5b9c60dea0c1a555e3ac88ace",
+      "path": "work-one/artifacts/test-cases/v0001.md"
+    },
+    {
+      "stage": "dependent-code-before-review",
+      "actor": "dev-a",
+      "source": "fixed-event-fixture",
+      "rejection": "UNREVIEWED_CASES"
+    },
+    {
+      "stage": "review",
+      "actor": "spec-review",
+      "source": "fixed-event-fixture",
+      "kind": "test-cases",
+      "targetVersion": 1,
+      "sha": "ad4935179211e3a21878dc8b3b530033cf4644a5b9c60dea0c1a555e3ac88ace",
+      "verdict": "PASS"
+    },
+    {
+      "stage": "parallel-ready",
+      "actor": "manager",
+      "source": "fixed-event-fixture",
+      "attempts": [
+        {
+          "seq": 1,
+          "task": "prepare-a",
+          "actor": "dev-a",
+          "resource": "fixture-a",
+          "op": "original-a",
+          "state": "active",
+          "retry_of": null
+        },
+        {
+          "seq": 2,
+          "task": "prepare-b",
+          "actor": "dev-b",
+          "resource": "fixture-b",
+          "op": "original-b",
+          "state": "active",
+          "retry_of": null
+        },
+        {
+          "seq": 3,
+          "task": "a-next",
+          "actor": "dev-a",
+          "resource": "fixture-c",
+          "op": "next-a",
+          "state": "queued",
+          "retry_of": null
+        }
+      ]
+    },
+    {
+      "stage": "same-member-waits",
+      "actor": "dev-a",
+      "source": "fixed-event-fixture",
+      "rejection": "MEMBER_BUSY"
+    },
+    {
+      "stage": "controlled-interruption",
+      "actor": "manager",
+      "source": "fixed-event-fixture",
+      "attempts": [
+        {
+          "seq": 1,
+          "task": "prepare-a",
+          "actor": "dev-a",
+          "resource": "fixture-a",
+          "op": "original-a",
+          "state": "unknown",
+          "retry_of": null
+        },
+        {
+          "seq": 2,
+          "task": "prepare-b",
+          "actor": "dev-b",
+          "resource": "fixture-b",
+          "op": "original-b",
+          "state": "finished",
+          "retry_of": null
+        },
+        {
+          "seq": 3,
+          "task": "a-next",
+          "actor": "dev-a",
+          "resource": "fixture-c",
+          "op": "next-a",
+          "state": "queued",
+          "retry_of": null
+        }
+      ],
+      "paused": true
+    },
+    {
+      "stage": "restore-waits",
+      "actor": "manager",
+      "source": "fixed-event-fixture",
+      "rejection": "WAIT_CONTINUE"
+    },
+    {
+      "stage": "unknown-not-retried",
+      "actor": "manager",
+      "source": "fixed-event-fixture",
+      "rejection": "RETRY_FORBIDDEN"
+    },
+    {
+      "stage": "reconciled-original",
+      "actor": "manager",
+      "source": "fixed-event-fixture",
+      "attempts": [
+        {
+          "seq": 1,
+          "task": "prepare-a",
+          "actor": "dev-a",
+          "resource": "fixture-a",
+          "op": "original-a",
+          "state": "finished",
+          "retry_of": null
+        },
+        {
+          "seq": 2,
+          "task": "prepare-b",
+          "actor": "dev-b",
+          "resource": "fixture-b",
+          "op": "original-b",
+          "state": "finished",
+          "retry_of": null
+        },
+        {
+          "seq": 3,
+          "task": "a-next",
+          "actor": "dev-a",
+          "resource": "fixture-c",
+          "op": "next-a",
+          "state": "finished",
+          "retry_of": null
+        }
+      ],
+      "used": 3
+    },
+    {
+      "stage": "submit",
+      "actor": "dev-a",
+      "source": "fixed-event-fixture",
+      "kind": "code-a",
+      "version": 1,
+      "sha": "31044f44cbd2a847e4b5dac3c71b777894064aa5acd2296b9265140c793b94a8",
+      "path": "work-one/artifacts/code-a/v0001.md"
+    },
+    {
+      "stage": "review",
+      "actor": "engineering-review",
+      "source": "fixed-event-fixture",
+      "kind": "code-a",
+      "targetVersion": 1,
+      "sha": "31044f44cbd2a847e4b5dac3c71b777894064aa5acd2296b9265140c793b94a8",
+      "verdict": "PASS"
+    },
+    {
+      "stage": "review",
+      "actor": "spec-review",
+      "source": "fixed-event-fixture",
+      "kind": "code-a",
+      "targetVersion": 1,
+      "sha": "31044f44cbd2a847e4b5dac3c71b777894064aa5acd2296b9265140c793b94a8",
+      "verdict": "FAIL"
+    },
+    {
+      "stage": "submit",
+      "actor": "dev-a",
+      "source": "fixed-event-fixture",
+      "kind": "code-a",
+      "version": 2,
+      "sha": "489cc8a97928b9cb6c275bbf62965dab99c5658ec586c6397d7c34606eddc62c",
+      "path": "work-one/artifacts/code-a/v0002.md"
+    },
+    {
+      "stage": "old-review-rejected",
+      "actor": "spec-review",
+      "source": "fixed-event-fixture",
+      "rejection": "STALE"
+    },
+    {
+      "stage": "review",
+      "actor": "engineering-review",
+      "source": "fixed-event-fixture",
+      "kind": "code-a",
+      "targetVersion": 2,
+      "sha": "489cc8a97928b9cb6c275bbf62965dab99c5658ec586c6397d7c34606eddc62c",
+      "verdict": "PASS"
+    },
+    {
+      "stage": "review",
+      "actor": "spec-review",
+      "source": "fixed-event-fixture",
+      "kind": "code-a",
+      "targetVersion": 2,
+      "sha": "489cc8a97928b9cb6c275bbf62965dab99c5658ec586c6397d7c34606eddc62c",
+      "verdict": "PASS"
+    },
+    {
+      "stage": "submit",
+      "actor": "dev-b",
+      "source": "fixed-event-fixture",
+      "kind": "code-b",
+      "version": 1,
+      "sha": "b5e2d36caa39318ac567c9e92bf178c1d8f39e0e1bd42a5cb4227b2c0ff5aa51",
+      "path": "work-one/artifacts/code-b/v0001.md"
+    },
+    {
+      "stage": "review",
+      "actor": "engineering-review",
+      "source": "fixed-event-fixture",
+      "kind": "code-b",
+      "targetVersion": 1,
+      "sha": "b5e2d36caa39318ac567c9e92bf178c1d8f39e0e1bd42a5cb4227b2c0ff5aa51",
+      "verdict": "PASS"
+    },
+    {
+      "stage": "review",
+      "actor": "spec-review",
+      "source": "fixed-event-fixture",
+      "kind": "code-b",
+      "targetVersion": 1,
+      "sha": "b5e2d36caa39318ac567c9e92bf178c1d8f39e0e1bd42a5cb4227b2c0ff5aa51",
+      "verdict": "PASS"
+    },
+    {
+      "stage": "submit",
+      "actor": "test",
+      "source": "fixed-event-fixture",
+      "kind": "test-report",
+      "version": 1,
+      "sha": "f4805fa92db0e86abbf024d0da23950d87d8d9cb821a285155c4471835a274a2",
+      "path": "work-one/artifacts/test-report/v0001.md"
+    },
+    {
+      "stage": "objective-result",
+      "actor": "test",
+      "source": "actual-local-oracle",
+      "ids": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC04",
+        "AC05",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC10",
+        "AC11",
+        "AC12",
+        "AC13",
+        "AC14",
+        "AC15",
+        "AC16",
+        "AC17",
+        "AC18",
+        "AC19",
+        "AC20",
+        "AC21",
+        "AC22",
+        "AC23",
+        "AC24",
+        "AC25",
+        "AC26",
+        "AC27",
+        "AC28"
+      ],
+      "logSha": "fcc6119d5ff863d502eed52f1f58dc01c5071dd150e9ccde485049060b8b6a48"
+    },
+    {
+      "stage": "delivery",
+      "actor": "manager",
+      "source": "fixed-event-fixture",
+      "completed": true,
+      "codeVersionHashes": [
+        "489cc8a97928b9cb6c275bbf62965dab99c5658ec586c6397d7c34606eddc62c",
+        "b5e2d36caa39318ac567c9e92bf178c1d8f39e0e1bd42a5cb4227b2c0ff5aa51"
+      ]
+    },
+    {
+      "stage": "private-memory",
+      "actor": "dev-a",
+      "source": "fixed-event-fixture",
+      "visibleToB": 0
+    },
+    {
+      "stage": "next-work-read",
+      "actor": "dev-b",
+      "source": "fixed-event-fixture",
+      "entries": [
+        "lesson-a"
+      ]
+    },
+    {
+      "stage": "withdrawn",
+      "actor": "user",
+      "source": "fixed-event-fixture",
+      "futureVisible": 0
+    }
+  ]
+}

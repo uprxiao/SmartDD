@@ -94,10 +94,10 @@ export class FileHtmlService {
         record.state.blockedRequests++;
         if (!blockedTimer) blockedTimer = setTimeout(() => { blockedTimer = undefined; if (alive()) record.emit({ ...record.state }); }, 250);
       };
-      isolated.protocol.handle(HTML_SCHEME, (request) => alive() ? responses.handle(request) : new Response(null, { status: 404 }));
+      isolated.protocol.handle(HTML_SCHEME, (request) => alive()&&this.liveAuthority(record) ? responses.handle(request) : new Response(null, { status: 404 }));
       isolated.webRequest.onBeforeRequest((details, callback) => {
         const resource = htmlLookup(details.url, origin, bundle.resources);
-        const allowed = alive() && ++requests <= HTML_LIMITS.requests && details.webContentsId === contents.id && (details.resourceType === 'mainFrame' || details.frame === contents.mainFrame) && ['GET', 'HEAD'].includes(details.method) && !!resource && htmlRequestType(details.resourceType, resource, bundle.url, initial);
+        const allowed = alive() && this.liveAuthority(record) && ++requests <= HTML_LIMITS.requests && details.webContentsId === contents.id && (details.resourceType === 'mainFrame' || details.frame === contents.mainFrame) && ['GET', 'HEAD'].includes(details.method) && !!resource && htmlRequestType(details.resourceType, resource, bundle.url, initial);
         if (allowed && details.resourceType === 'mainFrame') initial = false;
         callback({ cancel: !allowed });
         if (!allowed) blocked();
@@ -156,8 +156,14 @@ export class FileHtmlService {
     for (const [key, deadline] of this.cancelled) if (deadline < Date.now()) this.cancelled.delete(key);
     while (this.cancelled.size > 2048) this.cancelled.delete(this.cancelled.keys().next().value!);
   }
+  private liveAuthority(record:Preview):boolean{
+    if(!record.source.sealed)return true;
+    try{record.source.assert();return this.previews.get(record.owner)===record&&!record.abort.signal.aborted;}
+    catch{this.fail(record,'原封存附件的版本或授权已失效，请重新打开');return false;}
+  }
   private layout(record: Preview): void {
     if (!record.view || record.parent.isDestroyed() || record.parentContents.isDestroyed()) return;
+    if(!this.liveAuthority(record))return;
     const input = record.bounds, [width, height] = record.parent.getContentSize();
     const rect = input ? htmlBounds(input, width, height, record.parentContents.getZoomFactor()) : { x: 0, y: 0, width: 0, height: 0 };
     const visible = record.state.state === 'ready' && !!input?.visible && !record.sheet && rect.width > 0 && rect.height > 0 && record.parent.isVisible() && !record.parent.isMinimized();

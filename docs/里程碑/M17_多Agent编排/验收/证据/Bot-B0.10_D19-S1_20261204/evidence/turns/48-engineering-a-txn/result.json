@@ -1,0 +1,88 @@
+{
+  "actualModels": [
+    "deepseek-flash"
+  ],
+  "artifact": {
+    "findings": [
+      "事务边界符合冻结合同：inventory/db.py:57 write_tx 以 BEGIN IMMEDIATE 开启，正常路径 COMMIT，异常路径在 in_transaction 时 ROLLBACK 并原样重抛。",
+      "锁内单次取时与回拨拒绝符合合同：inventory/movements.py:41 _apply 在 write_tx 内先 _last(conn)，再仅调用一次 utc_now_str(clock)，now < last 时抛 ClockRegressionError，由上下文回滚并重抛。",
+      "库存与流水原子且不足无写：不足判断在 UPDATE/INSERT 之前抛出 InsufficientStockError；UPDATE materials 与 INSERT movements 位于同一事务，rowcount 校验失败同样回滚。",
+      "成功响应已持久化语义成立：movement 与 material 在同一事务内读取/构造，仅 COMMIT 成功后返回；COMMIT 失败会异常而非返回成功响应。"
+    ],
+    "issues": [],
+    "limitations": [
+      "未亲测；宿主声明的当前 A-v4 41 PASS、API 31/31、并发与回拨实测为外部证据，仅作参考不构成本人执行结果。",
+      "仅审查所给精确摘录，未提供 _get、utc_now_str、异常类定义、表结构/索引与调用方完整实现。",
+      "未核对 A/B 目标 SHA 与逐文件 sourceSHA256 的打包映射关系，仅按调用方提供值登记。",
+      "未评估旧 43/44 版本或范围外行为。"
+    ],
+    "method_evidence": [
+      "D15-SUPPORT-210fdd80ae1d8d0d"
+    ],
+    "scope_id": "T08-A-TXN",
+    "target_a_sha256": "396251d7aa74d07857cd7114e85f1b37734fca26d6a364972e8477a0e2f89db5",
+    "target_b_sha256": "f2e248acb79bffa0fb04c434aa7727dc6d9a0696561023b6dec2d3b5f4e228b1",
+    "verdict": "PASS"
+  },
+  "cleanup": {
+    "processes": [],
+    "rootPid": 58755,
+    "rootStartedAt": "darwin-proc-v1:1796385301:493365",
+    "schema": 5,
+    "state": "stopped"
+  },
+  "cleanupVerified": true,
+  "clientEstimatedUSD": 0.07971900000000001,
+  "completedAt": "2026-12-04T11:55:12.367082+00:00",
+  "configuredBinding": {
+    "kind": "claude",
+    "model": "deepseek-flash",
+    "profile": "Claude Code · DeepSeek",
+    "provider": "DeepSeek"
+  },
+  "elapsedSec": 10.818,
+  "instanceId": "d19-def-member-standard",
+  "methodConsumption": true,
+  "modelIdentity": true,
+  "nativeSession": "aca97f7d-4b51-4595-a688-03fceb9551bd",
+  "nativeStructuredOutput": false,
+  "nativeTerminal": true,
+  "operationId": "48-engineering-a-txn",
+  "readSkillNames": [
+    "d19-48-engineering-a-txn-fe190:d15-code-review"
+  ],
+  "readSupportPaths": [
+    "/private/tmp/willyou-d19-stock-e5vUJm/runtime/48-engineering-a-txn/work/.approved-methods/skills/d15-code-review/CHECKS.md"
+  ],
+  "resultError": false,
+  "resultKind": "success",
+  "role": "standard",
+  "selectedMethods": [
+    "code-review"
+  ],
+  "status": "passed-native-artifact",
+  "unexpectedTools": [],
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 5888,
+    "fallback_credit": null,
+    "inference_geo": "",
+    "input_tokens": 6355,
+    "iterations": [],
+    "output_tokens": 1800,
+    "output_tokens_details": {
+      "thinking_tokens": 1216
+    },
+    "server_tool_use": {
+      "web_fetch_requests": 0,
+      "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+  },
+  "wallSec": 11.226
+}

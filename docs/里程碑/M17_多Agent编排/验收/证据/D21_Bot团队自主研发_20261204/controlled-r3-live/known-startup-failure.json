@@ -1,0 +1,55 @@
+{
+  "knownStartupFailure": true,
+  "actualModelTurnNotDispatched": true,
+  "failedM14Input": {
+    "turn_id": "b261ec3e-e803-4453-9a54-a5be420e67de",
+    "task_id": "1aab93a7-e052-4696-a827-f7d29b09da4f",
+    "client_input_id": "r3-rework-downstream-0deb9ed63dde18a6",
+    "status": "failed",
+    "native_turn_id": null,
+    "run_id": null,
+    "error_code": "REJECTED"
+  },
+  "downstreamActualRuns": [
+    {
+      "run_id": "48097f51-aa2d-4a1d-978d-f24c4b993be4",
+      "task_id": "1aab93a7-e052-4696-a827-f7d29b09da4f",
+      "binding_id": "33b3d686-9271-4988-8363-d59e043e7973",
+      "state": "stopped",
+      "error_code": null,
+      "pid": 10313,
+      "process_started_at": "darwin-proc-v1:1796393091:408973"
+    },
+    {
+      "run_id": "acf63ee0-1949-44c7-8100-c2dba37a0b99",
+      "task_id": "1aab93a7-e052-4696-a827-f7d29b09da4f",
+      "binding_id": "33b3d686-9271-4988-8363-d59e043e7973",
+      "state": "failed",
+      "error_code": "REJECTED",
+      "pid": 12935,
+      "process_started_at": "darwin-proc-v1:1796393205:292522"
+    }
+  ],
+  "oldIdleNativeBindings": [
+    {
+      "binding_id": "33b3d686-9271-4988-8363-d59e043e7973",
+      "task_id": "1aab93a7-e052-4696-a827-f7d29b09da4f",
+      "profile_id": "dev-2",
+      "native_id": "01a2415f-4193-7d93-8050-6feecbfb8ca5",
+      "native_confirmed_at": "2026-12-04T14:04:51.621Z"
+    }
+  ],
+  "actualNativeError": {
+    "code": "REJECTED",
+    "message": "thread/goal/get: {\"code\":-32600,\"message\":\"thread not found: 01a2415f-4193-7d93-8050-6feecbfb8ca5\"}"
+  },
+  "priorPreopen": {
+    "taskId": "1aab93a7-e052-4696-a827-f7d29b09da4f",
+    "bindingId": "33b3d686-9271-4988-8363-d59e043e7973",
+    "nativeSessionId": "01a2415f-4193-7d93-8050-6feecbfb8ca5",
+    "runId": "48097f51-aa2d-4a1d-978d-f24c4b993be4",
+    "realModelTurnsDispatched": 0,
+    "source": "actual native session open/close handshake; historical source not native-authored"
+  },
+  "conclusion": "Actual Codex thread/start idle confirmation without any model turn did not survive native close, resume returned explicit thread not found. Old native binding is NOT a persisted recoverable model session; do not invent or silently reuse it."
+}

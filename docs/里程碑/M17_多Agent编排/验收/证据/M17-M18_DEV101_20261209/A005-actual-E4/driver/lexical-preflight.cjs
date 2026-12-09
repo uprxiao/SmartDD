@@ -1,0 +1,6 @@
+const assert=require('node:assert/strict'),ts=require('/Users/liubu/hx/4.uprxiao/SmartDD/node_modules/typescript'),path=require('node:path'),fs=require('node:fs');
+const root=path.dirname(path.dirname(__filename)),repo='/Users/liubu/hx/4.uprxiao/SmartDD';
+const files=['run-a005-e.mjs','fixture-spec.mjs','geometry.mjs','reload-stability.mjs','target.mjs','navigation-behavior-preflight.mjs'].map(p=>path.join(root,'driver',p));
+const program=ts.createProgram(files,{allowJs:true,checkJs:true,noEmit:true,skipLibCheck:true,target:ts.ScriptTarget.ESNext,module:ts.ModuleKind.NodeNext,moduleResolution:ts.ModuleResolutionKind.NodeNext,types:['node'],typeRoots:[path.join(repo,'node_modules/@types')],lib:['lib.es2023.d.ts','lib.dom.d.ts','lib.dom.iterable.d.ts']});
+const diagnostics=ts.getPreEmitDiagnostics(program).filter(d=>[2304,2552].includes(d.code)&&d.file&&files.includes(d.file.fileName)).map(d=>({path:d.file.fileName,code:d.code,message:ts.flattenDiagnosticMessageText(d.messageText,' ')}));
+console.log(JSON.stringify({scope:'Name-reference-only lexical check of actual new private source; no running test expressions, no repository emit.',rootFiles:files,unresolved:diagnostics},null,2));assert.deepEqual(diagnostics,[]);

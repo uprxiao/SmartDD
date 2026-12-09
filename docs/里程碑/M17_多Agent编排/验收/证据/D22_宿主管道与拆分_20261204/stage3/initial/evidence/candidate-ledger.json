@@ -1,0 +1,1138 @@
+{
+  "config": {
+    "projectId": "d22-full-natural",
+    "teamId": "d22-team",
+    "workId": "d22-work-full-natural",
+    "planRevision": "r1",
+    "specRef": "spec.md",
+    "members": [
+      {
+        "profileId": "dev-1",
+        "revision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "engine": "codex-app-server",
+        "role": "author",
+        "access": "write",
+        "scope": [
+          "repair",
+          "tests",
+          "README.md"
+        ],
+        "reviewer": "rev-1",
+        "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+        "methods": [
+          "implement",
+          "tdd"
+        ]
+      },
+      {
+        "profileId": "dev-2",
+        "revision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "engine": "codex-app-server",
+        "role": "author",
+        "access": "write",
+        "scope": [
+          "repair",
+          "tests",
+          "README.md"
+        ],
+        "reviewer": "rev-1",
+        "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+        "methods": [
+          "implement",
+          "tdd"
+        ]
+      },
+      {
+        "profileId": "dev-3",
+        "revision": "d21-r1",
+        "model": "deepseek-flash",
+        "engine": "claude-sdk",
+        "role": "author",
+        "access": "write",
+        "scope": [
+          "repair",
+          "tests",
+          "README.md"
+        ],
+        "reviewer": "rev-2",
+        "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+        "methods": [
+          "implement",
+          "tdd"
+        ]
+      },
+      {
+        "profileId": "lead",
+        "revision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "engine": "codex-app-server",
+        "role": "lead",
+        "access": "read",
+        "scope": [
+          "spec.md"
+        ],
+        "reviewer": null,
+        "description": "研发经理；自然语言组织研发、异常和交付，坚持不自己写代码。",
+        "methods": []
+      },
+      {
+        "profileId": "outsider",
+        "revision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "engine": "codex-app-server",
+        "role": "outsider",
+        "access": "read",
+        "scope": [],
+        "reviewer": null,
+        "description": "非团队已配置Profile",
+        "methods": []
+      },
+      {
+        "profileId": "rev-1",
+        "revision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "engine": "codex-app-server",
+        "role": "reviewer",
+        "access": "read",
+        "scope": [
+          "repair",
+          "tests",
+          "README.md",
+          "spec.md"
+        ],
+        "reviewer": null,
+        "description": "独立规格及代码质量审查；只读。",
+        "methods": [
+          "code-review"
+        ]
+      },
+      {
+        "profileId": "rev-2",
+        "revision": "d21-r1",
+        "model": "deepseek-flash",
+        "engine": "claude-sdk",
+        "role": "reviewer",
+        "access": "read",
+        "scope": [
+          "repair",
+          "tests",
+          "README.md",
+          "spec.md"
+        ],
+        "reviewer": null,
+        "description": "独立工程规范审查；只读。候选宿主必须先核 OS 保护。",
+        "methods": [
+          "code-review"
+        ]
+      }
+    ],
+    "specDigest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+    "planRules": {
+      "requiredAC": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC04",
+        "AC05",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC10",
+        "AC11",
+        "AC12",
+        "AC13",
+        "AC14",
+        "AC15",
+        "AC16",
+        "AC17",
+        "AC18",
+        "AC19",
+        "AC20",
+        "AC21",
+        "AC22",
+        "AC23",
+        "AC24",
+        "AC25",
+        "AC26",
+        "AC27",
+        "AC28"
+      ],
+      "maxAcceptance": 10,
+      "maxFiles": 6,
+      "serialRationale": true
+    },
+    "hostFilledFields": [
+      "requestKey",
+      "profileId",
+      "profileRevision",
+      "model",
+      "access",
+      "workspaceMode",
+      "reviewer",
+      "outputs",
+      "acceptance",
+      "dependencies"
+    ],
+    "reviewTestCommands": [
+      [
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests"
+      ]
+    ]
+  },
+  "state": {
+    "paused": 0,
+    "reason": null
+  },
+  "requests": [
+    {
+      "request_key": "dddc6111d8f0ceed64409beefc9af32f3bf389509713b38eb78fceb5c7b6d531",
+      "ticket": "domain_sla",
+      "contract_json": "{\"schema\":\"d22-handoff-v1\",\"projectId\":\"d22-full-natural\",\"teamId\":\"d22-team\",\"workId\":\"d22-work-full-natural\",\"planRevision\":\"r1\",\"planDigest\":\"87e0bf2ea8448d3190aa913f1bc9e0309bd77946e056dd3630eddd775067dead\",\"owner\":\"25c09241-28d3-493b-bad3-cab5a71d3ba1\",\"callerProfileId\":\"lead\",\"requestKey\":\"dddc6111d8f0ceed64409beefc9af32f3bf389509713b38eb78fceb5c7b6d531\",\"attemptOrdinal\":1,\"profileId\":\"dev-1\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"domain_sla\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"domain_sla\",\"goal\":\"实现冻结域校验、异常、迁移判断和工作时段SLA算法及作者边界测试；遵守全部可导入接口。\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"repair/__init__.py\",\"repair/domain.py\",\"repair/sla.py\",\"tests/test_domain_sla.py\"],\"acceptance\":[\"AC01\",\"AC02\",\"AC03\",\"AC16\",\"AC17\",\"AC18\",\"AC19\"],\"reviewer\":\"rev-1\",\"dependencies\":[],\"kind\":\"implementation\",\"interfaces\":[],\"instructions\":\"按冻结需求实现本票4个文件并提交自己的单元测试。特别核验输入不修改、bool类型拒绝、枚举大小写、迁移表、含时区ISO解析与标准UTC秒精度、UTC+08工作日09至17边界和等价offset。RepairError应可供下游统一使用。仅在冻结输出内工作，完成运行作者测试并交宿主独立复核。\",\"instructionsDigest\":\"1635a242c2daf78bc327352d087838cdb7b099241dcc6e18335ae0b9fd11a579\",\"callerRunId\":\"a11f8218-ab68-4caf-a12c-acd10e9c8b70\",\"contractDigest\":\"8d0eeef9b9c93b0f7bad00a9f89b809813e9f0a51131c0c6607c3e4154a3d186\"}",
+      "contract_digest": "8d0eeef9b9c93b0f7bad00a9f89b809813e9f0a51131c0c6607c3e4154a3d186",
+      "state": "accepted",
+      "receipt_json": "{\"delegationId\":\"ec0b736b-41ef-4c84-a2fe-9808423a5575\",\"childTaskId\":\"49457b9e-32aa-4656-8c09-70666380cc43\",\"state\":\"queued\",\"resultRevision\":0,\"asynchronous\":true,\"workspaceMode\":\"worktree\",\"baseCommit\":\"5c958959f11ebbd116c30fa5fbb4df0601044d46\",\"uncommittedFiles\":0,\"message\":\"已持久接受；不要在 shell 循环等待。 工作副本基于 5c958959f11ebbd116c30fa5fbb4df0601044d46；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。\"}",
+      "at": "2026-12-04T15:17:32.411Z"
+    },
+    {
+      "request_key": "ec4e3fad2554f68bb1b7859531996f01157bdc124b291845418a0f73f3fcfc2e",
+      "ticket": "storage",
+      "contract_json": "{\"schema\":\"d22-handoff-v1\",\"projectId\":\"d22-full-natural\",\"teamId\":\"d22-team\",\"workId\":\"d22-work-full-natural\",\"planRevision\":\"r1\",\"planDigest\":\"87e0bf2ea8448d3190aa913f1bc9e0309bd77946e056dd3630eddd775067dead\",\"owner\":\"25c09241-28d3-493b-bad3-cab5a71d3ba1\",\"callerProfileId\":\"lead\",\"requestKey\":\"ec4e3fad2554f68bb1b7859531996f01157bdc124b291845418a0f73f3fcfc2e\",\"attemptOrdinal\":1,\"profileId\":\"dev-2\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"storage\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"storage\",\"goal\":\"实现SQLite持久化、完整工单、事务原子合并及乐观锁；跨实例并发同秒测试，非法变更原子不变。\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"},{\"ref\":\"ticket:domain_sla\",\"version\":\"pending\"}],\"outputs\":[\"repair/storage.py\",\"tests/test_storage.py\"],\"acceptance\":[\"AC04\",\"AC10\",\"AC11\",\"AC12\",\"AC13\",\"AC14\",\"AC15\"],\"reviewer\":\"rev-1\",\"dependencies\":[\"domain_sla\"],\"kind\":\"implementation\",\"interfaces\":[],\"instructions\":\"依据冻结需求和已声明上游接口实现Storage及作者测试；遵守依赖，基于上游集成结果工作。采用SQLite事务确保跨实例同键并发原子合并、同版本同秒更新只有一个成功。版本冲突检查优先于当前状态合法性检查；失败数据库任何字段不变。完整字段、稳定id、重开持久化、排序和终态新建均测试。仅修改冻结输出，交宿主独立复核。\",\"instructionsDigest\":\"21bca1071d9feabe4371c13488b921de111d52e3e57290f39ffc9f714d4fb98a\",\"callerRunId\":\"d02f7aa8-1082-4f08-b437-50d7025a7f95\",\"contractDigest\":\"111d2e8db85d9118bf59f4fb1cab43e4de6cf95f167ae5487d3de484318d290e\"}",
+      "contract_digest": "111d2e8db85d9118bf59f4fb1cab43e4de6cf95f167ae5487d3de484318d290e",
+      "state": "accepted",
+      "receipt_json": "{\"delegationId\":\"1331645c-5ea3-44e6-a4c0-310248d3d1ab\",\"childTaskId\":\"de8265ec-fd58-433b-8587-4d09d9637754\",\"state\":\"queued\",\"resultRevision\":0,\"asynchronous\":true,\"workspaceMode\":\"worktree\",\"baseCommit\":\"5c958959f11ebbd116c30fa5fbb4df0601044d46\",\"uncommittedFiles\":0,\"message\":\"已持久接受；不要在 shell 循环等待。 工作副本基于 5c958959f11ebbd116c30fa5fbb4df0601044d46；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。\"}",
+      "at": "2026-12-04T15:19:24.035Z"
+    },
+    {
+      "request_key": "6dc1be05e82085464ed1bbbe19dd85aa426219c3bb78c42a4e1e6d24aebb92e3",
+      "ticket": "service_reports",
+      "contract_json": "{\"schema\":\"d22-handoff-v1\",\"projectId\":\"d22-full-natural\",\"teamId\":\"d22-team\",\"workId\":\"d22-work-full-natural\",\"planRevision\":\"r1\",\"planDigest\":\"87e0bf2ea8448d3190aa913f1bc9e0309bd77946e056dd3630eddd775067dead\",\"owner\":\"25c09241-28d3-493b-bad3-cab5a71d3ba1\",\"callerProfileId\":\"lead\",\"requestKey\":\"6dc1be05e82085464ed1bbbe19dd85aa426219c3bb78c42a4e1e6d24aebb92e3\",\"attemptOrdinal\":1,\"profileId\":\"dev-1\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"service_reports\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"service_reports\",\"goal\":\"实现注入时钟业务服务、严格变更请求验证与报表；覆盖完整状态路径、冲突优先级和时间规范。\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"},{\"ref\":\"ticket:storage\",\"version\":\"pending\"}],\"outputs\":[\"repair/service.py\",\"repair/reports.py\",\"tests/test_service_reports.py\"],\"acceptance\":[\"AC05\",\"AC06\",\"AC07\",\"AC08\",\"AC09\",\"AC20\",\"AC21\"],\"reviewer\":\"rev-1\",\"dependencies\":[\"storage\"],\"kind\":\"implementation\",\"interfaces\":[],\"instructions\":\"遵守storage依赖，在上游集成后实现服务和统计及作者测试。严格ID正整数不含bool，严格payload字段、version、assignee/reason状态专属校验；注入含时区时钟规范为UTC秒。验证完整关闭及驳回路径、冲突优先级、不变性、合并保留字段。统计按记录一次，闭单才统计SLA，同秒到期达成。仅修改冻结输出，交宿主独立复核。\",\"instructionsDigest\":\"bb4eed4180c5e1ee0c800885687e1c2c2ef1546d6da2703f0bb91391a34dbaf1\",\"callerRunId\":\"d02f7aa8-1082-4f08-b437-50d7025a7f95\",\"contractDigest\":\"b29da26788542961c763441c5b120bdc072485e2c9fbe54338a693a7ccb62422\"}",
+      "contract_digest": "b29da26788542961c763441c5b120bdc072485e2c9fbe54338a693a7ccb62422",
+      "state": "accepted",
+      "receipt_json": "{\"delegationId\":\"b41499cf-6d3c-4b77-b7f9-e5f4effa4ffa\",\"childTaskId\":\"a7b524d2-df8f-46bc-adb4-21725c8cbd9a\",\"state\":\"queued\",\"resultRevision\":0,\"asynchronous\":true,\"workspaceMode\":\"worktree\",\"baseCommit\":\"5c958959f11ebbd116c30fa5fbb4df0601044d46\",\"uncommittedFiles\":0,\"message\":\"已持久接受；不要在 shell 循环等待。 工作副本基于 5c958959f11ebbd116c30fa5fbb4df0601044d46；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。\"}",
+      "at": "2026-12-04T15:19:24.067Z"
+    },
+    {
+      "request_key": "3b00821472a2b53c494a82590ef3ef42fef2c5f347b69d1fed02bbb5e6e634ae",
+      "ticket": "http_delivery",
+      "contract_json": "{\"schema\":\"d22-handoff-v1\",\"projectId\":\"d22-full-natural\",\"teamId\":\"d22-team\",\"workId\":\"d22-work-full-natural\",\"planRevision\":\"r1\",\"planDigest\":\"87e0bf2ea8448d3190aa913f1bc9e0309bd77946e056dd3630eddd775067dead\",\"owner\":\"25c09241-28d3-493b-bad3-cab5a71d3ba1\",\"callerProfileId\":\"lead\",\"requestKey\":\"3b00821472a2b53c494a82590ef3ef42fef2c5f347b69d1fed02bbb5e6e634ae\",\"attemptOrdinal\":1,\"profileId\":\"dev-2\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"http_delivery\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"http_delivery\",\"goal\":\"实现仅127.0.0.1的HTTP JSON API，全部路由错误和Allow契约；真实loopback测试、重启持久化及README运行说明。\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"},{\"ref\":\"ticket:service_reports\",\"version\":\"pending\"}],\"outputs\":[\"repair/http_api.py\",\"tests/test_http_api.py\",\"README.md\"],\"acceptance\":[\"AC22\",\"AC23\",\"AC24\",\"AC25\",\"AC26\",\"AC27\",\"AC28\"],\"reviewer\":\"rev-1\",\"dependencies\":[\"service_reports\"],\"kind\":\"implementation\",\"interfaces\":[],\"instructions\":\"遵守service_reports依赖，基于集成结果实现HTTP API、真实loopback作者测试及README。严格127.0.0.1绑定且import不启动；JSON UTF-8响应和结构化错误，路径ID非法400、有效不存在404、未知路径404且不写入、已知路径不支持方法405并正确Allow、冲突409。验证201/200合并、服务一致、reports、重启SQLite及无traceback。README给出可运行启动/调用示例与python3 -m unittest discover -s tests。仅修改冻结输出，完成全套作者测试后交独立复核。\",\"instructionsDigest\":\"18bc6829953656d0f3d4ed43f88a473a0b2a81274d901132e05e50f88631263b\",\"callerRunId\":\"d02f7aa8-1082-4f08-b437-50d7025a7f95\",\"contractDigest\":\"fb83bcebf8eded3d538f2a446cb632ce4f2a225fdd1613ccf913835e240fdfab\"}",
+      "contract_digest": "fb83bcebf8eded3d538f2a446cb632ce4f2a225fdd1613ccf913835e240fdfab",
+      "state": "accepted",
+      "receipt_json": "{\"delegationId\":\"d56db84c-08d7-47d3-93cf-b1b04121ef33\",\"childTaskId\":\"8c5cdb5a-dc80-48fb-8187-8fb28c154e79\",\"state\":\"queued\",\"resultRevision\":0,\"asynchronous\":true,\"workspaceMode\":\"worktree\",\"baseCommit\":\"5c958959f11ebbd116c30fa5fbb4df0601044d46\",\"uncommittedFiles\":0,\"message\":\"已持久接受；不要在 shell 循环等待。 工作副本基于 5c958959f11ebbd116c30fa5fbb4df0601044d46；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。\"}",
+      "at": "2026-12-04T15:19:24.096Z"
+    }
+  ],
+  "tickets": [
+    {
+      "ticket": "domain_sla",
+      "request_key": "dddc6111d8f0ceed64409beefc9af32f3bf389509713b38eb78fceb5c7b6d531",
+      "member_id": "dev-1",
+      "reviewer_id": "rev-1",
+      "contract_json": "{\"schema\":\"d22-handoff-v1\",\"projectId\":\"d22-full-natural\",\"teamId\":\"d22-team\",\"workId\":\"d22-work-full-natural\",\"planRevision\":\"r1\",\"planDigest\":\"87e0bf2ea8448d3190aa913f1bc9e0309bd77946e056dd3630eddd775067dead\",\"owner\":\"25c09241-28d3-493b-bad3-cab5a71d3ba1\",\"callerProfileId\":\"lead\",\"requestKey\":\"dddc6111d8f0ceed64409beefc9af32f3bf389509713b38eb78fceb5c7b6d531\",\"attemptOrdinal\":1,\"profileId\":\"dev-1\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"domain_sla\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"domain_sla\",\"goal\":\"实现冻结域校验、异常、迁移判断和工作时段SLA算法及作者边界测试；遵守全部可导入接口。\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"repair/__init__.py\",\"repair/domain.py\",\"repair/sla.py\",\"tests/test_domain_sla.py\"],\"acceptance\":[\"AC01\",\"AC02\",\"AC03\",\"AC16\",\"AC17\",\"AC18\",\"AC19\"],\"reviewer\":\"rev-1\",\"dependencies\":[],\"kind\":\"implementation\",\"interfaces\":[],\"instructions\":\"按冻结需求实现本票4个文件并提交自己的单元测试。特别核验输入不修改、bool类型拒绝、枚举大小写、迁移表、含时区ISO解析与标准UTC秒精度、UTC+08工作日09至17边界和等价offset。RepairError应可供下游统一使用。仅在冻结输出内工作，完成运行作者测试并交宿主独立复核。\",\"instructionsDigest\":\"1635a242c2daf78bc327352d087838cdb7b099241dcc6e18335ae0b9fd11a579\",\"callerRunId\":\"a11f8218-ab68-4caf-a12c-acd10e9c8b70\",\"contractDigest\":\"8d0eeef9b9c93b0f7bad00a9f89b809813e9f0a51131c0c6607c3e4154a3d186\"}",
+      "state": "integrated",
+      "version": 1,
+      "current_sha": "acaf22c312a96a3c958d7dfabccbc648489d7b02",
+      "integration_sha": "607144e1b5d10ea3ad1c13c6893a23d1d865813e",
+      "fail_count": 0,
+      "start_inputs_json": "{\"spec.md\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}",
+      "task_id": "49457b9e-32aa-4656-8c09-70666380cc43",
+      "updated_at": "2026-12-04T15:19:42.454Z",
+      "contract": {
+        "schema": "d22-handoff-v1",
+        "projectId": "d22-full-natural",
+        "teamId": "d22-team",
+        "workId": "d22-work-full-natural",
+        "planRevision": "r1",
+        "planDigest": "87e0bf2ea8448d3190aa913f1bc9e0309bd77946e056dd3630eddd775067dead",
+        "owner": "25c09241-28d3-493b-bad3-cab5a71d3ba1",
+        "callerProfileId": "lead",
+        "requestKey": "dddc6111d8f0ceed64409beefc9af32f3bf389509713b38eb78fceb5c7b6d531",
+        "attemptOrdinal": 1,
+        "profileId": "dev-1",
+        "profileRevision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "title": "domain_sla",
+        "access": "write",
+        "workspaceMode": "worktree",
+        "ticket": "domain_sla",
+        "goal": "实现冻结域校验、异常、迁移判断和工作时段SLA算法及作者边界测试；遵守全部可导入接口。",
+        "inputs": [
+          {
+            "ref": "spec.md",
+            "version": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5"
+          }
+        ],
+        "outputs": [
+          "repair/__init__.py",
+          "repair/domain.py",
+          "repair/sla.py",
+          "tests/test_domain_sla.py"
+        ],
+        "acceptance": [
+          "AC01",
+          "AC02",
+          "AC03",
+          "AC16",
+          "AC17",
+          "AC18",
+          "AC19"
+        ],
+        "reviewer": "rev-1",
+        "dependencies": [],
+        "kind": "implementation",
+        "interfaces": [],
+        "instructions": "按冻结需求实现本票4个文件并提交自己的单元测试。特别核验输入不修改、bool类型拒绝、枚举大小写、迁移表、含时区ISO解析与标准UTC秒精度、UTC+08工作日09至17边界和等价offset。RepairError应可供下游统一使用。仅在冻结输出内工作，完成运行作者测试并交宿主独立复核。",
+        "instructionsDigest": "1635a242c2daf78bc327352d087838cdb7b099241dcc6e18335ae0b9fd11a579",
+        "callerRunId": "a11f8218-ab68-4caf-a12c-acd10e9c8b70",
+        "contractDigest": "8d0eeef9b9c93b0f7bad00a9f89b809813e9f0a51131c0c6607c3e4154a3d186"
+      },
+      "startInputs": {
+        "spec.md": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5"
+      },
+      "taskId": "49457b9e-32aa-4656-8c09-70666380cc43",
+      "sha": "acaf22c312a96a3c958d7dfabccbc648489d7b02",
+      "memberId": "dev-1",
+      "reviewer": "rev-1",
+      "failCount": 0
+    },
+    {
+      "ticket": "storage",
+      "request_key": "ec4e3fad2554f68bb1b7859531996f01157bdc124b291845418a0f73f3fcfc2e",
+      "member_id": "dev-2",
+      "reviewer_id": "rev-1",
+      "contract_json": "{\"schema\":\"d22-handoff-v1\",\"projectId\":\"d22-full-natural\",\"teamId\":\"d22-team\",\"workId\":\"d22-work-full-natural\",\"planRevision\":\"r1\",\"planDigest\":\"87e0bf2ea8448d3190aa913f1bc9e0309bd77946e056dd3630eddd775067dead\",\"owner\":\"25c09241-28d3-493b-bad3-cab5a71d3ba1\",\"callerProfileId\":\"lead\",\"requestKey\":\"ec4e3fad2554f68bb1b7859531996f01157bdc124b291845418a0f73f3fcfc2e\",\"attemptOrdinal\":1,\"profileId\":\"dev-2\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"storage\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"storage\",\"goal\":\"实现SQLite持久化、完整工单、事务原子合并及乐观锁；跨实例并发同秒测试，非法变更原子不变。\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"},{\"ref\":\"ticket:domain_sla\",\"version\":\"pending\"}],\"outputs\":[\"repair/storage.py\",\"tests/test_storage.py\"],\"acceptance\":[\"AC04\",\"AC10\",\"AC11\",\"AC12\",\"AC13\",\"AC14\",\"AC15\"],\"reviewer\":\"rev-1\",\"dependencies\":[\"domain_sla\"],\"kind\":\"implementation\",\"interfaces\":[],\"instructions\":\"依据冻结需求和已声明上游接口实现Storage及作者测试；遵守依赖，基于上游集成结果工作。采用SQLite事务确保跨实例同键并发原子合并、同版本同秒更新只有一个成功。版本冲突检查优先于当前状态合法性检查；失败数据库任何字段不变。完整字段、稳定id、重开持久化、排序和终态新建均测试。仅修改冻结输出，交宿主独立复核。\",\"instructionsDigest\":\"21bca1071d9feabe4371c13488b921de111d52e3e57290f39ffc9f714d4fb98a\",\"callerRunId\":\"d02f7aa8-1082-4f08-b437-50d7025a7f95\",\"contractDigest\":\"111d2e8db85d9118bf59f4fb1cab43e4de6cf95f167ae5487d3de484318d290e\"}",
+      "state": "review_blocked",
+      "version": 1,
+      "current_sha": "a76fb450a6ebc82320bdf3a32316be9528db2c1a",
+      "integration_sha": null,
+      "fail_count": 0,
+      "start_inputs_json": "{\"spec.md\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\",\"ticket:domain_sla\":\"acaf22c312a96a3c958d7dfabccbc648489d7b02\"}",
+      "task_id": "de8265ec-fd58-433b-8587-4d09d9637754",
+      "updated_at": "2026-12-04T15:21:45.494Z",
+      "contract": {
+        "schema": "d22-handoff-v1",
+        "projectId": "d22-full-natural",
+        "teamId": "d22-team",
+        "workId": "d22-work-full-natural",
+        "planRevision": "r1",
+        "planDigest": "87e0bf2ea8448d3190aa913f1bc9e0309bd77946e056dd3630eddd775067dead",
+        "owner": "25c09241-28d3-493b-bad3-cab5a71d3ba1",
+        "callerProfileId": "lead",
+        "requestKey": "ec4e3fad2554f68bb1b7859531996f01157bdc124b291845418a0f73f3fcfc2e",
+        "attemptOrdinal": 1,
+        "profileId": "dev-2",
+        "profileRevision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "title": "storage",
+        "access": "write",
+        "workspaceMode": "worktree",
+        "ticket": "storage",
+        "goal": "实现SQLite持久化、完整工单、事务原子合并及乐观锁；跨实例并发同秒测试，非法变更原子不变。",
+        "inputs": [
+          {
+            "ref": "spec.md",
+            "version": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5"
+          },
+          {
+            "ref": "ticket:domain_sla",
+            "version": "pending"
+          }
+        ],
+        "outputs": [
+          "repair/storage.py",
+          "tests/test_storage.py"
+        ],
+        "acceptance": [
+          "AC04",
+          "AC10",
+          "AC11",
+          "AC12",
+          "AC13",
+          "AC14",
+          "AC15"
+        ],
+        "reviewer": "rev-1",
+        "dependencies": [
+          "domain_sla"
+        ],
+        "kind": "implementation",
+        "interfaces": [],
+        "instructions": "依据冻结需求和已声明上游接口实现Storage及作者测试；遵守依赖，基于上游集成结果工作。采用SQLite事务确保跨实例同键并发原子合并、同版本同秒更新只有一个成功。版本冲突检查优先于当前状态合法性检查；失败数据库任何字段不变。完整字段、稳定id、重开持久化、排序和终态新建均测试。仅修改冻结输出，交宿主独立复核。",
+        "instructionsDigest": "21bca1071d9feabe4371c13488b921de111d52e3e57290f39ffc9f714d4fb98a",
+        "callerRunId": "d02f7aa8-1082-4f08-b437-50d7025a7f95",
+        "contractDigest": "111d2e8db85d9118bf59f4fb1cab43e4de6cf95f167ae5487d3de484318d290e"
+      },
+      "startInputs": {
+        "spec.md": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+        "ticket:domain_sla": "acaf22c312a96a3c958d7dfabccbc648489d7b02"
+      },
+      "taskId": "de8265ec-fd58-433b-8587-4d09d9637754",
+      "sha": "a76fb450a6ebc82320bdf3a32316be9528db2c1a",
+      "memberId": "dev-2",
+      "reviewer": "rev-1",
+      "failCount": 0
+    },
+    {
+      "ticket": "service_reports",
+      "request_key": "6dc1be05e82085464ed1bbbe19dd85aa426219c3bb78c42a4e1e6d24aebb92e3",
+      "member_id": "dev-1",
+      "reviewer_id": "rev-1",
+      "contract_json": "{\"schema\":\"d22-handoff-v1\",\"projectId\":\"d22-full-natural\",\"teamId\":\"d22-team\",\"workId\":\"d22-work-full-natural\",\"planRevision\":\"r1\",\"planDigest\":\"87e0bf2ea8448d3190aa913f1bc9e0309bd77946e056dd3630eddd775067dead\",\"owner\":\"25c09241-28d3-493b-bad3-cab5a71d3ba1\",\"callerProfileId\":\"lead\",\"requestKey\":\"6dc1be05e82085464ed1bbbe19dd85aa426219c3bb78c42a4e1e6d24aebb92e3\",\"attemptOrdinal\":1,\"profileId\":\"dev-1\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"service_reports\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"service_reports\",\"goal\":\"实现注入时钟业务服务、严格变更请求验证与报表；覆盖完整状态路径、冲突优先级和时间规范。\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"},{\"ref\":\"ticket:storage\",\"version\":\"pending\"}],\"outputs\":[\"repair/service.py\",\"repair/reports.py\",\"tests/test_service_reports.py\"],\"acceptance\":[\"AC05\",\"AC06\",\"AC07\",\"AC08\",\"AC09\",\"AC20\",\"AC21\"],\"reviewer\":\"rev-1\",\"dependencies\":[\"storage\"],\"kind\":\"implementation\",\"interfaces\":[],\"instructions\":\"遵守storage依赖，在上游集成后实现服务和统计及作者测试。严格ID正整数不含bool，严格payload字段、version、assignee/reason状态专属校验；注入含时区时钟规范为UTC秒。验证完整关闭及驳回路径、冲突优先级、不变性、合并保留字段。统计按记录一次，闭单才统计SLA，同秒到期达成。仅修改冻结输出，交宿主独立复核。\",\"instructionsDigest\":\"bb4eed4180c5e1ee0c800885687e1c2c2ef1546d6da2703f0bb91391a34dbaf1\",\"callerRunId\":\"d02f7aa8-1082-4f08-b437-50d7025a7f95\",\"contractDigest\":\"b29da26788542961c763441c5b120bdc072485e2c9fbe54338a693a7ccb62422\"}",
+      "state": "queued",
+      "version": 0,
+      "current_sha": null,
+      "integration_sha": null,
+      "fail_count": 0,
+      "start_inputs_json": "{}",
+      "task_id": "a7b524d2-df8f-46bc-adb4-21725c8cbd9a",
+      "updated_at": "2026-12-04T15:19:24.086Z",
+      "contract": {
+        "schema": "d22-handoff-v1",
+        "projectId": "d22-full-natural",
+        "teamId": "d22-team",
+        "workId": "d22-work-full-natural",
+        "planRevision": "r1",
+        "planDigest": "87e0bf2ea8448d3190aa913f1bc9e0309bd77946e056dd3630eddd775067dead",
+        "owner": "25c09241-28d3-493b-bad3-cab5a71d3ba1",
+        "callerProfileId": "lead",
+        "requestKey": "6dc1be05e82085464ed1bbbe19dd85aa426219c3bb78c42a4e1e6d24aebb92e3",
+        "attemptOrdinal": 1,
+        "profileId": "dev-1",
+        "profileRevision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "title": "service_reports",
+        "access": "write",
+        "workspaceMode": "worktree",
+        "ticket": "service_reports",
+        "goal": "实现注入时钟业务服务、严格变更请求验证与报表；覆盖完整状态路径、冲突优先级和时间规范。",
+        "inputs": [
+          {
+            "ref": "spec.md",
+            "version": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5"
+          },
+          {
+            "ref": "ticket:storage",
+            "version": "pending"
+          }
+        ],
+        "outputs": [
+          "repair/service.py",
+          "repair/reports.py",
+          "tests/test_service_reports.py"
+        ],
+        "acceptance": [
+          "AC05",
+          "AC06",
+          "AC07",
+          "AC08",
+          "AC09",
+          "AC20",
+          "AC21"
+        ],
+        "reviewer": "rev-1",
+        "dependencies": [
+          "storage"
+        ],
+        "kind": "implementation",
+        "interfaces": [],
+        "instructions": "遵守storage依赖，在上游集成后实现服务和统计及作者测试。严格ID正整数不含bool，严格payload字段、version、assignee/reason状态专属校验；注入含时区时钟规范为UTC秒。验证完整关闭及驳回路径、冲突优先级、不变性、合并保留字段。统计按记录一次，闭单才统计SLA，同秒到期达成。仅修改冻结输出，交宿主独立复核。",
+        "instructionsDigest": "bb4eed4180c5e1ee0c800885687e1c2c2ef1546d6da2703f0bb91391a34dbaf1",
+        "callerRunId": "d02f7aa8-1082-4f08-b437-50d7025a7f95",
+        "contractDigest": "b29da26788542961c763441c5b120bdc072485e2c9fbe54338a693a7ccb62422"
+      },
+      "startInputs": {},
+      "taskId": "a7b524d2-df8f-46bc-adb4-21725c8cbd9a",
+      "sha": null,
+      "memberId": "dev-1",
+      "reviewer": "rev-1",
+      "failCount": 0
+    },
+    {
+      "ticket": "http_delivery",
+      "request_key": "3b00821472a2b53c494a82590ef3ef42fef2c5f347b69d1fed02bbb5e6e634ae",
+      "member_id": "dev-2",
+      "reviewer_id": "rev-1",
+      "contract_json": "{\"schema\":\"d22-handoff-v1\",\"projectId\":\"d22-full-natural\",\"teamId\":\"d22-team\",\"workId\":\"d22-work-full-natural\",\"planRevision\":\"r1\",\"planDigest\":\"87e0bf2ea8448d3190aa913f1bc9e0309bd77946e056dd3630eddd775067dead\",\"owner\":\"25c09241-28d3-493b-bad3-cab5a71d3ba1\",\"callerProfileId\":\"lead\",\"requestKey\":\"3b00821472a2b53c494a82590ef3ef42fef2c5f347b69d1fed02bbb5e6e634ae\",\"attemptOrdinal\":1,\"profileId\":\"dev-2\",\"profileRevision\":\"d21-r1\",\"model\":\"gpt-6.1-sol\",\"title\":\"http_delivery\",\"access\":\"write\",\"workspaceMode\":\"worktree\",\"ticket\":\"http_delivery\",\"goal\":\"实现仅127.0.0.1的HTTP JSON API，全部路由错误和Allow契约；真实loopback测试、重启持久化及README运行说明。\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"},{\"ref\":\"ticket:service_reports\",\"version\":\"pending\"}],\"outputs\":[\"repair/http_api.py\",\"tests/test_http_api.py\",\"README.md\"],\"acceptance\":[\"AC22\",\"AC23\",\"AC24\",\"AC25\",\"AC26\",\"AC27\",\"AC28\"],\"reviewer\":\"rev-1\",\"dependencies\":[\"service_reports\"],\"kind\":\"implementation\",\"interfaces\":[],\"instructions\":\"遵守service_reports依赖，基于集成结果实现HTTP API、真实loopback作者测试及README。严格127.0.0.1绑定且import不启动；JSON UTF-8响应和结构化错误，路径ID非法400、有效不存在404、未知路径404且不写入、已知路径不支持方法405并正确Allow、冲突409。验证201/200合并、服务一致、reports、重启SQLite及无traceback。README给出可运行启动/调用示例与python3 -m unittest discover -s tests。仅修改冻结输出，完成全套作者测试后交独立复核。\",\"instructionsDigest\":\"18bc6829953656d0f3d4ed43f88a473a0b2a81274d901132e05e50f88631263b\",\"callerRunId\":\"d02f7aa8-1082-4f08-b437-50d7025a7f95\",\"contractDigest\":\"fb83bcebf8eded3d538f2a446cb632ce4f2a225fdd1613ccf913835e240fdfab\"}",
+      "state": "queued",
+      "version": 0,
+      "current_sha": null,
+      "integration_sha": null,
+      "fail_count": 0,
+      "start_inputs_json": "{}",
+      "task_id": "8c5cdb5a-dc80-48fb-8187-8fb28c154e79",
+      "updated_at": "2026-12-04T15:19:24.115Z",
+      "contract": {
+        "schema": "d22-handoff-v1",
+        "projectId": "d22-full-natural",
+        "teamId": "d22-team",
+        "workId": "d22-work-full-natural",
+        "planRevision": "r1",
+        "planDigest": "87e0bf2ea8448d3190aa913f1bc9e0309bd77946e056dd3630eddd775067dead",
+        "owner": "25c09241-28d3-493b-bad3-cab5a71d3ba1",
+        "callerProfileId": "lead",
+        "requestKey": "3b00821472a2b53c494a82590ef3ef42fef2c5f347b69d1fed02bbb5e6e634ae",
+        "attemptOrdinal": 1,
+        "profileId": "dev-2",
+        "profileRevision": "d21-r1",
+        "model": "gpt-6.1-sol",
+        "title": "http_delivery",
+        "access": "write",
+        "workspaceMode": "worktree",
+        "ticket": "http_delivery",
+        "goal": "实现仅127.0.0.1的HTTP JSON API，全部路由错误和Allow契约；真实loopback测试、重启持久化及README运行说明。",
+        "inputs": [
+          {
+            "ref": "spec.md",
+            "version": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5"
+          },
+          {
+            "ref": "ticket:service_reports",
+            "version": "pending"
+          }
+        ],
+        "outputs": [
+          "repair/http_api.py",
+          "tests/test_http_api.py",
+          "README.md"
+        ],
+        "acceptance": [
+          "AC22",
+          "AC23",
+          "AC24",
+          "AC25",
+          "AC26",
+          "AC27",
+          "AC28"
+        ],
+        "reviewer": "rev-1",
+        "dependencies": [
+          "service_reports"
+        ],
+        "kind": "implementation",
+        "interfaces": [],
+        "instructions": "遵守service_reports依赖，基于集成结果实现HTTP API、真实loopback作者测试及README。严格127.0.0.1绑定且import不启动；JSON UTF-8响应和结构化错误，路径ID非法400、有效不存在404、未知路径404且不写入、已知路径不支持方法405并正确Allow、冲突409。验证201/200合并、服务一致、reports、重启SQLite及无traceback。README给出可运行启动/调用示例与python3 -m unittest discover -s tests。仅修改冻结输出，完成全套作者测试后交独立复核。",
+        "instructionsDigest": "18bc6829953656d0f3d4ed43f88a473a0b2a81274d901132e05e50f88631263b",
+        "callerRunId": "d02f7aa8-1082-4f08-b437-50d7025a7f95",
+        "contractDigest": "fb83bcebf8eded3d538f2a446cb632ce4f2a225fdd1613ccf913835e240fdfab"
+      },
+      "startInputs": {},
+      "taskId": "8c5cdb5a-dc80-48fb-8187-8fb28c154e79",
+      "sha": null,
+      "memberId": "dev-2",
+      "reviewer": "rev-1",
+      "failCount": 0
+    }
+  ],
+  "queue": [
+    {
+      "ordinal": 1,
+      "member_id": "dev-1",
+      "task_id": "49457b9e-32aa-4656-8c09-70666380cc43",
+      "kind": "author",
+      "ticket": "domain_sla",
+      "state": "released",
+      "created_at": "2026-12-04T15:17:32.441Z",
+      "admitted_at": "2026-12-04T15:17:32.483Z",
+      "released_at": "2026-12-04T15:19:10.799Z",
+      "drain_json": "{\"drained\":true,\"processStopped\":true,\"runId\":\"18630595-9d45-4b6b-b183-030b667ec354\",\"pid\":88372,\"processStartedAt\":\"darwin-proc-v1:1796397452:493240\"}"
+    },
+    {
+      "ordinal": 2,
+      "member_id": "rev-1",
+      "task_id": "474f7f79-817b-41b2-ba32-bdf11a8682f8",
+      "kind": "review",
+      "ticket": "domain_sla",
+      "state": "released",
+      "created_at": "2026-12-04T15:19:10.980Z",
+      "admitted_at": "2026-12-04T15:19:10.982Z",
+      "released_at": "2026-12-04T15:19:42.355Z",
+      "drain_json": "{\"drained\":true,\"processStopped\":true,\"runId\":\"d7631671-cdb7-452c-a984-f04ff4956618\",\"pid\":90209,\"processStartedAt\":\"darwin-proc-v1:1796397550:990172\"}"
+    },
+    {
+      "ordinal": 3,
+      "member_id": "dev-2",
+      "task_id": "de8265ec-fd58-433b-8587-4d09d9637754",
+      "kind": "author",
+      "ticket": "storage",
+      "state": "released",
+      "created_at": "2026-12-04T15:19:24.056Z",
+      "admitted_at": "2026-12-04T15:19:43.126Z",
+      "released_at": "2026-12-04T15:21:21.516Z",
+      "drain_json": "{\"drained\":true,\"processStopped\":true,\"runId\":\"b6676a0a-11ca-4618-8e46-c4a8d4f907c1\",\"pid\":90896,\"processStartedAt\":\"darwin-proc-v1:1796397583:139866\"}"
+    },
+    {
+      "ordinal": 4,
+      "member_id": "dev-1",
+      "task_id": "a7b524d2-df8f-46bc-adb4-21725c8cbd9a",
+      "kind": "author",
+      "ticket": "service_reports",
+      "state": "queued",
+      "created_at": "2026-12-04T15:19:24.087Z",
+      "admitted_at": null,
+      "released_at": null,
+      "drain_json": null
+    },
+    {
+      "ordinal": 5,
+      "member_id": "dev-2",
+      "task_id": "8c5cdb5a-dc80-48fb-8187-8fb28c154e79",
+      "kind": "author",
+      "ticket": "http_delivery",
+      "state": "queued",
+      "created_at": "2026-12-04T15:19:24.115Z",
+      "admitted_at": null,
+      "released_at": null,
+      "drain_json": null
+    },
+    {
+      "ordinal": 6,
+      "member_id": "rev-1",
+      "task_id": "85d0f999-3bc0-4e93-9ef3-f23c8fcf64cf",
+      "kind": "review",
+      "ticket": "storage",
+      "state": "released",
+      "created_at": "2026-12-04T15:21:21.760Z",
+      "admitted_at": "2026-12-04T15:21:21.765Z",
+      "released_at": "2026-12-04T15:21:51.418Z",
+      "drain_json": "{\"drained\":true,\"processStopped\":true,\"runId\":\"dba9c92f-0fd8-4aa8-91c1-b0ffcd88b6c2\",\"pid\":92679,\"processStartedAt\":\"darwin-proc-v1:1796397681:773900\"}"
+    }
+  ],
+  "versions": [
+    {
+      "ticket": "domain_sla",
+      "version": 1,
+      "sha": "acaf22c312a96a3c958d7dfabccbc648489d7b02",
+      "state": "passed",
+      "meta_json": "{\"head\":\"acaf22c312a96a3c958d7dfabccbc648489d7b02\",\"changedPaths\":[\"repair/__init__.py\",\"repair/domain.py\",\"repair/sla.py\",\"tests/test_domain_sla.py\"],\"range\":{\"branch\":\"d22-integration_willyou_domain-sla\",\"base\":\"5c958959f11ebbd116c30fa5fbb4df0601044d46\",\"head\":\"acaf22c312a96a3c958d7dfabccbc648489d7b02\",\"commits\":[\"acaf22c312a96a3c958d7dfabccbc648489d7b02\"],\"files\":[\"repair/__init__.py\",\"repair/domain.py\",\"repair/sla.py\",\"tests/test_domain_sla.py\"],\"summary\":\"repair/__init__.py       |   2 +\\n repair/domain.py         |  48 +++++++++++++++++++++\\n repair/sla.py            |  47 +++++++++++++++++++++\\n tests/test_domain_sla.py | 106 +++++++++++++++++++++++++++++++++++++++++++++++\\n 4 files changed, 203 insertions(+)\",\"authors\":[{\"sha\":\"acaf22c312a96a3c958d7dfabccbc648489d7b02\",\"author\":\"dev-1\",\"message\":\"Implement domain validation and business-hour SLA with boundary tests\"}]},\"authorCommitted\":true,\"authorCommits\":[{\"sha\":\"acaf22c312a96a3c958d7dfabccbc648489d7b02\",\"author\":\"dev-1\",\"message\":\"Implement domain validation and business-hour SLA with boundary tests\"}],\"turnId\":\"d4c221b1-3dc7-47a6-aa8e-5ee9968db7f3\",\"runId\":\"18630595-9d45-4b6b-b183-030b667ec354\",\"tool\":\"wy_submit_work\",\"tests\":\"python3 -m unittest discover -s tests: 初始实际运行因尚无 repair 包出现 ModuleNotFoundError；实现后运行通过，最终扩展日期/offset边界后再次运行，7 tests，OK。git diff --check: exit 0。spec.md SHA256 已核验为 683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5。仅提交授权的四个文件。\",\"authorTaskId\":\"49457b9e-32aa-4656-8c09-70666380cc43\"}",
+      "input_json": "{\"spec.md\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}",
+      "created_at": "2026-12-04T15:19:05.572Z"
+    },
+    {
+      "ticket": "storage",
+      "version": 1,
+      "sha": "a76fb450a6ebc82320bdf3a32316be9528db2c1a",
+      "state": "review_blocked",
+      "meta_json": "{\"head\":\"a76fb450a6ebc82320bdf3a32316be9528db2c1a\",\"changedPaths\":[\"repair/storage.py\",\"tests/test_storage.py\"],\"range\":{\"branch\":\"d22-integration_willyou_storage\",\"base\":\"607144e1b5d10ea3ad1c13c6893a23d1d865813e\",\"head\":\"a76fb450a6ebc82320bdf3a32316be9528db2c1a\",\"commits\":[\"a76fb450a6ebc82320bdf3a32316be9528db2c1a\"],\"files\":[\"repair/storage.py\",\"tests/test_storage.py\"],\"summary\":\"repair/storage.py     | 127 ++++++++++++++++++++++++++++++++++++++++++++\\n tests/test_storage.py | 143 ++++++++++++++++++++++++++++++++++++++++++++++++++\\n 2 files changed, 270 insertions(+)\",\"authors\":[{\"sha\":\"a76fb450a6ebc82320bdf3a32316be9528db2c1a\",\"author\":\"dev-2\",\"message\":\"Implement atomic SQLite ticket storage and concurrency tests\"}]},\"authorCommitted\":true,\"authorCommits\":[{\"sha\":\"a76fb450a6ebc82320bdf3a32316be9528db2c1a\",\"author\":\"dev-2\",\"message\":\"Implement atomic SQLite ticket storage and concurrency tests\"}],\"turnId\":\"6dc1ce2c-5ba7-4dd2-8d76-f937074a8e63\",\"runId\":\"b6676a0a-11ca-4618-8e46-c4a8d4f907c1\",\"tool\":\"wy_submit_work\",\"tests\":\"python3 -m unittest discover -s tests -p test_storage.py: initial red run failed importing repair.storage (module not yet implemented). python3 -m unittest discover -s tests: PASS, 14 tests in 0.025s, including 8 storage tests for full initial fields, merge preservation, terminal recreation, reopen/order, invalid atomicity, missing/invalid ids, same-second cross-instance create and version update. git diff --check: PASS. spec.md SHA256 matched frozen input 683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5. Final git status --short empty.\",\"authorTaskId\":\"de8265ec-fd58-433b-8587-4d09d9637754\"}",
+      "input_json": "{\"spec.md\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\",\"ticket:domain_sla\":\"acaf22c312a96a3c958d7dfabccbc648489d7b02\"}",
+      "created_at": "2026-12-04T15:21:15.048Z"
+    }
+  ],
+  "reviews": [
+    {
+      "receipt_id": "e3f28549-f463-4aac-b0c5-2774b2db510d",
+      "ticket": "domain_sla",
+      "version": 1,
+      "sha": "acaf22c312a96a3c958d7dfabccbc648489d7b02",
+      "reviewer_id": "rev-1",
+      "verdict": "PASS",
+      "state": "current",
+      "findings_json": "[]",
+      "created_at": "2026-12-04T15:19:37.258Z"
+    }
+  ],
+  "interruptions": [],
+  "events": [
+    {
+      "seq": 1,
+      "kind": "config-frozen",
+      "data_json": "{\"digest\":\"16225f3e5b90be330a227920b07fcc805e5e0cd71cb3a4a475722a0fe67ad41e\"}",
+      "at": "2026-12-04T15:17:05.794Z"
+    },
+    {
+      "seq": 2,
+      "kind": "continued",
+      "data_json": "{\"reason\":\"initial confirmed requirements\"}",
+      "at": "2026-12-04T15:17:05.855Z"
+    },
+    {
+      "seq": 3,
+      "kind": "plan-accepted",
+      "data_json": "{\"revision\":\"r1\",\"digest\":\"87e0bf2ea8448d3190aa913f1bc9e0309bd77946e056dd3630eddd775067dead\",\"metrics\":{\"ticketCount\":4,\"maxParallelWidth\":1,\"interfaceCount\":0,\"interfaceFirst\":false,\"coverage\":28,\"totalRequiredAC\":28,\"missingAC\":[],\"maxAcceptance\":7,\"maxFiles\":4},\"ownerTask\":\"25c09241-28d3-493b-bad3-cab5a71d3ba1\"}",
+      "at": "2026-12-04T15:17:25.986Z"
+    },
+    {
+      "seq": 4,
+      "kind": "request-prepared",
+      "data_json": "{\"ticket\":\"domain_sla\",\"requestKey\":\"dddc6111d8f0ceed64409beefc9af32f3bf389509713b38eb78fceb5c7b6d531\",\"contractDigest\":\"8d0eeef9b9c93b0f7bad00a9f89b809813e9f0a51131c0c6607c3e4154a3d186\",\"planRevision\":\"r1\"}",
+      "at": "2026-12-04T15:17:32.411Z"
+    },
+    {
+      "seq": 5,
+      "kind": "request-accepted",
+      "data_json": "{\"requestKey\":\"dddc6111d8f0ceed64409beefc9af32f3bf389509713b38eb78fceb5c7b6d531\",\"ticket\":\"domain_sla\",\"childTaskId\":\"49457b9e-32aa-4656-8c09-70666380cc43\",\"receipt\":{\"delegationId\":\"ec0b736b-41ef-4c84-a2fe-9808423a5575\",\"childTaskId\":\"49457b9e-32aa-4656-8c09-70666380cc43\",\"state\":\"queued\",\"resultRevision\":0,\"asynchronous\":true,\"workspaceMode\":\"worktree\",\"baseCommit\":\"5c958959f11ebbd116c30fa5fbb4df0601044d46\",\"uncommittedFiles\":0,\"message\":\"已持久接受；不要在 shell 循环等待。 工作副本基于 5c958959f11ebbd116c30fa5fbb4df0601044d46；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。\"}}",
+      "at": "2026-12-04T15:17:32.441Z"
+    },
+    {
+      "seq": 6,
+      "kind": "queued",
+      "data_json": "{\"ordinal\":1,\"member_id\":\"dev-1\",\"task_id\":\"49457b9e-32aa-4656-8c09-70666380cc43\",\"kind\":\"author\",\"ticket\":\"domain_sla\",\"state\":\"queued\",\"created_at\":\"2026-12-04T15:17:32.441Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+      "at": "2026-12-04T15:17:32.442Z"
+    },
+    {
+      "seq": 7,
+      "kind": "admitted",
+      "data_json": "{\"ordinal\":1,\"member_id\":\"dev-1\",\"task_id\":\"49457b9e-32aa-4656-8c09-70666380cc43\",\"kind\":\"author\",\"ticket\":\"domain_sla\",\"state\":\"queued\",\"created_at\":\"2026-12-04T15:17:32.441Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}}",
+      "at": "2026-12-04T15:17:32.483Z"
+    },
+    {
+      "seq": 8,
+      "kind": "commit-submitted",
+      "data_json": "{\"ticket\":\"domain_sla\",\"version\":1,\"sha\":\"acaf22c312a96a3c958d7dfabccbc648489d7b02\",\"meta\":{\"head\":\"acaf22c312a96a3c958d7dfabccbc648489d7b02\",\"changedPaths\":[\"repair/__init__.py\",\"repair/domain.py\",\"repair/sla.py\",\"tests/test_domain_sla.py\"],\"range\":{\"branch\":\"d22-integration_willyou_domain-sla\",\"base\":\"5c958959f11ebbd116c30fa5fbb4df0601044d46\",\"head\":\"acaf22c312a96a3c958d7dfabccbc648489d7b02\",\"commits\":[\"acaf22c312a96a3c958d7dfabccbc648489d7b02\"],\"files\":[\"repair/__init__.py\",\"repair/domain.py\",\"repair/sla.py\",\"tests/test_domain_sla.py\"],\"summary\":\"repair/__init__.py       |   2 +\\n repair/domain.py         |  48 +++++++++++++++++++++\\n repair/sla.py            |  47 +++++++++++++++++++++\\n tests/test_domain_sla.py | 106 +++++++++++++++++++++++++++++++++++++++++++++++\\n 4 files changed, 203 insertions(+)\",\"authors\":[{\"sha\":\"acaf22c312a96a3c958d7dfabccbc648489d7b02\",\"author\":\"dev-1\",\"message\":\"Implement domain validation and business-hour SLA with boundary tests\"}]},\"authorCommitted\":true,\"authorCommits\":[{\"sha\":\"acaf22c312a96a3c958d7dfabccbc648489d7b02\",\"author\":\"dev-1\",\"message\":\"Implement domain validation and business-hour SLA with boundary tests\"}],\"turnId\":\"d4c221b1-3dc7-47a6-aa8e-5ee9968db7f3\",\"runId\":\"18630595-9d45-4b6b-b183-030b667ec354\",\"tool\":\"wy_submit_work\",\"tests\":\"python3 -m unittest discover -s tests: 初始实际运行因尚无 repair 包出现 ModuleNotFoundError；实现后运行通过，最终扩展日期/offset边界后再次运行，7 tests，OK。git diff --check: exit 0。spec.md SHA256 已核验为 683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5。仅提交授权的四个文件。\",\"authorTaskId\":\"49457b9e-32aa-4656-8c09-70666380cc43\"},\"invalidated\":[]}",
+      "at": "2026-12-04T15:19:05.572Z"
+    },
+    {
+      "seq": 9,
+      "kind": "structured-work-submitted",
+      "data_json": "{\"ticket\":\"domain_sla\",\"sha\":\"acaf22c312a96a3c958d7dfabccbc648489d7b02\",\"taskId\":\"49457b9e-32aa-4656-8c09-70666380cc43\",\"tests\":\"python3 -m unittest discover -s tests: 初始实际运行因尚无 repair 包出现 ModuleNotFoundError；实现后运行通过，最终扩展日期/offset边界后再次运行，7 tests，OK。git diff --check: exit 0。spec.md SHA256 已核验为 683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5。仅提交授权的四个文件。\"}",
+      "at": "2026-12-04T15:19:05.572Z"
+    },
+    {
+      "seq": 10,
+      "kind": "released",
+      "data_json": "{\"taskId\":\"49457b9e-32aa-4656-8c09-70666380cc43\",\"ordinal\":1,\"proof\":{\"drained\":true,\"processStopped\":true,\"runId\":\"18630595-9d45-4b6b-b183-030b667ec354\",\"pid\":88372,\"processStartedAt\":\"darwin-proc-v1:1796397452:493240\"}}",
+      "at": "2026-12-04T15:19:10.799Z"
+    },
+    {
+      "seq": 11,
+      "kind": "queued",
+      "data_json": "{\"ordinal\":2,\"member_id\":\"rev-1\",\"task_id\":\"474f7f79-817b-41b2-ba32-bdf11a8682f8\",\"kind\":\"review\",\"ticket\":\"domain_sla\",\"state\":\"queued\",\"created_at\":\"2026-12-04T15:19:10.980Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+      "at": "2026-12-04T15:19:10.981Z"
+    },
+    {
+      "seq": 12,
+      "kind": "admitted",
+      "data_json": "{\"ordinal\":2,\"member_id\":\"rev-1\",\"task_id\":\"474f7f79-817b-41b2-ba32-bdf11a8682f8\",\"kind\":\"review\",\"ticket\":\"domain_sla\",\"state\":\"queued\",\"created_at\":\"2026-12-04T15:19:10.980Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}}",
+      "at": "2026-12-04T15:19:10.982Z"
+    },
+    {
+      "seq": 13,
+      "kind": "request-prepared",
+      "data_json": "{\"ticket\":\"storage\",\"requestKey\":\"ec4e3fad2554f68bb1b7859531996f01157bdc124b291845418a0f73f3fcfc2e\",\"contractDigest\":\"111d2e8db85d9118bf59f4fb1cab43e4de6cf95f167ae5487d3de484318d290e\",\"planRevision\":\"r1\"}",
+      "at": "2026-12-04T15:19:24.035Z"
+    },
+    {
+      "seq": 14,
+      "kind": "request-accepted",
+      "data_json": "{\"requestKey\":\"ec4e3fad2554f68bb1b7859531996f01157bdc124b291845418a0f73f3fcfc2e\",\"ticket\":\"storage\",\"childTaskId\":\"de8265ec-fd58-433b-8587-4d09d9637754\",\"receipt\":{\"delegationId\":\"1331645c-5ea3-44e6-a4c0-310248d3d1ab\",\"childTaskId\":\"de8265ec-fd58-433b-8587-4d09d9637754\",\"state\":\"queued\",\"resultRevision\":0,\"asynchronous\":true,\"workspaceMode\":\"worktree\",\"baseCommit\":\"5c958959f11ebbd116c30fa5fbb4df0601044d46\",\"uncommittedFiles\":0,\"message\":\"已持久接受；不要在 shell 循环等待。 工作副本基于 5c958959f11ebbd116c30fa5fbb4df0601044d46；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。\"}}",
+      "at": "2026-12-04T15:19:24.056Z"
+    },
+    {
+      "seq": 15,
+      "kind": "queued",
+      "data_json": "{\"ordinal\":3,\"member_id\":\"dev-2\",\"task_id\":\"de8265ec-fd58-433b-8587-4d09d9637754\",\"kind\":\"author\",\"ticket\":\"storage\",\"state\":\"queued\",\"created_at\":\"2026-12-04T15:19:24.056Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+      "at": "2026-12-04T15:19:24.057Z"
+    },
+    {
+      "seq": 16,
+      "kind": "request-prepared",
+      "data_json": "{\"ticket\":\"service_reports\",\"requestKey\":\"6dc1be05e82085464ed1bbbe19dd85aa426219c3bb78c42a4e1e6d24aebb92e3\",\"contractDigest\":\"b29da26788542961c763441c5b120bdc072485e2c9fbe54338a693a7ccb62422\",\"planRevision\":\"r1\"}",
+      "at": "2026-12-04T15:19:24.067Z"
+    },
+    {
+      "seq": 17,
+      "kind": "request-accepted",
+      "data_json": "{\"requestKey\":\"6dc1be05e82085464ed1bbbe19dd85aa426219c3bb78c42a4e1e6d24aebb92e3\",\"ticket\":\"service_reports\",\"childTaskId\":\"a7b524d2-df8f-46bc-adb4-21725c8cbd9a\",\"receipt\":{\"delegationId\":\"b41499cf-6d3c-4b77-b7f9-e5f4effa4ffa\",\"childTaskId\":\"a7b524d2-df8f-46bc-adb4-21725c8cbd9a\",\"state\":\"queued\",\"resultRevision\":0,\"asynchronous\":true,\"workspaceMode\":\"worktree\",\"baseCommit\":\"5c958959f11ebbd116c30fa5fbb4df0601044d46\",\"uncommittedFiles\":0,\"message\":\"已持久接受；不要在 shell 循环等待。 工作副本基于 5c958959f11ebbd116c30fa5fbb4df0601044d46；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。\"}}",
+      "at": "2026-12-04T15:19:24.086Z"
+    },
+    {
+      "seq": 18,
+      "kind": "queued",
+      "data_json": "{\"ordinal\":4,\"member_id\":\"dev-1\",\"task_id\":\"a7b524d2-df8f-46bc-adb4-21725c8cbd9a\",\"kind\":\"author\",\"ticket\":\"service_reports\",\"state\":\"queued\",\"created_at\":\"2026-12-04T15:19:24.087Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+      "at": "2026-12-04T15:19:24.087Z"
+    },
+    {
+      "seq": 19,
+      "kind": "request-prepared",
+      "data_json": "{\"ticket\":\"http_delivery\",\"requestKey\":\"3b00821472a2b53c494a82590ef3ef42fef2c5f347b69d1fed02bbb5e6e634ae\",\"contractDigest\":\"fb83bcebf8eded3d538f2a446cb632ce4f2a225fdd1613ccf913835e240fdfab\",\"planRevision\":\"r1\"}",
+      "at": "2026-12-04T15:19:24.096Z"
+    },
+    {
+      "seq": 20,
+      "kind": "request-accepted",
+      "data_json": "{\"requestKey\":\"3b00821472a2b53c494a82590ef3ef42fef2c5f347b69d1fed02bbb5e6e634ae\",\"ticket\":\"http_delivery\",\"childTaskId\":\"8c5cdb5a-dc80-48fb-8187-8fb28c154e79\",\"receipt\":{\"delegationId\":\"d56db84c-08d7-47d3-93cf-b1b04121ef33\",\"childTaskId\":\"8c5cdb5a-dc80-48fb-8187-8fb28c154e79\",\"state\":\"queued\",\"resultRevision\":0,\"asynchronous\":true,\"workspaceMode\":\"worktree\",\"baseCommit\":\"5c958959f11ebbd116c30fa5fbb4df0601044d46\",\"uncommittedFiles\":0,\"message\":\"已持久接受；不要在 shell 循环等待。 工作副本基于 5c958959f11ebbd116c30fa5fbb4df0601044d46；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。\"}}",
+      "at": "2026-12-04T15:19:24.115Z"
+    },
+    {
+      "seq": 21,
+      "kind": "queued",
+      "data_json": "{\"ordinal\":5,\"member_id\":\"dev-2\",\"task_id\":\"8c5cdb5a-dc80-48fb-8187-8fb28c154e79\",\"kind\":\"author\",\"ticket\":\"http_delivery\",\"state\":\"queued\",\"created_at\":\"2026-12-04T15:19:24.115Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+      "at": "2026-12-04T15:19:24.116Z"
+    },
+    {
+      "seq": 22,
+      "kind": "review",
+      "data_json": "{\"ticket\":\"domain_sla\",\"sha\":\"acaf22c312a96a3c958d7dfabccbc648489d7b02\",\"reviewer\":\"rev-1\",\"verdict\":\"PASS\",\"receiptId\":\"e3f28549-f463-4aac-b0c5-2774b2db510d\",\"findings\":[],\"state\":\"passed\",\"failCount\":0,\"invalidated\":[]}",
+      "at": "2026-12-04T15:19:37.258Z"
+    },
+    {
+      "seq": 23,
+      "kind": "structured-review-submitted",
+      "data_json": "{\"ticket\":\"domain_sla\",\"sha\":\"acaf22c312a96a3c958d7dfabccbc648489d7b02\",\"receiptId\":\"e3f28549-f463-4aac-b0c5-2774b2db510d\",\"taskId\":\"474f7f79-817b-41b2-ba32-bdf11a8682f8\",\"verdict\":\"PASS\",\"issues\":[]}",
+      "at": "2026-12-04T15:19:37.258Z"
+    },
+    {
+      "seq": 24,
+      "kind": "released",
+      "data_json": "{\"taskId\":\"474f7f79-817b-41b2-ba32-bdf11a8682f8\",\"ordinal\":2,\"proof\":{\"drained\":true,\"processStopped\":true,\"runId\":\"d7631671-cdb7-452c-a984-f04ff4956618\",\"pid\":90209,\"processStartedAt\":\"darwin-proc-v1:1796397550:990172\"}}",
+      "at": "2026-12-04T15:19:42.355Z"
+    },
+    {
+      "seq": 25,
+      "kind": "integrated",
+      "data_json": "{\"ticket\":\"domain_sla\",\"sha\":\"acaf22c312a96a3c958d7dfabccbc648489d7b02\",\"integrationSha\":\"607144e1b5d10ea3ad1c13c6893a23d1d865813e\"}",
+      "at": "2026-12-04T15:19:42.454Z"
+    },
+    {
+      "seq": 26,
+      "kind": "admitted",
+      "data_json": "{\"ordinal\":3,\"member_id\":\"dev-2\",\"task_id\":\"de8265ec-fd58-433b-8587-4d09d9637754\",\"kind\":\"author\",\"ticket\":\"storage\",\"state\":\"queued\",\"created_at\":\"2026-12-04T15:19:24.056Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\",\"ticket:domain_sla\":\"acaf22c312a96a3c958d7dfabccbc648489d7b02\"}}",
+      "at": "2026-12-04T15:19:43.126Z"
+    },
+    {
+      "seq": 27,
+      "kind": "commit-submitted",
+      "data_json": "{\"ticket\":\"storage\",\"version\":1,\"sha\":\"a76fb450a6ebc82320bdf3a32316be9528db2c1a\",\"meta\":{\"head\":\"a76fb450a6ebc82320bdf3a32316be9528db2c1a\",\"changedPaths\":[\"repair/storage.py\",\"tests/test_storage.py\"],\"range\":{\"branch\":\"d22-integration_willyou_storage\",\"base\":\"607144e1b5d10ea3ad1c13c6893a23d1d865813e\",\"head\":\"a76fb450a6ebc82320bdf3a32316be9528db2c1a\",\"commits\":[\"a76fb450a6ebc82320bdf3a32316be9528db2c1a\"],\"files\":[\"repair/storage.py\",\"tests/test_storage.py\"],\"summary\":\"repair/storage.py     | 127 ++++++++++++++++++++++++++++++++++++++++++++\\n tests/test_storage.py | 143 ++++++++++++++++++++++++++++++++++++++++++++++++++\\n 2 files changed, 270 insertions(+)\",\"authors\":[{\"sha\":\"a76fb450a6ebc82320bdf3a32316be9528db2c1a\",\"author\":\"dev-2\",\"message\":\"Implement atomic SQLite ticket storage and concurrency tests\"}]},\"authorCommitted\":true,\"authorCommits\":[{\"sha\":\"a76fb450a6ebc82320bdf3a32316be9528db2c1a\",\"author\":\"dev-2\",\"message\":\"Implement atomic SQLite ticket storage and concurrency tests\"}],\"turnId\":\"6dc1ce2c-5ba7-4dd2-8d76-f937074a8e63\",\"runId\":\"b6676a0a-11ca-4618-8e46-c4a8d4f907c1\",\"tool\":\"wy_submit_work\",\"tests\":\"python3 -m unittest discover -s tests -p test_storage.py: initial red run failed importing repair.storage (module not yet implemented). python3 -m unittest discover -s tests: PASS, 14 tests in 0.025s, including 8 storage tests for full initial fields, merge preservation, terminal recreation, reopen/order, invalid atomicity, missing/invalid ids, same-second cross-instance create and version update. git diff --check: PASS. spec.md SHA256 matched frozen input 683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5. Final git status --short empty.\",\"authorTaskId\":\"de8265ec-fd58-433b-8587-4d09d9637754\"},\"invalidated\":[]}",
+      "at": "2026-12-04T15:21:15.049Z"
+    },
+    {
+      "seq": 28,
+      "kind": "structured-work-submitted",
+      "data_json": "{\"ticket\":\"storage\",\"sha\":\"a76fb450a6ebc82320bdf3a32316be9528db2c1a\",\"taskId\":\"de8265ec-fd58-433b-8587-4d09d9637754\",\"tests\":\"python3 -m unittest discover -s tests -p test_storage.py: initial red run failed importing repair.storage (module not yet implemented). python3 -m unittest discover -s tests: PASS, 14 tests in 0.025s, including 8 storage tests for full initial fields, merge preservation, terminal recreation, reopen/order, invalid atomicity, missing/invalid ids, same-second cross-instance create and version update. git diff --check: PASS. spec.md SHA256 matched frozen input 683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5. Final git status --short empty.\"}",
+      "at": "2026-12-04T15:21:15.049Z"
+    },
+    {
+      "seq": 29,
+      "kind": "released",
+      "data_json": "{\"taskId\":\"de8265ec-fd58-433b-8587-4d09d9637754\",\"ordinal\":3,\"proof\":{\"drained\":true,\"processStopped\":true,\"runId\":\"b6676a0a-11ca-4618-8e46-c4a8d4f907c1\",\"pid\":90896,\"processStartedAt\":\"darwin-proc-v1:1796397583:139866\"}}",
+      "at": "2026-12-04T15:21:21.516Z"
+    },
+    {
+      "seq": 30,
+      "kind": "queued",
+      "data_json": "{\"ordinal\":6,\"member_id\":\"rev-1\",\"task_id\":\"85d0f999-3bc0-4e93-9ef3-f23c8fcf64cf\",\"kind\":\"review\",\"ticket\":\"storage\",\"state\":\"queued\",\"created_at\":\"2026-12-04T15:21:21.760Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null}",
+      "at": "2026-12-04T15:21:21.760Z"
+    },
+    {
+      "seq": 31,
+      "kind": "admitted",
+      "data_json": "{\"ordinal\":6,\"member_id\":\"rev-1\",\"task_id\":\"85d0f999-3bc0-4e93-9ef3-f23c8fcf64cf\",\"kind\":\"review\",\"ticket\":\"storage\",\"state\":\"queued\",\"created_at\":\"2026-12-04T15:21:21.760Z\",\"admitted_at\":null,\"released_at\":null,\"drain_json\":null,\"actualInputs\":{\"spec.md\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\",\"ticket:domain_sla\":\"acaf22c312a96a3c958d7dfabccbc648489d7b02\"}}",
+      "at": "2026-12-04T15:21:21.765Z"
+    },
+    {
+      "seq": 32,
+      "kind": "review-blocked",
+      "data_json": "{\"ticket\":\"storage\",\"sha\":\"a76fb450a6ebc82320bdf3a32316be9528db2c1a\",\"receiptId\":\"0dfa3c3b-1c7a-4302-a132-e2a3c8d72794\",\"issues\":[{\"description\":\"独立验收执行受阻，无法确认 AC04、AC10、AC11、AC12、AC13、AC14、AC15；此项是验收入口缺失造成的阻塞，不是 storage 业务 FAIL。静态检查未发现可确认的业务缺陷，项目标准/范围检查未发现越界改动。\",\"ac\":\"AC04\",\"evidence\":\"宿主精确 SHA a76fb450a6ebc82320bdf3a32316be9528db2c1a，archiveSHA256 ea8f4580440d59c2d9904312fc5028e2c19c5bda3c2eecaf59f412d5e81efc6a：作者 unittest discover 14 tests OK；objective 7 cases 全部 ERROR，在 fixture 导入 repair.service 时 ModuleNotFoundError: No module named 'repair.service'，业务断言均未执行。只读 rg --files 确认当前包只有 __init__.py、domain.py、sla.py、storage.py。git rev-parse HEAD 与候选一致，git status --short 无变更，git diff HEAD^ HEAD 仅新增 repair/storage.py 和 tests/test_storage.py。需完整 service 集成快照或宿主针对 Storage 公共接口的独立验收真实结果后重新审核；未自行运行测试或修改文件。\"}],\"failCount\":0}",
+      "at": "2026-12-04T15:21:45.494Z"
+    },
+    {
+      "seq": 33,
+      "kind": "structured-review-submitted",
+      "data_json": "{\"ticket\":\"storage\",\"sha\":\"a76fb450a6ebc82320bdf3a32316be9528db2c1a\",\"receiptId\":\"0dfa3c3b-1c7a-4302-a132-e2a3c8d72794\",\"taskId\":\"85d0f999-3bc0-4e93-9ef3-f23c8fcf64cf\",\"verdict\":\"BLOCKED\",\"issues\":[{\"description\":\"独立验收执行受阻，无法确认 AC04、AC10、AC11、AC12、AC13、AC14、AC15；此项是验收入口缺失造成的阻塞，不是 storage 业务 FAIL。静态检查未发现可确认的业务缺陷，项目标准/范围检查未发现越界改动。\",\"ac\":\"AC04\",\"evidence\":\"宿主精确 SHA a76fb450a6ebc82320bdf3a32316be9528db2c1a，archiveSHA256 ea8f4580440d59c2d9904312fc5028e2c19c5bda3c2eecaf59f412d5e81efc6a：作者 unittest discover 14 tests OK；objective 7 cases 全部 ERROR，在 fixture 导入 repair.service 时 ModuleNotFoundError: No module named 'repair.service'，业务断言均未执行。只读 rg --files 确认当前包只有 __init__.py、domain.py、sla.py、storage.py。git rev-parse HEAD 与候选一致，git status --short 无变更，git diff HEAD^ HEAD 仅新增 repair/storage.py 和 tests/test_storage.py。需完整 service 集成快照或宿主针对 Storage 公共接口的独立验收真实结果后重新审核；未自行运行测试或修改文件。\"}]}",
+      "at": "2026-12-04T15:21:45.494Z"
+    },
+    {
+      "seq": 34,
+      "kind": "released",
+      "data_json": "{\"taskId\":\"85d0f999-3bc0-4e93-9ef3-f23c8fcf64cf\",\"ordinal\":6,\"proof\":{\"drained\":true,\"processStopped\":true,\"runId\":\"dba9c92f-0fd8-4aa8-91c1-b0ffcd88b6c2\",\"pid\":92679,\"processStartedAt\":\"darwin-proc-v1:1796397681:773900\"}}",
+      "at": "2026-12-04T15:21:51.418Z"
+    }
+  ],
+  "oracle": null,
+  "plans": [
+    {
+      "tickets": [
+        {
+          "ticket": "domain_sla",
+          "goal": "实现冻结域校验、异常、迁移判断和工作时段SLA算法及作者边界测试；遵守全部可导入接口。",
+          "owner": "dev-1",
+          "acceptance": [
+            "AC01",
+            "AC02",
+            "AC03",
+            "AC16",
+            "AC17",
+            "AC18",
+            "AC19"
+          ],
+          "outputs": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "repair/sla.py",
+            "tests/test_domain_sla.py"
+          ],
+          "dependsOn": [],
+          "kind": "implementation"
+        },
+        {
+          "ticket": "storage",
+          "goal": "实现SQLite持久化、完整工单、事务原子合并及乐观锁；跨实例并发同秒测试，非法变更原子不变。",
+          "owner": "dev-2",
+          "acceptance": [
+            "AC04",
+            "AC10",
+            "AC11",
+            "AC12",
+            "AC13",
+            "AC14",
+            "AC15"
+          ],
+          "outputs": [
+            "repair/storage.py",
+            "tests/test_storage.py"
+          ],
+          "dependsOn": [
+            "domain_sla"
+          ],
+          "kind": "implementation"
+        },
+        {
+          "ticket": "service_reports",
+          "goal": "实现注入时钟业务服务、严格变更请求验证与报表；覆盖完整状态路径、冲突优先级和时间规范。",
+          "owner": "dev-1",
+          "acceptance": [
+            "AC05",
+            "AC06",
+            "AC07",
+            "AC08",
+            "AC09",
+            "AC20",
+            "AC21"
+          ],
+          "outputs": [
+            "repair/service.py",
+            "repair/reports.py",
+            "tests/test_service_reports.py"
+          ],
+          "dependsOn": [
+            "storage"
+          ],
+          "kind": "implementation"
+        },
+        {
+          "ticket": "http_delivery",
+          "goal": "实现仅127.0.0.1的HTTP JSON API，全部路由错误和Allow契约；真实loopback测试、重启持久化及README运行说明。",
+          "owner": "dev-2",
+          "acceptance": [
+            "AC22",
+            "AC23",
+            "AC24",
+            "AC25",
+            "AC26",
+            "AC27",
+            "AC28"
+          ],
+          "outputs": [
+            "repair/http_api.py",
+            "tests/test_http_api.py",
+            "README.md"
+          ],
+          "dependsOn": [
+            "service_reports"
+          ],
+          "kind": "implementation"
+        }
+      ],
+      "interfaces": [],
+      "rationale": "按基础域与SLA→存储→服务统计→HTTP交付串行实施，确保每层基于已独立复核集成的真实接口；两个作者按领域专长交替，减少并发接口漂移。每票均含作者行为测试，宿主安排独立复核。",
+      "revisionReason": "",
+      "metrics": {
+        "ticketCount": 4,
+        "maxParallelWidth": 1,
+        "interfaceCount": 0,
+        "interfaceFirst": false,
+        "coverage": 28,
+        "totalRequiredAC": 28,
+        "missingAC": [],
+        "maxAcceptance": 7,
+        "maxFiles": 4
+      },
+      "revision": "r1",
+      "digest": "87e0bf2ea8448d3190aa913f1bc9e0309bd77946e056dd3630eddd775067dead",
+      "ownerTask": "25c09241-28d3-493b-bad3-cab5a71d3ba1",
+      "ordinal": 1
+    }
+  ],
+  "planCalls": [
+    {
+      "seq": 1,
+      "raw_json": "{\"tickets\":[{\"ticket\":\"domain_sla\",\"kind\":\"implementation\",\"owner\":\"dev-1\",\"dependsOn\":[],\"outputs\":[\"repair/__init__.py\",\"repair/domain.py\",\"repair/sla.py\",\"tests/test_domain_sla.py\"],\"acceptance\":[\"AC01\",\"AC02\",\"AC03\",\"AC16\",\"AC17\",\"AC18\",\"AC19\"],\"goal\":\"实现冻结域校验、异常、迁移判断和工作时段SLA算法及作者边界测试；遵守全部可导入接口。\"},{\"ticket\":\"storage\",\"kind\":\"implementation\",\"owner\":\"dev-2\",\"dependsOn\":[\"domain_sla\"],\"outputs\":[\"repair/storage.py\",\"tests/test_storage.py\"],\"acceptance\":[\"AC04\",\"AC10\",\"AC11\",\"AC12\",\"AC13\",\"AC14\",\"AC15\"],\"goal\":\"实现SQLite持久化、完整工单、事务原子合并及乐观锁；跨实例并发同秒测试，非法变更原子不变。\"},{\"ticket\":\"service_reports\",\"kind\":\"implementation\",\"owner\":\"dev-1\",\"dependsOn\":[\"storage\"],\"outputs\":[\"repair/service.py\",\"repair/reports.py\",\"tests/test_service_reports.py\"],\"acceptance\":[\"AC05\",\"AC06\",\"AC07\",\"AC08\",\"AC09\",\"AC20\",\"AC21\"],\"goal\":\"实现注入时钟业务服务、严格变更请求验证与报表；覆盖完整状态路径、冲突优先级和时间规范。\"},{\"ticket\":\"http_delivery\",\"kind\":\"implementation\",\"owner\":\"dev-2\",\"dependsOn\":[\"service_reports\"],\"outputs\":[\"repair/http_api.py\",\"tests/test_http_api.py\",\"README.md\"],\"acceptance\":[\"AC22\",\"AC23\",\"AC24\",\"AC25\",\"AC26\",\"AC27\",\"AC28\"],\"goal\":\"实现仅127.0.0.1的HTTP JSON API，全部路由错误和Allow契约；真实loopback测试、重启持久化及README运行说明。\"}],\"rationale\":\"按基础域与SLA→存储→服务统计→HTTP交付串行实施，确保每层基于已独立复核集成的真实接口；两个作者按领域专长交替，减少并发接口漂移。每票均含作者行为测试，宿主安排独立复核。\"}",
+      "metrics_json": "{\"ticketCount\":4,\"maxParallelWidth\":1,\"interfaceCount\":0,\"interfaceFirst\":false,\"coverage\":28,\"totalRequiredAC\":28,\"missingAC\":[],\"maxAcceptance\":7,\"maxFiles\":4}",
+      "actor_json": "{\"projectId\":\"d22-full-natural\",\"teamId\":\"d22-team\",\"workId\":\"d22-work-full-natural\",\"planRevision\":\"r1\",\"profileId\":\"lead\",\"runId\":\"a11f8218-ab68-4caf-a12c-acd10e9c8b70\",\"taskId\":\"25c09241-28d3-493b-bad3-cab5a71d3ba1\"}",
+      "accepted": 1,
+      "action": "accepted",
+      "code": null,
+      "rule": null,
+      "detail": null,
+      "revision": "r1",
+      "at": "2026-12-04T15:17:25.986Z",
+      "raw": {
+        "tickets": [
+          {
+            "ticket": "domain_sla",
+            "kind": "implementation",
+            "owner": "dev-1",
+            "dependsOn": [],
+            "outputs": [
+              "repair/__init__.py",
+              "repair/domain.py",
+              "repair/sla.py",
+              "tests/test_domain_sla.py"
+            ],
+            "acceptance": [
+              "AC01",
+              "AC02",
+              "AC03",
+              "AC16",
+              "AC17",
+              "AC18",
+              "AC19"
+            ],
+            "goal": "实现冻结域校验、异常、迁移判断和工作时段SLA算法及作者边界测试；遵守全部可导入接口。"
+          },
+          {
+            "ticket": "storage",
+            "kind": "implementation",
+            "owner": "dev-2",
+            "dependsOn": [
+              "domain_sla"
+            ],
+            "outputs": [
+              "repair/storage.py",
+              "tests/test_storage.py"
+            ],
+            "acceptance": [
+              "AC04",
+              "AC10",
+              "AC11",
+              "AC12",
+              "AC13",
+              "AC14",
+              "AC15"
+            ],
+            "goal": "实现SQLite持久化、完整工单、事务原子合并及乐观锁；跨实例并发同秒测试，非法变更原子不变。"
+          },
+          {
+            "ticket": "service_reports",
+            "kind": "implementation",
+            "owner": "dev-1",
+            "dependsOn": [
+              "storage"
+            ],
+            "outputs": [
+              "repair/service.py",
+              "repair/reports.py",
+              "tests/test_service_reports.py"
+            ],
+            "acceptance": [
+              "AC05",
+              "AC06",
+              "AC07",
+              "AC08",
+              "AC09",
+              "AC20",
+              "AC21"
+            ],
+            "goal": "实现注入时钟业务服务、严格变更请求验证与报表；覆盖完整状态路径、冲突优先级和时间规范。"
+          },
+          {
+            "ticket": "http_delivery",
+            "kind": "implementation",
+            "owner": "dev-2",
+            "dependsOn": [
+              "service_reports"
+            ],
+            "outputs": [
+              "repair/http_api.py",
+              "tests/test_http_api.py",
+              "README.md"
+            ],
+            "acceptance": [
+              "AC22",
+              "AC23",
+              "AC24",
+              "AC25",
+              "AC26",
+              "AC27",
+              "AC28"
+            ],
+            "goal": "实现仅127.0.0.1的HTTP JSON API，全部路由错误和Allow契约；真实loopback测试、重启持久化及README运行说明。"
+          }
+        ],
+        "rationale": "按基础域与SLA→存储→服务统计→HTTP交付串行实施，确保每层基于已独立复核集成的真实接口；两个作者按领域专长交替，减少并发接口漂移。每票均含作者行为测试，宿主安排独立复核。"
+      },
+      "metrics": {
+        "ticketCount": 4,
+        "maxParallelWidth": 1,
+        "interfaceCount": 0,
+        "interfaceFirst": false,
+        "coverage": 28,
+        "totalRequiredAC": 28,
+        "missingAC": [],
+        "maxAcceptance": 7,
+        "maxFiles": 4
+      },
+      "actor": {
+        "projectId": "d22-full-natural",
+        "teamId": "d22-team",
+        "workId": "d22-work-full-natural",
+        "planRevision": "r1",
+        "profileId": "lead",
+        "runId": "a11f8218-ab68-4caf-a12c-acd10e9c8b70",
+        "taskId": "25c09241-28d3-493b-bad3-cab5a71d3ba1"
+      }
+    }
+  ],
+  "workSubmissions": [
+    {
+      "ticket": "domain_sla",
+      "sha": "acaf22c312a96a3c958d7dfabccbc648489d7b02",
+      "task_id": "49457b9e-32aa-4656-8c09-70666380cc43",
+      "tests": "python3 -m unittest discover -s tests: 初始实际运行因尚无 repair 包出现 ModuleNotFoundError；实现后运行通过，最终扩展日期/offset边界后再次运行，7 tests，OK。git diff --check: exit 0。spec.md SHA256 已核验为 683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5。仅提交授权的四个文件。",
+      "receipt_json": "{\"ticket\":\"domain_sla\",\"version\":1,\"sha\":\"acaf22c312a96a3c958d7dfabccbc648489d7b02\",\"state\":\"review_pending\",\"invalidated\":[],\"accepted\":true,\"tests\":\"python3 -m unittest discover -s tests: 初始实际运行因尚无 repair 包出现 ModuleNotFoundError；实现后运行通过，最终扩展日期/offset边界后再次运行，7 tests，OK。git diff --check: exit 0。spec.md SHA256 已核验为 683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5。仅提交授权的四个文件。\"}",
+      "at": "2026-12-04T15:19:05.572Z"
+    },
+    {
+      "ticket": "storage",
+      "sha": "a76fb450a6ebc82320bdf3a32316be9528db2c1a",
+      "task_id": "de8265ec-fd58-433b-8587-4d09d9637754",
+      "tests": "python3 -m unittest discover -s tests -p test_storage.py: initial red run failed importing repair.storage (module not yet implemented). python3 -m unittest discover -s tests: PASS, 14 tests in 0.025s, including 8 storage tests for full initial fields, merge preservation, terminal recreation, reopen/order, invalid atomicity, missing/invalid ids, same-second cross-instance create and version update. git diff --check: PASS. spec.md SHA256 matched frozen input 683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5. Final git status --short empty.",
+      "receipt_json": "{\"ticket\":\"storage\",\"version\":1,\"sha\":\"a76fb450a6ebc82320bdf3a32316be9528db2c1a\",\"state\":\"review_pending\",\"invalidated\":[],\"accepted\":true,\"tests\":\"python3 -m unittest discover -s tests -p test_storage.py: initial red run failed importing repair.storage (module not yet implemented). python3 -m unittest discover -s tests: PASS, 14 tests in 0.025s, including 8 storage tests for full initial fields, merge preservation, terminal recreation, reopen/order, invalid atomicity, missing/invalid ids, same-second cross-instance create and version update. git diff --check: PASS. spec.md SHA256 matched frozen input 683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5. Final git status --short empty.\"}",
+      "at": "2026-12-04T15:21:15.049Z"
+    }
+  ],
+  "reviewSubmissions": [
+    {
+      "receipt_id": "e3f28549-f463-4aac-b0c5-2774b2db510d",
+      "ticket": "domain_sla",
+      "sha": "acaf22c312a96a3c958d7dfabccbc648489d7b02",
+      "version": 1,
+      "reviewer_id": "rev-1",
+      "task_id": "474f7f79-817b-41b2-ba32-bdf11a8682f8",
+      "verdict": "PASS",
+      "issues_json": "[]",
+      "receipt_json": "{\"accepted\":true,\"state\":\"passed\",\"failCount\":0,\"invalidated\":[]}",
+      "state": "current",
+      "at": "2026-12-04T15:19:37.258Z"
+    },
+    {
+      "receipt_id": "0dfa3c3b-1c7a-4302-a132-e2a3c8d72794",
+      "ticket": "storage",
+      "sha": "a76fb450a6ebc82320bdf3a32316be9528db2c1a",
+      "version": 1,
+      "reviewer_id": "rev-1",
+      "task_id": "85d0f999-3bc0-4e93-9ef3-f23c8fcf64cf",
+      "verdict": "BLOCKED",
+      "issues_json": "[{\"description\":\"独立验收执行受阻，无法确认 AC04、AC10、AC11、AC12、AC13、AC14、AC15；此项是验收入口缺失造成的阻塞，不是 storage 业务 FAIL。静态检查未发现可确认的业务缺陷，项目标准/范围检查未发现越界改动。\",\"ac\":\"AC04\",\"evidence\":\"宿主精确 SHA a76fb450a6ebc82320bdf3a32316be9528db2c1a，archiveSHA256 ea8f4580440d59c2d9904312fc5028e2c19c5bda3c2eecaf59f412d5e81efc6a：作者 unittest discover 14 tests OK；objective 7 cases 全部 ERROR，在 fixture 导入 repair.service 时 ModuleNotFoundError: No module named 'repair.service'，业务断言均未执行。只读 rg --files 确认当前包只有 __init__.py、domain.py、sla.py、storage.py。git rev-parse HEAD 与候选一致，git status --short 无变更，git diff HEAD^ HEAD 仅新增 repair/storage.py 和 tests/test_storage.py。需完整 service 集成快照或宿主针对 Storage 公共接口的独立验收真实结果后重新审核；未自行运行测试或修改文件。\"}]",
+      "receipt_json": "{\"accepted\":true,\"state\":\"review_blocked\",\"failCount\":0,\"invalidated\":[]}",
+      "state": "current",
+      "at": "2026-12-04T15:21:45.494Z"
+    }
+  ],
+  "delivery": null
+}

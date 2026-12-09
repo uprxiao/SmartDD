@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: valid real-M14-shaped request yields one normalized, owner- and plan-bound digest
+ok 1 - valid real-M14-shaped request yields one normalized, owner- and plan-bound digest
+  ---
+  duration_ms: 2.076625
+  type: 'test'
+  ...
+# Subtest: valid unbound-to-reviewer member uses an explicit null; same model is not the member identity
+ok 2 - valid unbound-to-reviewer member uses an explicit null; same model is not the member identity
+  ---
+  duration_ms: 0.35125
+  type: 'test'
+  ...
+# Subtest: author and lead cannot be author A reviewer, or delegate to lead itself
+ok 3 - author and lead cannot be author A reviewer, or delegate to lead itself
+  ---
+  duration_ms: 0.341333
+  type: 'test'
+  ...
+# Subtest: outsider is not commissioned and false actual caller ancestry is not accepted
+ok 4 - outsider is not commissioned and false actual caller ancestry is not accepted
+  ---
+  duration_ms: 0.149875
+  type: 'test'
+  ...
+# Subtest: required reviewer cannot be absent, changed, nonexistent or null
+ok 5 - required reviewer cannot be absent, changed, nonexistent or null
+  ---
+  duration_ms: 1.140125
+  type: 'test'
+  ...
+# Subtest: input version must be the exact current immutable digest, not a missing, stale or made-up value
+ok 6 - input version must be the exact current immutable digest, not a missing, stale or made-up value
+  ---
+  duration_ms: 0.179958
+  type: 'test'
+  ...
+# Subtest: member revision and configured model must match
+ok 7 - member revision and configured model must match
+  ---
+  duration_ms: 0.180709
+  type: 'test'
+  ...
+# Subtest: scope is segment-aware, output belongs to task scope and cannot overwrite frozen input
+ok 8 - scope is segment-aware, output belongs to task scope and cannot overwrite frozen input
+  ---
+  duration_ms: 0.268667
+  type: 'test'
+  ...
+# Subtest: all paths reject separators, traversal, absolutes, host-dependent or ambiguous syntax
+ok 9 - all paths reject separators, traversal, absolutes, host-dependent or ambiguous syntax
+  ---
+  duration_ms: 1.207042
+  type: 'test'
+  ...
+# Subtest: access/workspace selection is explicit; read-only member cannot be granted writes
+ok 10 - access/workspace selection is explicit; read-only member cannot be granted writes
+  ---
+  duration_ms: 0.424625
+  type: 'test'
+  ...
+# Subtest: malformed and untyped contracts do not become accepted model scope
+ok 11 - malformed and untyped contracts do not become accepted model scope
+  ---
+  duration_ms: 0.2975
+  type: 'test'
+  ...
+# Subtest: same original request reuses original receipt, including unknown; mutated intent is rejected
+ok 12 - same original request reuses original receipt, including unknown; mutated intent is rejected
+  ---
+  duration_ms: 0.252208
+  type: 'test'
+  ...
+# Subtest: D20-MCP01 actual stdio JSON-RPC, authenticated loopback, list/call/error, notification and transport-secret redaction
+ok 13 - D20-MCP01 actual stdio JSON-RPC, authenticated loopback, list/call/error, notification and transport-secret redaction
+  ---
+  duration_ms: 120.476458
+  type: 'test'
+  ...
+# Subtest: D20-MCP02 non-loopback transport fails closed without disclosing bearer
+ok 14 - D20-MCP02 non-loopback transport fails closed without disclosing bearer
+  ---
+  duration_ms: 32.058667
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 216.879166

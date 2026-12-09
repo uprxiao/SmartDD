@@ -1,0 +1,35 @@
+{
+  "decision": "REPLAN",
+  "downstream": "新组合版本 arch-v1 通过 spec 独立评审（T02）后，T03–T11 严格按原计划依赖关系、并发上限（全局最多 2 个活动执行、同一 Bot 最多 1 个活动任务）及有界返工规则放行。",
+  "new_tasks": [
+    {
+      "acceptance": "覆盖 R01-R11、R21-R23 及 AC21 时间夹具的技术与事务约束，不涉及未授权外部服务或新范围。",
+      "deliverable": "技术基础与数据事务契约文档（简明输出，版本 arch-v1-part-a）",
+      "depends_on": [],
+      "id": "T01-A",
+      "owner": "architect",
+      "scope": "基于 spec-v1 设计技术基础与数据事务契约：SQLite 表结构、库存与流水原子事务更新机制（R11）、持久化与服务端全量校验基础（R21-R23）、127.0.0.1 本机启动入口参数（DB 路径与端口）及 AC21 跨日测试时间构造夹具方案。",
+      "selected_methods": [
+        "d15-architect",
+        "d15-principle-boundary-discipline"
+      ]
+    },
+    {
+      "acceptance": "与 T01-A 一致，覆盖 R12-R20 及 S00-S07，明确 flash 与 codex 的无重叠可写文件边界与可验证路径。",
+      "deliverable": "接口、分工文件边界与 UI 集成契约文档（简明输出，版本 arch-v1-part-b）",
+      "depends_on": [
+        "T01-A"
+      ],
+      "id": "T01-B",
+      "owner": "architect",
+      "scope": "基于 spec-v1 与 T01-A 成果设计接口、分工文件及 UI 集成契约：服务端 API 契约、防重复提交方案（R12）、flash（模块 A）与 codex（模块 B）无重叠可写文件边界及 S00-S07 前后端集成契约。",
+      "selected_methods": [
+        "d15-architect",
+        "d15-blast-radius"
+      ]
+    }
+  ],
+  "old_operation_disposition": "原操作 04-arch-v1（对应计划任务 T01，nativeSession: c659e867-52eb-409c-8f28-0c92969fd4d7）永久保留为 unknown 状态：进程组已停止，--no-session-persistence 未保存会话且无最终回执，仅有 8 条只读工具回执、无任何业务写入。不重发旧请求、不计为审核失败、不增加旧预算或时间上限、不替换模型。",
+  "reason": "原 T01（04-arch-v1）在 240.024 秒后处于永久 unknown 状态，无业务写入且无最终回执。在保持原架构师（CC·MH / claude-opus-5-5）、不重发旧请求、不增加旧预算/时间上限且不放松评审的前提下，将原 T01 拆分为两个粒度更小、相互依赖的顺序子任务，分别交付技术基础/数据事务契约与接口/分工文件/UI集成契约，完成后原样组合交由 spec 独立评审。",
+  "review_gate": "T01-A 与 T01-B 依次完成后，将两个实际成果原样组合为新版本 arch-v1，由原指定规格评审 Bot（spec）按原 T02 标准独立审核（核对 R01-R23、S00-S07、R11 不变量及测试夹具可行性，首轮不通过按最多 3 次返工复审机制处理）。"
+}

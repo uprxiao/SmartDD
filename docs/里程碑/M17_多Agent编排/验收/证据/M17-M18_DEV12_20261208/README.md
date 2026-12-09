@@ -1,0 +1,10 @@
+# DEV12 联合正式验收（2026-12-08）
+
+- 依据 R1.0/T2.0/A2.0/B0.12；分支基准 `e62c1a7f1a3d3fcc32801f173ac6860bd860e055`。 [冻结源码清单](DEV12-source-manifest.json) & [可恢复全量覆盖](DEV12-source-overlay.tar.gz)，基准 HEAD 加覆盖和获准配置即可恢复；[证据哈希全清册](manifest.json)。生产代码、测试夹具和真实 App 证据分别记录。
+- [A 独立验证](DEV12-A-verify/formal-dev12-a-results.json)：实际 SQLite/M14 原 Task/Run/Turn、同成员私有真实根、原同一 child 和 binding 返工、原终态与队列释放/原事件，普通 M14/M16 回归。43 个 distinct 最终为 40 绿、2 真业务红（同毫秒群/Work 两方向抢序）、1 AF_UNIX 当前沙箱 EPERM 环境缺项；4 次初始/诊断夹具红保留，明确不是产品判据变更。两业务红均交后续 DEV13 原样复验。[原红用例](DEV12-A-verify/group-same-ms/vitest.json)。
+- [B 独立原红复验与扩展](DEV12-B-replay/evidence/DEV12-B-replay-coverage.json)：18 组 151/151，无失败/跳过；B071/B080 两个 DEV11 原错误用相同原源测试复验绿（冻结旧成员名、实际 `storedTruncated` 与真实完整原件、同键恢复、当前原件失证/历史消费分账），反复进入原群保留实际已选目录；正式各完整用例仍须按原约定层证。
+- [实际 DEV12 包](packaged-binaries-sha256.json)：构建六项 smoke 绿。相同已验证的隔离 P1/P2 项目在独立实际 App 中完成 B036。第一轮 [原始 E](DEV12-app-1/result.json) 实际目录已保留、xterm 可见且 `pwd` 正确、无有效根不启动 PTY；驱动把句点发为 Delete，文件命令失败且本次退出未证（仅原 PID 清理）。第二轮 [原样正确按键复验](DEV12-app-2/result.json) 通过真实 `pwd`、`cat docs/spec.md` 原标记，实际原 shell PID/cwd 在右栏及同群 Work 切换前后一致，关闭原 PTY、App 正常退出0，无创建 Task/WorkRun。仍不计真实 Bot 活动/系统快捷键层通过。
+- [实际安装 AGY/Claude 的合成 loopback](DEV12-native-loopback/vitest.json) 3 通过/4 未选；本地原协议、指定模型/档位请求、同会话真实投影方法重开行为已实证；不是实际供应商模型/自主压缩/付费证明。[真实 Codex 本机 named read-only sandbox](DEV12-native-codex-readonly/evidence/result.json) 读取目标合成文件、两次受限写均真实拒绝，哈希原样；不是正式 Work 中逐路径 ACL、实际模型工具，也不证明模型自行压缩。A 的沙箱 AF_UNIX 缺项另留，[独立隔离短 socket 经批准环境的实际 host-only 桥目标测试](DEV12-host-only-test/vitest.json) 通过，两层不混账。
+- [B066/B032/B034 独立真实 E 组](DEV12-E-B/DEV12-E-B-coverage.json)：9 次独立 App 均正常退出0，无 renderer 错误；原 B066 六岗、唯一官方团队、27 方法全部原始 U/I/E 判据再次核证，不重复计通过。B032 普通 M14/群同根浅深及两个窗口尺寸四配对、实际文件树操作及同名不同根内容通过；拖放和具体剩余菜单未核。B034 当前 V2、两版本持久原件 SHA、跨项目隔离核证；后台原生下拉未真实提交 V1，历史动作缺项保留。
+- 新增生产普通群独立原 M14 载体与真实物理根、私有尝试根、复用精确合约、原 M14 排空核证。生产仍没有通过实际原生自动压缩/逐路径 ACL 的真实资格供应方；无可靠证据则拒绝真实发行（不回退普通会话或 API）。无真实供应商调用、凭据、计费、日常 App 安装或发布。
+- 原失败、夹具修复、证据和实际范围完整保留；不将真实包局部 UI、受控协议、子测试数量当作整条。最新合同结果见 [187 条唯一执行账](../../执行与缺陷记录.md#a20-正式联合执行账)，后续 [DEV13 复验](../M17-M18_DEV13_20261208/README.md)。

@@ -1,0 +1,58 @@
+{
+  "success": false,
+  "error": "Error: controlled actor: Error: E_PLAN_SERIAL: PL6 至少两名可用作者且计划最大并行宽度等于 1 时，须说明串行 rationale。；缺少串行说明\n    at /Users/liubu/hx/4.uprxiao/SmartDD/docs/里程碑/M17_多Agent编排/技研/实验/D22/host-loop.probe.test.ts:449:21\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20",
+  "fatal": "controlled actor: Error: E_PLAN_SERIAL: PL6 至少两名可用作者且计划最大并行宽度等于 1 时，须说明串行 rationale。；缺少串行说明",
+  "scenario": {
+    "mode": "smoke",
+    "id": "s1b",
+    "cap": 5,
+    "requiredAC": [
+      "AC01",
+      "AC02",
+      "AC03"
+    ],
+    "plan": {
+      "tickets": [
+        {
+          "ticket": "domain-smoke",
+          "goal": "实现冻结领域校验与状态迁移 AC01–03 并真实自测。",
+          "owner": "dev-3",
+          "acceptance": [
+            "AC01",
+            "AC02",
+            "AC03"
+          ],
+          "outputs": [
+            "repair/domain.py",
+            "repair/__init__.py",
+            "tests/test_domain.py"
+          ],
+          "dependsOn": [],
+          "kind": "implementation"
+        }
+      ]
+    },
+    "instructions": "按冻结 AC01–03 实现 validate_new、allowed_transition、RepairError，不涉及数据库/HTTP；仅更改这三个允许文件，先写行为测试，运行 unittest，真实提交Git。"
+  },
+  "actualNativeStarts": 1,
+  "cap": 5,
+  "peak": 1,
+  "queuePeak": 0,
+  "delivery": null,
+  "oracle": null,
+  "plan": null,
+  "recovered": null,
+  "drains": [
+    {
+      "runId": "c445e5f6-747e-4755-bbc3-0de57a5a6201",
+      "taskId": "c24b6d97-5368-4409-ae69-2059fce7b353",
+      "state": "stopped",
+      "drained": true
+    }
+  ],
+  "allDrained": true,
+  "elapsedSeconds": 0.653,
+  "baselineUnchanged": true,
+  "finalIntegration": "840105faa2b9cfa910f65a26d474ae55af976290",
+  "humanInterventions": []
+}

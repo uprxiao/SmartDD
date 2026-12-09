@@ -1,0 +1,90 @@
+tested_commit=58d0a718c1983653f426f88ddc13f15e8247de7c
+test_script_sha256=1ad292beaaa771aaad1dd4c5fb9da90752c5b2375d0e48cd03a2331a837d1d11
+python=3.12.7
+=== 阶段 A: 完整黑盒自测（空库前提） ===
+[PASS] A-precondition-empty: 空库确认
+[PASS] T01-list-status: GET /api/events status=200
+[PASS] T01-content-type: Content-Type=application/json; charset=utf-8
+[PASS] T02-create-status: status=201 body={"id": 1, "title": "活动甲", "capacity": 2, "startsAt": "2026-12-12T19:56", "state": "draft"}
+[PASS] T02-create-draft: state=draft
+[PASS] T02-create-title-strip: title='活动甲' 期望 '活动甲'
+[PASS] T02-create-id-pos: id=1
+[PASS] T02-create2: status=201
+[PASS] T02-list-order: 活动 ID 顺序=[1, 2]
+[PASS] T02-list-count: 活动数=2
+[PASS] T03-patch-draft: PATCH 草稿 status=200 body={"id": 1, "title": "活动甲改", "capacity": 3, "startsAt": "2026-12-13T19:56", "state": "draft"}
+[PASS] T03-patch-incomplete: PATCH 缺字段 status=400
+[PASS] T03-publish: publish status=200
+[PASS] T03-publish-again: 重复发布 status=409
+[PASS] T03-patch-nondraft: 非草稿编辑 status=409
+[PASS] T04-title-80: 80 字活动 status=201
+[PASS] T04-title-81: 81 字活动 status=400
+[PASS] T04-title-blank: 全空白 title status=400
+[PASS] T05-capacity-bad-0: capacity=0 status=400
+[PASS] T05-capacity-bad--1: capacity=-1 status=400
+[PASS] T05-capacity-bad-501: capacity=501 status=400
+[PASS] T05-capacity-bad-1.5: capacity=1.5 status=400
+[PASS] T05-capacity-bad-'10': capacity='10' status=400
+[PASS] T05-capacity-bad-True: capacity=True status=400
+[PASS] T05-capacity-500: capacity=500 status=201
+[PASS] T05-time-bad-2025-02-30T10:00: startsAt='2025-02-30T10:00' status=400
+[PASS] T05-time-bad-2025-01-01T25:00: startsAt='2025-01-01T25:00' status=400
+[PASS] T05-time-bad-2025-01-01 10:00: startsAt='2025-01-01 10:00' status=400
+[PASS] T05-time-bad-2025-01-01T10:00:00: startsAt='2025-01-01T10:00:00' status=400
+[PASS] T05-time-bad-2025-01-01T10:00Z: startsAt='2025-01-01T10:00Z' status=400
+[PASS] T06-missing-fields: 空对象 status=400
+[PASS] T06-empty-body: 空体 status=400
+[PASS] T06-bad-json: 损坏 JSON status=400
+[PASS] T06-extra-field: 额外字段 status=400
+[PASS] T07-reg-open: 开放报名 status=201
+[PASS] T07-reg-draft: 草稿报名 status=409
+[PASS] T07-close: close status=200
+[PASS] T07-reg-closed: 关闭后报名 status=409
+[PASS] T08-tom: Tom status=201
+[PASS] T08-tom-case: ' tom ' status=409 body={"error": "DUPLICATE_PARTICIPANT", "message": "该参与者已有有效报名"}
+[PASS] T08-tom-case-code: error=DUPLICATE_PARTICIPANT
+[PASS] T08-strasse: Straße status=201
+[PASS] T08-strasse-casefold: STRASSE status=409 body={"error": "DUPLICATE_PARTICIPANT", "message": "该参与者已有有效报名"}
+[PASS] T08-fullwidth: 全角Ｔｏｍ status=201
+[PASS] T08-space1: 'Tom Smith' status=201
+[PASS] T08-space2: 'Tom  Smith' status=201
+[PASS] T08-nfc: é(NFC) status=201
+[PASS] T08-nfd: é(NFD) status=201
+[PASS] T08-cross-event: 跨活动 Tom status=201
+[PASS] T09-fifo-statuses: 状态序列=['confirmed', 'confirmed', 'waiting', 'waiting']
+[PASS] T10-promote: 取消 A status=200 promotedId=12 期望=12
+[PASS] T10-stats: stats={'confirmed': 2, 'waiting': 1, 'cancelled': 1, 'remaining': 0}
+[PASS] T11-cancel-waiting: 取消候补 D status=200 promotedId=None
+[PASS] T12-close: close status=200
+[FAIL] T12-closed-promote: 关闭后取消 B status=200 promotedId=None 期望=12
+[PASS] T14-repeat-cancel: 重复取消 status=200 changed=False promotedId=None
+[PASS] T13-cancel: cancel status=200
+[PASS] T13-resign: 重报 status=201
+[PASS] T13-new-id-greater: 新 id=15 > 旧 id=14
+[PASS] T13-old-cancelled: 旧记录 status=cancelled
+[PASS] T13-new-confirmed: 新记录 status=confirmed
+[PASS] T15-missing-event: 不存在活动 status=404
+[PASS] T15-missing-event-shape: error=NOT_FOUND
+[PASS] T15-missing-event-reg: 不存在活动报名 status=404
+[PASS] T15-zero-id: id=0 status=404
+[PASS] T15-neg-id: id=-1 status=404
+[PASS] T15-nonnum-id: id=abc status=404
+[PASS] T15-unknown-path: 未知路径 status=404
+[PASS] T15-method-405: DELETE /api/events status=405
+[PASS] T15-method-allow: Allow 头=GET, POST
+[PASS] T15-cross-event-cancel: 跨活动取消 status=404
+[PASS] T17-concurrent-cap: confirmed 数=1 期望 1; outcomes=[(3, 201, 'confirmed'), (4, 201, 'waiting'), (7, 201, 'waiting'), (5, 201, 'waiting'), (0, 201, 'waiting'), (1, 201, 'waiting'), (6, 201, 'waiting'), (2, 201, 'waiting')]
+[PASS] T17-concurrent-no-lost: 成功报名数=8 期望 8
+[PASS] T18-concurrent-cancel-changed: changed 结果=[{'registration': {'id': 24, 'eventId': 11, 'participant': '确认甲', 'status': 'cancelled'}, 'changed': True, 'promotedId': 25}, {'registration': {'id': 24, 'eventId': 11, 'participant': '确认甲', 'status': 'cancelled'}, 'changed': False, 'promotedId': None}]
+[PASS] T18-concurrent-promote: 仅一次递补乙，promotedId 出现次数=1
+=== 阶段 1: 建立基准 ===
+base_url = http://127.0.0.1:57903
+baseline = /private/tmp/willyou-d39-eval.nv7vegty/checks/baseline.json
+[PASS] P1-precondition-list: GET /api/events status=200 body=[{"id": 1, "title": "活动甲改", "capacity": 3, "startsAt": "2026-12-13T19:56", "state": "closed"}, {"id": 2, "title": "活动乙", "capacity": 1, "startsAt": "2026-12-12T19:56", "state": "draft"}, {"id": 3, "title": "甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲", "capacity"
+[BLOCKED] P1-precondition-empty: 目标库已有 11 个活动记录，非空库，停止且不清库
+
+=== 结果汇总 ===
+通过: 75
+失败: 1
+跳过/受阻: 1
+  失败用例: T12-closed-promote - 关闭后取消 B status=200 promotedId=None 期望=12

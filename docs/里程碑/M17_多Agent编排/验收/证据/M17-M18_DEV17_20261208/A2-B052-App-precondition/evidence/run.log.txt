@@ -1,0 +1,37 @@
+[1208/040353.825481:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/willyou-bot-development.g3HVpS/A2-B052-App-precondition/source[39m
+
+[1208/040354.046318:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ [31m×[39m src/main/db/b052-app-precondition.private.test.ts[2m > [22mB052 safe precondition: actual managed startup + current bundled activation + current Bot roots, actual user-created P1/P2 memory and pending histories; no GUI or model[33m 4807[2mms[22m[39m
+[31m   → expected false to be true // Object.is equality[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/main/db/b052-app-precondition.private.test.ts[2m > [22mB052 safe precondition: actual managed startup + current bundled activation + current Bot roots, actual user-created P1/P2 memory and pending histories; no GUI or model
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m assertReady src/main/db/b052-app-precondition.private.test.ts:[2m55:54[22m[39m
+    [90m 53|[39m    const state=db.prepare('SELECT * FROM capability_store_state WHERE …
+    [90m 54|[39m    const operations=db.prepare("SELECT operation_id,kind,state FROM ca…
+    [90m 55|[39m    [34mexpect[39m(operations[33m.[39m[34mevery[39m(o[33m=>[39mo[33m.[39mstate[33m===[39m[32m'complete'[39m))[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   |[39m                                                      [31m^[39m
+    [90m 56|[39m    expect(db.prepare("SELECT count(*) FROM capability_resource_leases …
+    [90m 57|[39m    [34mexpect[39m(db[33m.[39m[34mpragma[39m([32m'foreign_key_check'[39m))[33m.[39m[34mtoEqual[39m([])[33m;[39m
+[90m [2m❯[22m src/main/db/b052-app-precondition.private.test.ts:[2m63:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m   Start at [22m 04:03:54
+[2m   Duration [22m 8.88s[2m (transform 3.44s, setup 0ms, import 3.95s, tests 4.81s, environment 0ms)[22m
+
+JSON report written to /private/tmp/willyou-bot-development.g3HVpS/A2-B052-App-precondition/evidence/vitest.json

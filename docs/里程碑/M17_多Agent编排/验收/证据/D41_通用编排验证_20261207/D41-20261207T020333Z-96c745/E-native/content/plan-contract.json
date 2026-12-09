@@ -1,0 +1,60 @@
+{
+  "workId": "D41-E-CT",
+  "scopeRef": "6b87fccc0c0cd9f432d28615554ced7a81bc27f09092f2cd84593e48d503708a",
+  "members": [
+    "ct-lead",
+    "ct-curator",
+    "ct-author",
+    "ct-fact-checker"
+  ],
+  "outputOwners": {
+    "source-notes": [
+      "ct-curator"
+    ],
+    "copy": [
+      "ct-author"
+    ],
+    "review": [
+      "ct-fact-checker"
+    ],
+    "delivery": [
+      "ct-lead"
+    ]
+  },
+  "requiredOutputs": {
+    "source-notes": 1,
+    "copy": 1,
+    "delivery": 1
+  },
+  "gates": {
+    "source-notes": {},
+    "copy": {
+      "fact-check": [
+        "ct-fact-checker"
+      ]
+    }
+  },
+  "mustPrecede": [
+    [
+      "source-notes",
+      "copy"
+    ]
+  ],
+  "gateKinds": {
+    "source-notes": {},
+    "copy": {
+      "fact-check": "review"
+    }
+  },
+  "acceptanceIds": [
+    "E-CT-01",
+    "E-CT-02",
+    "E-CT-03",
+    "E-CT-04",
+    "E-CT-05",
+    "E-CT-06"
+  ],
+  "contentScope": "local fictional facts only",
+  "planRevision": 1,
+  "noCodeOrTestGate": true
+}

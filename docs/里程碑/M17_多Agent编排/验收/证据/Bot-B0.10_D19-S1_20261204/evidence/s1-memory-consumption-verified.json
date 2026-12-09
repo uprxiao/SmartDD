@@ -1,0 +1,34 @@
+{
+  "actualNativePassed": true,
+  "actualTesterOperation": "51-tester-final",
+  "applied": [
+    {
+      "ac_ids": [
+        "AC11",
+        "AC13",
+        "AC15",
+        "AC26"
+      ],
+      "check": "使用批准的库存累计与非负不变量：AC11/AC11-ui-in10观察入库10后余额10，AC13/AC13-ui-out4观察出库4后余额6，AC15/AC15-ui-zero观察出库至0及后续拒绝；AC26独立SQLite逐流水检查库存累计关系。均为宿主实际执行证据。",
+      "record_id": "d19-team-r11",
+      "rule_id": "R11"
+    },
+    {
+      "ac_ids": [
+        "AC28",
+        "AC29"
+      ],
+      "check": "使用批准的成功回执前持久化与重启一致性要求：AC28实际停止重开两次且dbEqual=true；AC29实际成功回执后立即停止重开，流水及库存增加仍存在。此证据验证指定操作与重启场景。",
+      "record_id": "d19-team-r22",
+      "rule_id": "R22"
+    }
+  ],
+  "approvedRecordIds": [
+    "d19-team-r11",
+    "d19-team-r22"
+  ],
+  "matchingObservedAcceptanceChecks": true,
+  "receiptSHA256": "1f2fc4b823a0f1116bab810ef9572511635a27eef4e4c8abaa57d341b693eb08",
+  "scope": "actual native tester used two approved memory facts in current experiment",
+  "source_digest": "03968b5a48cdbf24567a615b1c38bda4c568cd0d7e8e7872832d66cad2cf6682"
+}

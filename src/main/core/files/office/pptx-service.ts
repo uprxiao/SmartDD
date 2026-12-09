@@ -53,7 +53,7 @@ export class FilePptxService {
     if(source.hash!==input.baseHash)throw new FileError('CHANGED','演示文稿版本已改变');
     if(!/\.pptx$/i.test(source.name))throw new FileError('UNSUPPORTED','此入口只接受 PPTX');
     if(!Number.isSafeInteger(source.size)||source.size<1||source.size>OFFICE_LIMITS.inputBytes)throw new FileError('TOO_LARGE','演示文稿为空或超过 40 MiB');
-    const abort=new AbortController(),closed=()=>this.drop(record),invalidated=()=>{if(!record.ready)this.drop(record);};
+    const abort=new AbortController(),closed=()=>this.drop(record),invalidated=()=>{if(!record.ready||record.source.sealed)this.drop(record);};
     const record:Document={owner,id:input.id,ref:input.ref,source,baseHash:source.hash,abort,ready:false,queue:Promise.resolve(),saves:new OfficeSaveReplay(),blocked:new OfficeBlockedCandidate(),releaseSource(){source.signal.removeEventListener('abort',invalidated);source.lifetime?.removeEventListener('abort',closed);}};
     this.documents.set(key,record);source.signal.addEventListener('abort',invalidated,{once:true});source.lifetime?.addEventListener('abort',closed,{once:true});
     try{
@@ -76,11 +76,14 @@ export class FilePptxService {
   private require(owner:string,id:string,ready=true):Document{
     const record=this.documents.get(this.key(owner,id));
     if(!record||record.abort.signal.aborted)throw new FileError('CANCELLED','演示文稿已关闭或不属于当前窗口');
-    if(!record.ready)record.source.assert();
+    if(!record.ready||record.source.sealed)try{record.source.assert();}catch(error){this.drop(record);throw error;}
     if(ready&&!record.ready)throw new FileError('UNTRUSTED','演示文稿尚未就绪');return record;
   }
   private serialize<T>(record:Document,operation:()=>Promise<T>):Promise<T>{
-    const result=record.queue.catch(()=>undefined).then(()=>{this.require(record.owner,record.id);return operation();}).catch(error=>{
+    const result=record.queue.catch(()=>undefined).then(()=>{this.require(record.owner,record.id);return operation();}).then(value=>{
+      if(record.source.sealed)this.require(record.owner,record.id);
+      return value;
+    }).catch(error=>{
       // A dead Worker cannot retain a usable model. Release its quota; durable
       // recovery remains in FileService, while ordinary rejected edits survive.
       if(record.parser?.isClosed)this.drop(record);throw error;

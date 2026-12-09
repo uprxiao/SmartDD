@@ -1,0 +1,422 @@
+{
+  "scope": "DEV14b independent exact targeted migration/Git repeat; full DEV13 coordinator run observed only until final summary",
+  "environment": {
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "arch": "arm64",
+    "noDailyAppExternalNetworkAccountOrSecrets": true,
+    "isolatedHomeTmpCache": true,
+    "onlyPrivateSupplementaryTestAdded": true,
+    "allOwnRunnerWaited": true,
+    "resourceCleanup": {
+      "path": "DEV14b-A-migration-git/resource-cleanup.json",
+      "sha256": "b2560b7d9899081717fef0bb32e4c13bb44e48f5276617dbf215fc25dc145daa",
+      "bytes": 506
+    }
+  },
+  "freeze": {
+    "manifest": {
+      "path": "DEV14b-A-migration-git/source-manifest.json",
+      "sha256": "5ef921a132fc0afa24fe7e0ec0760aa81c4978f92d9686a234bad038929005b2",
+      "bytes": 46371
+    },
+    "priorManifest": {
+      "path": "DEV14b-A-migration-git/prior-source-manifest.json",
+      "sha256": "ce20b5f9bcf574b0d79464450e96c65971c7bfcf9e7846c3fe788a179f56acf4",
+      "bytes": 46370
+    },
+    "manifestCheck": {
+      "path": "DEV14b-A-migration-git/freeze-check.json",
+      "sha256": "f6d8c9cd76707798c87667fdb11fee4e214347921b6fc3eece1662aed47df3d3",
+      "bytes": 1835
+    },
+    "postCheck": {
+      "path": "DEV14b-A-migration-git/post-source-check.json",
+      "sha256": "50e31070ba5ad8b3caa00457943d253e517efc6a381164c9e44bbfd6d2d7ffbe",
+      "bytes": 542
+    },
+    "onlyMigrationFixtureTailDiff": {
+      "path": "DEV14b-A-migration-git/only-migration-tail.diff",
+      "sha256": "12a31840196837521418a4a1ad951b9f51c3fe40eade5944f050a3032606415e",
+      "bytes": 15278
+    },
+    "verifiedEntries": 290,
+    "productionDelta": 0
+  },
+  "priorTargeted": {
+    "sourceManifest": {
+      "path": "DEV14a-source-manifest.json",
+      "sha256": "ce20b5f9bcf574b0d79464450e96c65971c7bfcf9e7846c3fe788a179f56acf4",
+      "bytes": 46370
+    },
+    "selected": 223,
+    "passed": 219,
+    "failed": 4,
+    "stdout": {
+      "path": "DEV14a-targeted/output.txt",
+      "sha256": "7ebf17b4328bd5961942583287df57ae684f44744f0d8ec4b415eef0ca3e20a2",
+      "bytes": 11357
+    },
+    "vitest": {
+      "path": "DEV14a-targeted/vitest.json",
+      "sha256": "d7e717b74a425d1c734f7885b2b399b29096283f789a5a5a909f75addb5e7da6",
+      "bytes": 112479
+    },
+    "failures": [
+      {
+        "file": "src/main/core/bots/configuration-service.test.ts",
+        "name": "M18 DEV-01a persistent Bot configuration B064: new migration preserves production-shaped 0043 project/Agent/Registry data and rolls back aborted migration receipt",
+        "durationMs": 46.11370899999997,
+        "failureMessages": [
+          "AssertionError: expected [ '0044_bot_templates', …(9) ] to deeply equal [ '0044_bot_templates', …(8) ]\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV14a-source/src/main/core/bots/configuration-service.test.ts:182:38\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+        ],
+        "class": "regression fixture exact migration expected suffix stale; actual 0053 appended",
+        "retest": "migrations-nonmail-exact"
+      },
+      {
+        "file": "src/main/core/bots/memory-service.test.ts",
+        "name": "DEV-05B private and shared memory (actual SQLite/content ownership, explicit synthetic runtime authority) actual 0050 SQL rejects contradictory scope states, replay preserves memory bytes and prior configuration",
+        "durationMs": 431.45945800000027,
+        "failureMessages": [
+          "AssertionError: expected [ '0050_bot_memory', …(3) ] to deeply equal [ '0050_bot_memory', …(2) ]\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV14a-source/src/main/core/bots/memory-service.test.ts:120:40\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+        ],
+        "class": "regression fixture exact migration expected suffix stale; actual 0053 appended",
+        "retest": "migrations-nonmail-exact"
+      },
+      {
+        "file": "src/main/core/bots/plan-service.test.ts",
+        "name": "DEV10 real local original document, admission and authority boundaries M14 Git proof checks the actual registered clean candidate worktree and exact commit, without changing either branch",
+        "durationMs": 5784.379459000003,
+        "failureMessages": [
+          "Error: STACK_TRACE_ERROR\n    at task (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at chain (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV14a-source/src/main/core/bots/plan-service.test.ts:1015:3\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)"
+        ],
+        "class": "test-runner timing/environment (no assertion failure; 5784ms vs 5000ms)",
+        "retest": "git-original-default5s"
+      },
+      {
+        "file": "src/main/core/bots/work-launch.test.ts",
+        "name": "DEV-02 Work and original launch contract (actual SQLite/files; synthetic host proof where explicitly installed) 0046 additive/replay: existing config and M14 task history unchanged; actual SQL rejects contradictory receipt state",
+        "durationMs": 436.60262499999953,
+        "failureMessages": [
+          "AssertionError: expected [ '0046_bot_work_launch', …(7) ] to deeply equal [ '0046_bot_work_launch', …(6) ]\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV14a-source/src/main/core/bots/work-launch.test.ts:334:40\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+        ],
+        "class": "regression fixture exact migration expected suffix stale; actual 0053 appended",
+        "retest": "migrations-nonmail-exact"
+      }
+    ]
+  },
+  "currentExact": {
+    "selected": 7,
+    "pass": 5,
+    "environmentBlockedBeforeBody": 2,
+    "productAssertionFailures": 0,
+    "fourOriginalTargetedFailuresReplayedPass": true,
+    "additionalScheduleMigrationPass": true,
+    "gitOriginalDefaultTimeoutMs": 5000,
+    "gitPriorAttemptDurationMs": 5784.379459000003,
+    "gitCurrentDurationMs": 3876.252375,
+    "gitNoTimeoutOverride": true,
+    "mailExactBlockedReason": "two beforeEach hook 10000ms timeouts linked to two uncaught listen EPERM 127.0.0.1; actual private loopback listener denied by current sandbox; no test body; no escalation, no circumventing."
+  },
+  "mailSupplement": {
+    "selected": 2,
+    "pass": 2,
+    "fixture": {
+      "path": "DEV14b-A-migration-git/mail-migration-supplement-fixture.ts",
+      "sha256": "681ad5e13d0cd4858548f08f36ead1adde0e749c0e1b746aeafe8c7f67038a62",
+      "bytes": 8477
+    },
+    "scope": "actual local SQLite and production runBundledMigrations, explicit synthetic inert rows. 0020 and 0019 fixed expected tags copied from actual exact tests; original mail rows unchanged, no inferred source, exact old provenance preserved/idempotent, FK CHECK and zero execution. No real SMTP/host/native. Original exact 2 still blocked."
+  },
+  "runs": {
+    "git-original-default5s": {
+      "exit": 0,
+      "waited": true,
+      "timeout": false,
+      "elapsedSeconds": 6.47,
+      "stdoutSha256": "b3fa579933cd4c0fa546f32ff0b40a7a249c5395f904f907b1713a905e2602d3",
+      "shortTmp": "/private/tmp/wy14bA-8_gv2mfy",
+      "testTimeoutOverrideMs": null,
+      "vitestSha256": "d2099a55650db3719520589974849ee9b33332be8e370fe1c5a0c2417a7f6499",
+      "selected": [
+        {
+          "file": "src/main/core/bots/plan-service.test.ts",
+          "title": "DEV10 real local original document, admission and authority boundaries M14 Git proof checks the actual registered clean candidate worktree and exact commit, without changing either branch",
+          "status": "passed",
+          "durationMs": 3876.252375,
+          "failureMessages": []
+        }
+      ],
+      "counts": {
+        "numTotalTests": 58,
+        "numPassedTests": 1,
+        "numFailedTests": 0,
+        "numPendingTests": 57,
+        "numTodoTests": 0
+      },
+      "shortTmpLeftovers": [
+        "xcrun_db"
+      ],
+      "shortTmpRemoved": false,
+      "name": "git-original-default5s",
+      "commandEvidence": {
+        "path": "DEV14b-A-migration-git/git-original-default5s/command.json",
+        "sha256": "1f83cd9efed0603372c7bec08e29b8552873ba9591b89b70091234b73fde80fa",
+        "bytes": 2282
+      },
+      "resultEvidence": {
+        "path": "DEV14b-A-migration-git/git-original-default5s/result.json",
+        "sha256": "8777eefa828c73ac5063cce5faa97f6b5e5b2659ff865d85c9116e4692b85a3f",
+        "bytes": 930
+      },
+      "stdoutEvidence": {
+        "path": "DEV14b-A-migration-git/git-original-default5s/output.txt",
+        "sha256": "b3fa579933cd4c0fa546f32ff0b40a7a249c5395f904f907b1713a905e2602d3",
+        "bytes": 17613
+      },
+      "vitestEvidence": {
+        "path": "DEV14b-A-migration-git/git-original-default5s/vitest.json",
+        "sha256": "d2099a55650db3719520589974849ee9b33332be8e370fe1c5a0c2417a7f6499",
+        "bytes": 29721
+      },
+      "exactTestSource": {
+        "src/main/core/bots/plan-service.test.ts": "4693ad4f13c309c8b1f3ef804a39e843ce65234806764c859f32ec502288f2a5"
+      },
+      "selectedCounts": {
+        "passed": 1
+      },
+      "classification": "exact unchanged original test bounds and assertions"
+    },
+    "migrations-nonmail-exact": {
+      "exit": 0,
+      "waited": true,
+      "timeout": false,
+      "elapsedSeconds": 3.03,
+      "stdoutSha256": "f8dc2b1f71798448091578ba70d3abbfbad0cf85d69650eefe98ee17a100162f",
+      "shortTmp": "/private/tmp/wy14bA-wqg50opp",
+      "testTimeoutOverrideMs": null,
+      "vitestSha256": "a2b9da16735b2440f4e1570c8883ed93c04e6d5c103776fdb735b2043dad3d6a",
+      "selected": [
+        {
+          "file": "src/main/core/bots/configuration-service.test.ts",
+          "title": "M18 DEV-01a persistent Bot configuration B064: new migration preserves production-shaped 0043 project/Agent/Registry data and rolls back aborted migration receipt",
+          "status": "passed",
+          "durationMs": 55.524624999999986,
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/memory-service.test.ts",
+          "title": "DEV-05B private and shared memory (actual SQLite/content ownership, explicit synthetic runtime authority) actual 0050 SQL rejects contradictory scope states, replay preserves memory bytes and prior configuration",
+          "status": "passed",
+          "durationMs": 429.01541599999996,
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/bots/work-launch.test.ts",
+          "title": "DEV-02 Work and original launch contract (actual SQLite/files; synthetic host proof where explicitly installed) 0046 additive/replay: existing config and M14 task history unchanged; actual SQL rejects contradictory receipt state",
+          "status": "passed",
+          "durationMs": 746.779041,
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/schedules/workbench-store.test.ts",
+          "title": "F38 migration preserves existing formal plans and durable draft/independent run receipts across SQLite reopen",
+          "status": "passed",
+          "durationMs": 100.45987499999998,
+          "failureMessages": []
+        }
+      ],
+      "counts": {
+        "numTotalTests": 52,
+        "numPassedTests": 4,
+        "numFailedTests": 0,
+        "numPendingTests": 48,
+        "numTodoTests": 0
+      },
+      "shortTmpLeftovers": [],
+      "shortTmpRemoved": true,
+      "name": "migrations-nonmail-exact",
+      "commandEvidence": {
+        "path": "DEV14b-A-migration-git/migrations-nonmail-exact/command.json",
+        "sha256": "f3bf31b3d866bbf09db1e5fc40c77ee2cbd2b3c98c0024f6ea0dd5165b2e1a55",
+        "bytes": 2971
+      },
+      "resultEvidence": {
+        "path": "DEV14b-A-migration-git/migrations-nonmail-exact/result.json",
+        "sha256": "ad32caf8b90723bfe752df799378e147d1c7c9eac7356a10fdee5eaae44bbc3a",
+        "bytes": 2000
+      },
+      "stdoutEvidence": {
+        "path": "DEV14b-A-migration-git/migrations-nonmail-exact/output.txt",
+        "sha256": "f8dc2b1f71798448091578ba70d3abbfbad0cf85d69650eefe98ee17a100162f",
+        "bytes": 15927
+      },
+      "vitestEvidence": {
+        "path": "DEV14b-A-migration-git/migrations-nonmail-exact/vitest.json",
+        "sha256": "a2b9da16735b2440f4e1570c8883ed93c04e6d5c103776fdb735b2043dad3d6a",
+        "bytes": 27441
+      },
+      "exactTestSource": {
+        "src/main/core/bots/work-launch.test.ts": "58e7476bed8d283c126c87ca0629c9f1fbddebfbbfbafec23f7902832184f042",
+        "src/main/core/bots/configuration-service.test.ts": "a8390be1679d83353b61aa7a0f78d1c38fbe642da6a494686855c2893f9e1926",
+        "src/main/core/bots/memory-service.test.ts": "07ff0fd4d9118bc69d212a9fbd5912dbfc45eaf8da5d92254cf7ab08cae8656d",
+        "src/main/core/schedules/workbench-store.test.ts": "20ed6e8e42cbd5749ccb898ce341270db787cff469719c0c0e9e2e84b2141352"
+      },
+      "selectedCounts": {
+        "passed": 4
+      },
+      "classification": "exact unchanged original test bounds and assertions"
+    },
+    "migrations-mail-exact": {
+      "exit": 1,
+      "waited": true,
+      "timeout": false,
+      "elapsedSeconds": 27.95,
+      "stdoutSha256": "99bf70c9f6a5ea1f53492f0cfdc0a224d7b27708b44cc901cbc8a7498bc15f4e",
+      "shortTmp": "/private/tmp/wy14bA-x1zs9zmo",
+      "testTimeoutOverrideMs": null,
+      "vitestSha256": "d3329f063687031c1d83c31f0ceadfbf6a21b7a1ae4417bb6e679f5ceb8dfb0e",
+      "selected": [
+        {
+          "file": "src/main/core/applications/__tests__/mail-send-data.test.ts",
+          "title": "original immutable mail package send through actual host and private SMTP migrates only the provable original prepare identity and leaves frozen sends unchanged on replay",
+          "status": "failed",
+          "durationMs": 10054.1175,
+          "failureMessages": [
+            "Error: STACK_TRACE_ERROR\n    at beforeEach (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:719:26)\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV14b-A-migration-git/source/src/main/core/applications/__tests__/mail-send-data.test.ts:83:2\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2462:26\n    at collectTests (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2433:3)\n    at startTests (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:3280:17)"
+          ]
+        },
+        {
+          "file": "src/main/core/applications/__tests__/mail-send-data.test.ts",
+          "title": "original immutable mail package send through actual host and private SMTP upgrades v18 send records and retains metadata-only user-source provenance on migration replay",
+          "status": "failed",
+          "durationMs": 10039.647957999998,
+          "failureMessages": [
+            "Error: STACK_TRACE_ERROR\n    at beforeEach (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:719:26)\n    at /private/tmp/willyou-bot-development.g3HVpS/DEV14b-A-migration-git/source/src/main/core/applications/__tests__/mail-send-data.test.ts:83:2\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2462:26\n    at collectTests (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2433:3)\n    at startTests (file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:3280:17)"
+          ]
+        }
+      ],
+      "counts": {
+        "numTotalTests": 132,
+        "numPassedTests": 0,
+        "numFailedTests": 2,
+        "numPendingTests": 130,
+        "numTodoTests": 0
+      },
+      "shortTmpLeftovers": [
+        "xcrun_db"
+      ],
+      "shortTmpRemoved": false,
+      "name": "migrations-mail-exact",
+      "commandEvidence": {
+        "path": "DEV14b-A-migration-git/migrations-mail-exact/command.json",
+        "sha256": "ecb3b91fd61bb49ade55d4b4590e05a60927ae1cdaf2417091db3c22a2644fe6",
+        "bytes": 2374
+      },
+      "resultEvidence": {
+        "path": "DEV14b-A-migration-git/migrations-mail-exact/result.json",
+        "sha256": "bf8bad22b30b79b44b52e2417d8c570c11261c0d57c69331f249c51e6d5a8dc0",
+        "bytes": 4394
+      },
+      "stdoutEvidence": {
+        "path": "DEV14b-A-migration-git/migrations-mail-exact/output.txt",
+        "sha256": "99bf70c9f6a5ea1f53492f0cfdc0a224d7b27708b44cc901cbc8a7498bc15f4e",
+        "bytes": 40937
+      },
+      "vitestEvidence": {
+        "path": "DEV14b-A-migration-git/migrations-mail-exact/vitest.json",
+        "sha256": "d3329f063687031c1d83c31f0ceadfbf6a21b7a1ae4417bb6e679f5ceb8dfb0e",
+        "bytes": 60371
+      },
+      "exactTestSource": {
+        "src/main/core/applications/__tests__/mail-send-data.test.ts": "42afdc5c7d769dc7713cf3c0153abe6ac1f1cd962f869fc5fe7c6a58a954f649"
+      },
+      "selectedCounts": {
+        "failed": 2
+      },
+      "classification": "sandbox beforeEach local listener EPERM; two bodies not reached"
+    },
+    "migrations-mail-sqlite-supplement": {
+      "exit": 0,
+      "waited": true,
+      "timeout": false,
+      "elapsedSeconds": 1.14,
+      "stdoutSha256": "0ad4cd2045053416f6dc0fa411bdff5b4b6bda779f0ba34e80060bc66b33fb59",
+      "shortTmp": "/private/tmp/wy14bA-rw_lbrqq",
+      "testTimeoutOverrideMs": null,
+      "vitestSha256": "a474e086fb828c05d9c0e324e2a81770dcf80b3abfcf49315a478163b2c140b4",
+      "selected": [
+        {
+          "file": "src/main/core/applications/__tests__/dev14b-a-mail-migration-supplement.test.ts",
+          "title": "DEV14b supplemental inert SQLite exact 0020->0053 tail restores only original preparation activity and retains frozen rows",
+          "status": "passed",
+          "durationMs": 172.27270900000002,
+          "failureMessages": []
+        },
+        {
+          "file": "src/main/core/applications/__tests__/dev14b-a-mail-migration-supplement.test.ts",
+          "title": "DEV14b supplemental inert SQLite exact 0019->0053 tail retains metadata-only sources on replay, never fabricates missing provenance",
+          "status": "passed",
+          "durationMs": 184.84733300000005,
+          "failureMessages": []
+        }
+      ],
+      "counts": {
+        "numTotalTests": 2,
+        "numPassedTests": 2,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "numTodoTests": 0
+      },
+      "shortTmpLeftovers": [],
+      "shortTmpRemoved": true,
+      "name": "migrations-mail-sqlite-supplement",
+      "commandEvidence": {
+        "path": "DEV14b-A-migration-git/migrations-mail-sqlite-supplement/command.json",
+        "sha256": "99a48a146f14da4935b0caee55900532f1130087ef8e0788f26783d80e4996fb",
+        "bytes": 2415
+      },
+      "resultEvidence": {
+        "path": "DEV14b-A-migration-git/migrations-mail-sqlite-supplement/result.json",
+        "sha256": "7a394e643cb43433bdb17d1c5411049fc2813874f7eb507d15b71d4b4b5d51db",
+        "bytes": 1245
+      },
+      "stdoutEvidence": {
+        "path": "DEV14b-A-migration-git/migrations-mail-sqlite-supplement/output.txt",
+        "sha256": "0ad4cd2045053416f6dc0fa411bdff5b4b6bda779f0ba34e80060bc66b33fb59",
+        "bytes": 2642
+      },
+      "vitestEvidence": {
+        "path": "DEV14b-A-migration-git/migrations-mail-sqlite-supplement/vitest.json",
+        "sha256": "a474e086fb828c05d9c0e324e2a81770dcf80b3abfcf49315a478163b2c140b4",
+        "bytes": 1531
+      },
+      "exactTestSource": {
+        "src/main/core/applications/__tests__/dev14b-a-mail-migration-supplement.test.ts": "681ad5e13d0cd4858548f08f36ead1adde0e749c0e1b746aeafe8c7f67038a62"
+      },
+      "selectedCounts": {
+        "passed": 2
+      },
+      "classification": "supplementary actual SQLite/migration (synthetic inactive historical rows, not exact host tests)"
+    }
+  },
+  "fullRegressionInterim": {
+    "scope": "coordinator owns full DEV13-source run, no interruption, not final",
+    "status": "RUNNING",
+    "sampleTimeUTC": "2026-12-07T18:52:49.775867+00:00",
+    "sourceManifestSha256": "40b1bddd9870e722acac97f569ca47fa11fc0948a677deda32237d8260cdd0f6",
+    "originalDirectory": "/private/tmp/willyou-bot-development.g3HVpS/DEV13-frozen-regression",
+    "parentSessionId": 1591,
+    "interimEvidence": {
+      "path": "DEV14b-A-migration-git/DEV13-broad-parent-log-interim.txt",
+      "sha256": "9ff2f040936dae7f8d3e398ed9f9d817a3cd52d1fec1aabe31a10f1dfa5fac68",
+      "bytes": 41647
+    },
+    "completedReporterStateCharsOnly": {
+      "·": 1186,
+      "x": 3,
+      "-": 1
+    },
+    "officialTestCountsUnknownUntilJson": true,
+    "note": "dot progress may leave status mixed with stderr lines; no names/cause assigned from dots; current log snapshot is incomplete unless final vitest/exit written."
+  }
+}

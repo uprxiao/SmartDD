@@ -1,0 +1,14 @@
+{
+  "artifact_version": "V1",
+  "feedback": "Casefold both query and title for nonempty queries, preserving None/empty behavior, exact status matching, AND semantics, row identity and order.",
+  "findings": [
+    "V1 uses case-sensitive substring matching instead of Python casefold. For supplied rows, filter_tasks(rows, None, \"beta\") returns IDs [\"c\"]; the frozen spec requires [\"b\",\"c\"].",
+    "Current V1 host result reports passed=false, error=\"\", actualTests=[]; it supplies no assertion-level mismatch details."
+  ],
+  "skill_markers": [
+    "D13-11528c33dbfaf5360850",
+    "D13-5678a3bac980235d45ee",
+    "D13-384bd7f346fa66c4ad68"
+  ],
+  "verdict": "FAIL"
+}

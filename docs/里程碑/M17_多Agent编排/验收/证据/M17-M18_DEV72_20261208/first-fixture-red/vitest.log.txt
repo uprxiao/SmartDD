@@ -1,0 +1,41 @@
+[1208/220601.837206:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/willyou-bot-development.g3HVpS/DEV68-A066-offline.PbSod2/source[39m
+
+[1208/220602.362577:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ [31m❯[39m src/main/core/bots/dev67b-a066-private.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m1 failed[39m[2m | [22m[33m1 skipped[39m[2m)[22m[33m 1346[2mms[22m[39m
+[31m   [31m×[31m A066 E fresh two prepared plan originals, absolutely no native qualification or pending business[39m[33m 1345[2mms[22m[39m
+   [2m[90m↓[39m[22m A066 I actual controlled hard budget without metering rejected, finite count actually fulfilled
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/dev67b-a066-private.test.ts[2m > [22mA066 E fresh two prepared plan originals, absolutely no native qualification or pending business
+[31m[1mZodError[22m: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "origin"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"origin\""
+  }
+][39m
+[36m [2m❯[22m BotPlanService.getPlan src/main/core/bots/plan-service.ts:[2m206:45[22m[39m
+    [90m204|[39m   listPlans(input:unknown){const d=botPlanScopeSchema.parse(input);thi…
+    [90m205|[39m     return z.array(revisionRow).parse(this.db.prepare('SELECT * FROM b…
+    [90m206|[39m   getPlan(input:unknown){const d=planLookup.parse(input);this.works.ho…
+    [90m   |[39m                                             [31m^[39m
+    [90m207|[39m   getCurrentPlan(input:unknown){const d=botPlanScopeSchema.parse(input…
+    [90m208|[39m     const latest=this.db.prepare('SELECT * FROM bot_plan_revisions WHE…
+[90m [2m❯[22m seedOriginal src/main/core/bots/dev67b-a066-private.test.ts:[2m498:21[22m[39m
+[90m [2m❯[22m src/main/core/bots/dev67b-a066-private.test.ts:[2m512:10[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m1 skipped[39m[90m (2)[39m
+[2m   Start at [22m 22:06:02
+[2m   Duration [22m 3.02s[2m (transform 1.15s, setup 0ms, import 1.54s, tests 1.35s, environment 0ms)[22m
+
+JSON report written to /private/tmp/willyou-bot-development.g3HVpS/DEV68-A066-offline.PbSod2/vitest.json

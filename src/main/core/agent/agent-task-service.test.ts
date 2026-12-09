@@ -7,6 +7,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { runBundledMigrations } from '../../db/migrations';
 import { AgentStore } from './agent-store';
 import { AgentRunService } from './agent-run-service';
+import {compileManagedContext,describeManagedTransport,type ManagedContextCapability} from './managed-context';
+import {observeManagedNativeLaunch} from './managed-launch';
+import {sha256} from './agent-store';
 import { AgentTaskService, type LaunchResolver } from './agent-task-service';
 import { DriverError, Emitter, type AgentDriver, type DriverInstance, type DriverModel, type DriverOpenOptions, type TurnInput } from './driver';
 import type { DriverId } from './capabilities';
@@ -26,7 +29,7 @@ class Inst implements DriverInstance {
   modelCatalog?: (onFallback?: (models: DriverModel[]) => void) => Promise<DriverModel[]>;
   nativeSelection?: { model: string; effort: string };
   publishesGoal = false;
-  async open(o: DriverOpenOptions) { this.opened = o; this.emit({ type: 'process', pid: 9 }); if (this.publishesGoal) this.emit({ type: 'catalog', commands: ['goal'], skills: [] }); return { nativeId: o.resumeNativeId ?? this.newNativeId, confirmed: true, ...(this.nativeDefault ? { defaultModel: this.nativeDefault } : {}), ...(this.nativeSelection ? { nativeSelection: this.nativeSelection } : {}) }; }
+  async open(o: DriverOpenOptions) { this.opened = o; this.emit({ type: 'process', pid: 9 }); if (this.publishesGoal) this.emit({ type: 'catalog', commands: ['goal'], skills: [] }); return { nativeId: o.resumeNativeId ?? this.newNativeId, confirmed: true, ...(this.nativeDefault ? { defaultModel: this.nativeDefault } : {}), ...(this.nativeSelection ? { nativeSelection: this.nativeSelection } : {}), ...(o.managedContext?{managedContextTransport:describeManagedTransport(o.managedContext,'developer-instructions','request-accepted')}: {}) }; }
   async defaultModel() { return this.lazyDefault; }
   histories: string[] = [];
   async injectHistory(text: string) { this.histories.push(text); }
@@ -86,6 +89,36 @@ it('keeps a stopped task stopped when a child result is recovered after restart'
   await until(() => insts[0]?.turns[1]?.clientInputId === id(911));
   insts[0].finish();
   await runs.closeAll();
+});
+
+describe('managed original startup continuation',()=>{
+  function fixture(mode:'single'|'multi'|'stopped'|'ordinary'|'user'){
+    const {svc,store,runs,insts,resolveLaunch}=setup();
+    const {taskId}=svc.create({projectId:null,dirId:null,cwd:'/w',title:'Original queued private fixture',profileId:'cd',tier:'ask'});
+    const old=store.acceptTurn({taskId,clientInputId:'original-before-restart',text:'Private original input',sourceKind:mode==='user'?'user':'delegation'}).turn;
+    if(mode==='multi')store.acceptTurn({taskId,clientInputId:'another-pending-input',text:'Separate input',sourceKind:'notification'});
+    if(mode==='stopped')store.tx(emit=>emit(taskId,'task.user_stopped',{subtree:false}));
+    const restored=new AgentTaskService({store,runs,resolveLaunch,profileDriver:()=> 'codex-app-server'}),attempted:Array<[string,string|undefined]>=[];
+    restored.attachCoordination({beforeDispatch:async(t,n)=>{attempted.push([t,n]);return false;},opened(){},async settleClosedRun(){},assertTargetCurrent(){},
+      blocked:()=>false,waitingChildren:()=>false,hasUnfinishedChildren:()=>false,userContinued:()=>{throw Error('ordinary continuation must not be called');},async userStopped(){}});
+    const authority=vi.fn((t:string,n:string,d:string)=>t===taskId&&n===old.turn_id&&d==='exact-decision');
+    restored.attachManagedWork({isManagedTask:t=>mode!=='ordinary'&&t===taskId,isWorkOwnedTask:t=>mode!=='ordinary'&&t===taskId,
+      claim:()=>false,hasCurrentClaim:()=>false,canWakeRearmedOriginal:authority,conflictsWithIdentity:()=>false,beforeNativeIssue:()=>false});
+    return{store,runs,restored,old,taskId,attempted,authority,insts};
+  }
+  it('does not pump before current authority, then reaches the normal gate using the same input once',async()=>{
+    const f=fixture('single'),before=f.store.queuedTurns(f.taskId);f.restored.kick(f.taskId);await Promise.resolve();
+    expect(f.attempted).toEqual([]);expect(f.restored.wakeRearmedOriginal(f.taskId,f.old.turn_id,'wrong-decision')).toBe(false);
+    expect(f.restored.wakeRearmedOriginal(f.taskId,f.old.turn_id,'exact-decision')).toBe(true);
+    await until(()=>f.attempted.length===1);
+    expect(f.attempted).toEqual([[f.taskId,f.old.turn_id]]);expect(f.restored.wakeRearmedOriginal(f.taskId,f.old.turn_id,'exact-decision')).toBe(false);
+    expect(f.store.queuedTurns(f.taskId)).toEqual(before);expect(f.insts).toHaveLength(0);await f.runs.closeAll();
+  });
+  it.each(['multi','stopped','ordinary','user'] as const)('does not clear independent %s queue/stop protection',async mode=>{
+    const f=fixture(mode),before=f.store.queuedTurns(f.taskId);expect(f.restored.wakeRearmedOriginal(f.taskId,f.old.turn_id,'exact-decision')).toBe(false);
+    f.restored.kick(f.taskId);await Promise.resolve();expect(f.attempted).toEqual([]);expect(f.store.queuedTurns(f.taskId)).toEqual(before);
+    expect(f.insts).toHaveLength(0);expect(f.authority).not.toHaveBeenCalled();await f.runs.closeAll();
+  });
 });
 
 it('opens a branch at the chosen reply with a new identity and hands off only the preceding conversation', async () => {
@@ -2647,4 +2680,70 @@ it('applies a persisted pre-fix explicit choice when starting its native goal',a
  const {taskId}=svc.create({projectId:null,dirId:null,cwd:'/w',title:'legacy-choice',profileId:'cx',tier:'ask',model:'gpt-6.2-sol',effort:'ultra'});
  expect(svc.snapshot(taskId).selection.modelChangeRevision).toBeUndefined();
  await svc.goal(taskId,{kind:'set',objective:'finish test'});expect(insts[0].configuredModels).toEqual([{model:'gpt-6.2-sol',effort:'ultra'}]);expect(insts[0].turns).toHaveLength(0);
+});
+
+it('M17 managed Work ownership blocks ordinary task input/config routes without changing an independent ordinary task',async()=>{
+  const f=setup();
+  const managed=f.svc.create({projectId:null,dirId:null,cwd:'/w',title:'Managed source',profileId:'cd',tier:'ask'}).taskId;
+  const ordinary=f.svc.create({projectId:null,dirId:null,cwd:'/w',title:'Ordinary',profileId:'cd',tier:'ask'}).taskId;
+  f.svc.attachManagedWork({
+    isManagedTask:id=>id===managed,isWorkOwnedTask:id=>id===managed,claim:()=>false,hasCurrentClaim:()=>false,
+    conflictsWithIdentity:()=>false,beforeNativeIssue:()=>false,
+  });
+  expect(f.svc.snapshot(managed)).toMatchObject({workReadOnly:true});
+  expect(f.svc.list().find(t=>t.taskId===managed)).toMatchObject({workReadOnly:true});
+  expect(f.svc.snapshot(ordinary)).not.toMatchObject({workReadOnly:true});
+  expect(f.svc.list().find(t=>t.taskId===ordinary)).not.toMatchObject({workReadOnly:true});
+  await expect(f.svc.submit(managed,{clientInputId:id(97001),text:'ordinary route',expectedSelectionRevision:1})).rejects.toThrow('团队 Work');
+  expect(()=>f.svc.setSelection(managed,{tier:'full'},1)).toThrow('团队 Work');
+  expect(f.store.queuedTurns(managed)).toHaveLength(0);
+  await f.svc.submit(ordinary,{clientInputId:id(97002),text:'ordinary unaffected',expectedSelectionRevision:1});
+  await until(()=>f.insts.some(i=>i.turns.length===1));expect(f.store.queuedTurns(managed)).toHaveLength(0);
+  await f.runs.closeAll();
+});
+
+it('A088 managed ownership cannot reuse an existing ordinary native binding after transition',async()=>{
+  const f=setup({launchModel:'fixture-model'});
+  const task=f.svc.create({projectId:null,dirId:null,cwd:'/w',title:'original task',profileId:'cd',tier:'ask'}).taskId;
+  const first=await f.svc.submit(task,{clientInputId:id(97101),text:'ordinary before managed ownership',expectedSelectionRevision:1});
+  await until(()=>f.store.turn(first.turnId)?.status==='started');f.insts[0].finish();
+  await until(()=>f.store.turn(first.turnId)?.status==='completed'&&!f.svc.isDispatching(task));
+  expect(f.runs.runForTask(task)?.managedContext).toBeUndefined();
+  const gate=vi.fn(()=>true);
+  f.svc.attachCoordination({beforeDispatch:async()=>true,opened(){},settleClosedRun:async()=>{},assertTargetCurrent(){},blocked:()=>false,waitingChildren:()=>false,userContinued(){},userStopped:async()=>{},hasUnfinishedChildren:()=>false});
+  f.svc.attachManagedWork({isManagedTask:id=>id===task,isWorkOwnedTask:id=>id===task,claim:()=>true,hasCurrentClaim:()=>true,conflictsWithIdentity:()=>false,beforeNativeIssue:gate});
+  const q=f.svc.enqueueHost(task,id(97102),'must use managed role, not old ordinary history','system');
+  await until(()=>!f.svc.isDispatching(task)&&f.store.turn(q.turn.turn_id)?.status!=='accepted');
+  try{expect(gate).not.toHaveBeenCalled();expect(f.insts[0].turns).toHaveLength(1);expect(f.store.turn(q.turn.turn_id)?.status).not.toBe('started');}
+  finally{await f.runs.closeAll();}
+});
+
+it('A088 actual task launch delivers independently measured base and final bridge facts to the explicit managed authority',async()=>{
+  const catalog=vi.fn(async()=>[{id:'unrelated-default',name:'Unrelated default',efforts:['low']}]);
+  const f=setup({modelCatalog:catalog}),root=realpathSync(mkdtempSync(join(tmpdir(),'wy-task-qualification-'))),path=join(root,'owned-cli'),stateRoot=join(root,'state');
+  writeFileSync(path,'#!/bin/sh\nexit 0\n',{mode:0o700});mkdirSync(stateRoot);
+  const resolveLaunch:LaunchResolver=async()=>({driverId:'codex-app-server',executable:{path,version:'0.169.0'},env:{PATH:'/bin'},stateRoot,compatibility:{extensions:false},model:'fixture-model',extraArgs:[],
+    integrate:async()=>({env:{FIXTURE_BRIDGE:'isolated-host-only'}})});
+  const svc=new AgentTaskService({store:f.store,runs:f.runs,resolveLaunch,profileDriver:()=> 'codex-app-server'});
+  const task=svc.create({projectId:null,dirId:null,cwd:root,title:'managed authority fixture',profileId:'cd',tier:'ask',model:'fixture-model',effort:'high'}).taskId;
+  const selected=f.store.task(task)!;expect(f.store.updateSelection(task,{model:'fixture-model',effort:'high',initialCodexDefault:undefined},selected.selection_revision).ok).toBe(true);
+  svc.attachCoordination({beforeDispatch:async()=>true,opened(){},settleClosedRun:async()=>{},assertTargetCurrent(){},blocked:()=>false,waitingChildren:()=>false,userContinued(){},userStopped:async()=>{},hasUnfinishedChildren:()=>false});
+  const spec=compileManagedContext({soul:'fixture role',scope:'scope',sop:'sop',common:'rules'});
+  const gate=vi.fn(()=>true),verify=vi.fn((_fact:unknown,options:Readonly<DriverOpenOptions>)=>options.env.FIXTURE_BRIDGE==='isolated-host-only'&&options.managedEffort==='high');
+  const observed=vi.fn((id:string,exe:DriverOpenOptions['executable'],fact:ReturnType<typeof observeManagedNativeLaunch>)=>{
+    expect(id).toBe(task);expect(exe.path).toBe(path);expect(fact.executableDigest).toBe(sha256(readFileSync(path,'utf8')));expect(fact.model).toBe('fixture-model');expect(fact.cwd.path).toBe(root);
+    const proof:ManagedContextCapability={proofId:'controlled-task-fixture',proofDigest:sha256('fixture'),driverId:fact.driverId,version:fact.version,executableDigest:fact.executableDigest,configurationDigest:fact.configurationDigest,
+      channel:'developer-instructions',continuity:'native-persistent',staticProof:sha256('fixture-static'),manualCompressionProof:sha256('fixture-manual'),automaticCompressionProof:sha256('fixture-automatic'),currentReadProof:sha256('fixture-read'),effectBoundaryProof:sha256('fixture-effect'),frozenRestoreProof:sha256('fixture-restore'),notification:{kind:'none'}};
+    return {spec,capability:proof,verifyEffectiveLaunch:verify};
+  });
+  svc.attachManagedWork({isManagedTask:id=>id===task,isWorkOwnedTask:id=>id===task,claim:()=>true,hasCurrentClaim:()=>true,contextForLaunch:observed,conflictsWithIdentity:()=>false,beforeNativeIssue:gate});
+  const q=svc.enqueueHost(task,id(97103),'host managed fixture','system');
+  try{
+    await until(()=>f.store.turn(q.turn.turn_id)?.status!=='accepted');
+    expect(observed).toHaveBeenCalledTimes(1);expect(verify).toHaveBeenCalledTimes(1);expect(gate).toHaveBeenCalledTimes(1);
+    expect(f.store.turn(q.turn.turn_id)?.status).toBe('started');expect(f.insts).toHaveLength(1);expect(f.insts[0].opened?.managedContext?.roleBundleDigest).toBe(spec.roleBundleDigest);
+    expect(f.insts[0].histories).toHaveLength(0);expect(f.insts[0].turns).toHaveLength(1);
+    expect(f.insts[0].turns[0]).toMatchObject({model:'fixture-model',effort:'high',tier:'ask'});
+    expect(catalog).not.toHaveBeenCalled();
+  }finally{await f.runs.closeAll();rmSync(root,{recursive:true,force:true});}
 });

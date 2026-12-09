@@ -1,3 +1,4 @@
+import { ProjectBots } from '@renderer/features/bots/project-bots';
 import { Archive, ArchiveRestore, Check, Database, Download, FolderOpen, LoaderCircle, Pencil, Plug, Plus, Server, SquarePen, Trash2 } from 'lucide-react';
 import { observer } from 'mobx-react-lite';
 import { useState, type ReactNode } from 'react';
@@ -22,7 +23,7 @@ import { DatabaseDialog, ServerDialog } from './projects/resource-dialogs';
 import { projectTransferNavigation } from '@renderer/core/project-transfer';
 
 type SectionId = ProjectSectionId;
-const SECTIONS: SectionId[] = ['overview', 'dirs', 'databases', 'servers', 'applications', 'tasks'];
+const SECTIONS: SectionId[] = ['overview', 'dirs', 'databases', 'servers', 'applications', 'bots', 'tasks'];
 
 /** Dialog state: which item a dialog is open for (`null` = create). Closed when undefined. */
 function useDialogTarget<T>() {
@@ -61,7 +62,7 @@ export const ProjectView = observer(function ProjectView() {
 
   return (
     <SectionPage
-      items={SECTIONS.map((s) => ({ id: s, label: t(`projects.sections.${s}`) }))}
+      items={SECTIONS.map((s) => ({ id: s, label: s==='bots'?'数字员工':t(`projects.sections.${s}`) }))}
       activeId={section}
       onSelect={setSection}
       title={project.name}
@@ -79,6 +80,7 @@ export const ProjectView = observer(function ProjectView() {
       {section === 'servers' && <Servers project={project} />}
       {section === 'applications' && <ProjectApplications key={project.id} project={project} />}
       {section === 'tasks' && <Tasks project={project} />}
+      {section === 'bots' && <ProjectBots key={project.id} project={project}/>}
     </SectionPage>
   );
 });

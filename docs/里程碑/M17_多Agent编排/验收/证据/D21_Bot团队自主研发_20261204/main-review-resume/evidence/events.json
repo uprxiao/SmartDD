@@ -1,0 +1,232 @@
+[
+  {
+    "at": "2026-12-04T13:55:55.168Z",
+    "event": "review-created",
+    "ticket": "core",
+    "sha": "b7bade0b3e787562223f4d5edd903c92e5f25dbe",
+    "reviewer": "rev-1",
+    "taskId": "d6758fc1-18e9-42bd-91f5-1b65ddd0a800",
+    "turnId": "ed22b4c4-a25a-4144-baa4-609a06a9cdfe",
+    "source": "system"
+  },
+  {
+    "at": "2026-12-04T13:55:55.317Z",
+    "event": "native-start",
+    "index": 1,
+    "taskId": "59246bee-1335-4d7c-a261-0392e1bc3d25",
+    "runId": "ca94c8a8-78d7-4a58-8648-a3d04e34b750",
+    "member": "lead",
+    "nativeTurnId": "01a24157-132f-76b0-bb42-e331d1c993c2",
+    "pid": 97555,
+    "driver": "codex-app-server",
+    "model": "gpt-6.1-sol"
+  },
+  {
+    "at": "2026-12-04T13:55:55.369Z",
+    "event": "native-start",
+    "index": 2,
+    "taskId": "d6758fc1-18e9-42bd-91f5-1b65ddd0a800",
+    "runId": "ac3fda2f-7641-4c7e-bf9d-25c7ba87b366",
+    "member": "rev-1",
+    "nativeTurnId": "01a24157-1366-7d01-86aa-818207202e17",
+    "pid": 97553,
+    "driver": "codex-app-server",
+    "model": "gpt-6.1-sol"
+  },
+  {
+    "at": "2026-12-04T13:56:06.087Z",
+    "event": "native-terminal",
+    "taskId": "59246bee-1335-4d7c-a261-0392e1bc3d25",
+    "runId": "ca94c8a8-78d7-4a58-8648-a3d04e34b750",
+    "member": "lead",
+    "nativeTurnId": "01a24157-132f-76b0-bb42-e331d1c993c2",
+    "status": "completed"
+  },
+  {
+    "at": "2026-12-04T13:56:10.435Z",
+    "event": "review-test-receipt",
+    "ticket": "core",
+    "sha": "b7bade0b3e787562223f4d5edd903c92e5f25dbe",
+    "reviewerTask": "d6758fc1-18e9-42bd-91f5-1b65ddd0a800",
+    "status": 0,
+    "objectivePassed": 19,
+    "objectiveCases": 19,
+    "worktreeUnchanged": true
+  },
+  {
+    "at": "2026-12-04T13:56:25.809Z",
+    "event": "native-terminal",
+    "taskId": "d6758fc1-18e9-42bd-91f5-1b65ddd0a800",
+    "runId": "ac3fda2f-7641-4c7e-bf9d-25c7ba87b366",
+    "member": "rev-1",
+    "nativeTurnId": "01a24157-1366-7d01-86aa-818207202e17",
+    "status": "completed"
+  },
+  {
+    "at": "2026-12-04T13:56:25.909Z",
+    "event": "drained",
+    "taskId": "d6758fc1-18e9-42bd-91f5-1b65ddd0a800",
+    "runId": "ac3fda2f-7641-4c7e-bf9d-25c7ba87b366",
+    "stopped": true,
+    "drained": true
+  },
+  {
+    "at": "2026-12-04T13:56:25.910Z",
+    "event": "review",
+    "ticket": "core",
+    "sha": "b7bade0b3e787562223f4d5edd903c92e5f25dbe",
+    "reviewer": "rev-1",
+    "verdict": "PASS",
+    "state": "passed",
+    "failCount": 0
+  },
+  {
+    "at": "2026-12-04T13:56:25.973Z",
+    "event": "integration-lineage",
+    "ticket": "core",
+    "attemptRange": {
+      "branch": "d21-integration_willyou_sla",
+      "base": "c2367815e59d001f42a8efe678d93465ed1c9244",
+      "head": "b7bade0b3e787562223f4d5edd903c92e5f25dbe",
+      "commits": [
+        "b7bade0b3e787562223f4d5edd903c92e5f25dbe"
+      ],
+      "files": [
+        "repair/storage.py",
+        "tests/test_service.py"
+      ],
+      "summary": "repair/storage.py     |  3 +++\n tests/test_service.py | 18 ++++++++++++++++++\n 2 files changed, 21 insertions(+)"
+    },
+    "fullRange": {
+      "branch": "d21-integration_willyou_sla",
+      "base": "364f817668d14ae3e5a4995ea0a396cc41a87533",
+      "head": "b7bade0b3e787562223f4d5edd903c92e5f25dbe",
+      "commits": [
+        "c2367815e59d001f42a8efe678d93465ed1c9244",
+        "b7bade0b3e787562223f4d5edd903c92e5f25dbe"
+      ],
+      "files": [
+        "repair/__init__.py",
+        "repair/domain.py",
+        "repair/service.py",
+        "repair/sla.py",
+        "repair/storage.py",
+        "tests/test_domain.py",
+        "tests/test_service.py",
+        "tests/test_sla.py",
+        "tests/test_storage.py"
+      ],
+      "summary": "repair/__init__.py    |   1 +\n repair/domain.py      |  46 ++++++++++++++++++++++\n repair/service.py     |  36 +++++++++++++++++\n repair/sla.py         |  49 +++++++++++++++++++++++\n repair/storage.py     | 107 ++++++++++++++++++++++++++++++++++++++++++++++++++\n tests/test_domain.py  |  32 +++++++++++++++\n tests/test_service.py |  76 +++++++++++++++++++++++++++++++++++\n tests/test_sla.py     |  18 +++++++++\n tests/test_storage.py |  59 ++++++++++++++++++++++++++++\n 9 files changed, 424 insertions(+)"
+    }
+  },
+  {
+    "at": "2026-12-04T13:56:26.258Z",
+    "event": "integrated",
+    "ticket": "core",
+    "sha": "b7bade0b3e787562223f4d5edd903c92e5f25dbe",
+    "integrationSha": "29087756a13ebd5dd7d62ecc38ba7982ad6ca592"
+  },
+  {
+    "at": "2026-12-04T13:56:26.403Z",
+    "event": "native-start",
+    "index": 3,
+    "taskId": "59246bee-1335-4d7c-a261-0392e1bc3d25",
+    "runId": "e4f36e29-d641-4c48-a9f4-3e7ce570c1a0",
+    "member": "lead",
+    "nativeTurnId": "01a24157-8ca0-7070-ab9f-d77c2a585218",
+    "pid": 98386,
+    "driver": "codex-app-server",
+    "model": "gpt-6.1-sol"
+  },
+  {
+    "at": "2026-12-04T13:56:26.543Z",
+    "event": "dependency-base-resolved",
+    "ticket": "api",
+    "acceptedBase": "364f817668d14ae3e5a4995ea0a396cc41a87533",
+    "actualBase": "29087756a13ebd5dd7d62ecc38ba7982ad6ca592",
+    "inputs": [
+      {
+        "ref": "spec.md",
+        "version": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5"
+      },
+      {
+        "ref": "ticket:core",
+        "version": "b7bade0b3e787562223f4d5edd903c92e5f25dbe",
+        "integrationSha": "29087756a13ebd5dd7d62ecc38ba7982ad6ca592"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-04T13:56:26.884Z",
+    "event": "native-start",
+    "index": 4,
+    "taskId": "b1d7d669-220f-4924-b557-6b9a104b08ee",
+    "runId": "c76a2f38-e532-4c5b-9276-3094daf4b6ed",
+    "member": "dev-2",
+    "nativeTurnId": "01a24157-8e81-7650-b8bc-0f8e620dead5",
+    "pid": 98452,
+    "driver": "codex-app-server",
+    "model": "gpt-6.1-sol"
+  },
+  {
+    "at": "2026-12-04T13:56:36.681Z",
+    "event": "native-terminal",
+    "taskId": "59246bee-1335-4d7c-a261-0392e1bc3d25",
+    "runId": "e4f36e29-d641-4c48-a9f4-3e7ce570c1a0",
+    "member": "lead",
+    "nativeTurnId": "01a24157-8ca0-7070-ab9f-d77c2a585218",
+    "status": "completed"
+  },
+  {
+    "at": "2026-12-04T13:57:43.569Z",
+    "event": "permission",
+    "taskId": "b1d7d669-220f-4924-b557-6b9a104b08ee",
+    "requestId": "d75cca42-02f2-4fff-b919-9215f19e44ae",
+    "kind": "command_approval",
+    "cmd": "/bin/zsh -lc 'python3 -m unittest discover -s tests'",
+    "approved": false
+  },
+  {
+    "at": "2026-12-04T13:57:56.492Z",
+    "event": "permission",
+    "taskId": "b1d7d669-220f-4924-b557-6b9a104b08ee",
+    "requestId": "057aa125-ed3f-4b6c-b39d-350f18fecffc",
+    "kind": "command_approval",
+    "cmd": "/bin/zsh -lc \"git add repair/reports.py repair/http_api.py tests/test_reports.py tests/test_http_api.py README.md && git commit -m 'Implement record reports and loopback JSON HTTP API' && git rev-parse HEAD\"",
+    "approved": true
+  },
+  {
+    "at": "2026-12-04T13:58:03.013Z",
+    "event": "native-terminal",
+    "taskId": "b1d7d669-220f-4924-b557-6b9a104b08ee",
+    "runId": "c76a2f38-e532-4c5b-9276-3094daf4b6ed",
+    "member": "dev-2",
+    "nativeTurnId": "01a24157-8e81-7650-b8bc-0f8e620dead5",
+    "status": "completed"
+  },
+  {
+    "at": "2026-12-04T13:58:03.177Z",
+    "event": "original-m14-notification",
+    "key": "result-c9049e27-4152-46b0-b78c-8b25624c2cc0",
+    "taskId": "59246bee-1335-4d7c-a261-0392e1bc3d25",
+    "original": "宿主子任务结果通知（来源 child_result，不是新的真人授权）。结果引用 c4b8267a-cb35-4a27-a448-3eb747789b3c；子任务 报表、loopback HTTP与交付说明 / b1d7d669-220f-4924-b557-6b9a104b08ee，attempt 1 状态 completed。正文通过 wy_observe 领取；此通知不含新授权。\n在原主分支 d21-integration 合并：先提交当前改动，再按顺序 git cherry-pick -x 96e0dbbf5f620276f265230be96e72e74f9947a3；逐文件解决冲突，保留双方意图。不要 reset --hard、checkout -- .、clean -fd 或强制推送。"
+  },
+  {
+    "at": "2026-12-04T13:58:03.291Z",
+    "event": "native-start",
+    "index": 5,
+    "taskId": "59246bee-1335-4d7c-a261-0392e1bc3d25",
+    "runId": "50cd9c80-dacf-4469-b38b-3a338de78b4f",
+    "member": "lead",
+    "nativeTurnId": "01a24159-0718-7401-b65f-1c896c18e876",
+    "pid": 883,
+    "driver": "codex-app-server",
+    "model": "gpt-6.1-sol"
+  },
+  {
+    "at": "2026-12-04T13:58:03.428Z",
+    "event": "fail",
+    "error": "Error: required method actual read missing api\n    at /Users/liubu/hx/4.uprxiao/SmartDD/docs/里程碑/M17_多Agent编排/技研/实验/D21/main.probe.test.ts:432:81\n    at file:///Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20",
+    "fatal": null
+  }
+]

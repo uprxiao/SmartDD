@@ -550,3 +550,40 @@ describe('复核 1755 投影回归', () => {
     expect(late[0]).toMatchObject({ terminal: 'completed', payload: { status: 'completed', childLog: ['迟到的进度'] } });
   });
 });
+
+describe('DEV13 managed actual operation receipts',()=>{
+  it('retains the original native command output past the former 16000-character preview and does not silently promote a nonzero exit',()=>{
+    const projector=new TimelineProjector('codex-app-server',Date.now,true,true),output='line\n'.repeat(4000)+'EXACT LAST RECEIVED OUTPUT';
+    const [row]=projector.project({type:'item.completed',nativeItemId:'actual-command',itemType:'commandExecution',
+      payload:{id:'actual-command',type:'commandExecution',command:'ordinary local test',cwd:'/fixture',status:'completed',exitCode:17,aggregatedOutput:output}});
+    expect(row.payload.output).toBe(output);
+    expect(row.payload.nativeReceipt).toEqual({version:1,source:'codex-item',key:'actual-command',status:'completed',complete:true});
+    expect(row.payload.nativeCommandFields).toEqual({schema:1,commandExact:true,cwdExact:true,exitCodeExact:true});
+    const [displayOnly]=projector.project({type:'item.completed',nativeItemId:'wrong-field-types',itemType:'commandExecution',
+      payload:{id:'wrong-field-types',type:'commandExecution',command:{display:'not a native command string'},cwd:123,status:'completed',exitCode:'0',aggregatedOutput:output}});
+    expect(displayOnly.payload.command).toBe('{"display":"not a native command string"}');
+    expect(displayOnly.payload.nativeCommandFields).toEqual({schema:1,commandExact:false,cwdExact:false,exitCodeExact:false});
+    const [partial]=projector.project({type:'item.completed',nativeItemId:'partial-command',itemType:'commandExecution',
+      payload:{id:'partial-command',type:'commandExecution',command:'ordinary local test',cwd:'/fixture',status:'completed',exitCode:0,aggregatedOutput:output,outputTruncated:true}});
+    expect(partial.payload.nativeReceipt).toMatchObject({complete:false});
+    const ordinary=new TimelineProjector('codex-app-server');
+    const [preview]=ordinary.project({type:'item.completed',nativeItemId:'ordinary-command',itemType:'commandExecution',
+      payload:{id:'ordinary-command',type:'commandExecution',command:'ordinary test',status:'completed',exitCode:0,aggregatedOutput:output}});
+    expect(preview.payload.output).toHaveLength(16_000);
+    expect(preview.payload.outputTruncated).toBe(true);
+    expect(preview.payload.nativeReceipt).toBeUndefined();
+    expect(preview.payload.nativeCommandFields).toBeUndefined();
+  });
+  it('keeps original managed Claude text tool results and marks a non-text or missing result incomplete',()=>{
+    const p=new TimelineProjector('claude-sdk',Date.now,true,true);
+    const output='x'.repeat(20_001);
+    // The SDK's native event, not the assistant's final text, supplies the receipt.
+    p.project({type:'item.completed',itemType:'assistant',nativeItemId:'assistant-message',payload:{id:'assistant-message',content:[{type:'tool_use',id:'raw-read',name:'Read',input:{file_path:'fixture.txt'}},{type:'tool_use',id:'mixed-read',name:'Read',input:{file_path:'other.txt'}}]}});
+    const [full,mixed]=p.project({type:'native',name:'user',payload:{type:'user',message:{content:[
+      {type:'tool_result',tool_use_id:'raw-read',is_error:false,content:[{type:'text',text:output}]},
+      {type:'tool_result',tool_use_id:'mixed-read',is_error:false,content:[{type:'text',text:'partial display'},{type:'image',source:{type:'base64',media_type:'image/png',data:'AA'}}]},
+    ]}}});
+    expect(full.payload.output).toBe(output);expect(full.payload.nativeReceipt).toMatchObject({source:'claude-result',key:'tool:raw-read',complete:true});
+    expect(mixed.payload.nativeReceipt).toMatchObject({source:'claude-result',complete:false});
+  });
+});

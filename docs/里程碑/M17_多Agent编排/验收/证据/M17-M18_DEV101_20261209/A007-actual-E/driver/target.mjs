@@ -1,0 +1,10 @@
+import {join} from 'node:path';
+export const ROOT="/private/tmp/willyou-a007-dev101-E.eOAgns";
+export const R='/private/tmp/willyou-bot-development.g3HVpS',F=join(R,'DEV101-source'),F100=join(R,'DEV100-source'),FM=join(R,'DEV101-source-manifest.json');
+export const PACK=join(R,'DEV101-release/mac-arm64/WillYou.app'),EXE=join(PACK,'Contents/MacOS/WillYou'),ASAR=join(PACK,'Contents/Resources/app.asar'),HELPER=join(PACK,'Contents/Resources/native/willyou-process-identity');
+export const REPO='/Users/liubu/hx/4.uprxiao/SmartDD',HARNESS=join(REPO,'scripts/lib/electron-harness.mjs');
+export const HOME=join(ROOT,'home'),DATA=join(ROOT,'userData'),TMP=join(ROOT,'ui-tmp'),PROJECT=join(ROOT,'own-project'),D=join(ROOT,'driver'),E=join(ROOT,'evidence');
+export const BINDING=join(E,'package-binding.json');
+export const basePath='/Users/liubu/.local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin';
+export const sourceSHA='a437c5b7ae07aed7e501d287a94eaa7909f937574581b3e73f037b229dd0bede',sourcePaths=372;
+export const seedSHA="88f3c2221847a79971435edb0d06b8ce3fd8d0364d86d3da280e729775a7ec31";

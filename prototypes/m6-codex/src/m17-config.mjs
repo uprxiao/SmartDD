@@ -133,6 +133,7 @@ export function compareReviewPair(review,producer,strict=false,projectReview=fal
 // For the integration review, compare with the actual group Tickets and integration producer;
 // for a design/specialized review, compare the explicit directly produced input.
 export function reviewedProducerIds(nodes,review){
+  if(review.b12TargetOnly&&review.targetProducerId)return [review.targetProducerId];
   if(review.target==='integration')return nodes.filter(n=>(n.kind==='group'||n.kind==='integrate')&&hasAncestor(nodes,review.id,x=>x.id===n.id)).map(n=>n.id);
   return review.deps.filter(id=>nodes.some(n=>n.id===id&&['group','work','integrate'].includes(n.kind)));
 }

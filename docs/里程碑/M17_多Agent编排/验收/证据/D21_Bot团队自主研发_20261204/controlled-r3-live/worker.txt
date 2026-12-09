@@ -1,0 +1,33 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/Users/liubu/hx/4.uprxiao/SmartDD[39m
+
+WARNING: proceeding, even though we could not create PATH aliases: CODEX_HOME points to "/private/tmp/willyou-d21-r3-native.Pks7ue/host-home/codex", but that path does not exist
+Preparing worktree (new branch 'r3-integration')
+Preparing worktree (new branch 'r3-upstream')
+Preparing worktree (new branch 'r3-unrelated')
+Preparing worktree (new branch 'r3-downstream')
+ [31m×[39m docs/里程碑/M17_多Agent编排/技研/实验/D21/r3-native.probe.test.ts[2m > [22mD21 R3 actual native upstream FAIL and original binding new version invalidates and rebuilds downstream[33m 147257[2mms[22m[39m
+[31m   → actual native turn did not complete r3-rework-downstream-0deb9ed63dde18a6 failed[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m docs/里程碑/M17_多Agent编排/技研/实验/D21/r3-native.probe.test.ts[2m > [22mD21 R3 actual native upstream FAIL and original binding new version invalidates and rebuilds downstream
+[31m[1mError[22m: actual native turn did not complete r3-rework-downstream-0deb9ed63dde18a6 failed[39m
+[36m [2m❯[22m native docs/里程碑/M17_多Agent编排/技研/实验/D21/r3-native.probe.test.ts:[2m114:68[22m[39m
+    [90m112|[39m       if(t&&['completed','failed','unknown','interrupted'].includes(t.…
+    [90m113|[39m     }
+    [90m114|[39m     if(t?.status!=='completed'||!t.run_id||!t.native_turn_id)throw Err…
+    [90m   |[39m                                                                    [31m^[39m
+    [90m115|[39m     const run=store.run(t.run_id)!,binding=store.binding(run.binding_i…
+    [90m116|[39m     const textOut=store.items(taskId,{limit:1000}).filter((x:any)=>x.t…
+[90m [2m❯[22m realRework docs/里程碑/M17_多Agent编排/技研/实验/D21/r3-native.probe.test.ts:[2m187:15[22m[39m
+[90m [2m❯[22m docs/里程碑/M17_多Agent编排/技研/实验/D21/r3-native.probe.test.ts:[2m232:14[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m   Start at [22m 22:04:17
+[2m   Duration [22m 147.82s[2m (transform 315ms, setup 0ms, import 455ms, tests 147.26s, environment 0ms)[22m
+

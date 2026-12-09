@@ -1,0 +1,173 @@
+{
+  "boundary": "Actual production relay and two loopback servers; synthetic JSON, no external provider/SDK/model",
+  "upstreamPort": 53222,
+  "relayPort": 53223,
+  "upstreamClosed": true,
+  "received": [
+    {
+      "method": "POST",
+      "path": "/v1/messages",
+      "peer": "127.0.0.1",
+      "authExact": true,
+      "model": "synthetic-inventory-model",
+      "effort": "high",
+      "tools": [
+        "mcp__wy_native_probe__wy_work_context",
+        "mcp__wy_native_probe__wy_work_input",
+        "mcp__wy_native_probe__wy_work_submit_fixture"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/messages/count_tokens",
+      "peer": "127.0.0.1",
+      "authExact": true,
+      "model": "synthetic-inventory-model",
+      "effort": null,
+      "tools": []
+    },
+    {
+      "method": "POST",
+      "path": "/v1/messages",
+      "peer": "127.0.0.1",
+      "authExact": true,
+      "model": "synthetic-inventory-model",
+      "effort": "high",
+      "tools": [
+        "mcp__wy_native_probe__wy_work_context",
+        "mcp__wy_native_probe__wy_work_input",
+        "mcp__wy_native_probe__wy_work_submit_fixture"
+      ]
+    }
+  ],
+  "observed": [
+    {
+      "phase": "first actual generation",
+      "result": {
+        "forwarded": 1,
+        "removedEmptySystemMessages": 0,
+        "rejected": 0,
+        "lastStatus": 200,
+        "requestGuardRejected": 0,
+        "lastRequest": {
+          "ready": true,
+          "model": "synthetic-inventory-model",
+          "effort": "high",
+          "modelMatches": true,
+          "effortMatches": true,
+          "roleExact": true,
+          "hostToolsOnly": true,
+          "currentEntryPresent": true
+        },
+        "generationForwarded": 1,
+        "lastGenerationStatus": 200,
+        "lastGenerationRequest": {
+          "ready": true,
+          "model": "synthetic-inventory-model",
+          "effort": "high",
+          "modelMatches": true,
+          "effortMatches": true,
+          "roleExact": true,
+          "hostToolsOnly": true,
+          "currentEntryPresent": true
+        }
+      }
+    },
+    {
+      "phase": "valid actual count_tokens after generation",
+      "result": {
+        "forwarded": 2,
+        "removedEmptySystemMessages": 0,
+        "rejected": 0,
+        "lastStatus": 200,
+        "requestGuardRejected": 0,
+        "lastRequest": {
+          "ready": true,
+          "model": "synthetic-inventory-model",
+          "effort": null,
+          "modelMatches": true,
+          "effortMatches": true,
+          "roleExact": true,
+          "hostToolsOnly": true,
+          "currentEntryPresent": true
+        },
+        "generationForwarded": 1,
+        "lastGenerationStatus": 200,
+        "lastGenerationRequest": {
+          "ready": true,
+          "model": "synthetic-inventory-model",
+          "effort": "high",
+          "modelMatches": true,
+          "effortMatches": true,
+          "roleExact": true,
+          "hostToolsOnly": true,
+          "currentEntryPresent": true
+        }
+      }
+    },
+    {
+      "phase": "second actual generation",
+      "result": {
+        "forwarded": 3,
+        "removedEmptySystemMessages": 0,
+        "rejected": 0,
+        "lastStatus": 200,
+        "requestGuardRejected": 0,
+        "lastRequest": {
+          "ready": true,
+          "model": "synthetic-inventory-model",
+          "effort": "high",
+          "modelMatches": true,
+          "effortMatches": true,
+          "roleExact": true,
+          "hostToolsOnly": true,
+          "currentEntryPresent": true
+        },
+        "generationForwarded": 2,
+        "lastGenerationStatus": 200,
+        "lastGenerationRequest": {
+          "ready": true,
+          "model": "synthetic-inventory-model",
+          "effort": "high",
+          "modelMatches": true,
+          "effortMatches": true,
+          "roleExact": true,
+          "hostToolsOnly": true,
+          "currentEntryPresent": true
+        }
+      }
+    },
+    {
+      "phase": "wrong synthetic selection rejected",
+      "result": {
+        "forwarded": 3,
+        "removedEmptySystemMessages": 0,
+        "rejected": 1,
+        "lastStatus": 200,
+        "requestGuardRejected": 1,
+        "lastRequest": {
+          "ready": false,
+          "model": "different-benign-synthetic-model",
+          "effort": "high",
+          "modelMatches": false,
+          "effortMatches": true,
+          "roleExact": true,
+          "hostToolsOnly": true,
+          "currentEntryPresent": true
+        },
+        "generationForwarded": 2,
+        "lastGenerationStatus": 200,
+        "lastGenerationRequest": {
+          "ready": true,
+          "model": "synthetic-inventory-model",
+          "effort": "high",
+          "modelMatches": true,
+          "effortMatches": true,
+          "roleExact": true,
+          "hostToolsOnly": true,
+          "currentEntryPresent": true
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+--- /private/tmp/willyou-bot-development.g3HVpS/DEV108-source/src/renderer/features/bots/config-editor.tsx	2026-12-08 09:26:44
++++ /private/tmp/willyou-bot-development.g3HVpS/DEV113-source/src/renderer/features/bots/config-editor.tsx	2026-12-09 11:42:43
+@@ -10,6 +10,7 @@
+ import {useBotAction,useBotTypes} from './api';
+ import {AiDraftPanel} from './ai-draft';
+ import {NativeProfileProbe} from './native-profile-probe';
++import {BotModelTargetFields} from './model-target-fields';
+ import {BotAvatar,ErrorLine,Field,NavTabs,Notice,SaveButton,botModelLabel,fileBase64,memberDisplayLabel} from './common';
+ const tabs=[{id:'basic',label:'基本信息'},{id:'identity',label:'身份与职责'},{id:'sop',label:'工作规范'},{id:'model',label:'模型与 Skills'}] as const;
+ type Tab=typeof tabs[number]['id'];
+@@ -30,6 +31,7 @@
+     setFormError(null);onSave?.(parsed.data,review,draftReceiptId);
+   };
+   const model=draft.model,profiles=(agents.data?.configs??[]).filter(p=>p.source!=='legacy'),currentProfile=model.kind==='profile'?profiles.find(p=>p.id===model.profileId):undefined;
++  const currentProvider=agents.data?.providers?.find(p=>p.id===currentProfile?.providerId),currentTool=agents.data?.tools?.find(t=>t.id===currentProfile?.toolId);
+   const skillKey=(r:BotConfigInput['skills'][number])=>r.kind==='catalog'?r.capabilityId:r.methodKey;
+   const skills=(registry.data?.items??[]).filter(s=>s.kind==='skill'&&s.managed&&s.enabled&&s.present&&s.status==='managed');
+   return <div className="wy-bot-editor">
+@@ -67,14 +69,14 @@
+         <Notice>配置只保存目标。实际模型、推理档位、完整方法包和安全权限在宿主预检确认，未证不自动回退。</Notice>
+         {model.kind==='recommendation'&&<div className="wy-bot-recommendation">官方目标：{botModelLabel(model)}</div>}
+         <Field label="本机 Agent / Profile"><select value={model.kind==='profile'?model.profileId:''} onChange={e=>{
+-          if(!e.target.value)return;const p=profiles.find(p=>p.id===e.target.value);if(!p)return;
+-          update('model',{kind:'profile',profileId:p.id,model:p.models.includes(model.model)?model.model:p.defaultModel??p.models[0]??'',effort:model.effort});
++          if(!e.target.value)return;const p=profiles.find(p=>p.id===e.target.value);if(!p?.available||p.loggedOut)return;
++          update('model',{kind:'profile',profileId:p.id,model:model.model,effort:model.effort});
+         }}><option value="">{model.kind==='recommendation'?'尚未选择本机 Profile':'选择本机 Profile'}</option>
+           {model.kind==='profile'&&model.profileId&&!currentProfile&&<option value={model.profileId}>原 Profile 缺失</option>}
+-          {profiles.map(p=><option key={p.id} value={p.id} disabled={!p.available}>{p.name} · {p.kind}{!p.available?'（不可用）':''}</option>)}</select></Field>
++          {profiles.map(p=><option key={p.id} value={p.id} disabled={!p.available||p.loggedOut}>{p.name} · {p.kind}{!p.available||p.loggedOut?'（不可用）':''}</option>)}</select></Field>
+         {model.kind==='profile'&&<>
+-          <Field label="目标模型"><Input value={model.model} list="wy-bot-profile-models" onChange={e=>update('model',{...model,model:e.target.value})}/><datalist id="wy-bot-profile-models">{currentProfile?.models.map(m=><option value={m} key={m}/>)}</datalist></Field>
+-          <Field label="目标推理档位"><Input value={model.effort??''} placeholder="执行器默认（留空）" onChange={e=>update('model',{...model,effort:e.target.value||null})}/></Field>
++          <BotModelTargetFields key={model.profileId} target={model} profile={currentProfile} provider={currentProvider} tool={currentTool}
++            readOnly={readOnly} update={value=>update('model',value)}/>
+           <NativeProfileProbe key={model.profileId+':'+model.model+':'+(model.effort??'')} target={model} readOnly={readOnly}/>
+         </>}
+         <div><h3>已选方法（{draft.skills.length}）</h3><div className="wy-bot-chip-list">{draft.skills.map(s=><span key={skillKey(s)} className="wy-bot-chip">{s.kind==='recommendation'?s.methodKey+'（待绑定）':registry.data?.items.find(i=>i.id===s.capabilityId)?.name??s.capabilityId}{!readOnly&&<button type="button" aria-label={'移除 '+skillKey(s)} onClick={()=>update('skills',draft.skills.filter(r=>skillKey(r)!==skillKey(s)))}>×</button>}</span>)}</div></div>

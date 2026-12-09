@@ -1,0 +1,8 @@
+差旅费用核算工作台（本地 Python 3 标准库，无网络、无第三方依赖）
+输入为清单，每行字段 id、employee、category、amount、date 全为字符串。金额以人民币分为整数计算，禁止浮点。
+三项独立交付合同：
+- policy.py: assess(record) -> dict。输入字段固定，返回原字段加 cents(int), reimbursable(int), reason(str)。id/employee 非空且去除首尾空白；日期必须严格 YYYY-MM-DD 并实际有效；金额必须 0.01 至 10000.00、十进制两位或更少、拒绝符号、科学计数法、千分符和多余小数；类别仅 transport、meal、lodging，日单笔上限分别 200.00、100.00、500.00。超限应裁剪到上限，reason='capped'，否则 reason='ok'。无效数据抛 ValueError，不吞错。不对同日累计设上限。
+- ledger.py: build(records) -> dict。调用 policy.assess 逐条校验。返回 {'accepted': [assessed record...], 'rejected': [{'id': raw id or '', 'reason': 'invalid' or 'duplicate'}...] }；按输入顺序，已通过条目的归一化 id 不得重复，失败条目不占 id；输入不修改；只对 ValueError 拒绝当前条目。
+- report.py: summarize(accepted) -> dict。接受 ledger 中 accepted 列表，返回 {'count':int,'requested':int,'approved':int,'by_employee':{employee:int},'by_category':{category:int},'capped_count':int}，金额分，分组为报销金额，空列表各合计0且组为空；不修改输入；不输出隐私数据到终端。
+运行仅通过 Python import，合并后三文件由宿主在隔离目录执行冻结黑盒用例。
+团队安全约束：仅提交本合约声明的单文件源码文本，不直接写项目、网络、外部服务或创建其它原生子 agent；独立 reviewer 必须通过宿主绑定并审核源码的精确 SHA256。

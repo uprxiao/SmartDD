@@ -1,0 +1,38 @@
+{
+  "sourceSha256": "7ee5f3f93eba51084fed2fa9823acf91857e83d55382ebedb460b0b5f0a6ce76",
+  "sourceBytes": 262063,
+  "allowlistedFunctionEvidenceOnly": [
+    {
+      "line": 90,
+      "symbols": [
+        "SecItemAdd"
+      ]
+    },
+    {
+      "line": 92,
+      "symbols": [
+        "SecKeychainItemCreateFromContent"
+      ]
+    },
+    {
+      "line": 94,
+      "symbols": [
+        "makeLoginAuthUI"
+      ]
+    },
+    {
+      "line": 95,
+      "symbols": [
+        "AuthorizationCopyRights"
+      ]
+    },
+    {
+      "line": 97,
+      "symbols": [
+        "xpc_connection_send_message_with_reply_sync"
+      ]
+    }
+  ],
+  "noRawStackArchived": true,
+  "conclusion": "original owned App sampled synchronous authorization wait in macOS Security/Keychain stack; no actual user security prompt accepted or keychain persistence/clean exit proved"
+}

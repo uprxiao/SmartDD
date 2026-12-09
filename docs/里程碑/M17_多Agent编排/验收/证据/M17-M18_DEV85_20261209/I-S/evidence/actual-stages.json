@@ -1,0 +1,697 @@
+[
+  {
+    "name": "actual-manual-pty-scope-and-write",
+    "pass": true,
+    "at": "2026-12-08T16:49:48.473Z",
+    "actual": {
+      "A": {
+        "marker": "A052_A_BEFORE",
+        "actual": "A052_A_BEFORE:/private/tmp/willyou-a052-dev80-je7hl5/project-a",
+        "identity": {
+          "pid": 82804,
+          "startedAt": "darwin-proc-v1:1796748588:176416"
+        },
+        "ptyId": "61c522d3-0388-432d-ac94-66561fcd3344"
+      },
+      "B": {
+        "marker": "A052_B_BEFORE",
+        "actual": "A052_B_BEFORE:/private/tmp/willyou-a052-dev80-je7hl5/project-b",
+        "identity": {
+          "pid": 82810,
+          "startedAt": "darwin-proc-v1:1796748588:214340"
+        },
+        "ptyId": "d01fcbb0-88e6-4a98-884e-48d4ff178c27"
+      },
+      "active": [
+        {
+          "taskId": "c586adf8-791c-4dff-8f04-553ed8b655e4",
+          "ptyId": "61c522d3-0388-432d-ac94-66561fcd3344",
+          "projectId": "a11683c2-b0b7-444d-8ddc-1058112a657b",
+          "initialCwd": "/private/tmp/willyou-a052-dev80-je7hl5/project-a",
+          "currentCwdVerified": false
+        },
+        {
+          "taskId": "e698ec12-d1e3-4f9c-a6fe-bac43abfa158",
+          "ptyId": "d01fcbb0-88e6-4a98-884e-48d4ff178c27",
+          "projectId": "d9cd338a-816a-4429-8fb4-6b9acd0f18fd",
+          "initialCwd": "/private/tmp/willyou-a052-dev80-je7hl5/project-b",
+          "currentCwdVerified": false
+        }
+      ],
+      "writer": {
+        "pid": 82817,
+        "parentPid": 82804,
+        "execPath": "/usr/local/bin/node",
+        "cwd": "/private/tmp/willyou-a052-dev80-je7hl5/project-a",
+        "device": "16777231",
+        "inode": "436827072",
+        "target": "/private/tmp/willyou-a052-dev80-je7hl5/project-a/a052-own-write.txt",
+        "initialBytes": 34,
+        "identity": {
+          "pid": 82817,
+          "startedAt": "darwin-proc-v1:1796748588:249869"
+        },
+        "associated": {
+          "root": {
+            "pid": 82804,
+            "startedAt": "darwin-proc-v1:1796748588:176416"
+          },
+          "pid": 82817,
+          "startedAt": "darwin-proc-v1:1796748588:249869",
+          "executable": "/usr/local/bin/node"
+        },
+        "processRow": {
+          "pid": 82817,
+          "parentPid": 82804,
+          "source": "fixed own writer process.ppid corroborated by actual Darwin native-child association"
+        },
+        "actualRoot": {
+          "path": "/private/tmp/willyou-a052-dev80-je7hl5/project-a/a052-own-write.txt",
+          "dev": "16777231",
+          "ino": "436827072",
+          "nlink": "1"
+        },
+        "currentBytes": 47,
+        "rootGroup": {
+          "state": "running",
+          "processes": [
+            {
+              "pid": 82804,
+              "startedAt": "darwin-proc-v1:1796748588:176416"
+            }
+          ]
+        },
+        "childGroup": {
+          "state": "running",
+          "processes": [
+            {
+              "pid": 82817,
+              "startedAt": "darwin-proc-v1:1796748588:249869"
+            }
+          ]
+        }
+      },
+      "controlledUnknown": {
+        "taskId": "e67f0d72-0828-4d73-a365-2298faa1b253",
+        "projectId": "5f0118cb-8c29-4f82-969a-ffbd13e94532",
+        "initialCwd": "/private/tmp/willyou-a052-dev80-je7hl5/project-u",
+        "currentCwdVerified": false,
+        "actualPid": null,
+        "actualPty": null,
+        "logicalFixtureOnly": true
+      }
+    }
+  },
+  {
+    "name": "real-managed-same-domain-waits",
+    "pass": true,
+    "at": "2026-12-08T16:49:48.595Z",
+    "actual": {
+      "admission": {
+        "id": "97c790c7-68bf-4f48-bd2d-6cfb25f9de0a",
+        "sequence": 1,
+        "input": {
+          "workId": "b6db5e52-89bd-4352-8439-b22a182cac6a",
+          "workRunId": null,
+          "attemptId": null,
+          "memberId": "8651e207-bd7d-4aab-9517-188f438f836a",
+          "taskId": "a555c32c-ae5d-4589-a5ce-ae09b6a2a300",
+          "turnId": "b19b3a05-e9d6-40e9-91e8-0fee7328bc7c",
+          "profileId": "profile-local",
+          "model": "local-synthetic-text",
+          "effort": "high"
+        },
+        "state": "queued",
+        "reason": "user-terminal-current-directory-unverified",
+        "ownerEpoch": null,
+        "resource": null,
+        "budgetOperationId": null,
+        "runId": null,
+        "drain": null,
+        "createdAt": 1796748588475,
+        "claimedAt": null,
+        "releasedAt": null
+      },
+      "originalTurn": {
+        "turn_id": "b19b3a05-e9d6-40e9-91e8-0fee7328bc7c",
+        "task_id": "a555c32c-ae5d-4589-a5ce-ae09b6a2a300",
+        "run_id": null,
+        "client_input_id": "4b9ba1b9-8c51-4010-a8a6-fcc10bd2ec93",
+        "input_ref": "{\"text\":\"A052 A 同域等待 original accepted safe local resource request; no native issue.\"}",
+        "source_kind": "system",
+        "status": "accepted",
+        "native_turn_id": null,
+        "accepted_at": "2026-12-08T16:49:48.037Z",
+        "started_at": null,
+        "ended_at": null,
+        "error_code": null
+      },
+      "actualQueue": null,
+      "budgetOperations": 0,
+      "stillActualPtys": [
+        {
+          "taskId": "c586adf8-791c-4dff-8f04-553ed8b655e4",
+          "ptyId": "61c522d3-0388-432d-ac94-66561fcd3344",
+          "projectId": "a11683c2-b0b7-444d-8ddc-1058112a657b",
+          "initialCwd": "/private/tmp/willyou-a052-dev80-je7hl5/project-a",
+          "currentCwdVerified": false
+        },
+        {
+          "taskId": "e698ec12-d1e3-4f9c-a6fe-bac43abfa158",
+          "ptyId": "d01fcbb0-88e6-4a98-884e-48d4ff178c27",
+          "projectId": "d9cd338a-816a-4429-8fb4-6b9acd0f18fd",
+          "initialCwd": "/private/tmp/willyou-a052-dev80-je7hl5/project-b",
+          "currentCwdVerified": false
+        }
+      ],
+      "writerBytes": 60
+    }
+  },
+  {
+    "name": "independent-real-directory-claim-and-unknown-retained",
+    "pass": true,
+    "at": "2026-12-08T16:49:48.610Z",
+    "actual": {
+      "independentGrant": {
+        "id": "e8cae2f6-17c0-44d5-a9b2-0eb96fc8c970",
+        "sequence": 2,
+        "input": {
+          "workId": "c615cefb-dcd4-4637-a373-c8dcbe2b7ba7",
+          "workRunId": null,
+          "attemptId": null,
+          "memberId": "3470e0b9-7f49-40e5-89e5-51bd1944c36e",
+          "taskId": "4ad6daeb-db74-4a9c-9f80-7c6d949836fb",
+          "turnId": "b6aa6801-8fcd-4215-b831-58aa07be0eed",
+          "profileId": "profile-local",
+          "model": "local-synthetic-text",
+          "effort": "high"
+        },
+        "state": "claimed",
+        "reason": "complete-admission",
+        "ownerEpoch": "9c753125-ea53-44cf-8823-3608099ef96c",
+        "resource": {
+          "actualQueueId": "00a0b269-dcc9-4fe6-98bb-cd4c8879cce4",
+          "resourceIdentity": "/private/tmp/willyou-a052-dev80-je7hl5/project-q:16777231:436826983",
+          "evidenceId": "A052-controlled-own-local-4ad6daeb-db74-4a9c-9f80-7c6d949836fb",
+          "evidenceDigest": "8ec136b3ff61d90d414bc347783e2b9882d6c6e432eb8f831b21dd429fa1b38d",
+          "kind": "shared-write"
+        },
+        "budgetOperationId": "bae36953-ba05-430c-b5a5-afdc5514c5f3",
+        "runId": null,
+        "drain": null,
+        "createdAt": 1796748588597,
+        "claimedAt": 1796748588600,
+        "releasedAt": null
+      },
+      "independentQueue": {
+        "queue_id": "00a0b269-dcc9-4fe6-98bb-cd4c8879cce4",
+        "directory_identity": "/private/tmp/willyou-a052-dev80-je7hl5/project-q:16777231:436826983",
+        "task_id": "4ad6daeb-db74-4a9c-9f80-7c6d949836fb",
+        "run_id": null,
+        "kind": "write",
+        "state": "active",
+        "accepted_order": 1,
+        "created_at": "2026-12-08T16:49:48.598Z",
+        "ended_at": null
+      },
+      "unknown": {
+        "id": "b753a847-ece6-49c9-b364-62b118ef5b92",
+        "sequence": 3,
+        "input": {
+          "workId": "3d579489-ef02-4020-9bc2-c299c4c3561e",
+          "workRunId": null,
+          "attemptId": null,
+          "memberId": "f9e37fae-5c0c-4838-ba7c-e755bc8ced58",
+          "taskId": "f03b9341-e6e6-4b4a-93f0-6c58bb19eced",
+          "turnId": "54899f81-21b2-469d-817c-c2bc25bd6ce2",
+          "profileId": "profile-local",
+          "model": "local-synthetic-text",
+          "effort": "high"
+        },
+        "state": "queued",
+        "reason": "user-terminal-current-directory-unverified",
+        "ownerEpoch": null,
+        "resource": null,
+        "budgetOperationId": null,
+        "runId": null,
+        "drain": null,
+        "createdAt": 1796748588601,
+        "claimedAt": null,
+        "releasedAt": null
+      },
+      "originalAStillSame": {
+        "id": "97c790c7-68bf-4f48-bd2d-6cfb25f9de0a",
+        "sequence": 1,
+        "input": {
+          "workId": "b6db5e52-89bd-4352-8439-b22a182cac6a",
+          "workRunId": null,
+          "attemptId": null,
+          "memberId": "8651e207-bd7d-4aab-9517-188f438f836a",
+          "taskId": "a555c32c-ae5d-4589-a5ce-ae09b6a2a300",
+          "turnId": "b19b3a05-e9d6-40e9-91e8-0fee7328bc7c",
+          "profileId": "profile-local",
+          "model": "local-synthetic-text",
+          "effort": "high"
+        },
+        "state": "queued",
+        "reason": "user-terminal-current-directory-unverified",
+        "ownerEpoch": null,
+        "resource": null,
+        "budgetOperationId": null,
+        "runId": null,
+        "drain": null,
+        "createdAt": 1796748588475,
+        "claimedAt": null,
+        "releasedAt": null
+      },
+      "originalRetryNoTableChange": true
+    }
+  },
+  {
+    "name": "normal-exact-A-drain-original-key-and-independent-B",
+    "pass": true,
+    "at": "2026-12-08T16:49:48.820Z",
+    "actual": {
+      "writerAfter": {
+        "done": {
+          "pid": 82817,
+          "ticks": 3,
+          "explicit": true,
+          "bytes": 87,
+          "digest": "f7eb7776a78742a5be07d7a433b3f109ff7c9382682eb42f19d6821391309af3",
+          "code": 0
+        },
+        "identity": {
+          "pid": 82817,
+          "startedAt": "darwin-proc-v1:1796748588:249869"
+        },
+        "state": "stopped",
+        "file": {
+          "path": "/private/tmp/willyou-a052-dev80-je7hl5/project-a/a052-own-write.txt",
+          "dev": "16777231",
+          "ino": "436827072",
+          "nlink": "1"
+        },
+        "sha256": "f7eb7776a78742a5be07d7a433b3f109ff7c9382682eb42f19d6821391309af3",
+        "body": "A052 synthetic normal local write\nlocal tick 1\nlocal tick 2\nlocal tick 3\nnormal finish\n"
+      },
+      "Aexit": {
+        "identity": {
+          "pid": 82804,
+          "startedAt": "darwin-proc-v1:1796748588:176416"
+        },
+        "ptyId": "61c522d3-0388-432d-ac94-66561fcd3344",
+        "taskId": "c586adf8-791c-4dff-8f04-553ed8b655e4",
+        "exitCode": 0,
+        "actualState": "stopped",
+        "group": {
+          "state": "stopped",
+          "processes": []
+        }
+      },
+      "Bafter": {
+        "marker": "A052_B_AFTER-A",
+        "actual": "A052_B_AFTER-A:/private/tmp/willyou-a052-dev80-je7hl5/project-b",
+        "identity": {
+          "pid": 82810,
+          "startedAt": "darwin-proc-v1:1796748588:214340"
+        },
+        "ptyId": "d01fcbb0-88e6-4a98-884e-48d4ff178c27"
+      },
+      "Aoriginal": {
+        "id": "97c790c7-68bf-4f48-bd2d-6cfb25f9de0a",
+        "sequence": 1,
+        "input": {
+          "workId": "b6db5e52-89bd-4352-8439-b22a182cac6a",
+          "workRunId": null,
+          "attemptId": null,
+          "memberId": "8651e207-bd7d-4aab-9517-188f438f836a",
+          "taskId": "a555c32c-ae5d-4589-a5ce-ae09b6a2a300",
+          "turnId": "b19b3a05-e9d6-40e9-91e8-0fee7328bc7c",
+          "profileId": "profile-local",
+          "model": "local-synthetic-text",
+          "effort": "high"
+        },
+        "state": "claimed",
+        "reason": "complete-admission",
+        "resource": {
+          "actualQueueId": "11972f32-8e9d-4141-8d8b-6a222b0a953a",
+          "resourceIdentity": "/private/tmp/willyou-a052-dev80-je7hl5/project-a:16777231:436826981",
+          "evidenceId": "A052-controlled-own-local-a555c32c-ae5d-4589-a5ce-ae09b6a2a300",
+          "evidenceDigest": "25682d4a0eac7711c838d880ec82f29fb6b862d221eca05da3cd606c847e24b7",
+          "kind": "shared-write"
+        },
+        "budgetOperationId": "8d48610f-bf61-47e8-a2b4-d3d433ba6511"
+      },
+      "claimedAfterA": true,
+      "unknownSubstituteStill": {
+        "id": "b753a847-ece6-49c9-b364-62b118ef5b92",
+        "sequence": 3,
+        "input": {
+          "workId": "3d579489-ef02-4020-9bc2-c299c4c3561e",
+          "workRunId": null,
+          "attemptId": null,
+          "memberId": "f9e37fae-5c0c-4838-ba7c-e755bc8ced58",
+          "taskId": "f03b9341-e6e6-4b4a-93f0-6c58bb19eced",
+          "turnId": "54899f81-21b2-469d-817c-c2bc25bd6ce2",
+          "profileId": "profile-local",
+          "model": "local-synthetic-text",
+          "effort": "high"
+        },
+        "state": "queued",
+        "reason": "user-terminal-current-directory-unverified",
+        "ownerEpoch": null,
+        "resource": null,
+        "budgetOperationId": null,
+        "runId": null,
+        "drain": null,
+        "createdAt": 1796748588601,
+        "claimedAt": null,
+        "releasedAt": null
+      },
+      "QActive": {
+        "queue_id": "00a0b269-dcc9-4fe6-98bb-cd4c8879cce4",
+        "directory_identity": "/private/tmp/willyou-a052-dev80-je7hl5/project-q:16777231:436826983",
+        "task_id": "4ad6daeb-db74-4a9c-9f80-7c6d949836fb",
+        "run_id": null,
+        "kind": "write",
+        "state": "active",
+        "accepted_order": 1,
+        "created_at": "2026-12-08T16:49:48.598Z",
+        "ended_at": null
+      },
+      "seedOnlyRetainsPriorWait": false
+    }
+  },
+  {
+    "name": "physical-closed-and-only-known-test-reservations-released",
+    "pass": true,
+    "at": "2026-12-08T16:49:48.859Z",
+    "actual": {
+      "Aexit": {
+        "identity": {
+          "pid": 82804,
+          "startedAt": "darwin-proc-v1:1796748588:176416"
+        },
+        "ptyId": "61c522d3-0388-432d-ac94-66561fcd3344",
+        "taskId": "c586adf8-791c-4dff-8f04-553ed8b655e4",
+        "exitCode": 0,
+        "actualState": "stopped",
+        "group": {
+          "state": "stopped",
+          "processes": []
+        }
+      },
+      "Bexit": {
+        "identity": {
+          "pid": 82810,
+          "startedAt": "darwin-proc-v1:1796748588:214340"
+        },
+        "ptyId": "d01fcbb0-88e6-4a98-884e-48d4ff178c27",
+        "taskId": "e698ec12-d1e3-4f9c-a6fe-bac43abfa158",
+        "exitCode": 0,
+        "actualState": "stopped",
+        "group": {
+          "state": "stopped",
+          "processes": []
+        }
+      },
+      "actualPtYs": 0,
+      "teardown": [
+        {
+          "label": "Q 独立对照",
+          "originalTerminal": {
+            "receiptId": "m14-turn-terminal:b6aa6801-8fcd-4215-b831-58aa07be0eed:7",
+            "digest": "0e54424f14e77bd711e24815fb3aedbf66a8635a9d4aa34c356c8d3ed5842b0d",
+            "turn": {
+              "turn_id": "b6aa6801-8fcd-4215-b831-58aa07be0eed",
+              "task_id": "4ad6daeb-db74-4a9c-9f80-7c6d949836fb",
+              "run_id": null,
+              "client_input_id": "f13ef2df-41c4-4281-b00b-e8955f01f46f",
+              "input_ref": "{\"text\":\"A052 Q 独立对照 original accepted safe local resource request; no native issue.\"}",
+              "source_kind": "system",
+              "status": "canceled",
+              "native_turn_id": null,
+              "accepted_at": "2026-12-08T16:49:48.106Z",
+              "started_at": null,
+              "ended_at": "2026-12-08T16:49:48.854Z",
+              "error_code": "A052_KNOWN_UNISSUED_TEST_TEARDOWN"
+            },
+            "identity": {
+              "taskId": "4ad6daeb-db74-4a9c-9f80-7c6d949836fb",
+              "turnId": "b6aa6801-8fcd-4215-b831-58aa07be0eed",
+              "runId": null,
+              "nativeTurnId": null,
+              "status": "canceled",
+              "startedAt": null,
+              "endedAt": "2026-12-08T16:49:48.854Z",
+              "errorCode": "A052_KNOWN_UNISSUED_TEST_TEARDOWN",
+              "eventSeq": 7,
+              "eventTime": "2026-12-08T16:49:48.854Z"
+            }
+          },
+          "queue": {
+            "queue_id": "00a0b269-dcc9-4fe6-98bb-cd4c8879cce4",
+            "directory_identity": "/private/tmp/willyou-a052-dev80-je7hl5/project-q:16777231:436826983",
+            "task_id": "4ad6daeb-db74-4a9c-9f80-7c6d949836fb",
+            "run_id": null,
+            "kind": "write",
+            "state": "released",
+            "accepted_order": 1,
+            "created_at": "2026-12-08T16:49:48.598Z",
+            "ended_at": "2026-12-08T16:49:48.855Z"
+          },
+          "budget": {
+            "id": "bae36953-ba05-430c-b5a5-afdc5514c5f3",
+            "workId": "c615cefb-dcd4-4637-a373-c8dcbe2b7ba7",
+            "workRunId": null,
+            "attemptId": null,
+            "operationKey": "turn:172664ba4fc7c11c8bef07512f46e23b182e65f08969c52d904574aed2145597",
+            "input": {
+              "workId": "c615cefb-dcd4-4637-a373-c8dcbe2b7ba7",
+              "workRunId": null,
+              "attemptId": null,
+              "memberId": "3470e0b9-7f49-40e5-89e5-51bd1944c36e",
+              "taskId": "4ad6daeb-db74-4a9c-9f80-7c6d949836fb",
+              "turnId": "b6aa6801-8fcd-4215-b831-58aa07be0eed",
+              "profileId": "profile-local",
+              "model": "local-synthetic-text",
+              "effort": "high"
+            },
+            "quote": {
+              "currency": null,
+              "estimateMicros": null,
+              "hardMaximumMicros": null,
+              "hardEnforcement": null,
+              "source": "宿主只核管理回合；供应商计量/硬费用不可核"
+            },
+            "usage": {
+              "originalReceiptId": "m14-turn-terminal:b6aa6801-8fcd-4215-b831-58aa07be0eed:7",
+              "originalDigest": "0e54424f14e77bd711e24815fb3aedbf66a8635a9d4aa34c356c8d3ed5842b0d",
+              "outcome": "not-issued",
+              "tokens": null,
+              "estimateMicros": null,
+              "chargedMicros": null,
+              "currency": null,
+              "source": "M14 原回合及原发行身份；只核宿主管理次数，不确认供应商实际费用"
+            },
+            "policyRevisionId": null,
+            "state": "cancelled",
+            "createdAt": 1796748588599,
+            "issuedAt": null,
+            "settledAt": 1796748588856
+          },
+          "admission": {
+            "id": "e8cae2f6-17c0-44d5-a9b2-0eb96fc8c970",
+            "sequence": 2,
+            "input": {
+              "workId": "c615cefb-dcd4-4637-a373-c8dcbe2b7ba7",
+              "workRunId": null,
+              "attemptId": null,
+              "memberId": "3470e0b9-7f49-40e5-89e5-51bd1944c36e",
+              "taskId": "4ad6daeb-db74-4a9c-9f80-7c6d949836fb",
+              "turnId": "b6aa6801-8fcd-4215-b831-58aa07be0eed",
+              "profileId": "profile-local",
+              "model": "local-synthetic-text",
+              "effort": "high"
+            },
+            "state": "released",
+            "reason": "actual-drain-verified",
+            "ownerEpoch": "9c753125-ea53-44cf-8823-3608099ef96c",
+            "resource": {
+              "actualQueueId": "00a0b269-dcc9-4fe6-98bb-cd4c8879cce4",
+              "resourceIdentity": "/private/tmp/willyou-a052-dev80-je7hl5/project-q:16777231:436826983",
+              "evidenceId": "A052-controlled-own-local-4ad6daeb-db74-4a9c-9f80-7c6d949836fb",
+              "evidenceDigest": "8ec136b3ff61d90d414bc347783e2b9882d6c6e432eb8f831b21dd429fa1b38d",
+              "kind": "shared-write"
+            },
+            "budgetOperationId": "bae36953-ba05-430c-b5a5-afdc5514c5f3",
+            "runId": null,
+            "drain": {
+              "originalReceiptId": "m14-turn-terminal:b6aa6801-8fcd-4215-b831-58aa07be0eed:7",
+              "originalDigest": "efc79bc6bcd3315a17d82daaeb729828050c0bfced84e9fed20f239187202b60",
+              "actualQueueReleased": true,
+              "nativeSafe": true,
+              "descendantsSafe": true,
+              "businessSafe": true,
+              "admissionFrozen": true
+            },
+            "createdAt": 1796748588597,
+            "claimedAt": 1796748588600,
+            "releasedAt": 1796748588858
+          }
+        },
+        {
+          "label": "A 同域等待",
+          "originalTerminal": {
+            "receiptId": "m14-turn-terminal:b19b3a05-e9d6-40e9-91e8-0fee7328bc7c:7",
+            "digest": "c93e7a83cd535f91e86f6ed9c7f7ac0bbe249f6363912b46c662c1f0946dcc3e",
+            "turn": {
+              "turn_id": "b19b3a05-e9d6-40e9-91e8-0fee7328bc7c",
+              "task_id": "a555c32c-ae5d-4589-a5ce-ae09b6a2a300",
+              "run_id": null,
+              "client_input_id": "4b9ba1b9-8c51-4010-a8a6-fcc10bd2ec93",
+              "input_ref": "{\"text\":\"A052 A 同域等待 original accepted safe local resource request; no native issue.\"}",
+              "source_kind": "system",
+              "status": "canceled",
+              "native_turn_id": null,
+              "accepted_at": "2026-12-08T16:49:48.037Z",
+              "started_at": null,
+              "ended_at": "2026-12-08T16:49:48.858Z",
+              "error_code": "A052_KNOWN_UNISSUED_TEST_TEARDOWN"
+            },
+            "identity": {
+              "taskId": "a555c32c-ae5d-4589-a5ce-ae09b6a2a300",
+              "turnId": "b19b3a05-e9d6-40e9-91e8-0fee7328bc7c",
+              "runId": null,
+              "nativeTurnId": null,
+              "status": "canceled",
+              "startedAt": null,
+              "endedAt": "2026-12-08T16:49:48.858Z",
+              "errorCode": "A052_KNOWN_UNISSUED_TEST_TEARDOWN",
+              "eventSeq": 7,
+              "eventTime": "2026-12-08T16:49:48.858Z"
+            }
+          },
+          "queue": {
+            "queue_id": "11972f32-8e9d-4141-8d8b-6a222b0a953a",
+            "directory_identity": "/private/tmp/willyou-a052-dev80-je7hl5/project-a:16777231:436826981",
+            "task_id": "a555c32c-ae5d-4589-a5ce-ae09b6a2a300",
+            "run_id": null,
+            "kind": "write",
+            "state": "released",
+            "accepted_order": 2,
+            "created_at": "2026-12-08T16:49:48.815Z",
+            "ended_at": "2026-12-08T16:49:48.858Z"
+          },
+          "budget": {
+            "id": "8d48610f-bf61-47e8-a2b4-d3d433ba6511",
+            "workId": "b6db5e52-89bd-4352-8439-b22a182cac6a",
+            "workRunId": null,
+            "attemptId": null,
+            "operationKey": "turn:81fb74ebb30370736d85ad9791788b036a6dc1a16e4528e7b86a86ebb91b878f",
+            "input": {
+              "workId": "b6db5e52-89bd-4352-8439-b22a182cac6a",
+              "workRunId": null,
+              "attemptId": null,
+              "memberId": "8651e207-bd7d-4aab-9517-188f438f836a",
+              "taskId": "a555c32c-ae5d-4589-a5ce-ae09b6a2a300",
+              "turnId": "b19b3a05-e9d6-40e9-91e8-0fee7328bc7c",
+              "profileId": "profile-local",
+              "model": "local-synthetic-text",
+              "effort": "high"
+            },
+            "quote": {
+              "currency": null,
+              "estimateMicros": null,
+              "hardMaximumMicros": null,
+              "hardEnforcement": null,
+              "source": "宿主只核管理回合；供应商计量/硬费用不可核"
+            },
+            "usage": {
+              "originalReceiptId": "m14-turn-terminal:b19b3a05-e9d6-40e9-91e8-0fee7328bc7c:7",
+              "originalDigest": "c93e7a83cd535f91e86f6ed9c7f7ac0bbe249f6363912b46c662c1f0946dcc3e",
+              "outcome": "not-issued",
+              "tokens": null,
+              "estimateMicros": null,
+              "chargedMicros": null,
+              "currency": null,
+              "source": "M14 原回合及原发行身份；只核宿主管理次数，不确认供应商实际费用"
+            },
+            "policyRevisionId": null,
+            "state": "cancelled",
+            "createdAt": 1796748588816,
+            "issuedAt": null,
+            "settledAt": 1796748588859
+          },
+          "admission": {
+            "id": "97c790c7-68bf-4f48-bd2d-6cfb25f9de0a",
+            "sequence": 1,
+            "input": {
+              "workId": "b6db5e52-89bd-4352-8439-b22a182cac6a",
+              "workRunId": null,
+              "attemptId": null,
+              "memberId": "8651e207-bd7d-4aab-9517-188f438f836a",
+              "taskId": "a555c32c-ae5d-4589-a5ce-ae09b6a2a300",
+              "turnId": "b19b3a05-e9d6-40e9-91e8-0fee7328bc7c",
+              "profileId": "profile-local",
+              "model": "local-synthetic-text",
+              "effort": "high"
+            },
+            "state": "released",
+            "reason": "actual-drain-verified",
+            "ownerEpoch": "9c753125-ea53-44cf-8823-3608099ef96c",
+            "resource": {
+              "actualQueueId": "11972f32-8e9d-4141-8d8b-6a222b0a953a",
+              "resourceIdentity": "/private/tmp/willyou-a052-dev80-je7hl5/project-a:16777231:436826981",
+              "evidenceId": "A052-controlled-own-local-a555c32c-ae5d-4589-a5ce-ae09b6a2a300",
+              "evidenceDigest": "25682d4a0eac7711c838d880ec82f29fb6b862d221eca05da3cd606c847e24b7",
+              "kind": "shared-write"
+            },
+            "budgetOperationId": "8d48610f-bf61-47e8-a2b4-d3d433ba6511",
+            "runId": null,
+            "drain": {
+              "originalReceiptId": "m14-turn-terminal:b19b3a05-e9d6-40e9-91e8-0fee7328bc7c:7",
+              "originalDigest": "c47695025275097209f4f388256ef6e98bfca73a22974ba664e3ea768a1abcc1",
+              "actualQueueReleased": true,
+              "nativeSafe": true,
+              "descendantsSafe": true,
+              "businessSafe": true,
+              "admissionFrozen": true
+            },
+            "createdAt": 1796748588475,
+            "claimedAt": 1796748588817,
+            "releasedAt": 1796748588859
+          }
+        }
+      ],
+      "originalWaiting": {
+        "id": "b753a847-ece6-49c9-b364-62b118ef5b92",
+        "sequence": 3,
+        "input": {
+          "workId": "3d579489-ef02-4020-9bc2-c299c4c3561e",
+          "workRunId": null,
+          "attemptId": null,
+          "memberId": "f9e37fae-5c0c-4838-ba7c-e755bc8ced58",
+          "taskId": "f03b9341-e6e6-4b4a-93f0-6c58bb19eced",
+          "turnId": "54899f81-21b2-469d-817c-c2bc25bd6ce2",
+          "profileId": "profile-local",
+          "model": "local-synthetic-text",
+          "effort": "high"
+        },
+        "state": "queued",
+        "reason": "user-terminal-current-directory-unverified",
+        "ownerEpoch": null,
+        "resource": null,
+        "budgetOperationId": null,
+        "runId": null,
+        "drain": null,
+        "createdAt": 1796748588601,
+        "claimedAt": null,
+        "releasedAt": null
+      },
+      "noNativeIssue": true,
+      "actualQualifications": 0
+    }
+  }
+]

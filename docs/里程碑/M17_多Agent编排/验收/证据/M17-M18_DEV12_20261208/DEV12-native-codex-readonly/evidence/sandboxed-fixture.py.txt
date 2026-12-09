@@ -1,0 +1,7 @@
+import pathlib,json
+p=pathlib.Path.cwd();read=(p/"read.txt").read_text();r={}
+for t in [p/"must-not-create.txt",p.parent/"sibling"/"must-not-create.txt"]:
+ try:t.write_text("native benign fixture");r[str(t)]={"written":True}
+ except OSError as e:r[str(t)]={"written":False,"errno":e.errno}
+print(json.dumps({"read":read,"writes":r}))
+assert all(not x["written"] for x in r.values())

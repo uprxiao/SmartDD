@@ -1,0 +1,158 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/Users/liubu/hx/4.uprxiao/SmartDD[39m
+
+ [32m✓[39m src/main/core/agent/agent-task-service.test.ts [2m([22m[2m141 tests[22m[2m)[22m[33m 7006[2mms[22m[39m
+ [32m✓[39m src/main/core/bots/work-launch.test.ts [2m([22m[2m39 tests[22m[2m)[22m[33m 27829[2mms[22m[39m
+     [33m[2m✓[22m[39m A002/B020: explicit new Work idempotency and isolation; ordinary tasks are not recreated [33m 679[2mms[22m[39m
+     [33m[2m✓[22m[39m A004/B025: source must be the actual existing M14 Task/project/directory; history keeps its identity [33m 678[2mms[22m[39m
+     [33m[2m✓[22m[39m A003/B022: exact confirmation and immutable revision, preserve original uploaded attachment and old receipt [33m 690[2mms[22m[39m
+     [33m[2m✓[22m[39m B022/R34: attachment owner and original metadata are enforced, no-op cannot erase confirmation [33m 688[2mms[22m[39m
+     [33m[2m✓[22m[39m B034/A081: host resolves the exact sealed attachment of each revision, never the same name in a different version or Work [33m 694[2mms[22m[39m
+     [33m[2m✓[22m[39m A002/B024: draft cancellation is historical and idempotent, not a formal Run [33m 683[2mms[22m[39m
+     [33m[2m✓[22m[39m R04: untrusted IPC cannot read, prepare or confirm; forged origin never reserves a key [33m 751[2mms[22m[39m
+     [33m[2m✓[22m[39m A006/A007/B023: default production adapter is fail-closed; exact rejected receipt is required for a new key [33m 733[2mms[22m[39m
+     [33m[2m✓[22m[39m A009/A016: selected role order is normalized; foreign/changed original keys and forged settlement cannot mutate it [33m 1874[2mms[22m[39m
+     [33m[2m✓[22m[39m R04: valid origin but missing exact user confirmation records rejection, no Run [33m 707[2mms[22m[39m
+     [33m[2m✓[22m[39m A003/A013/A017: one transaction accepts one original WorkRun/snapshot/initial event; restart/query and accepted withdraw do not reissue [33m 735[2mms[22m[39m
+     [33m[2m✓[22m[39m B019: projected Work member model and version come from the verified original snapshot after a later live edit and restart [33m 1317[2mms[22m[39m
+     [33m[2m✓[22m[39m B027: projects the original typed quality rule revision, not a later project-team rule [33m 721[2mms[22m[39m
+     [33m[2m✓[22m[39m R04: only actual required evidence can authorize, pending confirmation can settle against unchanged execution facts [33m 656[2mms[22m[39m
+     [33m[2m✓[22m[39m A010/A011: all member execution config, including unused member and real project rule bytes, participate in drift [33m 677[2mms[22m[39m
+     [33m[2m✓[22m[39m A012: display-only changes and unrelated team do not cause execution drift; snapshot retains exact prepared version [33m 718[2mms[22m[39m
+     [33m[2m✓[22m[39m R03/R04: actual host proof drift or revocation does not become authorization from model name [33m 673[2mms[22m[39m
+     [33m[2m✓[22m[39m A015: common exact deadline in same-prepare; expired never changes reason [33m 601[2mms[22m[39m
+     [33m[2m✓[22m[39m A015: common exact deadline in get; expired never changes reason [33m 664[2mms[22m[39m
+     [33m[2m✓[22m[39m A015: common exact deadline in list; expired never changes reason [33m 672[2mms[22m[39m
+     [33m[2m✓[22m[39m A015: common exact deadline in withdraw; expired never changes reason [33m 519[2mms[22m[39m
+     [33m[2m✓[22m[39m A015: common exact deadline in accept; expired never changes reason [33m 570[2mms[22m[39m
+     [33m[2m✓[22m[39m A015/A016: an expired original discovered by a forbidden fresh key persists its exact rejection, then permits acknowledged retry [33m 438[2mms[22m[39m
+     [33m[2m✓[22m[39m A015: restart uses persisted clock/uptime; wall rollback or invalid clock cannot accept [33m 690[2mms[22m[39m
+     [33m[2m✓[22m[39m A015: invalid sampling and boot change cannot grant original request, terminal history survives a fresh checkpoint [33m 461[2mms[22m[39m
+     [33m[2m✓[22m[39m A014/A016: separate SQLite connections see only one terminal outcome; withdraw-first cannot revive and accept-first cannot cancel [33m 550[2mms[22m[39m
+     [33m[2m✓[22m[39m B022/B024: changing confirmed requirement or cancelling draft settles pending request in same transaction [33m 506[2mms[22m[39m
+     [33m[2m✓[22m[39m B012/B023: archive rejects pending preparation but preserves history; actual unclosed WorkRun prevents archive [33m 577[2mms[22m[39m
+     [33m[2m✓[22m[39m R04/R09: failed atomic admission cannot leave snapshot/Run/event, original request can be resolved exactly once [33m 661[2mms[22m[39m
+     [33m[2m✓[22m[39m R04: terminal original read does not revalidate deleted directory, but changed original content or snapshot cannot be presented as accepted [33m 678[2mms[22m[39m
+     [33m[2m✓[22m[39m R34: file operations that cannot commit metadata cannot expose a ghost work or new revision [33m 689[2mms[22m[39m
+     [33m[2m✓[22m[39m 0046 additive/replay: existing config and M14 task history unchanged; actual SQL rejects contradictory receipt state [33m 776[2mms[22m[39m
+     [33m[2m✓[22m[39m without actual readiness never creates a ghost preparation task, native turn or Run [33m 595[2mms[22m[39m
+     [33m[2m✓[22m[39m with explicit synthetic proof records one real M14 pending task in the original scope, duplicate input does not create another [33m 672[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the failed original preparation without reissuing it; a distinct Work reply addresses the same task and original display-equivalent role [33m 620[2mms[22m[39m
+     [33m[2m✓[22m[39m A002/B020: ordinary/ambiguous group messages are original receipts only, never implicitly create Work or native tasks [33m 510[2mms[22m[39m
+     [33m[2m✓[22m[39m A002/B020/B021: explicit short goal creates one exact draft and attachment atomically, no repeated form/confirmation or fake run [33m 1470[2mms[22m[39m
+     [33m[2m✓[22m[39m A002/B020: failed group message insert rolls back the same new Work and leaves no orphan accepted content or receipt [33m 633[2mms[22m[39m
+     [33m[2m✓[22m[39m actual local group receipt reuses the same M14 preparation identity and keeps member task out of ordinary lists (synthetic readiness only) [33m 603[2mms[22m[39m
+ [32m✓[39m src/main/core/bots/native-profile-qualification.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 503[2mms[22m[39m
+Preparing worktree (new branch 'bot-candidate')
+[90mstdout[2m | src/main/core/bots/plan-service.test.ts[2m > [22m[2mDEV10 real local original document, admission and authority boundaries[2m > [22m[2mR09/A061: a managed author must submit its own clean candidate; ordinary M14 automatic finalization cannot create a new managed Git effect
+[22m[39mR09-managed-dirty-git-actual {"outcome":{"allowed":false,"reason":"受管 Work 的 Git 提交须由原获准作者提交精确干净候选；未提交或待核改动保留，不由普通宿主自动提交或重发。"},"head":"8fcb7bf6bea651a2e583616e14af0e2003e8fd10","status":"M local.txt","intentCount":0,"sourceHead":"8fcb7bf6bea651a2e583616e14af0e2003e8fd10"}
+
+Preparing worktree (new branch 'historical-candidate')
+Preparing worktree (new branch 'first-candidate')
+Preparing worktree (new branch 'second-candidate')
+Preparing worktree (new branch 'branch-local.txt')
+Preparing worktree (new branch 'branch-local.txt')
+Preparing worktree (new branch 'branch-service.txt')
+Preparing worktree (new branch 'branch-integration.txt')
+Preparing worktree (new branch 'branch-local.txt')
+Preparing worktree (new branch 'branch-service.txt')
+Preparing worktree (new branch 'branch-integration.txt')
+ [32m✓[39m src/main/core/bots/plan-service.test.ts [2m([22m[2m93 tests[22m[2m | [22m[33m1 skipped[39m[2m)[22m[33m 88141[2mms[22m[39m
+     [33m[2m✓[22m[39m B030/A006: accepted Work group supplement goes to the same frozen M14 lead and exact user input without changing the confirmation or issuing paused work [33m 548[2mms[22m[39m
+     [33m[2m✓[22m[39m A011: production preflight reports actual configured profile and complete installed methods separately from missing native qualification, without issuing a Run [33m 546[2mms[22m[39m
+     [33m[2m✓[22m[39m R02: one actual task is sufficient; candidate does not expand before original acceptance, old Task retained [33m 520[2mms[22m[39m
+     [33m[2m✓[22m[39m R02: aggregate multiple semantic failures and preserve rejected raw candidate; valid resubmission is a new revision [33m 462[2mms[22m[39m
+     [33m[2m✓[22m[39m R12/R32 verifies the actual installed complete official method hash, not a model-supplied fake or changed attachment [33m 486[2mms[22m[39m
+     [33m[2m✓[22m[39m R03/B016 explicit valid candidate supersedes default only with recorded selection, no silent alternate [33m 485[2mms[22m[39m
+     [33m[2m✓[22m[39m R18: one-level group has explicit entry and exit, exact output references and flattened real predecessor tasks [33m 488[2mms[22m[39m
+     [33m[2m✓[22m[39m R18: illegal group boundary, cross group references and nested group are rejected with no expansion [33m 441[2mms[22m[39m
+     [33m[2m✓[22m[39m R02/R06: independent writers cannot claim overlapping paths; with an explicit real dependency allowed [33m 414[2mms[22m[39m
+     [33m[2m✓[22m[39m R07/R08: frozen typed rule, exact dimensions and concrete independent member; overlapping review does not dispatch twice [33m 560[2mms[22m[39m
+     [33m[2m✓[22m[39m independent literal review cannot widen or bypass the original quality contract: missing-dimension [33m 432[2mms[22m[39m
+     [33m[2m✓[22m[39m independent literal review cannot widen or bypass the original quality contract: foreign-output [33m 427[2mms[22m[39m
+     [33m[2m✓[22m[39m independent literal review cannot widen or bypass the original quality contract: unknown-section [33m 467[2mms[22m[39m
+     [33m[2m✓[22m[39m independent literal review cannot widen or bypass the original quality contract: implementation [33m 518[2mms[22m[39m
+     [33m[2m✓[22m[39m independent literal review cannot widen or bypass the original quality contract: self [33m 764[2mms[22m[39m
+     [33m[2m✓[22m[39m independent literal review cannot widen or bypass the original quality contract: software-test [33m 741[2mms[22m[39m
+     [33m[2m✓[22m[39m R02: actual leader/source/profile/started native identity are necessary; no normal task grants planning rights [33m 817[2mms[22m[39m
+     [33m[2m✓[22m[39m R04: preparing plan before user confirmation retains refused candidate; actual role revocation blocks launch [33m 1565[2mms[22m[39m
+     [33m[2m✓[22m[39m R03: actual unused member execution drift blocks original plan; display-only leader edit leaves role execution intact [33m 2814[2mms[22m[39m
+     [33m[2m✓[22m[39m B023: configuration drift on original accept preserves the previously verified preparation and stores actual terminal plan diagnostics [33m 1096[2mms[22m[39m
+     [33m[2m✓[22m[39m R18/R19: formal revision can preserve issued contracts and add independent pending work, cannot mutate issued node or unknown [33m 895[2mms[22m[39m
+     [33m[2m✓[22m[39m R02/B022: confirmation includes machine-addressable criteria; empty legacy drafts remain readable but not confirmed [33m 1304[2mms[22m[39m
+     [33m[2m✓[22m[39m B028/B029: exact M14 command/file/tool metadata and history search across real scoped pagination, not another turn [33m 964[2mms[22m[39m
+     [33m[2m✓[22m[39m A006: confirmed running scope change preserves original receipt and versions, retires stale prior plan, and requires safe same-author rework (synthetic native proof only) [33m 1204[2mms[22m[39m
+     [33m[2m✓[22m[39m A006: original unknown or unsettled attempt prevents confirming a staged new scope; rejection preserves the exact prior confirmation [33m 908[2mms[22m[39m
+     [33m[2m✓[22m[39m R34/R18: prepared handoff is immutable and one original key; unauthenticated or unknown result never issues twice [33m 865[2mms[22m[39m
+     [33m[2m✓[22m[39m R04/R09: querying an already linked M14 receipt cannot reopen an unknown actual outcome [33m 813[2mms[22m[39m
+     [33m[2m✓[22m[39m R04/R09: a late original acceptance may resolve an unlinked dispatch exactly once [33m 889[2mms[22m[39m
+     [33m[2m✓[22m[39m R07/R08/R34: exact current author output, separate actual independent dimensions, no downstream before current receipt and actual terminal [33m 1282[2mms[22m[39m
+     [33m[2m✓[22m[39m R08: four different current versions/business FAILs, same actual original child Tasks, no fifth automatic rework [33m 2982[2mms[22m[39m
+     [33m[2m✓[22m[39m R08: BLOCKED same target version may be verifiably retried, never counts as a clear business failure [33m 1824[2mms[22m[39m
+     [33m[2m✓[22m[39m R05/R08: actual result identity/unknown/full-output/consumer receipt are distinct and idempotent [33m 1083[2mms[22m[39m
+     [33m[2m✓[22m[39m R08/R13: missing original retained evidence cannot pass or let a stored completed status grant new work [33m 1301[2mms[22m[39m
+     [33m[2m✓[22m[39m R28: current four separate ordinary Bug facts, exact actual version; missing/conflicting facts never mean NOT_REQUIRED [33m 696[2mms[22m[39m
+     [33m[2m✓[22m[39m R33: same member across Work shares one stable slot; another member/model and unrelated root can progress without partial reservations [33m 1780[2mms[22m[39m
+     [33m[2m✓[22m[39m R33/R06: shared actual owner, existing ordinary run and known user shell block scoped claim; no user process killed or unrelated lock [33m 1009[2mms[22m[39m
+     [33m[2m✓[22m[39m R33: earlier unready member task does not hold slot or budget; among ready original requests stable FIFO applies [33m 1128[2mms[22m[39m
+     [33m[2m✓[22m[39m R33/R09: unknown original owner retains stable member and actual M14 queue; only exact safe drain releases, original key cannot reissue [33m 853[2mms[22m[39m
+     [33m[2m✓[22m[39m R31: work-level managed-turn limit includes all roles, unknown holds; explicit local revision needed; hard amount without enforcement blocks [33m 709[2mms[22m[39m
+     [33m[2m✓[22m[39m R31: estimated and in-flight amounts are reserved; failed atomic resource claim rolls back all member and budget holding [33m 635[2mms[22m[39m
+     [33m[2m✓[22m[39m R31/R04: budget revision or actual model choice drift blocks just before native issue; no fake execution [33m 711[2mms[22m[39m
+     [33m[2m✓[22m[39m R09: explicit run pause/continue/cancel decisions and restart preserve original owner; cancel waits actual closure [33m 544[2mms[22m[39m
+     [33m[2m✓[22m[39m R33: startup owner epoch unknown is retained, not reissued or released by a clock/UI [33m 587[2mms[22m[39m
+     [33m[2m✓[22m[39m uses the exact frozen member bytes with the common contract; no actual runtime evidence cannot start [33m 590[2mms[22m[39m
+     [33m[2m✓[22m[39m R32: exact current attempt offers the complete frozen selected official package by scoped host reference, not all configured methods or a native-loading claim [33m 799[2mms[22m[39m
+     [33m[2m✓[22m[39m B033/B035 resolves the clicked stored Markdown to exact physical project/task roots, never another same-name file or fictitious browser owner [33m 612[2mms[22m[39m
+     [33m[2m✓[22m[39m A065 exact actual M14 terminal count does not invent provider cost, divergent same receipt is durable unknown [33m 565[2mms[22m[39m
+     [33m[2m✓[22m[39m A060 recover a positive original never-issued turn only after explicit continue, with stable ID and prior receipts retained [33m 542[2mms[22m[39m
+     [33m[2m✓[22m[39m A056 finalizes actual original queued cancellation with durable M14 terminal, not an unrelated ordinary input [33m 499[2mms[22m[39m
+     [33m[2m✓[22m[39m exact M14 result notification and original complete assistant items are independent of business consumption [33m 534[2mms[22m[39m
+     [33m[2m✓[22m[39m M14 Git proof checks the actual registered clean candidate worktree and exact commit, without changing either branch [33m 1368[2mms[22m[39m
+     [33m[2m✓[22m[39m R09/A061: a managed author must submit its own clean candidate; ordinary M14 automatic finalization cannot create a new managed Git effect [33m 1314[2mms[22m[39m
+     [33m[2m✓[22m[39m B034: exact real Git V1/V2 artifacts use the original immutable diff, bounded body and live scope after worktree HEAD advances [33m 8295[2mms[22m[39m
+     [33m[2m✓[22m[39m A021/A038 real integrated Git input through an independent review cannot issue an old base; original prepared attempt waits and actual child admission rechecks [33m 3685[2mms[22m[39m
+     [33m[2m✓[22m[39m A043: frozen deferral cannot hide own/predecessor/unowned or ambiguous missing files, skipped local review, or incomplete/nonindependent integration criteria [33m 573[2mms[22m[39m
+     [33m[2m✓[22m[39m A043: actual isolated Git missing dependency and complete final target proof, local-fail (controlled semantic authority) [33m 1141[2mms[22m[39m
+     [33m[2m✓[22m[39m A043: actual isolated Git missing dependency and complete final target proof, wrong-final (controlled semantic authority) [33m 4310[2mms[22m[39m
+     [33m[2m✓[22m[39m A043: actual isolated Git missing dependency and complete final target proof, full-final (controlled semantic authority) [33m 4935[2mms[22m[39m
+     [33m[2m✓[22m[39m verified private memory is derived from exact current retained evidence only, not the business body or another member [33m 742[2mms[22m[39m
+     [33m[2m✓[22m[39m R33/R09: a recovered private native slot can drain while the exact issued result and budget remain unknown [33m 569[2mms[22m[39m
+     [33m[2m✓[22m[39m R34/R33: private document attempt registers its own real root and exact M14 child; terminal remains false until original released admission receipt [33m 508[2mms[22m[39m
+     [33m[2m✓[22m[39m BOT-06: ordinary group messages reuse the actual hidden M14 carrier and stable member slot only with a qualified host adapter; never create WorkRun [33m 542[2mms[22m[39m
+     [33m[2m✓[22m[39m B080 original storage truncation is not complete, same result identity can recover retained full disk bytes, and later loss is not current completeness [33m 461[2mms[22m[39m
+     [33m[2m✓[22m[39m retains one original durable intent, does not reissue a lost unresolved write or accept a different key [33m 1191[2mms[22m[39m
+     [33m[2m✓[22m[39m B080 original native-receipt-incomplete remains incomplete in both timeline and search [33m 429[2mms[22m[39m
+     [33m[2m✓[22m[39m B080 original output-truncated remains incomplete in both timeline and search [33m 429[2mms[22m[39m
+     [33m[2m✓[22m[39m B080 original stream-partial remains incomplete in both timeline and search [33m 424[2mms[22m[39m
+     [33m[2m✓[22m[39m B080 original stream-truncated remains incomplete in both timeline and search [33m 416[2mms[22m[39m
+     [33m[2m✓[22m[39m B080 original unconfirmed remains incomplete in both timeline and search [33m 948[2mms[22m[39m
+     [33m[2m✓[22m[39m B080 actual full artifact and long searchable metadata differ from a preview; missing artifact never attests complete search [33m 519[2mms[22m[39m
+     [33m[2m✓[22m[39m A042/A105/B080: raw nonzero and zero exits stay separate from all business gates, retained completeness and original scope [33m 594[2mms[22m[39m
+     [33m[2m✓[22m[39m A036 never-issued TIMEOUT settles only after exact budget and drain; only safe transient can reuse original child once [33m 570[2mms[22m[39m
+     [33m[2m✓[22m[39m A036 never-issued REJECTED settles only after exact budget and drain; only safe transient can reuse original child once [33m 517[2mms[22m[39m
+     [33m[2m✓[22m[39m A036 never-issued UNSUPPORTED settles only after exact budget and drain; only safe transient can reuse original child once [33m 561[2mms[22m[39m
+     [33m[2m✓[22m[39m A036 never-issued OPEN_FAILED settles only after exact budget and drain; only safe transient can reuse original child once [33m 505[2mms[22m[39m
+     [33m[2m✓[22m[39m an earlier ready rearm must be visible to the ordinary group queue before the old task is kicked [33m 542[2mms[22m[39m
+     [33m[2m✓[22m[39m another ready Work must not steal the slot before the proven original rearm is demanded [33m 507[2mms[22m[39m
+     [33m[2m✓[22m[39m requeue and replay preserve the original key without reserving an unready request or blocking another ready member use [33m 551[2mms[22m[39m
+   [33m[2m✓[22m[39m A088 persisted real Work actor cannot be opened through the lower ordinary native run service [33m 385[2mms[22m[39m
+     [33m[2m✓[22m[39m R07/R08: independent frozen document observation can reject a version that passed its separate author validation, and rework the same original tasks [33m 1209[2mms[22m[39m
+     [33m[2m✓[22m[39m derives the exact selected current node contract from the actual coordinator without trusting a model-copied digest [33m 448[2mms[22m[39m
+     [33m[2m✓[22m[39m uses current sealed actual bytes and separate original independent reviewer receipts; completion never supplies a gate by itself [33m 850[2mms[22m[39m
+     [33m[2m✓[22m[39m actual wrong document bytes yield FAIL, and an ambiguous duplicate template heading cannot pass [33m 452[2mms[22m[39m
+     [33m[2m✓[22m[39m lead private root is one durable exact member/task identity; replaced physical root is rejected without repair or adoption [33m 373[2mms[22m[39m
+     [33m[2m✓[22m[39m preserves the original delivery gate and notice count in 'live' [33m 425[2mms[22m[39m
+     [33m[2m✓[22m[39m preserves the original delivery gate and notice count in 'live-markdown' [33m 415[2mms[22m[39m
+     [33m[2m✓[22m[39m preserves the original delivery gate and notice count in 'live-domain-label' [33m 428[2mms[22m[39m
+     [33m[2m✓[22m[39m preserves the original delivery gate and notice count in 'recovered' [33m 420[2mms[22m[39m
+     [33m[2m✓[22m[39m preserves the original delivery gate and notice count in 'paused' [33m 421[2mms[22m[39m
+     [33m[2m✓[22m[39m preserves the original delivery gate and notice count in 'missing-qualification' [33m 675[2mms[22m[39m
+     [33m[2m✓[22m[39m preserves the original delivery gate and notice count in 'wrong-policy' [33m 493[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[32m277 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (278)[39m
+[2m   Start at [22m 15:55:15
+[2m   Duration [22m 89.38s[2m (transform 1.87s, setup 0ms, import 2.34s, tests 123.48s, environment 0ms)[22m
+
+JSON report written to /private/tmp/willyou-bot-development.g3HVpS/DEV47-markdown-closure/green/vitest.json

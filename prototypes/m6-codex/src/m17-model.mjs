@@ -30,6 +30,23 @@ export function consecutiveReviewFailures(node){
  return count;
 }
 export const reviewExecutionFault=(run,node)=>Boolean(run.definition.botFirstV11&&node?.state==='failed'&&node.failureKind==='business'&&consecutiveReviewFailures(node)>=run.limits.maxRework+1);
+// B0.12 A028: a synthetic known terminal with no structured output is
+// distinct from a business FAIL, an incomplete review and UNKNOWN.
+export const canDemoMissingOutput=(run,node)=>Boolean(run.definition.botFirstV12&&run.definition.b12?.scenario==='document'&&node?.id==='document'&&currentAttempt(node)?.memberId&&currentAttempt(node).memberId!==run.managerId);
+export function missingOutputOffer(run,node){
+  const a=currentAttempt(node);
+  if(!run.stopped&&canDemoMissingOutput(run,node)&&node.state==='failed'&&node.failureKind==='missing-output'&&a?.terminalWithoutStructuredOutput===true&&!node.result?.artifactVersion)
+    return {attemptId:a.id,outputType:node.outputArtifact,state:node.supplementDecision?'authorized':'awaiting-user'};
+  return null;
+}
+export function authorizeOriginalOutputSupplement(input,id,attemptId,reason){
+  const offer=missingOutputOffer(input,findNode(input,id));
+  if(offer?.state!=='awaiting-user'||offer.attemptId!==attemptId||typeof reason!=='string'||!reason.trim())return input;
+  const run=structuredClone(input),node=findNode(run,id);
+  node.supplementDecision={attemptId,reason:reason.trim()};
+  event(run,'question',node,'合成演示：仅授权一次同原任务补证；不自动派发、不通过质量门。',{attemptId});
+  return run;
+}
 
 export const dispatchedCount=run=>new Set([...allNodes(run),...run.archivedTickets].flatMap(n=>n.attempts.filter(a=>a.sessionId).map(a=>a.id))).size;
 export const dispatchLimitReached=run=>Number.isInteger(run.limits.maxDispatches)&&dispatchedCount(run)>=run.limits.maxDispatches;
@@ -82,6 +99,7 @@ function canStart(run,node){
   // Unknown receipt does not prove that the previous attempt released its resources.
   const active=allNodes(run).filter(n=>workerKinds.has(n.kind)&&['running','unknown'].includes(n.state));
   if(dispatchLimitReached(run)||active.length>=run.limits.maxWorkers)return false;
+  if(run.definition.botFirstV12){const member=bindingOf(run,node)?.binding?.memberId;if(member&&(run.externalActiveMemberIds?.includes(member)||active.some(other=>bindingOf(run,other)?.binding?.memberId===member)))return false;}
   const strategy=bindingOf(run,node)?.resources?.strategy;
   if(!strategy||strategy==='blocked'||strategy==='host')return false;
   if(node.requiresVerification&&run.projectVerification?.state!=='ready')return false;
@@ -150,6 +168,7 @@ export function inspectGate(run,node){
   for(const rid of gate.reviewIds??[]){
     const review=findNode(run,rid),result=review?.result;
     if(!review)continue;
+    if(node.b12Gate&&review.dimensions?.some(d=>result?.dimensionVerdicts?.[d]!=='PASS'))errors.push(review.name+'：必要独立评审维度缺项或未通过（合成）');
     for(const pid of reviewedProducerIds(run.definition.nodes,review)){
       const producers=findNode(run,pid)?.kind==='group'?run.tickets.filter(t=>t.parentGroupId===pid):[findNode(run,pid)];
       for(const producer of producers){
@@ -159,7 +178,11 @@ export function inspectGate(run,node){
       }
     }
   }
-  for(const id of gate.testIds??[])if(findNode(run,id)?.result?.kind!=='test')errors.push('缺少实际测试类型证据（合成）');
+  for(const id of gate.testIds??[]){
+    const test=findNode(run,id);
+    if(test?.result?.kind!=='test')errors.push('缺少实际测试类型证据（合成）');
+    if(node.b12Gate&&test?.targetProducerId){const producer=findNode(run,test.targetProducerId);if(test.result?.targetVersion!==producer?.result?.artifactVersion||test.result?.memberId===producer?.result?.memberId)errors.push('当前代码目标版本或独立测试者不匹配（合成）');}
+  }
   return [...new Set(errors)];
 }
 function checkGate(run,node){
@@ -242,7 +265,7 @@ export function confirmPlan(input,expectedRevision,acknowledged=false,currentPro
   g.state='running';event(run,'plan',g,`任务清单 R${plan.revision} ${automatic?'按已批准策略自动核验':'已确认'}并封存：${run.tickets.length} 项；宿主按依赖和资源派发。`,{receipt:run.plan.receipt});
   return advance(run);
 }
-function finishWorker(run,node,outcome){
+function finishWorker(run,node,outcome,details={}){
   const a=currentAttempt(node);
   if(outcome==='unknown'){
     a.status='unknown';node.state='unknown';node.failureKind='unknown';
@@ -261,9 +284,12 @@ function finishWorker(run,node,outcome){
       else run.projectVerification.state='ready';
     }
   }
+  const requiredDimensions=node.b12TargetOnly?node.dimensions??[]:[];
+  const dimensionVerdicts=requiredDimensions.length?Object.fromEntries(requiredDimensions.map(d=>[d,details.dimensionVerdicts?details.dimensionVerdicts[d]??'NOT_EXECUTED':outcome==='pass'?'PASS':'NOT_EXECUTED'])):null;
+  if(outcome==='pass'&&dimensionVerdicts&&requiredDimensions.some(d=>dimensionVerdicts[d]!=='PASS'))outcome=requiredDimensions.some(d=>dimensionVerdicts[d]==='FAIL')?'fail':'missing';
   const ok=outcome==='pass';
   node.state=ok?'passed':'failed';
-  node.failureKind=ok?null:outcome==='temporary'?'temporary':outcome==='missing'?'missing':'business';
+  node.failureKind=ok?null:outcome==='temporary'?'temporary':outcome==='missing-output'?'missing-output':outcome==='missing'?'missing':'business';
   let artifactVersion=ok?`${a.id}/artifact`:null;
   if(ok&&node.kind==='integrate'){
     artifactVersion=`${run.id}/integration-v${++run.integrationCounter}`;
@@ -272,15 +298,17 @@ function finishWorker(run,node,outcome){
   const kind=node.kind==='review'?'review':node.evidenceKind==='test'?'test':node.kind;
   node.result={status:ok?'passed':'failed',kind,planReceipt:a.planReceipt,artifactType:expectedArtifact(run,node.id),inputArtifactRefs:structuredClone(a.inputArtifactRefs),artifactVersion,targetVersion:a.targetVersion,inputRefs:[...a.inputRefs],
     attemptId:a.id,memberId:a.memberId,model:a.model,identity:a.identity,modelId:a.modelId,profileId:a.profileId,effort:a.effort,efforts:[...a.efforts],sessionId:a.sessionId};
+  if(dimensionVerdicts)node.result.dimensionVerdicts=dimensionVerdicts;
   if(node.kind==='review'&&!ok)node.result.feedback={targetVersion:a.targetVersion,reason:outcome==='fail'?'合成评审意见：当前版本的验收边界或证据说明不充分，请补充后复审。':outcome==='missing'?'合成证据不足：补充可核验评审记录。':'合成临时失败：同输入可按策略重试。'};
   a.status=node.state;a.result=structuredClone(node.result);
+  if(outcome==='missing-output')a.terminalWithoutStructuredOutput=true;
   if(run.definition.botFirstV11&&node.kind==='review')a.reviewDecision=outcome==='fail'?'FAIL':outcome==='pass'?'PASS':null;
-  event(run,ok?'passed':'failed',node,ok?'已登记合成产物与凭据。':outcome==='temporary'?'合成临时失败：输入未变，可有界重试。':outcome==='missing'?'合成结果缺少必要证据，不计通过。':'合成业务检查未通过：需要针对成果返工。',{attemptId:a.id,feedback:node.result.feedback});
+  event(run,ok?'passed':'failed',node,ok?'已登记合成产物与凭据。':outcome==='temporary'?'合成临时失败：输入未变，可有界重试。':outcome==='missing-output'?'合成原任务已终态但缺结构化成果，保持受阻并等待明确补证授权。':outcome==='missing'?'合成结果缺少必要证据，不计通过。':'合成业务检查未通过：需要针对成果返工。',{attemptId:a.id,feedback:node.result.feedback});
 }
-export function recordOutcome(input,id,attemptId,outcome){
+export function recordOutcome(input,id,attemptId,outcome,details={}){
   const n=findNode(input,id);
-  if(input.stopped||!workerKinds.has(n?.kind)||n.state!=='running'||currentAttempt(n)?.id!==attemptId||!['pass','fail','temporary','missing','unknown'].includes(outcome))return input;
-  const run=structuredClone(input);finishWorker(run,findNode(run,id),outcome);
+  if(input.stopped||!workerKinds.has(n?.kind)||n.state!=='running'||currentAttempt(n)?.id!==attemptId||!['pass','fail','temporary','missing','missing-output','unknown'].includes(outcome)||outcome==='missing-output'&&!canDemoMissingOutput(input,n))return input;
+  const run=structuredClone(input);finishWorker(run,findNode(run,id),outcome,details);
   return advance(run);
 }
 export function reconcileUnknown(input,id,attemptId,outcome){
@@ -322,7 +350,7 @@ function affectedBy(run,id){
 }
 export function reworkTargets(run,id){
   const failed=findNode(run,id);
-  if(failed?.state!=='failed'||failed.failureKind==='temporary')return [];
+  if(failed?.state!=='failed'||['temporary','missing-output'].includes(failed.failureKind))return [];
   if(failed.failureKind==='missing'&&workerKinds.has(failed.kind))return [failed];
   if(failed.kind==='decision'&&failed.humanGateProducerId){const p=findNode(run,failed.humanGateProducerId);return p&&p.state==='passed'?[p]:[];}
   if(failed.kind==='decision'||(failed.kind==='work'&&failed.evidenceKind!=='test')||failed.kind==='integrate'||failed.kind==='delivery')return [failed];

@@ -1,0 +1,216 @@
+{
+  "name": "turn1",
+  "operationId": "turn1-dc8075c972",
+  "threadId": "01a24064-8e99-7380-9c54-af91550b893c",
+  "modelRequested": "gpt-6.1-sol",
+  "providerReportedAtStart": "m17_research",
+  "effort": "medium",
+  "issuedAt": "2026-12-04T09:31:01.667805+00:00",
+  "promptSHA256": "ee2c655849b02114b0f53f23f9e4a07a6ade5525104271c2a1a52efd1062d522",
+  "promptUTF8Bytes": 63969,
+  "requestedMethods": [
+    "implement",
+    "principle-fix-root-causes"
+  ],
+  "approvedFiles": [
+    {
+      "path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/39-codex-rework-b/packs/d15-implement/SKILL.md",
+      "sha256": "dcce9530c9a5f878a68257dbf0304182a3fca092f26588be7b3bfb3a333cdbbd"
+    },
+    {
+      "path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/39-codex-rework-b/packs/d15-implement/CHECKS.md",
+      "sha256": "1e5784361d86b2691e06fd42a62736797d737c106e950dbacee9736a0d9963e4"
+    },
+    {
+      "path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/39-codex-rework-b/packs/d15-principle-fix-root-causes/SKILL.md",
+      "sha256": "02860a929c654d8b41a2f009ad2ea89795d3164fe13e1ae952c93ad18bfc5664"
+    },
+    {
+      "path": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/39-codex-rework-b/packs/d15-principle-fix-root-causes/CHECKS.md",
+      "sha256": "4ff9ea822f0c9a047094658b0b5e332356f98838770dc57d84945b1107634b12"
+    }
+  ],
+  "terminal": "completed",
+  "noRetry": true,
+  "turnId": "01a24064-8ea5-7730-b6bc-0a568a62ccb7",
+  "terminalReceipt": {
+    "method": "turn/completed",
+    "params": {
+      "threadId": "01a24064-8e99-7380-9c54-af91550b893c",
+      "turn": {
+        "id": "01a24064-8ea5-7730-b6bc-0a568a62ccb7",
+        "rootTurnId": "01a24064-8ea5-7730-b6bc-0a568a62ccb7",
+        "items": [
+          {
+            "type": "agentMessage",
+            "moderation": null,
+            "id": "msg_08048159e5ddff3e016b128882f24c819389dc132ed0e37d35",
+            "text": "{\n  \"edits\": [\n    {\n      \"path\": \"web/server.py\",\n      \"old\": \"    result[\\\"low_stock\\\"] = result[\\\"stock\\\"] < result[\\\"low_threshold\\\"]\",\n      \"new\": \"    result[\\\"low_stock\\\"] = (\\n        result[\\\"low_threshold\\\"] > 0\\n        and result[\\\"stock\\\"] <= result[\\\"low_threshold\\\"]\\n    )\"\n    },\n    {\n      \"path\": \"web/server.py\",\n      \"old\": \"            material_id = parse_id(match.group(1))\\n            return 200, {\\n                \\\"ok\\\": True, \\\"material\\\": queries.get_material(conn, material_id)\\n            }\",\n      \"new\": \"            material_id = parse_id(match.group(1))\\n            material = queries.get_material(conn, material_id)\\n            if material is None:\\n                return _error(404, \\\"material_not_found\\\", \\\"物料不存在\\\")\\n            return 200, {\\\"ok\\\": True, \\\"material\\\": material}\"\n    },\n    {\n      \"path\": \"web/server.py\",\n      \"old\": \"        canonical = json.dumps(\\n            fields, ensure_ascii=False, allow_nan=False,\\n            sort_keys=True, separators=(\\\",\\\", \\\":\\\"),\\n        ).encode(\\\"utf-8\\\")\",\n      \"new\": \"        # Valid JSON exponent literals can overflow Python floats. Permit their\\n        # internal digest representation so A receives the unchanged fields\\n        # and rejects invalid values with its field-specific 400 response.\\n        # _read_body still rejects NaN/Infinity literals; _json_bytes remains\\n        # strict, and ordinary floats such as 3.0 are never converted to ints.\\n        canonical = json.dumps(\\n            fields, ensure_ascii=False, allow_nan=True,\\n            sort_keys=True, separators=(\\\",\\\", \\\":\\\"),\\n        ).encode(\\\"utf-8\\\")\"\n    },\n    {\n      \"path\": \"web/static/app.js\",\n      \"old\": \"      if (!(error instanceof TypeError)) failed();\",\n      \"new\": \"      if (!(error instanceof TypeError)) failed(error);\"\n    },\n    {\n      \"path\": \"web/static/app.js\",\n      \"old\": \"    }, () => { $('st-stale').hidden = false; });\",\n      \"new\": \"    }, error => {\\n      if (error.code === 'date_invalid' || error.code === 'date_range_invalid') {\\n        setText('st-date-error', error.message);\\n      }\\n      $('st-stale').hidden = false;\\n    });\"\n    },\n    {\n      \"path\": \"tests/test_b_queries.py\",\n      \"old\": \"import unittest\\nfrom pathlib import Path\",\n      \"new\": \"import unittest\\nfrom datetime import date\\nfrom pathlib import Path\"\n    },\n    {\n      \"path\": \"tests/test_b_queries.py\",\n      \"old\": \"    def materials(self, q='', category='', page=1, low_only=False):\",\n      \"new\": \"    def materials(self, q='', category='', page=1, low_only=0):\"\n    },\n    {\n      \"path\": \"tests/test_b_queries.py\",\n      \"old\": \"    def test_default_thirty_day_range(self):\\n        self.assertEqual(queries.resolve_stats_range(None, None, '2026-12-04'),\\n                         ('2026-11-05', '2026-12-04'))\\n        self.assertEqual(queries.resolve_stats_range('2026-11-01', None, '2026-12-04'),\\n                         ('2026-11-01', '2026-12-04'))\\n        self.assertEqual(queries.resolve_stats_range(None, '2026-11-30', '2026-12-04'),\\n                         ('2026-11-05', '2026-11-30'))\\n        self.assertEqual(queries.resolve_stats_range(None, None, '2026-03-01'),\\n                         ('2026-01-31', '2026-03-01'))\\n        self.assert_totals(queries.stats(self.conn, '2026-11-05', '2026-12-04', ''), (12, 3, 9, 3))\",\n      \"new\": \"    def test_default_thirty_day_range(self):\\n        # 辅助函数返回 date；字面预期独立核对 UTC 最近30天闭区间。\\n        self.assertEqual(queries.resolve_stats_range(None, None, '2026-12-04'),\\n                         (date(2026, 11, 5), date(2026, 12, 4)))\\n        self.assertEqual(queries.resolve_stats_range('2026-11-01', None, '2026-12-04'),\\n                         (date(2026, 11, 1), date(2026, 12, 4)))\\n        self.assertEqual(queries.resolve_stats_range(None, '2026-11-30', '2026-12-04'),\\n                         (date(2026, 11, 5), date(2026, 11, 30)))\\n        self.assertEqual(queries.resolve_stats_range(None, None, '2026-03-01'),\\n                         (date(2026, 1, 31), date(2026, 3, 1)))\\n        self.assert_totals(queries.stats(self.conn, '2026-11-05', '2026-12-04', ''), (12, 3, 9, 3))\"\n    },\n    {\n      \"path\": \"tests/test_b_queries.py\",\n      \"old\": \"        self.assertEqual(self.materials(low_only=True)['total'], 0)\",\n      \"new\": \"        self.assertEqual(self.materials(low_only=1)['total'], 0)\"\n    },\n    {\n      \"path\": \"tests/test_b_restart.py\",\n      \"old\": \"        self.stop(first)\\n        self.assertIsNotNone(first.returncode)\",\n      \"new\": \"        # 去重在同一进程的有效缓存期内验证；重复提交不改变四类查询。\\n        replay = self.api(port, 'POST', '/api/stock-in', {\\n            'request_id': 'restart-in-001', 'material_id': material_id, 'quantity': 10},\\n            expected_status=201)\\n        self.assertEqual(replay, entered)\\n        self.assertEqual({path: self.api(port, 'GET', path) for path in paths}, before)\\n        self.stop(first)\\n        self.assertIsNotNone(first.returncode)\"\n    },\n    {\n      \"path\": \"tests/test_b_restart.py\",\n      \"old\": \"        # 重启后重复已提交请求也必须保持原响应和业务行数。\\n        replay = self.api(port, 'POST', '/api/stock-in', {\\n            'request_id': 'restart-in-001', 'material_id': material_id, 'quantity': 10},\\n            expected_status=201)\\n        self.assertEqual(replay, entered)\\n        self.assertEqual({path: self.api(port, 'GET', path) for path in paths}, before)\",\n      \"new\": \"        # 重启只验证持久化恢复；after == before 已逐字段核对四类查询，\\n        # 包括物料数、库存、流水行数及期间统计，不要求跨进程缓存去重。\"\n    }\n  ],\n  \"files\": [],\n  \"summary\": \"提交仅涉及四个授权文件的精确补丁方案，未落盘、未执行测试。修正写响应预警边界、详情404及统计日期错误展示；极端数字仅允许在内部幂等摘要中表示，原字段继续交给A校验，公开JSON序列化保持严格。纠正查询测试参数、日期返回类型及跨重启去重断言，保留真实重复提交、持久化恢复与其他行为断言。clock_regressed 保留直接透传，依赖用户提供的A v3已实测合同文案。\",\n  \"addresses\": [\n    \"B-SPEC-001：编辑、入库、出库统一使用 low_threshold > 0 且 stock <= low_threshold，与查询口径一致。\",\n    \"B-SPEC-002：合法ID查询结果为None时返回统一结构的404 material_not_found；现有编辑页错误处理会显示“物料不存在”并保持保存禁用。\",\n    \"B-SPEC-003：内部摘要允许表示解析溢出的浮点值，避免 allow_nan=False 抢先产生500；1e400及-1e400保持原值交给A字段校验，3.0保持float。NaN和Infinity字面量仍由读取阶段拒绝。\",\n    \"B-SPEC-004：read向失败回调传递错误；统计日期错误写入st-date-error，保留卡片并显示已有stale提示。网络TypeError继续清空卡片。\",\n    \"B-API-005：不改_failure。以用户提供的A v3修复和实测回执为依据，保留503与exc.to_dict()直接透传，保留details及现有5xx不缓存行为；需要宿主以当前A v3重新执行HTTP精确文案及同ID重试断言。\",\n    \"B-TEST-006：low_only默认值改为0，显式筛选改为1；日期辅助函数使用date对象的独立字面预期，保留最近30天、单端默认及期间统计断言。\",\n    \"B-TEST-007：将旧request_id真实重复POST移到第一次进程停止前，保留原响应和四类查询不变断言；重启后保留after与before完整相等检查，不增加持久化幂等要求。\"\n  ],\n  \"regression_expected\": [\n    \"宿主运行原test_b_http：阈值相等时low_stock为true；阈值0时为false；编辑和库存变化响应与详情、列表一致。原真实业务失败断言未删除。\",\n    \"GET /api/materials/999999应返回404、ok=false、material_not_found；非法ID仍由A的parse_id返回原400错误。\",\n    \"使用原始合法JSON数字1e400、-1e400分别请求入库和出库：应返回400 quantity_invalid及quantity字段错误，库存与流水不变；3.0仍应被A拒绝。有效request_id的相同失败请求重复提交应返回相同响应。\",\n    \"创建或编辑时以1e400作为low_threshold、库存操作时以1e400作为material_id，应返回A约定的400字段错误而非摘要500，无业务副作用；NaN/Infinity字面量继续返回invalid_json。\",\n    \"统计仅填晚于默认结束日的起始日期，或收到date_invalid/date_range_invalid时：日期区域显示服务端message，原卡片保留并显示“结果未更新”；网络失败清空卡片。\",\n    \"当前A v3下，原HTTP回拨测试应得到503精确文案“服务器时间早于最近一条流水，操作未执行，请稍后重试”，details保留；503后同request_id可重试成功。\",\n    \"宿主重跑test_b_queries：合法0/1筛选参数、date返回类型及独立日期和统计预期应一致；HTTP日期字符串合同继续由原HTTP测试核对。\",\n    \"宿主重跑test_b_restart：同进程重复入库返回原响应且四类查询不变；重启后物料、库存、流水和统计逐字段一致，流水仍为2条。\",\n    \"以上均为待宿主验证的预期，本次没有新增执行回执或测试通过声明。\"\n  ],\n  \"method_evidence\": [\n    \"D15-SUPPORT-da8af239af424caf\",\n    \"D15-SUPPORT-b90bd8a8c934dc38\"\n  ]\n}",
+            "phase": "final_answer",
+            "memoryCitation": null,
+            "delivery": null,
+            "questions": null,
+            "startedAtMs": 1796376707222,
+            "completedAtMs": 1796376743699
+          }
+        ],
+        "itemsView": "summary",
+        "status": "completed",
+        "error": null,
+        "startedAt": 1796376661,
+        "completedAt": 1796376743,
+        "durationMs": 82079
+      }
+    },
+    "emittedAtMs": 1796376743845
+  },
+  "elapsedSeconds": 82.085,
+  "finalText": "{\n  \"edits\": [\n    {\n      \"path\": \"web/server.py\",\n      \"old\": \"    result[\\\"low_stock\\\"] = result[\\\"stock\\\"] < result[\\\"low_threshold\\\"]\",\n      \"new\": \"    result[\\\"low_stock\\\"] = (\\n        result[\\\"low_threshold\\\"] > 0\\n        and result[\\\"stock\\\"] <= result[\\\"low_threshold\\\"]\\n    )\"\n    },\n    {\n      \"path\": \"web/server.py\",\n      \"old\": \"            material_id = parse_id(match.group(1))\\n            return 200, {\\n                \\\"ok\\\": True, \\\"material\\\": queries.get_material(conn, material_id)\\n            }\",\n      \"new\": \"            material_id = parse_id(match.group(1))\\n            material = queries.get_material(conn, material_id)\\n            if material is None:\\n                return _error(404, \\\"material_not_found\\\", \\\"物料不存在\\\")\\n            return 200, {\\\"ok\\\": True, \\\"material\\\": material}\"\n    },\n    {\n      \"path\": \"web/server.py\",\n      \"old\": \"        canonical = json.dumps(\\n            fields, ensure_ascii=False, allow_nan=False,\\n            sort_keys=True, separators=(\\\",\\\", \\\":\\\"),\\n        ).encode(\\\"utf-8\\\")\",\n      \"new\": \"        # Valid JSON exponent literals can overflow Python floats. Permit their\\n        # internal digest representation so A receives the unchanged fields\\n        # and rejects invalid values with its field-specific 400 response.\\n        # _read_body still rejects NaN/Infinity literals; _json_bytes remains\\n        # strict, and ordinary floats such as 3.0 are never converted to ints.\\n        canonical = json.dumps(\\n            fields, ensure_ascii=False, allow_nan=True,\\n            sort_keys=True, separators=(\\\",\\\", \\\":\\\"),\\n        ).encode(\\\"utf-8\\\")\"\n    },\n    {\n      \"path\": \"web/static/app.js\",\n      \"old\": \"      if (!(error instanceof TypeError)) failed();\",\n      \"new\": \"      if (!(error instanceof TypeError)) failed(error);\"\n    },\n    {\n      \"path\": \"web/static/app.js\",\n      \"old\": \"    }, () => { $('st-stale').hidden = false; });\",\n      \"new\": \"    }, error => {\\n      if (error.code === 'date_invalid' || error.code === 'date_range_invalid') {\\n        setText('st-date-error', error.message);\\n      }\\n      $('st-stale').hidden = false;\\n    });\"\n    },\n    {\n      \"path\": \"tests/test_b_queries.py\",\n      \"old\": \"import unittest\\nfrom pathlib import Path\",\n      \"new\": \"import unittest\\nfrom datetime import date\\nfrom pathlib import Path\"\n    },\n    {\n      \"path\": \"tests/test_b_queries.py\",\n      \"old\": \"    def materials(self, q='', category='', page=1, low_only=False):\",\n      \"new\": \"    def materials(self, q='', category='', page=1, low_only=0):\"\n    },\n    {\n      \"path\": \"tests/test_b_queries.py\",\n      \"old\": \"    def test_default_thirty_day_range(self):\\n        self.assertEqual(queries.resolve_stats_range(None, None, '2026-12-04'),\\n                         ('2026-11-05', '2026-12-04'))\\n        self.assertEqual(queries.resolve_stats_range('2026-11-01', None, '2026-12-04'),\\n                         ('2026-11-01', '2026-12-04'))\\n        self.assertEqual(queries.resolve_stats_range(None, '2026-11-30', '2026-12-04'),\\n                         ('2026-11-05', '2026-11-30'))\\n        self.assertEqual(queries.resolve_stats_range(None, None, '2026-03-01'),\\n                         ('2026-01-31', '2026-03-01'))\\n        self.assert_totals(queries.stats(self.conn, '2026-11-05', '2026-12-04', ''), (12, 3, 9, 3))\",\n      \"new\": \"    def test_default_thirty_day_range(self):\\n        # 辅助函数返回 date；字面预期独立核对 UTC 最近30天闭区间。\\n        self.assertEqual(queries.resolve_stats_range(None, None, '2026-12-04'),\\n                         (date(2026, 11, 5), date(2026, 12, 4)))\\n        self.assertEqual(queries.resolve_stats_range('2026-11-01', None, '2026-12-04'),\\n                         (date(2026, 11, 1), date(2026, 12, 4)))\\n        self.assertEqual(queries.resolve_stats_range(None, '2026-11-30', '2026-12-04'),\\n                         (date(2026, 11, 5), date(2026, 11, 30)))\\n        self.assertEqual(queries.resolve_stats_range(None, None, '2026-03-01'),\\n                         (date(2026, 1, 31), date(2026, 3, 1)))\\n        self.assert_totals(queries.stats(self.conn, '2026-11-05', '2026-12-04', ''), (12, 3, 9, 3))\"\n    },\n    {\n      \"path\": \"tests/test_b_queries.py\",\n      \"old\": \"        self.assertEqual(self.materials(low_only=True)['total'], 0)\",\n      \"new\": \"        self.assertEqual(self.materials(low_only=1)['total'], 0)\"\n    },\n    {\n      \"path\": \"tests/test_b_restart.py\",\n      \"old\": \"        self.stop(first)\\n        self.assertIsNotNone(first.returncode)\",\n      \"new\": \"        # 去重在同一进程的有效缓存期内验证；重复提交不改变四类查询。\\n        replay = self.api(port, 'POST', '/api/stock-in', {\\n            'request_id': 'restart-in-001', 'material_id': material_id, 'quantity': 10},\\n            expected_status=201)\\n        self.assertEqual(replay, entered)\\n        self.assertEqual({path: self.api(port, 'GET', path) for path in paths}, before)\\n        self.stop(first)\\n        self.assertIsNotNone(first.returncode)\"\n    },\n    {\n      \"path\": \"tests/test_b_restart.py\",\n      \"old\": \"        # 重启后重复已提交请求也必须保持原响应和业务行数。\\n        replay = self.api(port, 'POST', '/api/stock-in', {\\n            'request_id': 'restart-in-001', 'material_id': material_id, 'quantity': 10},\\n            expected_status=201)\\n        self.assertEqual(replay, entered)\\n        self.assertEqual({path: self.api(port, 'GET', path) for path in paths}, before)\",\n      \"new\": \"        # 重启只验证持久化恢复；after == before 已逐字段核对四类查询，\\n        # 包括物料数、库存、流水行数及期间统计，不要求跨进程缓存去重。\"\n    }\n  ],\n  \"files\": [],\n  \"summary\": \"提交仅涉及四个授权文件的精确补丁方案，未落盘、未执行测试。修正写响应预警边界、详情404及统计日期错误展示；极端数字仅允许在内部幂等摘要中表示，原字段继续交给A校验，公开JSON序列化保持严格。纠正查询测试参数、日期返回类型及跨重启去重断言，保留真实重复提交、持久化恢复与其他行为断言。clock_regressed 保留直接透传，依赖用户提供的A v3已实测合同文案。\",\n  \"addresses\": [\n    \"B-SPEC-001：编辑、入库、出库统一使用 low_threshold > 0 且 stock <= low_threshold，与查询口径一致。\",\n    \"B-SPEC-002：合法ID查询结果为None时返回统一结构的404 material_not_found；现有编辑页错误处理会显示“物料不存在”并保持保存禁用。\",\n    \"B-SPEC-003：内部摘要允许表示解析溢出的浮点值，避免 allow_nan=False 抢先产生500；1e400及-1e400保持原值交给A字段校验，3.0保持float。NaN和Infinity字面量仍由读取阶段拒绝。\",\n    \"B-SPEC-004：read向失败回调传递错误；统计日期错误写入st-date-error，保留卡片并显示已有stale提示。网络TypeError继续清空卡片。\",\n    \"B-API-005：不改_failure。以用户提供的A v3修复和实测回执为依据，保留503与exc.to_dict()直接透传，保留details及现有5xx不缓存行为；需要宿主以当前A v3重新执行HTTP精确文案及同ID重试断言。\",\n    \"B-TEST-006：low_only默认值改为0，显式筛选改为1；日期辅助函数使用date对象的独立字面预期，保留最近30天、单端默认及期间统计断言。\",\n    \"B-TEST-007：将旧request_id真实重复POST移到第一次进程停止前，保留原响应和四类查询不变断言；重启后保留after与before完整相等检查，不增加持久化幂等要求。\"\n  ],\n  \"regression_expected\": [\n    \"宿主运行原test_b_http：阈值相等时low_stock为true；阈值0时为false；编辑和库存变化响应与详情、列表一致。原真实业务失败断言未删除。\",\n    \"GET /api/materials/999999应返回404、ok=false、material_not_found；非法ID仍由A的parse_id返回原400错误。\",\n    \"使用原始合法JSON数字1e400、-1e400分别请求入库和出库：应返回400 quantity_invalid及quantity字段错误，库存与流水不变；3.0仍应被A拒绝。有效request_id的相同失败请求重复提交应返回相同响应。\",\n    \"创建或编辑时以1e400作为low_threshold、库存操作时以1e400作为material_id，应返回A约定的400字段错误而非摘要500，无业务副作用；NaN/Infinity字面量继续返回invalid_json。\",\n    \"统计仅填晚于默认结束日的起始日期，或收到date_invalid/date_range_invalid时：日期区域显示服务端message，原卡片保留并显示“结果未更新”；网络失败清空卡片。\",\n    \"当前A v3下，原HTTP回拨测试应得到503精确文案“服务器时间早于最近一条流水，操作未执行，请稍后重试”，details保留；503后同request_id可重试成功。\",\n    \"宿主重跑test_b_queries：合法0/1筛选参数、date返回类型及独立日期和统计预期应一致；HTTP日期字符串合同继续由原HTTP测试核对。\",\n    \"宿主重跑test_b_restart：同进程重复入库返回原响应且四类查询不变；重启后物料、库存、流水和统计逐字段一致，流水仍为2条。\",\n    \"以上均为待宿主验证的预期，本次没有新增执行回执或测试通过声明。\"\n  ],\n  \"method_evidence\": [\n    \"D15-SUPPORT-da8af239af424caf\",\n    \"D15-SUPPORT-b90bd8a8c934dc38\"\n  ]\n}",
+  "finalTextSHA256": "2eedb53029f713394aa304cc9364464dd979109ab579e5857c774712e170da89",
+  "structuredOutput": {
+    "edits": [
+      {
+        "path": "web/server.py",
+        "old": "    result[\"low_stock\"] = result[\"stock\"] < result[\"low_threshold\"]",
+        "new": "    result[\"low_stock\"] = (\n        result[\"low_threshold\"] > 0\n        and result[\"stock\"] <= result[\"low_threshold\"]\n    )"
+      },
+      {
+        "path": "web/server.py",
+        "old": "            material_id = parse_id(match.group(1))\n            return 200, {\n                \"ok\": True, \"material\": queries.get_material(conn, material_id)\n            }",
+        "new": "            material_id = parse_id(match.group(1))\n            material = queries.get_material(conn, material_id)\n            if material is None:\n                return _error(404, \"material_not_found\", \"物料不存在\")\n            return 200, {\"ok\": True, \"material\": material}"
+      },
+      {
+        "path": "web/server.py",
+        "old": "        canonical = json.dumps(\n            fields, ensure_ascii=False, allow_nan=False,\n            sort_keys=True, separators=(\",\", \":\"),\n        ).encode(\"utf-8\")",
+        "new": "        # Valid JSON exponent literals can overflow Python floats. Permit their\n        # internal digest representation so A receives the unchanged fields\n        # and rejects invalid values with its field-specific 400 response.\n        # _read_body still rejects NaN/Infinity literals; _json_bytes remains\n        # strict, and ordinary floats such as 3.0 are never converted to ints.\n        canonical = json.dumps(\n            fields, ensure_ascii=False, allow_nan=True,\n            sort_keys=True, separators=(\",\", \":\"),\n        ).encode(\"utf-8\")"
+      },
+      {
+        "path": "web/static/app.js",
+        "old": "      if (!(error instanceof TypeError)) failed();",
+        "new": "      if (!(error instanceof TypeError)) failed(error);"
+      },
+      {
+        "path": "web/static/app.js",
+        "old": "    }, () => { $('st-stale').hidden = false; });",
+        "new": "    }, error => {\n      if (error.code === 'date_invalid' || error.code === 'date_range_invalid') {\n        setText('st-date-error', error.message);\n      }\n      $('st-stale').hidden = false;\n    });"
+      },
+      {
+        "path": "tests/test_b_queries.py",
+        "old": "import unittest\nfrom pathlib import Path",
+        "new": "import unittest\nfrom datetime import date\nfrom pathlib import Path"
+      },
+      {
+        "path": "tests/test_b_queries.py",
+        "old": "    def materials(self, q='', category='', page=1, low_only=False):",
+        "new": "    def materials(self, q='', category='', page=1, low_only=0):"
+      },
+      {
+        "path": "tests/test_b_queries.py",
+        "old": "    def test_default_thirty_day_range(self):\n        self.assertEqual(queries.resolve_stats_range(None, None, '2026-12-04'),\n                         ('2026-11-05', '2026-12-04'))\n        self.assertEqual(queries.resolve_stats_range('2026-11-01', None, '2026-12-04'),\n                         ('2026-11-01', '2026-12-04'))\n        self.assertEqual(queries.resolve_stats_range(None, '2026-11-30', '2026-12-04'),\n                         ('2026-11-05', '2026-11-30'))\n        self.assertEqual(queries.resolve_stats_range(None, None, '2026-03-01'),\n                         ('2026-01-31', '2026-03-01'))\n        self.assert_totals(queries.stats(self.conn, '2026-11-05', '2026-12-04', ''), (12, 3, 9, 3))",
+        "new": "    def test_default_thirty_day_range(self):\n        # 辅助函数返回 date；字面预期独立核对 UTC 最近30天闭区间。\n        self.assertEqual(queries.resolve_stats_range(None, None, '2026-12-04'),\n                         (date(2026, 11, 5), date(2026, 12, 4)))\n        self.assertEqual(queries.resolve_stats_range('2026-11-01', None, '2026-12-04'),\n                         (date(2026, 11, 1), date(2026, 12, 4)))\n        self.assertEqual(queries.resolve_stats_range(None, '2026-11-30', '2026-12-04'),\n                         (date(2026, 11, 5), date(2026, 11, 30)))\n        self.assertEqual(queries.resolve_stats_range(None, None, '2026-03-01'),\n                         (date(2026, 1, 31), date(2026, 3, 1)))\n        self.assert_totals(queries.stats(self.conn, '2026-11-05', '2026-12-04', ''), (12, 3, 9, 3))"
+      },
+      {
+        "path": "tests/test_b_queries.py",
+        "old": "        self.assertEqual(self.materials(low_only=True)['total'], 0)",
+        "new": "        self.assertEqual(self.materials(low_only=1)['total'], 0)"
+      },
+      {
+        "path": "tests/test_b_restart.py",
+        "old": "        self.stop(first)\n        self.assertIsNotNone(first.returncode)",
+        "new": "        # 去重在同一进程的有效缓存期内验证；重复提交不改变四类查询。\n        replay = self.api(port, 'POST', '/api/stock-in', {\n            'request_id': 'restart-in-001', 'material_id': material_id, 'quantity': 10},\n            expected_status=201)\n        self.assertEqual(replay, entered)\n        self.assertEqual({path: self.api(port, 'GET', path) for path in paths}, before)\n        self.stop(first)\n        self.assertIsNotNone(first.returncode)"
+      },
+      {
+        "path": "tests/test_b_restart.py",
+        "old": "        # 重启后重复已提交请求也必须保持原响应和业务行数。\n        replay = self.api(port, 'POST', '/api/stock-in', {\n            'request_id': 'restart-in-001', 'material_id': material_id, 'quantity': 10},\n            expected_status=201)\n        self.assertEqual(replay, entered)\n        self.assertEqual({path: self.api(port, 'GET', path) for path in paths}, before)",
+        "new": "        # 重启只验证持久化恢复；after == before 已逐字段核对四类查询，\n        # 包括物料数、库存、流水行数及期间统计，不要求跨进程缓存去重。"
+      }
+    ],
+    "files": [],
+    "summary": "提交仅涉及四个授权文件的精确补丁方案，未落盘、未执行测试。修正写响应预警边界、详情404及统计日期错误展示；极端数字仅允许在内部幂等摘要中表示，原字段继续交给A校验，公开JSON序列化保持严格。纠正查询测试参数、日期返回类型及跨重启去重断言，保留真实重复提交、持久化恢复与其他行为断言。clock_regressed 保留直接透传，依赖用户提供的A v3已实测合同文案。",
+    "addresses": [
+      "B-SPEC-001：编辑、入库、出库统一使用 low_threshold > 0 且 stock <= low_threshold，与查询口径一致。",
+      "B-SPEC-002：合法ID查询结果为None时返回统一结构的404 material_not_found；现有编辑页错误处理会显示“物料不存在”并保持保存禁用。",
+      "B-SPEC-003：内部摘要允许表示解析溢出的浮点值，避免 allow_nan=False 抢先产生500；1e400及-1e400保持原值交给A字段校验，3.0保持float。NaN和Infinity字面量仍由读取阶段拒绝。",
+      "B-SPEC-004：read向失败回调传递错误；统计日期错误写入st-date-error，保留卡片并显示已有stale提示。网络TypeError继续清空卡片。",
+      "B-API-005：不改_failure。以用户提供的A v3修复和实测回执为依据，保留503与exc.to_dict()直接透传，保留details及现有5xx不缓存行为；需要宿主以当前A v3重新执行HTTP精确文案及同ID重试断言。",
+      "B-TEST-006：low_only默认值改为0，显式筛选改为1；日期辅助函数使用date对象的独立字面预期，保留最近30天、单端默认及期间统计断言。",
+      "B-TEST-007：将旧request_id真实重复POST移到第一次进程停止前，保留原响应和四类查询不变断言；重启后保留after与before完整相等检查，不增加持久化幂等要求。"
+    ],
+    "regression_expected": [
+      "宿主运行原test_b_http：阈值相等时low_stock为true；阈值0时为false；编辑和库存变化响应与详情、列表一致。原真实业务失败断言未删除。",
+      "GET /api/materials/999999应返回404、ok=false、material_not_found；非法ID仍由A的parse_id返回原400错误。",
+      "使用原始合法JSON数字1e400、-1e400分别请求入库和出库：应返回400 quantity_invalid及quantity字段错误，库存与流水不变；3.0仍应被A拒绝。有效request_id的相同失败请求重复提交应返回相同响应。",
+      "创建或编辑时以1e400作为low_threshold、库存操作时以1e400作为material_id，应返回A约定的400字段错误而非摘要500，无业务副作用；NaN/Infinity字面量继续返回invalid_json。",
+      "统计仅填晚于默认结束日的起始日期，或收到date_invalid/date_range_invalid时：日期区域显示服务端message，原卡片保留并显示“结果未更新”；网络失败清空卡片。",
+      "当前A v3下，原HTTP回拨测试应得到503精确文案“服务器时间早于最近一条流水，操作未执行，请稍后重试”，details保留；503后同request_id可重试成功。",
+      "宿主重跑test_b_queries：合法0/1筛选参数、date返回类型及独立日期和统计预期应一致；HTTP日期字符串合同继续由原HTTP测试核对。",
+      "宿主重跑test_b_restart：同进程重复入库返回原响应且四类查询不变；重启后物料、库存、流水和统计逐字段一致，流水仍为2条。",
+      "以上均为待宿主验证的预期，本次没有新增执行回执或测试通过声明。"
+    ],
+    "method_evidence": [
+      "D15-SUPPORT-da8af239af424caf",
+      "D15-SUPPORT-b90bd8a8c934dc38"
+    ]
+  },
+  "actualMethodsRead": {
+    "implement": true,
+    "principle-fix-root-causes": true
+  },
+  "returnedMethodsMatch": true,
+  "allApprovedFilesObserved": true,
+  "unexpectedCommands": [],
+  "unexpectedToolItems": [],
+  "commandReceipts": [
+    {
+      "type": "commandExecution",
+      "id": "exec-9efe45d3-c391-41f7-bba8-d95e26b752c1",
+      "pluginId": null,
+      "scriptPath": null,
+      "command": "/bin/zsh -lc 'cat /private/tmp/willyou-d19-stock-e5vUJm/runtime/39-codex-rework-b/packs/d15-implement/SKILL.md /private/tmp/willyou-d19-stock-e5vUJm/runtime/39-codex-rework-b/packs/d15-implement/CHECKS.md /private/tmp/willyou-d19-stock-e5vUJm/runtime/39-codex-rework-b/packs/d15-principle-fix-root-causes/SKILL.md /private/tmp/willyou-d19-stock-e5vUJm/runtime/39-codex-rework-b/packs/d15-principle-fix-root-causes/CHECKS.md'",
+      "cwd": "/private/tmp/willyou-d19-stock-e5vUJm/runtime/39-codex-rework-b/project",
+      "processId": "44775",
+      "source": "unifiedExecStartup",
+      "status": "completed",
+      "commandActions": [
+        {
+          "type": "unknown",
+          "command": "cat /private/tmp/willyou-d19-stock-e5vUJm/runtime/39-codex-rework-b/packs/d15-implement/SKILL.md /private/tmp/willyou-d19-stock-e5vUJm/runtime/39-codex-rework-b/packs/d15-implement/CHECKS.md /private/tmp/willyou-d19-stock-e5vUJm/runtime/39-codex-rework-b/packs/d15-principle-fix-root-causes/SKILL.md /private/tmp/willyou-d19-stock-e5vUJm/runtime/39-codex-rework-b/packs/d15-principle-fix-root-causes/CHECKS.md"
+        }
+      ],
+      "aggregatedOutput": "---\nname: d15-implement\ndescription: Implement the confirmed ordinary local behavior, with explicit evidence boundaries.\n---\n# implement | D15 research adaptation\n\nImplement the confirmed ordinary local behavior, with explicit evidence boundaries.\n\n## Procedure\n\n1. Start from the agreed public input/output and actual current source; list the rules that must remain unchanged.\n2. Work in small behavior slices: select one public behavior, design a literal expected test, implement the minimum correct behavior, then review the next seam.\n3. Explicitly check boundary types, empty/invalid input, ordering, deduplication, error behavior and side effects where required by spec.\n4. Return a self-contained proposed artifact and test cases; report only real host execution if a receipt is provided. Do not commit, publish or invoke separate agents.\n\n## Applied checks\nRead the sibling CHECKS.md example and checklist if you are explicitly authorized to read this package. Use it only for the supplied ordinary local fixture. Return evidence in the receiving task's contract. No new agent delegation, commands other than exact approved package reads, file changes, network, publishing, or tracker actions are authorized by this Skill.\n# implement | checks and example\n\nIf IDs must be deduplicated after filtering, test when the first occurrence fails the filter; keep implementation aligned with the exact order of operations.\n\n- Confirm the task's exact inputs, scope and version before using this method.\n- Check each relevant observable acceptance criterion using independent expected results.\n- Separate proposed work from host-run verification and state uncertainty.\n- Preserve earlier evidence and do not change unrelated requirements.\n\nIf the caller requests method_evidence, return only this exact support receipt for this method: D15-SUPPORT-da8af239af424caf (it indicates reading this local support file, not proof of good work).\n---\nname: d15-principle-fix-root-causes\ndescription: Correct the actual cause of an observed ordinary defect.\n---\n# principle-fix-root-causes | D15 research adaptation\n\nCorrect the actual cause of an observed ordinary defect.\n\n## Procedure\n\n1. Identify the failing input, observed vs expected result, and what independent evidence establishes.\n2. Trace the ordinary behavior to the wrong decision/order/type rule; distinguish root cause from symptoms.\n3. Select the smallest fix that restores the public invariant for the entire affected input class; do not hide failures or weaken test expectations.\n4. Add a regression reproducing the cause and unchanged neighboring behavior; wait for actual host check before claiming fixed.\n\n## Applied checks\nRead the sibling CHECKS.md example and checklist if you are explicitly authorized to read this package. Use it only for the supplied ordinary local fixture. Return evidence in the receiving task's contract. No new agent delegation, commands other than exact approved package reads, file changes, network, publishing, or tracker actions are authorized by this Skill.\n# principle-fix-root-causes | checks and example\n\nWrong pagination before filtering: move pagination after filtering, and prove a later eligible row is returned.\n\n- Confirm the task's exact inputs, scope and version before using this method.\n- Check each relevant observable acceptance criterion using independent expected results.\n- Separate proposed work from host-run verification and state uncertainty.\n- Preserve earlier evidence and do not change unrelated requirements.\n\nIf the caller requests method_evidence, return only this exact support receipt for this method: D15-SUPPORT-b90bd8a8c934dc38 (it indicates reading this local support file, not proof of good work).\n",
+      "exitCode": 0,
+      "durationMs": 0,
+      "startedAtMs": 1796376670026,
+      "completedAtMs": 1796376670026
+    }
+  ],
+  "usageReported": {
+    "total": {
+      "totalTokens": 61155,
+      "inputTokens": 57291,
+      "cachedInputTokens": 28131,
+      "cacheWriteInputTokens": 29154,
+      "outputTokens": 3864,
+      "reasoningOutputTokens": 1034
+    },
+    "last": {
+      "totalTokens": 32808,
+      "inputTokens": 29157,
+      "cachedInputTokens": 28131,
+      "cacheWriteInputTokens": 1023,
+      "outputTokens": 3651,
+      "reasoningOutputTokens": 1034
+    },
+    "modelContextWindow": 475000
+  },
+  "turnTokenDelta": {
+    "totalTokens": 61155,
+    "inputTokens": 57291,
+    "cachedInputTokens": 28131,
+    "cacheWriteInputTokens": 29154,
+    "outputTokens": 3864,
+    "reasoningOutputTokens": 1034
+  },
+  "qualityEligible": true,
+  "strictMethodConsumption": true
+}

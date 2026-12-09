@@ -44,6 +44,8 @@ export interface RunRegistryDeps {
   /** Revoke credentials and signal only owned executions/CLI/bridge handles. Exit is recorded separately. */
   revoke(runId: string,reason: string): void | Promise<void>;
   processes: ProcessIdentityReader;
+  /** Shared main-process epoch for M14 runs adopted into the M13 broker. */
+  hostInstanceId?:string;
   /** Host-only composition. No caller or model argument can supply a plan. */
   createPlan?(snapshot:CapabilitySessionSnapshot,snapshotHash:string,runId:string,bindings?:readonly RunBindingRevision[]):ApplicationRunPlan;
   /** R17: per-call view of the project's current applications; the launch plan keeps only run identity and entry availability. */
@@ -102,7 +104,7 @@ const bounded = async (work: Promise<void>,ms: number): Promise<void> => {
 /** Resource registration precedes all file consumption and OS forks. No PID signalling here. */
 export class CapabilityRunRegistry {
   private readonly taskOperations=new AsyncLocalStorage<{runId:string;context:RunContext;check():void}>();
-  readonly instanceId = randomUUID();
+  readonly instanceId:string;
   readonly host: ProcessIdentity;
   private readonly owned = new Map<string,OwnedRun>();
   private closed = false;
@@ -110,6 +112,7 @@ export class CapabilityRunRegistry {
     const identity = deps.processes.read(process.pid);
     if (!identity || identity.pid !== process.pid) throw new ApplicationError('RESOURCE_RECOVERY_REQUIRED','无法核验宿主进程启动身份，应用运行能力暂不可用');
     this.host = Object.freeze({ ...identity });
+    this.instanceId=deps.hostInstanceId??randomUUID();
   }
   private row(runId: string): RunRow {
     const row = this.store.sqlite.prepare('SELECT * FROM capability_runs WHERE run_id=?').get(runId) as RunRow | undefined;
@@ -204,6 +207,7 @@ export class CapabilityRunRegistry {
     const processId = randomUUID(), ptyId = randomUUID(), leaseId = randomUUID();
     await withResourceLock(this.store.root, () => this.store.sqlite.transaction(() => {
       const row = this.row(runId);
+      if(this.deps.hostInstanceId&&(row.owner_instance_id!==this.instanceId||row.owner_pid!==this.host.pid||row.owner_started_at!==this.host.startedAt))throw new ApplicationError('SCOPE_DENIED','M14 原运行不是当前同一实际宿主世代，禁止转接业务桥');
       const binding = this.store.sqlite.prepare('SELECT task_id FROM agent_bindings WHERE binding_id=?').get(bindingId) as { task_id: string } | undefined;
       const native = this.store.sqlite.prepare('SELECT binding_id FROM capability_runs WHERE run_id=?').get(runId) as { binding_id: string | null };
       if (row.state !== 'preparing' || row.pid !== null || row.process_started_at !== null || row.owner_pid !== this.host.pid || binding?.task_id !== row.task_id || native.binding_id !== bindingId || row.task_id !== session.snapshot.taskId || row.project_id !== session.snapshot.projectId) throw new ApplicationError('SCOPE_DENIED', '不能接管非本宿主尚未启动的 M14 运行');

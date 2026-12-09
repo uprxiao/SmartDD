@@ -1,9 +1,12 @@
 import type { GoalInput } from '@shared/agent-goal';
 // M14 Driver 合同（技术方案 T1.5 §3）。Driver 定义是不可变注册项；每次 open 创建独立实例，
 // 持有流式缓冲、原生关联、工具映射和待回应回调。任务／编排层不出现品牌配对枚举。
-import type { DriverId } from './capabilities';
-import type { Tier } from './permissions';
+import type { CapabilityName,CapabilityResult,DriverId } from './capabilities';
+import type { DriverPermissionDeclaration,Tier } from './permissions';
+import type { ManagedContextSpec, ManagedContextTransport } from './managed-context';
 import type { AgentCommandPreview } from '@shared/events';
+import type {ClaudeClientEstimate} from './claude-client-estimate';
+import type {CodexUsageNativeIdentity} from './codex-thread-usage';
 
 export interface DriverExecutable {
   /** 已核对的 realpath；不接受 Agent 或客户端提供的路径。 */
@@ -15,6 +18,13 @@ export interface DriverOpenOptions {
   executable: DriverExecutable;
   modelCache?: DriverModelCache;
   hostBusinessInstructions?: string;
+  managedContext?: ManagedContextSpec;
+  /** Frozen requested effort for the managed role. Not a substitute for
+   * actual driver/provider acknowledgement of the selected setting. */
+  managedEffort?: string;
+  /** Main-only exact live subscription target binding. It is not native
+   * qualification, an ACL, or a user-supplied credential. */
+  codexSubscriptionBinding?:import('./codex-subscription-binding').CodexSubscriptionBinding;
   resumedGoal?: string;
   cwd: string;
   /** 宿主组装的环境；凭据由现有凭据服务解析后注入，不写入任何文件。 */
@@ -38,6 +48,9 @@ export interface DriverOpenOptions {
   browserMcp?: { serverName: string; toolNames: readonly string[]; alwaysLoad?: boolean };
   claudeMcp?: import('../capabilities/mcp-projection').ClaudeMcpProjection;
   skillRoots?: readonly { name: string; path: string }[];
+  /** Ordinary Codex-only verified directory discovery; not native Skill
+   * consumption or managed-role/tool authorization. */
+  nativeSkillDiscovery?: import('./codex-skill-discovery').CodexSkillDiscoveryExpectation;
   plugins?: { type: 'local'; path: string }[];
   /** Host lifecycle hook, never a model-supplied setting. */
   stopWhenWaiting?(): boolean;
@@ -47,6 +60,8 @@ export interface DriverOpenOptions {
   /** Text-only prompt refinement; no tool execution or native extensions. */
   textOnly?: boolean;
   requiredMcpServers?: readonly string[];
+  /** Exact host-selected tool suffixes for a qualified restricted native scope. */
+  managedMcpTools?: readonly string[];
   assertStarting?(): void;
   startupSignal?: AbortSignal;
   beforeInitialize?(): Promise<void>;
@@ -57,12 +72,21 @@ export interface DriverOpenOptions {
 export interface TurnInput {
   goal?: GoalInput;
   clientInputId: string;
+  /** Host-minted native send identity, persisted with this original dispatch. */
+  nativePromptUuid?: string;
   text: string;
   /** 已由宿主核对的图片附件（绝对路径）；非图片附件只在文字中注明。 */
   images?: readonly { path: string; mime: string }[];
   model?: string;
   effort?: string;
   tier: Tier;
+}
+
+export type ManagedSubscriptionTurnChoice=Pick<TurnInput,'clientInputId'|'model'|'effort'|'tier'>;
+export interface ManagedSubscriptionTurnPreparation {
+  /** Synchronous recheck after any host/durable admission await. */
+  assertCurrent():void;
+  discard():void;
 }
 
 export type TurnStatus = 'completed' | 'failed' | 'interrupted' | 'unknown';
@@ -81,7 +105,7 @@ export type DriverEvent =
   | { type: 'session'; nativeId: string }
   | { type: 'model_cache'; result: 'hit' | 'miss' | 'read_failed' | 'account_unavailable' | 'account_timeout' | 'account_failed'; elapsedMs: number }
   /** clientInputId 为空表示原生自行开始的回合（如 Codex 目标自动续跑）。 */
-  | { type: 'turn.started'; nativeTurnId: string; clientInputId: string }
+  | { type: 'turn.started'; nativeTurnId: string; clientInputId: string; codexUsageStart?:CodexUsageNativeIdentity }
   | { type: 'goal'; objective: string | null; status: 'active' | 'paused' | 'complete' | 'cleared' | 'limited'; timeUsedSeconds?: number; nativeCreatedAt?: number; nativeUpdatedAt?: number }
   | { type: 'steer.accepted'; clientInputId: string; nativeTurnId: string }
   /** 执行器公布的命令与 Skill（输入框 /命令、$Skill 只列这些）。 */
@@ -95,7 +119,12 @@ export type DriverEvent =
       nativeTask?: { kind: 'command' | 'subagent'; background?: boolean; summary?: string; output?: string; outputTruncated?: boolean } }
   | { type: 'request.resolved'; requestKey: string }
   | { type: 'activity'; nativeTurnId: string; activity: import('@shared/agent-activity').AgentActivityUpdate }
-  | { type: 'turn.completed'; nativeTurnId: string; status: TurnStatus; error?: string }
+  /** Adapter-observed actual native boundary; it only invalidates managed
+   * reads when the exact capability has a verified notification channel. */
+  | ({ type: 'managed-context-discontinuity'; nativeSessionId:string;nativeTurnId:string;nativeEventKey:string;trigger:'manual'|'automatic'|'unknown' } &
+      ({phase?:never;nativeCompactionId?:never}|{phase:'started'|'completed';nativeCompactionId:string}))
+  | { type: 'turn.completed'; nativeTurnId: string; status: TurnStatus; error?: string; clientEstimate?:ClaudeClientEstimate; codexUsageTerminal?:CodexUsageNativeIdentity }
+  | { type:'client-estimate-conflict';original:ClaudeClientEstimate;candidateRawDigest:string }
   /** 所有原生通知原样保留，供时间线（阶段 2）与诊断使用；不在此处解释。 */
   | { type: 'native'; name: string; payload: unknown; turnInterrupted?: true }
   | { type: 'diagnostic'; message: string }
@@ -124,12 +153,19 @@ export interface DriverInstance {
     confirmed: boolean;
     defaultModel?: string;
     hostBusinessInstructionsInstalled?: boolean;
+    managedContextTransport?: ManagedContextTransport;
     browserMcpReady?: boolean;
     projectContextMcpReady?: boolean;
     nativeSelection?: { model: string; effort: string };
+    nativeSkillDiscovery?: import('./codex-skill-discovery').CodexSkillDiscoveryReceipt;
   }>;
+  /** Read-only native directory recheck of the previously frozen ordinary selection. */
+  verifyNativeSkillDiscovery?():Promise<import('./codex-skill-discovery').CodexSkillDiscoveryReceipt>;
   /** 等原生开始信号后才 resolve。 */
   startTurn(input: TurnInput): Promise<{ nativeTurnId: string }>;
+  /** Runs before durable Work issuance. Only for a bound actual subscription;
+   * the driver also checks and consumes this original input at JSONL write. */
+  prepareManagedSubscriptionTurn?(input:ManagedSubscriptionTurnChoice):Promise<ManagedSubscriptionTurnPreparation>;
   /** Applies to subsequent work in the active turn. False defers to the next dispatch. */
   setTurnTier?(current: Tier, next: Tier): Promise<boolean>;
   /** 原样回传原生选项或结构化回答，不压成布尔值。 */
@@ -159,6 +195,10 @@ export interface AgentDriver {
   readonly id: DriverId;
   /** 执行器默认命令名（M13 发现服务按登录 shell PATH 查找）。 */
   readonly command: string;
+  /** Registered adapter supplies its own supported tier and actual capability
+   * negotiation. Unknown/undeclared adapters cannot inherit a vendor grant. */
+  readonly permissions?:DriverPermissionDeclaration;
+  capabilities?(executable:DriverExecutable):Record<CapabilityName,CapabilityResult>;
   create(): DriverInstance;
 }
 

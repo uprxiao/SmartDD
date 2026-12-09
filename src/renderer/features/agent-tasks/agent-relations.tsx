@@ -10,8 +10,9 @@ export type Relations = Awaited<ReturnType<typeof rpc.agentTasks.relations>>;
 type ChildSummaryValue = Pick<Relations, 'children' | 'childrenTotal' | 'counts'>;
 export type AnchoredChildSummary = { value: ChildSummaryValue; anchorItemId?: string };
 const state: Record<string, string> = { queued: '排队中', running: '工作中', delivered: '已完成', queued_for_parent: '已完成 · 等主任务领取', canceled: '已停止', failed: '失败' };
-export function workspaceModeLabel(mode?: 'worktree' | 'shared' | null, access?: string, branch?: string | null) {
+export function workspaceModeLabel(mode?: 'worktree' | 'shared' | 'private' | null, access?: string, branch?: string | null) {
   if (mode==='worktree') return `工作副本 · ${branch ?? '准备中'}`;
+  if (mode==='private') return access==='read'?'私有资料 · 只读':'私有资料 · 独立草稿';
   if (mode==='shared') return access==='read' ? '共用目录 · 只读并行' : '共用目录 · 写入队列';
   return null;
 }

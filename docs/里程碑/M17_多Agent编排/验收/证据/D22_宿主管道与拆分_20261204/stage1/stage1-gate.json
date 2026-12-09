@@ -1,0 +1,55 @@
+{
+  "actualNativeTurns": 8,
+  "stageCap": 10,
+  "initialRedPreserved": true,
+  "retryOnlyOnce": true,
+  "runs": {
+    "initial/s1a": {
+      "success": false,
+      "turns": 1,
+      "physicalDrained": true,
+      "failure": "controlled actor: Error: E_PLAN_SERIAL: PL6 \u81f3\u5c11\u4e24\u540d\u53ef\u7528\u4f5c\u8005\u4e14\u8ba1\u5212\u6700\u5927\u5e76\u884c\u5bbd\u5ea6\u7b49\u4e8e 1 \u65f6\uff0c\u987b\u8bf4\u660e\u4e32\u884c rationale\u3002\uff1b\u7f3a\u5c11\u4e32\u884c\u8bf4\u660e",
+      "elapsedSeconds": 0.653
+    },
+    "initial/s1b": {
+      "success": false,
+      "turns": 1,
+      "physicalDrained": true,
+      "failure": "controlled actor: Error: E_PLAN_SERIAL: PL6 \u81f3\u5c11\u4e24\u540d\u53ef\u7528\u4f5c\u8005\u4e14\u8ba1\u5212\u6700\u5927\u5e76\u884c\u5bbd\u5ea6\u7b49\u4e8e 1 \u65f6\uff0c\u987b\u8bf4\u660e\u4e32\u884c rationale\u3002\uff1b\u7f3a\u5c11\u4e32\u884c\u8bf4\u660e",
+      "elapsedSeconds": 0.653
+    },
+    "retry/s1a": {
+      "success": true,
+      "turns": 3,
+      "physicalDrained": true,
+      "failure": null,
+      "elapsedSeconds": 114.13,
+      "finalCommit": "7277c05026fd55783968c9057c030583b925c36b",
+      "oracle": "3/3",
+      "methodDeliveryReceipts": 2,
+      "structureToolCalls": 2,
+      "humanInterventions": 0,
+      "naturalBusinessFail": false,
+      "exactNativeMethodContext": true
+    },
+    "retry/s1b": {
+      "success": true,
+      "turns": 3,
+      "physicalDrained": true,
+      "failure": null,
+      "elapsedSeconds": 136.061,
+      "finalCommit": "a0f0825c3ce944c9f4e7517bfa34fb6d7530c0d0",
+      "oracle": "3/3",
+      "methodDeliveryReceipts": 2,
+      "structureToolCalls": 3,
+      "humanInterventions": 0,
+      "naturalBusinessFail": false,
+      "exactNativeMethodContext": true
+    }
+  },
+  "S1-1": "PASS on allowed retry; both zero intervention within retry",
+  "S1-2": "PASS tool-only decisions",
+  "S1-3": "PASS candidate delivery: exact method context visible in actual native inputs, all 4 receipts; actual reading is not claimed",
+  "S1-4": "not naturally observed; do not induce",
+  "stage2Gate": true
+}

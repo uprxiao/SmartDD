@@ -1,3 +1,12 @@
+# Bot B0.12 / D41 — 2026-12-07（当前共享原型）
+
+- 依据 M17 R0.26／M18 R0.23、T1.12、A1.12 及 D41 六岗配置 R0.3。默认 `?preview=m17` 为 Bot/团队模板，`?preview=m18` 为项目群，`&qualityRules=1` 为现有项目工作规则页；`&botVersion=0.11` 为旧八岗原型历史回看，搭配 `&qualityRules=1` 回看原 D32 规则候选。旧 `legacy=1` 入口继续独立保留。
+- B0.12 只内置六岗研发团队，主架参与强绑定同一个独立架构师完成当版设计及实现评审（实现工程、业务两维），QA 独立用例由产品核业务覆盖。普通 Bug OFF 只在原复现、有限修复/自测、必要覆盖的合成事实满足后登记 NOT_REQUIRED；ON 须指定不同于研发、QA 的项目 Bot 审当前版。团队规则修订只影响新 Work；自建非研发团队使用独立成果规则，不套软件专项门。
+- 合成场景拟定依赖计划，宿主模型演示诊断、质量门、原尝试未知、返工、成员单活动槽（内存逻辑），统一现有计划、任务、成员、成果四页签及 M14 右侧工作区。模型角色/档位/权限、Skill 包、真实运行及持久化均未接入。无正式通过按钮；模拟回执测试控件不是产品真实执行。
+- 验证：`node --test tests/team-b12.test.mjs tests/project-bot-d10.test.mjs tests/project-bot-d11.test.mjs tests/project-group-d09.test.mjs tests/project-team-model.test.mjs tests/team-quality-preview.test.mjs`，完整 `node --test tests/*.test.mjs`；`tests/team-b12-ui.mjs` 使用隔离 loopback Vite 与本地已安装 headless Chromium/Playwright，证据及限制见 M17/M18 B0.12 原型说明。禁止修改真实产品代码或日常配置。
+
+以下为历史规则与依据，在当前 B0.12 发生冲突时以本节为准。
+
 # D32 成果条件复核候选 — 2026-12-05
 
 - R0.24/R0.21：用户认可官方任何实际代码改动双评审、按可信成果条件触发、非固定九人流程，通用宿主核验。原型新增隔离参数 `?preview=m18&qualityRules=1`：现有项目团队工作规则的合成配置、独立任务投影片段；新/编辑规则和模拟回执仅内存。普通 B0.11 入口、历史 8 人合成阵容与执行器未改，不是生产准入或正式开发授权。页面/编辑权限及其他默认复核关系待评审。

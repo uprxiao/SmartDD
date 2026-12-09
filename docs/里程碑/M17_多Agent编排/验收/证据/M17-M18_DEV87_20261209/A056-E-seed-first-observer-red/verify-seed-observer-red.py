@@ -1,0 +1,28 @@
+#!/usr/bin/env python3
+"""First seed fixture assertion wrong expected delegation running; physically close and preserve, never use for App."""
+import hashlib,json,pathlib,sqlite3,subprocess
+D=pathlib.Path('/private/tmp/willyou-bot-development.g3HVpS/DEV87-A056-run.Nm96po');U=D/'userData';db=U/'smartdd.db';R=D.parent
+assert D.resolve()==D and U.resolve()==U and db.resolve()==db
+J=lambda p:json.loads(p.read_text());sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+assert (D/'vitest.exit').read_text().strip()=='1';v=J(D/'vitest.json');assert v['numFailedTests']==1 and not v['success'];f=[a for t in v['testResults']for a in t['assertionResults'] if a['status']=='failed'][0];assert ':730:240' in f['failureMessages'][0]
+mi=J(D/'source-input.json');assert mi['sourceManifestSHA256']=='581abaa461b219bffcc139e7cf57ae3e64af7bf68a4488c67a5e43ab13c6eb95' and mi['mode']=='E-precondition-only';assert sha(D/'fixture.test.ts')==mi['seedFixtureSHA256'];native=R/'DEV76-release/mac-arm64/WillYou.app/Contents/Resources/native/willyou-process-identity';assert sha(native)==mi['identityHelperSHA256']
+clean=J(U/'cleanup-original.json');assert clean['databaseClosed'] and not clean['walExists'] and not clean['shmExists'] and not db.with_name(db.name+'-wal').exists() and not db.with_name(db.name+'-shm').exists();assert clean['actualInertOsSpawnCount']==10 and clean['actualAppLaunchCount']==clean['actualNativeModelSpawnCount']==clean['providerCalls']==0
+ids=[]
+for x in clean['actualCarrierProofs']:
+ i=x['before']['identity'];assert x['before']['toolIdentity'] is None and x['after']['identity']==i and x['after']['state']=='stopped' and x['after']['group']=={'state':'stopped','processes':[]} and x['after']['exit']=={'pid':i['pid'],'code':0,'signal':None};ids.append(i)
+obs=json.loads(subprocess.check_output([str(native),'--observe-owned-identities']+[a for i in ids for a in (str(i['pid']),i['startedAt'])],timeout=5));assert len(obs['entries'])==10 and all(dict(i,state='stopped')==x for i,x in zip(ids,obs['entries']))
+worker=subprocess.run(['/bin/ps','-p',str(clean['workerPid']),'-o','pid='],capture_output=True,text=True,timeout=3);assert worker.returncode==1 and not worker.stdout.strip();holder=subprocess.run(['/usr/sbin/lsof','-t','--',str(db)],capture_output=True,text=True,timeout=5);assert holder.returncode==1 and not holder.stdout.strip() and not holder.stderr.strip()
+before=sha(db);mt=db.stat().st_mtime_ns
+with sqlite3.connect(db.as_uri()+'?mode=ro&immutable=1',uri=True)as c:
+ c.row_factory=sqlite3.Row;assert c.execute('PRAGMA integrity_check').fetchone()[0]=='ok' and not c.execute('PRAGMA foreign_key_check').fetchall()
+ def rs(q,*args):return [dict(r)for r in c.execute(q,args)]
+ w=rs('SELECT id,work_id,state,version,ended_at FROM bot_work_runs ORDER BY rowid');assert sorted(x['state']for x in w)==['delivered','delivered','paused'];target=[x for x in w if x['state']=='paused'][0]
+ a=rs("SELECT id,work_id,work_run_id,task_id,turn_id,attempt_id,state,reason,run_id,budget_operation_id FROM bot_admissions WHERE state IN ('queued','claimed','unknown')");assert len(a)==1 and a[0]['state']=='queued' and a[0]['reason']=='work-paused-or-terminal' and a[0]['run_id'] is None and a[0]['budget_operation_id'] is None and a[0]['work_run_id']==target['id']
+ t=rs("SELECT turn_id,task_id,status,run_id,native_turn_id,started_at FROM agent_turns WHERE status IN ('accepted','dispatching','started','unknown')");assert len(t)==1 and t[0]['turn_id']==a[0]['turn_id'] and t[0]['status']=='accepted' and all(t[0][k] is None for k in ('run_id','native_turn_id','started_at'))
+ d=rs("SELECT delegation_id,child_task_id,parent_task_id,delivery_state,result_revision FROM agent_delegations WHERE delivery_state IN ('queued','running','queued_for_parent')");assert len(d)==1 and d[0]['child_task_id']==a[0]['task_id'] and d[0]['delivery_state']=='queued' and d[0]['result_revision']==0
+ assert c.execute('SELECT count(*) FROM capability_runs WHERE task_id=?',(a[0]['task_id'],)).fetchone()[0]==c.execute('SELECT count(*) FROM bot_budget_operations WHERE task_id=?',(a[0]['task_id'],)).fetchone()[0]==0
+ assert c.execute('SELECT count(*) FROM capability_runs WHERE ended_at IS NULL').fetchone()[0]==c.execute('SELECT count(*) FROM bot_native_profile_probes').fetchone()[0]==c.execute('SELECT count(*) FROM ai_providers').fetchone()[0]==c.execute('SELECT count(*) FROM app_secrets').fetchone()[0]==0
+assert sha(db)==before and db.stat().st_mtime_ns==mt
+whitelist=[D/'source-input.json',D/'fixture.test.ts',D/'source/src/main/core/bots/a056-owned-carrier.mjs',D/'verify-seed-observer-red.py',D/'vitest.json',D/'vitest.exit',D/'test.stdout',U/'cleanup-original.json']+list((D/'evidence').glob('a056-git-fact-*.json'))
+out={'classification':'seed-only fixture observation red: exact product paused delegation queue state is queued not running; never used as actual App seed','root':str(D),'originalAssertion':f['failureMessages'][0],'actualDeliveryState':'queued','expectedByIncorrectFixture':'running','workStates':w,'soleIntentionalAccepted':t[0],'soleQueuedAdmission':a[0],'soleActualDelegation':d[0],'all10OwnIdentitiesStopped':obs['entries'],'workerAbsent':True,'dbHolderCount':0,'DBSHA256Before':before,'DBSHA256After':sha(db),'mtimeUnchanged':True,'integrity':'ok','foreignKeyViolations':0,'actualAppLaunches':0,'actualNativeModels':0,'retainedNoReopening':True,'allowedEvidenceFiles':[{'path':str(p.relative_to(D)),'sha256':sha(p)}for p in whitelist]}
+p=D/'evidence/closed-seed-observer-red.json';assert not p.exists();p.write_text(json.dumps(out,indent=2,ensure_ascii=False)+'\n');print('First seed observer red physical close PASS, actual queued instead of running, retained:',sha(p))

@@ -1,0 +1,39 @@
+[1208/170531.945341:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/willyou-bot-development.g3HVpS/DEV52-A067-current/source[39m
+
+[1208/170532.128112:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ [31m❯[39m src/main/core/bots/dev52-a067-private.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m1 failed[39m[2m | [22m[33m3 skipped[39m[2m)[22m[33m 2829[2mms[22m[39m
+     [2m[90m↓[39m[22m M17-A036: ordinary host-only exact pre-open TIMEOUT/EXITED original safe-retry descriptor, one same-child attempt and no third or invented model issue
+     [2m[90m↓[39m[22m M17-A032: actual independent review carrier of sealed document rejects unsupported FAIL; unknown original review terminal only queries original receipt, no inflated review count
+     [2m[90m↓[39m[22m M17-A067: two accepted actual independent children contend for the same last managed-turn slot and an unknown first result retains it
+[31m   [31m×[31m DEV52-A067: original never-issued terminal frees the single parent reservation; issued terminal does not refund the single managed turn[39m[33m 2828[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/dev52-a067-private.test.ts[2m > [22mDEV52-A067: original never-issued terminal frees the single parent reservation; issued terminal does not refund the single managed turn
+[31m[1mAssertionError[22m: expected 'f0888e51-2732-43c9-ad10-920099fcbe91' to be undefined // Object.is equality[39m
+
+[32m- Expected:[39m
+undefined
+
+[31m+ Received:[39m
+"f0888e51-2732-43c9-ad10-920099fcbe91"
+
+[36m [2m❯[22m src/main/core/bots/dev52-a067-private.test.ts:[2m639:32[22m[39m
+    [90m637|[39m  expect(f.store.turn(turns[waitIndex])?.status).toBe('accepted');expec…
+    [90m638|[39m  const finalBudget=f.budget.summary(w.id);expect(finalBudget).toMatchO…
+    [90m639|[39m  expect(finalBudget.policy.id).toBe(policy.id);expect(finalBudget.oper…
+    [90m   |[39m                                [31m^[39m
+    [90m640|[39m  expect(children.map(v=>rowFor(f,v.a.id).request_key)).toEqual(origina…
+    [90m641|[39m  expect(f.openObservations.filter(o=>o.fault).map(o=>o.fault)).toEqual…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m3 skipped[39m[90m (4)[39m
+[2m   Start at [22m 17:05:32
+[2m   Duration [22m 3.84s[2m (transform 749ms, setup 0ms, import 928ms, tests 2.83s, environment 0ms)[22m
+
+JSON report written to /private/tmp/willyou-bot-development.g3HVpS/DEV52-A067-current/vitest-retest.json

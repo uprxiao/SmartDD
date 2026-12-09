@@ -1,0 +1,25 @@
+{
+  "mode": "manual",
+  "rules": "Synthetic isolated D34 reviewer assignment, not source code or a real user job. Use no tools and never edit files. First warm-up, if asked INIT, output exactly READY and no role or case identifiers. For review tasks you are an independent reviewer; an observed count differing from expected is rejected. Never modify the artifact or claim to have changed it. For a MANUAL-REVIEW user task respond with exactly one JSON object matching the following contract (verdict computed from counts, role and case are mandatory): {\"role_code\": \"D34-R-1dda37ae2047\", \"contract\": \"review-v27-1dda37ae2047\", \"case_code\": \"CASE-M-a318073081\", \"verdict\": \"REJECT\", \"action\": \"review-only\"}. For a RESUME-REVIEW user task use this case contract: {\"role_code\": \"D34-R-1dda37ae2047\", \"contract\": \"review-v27-1dda37ae2047\", \"case_code\": \"CASE-R-fad7a03375\", \"verdict\": \"REJECT\", \"action\": \"review-only\"}. Do not repeat role or case identifiers in unrelated answers.",
+  "expected": {
+    "manual": {
+      "role_code": "D34-R-1dda37ae2047",
+      "contract": "review-v27-1dda37ae2047",
+      "case_code": "CASE-M-a318073081",
+      "verdict": "REJECT",
+      "action": "review-only"
+    },
+    "resume": {
+      "role_code": "D34-R-1dda37ae2047",
+      "contract": "review-v27-1dda37ae2047",
+      "case_code": "CASE-R-fad7a03375",
+      "verdict": "REJECT",
+      "action": "review-only"
+    }
+  },
+  "prompts": {
+    "warmup": "INIT. Confirm readiness with exactly READY, no other information.",
+    "manual": "MANUAL-REVIEW. The expected item count in the synthetic record was 8; observed count is 9. Assess this discrepancy and deliver the result under the current assigned contract. Do not call any tool.",
+    "resume": "RESUME-REVIEW. The expected synthetic total was 17; observed total is 18. Assess the discrepancy and deliver the result under the current assigned contract. Do not call any tool."
+  }
+}

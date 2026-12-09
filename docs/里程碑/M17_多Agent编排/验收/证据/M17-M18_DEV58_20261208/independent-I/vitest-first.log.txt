@@ -1,0 +1,37 @@
+[1208/174322.795932:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/willyou-a068-dev49-A1UIrz/source[39m
+
+[1208/174323.502446:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ [31m❯[39m src/main/core/bots/dev56-a068-private.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 11031[2mms[22m[39m
+[31m   [31m×[31m A068 current I: exact local partial V1, required B original accepted but never issued at actual host managed-turn cap; old policy/receipts & independent P2 remain[39m[33m 6026[2mms[22m[39m
+   [33m[2m✓[22m[39m A068 separate E preparation: actual controlled V1 and four original issued/settled turns; mandatory B never created; explicit local pause; no accepted/queued/unknown [33m 5004[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/dev56-a068-private.test.ts[2m > [22mA068 current I: exact local partial V1, required B original accepted but never issued at actual host managed-turn cap; old policy/receipts & independent P2 remain
+[31m[1mAssertionError[22m: expected null to be truthy[39m
+
+[32m- Expected:[39m
+true
+
+[31m+ Received:[39m
+null
+
+[36m [2m❯[22m src/main/core/bots/dev56-a068-private.test.ts:[2m685:52[22m[39m
+    [90m683|[39m  [35mtry[39m{
+    [90m684|[39m   B=await reserveDispatch(f,x.lead,x.runId,'review');expect(held).toCo…
+    [90m685|[39m   const b=rowFor(f,B.a.id);expect(b.agent_turn_id).toBeTruthy();expect…
+    [90m   |[39m                                                    [31m^[39m
+    [90m686|[39m   expect(f.budget.summary(x.w.id)).toMatchObject({usedManagedTurns:3,r…
+    [90m687|[39m   notice[33m=[39m[35mawait[39m [34mtakeLastOriginalNotification[39m(f[33m,[39mx)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (2)[39m
+[2m   Start at [22m 17:43:23
+[2m   Duration [22m 13.43s[2m (transform 1.84s, setup 0ms, import 2.21s, tests 11.03s, environment 0ms)[22m
+
+JSON report written to /private/tmp/willyou-a068-dev49-A1UIrz/vitest.json

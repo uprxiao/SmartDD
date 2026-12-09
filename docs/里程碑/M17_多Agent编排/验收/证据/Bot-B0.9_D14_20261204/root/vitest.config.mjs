@@ -1,0 +1,1 @@
+export default {root:'/tmp/d14-root',cacheDir:'/tmp/d14-root/cache',resolve:{alias:{'@root':'/Users/liubu/hx/4.uprxiao/SmartDD','@shared':'/Users/liubu/hx/4.uprxiao/SmartDD/src/shared','@main':'/Users/liubu/hx/4.uprxiao/SmartDD/src/main','@renderer':'/Users/liubu/hx/4.uprxiao/SmartDD/src/renderer'}},test:{include:['*.test.ts'],environment:'node',maxWorkers:1}}

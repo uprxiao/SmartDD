@@ -67,6 +67,22 @@ export async function detectNativeCli(runner: Runner, executable: string | null,
   return { ...info, shellPath: line ? line.slice('__SMARTDD_SHELL_PATH__'.length) : null, shellProxy: parseShellProxy(lines) };
 }
 
+/** A governed subscription is already bound to a detected absolute CLI.
+ * Recheck that exact file directly with the host-selected environment; never
+ * re-source login shell profiles to discover another account or executable. */
+export async function detectExactCodexCli(runner:Runner,executable:string|null,o:DetectOptions):ReturnType<typeof detectNativeCli>{
+  const command=executable??'',failure={runner,command,path:null,version:null,error:'原受管 Codex 可执行文件或版本不可核',shellPath:null,shellProxy:{}};
+  if(runner!=='codex'||!isAbsolute(command)||!o.env.PATH)return failure;
+  try{
+    const real=realpathSync(command),identity=nativeExecutableIdentity(command);
+    if(!identity)return failure;
+    const stdout=await new Promise<string>((resolve,reject)=>execFile(real,['--version'],{env:o.env,timeout:o.timeoutMs??10000,maxBuffer:64*1024,signal:o.signal},(err,out)=>err?reject(err):resolve(String(out))));
+    const version=stdout.split(/\r?\n/).map(v=>v.trim()).map(v=>/^codex-cli (\d+\.\d+\.\d+)$/.exec(v)?.[1]).find(Boolean);
+    if(!version||identity!==nativeExecutableIdentity(command)||real!==realpathSync(command))return failure;
+    return {runner,command,path:real,version,error:null,shellPath:o.env.PATH,shellProxy:{}};
+  }catch{return failure;}
+}
+
 export function parseShellProxy(lines: string[]): Record<string, string> {
   const out: Record<string, string> = {};
   for (const l of lines) {

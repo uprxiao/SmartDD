@@ -1,0 +1,50 @@
+[1208/015352.123272:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /Users/liubu/hx/4.uprxiao/SmartDD
+
+[1208/015352.568750:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+-----------------------------------------------------------------------------------x-[1208/015356.857122:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+-------------------------------------------x··
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/bots/plan-service.test.ts > DEV12 exact original group communication and M14 lifecycle boundaries > R34/R33: private document attempt registers its own real root and exact M14 child; terminal remains false until original released admission receipt
+ZodError: [
+  {
+    "expected": "object",
+    "code": "invalid_type",
+    "path": [],
+    "message": "Invalid input: expected object, received function"
+  }
+]
+ ❯ BotActorService.resolve src/main/core/bots/actor-service.ts:112:37
+    110|   // confers no action authority without the current native run+turn p…
+    111|   resolve(rawSource:BotPlanActor):ActualBotActor{
+    112|     const source=botPlanActorSchema.parse(rawSource),row=this.binding(…
+       |                                     ^
+    113|     if(!row)throw new Error('当前原生任务不是受管 Work 成员');
+    114|     const work=this.scope(row);this.validateBinding(row,work.project_i…
+ ❯ sqliteTransaction.<anonymous> src/main/core/bots/attempt-service.ts:329:31
+ ❯ sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ BotAttemptService.beginDispatch src/main/core/bots/attempt-service.ts:347:8
+ ❯ src/main/core/bots/plan-service.test.ts:1022:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/main/core/applications/__tests__/task-capability-launcher.test.ts > M14: a new agent run uses its own frozen capability source without requiring or overwriting an M13 task snapshot
+ApplicationError: 无法建立本次私有应用通道
+ ❯ PrivateApplicationBroker.start src/main/core/applications/private-broker.ts:52:39
+
+ ❯ TerminalTaskCapabilityFixture.initialize src/main/core/applications/task-capability-launcher.ts:164:31
+ ❯ TerminalTaskCapabilityFixture.open src/main/core/applications/task-capability-launcher.test-fixture.ts:40:5
+ ❯ src/main/core/applications/__tests__/task-capability-launcher.test.ts:107:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 2 passed | 127 skipped (131)
+   Start at  01:53:52
+   Duration  7.02s (transform 2.41s, setup 0ms, import 3.30s, tests 3.48s, environment 0ms)
+
+JSON report written to /private/tmp/willyou-bot-development.g3HVpS/DEV12-new-target/vitest.json

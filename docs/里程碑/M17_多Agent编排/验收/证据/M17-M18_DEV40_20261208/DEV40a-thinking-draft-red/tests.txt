@@ -1,0 +1,47 @@
+[1208/134104.090736:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/Users/liubu/hx/4.uprxiao/SmartDD[39m
+
+[1208/134104.506880:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+[1208/134104.506946:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+[33m[39m[31mx[39m[33m[39m[31mx[39m[33m[39m[31mx[39m[33m[39m[31mx[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[31mx[39m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m[33m[39m[2m[90m-[39m[22m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 5 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/main/core/ai/provider-client.test.ts[2m > [22mDEV40 actual Claude text-draft response shape (synthetic block contents)[2m > [22mreturns only the completed final text, not recognized reasoning blocks ({"type":"thinking","thinking":"INTERNAL_SYNTHETIC_REASONING","signature":"opaque"})
+[41m[1m FAIL [22m[49m src/main/core/ai/provider-client.test.ts[2m > [22mDEV40 actual Claude text-draft response shape (synthetic block contents)[2m > [22mreturns only the completed final text, not recognized reasoning blocks ({"type":"thinking","thinking":"INTERNAL_SYNTHETIC_REASONING"})
+[41m[1m FAIL [22m[49m src/main/core/ai/provider-client.test.ts[2m > [22mDEV40 actual Claude text-draft response shape (synthetic block contents)[2m > [22mreturns only the completed final text, not recognized reasoning blocks ({"type":"redacted_thinking","data":"OPAQUE_SYNTHETIC_DATA"})
+[41m[1m FAIL [22m[49m src/main/core/ai/provider-client.test.ts[2m > [22mDEV40 actual Claude text-draft response shape (synthetic block contents)[2m > [22mreturns only the completed final text, not recognized reasoning blocks ({"type":"thinking","thinking":"INTERNAL_SYNTHETIC_REASONING","signature":"opaque"})
+[31m[1mError[22m: 实际模型/完整文本草稿未核证，未保存任何配置[39m
+[36m [2m❯[22m generateProviderDraftText src/main/core/ai/provider-client.ts:[2m444:84[22m[39m
+    [90m442|[39m       text[33m=[39mparts[33m.[39m[34mfilter[39m(p[33m=>[39mp[33m.[39mthought[33m!==[39m[35mtrue[39m)[33m.[39m[34mmap[39m(p[33m=>[39mp[33m.[39mtext)[33m.[39m[34mjoin[39m([32m''[39m)[33m;[39m
+    [90m443|[39m   }
+    [90m444|[39m   if(!text?.trim()||actualModel!==model||containsCredential(text,targe…
+    [90m   |[39m                                                                                    [31m^[39m
+    [90m445|[39m   [35mreturn[39m {text[33m,[39mactualModel}[33m;[39m
+    [90m446|[39m }
+[90m [2m❯[22m src/main/core/ai/provider-client.test.ts:[2m34:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/draft-service.test.ts[2m > [22mB003 AI draft is explicit pure text, original identity and confirmed save (synthetic provider transport only)[2m > [22mDEV40 accepts the final JSON with separate Claude thinking and never stores or exposes the thinking block
+[31m[1mError[22m: 实际模型/完整文本草稿未核证，未保存任何配置[39m
+[36m [2m❯[22m generateProviderDraftText src/main/core/ai/provider-client.ts:[2m444:84[22m[39m
+    [90m442|[39m       text[33m=[39mparts[33m.[39m[34mfilter[39m(p[33m=>[39mp[33m.[39mthought[33m!==[39m[35mtrue[39m)[33m.[39m[34mmap[39m(p[33m=>[39mp[33m.[39mtext)[33m.[39m[34mjoin[39m([32m''[39m)[33m;[39m
+    [90m443|[39m   }
+    [90m444|[39m   if(!text?.trim()||actualModel!==model||containsCredential(text,targe…
+    [90m   |[39m                                                                                    [31m^[39m
+    [90m445|[39m   [35mreturn[39m {text[33m,[39mactualModel}[33m;[39m
+    [90m446|[39m }
+[90m [2m❯[22m BotDraftService.produce src/main/core/bots/draft-service.ts:[2m29:20[22m[39m
+[90m [2m❯[22m src/main/core/bots/draft-service.test.ts:[2m31:74[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m5 failed[39m[22m[2m | [22m[1m[32m11 passed[39m[22m[2m | [22m[33m27 skipped[39m[90m (43)[39m
+[2m   Start at [22m 13:41:04
+[2m   Duration [22m 341ms[2m (transform 209ms, setup 0ms, import 328ms, tests 60ms, environment 0ms)[22m
+
+JSON report written to /private/tmp/willyou-bot-development.g3HVpS/DEV40a-thinking-draft-red/vitest.json

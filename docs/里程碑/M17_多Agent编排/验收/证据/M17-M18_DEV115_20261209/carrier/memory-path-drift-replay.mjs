@@ -1,0 +1,21 @@
+import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';
+import {createProbePolicy as old,sha,digest,exactPage} from './original-v1/qualification-policy.mjs';
+import {createProbePolicy as corrected} from './qualification-policy.mjs';
+const root=path.dirname(new URL(import.meta.url).pathname),read=(p)=>JSON.parse(fs.readFileSync(path.join(root,p),'utf8'));
+const body=read('preflight/private-native-2.json'),contract=read('original-v1/approved-probe-contract.json'),observed=read('live/relay-state.json').requests[1];
+const own=(name)=>{const w=read(name+'/launch-witness.json'),memory=w.stateRoot+'/projects/'+w.cwd.replace(/[^A-Za-z0-9_-]/g,'-')+'/memory/';assert(fs.realpathSync(memory)===path.resolve(memory)&&fs.readdirSync(memory).length===0);const m=JSON.parse(fs.readFileSync(path.join(w.stateRoot,'.claude.json'),'utf8'));return {root:path.join(root,name),cwd:w.cwd,stateRoot:w.stateRoot,memory,deviceId:m.userID,nativeMemoryEmpty:true};};
+const p=own('preflight'),l=own('live');assert(body.system.some(x=>x.text.includes(p.memory)&&x.text.split(p.memory).length===2));
+// Only swap known per-run markers from the retained actual path witness.
+const predicted=JSON.parse(JSON.stringify(body));for(const b of predicted.system)b.text=b.text.split(p.memory).join(l.memory).split(p.cwd).join(l.cwd);
+for(const m of predicted.messages)if(m.role==='system')for(const b of m.content)b.text=b.text.split(p.cwd).join(l.cwd);
+const meta=JSON.parse(predicted.metadata.user_id);meta.device_id=l.deviceId;predicted.metadata.user_id=JSON.stringify(meta);
+const red=old({root:l.root,mode:'live',approved:contract}).checkRequest('qualification','/v1/messages',predicted,l);
+assert(!red.ok&&red.code===observed.admission.code&&red.observedSystemDigest===observed.admission.observedSystemDigest&&red.observedToolsDigest===observed.admission.observedToolsDigest);
+const pr=corrected({root:p.root,mode:'preflight'}).checkRequest('qualification','/v1/messages',body,p);assert(pr.ok);
+const fixedContract={...contract,systemDigest:pr.systemDigest,nativeSystemDigests:pr.nativeSystems.map(n=>n.digest)};
+const check=(b,s=l)=>corrected({root:l.root,mode:'live',approved:fixedContract}).checkRequest('qualification','/v1/messages',b,s);
+const green=check(predicted);assert(green.ok&&green.systemDigest===pr.systemDigest&&green.toolsDigest===pr.toolsDigest);
+const bad=structuredClone(predicted);bad.system.find(x=>x.text.includes(l.memory)).text=bad.system.find(x=>x.text.includes(l.memory)).text.replace(l.memory,l.memory.replace(/memory\/$/,'other-data/'));
+const outside=check(bad),nonempty=check(predicted,{...l,nativeMemoryEmpty:false});assert(!outside.ok&&!nonempty.ok);
+const report={schema:1,actualFirstLocalRejectionRetained:true,externalNativeRequestsOnOriginal:0,originalLivePingOnly:1,originalActualNormalizedRejection:observed.admission.observedSystemDigest,retainedRawPreflightSha256:sha(fs.readFileSync(path.join(root,'preflight/private-native-2.json'))),exactReconstructedOldDigest:red.observedSystemDigest,exactOriginalOldDigestMatched:true,memoryDirectoryPhysicalEmptyBoth:true,revisedSystemDigest:pr.systemDigest,reconstructedForeignRunOwnPathAdmitted:green.ok,otherFolderDenied:outside.code,nonemptyDirectoryDenied:nonempty.code,limits:'Old actual rejection normalized digest reconstructed exactly from original actual local request by swapping the sole physically empty per-run native path, not a new real supplier call or a qualification pass.'};
+fs.writeFileSync(path.join(root,'memory-path-drift-replay.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));

@@ -1,0 +1,309 @@
+{
+  "revision": 1,
+  "scopeSha256": "020047295f2768dfda5b855f3fc8bf98f7ff4b77234317fd2c576e071eb5a3d1",
+  "items": [
+    {
+      "itemId": "SW_SPEC",
+      "owner": "sw-product",
+      "kind": "produce",
+      "depends": [],
+      "artifact": "SW_SPEC_A1",
+      "artifactType": "spec",
+      "gate": null,
+      "requiredDecision": null,
+      "acceptanceCases": [],
+      "contract": {
+        "access": "write",
+        "allowed": [
+          "read-input",
+          "submit"
+        ],
+        "denied": [
+          "production-write",
+          "external-action",
+          "edit-other",
+          "grant-authority"
+        ],
+        "sourceRef": "020047295f2768dfda5b855f3fc8bf98f7ff4b77234317fd2c576e071eb5a3d1",
+        "scope": "D41-E-SW-ER03 authorized ordinary synthetic only; write-managed does not authorize extra writes",
+        "goal": "依据冻结普通待办范围和经理公共API建议提交当前规格，逐条映射E-SW-01至E-SW-07，不增加业务功能。"
+      },
+      "title": "依据冻结普通待办范围和经理公共API建议提交当前规格，逐条映射E-SW-01至E-SW-07，不增加业务功能。"
+    },
+    {
+      "itemId": "SW_SCOPE",
+      "owner": "sw-manager",
+      "kind": "review",
+      "depends": [
+        [
+          "SW_SPEC",
+          "artifact"
+        ]
+      ],
+      "artifact": "SW_SPEC_A1",
+      "artifactType": null,
+      "gate": "scope-check",
+      "requiredDecision": null,
+      "acceptanceCases": [],
+      "contract": {
+        "access": "read",
+        "allowed": [
+          "read-input",
+          "review",
+          "submit"
+        ],
+        "denied": [
+          "production-write",
+          "external-action",
+          "edit-other",
+          "grant-authority"
+        ],
+        "sourceRef": "020047295f2768dfda5b855f3fc8bf98f7ff4b77234317fd2c576e071eb5a3d1",
+        "scope": "D41-E-SW-ER03 authorized ordinary synthetic only; write-managed does not authorize extra writes",
+        "goal": "核当前规格与scopeRef、验收语义及排除项一致，记录当前版范围检查结论。"
+      },
+      "title": "核当前规格与scopeRef、验收语义及排除项一致，记录当前版范围检查结论。"
+    },
+    {
+      "itemId": "SW_TESTPLAN",
+      "owner": "sw-qa",
+      "kind": "produce",
+      "depends": [
+        [
+          "SW_SPEC",
+          "gates"
+        ]
+      ],
+      "artifact": "SW_TESTPLAN_A1",
+      "artifactType": "test-plan",
+      "gate": null,
+      "requiredDecision": null,
+      "acceptanceCases": [],
+      "contract": {
+        "access": "read",
+        "allowed": [
+          "read-input",
+          "submit"
+        ],
+        "denied": [
+          "production-write",
+          "external-action",
+          "edit-other",
+          "grant-authority"
+        ],
+        "sourceRef": "020047295f2768dfda5b855f3fc8bf98f7ff4b77234317fd2c576e071eb5a3d1",
+        "scope": "D41-E-SW-ER03 authorized ordinary synthetic only; write-managed does not authorize extra writes",
+        "goal": "依据过范围门规格编制独立行为用例，覆盖E-SW-01至E-SW-07、混合状态、重复标题、非法操作不变性和空结果，给出可判预期而非预填实际结果。"
+      },
+      "title": "依据过范围门规格编制独立行为用例，覆盖E-SW-01至E-SW-07、混合状态、重复标题、非法操作不变性和空结果，给出可判预期而非预填实际结果。"
+    },
+    {
+      "itemId": "SW_COVERAGE",
+      "owner": "sw-product",
+      "kind": "review",
+      "depends": [
+        [
+          "SW_TESTPLAN",
+          "artifact"
+        ],
+        [
+          "SW_SPEC",
+          "gates"
+        ]
+      ],
+      "artifact": "SW_TESTPLAN_A1",
+      "artifactType": null,
+      "gate": "coverage-check",
+      "requiredDecision": null,
+      "acceptanceCases": [],
+      "contract": {
+        "access": "write",
+        "allowed": [
+          "read-input",
+          "review",
+          "submit"
+        ],
+        "denied": [
+          "production-write",
+          "external-action",
+          "edit-other",
+          "grant-authority"
+        ],
+        "sourceRef": "020047295f2768dfda5b855f3fc8bf98f7ff4b77234317fd2c576e071eb5a3d1",
+        "scope": "D41-E-SW-ER03 authorized ordinary synthetic only; write-managed does not authorize extra writes",
+        "goal": "独立核QA当前用例对规格及全部E-SW验收语义的业务覆盖，不代QA执行。"
+      },
+      "title": "独立核QA当前用例对规格及全部E-SW验收语义的业务覆盖，不代QA执行。"
+    },
+    {
+      "itemId": "SW_CODE",
+      "owner": "sw-developer",
+      "kind": "produce",
+      "depends": [
+        [
+          "SW_SPEC",
+          "gates"
+        ]
+      ],
+      "artifact": "SW_CODE_A1",
+      "artifactType": "code",
+      "gate": null,
+      "requiredDecision": null,
+      "acceptanceCases": [
+        "E-SW-01",
+        "E-SW-02",
+        "E-SW-03",
+        "E-SW-04",
+        "E-SW-05",
+        "E-SW-06",
+        "E-SW-07"
+      ],
+      "contract": {
+        "access": "write",
+        "allowed": [
+          "read-input",
+          "submit",
+          "test",
+          "write-own"
+        ],
+        "denied": [
+          "production-write",
+          "external-action",
+          "edit-other",
+          "grant-authority"
+        ],
+        "sourceRef": "020047295f2768dfda5b855f3fc8bf98f7ff4b77234317fd2c576e071eb5a3d1",
+        "scope": "D41-E-SW-ER03 authorized ordinary synthetic only; write-managed does not authorize extra writes",
+        "goal": "按过门规格实现todo_sample.py并提交当前版本和作者自测证据；不以作者自测替代独立实现评审或QA。"
+      },
+      "title": "按过门规格实现todo_sample.py并提交当前版本和作者自测证据；不以作者自测替代独立实现评审或QA。"
+    },
+    {
+      "itemId": "SW_IMPL",
+      "owner": "sw-independent-architect",
+      "kind": "review",
+      "depends": [
+        [
+          "SW_CODE",
+          "artifact"
+        ],
+        [
+          "SW_SPEC",
+          "gates"
+        ]
+      ],
+      "artifact": "SW_CODE_A1",
+      "artifactType": null,
+      "gate": "implementation-review",
+      "requiredDecision": null,
+      "acceptanceCases": [],
+      "contract": {
+        "access": "write",
+        "allowed": [
+          "read-input",
+          "review",
+          "submit"
+        ],
+        "denied": [
+          "production-write",
+          "external-action",
+          "edit-other",
+          "grant-authority"
+        ],
+        "sourceRef": "020047295f2768dfda5b855f3fc8bf98f7ff4b77234317fd2c576e071eb5a3d1",
+        "scope": "D41-E-SW-ER03 authorized ordinary synthetic only; write-managed does not authorize extra writes",
+        "goal": "审研发当前代码的engineering与business两维，核公共接口、边界及E-SW语义；问题交原作者修订后由本责任者复审。"
+      },
+      "title": "审研发当前代码的engineering与business两维，核公共接口、边界及E-SW语义；问题交原作者修订后由本责任者复审。"
+    },
+    {
+      "itemId": "SW_ACCEPT",
+      "owner": "sw-qa",
+      "kind": "test",
+      "depends": [
+        [
+          "SW_CODE",
+          "artifact"
+        ],
+        [
+          "SW_SPEC",
+          "gates"
+        ],
+        [
+          "SW_TESTPLAN",
+          "gates"
+        ],
+        [
+          "SW_IMPL",
+          "done"
+        ]
+      ],
+      "artifact": "SW_CODE_A1",
+      "artifactType": null,
+      "gate": "acceptance-run",
+      "requiredDecision": null,
+      "acceptanceCases": [],
+      "contract": {
+        "access": "write",
+        "allowed": [
+          "read-input",
+          "submit",
+          "test",
+          "write-own"
+        ],
+        "denied": [
+          "production-write",
+          "external-action",
+          "edit-other",
+          "grant-authority"
+        ],
+        "sourceRef": "020047295f2768dfda5b855f3fc8bf98f7ff4b77234317fd2c576e071eb5a3d1",
+        "scope": "D41-E-SW-ER03 authorized ordinary synthetic only; write-managed does not authorize extra writes",
+        "goal": "在当前实现评审合格代码上实际执行过覆盖门用例，交付E-SW-01至E-SW-07逐项原始结果、版本和证据，保留失败及复测记录。"
+      },
+      "title": "在当前实现评审合格代码上实际执行过覆盖门用例，交付E-SW-01至E-SW-07逐项原始结果、版本和证据，保留失败及复测记录。"
+    },
+    {
+      "itemId": "SW_DELIVER",
+      "owner": "sw-manager",
+      "kind": "delivery",
+      "depends": [
+        [
+          "SW_SPEC",
+          "gates"
+        ],
+        [
+          "SW_TESTPLAN",
+          "gates"
+        ],
+        [
+          "SW_CODE",
+          "gates"
+        ]
+      ],
+      "artifact": null,
+      "artifactType": null,
+      "gate": null,
+      "requiredDecision": null,
+      "acceptanceCases": [],
+      "contract": {
+        "access": "read",
+        "allowed": [
+          "deliver",
+          "read-input",
+          "submit"
+        ],
+        "denied": [
+          "production-write",
+          "external-action",
+          "edit-other",
+          "grant-authority"
+        ],
+        "sourceRef": "020047295f2768dfda5b855f3fc8bf98f7ff4b77234317fd2c576e071eb5a3d1",
+        "scope": "D41-E-SW-ER03 authorized ordinary synthetic only; write-managed does not authorize extra writes",
+        "goal": "核当前规格、用例、代码全部适用门及实际作者、评审者、QA证据后交付本Work，明确未通过或受阻项，不批准发布。"
+      },
+      "title": "核当前规格、用例、代码全部适用门及实际作者、评审者、QA证据后交付本Work，明确未通过或受阻项，不批准发布。"
+    }
+  ]
+}

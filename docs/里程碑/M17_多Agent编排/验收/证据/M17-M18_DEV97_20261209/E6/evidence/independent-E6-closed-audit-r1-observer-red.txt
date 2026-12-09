@@ -1,0 +1,6 @@
+Read-only independent E6 audit attempt R1 reached actual child target projection after physical stops/170/other exact records; no product input or state change.
+Traceback (most recent call last):
+  File "/private/tmp/willyou-a001e6-dev87.KyUFQU/driver/independent-E6-closed-audit.py", line 131, in <module>
+    target=json.loads(drel['target_json']);assert target['profile']==expectedTarget and target['title']==k['title'] and target['requestedAccess']==target['actualAccess']=='read' and target['strategy']=='serial' and target['workspaceMode']=='shared' and not target.get('managed') and target['tier']=='ask'
+KeyError: 'workspaceMode'
+Exact production model stores target.strategy ('serial' for shared), derives workspaceMode at relation/receipt projection via modeOf() in delegation-service.ts:34. Both actual target rows have exact same physical project directoryIdentity. Correct only independent audit; no change to original acceptance actions, production, DB or previous evidence.

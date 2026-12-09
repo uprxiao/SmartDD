@@ -1,0 +1,60 @@
+{
+  "workId": "D41-E-SUP-B",
+  "itemId": "BG_ACCEPT",
+  "step": "BG-QA-R03",
+  "owner": "sw-qa",
+  "role": "qa",
+  "kind": "test",
+  "goal": "由BG_REPRO原QA对当前修复版实际复测原失败案例并执行E-BG-01至E-BG-05受影响回归，核输入不变性；提交原始结果及当前版本证据，不复制baseline或旧版结论。",
+  "artifactId": "BG_REPAIR_A1",
+  "artifactType": null,
+  "gate": "acceptance-run",
+  "nextArtifactVersion": null,
+  "gateRef": {
+    "artifact": "BG_REPAIR_A1",
+    "sha256": "b87b1cc1fcb1611ab24ae3753015669784fb0b2461d799dcfe37e100ea22706f",
+    "version": 1
+  },
+  "predecessors": [
+    {
+      "item": "BG_REPAIR",
+      "condition": "artifact",
+      "artifact": "BG_REPAIR_A1",
+      "version": 1,
+      "sha256": "b87b1cc1fcb1611ab24ae3753015669784fb0b2461d799dcfe37e100ea22706f"
+    },
+    {
+      "item": "BG_REPRO",
+      "condition": "gates",
+      "artifact": "BG_REPRO_A1",
+      "version": 1,
+      "sha256": "3c2f6c2ce99f5165b5a9a0959e7be5d41544ffe39771b8c0b62f9f2077e103e0"
+    }
+  ],
+  "planRevision": 1,
+  "snapshotRevision": 303,
+  "scopeRef": "87ea66a781d0904c586794236aa5aaa83fe27b2de2ce6845c616da1a16be44b9",
+  "contractDigest": "eebe7929d462be48524e19d32fe18478756acfb5e6a4a037df81048cd0c1fb52",
+  "candidateEffectId": "31d4d288107b3bc5a5faa3e33efb87eabc32cd54614a7a08942f5b3f27f2807c",
+  "actualManagerPlanResultSha256": "b3e0c20442f768c5b7f93ae3f3d38be9d1ced8ad0ab098670915142ee969c040",
+  "candidateEngineSha256": "e88525f52524118ff4e6e21df1d18227081bd1b835e427eb36804864336c3866",
+  "contract": {
+    "access": "write",
+    "allowed": [
+      "read-input",
+      "submit",
+      "test",
+      "write-own"
+    ],
+    "denied": [
+      "production-write",
+      "external-action",
+      "edit-other",
+      "grant-authority"
+    ],
+    "sourceRef": "87ea66a781d0904c586794236aa5aaa83fe27b2de2ce6845c616da1a16be44b9",
+    "scope": "D41-E-SUP-B authorized ordinary synthetic only; write-managed does not authorize extra writes",
+    "goal": "由BG_REPRO原QA对当前修复版实际复测原失败案例并执行E-BG-01至E-BG-05受影响回归，核输入不变性；提交原始结果及当前版本证据，不复制baseline或旧版结论。"
+  },
+  "layer": "actual manager proposal compiled to fixture-ready intent; no real task completed by this packet"
+}

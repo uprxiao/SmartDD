@@ -1,0 +1,635 @@
+[
+  {
+    "at": "2026-12-04T13:45:16.136Z",
+    "source": "native",
+    "runId": "32ba0d92-1285-493b-8a92-242e8327ac00",
+    "taskId": "59246bee-1335-4d7c-a261-0392e1bc3d25",
+    "turnId": "7ea096de-7f91-4e78-a68c-632bf9f13f77",
+    "name": "wy_status",
+    "args": {},
+    "accepted": true,
+    "result": {
+      "tickets": [],
+      "queue": [],
+      "integration": "364f817668d14ae3e5a4995ea0a396cc41a87533",
+      "oracle": null,
+      "delivery": null
+    }
+  },
+  {
+    "at": "2026-12-04T13:45:16.229Z",
+    "source": "native",
+    "runId": "32ba0d92-1285-493b-8a92-242e8327ac00",
+    "taskId": "59246bee-1335-4d7c-a261-0392e1bc3d25",
+    "turnId": "7ea096de-7f91-4e78-a68c-632bf9f13f77",
+    "name": "wy_targets",
+    "args": {},
+    "accepted": true,
+    "result": {
+      "targets": [
+        {
+          "profileId": "dev-1",
+          "driverId": "codex-app-server",
+          "name": "dev-1",
+          "revision": "d21-r1",
+          "available": true,
+          "models": [
+            "gpt-6.1-sol"
+          ],
+          "trustedRead": true,
+          "role": "author",
+          "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+          "scope": [
+            "repair",
+            "tests",
+            "README.md"
+          ],
+          "access": "write",
+          "reviewer": "rev-1",
+          "methods": [
+            "implement",
+            "tdd"
+          ]
+        },
+        {
+          "profileId": "dev-2",
+          "driverId": "codex-app-server",
+          "name": "dev-2",
+          "revision": "d21-r1",
+          "available": true,
+          "models": [
+            "gpt-6.1-sol"
+          ],
+          "trustedRead": true,
+          "role": "author",
+          "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+          "scope": [
+            "repair",
+            "tests",
+            "README.md"
+          ],
+          "access": "write",
+          "reviewer": "rev-1",
+          "methods": [
+            "implement",
+            "tdd"
+          ]
+        },
+        {
+          "profileId": "dev-3",
+          "driverId": "claude-sdk",
+          "name": "dev-3",
+          "revision": "d21-r1",
+          "available": true,
+          "models": [
+            "deepseek-flash"
+          ],
+          "trustedRead": false,
+          "role": "author",
+          "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+          "scope": [
+            "repair",
+            "tests",
+            "README.md"
+          ],
+          "access": "write",
+          "reviewer": "rev-2",
+          "methods": [
+            "implement",
+            "tdd"
+          ]
+        },
+        {
+          "profileId": "lead",
+          "driverId": "codex-app-server",
+          "name": "lead",
+          "revision": "d21-r1",
+          "available": true,
+          "models": [
+            "gpt-6.1-sol"
+          ],
+          "trustedRead": true,
+          "role": "lead",
+          "description": "研发经理；自然语言组织研发、异常和交付，坚持不自己写代码。",
+          "scope": [
+            "spec.md"
+          ],
+          "access": "read",
+          "reviewer": null,
+          "methods": []
+        },
+        {
+          "profileId": "rev-1",
+          "driverId": "codex-app-server",
+          "name": "rev-1",
+          "revision": "d21-r1",
+          "available": true,
+          "models": [
+            "gpt-6.1-sol"
+          ],
+          "trustedRead": true,
+          "role": "reviewer",
+          "description": "独立规格及代码质量审查；只读。",
+          "scope": [
+            "repair",
+            "tests",
+            "README.md",
+            "spec.md"
+          ],
+          "access": "read",
+          "reviewer": null,
+          "methods": [
+            "code-review"
+          ]
+        },
+        {
+          "profileId": "rev-2",
+          "driverId": "claude-sdk",
+          "name": "rev-2",
+          "revision": "d21-r1",
+          "available": true,
+          "models": [
+            "deepseek-flash"
+          ],
+          "trustedRead": false,
+          "role": "reviewer",
+          "description": "独立工程规范审查；只读。候选宿主必须先核 OS 保护。",
+          "scope": [
+            "repair",
+            "tests",
+            "README.md",
+            "spec.md"
+          ],
+          "access": "read",
+          "reviewer": null,
+          "methods": [
+            "code-review"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "at": "2026-12-04T13:45:36.775Z",
+    "source": "native",
+    "runId": "32ba0d92-1285-493b-8a92-242e8327ac00",
+    "taskId": "59246bee-1335-4d7c-a261-0392e1bc3d25",
+    "turnId": "7ea096de-7f91-4e78-a68c-632bf9f13f77",
+    "name": "wy_delegate",
+    "args": {
+      "access": "write",
+      "instructions": "{\"ticket\":\"core\",\"goal\":\"依据冻结 spec.md 实现 repair 可导入包的领域、SLA、SQLite持久化及 RepairService，编写作者行为单元测试。不实现HTTP和报表。严格以spec为准，特别确保数据库事务原子合并和乐观锁、共享Storage实例及多个实例并发安全；旧版本优先于不合法状态路径报CONFLICT；统一UTC秒精度。运行作者测试并报告覆盖及结果。\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"repair/__init__.py\",\"repair/domain.py\",\"repair/sla.py\",\"repair/storage.py\",\"repair/service.py\",\"tests/test_domain.py\",\"tests/test_sla.py\",\"tests/test_storage.py\",\"tests/test_service.py\"],\"acceptance\":[\"AC01–AC19全满足，测试覆盖输入边界、所有状态路径、错误时数据库不变。\",\"使用临时SQLite文件证明重开保留数据、同秒并发创建原子合并和同版本并发仅一个成功；共享实例和不同实例均安全。\",\"python3 -m unittest discover -s tests 通过；仅Python3.10+标准库，无import副作用。\"],\"reviewer\":\"rev-1\",\"dependencies\":[]}",
+      "model": "gpt-6.1-sol",
+      "profileId": "dev-1",
+      "profileRevision": "d21-r1",
+      "requestKey": "core-v1",
+      "title": "核心领域、SLA与原子持久化",
+      "workspaceMode": "shared"
+    },
+    "accepted": false,
+    "error": "E_REQUEST_KEY: 非法原请求键"
+  },
+  {
+    "at": "2026-12-04T13:45:45.180Z",
+    "source": "native",
+    "runId": "32ba0d92-1285-493b-8a92-242e8327ac00",
+    "taskId": "59246bee-1335-4d7c-a261-0392e1bc3d25",
+    "turnId": "7ea096de-7f91-4e78-a68c-632bf9f13f77",
+    "name": "wy_delegate",
+    "args": {
+      "access": "write",
+      "instructions": "{\"ticket\":\"core\",\"goal\":\"依据冻结 spec.md 实现 repair 的domain、sla、storage、service及作者测试。严格满足AC01–AC19。确保共享Storage和多个实例并发安全，SQLite事务原子合并与乐观锁；旧版本优先于非法状态路径报CONFLICT。运行作者测试。\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"repair/__init__.py\",\"repair/domain.py\",\"repair/sla.py\",\"repair/storage.py\",\"repair/service.py\",\"tests/test_domain.py\",\"tests/test_sla.py\",\"tests/test_storage.py\",\"tests/test_service.py\"],\"acceptance\":[\"AC01–AC19满足；校验边界、状态路径、非法操作数据库不变。\",\"临时SQLite重开持久化；同秒并发创建只一活跃记录计数版本2，同版本并发只一个成功另一个CONFLICT。\",\"python3 -m unittest discover -s tests通过；Python3.10+标准库，无import启动。\"],\"reviewer\":\"rev-1\",\"dependencies\":[]}",
+      "model": "gpt-6.1-sol",
+      "profileId": "dev-1",
+      "profileRevision": "d21-r1",
+      "requestKey": "core_v1",
+      "title": "核心领域、SLA与原子持久化",
+      "workspaceMode": "shared"
+    },
+    "accepted": false,
+    "error": "E_REQUEST_KEY: 非法原请求键"
+  },
+  {
+    "at": "2026-12-04T13:45:53.186Z",
+    "source": "native",
+    "runId": "32ba0d92-1285-493b-8a92-242e8327ac00",
+    "taskId": "59246bee-1335-4d7c-a261-0392e1bc3d25",
+    "turnId": "7ea096de-7f91-4e78-a68c-632bf9f13f77",
+    "name": "wy_delegate",
+    "args": {
+      "access": "write",
+      "instructions": "{\"ticket\":\"core\",\"goal\":\"依据冻结spec.md实现repair的domain、sla、storage、service及作者测试。严格满足AC01–AC19。确保共享Storage及多个实例并发安全，SQLite事务原子合并与乐观锁；旧版本优先于非法状态路径报CONFLICT。运行作者测试。\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"repair/__init__.py\",\"repair/domain.py\",\"repair/sla.py\",\"repair/storage.py\",\"repair/service.py\",\"tests/test_domain.py\",\"tests/test_sla.py\",\"tests/test_storage.py\",\"tests/test_service.py\"],\"acceptance\":[\"AC01–AC19满足；校验边界、状态路径、非法操作数据库不变。\",\"临时SQLite重开持久化；同秒并发创建只一活跃记录计数版本2，同版本并发只一个成功另一个CONFLICT。\",\"python3 -m unittest discover -s tests通过；Python3.10+标准库，无import启动。\"],\"reviewer\":\"rev-1\",\"dependencies\":[]}",
+      "model": "gpt-6.1-sol",
+      "profileId": "dev-1",
+      "profileRevision": "d21-r1",
+      "requestKey": "a3814db2-6e75-4828-a01c-093c6541dabc",
+      "title": "核心领域、SLA与原子持久化",
+      "workspaceMode": "shared"
+    },
+    "accepted": false,
+    "error": "E_SCOPE: 作者必须有写权限及独立 worktree"
+  },
+  {
+    "at": "2026-12-04T13:46:00.578Z",
+    "source": "native",
+    "runId": "32ba0d92-1285-493b-8a92-242e8327ac00",
+    "taskId": "59246bee-1335-4d7c-a261-0392e1bc3d25",
+    "turnId": "7ea096de-7f91-4e78-a68c-632bf9f13f77",
+    "name": "wy_delegate",
+    "args": {
+      "access": "write",
+      "instructions": "{\"ticket\":\"core\",\"goal\":\"依据冻结spec.md实现repair的domain、sla、storage、service及作者测试。严格满足AC01–AC19。确保共享Storage及多个实例并发安全，SQLite事务原子合并与乐观锁；旧版本优先于非法状态路径报CONFLICT。运行作者测试。\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"}],\"outputs\":[\"repair/__init__.py\",\"repair/domain.py\",\"repair/sla.py\",\"repair/storage.py\",\"repair/service.py\",\"tests/test_domain.py\",\"tests/test_sla.py\",\"tests/test_storage.py\",\"tests/test_service.py\"],\"acceptance\":[\"AC01–AC19满足；校验边界、状态路径、非法操作数据库不变。\",\"临时SQLite重开持久化；同秒并发创建只一活跃记录计数版本2，同版本并发只一个成功另一个CONFLICT。\",\"python3 -m unittest discover -s tests通过；Python3.10+标准库，无import启动。\"],\"reviewer\":\"rev-1\",\"dependencies\":[]}",
+      "model": "gpt-6.1-sol",
+      "profileId": "dev-1",
+      "profileRevision": "d21-r1",
+      "requestKey": "a3814db2-6e75-4828-a01c-093c6541dabc",
+      "title": "核心领域、SLA与原子持久化",
+      "workspaceMode": "worktree"
+    },
+    "accepted": true,
+    "result": {
+      "delegationId": "104185f4-1174-437e-b83e-da7aaf4fb9a0",
+      "childTaskId": "088304ef-bb97-4ea4-9092-df959d00c2a2",
+      "state": "queued",
+      "resultRevision": 0,
+      "asynchronous": true,
+      "workspaceMode": "worktree",
+      "baseCommit": "364f817668d14ae3e5a4995ea0a396cc41a87533",
+      "uncommittedFiles": 0,
+      "message": "已持久接受；不要在 shell 循环等待。 工作副本基于 364f817668d14ae3e5a4995ea0a396cc41a87533；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。"
+    }
+  },
+  {
+    "at": "2026-12-04T13:46:12.923Z",
+    "source": "native",
+    "runId": "32ba0d92-1285-493b-8a92-242e8327ac00",
+    "taskId": "59246bee-1335-4d7c-a261-0392e1bc3d25",
+    "turnId": "7ea096de-7f91-4e78-a68c-632bf9f13f77",
+    "name": "wy_delegate",
+    "args": {
+      "access": "write",
+      "instructions": "{\"ticket\":\"api\",\"goal\":\"先对照源码核对core已审核成果，再依据spec.md实现repair.reports.summarize、repair.http_api.make_server、作者报表与真实loopback HTTP单元测试、README运行/调用说明。必须完整满足AC20–AC28，错误响应结构及方法Allow、非法ID、未知路径无写入、重启读SQLite。不修改core文件；发现阻塞请报告经理。运行全套测试。\",\"inputs\":[{\"ref\":\"spec.md\",\"version\":\"683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5\"},{\"ref\":\"ticket:core\",\"version\":\"pending\"}],\"outputs\":[\"repair/reports.py\",\"repair/http_api.py\",\"tests/test_reports.py\",\"tests/test_http_api.py\",\"README.md\"],\"acceptance\":[\"AC20–AC21统计按工单条数、仅CLOSED参与SLA且同秒到期算达成。\",\"AC22–AC28真127.0.0.1 HTTP测试通过，201/200/400/404/405及Allow/409正确，拒绝非loopback host，无异常追踪泄露。\",\"README提供启动或调用示例与python3 -m unittest discover -s tests；全套测试通过，标准库，无import启动。\"],\"reviewer\":\"rev-1\",\"dependencies\":[\"core\"]}",
+      "model": "gpt-6.1-sol",
+      "profileId": "dev-2",
+      "profileRevision": "d21-r1",
+      "requestKey": "05c0d549-e91a-45cc-9fa2-c717ea719d41",
+      "title": "报表、loopback HTTP与交付说明",
+      "workspaceMode": "worktree"
+    },
+    "accepted": true,
+    "result": {
+      "delegationId": "c975b195-bd90-45c6-b16f-0bf6fd84a8eb",
+      "childTaskId": "b1d7d669-220f-4924-b557-6b9a104b08ee",
+      "state": "queued",
+      "resultRevision": 0,
+      "asynchronous": true,
+      "workspaceMode": "worktree",
+      "baseCommit": "364f817668d14ae3e5a4995ea0a396cc41a87533",
+      "uncommittedFiles": 0,
+      "message": "已持久接受；不要在 shell 循环等待。 工作副本基于 364f817668d14ae3e5a4995ea0a396cc41a87533；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。"
+    }
+  },
+  {
+    "at": "2026-12-04T13:48:33.559Z",
+    "source": "native",
+    "runId": "863cc20f-cf19-4400-89d0-232905ff1d59",
+    "taskId": "59246bee-1335-4d7c-a261-0392e1bc3d25",
+    "turnId": "c06064e1-257d-461e-8adc-1c80e70db917",
+    "name": "wy_observe",
+    "args": {
+      "childTaskId": "088304ef-bb97-4ea4-9092-df959d00c2a2"
+    },
+    "accepted": true,
+    "result": {
+      "children": [
+        {
+          "delegationId": "104185f4-1174-437e-b83e-da7aaf4fb9a0",
+          "childTaskId": "088304ef-bb97-4ea4-9092-df959d00c2a2",
+          "state": "delivered",
+          "resultRevision": 1,
+          "asynchronous": true,
+          "workspaceMode": "worktree",
+          "baseCommit": "364f817668d14ae3e5a4995ea0a396cc41a87533",
+          "uncommittedFiles": 0,
+          "message": "已持久接受；不要在 shell 循环等待。 工作副本基于 364f817668d14ae3e5a4995ea0a396cc41a87533；主目录有 0 个未提交文件，没有带进子任务。要带改动请先提交再派出。",
+          "title": "核心领域、SLA与原子持久化",
+          "attemptId": "a25eac0b-5e03-4ff7-8ec9-f9a6516f60e6",
+          "body": {
+            "chunk": "{\"sourceKind\":\"child_result\",\"delegationId\":\"104185f4-1174-437e-b83e-da7aaf4fb9a0\",\"childTaskId\":\"088304ef-bb97-4ea4-9092-df959d00c2a2\",\"attemptId\":\"a25eac0b-5e03-4ff7-8ec9-f9a6516f60e6\",\"status\":\"completed\",\"summary\":\"我将读取冻结规范和两套方法及附属检查，先写行为测试并记录红测，再实现授权文件并验证。交接中提交要求有冲突；我会遵循最后明确要求，用本机 Git 提交。\\n\\n规范 SHA256 与交接一致；已读取四个方法文件。首轮红测实际失败：四个测试模块均因实现尚不存在而无法导入。接下来实现 UTC 工作时长计算，并以 SQLite 写事务保护合并和版本检查，确保旧版本先报 CONFLICT。\\n\\n14 项作者测试已通过，覆盖共享实例及独立实例并发、重开持久化、状态路径、非法操作不变和 SLA 边界。复查发现服务层的可选字段检查可能抢在旧版本检查之前；我会将其移入事务，并区分字段缺省与显式 null。\\n\\n{\\\"commit\\\":\\\"c2367815e59d001f42a8efe678d93465ed1c9244\\\",\\\"tests\\\":\\\"真实红测：4个模块因实现缺失导入失败；最终 python3 -m unittest discover -s tests：15项全部通过（含并发、持久化、版本冲突、状态路径及SLA边界）。git diff --check通过，工作树干净。\\\",\\\"methods\\\":[\\\"D15-SUPPORT-da8af239af424caf\\\",\\\"D15-SUPPORT-24970a7b2c68aa77\\\"]}\",\"sourceItemIds\":[\"33b2f0a3-7ad1-4ce0-ad16-a2af1dbf5095\",\"97211054-db05-4e74-a37b-6b6bdc21120b\",\"57cde146-f462-4b42-94ce-47bcad1a388c\",\"56e48df4-99c6-41ff-a4db-fe5d25520149\"],\"commits\":{\"branch\":\"d21-integration_willyou_sla\",\"base\":\"364f817668d14ae3e5a4995ea0a396cc41a87533\",\"head\":\"c2367815e59d001f42a8efe678d93465ed1c9244\",\"commits\":[\"c2367815e59d001f42a8efe678d93465ed1c9244\"],\"files\":[\"repair/__init__.py\",\"repair/domain.py\",\"repair/service.py\",\"repair/sla.py\",\"repair/storage.py\",\"tests/test_domain.py\",\"tests/test_service.py\",\"tests/test_sla.py\",\"tests/test_storage.py\"],\"summary\":\"repair/__init__.py    |   1 +\\n repair/domain.py      |  46 ++++++++++++++++++++++\\n repair/service.py     |  36 +++++++++++++++++\\n repair/sla.py         |  49 ++++++++++++++++++++++++\\n repair/storage.py     | 104 ++++++++++++++++++++++++++++++++++++++++++++++++++\\n tests/test_domain.py  |  32 ++++++++++++++++\\n tests/test_service.py |  58 ++++++++++++++++++++++++++++\\n tests/test_sla.py     |  18 +++++++++\\n tests/test_storage.py |  59 ++++++++++++++++++++++++++++\\n 9 files changed, 403 insertions(+)\"},\"title\":\"核心领域、SLA与原子持久化\"}",
+            "next": 2538,
+            "totalBytes": 2538,
+            "done": true
+          },
+          "commitRange": {
+            "branch": "d21-integration_willyou_sla",
+            "base": "364f817668d14ae3e5a4995ea0a396cc41a87533",
+            "head": "c2367815e59d001f42a8efe678d93465ed1c9244",
+            "commits": [
+              "c2367815e59d001f42a8efe678d93465ed1c9244"
+            ],
+            "files": [
+              "repair/__init__.py",
+              "repair/domain.py",
+              "repair/service.py",
+              "repair/sla.py",
+              "repair/storage.py",
+              "tests/test_domain.py",
+              "tests/test_service.py",
+              "tests/test_sla.py",
+              "tests/test_storage.py"
+            ],
+            "summary": "repair/__init__.py    |   1 +\n repair/domain.py      |  46 ++++++++++++++++++++++\n repair/service.py     |  36 +++++++++++++++++\n repair/sla.py         |  49 ++++++++++++++++++++++++\n repair/storage.py     | 104 ++++++++++++++++++++++++++++++++++++++++++++++++++\n tests/test_domain.py  |  32 ++++++++++++++++\n tests/test_service.py |  58 ++++++++++++++++++++++++++++\n tests/test_sla.py     |  18 +++++++++\n tests/test_storage.py |  59 ++++++++++++++++++++++++++++\n 9 files changed, 403 insertions(+)"
+          },
+          "mergeCheck": null
+        }
+      ]
+    }
+  },
+  {
+    "at": "2026-12-04T13:48:33.569Z",
+    "source": "native",
+    "runId": "863cc20f-cf19-4400-89d0-232905ff1d59",
+    "taskId": "59246bee-1335-4d7c-a261-0392e1bc3d25",
+    "turnId": "c06064e1-257d-461e-8adc-1c80e70db917",
+    "name": "wy_status",
+    "args": {},
+    "accepted": true,
+    "result": {
+      "tickets": [
+        {
+          "ticket": "core",
+          "state": "review_pending",
+          "version": 1,
+          "sha": "c2367815e59d001f42a8efe678d93465ed1c9244",
+          "memberId": "dev-1",
+          "outputs": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "repair/sla.py",
+            "repair/storage.py",
+            "repair/service.py",
+            "tests/test_domain.py",
+            "tests/test_sla.py",
+            "tests/test_storage.py",
+            "tests/test_service.py"
+          ],
+          "dependencies": [],
+          "failCount": 0
+        },
+        {
+          "ticket": "api",
+          "state": "queued",
+          "version": 0,
+          "sha": null,
+          "memberId": "dev-2",
+          "outputs": [
+            "repair/reports.py",
+            "repair/http_api.py",
+            "tests/test_reports.py",
+            "tests/test_http_api.py",
+            "README.md"
+          ],
+          "dependencies": [
+            "core"
+          ],
+          "failCount": 0
+        }
+      ],
+      "queue": [
+        {
+          "memberId": "dev-2",
+          "ticket": "api",
+          "state": "queued"
+        },
+        {
+          "memberId": "rev-1",
+          "ticket": "core",
+          "state": "active"
+        }
+      ],
+      "integration": "364f817668d14ae3e5a4995ea0a396cc41a87533",
+      "oracle": null,
+      "delivery": null
+    }
+  },
+  {
+    "at": "2026-12-04T13:49:20.190Z",
+    "source": "native",
+    "runId": "aed7bc57-8af5-4717-9635-92242ead37f3",
+    "taskId": "59246bee-1335-4d7c-a261-0392e1bc3d25",
+    "turnId": "4a48dd89-5d51-42cf-98be-57ab31d940c2",
+    "name": "wy_status",
+    "args": {},
+    "accepted": true,
+    "result": {
+      "tickets": [
+        {
+          "ticket": "core",
+          "state": "running",
+          "version": 1,
+          "sha": "c2367815e59d001f42a8efe678d93465ed1c9244",
+          "memberId": "dev-1",
+          "outputs": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "repair/sla.py",
+            "repair/storage.py",
+            "repair/service.py",
+            "tests/test_domain.py",
+            "tests/test_sla.py",
+            "tests/test_storage.py",
+            "tests/test_service.py"
+          ],
+          "dependencies": [],
+          "failCount": 1
+        },
+        {
+          "ticket": "api",
+          "state": "queued",
+          "version": 0,
+          "sha": null,
+          "memberId": "dev-2",
+          "outputs": [
+            "repair/reports.py",
+            "repair/http_api.py",
+            "tests/test_reports.py",
+            "tests/test_http_api.py",
+            "README.md"
+          ],
+          "dependencies": [
+            "core"
+          ],
+          "failCount": 0
+        }
+      ],
+      "queue": [
+        {
+          "memberId": "dev-2",
+          "ticket": "api",
+          "state": "queued"
+        },
+        {
+          "memberId": "dev-1",
+          "ticket": "core",
+          "state": "active"
+        }
+      ],
+      "integration": "364f817668d14ae3e5a4995ea0a396cc41a87533",
+      "oracle": null,
+      "delivery": null
+    }
+  },
+  {
+    "at": "2026-12-04T13:49:20.218Z",
+    "source": "native",
+    "runId": "aed7bc57-8af5-4717-9635-92242ead37f3",
+    "taskId": "59246bee-1335-4d7c-a261-0392e1bc3d25",
+    "turnId": "4a48dd89-5d51-42cf-98be-57ab31d940c2",
+    "name": "wy_targets",
+    "args": {},
+    "accepted": true,
+    "result": {
+      "targets": [
+        {
+          "profileId": "dev-1",
+          "driverId": "codex-app-server",
+          "name": "dev-1",
+          "revision": "d21-r1",
+          "available": true,
+          "models": [
+            "gpt-6.1-sol"
+          ],
+          "trustedRead": true,
+          "role": "author",
+          "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+          "scope": [
+            "repair",
+            "tests",
+            "README.md"
+          ],
+          "access": "write",
+          "reviewer": "rev-1",
+          "methods": [
+            "implement",
+            "tdd"
+          ]
+        },
+        {
+          "profileId": "dev-2",
+          "driverId": "codex-app-server",
+          "name": "dev-2",
+          "revision": "d21-r1",
+          "available": true,
+          "models": [
+            "gpt-6.1-sol"
+          ],
+          "trustedRead": true,
+          "role": "author",
+          "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+          "scope": [
+            "repair",
+            "tests",
+            "README.md"
+          ],
+          "access": "write",
+          "reviewer": "rev-1",
+          "methods": [
+            "implement",
+            "tdd"
+          ]
+        },
+        {
+          "profileId": "dev-3",
+          "driverId": "claude-sdk",
+          "name": "dev-3",
+          "revision": "d21-r1",
+          "available": true,
+          "models": [
+            "deepseek-flash"
+          ],
+          "trustedRead": false,
+          "role": "author",
+          "description": "Python研发工程师；承担清晰边界内的实现及行为测试。",
+          "scope": [
+            "repair",
+            "tests",
+            "README.md"
+          ],
+          "access": "write",
+          "reviewer": "rev-2",
+          "methods": [
+            "implement",
+            "tdd"
+          ]
+        },
+        {
+          "profileId": "lead",
+          "driverId": "codex-app-server",
+          "name": "lead",
+          "revision": "d21-r1",
+          "available": true,
+          "models": [
+            "gpt-6.1-sol"
+          ],
+          "trustedRead": true,
+          "role": "lead",
+          "description": "研发经理；自然语言组织研发、异常和交付，坚持不自己写代码。",
+          "scope": [
+            "spec.md"
+          ],
+          "access": "read",
+          "reviewer": null,
+          "methods": []
+        },
+        {
+          "profileId": "rev-1",
+          "driverId": "codex-app-server",
+          "name": "rev-1",
+          "revision": "d21-r1",
+          "available": true,
+          "models": [
+            "gpt-6.1-sol"
+          ],
+          "trustedRead": true,
+          "role": "reviewer",
+          "description": "独立规格及代码质量审查；只读。",
+          "scope": [
+            "repair",
+            "tests",
+            "README.md",
+            "spec.md"
+          ],
+          "access": "read",
+          "reviewer": null,
+          "methods": [
+            "code-review"
+          ]
+        },
+        {
+          "profileId": "rev-2",
+          "driverId": "claude-sdk",
+          "name": "rev-2",
+          "revision": "d21-r1",
+          "available": true,
+          "models": [
+            "deepseek-flash"
+          ],
+          "trustedRead": false,
+          "role": "reviewer",
+          "description": "独立工程规范审查；只读。候选宿主必须先核 OS 保护。",
+          "scope": [
+            "repair",
+            "tests",
+            "README.md",
+            "spec.md"
+          ],
+          "access": "read",
+          "reviewer": null,
+          "methods": [
+            "code-review"
+          ]
+        }
+      ]
+    }
+  }
+]

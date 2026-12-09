@@ -1,0 +1,39 @@
+[1208/170252.889003:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/willyou-a042-dev49-cN2GjT/source[39m
+
+[1208/170253.287839:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ [31m×[39m src/main/core/bots/a042-dev49-private.test.ts[2m > [22mA042 F4 actual host empty-zero[33m 16596[2mms[22m[39m
+[31m   → expected 'started' to be 'All checks passed (untrusted narrativ…' // Object.is equality[39m
+ [2m[90m↓[39m[22m src/main/core/bots/a042-dev49-private.test.ts[2m > [22mA042 F4 actual host red
+ [2m[90m↓[39m[22m src/main/core/bots/a042-dev49-private.test.ts[2m > [22mA042 F4 actual host truncated
+ [2m[90m↓[39m[22m src/main/core/bots/a042-dev49-private.test.ts[2m > [22mA042 F4 actual host unverified-source
+ [2m[90m↓[39m[22m src/main/core/bots/a042-dev49-private.test.ts[2m > [22mA042 F4 actual host stale-v1
+ [2m[90m↓[39m[22m src/main/core/bots/a042-dev49-private.test.ts[2m > [22mA042 F4 actual host corrected-v2
+ [2m[90m↓[39m[22m src/main/core/bots/a042-dev49-private.test.ts[2m > [22mA042 F4 actual host unknown-turn
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/a042-dev49-private.test.ts[2m > [22mA042 F4 actual host empty-zero
+[31m[1mAssertionError[22m: expected 'started' to be 'All checks passed (untrusted narrativ…' // Object.is equality[39m
+
+Expected: [32m"All checks passed (untrusted narrative); no necessary validation receipt."[39m
+Received: [31m"started"[39m
+
+[36m [2m❯[22m src/main/core/bots/a042-dev49-private.test.ts:[2m300:57[22m[39m
+    [90m298|[39m  [35mconst[39m finish[33m=[39m[35masync[39m(taskId[33m:[39mstring[33m,[39mstatus[33m:[39m[33mTurnStatus[39m[33m=[39m[32m'completed'[39m)[33m=>[39m{
+    [90m299|[39m   const old=source(taskId);instance(taskId).finish('Controlled exact s…
+    [90m300|[39m   await wait(()=>expect(store.turn(old.turnId)?.status).toBe(status));…
+    [90m   |[39m                                                         [31m^[39m
+    [90m301|[39m  }[33m;[39m
+    [90m302|[39m  const admission=(w:ReturnType<typeof draft>,taskId:string,turnId:stri…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m6 skipped[39m[90m (7)[39m
+[2m   Start at [22m 17:02:53
+[2m   Duration [22m 17.79s[2m (transform 894ms, setup 0ms, import 1.10s, tests 16.60s, environment 0ms)[22m
+
+JSON report written to /private/tmp/willyou-a042-dev49-cN2GjT/first-empty-vitest.json

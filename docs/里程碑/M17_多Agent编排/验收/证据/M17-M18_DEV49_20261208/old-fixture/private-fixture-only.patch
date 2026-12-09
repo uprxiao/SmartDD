@@ -1,0 +1,105 @@
+--- DEV47-source/src/main/core/bots/plan-service.test.ts
++++ DEV48-a022-seed-ready/src/main/core/bots/plan-service.test.ts
+@@ -1,5 +1,5 @@
+ import { randomUUID,createHash } from 'node:crypto';
+-import { chmodSync,mkdirSync,mkdtempSync,rmSync,writeFileSync,symlinkSync,realpathSync,existsSync,readFileSync,renameSync,readdirSync } from 'node:fs';
++import { chmodSync,mkdirSync,mkdtempSync,rmSync,writeFileSync,symlinkSync,realpathSync,existsSync,readFileSync,renameSync,readdirSync,statSync } from 'node:fs';
+ import {execFileSync} from 'node:child_process';
+ import { join } from 'node:path';
+ import { tmpdir } from 'node:os';
+@@ -80,13 +80,13 @@
+ const md={kind:'generic' as const,version:1 as const};
+ const output=(key='out',artifactType='document',template:TaskInput['outputs'][number]['template']=md,purpose:TaskInput['outputs'][number]['purpose']='deliverable')=>({key,artifactType,template,purpose});
+ function fixture({unconfirmed=false,officialMethod=false,singleLead=false,singleLeadPolicy=true,singleLeadArtifactType='document'}:{unconfirmed?:boolean;officialMethod?:boolean;singleLead?:boolean;singleLeadPolicy?:boolean;singleLeadArtifactType?:string}={}){
+-  const root=mkdtempSync(join(tmpdir(),'wy-plan-'));roots.push(root);
+-  const dir=join(root,'project');mkdirSync(dir);const db=new Database(join(root,'state.sqlite'));dbs.push(db);db.pragma('foreign_keys=ON');runBundledMigrations(db);
++  const root=realpathSync(process.env.WY_A022_SEED!);expect(root).toBe(realpathSync('/private/tmp/willyou-bot-development.g3HVpS/DEV48-a022-seed-ready/userData'));expect(root===process.env.SMARTDD_USER_DATA).toBe(true);expect(readdirSync(root)).toEqual([]);
++  const dir=join(root,'project');mkdirSync(dir);const db=new Database(join(root,'smartdd.db'));dbs.push(db);db.pragma('foreign_keys=ON');runBundledMigrations(db);
+   db.exec("INSERT INTO projects(id,name,created_at,updated_at) VALUES('project','A',1,2),('other','B',1,2); INSERT INTO ai_profiles(id,name,runner,created_at,updated_at) VALUES('profile','Synthetic fixture','codex',1,2),('wrong-profile','Other synthetic','codex',1,2);");
+   db.prepare('INSERT INTO project_dirs(id,project_id,path,created_at,updated_at) VALUES(?,?,?,?,?)').run('dir','project',dir,1,2);
+   const methodStore=officialMethod?new OfficialBotMethods(db,root):undefined;methodStore?.install();
+-  const time=()=>timestamp,works=new BotWorkService(db,join(root,'work-content'),{now:time,monotonic:()=>1000000});
+-  const bots=new BotConfigurationService(db,join(root,'config-content'),{now:time,officialMethodAvailable:id=>methodStore?.status(id)?.available===true});
++  const time=()=>timestamp,works=new BotWorkService(db,join(root,'bot-work-content'),{now:time,monotonic:()=>1000000});
++  const bots=new BotConfigurationService(db,join(root,'bot-content'),{now:time,officialMethodAvailable:id=>methodStore?.status(id)?.available===true});
+   const teams=new BotTeamService(bots,time,undefined,works.clock);
+   const configuration:BotConfigInput={name:'Fixture',description:'Synthetic model fixture only',avatar:{kind:'initials',color:'#cccccc'},
+     workTypeIds:[],roleKeys:['lead'],model:{kind:'profile',profileId:'profile',model:'sample',effort:'high'},skills:[],
+@@ -420,7 +420,7 @@
+   const binding={kind:'member-review' as const,authorInstanceId:f.author.id},target=ref('one');
+   return {document:f.doc([author,review,future,integration,validator],{delivery:[ref('integrate')],checks:[{binding,target,reviewer:{itemId:'review'},dimensions:['技术','业务']}]}),missing,final};
+ }
+-function executionFixture({withReview=true,officialMethod=false,gitFlow=false,deferredFlow=false,documentFlow=false,textCandidateFlow=false,independentDocumentFlow=false,singleLead=false,singleLeadPolicy=true,singleLeadArtifactType='document'}:{withReview?:boolean;officialMethod?:boolean;gitFlow?:boolean;deferredFlow?:boolean;documentFlow?:boolean;textCandidateFlow?:boolean;independentDocumentFlow?:boolean;singleLead?:boolean;singleLeadPolicy?:boolean;singleLeadArtifactType?:string}={}){
++function executionFixture({withReview=true,officialMethod=false,gitFlow=false,deferredFlow=false,documentFlow=false,textCandidateFlow=false,independentDocumentFlow=false,singleLead=false,singleLeadPolicy=true,singleLeadArtifactType='document',makeDocument}:{withReview?:boolean;officialMethod?:boolean;gitFlow?:boolean;deferredFlow?:boolean;documentFlow?:boolean;textCandidateFlow?:boolean;independentDocumentFlow?:boolean;singleLead?:boolean;singleLeadPolicy?:boolean;singleLeadArtifactType?:string;makeDocument?:(f:ReturnType<typeof fixture>)=>PlanInput}={}){
+   const f=fixture({officialMethod,singleLead,singleLeadPolicy,singleLeadArtifactType});
+   if(withReview)f.teams.updateMember({projectId:f.scope.projectId,teamId:f.scope.teamId,instanceId:f.author.id,expectedRevisionId:f.author.revision.id,
+     config:f.author.revision.config,review:{kind:'required',reviewerInstanceId:f.reviewer.id}});
+@@ -434,7 +434,7 @@
+   const binding={kind:'member-review' as const,authorInstanceId:f.author.id},target={node:{itemId:'one'},outputKey:'out'};
+   const check={binding,target,reviewer:{itemId:'review'},dimensions:independentDocumentFlow?['准确事实']:documentFlow?['check']:['技术','业务'],
+     ...(independentDocumentFlow?{documentChecks:[{dimension:'准确事实',check:{kind:'section-text' as const,outputKey:'out',section:'result',match:'equals' as const,text:'Actual fixture text for result'}}]}:{})};
+-  const checked=f.submit(deferredFlow?deferredPlan(f).document:f.doc(withReview?[author,review,after]:[author],{delivery:[{node:{itemId:withReview?'after':'one'},outputKey:'out'}],
++  const checked=f.submit(makeDocument?makeDocument(f):deferredFlow?deferredPlan(f).document:f.doc(withReview?[author,review,after]:[author],{delivery:[{node:{itemId:withReview?'after':'one'},outputKey:'out'}],
+     checks:withReview?[check]:[]}));
+   expect(checked.state).toBe('validated');
+   const run=f.accept(checked),runId=String(run.run?.id);
+@@ -442,7 +442,7 @@
+   // Explicit synthetic continuation/drain/admission inputs for this host
+   // U/I unit. No real driver, process, account or ACL is asserted.
+   f.db.prepare("UPDATE bot_work_runs SET state='running' WHERE id=?").run(runId);
+-  const content=new BotContentStore(f.db,join(f.root,'work-content'),()=>timestamp);
++  const content=new BotContentStore(f.db,join(f.root,'bot-work-content'),()=>timestamp);
+   const repo=new BotArtifactRepository(f.db,content,f.plans);
+   const authority={dispatch:true,actions:true,drain:true,retained:true,reattempt:true,lifecycle:undefined as M14AttemptLifecycleAuthority|undefined};
+   const attempts=new BotAttemptService(f.works,f.actors,f.plans,content,repo,{
+@@ -1015,7 +1015,7 @@
+     const runs=new AgentRunService({store:f.store,drivers:new Map(),processes:{read:()=>null,state:()=> 'unknown'},host:{instanceId:'links-fixture',pid:process.pid,startedAt:null}});
+     const tasks=new AgentTaskService({store:f.store,runs,profileDriver:()=> 'codex-app-server',resolveLaunch:async()=>{throw Error('No native provider in fixture');}});
+     const groups=new BotGroupService(f.works,f.teams,f.store,new BotPreparationService({store:f.store,tasks,works:f.works,teams:f.teams,actors:f.actors}));
+-    const content=new BotContentStore(f.db,join(f.root,'work-content')),repo=new BotArtifactRepository(f.db,content,f.plans),
++    const content=new BotContentStore(f.db,join(f.root,'bot-work-content')),repo=new BotArtifactRepository(f.db,content,f.plans),
+       attempts=new BotAttemptService(f.works,f.actors,f.plans,content,repo);
+     const links=new BotDocumentLinks({works:f.works,groups,plans:f.plans,attempts,artifacts:repo,roots:new FileSourceResolver(drizzle(f.db,{schema:dbSchema}))});
+     const file=(w:typeof a,href='docs/spec.md')=>links.resolve({document:{kind:'requirement',scope:{projectId:w.projectId,teamId:w.teamId,workId:w.id,origin:w.origin,revisionId:w.requirement.id}},href});
+@@ -2156,3 +2156,41 @@
+     }finally{await runtime.close();await delegations.close();await runs.closeAll();}
+   });
+ });
++
++
++it('DEV48 M17-A022 private persisted UI precondition: exact original revision and unknown identity, no native provider/process',()=>{
++ const f=executionFixture({withReview:false,documentFlow:true,makeDocument:f=>f.doc(['x','y','z','k'].map((id,i)=>f.task(id,i%2?f.tester:f.author,{goal:'原独立文档条目 '+id.toUpperCase(),validation:[{key:'check',criterionIds:['AC1','AC2'],expected:'原文档确切文本',documentCheck:{kind:'section-text',outputKey:'out',section:'result',match:'equals',text:'Actual fixture text for result'}}]})),{delivery:['x','y','z','k'].map(itemId=>({node:{itemId},outputKey:'out'}))})});
++ const x=f.reserve('x'),xa=f.childFor(x.id,f.author),xx=f.publish(x.id,xa);
++ const xp=f.documentEvidence.verify(f.source(xa),{attemptId:x.id,clientRequestId:'a022-x-current-document-verification',kind:'validation',validationKey:'check'});
++ f.evidence.register(f.source(xa),{attemptId:x.id,operationRef:xp.operationRef});expect(f.finish(x.id,xa).status).toBe('PASS');
++ const k=f.reserve('k'),ka=f.childFor(k.id,f.tester),kk=f.publish(k.id,ka);
++ const kp=f.documentEvidence.verify(f.source(ka),{attemptId:k.id,clientRequestId:'a022-k-current-document-verification',kind:'validation',validationKey:'check'});
++ f.evidence.register(f.source(ka),{attemptId:k.id,operationRef:kp.operationRef});expect(f.finish(k.id,ka).status).toBe('PASS');
++ const y=f.reserve('y');const lead={taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId};
++ expect(f.attempts.beginDispatch(lead,y.id).mayIssueNative).toBe(true);const unknown=f.attempts.reconcileDelegation(y.id);expect(unknown.state).toBe('unknown');
++ const original=f.plans.getCurrentPlan(f.scope).sealed!,entries=original.document!.entries,delivery=original.document!.delivery;
++ const submit=(entries2:PlanInput['entries'],delivery2=delivery,reason:string|null='精确修订，只修改未发 Z')=>f.submit(f.doc(entries2,{baseRevisionId:original.id,revisionReason:reason,delivery:delivery2}));
++ const omit=submit(entries.filter(e=>e.id!=='x'),delivery.filter(o=>o.node.itemId!=='x'));expect(omit.state).toBe('rejected');expect(omit.diagnostics.map(d=>d.code)).toContain('issued-node-frozen');
++ const rewrite=submit(entries.map(e=>e.id==='y'?{...e,goal:'不可修改原未知 Y'}:e));expect(rewrite.state).toBe('rejected');expect(rewrite.diagnostics.map(d=>d.code)).toContain('issued-node-frozen');
++ const change=entries.map(e=>e.id==='z'?{...e,goal:'新区间内仅未发 Z 的文档描述'}:e);
++ const noReason=submit(change,delivery,null);expect(noReason.state).toBe('rejected');expect(noReason.diagnostics.map(d=>d.code)).toContain('plan-reason');
++ expect(f.plans.getCurrentPlan(f.scope).sealed).toEqual(original);
++ const next=submit(change);expect(next.state).toBe('validated');expect(f.plans.applyRevision(lead,{id:next.id,digest:next.digest}).state).toBe('sealed');
++ expect(f.plans.getPlan({...f.scope,revisionId:original.id}).document).toEqual(original.document);
++ expect(f.plans.getPlan({...f.scope,revisionId:omit.id}).original).toEqual(omit.original);
++ const nodes=f.plans.listCurrentNodes({...f.scope,workRunId:f.runId});expect(Object.fromEntries(nodes.map(n=>[n.nodeKey,n.state]))).toEqual({k:'complete',x:'complete',y:'unknown',z:'pending'});
++ expect(f.quality.nodeGate(f.runId,'x').status).toBe('PASS');expect(f.quality.nodeGate(f.runId,'k').status).toBe('PASS');expect(f.repo.current(f.runId,{node:{itemId:'k'},outputKey:'out'})?.ref).toEqual(kk.ref);
++ expect(f.reserve('y')).toEqual(unknown);expect(f.attempts.beginDispatch(lead,y.id).mayIssueNative).toBe(false);expect(f.attempts.reconcileDelegation(y.id)).toEqual(unknown);
++ const z=f.reserve('z');expect(z.planRevisionId).toBe(next.id);expect(z.actual.taskId).toBeNull();expect(f.attempts.listInternal(f.runId)).toHaveLength(4);expect(f.quality.deliveryReadiness(f.runId).ready).toBe(false);
++ // All synthetic M14 rows (and fake PID fields) must be terminal, before any later real App.
++ f.store.finishRun(xa.runId,xa.taskId,'stopped',null);f.store.finishRun(ka.runId,ka.taskId,'stopped',null);
++ f.store.endTurn(f.actor.turnId,'completed');f.store.finishRun(f.actor.runId,f.actor.taskId,'stopped',null);f.current.active=false;
++ const count=(q:string)=>Number(f.db.prepare(q).pluck().get());
++ const counts={workRuns:count('SELECT count(*) FROM bot_work_runs'),attempts:count('SELECT count(*) FROM bot_execution_attempts'),activeNative:count('SELECT count(*) FROM capability_runs WHERE ended_at IS NULL'),openAgentTurns:count("SELECT count(*) FROM agent_turns WHERE status IN ('accepted','dispatching','started')"),secrets:count('SELECT count(*) FROM app_secrets'),providers:count('SELECT count(*) FROM ai_providers')};
++ expect(counts).toEqual({workRuns:1,attempts:4,activeNative:0,openAgentTurns:0,secrets:0,providers:0});
++ const actualWork=f.works.getWork(f.originScope),history=f.plans.listPlans(f.scope);
++ expect(history).toHaveLength(5);expect(actualWork.run?.id).toBe(f.runId);
++ const q=f.quality.deliveryReadiness(f.runId);expect(q.ready).toBe(false);
++ const dir=realpathSync(f.root),s=statSync(dir,{bigint:true});
++ writeFileSync(join(dir,'..','fixture-result.json'),JSON.stringify({schema:1,scope:'Controlled original M14 actor/qualification and unknown no native; actual plan, SQLite, sealed Markdown, document self-validation and history',physicalData:dir,dataIdentity:{dev:String(s.dev),ino:String(s.ino)},project:{id:f.scope.projectId,name:'A',teamId:f.team.id,groupId:f.team.groupId,nameOfTeam:f.team.name},work:actualWork,history,original,omitted:omit,rewritten:rewrite,noReason,newPlan:next,nodes,oldX:xx.ref,oldK:kk.ref,originalUnknownKey:unknown.requestKey,unknownAttemptId:y.id,newZ:z.id,nativeDispatchesForUnknown:0,counts,quality:{ready:q.ready}},null,2)+'\n');
++});

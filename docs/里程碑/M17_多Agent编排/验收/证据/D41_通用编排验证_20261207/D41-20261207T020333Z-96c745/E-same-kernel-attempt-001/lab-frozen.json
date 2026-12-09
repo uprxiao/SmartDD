@@ -1,0 +1,488 @@
+{
+  "config": {
+    "teamId": "fixture-lab",
+    "revision": 7,
+    "owner": "L01",
+    "askers": [
+      "L01"
+    ],
+    "decisionAuthority": "fixture-user",
+    "members": {
+      "L01": {
+        "instanceId": "L01",
+        "label": "协调",
+        "role": "协调",
+        "profileId": "profile-L01",
+        "profileRevision": "r1",
+        "targetModel": "fixture-only",
+        "nativeSession": "fixture-L01",
+        "capabilities": [
+          "read-input",
+          "write-own",
+          "submit",
+          "review",
+          "test",
+          "deliver"
+        ],
+        "duty": "fixed-preflight",
+        "sop": "fixture-method"
+      },
+      "P02": {
+        "instanceId": "P02",
+        "label": "规则",
+        "role": "规则",
+        "profileId": "profile-P02",
+        "profileRevision": "r1",
+        "targetModel": "fixture-only",
+        "nativeSession": "fixture-P02",
+        "capabilities": [
+          "read-input",
+          "write-own",
+          "submit",
+          "review",
+          "test",
+          "deliver"
+        ],
+        "duty": "fixed-preflight",
+        "sop": "fixture-method"
+      },
+      "D19": {
+        "instanceId": "D19",
+        "label": "实现",
+        "role": "实现",
+        "profileId": "profile-D19",
+        "profileRevision": "r1",
+        "targetModel": "fixture-only",
+        "nativeSession": "fixture-D19",
+        "capabilities": [
+          "read-input",
+          "write-own",
+          "submit",
+          "review",
+          "test",
+          "deliver"
+        ],
+        "duty": "fixed-preflight",
+        "sop": "fixture-method"
+      },
+      "Q03": {
+        "instanceId": "Q03",
+        "label": "用例",
+        "role": "用例",
+        "profileId": "profile-Q03",
+        "profileRevision": "r1",
+        "targetModel": "fixture-only",
+        "nativeSession": "fixture-Q03",
+        "capabilities": [
+          "read-input",
+          "write-own",
+          "submit",
+          "review",
+          "test",
+          "deliver"
+        ],
+        "duty": "fixed-preflight",
+        "sop": "fixture-method"
+      },
+      "X31": {
+        "instanceId": "X31",
+        "label": "工程",
+        "role": "工程",
+        "profileId": "profile-X31",
+        "profileRevision": "r1",
+        "targetModel": "fixture-only",
+        "nativeSession": "fixture-X31",
+        "capabilities": [
+          "read-input",
+          "write-own",
+          "submit",
+          "review",
+          "test",
+          "deliver"
+        ],
+        "duty": "fixed-preflight",
+        "sop": "fixture-method"
+      },
+      "Y42": {
+        "instanceId": "Y42",
+        "label": "规格",
+        "role": "规格",
+        "profileId": "profile-Y42",
+        "profileRevision": "r1",
+        "targetModel": "fixture-only",
+        "nativeSession": "fixture-Y42",
+        "capabilities": [
+          "read-input",
+          "write-own",
+          "submit",
+          "review",
+          "test",
+          "deliver"
+        ],
+        "duty": "fixed-preflight",
+        "sop": "fixture-method"
+      },
+      "Z54": {
+        "instanceId": "Z54",
+        "label": "独测",
+        "role": "独测",
+        "profileId": "profile-Z54",
+        "profileRevision": "r1",
+        "targetModel": "fixture-only",
+        "nativeSession": "fixture-Z54",
+        "capabilities": [
+          "read-input",
+          "write-own",
+          "submit",
+          "review",
+          "test",
+          "deliver"
+        ],
+        "duty": "fixed-preflight",
+        "sop": "fixture-method"
+      }
+    },
+    "gates": {
+      "rules-note": {
+        "scope-g": "review"
+      },
+      "test-table": {
+        "case-g": "review"
+      },
+      "library-bytes": {
+        "peer-g": "review",
+        "spec-g": "review",
+        "run-g": "test"
+      }
+    },
+    "gateBindings": {
+      "rules-note": {
+        "scope-g": [
+          "Y42"
+        ]
+      },
+      "test-table": {
+        "case-g": [
+          "Y42"
+        ]
+      },
+      "library-bytes": {
+        "peer-g": [
+          "X31"
+        ],
+        "spec-g": [
+          "Y42"
+        ],
+        "run-g": [
+          "Z54"
+        ]
+      }
+    }
+  },
+  "plan": {
+    "revision": 1,
+    "callLimit": 22,
+    "items": [
+      {
+        "itemId": "rule-2",
+        "owner": "P02",
+        "kind": "produce",
+        "depends": [],
+        "artifact": "rule",
+        "artifactType": "rules-note",
+        "gate": null,
+        "requiredDecision": null,
+        "acceptanceCases": [],
+        "contract": {
+          "access": "write",
+          "allowed": [
+            "read-input",
+            "write-own",
+            "submit"
+          ],
+          "denied": [],
+          "sourceRef": "004fcae3d97eaa5738a94c4fcdee6bfea07f83b66b22c642e67f0f727a154a64",
+          "scope": "synthetic-work-only",
+          "goal": "produce registered ordinary artifact"
+        },
+        "title": "Item rule-2"
+      },
+      {
+        "itemId": "rule-check",
+        "owner": "Y42",
+        "kind": "review",
+        "depends": [
+          [
+            "rule-2",
+            "artifact"
+          ]
+        ],
+        "artifact": "rule",
+        "artifactType": null,
+        "gate": "scope-g",
+        "requiredDecision": null,
+        "acceptanceCases": [],
+        "contract": {
+          "access": "write",
+          "allowed": [
+            "read-input",
+            "write-own",
+            "submit"
+          ],
+          "denied": [],
+          "sourceRef": "004fcae3d97eaa5738a94c4fcdee6bfea07f83b66b22c642e67f0f727a154a64",
+          "scope": "synthetic-work-only",
+          "goal": "produce registered ordinary artifact"
+        },
+        "title": "Item rule-check"
+      },
+      {
+        "itemId": "case-9",
+        "owner": "Q03",
+        "kind": "produce",
+        "depends": [
+          [
+            "rule-2",
+            "gates"
+          ]
+        ],
+        "artifact": "matrix",
+        "artifactType": "test-table",
+        "gate": null,
+        "requiredDecision": null,
+        "acceptanceCases": [],
+        "contract": {
+          "access": "write",
+          "allowed": [
+            "read-input",
+            "write-own",
+            "submit"
+          ],
+          "denied": [],
+          "sourceRef": "004fcae3d97eaa5738a94c4fcdee6bfea07f83b66b22c642e67f0f727a154a64",
+          "scope": "synthetic-work-only",
+          "goal": "produce registered ordinary artifact"
+        },
+        "title": "Item case-9"
+      },
+      {
+        "itemId": "case-check",
+        "owner": "Y42",
+        "kind": "review",
+        "depends": [
+          [
+            "case-9",
+            "artifact"
+          ]
+        ],
+        "artifact": "matrix",
+        "artifactType": null,
+        "gate": "case-g",
+        "requiredDecision": null,
+        "acceptanceCases": [],
+        "contract": {
+          "access": "write",
+          "allowed": [
+            "read-input",
+            "write-own",
+            "submit"
+          ],
+          "denied": [],
+          "sourceRef": "004fcae3d97eaa5738a94c4fcdee6bfea07f83b66b22c642e67f0f727a154a64",
+          "scope": "synthetic-work-only",
+          "goal": "produce registered ordinary artifact"
+        },
+        "title": "Item case-check"
+      },
+      {
+        "itemId": "candidate-8",
+        "owner": "D19",
+        "kind": "produce",
+        "depends": [
+          [
+            "rule-2",
+            "gates"
+          ]
+        ],
+        "artifact": "library",
+        "artifactType": "library-bytes",
+        "gate": null,
+        "requiredDecision": null,
+        "acceptanceCases": [
+          "F1",
+          "F2"
+        ],
+        "contract": {
+          "access": "write",
+          "allowed": [
+            "read-input",
+            "write-own",
+            "submit"
+          ],
+          "denied": [],
+          "sourceRef": "004fcae3d97eaa5738a94c4fcdee6bfea07f83b66b22c642e67f0f727a154a64",
+          "scope": "synthetic-work-only",
+          "goal": "produce registered ordinary artifact"
+        },
+        "title": "Item candidate-8"
+      },
+      {
+        "itemId": "check-a",
+        "owner": "X31",
+        "kind": "review",
+        "depends": [
+          [
+            "candidate-8",
+            "artifact"
+          ]
+        ],
+        "artifact": "library",
+        "artifactType": null,
+        "gate": "peer-g",
+        "requiredDecision": null,
+        "acceptanceCases": [],
+        "contract": {
+          "access": "write",
+          "allowed": [
+            "read-input",
+            "write-own",
+            "submit"
+          ],
+          "denied": [],
+          "sourceRef": "004fcae3d97eaa5738a94c4fcdee6bfea07f83b66b22c642e67f0f727a154a64",
+          "scope": "synthetic-work-only",
+          "goal": "produce registered ordinary artifact"
+        },
+        "title": "Item check-a"
+      },
+      {
+        "itemId": "check-b",
+        "owner": "Y42",
+        "kind": "review",
+        "depends": [
+          [
+            "candidate-8",
+            "artifact"
+          ]
+        ],
+        "artifact": "library",
+        "artifactType": null,
+        "gate": "spec-g",
+        "requiredDecision": null,
+        "acceptanceCases": [],
+        "contract": {
+          "access": "write",
+          "allowed": [
+            "read-input",
+            "write-own",
+            "submit"
+          ],
+          "denied": [],
+          "sourceRef": "004fcae3d97eaa5738a94c4fcdee6bfea07f83b66b22c642e67f0f727a154a64",
+          "scope": "synthetic-work-only",
+          "goal": "produce registered ordinary artifact"
+        },
+        "title": "Item check-b"
+      },
+      {
+        "itemId": "actual-fixture",
+        "owner": "Z54",
+        "kind": "test",
+        "depends": [
+          [
+            "candidate-8",
+            "artifact"
+          ],
+          [
+            "case-9",
+            "gates"
+          ]
+        ],
+        "artifact": "library",
+        "artifactType": null,
+        "gate": "run-g",
+        "requiredDecision": null,
+        "acceptanceCases": [],
+        "contract": {
+          "access": "write",
+          "allowed": [
+            "read-input",
+            "write-own",
+            "submit"
+          ],
+          "denied": [],
+          "sourceRef": "004fcae3d97eaa5738a94c4fcdee6bfea07f83b66b22c642e67f0f727a154a64",
+          "scope": "synthetic-work-only",
+          "goal": "produce registered ordinary artifact"
+        },
+        "title": "Item actual-fixture"
+      },
+      {
+        "itemId": "send-2",
+        "owner": "L01",
+        "kind": "delivery",
+        "depends": [
+          [
+            "rule-2",
+            "gates"
+          ],
+          [
+            "case-9",
+            "gates"
+          ],
+          [
+            "candidate-8",
+            "gates"
+          ]
+        ],
+        "artifact": null,
+        "artifactType": null,
+        "gate": null,
+        "requiredDecision": null,
+        "acceptanceCases": [],
+        "contract": {
+          "access": "write",
+          "allowed": [
+            "read-input",
+            "write-own",
+            "submit"
+          ],
+          "denied": [],
+          "sourceRef": "004fcae3d97eaa5738a94c4fcdee6bfea07f83b66b22c642e67f0f727a154a64",
+          "scope": "synthetic-work-only",
+          "goal": "produce registered ordinary artifact"
+        },
+        "title": "Item send-2"
+      }
+    ],
+    "scopeSha256": "004fcae3d97eaa5738a94c4fcdee6bfea07f83b66b22c642e67f0f727a154a64"
+  },
+  "scope": {
+    "teamId": "fixture-lab",
+    "configRevision": 7,
+    "members": [
+      "L01",
+      "P02",
+      "D19",
+      "Q03",
+      "X31",
+      "Y42",
+      "Z54"
+    ],
+    "policySha256": "147b7b02e9ce321169dfb2b953a9bf6e4893a8203de981d25e7410a430934336",
+    "expectedArtifacts": {
+      "rule": {
+        "type": "rules-note",
+        "owner": "P02"
+      },
+      "matrix": {
+        "type": "test-table",
+        "owner": "Q03"
+      },
+      "library": {
+        "type": "library-bytes",
+        "owner": "D19"
+      }
+    }
+  }
+}

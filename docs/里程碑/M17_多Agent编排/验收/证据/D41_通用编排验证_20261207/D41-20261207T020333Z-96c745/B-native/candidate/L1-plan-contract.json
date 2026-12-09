@@ -1,0 +1,60 @@
+{
+  "workId": "D41-B-candidate",
+  "scopeRef": "3ccaa6a571e56df36b41f44ec23833b58b85f4b2d2ea375bea0a72281e5c0585",
+  "members": [
+    "manager",
+    "product",
+    "test",
+    "spec-review"
+  ],
+  "requiredOutputs": {
+    "question": 1,
+    "prd": 1,
+    "test-plan": 1,
+    "delivery": 1
+  },
+  "outputOwners": {
+    "question": [
+      "product"
+    ],
+    "decision-record": [
+      "manager",
+      "product"
+    ],
+    "prd": [
+      "product"
+    ],
+    "test-plan": [
+      "test"
+    ],
+    "review": [
+      "spec-review"
+    ],
+    "delivery": [
+      "manager"
+    ]
+  },
+  "gates": {
+    "prd": {
+      "document-review": [
+        "spec-review"
+      ]
+    },
+    "test-plan": {
+      "document-review": [
+        "spec-review"
+      ]
+    }
+  },
+  "mustPrecede": [
+    [
+      "question",
+      "prd"
+    ],
+    [
+      "prd",
+      "test-plan"
+    ]
+  ],
+  "scopeNote": "Only current document work; a real question and actual fixed answer precede PRD. No application development or execution. Plan can use separate or combined independent review(s)."
+}

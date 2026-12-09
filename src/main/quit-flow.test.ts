@@ -26,7 +26,11 @@ it('取消退出保留运行，确认后等 Agent、手动终端和文件监听�
       operations.push('file watcher');
       return new Promise<void>(resolve => { finishWatcher = resolve; watcherStarted(); });
     } } },
-    dialog: { showMessageBoxSync: () => confirm ? 0 : 1 },
+    dialog: { showMessageBoxSync: () => confirm ? 0 : 1, showErrorBox: () => operations.push('error') },
+    botDrafts: { close: () => operations.push('bot drafts') },
+    botNativeProfiles: { close: async () => { operations.push('bot native profiles'); } },
+    botHostRuntime: { close: async () => { operations.push('bot host'); } },
+    botGroupConversations: { close: () => operations.push('bot group') },
     quitConfirmed: false, quitPending: false, quitCommitted: false,
     getMainWindow: () => null, getMainWindowContents: () => null, managedTasks: undefined, applications: undefined, markAppQuitting: () => {},
     // M16：确认退出后先暂停领取并停止定时任务，再关闭 Agent；取消退出时恢复领取。
@@ -42,8 +46,8 @@ it('取消退出保留运行，确认后等 Agent、手动终端和文件监听�
   expect(operations).toEqual([]);
   confirm = true;
   app.emit('before-quit', { preventDefault() {} });
-  await watcherDisposing;
-  const teardown = ['pause schedules', 'shutdown', 'notifications', 'stop schedules', 'agent', 'shell', 'file watcher'];
+  expect(await Promise.race([watcherDisposing.then(() => 'watcher'), quit.then(() => 'quit')])).toBe('watcher');
+  const teardown = ['pause schedules', 'bot drafts', 'shutdown', 'notifications', 'stop schedules', 'bot native profiles', 'agent', 'bot host', 'bot group', 'shell', 'file watcher'];
   expect(operations).toEqual(teardown);
   finishWatcher();
   await quit;

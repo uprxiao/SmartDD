@@ -1,0 +1,10 @@
+{
+  "scope": "postclose read-only observer only; actual I 1/1 exit 0 unchanged; no further business action",
+  "toolChunkId": "ac77cb",
+  "exitCode": 1,
+  "scriptSHA256": "f32ff43d5cfbfe2b15df88aea65e6eca15e0240a87c045634c8b682f9d9ead17",
+  "closedDatabaseSHA256": "3dbbe726f905f924fb55eae7ab654f706e372cee275db6b456cf46063518d45b",
+  "failure": "sqlite3.OperationalError: no such column: title, verify-closed.py line 55",
+  "cause": "observer's display-title query selected a nonexistent physical column; frozen BotWorkService.revision reads title from content_json",
+  "correction": "derive the display title from exactly that original content_json in query-only immutable SQLite; no product, data, state, source or business action change"
+}

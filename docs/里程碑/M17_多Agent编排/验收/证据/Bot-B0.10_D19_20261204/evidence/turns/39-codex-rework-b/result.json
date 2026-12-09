@@ -1,0 +1,129 @@
+{
+  "actualMethodsRead": {
+    "implement": true,
+    "principle-fix-root-causes": true
+  },
+  "actualModels": [
+    "gpt-6.1-sol"
+  ],
+  "artifact": {
+    "addresses": [
+      "B-SPEC-001：编辑、入库、出库统一使用 low_threshold > 0 且 stock <= low_threshold，与查询口径一致。",
+      "B-SPEC-002：合法ID查询结果为None时返回统一结构的404 material_not_found；现有编辑页错误处理会显示“物料不存在”并保持保存禁用。",
+      "B-SPEC-003：内部摘要允许表示解析溢出的浮点值，避免 allow_nan=False 抢先产生500；1e400及-1e400保持原值交给A字段校验，3.0保持float。NaN和Infinity字面量仍由读取阶段拒绝。",
+      "B-SPEC-004：read向失败回调传递错误；统计日期错误写入st-date-error，保留卡片并显示已有stale提示。网络TypeError继续清空卡片。",
+      "B-API-005：不改_failure。以用户提供的A v3修复和实测回执为依据，保留503与exc.to_dict()直接透传，保留details及现有5xx不缓存行为；需要宿主以当前A v3重新执行HTTP精确文案及同ID重试断言。",
+      "B-TEST-006：low_only默认值改为0，显式筛选改为1；日期辅助函数使用date对象的独立字面预期，保留最近30天、单端默认及期间统计断言。",
+      "B-TEST-007：将旧request_id真实重复POST移到第一次进程停止前，保留原响应和四类查询不变断言；重启后保留after与before完整相等检查，不增加持久化幂等要求。"
+    ],
+    "edits": [
+      {
+        "new": "    result[\"low_stock\"] = (\n        result[\"low_threshold\"] > 0\n        and result[\"stock\"] <= result[\"low_threshold\"]\n    )",
+        "old": "    result[\"low_stock\"] = result[\"stock\"] < result[\"low_threshold\"]",
+        "path": "web/server.py"
+      },
+      {
+        "new": "            material_id = parse_id(match.group(1))\n            material = queries.get_material(conn, material_id)\n            if material is None:\n                return _error(404, \"material_not_found\", \"物料不存在\")\n            return 200, {\"ok\": True, \"material\": material}",
+        "old": "            material_id = parse_id(match.group(1))\n            return 200, {\n                \"ok\": True, \"material\": queries.get_material(conn, material_id)\n            }",
+        "path": "web/server.py"
+      },
+      {
+        "new": "        # Valid JSON exponent literals can overflow Python floats. Permit their\n        # internal digest representation so A receives the unchanged fields\n        # and rejects invalid values with its field-specific 400 response.\n        # _read_body still rejects NaN/Infinity literals; _json_bytes remains\n        # strict, and ordinary floats such as 3.0 are never converted to ints.\n        canonical = json.dumps(\n            fields, ensure_ascii=False, allow_nan=True,\n            sort_keys=True, separators=(\",\", \":\"),\n        ).encode(\"utf-8\")",
+        "old": "        canonical = json.dumps(\n            fields, ensure_ascii=False, allow_nan=False,\n            sort_keys=True, separators=(\",\", \":\"),\n        ).encode(\"utf-8\")",
+        "path": "web/server.py"
+      },
+      {
+        "new": "      if (!(error instanceof TypeError)) failed(error);",
+        "old": "      if (!(error instanceof TypeError)) failed();",
+        "path": "web/static/app.js"
+      },
+      {
+        "new": "    }, error => {\n      if (error.code === 'date_invalid' || error.code === 'date_range_invalid') {\n        setText('st-date-error', error.message);\n      }\n      $('st-stale').hidden = false;\n    });",
+        "old": "    }, () => { $('st-stale').hidden = false; });",
+        "path": "web/static/app.js"
+      },
+      {
+        "new": "import unittest\nfrom datetime import date\nfrom pathlib import Path",
+        "old": "import unittest\nfrom pathlib import Path",
+        "path": "tests/test_b_queries.py"
+      },
+      {
+        "new": "    def materials(self, q='', category='', page=1, low_only=0):",
+        "old": "    def materials(self, q='', category='', page=1, low_only=False):",
+        "path": "tests/test_b_queries.py"
+      },
+      {
+        "new": "    def test_default_thirty_day_range(self):\n        # 辅助函数返回 date；字面预期独立核对 UTC 最近30天闭区间。\n        self.assertEqual(queries.resolve_stats_range(None, None, '2026-12-04'),\n                         (date(2026, 11, 5), date(2026, 12, 4)))\n        self.assertEqual(queries.resolve_stats_range('2026-11-01', None, '2026-12-04'),\n                         (date(2026, 11, 1), date(2026, 12, 4)))\n        self.assertEqual(queries.resolve_stats_range(None, '2026-11-30', '2026-12-04'),\n                         (date(2026, 11, 5), date(2026, 11, 30)))\n        self.assertEqual(queries.resolve_stats_range(None, None, '2026-03-01'),\n                         (date(2026, 1, 31), date(2026, 3, 1)))\n        self.assert_totals(queries.stats(self.conn, '2026-11-05', '2026-12-04', ''), (12, 3, 9, 3))",
+        "old": "    def test_default_thirty_day_range(self):\n        self.assertEqual(queries.resolve_stats_range(None, None, '2026-12-04'),\n                         ('2026-11-05', '2026-12-04'))\n        self.assertEqual(queries.resolve_stats_range('2026-11-01', None, '2026-12-04'),\n                         ('2026-11-01', '2026-12-04'))\n        self.assertEqual(queries.resolve_stats_range(None, '2026-11-30', '2026-12-04'),\n                         ('2026-11-05', '2026-11-30'))\n        self.assertEqual(queries.resolve_stats_range(None, None, '2026-03-01'),\n                         ('2026-01-31', '2026-03-01'))\n        self.assert_totals(queries.stats(self.conn, '2026-11-05', '2026-12-04', ''), (12, 3, 9, 3))",
+        "path": "tests/test_b_queries.py"
+      },
+      {
+        "new": "        self.assertEqual(self.materials(low_only=1)['total'], 0)",
+        "old": "        self.assertEqual(self.materials(low_only=True)['total'], 0)",
+        "path": "tests/test_b_queries.py"
+      },
+      {
+        "new": "        # 去重在同一进程的有效缓存期内验证；重复提交不改变四类查询。\n        replay = self.api(port, 'POST', '/api/stock-in', {\n            'request_id': 'restart-in-001', 'material_id': material_id, 'quantity': 10},\n            expected_status=201)\n        self.assertEqual(replay, entered)\n        self.assertEqual({path: self.api(port, 'GET', path) for path in paths}, before)\n        self.stop(first)\n        self.assertIsNotNone(first.returncode)",
+        "old": "        self.stop(first)\n        self.assertIsNotNone(first.returncode)",
+        "path": "tests/test_b_restart.py"
+      },
+      {
+        "new": "        # 重启只验证持久化恢复；after == before 已逐字段核对四类查询，\n        # 包括物料数、库存、流水行数及期间统计，不要求跨进程缓存去重。",
+        "old": "        # 重启后重复已提交请求也必须保持原响应和业务行数。\n        replay = self.api(port, 'POST', '/api/stock-in', {\n            'request_id': 'restart-in-001', 'material_id': material_id, 'quantity': 10},\n            expected_status=201)\n        self.assertEqual(replay, entered)\n        self.assertEqual({path: self.api(port, 'GET', path) for path in paths}, before)",
+        "path": "tests/test_b_restart.py"
+      }
+    ],
+    "files": [],
+    "method_evidence": [
+      "D15-SUPPORT-da8af239af424caf",
+      "D15-SUPPORT-b90bd8a8c934dc38"
+    ],
+    "regression_expected": [
+      "宿主运行原test_b_http：阈值相等时low_stock为true；阈值0时为false；编辑和库存变化响应与详情、列表一致。原真实业务失败断言未删除。",
+      "GET /api/materials/999999应返回404、ok=false、material_not_found；非法ID仍由A的parse_id返回原400错误。",
+      "使用原始合法JSON数字1e400、-1e400分别请求入库和出库：应返回400 quantity_invalid及quantity字段错误，库存与流水不变；3.0仍应被A拒绝。有效request_id的相同失败请求重复提交应返回相同响应。",
+      "创建或编辑时以1e400作为low_threshold、库存操作时以1e400作为material_id，应返回A约定的400字段错误而非摘要500，无业务副作用；NaN/Infinity字面量继续返回invalid_json。",
+      "统计仅填晚于默认结束日的起始日期，或收到date_invalid/date_range_invalid时：日期区域显示服务端message，原卡片保留并显示“结果未更新”；网络失败清空卡片。",
+      "当前A v3下，原HTTP回拨测试应得到503精确文案“服务器时间早于最近一条流水，操作未执行，请稍后重试”，details保留；503后同request_id可重试成功。",
+      "宿主重跑test_b_queries：合法0/1筛选参数、date返回类型及独立日期和统计预期应一致；HTTP日期字符串合同继续由原HTTP测试核对。",
+      "宿主重跑test_b_restart：同进程重复入库返回原响应且四类查询不变；重启后物料、库存、流水和统计逐字段一致，流水仍为2条。",
+      "以上均为待宿主验证的预期，本次没有新增执行回执或测试通过声明。"
+    ],
+    "summary": "提交仅涉及四个授权文件的精确补丁方案，未落盘、未执行测试。修正写响应预警边界、详情404及统计日期错误展示；极端数字仅允许在内部幂等摘要中表示，原字段继续交给A校验，公开JSON序列化保持严格。纠正查询测试参数、日期返回类型及跨重启去重断言，保留真实重复提交、持久化恢复与其他行为断言。clock_regressed 保留直接透传，依赖用户提供的A v3已实测合同文案。"
+  },
+  "cleanupVerified": true,
+  "completedAt": "2026-12-04T09:32:23.862618+00:00",
+  "configuredBinding": {
+    "kind": "codex",
+    "model": "gpt-6.1-sol",
+    "profile": "Codex·MH",
+    "provider": "Model Hub"
+  },
+  "elapsedSec": 82.085,
+  "extraCommandGuard": [],
+  "instanceId": "d19-def-member-developer-codex",
+  "methodConsumption": true,
+  "modelIdentity": true,
+  "nativeEvidence": "native/39-codex-rework-b",
+  "nativeSession": "01a24064-8e99-7380-9c54-af91550b893c",
+  "nativeStatus": "completed",
+  "nativeTerminal": true,
+  "nativeTurnId": "01a24064-8ea5-7730-b6bc-0a568a62ccb7",
+  "operationId": "39-codex-rework-b",
+  "role": "codex",
+  "selectedEffort": "medium",
+  "selectedMethods": [
+    "implement",
+    "principle-fix-root-causes"
+  ],
+  "status": "passed-native-artifact",
+  "usage": {
+    "cacheWriteInputTokens": 29154,
+    "cachedInputTokens": 28131,
+    "inputTokens": 57291,
+    "outputTokens": 3864,
+    "reasoningOutputTokens": 1034,
+    "totalTokens": 61155
+  },
+  "wallSec": 82.192
+}

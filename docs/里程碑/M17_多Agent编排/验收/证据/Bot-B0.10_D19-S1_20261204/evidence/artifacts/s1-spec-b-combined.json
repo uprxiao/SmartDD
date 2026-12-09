@@ -1,0 +1,75 @@
+{
+  "checks": [
+    {
+      "finding": "当前 _with_low_stock 使用阈值>0且库存<=阈值，覆盖相等预警与零阈值不预警。",
+      "rule": "R13、API-06、API-07、API-08"
+    },
+    {
+      "finding": "当前详情路由对查询结果None返回404 material_not_found。",
+      "rule": "API-04、R09"
+    },
+    {
+      "finding": "当前摘要允许内部非有限浮点表示，避免1e400在摘要阶段触发500；业务字段原样交给A校验，3.0未转换为整数。结合所给宿主验证，未发现当前合同阻塞。",
+      "rule": "R05、R06、R23"
+    },
+    {
+      "finding": "当前A时钟异常默认文案符合合同，B透传映射为503；所给宿主实际检查确认文案、时间details及数据不变，无需重复定义文案。",
+      "rule": "API-07、API-08、R09"
+    },
+    {
+      "finding": "所给当前宿主回执：API 31/31、团队测试exit=0、自测allRunPassed=true；未将43/44或较早附加诊断计为当前通过证据。",
+      "rule": "当前版本验证"
+    },
+    {
+      "finding": "所给服务端增量未显示违反已提供标准或扩大冻结范围的改动。",
+      "rule": "项目标准与范围"
+    },
+    {
+      "finding": "当前增量将服务端日期错误写入 #st-date-error，并显示结果未更新；未清空既有卡片，TypeError 仍沿用网络错误处理。与合同一致，宿主报告当前 UI 16/16。",
+      "rule": "S07、S00"
+    },
+    {
+      "finding": "查询测试改用 low_only=0/1；日期断言保留独立的 UTC 最近30天闭区间预期，仅调整为辅助函数实际返回的 date 类型。宿主报告当前查询测试 exit=0。",
+      "rule": "API-02、API-10、R19、Q10"
+    },
+    {
+      "finding": "同进程重复提交核对原响应及四类查询不变；重启后继续逐字段比较持久化结果，未要求跨进程缓存去重。宿主报告当前重启测试 exit=0。",
+      "rule": "R12、R21、R22、Q9、persistence"
+    },
+    {
+      "finding": "HTTP 测试区分不存在的流水详情路由404与已存在集合路由的不支持方法405；与提供的路由观察一致。宿主报告当前 HTTP 测试 exit=0。",
+      "rule": "路由错误合同"
+    },
+    {
+      "finding": "浏览器事件回调增量未改变验收预期；宿主单独实际执行 Python 浏览器测试1/1通过，并报告当前独立 UI 验收16/16。未以旧43/44证据替代当前结果；未发现增量中的合同阻塞或范围扩张。",
+      "rule": "当前版本浏览器验证、范围控制"
+    }
+  ],
+  "issues": [],
+  "leadPlanSHA256": "0ca975c63433888b3a74fb61551b873aba3fb96422b5cae2418e0ed14aecf469",
+  "limitations": [
+    "仅审核T07-SERVICE的精确增量、相关当前定义及所给证据，未读取完整源码。",
+    "运行结果来自宿主，本评审未执行测试或独立计算产物哈希；汇总回执未提供逐项测试明细。",
+    "本PASS不覆盖另一正式范围，也不代表整个B版本已通过。",
+    "仅审核指定 T07-UI-TEST 增量；本 PASS 不代表另一正式范围或完整 B 版本通过。",
+    "源码依据为提供的精确差异及哈希清单，未读取完整业务文件，也未自行计算产物哈希。",
+    "测试结果均为提供的宿主执行证据，非本评审亲测；孤立 Python 执行范围中的浏览器项未执行，浏览器依据为宿主另行执行回执。"
+  ],
+  "scope": "actual same independent reviewer two distinct incremental scopes against prior full B review and exact changes; not a full re-read",
+  "scopeReceipts": [
+    {
+      "operation": "46-spec-b-service",
+      "path": "evidence/artifacts/46-spec-b-service.json",
+      "sha256": "d1f2c64c696749ec25cb9d4bd9ccc192e7d0256b3582fab523a39723af865c91",
+      "verdict": "PASS"
+    },
+    {
+      "operation": "47-spec-b-ui-test",
+      "path": "evidence/artifacts/47-spec-b-ui-test.json",
+      "sha256": "5d9ed7d37d8ff3d826ed6771a3ee6b33b3d2416bafa391109b916c233981ad62",
+      "verdict": "PASS"
+    }
+  ],
+  "target_sha256": "f2e248acb79bffa0fb04c434aa7727dc6d9a0696561023b6dec2d3b5f4e228b1",
+  "verdict": "PASS"
+}

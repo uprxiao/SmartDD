@@ -1,0 +1,114 @@
+--- DEV17/src/renderer/features/bots/bots-workspace.test.tsx
++++ DEV18/src/renderer/features/bots/bots-workspace.test.tsx
+@@ -11,13 +11,13 @@
+ import {BotGroupWorkspace} from './work-group';
+ 
+ const m=vi.hoisted(()=>({
+-  templates:vi.fn(),templateHistory:vi.fn(),copyTemplate:vi.fn(),types:vi.fn(),teamTemplates:vi.fn(),teams:vi.fn(),team:vi.fn(),createTeam:vi.fn(),copySources:vi.fn(),updateMember:vi.fn(),setMemberState:vi.fn(),saveRules:vi.fn(),
++  templates:vi.fn(),templateHistory:vi.fn(),copyTemplate:vi.fn(),updateTemplate:vi.fn(),types:vi.fn(),teamTemplates:vi.fn(),teams:vi.fn(),team:vi.fn(),createTeam:vi.fn(),copySources:vi.fn(),updateMember:vi.fn(),setMemberState:vi.fn(),saveRules:vi.fn(),
+   works:vi.fn(),create:vi.fn(),confirm:vi.fn(),requirements:vi.fn(),planningStatus:vi.fn(),startPlanning:vi.fn(),plan:vi.fn(),launches:vi.fn(),prepare:vi.fn(),receipt:vi.fn(),
+   memory:vi.fn(),proposals:vi.fn(),registry:vi.fn(),openGroup:vi.fn(),workspace:vi.fn(),openProject:vi.fn(),openTask:vi.fn(),admissions:vi.fn(),frozenMembers:vi.fn(),nodes:vi.fn(),profiles:vi.fn(),generate:vi.fn(),cancel:vi.fn(),groupMessages:vi.fn(),groupSend:vi.fn(),groupReceipt:vi.fn(),
+ }));
+ const project={id:'project-ui-test',name:'证据项目',archivedAt:null,dirs:[{id:'dir-ui-test',path:'/fixture-independent/work',isDefault:true}],databases:[],servers:[]} as unknown as ProjectDetail;
+ vi.mock('@renderer/lib/ipc',()=>({rpc:{
+-  botConfig:{templates:m.templates,templateHistory:m.templateHistory,copyTemplate:m.copyTemplate,workTypes:m.types},
++  botConfig:{templates:m.templates,templateHistory:m.templateHistory,copyTemplate:m.copyTemplate,updateTemplate:m.updateTemplate,workTypes:m.types},
+   botTeams:{templates:m.teamTemplates,templateHistory:vi.fn(async()=>[]),list:m.teams,team:m.team,createTeam:m.createTeam,copySources:m.copySources,memberHistory:async()=>[],updateMember:m.updateMember,setMemberState:m.setMemberState,saveRules:m.saveRules},
+   botWorks:{list:m.works,createDraft:m.create,confirmRequirement:m.confirm,requirementHistory:m.requirements,planningStatus:m.planningStatus,startPlanning:m.startPlanning,
+     launchHistory:m.launches,prepare:m.prepare,launchReceipt:m.receipt,frozenMembers:m.frozenMembers},
+@@ -58,6 +58,32 @@
+ });
+ afterEach(()=>{cleanup();client?.clear();});
+ describe('Bot renderer uses explicit, original scoped IPC inputs (synthetic RPC boundary)',()=>{
++  it('B015: cancels an existing template draft across tabs without saving or copying',async()=>{
++    const user=userEvent.setup(),own={...sampleTemplates[0],id:id(901),origin:{kind:'local'},revision:{...sampleTemplates[0].revision,id:id(902),config:config('本地模板')}};
++    m.templates.mockResolvedValue([...sampleTemplates,own]);mount(<BotLibrary/>);
++    await user.click(await screen.findByRole('button',{name:'本地模板'}));
++    fireEvent.change(screen.getByLabelText('职责简介'),{target:{value:'未保存职责'}});
++    await user.click(screen.getByRole('tab',{name:'身份与职责'}));
++    fireEvent.change(screen.getByLabelText('SOUL.md · 身份与专业原则'),{target:{value:'未保存身份'}});
++    await user.click(screen.getByRole('button',{name:'取消'}));
++    expect((screen.getByLabelText('职责简介') as HTMLTextAreaElement).value).toBe(own.revision.config.description);
++    await user.click(screen.getByRole('tab',{name:'身份与职责'}));
++    expect((screen.getByLabelText('SOUL.md · 身份与专业原则') as HTMLTextAreaElement).value).toBe(own.revision.config.soul);
++    expect(m.updateTemplate).not.toHaveBeenCalled();expect(m.copyTemplate).not.toHaveBeenCalled();
++  });
++  it('B015: cancels an existing project member edit, retaining the original SOP and review',async()=>{
++    const user=userEvent.setup(),lead=member(903,config('本地项目成员')),reviewer=member(904,config('独立复核成员'));
++    const original={...lead,revision:{...lead.revision,review:{kind:'required',reviewerInstanceId:reviewer.id}}};
++    m.teams.mockResolvedValue([{...team,leadInstanceId:lead.id,members:[original,reviewer]}]);mount(<ProjectBots project={project}/>);
++    await user.click(await screen.findByRole('tab',{name:'工作规范'}));
++    fireEvent.change(screen.getByLabelText('SOP.md · 工作步骤与协作规范'),{target:{value:'未保存工作规范'}});
++    await user.selectOptions(screen.getByLabelText('独立复核关系'),'none');
++    await user.click(screen.getByRole('button',{name:'取消'}));
++    await user.click(screen.getByRole('tab',{name:'工作规范'}));
++    expect((screen.getByLabelText('SOP.md · 工作步骤与协作规范') as HTMLTextAreaElement).value).toBe(original.revision.config.sop);
++    expect((screen.getByLabelText('独立复核关系') as HTMLSelectElement).value).toBe(reviewer.id);
++    expect(m.updateMember).not.toHaveBeenCalled();
++  });
+   it('searches six supplied templates and copies the exact selected revision without mutating the official source',async()=>{
+     const user=userEvent.setup();let rows=[...sampleTemplates];
+     m.templates.mockImplementation(async()=>rows);
+--- DEV17/src/renderer/features/bots/config-editor.tsx
++++ DEV18/src/renderer/features/bots/config-editor.tsx
+@@ -15,8 +15,8 @@
+ export function emptyBotConfig():BotConfigInput{
+   return {name:'',description:'',avatar:{kind:'initials',color:'#167d68'},workTypeIds:[],roleKeys:[],soul:'',scope:'',sop:'',model:{kind:'profile',profileId:'',model:'',effort:null},skills:[]};
+ }
+-export function BotConfigEditor({initial,onSave,readOnly=false,busy=false,saveLabel='保存版本',team,instanceId,initialReview,allowAi=false}:{
+-  initial:BotConfigInput;onSave?:(config:BotConfigInput,review:BotReviewBinding,draftReceiptId?:string)=>void;allowAi?:boolean;readOnly?:boolean;busy?:boolean;saveLabel?:string;team?:ProjectTeam;instanceId?:string;initialReview?:BotReviewBinding;
++export function BotConfigEditor({initial,onSave,onCancel,readOnly=false,busy=false,saveLabel='保存版本',team,instanceId,initialReview,allowAi=false}:{
++  initial:BotConfigInput;onSave?:(config:BotConfigInput,review:BotReviewBinding,draftReceiptId?:string)=>void;onCancel?:()=>void;allowAi?:boolean;readOnly?:boolean;busy?:boolean;saveLabel?:string;team?:ProjectTeam;instanceId?:string;initialReview?:BotReviewBinding;
+ }){
+   const [draft,setDraft]=useState<BotConfigInput>(structuredClone(initial)),[review,setReview]=useState<BotReviewBinding>(initialReview??{kind:'none'}),[tab,setTab]=useState<Tab>('basic');
+   const [roleText,setRoleText]=useState(initial.roleKeys.join(', ')),[ai,setAi]=useState(false),[draftReceiptId,setDraftReceiptId]=useState<string|undefined>();
+@@ -83,6 +83,6 @@
+       </>}
+     </fieldset>
+     <ErrorLine error={formError}/>
+-    {!readOnly&&onSave&&<div className="wy-bot-save"><SaveButton busy={busy} onClick={save} label={saveLabel}/></div>}
++    {!readOnly&&onSave&&<div className="wy-bot-save">{onCancel&&<Button type="button" variant="outline" disabled={busy||action.busy} onClick={onCancel}>取消</Button>}<SaveButton busy={busy} onClick={save} label={saveLabel}/></div>}
+   </div>;
+ }
+--- DEV17/src/renderer/features/bots/library.tsx
++++ DEV18/src/renderer/features/bots/library.tsx
+@@ -44,7 +44,7 @@
+ }
+ function BotTemplateDetail({template,mode,setMode,onSaved}:{template:BotTemplate;mode:Mode;setMode:(v:Mode)=>void;onSaved:(id:string)=>void}){
+   const action=useBotAction(),history=useQuery({queryKey:['bots','template-history',template.id],queryFn:()=>rpc.botConfig.templateHistory({templateId:template.id}),retry:false});
+-  const [revisionId,setRevisionId]=useState<string|null>(null),revision=useQuery({queryKey:['bots','template-revision',template.id,revisionId],queryFn:()=>rpc.botConfig.templateRevision({templateId:template.id,revisionId:revisionId!}),enabled:!!revisionId,retry:false});
++  const [revisionId,setRevisionId]=useState<string|null>(null),[editorEpoch,setEditorEpoch]=useState(0),revision=useQuery({queryKey:['bots','template-revision',template.id,revisionId],queryFn:()=>rpc.botConfig.templateRevision({templateId:template.id,revisionId:revisionId!}),enabled:!!revisionId,retry:false});
+   const selected=revisionId?revision.data:template,official=template.origin.kind==='official',historical=!!revisionId;
+   const readOnly=mode!=='copy'&&(official||historical||template.state==='archived');
+   const submit=(config:BotConfigInput,_review:unknown,draftReceiptId?:string)=>void action.run(()=>mode==='copy'?rpc.botConfig.copyTemplate({templateId:template.id,revisionId:selected!.revision.id,config,...(draftReceiptId?{draftReceiptId}:{})}):
+@@ -58,8 +58,8 @@
+       {!official&&mode==='view'&&!historical&&<Button type="button" variant="outline" size="sm" disabled={action.busy} onClick={()=>void action.run(()=>rpc.botConfig.setTemplateArchived({templateId:template.id,expectedRevisionId:template.revision.id,expectedState:template.state,archived:template.state==='active'}))}>{template.state==='active'?'归档':'恢复'}</Button>}
+     </div>
+     {template.origin.kind!=='official'&&template.origin.draftSource&&<Notice>AI 草稿真实来源：{template.origin.draftSource.model} · {template.origin.draftSource.contentDigest.slice(0,14)}；已由用户保存。</Notice>}
+-    {selected&&<><ReferenceIssues issues={selected.referenceIssues}/><BotConfigEditor key={selected.revision.id+mode} initial={mode==='copy'?{...selected.revision.config,name:selected.revision.config.name+'（副本）'}:selected.revision.config}
+-      onSave={submit} allowAi={mode==='copy'} readOnly={readOnly} busy={action.busy} saveLabel={mode==='copy'?'创建副本':'保存新版本'}/></>}
++    {selected&&<><ReferenceIssues issues={selected.referenceIssues}/><BotConfigEditor key={selected.revision.id+':'+mode+':'+editorEpoch} initial={mode==='copy'?{...selected.revision.config,name:selected.revision.config.name+'（副本）'}:selected.revision.config}
++      onSave={submit} onCancel={mode==='view'?()=>{action.clear();setEditorEpoch(v=>v+1);}:undefined} allowAi={mode==='copy'} readOnly={readOnly} busy={action.busy} saveLabel={mode==='copy'?'创建副本':'保存新版本'}/></>}
+     {historical&&!selected&&<Loading/>}<ErrorLine error={action.error}/><ErrorLine error={revision.error?.message}/>
+   </div>;
+ }
+--- DEV17/src/renderer/features/bots/project-bots.tsx
++++ DEV18/src/renderer/features/bots/project-bots.tsx
+@@ -65,7 +65,7 @@
+     <ErrorLine error={action.error||teams.error?.message||bots.error?.message||copies.error?.message}/></div>;
+ }
+ function MemberDetail({team,member,readOnly}:{team:ProjectTeam;member:ProjectBot;readOnly:boolean}){
+-  const action=useBotAction(),scope={projectId:team.projectId,teamId:team.id,instanceId:member.id},[history,setHistory]=useState<string|null>(null),[showMemory,setShowMemory]=useState(false),[upgrade,setUpgrade]=useState(false),[fields,setFields]=useState<string[]>([]);
++  const action=useBotAction(),scope={projectId:team.projectId,teamId:team.id,instanceId:member.id},[history,setHistory]=useState<string|null>(null),[showMemory,setShowMemory]=useState(false),[upgrade,setUpgrade]=useState(false),[fields,setFields]=useState<string[]>([]),[editorEpoch,setEditorEpoch]=useState(0);
+   const versions=useQuery({queryKey:['bots','member-history',scope],queryFn:()=>rpc.botTeams.memberHistory(scope),retry:false});
+   const preview=useQuery({queryKey:['bots','upgrade',scope,member.revision.id],queryFn:()=>rpc.botTeams.previewUpgrade(scope),enabled:upgrade,retry:false});
+   const old=versions.data?.find(v=>v.id===history),config=old?.config??member.revision.config,review=old?.review??member.revision.review;
+@@ -86,7 +86,7 @@
+       <SaveButton busy={action.busy} label="确认更新到最新模板" onClick={()=>void action.run(()=>rpc.botTeams.upgradeMember({...scope,expectedRevisionId:preview.data!.expectedRevisionId,targetTemplateRevisionId:preview.data!.targetTemplateRevisionId,selectedFields:fields as Parameters<typeof rpc.botTeams.upgradeMember>[0]['selectedFields']}),()=>setUpgrade(false))}/></div>}
+     <ReferenceIssues issues={member.referenceIssues}/>
+     {history&&!old?<Notice error>原历史版本暂不可读，不以当前版本代替。</Notice>:showMemory?<BotMemoryPanel scope={{projectId:team.projectId,teamId:team.id,owner:{kind:'private',instanceId:member.id}}} readOnly={readOnly}/>:
+-      <BotConfigEditor key={old?.id??member.revision.id} initial={config} initialReview={review} instanceId={member.id} team={team} readOnly={readOnly||!!history||member.state==='archived'} busy={action.busy} onSave={save}/>}
++      <BotConfigEditor key={(old?.id??member.revision.id)+':'+editorEpoch} initial={config} initialReview={review} instanceId={member.id} team={team} readOnly={readOnly||!!history||member.state==='archived'} busy={action.busy} onSave={save} onCancel={()=>{action.clear();setEditorEpoch(v=>v+1);}}/>}
+     <ErrorLine error={action.error||preview.error?.message||versions.error?.message}/>
+   </div>;
+ }

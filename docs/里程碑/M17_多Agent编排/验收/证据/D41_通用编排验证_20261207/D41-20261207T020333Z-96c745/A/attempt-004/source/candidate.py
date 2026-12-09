@@ -1,0 +1,523 @@
+"""D41 isolated candidate, standard-library SQLite, synthetic operations only.
+
+No actual execution adapter, subprocess, network, product DB, or permission
+enforcement. All authority/observations in this file are fixture domain facts.
+Effects are durable *intents*, never a mechanism to execute a command.
+"""
+from __future__ import annotations
+from contextlib import contextmanager
+from copy import deepcopy
+import hashlib
+import json
+import re
+import sqlite3
+
+HOST='fixture-host'
+OBS='fixture-host-observation'
+ACTIVE={'accepted','running','unknown','draining'}
+
+def canon(value):
+    return json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(',',':'),allow_nan=False)
+def digest(value):
+    return hashlib.sha256(canon(value).encode()).hexdigest()
+def body_hash(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+def require(ok,code):
+    if not ok: raise ContractError(code)
+class ContractError(Exception):
+    pass
+class InjectedCrash(Exception):
+    pass
+
+def validate_contract(c):
+    require(c['access'] in ('read','write'),'INVALID_ACCESS')
+    require(bool(c['sourceRef']) and bool(c['scope']) and bool(c['goal']),'MISSING_CONTRACT_SOURCE')
+    require(not(set(c['allowed'])&set(c['denied'])),'CONFLICTING_PERMISSIONS')
+    require(c['access']!='read' or 'write-own' not in c['allowed'],'READ_CONTRACT_WRITE')
+def render_contract(c):
+    validate_contract(c)
+    return '\n'.join([f"Goal: {c['goal']}",f"Source: {c['sourceRef']}",f"Scope: {c['scope']}",
+                      f"Access: {c['access']}",'Allowed: '+','.join(c['allowed']),
+                      'Denied: '+','.join(c['denied']),f"Digest: {digest(c)}"])
+def validate_plan(config,plan):
+    nodes={n['itemId']:n for n in plan['items']}
+    require(len(nodes)==len(plan['items']) and bool(nodes),'DUPLICATE_OR_EMPTY_PLAN')
+    require(isinstance(plan['revision'],int) and plan['revision']>0,'PLAN_REVISION')
+    for n in nodes.values():
+        require(n['owner'] in config['members'],'UNKNOWN_MEMBER')
+        require(n['kind'] in ('produce','review','test','delivery','task'),'UNKNOWN_KIND')
+        validate_contract(n['contract'])
+        require(len({d[0] for d in n['depends']})==len(n['depends']),'DUPLICATE_DEPENDENCY')
+        for ref,condition in n['depends']:
+            require(ref in nodes and condition in ('artifact','gates','done'),'UNKNOWN_DEPENDENCY')
+            require(condition=='done' or nodes[ref]['kind']=='produce','BAD_ARTIFACT_DEPENDENCY')
+            # A gate's candidate dependency is not a gate on itself. Downstream
+            # artifact consumers must explicitly wait for the applicable gates.
+            if condition=='artifact':
+                require(n['kind'] in ('review','test') and n['artifact']==nodes[ref]['artifact'],'BYPASS_GATE')
+            if condition=='done' and nodes[ref]['kind']=='produce':
+                raise ContractError('BYPASS_GATE')
+    visiting=set(); visited=set()
+    def visit(k):
+        require(k not in visiting,'CYCLE')
+        if k in visited: return
+        visiting.add(k)
+        for ref,_ in nodes[k]['depends']: visit(ref)
+        visiting.remove(k); visited.add(k)
+    for k in nodes: visit(k)
+    producers={n['artifact']:n for n in nodes.values() if n['kind']=='produce'}
+    require(None not in producers and len(producers)==sum(n['kind']=='produce' for n in nodes.values()),'DUPLICATE_ARTIFACT')
+    for aid,producer in producers.items():
+        policy=config['gates'].get(producer['artifactType'])
+        require(policy is not None,'UNKNOWN_ARTIFACT_TYPE')
+        gates=[n for n in nodes.values() if n['kind'] in ('review','test') and n['artifact']==aid]
+        require(len(gates)==len(policy) and {g['gate'] for g in gates}==set(policy),'MISSING_OR_EXTRA_GATE')
+        roles=[]
+        for g in gates:
+            require(g['kind']==policy[g['gate']] and [producer['itemId'],'artifact'] in g['depends'],'GATE_KIND_OR_DEP')
+            require(g['owner']!=producer['owner'] and g['owner'] not in roles,'REVIEW_NOT_INDEPENDENT')
+            roles.append(g['owner'])
+        for g in gates:
+            eligible=config.get('gateBindings',{}).get(producer['artifactType'],{}).get(g['gate'],[])
+            require(g['owner'] in eligible,'REVIEWER_NOT_CONFIGURED')
+        if 'test' in policy.values():
+            require(bool(producer['acceptanceCases']) and len(set(producer['acceptanceCases']))==len(producer['acceptanceCases']),'TEST_CASE_CONTRACT')
+    for n in nodes.values():
+        if n['kind'] in ('review','test'):
+            require(n['artifact'] in producers,'UNKNOWN_ARTIFACT')
+    # A completed prerequisite is evidence of only its own prerequisites;
+    # a candidate-only edge never proves its producer's independent gates.
+    def covered_gates(n):
+        out=set()
+        for ref,condition in n['depends']:
+            if condition=='gates': out.add(nodes[ref]['artifact'])
+            out.update(covered_gates(nodes[ref]))
+        return out
+    for n in nodes.values():
+        if n['kind']=='delivery':
+            # The fixture Work contract requires all registered producers.
+            # A smaller independently authorized scope would be a distinct
+            # contract, never a field supplied by a proposed plan.
+            required=set(producers)
+            require(set(n.get('deliveryArtifacts',required))==required and required<=covered_gates(n),'MISSING_DELIVERY_GATE')
+    return nodes
+
+class Engine:
+    def __init__(self,path):
+        self.db=sqlite3.connect(path,isolation_level=None)
+        self.db.row_factory=sqlite3.Row
+        self.db.executescript("""
+        PRAGMA journal_mode=WAL;
+        PRAGMA synchronous=FULL;
+        CREATE TABLE IF NOT EXISTS works(id TEXT PRIMARY KEY, body TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS catalog(id TEXT PRIMARY KEY, body TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS events(work TEXT, id TEXT, hash TEXT, body TEXT, status TEXT, result TEXT, PRIMARY KEY(work,id));
+        CREATE TABLE IF NOT EXISTS effects(work TEXT,id TEXT,kind TEXT,item TEXT,body TEXT,status TEXT,PRIMARY KEY(work,id));
+        CREATE TABLE IF NOT EXISTS evidence(work TEXT,id TEXT,hash TEXT,body TEXT,PRIMARY KEY(work,id));
+        CREATE TABLE IF NOT EXISTS configs(team TEXT,rev INTEGER,body TEXT,PRIMARY KEY(team,rev));
+        CREATE TABLE IF NOT EXISTS proposals(team TEXT,id TEXT,base INTEGER,body TEXT,status TEXT,PRIMARY KEY(team,id));
+        """)
+    def close(self): self.db.close()
+    @contextmanager
+    def tx(self):
+        self.db.execute('BEGIN IMMEDIATE')
+        try: yield
+        except BaseException:
+            self.db.execute('ROLLBACK'); raise
+        else: self.db.execute('COMMIT')
+    def _row(self,sql,*p): return self.db.execute(sql,p).fetchone()
+    def _rows(self,sql,*p): return self.db.execute(sql,p).fetchall()
+    def _get(self,w):
+        row=self._row('SELECT body FROM works WHERE id=?',w)
+        require(row is not None,'UNKNOWN_WORK')
+        return json.loads(row[0])
+    def _save(self,w):
+        self.db.execute('UPDATE works SET body=? WHERE id=?',(canon(w),w['id']))
+    def set_profile(self,p):
+        with self.tx(): self.db.execute('INSERT OR REPLACE INTO catalog VALUES(?,?)',(p['profileId'],canon(p)))
+    def register_config(self,c):
+        with self.tx():
+            old=self._row('SELECT body FROM configs WHERE team=? AND rev=?',c['teamId'],c['revision'])
+            if old: require(old[0]==canon(c),'CONFIG_REVISION_CONFLICT')
+            else: self.db.execute('INSERT INTO configs VALUES(?,?,?)',(c['teamId'],c['revision'],canon(c)))
+    def latest_config(self,team):
+        row=self._row('SELECT body FROM configs WHERE team=? ORDER BY rev DESC LIMIT 1',team)
+        require(row is not None,'UNKNOWN_CONFIG')
+        return json.loads(row[0])
+    def propose_config(self,team,key,base,patch,source,author):
+        with self.tx():
+            c=self.latest_config(team)
+            require(c['revision']==base,'CONFIG_BASE_STALE')
+            require(set(patch)=={'member','sop'} and patch['member'] in c['members'],'PROPOSAL_ONLY_METHOD_TEXT')
+            require(author in (c['owner'],patch['member']) and bool(source),'PROPOSAL_AUTHORITY')
+            old=c['members'][patch['member']]['sop']
+            data={'patch':patch,'diff':{'before':old,'after':patch['sop']},'source':source,'author':author,'base':base}
+            row=self._row('SELECT body,status FROM proposals WHERE team=? AND id=?',team,key)
+            if row:
+                require(row[0]==canon(data),'PROPOSAL_CONFLICT')
+                return {'data':data,'status':row[1]}
+            self.db.execute('INSERT INTO proposals VALUES(?,?,?,?,?)',(team,key,base,canon(data),'pending'))
+            return {'data':data,'status':'pending'}
+    def approve_config(self,team,key,actor):
+        with self.tx():
+            c=self.latest_config(team)
+            require(actor==c['decisionAuthority'],'USER_AUTHORITY_REQUIRED')
+            row=self._row('SELECT base,body,status FROM proposals WHERE team=? AND id=?',team,key)
+            require(row is not None,'UNKNOWN_PROPOSAL')
+            if row[2]=='approved':
+                return json.loads(self._row('SELECT body FROM configs WHERE team=? AND rev=?',team,row[0]+1)[0])
+            require(row[0]==c['revision'],'CONFIG_BASE_STALE')
+            p=json.loads(row[1])['patch']; c['members'][p['member']]['sop']=p['sop']; c['revision']+=1
+            self.db.execute('INSERT INTO configs VALUES(?,?,?)',(team,c['revision'],canon(c)))
+            self.db.execute("UPDATE proposals SET status='approved' WHERE team=? AND id=?",(team,key))
+            return c
+    def open_work(self,wid,c,plan):
+        nodes=validate_plan(c,plan)
+        with self.tx():
+            require(self._row('SELECT 1 FROM works WHERE id=?',wid) is None,'WORK_EXISTS')
+            w=dict(id=wid,config=deepcopy(c),plan=deepcopy(plan),plans=[deepcopy(plan)],
+                   epoch={k:1 for k in nodes},attempts={},requests={},artifacts={},gates=[],
+                   decisions={},receiptHashes={},resultHistory=[],reworks={},retries={},paused=False,
+                   clock=0,progress=0)
+            self.db.execute('INSERT INTO works VALUES(?,?)',(wid,canon(w)))
+            self._schedule(w); self._save(w)
+        return self.view(wid)
+    def _nodes(self,w): return {n['itemId']:n for n in w['plan']['items']}
+    def _producer(self,w,aid):
+        return next(n for n in w['plan']['items'] if n['kind']=='produce' and n['artifact']==aid)
+    def _current_artifact(self,w,aid):
+        if not w['artifacts'].get(aid): return None
+        p=self._producer(w,aid); a=w['artifacts'][aid][-1]
+        return a if self._basis(w,p)==a['basis'] else None
+    def _gates_pass(self,w,a):
+        policy=w['config']['gates'][a['type']]
+        current={g['gate']:g for g in w['gates'] if g['artifact']==a['artifact'] and g['version']==a['version'] and g['sha256']==a['sha256']}
+        return set(policy)==set(current) and all(g['verdict']=='PASS' for g in current.values())
+    def _basis(self,w,n):
+        tokens=[]
+        q=n.get('requiredDecision')
+        if q:
+            d=w['decisions'].get(q)
+            if not d or not d.get('answer'): return None
+            tokens.append(['decision',q,digest(d['answer'])])
+        for dep,cond in n['depends']:
+            p=self._nodes(w)[dep]
+            if cond in ('artifact','gates'):
+                a=self._current_artifact(w,p['artifact'])
+                if a is None or (cond=='gates' and not self._gates_pass(w,a)): return None
+                tokens.append([cond,a['artifact'],a['version'],a['sha256']])
+            else:
+                basis=self._basis(w,p)
+                if basis is None: return None
+                done=self._attempts_for(w,dep,basis)
+                if not done or done[-1]['business']!='DONE': return None
+                tokens.append(['done',dep,done[-1]['attemptId']])
+        # Epoch is per item, so an unrelated plan edit cannot invalidate it.
+        return digest({'item':n['itemId'],'epoch':w['epoch'][n['itemId']],
+                       'owner':n['owner'],'contract':n['contract'],'deps':tokens,'kind':n['kind']})
+    def _attempts_for(self,w,item,basis):
+        return sorted((a for a in w['attempts'].values() if a['item']==item and a['basis']==basis),key=lambda a:a['ordinal'])
+    def _scope_paused(self,w):
+        paused=set()
+        for q in w['decisions'].values():
+            if q['kind']!='scope' or q.get('appliedPlanRevision'): continue
+            if q.get('answer') and q['answer']['value']!='approve': continue
+            paused.update(q['affectedItems'])
+        # Pause precisely the changed nodes and their transitive dependents;
+        # retain already obtained artifacts and accepted original attempts.
+        while True:
+            new={n['itemId'] for n in w['plan']['items'] if any(dep in paused for dep,_ in n['depends'])}
+            if new<=paused: return paused
+            paused.update(new)
+    def _effect(self,w,n,basis):
+        t=w['config']['members'][n['owner']]
+        target={k:t[k] for k in ('instanceId','profileId','profileRevision','targetModel','nativeSession')}
+        gate_ref=None
+        if n['kind'] in ('review','test'):
+            a=self._current_artifact(w,n['artifact'])
+            gate_ref={k:a[k] for k in ('artifact','version','sha256')}
+        body={'work':w['id'],'item':n['itemId'],'basis':basis,'target':target,'contract':n['contract'],
+              'contractDigest':digest(n['contract']),'gateRef':gate_ref,'planRevision':w['plan']['revision'],
+              'layer':'FIXTURE','snapshotRevision':w['config']['revision']}
+        # The immutable effect is keyed by the *item* basis, not global revision.
+        eid=digest([w['id'],n['itemId'],basis])
+        return eid,body
+    def _schedule(self,w):
+        if w['paused']: return
+        paused=self._scope_paused(w)
+        for n in w['plan']['items']:
+            if n['itemId'] in paused: continue
+            b=self._basis(w,n)
+            if b is None or self._attempts_for(w,n['itemId'],b): continue
+            eid,body=self._effect(w,n,b)
+            self.db.execute("INSERT OR IGNORE INTO effects VALUES(?,?,'dispatch',?,?,'pending')",(w['id'],eid,n['itemId'],canon(body)))
+    def effects(self,w,kind=None):
+        rows=self._rows('SELECT id,kind,item,body,status FROM effects WHERE work=? ORDER BY rowid',w)
+        return [{'id':r[0],'kind':r[1],'item':r[2],'body':json.loads(r[3]),'status':r[4]} for r in rows if kind is None or r[1]==kind]
+    def _wake(self,w,key,reason):
+        eid=digest([w['id'],'decision-wake',key])
+        self.db.execute("INSERT OR IGNORE INTO effects VALUES(?,?,'decision-wake',NULL,?,'pending')",(w['id'],eid,canon({'reason':reason})))
+    def ready(self,wid):
+        w=self._get(wid); out=[]; paused=self._scope_paused(w)
+        for e in self.effects(wid,'dispatch'):
+            if e['status']!='pending' or w['paused']: continue
+            if e['item'] in paused: continue
+            n=self._nodes(w).get(e['item'])
+            if n and self._basis(w,n)==e['body']['basis'] and not self._attempts_for(w,e['item'],e['body']['basis']):
+                out.append(e)
+        return out
+    def _busy(self,team,member):
+        for r in self._rows('SELECT body FROM works'):
+            w=json.loads(r[0])
+            if w['config']['teamId']!=team: continue
+            for a in w['attempts'].values():
+                if a['target']['instanceId']==member and a['native'] in ACTIVE:
+                    return True
+        return False
+    def admit(self,wid,eid,target,key,contract_digest):
+        with self.tx():
+            w=self._get(wid); r=self._row('SELECT body,status FROM effects WHERE work=? AND id=? AND kind=?',wid,eid,'dispatch')
+            require(r is not None,'UNKNOWN_EFFECT'); intent=json.loads(r[0])
+            fingerprint=digest({'effect':eid,'target':target,'contractDigest':contract_digest})
+            if key in w['requests']:
+                saved=w['requests'][key]
+                require(saved['fingerprint']==fingerprint,'REQUEST_KEY_CONFLICT')
+                return deepcopy(saved['receipt'])
+            require(r[1]=='pending' and not w['paused'],'EFFECT_NOT_PENDING')
+            n=self._nodes(w).get(intent['item'])
+            require(n is not None and self._basis(w,n)==intent['basis'],'STALE_EFFECT')
+            require(n['itemId'] not in self._scope_paused(w),'WAIT_SCOPE_DECISION')
+            require(target==intent['target'],'ROUTE_MISMATCH')
+            require(contract_digest==intent['contractDigest'],'CONTRACT_DIGEST_MISMATCH')
+            c=intent['contract']; validate_contract(c)
+            m=w['config']['members'][n['owner']]
+            row=self._row('SELECT body FROM catalog WHERE id=?',target['profileId'])
+            require(row is not None,'NO_PROFILE')
+            p=json.loads(row[0])
+            require(p['available'] and p['revision']==target['profileRevision'],'PROFILE_DRIFT_OR_UNAVAILABLE')
+            require(target['targetModel'] in p['models'],'MODEL_NOT_PROVEN')
+            require(set(c['allowed'])<=set(m['capabilities']),'CAPABILITY_UNCONFIRMED')
+            require(c['access']!='read' or p['trustedRead'],'TRUSTED_READ_UNPROVEN')
+            require(not self._busy(w['config']['teamId'],m['instanceId']),'MEMBER_BUSY')
+            a_id=digest([wid,key]); ordinal=len(w['attempts'])+1
+            receipt={'attemptId':a_id,'item':n['itemId'],'target':target,'contractDigest':contract_digest,
+                     'configuredDefaultModel':m.get('configuredDefaultModel'),'catalogueDefaultReported':p.get('defaultModel'),
+                     'planRevision':w['plan']['revision'],'basis':intent['basis'],'effect':eid,'layer':'FIXTURE_ACCEPTED'}
+            w['attempts'][a_id]=dict(receipt,ordinal=ordinal,title=n['title'],native='accepted',business='PENDING',
+                                     observed=None,gateRef=intent['gateRef'],lastActivity=None,lastProgress=None,maxRevision=0)
+            w['requests'][key]={'fingerprint':fingerprint,'receipt':receipt}
+            self.db.execute("UPDATE effects SET status='accepted' WHERE work=? AND id=?",(wid,eid))
+            self._save(w)
+            return deepcopy(receipt)
+    def ingest(self,wid,key,payload,source=HOST):
+        require(source==HOST,'EVENT_AUTHORITY')
+        with self.tx():
+            self._get(wid); h=digest(payload)
+            old=self._row('SELECT hash,status,result FROM events WHERE work=? AND id=?',wid,key)
+            if old:
+                require(old[0]==h,'EVENT_KEY_CONFLICT')
+                return dict(status=old[1],duplicate=True,result=json.loads(old[2]) if old[2] else None)
+            self.db.execute("INSERT INTO events VALUES(?,?,?,?,'pending',NULL)",(wid,key,h,canon(payload)))
+            return dict(status='pending',duplicate=False)
+    def _observation(self,a,o):
+        require(isinstance(o,dict) and o.get('source')==OBS,'OBSERVATION_REQUIRED')
+        t=a['target']
+        require(all(o.get(k)==t[k] for k in ('profileId','profileRevision','nativeSession')),'OBSERVATION_ROUTE_MISMATCH')
+        require(o.get('model') in (None,t['targetModel']),'OBSERVATION_MODEL_MISMATCH')
+        return deepcopy(o)
+    def _apply(self,w,key,p):
+        kind=p['kind']; a=w['attempts'].get(p.get('attemptId'))
+        require(a is not None,'UNKNOWN_ATTEMPT')
+        w['clock']+=1
+        if kind=='started':
+            require(a['native']=='accepted','NOT_ACCEPTED')
+            a['observed']=self._observation(a,p['observed']); a['native']='running'; a['lastActivity']=w['clock']
+            return 'started',False
+        if kind=='activity':
+            require(a['native'] in ACTIVE,'NOT_ACTIVE')
+            a['lastActivity']=w['clock']
+            return 'activity-only',False
+        require(kind=='result','UNKNOWN_EVENT_KIND')
+        rev=p['resultRevision']; require(type(rev) is int and rev>0,'INVALID_RESULT_REVISION')
+        rk=f"{a['attemptId']}:{rev}"; ph=digest(p)
+        if rk in w['receiptHashes']:
+            require(w['receiptHashes'][rk]==ph,'RESULT_REVISION_CONFLICT')
+            return 'duplicate-receipt',False
+        w['receiptHashes'][rk]=ph
+        hist={'eventId':key,'attemptId':a['attemptId'],'revision':rev,'hash':ph,'payload':deepcopy(p)}
+        w['resultHistory'].append(hist)
+        if rev<a['maxRevision']:
+            hist['disposition']='older-revision'; return 'older-revision',False
+        # Require true fixture source and actual route before changing a live attempt.
+        a['observed']=self._observation(a,p['observed']); a['maxRevision']=rev
+        native=p['native']; require(native in ('completed','failed','unknown','transient','refused','canceled'),'BAD_NATIVE')
+        # Terminal completed/failed attempts cannot have their business result replaced
+        # by a later result except observed drainage; contradictory revision is rejected.
+        require(a['native'] in ACTIVE,'ATTEMPT_ALREADY_TERMINAL')
+        a['native']=native if p.get('drained') is True and native!='unknown' else ('unknown' if native=='unknown' else 'draining')
+        a['lastActivity']=w['clock']
+        if a['native'] in ('unknown','draining'):
+            a['business']='UNKNOWN' if a['native']=='unknown' else 'WAIT_DRAIN'
+            hist['disposition']=a['business']; return hist['disposition'],False
+        n=self._nodes(w).get(a['item'])
+        if n is None or self._basis(w,n)!=a['basis']:
+            a['business']='STALE'; hist['disposition']='stale-basis'
+            return 'stale-basis',False
+        if native!='completed':
+            a['business']={'failed':'BLOCKED','transient':'TRANSIENT','refused':'REFUSED','canceled':'CANCELED'}[native]
+            hist['disposition']=a['business']; w['progress']+=1; a['lastProgress']=w['clock']
+            if a['business'] in ('BLOCKED','REFUSED'): self._wake(w,a['attemptId'],a['business'])
+            return a['business'],True
+        if n['kind']=='produce':
+            data=p.get('artifact')
+            if not data or data.get('artifact')!=n['artifact'] or not isinstance(data.get('body'),str) or not data['body']:
+                a['business']='BLOCKED'; hist['disposition']='missing-artifact'
+                self._wake(w,a['attemptId'],'missing-artifact'); return 'missing-artifact',True
+            versions=w['artifacts'].setdefault(n['artifact'],[])
+            require(data['version']==len(versions)+1,'BAD_OUTPUT_VERSION')
+            require(data.get('sha256')==body_hash(data['body']),'ARTIFACT_DIGEST')
+            selftests=data.get('selfTests',[])
+            versions.append(dict(artifact=n['artifact'],type=n['artifactType'],version=data['version'],
+                                 body=data['body'],sha256=data['sha256'],basis=a['basis'],attemptId=a['attemptId'],
+                                 author=n['owner'],selfTests=deepcopy(selftests),layer='FIXTURE'))
+            a['business']='DONE'
+        elif n['kind'] in ('review','test'):
+            report=p.get('gate')
+            require(report and report.get('targetRef')==a['gateRef'],'GATE_TARGET_MISMATCH')
+            require(report.get('verdict') in ('PASS','FAIL','BLOCKED') and bool(report.get('proof')),'GATE_EVIDENCE_REQUIRED')
+            cur=self._current_artifact(w,n['artifact'])
+            require(cur is not None and cur['author']!=n['owner'],'GATE_NOT_INDEPENDENT')
+            verdict=report['verdict']; cases=[]
+            if n['kind']=='test':
+                expected=self._producer(w,n['artifact'])['acceptanceCases']
+                grouped={}
+                for case in report.get('cases',[]):
+                    require(case['caseId'] in expected and case['status'] in ('PASS','FAIL','BLOCKED','NOT_EXECUTED'),'UNEXPECTED_TEST_CASE')
+                    if case['caseId'] in grouped: require(grouped[case['caseId']]==case,'TEST_CASE_CONFLICT')
+                    grouped[case['caseId']]=case
+                cases=[grouped.get(cid,{'caseId':cid,'status':'NOT_EXECUTED'}) for cid in expected]
+                # A fixture report must demonstrate an actual simulated execution marker,
+                # not infer PASS from the native completion or author selftest.
+                for case in cases:
+                    if case['status'] in ('PASS','FAIL'):
+                        require(case.get('execution')=='fixture-independent-observation','TEST_EXECUTION_EVIDENCE_REQUIRED')
+                observed_verdict='FAIL' if any(c['status']=='FAIL' for c in cases) else ('PASS' if all(c['status']=='PASS' for c in cases) else 'BLOCKED')
+                require(verdict==observed_verdict,'TEST_VERDICT_MISMATCH')
+            w['gates'].append(dict(artifact=cur['artifact'],version=cur['version'],sha256=cur['sha256'],
+                                   gate=n['gate'],kind=n['kind'],reviewer=n['owner'],attemptId=a['attemptId'],
+                                   verdict=verdict,proof=report['proof'],cases=cases,layer='FIXTURE'))
+            a['business']='DONE' if verdict=='PASS' else verdict
+            if verdict!='PASS': self._wake(w,a['attemptId'],'gate-'+verdict)
+        else:
+            a['business']='DONE' if bool(p.get('proof')) else 'BLOCKED'
+            if a['business']=='BLOCKED': self._wake(w,a['attemptId'],'missing-proof')
+        hist['disposition']=a['business']; a['lastProgress']=w['clock']; w['progress']+=1
+        return a['business'],True
+    def consume(self,wid,key,crash=False):
+        try:
+            with self.tx():
+                row=self._row('SELECT body,status,result FROM events WHERE work=? AND id=?',wid,key)
+                require(row is not None,'UNKNOWN_EVENT')
+                if row[1]!='pending': return dict(status=row[1],result=json.loads(row[2]) if row[2] else None)
+                w=self._get(wid); result,advance=self._apply(w,key,json.loads(row[0]))
+                if advance: self._schedule(w)
+                self._save(w)
+                self.db.execute("UPDATE events SET status='consumed',result=? WHERE work=? AND id=?",(canon(result),wid,key))
+                if crash: raise InjectedCrash('fixture crash before transaction commit')
+                return dict(status='consumed',result=result)
+        except ContractError as ex:
+            with self.tx():
+                self.db.execute("UPDATE events SET status='rejected',result=? WHERE work=? AND id=? AND status='pending'",(canon(str(ex)),wid,key))
+            raise
+    def rework(self,wid,item,author):
+        with self.tx():
+            w=self._get(wid); n=self._nodes(w)[item]
+            require(n['kind']=='produce' and author==n['owner'],'REWORK_ORIGINAL_AUTHOR')
+            require(item not in self._scope_paused(w),'WAIT_SCOPE_DECISION')
+            a=self._current_artifact(w,n['artifact']); require(a is not None,'NO_CURRENT_ARTIFACT')
+            require(any(g['artifact']==a['artifact'] and g['version']==a['version'] and g['verdict']=='FAIL' for g in w['gates']),'NO_PROVEN_GATE_FAIL')
+            c=w['reworks'].get(item,0); require(c<3,'REWORK_LIMIT')
+            w['reworks'][item]=c+1; w['epoch'][item]+=1
+            self._schedule(w); self._save(w)
+    def ask(self,wid,qid,actor,kind,question,target_plan_digest=None,affectedItems=None):
+        with self.tx():
+            w=self._get(wid); require(actor in w['config']['askers'],'QUESTION_AUTHORITY')
+            require(kind in ('detail','scope'),'QUESTION_KIND')
+            require(kind!='scope' or bool(target_plan_digest),'SCOPE_TARGET_REQUIRED')
+            affected=set(affectedItems or [])
+            require(kind!='scope' or bool(affected) and affected<=set(self._nodes(w)),'SCOPE_AFFECTED_REQUIRED')
+            require(kind=='scope' or not affected,'DETAIL_SCOPE_CONFLICT')
+            q={'id':qid,'actor':actor,'kind':kind,'question':question,'planRevision':w['plan']['revision'],
+               'targetPlanDigest':target_plan_digest,'affectedItems':sorted(affected),'answer':None,'appliedPlanRevision':None}
+            if qid in w['decisions']:
+                original=w['decisions'][qid]
+                require({**original,'answer':None,'appliedPlanRevision':None}==q,'QUESTION_CONFLICT')
+                return original
+            w['decisions'][qid]=q; self._wake(w,qid,'user-decision'); self._save(w)
+            return deepcopy(q)
+    def answer(self,wid,qid,actor,source,revision,value,explicit_scope=False):
+        with self.tx():
+            w=self._get(wid); require(actor==w['config']['decisionAuthority'] and source=='fixture-user-input','USER_AUTHORITY_REQUIRED')
+            d=w['decisions'].get(qid); require(d is not None,'UNKNOWN_QUESTION')
+            require(revision==d['planRevision'],'DECISION_REVISION')
+            require(d['kind']!='scope' or explicit_scope,'SCOPE_APPROVAL_REQUIRED')
+            ans={'actor':actor,'source':source,'value':value,'explicitScope':explicit_scope,'revision':revision}
+            if d['answer']:
+                require(d['answer']==ans,'DECISION_CONFLICT')
+                return deepcopy(d)
+            require(revision==w['plan']['revision'],'DECISION_REVISION')
+            d['answer']=ans; self._schedule(w); self._save(w)
+            return deepcopy(d)
+    def revise_plan(self,wid,new,decision):
+        with self.tx():
+            w=self._get(wid); old=self._nodes(w); nodes=validate_plan(w['config'],new)
+            q=w['decisions'].get(decision)
+            require(q and q['kind']=='scope' and q['answer'] and q['answer']['value']=='approve'
+                    and q['answer']['explicitScope'] and q['planRevision']==w['plan']['revision']
+                    and q['targetPlanDigest']==digest(new),'SCOPE_APPROVAL_REQUIRED')
+            require(new['revision']==w['plan']['revision']+1,'PLAN_REVISION')
+            # Research v1: keep nodes and producer types stable for revision; do not
+            # silently remove history or introduce new tasks in this experiment.
+            require(set(old)==set(nodes),'REVISION_TOPOLOGY_LIMIT')
+            require({k for k,n in nodes.items() if n!=old[k]}==set(q['affectedItems']),'SCOPE_AFFECTED_MISMATCH')
+            for k,n in nodes.items():
+                require(all(n[x]==old[k][x] for x in ('kind','artifact','artifactType','owner','gate')),'REVISION_IDENTITY_LIMIT')
+                if {x:v for x,v in n.items() if x!='title'}!={x:v for x,v in old[k].items() if x!='title'}: w['epoch'][k]+=1
+            w['plan']=deepcopy(new); w['plans'].append(deepcopy(new)); q['appliedPlanRevision']=new['revision']; self._schedule(w); self._save(w)
+    def put_evidence(self,wid,key,body,metadata):
+        require(isinstance(body,str),'EVIDENCE_BODY')
+        require(metadata.get('sha256')==body_hash(body) and metadata.get('summaryLength')==len(body),'EVIDENCE_DIGEST_OR_LENGTH')
+        require(isinstance(metadata.get('mtimeNs'),str) and re.fullmatch(r'0|[1-9][0-9]*',metadata['mtimeNs']),'EXACT_NANOSECONDS_REQUIRED')
+        require(metadata.get('source')=='fixture' and bool(metadata.get('targetRef')),'EVIDENCE_SOURCE_REQUIRED')
+        val={'body':body,'metadata':metadata}; h=digest(val)
+        with self.tx():
+            self._get(wid); r=self._row('SELECT hash FROM evidence WHERE work=? AND id=?',wid,key)
+            if r: require(r[0]==h,'EVIDENCE_IMMUTABLE')
+            else: self.db.execute('INSERT INTO evidence VALUES(?,?,?,?)',(wid,key,h,canon(val)))
+            return {'hash':h,'duplicate':bool(r),'metadata':metadata}
+    def view(self,wid):
+        w=self._get(wid); nodes=self._nodes(w); ready={e['item'] for e in self.ready(wid)}
+        paused=self._scope_paused(w)
+        statuses={}
+        for k,n in nodes.items():
+            b=self._basis(w,n); a=self._attempts_for(w,k,b) if b is not None else []
+            statuses[k]={'title':n['title'],'owner':n['owner'],'state':a[-1]['business'] if a else ('WAIT_SCOPE_DECISION' if k in paused else ('QUEUED' if k in ready else 'WAITING')),
+                         'native':a[-1]['native'] if a else None,'attemptId':a[-1]['attemptId'] if a else None}
+        artifacts={aid:a for aid in w['artifacts'] if (a:=self._current_artifact(w,aid))}
+        gates=[g for g in w['gates'] if g['artifact'] in artifacts and g['version']==artifacts[g['artifact']]['version'] and g['sha256']==artifacts[g['artifact']]['sha256']]
+        # Applicable independent cases remain not executed until a current test Gate
+        # actually provides observations. Fixture test facts are labelled as such.
+        ind={(a['artifact'],cid):'NOT_EXECUTED' for a in artifacts.values()
+             for cid in self._producer(w,a['artifact'])['acceptanceCases']}
+        for g in gates:
+            if g['kind']=='test':
+                for c in g['cases']: ind[(g['artifact'],c['caseId'])]=c['status']
+        state='COMPLETED' if all(v['state']=='DONE' for v in statuses.values()) else (
+            'BLOCKED' if any(v['state'] in ('BLOCKED','FAIL','REFUSED','CANCELED') for v in statuses.values()) else 'ACTIVE')
+        return {'work':wid,'layer':'FIXTURE_ONLY','planRevision':w['plan']['revision'],'configRevision':w['config']['revision'],
+                'state':state,'items':statuses,'currentArtifacts':artifacts,'currentGates':gates,
+                'stats':{'reviewPass':sum(g['kind']=='review' and g['verdict']=='PASS' for g in gates),
+                         'authorSelfTests':sum(len(set(a.get('selfTests',[]))) for a in artifacts.values()),
+                         'independent':{s:sum(v==s for v in ind.values()) for s in ('PASS','FAIL','BLOCKED','NOT_EXECUTED')}},
+                'effects':self.effects(wid),'pendingEvents':self._row("SELECT COUNT(*) FROM events WHERE work=? AND status='pending'",wid)[0],
+                'attempts':w['attempts'],'allArtifacts':w['artifacts'],'allGates':w['gates'],'resultHistory':w['resultHistory'],'decisions':w['decisions'],'progress':w['progress']}

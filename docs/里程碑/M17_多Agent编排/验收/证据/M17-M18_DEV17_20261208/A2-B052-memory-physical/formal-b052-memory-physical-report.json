@@ -1,0 +1,308 @@
+{
+  "id": "M18-B052",
+  "originalLayers": "U/I/E/S",
+  "frozenSourceManifestSHA256": "88423f30e65956dca9a6091ca29fc8d7b78670207b50a618d7be6af45a543bd2",
+  "testResult": "1/1 green; 原整例仍部分",
+  "summary": "实际生产BotMemoryService + 实际createBotMemoryController/RPC，可信用户主体由明确合成事件承载（非真实Renderer），真实SQLite/物理bot-memory-content，实际生产acquireDatabaseAccess同一持久gate同inode，生产ProjectService更新真实目录。原V1/V2真实历史和原未审批建议、独立P2实际同名不同字节，均保持。四个明确独立Electron Node子进程故障点，各精确SIGKILL、六次独立新进程重开。",
+  "physicalCases": [
+    {
+      "case": "stage-only",
+      "actual": "独占stage已fsync/readExact，最终link前，真实prepared journal、0 registered object；实际重开未知stage保留且读取拒绝"
+    },
+    {
+      "case": "materialized",
+      "actual": "真实final link、目录fsync、stage移除后/DB注册前，真实final SHA、prepared journal，重开未知原件保留不激活"
+    },
+    {
+      "case": "pre-commit SQL transaction",
+      "actual": "真实SQLite transaction callback完成，子进程内部看到register/新 revision/active pointer及journal committed；独立真实只读DB同刻仍只旧V2/原历史与prepared、0新对象；精确中断后新进程回滚，旧V2继续、原原件留为unknown不可read"
+    },
+    {
+      "case": "confirmed abort before unlink",
+      "actual": "只系已证明本轮stage进程终止且0注册的exact op，生产content.abort确证receipt aborted，实际unlink前精确中断；重启recoverAborted仅清这一stage removed1/retained=[]，之后重开removed0，另外2个prepared原件均保留可核原hash，不激活"
+    }
+  ],
+  "projectMove": "真实P1物理目录rename至P1-moved，old path不存在、目录inode与自建文件SHA原样；新进程用生产ProjectService.updateDir原Dir ID及原Project ID登记，独立新进程再次打开同实际DB和gate inode，原稳定owner/entry/V1,V2 bytes/history/未审批proposal不变；独立P2实际ProjectDetail/目录inode/marker hash/数据库和Memory全部不动，跨项目读原P1记忆拒绝。",
+  "actorBoundary": "只 own synthetic local trusted-main-renderer event and ordinary user decisions; actual userSource assigned by production; distinct untrusted event actual denied. No real native/Model/account, no keychain, credentials, external request, daily user files. Secret store disabled, no secret reads/write; actual app_secrets count0. Fault hooks are bounded test seams, no production code changes. Electron Node runtime without UI is not packaged App host E; physical controlled process and file/SQLite recovery are actual I/S-subscope, no mock DB.",
+  "previous": "DEV09-B-formal/evidence/B052-memory-fault-cas-move.json and DEV08-B-formal/evidence/B052-two-editors-cas-ui.json prior actual two SQLite CAS and controlled failures; no need duplicate count. Prior DEV17 memory test exact aborted vs mismatched retained also remains valid. New evidence specifically exact actual OS interruption and physical project move re-open rather than earlier same-process re-open.",
+  "remaining": [
+    "真实打包 App E：两个实际编辑窗口同版本 first save/second conflict；真实产品 UI 故障表现、真实 App 退出/崩溃重开同原业务宿主及真实项目路径编辑/重开（本次真实物理移根与原生产服务已证，非UI）。",
+    "若原 S 要求整个打包 App 不是 isolated Electron Node 子进程，当前实际物理故障S子范围已证，整例 App 相关剩余仍不能自动计PASS；协调者有其它真实E验证单列。"
+  ],
+  "final": {
+    "sameProjectId": "eed4f1f7-5739-4d33-baa6-5eb6a5f779bc",
+    "sameDirId": "42ec8dd2-4f9a-46ed-904d-e86f9cc5053d",
+    "movedRoot": "/private/tmp/willyou-bot-development.g3HVpS/A2-B052-memory-physical/projects/P1-moved",
+    "p1Inode": 430147916,
+    "otherProjectId": "75f5b22b-66f2-4a90-a0e6-1eac56cda3a2",
+    "p2Inode": 430147917,
+    "originalActive": "85bfb978-dc27-472e-92f4-7970f592925a",
+    "originalHistorical": "40c2d370-d089-4f6d-ada8-1fe3e6a1482e",
+    "pending": "83801795-caa1-4ac5-a391-d6a3abd92fc0",
+    "operations": [
+      {
+        "kind": "crash-stage",
+        "operationId": "9c6a99c8-fd68-47ea-9567-a75575ccc5a7",
+        "ref": {
+          "id": "22aa3f7d-519c-4c43-8891-84c736b9070c",
+          "digest": "968cd8e09330407b29433323d6fb66b0c457627b1880a990fb48ace036955bd5",
+          "bytes": 37
+        },
+        "confirmedAbort": true
+      },
+      {
+        "kind": "crash-materialized",
+        "operationId": "0d34faed-d85d-48ce-811e-5741ced85e25",
+        "ref": {
+          "id": "d4b4d1f4-a79c-4256-92b5-f438b5f37fda",
+          "digest": "82a21aad0a343e1a6f4fd97a25ed9d098654347caf80692d93b22c5db0df9f11",
+          "bytes": 45
+        },
+        "confirmedAbort": false
+      },
+      {
+        "kind": "crash-transaction",
+        "operationId": "e89d8ba4-f6ee-4f0c-b06a-65f605abbc13",
+        "ref": {
+          "id": "b5495009-4ab5-4237-9032-86d985278b0d",
+          "digest": "7d16d19bb6c212dd6bbe23f7cfad7f187454e7ceda449e814d8561255f52c5b9",
+          "bytes": 51
+        },
+        "confirmedAbort": false
+      }
+    ],
+    "unknownRetained": [
+      "0d34faed-d85d-48ce-811e-5741ced85e25",
+      "e89d8ba4-f6ee-4f0c-b06a-65f605abbc13"
+    ],
+    "otherProjectUnchanged": true
+  },
+  "unknownPhysicalOriginals": [
+    {
+      "operationId": "0d34faed-d85d-48ce-811e-5741ced85e25",
+      "id": "d4b4d1f4-a79c-4256-92b5-f438b5f37fda",
+      "actualPath": "/private/tmp/willyou-bot-development.g3HVpS/A2-B052-memory-physical/userData/bot-memory-content/objects/aff7904298a053fa1f2afb7e8580d83cd0b37c6e318553742ea6339ae9be66a1/d4b4d1f4-a79c-4256-92b5-f438b5f37fda",
+      "sha": "82a21aad0a343e1a6f4fd97a25ed9d098654347caf80692d93b22c5db0df9f11",
+      "bytes": 45
+    },
+    {
+      "operationId": "e89d8ba4-f6ee-4f0c-b06a-65f605abbc13",
+      "id": "b5495009-4ab5-4237-9032-86d985278b0d",
+      "actualPath": "/private/tmp/willyou-bot-development.g3HVpS/A2-B052-memory-physical/userData/bot-memory-content/objects/aff7904298a053fa1f2afb7e8580d83cd0b37c6e318553742ea6339ae9be66a1/b5495009-4ab5-4237-9032-86d985278b0d",
+      "sha": "7d16d19bb6c212dd6bbe23f7cfad7f187454e7ceda449e814d8561255f52c5b9",
+      "bytes": 51
+    }
+  ],
+  "originalHistoryAndPending": {
+    "v2": {
+      "id": "85bfb978-dc27-472e-92f4-7970f592925a",
+      "number": 2,
+      "digest": "6f5af45563b443aca8241cdb6795b28869750b5cab6d8d3def111330a60d2cf9",
+      "memory": {
+        "title": "Stable identical title",
+        "category": "experience",
+        "markdown": "P1 V2 current actual committed memory bytes"
+      },
+      "source": {
+        "kind": "user",
+        "actorRef": "trusted-main-renderer"
+      },
+      "createdAt": 1796673573828
+    },
+    "v1": {
+      "id": "40c2d370-d089-4f6d-ada8-1fe3e6a1482e",
+      "number": 1,
+      "digest": "b9c0b7082fdee1f16f65909a02f352bc87a39a4bec77e572480b2485558ff864",
+      "memory": {
+        "title": "Stable identical title",
+        "category": "experience",
+        "markdown": "P1 original V1 immutable memory bytes"
+      },
+      "source": {
+        "kind": "user",
+        "actorRef": "trusted-main-renderer"
+      },
+      "createdAt": 1796673573732
+    },
+    "pending": {
+      "proposal": {
+        "id": "83801795-caa1-4ac5-a391-d6a3abd92fc0",
+        "project_id": "eed4f1f7-5739-4d33-baa6-5eb6a5f779bc",
+        "team_id": "602b4138-ee13-4ea0-b789-728931d8c890",
+        "from_member_id": "cf3d6115-d52f-4d2d-85bf-2161a1040de0",
+        "memory_id": "2997930f-6969-494a-a74b-76331f91760e",
+        "revision_id": "85bfb978-dc27-472e-92f4-7970f592925a",
+        "request_key": "b052-pending-no-approval",
+        "intent_digest": "21e80adcb843ce0e022bd8c61542ced6260aed920716b3402486ee03b4ca5463",
+        "state": "pending",
+        "created_at": 1796673573831,
+        "settled_at": null,
+        "target_memory_id": null,
+        "target_revision_id": null
+      },
+      "source": {
+        "id": "85bfb978-dc27-472e-92f4-7970f592925a",
+        "number": 2,
+        "digest": "6f5af45563b443aca8241cdb6795b28869750b5cab6d8d3def111330a60d2cf9",
+        "memory": {
+          "title": "Stable identical title",
+          "category": "experience",
+          "markdown": "P1 V2 current actual committed memory bytes"
+        },
+        "source": {
+          "kind": "user",
+          "actorRef": "trusted-main-renderer"
+        },
+        "createdAt": 1796673573828
+      }
+    },
+    "p2": {
+      "id": "fa03c563-782f-44fc-b921-0347db2ebdf8",
+      "projectId": "75f5b22b-66f2-4a90-a0e6-1eac56cda3a2",
+      "teamId": "3ab26896-b35b-4d93-b10f-f27036794c3b",
+      "owner": {
+        "kind": "private",
+        "instanceId": "164b2adf-4475-4f77-9509-1a39392bb62d"
+      },
+      "state": "active",
+      "revision": {
+        "id": "5af46422-20aa-4642-b731-36422b7cadc9",
+        "number": 1,
+        "digest": "5f3c315507060431eae70ae18a0b3fbf581c5b9d9fcce91273c49982a3fda239",
+        "memory": {
+          "title": "Stable identical title",
+          "category": "experience",
+          "markdown": "P2 independent original immutable memory bytes"
+        },
+        "source": {
+          "kind": "user",
+          "actorRef": "trusted-main-renderer"
+        },
+        "createdAt": 1796673573787
+      },
+      "createdAt": 1796673573787
+    }
+  },
+  "commandsClosed": [
+    {
+      "mode": "crash-stage",
+      "name": "stage-only",
+      "pid": 82879,
+      "code": null,
+      "signal": "SIGKILL"
+    },
+    {
+      "mode": "inspect",
+      "name": "restart-stage",
+      "pid": 82887,
+      "code": 0,
+      "signal": null
+    },
+    {
+      "mode": "crash-materialized",
+      "name": "materialized",
+      "pid": 82888,
+      "code": null,
+      "signal": "SIGKILL"
+    },
+    {
+      "mode": "inspect",
+      "name": "restart-materialized",
+      "pid": 82889,
+      "code": 0,
+      "signal": null
+    },
+    {
+      "mode": "crash-transaction",
+      "name": "inside-transaction",
+      "pid": 82900,
+      "code": null,
+      "signal": "SIGKILL"
+    },
+    {
+      "mode": "inspect",
+      "name": "restart-transaction",
+      "pid": 82901,
+      "code": 0,
+      "signal": null
+    },
+    {
+      "mode": "crash-confirmed-abort",
+      "name": "confirmed-abort-before-unlink",
+      "pid": 82902,
+      "code": null,
+      "signal": "SIGKILL"
+    },
+    {
+      "mode": "inspect",
+      "name": "restart-confirmed-abort",
+      "pid": 82903,
+      "code": 0,
+      "signal": null
+    },
+    {
+      "mode": "move",
+      "name": "register-physical-move",
+      "pid": 82904,
+      "code": 0,
+      "signal": null
+    },
+    {
+      "mode": "verify-moved",
+      "name": "restart-moved",
+      "pid": 82922,
+      "code": 0,
+      "signal": null
+    }
+  ],
+  "dbAndGateResourcesClosed": true,
+  "artifacts": {
+    "source-manifest.json": "88423f30e65956dca9a6091ca29fc8d7b78670207b50a618d7be6af45a543bd2",
+    "memory-worker.cjs": "2cc49981f8ea961e25341d29e68ebb388c29a2708fea3e55abe6c7ffddda0e8a",
+    "b052-physical.private.test.ts": "f15ba946003a12bd2e081cdc4bf9007605bc5cbed69a6af1edc6d4df2b230cfd",
+    "b052-physical.private.entry.ts": "589a06310507dea964d2e0dc722c2cc8eae8c631e99918e2b135747312a6f220",
+    "source/b052-private-generated/production-fixture.cjs": "17aebfb4a4750ecaae2f2a1c3a39c45446c83ac67342c4048860f414dddca67e",
+    "source/src/main/core/bots/memory-service.ts": "d02bdc3759b8044fdedebfd66dbab7fe46d828aa066ef595166eef1b1d2ca19b",
+    "source/src/main/core/bots/content-store.ts": "75c28c4a800936de955cf4af7924cda0e9005c0e625f240fd86b938285e9d76a",
+    "source/src/main/core/bots/memory-controller.ts": "b129a79e5de906ecf83e2c55edeaba6dd6d1f0cb08f5c01a5af4866557749af1",
+    "source/src/main/core/projects/project-service.ts": "418e612b4ef0379660ce57660d21c72ed4622448a3c3772ceea574f80d1eb67c",
+    "source/src/main/db/database-access-gate.ts": "ac851f26a246095e453315c7105b70f0f8479439af877460268a06fac53639c0",
+    "userData/smartdd.db": "a1c41bdcce95c229021a63719a49c070885e0e5946fca557a8bc7589209ee6e0",
+    "userData/.database-access.sqlite": "422c24b5e42722bd1cc5f5c66588919945e2ae820f44027feee2b0150342835b",
+    "projects/P1-moved/project-note.md": "4a546e4a889dba99cda65f20282e72ee7f89ddd485f05a61ad3903227a4a4699",
+    "projects/P2/project-note.md": "639ef7454f84b570a4c5e39c937a9c2ebae3856b6babf368aeb7b08603b72a37",
+    "evidence/baseline.json": "fbf14e645ccc836a24c443c651338480733508b547b64fb5a49a2fe4d6202e26",
+    "evidence/command.txt": "1aa5d5fdcdd5015ac13c6528617eea26e13fc65314876bd3cc9c7fc1ce324e5e",
+    "evidence/commands.json": "4caa17c88a4ad29d593f5a339d5712350057080505de74ab9e6ecbf4f295bb40",
+    "evidence/confirmed-abort-before-unlink-input.json": "60747a64e4d6fb44e3be29a7691407c71727f751542139b7b855491ebaee6301",
+    "evidence/confirmed-abort-before-unlink-marker.json": "a26999d98b66b76cb65d39e4e2b59c64e5706e0bcaf99ff49493fc1f9c966000",
+    "evidence/confirmed-abort-before-unlink-original.bin": "968cd8e09330407b29433323d6fb66b0c457627b1880a990fb48ace036955bd5",
+    "evidence/exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "evidence/freeze-check.json": "30181edc1f0aa8fc10936fbf6eff7f45e4e389fd199d016b4fc8c0b5d2b6adcc",
+    "evidence/inside-transaction-input.json": "23ded383130bc74798c073bf445cc24b1af0e614ba06a31744ff19a099625697",
+    "evidence/inside-transaction-marker.json": "77795b13e537d0f10db4b64a9b1c6f7627ed56e3c077d28aedc656fd3844bdf9",
+    "evidence/inside-transaction-original.bin": "7d16d19bb6c212dd6bbe23f7cfad7f187454e7ceda449e814d8561255f52c5b9",
+    "evidence/materialized-input.json": "ddc5579be680966d20086f7ae274ec83930489837f740b68282dcb2af12f2192",
+    "evidence/materialized-marker.json": "bb29310764949e5ca056bee7de0b1f90d1e7919b9e86fb6da7ddf9d4d18a727d",
+    "evidence/materialized-original.bin": "82a21aad0a343e1a6f4fd97a25ed9d098654347caf80692d93b22c5db0df9f11",
+    "evidence/observations.json": "f2ea440ac8938c6cb2ce6166053d71813af69a7264cd770b640807d3e102344a",
+    "evidence/post-source-check.json": "9fcced59b06ed3df76229ab40de3e44840cea72939f33522441ba160ff453d37",
+    "evidence/register-physical-move-input.json": "b458312ede5b5e28614dea9ca14a9ebb72d05d8a21828208e4eb33f7228a005d",
+    "evidence/register-physical-move-observation.json": "373ecf9de4091c21c5c828fafd9b0ce678c76cd3f281f320d24c1af988dcb841",
+    "evidence/restart-confirmed-abort-input.json": "764e5857e5fcdb5a7ea38a086e0610e5aade0b085af91605a62464f81c9a9a6c",
+    "evidence/restart-confirmed-abort-observation.json": "a2e2893a8d9354d47e06131efc6fa45b4b7ad9ffd54d8e02142027dd9c975907",
+    "evidence/restart-materialized-input.json": "803994a63e2763d501cdd3b9cf4b2b6b3027d7502e3185a7d713a5f0ccf97f16",
+    "evidence/restart-materialized-observation.json": "b0ee92555158e188b3ad0993fdb5057969cf7bec5b7bcc2b8edbbabfe3d8a352",
+    "evidence/restart-moved-input.json": "e6ac1bf3af36344b208c1bd11f244aeba67959d0a33d60c3e53e84e89ab06b46",
+    "evidence/restart-moved-observation.json": "c796519f077bddab90f72267fd560dbf10d674c08a0cced72dfaf27006817eb6",
+    "evidence/restart-stage-input.json": "e0fb8800ffea0db64e64eb14bd1948670d5b79bfc89729df43ed27e393261a34",
+    "evidence/restart-stage-observation.json": "c453c2689350139ba35155a29d4ea51adc8ed1bef4d4f7daf3c7c414e6ba2b33",
+    "evidence/restart-transaction-input.json": "a6dacd7e2a0830d58a4a6b6cd458ea9ba7880211a4fed7420ffda1a6096a2e51",
+    "evidence/restart-transaction-observation.json": "d8b3874724dcbb22216f1a62d0ec2e5ddb163567bf0bf346e378d12863c2533a",
+    "evidence/run.log": "6e3d7f628194eacc2d66e97ff772f1754283be6a5ae70357f2e299a72a3da6db",
+    "evidence/stage-only-input.json": "b99c4d48565d0a42177e6e31ce8ee1f34e09d47aa9a52404c6f6912bc341f3c3",
+    "evidence/stage-only-marker.json": "047a215ef16ce76353dca238c44809a368e4c26a9cf035a766c2eabf1c06bb4b",
+    "evidence/stage-only-original.bin": "968cd8e09330407b29433323d6fb66b0c457627b1880a990fb48ace036955bd5",
+    "evidence/vitest.json": "0c903af726e4203cac76f8c21d74320997c1354ea2bf7939169677f334323572"
+  }
+}

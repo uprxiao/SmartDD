@@ -1,0 +1,47 @@
+
+> smartdd@0.1.7 test /Users/liubu/hx/4.uprxiao/SmartDD
+> node scripts/run-tests.mjs src/renderer/features/bots/bots-workspace.test.tsx -t 'B027 opens Work information' --reporter=dot --reporter=json --outputFile=/private/tmp/willyou-bot-development.g3HVpS/DEV37a-work-info-ui-red/vitest.json
+
+[1208/124233.843575:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /Users/liubu/hx/4.uprxiao/SmartDD
+
+[1208/124233.985853:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+x---------------------------
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/renderer/features/bots/bots-workspace.test.tsx > Bot renderer uses explicit, original scoped IPC inputs (synthetic RPC boundary) > B027 opens Work information from the approved more affordance and preserves the four work tabs
+AssertionError: expected [ Array(7) ] to deeply equal [ '计划', '任务', '成员', '成果' ]
+
+- Expected
++ Received
+
+  [
++   "全部",
++   "进行中",
++   "需要你",
+    "计划",
+    "任务",
+    "成员",
+    "成果",
+  ]
+
+ ❯ src/renderer/features/bots/bots-workspace.test.tsx:73:25
+     71|     mount(<BotGroupWorkspace projectId={project.id} teamId={team.id}/>…
+     72|     const more=await screen.findByRole('button',{name:'工作信息'}),tabLabe…
+     73|     expect(tabLabels()).toEqual(['计划','任务','成员','成果']);
+       |                         ^
+     74|     expect(more.getAttribute('aria-expanded')).toBe('false');
+     75|     expect(more.getAttribute('title')).toBe('工作信息');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 27 skipped (28)
+   Start at  12:42:33
+   Duration  1.25s (transform 343ms, setup 0ms, import 684ms, tests 90ms, environment 396ms)
+
+JSON report written to /private/tmp/willyou-bot-development.g3HVpS/DEV37a-work-info-ui-red/vitest.json
+ ELIFECYCLE  Test failed. See above for more details.

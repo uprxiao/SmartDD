@@ -1,0 +1,93 @@
+[1209/001549.565125:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /private/tmp/willyou-bot-development.g3HVpS/DEV80-file-diagnosis-source
+
+[1209/001549.732285:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ ❯ src/main/core/files/native-broker.test.ts (60 tests | 1 failed | 59 skipped) 137ms
+     ↓ persists and recovers an Office draft beyond the text budget without weakening text limits
+     ↓ maps HTML resources through the real root FD, denies foreign owners and escaping links, and revokes on source changes
+     ↓ classifies only the authorized revision sample and preserves the complete original bytes
+     ↓ enforces the media budget in native IO and both transport capabilities at 128MiB -1/equal/+1
+     ↓ invalidates media streams on replacement, cross-window access, document close and root replacement
+     ↓ reads real Git states/attributes within a nested root without writing the index
+     ↓ returns exact real blame lines and rejects modified contents or a replaced root
+     ↓ keeps hostile filter/fsmonitor helpers from running and makes their failure explicit
+     ↓ binds Git queries to the owning scope and does not expose arbitrary commands
+     ↓ supports worktree metadata outside the file root and reports a non-Git directory
+     ↓ creates an exact independent copy and preserves an existing destination in its journal
+     ↓ rejects source aliases, symlink destinations and modified source bytes without writing a copy
+     ↓ does not clobber a destination created between the native dialog and atomic creation
+     ↓ preserves a post-install external writer and reports the copy as a conflict
+     ↓ rejects replaced save-dialog parents and changed overwrite targets
+     ↓ binds copy dialogs to the owning document and protects their transaction after restart
+     ↓ blocks a copy destination after a killed transaction at copy-prepared and restart
+     ↓ blocks a copy destination after a killed transaction at copy-installed and restart
+     ↓ decodes oversized embedded rasters into bounded previews in the native child
+     ↓ binds image decoding and cancellable resource requests to the owning document
+     ↓ returns exact bytes and a stable content revision
+     ↓ resolves document-local references within the same trusted root
+     ↓ lists dotfiles and normally excluded search directories without reading special files
+     ↓ resolves only contained symbolic links, including nested relative aliases
+     ↓ rejects root replacement and bounded reads before returning content
+     ↓ filters internal identities through aliases but keeps user lookalikes
+     ↓ rejects listing an alias below a protected canonical ancestor rather than returning a false empty directory
+     ↓ rechecks protected root ancestors after a directory list even when the root inode and source path survive
+     ↓ saves exact bytes while retaining the independent draft and both inodes
+     ↓ refuses an already changed base without creating a transaction
+     ↓ rejects a same-content replacement after main preflight without creating a transaction
+     ↓ accepts the exact preflight revision and replays its receipt after later external changes
+     ↓ preserves changes made to the old open fd during exchange and never swaps back
+     ↓ preserves a third writer at the target path after exchange
+     ↓ retains independently recoverable versions after SIGKILL at prepared
+     ↓ retains independently recoverable versions after SIGKILL at swapped
+     ↓ aborts a pending operation and waits for process termination
+     ↓ refuses symlinked recovery objects and preexisting transaction directories
+     ↓ binds leases and document handles to the issuing frame and generation
+     ↓ keeps task cwd independent of later project directory edits and rejects non-local sources
+     ↓ invalidates a registered symlink root when its target changes
+     ↓ gives aliases one physical document key and serializes competing window saves
+     ↓ recovers idempotent receipts after restart without overwriting a newer disk file
+     ↓ isolates corrupt recovery journals including FIFO while still reporting healthy records
+     ↓ rejects recovery quotas before changing disk and accounts for concurrent reservations
+     ↓ persists evolving drafts independently, retains mixed bytes and restores after restart
+     × A047 retains an ordinary active file lease and unsaved recovery material until the original draft is saved 135ms
+     ↓ does not let an old save acknowledgement resolve newer input or another window draft
+     ↓ keeps private drafts writable after the source lease is revoked but closes the capability with its document
+     ↓ refuses read-only writes and invalidates resource chunks on a disk revision change
+     ↓ allows retry after a real parent-permission failure, including an app restart
+     ↓ shares real native directory subscriptions and observes replacements after one consumer leaves
+     ↓ releases a native subscription that finishes after disposal and advertises polling on failure
+     ↓ enumerates unexpanded real directories with fixed exclusions and no symlink traversal
+     ↓ streams literal Unicode matches with original UTF-16 offsets and masks that cannot reinclude exclusions
+     ↓ reports invalid/binary/oversized files separately and terminates at 100 matching lines
+     ↓ R05 99 actual matching lines only mark limited after an extra real row, without streaming that sentinel
+     ↓ R05 100 actual matching lines only mark limited after an extra real row, without streaming that sentinel
+     ↓ R05 101 actual matching lines only mark limited after an extra real row, without streaming that sentinel
+     ↓ rejects overlong result frames and search aliases replaced after enumeration
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/files/native-broker.test.ts > native file boundary (real macOS filesystem) > A047 retains an ordinary active file lease and unsaved recovery material until the original draft is saved
+AssertionError: [IO] 文件 broker 意外退出：sandbox-exec: sandbox_apply: Operation not permitted
+: expected 'unknown' to be 'saved' // Object.is equality
+
+Expected: "saved"
+Received: "unknown"
+
+ ❯ src/main/core/files/native-broker.test.ts:549:39
+    547|     const original=await reopened.readDraft('frame-1',document.ref,dra…
+    548|     const opId=randomUUID(),saved=await reopened.save('frame-1',{ref:d…
+    549|     expect(saved.state,saved.message).toBe('saved');
+       |                                       ^
+    550|     expect(await reopened.resolveDraft('frame-1',{ref:document.ref,dra…
+    551|     reopened.closeOwner('frame-1');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 59 skipped (60)
+   Start at  00:15:49
+   Duration  859ms (transform 502ms, setup 0ms, import 645ms, tests 137ms, environment 0ms)
+
+JSON report written to /private/tmp/willyou-bot-development.g3HVpS/DEV80-file-diagnosis/real-file.json

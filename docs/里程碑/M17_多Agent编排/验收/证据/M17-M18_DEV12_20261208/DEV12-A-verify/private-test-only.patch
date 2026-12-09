@@ -1,0 +1,412 @@
+--- frozen/src/main/core/agent/delegation-service.test.ts
++++ private/src/main/core/agent/delegation-service.test.ts
+@@ -1401,3 +1401,60 @@
+   await expect(f.co.call(context,'wy_history',{taskId:foreignTask,itemId:foreign},signal)).rejects.toThrow();
+   await expect(f.co.call({...context,run:{...context.run,taskId:foreignTask}},'wy_history',{},signal)).rejects.toThrow('宿主来源不符');
+ });
++
++// Independent DEV12 actual M14 private-path delegation/rework. Native driver
++// and admission are deliberately scripted; no OS ACL or provider asserted.
++it('DEV12 independent private M14 original paths: two same-name children keep separate material roots; exact reattempt retains task, binding, root and history',async()=>{
++ const f=fixture(),{lstatSync,readdirSync}=await import('node:fs'),{createHash}=await import('node:crypto');
++ await f.send('Ordinary local fixture parent source');const parent=f.runs.runForTask(f.taskId)!;
++ const managed=new Set([f.taskId]);f.co.attachManagedWork({isManagedTask:id=>managed.has(id),isWorkOwnedTask:id=>managed.has(id),claim:()=>true,hasCurrentClaim:()=>true,conflictsWithIdentity:()=>false,beforeNativeIssue:()=>true});
++ const rootFor=(name:string,body:string)=>{
++  const path=join(f.root,'..',name);mkdirSync(path);mkdirSync(join(path,'drafts'));writeFileSync(join(path,'drafts','same-name.md'),body);
++  const st=lstatSync(path,{bigint:true});return {path,identity:directoryIdentity(path,[path]).identity,device:String(st.dev),inode:String(st.ino)};
++ };
++ const p1=rootFor('private-documents-A','Synthetic A original bytes'),p2=rootFor('private-documents-B','Synthetic B separate bytes');
++ writeFileSync(join(f.root,'private-user-project-file.txt'),'Original fixture project not copied');
++ const hash=(s:string)=>createHash('sha256').update(readFileSync(s)).digest('hex'),aFile=join(p1.path,'drafts','same-name.md'),bFile=join(p2.path,'drafts','same-name.md'),aSha=hash(aFile),bSha=hash(bFile);
++ const input={profileId:'child',profileRevision:'r1',title:'Same local document title',instructions:'Read exact governed document, not the entire chat',model:'test',access:'write' as const,workspaceMode:'shared' as const};
++ const delegate=(requestKey:string,w:typeof p1)=>f.co.delegateManaged(parent.runId,{...input,requestKey},{privateWorkspace:w,assertAuthorized:()=>{},acceptOriginal:()=>{
++  const id=f.db.prepare('SELECT child_task_id FROM agent_delegations WHERE parent_task_id=? AND request_key=?').pluck().get(f.taskId,requestKey) as string;expect(id).toBeTruthy();managed.add(id);
++ }});
++ const a=await delegate('private-root-A-original',p1),b=await delegate('private-root-B-original',p2);
++ expect(a.workspaceMode).toBe('private');expect(b.workspaceMode).toBe('private');expect(a.childTaskId).not.toBe(b.childTaskId);
++ expect(await delegate('private-root-A-original',p1)).toMatchObject({childTaskId:a.childTaskId,delegationId:a.delegationId});
++ await until(()=>!!f.runs.runForTask(a.childTaskId)?.turnId&&!!f.runs.runForTask(b.childTaskId)?.turnId,5000);
++ const ar=f.runs.runForTask(a.childTaskId)!,br=f.runs.runForTask(b.childTaskId)!,firstBTurnId=br.turnId!,na=nativeInstanceForTurn(f,ar.turnId!),nb=nativeInstanceForTurn(f,firstBTurnId);
++ expect(f.store.task(a.childTaskId)?.cwd).toBe(p1.path);expect(na.options.cwd).toBe(p1.path);expect(f.store.task(b.childTaskId)?.cwd).toBe(p2.path);expect(nb.options.cwd).toBe(p2.path);
++ expect(readdirSync(p1.path)).toEqual(['drafts']);expect(readdirSync(p2.path)).toEqual(['drafts']);
++ const target=(id:string)=>JSON.parse(String(f.db.prepare('SELECT target_json FROM agent_delegations WHERE delegation_id=?').pluck().get(id)));
++ expect(target(a.delegationId)).toMatchObject({managed:true,strategy:'private',privateWorkspace:p1});expect(target(b.delegationId)).toMatchObject({managed:true,strategy:'private',privateWorkspace:p2});
++ expect(na.turns[0].text).toContain('wy_work_context');expect(na.turns[0].text).not.toContain(input.instructions);expect(f.runs.runForTask(f.taskId)?.runId).toBe(parent.runId);
++ const old=f.db.prepare('SELECT attempt_id,ordinal,child_turn_id FROM agent_delegation_attempts WHERE delegation_id=?').get(a.delegationId) as {attempt_id:string;ordinal:number;child_turn_id:string};
++ const beforeTasks=f.db.prepare('SELECT count(*) FROM agent_tasks').pluck().get(),beforeAttempts=f.db.prepare('SELECT count(*) FROM agent_delegation_attempts').pluck().get();
++ // A local fixture symlink descriptor is rejected before any child Task or
++ // actual native request: no real external or unauthorized access performed.
++ const alias=join(f.root,'..','private-local-alias');symlinkSync(p1.path,alias,'dir');
++ await expect(delegate('private-alias-rejected',{...p1,path:alias})).rejects.toThrow('物理身份');expect(f.db.prepare('SELECT count(*) FROM agent_tasks').pluck().get()).toBe(beforeTasks);
++ const redo={...input,requestKey:'private-A-reattempt',instructions:'Current approved rework only'},opts={delegationId:a.delegationId,previousAttemptId:old.attempt_id,childTaskId:a.childTaskId,privateWorkspace:p1,assertAuthorized:()=>{},acceptOriginal:()=>{}};
++ expect(()=>f.co.reattemptManaged(parent.runId,redo,opts)).toThrow('尚未安全结束');
++ na.finish('Exact original A local result');await until(()=>!f.runs.runForTask(a.childTaskId)&&!f.runs.closingForTask(a.childTaskId)&&!!f.db.prepare("SELECT 1 FROM agent_delegation_attempts WHERE attempt_id=? AND notified_at IS NOT NULL").get(old.attempt_id),5000);
++ expect(f.runs.runForTask(b.childTaskId)?.runId).toBe(br.runId);
++ expect(()=>f.co.reattemptManaged(parent.runId,redo,{...opts,privateWorkspace:p2})).toThrow('保留原实际私有');
++ expect(f.db.prepare('SELECT count(*) FROM agent_delegation_attempts').pluck().get()).toBe(beforeAttempts);
++ const again=f.co.reattemptManaged(parent.runId,redo,opts);expect(again.childTaskId).toBe(a.childTaskId);expect(again.delegationId).toBe(a.delegationId);expect(again.attemptId).not.toBe(old.attempt_id);
++ expect(f.co.reattemptManaged(parent.runId,redo,opts)).toMatchObject({attemptId:again.attemptId,duplicate:true});
++ expect(f.db.prepare('SELECT count(*) FROM agent_tasks').pluck().get()).toBe(beforeTasks);
++ const attempt=f.db.prepare('SELECT ordinal,child_turn_id,input_ref FROM agent_delegation_attempts WHERE attempt_id=?').get(again.attemptId) as {ordinal:number;child_turn_id:string;input_ref:string};
++ expect(attempt.ordinal).toBe(2);expect(attempt.child_turn_id).not.toBe(old.child_turn_id);expect(JSON.parse(attempt.input_ref)).toMatchObject({requestKey:redo.requestKey,sourceTaskId:f.taskId,parentRunId:parent.runId,parentTurnId:parent.turnId});
++ await until(()=>f.store.turn(attempt.child_turn_id)?.status==='started',5000);
++ const next=f.runs.runForTask(a.childTaskId)!,ni=nativeInstanceForTurn(f,attempt.child_turn_id);
++ expect(next.bindingId).toBe(ar.bindingId);expect(ni.nativeId).toBe(na.nativeId);expect(ni.options.cwd).toBe(p1.path);expect(f.store.task(a.childTaskId)?.cwd).toBe(p1.path);expect(target(a.delegationId).privateWorkspace).toEqual(p1);
++ expect(nativeInputCount(f,f.store.turn(attempt.child_turn_id)!.client_input_id)).toBe(1);expect(hash(aFile)).toBe(aSha);expect(hash(bFile)).toBe(bSha);expect(f.runs.runForTask(b.childTaskId)?.runId).toBe(br.runId);
++ const diag=()=>({A:f.store.turn(attempt.child_turn_id),B:f.store.turn(firstBTurnId),runA:f.runs.runForTask(a.childTaskId)?.runId,runB:f.runs.runForTask(b.childTaskId)?.runId,currentA:f.runs.runForTask(a.childTaskId)?.turnId,currentB:f.runs.runForTask(b.childTaskId)?.turnId,driverA:ni.turns.map(t=>t.clientInputId),driverB:nb.turns.map(t=>t.clientInputId),sameInstance:ni===nb});
++ console.info('DEV12-private-diagnostic-before',JSON.stringify(diag()));
++ const ds:any[]=[];const unsubscribe=f.runs.onLive(e=>{if(e.taskId===a.childTaskId||e.taskId===b.childTaskId)ds.push(e);});
++ try{ni.finish('Exact second local A result');nb.finish('Exact independent local B result');
++ await until(()=>f.store.turn(attempt.child_turn_id)?.status==='completed'&&f.store.turn(firstBTurnId)?.status==='completed',5000);}
++ finally{unsubscribe();console.info('DEV12-private-diagnostic-after',JSON.stringify({state:diag(),events:ds}));}
++ console.info('DEV12-private-M14-data',JSON.stringify({sameNames:true,roots:[p1,p2],fileHashes:[aSha,bSha],firstTask:a.childTaskId,secondTask:b.childTaskId,oldAttempt:old.attempt_id,newAttempt:again.attemptId,oldTurn:old.child_turn_id,newTurn:attempt.child_turn_id,originalBinding:ar.bindingId,newBinding:next.bindingId,originalNative:na.nativeId,newNative:ni.nativeId,projectFilesNotCopied:true,actualHostPaths:true,controlledNativeOnly:true,actualACL:false}));
++},20000);
+--- frozen/src/main/core/bots/plan-service.test.ts
++++ private/src/main/core/bots/plan-service.test.ts
+@@ -62,7 +62,7 @@
+ type Member=ReturnType<BotTeamService['getTeam']>['members'][number];
+ const md={kind:'generic' as const,version:1 as const};
+ const output=(key='out',artifactType='document',template:TaskInput['outputs'][number]['template']=md,purpose:TaskInput['outputs'][number]['purpose']='deliverable')=>({key,artifactType,template,purpose});
+-function fixture({unconfirmed=false,officialMethod=false}:{unconfirmed?:boolean;officialMethod?:boolean}={}){
++function fixture({unconfirmed=false,officialMethod=false,privateLead=false}:{unconfirmed?:boolean;officialMethod?:boolean;privateLead?:boolean}={}){
+   const root=mkdtempSync(join(tmpdir(),'wy-plan-'));roots.push(root);
+   const dir=join(root,'project');mkdirSync(dir);const db=new Database(join(root,'state.sqlite'));dbs.push(db);db.pragma('foreign_keys=ON');runBundledMigrations(db);
+   db.exec("INSERT INTO projects(id,name,created_at,updated_at) VALUES('project','A',1,2),('other','B',1,2); INSERT INTO ai_profiles(id,name,runner,created_at,updated_at) VALUES('profile','Synthetic fixture','codex',1,2),('wrong-profile','Other synthetic','codex',1,2);");
+@@ -92,8 +92,11 @@
+   // no CLI/model is launched and no real ACL is claimed by this fixture.
+   const actors=new BotActorService(works,teams,()=>current.active,time),plans=new BotPlanService(works,teams,actors,time,methodStore);
+   function live(member:Member,profileId='profile',parentTaskId?:string){
+-    const taskId=store.createTask({projectId:'project',dirId:'dir',cwd:dir,title:'Synthetic M14 actor '+member.id,...(parentTaskId?{parentTaskId}:{}),selection:{driverId:'codex-app-server',profileId,tier:'ask'}});
+-    const bindingId=store.createBinding({task_id:taskId,driver_id:'codex-app-server',profile_id:profileId,continuation_hash:botCanonicalDigest(taskId),state_root:join(root,'fixture-state'),cwd_identity:dir});
++    const leadRoot=join(root,'controlled-leader-private');
++    if(privateLead&&member.id===leader.id)mkdirSync(leadRoot,{recursive:true});
++    const cwd=privateLead&&member.id===leader.id?leadRoot:dir;
++    const taskId=store.createTask({projectId:'project',dirId:'dir',cwd,title:'Synthetic M14 actor '+member.id,...(parentTaskId?{parentTaskId}:{}),selection:{driverId:'codex-app-server',profileId,tier:'ask'}});
++    const bindingId=store.createBinding({task_id:taskId,driver_id:'codex-app-server',profile_id:profileId,continuation_hash:botCanonicalDigest(taskId),state_root:join(root,'fixture-state'),cwd_identity:cwd});
+     store.confirmNative(bindingId,'fixture-session-'+taskId);
+     const runId=randomUUID(),generation=store.nextGeneration(bindingId);
+     store.insertRun({runId,taskId,projectId:'project',driverId:'codex-app-server',bindingId,generation,owner:{instanceId:'fixture-only',pid:1,startedAt:null},launchPlanHash:botCanonicalDigest(taskId)});
+@@ -359,11 +362,11 @@
+   });
+ });
+ 
+-function executionFixture({withReview=true}:{withReview?:boolean}={}){
+-  const f=fixture();
++function executionFixture({withReview=true,privateLead=false,authorAccess,lifecycleHooks}:{withReview?:boolean;privateLead?:boolean;authorAccess?:TaskInput['access'];lifecycleHooks?:{life?:M14AttemptLifecycleAuthority}}={}){
++  const f=fixture({privateLead});
+   if(withReview)f.teams.updateMember({projectId:f.scope.projectId,teamId:f.scope.teamId,instanceId:f.author.id,expectedRevisionId:f.author.revision.id,
+     config:f.author.revision.config,review:{kind:'required',reviewerInstanceId:f.reviewer.id}});
+-  const author=f.task('one',f.author),review=f.task('review',f.reviewer,{dependsOn:[{itemId:'one'}],acceptanceCriteriaIds:[],
++  const author=f.task('one',f.author,authorAccess?{access:authorAccess}:{}),review=f.task('review',f.reviewer,{dependsOn:[{itemId:'one'}],acceptanceCriteriaIds:[],
+     inputs:[{kind:'output',source:{node:{itemId:'one'},outputKey:'out'},artifactType:'document',versionPolicy:'current'}],
+     outputs:[output('report','review-report',{kind:'review',version:1},'review-evidence')],validation:[{key:'check',criterionIds:[],expected:'actual review report evidence'}]});
+   const after=f.task('after',f.tester,{dependsOn:[{itemId:'one'}],inputs:[{kind:'output',source:{node:{itemId:'one'},outputKey:'out'},artifactType:'document',versionPolicy:'current'}]});
+@@ -380,8 +383,9 @@
+   const repo=new BotArtifactRepository(f.db,content,f.plans);
+   const authority={dispatch:true,actions:true,drain:true,retained:true,reattempt:true};
+   const attempts=new BotAttemptService(f.works,f.actors,f.plans,content,repo,{
+-    authorizeDispatch:()=>authority.dispatch,authorizeAction:()=>authority.actions,verifyTerminal:(_attempt,turn)=>authority.drain&&['completed','failed','canceled','interrupted'].includes(turn.status),
+-    authorizeReattempt:()=>authority.reattempt,verifyReattemptReceipt:(old,next,actual)=>old.delegation_id===actual.delegationId&&old.agent_task_id===actual.childTaskId&&next.previous_attempt_id===old.id,
++    authorizeDispatch:()=>authority.dispatch,authorizeAction:()=>authority.actions,verifyTerminal:(attempt,turn)=>lifecycleHooks?.life?lifecycleHooks.life.terminal(attempt,turn):authority.drain&&['completed','failed','canceled','interrupted'].includes(turn.status),
++    authorizeReattempt:(row,reason)=>lifecycleHooks?.life?lifecycleHooks.life.authorizeBusinessRework(row,reason):authority.reattempt,
++    verifyReattemptReceipt:(old,next,actual)=>lifecycleHooks?.life?lifecycleHooks.life.verifyReattempt(old,next,actual):old.delegation_id===actual.delegationId&&old.agent_task_id===actual.childTaskId&&next.previous_attempt_id===old.id,
+   },()=>timestamp,f.store);
+   const artifacts=new BotArtifactService(attempts,repo,undefined,()=>timestamp);
+   const proofs=new Map<string,BotEvidenceProof>();
+@@ -1145,3 +1149,296 @@
+     expect(f.db.prepare("SELECT count(*) FROM bot_work_events WHERE kind='actual-result-integrity-revised'").pluck().get()).toBe(1);
+   });
+ });
++
++// DEV12 independent group service path with actual AgentRunService and
++// actual host group tools. Native protocol and physical drain proof remain
++// controlled fixtures. There is never an external provider or OS process.
++it('DEV12 independent group A001 A002 A048: exact two questions on one hidden M14 Task, actual host read/answer and stable slot; issued unknown persists through new SQLite owner',async()=>{
++ const f=admissionFixture(),{Emitter}=await import('../agent/driver'),{describeManagedTransport}=await import('../agent/managed-context'),{BotHostTools}=await import('./host-tools'),{createHash}=await import('node:crypto');
++ const sha=(s:string|Buffer)=>createHash('sha256').update(s).digest('hex');
++ class GroupDriver{
++  readonly driverId='codex-app-server' as const;events=new Emitter();on=this.events.on.bind(this.events);turns:any[]=[];nativeId='';options:any;
++  async open(o:any){this.options=o;this.nativeId=o.resumeNativeId??randomUUID();this.events.emit({type:'process',pid:45678});return {nativeId:this.nativeId,confirmed:true,defaultModel:'sample',managedContextTransport:describeManagedTransport(o.managedContext,'developer-instructions','request-accepted')};}
++  async startTurn(t:any){this.turns.push(t);const nativeTurnId='local-turn-'+this.turns.length;this.events.emit({type:'turn.started',nativeTurnId,clientInputId:t.clientInputId});return {nativeTurnId};}
++  finish(answer:string){const id='local-turn-'+this.turns.length;this.events.emit({type:'item.completed',nativeItemId:'answer-'+id,itemType:'agentMessage',payload:{id,type:'agentMessage',text:answer}});this.events.emit({type:'turn.completed',nativeTurnId:id,status:'completed'});}
++  unknown(){this.events.emit({type:'turn.completed',nativeTurnId:'local-turn-'+this.turns.length,status:'unknown',error:'controlled original transport loss'});}
++  async respond(){}async interrupt(){}async close(){this.events.emit({type:'exit',code:0,signal:null});}
++ }
++ const instances:GroupDriver[]=[];const runs=new AgentRunService({store:f.store,drivers:new Map([['codex-app-server',{id:'codex-app-server',command:'local-fixture-only',create:()=>{const x=new GroupDriver();instances.push(x);return x as never;}}]]),processes:{read:pid=>({pid,startedAt:'controlled-local-driver'}),state:()=> 'unknown'},host:{instanceId:f.owner,pid:process.pid,startedAt:null}});
++ const tasks=new AgentTaskService({store:f.store,runs,profileDriver:()=> 'codex-app-server',resolveLaunch:async()=>{throw Error('No automatic model/native in this isolated fixture');}});
++ const kicks:string[]=[],groupRoot=join(realpathSync(f.root),'group-private-owned'),groupScope={projectId:'project',teamId:f.team.id,groupId:f.team.groupId};let clock=timestamp+100,drain=false;
++ const realUnavailable=new BotNativeQualification({agents:{configs:()=>[],tools:()=>[],providers:()=>[]} as never,registry:{list:()=>({items:[]})} as never,methods:new OfficialBotMethods(f.db,f.root),plans:f.plans,budget:f.budget});
++ const prep=new BotPreparationService({store:f.store,tasks,works:f.works,teams:f.teams,actors:f.actors});
++ const convMissing=new BotGroupConversationService({store:f.store,tasks:{kick:id=>kicks.push(id)},runs,teams:f.teams,works:f.works,root:groupRoot,ownerEpoch:f.owner},realUnavailable.group,()=>clock);
++ const scope=(text:string)=>({...groupScope,kind:'question' as const,requestId:randomUUID(),text,directoryId:'dir'});
++ let conv:BotGroupConversationService|undefined,rebuilt:BotGroupConversationService|undefined,runs2:AgentRunService|undefined;
++ try{
++  const before={tasks:f.count('agent_tasks'),works:f.db.prepare('SELECT count(*) FROM bot_works').pluck().get(),runs:f.count('bot_work_runs'),nativeRuns:f.db.prepare('SELECT count(*) FROM capability_runs').pluck().get()};
++  const blockedGroup=new BotGroupService(f.works,f.teams,f.store,prep,()=>clock,convMissing),blockedInput=scope('普通问题不创建Work：当前状态是什么？'),blocked=blockedGroup.send(blockedInput);
++  expect(blocked).toMatchObject({state:'blocked',workId:null,taskId:null,turnId:null,reply:null});expect(blockedGroup.send(blockedInput)).toEqual(blocked);expect(kicks).toEqual([]);expect(f.count('agent_tasks')).toBe(before.tasks);expect(f.count('bot_work_runs')).toBe(before.runs);expect(f.db.prepare('SELECT count(*) FROM bot_works').pluck().get()).toBe(before.works);expect(f.db.prepare('SELECT count(*) FROM capability_runs').pluck().get()).toBe(before.nativeRuns);
++  convMissing.close();
++  const cap=(target:any,spec:any)=>({proofId:'controlled-group-capability',proofDigest:sha('capability'),driverId:'codex-app-server',executableDigest:sha('local-exec'),version:'0.169.0',configurationDigest:botCanonicalDigest(target.model),channel:'developer-instructions' as const,continuity:'native-persistent' as const,staticProof:sha(spec.payloadDigest),manualCompressionProof:sha('controlled manual'),automaticCompressionProof:sha('controlled auto'),currentReadProof:sha('controlled read'),effectBoundaryProof:sha('controlled read only'),frozenRestoreProof:sha('controlled restore'),notification:{kind:'none' as const}});
++  let permission=true;const native:BotGroupNativeAuthority={available:()=>true,inspect:(target,spec)=>permission?{ready:true,qualification:{driverId:'codex-app-server',tier:'ask',proof:{id:'controlled-qualified-answer',digest:botCanonicalDigest({target,role:spec.payloadDigest})}}}:{ready:false,reason:'controlled authorization absent'},
++    capabilityForLaunch:(target,spec)=>cap(target,spec),currentCapability:(target,spec)=>permission?cap(target,spec):null,authorize:()=>permission,
++    drain:(_target,original)=>drain?{originalReceiptId:original.receiptId,digest:botCanonicalDigest(original),nativeSafe:true,descendantsSafe:true,businessSafe:true,admissionFrozen:true}:null};
++  const admissions=new BotAdmissionService(f.store,f.queue,f.actors,f.plans,f.attempts,f.quality,f.budget,f.owner,f.resource,()=>clock);
++  conv=new BotGroupConversationService({store:f.store,tasks:{kick:id=>kicks.push(id)},runs,teams:f.teams,works:f.works,root:groupRoot,ownerEpoch:f.owner,earlierWorkReady:(id,time)=>admissions.hasEarlierReady(id,time)},native,()=>clock);
++  admissions.attachGroupQueue((id,time)=>conv!.earlierReady(id,time));
++  tasks.attachManagedWork({isManagedTask:id=>conv!.owns(id)||f.actors.isManagedTask(id),isWorkOwnedTask:id=>conv!.owns(id)||f.actors.isManagedTask(id),claim:()=>false,hasCurrentClaim:()=>false,readOnlyTask:id=>conv!.owns(id),conflictsWithIdentity:()=>false,beforeNativeIssue:()=>false});
++  const groups=new BotGroupService(f.works,f.teams,f.store,prep,()=>clock,conv),active=f.pending(f.makeWork(),f.leader);
++  const firstWork=admissions.tryClaim(active.taskId,active.turnId);expect(firstWork.granted).toBe(true);
++  // Project material is never copied into the private group carrier, and is
++  // never presented as question-context input.
++  writeFileSync(join(f.dir,'fixture-private-project.md'),'private sample outside group material root');
++  clock++;const firstInput=scope('第一条普通问题：原文与事实？'),first=groups.send(firstInput);clock++;const secondInput=scope('第二条普通问题：仅这个输入'),second=groups.send(secondInput);
++  expect(first.state).toBe('queued');expect(second.state).toBe('queued');expect(first.taskId).toBe(second.taskId);expect(first.turnId).not.toBe(second.turnId);
++  expect(f.store.inputForTurn(first.turnId!)?.input_ref).toBe(JSON.stringify({text:firstInput.text}));expect(JSON.parse(f.store.inputForTurn(second.turnId!)!.input_ref).text).toBe(secondInput.text);
++  expect(groups.send(firstInput)).toEqual(first);expect(()=>groups.send({...firstInput,text:'different local input'})).toThrow('其他意图');
++  expect(f.count('bot_work_runs')).toBe(before.runs);expect(f.db.prepare('SELECT count(*) FROM bot_group_conversations').pluck().get()).toBe(1);
++  const carrier=first.taskId!,carrierRoot=f.store.task(carrier)!.cwd;expect(carrierRoot).not.toBe(f.dir);expect((await import('node:fs')).readdirSync(carrierRoot)).toEqual([]);
++  expect(tasks.list().find(t=>t.taskId===carrier)).toMatchObject({managedHidden:true});
++  await expect(tasks.submit(carrier,{clientInputId:randomUUID(),expectedSelectionRevision:tasks.snapshot(carrier).selectionRevision,text:'ordinary route should not modify group carrier'})).rejects.toThrow();
++  expect(conv.claim(carrier,first.turnId!)).toBe(false);expect(conv.claim(carrier,second.turnId!)).toBe(false);
++  clock++;const later=f.pending(f.makeWork(),f.leader),laterGrant=admissions.tryClaim(later.taskId,later.turnId);expect(laterGrant.granted).toBe(false);
++  const workRun=f.issue(active);f.store.endTurn(active.turnId,'completed');f.store.finishRun(workRun,active.taskId,'stopped',null);admissions.release(active.taskId,active.turnId,originalM14TurnTerminal(f.store,active.taskId,active.turnId)!.receiptId);
++  expect(conv.claim(carrier,first.turnId!)).toBe(true);expect(admissions.tryClaim(later.taskId,later.turnId).granted).toBe(false);expect(conv.claim(carrier,second.turnId!)).toBe(false);
++  const executable={path:'/fixture/local-group-driver',version:'0.169.0'},open=async(turnId:string)=>{
++   const role=conv!.contextForLaunch(carrier,executable),result=await runs.open({taskId:carrier,driverId:'codex-app-server',profileId:'profile',executable,cwd:carrierRoot,env:{},stateRoot:join(f.root,'controlled-group-native-state'),compatibility:{},tier:'ask',model:'sample',readOnly:true,managedContext:role});
++   const stored=f.store.inputForTurn(turnId)!;expect(await runs.dispatch(result.runId,turnId,{clientInputId:stored.client_input_id,text:JSON.parse(stored.input_ref).text,model:'sample',effort:'high',tier:'ask'},async()=>conv!.beforeNativeIssue(carrier,turnId,result.runId,{model:'sample',effort:'high',tier:'ask'}))).toBeTruthy();
++   return {result,instance:instances.at(-1)!};
++  };
++  const one=await open(first.turnId!);
++  const dummyDelegation={list:()=>[],call:async()=>{throw Error('ordinary delegate must not be called for group');}};
++  const tools=new BotHostTools({actors:f.actors,runs,runtime:{} as never,plans:f.plans,attempts:f.attempts,artifacts:f.artifacts,evidence:f.evidence,quality:f.quality,delegations:dummyDelegation as never,memory:{} as never,groups:conv});
++  const sig=new AbortController().signal,ctx=(runId:string)=>({run:{taskId:carrier,runId},signal:sig}) as never,c1=ctx(one.result.runId);
++  expect(tools.list(c1).map(v=>v.name)).toEqual(['wy_work_context','wy_work_input']);
++  const current=await tools.call(c1,'wy_work_context',{},sig) as any;expect(current.inputs).toEqual([{ref:'group-question:'+first.id,digest:sha(firstInput.text),mime:'text/plain',fullReadRequired:true}]);
++  const body=await tools.call(c1,'wy_work_input',{ref:current.inputs[0].ref},sig) as any;expect(Buffer.from(body.base64,'base64').toString()).toBe(firstInput.text);
++  await expect(tools.call(c1,'wy_work_input',{ref:'other-local-question'},sig)).rejects.toThrow('获准输入');
++  await expect(tools.call(c1,'wy_work_submit_plan',{},sig)).rejects.toThrow('只允许读取');expect(f.count('bot_work_runs')).toBe(before.runs);
++  one.instance.finish('原真实本地协议答复一');await new Promise(r=>setTimeout(r,0));
++  expect(groups.receipt({...groupScope,requestId:firstInput.requestId})?.reply?.text).toBe('原真实本地协议答复一');
++  expect(f.db.prepare('SELECT state FROM bot_group_question_admissions WHERE message_id=?').pluck().get(first.id)).toBe('claimed');expect(conv.claim(carrier,second.turnId!)).toBe(false);
++  drain=true;await runs.close(one.result.runId);await new Promise(r=>setTimeout(r,0));
++  expect(f.db.prepare('SELECT state FROM bot_group_question_admissions WHERE message_id=?').pluck().get(first.id)).toBe('released');
++  // Same timestamps are avoided in this deterministic cross-lane FIFO
++  // check. Both requests were created against one shared local clock.
++  expect(admissions.tryClaim(later.taskId,later.turnId).granted).toBe(false);expect(conv.claim(carrier,second.turnId!)).toBe(true);
++  drain=false;const two=await open(second.turnId!);expect(two.result.bindingId).toBe(one.result.bindingId);expect(two.instance.nativeId).toBe(one.instance.nativeId);
++  const c2=ctx(two.result.runId),doc2=await tools.call(c2,'wy_work_context',{},sig) as any;expect(doc2.inputs).toEqual([{ref:'group-question:'+second.id,digest:sha(secondInput.text),mime:'text/plain',fullReadRequired:true}]);
++  expect(Buffer.from((await tools.call(c2,'wy_work_input',{ref:doc2.inputs[0].ref},sig) as any).base64,'base64').toString()).toBe(secondInput.text);
++  permission=false;await expect(tools.call(c2,'wy_work_context',{},sig)).rejects.toThrow();permission=true;
++  two.instance.unknown();await runs.close(two.result.runId);await new Promise(r=>setTimeout(r,0));expect(f.store.turn(second.turnId!)?.status).toBe('unknown');
++  const actualCount=instances.reduce((n,i)=>n+i.turns.length,0);expect(actualCount).toBe(2);
++  conv.close();const db2=new Database(join(f.root,'state.sqlite'));dbs.push(db2);db2.pragma('foreign_keys=ON');const store2=new AgentStore(db2),works2=new BotWorkService(db2,join(f.root,'work-content')),
++   teams2=new BotTeamService(new BotConfigurationService(db2,join(f.root,'config-content'))),owner='controlled-new-db-owner';
++  runs2=new AgentRunService({store:store2,drivers:new Map(),processes:{read:()=>null,state:()=> 'unknown'},host:{instanceId:owner,pid:process.pid,startedAt:null}});
++  rebuilt=new BotGroupConversationService({store:store2,tasks:{kick:id=>kicks.push(id)},runs:runs2,teams:teams2,works:works2,root:groupRoot,ownerEpoch:owner},native,()=>clock);
++  rebuilt.recover();expect(rebuilt.claim(carrier,second.turnId!)).toBe(false);expect(db2.prepare('SELECT state FROM bot_group_question_admissions WHERE message_id=?').pluck().get(second.id)).toBe('unknown');
++  expect(admissions.tryClaim(later.taskId,later.turnId).granted).toBe(false);
++  const restarted=new BotGroupService(works2,teams2,store2,prep,()=>clock,rebuilt);
++  expect(restarted.receipt({...groupScope,requestId:firstInput.requestId})?.reply?.text).toBe('原真实本地协议答复一');expect(restarted.send(secondInput)).toMatchObject({taskId:carrier,turnId:second.turnId,reply:null});
++  expect(instances.reduce((n,i)=>n+i.turns.length,0)).toBe(actualCount);expect(f.count('bot_work_runs')).toBe(before.runs);
++  console.info('DEV12-group-original-data',JSON.stringify({blocked,before,first:groups.receipt({...groupScope,requestId:firstInput.requestId}),second:restarted.receipt({...groupScope,requestId:secondInput.requestId}),sameCarrier:carrier,root:carrierRoot,actualHidden:true,groupTaskBinding:one.result.bindingId,oldNativeId:one.instance.nativeId,exactRawHashes:[sha(firstInput.text),sha(secondInput.text)],sameMemberWorkLater:laterGrant.admission?.id,stableSlots:true,actualProtocolCalls:actualCount,newSQLiteOwner:true,unknownOriginalState:'unknown',actualNative:false,actualACL:false}));
++ }finally{rebuilt?.close();conv?.close();convMissing.close();await runs2?.closeAll();await runs.closeAll();}
++},20000);
++
++// DEV12 independent exact lifecycle and private-document ledger checks.
++// All SQLite rows, content versions, physical roots and DirectoryQueue are
++// production implementations. Native acceptance, driver identity and drain
++// inputs are explicitly controlled; this cannot qualify an actual ACL.
++function exactLifecycleFixture(f:ReturnType<typeof executionFixture>,hooks:{life?:M14AttemptLifecycleAuthority}){
++ const queue=new DirectoryQueue(f.store),owner='controlled-exact-lifecycle-owner',budget=new BotBudgetService(f.works,new M14ManagedTurnBudget(f.store)),
++  privateRoot=new BotPrivateWorkspaceService(join(realpathSync(f.root),'exact-private-documents'),f.db,f.attempts,f.plans,()=>timestamp);
++ let permission=true,drained=true;const resource=new M14BotResourceAuthority(f.store,queue,{
++   inspect:(input,observed)=>{
++    if(!permission)return {ready:false,reason:'controlled current ACL proof unavailable'};
++    const row=f.attempts.row(input.attemptId!),contract=f.plans.hostNode(row.work_run_id,row.node_key).node.contract.task.access;
++    if(contract.workspace==='shared-directory'){
++      const id=directoryIdentity(observed.cwd,observed.projectRoots).identity;
++      return {ready:true,proof:{id:'controlled-shared-physical-policy',digest:botCanonicalDigest(id),kind:'shared-write',allowedIdentity:id,immutableInputs:false}};
++    }
++    const w=privateRoot.current(row);
++    return observed.cwd===w.path?{ready:true,proof:{id:'controlled-private-physical-policy',digest:botCanonicalDigest(w),kind:'private-documents',allowedIdentity:w.identity,immutableInputs:true}}:{ready:false,reason:'private path drift'};
++   },
++   drain:(input,_proof,_run,receipt)=>{
++    const original=originalM14TurnTerminal(f.store,input.taskId,input.turnId),ok=drained&&original?.receiptId===receipt;
++    return {originalReceiptId:receipt,originalDigest:original?.digest??botCanonicalDigest(receipt),nativeSafe:ok,descendantsSafe:ok,businessSafe:ok,admissionFrozen:ok,actualQueueReleased:ok};
++   }
++  });
++ const admissions=new BotAdmissionService(f.store,queue,f.actors,f.plans,f.attempts,f.quality,budget,owner,resource,()=>timestamp),
++  life=new M14AttemptLifecycleAuthority(f.store,queue,admissions);hooks.life=life;
++ type PrivateRoot=ReturnType<BotPrivateWorkspaceService['prepare']>;
++ type Resident={taskId:string;runId:string;turnId:string;bindingId:string;delegationId:string;agentAttemptId:string;ordinal:number;queueId:string|null;workspace:PrivateRoot|null;admissionId:string;operationId:string};
++ function begin(id:string,previous?:Resident){
++  const row=f.attempts.row(id),contract=f.plans.hostNode(row.work_run_id,row.node_key).node.contract.task.access;
++  expect(f.attempts.beginDispatch({taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId},id).mayIssueNative).toBe(true);
++  const workspace=contract.workspace==='private-work-documents'?privateRoot.prepare(f.attempts.row(id)):null;
++  if(workspace)expect(privateRoot.prepare(f.attempts.row(id))).toEqual(workspace);
++  const cwd=workspace?.path??f.dir;
++  const taskId=previous?.taskId??f.store.createTask({projectId:'project',dirId:workspace?null:'dir',cwd,parentTaskId:f.actor.taskId,title:'Same local document result',
++    selection:{driverId:'codex-app-server',profileId:'profile',model:'sample',effort:'high',tier:'ask'}});
++  const delegationId=previous?.delegationId??randomUUID(),agentAttemptId=randomUUID(),ordinal=(previous?.ordinal??0)+1;
++  const turn=f.store.acceptTurn({taskId,clientInputId:'delegate-'+agentAttemptId,text:'Read exact governed host contract',sourceKind:'delegation'}).turn;
++  if(!previous)f.db.prepare("INSERT INTO agent_delegations(delegation_id,parent_task_id,child_task_id,parent_run_id,target_json,access,request_key,delivery_state,created_at,updated_at) VALUES(?,?,?,?,?,'write',?,'queued',?,?)")
++    .run(delegationId,f.actor.taskId,taskId,f.actor.runId,JSON.stringify({managed:true,strategy:workspace?'private':'serial',...(workspace?{privateWorkspace:workspace}:{})}),row.request_key,'2026-12-07','2026-12-07');
++  const request={sourceKind:'delegation',requestKey:row.request_key,sourceTaskId:row.source_task_id,parentRunId:row.source_run_id,parentTurnId:row.source_turn_id,text:'Current exact accepted host contract'};
++  f.db.prepare("INSERT INTO agent_delegation_attempts(attempt_id,delegation_id,ordinal,kind,input_ref,child_turn_id,created_at) VALUES(?,?,?,?,?,?,?)")
++    .run(agentAttemptId,delegationId,ordinal,previous?'rework':'initial',JSON.stringify(request),turn.turn_id,'2026-12-07');
++  if(previous){
++    const old=f.attempts.row(row.previous_attempt_id!),match={delegationId,agentAttemptId,childTaskId:taskId,ordinal};
++    expect(life.verifyReattempt(old,f.attempts.row(id),match)).toBe(true);
++    expect(life.verifyReattempt(old,f.attempts.row(id),{...match,agentAttemptId:previous.agentAttemptId})).toBe(false);
++    expect(life.verifyReattempt(old,f.attempts.row(id),{...match,ordinal:ordinal+1})).toBe(false);
++  }
++  expect(f.attempts.reconcileDelegation(id).actual).toMatchObject({taskId,delegationId,attemptId:agentAttemptId});
++  return {taskId,turnId:turn.turn_id,delegationId,agentAttemptId,ordinal,workspace,cwd,previous};
++ }
++ function issue(pending:ReturnType<typeof begin>):Resident{
++  permission=false;const missing=admissions.tryClaim(pending.taskId,pending.turnId);expect(missing.granted).toBe(false);expect(queue.forTask(pending.taskId)).toBeUndefined();
++  permission=true;const claim=admissions.tryClaim(pending.taskId,pending.turnId);expect(claim.granted,claim.admission?.reason).toBe(true);
++  const queueId=claim.admission!.resource!.actualQueueId;
++  const bindingId=pending.previous?.bindingId??f.store.createBinding({task_id:pending.taskId,driver_id:'codex-app-server',profile_id:'profile',continuation_hash:botCanonicalDigest(pending.taskId),state_root:join(f.root,'fixture-native-state'),cwd_identity:pending.cwd});
++  if(!pending.previous)f.store.confirmNative(bindingId,'controlled-native-'+pending.taskId);
++  const runId=randomUUID(),generation=f.store.nextGeneration(bindingId);
++  f.store.insertRun({runId,taskId:pending.taskId,projectId:'project',driverId:'codex-app-server',bindingId,generation,owner:{instanceId:owner,pid:1,startedAt:null},launchPlanHash:botCanonicalDigest(runId)});
++  f.store.attachRunProcess(runId,pending.taskId,1234,null);
++  expect(admissions.beforeNativeIssue(pending.taskId,pending.turnId,runId,{model:'sample',effort:'high',tier:'ask'})).toBe(true);
++  if(queueId)queue.bind(queueId,runId);
++  f.store.dispatchTurn(pending.turnId,runId);f.store.startTurn(pending.turnId,'controlled-native-turn-'+randomUUID());
++  return {taskId:pending.taskId,runId,turnId:pending.turnId,bindingId,delegationId:pending.delegationId,agentAttemptId:pending.agentAttemptId,ordinal:pending.ordinal,queueId,workspace:pending.workspace,admissionId:claim.admission!.id,operationId:claim.admission!.budgetOperationId!};
++ }
++ function complete(id:string,child:Resident){
++  f.store.endTurn(child.turnId,'completed');f.store.finishRun(child.runId,child.taskId,'stopped',null);
++  const terminal={task_id:child.taskId,run_id:child.runId,turn_id:child.turnId,status:'completed'},original=originalM14TurnTerminal(f.store,child.taskId,child.turnId)!;
++  expect(original).toBeTruthy();expect(life.terminal(f.attempts.row(id),terminal)).toBe(false);
++  expect(()=>f.attempts.settleTerminal(id)).toThrow('仍不可核');
++  // Original terminal receipt alone is not safe native/business drain.
++  drained=false;expect(()=>admissions.release(child.taskId,child.turnId,original.receiptId)).toThrow('仍未安全');drained=true;
++  expect(()=>admissions.release(child.taskId,child.turnId,'different-local-receipt')).toThrow('仍未安全');
++  if(child.queueId){
++    expect(queue.get(child.queueId)).toMatchObject({state:'active',task_id:child.taskId,run_id:child.runId});
++    expect(()=>admissions.release(child.taskId,child.turnId,original.receiptId)).toThrow('仍未安全');
++    expect(()=>queue.release(child.queueId!,{nativeExited:true,descendantsDrained:false,businessDrained:true,admissionFrozen:true})).toThrow('仍未排空');
++    expect(queue.get(child.queueId)?.state).toBe('active');
++    expect(queue.release(child.queueId,{nativeExited:true,descendantsDrained:true,businessDrained:true,admissionFrozen:true})).toBe(true);
++    expect(life.terminal(f.attempts.row(id),terminal)).toBe(false);
++  }
++  const release=admissions.release(child.taskId,child.turnId,original.receiptId);
++  expect(release).toMatchObject({state:'released',drain:{originalReceiptId:original.receiptId,actualQueueReleased:true}});
++  expect(life.terminal(f.attempts.row(id),terminal)).toBe(true);
++  expect(f.attempts.settleTerminal(id).state).toBe('completed');expect(life.completed(f.attempts.row(id))).toBe(true);
++  expect(life.authorizeBusinessRework(f.attempts.row(id),'business-rework')).toBe(true);
++  expect(life.authorizeBusinessRework(f.attempts.row(id),'transient-retry')).toBe(false);
++  budget.settle(child.operationId,original.receiptId);
++  // This row is the explicitly controlled acceptance/notification boundary;
++  // the actual DelegationService is separately exercised with scripted
++  // driver events in the independent delegation-service test.
++  f.db.prepare('UPDATE agent_delegation_attempts SET notified_at=? WHERE attempt_id=?').run('2026-12-07T06:00:00.000Z',child.agentAttemptId);
++  return {terminal,original,release,quality:f.quality.refreshNode(f.runId,f.attempts.row(id).node_key)};
++ }
++ return {queue,budget,admissions,life,privateRoot,begin,issue,complete};
++}
++it('DEV12 independent M14 lifecycle: actual shared-directory queue and exact terminal/run/admission release events are jointly required',()=>{
++ const hooks:{life?:M14AttemptLifecycleAuthority}={},f=executionFixture({withReview:false,privateLead:true,lifecycleHooks:hooks,
++   authorAccess:{mode:'write',workspace:'shared-directory',policyRef:'controlled-local-policy',paths:[{path:'sample.md',operation:'write'}]}});
++ const x=exactLifecycleFixture(f,hooks),a=f.reserve('one'),pending=x.begin(a.id),child=x.issue(pending);
++ expect(child.queueId).toBeTruthy();expect(f.dir===f.store.task(child.taskId)?.cwd).toBe(true);
++ const other=f.store.createTask({projectId:'project',dirId:'dir',cwd:f.dir,title:'Ordinary actual next writer',selection:{driverId:'codex-app-server',profileId:'profile',tier:'ask'}});
++ const later=x.queue.enter(other,directoryIdentity(f.dir,[f.dir]).identity);expect(x.queue.canAcquire(later.queue_id)).toBe(false);
++ expect(x.queue.forTask(other)?.state).toBe('queued');
++ const artifact=f.publish(a.id,child);f.validation(a.id,child,artifact.ref);
++ const exact=x.complete(a.id,child);expect(exact.quality.status).toBe('PASS');
++ expect(x.queue.get(child.queueId!)?.state).toBe('released');
++ expect(x.queue.acquire(later.queue_id)).toBe(true);expect(x.queue.get(later.queue_id)?.state).toBe('active');
++ expect(x.life.terminal(f.attempts.row(a.id),{...exact.terminal,task_id:other})).toBe(false);
++ expect(x.life.terminal(f.attempts.row(a.id),{...exact.terminal,run_id:randomUUID()})).toBe(false);
++ expect(x.life.terminal(f.attempts.row(a.id),{...exact.terminal,turn_id:randomUUID()})).toBe(false);
++ expect(x.life.terminal(f.attempts.row(a.id),{...exact.terminal,status:'failed'})).toBe(false);
++ // Loss of individual retained evidence is independently tested against
++ // the original private SQLite, via rolled-back isolated integrity states.
++ const invalidate=(sql:string,params:unknown[])=>{
++  const rollback=new Error('restore original local integrity evidence');
++  expect(()=>f.db.transaction(()=>{expect(f.db.prepare(sql).run(...params).changes).toBe(1);expect(x.life.terminal(f.attempts.row(a.id),exact.terminal)).toBe(false);
++   expect(x.life.authorizeBusinessRework(f.attempts.row(a.id),'business-rework')).toBe(false);throw rollback;})()).toThrow(rollback.message);
++  expect(x.life.completed(f.attempts.row(a.id))).toBe(true);
++ };
++ invalidate("DELETE FROM agent_events WHERE task_id=? AND event_type='turn.ended' AND json_extract(payload,'$.turnId')=?",[child.taskId,child.turnId]);
++ invalidate("DELETE FROM agent_events WHERE task_id=? AND event_type='bot.admission.released' AND json_extract(payload,'$.admissionId')=?",[child.taskId,child.admissionId]);
++ invalidate("DELETE FROM bot_work_events WHERE work_id=? AND kind='member-admission-released' AND causation_id=?",[f.work.id,child.admissionId]);
++ invalidate('UPDATE agent_directory_queue SET ended_at=NULL WHERE queue_id=?',[child.queueId]);
++ invalidate("UPDATE agent_delegation_attempts SET child_turn_id=? WHERE attempt_id=?",[f.actor.turnId,child.agentAttemptId]);
++ expect(x.queue.release(later.queue_id,{nativeExited:true,descendantsDrained:true,businessDrained:true,admissionFrozen:true})).toBe(true);
++ console.info('DEV12-lifecycle-data',JSON.stringify({workRun:f.runId,attempt:a.id,actualQueue:child.queueId,queue:f.db.prepare('SELECT * FROM agent_directory_queue WHERE queue_id=?').get(child.queueId),laterQueue:later.queue_id,child,originalReceipt:exact.original,actualRelease:exact.release,releaseWorkEvent:f.db.prepare("SELECT id,seq,payload_json FROM bot_work_events WHERE kind='member-admission-released' AND causation_id=?").get(child.admissionId),releaseM14Event:f.db.prepare("SELECT seq,payload FROM agent_events WHERE task_id=? AND event_type='bot.admission.released'").get(child.taskId),allIndependentEvidenceRequired:true,actualACL:false,controlledDrain:true}));
++});
++it('DEV12 independent private-workspace ledger: same-name role drafts are different actual roots; business rework uses the exact previous root, Task and M14 attempt receipt',async()=>{
++ const hooks:{life?:M14AttemptLifecycleAuthority}={},f=executionFixture({privateLead:true,lifecycleHooks:hooks}),x=exactLifecycleFixture(f,hooks),{readFileSync,readdirSync,lstatSync}=await import('node:fs'),{createHash}=await import('node:crypto');
++ const hash=(p:string)=>createHash('sha256').update(readFileSync(p)).digest('hex');
++ writeFileSync(join(f.dir,'project-private-original.md'),'ordinary project sample must not be copied');
++ const author=f.reserve('one'),first=x.begin(author.id),rootA=first.workspace!;
++ expect(rootA.path).not.toBe(f.dir);expect(readdirSync(rootA.path)).toEqual(['drafts']);
++ const draftA=join(rootA.path,'drafts','same-name.md');writeFileSync(draftA,'Author original draft bytes');const aHash=hash(draftA);
++ const a=x.issue(first),v1=f.publish(author.id,a);f.validation(author.id,a,v1.ref);
++ expect(()=>f.attempts.reserveReattempt({taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId},f.input('one','premature'),author.id,'business-rework')).toThrow('安全');
++ const doneA=x.complete(author.id,a);expect(doneA.quality.status).toBe('WAITING');
++ const review=f.reserve('review'),second=x.begin(review.id),rootB=second.workspace!;
++ expect(rootB.path).not.toBe(rootA.path);expect(rootB.identity).not.toBe(rootA.identity);expect(readdirSync(rootB.path)).toEqual(['drafts']);
++ const draftB=join(rootB.path,'drafts','same-name.md');writeFileSync(draftB,'Reviewer separate draft bytes');const bHash=hash(draftB);
++ const b=x.issue(second);expect(f.store.task(a.taskId)?.title).toBe(f.store.task(b.taskId)?.title);expect(f.store.task(a.taskId)?.cwd).toBe(rootA.path);expect(f.store.task(b.taskId)?.cwd).toBe(rootB.path);
++ const report=f.publish(review.id,b,'report','review');f.validation(review.id,b,report.ref);f.reviewOutcome(review.id,b,v1.ref,report.ref,'FAIL');x.complete(review.id,b);
++ expect(f.quality.refreshNode(f.runId,'one').status).toBe('FAIL');
++ const rework=f.attempts.reserveReattempt({taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId},f.input('one','Original authorized business rework'),author.id,'business-rework'),same=x.begin(rework.id,a);
++ expect(same.workspace).toEqual(rootA);expect(same.taskId).toBe(a.taskId);expect(same.delegationId).toBe(a.delegationId);expect(same.agentAttemptId).not.toBe(a.agentAttemptId);
++ expect(()=>x.privateRoot.current(f.attempts.row(author.id))).toThrow('不属于当前');
++ expect(x.privateRoot.current(f.attempts.row(rework.id))).toEqual(rootA);
++ expect(hash(draftA)).toBe(aHash);expect(hash(draftB)).toBe(bHash);
++ const records=f.db.prepare('SELECT * FROM bot_private_workspaces ORDER BY node_key').all() as any[];
++ expect(records).toHaveLength(2);expect(records.find(r=>r.node_key==='one')).toMatchObject({first_attempt_id:author.id,current_attempt_id:rework.id,physical_path:rootA.path,device:rootA.device,inode:rootA.inode});
++ expect(records.find(r=>r.node_key==='review')).toMatchObject({first_attempt_id:review.id,current_attempt_id:review.id,physical_path:rootB.path});
++ const next=x.issue(same);expect(next.bindingId).toBe(a.bindingId);expect(next.runId).not.toBe(a.runId);expect(next.turnId).not.toBe(a.turnId);
++ const v2=f.publish(rework.id,next);expect(v2.ref.ordinal).toBe(2);expect(f.repo.exact(f.runId,v1.ref).markdown).toBe(v1.markdown);expect(f.repo.history(f.runId,v1.artifactId)).toHaveLength(2);
++ f.validation(rework.id,next,v2.ref);x.complete(rework.id,next);
++ expect(hash(draftA)).toBe(aHash);expect(hash(draftB)).toBe(bHash);
++ expect(lstatSync(join(rootA.path,'drafts')).isSymbolicLink()).toBe(false);
++ // Controlled local directory identity substitution check, no real ACL.
++ rmSync(join(rootA.path,'drafts'),{recursive:true});symlinkSync(join(rootB.path,'drafts'),join(rootA.path,'drafts'),'dir');
++ expect(()=>x.privateRoot.current(f.attempts.row(rework.id))).toThrow('身份变化');expect(hash(draftB)).toBe(bHash);
++ console.info('DEV12-private-ledger-data',JSON.stringify({recordedRoots:records,oldAttempt:author.id,newAttempt:rework.id,oldM14Child:a,newM14Child:next,independentReviewer:b,oldVersion:v1.ref,newVersion:v2.ref,draftHashes:[aHash,bHash],sameTitle:true,originalTask:true,originalRoot:true,originalBinding:true,symlinkRejected:true,controlledAcceptanceDrain:true,actualACL:false}));
++});
++
++// Distinct requests accepted in the same clock millisecond are still
++// ordered by their actual acceptance into the stable member's ready queue.
++// No private DB is rewritten to simulate this; the services share one clock
++// and receive deliberately ordered requests while an earlier owner holds it.
++it.each(['group-first','work-first'] as const)('DEV12 independent group/Work same-ms stable FIFO: %s original request must not be bypassed by later ready request',async(order)=>{
++ const f=admissionFixture(),clock=()=>timestamp,runs=new AgentRunService({store:f.store,drivers:new Map(),processes:{read:()=>null,state:()=> 'unknown'},host:{instanceId:f.owner,pid:process.pid,startedAt:null}});
++ const tasks=new AgentTaskService({store:f.store,runs,profileDriver:()=> 'codex-app-server',resolveLaunch:async()=>{throw Error('No provider or automatic native work in this local fixture');}});
++ const native:BotGroupNativeAuthority={available:()=>true,inspect:(target,spec)=>({ready:true,qualification:{driverId:'codex-app-server',tier:'ask',proof:{id:'controlled-fifo-native',digest:botCanonicalDigest({target,role:spec.payloadDigest})}}}),
++   capabilityForLaunch:()=>null,currentCapability:()=>null,authorize:()=>false,drain:()=>null};
++ const conv=new BotGroupConversationService({store:f.store,tasks:{kick:()=>{}},runs,teams:f.teams,works:f.works,root:join(realpathSync(f.root),'same-ms-group-private'),ownerEpoch:f.owner,earlierWorkReady:(member,time)=>f.admissions.hasEarlierReady(member,time)},native,clock);
++ f.admissions.attachGroupQueue((m,time)=>conv.earlierReady(m,time));
++ const prep=new BotPreparationService({store:f.store,tasks,works:f.works,teams:f.teams,actors:f.actors}),
++   groups=new BotGroupService(f.works,f.teams,f.store,prep,clock,conv);
++ try{
++  const prior=f.pending(f.makeWork(),f.leader);expect(f.claim(prior).granted).toBe(true);
++  const pushGroup=()=>groups.send({projectId:'project',teamId:f.team.id,groupId:f.team.groupId,kind:'question',requestId:randomUUID(),text:'Ordinary same-ms order question',directoryId:'dir'});
++  const pushWork=()=>{const p=f.pending(f.makeWork(),f.leader);expect(f.claim(p).granted).toBe(false);return p;};
++  let group:ReturnType<typeof pushGroup>,work:ReturnType<typeof pushWork>;
++  if(order==='group-first'){group=pushGroup();work=pushWork();}else{work=pushWork();group=pushGroup();}
++  expect(group.state).toBe('queued');expect(conv.claim(group.taskId!,group.turnId!)).toBe(false);
++  const ga=f.db.prepare('SELECT * FROM bot_group_question_admissions WHERE message_id=?').get(group.id) as any,
++    wa=f.db.prepare('SELECT * FROM bot_admissions WHERE task_id=? AND turn_id=?').get(work.taskId,work.turnId) as any;
++  expect(ga.created_at).toBe(wa.created_at);expect(ga.state).toBe('queued');expect(wa.state).toBe('queued');
++  const gEvent=f.db.prepare("SELECT seq FROM agent_events WHERE task_id=? AND event_type='bot.group.question.accepted'").pluck().get(group.taskId!) as number;
++  const wEvent=f.db.prepare("SELECT seq FROM bot_work_events WHERE kind='member-admission-queued' AND causation_id=?").pluck().get(wa.id);
++  const oldRun=f.issue(prior);f.store.endTurn(prior.turnId,'completed');f.store.finishRun(oldRun,prior.taskId,'stopped',null);
++  f.admissions.release(prior.taskId,prior.turnId,originalM14TurnTerminal(f.store,prior.taskId,prior.turnId)!.receiptId);
++  const attemptLater=order==='group-first'?f.claim(work).granted:conv.claim(group.taskId!,group.turnId!);
++  const currentGroup=f.db.prepare('SELECT state FROM bot_group_question_admissions WHERE message_id=?').pluck().get(group.id),
++    currentWork=f.db.prepare('SELECT state FROM bot_admissions WHERE id=?').pluck().get(wa.id);
++  console.info('DEV12-group-same-ms-data',JSON.stringify({actualAcceptanceOrder:order,sharedClock:ga.created_at,groupMessageId:group.id,groupTask:group.taskId,groupTurn:group.turnId,groupEventSeq:gEvent,workAdmissionId:wa.id,workTask:work.taskId,workTurn:work.turnId,workEventSeq:wEvent,firstPriorEnded:true,attemptLater,expectedLaterGranted:false,currentGroup,currentWork,actualNative:false}));
++  expect(attemptLater,'A later original request cannot bypass the earlier ready request merely because the clock timestamp is identical').toBe(false);
++  const attemptEarlier=order==='group-first'?conv.claim(group.taskId!,group.turnId!):f.claim(work).granted;
++  expect(attemptEarlier).toBe(true);
++ }finally{conv.close();await runs.closeAll();}
++});

@@ -1,0 +1,81 @@
+
+it('DEV21 E precondition — actual independent local Git worktrees and immutable artifact versions, all native rows controlled and drained',async()=>{
+  const f=executionFixture({gitFlow:true}),baseBytes='B034 GIT EXACT ORIGINAL BASE\n'+Array.from({length:16},(_,i)=>'Unchanged local context '+(i+1)+'\n').join('');
+  git(f.dir,'init','--initial-branch=main');git(f.dir,'config','user.name','Formal local QA');git(f.dir,'config','user.email','qa-fixture@example.invalid');git(f.dir,'config','core.hooksPath',hooks);git(f.dir,'config','commit.gpgsign','false');
+  expect(git(f.dir,'remote')).toBe('');writeFileSync(join(f.dir,'local.txt'),baseBytes);git(f.dir,'add','--','local.txt');git(f.dir,'commit','-m','isolated original base');const base=git(f.dir,'rev-parse','HEAD');
+  const commands:unknown[]=[],mkGit=(x:typeof f)=>new GitWorkspaces({store:x.store,home,command:async(cwd,command,args,ms,options)=>{
+    expect(command).toBe('git');expect(inside(own,realpathSync(cwd))).toBe(true);
+    expect(['rev-parse','show-ref','check-ref-format','worktree','ls-files','status','add','commit','rev-list','diff'].includes(args[0])).toBe(true);
+    if(args[0]==='worktree'){expect(args.slice(0,3)).toEqual(['worktree','add','-b']);expect(inside(join(home,'.willyou/worktrees'),args[4])).toBe(true);expect(args[5]).toBe(base);}
+    const res=await runWorkspaceCommand(cwd,'/usr/bin/git',args,ms,options);commands.push({cwd,args,result:res});return res;
+  }});
+  const artifactAuthority=new M14GitArtifactAuthority(f.store);
+  function submissions(x:typeof f){const guard=new M14GitInputAuthority({store:x.store,attempts:x.attempts,artifacts:x.repo,plans:x.plans});x.attempts.attachGitInputs(guard);
+    const s=new BotArtifactService(x.attempts,x.repo,new M14GitArtifactAuthority(x.store),()=>timestamp);s.attachGitInputs((row,proof)=>guard.verifyCandidate(row,proof));return s;}
+  const authorA=submissions(f),workspaceA=mkGit(f),first=f.reserve('one');
+  const child=await f.childFor(first.id,f.author,undefined,async id=>{
+    const p=await workspaceA.create({parentTaskId:f.actor.taskId,childTaskId:id,projectId:f.projectId,projectName:'git-p1',title:'A-version-author',cwd:f.dir,expectedBranch:'main',expectedRoot:f.dir,baseCommit:base});
+    expect(p?.workspace.state).toBe('ready');expect(JSON.parse(p!.workspace.deps_result!).state).toBe('skipped');return p!.cwd;
+  });
+  const wa=workspaceA.workspace(child.taskId)!;expect(wa.state).toBe('ready');const tree=realpathSync(wa.path);expect(git(tree,'rev-parse','HEAD')).toBe(base);
+  const version=async(x:typeof f,s:BotArtifactService,w:GitWorkspaces,a:any,c:any,number:number,kind:string,startHead:string)=>{
+    const registered=w.workspace(c.taskId)!;const wt=realpathSync(registered.path),marker='B034 '+kind+' SEALED GIT V'+number+' EXACT ORIGINAL',bytes=marker+'\n'+baseBytes.split('\n').slice(1).join('\n');
+    writeFileSync(join(wt,'local.txt'),bytes);const range=await w.finalize(c.taskId,c.agentAttemptId,'sealed '+kind+' V'+number,startHead);
+    expect(range?.base).toBe(startHead);expect(git(wt,'status','--porcelain')).toBe('');expect(range?.commits.length).toBe(1);const commit=git(wt,'rev-parse','HEAD');expect(range?.head).toBe(commit);
+    const provenance=x.db.prepare('SELECT * FROM agent_commit_provenance WHERE commit_sha=? AND workspace_id=? AND attempt_id=?').get(commit,registered.workspace_id,c.agentAttemptId);expect(provenance).toBeTruthy();
+    const sections=x.sections('implementation');sections.baseline=marker+' — base '+base+' / exact commit '+commit+'\n';sections.changes='独立原文件 local.txt · '+marker+'\n';
+    const artifact=s.submit(x.source(c),{attemptId:a.id,clientRequestId:'immutable-'+kind+'-V'+number,outputKey:'out',sections,gitCandidate:{workspaceId:registered.workspace_id,commitSha:commit}});
+    expect(artifact.ref.ordinal).toBe(number);expect(artifact.gitProof).toMatchObject({workspaceId:registered.workspace_id,baseCommit:base,commitSha:commit});expect(sha(artifact.markdown)).toBe(artifact.ref.digest);
+    const raw=execFileSync('/usr/bin/git',['show',commit+':local.txt'],{cwd:wt,env:gitEnv});expect(raw).toEqual(Buffer.from(bytes));
+    return {artifact,marker,bytes,fileHash:sha(raw),base,commit,range,provenance,workspace:registered};
+  };
+  const v1=await version(f,authorA,workspaceA,first,child,1,'A',base);
+  f.record(first.id,child,[{kind:'author-self-test',key:'check',target:v1.artifact.ref,status:'pass',changeFact:null,detail:'Controlled author prerequisite evidence only'},{kind:'change-fact',key:'update',target:v1.artifact.ref,status:'pass',changeFact:'update',detail:'Actual local Git commit'}]);
+  f.finish(first.id,child);const review=f.reserve('review'),reviewer=await f.childFor(review.id,f.reviewer),report=f.publish(review.id,reviewer,'report','review');
+  f.validation(review.id,reviewer,report.ref);f.reviewOutcome(review.id,reviewer,v1.artifact.ref,report.ref,'FAIL');f.finish(review.id,reviewer);expect(f.quality.refreshNode(f.runId,'one').status).toBe('FAIL');
+  const second=f.attempts.reserveReattempt(f.source,f.input('one','Controlled reviewed exact V2 fixture'),first.id,'business-rework'),again=await f.childFor(second.id,f.author,child),v2=await version(f,authorA,workspaceA,second,again,2,'A',v1.commit);
+  expect(v1.artifact.ref.artifactId).toBe(v2.artifact.ref.artifactId);expect(v1.commit).not.toBe(v2.commit);expect(v1.fileHash).not.toBe(v2.fileHash);expect(f.repo.exact(f.runId,v1.artifact.ref).current).toBe(false);
+  f.record(second.id,again,[{kind:'author-self-test',key:'check',target:v2.artifact.ref,status:'pass',changeFact:null,detail:'Controlled exact V2 prerequisite only'},{kind:'change-fact',key:'update',target:v2.artifact.ref,status:'pass',changeFact:'update',detail:'Actual local Git commit'}]);
+  f.finish(second.id,again);
+  // Independent Work B with own real workspace, sealed artifact and explicit PRODUCT owner revocation.
+  const B=executionFixture({gitFlow:true,shared:f}),submitB=submissions(B),workspaceB=mkGit(B),bFirst=B.reserve('one');
+  const bChild=await B.childFor(bFirst.id,B.author,undefined,async id=>{const p=await workspaceB.create({parentTaskId:B.actor.taskId,childTaskId:id,projectId:B.projectId,projectName:'git-p1',title:'B-independent-author',cwd:B.dir,expectedBranch:'main',expectedRoot:B.dir,baseCommit:base});expect(p?.workspace.state).toBe('ready');return p!.cwd;});
+  const b1=await version(B,submitB,workspaceB,bFirst,bChild,1,'B',base);
+  B.record(bFirst.id,bChild,[{kind:'author-self-test',key:'check',target:b1.artifact.ref,status:'pass',changeFact:null,detail:'Controlled prerequisite only'},{kind:'change-fact',key:'update',target:b1.artifact.ref,status:'pass',changeFact:'update',detail:'Actual separate Git commit'}]);B.finish(bFirst.id,bChild);B.actors.revoke(bChild.taskId);
+  expect(f.db.prepare('SELECT state FROM bot_work_actor_bindings WHERE task_id=?').pluck().get(bChild.taskId)).toBe('revoked');
+  // Today's mutable worktree HEAD and main same-name bytes MUST differ from both sealed revisions.
+  const laterBytes='B034 UNSEALED TODAY WORKTREE HEAD — NOT V1 OR V2\n',mainBytes='B034 LIVE MAIN SAME NAME — NOT SEALED\n',otherBytes='B034 P2 SAME NAME — FOREIGN\n';
+  writeFileSync(join(tree,'local.txt'),laterBytes);git(tree,'add','--','local.txt');git(tree,'commit','-m','private unsealed later HEAD');const later=git(tree,'rev-parse','HEAD');
+  writeFileSync(join(f.dir,'local.txt'),mainBytes);writeFileSync(join(f.otherDir,'local.txt'),otherBytes);
+  expect(new Set([sha(baseBytes),v1.fileHash,v2.fileHash,sha(mainBytes),sha(laterBytes),b1.fileHash,sha(otherBytes)]).size).toBe(7);
+  const C=f.works.createDraft({projectId:f.otherProjectId,teamId:f.other.id,origin:{kind:'group',groupId:f.other.groupId},directoryId:f.otherDirId,clientRequestId:randomUUID(),requirement:{title:'B034 跨项目 Work C',markdown:'# Independent project\n\n[原另一项目文件](local.txt)',workTypeId:null,acceptanceCriteria:[{id:'AC1',description:'Independent project; no model action'}],attachments:[]}});
+  const c=f.works.confirmRequirement({projectId:C.projectId,teamId:C.teamId,workId:C.id,origin:C.origin,revisionId:C.requirement.id,contentDigest:C.requirement.digest});expect(c.state).toBe('confirmed');expect(c.run).toBeNull();
+  // Controlled native carrier rows are ONLY a fixture prerequisite. Close each
+  // exact synthetic run and active turn through AgentStore before real App.
+  const open=f.db.prepare("SELECT turn_id FROM agent_turns WHERE status IN ('dispatching','started')").all() as {turn_id:string}[];
+  for(const t of open)f.store.endTurn(t.turn_id,'completed');
+  const active=f.db.prepare("SELECT run_id,task_id FROM capability_runs WHERE state IN ('preparing','prepared','active','stopping')").all() as {run_id:string,task_id:string}[];
+  for(const r of active)f.store.finishRun(r.run_id,r.task_id,'stopped',null);
+  f.current.active=false;B.current.active=false;
+  function pause(x:typeof f){const queue=new DirectoryQueue(x.store),budget=new BotBudgetService(x.works),admission=new BotAdmissionService(x.store,queue,x.actors,x.plans,x.attempts,x.quality,budget,'controlled-fixture-closed');
+    const control=new BotWorkControl(x.works,x.plans,admission,x.quality,undefined,()=>timestamp),r=x.plans.hostRun(x.runId).run;
+    const receipt=control.decide({projectId:x.projectId,teamId:x.team.id,workId:x.work.id,workRunId:x.runId,clientRequestId:randomUUID(),expectedVersion:r.version,action:'pause',reason:'E fixture closed: no model, no active or resumed task. Only read sealed history.'});expect(receipt.state).toBe('paused');return receipt;}
+  const pauses=[pause(f),pause(B)];
+  const mkScope=(x:typeof f)=>({projectId:x.projectId,teamId:x.team.id,workId:x.work.id,workRunId:x.runId});
+  const diff=new TurnDiffs({store:f.store,storage:join(f.root,'unused-diff-storage'),changed:()=>{throw Error('Historical read must not create turn diff');},execute:job=>runDiffJob(job)}),service=new BotArtifactDiffService(f.plans,f.repo,artifactAuthority,diff);
+  const reads=[];try{for(const v of [v1,v2]){const request={scope:mkScope(f),ref:v.artifact.ref};const files=await service.files({...request,offset:0});expect(files).toMatchObject({files:[{path:'local.txt',added:1,removed:1,binary:false}],total:1});const patch=await service.patch({...request,path:'local.txt'});expect(patch).toMatchObject({beforeText:baseBytes,afterText:v.bytes,patch:expect.stringContaining('+'+v.marker)});expect(patch.patch).not.toContain(laterBytes.trim());expect(patch.patch).not.toContain(mainBytes.trim());reads.push({request,files,patch});}
+    await expect(service.files({scope:mkScope(B),ref:b1.artifact.ref,offset:0})).rejects.toThrow('授权已失效');
+    await expect(service.files({scope:mkScope(B),ref:v2.artifact.ref,offset:0})).rejects.toThrow();
+  }finally{await diff.close();}
+  const tables=['tasks','agent_tasks','agent_workspaces','agent_intents','agent_commit_provenance','agent_delegation_attempts','bot_works','bot_work_runs','bot_artifact_versions','bot_artifacts','bot_execution_attempts','capability_runs','agent_turns','agent_requests','bot_admissions','bot_group_question_admissions','ai_profiles','ai_providers','app_secrets','application_connections','application_invocations','plugin_ui_reads','plugin_write_approvals','agent_turn_changes'];
+  const counts=Object.fromEntries(tables.map(t=>[t,Number(f.db.prepare('SELECT count(*) FROM '+t).pluck().get())]));
+  expect(counts.bot_works).toBe(3);expect(counts.bot_work_runs).toBe(2);expect(counts.agent_workspaces).toBe(2);expect(counts.agent_commit_provenance).toBe(3);expect(counts.agent_turn_changes).toBe(0);
+  for(const k of ['ai_providers','app_secrets','application_connections','application_invocations','plugin_ui_reads','plugin_write_approvals','bot_admissions','bot_group_question_admissions','agent_requests'])expect(counts[k]).toBe(0);
+  expect(Number(f.db.prepare("SELECT count(*) FROM capability_runs WHERE state IN ('preparing','prepared','active','stopping') OR ended_at IS NULL").pluck().get())).toBe(0);expect(Number(f.db.prepare("SELECT count(*) FROM agent_turns WHERE status IN ('queued','dispatching','started','unknown')").pluck().get())).toBe(0);
+  expect(f.db.pragma('foreign_key_check')).toEqual([]);expect(git(f.dir,'remote')).toBe('');expect(git(tree,'rev-parse','HEAD')).toBe(later);
+  const shape=(x:typeof f)=>({scope:mkScope(x),workId:x.work.id,projectId:x.projectId,teamName:x.team.name,teamId:x.team.id,dirId:x.dirId,root:x.dir,title:x.work.requirement.title});
+  const contentRoot=join(f.root,'bot-work-content','objects'),contentFile=(v:typeof v1)=>{const matches=readdirSync(contentRoot).map(n=>join(contentRoot,n,v.artifact.content.id)).filter(existsSync);expect(matches.length).toBe(1);expect(sha(readFileSync(matches[0]))).toBe(v.artifact.ref.digest);return matches[0];};
+  const evidence={sourceManifestSHA256:'fb582e25da845963066051ce8cfb62151bd65d0852e632f13f7719a3150582ef',privateData:realpathSync(f.root),home:realpathSync(home),A:shape(f),B:shape(B),C:{workId:c.id,projectId:c.projectId,teamId:c.teamId,teamName:f.other.name,dirId:c.directoryId,scope:{projectId:c.projectId,teamId:c.teamId,workId:c.id},root:f.otherDir,title:c.requirement.title},v1:{...v1,markdownPath:contentFile(v1)},v2:{...v2,markdownPath:contentFile(v2)},b1:{...b1,markdownPath:contentFile(b1)},tree,base,later,baseBytes,laterBytes,mainBytes,otherBytes,previewReads:reads,gitCommands:commands,registered:git(f.dir,'worktree','list','--porcelain'),mainStatus:git(f.dir,'status','--porcelain'),treeStatus:git(tree,'status','--porcelain'),counts,pauses,controlledCarrierClosure:{runRows:active,openTurnRows:open,alsoEarlierFinished:[first.id,review.id,second.id,bFirst.id],noActiveNative:true},revokedB:{taskId:bChild.taskId,binding:xrow()},fileHashes:{main:sha(mainBytes),later:sha(laterBytes),other:sha(otherBytes)},boundary:'Production SQLite migrations, BotWork/Team/Plan/Attempt/Artifact, actual GitWorkspaces.create and finalize (durable intent/provenance/commit_range), actual M14GitArtifactAuthority sealed proofs; synthetic original Test actor/dispatch/quality only as data precondition, no native CLI/model process/account/ACL claim. All exact synthetic carrier rows stopped, WorkRuns paused, independent third confirmed Work has no run. Actual parent root and both git worktree commits remain on owned physical paths.'};
+  function xrow(){return f.db.prepare('SELECT * FROM bot_work_actor_bindings WHERE task_id=?').get(bChild.taskId);}
+  writeFileSync(join(own,'prepared.json'),JSON.stringify(evidence,null,2)+'\n',{flag:'wx',mode:0o600});
+},90000);

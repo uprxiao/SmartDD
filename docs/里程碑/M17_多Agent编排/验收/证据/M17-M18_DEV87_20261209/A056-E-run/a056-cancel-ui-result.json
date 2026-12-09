@@ -1,0 +1,469 @@
+{
+  "case": "M17-A056 actual original queued cancellation through real UI",
+  "target": {
+    "projectId": "project",
+    "teamId": "2003341a-ed3f-472b-8537-aec7f31502bf",
+    "workId": "a4eaffc7-daf9-4a21-9460-3e4c488d4274",
+    "origin": {
+      "kind": "group",
+      "groupId": "a2d841e5-eaae-42a6-94cf-620ace48f24d"
+    }
+  },
+  "others": [
+    {
+      "projectId": "project",
+      "teamId": "2003341a-ed3f-472b-8537-aec7f31502bf",
+      "workId": "0cac1db0-d104-455f-838b-035184a01f98",
+      "origin": {
+        "kind": "group",
+        "groupId": "a2d841e5-eaae-42a6-94cf-620ace48f24d"
+      }
+    },
+    {
+      "projectId": "other",
+      "teamId": "a606b1eb-dbd3-4673-b3a8-b6597cd68d1b",
+      "workId": "0ed34a38-1020-4d1a-9b80-d96cf7a120d1",
+      "origin": {
+        "kind": "group",
+        "groupId": "52e50793-708c-4d5a-82d1-92a4035a9eb1"
+      }
+    }
+  ],
+  "reason": "A056 本轮私有验收：取消原已受理、尚未发行的测试工作",
+  "inputs": [
+    {
+      "kind": "ordinary exact view navigation",
+      "label": "open exact private existing team",
+      "spec": {
+        "selector": "[data-testid=\"sidebar-bot-group\"]",
+        "text": "Synthetic team"
+      },
+      "point": {
+        "x": 176,
+        "y": 272
+      },
+      "geometry": {
+        "relocations": 0,
+        "stableMeasurements": 2,
+        "finalHitTest": true
+      },
+      "pressed": true,
+      "released": true
+    },
+    {
+      "kind": "ordinary exact view navigation",
+      "label": "focus exact original Work",
+      "spec": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-list button.wy-bot-row-link",
+        "childSelector": "strong",
+        "childText": "A056 queue-cancel fixed synthetic Work"
+      },
+      "point": {
+        "x": 437.5,
+        "y": 294
+      },
+      "geometry": {
+        "relocations": 0,
+        "stableMeasurements": 2,
+        "finalHitTest": true
+      },
+      "pressed": true,
+      "released": true
+    },
+    {
+      "kind": "ordinary exact view navigation",
+      "label": "open original Work information",
+      "spec": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail button[aria-label=\"工作信息\"]"
+      },
+      "point": {
+        "x": 1331,
+        "y": 445.7890625
+      },
+      "geometry": {
+        "relocations": 0,
+        "stableMeasurements": 2,
+        "finalHitTest": true
+      },
+      "pressed": true,
+      "released": true
+    },
+    {
+      "kind": "layout wheel only",
+      "spec": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail label.wy-bot-field",
+        "text": "控制原因（真实宿主决策）"
+      },
+      "scroll": {
+        "x": 665.64,
+        "y": 235.48,
+        "delta": 419.265625,
+        "host": "wy-bot-group-content",
+        "top": 0,
+        "view": [
+          570,
+          148,
+          1367,
+          877
+        ],
+        "skipped": []
+      }
+    },
+    {
+      "kind": "ordinary exact view navigation",
+      "label": "focusing the exact control-reason field of the selected synthetic Work",
+      "spec": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail label.wy-bot-field",
+        "text": "控制原因（真实宿主决策）"
+      },
+      "point": {
+        "x": 968.5,
+        "y": 804.265625
+      },
+      "geometry": {
+        "relocations": 0,
+        "stableMeasurements": 2,
+        "finalHitTest": true
+      },
+      "pressed": true,
+      "released": true
+    },
+    {
+      "kind": "one actual CDP text entry (not native IME)",
+      "ownWork": "a4eaffc7-daf9-4a21-9460-3e4c488d4274",
+      "reason": "A056 本轮私有验收：取消原已受理、尚未发行的测试工作",
+      "activeConfirmed": true
+    },
+    {
+      "kind": "single authorized synthetic Work cancellation",
+      "label": "single original authorized cancel of the exact privately-created acceptance Work",
+      "spec": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail button",
+        "text": "取消并等待原收尾"
+      },
+      "point": {
+        "x": 787,
+        "y": 856.765625
+      },
+      "geometry": {
+        "relocations": 0,
+        "stableMeasurements": 2,
+        "finalHitTest": true
+      },
+      "pressed": true,
+      "released": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "exact-paused-never-issued-target-and-independent-originals",
+      "state": "observed-pass",
+      "startedAt": "2026-12-08T17:43:46.555Z",
+      "actual": {
+        "target": {
+          "work": {
+            "id": "a4eaffc7-daf9-4a21-9460-3e4c488d4274",
+            "run": {
+              "id": "51b282f7-16c2-4828-b0c8-62623d9dc8dc",
+              "state": "paused",
+              "version": 3
+            },
+            "confirmation": {
+              "id": "450c69d8-0176-4b5b-b947-2e5b80806a7f",
+              "revisionId": "90d9c11e-7c42-48d5-abf3-7f02644c4994",
+              "requirementDigest": "8ba820047fce464af4eb5cbeb78a81cf77d3a75362d219f682ed0483dc6b463a",
+              "actorRef": "local-user",
+              "confirmedAt": 1796751267902
+            },
+            "requirement": {
+              "id": "90d9c11e-7c42-48d5-abf3-7f02644c4994",
+              "number": 1,
+              "savedAt": 1796751267736,
+              "digest": "8ba820047fce464af4eb5cbeb78a81cf77d3a75362d219f682ed0483dc6b463a",
+              "title": "A056 queue-cancel fixed synthetic Work",
+              "markdown": "Only the original private known synthetic sample.txt may be used. No real provider, external source, or other Work access.",
+              "workTypeId": null,
+              "acceptanceCriteria": [
+                {
+                  "id": "AC1",
+                  "description": "Current document states 17"
+                }
+              ],
+              "content": {
+                "id": "c8b95461-f45d-447e-96a1-6586ae87c253",
+                "digest": "a5fd9b96c0b64e567f65381c74226be57fafe4f3e6737ba917426a8bb21863f8",
+                "bytes": 122
+              },
+              "attachments": []
+            }
+          },
+          "attempt": {
+            "id": "df8b9702-f171-45c5-a954-188383b131ac",
+            "workId": "a4eaffc7-daf9-4a21-9460-3e4c488d4274",
+            "workRunId": "51b282f7-16c2-4828-b0c8-62623d9dc8dc",
+            "planRevisionId": "edf8c3f0-23e6-4918-af60-0420f8307681",
+            "nodeKey": "one",
+            "ordinal": 1,
+            "reason": "initial",
+            "previousAttemptId": null,
+            "memberId": "8ab6246e-a5ac-4296-a690-7fa6dc2dcf5c",
+            "memberRevisionId": "188afe0a-074f-47c9-8486-0107ab6b0a46",
+            "contractDigest": "cebd88fbdddcee5f95c2c966306de91d1bb5702e2567adbfa4a4bc3992940801",
+            "inputDigest": "c5c0f495710a30474083dd79391f1fee32b29d1738f53510bb0fd5212bfcdd92",
+            "inputs": [
+              {
+                "kind": "requirement",
+                "revisionId": "90d9c11e-7c42-48d5-abf3-7f02644c4994",
+                "digest": "8ba820047fce464af4eb5cbeb78a81cf77d3a75362d219f682ed0483dc6b463a",
+                "content": {
+                  "id": "c8b95461-f45d-447e-96a1-6586ae87c253",
+                  "digest": "a5fd9b96c0b64e567f65381c74226be57fafe4f3e6737ba917426a8bb21863f8",
+                  "bytes": 122
+                }
+              }
+            ],
+            "requestKey": "bot-0ecd16c3f36128525d3c745af497ebc19374511f17ad5020254da210e5d60d2f",
+            "intentDigest": "941ee3927f168cad450dc3e87312d53b0268053f0ce7595d8bb2702668f02888",
+            "state": "dispatched",
+            "source": {
+              "actorBindingId": "3637cdbe-63a7-49b8-85e8-ecdf9cb80787",
+              "taskId": "8151b31f-4fd1-4d08-9f8e-65d98e200420",
+              "runId": "8607076f-3c43-4214-807c-404d3a67cc29",
+              "turnId": "ffdd3f92-27ea-483f-9db8-c271af19988d"
+            },
+            "actual": {
+              "taskId": "1531ce7c-6ee5-465b-a841-585769f7ce78",
+              "delegationId": "a139202e-f6c2-48f8-9de8-f0f02b458dd8",
+              "attemptId": "fbddc84f-8ba2-426d-8124-3f752c8cdfb3",
+              "runId": null,
+              "turnId": null
+            },
+            "handoff": {
+              "id": "70e9d9e4-183e-4f1e-b0cf-e164e0aea9e1",
+              "content": {
+                "id": "350d985d-30cb-45a5-9112-6e2463b316c2",
+                "digest": "d6192994d3222308ddd029a0ae9093e0d08514618e7d17eb0b37e63f8923cf5e",
+                "bytes": 2425
+              },
+              "relativePath": "handoffs/70e9d9e4-183e-4f1e-b0cf-e164e0aea9e1/v0001.md",
+              "createdAt": 1796751268350
+            },
+            "createdAt": 1796751268350,
+            "settledAt": null
+          },
+          "admission": {
+            "id": "ef0c3d21-8a99-4eea-aed3-189a7d8b5c0e",
+            "sequence": 6,
+            "input": {
+              "workId": "a4eaffc7-daf9-4a21-9460-3e4c488d4274",
+              "workRunId": "51b282f7-16c2-4828-b0c8-62623d9dc8dc",
+              "attemptId": "df8b9702-f171-45c5-a954-188383b131ac",
+              "memberId": "8ab6246e-a5ac-4296-a690-7fa6dc2dcf5c",
+              "taskId": "1531ce7c-6ee5-465b-a841-585769f7ce78",
+              "turnId": "abb113c3-6c3e-4588-8fd1-07c995db8503",
+              "profileId": "fixture-qualified",
+              "model": "fixture-document-model",
+              "effort": "high"
+            },
+            "state": "queued",
+            "reason": "work-paused-or-terminal",
+            "ownerEpoch": null,
+            "resource": null,
+            "budgetOperationId": null,
+            "runId": null,
+            "drain": null,
+            "createdAt": 1796751268614,
+            "claimedAt": null,
+            "releasedAt": null
+          }
+        },
+        "others": [
+          {
+            "id": "0cac1db0-d104-455f-838b-035184a01f98",
+            "run": {
+              "id": "ec913998-80ae-42fb-b83d-e1327f77e352",
+              "state": "delivered",
+              "version": 3
+            },
+            "confirmation": {
+              "id": "1b10a1b5-cfdf-4c6f-af57-d327fbdd4172",
+              "revisionId": "ba0ad304-0abc-4c12-875c-fd331e7b7386",
+              "requirementDigest": "bd74c4ae030a24a97b9e702062f4b57b18a1873f6ff4ce0141c027597524ca9d",
+              "actorRef": "local-user",
+              "confirmedAt": 1796751266791
+            },
+            "requirement": {
+              "id": "ba0ad304-0abc-4c12-875c-fd331e7b7386",
+              "number": 1,
+              "savedAt": 1796751266607,
+              "digest": "bd74c4ae030a24a97b9e702062f4b57b18a1873f6ff4ce0141c027597524ca9d",
+              "title": "A056 independent fixed synthetic Work",
+              "markdown": "Only the original private known synthetic sample.txt may be used. No real provider, external source, or other Work access.",
+              "workTypeId": null,
+              "acceptanceCriteria": [
+                {
+                  "id": "AC1",
+                  "description": "Current document states 17"
+                }
+              ],
+              "content": {
+                "id": "3f531af9-c844-46f4-9f8a-d939f482b6bb",
+                "digest": "a5fd9b96c0b64e567f65381c74226be57fafe4f3e6737ba917426a8bb21863f8",
+                "bytes": 122
+              },
+              "attachments": []
+            }
+          },
+          {
+            "id": "0ed34a38-1020-4d1a-9b80-d96cf7a120d1",
+            "run": {
+              "id": "d719c1d6-7807-4cfa-97b4-3ad313a8fecf",
+              "state": "delivered",
+              "version": 3
+            },
+            "confirmation": {
+              "id": "2dffdf86-e8e1-4245-b865-3bfd7a7f6982",
+              "revisionId": "aea0017f-70e4-4d9d-8ced-110deee59957",
+              "requirementDigest": "bd74c4ae030a24a97b9e702062f4b57b18a1873f6ff4ce0141c027597524ca9d",
+              "actorRef": "local-user",
+              "confirmedAt": 1796751273369
+            },
+            "requirement": {
+              "id": "aea0017f-70e4-4d9d-8ced-110deee59957",
+              "number": 1,
+              "savedAt": 1796751273201,
+              "digest": "bd74c4ae030a24a97b9e702062f4b57b18a1873f6ff4ce0141c027597524ca9d",
+              "title": "A056 independent fixed synthetic Work",
+              "markdown": "Only the original private known synthetic sample.txt may be used. No real provider, external source, or other Work access.",
+              "workTypeId": null,
+              "acceptanceCriteria": [
+                {
+                  "id": "AC1",
+                  "description": "Current document states 17"
+                }
+              ],
+              "content": {
+                "id": "403234de-b966-4c25-b868-69a6686c3544",
+                "digest": "a5fd9b96c0b64e567f65381c74226be57fafe4f3e6737ba917426a8bb21863f8",
+                "bytes": 122
+              },
+              "attachments": []
+            }
+          }
+        ],
+        "business": {
+          "mode": "pre",
+          "safety": {
+            "activeRuns": 0,
+            "activeProcessRecords": 0,
+            "activeActivities": 0,
+            "dispatchingStartedUnknown": 0,
+            "claimedOrUnknownAdmissions": 0,
+            "nativeProfileProbes": 0,
+            "providers": 0,
+            "secrets": 0,
+            "pendingCleanup": 0,
+            "pendingNativeRequests": 0,
+            "activeDirectoryQueue": 0,
+            "activeResourceLeases": 0,
+            "incompleteGitIntents": 0,
+            "archivedWorkspaces": 0,
+            "cancelDecisions": 0,
+            "targetChildRunCount": 0,
+            "targetChildBudgetOperationCount": 0
+          },
+          "physical": {
+            "dev": "16777231",
+            "ino": "437082506",
+            "originalFileCount": 263
+          }
+        }
+      },
+      "endedAt": "2026-12-08T17:43:46.652Z"
+    },
+    {
+      "id": "actual-open-target-only-and-enter-reason",
+      "state": "observed-pass",
+      "startedAt": "2026-12-08T17:43:46.652Z",
+      "actual": {
+        "before": {
+          "count": 1,
+          "active": true,
+          "disabled": false,
+          "value": ""
+        },
+        "after": {
+          "count": 1,
+          "active": true,
+          "disabled": false,
+          "value": "A056 本轮私有验收：取消原已受理、尚未发行的测试工作"
+        },
+        "header": {
+          "title": "A056 queue-cancel fixed synthetic Work",
+          "idText": "Work a4eaffc7-daf · 原需求 V1",
+          "state": "paused",
+          "label": "已暂停"
+        },
+        "business": {
+          "mode": "pre",
+          "safety": {
+            "activeRuns": 0,
+            "activeProcessRecords": 0,
+            "activeActivities": 0,
+            "dispatchingStartedUnknown": 0,
+            "claimedOrUnknownAdmissions": 0,
+            "nativeProfileProbes": 0,
+            "providers": 0,
+            "secrets": 0,
+            "pendingCleanup": 0,
+            "pendingNativeRequests": 0,
+            "activeDirectoryQueue": 0,
+            "activeResourceLeases": 0,
+            "incompleteGitIntents": 0,
+            "archivedWorkspaces": 0,
+            "cancelDecisions": 0,
+            "targetChildRunCount": 0,
+            "targetChildBudgetOperationCount": 0
+          },
+          "physical": {
+            "dev": "16777231",
+            "ino": "437082506",
+            "originalFileCount": 263
+          }
+        },
+        "screenshot": {
+          "path": "/private/tmp/willyou-bot-development.g3HVpS/DEV87-A056-run.ojj0IS/actual-e1/a056-before-cancel.png",
+          "sha256": "535d7e7d89a8363bfa36320e15cd1b5b338f0b7a295195658396b69ffd24d21c"
+        }
+      },
+      "endedAt": "2026-12-08T17:43:47.727Z"
+    },
+    {
+      "id": "single-actual-cancel-click-and-original-final-receipt",
+      "state": "observed-fail",
+      "startedAt": "2026-12-08T17:43:47.727Z",
+      "error": "Error: Command failed: /Library/Frameworks/Python.framework/Versions/3.11/bin/python3 /private/tmp/willyou-bot-development.g3HVpS/DEV87-A056-ui/post-row-scope.py live /private/tmp/willyou-bot-development.g3HVpS/DEV87-A056-run.ojj0IS/actual-e1/startup-anchor.json\nTraceback (most recent call last):\n  File \"/private/tmp/willyou-bot-development.g3HVpS/DEV87-A056-ui/post-row-scope.py\", line 49, in <module>\n    delta={n for n in names if tables[n]!=base['allTables'][n]};assert delta<=dynamic|mutable,sorted(delta-(dynamic|mutable))\n                                                                       ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: ['agent_turn_changes']\n\n    at genericNodeError (node:internal/errors:983:15)\n    at wrappedFn (node:internal/errors:537:14)\n    at checkExecSyncError (node:child_process:916:11)\n    at execFileSync (node:child_process:952:15)\n    at call (file:///private/tmp/willyou-bot-development.g3HVpS/DEV87-A056-ui/run-a056.mjs:23:39)\n    at auditAfter (file:///private/tmp/willyou-bot-development.g3HVpS/DEV87-A056-ui/run-a056.mjs:56:15)\n    at async file:///private/tmp/willyou-bot-development.g3HVpS/DEV87-A056-ui/actions.mjs:86:53\n    at async stage (file:///private/tmp/willyou-bot-development.g3HVpS/DEV87-A056-ui/actions.mjs:47:141)\n    at async runActualCancellation (file:///private/tmp/willyou-bot-development.g3HVpS/DEV87-A056-ui/actions.mjs:81:3)\n    at async file:///private/tmp/willyou-bot-development.g3HVpS/DEV87-A056-ui/run-a056.mjs:78:12",
+      "endedAt": "2026-12-08T17:43:48.428Z"
+    }
+  ],
+  "cancelClicks": 1,
+  "actualProviderCalls": 0,
+  "actualNativeModelCalls": 0,
+  "startedAt": "2026-12-08T17:43:46.520Z",
+  "owner": {
+    "pid": 86979,
+    "target": {
+      "targetId": "360CBB321EC191E0A49616DCF4D930EB",
+      "type": "page",
+      "title": "WillYou",
+      "url": "file:///private/tmp/willyou-bot-development.g3HVpS/DEV87-release/mac-arm64/WillYou.app/Contents/Resources/app.asar/out/renderer/index.html",
+      "attached": true,
+      "canAccessOpener": false,
+      "browserContextId": "1404F277006ED51C2BC6D1CE46F65BA6"
+    }
+  },
+  "actionIssuedOnce": true,
+  "complete": false,
+  "error": "Error: Command failed: /Library/Frameworks/Python.framework/Versions/3.11/bin/python3 /private/tmp/willyou-bot-development.g3HVpS/DEV87-A056-ui/post-row-scope.py live /private/tmp/willyou-bot-development.g3HVpS/DEV87-A056-run.ojj0IS/actual-e1/startup-anchor.json\nTraceback (most recent call last):\n  File \"/private/tmp/willyou-bot-development.g3HVpS/DEV87-A056-ui/post-row-scope.py\", line 49, in <module>\n    delta={n for n in names if tables[n]!=base['allTables'][n]};assert delta<=dynamic|mutable,sorted(delta-(dynamic|mutable))\n                                                                       ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: ['agent_turn_changes']\n\n    at genericNodeError (node:internal/errors:983:15)\n    at wrappedFn (node:internal/errors:537:14)\n    at checkExecSyncError (node:child_process:916:11)\n    at execFileSync (node:child_process:952:15)\n    at call (file:///private/tmp/willyou-bot-development.g3HVpS/DEV87-A056-ui/run-a056.mjs:23:39)\n    at auditAfter (file:///private/tmp/willyou-bot-development.g3HVpS/DEV87-A056-ui/run-a056.mjs:56:15)\n    at async file:///private/tmp/willyou-bot-development.g3HVpS/DEV87-A056-ui/actions.mjs:86:53\n    at async stage (file:///private/tmp/willyou-bot-development.g3HVpS/DEV87-A056-ui/actions.mjs:47:141)\n    at async runActualCancellation (file:///private/tmp/willyou-bot-development.g3HVpS/DEV87-A056-ui/actions.mjs:81:3)\n    at async file:///private/tmp/willyou-bot-development.g3HVpS/DEV87-A056-ui/run-a056.mjs:78:12",
+  "endedAt": "2026-12-08T17:43:48.428Z"
+}

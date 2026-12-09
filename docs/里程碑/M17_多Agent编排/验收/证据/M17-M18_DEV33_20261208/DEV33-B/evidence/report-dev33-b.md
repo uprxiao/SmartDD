@@ -1,0 +1,15 @@
+# DEV33 独立 B 组结论（软件层 U/I）
+- **冻结**：原包源 manifest SHA `b0cad41422fed91cc4c814f40a5d38b51964fc9c71b2631f3ba13c277c9a960f`，318 overlay + 19 approvedAssets = 337；私有完整副本前后全哈希复核无差；不改公共源码、Git、验收账。
+- **结果**：22 个不重复子判据最终有实际绿证，不新增正式 M17/M18 完整用例通过。实际总执行 37 次（含首小验证及定向复验），23绿 / 14个原红（全部保留，无生产修改）。整组首18为5绿/13红；12个时钟环境调用 `uv_uptime EPERM`，1个测试夹具误把负责人可选方法当必读；采用真实已有测试可注入的时钟、实际读取可选方法完整原字节，13/13定向复验绿。追加4判据初次3绿/1外层5秒测试框架超时；仅加阶段日志与外层上限，全业务断言保持，原失败项1/1（3.24秒实际）绿。5个早已绿和3个追加绿不盲目重复。
+- **原实际范围**：
+  - A003/A084/B021/B025：未资格阻止准备；准备真实私有 mode0700 cwd、原稳定任务及原 requirement input key 唯一；仅一个准备任务/turn，无正式 WorkRun；原普通任务项目 cwd 无真实 ACL 时保留 Task/原历史、不替身；其他 Work 根拒绝。
+  - A011–013/B022/B023/B026：无 before-effect 原读取收据和未排空准备先拒；同键拒绝状态原样，不无授权换键，明确前次拒绝收据后真实重新预检；真实同任务/actor/native binding/session/physical root 转 accepted，唯一 WorkRun/plan node；受理注册后事务内故障真实回滚无半 Run，原 prepare key 正常一次；资格漂移不降档或替换。
+  - A011/A025/A066/B023/B044：9个独立负条件（非法 policy、非空路径、工作树缺支持、implementation、无确定性真实核对、硬金额、估算、未资格实际选员、官方包实际字节变化）持久拒绝、无新 Run、无 child。路径、工作树部分由更早结构校验拒；其余真实 launch 拒并查原收据。准备本身遇不可证硬金额无实际派发或预算预留；maxManagedTurns=1 真实计已完成准备、到限禁止正式启动。
+  - A023–026/A055–056/A104/B026/B037：真实 host tool read/effect→实际 M14 DelegationService、不同稳定成员，私有子 cwd、model/effort/ask/readOnly、冻结 actor/parentTask/Run、原 key、原 result receipt 与真实复制重放不重复。禁止普通委派工具及子成员越角色计划/派发。独立 read-only 子任务即使 ordinary profile trustedRead=false，仅受控 private host-only 资格开放；未提供原生项目 ACL。
+  - A048/B041/B046：同实例原未知持槽、不重发；同项目另一 Work 私有根不同、原键排队；不同成员 lead/child 合成 native active 窗口重叠仅软件证明。
+  - A103/A104：实际原目录被替换/权限变化 gate 拒、原 Task 不替换；完整官方 package refs/digest、按可选真实读方法正文；无 native Skill roots/plugins；方法变更立即拒。未经真实项目文件授权的 host ref 不可读取。
+  - A105/B037/B040：真实 artifact repository、确定性 DocumentEvidenceAuthority，原相同输出/核对/证据键均幂等；Pass=17 实际封存文本核对并登记真正原收据，独立 M14 终态释放后质量 PASS、请求交付等待原 drain、实际最终 Work delivered；Fail=18 即使 controlled native turn completed，仍质量 FAIL，禁止交付。不是业务语义正确性、软件测试或专业复核的全证明。
+  - 原 terminal/drain：原真实 host terminal receipt，错误键及 businessBusy/controlled native child 尚未退出时不能释放；实际 receipt 与 controlled close 事件齐备后释放一次，旧 unknown 仍稳态不重复。真实 lifecycle U/I，不声称物理子进程。
+- **明确控制边界**：本地 actual SQLite/files/M14 host services，真实持久 qualification 检查但 probe 返回是明确合成，实际 final native bridge projection 是独立受控 shape 检查，非真正应用 RunPlan/stdio bridge 或 provider 核验；DriverInstance 合成正常事件、没有 OS native 子程序、外部模型/账号/网、真实 App/系统焦点。因此所有原 E/S、原生 ACL、外部 provider 等严格不可据此通过。项目路径/其他执行器/原任务不兼容仍明确阻塞。 
+- **释放**：每测试 cleanup 实际关闭 host/delegation service、controlled adapter 与 SQLite、私有 fixture 根清理完；所有 runner sessions 已轮询真实退出码（完整原值）。进一步 `ps` 本机过程枚举在 sandbox EPERM，未申请扩大权限、无私有 work dirs 遗留，无 OS native children/App。清理详见 `cleanup.json`。
+- 对应证据：`coverage-dev33-b.json`（逐测试原日志/结果/原因，唯一测试计数）、`source-verified.json`、`cleanup.json`、每次运行实际 `*.exit`/`*.json`/`*.log` 和 exact 私有执行测试版本；只归入下文白名单路径。

@@ -1,0 +1,127 @@
+{
+  "id": "M17-A087",
+  "originalLayers": "U/I/S",
+  "frozenSourceManifestSHA256": "88423f30e65956dca9a6091ca29fc8d7b78670207b50a618d7be6af45a543bd2",
+  "result": "1/1 green; 整例仍部分",
+  "actualNewCoverage": "真实私有Work/SQLite/生产BotContentStore：FS接缝只在 stage 独占写+fsync+readExact 后、最终 link 前暂停；父进程校对自有子PID、stage、journal、真实内容hash，exact child SIGKILL；另一实际Electron Node进程开启同物理SQLite+store，拒read/registration，recoverAborted不清未知，原Work/需求版本/hash/0Run/0Task/0artifact不变；确认自己的实际中断点后仅本operation abort、清理幂等及原已提交对象保留。",
+  "scope": "独立真实OS子进程（Electron Node mode 无App/ui）；测试接缝限定在自建stage，实际生产其余逻辑未改。不是打包App宿主整体恢复；不存在真实模型/原生业务角色、systemACL或真人。",
+  "originalPreviousEvidence": "DEV09-A-next/phase2-content-initial-fixture.ts 原A087实际落盘未登记、提交前SQLite回滚、原同键/异意图、提交后回应丢失、原注册文件缺失/恢复同一SHA；此轮不重复。",
+  "remaining": [
+    "所有四个预声明断点的真实完整App/OS终止与原R09手动继续，当前仅stage-only真子进程；之前三个是本地I或受控SQLite缝。",
+    "原真实业务授权与真实native原作者的新版路线未执行；原字节恢复是旧独立I证明，不等于本轮App真正恢复工作。"
+  ],
+  "resourcesReleased": {
+    "ownedPids": [
+      67930,
+      67931
+    ],
+    "closedSignals": [
+      {
+        "code": null,
+        "signal": "SIGKILL"
+      },
+      {
+        "code": 0,
+        "signal": null
+      }
+    ],
+    "postProcessCheck": "ps exit=127\n",
+    "dbConnectionsClosed": true
+  },
+  "observed": {
+    "baseline": {
+      "work": "341424d2-d46d-4db8-a555-acde19bc2ff1",
+      "requirement": "4cf8536c-f7d4-4536-a1a1-ee9268b23494",
+      "bytesSha": "a796b2f3d7cec4185c90c1c3677aa602cb33b4565c4936bda05df913b76dfe04",
+      "migrations": 54,
+      "dbPath": "/private/tmp/willyou-bot-development.g3HVpS/A2-A087-stage-crash/physical-work/state.sqlite",
+      "owner": {
+        "kind": "work",
+        "id": "341424d2-d46d-4db8-a555-acde19bc2ff1",
+        "projectId": "a087-project"
+      },
+      "workRow": {
+        "id": "341424d2-d46d-4db8-a555-acde19bc2ff1",
+        "state": "draft",
+        "current_revision_id": "4cf8536c-f7d4-4536-a1a1-ee9268b23494"
+      }
+    },
+    "beforeInterrupt": {
+      "marker": {
+        "pid": 67930,
+        "stage": "/private/tmp/willyou-bot-development.g3HVpS/A2-A087-stage-crash/physical-work/work-content/stage/8a60a94b-1845-44cd-a391-9cd9c28285fa/e33d096a-de57-4a3c-9357-4da566b0de67",
+        "destination": "/private/tmp/willyou-bot-development.g3HVpS/A2-A087-stage-crash/physical-work/work-content/objects/4a5880a25b975c8c0149e4787f2b8e1afe06eeb43b0ef8524183b6fd67bf8989/e33d096a-de57-4a3c-9357-4da566b0de67",
+        "at": "after production stage write/fsync/readExact before production linkSync",
+        "observedBytes": "4130383720707269766174652073746167652d6f6e6c7920696d6d757461626c652062797465730ae699aee9809ae69cace59cb0e6a0b7e4be8be38082"
+      },
+      "op": {
+        "state": "prepared",
+        "id": "8a60a94b-1845-44cd-a391-9cd9c28285fa",
+        "manifest_json": "{\"operationId\":\"8a60a94b-1845-44cd-a391-9cd9c28285fa\",\"owner\":{\"kind\":\"work\",\"id\":\"341424d2-d46d-4db8-a555-acde19bc2ff1\",\"projectId\":\"a087-project\"},\"objects\":[{\"kind\":\"artifact\",\"ref\":{\"id\":\"e33d096a-de57-4a3c-9357-4da566b0de67\",\"digest\":\"17b2a656a120e6fe6bed75863d9a5e120e5d34b82169cb61250055f7e73742dc\",\"bytes\":61}}]}"
+      },
+      "stageSha": "17b2a656a120e6fe6bed75863d9a5e120e5d34b82169cb61250055f7e73742dc",
+      "registeredCount": 0,
+      "actualChild": 67930
+    },
+    "interruption": {
+      "code": null,
+      "signal": "SIGKILL"
+    },
+    "restart": {
+      "pid": 67931,
+      "operation": "8a60a94b-1845-44cd-a391-9cd9c28285fa",
+      "unsettled": [
+        {
+          "id": "8a60a94b-1845-44cd-a391-9cd9c28285fa",
+          "owner_kind": "work",
+          "owner_id": "341424d2-d46d-4db8-a555-acde19bc2ff1",
+          "project_id": "a087-project",
+          "state": "prepared",
+          "created_at": 1796672970732
+        }
+      ],
+      "stageHex": "4130383720707269766174652073746167652d6f6e6c7920696d6d757461626c652062797465730ae699aee9809ae69cace59cb0e6a0b7e4be8be38082",
+      "registrationAttemptRejected": true,
+      "readRejected": true,
+      "recoverAbortedPreservedUnknown": true,
+      "otherCommittedBytesUntouched": true
+    },
+    "preservedUnknown": {
+      "stageSha": "17b2a656a120e6fe6bed75863d9a5e120e5d34b82169cb61250055f7e73742dc",
+      "exactState": "prepared",
+      "originalWork": "341424d2-d46d-4db8-a555-acde19bc2ff1",
+      "originalRequirement": "4cf8536c-f7d4-4536-a1a1-ee9268b23494",
+      "runCount": 0,
+      "agentTaskCount": 0,
+      "artifactVersionCount": 0
+    },
+    "confirmedAbort": {
+      "operation": "8a60a94b-1845-44cd-a391-9cd9c28285fa",
+      "stageRemoved": true,
+      "noFinalObject": true,
+      "baselineSha": "a796b2f3d7cec4185c90c1c3677aa602cb33b4565c4936bda05df913b76dfe04"
+    },
+    "pass": true
+  },
+  "artifacts": {
+    "source-manifest.json": "88423f30e65956dca9a6091ca29fc8d7b78670207b50a618d7be6af45a543bd2",
+    "stage-worker.cjs": "fc884c16097bccf59d8ddac209e342f2cdf54122065a24a459df3b7bd13f8fe6",
+    "a087-stage-crash.private.test.ts": "4ba121b9626d3657b21ac803e950febb64b7300194e09302ffa38cd30b44a8c0",
+    "evidence/freeze-check.json": "30181edc1f0aa8fc10936fbf6eff7f45e4e389fd199d016b4fc8c0b5d2b6adcc",
+    "evidence/post-source-check.json": "9fcced59b06ed3df76229ab40de3e44840cea72939f33522441ba160ff453d37",
+    "evidence/command.txt": "94f7962139a57b619b3dc732a28564ee3717c27618dde8f4b75da1b2fadb3bc4",
+    "evidence/exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "evidence/run.log": "78855e119c81eeffdb36b91e28684cc3662903d2de884239a8959488b85cf670",
+    "evidence/vitest.json": "944619e8a14664696eea9dbe530356fa3c7b5224b5f49d21dea302e78013764b",
+    "evidence/observations.json": "1ca9d52efb07e191827434fd17949d442dfad60c4ff0414733fc81c164dc6283",
+    "evidence/child-commands.json": "9237bbd9d9303510b82d6c640f5cd5bcbea692f6daa49a2b2a8217947d83e1fa",
+    "evidence/stage-input.json": "865c30c6e0b5094d725aef5435dde8b479dc8339b0a0c33fb6e8ede160cb14fb",
+    "evidence/restart-input.json": "4ad2874c03949eb8f993080250c18c0a4c14392fb1f5b8ed881c3265c43ea30c",
+    "evidence/stage-marker.json": "d68cd9b2106f82ae71b946d03cf4269459c9e9d4d74ec79eb298dffd36cda04d",
+    "evidence/stage-observed-original.bin": "17b2a656a120e6fe6bed75863d9a5e120e5d34b82169cb61250055f7e73742dc",
+    "evidence/content-store-compiled.cjs": "2c282ab9015cf3579412394855ea694df42f61c960e25cdc1f6339c11d6caf82",
+    "evidence/restart-observation.json": "f95a18d2e03a05154e2a5ec9f048e8dc27bc2f5ba05a6c6d42744a2cf440d9d7",
+    "evidence/process-release.txt": "c52a97cdaad57d020b52b1a7955a1a446d47b35c60efa4e192ec450cb9a82d27",
+    "physical-work/state.sqlite": "88515271399f89347c9e02a803fd97bcade4e6963b072f189709c2f07ea126e9"
+  }
+}

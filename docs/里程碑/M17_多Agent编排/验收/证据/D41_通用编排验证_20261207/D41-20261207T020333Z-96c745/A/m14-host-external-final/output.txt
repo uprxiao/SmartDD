@@ -1,0 +1,73 @@
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.27.0.tgz
+
+> smartdd@0.1.7 test /Users/liubu/hx/4.uprxiao/SmartDD
+> node scripts/run-tests.mjs src/main/core/agent/delegation-service.test.ts src/main/core/agent/directory-queue.test.ts --reporter=verbose
+
+
+ RUN  v4.1.11 /Users/liubu/hx/4.uprxiao/SmartDD
+
+ ✓ src/main/core/agent/directory-queue.test.ts > A31/A32: physical aliases/overlap share FIFO, canceled entries do not block, and incomplete drain cannot release 26ms
+ ✓ src/main/core/agent/directory-queue.test.ts > A33: a complete host read policy can run beside a writer; a fresh queue instance preserves active ownership 21ms
+ ✓ src/main/core/agent/directory-queue.test.ts > A31: adding an outer registered root cannot open a second writer over an existing inner root; overlap keeps FIFO 22ms
+ ✓ src/main/core/agent/directory-queue.test.ts > B20: admission preview is non-mutating, blocks overlapping waiters, and does not block disjoint roots 26ms
+ ✓ src/main/core/agent/delegation-service.test.ts > portable context recovery: completed child receipts keep FIFO and the directory slot until old native exit and proven drain 2069ms
+ ✓ src/main/core/agent/delegation-service.test.ts > portable context recovery: a live child blocks replacement until its result is persisted and execution drains 1058ms
+ ✓ src/main/core/agent/delegation-service.test.ts > portable context recovery: native approval must settle before the native binding is replaced 68ms
+ ✓ src/main/core/agent/delegation-service.test.ts > portable context recovery: host business must settle before the native binding is replaced 70ms
+ ✓ src/main/core/agent/delegation-service.test.ts > A20 refuses a stale listed target but keeps a prior request receipt across configuration changes 52ms
+ ✓ src/main/core/agent/delegation-service.test.ts > A20 tells the parent that a child cannot see its conversation and must check handed-over findings 48ms
+ ✓ src/main/core/agent/delegation-service.test.ts > A59 persists one delegated creation record with the selected target and later native binding 1050ms
+ ✓ src/main/core/agent/delegation-service.test.ts > BUGFIX-B01 resolves nested child-result wakeups to the original user round, not the next genuine user input 1071ms
+ ✓ src/main/core/agent/delegation-service.test.ts > A20 revalidates a listed target after the asynchronous Git preflight before accepting 49ms
+ ✓ src/main/core/agent/delegation-service.test.ts > A20 keeps the accepted receipt but never starts a child whose target changed during worktree preparation 54ms
+ ✓ src/main/core/agent/delegation-service.test.ts > A20 rejects a delegated input when the target changes while the native owner is being opened 1048ms
+ ✓ src/main/core/agent/delegation-service.test.ts > A74 does not drain a directory writer while its first turn is preparing 1137ms
+ ✓ src/main/core/agent/delegation-service.test.ts > A74 does not drain a directory writer while its first turn is registered 1134ms
+ ✓ src/main/core/agent/delegation-service.test.ts > A74 an idle directory owner still hands off to a queued competitor 61ms
+ ✓ src/main/core/agent/delegation-service.test.ts > A19/A24/A32: delegation is durable/idempotent and returns before the child starts; release requires actual exit plus independent drain 2049ms
+ ✓ src/main/core/agent/delegation-service.test.ts > M16 A49 keeps the scheduled occurrence open across the real delegation queue, child and final parent result notification 1065ms
+ ✓ src/main/core/agent/delegation-service.test.ts > M16 A36 stops an accepted occurrence’s delegated work without launching a stale parent continuation or stopping later ordinary input 1055ms
+ ✓ src/main/core/agent/delegation-service.test.ts > M16 A36 cancels a queued owned child before native launch while stopping the actual root 1048ms
+ ✓ src/main/core/agent/delegation-service.test.ts > M16 A36 retires only the owned result delivery when stopping its already queued parent notification 1067ms
+ ✓ src/main/core/agent/delegation-service.test.ts > A24/A31/A32: two children and a new parent input share FIFO; the parent cannot reacquire ahead of either child 69ms
+ ✓ src/main/core/agent/delegation-service.test.ts > A25/A27/A28: stop cancels queued children, mode closes only after children drain, and unrelated tasks cannot observe results 51ms
+ ✓ src/main/core/agent/delegation-service.test.ts > A26 applies parent tier ask → full on the delegated child’s next round 72ms
+ ✓ src/main/core/agent/delegation-service.test.ts > A26 applies parent tier full → ask on the delegated child’s next round 71ms
+ ✓ src/main/core/agent/delegation-service.test.ts > A27 stops the original parent round before its tree can drain the native run 90ms
+ ✓ src/main/core/agent/delegation-service.test.ts > A66/A68: Git child runs in the mapped host worktree; child result is committed by the host and only its attempt commits are advertised 608ms
+ ✓ src/main/core/agent/delegation-service.test.ts > F35 A21: four worktree children occupy the host limit, and a child cannot create another delegation 1054ms
+ ✓ src/main/core/agent/delegation-service.test.ts > D06-64 reports an unsuccessful worktree commit to the parent once and preserves the child changes 1437ms
+ ✓ src/main/core/agent/delegation-service.test.ts > A29/A32: native background work outlives the parent turn and retains the write slot until its own terminal event 1047ms
+ ✓ src/main/core/agent/delegation-service.test.ts > A70: reopening the same paused goal preserves the wait and resumes it after the notification starts 1058ms
+ ✓ src/main/core/agent/delegation-service.test.ts > A70: user stop while waiting preserves the result without waking or restoring the goal 1151ms
+ ✓ src/main/core/agent/delegation-service.test.ts > A70: a different native revision declines automatic recovery and leaves a manual continuation 1058ms
+ ✓ src/main/core/agent/delegation-service.test.ts > A33: only host-verified read roles run beside a writer; promotion closes read ownership before FIFO write admission 1054ms
+ ✓ src/main/core/agent/delegation-service.test.ts > A33: a read request the host cannot prove read-only is queued as a writer without telling the child it may edit 1063ms
+ ✓ src/main/core/agent/delegation-service.test.ts > A33: a plain write delegation keeps the writer wording 1050ms
+ ✓ src/main/core/agent/delegation-service.test.ts > A28: terminal child rework is atomic, reuses its native binding, and explicitly clears an earlier stop 1060ms
+ ✓ src/main/core/agent/delegation-service.test.ts > B20: a continued writer enters FIFO at acceptance, ahead of a later new child, without starting before its parent drains 1067ms
+ ✓ src/main/core/agent/delegation-service.test.ts > B20: canceling a waiting continuation releases its position; a new continuation joins the tail 1066ms
+ ✓ src/main/core/agent/delegation-service.test.ts > B20: five older children continued in reverse order do not exhaust capacity before the FIFO head can execute 131ms
+ ✓ src/main/core/agent/delegation-service.test.ts > B20: directory waiters do not take the available execution slots of an independently ready worktree 270ms
+ ✓ src/main/core/agent/delegation-service.test.ts > A67/A70: an active goal still reaches a stable merge check and resumes after a proven merge 595ms
+ ✓ src/main/core/agent/delegation-service.test.ts > A67: exactly two failed merge rounds produce a persistent needs-attention state without another automatic retry 868ms
+ ✓ src/main/core/agent/delegation-service.test.ts > E12/A05: a normal round end keeps the actual owner and binding alive when no directory handoff is needed 96ms
+ ✓ src/main/core/agent/delegation-service.test.ts > P1: independent tasks in the same Git directory overlap and retain their native sessions 77ms
+ ✓ src/main/core/agent/delegation-service.test.ts > P1: independent tasks in the same SVN directory overlap and retain their native sessions 62ms
+ ✓ src/main/core/agent/delegation-service.test.ts > P1: independent tasks in the same plain directory overlap and retain their native sessions 61ms
+ ✓ src/main/core/agent/delegation-service.test.ts > P1: another independent task can answer while a related parent and child hand off the same SVN directory 1054ms
+ ✓ src/main/core/agent/delegation-service.test.ts > P1: concurrent Git parents with identically named delegations get two distinct worktrees 274ms
+ ✓ src/main/core/agent/delegation-service.test.ts > G3: explicit worktree prepares while an independent turn is running (active goal=false) 294ms
+ ✓ src/main/core/agent/delegation-service.test.ts > G3: explicit worktree prepares while an independent turn is running (active goal=true) 296ms
+ ✓ src/main/core/agent/delegation-service.test.ts > G3: Git defaults to serial shared writing, with visible uncommitted input and stable child session on rework 1078ms
+ ✓ src/main/core/agent/delegation-service.test.ts > P3: stop releases the canceled business reservation from the real directory FIFO 1072ms
+ ✓ src/main/core/agent/delegation-service.test.ts > P3: revoke releases the canceled business reservation from the real directory FIFO 1068ms
+ ✓ src/main/core/agent/delegation-service.test.ts > P3: actual FIFO holds a business approval over 61 seconds and then starts a full execution budget 62155ms
+ ✓ src/main/core/agent/delegation-service.test.ts > A28/A67: rework before the first result is merged includes the previous unmerged commits in its final range 844ms
+ ✓ src/main/core/agent/delegation-service.test.ts > B07 publishes a read-only task-scoped history tool and rejects foreign run/task/item ids 49ms
+
+ Test Files  2 passed (2)
+      Tests  59 passed (59)
+   Start at  10:27:12
+   Duration  100.20s (transform 428ms, setup 0ms, import 534ms, tests 99.82s, environment 0ms)
+

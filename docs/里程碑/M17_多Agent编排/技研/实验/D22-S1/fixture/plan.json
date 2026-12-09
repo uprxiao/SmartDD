@@ -1,0 +1,32 @@
+{
+  "tickets": [
+    {
+      "ticket": "count_label",
+      "goal": "按冻结 spec 实现 A 数量文案的固定 API 与两条 AC 并编写作者单测。",
+      "owner": "dev-1",
+      "acceptance": ["AC01", "AC02"],
+      "outputs": ["repair/count_label.py", "tests/test_count_label.py"],
+      "dependsOn": [],
+      "kind": "implementation"
+    },
+    {
+      "ticket": "batch_totals",
+      "goal": "按冻结 spec 实现 B 分类数量聚合的两个 API：严格校验、稳定排序及不修改输入，并编写作者单测。",
+      "owner": "dev-2",
+      "acceptance": ["AC03", "AC04"],
+      "outputs": ["repair/batch_totals.py", "tests/test_batch_totals.py"],
+      "dependsOn": [],
+      "kind": "implementation"
+    },
+    {
+      "ticket": "stock_state",
+      "goal": "按冻结 spec 实现 C 库存状态的固定 API 与两条 AC（包括两参数严格校验），并编写作者单测。",
+      "owner": "dev-2",
+      "acceptance": ["AC05", "AC06"],
+      "outputs": ["repair/stock_state.py", "tests/test_stock_state.py"],
+      "dependsOn": [],
+      "kind": "implementation"
+    }
+  ],
+  "rationale": "受控宿主恢复夹具，三票无业务前置与写文件交叠；B/C 同一实例用于验证已受理队列的恢复顺序，不作为自然规划实证。"
+}

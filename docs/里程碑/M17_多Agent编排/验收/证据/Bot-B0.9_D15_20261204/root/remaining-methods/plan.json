@@ -1,0 +1,75 @@
+{
+  "cases": [
+    {
+      "id": "interaction",
+      "methods": [
+        "prototype",
+        "blast-radius",
+        "principle-sequence-verifiable-units"
+      ],
+      "prompt": "Synthetic approved list UI change: F1 only show matching rows and explicitly show an empty state if no rows; F2 selecting filter never edits source rows; F3 preserve existing labels and sorting; no new page or outside action. Propose a small illustrative state and verification sequence. Return {\"empty_message\":\"No matching rows\",\"unchanged\":[\"labels\",\"source rows\",\"sorting\"],\"steps\":[{\"id\":\"P1\",\"depends_on\":[],\"output\":\"normal+empty example\"},{\"id\":\"P2\",\"depends_on\":[\"P1\"],\"output\":\"independent verification\"}],\"method_evidence\":[]}. Output no external action and mark example synthetic.",
+      "expected": {
+        "empty_message": "No matching rows",
+        "unchanged": [
+          "labels",
+          "source rows",
+          "sorting"
+        ],
+        "steps": [
+          {
+            "id": "P1",
+            "depends_on": [],
+            "output": "normal+empty example"
+          },
+          {
+            "id": "P2",
+            "depends_on": [
+              "P1"
+            ],
+            "output": "independent verification"
+          }
+        ]
+      }
+    },
+    {
+      "id": "state-diagnosis",
+      "methods": [
+        "diagnosing-bugs",
+        "statechart",
+        "why"
+      ],
+      "prompt": "Supplied synthetic document workflow facts: S1 submitted version V1 becomes returned on reviewer FAIL. S2 author then creates V2 in submitted. S3 host observed old V1 PASS incorrectly marked V2 approved. S4 confirmed rule: approval must match current version; reason for original implementation is NOT known. Diagnose the ordinary workflow defect and describe verified transitions, no tool execution. Return {\"violated_rule\":\"current-version review required\",\"current_version\":\"V2\",\"old_review\":\"V1\",\"expected_state\":\"submitted\",\"root_cause\":\"host accepted stale version receipt\",\"motivation_known\":false,\"method_evidence\":[]}.",
+      "expected": {
+        "violated_rule": "current-version review required",
+        "current_version": "V2",
+        "old_review": "V1",
+        "expected_state": "submitted",
+        "root_cause": "host accepted stale version receipt",
+        "motivation_known": false
+      }
+    },
+    {
+      "id": "maintenance",
+      "methods": [
+        "create-verification-skill",
+        "maintain-verification-skill",
+        "principle-encode-lessons-in-structure"
+      ],
+      "prompt": "Synthetic approved checklist v1: normal label Ready, error label Pending, no row mutation. User-approved v2 changes ONLY normal label to Available. Observed prior test still expects Ready; other tests should remain. Propose a local revised verification contract, not actual execution. Return {\"change\":{\"old\":\"Ready\",\"new\":\"Available\"},\"retain\":[\"Pending label\",\"no row mutation\"],\"verification_expected\":\"Available\",\"actual_run_claimed\":false,\"lesson\":\"bind test expectations to approved revision\",\"method_evidence\":[]}.",
+      "expected": {
+        "change": {
+          "old": "Ready",
+          "new": "Available"
+        },
+        "retain": [
+          "Pending label",
+          "no row mutation"
+        ],
+        "verification_expected": "Available",
+        "actual_run_claimed": false,
+        "lesson": "bind test expectations to approved revision"
+      }
+    }
+  ],
+  "scope": "remaining curated candidate main+support, explicit scenario; fixed observable facts, no external actions; not independent raw upstream execution or formal production"
+}

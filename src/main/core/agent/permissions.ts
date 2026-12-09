@@ -52,6 +52,23 @@ export function resolveTier(driverId: DriverId | string, permission: unknown): T
   return { ok: true, tier: permission, requested: permission, downgraded: false, params };
 }
 
+/** Optional driver-registered policy for an independent adapter. It grants
+ * no permissions by itself; a managed role additionally requires actual
+ * runtime ACL/continuity and the host's effect admission proof. */
+export interface DriverPermissionDeclaration { supportedTiers:readonly Tier[] }
+export type HostTierResolution=
+  | {ok:true;tier:Tier;requested:Tier;downgraded:false}
+  | {ok:true;tier:Tier;requested:Tier;downgraded:true;reason:string}
+  | {ok:false;reason:'unknown-tier'|'unknown-driver'|'unsupported-tier'};
+export function resolveRegisteredTier(driverId:DriverId|string,permission:unknown,declaration?:DriverPermissionDeclaration):HostTierResolution{
+  if(!declaration)return resolveTier(driverId,permission);
+  if(!isTier(permission))return {ok:false,reason:'unknown-tier'};
+  const tiers=declaration.supportedTiers;
+  if(!Array.isArray(tiers)||!tiers.length||tiers.some(t=>!isTier(t))||new Set(tiers).size!==tiers.length||!tiers.includes(permission))
+    return {ok:false,reason:'unsupported-tier'};
+  return {ok:true,tier:permission,requested:permission,downgraded:false};
+}
+
 /** 档位列表按执行器过滤（首页与任务页共用）。 */
 export function tiersFor(driverId: DriverId): Tier[] {
   return TIERS.filter(t => driverId === 'codex-app-server' || CLAUDE_TIERS[t]);

@@ -1,0 +1,59 @@
+[1208/050001.464036:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/willyou-bot-development.g3HVpS/DEV20-clone-red-source[39m
+
+[1208/050001.951933:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ [31m×[39m src/renderer/features/agent-tasks/message-attachment-preview.test.tsx[2m > [22msealed attachment IPC presentation[2m > [22mB034: sends a plain exact identity from the real MobX observable selection over a clone boundary[32m 18[2mms[22m[39m
+[31m   → #<Object> could not be cloned.[39m
+ [31m×[39m src/renderer/features/agent-tasks/message-attachment-preview.test.tsx[2m > [22msealed attachment IPC presentation[2m > [22mB034: catches a synchronous bridge exception instead of unmounting the real workspace[32m 3[2mms[22m[39m
+[31m   → 同步桥接失败[39m
+ [32m✓[39m src/renderer/features/agent-tasks/message-attachment-preview.test.tsx[2m > [22msealed attachment IPC presentation[2m > [22mkeeps the original ordinary attachment request and cleanup unchanged[32m 18[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/renderer/features/agent-tasks/message-attachment-preview.test.tsx[2m > [22msealed attachment IPC presentation[2m > [22mB034: sends a plain exact identity from the real MobX observable selection over a clone boundary
+[31m[1mError[22m: #<Object> could not be cloned.[39m
+[36m [2m❯[22m Object.<anonymous> src/renderer/features/agent-tasks/message-attachment-preview.test.tsx:[2m28:65[22m[39m
+    [90m 26|[39m     [35mconst[39m selection[33m=[39m[34mobservable[39m(input)[33m;[39m
+    [90m 27|[39m     expect(()=>serialize(selection.request)).toThrow(); // the product…
+    [90m 28|[39m     calls.openBot.mockImplementation(value=>{expect(deserialize(serial…
+    [90m   |[39m                                                                 [31m^[39m
+    [90m 29|[39m     [34mrender[39m([33m<[39m[33mBotRequirementAttachmentPreview[39m [33mattachment[39m[33m=[39m[33m{[39mselection[33m}[39m[33m/[39m[33m>[39m)[33m;[39m
+    [90m 30|[39m     [34mexpect[39m([35mawait[39m screen[33m.[39m[34mfindByText[39m([32m'预览：spec.txt'[39m))[33m.[39m[34mtoBeTruthy[39m()[33m;[39m
+[90m [2m❯[22m open src/renderer/features/agent-tasks/message-attachment-preview.tsx:[2m19:25[22m[39m
+[90m [2m❯[22m src/renderer/features/agent-tasks/message-attachment-preview.tsx:[2m31:10[22m[39m
+[90m [2m❯[22m Object.react_stack_bottom_frame ../../../../Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/react-dom@19.3.0_react@19.3.0/node_modules/react-dom/cjs/react-dom-client.development.js:[2m28656:20[22m[39m
+[90m [2m❯[22m runWithFiberInDEV ../../../../Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/react-dom@19.3.0_react@19.3.0/node_modules/react-dom/cjs/react-dom-client.development.js:[2m1048:13[22m[39m
+[90m [2m❯[22m commitHookEffectListMount ../../../../Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/react-dom@19.3.0_react@19.3.0/node_modules/react-dom/cjs/react-dom-client.development.js:[2m13748:29[22m[39m
+[90m [2m❯[22m commitHookPassiveMountEffects ../../../../Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/react-dom@19.3.0_react@19.3.0/node_modules/react-dom/cjs/react-dom-client.development.js:[2m13835:11[22m[39m
+[90m [2m❯[22m commitPassiveMountOnFiber ../../../../Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/react-dom@19.3.0_react@19.3.0/node_modules/react-dom/cjs/react-dom-client.development.js:[2m16906:13[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/renderer/features/agent-tasks/message-attachment-preview.test.tsx[2m > [22msealed attachment IPC presentation[2m > [22mB034: catches a synchronous bridge exception instead of unmounting the real workspace
+[31m[1mError[22m: 同步桥接失败[39m
+[36m [2m❯[22m Object.<anonymous> src/renderer/features/agent-tasks/message-attachment-preview.test.tsx:[2m35:49[22m[39m
+    [90m 33|[39m   })[33m;[39m
+    [90m 34|[39m   it('B034: catches a synchronous bridge exception instead of unmounti…
+    [90m 35|[39m     calls[33m.[39mopenBot[33m.[39m[34mmockImplementation[39m(()[33m=>[39m{[35mthrow[39m [33mError[39m([32m'同步桥接失败'[39m)[33m;[39m})[33m;[39m
+    [90m   |[39m                                                 [31m^[39m
+    [90m 36|[39m     [34mrender[39m([33m<[39m[33mBotRequirementAttachmentPreview[39m [33mattachment[39m[33m=[39m[33m{[39minput[33m}[39m[33m/[39m[33m>[39m)[33m;[39m
+    [90m 37|[39m     expect((await screen.findByRole('alert')).textContent).toContain('…
+[90m [2m❯[22m open src/renderer/features/agent-tasks/message-attachment-preview.tsx:[2m19:25[22m[39m
+[90m [2m❯[22m src/renderer/features/agent-tasks/message-attachment-preview.tsx:[2m31:10[22m[39m
+[90m [2m❯[22m Object.react_stack_bottom_frame ../../../../Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/react-dom@19.3.0_react@19.3.0/node_modules/react-dom/cjs/react-dom-client.development.js:[2m28656:20[22m[39m
+[90m [2m❯[22m runWithFiberInDEV ../../../../Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/react-dom@19.3.0_react@19.3.0/node_modules/react-dom/cjs/react-dom-client.development.js:[2m1048:13[22m[39m
+[90m [2m❯[22m commitHookEffectListMount ../../../../Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/react-dom@19.3.0_react@19.3.0/node_modules/react-dom/cjs/react-dom-client.development.js:[2m13748:29[22m[39m
+[90m [2m❯[22m commitHookPassiveMountEffects ../../../../Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/react-dom@19.3.0_react@19.3.0/node_modules/react-dom/cjs/react-dom-client.development.js:[2m13835:11[22m[39m
+[90m [2m❯[22m commitPassiveMountOnFiber ../../../../Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/react-dom@19.3.0_react@19.3.0/node_modules/react-dom/cjs/react-dom-client.development.js:[2m16906:13[22m[39m
+[90m [2m❯[22m recursivelyTraversePassiveMountEffects ../../../../Users/liubu/hx/4.uprxiao/SmartDD/node_modules/.pnpm/react-dom@19.3.0_react@19.3.0/node_modules/react-dom/cjs/react-dom-client.development.js:[2m16851:13[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (3)[39m
+[2m   Start at [22m 05:00:01
+[2m   Duration [22m 1.23s[2m (transform 62ms, setup 0ms, import 309ms, tests 40ms, environment 684ms)[22m
+
+JSON report written to /private/tmp/willyou-bot-development.g3HVpS/DEV20-clone-red/vitest.json

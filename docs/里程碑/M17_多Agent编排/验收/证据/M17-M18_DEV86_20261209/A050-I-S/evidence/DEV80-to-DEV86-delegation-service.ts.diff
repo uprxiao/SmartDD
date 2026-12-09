@@ -1,0 +1,31 @@
+--- DEV80/src/main/core/agent/delegation-service.ts
++++ DEV86/src/main/core/agent/delegation-service.ts
+@@ -743,10 +743,12 @@
+     if (this.d.runs.closingForTask(taskId)) return;
+     const record = this.d.store.run(runId); if (!record || !['stopped', 'failed', 'orphaned'].includes(record.state)) return;
+     const drained = await (this.d.drained?.(runId) ?? this.d.runs.drainNativeGroup(runId)); if (!drained) { this.warnOnce(taskId, `drain:${runId}`, '原生进程组或业务退出未能核实，保留写入资格；不会按超时交给下一个任务。'); return; }
++    if (this.draining.get(taskId) !== runId) return;
+     if (this.d.store.run(runId)?.state === 'orphaned') this.d.store.sqlite.prepare("UPDATE capability_runs SET state='failed',error_code='ORPHAN_OWNER_DRAINED' WHERE run_id=? AND state='orphaned'").run(runId);
+     const child = this.parentOf(taskId);
+     const upgrade = child && child.access === 'read' && (JSON.parse(child.target_json) as Target).requestedAccess === 'write' && !this.stopped(taskId);
+     if (child && !upgrade) await this.finishChild(child);
++    if (this.draining.get(taskId) !== runId) return;
+     const q = this.queue.forTask(taskId); if (q?.state === 'active') this.queue.release(q.queue_id, { nativeExited: true, descendantsDrained: true, businessDrained: true, admissionFrozen: true });
+     if (child && upgrade) {
+       const target = JSON.parse(child.target_json) as Target;
+@@ -755,8 +757,15 @@
+         const input = JSON.parse(a.input_ref); this.d.store.sqlite.prepare('UPDATE agent_delegation_attempts SET input_ref=? WHERE attempt_id=?').run(JSON.stringify({ ...input, followUps: [...(input.followUps ?? []), accepted.turn.turn_id] }), a.attempt_id);
+       });
+     }
++    if (this.draining.get(taskId) !== runId) return;
+     this.draining.delete(taskId);
+     this.contexts.delete(taskId);
++    // Result/queue notifications can arrive while the original in-memory
++    // drain is still held. Wake the host only after that exact hold is gone.
++    // The event is a hint, not a new drain proof or permission to dispatch.
++    const terminal=this.d.store.run(runId);
++    if(terminal?.task_id===taskId&&typeof terminal.ended_at==='string'&&['stopped','failed'].includes(terminal.state))
++      this.d.store.tx(emit=>emit(taskId,'delegation.drain.reconciled',{runId,endedAt:terminal.ended_at}));
+     if (!this.stopped(taskId)) { this.d.runs.hold(taskId, false); this.d.tasks.kick(taskId); }
+   }
+   private async prepareChild(row: DelegationRow) {

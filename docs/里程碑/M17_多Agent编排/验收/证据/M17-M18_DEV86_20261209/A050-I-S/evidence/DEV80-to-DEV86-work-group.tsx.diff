@@ -1,0 +1,27 @@
+--- DEV80/src/renderer/features/bots/work-group.tsx
++++ DEV86/src/renderer/features/bots/work-group.tsx
+@@ -415,6 +415,15 @@
+     {selectedGroup&&selectedGroup.length>1&&<Field label="历史尝试"><select value={historyId??''} onChange={e=>setHistoryId(e.target.value||null)}><option value="">当前尝试 {latest?.ordinal}</option>{selectedGroup.slice(1).map(a=><option key={a.id} value={a.id}>原尝试 {a.ordinal} · {a.state}</option>)}</select></Field>}
+     {active&&<TaskAttemptDetail key={active.id} work={work} attempt={active} isLatest={active.id===latest?.id}/>}<ErrorLine error={list.error?.message||frozen.error?.message}/></section>;
+ }
++function WaitingAdmissionNotice({reason}:{reason:string|null}){
++  const terminal=reason==='user-terminal-current-directory-unverified'?'同项目手动终端的当前目录尚未核实，原请求继续等待。':
++    reason==='user-terminal-resource-conflict'?'手动终端正在占用该工作目录，原请求继续等待。':
++    reason==='user-terminal-resource-unverified'?'手动终端的实际目录资源尚未核实，原请求继续等待。':null;
++  const resource=reason==='actual-other-native-owner'?'已有普通或其他受管任务正在使用同一工作目录，原请求继续等待。':
++    reason==='original-m14-directory-queue-wait'?'同一工作目录已有更早的实际排队请求，原请求按原顺序继续等待。':null;
++  const message=terminal??resource;
++  return <Notice>{message?<><span>{message}</span><br/><span>{terminal?'请正常结束自己的相关终端，或使用已授权的独立工作目录；不会自动关闭终端。':'现有任务会按原顺序安全结束；不会抢占或自动关闭已有任务。'}</span><br/><small>原宿主判定：{reason}</small></>:reason}</Notice>;
++}
+ function MembersPane({work,team}:{work:BotWork;team:ProjectTeam}){
+   const admissions=useQuery({queryKey:['bots','admissions',work.id],queryFn:()=>rpc.botControls.admissions(workScope(work)),refetchInterval:2000,retry:false});
+   const frozen=useQuery({queryKey:['bots','frozen-members',work.id,work.run?.id],queryFn:()=>rpc.botWorks.frozenMembers(workScope(work)),enabled:!!work.run,retry:false});
+@@ -426,7 +435,7 @@
+       const current=team.members.find(v=>v.id===m.id),avatar=current?.revision.config.avatar??{kind:'initials' as const,color:'#167d68'};
+       return <div className="wy-bot-card" key={m.id}><div className="wy-bot-inline"><BotAvatar config={{name:m.name,avatar}}/><span><b>{m.name}</b><small>{botModelLabel(m.model)}</small><small title={m.id}>V{m.revisionNumber} · 实例 {m.id}</small></span>
+         <Status value={active?.state??m.state}/></div><small>原准入待派发：{slots.filter(s=>s.state==='queued').length} · 本 Work 实际占用 {active?'已登记':'无已登记占用'}</small>
+-        {slots.filter(s=>s.state==='queued'||s.state==='unknown').map(s=><Notice key={s.id}>{s.reason}</Notice>)}
++        {slots.filter(s=>s.state==='queued'||s.state==='unknown').map(s=>s.state==='queued'?<WaitingAdmissionNotice key={s.id} reason={s.reason}/>:<Notice key={s.id}>{s.reason}</Notice>)}
+         {slots.filter(s=>s.drain?.unknownPrivateDrain).map(s=><Notice key={s.id}>原回合排空时结果仍待核实；只核实该独立执行器的实际资源已释放，不把原业务或预算记为成功。原结果见实际尝试。</Notice>)}
+         {!work.run&&current&&<ReferenceIssues issues={current.referenceIssues}/>}</div>;
+     })}<ErrorLine error={admissions.error?.message}/></section>;
